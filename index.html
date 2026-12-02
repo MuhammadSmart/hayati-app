@@ -1267,8 +1267,21 @@ function runQuranSearch(raw){
   state.qSearchRes = res;
 }
 async function fetchPack(b){
-  if (APP_MODE) return fetchWithRetry(pageUrl(b + 1), false);
+  if (APP_MODE) return savePage(b + 1);
   return fetchWithRetry(`mushaf/q${String(b).padStart(3,"0")}.json`, true);
+}
+async function savePage(p){
+  // app mode: put the page straight into the device cache, so a download works even before the service worker controls the page
+  if (!window.caches) return fetchWithRetry(pageUrl(p), false);
+  const cache = await caches.open("hayati-mushaf"), key = new URL(pageUrl(p), location.href).href;
+  if (await cache.match(key)) return true;
+  let last;
+  for (const wait of [0, 800, 2000, 4000]){
+    if (wait) await new Promise(r => setTimeout(r, wait));
+    try { const r = await fetch(key, {cache: wait ? "no-store" : "default"}); if (!r.ok) throw new Error(r.status); await cache.put(key, r); return true; }
+    catch(e){ last = e; }
+  }
+  throw last;
 }
 async function fetchWithRetry(url, asJson){
   // up to 4 tries with growing pauses, so a slow or flaky connection does not leave a blank page
