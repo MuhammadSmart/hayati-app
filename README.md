@@ -1,2 +1,0 @@
-# hayati-app
-hayati-app

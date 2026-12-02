@@ -1,0 +1,17 @@
+{
+  "name": "حياتي",
+  "short_name": "حياتي",
+  "description": "لوحة متابعة الحياة اليومية: الصلاة، القرآن، الأذكار، الدورات، الناس، الفلوس والأهداف. بتشتغل من غير نت.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F2F4F0",
+  "theme_color": "#0E7563",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
