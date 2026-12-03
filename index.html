@@ -375,7 +375,7 @@ form.item.tx-edit{flex-wrap:wrap;background:var(--surface-2);border-radius:10px;
 "use strict";
 /* the same file runs as the Claude page and as the offline app (the app sets window.HAYATI_APP first) */
 const APP_MODE = !!window.HAYATI_APP;
-const APP_VERSION = "2026-12-03.15";
+const APP_VERSION = "2026-12-03.16";
 /* ---------- language: Arabic (right-to-left) or English; remembered on this device and in your saved settings ---------- */
 let LANG = "ar";
 try { const l = localStorage.getItem("hayati-lang"); if (l === "en" || l === "ar") LANG = l; } catch(e){}
@@ -517,7 +517,7 @@ const nf = v => (Math.round(v*100)/100).toLocaleString("en-US",{maximumFractionD
 /* ---------- state + storage ---------- */
 const state = {days:{}, tasks:{}, wins:{}, goals:{}, money:{}, reviews:{}, courses:{}, contacts:{}, events:{}, debts:{}, ygoals:{}, settings:{}, goalYear:null, mode:"loading", reviewWeek:null,
   view:"today", day:todayKey(), openPrayer:null, openSurah:null, hifzFilter:"all", hifzSearch:"",
-  progEx:null, armed:null, stale:false, moneyMonth:todayKey().slice(0,7), txType:"exp", budgetsOpen:false, adhOpen:false, sunOpen:false,
+  progEx:null, armed:null, stale:false, moneyMonth:todayKey().slice(0,7), txType:"exp", budgetsOpen:false, adhOpen:false, sunOpen:false, fastOpen:false,
   juzDl:null, allDl:null, importData:null, mushafPage:null, mushafMode:(()=>{ try { return localStorage.getItem("hayati-mmode") === "text" ? "text" : "page"; } catch(e){ return "page"; } })(), selAya:null, hitAya:null, qSearch:"", qSearchRes:null, duaCat:null, duaCatName:null, duaSearch:""};
 const COLS = ["days","tasks","wins","goals","money","reviews","courses","contacts","events","debts","ygoals"];
 const LS_KEY = "hayati-v1";
@@ -698,12 +698,13 @@ function deenCard(){
   const k = state.day, d = state.days[k]||{}, fi = fastInfo(k), h = hijri(k), isFri = dow(k)===5, fr = d.friday||{};
   const ev = upcomingEvents().filter(e=>e.days>0)[0];
   return `<section class="card c4 md6"><h2>${L("الصيام","Fasting")}${isFri?L(" والجمعة"," and Jumu'ah"):""} <span class="right muted">${h.d} ${hMonth(h.m)}</span></h2>
-    <div class="stack">
+    <details id="fast-details" ${state.fastOpen?"open":""}><summary>${d.fast?L(`صيام ${fastL(d.fast)} ✓`,`${fastL(d.fast)} fast ✓`):L("اضغط للفتح","Tap to open")}</summary>
+    <div class="stack" style="margin-top:10px">
       ${fi.notes.map(n=>`<div class="hint ${fi.no?"no":""}">${esc(n)}</div>`).join("")}
       ${fi.no?"":`<div class="toggles">${Object.keys(FASTS).map(f=>`<button class="btn sm ${d.fast===f?"on":""}" data-act="fast" data-f="${f}" aria-pressed="${d.fast===f}">${L(`صيام ${fastL(f)}`, `${fastL(f)} fast`)}</button>`).join("")}</div>`}
       ${isFri?`<div><div class="muted small" style="margin-bottom:6px">${L("الجمعة","Friday")}</div><div class="toggles">${FRIDAY.map(x=>`<button class="btn sm ${fr[x.k]?"on":""}" data-act="friday" data-k="${x.k}" aria-pressed="${!!fr[x.k]}">${L(x.ar,x.en)}</button>`).join("")}</div></div>`:""}
       ${ev?`<div class="small muted">${L("القادم","Next")}: <b style="color:var(--ink)">${esc(L(ev.e.ar,ev.e.en))}</b> ${inDays(ev.days)}</div>`:""}
-    </div></section>`;
+    </div></details></section>`;
 }
 
 function scoreCard(){
@@ -2799,7 +2800,7 @@ document.addEventListener("input", e => {
   const el = e.target; if (el.tagName === "TEXTAREA" && CHANGE[el.dataset.change]){ clearTimeout(typeTimers[el.id]); const id = el.id; typeTimers[id] = setTimeout(()=>{ const cur = document.getElementById(id); if (cur && CHANGE[cur.dataset.change]) CHANGE[cur.dataset.change](cur); }, 1200); }
 });
 document.addEventListener("submit", e => { const f = e.target.closest("form[data-form]"); if (!f) return; e.preventDefault(); FORMS[f.dataset.form]?.(f); });
-document.addEventListener("toggle", e => { if (e.target.id === "bud-details") state.budgetsOpen = e.target.open; if (e.target.id === "adh-details") state.adhOpen = e.target.open; if (e.target.id === "sun-details") state.sunOpen = e.target.open; }, true);
+document.addEventListener("toggle", e => { if (e.target.id === "bud-details") state.budgetsOpen = e.target.open; if (e.target.id === "adh-details") state.adhOpen = e.target.open; if (e.target.id === "sun-details") state.sunOpen = e.target.open; if (e.target.id === "fast-details") state.fastOpen = e.target.open; }, true);
 window.addEventListener("hashchange", route);
 document.addEventListener("click", e => { const t = e.target; if (t && t.classList && t.classList.contains("dpick-in") && window.matchMedia("(pointer:fine)").matches){ try { t.showPicker(); } catch(_){} } });
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "feed") feedScrolled(e.target); }, true);
