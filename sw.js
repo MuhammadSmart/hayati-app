@@ -1,9 +1,9 @@
 /* Hayati offline service worker: the app shell and Quran data are cached at install;
    mushaf pages and fonts are cached the first time they load, then served from the device. */
-const SHELL_CACHE = "hayati-shell-v1";
+const SHELL_CACHE = "hayati-shell-v2";
 const MUSHAF_CACHE = "hayati-mushaf";
 const FONT_CACHE = "hayati-fonts";
-const SHELL = ["./", "index.html", "manifest.webmanifest", "quran.json", "adhkar.json", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
+const SHELL = ["./", "index.html", "manifest.webmanifest", "quran.json", "adhkar.json", "hadith.json", "tafsir.json", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(SHELL_CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

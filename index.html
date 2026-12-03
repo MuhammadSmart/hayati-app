@@ -291,6 +291,8 @@ footer.foot{padding-block:10px 30px;color:var(--ink-3);font-size:13px;display:fl
 .fc-big{font-size:20px;font-weight:600;line-height:1.5}
 .fc-acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .fc-hide{filter:blur(8px);user-select:none}
+.fc-hadith{font-family:var(--ar);font-size:21px;line-height:1.9;color:var(--ink)}
+.fc-tafsir{font-size:14.5px;line-height:1.8;color:var(--ink-2);text-align:start;background:var(--surface-2);border-radius:10px;padding:10px 12px;width:100%;box-sizing:border-box}
 .fc-swipe{position:absolute;bottom:12px;left:0;right:0;font-size:12.5px;color:var(--ink-3)}
 .fc-stats{display:grid;gap:16px}
 .fc-stats div{display:grid}
@@ -1746,16 +1748,24 @@ function buildDeck(){
     for (let i = 0; i < 30; i++){ const ref = fav.length && r() < .3 ? pickR(r, fav) : pickR(r, FEED_AYAHS), key = ref[0]+":"+ref[1]; if (used.has(key)) continue; used.add(key); return {type:"ayah", s:ref[0], a:ref[1], b:ref[2] || ref[1]}; } return null; };
   const hifz = () => { const list = Object.entries(s.hifz || {}).filter(([n,v]) => +v > 0); if (!list.length) return null; const [n, v] = pickR(r, list); return {type:"hifz", s:+n, a:1 + Math.floor(r() * Math.min(+v, AYAHS[n-1]))}; };
   const pool = DATA.adhkar.cats.filter(c => FEED_DHIKR_CATS.includes(c.c)).flatMap(c => c.i.filter(it => it.t.length <= 300).map(it => ({c:c.c, t:it.t})));
+  const hpool = DATA.hadith ? DATA.hadith.h.filter(x => x[2].length <= 300) : [];
+  const hadith = () => { for (let i = 0; i < 30 && hpool.length; i++){ const x = pickR(r, hpool); if (used.has("h" + x[0])) continue; used.add("h" + x[0]); return {type:"hadith", n:x[0], c:x[1], t:x[2], ref:x[3]}; } return null; };
   const dhikr = () => { for (let i = 0; i < 30; i++){ const d = pickR(r, pool); if (!d || used.has(d.t)) continue; used.add(d.t); return {type:"dhikr", c:d.c, t:d.t}; } return null; };
   const personal = shuffleR(r, [].concat(
     (s.myDuas || []).filter(d => !d.ans).map(d => ({type:"dua", t:d.t, who:d.who||""})),
     overdueContacts().slice(0, 2).map(c => ({type:"contact", id:c.id})),
     coursesArr().filter(c => (c.status || "active") === "active").map(c => ({type:"course", id:c.id})),
     ygoalsArr().filter(g => +g.year === +k.slice(0,4)).map(g => ({type:"goal", id:g.id}))));
-  const plan = ["ayah","dhikr","personal","ayah","grat","hifz","personal","dhikr","ayah","stat"];
-  const cards = plan.map(p => p === "ayah" ? ayah() : p === "dhikr" ? dhikr() || ayah() : p === "hifz" ? hifz() || ayah() : p === "personal" ? personal.shift() || dhikr() || ayah() : {type:p}).filter(Boolean).slice(0, FEED_SIZE);
+  const plan = ["ayah","hadith","personal","dhikr","grat","ayah","personal","hadith","hifz","stat"];
+  const cards = plan.map(p => p === "ayah" ? ayah() : p === "dhikr" ? dhikr() || ayah() : p === "hadith" ? hadith() || dhikr() || ayah() : p === "hifz" ? hifz() || ayah() : p === "personal" ? personal.shift() || dhikr() || ayah() : {type:p}).filter(Boolean).slice(0, FEED_SIZE);
   const fromPause = !!state.feedFromPause; state.feedFromPause = false;
   return {id, day:k, cards, logged:false, fromPause};
+}
+function tafsirBlock(c, i){
+  if (!c.tf) return `<button class="btn sm" data-act="feed-tafsir" data-i="${i}">${L("التفسير الميسر","Tafsir (al-Muyassar)")}</button>`;
+  if (!DATA.tafsir) return `<div class="fc-tafsir muted">${DATA.err.tafsir ? L("تعذّر تحميل التفسير.","Couldn't load the tafsir.") : L("جارٍ تحميل التفسير…","Loading the tafsir…")}</div>`;
+  const b = c.b || c.a, t = DATA.tafsir.t[c.s-1].slice(c.a-1, b).map((x, j) => (b > c.a ? `(${toArDigits(c.a + j)}) ` : "") + esc(x)).join(" ");
+  return `<div class="fc-tafsir" dir="rtl"><b>${L("التفسير الميسر","Al-Muyassar")}:</b> ${t}</div>`;
 }
 function feedCard(c, i, n){
   const Q = DATA.quran.s, num = `<div class="fc-n">${L(`${toArDigits(i+1)} من ${toArDigits(n)}`, `${i+1} / ${n}`)}</div>`, swipe = i === 0 ? `<div class="fc-swipe">${L("اسحب لفوق ↑","Swipe up ↑")}</div>` : "";
@@ -1765,11 +1775,13 @@ function feedCard(c, i, n){
     const t = Q[c.s-1].a.slice(c.a-1, c.b).map((x, j) => `${esc(x)} <span class="aya-n">﴿${toArDigits(c.a + j)}﴾</span>`).join(" ");
     const saved = (S().favAyahs || []).some(f => f[0] === c.s && f[1] === c.a);
     cls = "fc-paper"; body = kind("آية","Ayah") + `<div class="fc-ar" dir="rtl">${t}</div><div class="fc-ref">${L(`سورة ${SURAH_AR[c.s-1]} · ${toArDigits(c.a)}${c.b > c.a ? "–" + toArDigits(c.b) : ""}`, `${SURAH_TR[c.s-1]} ${c.s}:${c.a}${c.b > c.a ? "–" + c.b : ""}`)}</div>
-      <div class="fc-acts"><button class="btn sm" data-act="q-go" data-s="${c.s}" data-a="${c.a}">${L("افتحها في المصحف","Open in the mushaf")}</button><button class="btn sm ${saved ? "primary" : ""}" data-act="feed-fav" data-s="${c.s}" data-a="${c.a}">${saved ? L("⭐ محفوظة","⭐ Saved") : L("⭐ احفظها","⭐ Save")}</button></div>`;
+      <div class="fc-acts"><button class="btn sm" data-act="q-go" data-s="${c.s}" data-a="${c.a}">${L("افتحها في المصحف","Open in the mushaf")}</button><button class="btn sm ${saved ? "primary" : ""}" data-act="feed-fav" data-s="${c.s}" data-a="${c.a}">${saved ? L("⭐ محفوظة","⭐ Saved") : L("⭐ احفظها","⭐ Save")}</button>${c.tf ? "" : tafsirBlock(c, i)}</div>${c.tf ? tafsirBlock(c, i) : ""}`;
   } else if (c.type === "hifz"){
     cls = "fc-paper"; body = kind("راجع من حفظك","Revise your hifz") + `<div class="fc-big">${L(`سورة ${SURAH_AR[c.s-1]}، الآية ${toArDigits(c.a)}`, `${SURAH_TR[c.s-1]}, ayah ${c.a}`)}</div><div class="muted small">${L("سمّعها من حفظك الأول، وبعدين اكشفها وشوف.","Recite it from memory first, then reveal it and check.")}</div>
       <div class="fc-ar ${c.shown ? "" : "fc-hide"}" dir="rtl">${esc(Q[c.s-1].a[c.a-1])} <span class="aya-n">﴿${toArDigits(c.a)}﴾</span></div>
-      ${c.shown ? "" : `<div class="fc-acts"><button class="btn sm primary" data-act="feed-reveal" data-i="${i}">${L("اكشف الآية","Reveal the ayah")}</button></div>`}`;
+      ${c.shown ? (c.tf ? tafsirBlock(c, i) : `<div class="fc-acts">${tafsirBlock(c, i)}</div>`) : `<div class="fc-acts"><button class="btn sm primary" data-act="feed-reveal" data-i="${i}">${L("اكشف الآية","Reveal the ayah")}</button></div>`}`;
+  } else if (c.type === "hadith"){
+    cls = "fc-calm"; body = kind("حديث","Hadith") + `<div class="fc-hadith" dir="rtl">${esc(c.t.replace(/^وعن /, "عن "))}</div><div class="fc-ref">${L(`رياض الصالحين (${toArDigits(c.n)}) · ${c.ref}`, `Riyad as-Salihin ${c.n} · ${c.ref}`)}</div>`;
   } else if (c.type === "dhikr"){
     cls = "fc-calm"; body = kind("ذكر","Dhikr") + `<div class="fc-ar fc-dhikr" dir="rtl">${esc(c.t)}</div><div class="fc-ref">${L(`حصن المسلم · ${c.c}`, `Hisn al-Muslim · ${c.c}`)}</div>`;
   } else if (c.type === "dua"){
@@ -1809,11 +1821,12 @@ function feedEnd(){
   return `<section class="fcard fc-end"><div class="pz-big">${L("كده كفاية","That's enough")}</div>
     <p style="margin:0;max-width:380px">${L("الفيد ده بيخلص عن قصد. قوم دلوقتي اعمل حاجة في حياتك الحقيقية.","This feed ends on purpose. Now get up and do something in your real life.")}</p>
     <div class="fc-acts"><a class="btn" href="#today">${L("ارجع لليوم","Back to today")}</a>${more && state.feedDeck && state.feedDeck.logged ? `<button class="btn ghost" data-act="feed-more">${L(`جولة كمان (${fr} من ${FEED_ROUNDS})`, `One more round (${fr} of ${FEED_ROUNDS})`)}</button>` : ""}</div>
+    <div class="small" style="opacity:.75;max-width:400px">${L("المصادر: مصحف المدينة (tanzil.net)، التفسير الميسر (مجمع الملك فهد)، رياض الصالحين للنووي (sunnah.com)، حصن المسلم.","Sources: Madinah mushaf text (tanzil.net), al-Muyassar (King Fahd Complex), Riyad as-Salihin by al-Nawawi (sunnah.com), Hisn al-Muslim.")}</div>
     ${!more ? `<div class="small" style="opacity:.85">${L("خلصت جولات النهارده. الفيد يرجع بكرة إن شاء الله.","That's all of today's rounds. The feed is back tomorrow.")}</div>` : ""}</section>`;
 }
 function viewFeed(){
-  need("quran"); need("adhkar");
-  if (!DATA.quran || !DATA.adhkar){ const bad = DATA.err.quran ? "quran" : DATA.err.adhkar ? "adhkar" : null; return bad ? loadingCard(bad) : `<div class="card"><div class="empty">${L("بنجهّز الكروت…","Getting the cards ready…")}</div></div>`; }
+  need("quran"); need("adhkar"); need("hadith");
+  if (!DATA.quran || !DATA.adhkar || (!DATA.hadith && !DATA.err.hadith)){ const bad = DATA.err.quran ? "quran" : DATA.err.adhkar ? "adhkar" : null; return bad ? loadingCard(bad) : `<div class="card"><div class="empty">${L("بنجهّز الكروت…","Getting the cards ready…")}</div></div>`; }
   const fr = (state.days[todayKey()] || {}).feed || 0;
   if (!state.feedDeck && fr >= FEED_ROUNDS) return `<div class="feed"><section class="fcard fc-end"><div class="pz-big">${L("خلصت جولات النهارده","Today's rounds are done")}</div>
     <p style="margin:0;max-width:380px">${L(`شفت ${FEED_ROUNDS} جولات النهارده. الفيد يرجع بكرة إن شاء الله.`, `You've seen ${FEED_ROUNDS} rounds today. The feed is back tomorrow.`)}</p>
@@ -1905,6 +1918,7 @@ const ACT = {
     state.pz = {step:"done", did:k, id:el.dataset.id || null, t:el.dataset.t || ""}; render(); window.scrollTo(0,0); },
   "pz-gave": () => { logUrge("gave"); state.pz = {step:"done", did:"gave"}; render(); window.scrollTo(0,0); },
   "feed-fav": el => { const s = +el.dataset.s, a = +el.dataset.a, fav = (S().favAyahs||[]).slice(), i = fav.findIndex(f=>f[0]===s&&f[1]===a); if (i >= 0) fav.splice(i,1); else { fav.push([s,a]); toast(L("اتحفظت في آياتك المفضلة ⭐","Saved to your ayahs ⭐")); } saveSettings({favAyahs: fav.slice(-500)}); },
+  "feed-tafsir": el => { const d = state.feedDeck, c = d && d.cards[+el.dataset.i]; if (c){ c.tf = true; need("tafsir"); render(); } },
   "feed-reveal": el => { const d = state.feedDeck, c = d && d.cards[+el.dataset.i]; if (c){ c.shown = true; render(); } },
   "feed-more": () => { state.feedDeck = null; render(); const fe = document.getElementById("feed"); if (fe) fe.scrollTop = 0; },
   "retry": el => { DATA.err[el.dataset.k] = false; need(el.dataset.k); render(); },
