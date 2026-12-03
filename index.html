@@ -403,7 +403,7 @@ form.item.tx-edit{flex-wrap:wrap;background:var(--surface-2);border-radius:10px;
 "use strict";
 /* the same file runs as the Claude page and as the offline app (the app sets window.HAYATI_APP first) */
 const APP_MODE = !!window.HAYATI_APP;
-const APP_VERSION = "2026-12-03.17";
+const APP_VERSION = "2026-12-03.18";
 /* ---------- language: Arabic (right-to-left) or English; remembered on this device and in your saved settings ---------- */
 let LANG = "ar";
 try { const l = localStorage.getItem("hayati-lang"); if (l === "en" || l === "ar") LANG = l; } catch(e){}
@@ -2351,7 +2351,7 @@ function feedCard(c, i, n){
   } else if (c.type === "video"){
     const ch = c.ch ? L(VID_CH[c.ch][0], VID_CH[c.ch][1]) : L("من مقاطعك","From your clips"), yt = `https://www.youtube.com/shorts/${c.v}`;
     const player = !APP_MODE ? `<a class="btn primary" href="${yt}" target="_blank" rel="noopener">${L("شغّل على يوتيوب","Play on YouTube")}</a>`
-      : c.play ? `<div class="fc-vid"><iframe src="https://www.youtube-nocookie.com/embed/${c.v}?autoplay=1&rel=0&playsinline=1&modestbranding=1" title="${esc(c.t || "YouTube")}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`
+      : c.play ? `<div class="fc-vid" data-i="${i}"><iframe src="https://www.youtube-nocookie.com/embed/${c.v}?autoplay=1&rel=0&playsinline=1&modestbranding=1" title="${esc(c.t || "YouTube")}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`
       : `<button class="fc-vid fc-poster" data-act="feed-play" data-i="${i}" aria-label="${L("شغّل المقطع","Play the clip")}"><img src="https://i.ytimg.com/vi/${c.v}/hqdefault.jpg" alt="" loading="lazy"><span class="fc-play">▶</span></button>`;
     body = kind("مقطع","Clip") + player + `<div class="fc-big" style="font-size:18px">${esc(c.t || L("مقطع","Clip"))}</div><div class="fc-ref">${esc(ch)}</div><a class="small muted" href="#deen-courses">${L("إدارة المقاطع","Manage clips")}</a>`;
   } else if (c.type === "dhikr"){
@@ -2964,6 +2964,19 @@ document.addEventListener("toggle", e => { if (e.target.id === "bud-details") st
 window.addEventListener("hashchange", route);
 document.addEventListener("click", e => { const t = e.target; if (t && t.classList && t.classList.contains("dpick-in") && window.matchMedia("(pointer:fine)").matches){ try { t.showPicker(); } catch(_){} } });
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "feed") feedScrolled(e.target); }, true);
+/* stop a playing clip once its card is scrolled away, so it never keeps playing or restarts on the next render */
+let feedStopT = 0;
+function feedStopHidden(f){
+  const d = state.feedDeck, fr = f.getBoundingClientRect();
+  f.querySelectorAll(".fc-vid[data-i]").forEach(w => {
+    const r = w.getBoundingClientRect(), vis = Math.min(r.bottom, fr.bottom) - Math.max(r.top, fr.top);
+    if (vis > r.height * .3) return;
+    const c = d && d.cards[+w.dataset.i]; if (!c) return;
+    c.play = false;
+    w.outerHTML = `<button class="fc-vid fc-poster" data-act="feed-play" data-i="${w.dataset.i}" aria-label="${L("شغّل المقطع","Play the clip")}"><img src="https://i.ytimg.com/vi/${c.v}/hqdefault.jpg" alt="" loading="lazy"><span class="fc-play">▶</span></button>`;
+  });
+}
+document.addEventListener("scroll", e => { if (e.target && e.target.id === "feed"){ const f = e.target; clearTimeout(feedStopT); feedStopT = setTimeout(() => feedStopHidden(f), 120); } }, true);
 window.addEventListener("resize", setHeaderVar);
 setInterval(tick, 20000);
 let lastToday = todayKey();
