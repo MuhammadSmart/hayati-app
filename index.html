@@ -375,7 +375,7 @@ form.item.tx-edit{flex-wrap:wrap;background:var(--surface-2);border-radius:10px;
 "use strict";
 /* the same file runs as the Claude page and as the offline app (the app sets window.HAYATI_APP first) */
 const APP_MODE = !!window.HAYATI_APP;
-const APP_VERSION = "2026-12-03.10";
+const APP_VERSION = "2026-12-03.11";
 /* ---------- language: Arabic (right-to-left) or English; remembered on this device and in your saved settings ---------- */
 let LANG = "ar";
 try { const l = localStorage.getItem("hayati-lang"); if (l === "en" || l === "ar") LANG = l; } catch(e){}
@@ -1356,13 +1356,48 @@ function saveDhikr(){ try { localStorage.setItem(dhikrKey(), JSON.stringify(DHIK
 /* ---------- Adhkar audio: Hisn al-Muslim recitation, streamed from github.com/rn0x/Adhkar-json (needs internet) ---------- */
 const ADHKAR_AUDIO_BASE = "https://raw.githubusercontent.com/rn0x/Adhkar-json/main/audio/";
 const ADHKAR_AUDIO = [["ar_7esn_AlMoslem_by_Doors_028",["75","76","77","78","79","80","81","82","83","84","85","86","87","88","89","90","91","92","93","94","95","96","97","98"]],["ar_7esn_AlMoslem_by_Doors_029",["99","100","101","102","103","104","105","106","107","108","109","110","111"]],["ar_7esn_AlMoslem_by_Doors_002",["1","2","3","4"]],["ar_7esn_AlMoslem_by_Doors_007",["10"]],["ar_7esn_AlMoslem_by_Doors_008",["11"]],["ar_7esn_AlMoslem_by_Doors_009",["12"]],["ar_7esn_AlMoslem_by_Doors_010",["13","14","15"]],["ar_7esn_AlMoslem_by_Doors_011",["16","17"]],["ar_7esn_AlMoslem_by_Doors_012",["18"]],["ar_7esn_AlMoslem_by_Doors_013",["19"]],["ar_7esn_AlMoslem_by_Doors_014",["20"]],["ar_7esn_AlMoslem_by_Doors_015",["21"]],["ar_7esn_AlMoslem_by_Doors_016",["22","23","24","25","26"]],["ar_7esn_AlMoslem_by_Doors_003",["5"]],["ar_7esn_AlMoslem_by_Doors_004",["6"]],["ar_7esn_AlMoslem_by_Doors_005",["7","8"]],["ar_7esn_AlMoslem_by_Doors_006",["9"]],["ar_7esn_AlMoslem_by_Doors_017",["27","28","29","30","31","32"]],["ar_7esn_AlMoslem_by_Doors_018",["33","34","35","36","37"]],["ar_7esn_AlMoslem_by_Doors_019",["38","39","40"]],["ar_7esn_AlMoslem_by_Doors_020",["41","42","43","44","45","46","47"]],["ar_7esn_AlMoslem_by_Doors_021",["48","49"]],["ar_7esn_AlMoslem_by_Doors_022",["50","51"]],["ar_7esn_AlMoslem_by_Doors_023",["52"]],["ar_7esn_AlMoslem_by_Doors_024",["53","54"]],["ar_7esn_AlMoslem_by_Doors_025",["55","56","57","58","59","60","61","62","63","64","65"]],["ar_7esn_AlMoslem_by_Doors_026",["66","67","68","69","70","71","72","73"]],["ar_7esn_AlMoslem_by_Doors_027",["74"]],["ar_7esn_AlMoslem_by_Doors_030",["112"]],["ar_7esn_AlMoslem_by_Doors_031",["113"]],["ar_7esn_AlMoslem_by_Doors_032",["114","115"]],["ar_7esn_AlMoslem_by_Doors_033",["116","117","118"]],["ar_7esn_AlMoslem_by_Doors_034",["119"]],["ar_7esn_AlMoslem_by_Doors_035",["120","121"]],["ar_7esn_AlMoslem_by_Doors_036",["122","123","124","125"]],["ar_7esn_AlMoslem_by_Doors_037",["126","127","128"]],["ar_7esn_AlMoslem_by_Doors_038",["129","130"]],["ar_7esn_AlMoslem_by_Doors_039",["131"]],["ar_7esn_AlMoslem_by_Doors_040",["132"]],["ar_7esn_AlMoslem_by_Doors_041",["133","134","135"]],["ar_7esn_AlMoslem_by_Doors_042",["136","137"]],["ar_7esn_AlMoslem_by_Doors_043",["138"]],["ar_7esn_AlMoslem_by_Doors_044",["139"]],["ar_7esn_AlMoslem_by_Doors_045",["140"]],["ar_7esn_AlMoslem_by_Doors_046",["141","142","143"]],["ar_7esn_AlMoslem_by_Doors_047",["144"]],["ar_7esn_AlMoslem_by_Doors_048",["145"]],["ar_7esn_AlMoslem_by_Doors_049",["146"]],["ar_7esn_AlMoslem_by_Doors_050",["147","148"]],["ar_7esn_AlMoslem_by_Doors_051",["149"]],["ar_7esn_AlMoslem_by_Doors_052",["150","151","152"]],["ar_7esn_AlMoslem_by_Doors_053",["ar_7esn_AlMoslem_by_Doors_053"]],["ar_7esn_AlMoslem_by_Doors_054",["154"]],["ar_7esn_AlMoslem_by_Doors_055",["155"]],["ar_7esn_AlMoslem_by_Doors_056",["156","157","158","159"]],["ar_7esn_AlMoslem_by_Doors_057",["160","161"]],["ar_7esn_AlMoslem_by_Doors_058",["162"]],["ar_7esn_AlMoslem_by_Doors_059",["163"]],["ar_7esn_AlMoslem_by_Doors_060",["164"]],["ar_7esn_AlMoslem_by_Doors_061",["165"]],["ar_7esn_AlMoslem_by_Doors_062",["166","167"]],["ar_7esn_AlMoslem_by_Doors_063",["168"]],["ar_7esn_AlMoslem_by_Doors_064",["169","170","171"]],["ar_7esn_AlMoslem_by_Doors_065",["172"]],["ar_7esn_AlMoslem_by_Doors_066",["173"]],["ar_7esn_AlMoslem_by_Doors_067",["174"]],["ar_7esn_AlMoslem_by_Doors_068",["175"]],["ar_7esn_AlMoslem_by_Doors_069",["176","177"]],["ar_7esn_AlMoslem_by_Doors_070",["178","179"]],["ar_7esn_AlMoslem_by_Doors_071",["180","181"]],["ar_7esn_AlMoslem_by_Doors_072",["182"]],["ar_7esn_AlMoslem_by_Doors_073",["183"]],["ar_7esn_AlMoslem_by_Doors_074",["184"]],["ar_7esn_AlMoslem_by_Doors_075",["185"]],["ar_7esn_AlMoslem_by_Doors_076",["186"]],["ar_7esn_AlMoslem_by_Doors_077",["187"]],["ar_7esn_AlMoslem_by_Doors_078",["188"]],["ar_7esn_AlMoslem_by_Doors_079",["189"]],["ar_7esn_AlMoslem_by_Doors_080",["190"]],["ar_7esn_AlMoslem_by_Doors_081",["191"]],["ar_7esn_AlMoslem_by_Doors_082",["192"]],["ar_7esn_AlMoslem_by_Doors_083",["193"]],["ar_7esn_AlMoslem_by_Doors_084",["194"]],["ar_7esn_AlMoslem_by_Doors_085",["195"]],["ar_7esn_AlMoslem_by_Doors_086",["196"]],["ar_7esn_AlMoslem_by_Doors_087",["197"]],["ar_7esn_AlMoslem_by_Doors_088",["198"]],["ar_7esn_AlMoslem_by_Doors_089",["199"]],["ar_7esn_AlMoslem_by_Doors_090",["200"]],["ar_7esn_AlMoslem_by_Doors_091",["201"]],["ar_7esn_AlMoslem_by_Doors_091",["202"]],["ar_7esn_AlMoslem_by_Doors_092",["203"]],["ar_7esn_AlMoslem_by_Doors_094",["204"]],["ar_7esn_AlMoslem_by_Doors_095",["205"]],["ar_7esn_AlMoslem_by_Doors_096",["206"]],["ar_7esn_AlMoslem_by_Doors_097",["207"]],["ar_7esn_AlMoslem_by_Doors_098",["208"]],["ar_7esn_AlMoslem_by_Doors_099",["209"]],["ar_7esn_AlMoslem_by_Doors_100",["210"]],["ar_7esn_AlMoslem_by_Doors_101",["211"]],["ar_7esn_AlMoslem_by_Doors_102",["212","213"]],["ar_7esn_AlMoslem_by_Doors_103",["214"]],["ar_7esn_AlMoslem_by_Doors_104",["215"]],["ar_7esn_AlMoslem_by_Doors_105",["216"]],["ar_7esn_AlMoslem_by_Doors_106",["217"]],["ar_7esn_AlMoslem_by_Doors_107",["218"]],["ar_7esn_AlMoslem_by_Doors_108",["219","220","221","222","223"]],["ar_7esn_AlMoslem_by_Doors_109",["224","225","226"]],["ar_7esn_AlMoslem_by_Doors_110",["227"]],["ar_7esn_AlMoslem_by_Doors_111",["228"]],["ar_7esn_AlMoslem_by_Doors_112",["229"]],["ar_7esn_AlMoslem_by_Doors_113",["230"]],["ar_7esn_AlMoslem_by_Doors_114",["231"]],["ar_7esn_AlMoslem_by_Doors_115",["232"]],["ar_7esn_AlMoslem_by_Doors_116",["233"]],["ar_7esn_AlMoslem_by_Doors_117",["234"]],["ar_7esn_AlMoslem_by_Doors_118",["235"]],["ar_7esn_AlMoslem_by_Doors_119",["236"]],["ar_7esn_AlMoslem_by_Doors_120",["237"]],["ar_7esn_AlMoslem_by_Doors_121",["238"]],["ar_7esn_AlMoslem_by_Doors_122",["239"]],["ar_7esn_AlMoslem_by_Doors_123",["240","241"]],["ar_7esn_AlMoslem_by_Doors_124",["242"]],["ar_7esn_AlMoslem_by_Doors_125",["243"]],["ar_7esn_AlMoslem_by_Doors_126",["244"]],["ar_7esn_AlMoslem_by_Doors_127",["245"]],["ar_7esn_AlMoslem_by_Doors_128",["246"]],["ar_7esn_AlMoslem_by_Doors_129",["247"]],["ar_7esn_AlMoslem_by_Doors_130",["248","249","250","251","252","253"]],["ar_7esn_AlMoslem_by_Doors_131",["254","255","256","257","258","259","260","261","262","263","264","265"]],["ar_7esn_AlMoslem_by_Doors_132",["266"]],["ar_7esn_AlMoslem_by_Doors_133",["267"]]];
-const AUD = {el:null, key:null, playing:false, err:false};
-function adhkarPlay(ci, j){
+const AUD = {el:null, key:null, playing:false, err:false, url:null};
+/* Offline copies: audio files are saved in the browser's Cache Storage on this device the first time you press "save for offline". */
+const AUD_CACHE = "hayati-adhkar-audio";
+const OFFL = {have:new Set(), busy:null, done:0, total:0, fail:false, ready:false};
+const audFile = id => id + ".mp3", audUrl = id => ADHKAR_AUDIO_BASE + id + ".mp3";
+const audIds = ci => { const e = ADHKAR_AUDIO[ci]; return e ? [...new Set([e[0], ...e[1]])] : []; };
+async function offlineInit(){
+  try { if (!window.caches) return; const c = await caches.open(AUD_CACHE), ks = await c.keys();
+    ks.forEach(r => OFFL.have.add(r.url.split("/").pop().replace(/\.mp3$/, ""))); OFFL.ready = true; scheduleRender(); } catch(_){}
+}
+const offlineHas = ci => audIds(ci).every(id => OFFL.have.has(id));
+async function offlineSave(cis){
+  if (OFFL.busy || !window.caches) { if (!window.caches) { OFFL.fail = true; scheduleRender(); } return; }
+  const ids = [...new Set(cis.flatMap(audIds))].filter(id => !OFFL.have.has(id));
+  OFFL.busy = true; OFFL.fail = false; OFFL.done = 0; OFFL.total = ids.length; scheduleRender();
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{}); } catch(_){}
+  try {
+    const c = await caches.open(AUD_CACHE);
+    let next = 0;
+    const worker = async () => { while (next < ids.length){ const id = ids[next++];
+      const r = await fetch(audUrl(id)); if (!r.ok) throw new Error("http " + r.status);
+      await c.put(audUrl(id), r); OFFL.have.add(id); OFFL.done++; scheduleRender(); } };
+    await Promise.all([worker(), worker(), worker()]);
+  } catch(_){ OFFL.fail = true; }
+  OFFL.busy = false; scheduleRender();
+}
+async function offlineRemove(ci){
+  try { const c = await caches.open(AUD_CACHE); for (const id of audIds(ci)){ await c.delete(audUrl(id)); OFFL.have.delete(id); } } catch(_){}
+  scheduleRender();
+}
+async function audSrc(id){
+  try { if (window.caches && OFFL.have.has(id)){ const c = await caches.open(AUD_CACHE), r = await c.match(audUrl(id)); if (r){ const b = await r.blob(); return URL.createObjectURL(b); } } } catch(_){}
+  return audUrl(id);
+}
+async function adhkarPlay(ci, j){
   const e = ADHKAR_AUDIO[ci]; if (!e) return;
   const key = ci + ":" + (j == null ? "all" : j);
   if (AUD.el && AUD.key === key){ if (AUD.el.paused) AUD.el.play().catch(()=>{}); else AUD.el.pause(); return; }
-  if (AUD.el){ AUD.el.pause(); AUD.el.src = ""; }
-  const a = new Audio(ADHKAR_AUDIO_BASE + (j == null ? e[0] : e[1][j]) + ".mp3");
+  if (AUD.el){ AUD.el.pause(); AUD.el.src = ""; if (AUD.url){ URL.revokeObjectURL(AUD.url); AUD.url = null; } }
+  const src = await audSrc(j == null ? e[0] : e[1][j]);
+  if (src.startsWith("blob:")) AUD.url = src;
+  const a = new Audio(src);
   a.preload = "auto"; AUD.el = a; AUD.key = key; AUD.err = false; AUD.playing = false;
   a.addEventListener("play", () => { AUD.playing = true; scheduleRender(); });
   a.addEventListener("pause", () => { AUD.playing = false; scheduleRender(); });
@@ -1372,7 +1407,23 @@ function adhkarPlay(ci, j){
   a.play().catch(() => { AUD.err = true; scheduleRender(); });
   scheduleRender();
 }
+offlineInit();
 const audOn = (ci, j) => AUD.key === ci + ":" + (j == null ? "all" : j) && AUD.playing;
+function offBtn(ci){
+  if (OFFL.busy) return `<span class="chip">${L(`جاري التحميل ${OFFL.done}/${OFFL.total}`,`Saving ${OFFL.done}/${OFFL.total}`)}</span>`;
+  if (offlineHas(ci)) return `<button class="btn sm ghost" data-act="off-remove" data-ci="${ci}">${L("✓ محفوظ للأوفلاين (إزالة)","✓ Saved offline (remove)")}</button>`;
+  return `<button class="btn sm" data-act="off-save" data-ci="${ci}">${L("⬇ حمّل للأوفلاين","⬇ Save for offline")}</button>`;
+}
+function offlineCard(){
+  const quick = ADHKAR_QUICK.map(n=>DATA.adhkar.cats.findIndex(c=>c.c===n)).filter(i=>i>=0);
+  const allIdx = DATA.adhkar.cats.map((c,i)=>i), nHave = allIdx.filter(offlineHas).length;
+  const st = OFFL.busy ? `<span class="chip">${L(`جاري التحميل ${OFFL.done}/${OFFL.total}`,`Saving ${OFFL.done}/${OFFL.total}`)}</span>` :
+    `<button class="btn sm" data-act="off-save-quick">${L("⬇ حمّل الأكثر استخدامًا (حوالي 63 ميجا)","⬇ Save most used (about 63 MB)")}</button><button class="btn sm ghost" data-act="off-save-all">${L("⬇ حمّل كل الأبواب (حوالي 193 ميجا)","⬇ Save all chapters (about 193 MB)")}</button>`;
+  return `<section class="card c12"><h2>${L("الصوت بدون إنترنت","Audio offline")} <span class="right muted">${nHave}/${allIdx.length}</span></h2>
+    <p class="small muted" style="margin:0 0 10px">${L("حمّل التلاوة مرة واحدة وهتشتغل بعدها بدون نت. التحميل بيحتاج واي فاي، والملفات بتتحفظ على جهازك.","Save the recordings once and they play without internet. Use Wi-Fi to save; files stay on this device.")}</p>
+    <div class="row">${st}</div>
+    ${OFFL.fail?`<p class="small" style="color:var(--bad,#b3261e);margin:8px 0 0">${L("التحميل وقف. اتأكد من النت وحاول تاني، اللي اتحمّل قبل كدة متحفظ.","Saving stopped. Check your connection and try again. Files already saved are kept.")}</p>`:""}</section>`;
+}
 function viewAdhkar(){
   need("adhkar");
   const head = `<div class="daybar"><div><h1>${L("الأذكار والأدعية","Adhkar and duas")}</h1><div class="sub">${L("من كتاب حصن المسلم · اضغط على الذكر لتعدّه","From Hisn al-Muslim · tap a dhikr to count it")}</div></div></div>${deenNav()}`;
@@ -1389,6 +1440,7 @@ function viewAdhkar(){
         <span class="chip ${doneN===c.i.length?"good":""}">${L(`${doneN} من ${c.i.length}`, `${doneN} of ${c.i.length}`)}</span>
         <button class="btn sm ${isFav?"primary":""}" data-act="dua-fav" aria-pressed="${isFav}">${isFav?L("★ في المفضلة","★ Favorite"):L("☆ أضف للمفضلة","☆ Add to favorites")}</button>
         <button class="btn sm ${audOn(ci)?"primary":""}" data-act="dhikr-play" data-ci="${ci}" aria-pressed="${audOn(ci)}">${audOn(ci)?L("⏸ إيقاف","⏸ Pause"):L("▶ استمع للباب كله","▶ Listen to the whole chapter")}</button>
+        ${offBtn(ci)}
         <button class="btn sm ghost" data-act="dua-reset">${L("إعادة العدّ","Reset count")}</button></div>
       ${AUD.err?`<p class="small" style="color:var(--bad,#b3261e);margin:0 0 10px">${L("تعذّر تشغيل الصوت. تأكد من الاتصال بالإنترنت وحاول تاني.","Couldn't play the audio. Check your internet connection and try again.")}</p>`:""}
       <div class="stack">${c.i.map((it,j)=>{ const n = counts[ci+"-"+j]||0, done = n >= it.n;
@@ -1404,6 +1456,7 @@ function viewAdhkar(){
   const favIdx = fav.map(n=>cats.findIndex(c=>c.c===n)).filter(i=>i>=0);
   return head + `<div class="grid">
     ${tasbihCard(true, true)}${myDuasCard()}
+    ${offlineCard()}
     ${favIdx.length?`<section class="card c12"><h2>${L("المفضلة","Favorites")}</h2><div class="catlist">${favIdx.map(i=>catBtn(i)).join("")}</div></section>`:""}
     <section class="card c12"><h2>${L("الأكثر استخدامًا","Most used")}</h2><div class="catlist">${quick.map(i=>catBtn(i)).join("")}</div></section>
     <section class="card c12"><h2>${L("كل الأبواب","All chapters")} <span class="right muted">${shown.length}</span></h2>
@@ -2339,6 +2392,10 @@ const ACT = {
   "dua-back": () => { state.duaCat = null; render(); },
   "dua-fav": () => { const c = DATA.adhkar.cats[state.duaCat].c, fav = (S().favDuas||[]).slice(), i = fav.indexOf(c); if (i>=0) fav.splice(i,1); else fav.push(c); saveSettings({favDuas:fav}); },
   "dua-reset": () => { const counts = dhikrCounts(), pre = state.duaCat + "-"; Object.keys(counts).forEach(k=>{ if (k.startsWith(pre)) delete counts[k]; }); saveDhikr(); render(); },
+  "off-save": el => offlineSave([+el.dataset.ci]),
+  "off-remove": el => offlineRemove(+el.dataset.ci),
+  "off-save-quick": () => offlineSave(ADHKAR_QUICK.map(n=>DATA.adhkar.cats.findIndex(c=>c.c===n)).filter(i=>i>=0)),
+  "off-save-all": () => { if (confirm(L("التحميل حوالي 193 ميجا. تكمل؟","This downloads about 193 MB. Continue?"))) offlineSave(DATA.adhkar.cats.map((c,i)=>i)); },
   "dhikr-play": el => adhkarPlay(+el.dataset.ci, el.dataset.j == null ? null : +el.dataset.j),
   "listen-adhkar": el => { const i = DATA.adhkar ? DATA.adhkar.cats.findIndex(c => c.c === el.dataset.n) : -1; state.duaCatName = el.dataset.n; state.duaCat = null; location.hash = "#adhkar"; if (i >= 0) adhkarPlay(i, null); },
   "dhikr": el => { const counts = dhikrCounts(), k = el.dataset.k, max = +el.dataset.max || 1; counts[k] = (counts[k]||0) >= max ? 0 : (counts[k]||0) + 1; saveDhikr(); render(); },
