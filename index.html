@@ -321,6 +321,25 @@ footer.foot{padding-block:10px 30px;color:var(--ink-3);font-size:13px;display:fl
 .nt-card h2 .right{color:var(--mosque)}
 .qk-w.h{color:transparent;background:var(--surface-2);border-radius:6px}
 .qk-pick{justify-content:center}
+/* date picker, quick expense, transaction edit, week rows */
+.dpick{position:relative;display:inline-flex;align-items:center;gap:6px;cursor:pointer;border-radius:8px}
+.dpick-ic{display:inline-grid;place-items:center;color:var(--ink-3)}
+.dpick-in{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0;margin:0;min-width:0}
+.dpick:focus-within{outline:2px solid var(--accent);outline-offset:4px}
+.mob-only{display:none}
+.qdate{white-space:nowrap}
+.tx-filter{gap:8px;margin:6px 0 4px}
+.tx-filter select,.tx-filter input{min-width:0}
+form.item.tx-edit{flex-wrap:wrap;background:var(--surface-2);border-radius:10px;padding:10px;border-top:0;margin:4px 0}
+.wkdays{display:grid}
+.wkday{display:flex;align-items:center;gap:10px;width:100%;padding:10px 2px;border:0;border-top:1px solid var(--line);background:none;font:inherit;color:inherit;text-align:start;cursor:pointer}
+.wkday:hover{background:var(--surface-2)}
+.wkday .d{flex:0 0 auto;min-width:96px;white-space:nowrap;font-weight:600;font-size:14px}
+.wkday .s{flex:1;font-size:13.5px;color:var(--ink-2);min-width:0}
+.wkday .go{color:var(--ink-3)}
+.wkday.fut{cursor:default;opacity:.6}
+.wkday.fut:hover{background:none}
+@media (max-width:760px){.mob-only{display:block}}
 @media (max-width:1000px) and (min-width:761px){nav.tabs a{padding:6px 7px;font-size:14px}}
 @media (max-width:760px){
   /* phones: the tabs sit in the sticky header, as a second row under the name */
@@ -356,7 +375,7 @@ footer.foot{padding-block:10px 30px;color:var(--ink-3);font-size:13px;display:fl
 "use strict";
 /* the same file runs as the Claude page and as the offline app (the app sets window.HAYATI_APP first) */
 const APP_MODE = !!window.HAYATI_APP;
-const APP_VERSION = "2026-12-03.7";
+const APP_VERSION = "2026-12-03.8";
 /* ---------- language: Arabic (right-to-left) or English; remembered on this device and in your saved settings ---------- */
 let LANG = "ar";
 try { const l = localStorage.getItem("hayati-lang"); if (l === "en" || l === "ar") LANG = l; } catch(e){}
@@ -520,20 +539,22 @@ function put(path, data){
 }
 async function flush(){
   if (flushing){ clearTimeout(flushTimer); flushTimer = setTimeout(flush, 300); return; }
-  flushing = true;
+  flushing = true; let ok = true;
   const items = [...pending]; pending.clear();
   if (db){
     for (const [path,data] of items){
       try { data ? await db.doc(path).set(data) : await db.doc(path).delete(); }
       catch(e){
         if (e && e.code === "unavailable"){ try { await new Promise(r=>setTimeout(r,800+Math.random()*800)); data ? await db.doc(path).set(data) : await db.doc(path).delete(); continue; } catch(e2){} }
-        toast(e && e.code === "quota_exceeded" ? L("المساحة ممتلئة. احذف بعض البيانات القديمة.","Storage is full. Delete some old entries.") : L("لم يتم حفظ التغيير. تأكد من الاتصال بالإنترنت.","Couldn't save that change. Check your connection."));
+        ok = false; toast(e && e.code === "quota_exceeded" ? L("المساحة ممتلئة. احذف بعض البيانات القديمة.","Storage is full. Delete some old entries.") : L("لم يتم حفظ التغيير. تأكد من الاتصال بالإنترنت.","Couldn't save that change. Check your connection."));
       }
     }
-  } else saveLocal();
+  } else if (!saveLocal()){ ok = false; toast(L("ما اتحفظش التغيير على الجهاز ده. ممكن المساحة تكون مليانة.","The change wasn't saved on this device. Storage may be full.")); }
   flushing = false;
+  return ok;
 }
-function saveLocal(){ try { const o = {settings:state.settings}; COLS.forEach(c => { o[c] = state[c]; }); localStorage.setItem(LS_KEY, JSON.stringify(o)); } catch(e){} }
+async function saveNow(){ clearTimeout(flushTimer); while (flushing) await new Promise(r => setTimeout(r, 50)); return flush(); }
+function saveLocal(){ try { const o = {settings:state.settings}; COLS.forEach(c => { o[c] = state[c]; }); localStorage.setItem(LS_KEY, JSON.stringify(o)); return true; } catch(e){ return false; } }
 function startLocal(){
   state.mode = "local";
   try { const raw = JSON.parse(localStorage.getItem(LS_KEY)||"null"); if (raw){ for (const c of COLS) state[c] = raw[c]||{}; state.settings = raw.settings||{}; } } catch(e){}
@@ -642,7 +663,7 @@ const disabledAttr = on => on ? `disabled style="opacity:.4"` : "";
 function dayBar(title){
   const k = state.day, isToday = k === todayKey();
   return `<div class="daybar">
-    <div><h1>${esc(title || fmtDay(k,{weekday:"long",day:"numeric",month:"long"}))}</h1>
+    <div><h1 class="dpick"><span>${esc(title || fmtDay(k,{weekday:"long",day:"numeric",month:"long"}))}</span><span class="dpick-ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><input type="date" class="dpick-in" id="day-pick" data-change="pick-day" value="${k}" max="${todayKey()}" aria-label="${L("اختر التاريخ","Choose date")}" title="${L("اختر التاريخ","Choose date")}"></h1>
       <div class="row"><span class="hijri">${esc(hijriText(k))}</span><span class="sub">${isToday?L("اليوم · الجيزة","Today · Giza"):esc(fmtDay(k,{weekday:"short",day:"numeric",month:"short",year:"numeric"}))}</span></div></div>
     <div class="nav"><button class="iconbtn" data-act="day" data-d="-1" aria-label="${L("اليوم السابق","Previous day")}">${prevArrow()}</button>
       ${isToday?"":`<button class="iconbtn" data-act="day-today">${L("اليوم","Today")}</button>`}
@@ -803,21 +824,22 @@ function delTx(m, id){ const doc = clone(state.money[m]); if (!doc) return; doc.
 const budgetTotal = b => Object.values(b).reduce((a,v)=>a+(+v||0),0);
 
 function moneyCard(){
-  const k = todayKey(), m = monthKey(k), st = monthStats(m), b = S().budgets, bt = budgetTotal(b);
+  const k = state.day, isT = k === todayKey(), m = monthKey(k), isCurM = m === monthKey(todayKey()), st = monthStats(m), b = S().budgets, bt = budgetTotal(b);
+  const dShort = fmtDay(k, {day:"numeric", month:"short"});
   const today = st.tx.filter(t=>t.t!=="inc" && t.date===k).reduce((a,t)=>a+t.amt,0);
   const lvl = bt ? (st.exp>bt?"bad":st.exp>bt*0.85?"warn":"good") : "";
   return `<section class="card c4 md6"><h2>${L("الفلوس","Money")} <span class="right muted">${esc(monthName(m))}</span></h2>
-    <div class="metrics"><div class="metric"><span class="l">${L("صرفت اليوم","Spent today")}</span><span class="num" style="font-size:18px;font-weight:700">${fmtMoney(today)}</span></div>
-      <div class="metric"><span class="l">${L("صرفت هذا الشهر","Spent this month")}</span><span class="num" style="font-size:18px;font-weight:700">${fmtMoney(st.exp)}</span>${bt?`<span class="small muted">${L("من ميزانية","of")} ${fmtMoney(bt)}${L(""," budget")}</span>`:""}</div></div>
+    <div class="metrics"><div class="metric"><span class="l">${isT ? L("صرفت اليوم","Spent today") : L(`صرفت يوم ${dShort}`, `Spent on ${dShort}`)}</span><span class="num" style="font-size:18px;font-weight:700">${fmtMoney(today)}</span></div>
+      <div class="metric"><span class="l">${isCurM ? L("صرفت هذا الشهر","Spent this month") : L(`صرفت في ${monthName(m)}`, `Spent in ${monthName(m)}`)}</span><span class="num" style="font-size:18px;font-weight:700">${fmtMoney(st.exp)}</span>${bt?`<span class="small muted">${L("من ميزانية","of")} ${fmtMoney(bt)}${L(""," budget")}</span>`:""}</div></div>
     ${bt?`<div class="bar" style="margin-top:10px"><i style="width:${Math.min(100,pct(st.exp,bt))}%;background:var(--${lvl})"></i></div>`:""}
-    <form class="inline" data-form="tx-quick" style="margin-top:12px"><input type="number" id="quick-amt" name="amt" min="0.01" step="0.01" placeholder="150" aria-label="${L("المبلغ بالجنيه","Amount in EGP")}" required style="width:100px">
+    <form class="inline" data-form="tx-quick" data-date="${k}" style="margin-top:12px"><input type="number" id="quick-amt" name="amt" min="0.01" step="0.01" placeholder="150" aria-label="${L(`المبلغ بالجنيه ليوم ${dShort}`, `Amount in EGP for ${dShort}`)}" required style="width:100px"><span class="chip ${isT ? "" : "warn"} qdate">${L(`ليوم ${dShort}`, `for ${dShort}`)}</span>
       <select id="quick-cat" name="cat" aria-label="${L("الفئة","Category")}">${EXP_CATS.map(c=>`<option value="${c}">${catLabel(c)}</option>`).join("")}</select><button class="btn">${L("إضافة مصروف","Add expense")}</button></form></section>`;
 }
 
 function weekFocus(){ const prev = state.reviews[addDays(weekStart(todayKey()),-7)]; return prev && prev.focus ? prev.focus : ""; }
 function viewToday(){
   const f = weekFocus(), live = state.day === todayKey(), night = live && isNight(), morning = live && !night && isMorning();
-  return dayBar() + (f ? `<div class="focus">${L("هدف هذا الأسبوع","This week's focus")}: <b>${esc(f)}</b></div>` : "") +
+  return dayBar() + `<div class="mob-only" style="margin:-8px 0 12px"><button class="btn sm" data-act="quick-exp-go">+ ${L("إضافة مصروف","Add expense")}</button></div>` + (f ? `<div class="focus">${L("هدف هذا الأسبوع","This week's focus")}: <b>${esc(f)}</b></div>` : "") +
     `<div class="grid">${night ? nightCard() + reflectCard() : morning ? morningCard() : ""}${pauseCard()}${prayerCard()}${scoreCard()}${deenCard()}${quranCard()}${gymCard()}${workCard()}${peopleCard()}${moneyCard()}${coursesCard()}${(()=>{ const up = upcomingCard(); return up + tasbihCard(!up, false); })()}${night ? "" : reflectCard()}${bodyCard()}</div>`;
 }
 
@@ -1067,13 +1089,27 @@ function viewMoney(){
       ${ms.map((x,i)=>{ const hi = x.inc/mx*86, he = x.exp/mx*86; return `<rect x="${i*20+3}" y="${90-hi}" width="6.5" height="${hi}" rx="1.5" fill="var(--good)"/><rect x="${i*20+10.5}" y="${90-he}" width="6.5" height="${he}" rx="1.5" fill="var(--gold)"/>`; }).join("")}</svg>
     <div class="axis">${months.map(x=>`<span>${new Date(x+"-15T12:00:00Z").toLocaleDateString(loc(),{month:LANG==="en"?"short":"long",timeZone:"UTC"})}</span>`).join("")}</div></div>
     <div class="legend" style="margin-top:6px"><span><i style="background:var(--good)"></i>${L("الدخل","Income")}</span><span><i style="background:var(--gold)"></i>${L("المصروف","Spent")}</span></div>`;
-  const sorted = st.tx.slice().sort((a,b2)=>b2.date.localeCompare(a.date) || (b2.created||0)-(a.created||0));
+  const F = state.txF || (state.txF = {date:"", cat:""}); if (F.date && monthKey(F.date) !== m) F.date = "";
+  const fOn = !!(F.date || F.cat), fCats = [...new Set(st.tx.map(t => t.cat).concat(F.cat ? [F.cat] : []))];
+  const sorted = st.tx.filter(t => (!F.date || t.date === F.date) && (!F.cat || t.cat === F.cat)).sort((a,b2)=>b2.date.localeCompare(a.date) || (b2.created||0)-(a.created||0));
+  const filterBar = st.tx.length ? `<div class="row tx-filter"><input type="date" id="tf-date" data-change="tx-fdate" value="${F.date}" max="${k}" aria-label="${L("فلتر بالتاريخ","Filter by date")}" title="${L("فلتر بالتاريخ","Filter by date")}">
+      <select id="tf-cat" data-change="tx-fcat" aria-label="${L("فلتر بالفئة","Filter by category")}"><option value="">${L("كل الفئات","All categories")}</option>${fCats.map(c => `<option value="${esc(c)}" ${c === F.cat ? "selected" : ""}>${esc(catLabel(c))}</option>`).join("")}</select>
+      ${fOn ? `<button class="btn sm ghost" data-act="tx-fclear">${L("مسح الفلتر ×","Clear filters ×")}</button><span class="small muted">${L(`${sorted.length} من ${st.tx.length}`, `${sorted.length} of ${st.tx.length}`)}</span>` : ""}</div>` : "";
   let lastD = "", txRows = "";
   for (const t of sorted){
     if (t.date !== lastD){ lastD = t.date; txRows += `<div class="dayhead">${esc(fmtDay(t.date,{weekday:"long",day:"numeric",month:"short"}))}</div>`; }
     const armed = state.armed === "tx/"+t.id;
+    if (state.txEdit === t.id){ const cl = t.t === "inc" ? INC_CATS : EXP_CATS, opts = cl.includes(t.cat) ? cl : [t.cat].concat(cl);
+      txRows += `<form class="item tx-edit" data-form="tx-edit" data-id="${t.id}" data-m="${m}">
+        <input type="number" id="te-amt" name="amt" min="0.01" step="0.01" value="${t.amt}" required aria-label="${L("المبلغ بالجنيه","Amount in EGP")}" style="width:110px">
+        <select id="te-cat" name="cat" aria-label="${L("الفئة","Category")}">${opts.map(c => `<option value="${esc(c)}" ${c === t.cat ? "selected" : ""}>${esc(catLabel(c))}</option>`).join("")}</select>
+        <input type="date" id="te-date" name="date" value="${t.date}" max="${k}" required aria-label="${L("التاريخ","Date")}">
+        <input type="text" id="te-note" name="note" value="${esc(t.note || "")}" maxlength="200" placeholder="${L("ملاحظة","Note")}" aria-label="${L("ملاحظة","Note")}" style="flex:1 1 180px">
+        <div class="row" style="gap:6px"><button class="btn sm primary">${L("حفظ","Save")}</button><button type="button" class="btn sm ghost" data-act="tx-cancel">${L("إلغاء","Cancel")}</button></div></form>`;
+      continue; }
     txRows += `<div class="item"><span class="chip ${t.t==="inc"?"good":""}">${esc(catLabel(t.cat))}</span><div class="t small">${esc(t.note||"")}</div>
       <span class="amt ${t.t==="inc"?"in":"out"}">${t.t==="inc"?"+":"−"}${fmtMoney(t.amt)}</span>
+      <button class="btn sm ghost" data-act="tx-edit-open" data-id="${t.id}">${L("تعديل","Edit")}</button>
       <button class="btn sm ${armed?"danger":"ghost"}" data-act="tx-del" data-id="${t.id}" data-m="${m}" aria-label="${L("حذف","Delete")}">${armed?L("حذف؟","Delete?"):"×"}</button></div>`;
   }
   const cats2 = state.txType==="inc" ? INC_CATS : EXP_CATS;
@@ -1101,7 +1137,8 @@ function viewMoney(){
         <div class="row"><input type="text" id="tx-note" name="note" placeholder="${state.txType==="inc"?L("فلوس فيديو الكيكة","Payment for the cake video"):L("خضار من السوق","Vegetables from the market")}" aria-label="${L("ملاحظة","Note")}" style="flex:1 1 200px"><input type="date" id="tx-date" name="date" value="${defDate}" aria-label="${L("التاريخ","Date")}"><button class="btn primary">${state.txType==="inc"?L("إضافة دخل","Add income"):L("إضافة مصروف","Add expense")}</button></div>
       </form>
       <h3 style="margin-top:16px">${esc(monthName(m))}</h3>
-      <div class="list">${txRows || `<div class="empty">${L("لا شيء مسجل هذا الشهر. أضف ما تصرفه وما تكسبه بالأعلى.","Nothing logged this month. Add what you spend and earn above.")}</div>`}</div></section>
+      ${filterBar}
+      <div class="list">${txRows || (fOn ? `<div class="empty">${L("مفيش حاجة بالفلتر ده.","Nothing matches these filters.")} <button class="btn sm ghost" data-act="tx-fclear">${L("مسح الفلتر","Clear filters")}</button></div>` : "") || `<div class="empty">${L("لا شيء مسجل هذا الشهر. أضف ما تصرفه وما تكسبه بالأعلى.","Nothing logged this month. Add what you spend and earn above.")}</div>`}</div></section>
     <div class="c5 stack" style="align-content:start">
       <section class="card"><h2>${L("الفلوس راحت فين","Where it went")}</h2><div class="stack">${catRows || `<div class="empty">${L("المصروف حسب الفئة يظهر هنا.","Spending by category shows here.")}</div>`}</div>
         <details id="bud-details" style="margin-top:12px" ${state.budgetsOpen?"open":""}><summary>${L("تحديد ميزانية شهرية","Set monthly budgets")}</summary><div class="budgets">${EXP_CATS.map((c,i)=>`<label for="bud-${i}">${catLabel(c)}<input id="bud-${i}" type="number" min="0" step="50" data-change="budget" data-cat="${esc(c)}" value="${b[c]||""}" placeholder="0"></label>`).join("")}</div></details></section>
@@ -1132,22 +1169,44 @@ function weekSummary(ws){
   return {lessons, n:keys.length, logged, good, five, raw, witr, fasts, read, newA, rev, workouts, tasks, wins, spent, earned, people,
     mood: moodN ? moodS/moodN : null, energy: enN ? enS/enN : null, best};
 }
+function daySummaryBits(k){
+  const d = state.days[k] || {}, p = d.prayers || {}, bits = [];
+  const np = PRAYERS.filter(x => p[x.k]).length; if (np) bits.push(L(`الصلاة ${np}/5`, `Prayers ${np}/5`));
+  const q = quranOf(k); if (q.read) bits.push(L(`قرآن ${q.read} ص`, `Quran ${q.read} p`)); if (q.newA) bits.push(L(`حفظ ${q.newA} آية`, `${q.newA} new ayahs`));
+  if ((d.workout?.ex || []).length) bits.push(L("جيم","Gym")); else if (d.rest) bits.push(L("يوم راحة","Rest day"));
+  if (d.fast) bits.push(L("صيام","Fast"));
+  const sp = monthTx(monthKey(k)).filter(t => t.date === k && t.t !== "inc").reduce((a, t) => a + t.amt, 0); if (sp) bits.push(L(`صرف ${fmtMoney(sp)}`, `Spent ${fmtMoney(sp)}`));
+  const r = d.reflect || {}; if (r.good || r.improve || r.grateful || r.mood || r.energy) bits.push(L("محاسبة ✓","Muhasabah ✓"));
+  const u = urgeOf(k); if (u.ok) bits.push(L(`قاوم ${u.ok}`, `Resisted ${u.ok}`));
+  if (!bits.length && Object.keys(d).some(x => x !== "date")) bits.push(L("تسجيلات تانية","Other entries"));
+  return bits;
+}
+function weekDayRows(ws){
+  const t = todayKey();
+  return `<div class="wkdays">${Array.from({length: 7}, (_, i) => addDays(ws, i)).map(k => {
+    const label = `<span class="d">${esc(fmtDay(k, {weekday:"short", day:"numeric", month:"short"}))}</span>`;
+    if (k > t) return `<div class="wkday fut">${label}<span class="s">${L("لسه","Upcoming")}</span></div>`;
+    const bits = daySummaryBits(k);
+    return `<button class="wkday" data-act="open-day" data-k="${k}" aria-label="${L("افتح يوم","Open")} ${esc(fmtDay(k, {weekday:"long", day:"numeric", month:"long"}))}">${label}<span class="s">${bits.length ? esc(bits.join(" · ")) : `<span class="muted">${L("مفيش تسجيلات","Nothing logged")}</span>`}</span><span class="go" aria-hidden="true">›</span></button>`;
+  }).join("")}</div>`;
+}
 function viewReflect(){
   const t = todayKey(), cur = weekStart(t), ws = state.reviewWeek || cur, we = addDays(ws,6), sm = weekSummary(ws), rv = state.reviews[ws]||{}, s = S();
   const m = (l,v,sub) => `<div class="metric"><span class="l">${l}</span><span class="num" style="font-size:20px;font-weight:700">${v}</span>${sub?`<span class="small muted">${sub}</span>`:""}</div>`;
   const ta = (f, label, ph) => `<label class="stack" style="gap:4px" for="rv-${f}"><span class="lbl">${label}</span><textarea id="rv-${f}" data-change="review" data-f="${f}" placeholder="${ph}">${esc(rv[f]||"")}</textarea></label>`;
   const days30 = lastNDays(30), moods = days30.map(k=>((state.days[k]||{}).reflect||{}).mood||0), energy = days30.map(k=>((state.days[k]||{}).reflect||{}).energy||0);
-  const entries = Object.keys(state.days).filter(k=>{ const r = state.days[k].reflect||{}; return r.good||r.improve||r.grateful; }).sort().reverse().slice(0,30);
+  const range30 = `${esc(fmtDay(days30[0],{day:"numeric",month:"short"}))} – ${esc(fmtDay(days30[29],{day:"numeric",month:"short"}))}`, rangeW = `${esc(fmtDay(ws,{day:"numeric",month:"short"}))} – ${esc(fmtDay(we,{day:"numeric",month:"short"}))}`;
+  const entries = Array.from({length:7},(_,i)=>addDays(ws,i)).filter(k=>{ const r = (state.days[k]||{}).reflect||{}; return r.good||r.improve||r.grateful; }).reverse();
   const past = Object.entries(state.reviews).filter(([w])=>w!==ws).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,12);
   const avg = v => v==null ? "—" : `${v.toFixed(1)} <span class="muted" style="font-size:13px;font-weight:500">${moodL(Math.round(v)-1)}</span>`;
+  const none = txt => `<span class="muted" style="font-size:15px;font-weight:600">${txt}</span>`;
   return `<div class="daybar"><div><h1>${L("مراجعة الأسبوع","Weekly review")}</h1><div class="sub">${esc(fmtDay(ws,{day:"numeric",month:"short"}))} – ${esc(fmtDay(we,{day:"numeric",month:"short",year:"numeric"}))} · ${L("من السبت إلى الجمعة","Saturday to Friday")}</div></div>
     <div class="nav"><button class="iconbtn" data-act="rv-week" data-d="-7" aria-label="${L("الأسبوع السابق","Previous week")}">${prevArrow()}</button>${ws===cur?"":`<button class="iconbtn" data-act="rv-now">${L("هذا الأسبوع","This week")}</button>`}
       <button class="iconbtn" data-act="rv-week" data-d="7" aria-label="${L("الأسبوع التالي","Next week")}" ${disabledAttr(ws===cur)}>${nextArrow()}</button></div></div>
   <div class="grid">
-    ${goalsSection()}
-    <section class="card c7"><h2>${L("أسبوعك بالأرقام","Your week in numbers")} <span class="right muted">${L(`${sm.n} من 7 أيام حتى الآن`, `${sm.n} of 7 days so far`)}</span></h2>
+    <section class="card c12"><h2>${L("أسبوعك بالأرقام","Your week in numbers")} <span class="right muted">${ws===cur ? L(`${sm.n} من 7 أيام حتى الآن`, `${sm.n} of 7 days so far`) : rangeW}</span></h2>
       <div class="metrics">
-        ${m(L("الصلاة في وقتها","Prayers on time"), `${pct(sm.good,sm.logged)}%`, L(`أيام الخمس كاملة: ${sm.five}`, `${sm.five} days with all five`))}
+        ${sm.logged ? m(L("الصلاة في وقتها","Prayers on time"), `${pct(sm.good,sm.logged)}%`, L(`أيام الخمس كاملة: ${sm.five}`, `${sm.five} days with all five`)) : m(L("الصلاة","Prayers"), none(L("مفيش صلوات متسجلة","No prayers logged")))}
         ${m(L("السنن الرواتب","Regular sunnah"), `${pct(sm.raw, sm.n*5)}%`, L(`ليالي الوتر: ${sm.witr}`, `witr ${sm.witr} nights`))}
         ${m(L("الصيام","Fasts"), sm.fasts)}
         ${m(L("صفحات القرآن","Quran pages"), sm.read, L(`مراجعة ${sm.rev} · آيات جديدة ${sm.newA}`, `${sm.rev} revised · ${sm.newA} new ayahs`))}
@@ -1158,9 +1217,15 @@ function viewReflect(){
         ${m(L("دروس سمعتها","Lessons listened"), sm.lessons, L("من الدورات","from your courses"))}
         ${m(L("المزاج","Mood"), avg(sm.mood))}
         ${m(L("الطاقة","Energy"), avg(sm.energy))}
-        ${sm.best?m(L("أفضل يوم","Best day"), esc(fmtDay(sm.best.k,{weekday:"long"})), L(`التقييم ${sm.best.sc}`, `score ${sm.best.sc}`)):""}
+        ${sm.best && sm.best.sc > 0 ? m(L("أفضل يوم","Best day"), esc(fmtDay(sm.best.k,{weekday:"long"})), L(`التقييم ${sm.best.sc}`, `score ${sm.best.sc}`)) : ""}
       </div>
+      <h3 style="margin-top:16px">${L("أيام الأسبوع","Day by day")}</h3>
+      ${weekDayRows(ws)}
       ${sm.wins.length?`<h3 style="margin-top:14px">${L("إنجازات هذا الأسبوع","Wins this week")}</h3><div class="list">${sm.wins.map(w=>`<div class="item small"><div class="t">${esc(w.text)}</div></div>`).join("")}</div>`:""}</section>
+    ${goalsSection()}
+    <section class="card c7"><h2>${L("دفتر المحاسبة","Muhasabah journal")} <span class="right muted">${rangeW}</span></h2>
+      ${entries.length ? entries.map(k=>{ const r = state.days[k].reflect; return `<div class="entry"><div class="row small"><b>${esc(fmtDay(k,{weekday:"long",day:"numeric",month:"short"}))}</b>${r.mood?`<span class="chip accent">${L("المزاج","Mood")} ${r.mood}</span>`:""}${r.energy?`<span class="chip gold">${L("الطاقة","Energy")} ${r.energy}</span>`:""}</div>
+        ${r.good?`<p><span class="lbl">${L("أحسنت","Went well")} · </span>${esc(r.good)}</p>`:""}${r.improve?`<p><span class="lbl">${L("سأحسّن","Do better")} · </span>${esc(r.improve)}</p>`:""}${r.grateful?`<p><span class="lbl">${L("الحمد لله","Alhamdulillah")} · </span>${esc(r.grateful)}</p>`:""}</div>`; }).join("") : `<div class="empty">${L("مفيش محاسبة مكتوبة في الأسبوع ده. اكتب كل ليلة سطر أو اتنين في كارت المحاسبة في صفحة اليوم.","No muhasabah written this week. Each night, write a line or two in the Muhasabah card on Today.")}</div>`}</section>
     <section class="card c5"><h2>${L("المراجعة","Review")}</h2><div class="stack">
       <div class="row small"><span class="muted">${L("كيف كان أسبوعك؟","How was this week?")}</span><div class="seg">${MOODS_EN.map((x,i)=>`<button data-act="rv-rate" data-v="${i+1}" aria-pressed="${rv.rating===i+1}" title="${moodL(i)}" aria-label="${moodL(i)}">${i+1}</button>`).join("")}</div><span class="muted">${rv.rating?moodL(rv.rating-1):""}</span></div>
       ${ta("good", L("ما أحسنت فيه هذا الأسبوع","What went well this week"), L("صليت الفجر في وقته كل يوم","Prayed every Fajr on time"))}
@@ -1168,12 +1233,9 @@ function viewReflect(){
       ${ta("focus", L("هدفي الوحيد للأسبوع القادم","My one focus for next week"), L("النوم قبل 11 كل ليلة","Sleep by 11 every night"))}
       <p class="small muted" style="margin:0">${L("سيظهر هدفك أعلى صفحة اليوم طوال الأسبوع القادم.","Your focus shows at the top of Today all next week.")}</p></div></section>
     ${scrollWeekCard(ws)}
-    <section class="card c6"><h2>${L("المزاج، آخر 30 يومًا","Mood, last 30 days")}</h2>${barChart(moods,{h:70,color:"var(--accent)",labels:[fmtDay(days30[0],{day:"numeric",month:"short"}),L("1 سيئ جدًا · 5 ممتاز","1 very low · 5 great"),fmtDay(days30[29],{day:"numeric",month:"short"})]})}</section>
-    <section class="card c6"><h2>${L("الطاقة، آخر 30 يومًا","Energy, last 30 days")}</h2>${barChart(energy,{h:70,color:"var(--gold)",labels:[fmtDay(days30[0],{day:"numeric",month:"short"}),"",fmtDay(days30[29],{day:"numeric",month:"short"})]})}</section>
-    <section class="card c7"><h2>${L("دفتر المحاسبة","Muhasabah journal")} <span class="right muted">${L("اكتبها في صفحة اليوم","write it on Today")}</span></h2>
-      ${entries.length ? entries.map(k=>{ const r = state.days[k].reflect; return `<div class="entry"><div class="row small"><b>${esc(fmtDay(k,{weekday:"long",day:"numeric",month:"short"}))}</b>${r.mood?`<span class="chip accent">${L("المزاج","Mood")} ${r.mood}</span>`:""}${r.energy?`<span class="chip gold">${L("الطاقة","Energy")} ${r.energy}</span>`:""}</div>
-        ${r.good?`<p><span class="lbl">${L("أحسنت","Went well")} · </span>${esc(r.good)}</p>`:""}${r.improve?`<p><span class="lbl">${L("سأحسّن","Do better")} · </span>${esc(r.improve)}</p>`:""}${r.grateful?`<p><span class="lbl">${L("الحمد لله","Alhamdulillah")} · </span>${esc(r.grateful)}</p>`:""}</div>`; }).join("") : `<div class="empty">${L("اكتب كل ليلة سطرًا أو اثنين في بطاقة المحاسبة بصفحة اليوم، وستتجمع هنا.","Each night, write a line or two in the Muhasabah card on Today. Your entries collect here.")}</div>`}</section>
-    <section class="card c5"><h2>${L("مراجعات سابقة","Past reviews")}</h2><div class="list">
+    <section class="card c6"><h2>${L("المزاج، آخر 30 يومًا","Mood, last 30 days")} <span class="right muted">${range30}</span></h2>${barChart(moods,{h:70,color:"var(--accent)",labels:[fmtDay(days30[0],{day:"numeric",month:"short"}),L("1 سيئ جدًا · 5 ممتاز","1 very low · 5 great"),fmtDay(days30[29],{day:"numeric",month:"short"})]})}</section>
+    <section class="card c6"><h2>${L("الطاقة، آخر 30 يومًا","Energy, last 30 days")} <span class="right muted">${range30}</span></h2>${barChart(energy,{h:70,color:"var(--gold)",labels:[fmtDay(days30[0],{day:"numeric",month:"short"}),"",fmtDay(days30[29],{day:"numeric",month:"short"})]})}</section>
+    <section class="card c12"><h2>${L("مراجعات سابقة","Past reviews")}</h2><div class="list">
       ${past.length ? past.map(([w,r])=>`<div class="item"><div class="t"><b>${L(`أسبوع ${esc(fmtDay(w,{day:"numeric",month:"short"}))}`, `Week of ${esc(fmtDay(w,{day:"numeric",month:"short"}))}`)}</b>${r.rating?` <span class="chip">${moodL(r.rating-1)}</span>`:""}${r.focus?`<div class="small muted">${L("الهدف","Focus")}: ${esc(r.focus)}</div>`:""}</div><button class="btn sm ghost" data-act="rv-open" data-w="${w}">${L("فتح","Open")}</button></div>`).join("") : `<div class="empty">${L("مراجعات الجمعة ستتجمع هنا.","Your Friday reviews will collect here.")}</div>`}</div></section>
     ${badgesCard()}
   </div>`;
@@ -2159,6 +2221,11 @@ function quickDone(silent, stay){
 const goMushaf = (p, sel) => { state.mushafPage = clamp(p,1,604); state.selAya = sel || null; state.hitAya = sel || null; if (state.view !== "mushaf") location.hash = "#mushaf"; else { render(); } };
 const setHeaderVar = () => { const h = document.querySelector("header.top"); if (h) document.documentElement.style.setProperty("--hdr", h.offsetHeight + "px"); };
 const ACT = {
+  "quick-exp-go": () => { const i = document.getElementById("quick-amt"); if (!i) return; i.scrollIntoView({block:"center", behavior:"smooth"}); i.focus({preventScroll:true}); },
+  "open-day": el => { const k = el.dataset.k; if (!k || k > todayKey()) return; state.day = k; state.openPrayer = null; location.hash = "#today"; window.scrollTo(0,0); },
+  "tx-edit-open": el => { state.txEdit = el.dataset.id; state.armed = null; render(); },
+  "tx-cancel": () => { state.txEdit = null; render(); },
+  "tx-fclear": () => { state.txF = {date:"", cat:""}; render(); },
   "pz-tap": () => { const pz = state.pz; if (!pz) return; pz.count++; if (pz.count >= 100) pz.step = "choose"; render(); },
   "pz-mode": el => { const pz = state.pz; if (!pz) return; pz.mode = el.dataset.m; pz.t0 = Date.now(); render(); },
   "pz-next": () => { if (state.pz){ state.pz.step = "choose"; render(); } },
@@ -2303,6 +2370,9 @@ const ACT = {
     try { await downloads.save({filename:`hayati-backup-${todayKey()}.json`, data: JSON.stringify(Object.assign({exported:new Date().toISOString(), settings:state.settings}, Object.fromEntries(COLS.map(c => [c, state[c]]))), null, 1)}); } catch(e){ if (e && e.code !== "dismissed" && e.code !== "declined") toast(L("لم يتم حفظ النسخة الاحتياطية.","The backup wasn't saved.")); } },
 };
 const CHANGE = {
+  "pick-day": el => { const v = el.value; if (/^\d{4}-\d{2}-\d{2}$/.test(v) && v <= todayKey() && v !== state.day){ state.day = v; state.openPrayer = null; render(); } },
+  "tx-fdate": el => { const v = el.value, F = state.txF || (state.txF = {date:"", cat:""}); F.date = /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : ""; if (F.date) state.moneyMonth = monthKey(F.date); render(); },
+  "tx-fcat": el => { const F = state.txF || (state.txF = {date:"", cat:""}); F.cat = el.value; render(); },
   "day-field": el => { const f = el.dataset.f; if (f !== "niyya" && f !== "tomorrow") return; const k = el.dataset.k || todayKey(), day = getDay(k), v = el.value.trim().slice(0,200); if (v) day[f] = v; else delete day[f]; saveDay(k, day); },
   "top3": el => { const k = todayKey(), day = getDay(k), t = (day.top3 || []).concat([{}, {}, {}]).slice(0, 3), i = +el.dataset.i; t[i] = Object.assign({}, t[i], {t: el.value.trim().slice(0,150)}); day.top3 = t; saveDay(k, day); },
   "sleep-at": el => { if (/^\d{2}:\d{2}$/.test(el.value)) saveSettings({sleepAt: el.value}); },
@@ -2336,6 +2406,14 @@ const CHANGE = {
   "budget": el => { const b = S().budgets, v = parseFloat(el.value); if (isNaN(v) || v <= 0) delete b[el.dataset.cat]; else b[el.dataset.cat] = Math.round(v); saveSettings({budgets:b}); },
 };
 const FORMS = {
+  "tx-edit": f => { const id = f.dataset.id, om = f.dataset.m, doc = state.money[om], old = doc && (doc.tx || []).find(t => t.id === id);
+    if (!old){ state.txEdit = null; render(); return; }
+    const amt = parseFloat(f.amt.value); if (!(amt > 0)) return;
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(f.date.value) && f.date.value <= todayKey() ? f.date.value : old.date, nm = monthKey(date);
+    const nt = Object.assign({}, old, {amt: Math.round(amt*100)/100, cat: f.cat.value, date}), note = f.note.value.trim().slice(0,200); if (note) nt.note = note; else delete nt.note;
+    state.txEdit = null;
+    if (nm === om){ const d2 = clone(doc); d2.tx = d2.tx.map(t => t.id === id ? nt : t); put("money/" + om, d2); toast(L("اتعدّل ✓","Updated ✓")); }
+    else { delTx(om, id); addTx(nt); toast(L(`اتنقل لـ ${fmtDay(date, {day:"numeric", month:"long"})}`, `Moved to ${fmtDay(date, {day:"numeric", month:"short"})}`)); } },
   "why-add": f => { const t = f.t.value.trim().slice(0,200); if (!t) return; saveSettings({why: whyList().concat({id: "w" + Date.now().toString(36), t}).slice(-20)}); f.reset(); },
   "screen-add": f => { const h = parseInt(f.h.value, 10) || 0, m = parseInt(f.m.value, 10) || 0, mins = clamp(h * 60 + m, 0, 24 * 60); if (!h && !m) return;
     const t = todayKey(), k = f.day.value === "t" ? t : addDays(t, -1), day = getDay(k); day.screen = mins; saveDay(k, day);
@@ -2350,7 +2428,13 @@ const FORMS = {
     if (f.due.value) t.due = f.due.value; const est = parseFloat(f.est.value); if (!isNaN(est) && est>0) t.est = round1(est); put("tasks/"+uid(), t); f.reset(); },
   "win-add": f => { const text = f.text.value.trim(); if (!text) return; put("wins/"+uid(), {text:text.slice(0,300), tag:f.tag.value, date:f.date.value||todayKey(), created:Date.now()}); f.reset(); f.date.value = todayKey(); },
   "goal-add": f => { const title = f.title.value.trim(); if (!title) return; put("goals/"+uid(), {title:title.slice(0,200), who:f.who.value.trim().slice(0,80), circle:f.circle.value, cadence:f.cadence.value, checkins:[], created:Date.now()}); f.reset(); },
-  "tx-quick": f => { const amt = parseFloat(f.amt.value); if (!(amt > 0)) return; addTx({id:uid(), t:"exp", amt:Math.round(amt*100)/100, cat:f.cat.value, date:todayKey(), created:Date.now()}); f.amt.value = ""; },
+  "tx-quick": async f => { const amt = parseFloat(f.amt.value); if (!(amt > 0)) return;
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(f.dataset.date || "") && f.dataset.date <= todayKey() ? f.dataset.date : todayKey(), m = monthKey(date), before = clone(state.money[m]) || null, cat = f.cat.value;
+    addTx({id:uid(), t:"exp", amt:Math.round(amt*100)/100, cat, date, created:Date.now()});
+    const ok = await saveNow();
+    if (ok){ const i = document.getElementById("quick-amt"); if (i) i.value = ""; toast(L(`اتسجّل ليوم ${fmtDay(date, {day:"numeric", month:"long"})}`, `Saved for ${fmtDay(date, {day:"numeric", month:"short"})}`)); }
+    else { applyLocal("money/" + m, before); render(); const i = document.getElementById("quick-amt"), c = document.getElementById("quick-cat"); if (i) i.value = String(amt); if (c) c.value = cat;
+      toast(L("ما اتسجّلش المصروف. المبلغ لسه موجود، جرّب تاني.","The expense wasn't saved. The amount is still there, try again.")); } },
   "tx-add": f => { const amt = parseFloat(f.amt.value); if (!(amt > 0)) return; const date = f.date.value && f.date.value <= todayKey() ? f.date.value : todayKey();
     addTx({id:uid(), t:state.txType, amt:Math.round(amt*100)/100, cat:f.cat.value, note:f.note.value.trim().slice(0,120), date, created:Date.now()});
     if (monthKey(date) !== state.moneyMonth) state.moneyMonth = monthKey(date); f.amt.value = ""; f.note.value = ""; },
@@ -2399,6 +2483,7 @@ document.addEventListener("input", e => {
 document.addEventListener("submit", e => { const f = e.target.closest("form[data-form]"); if (!f) return; e.preventDefault(); FORMS[f.dataset.form]?.(f); });
 document.addEventListener("toggle", e => { if (e.target.id === "bud-details") state.budgetsOpen = e.target.open; }, true);
 window.addEventListener("hashchange", route);
+document.addEventListener("click", e => { const t = e.target; if (t && t.classList && t.classList.contains("dpick-in") && window.matchMedia("(pointer:fine)").matches){ try { t.showPicker(); } catch(_){} } });
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "feed") feedScrolled(e.target); }, true);
 window.addEventListener("resize", setHeaderVar);
 setInterval(tick, 20000);
