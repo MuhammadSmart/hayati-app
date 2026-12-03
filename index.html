@@ -375,7 +375,7 @@ form.item.tx-edit{flex-wrap:wrap;background:var(--surface-2);border-radius:10px;
 "use strict";
 /* the same file runs as the Claude page and as the offline app (the app sets window.HAYATI_APP first) */
 const APP_MODE = !!window.HAYATI_APP;
-const APP_VERSION = "2026-12-03.12";
+const APP_VERSION = "2026-12-03.13";
 /* ---------- language: Arabic (right-to-left) or English; remembered on this device and in your saved settings ---------- */
 let LANG = "ar";
 try { const l = localStorage.getItem("hayati-lang"); if (l === "en" || l === "ar") LANG = l; } catch(e){}
@@ -774,6 +774,135 @@ function workCard(){
     <form class="inline" data-form="task-quick" style="margin-top:10px"><input type="text" id="quick-task" name="title" placeholder="${L("ابعت الفاتورة للعميل","Send invoice to the client")}" aria-label="${L("مهمة جديدة","New task")}" required><button class="btn">${L("إضافة","Add")}</button></form></section>`;
 }
 
+/* ---------- Daily corner: general, not personal. Content is bundled in the page, so it works offline. One item per category per day, rotating. ---------- */
+const DAILY = {
+info: [
+ ["العسل لا يفسد بسهولة لقلة مائه وحموضته العالية، وقد عُثر في مقابر مصرية قديمة على أوانٍ من العسل عمرها آلاف السنين وما زال محفوظًا.","Honey resists spoiling because it has little water and is acidic. Pots of honey thousands of years old have been found preserved in ancient Egyptian tombs.","Smithsonian Magazine"],
+ ["للأخطبوط ثلاثة قلوب: قلبان يضخان الدم إلى الخياشيم وقلب يضخه إلى باقي الجسم.","An octopus has three hearts: two pump blood to the gills and one pumps it to the rest of the body.","Smithsonian Ocean"],
+ ["ضوء الشمس يحتاج نحو 8 دقائق و20 ثانية ليصل إلى الأرض.","Sunlight takes about 8 minutes and 20 seconds to reach Earth.","NASA"],
+ ["على كوكب الزهرة اليوم (دورة واحدة حول نفسه) أطول من سنته (دورة واحدة حول الشمس).","On Venus, one day (a full spin) is longer than its year (one orbit of the Sun).","NASA"],
+ ["جسم الإنسان البالغ فيه 206 عظمة.","An adult human body has 206 bones.","MedlinePlus (NIH)"],
+ ["ظل الهرم الأكبر بالجيزة أطول مبنى صنعه الإنسان نحو 3800 سنة.","The Great Pyramid of Giza was the tallest human-made structure for about 3,800 years.","Egypt Ministry of Tourism and Antiquities"],
+ ["ابن الهيثم (توفي نحو 1040م) ألّف «كتاب المناظر» وبيّن أن الرؤية تحدث حين يدخل الضوء إلى العين، وهو من أسس علم البصريات.","Ibn al-Haytham (died c. 1040) wrote the Book of Optics and showed that we see when light enters the eye. He is a founder of modern optics.","Encyclopaedia Britannica"],
+ ["كلمة «الجبر» (Algebra) جاءت من كتاب الخوارزمي «الجبر والمقابلة» نحو سنة 820م.","The word \"algebra\" comes from al-Khwarizmi's book al-Jabr, written around 820.","Encyclopaedia Britannica"],
+ ["جامعة القرويين في فاس أسستها فاطمة الفهرية سنة 859م، وتعدّها اليونسكو وموسوعة غينيس أقدم جامعة ما زالت تمنح الدرجات العلمية.","The University of al-Qarawiyyin in Fez was founded by Fatima al-Fihri in 859 and is recognised by Guinness World Records as the oldest continuously operating degree-granting university.","UNESCO / Guinness World Records"],
+ ["الماء يغطي نحو 71% من سطح الأرض.","Water covers about 71% of Earth's surface.","USGS"],
+ ["الحوت الأزرق أكبر حيوان عُرف على الأرض.","The blue whale is the largest animal known to have ever lived.","NOAA Fisheries"],
+ ["الموز من الناحية النباتية يُعدّ من التوت (Berries).","Botanically, a banana is a berry.","Royal Botanic Gardens, Kew"],
+ ["القارة القطبية الجنوبية أبرد وأجف قارات الأرض.","Antarctica is the coldest, driest continent on Earth.","NASA / NSIDC"],
+ ["أعلى قمة في العالم، إيفرست، ارتفاعها 8848.86 مترًا حسب القياس المشترك بين نيبال والصين الذي أُعلن سنة 2020.","Mount Everest is 8,848.86 metres high according to the joint Nepal and China measurement announced in 2020.","Reuters / BBC"],
+ ["اليوم على المريخ (سول) يساوي نحو 24 ساعة و39 دقيقة.","A day on Mars (a sol) lasts about 24 hours and 39 minutes.","NASA GISS"],
+ ["الصحراء الكبرى أكبر صحراء حارة في العالم، ومساحتها نحو 8.6 مليون كم² في شمال أفريقيا.","The Sahara is the largest hot desert on Earth, covering about 8.6 million km² in northern Africa.","Britannica Kids"],
+ ["قد تصل حرارة الصاعقة إلى نحو 30 ألف درجة مئوية، أي نحو خمسة أضعاف حرارة سطح الشمس.","Lightning can be as hot as about 30,000 °C, around five times hotter than the surface of the Sun.","NOAA"],
+ ["قلب الإنسان ينبض نحو 100 ألف مرة في اليوم.","The human heart beats about 100,000 times a day.","American Heart Association"],
+ ["بداية التقويم الهجري (1 هـ) توافق سنة 622م، سنة الهجرة النبوية.","Year 1 of the Hijri calendar corresponds to 622 CE, the year of the Hijra.","Encyclopaedia Britannica"],
+ ["الزهراوي (نحو 936 - 1013م) ألّف موسوعة «التصريف» الطبية، وفيها رسوم لأدوات الجراحة.","Al-Zahrawi (c. 936-1013) wrote the medical encyclopedia al-Tasrif, which includes drawings of surgical instruments.","Britannica / Edward Worth Library"],
+ ["الأزهر الشريف بدأ بناؤه في القاهرة سنة 970م تقريبًا وافتُتح للتدريس نحو 972م.","Al-Azhar in Cairo was founded around 970-972 CE.","Al-Azhar (azhar.eg)"],
+ ["القمر يبتعد عن الأرض نحو 3.8 سم كل سنة.","The Moon moves away from Earth by about 3.8 cm every year.","NASA (Lunar Laser Ranging)"],
+ ["الإنسان يحتاج عادة 7 ساعات نوم أو أكثر كل ليلة ليحافظ على صحته.","Adults need about 7 or more hours of sleep a night for good health.","CDC"],
+ ["أي شخصين يتشابهان في نحو 99.9% من الحمض النووي.","Any two people share about 99.9% of their DNA.","National Human Genome Research Institute (NIH)"],
+ ["ألّف الجزري «الجامع بين العلم والعمل النافع في صناعة الحيل» سنة 1206م ووصف فيه آلات ميكانيكية مبتكرة.","In 1206 al-Jazari wrote The Book of Knowledge of Ingenious Mechanical Devices, describing many inventive machines.","Science Museum Group"],
+ ["قناة السويس افتُتحت للملاحة سنة 1869م.","The Suez Canal opened to shipping in 1869.","Suez Canal Authority / Britannica"],
+ ["الشمس أقرب نجم إلى الأرض، وبعدها تأتي أقرب مجموعة نجوم هي ألفا قنطورس على بعد نحو 4.3 سنة ضوئية.","The Sun is the closest star to Earth. The next closest star system, Alpha Centauri, is about 4.3 light-years away.","NASA"],
+ ["البحر الميت يقع في أخفض نقطة على سطح اليابسة، وحوضه أخفض من مستوى سطح البحر بنحو 400 متر.","The Dead Sea lies at the lowest point of Earth's land surface, its basin about 400 metres below sea level.","Britannica Kids"],
+ ["القرآن الكريم فيه 114 سورة.","The Quran has 114 surahs.","القرآن الكريم / The Quran"],
+ ["الحمض النووي مرتب على شكل لولب مزدوج، اكتُشف تركيبه سنة 1953م.","DNA has a double-helix shape, whose structure was described in 1953.","National Human Genome Research Institute (NIH)"]
+],
+qa: [
+ ["ما أكبر كواكب المجموعة الشمسية؟","What is the largest planet in the Solar System?","المشتري","Jupiter","NASA"],
+ ["ما الرمز الكيميائي للذهب؟","What is the chemical symbol for gold?","Au","Au","IUPAC periodic table"],
+ ["كم عدد القارات؟","How many continents are there (in the common seven-continent model)?","سبع","Seven","National Geographic"],
+ ["ما عاصمة أستراليا؟","What is the capital of Australia?","كانبرا","Canberra","Encyclopaedia Britannica"],
+ ["من مؤلف كتاب «المقدمة»؟","Who wrote the Muqaddimah?","عبد الرحمن بن خلدون (سنة 1377م)","Ibn Khaldun (in 1377)","Encyclopaedia Britannica"],
+ ["أي غاز تمتصه النباتات في عملية البناء الضوئي؟","Which gas do plants take in for photosynthesis?","ثاني أكسيد الكربون","Carbon dioxide","NASA"],
+ ["ما أصغر عدد أولي؟","What is the smallest prime number?","2","2","Mathematics"],
+ ["أي فيتامين يصنعه الجلد بتأثير ضوء الشمس؟","Which vitamin does the skin make with sunlight?","فيتامين د","Vitamin D","NIH Office of Dietary Supplements"],
+ ["ما الجهاز الذي يقيس الزلازل؟","Which instrument measures earthquakes?","السيزموغراف (جهاز قياس الزلازل)","The seismograph","USGS"],
+ ["ما أصلب مادة طبيعية؟","What is the hardest natural material?","الألماس","Diamond","Encyclopaedia Britannica"],
+ ["ما أكبر محيطات العالم؟","What is the largest ocean?","المحيط الهادئ","The Pacific Ocean","NOAA"],
+ ["كم عدد سور القرآن الكريم؟","How many surahs are in the Quran?","114 سورة","114","القرآن الكريم"],
+ ["من أول الخلفاء الراشدين؟","Who was the first of the Rightly Guided Caliphs?","أبو بكر الصديق رضي الله عنه","Abu Bakr as-Siddiq","Encyclopaedia Britannica"],
+ ["إلى أي مدينة هاجر النبي ﷺ؟","To which city did the Prophet ﷺ migrate?","المدينة المنورة (يثرب)","Medina (then called Yathrib)","Encyclopaedia Britannica"],
+ ["ما أطول سور القرآن؟","What is the longest surah of the Quran?","سورة البقرة وآياتها 286","Al-Baqarah, with 286 verses","القرآن الكريم"],
+ ["ما أقصر سور القرآن؟","What is the shortest surah of the Quran?","سورة الكوثر وآياتها 3","Al-Kawthar, with 3 verses","القرآن الكريم"],
+ ["كم عدد أركان الإسلام؟","How many pillars does Islam have?","خمسة","Five","حديث ابن عمر، صحيح البخاري ومسلم / Bukhari and Muslim"],
+ ["في أي شهر هجري كانت غزوة بدر؟","In which Hijri month did the Battle of Badr take place?","رمضان من السنة الثانية للهجرة","Ramadan, year 2 AH","Encyclopaedia Britannica"],
+ ["أي مسجد بُني أولًا في الإسلام عند هجرة النبي ﷺ إلى المدينة؟","Which mosque was built first when the Prophet ﷺ reached Medina?","مسجد قباء","The Quba Mosque","Encyclopaedia Britannica"],
+ ["عند أي درجة حرارة يغلي الماء النقي عند مستوى سطح البحر؟","At what temperature does pure water boil at sea level?","100 درجة مئوية","100 °C","NIST"],
+ ["ما سرعة الضوء في الفراغ تقريبًا؟","What is the speed of light in a vacuum, roughly?","نحو 299,792 كم في الثانية","About 299,792 km per second","NIST"],
+ ["كم عظمة في جسم الإنسان البالغ؟","How many bones does an adult have?","206","206","MedlinePlus (NIH)"],
+ ["ما الكوكب الذي يسمى الكوكب الأحمر؟","Which planet is called the Red Planet?","المريخ","Mars","NASA"],
+ ["من ألّف «الجامع بين العلم والعمل النافع في صناعة الحيل»؟","Who wrote The Book of Knowledge of Ingenious Mechanical Devices?","الجزري","Al-Jazari","Encyclopaedia Britannica"],
+ ["في أي سنة افتُتحت قناة السويس؟","In which year did the Suez Canal open?","1869م","1869","Encyclopaedia Britannica"],
+ ["كم ساعة في الأسبوع؟","How many hours are in a week?","168 ساعة","168","Arithmetic: 24 x 7"],
+ ["ما أقرب نجم إلى الأرض؟","What is the closest star to Earth?","الشمس","The Sun","NASA"],
+ ["ما اسم النهر الذي يمر بالقاهرة؟","Which river flows through Cairo?","نهر النيل","The Nile","Encyclopaedia Britannica"],
+ ["ما ناتج جمع الزوايا الداخلية لأي مثلث؟","What do the interior angles of any triangle add up to?","180 درجة","180 degrees","Euclidean geometry"]
+],
+story: [
+ ["يوسف عليه السلام: الصبر والعفو","Prophet Yusuf: patience and forgiveness","ألقاه إخوته في البئر وبيع في مصر وسُجن ظلمًا، فصبر وأحسن. ثم صار عزيز مصر، ولما جاءه إخوته قال لهم: «لا تثريب عليكم اليوم يغفر الله لكم».","His brothers threw him into a well, he was sold in Egypt and jailed unjustly. He stayed patient and did good. He later became a minister of Egypt, and when his brothers came to him he said: \"No blame upon you today. May Allah forgive you.\"","سورة يوسف (آية 92) / Surah Yusuf (12:92)"],
+ ["إبراهيم عليه السلام والنار","Prophet Ibrahim and the fire","حطّم إبراهيم أصنام قومه، فألقوه في نار عظيمة. فقال الله: «يا نار كوني بردًا وسلامًا على إبراهيم»، فنجّاه الله. الدرس: من توكل على الله كفاه.","Ibrahim broke his people's idols and they threw him into a great fire. Allah said: \"O fire, be coolness and safety for Ibrahim.\" He was saved. Lesson: whoever relies on Allah, Allah is enough for him.","سورة الأنبياء (68-69) / Surah al-Anbiya (21:68-69)"],
+ ["موسى عليه السلام والمرأتان عند البئر","Prophet Musa and the two women at the well","وصل موسى إلى مدين متعبًا وجائعًا، فسقى لامرأتين غنمهما دون أن يطلب شيئًا، ثم جلس في الظل ودعا: «رب إني لما أنزلت إليّ من خير فقير». فجاءه الفرج بعمل وبيت.","Musa reached Madyan tired and hungry. He watered the flock of two women without asking for anything, then sat in the shade and prayed: \"My Lord, I am in need of whatever good You send me.\" Relief came with work and a home.","سورة القصص (23-28) / Surah al-Qasas (28:23-28)"],
+ ["أيوب عليه السلام والصبر على المرض","Prophet Ayyub and patience in illness","ابتلاه الله في جسده وماله وأهله سنوات، فلم يشتكِ لغير الله ودعا: «أني مسّني الضر وأنت أرحم الراحمين». فشفاه الله وعوّضه خيرًا.","Allah tested Ayyub in his health, wealth and family for years. He complained only to Allah: \"Harm has touched me and You are the Most Merciful of the merciful.\" Allah cured him and gave him back more.","سورة الأنبياء (83-84) وسورة ص (41-44) / Surah al-Anbiya (21:83-84), Surah Sad (38:41-44)"],
+ ["يونس عليه السلام في بطن الحوت","Prophet Yunus in the belly of the whale","غادر يونس قومه قبل أن يأذن الله له، فابتلعه الحوت. في ظلمات البحر والليل والحوت نادى: «لا إله إلا أنت سبحانك إني كنت من الظالمين». فنجّاه الله.","Yunus left his people before Allah allowed him to, and a whale swallowed him. In the darkness of the sea, the night and the whale he called: \"There is no god but You, glory to You, I was among the wrongdoers.\" Allah saved him.","سورة الأنبياء (87-88) / Surah al-Anbiya (21:87-88)"],
+ ["سليمان عليه السلام والنملة","Prophet Sulayman and the ant","مرّ سليمان بجنوده بوادي النمل، فحذّرت نملة قومها حتى لا يُحطَمن. فتبسّم سليمان ضاحكًا وشكر الله على نعمته. الدرس: القوة لا تمنع التواضع.","Sulayman passed with his army through a valley of ants. One ant warned the others so they would not be crushed. Sulayman smiled and thanked Allah for his blessings. Lesson: power does not cancel humility.","سورة النمل (17-19) / Surah an-Naml (27:17-19)"],
+ ["نوح عليه السلام والسفينة","Prophet Nuh and the ark","دعا نوح قومه مدة طويلة فلم يؤمن معه إلا قليل. وأمره الله أن يصنع السفينة، فصنعها رغم سخرية قومه، ونجا بها هو ومن آمن معه.","Nuh called his people for a very long time and few believed. Allah told him to build an ark, and he built it while his people mocked him. He and the believers were saved in it.","سورة هود (36-48) / Surah Hud (11:36-48)"],
+ ["أبو بكر الصديق في الغار","Abu Bakr in the cave","وهما في غار ثور أثناء الهجرة، وقف المشركون قرب الغار، فخاف أبو بكر على النبي ﷺ. فقال له النبي ﷺ: «لا تحزن إن الله معنا».","While they hid in the cave of Thawr during the Hijra, the Quraysh search party came close. Abu Bakr feared for the Prophet ﷺ, and the Prophet ﷺ told him: \"Do not grieve, Allah is with us.\"","سورة التوبة (40)، وصحيح البخاري / Surah at-Tawba (9:40), Sahih al-Bukhari"],
+ ["خديجة رضي الله عنها وأول الوحي","Khadija and the first revelation","رجع النبي ﷺ من غار حراء خائفًا بعد أول وحي، فطمأنته خديجة بقولها: «والله لا يخزيك الله أبدًا، إنك لتصل الرحم وتحمل الكَلّ وتكسب المعدوم وتقري الضيف وتعين على نوائب الحق».","After the first revelation in the cave of Hira, the Prophet ﷺ came home frightened. Khadija reassured him: \"By Allah, Allah will never disgrace you. You keep family ties, help the weak, give to the needy, host guests and help in hardship.\"","صحيح البخاري، بدء الوحي / Sahih al-Bukhari, Beginning of Revelation"],
+ ["الأعرابي الذي بال في المسجد","The Bedouin who urinated in the mosque","دخل أعرابي المسجد فبال فيه، فهمّ الصحابة به. فقال النبي ﷺ: «دعوه وأهريقوا على بوله ذنوبًا من ماء، فإنما بُعثتم ميسّرين ولم تبعثوا معسّرين».","A Bedouin entered the mosque and urinated in it. The Companions rushed at him, but the Prophet ﷺ said: \"Leave him, and pour a bucket of water over it. You were sent to make things easy, not hard.\"","صحيح البخاري، كتاب الوضوء / Sahih al-Bukhari, Book of Ablution"],
+ ["عبد الرحمن بن عوف وسعد بن الربيع","Abd al-Rahman ibn Awf and Sa'd ibn al-Rabi'","لما هاجر عبد الرحمن إلى المدينة آخى النبي ﷺ بينه وبين الأنصاري سعد بن الربيع، فعرض سعد عليه نصف ماله. فقال عبد الرحمن: «بارك الله لك في أهلك ومالك، دلّوني على السوق». وبدأ يعمل بيده.","When Abd al-Rahman migrated to Medina, the Prophet ﷺ paired him with the Ansari Sa'd ibn al-Rabi', who offered him half his wealth. Abd al-Rahman answered: \"May Allah bless your family and wealth. Show me the market.\" He started working with his own hands.","صحيح البخاري / Sahih al-Bukhari"],
+ ["أبو طلحة وضيف رسول الله ﷺ","Abu Talha and the Prophet's guest","جاء رجل جائع إلى النبي ﷺ، فاستضافه أبو طلحة وليس عنده إلا طعام الصغار. أطفأ السراج وأوهم الضيف أنهم يأكلون معه، وباتوا جياعًا. فنزل في أمثالهم: «ويؤثرون على أنفسهم ولو كان بهم خصاصة».","A hungry man came to the Prophet ﷺ, and Abu Talha hosted him though he had only the children's food. He put out the lamp so the guest could eat while they stayed hungry. The verse came down about people like them: \"They prefer others over themselves, even if they are in need.\"","سورة الحشر (9)، وصحيح البخاري / Surah al-Hashr (59:9), Sahih al-Bukhari"],
+ ["كعب بن مالك والصدق","Ka'b ibn Malik and truthfulness","تخلّف كعب عن غزوة تبوك بلا عذر، ولما سأله النبي ﷺ لم يكذب. قاطعه الناس خمسين ليلة حتى ضاقت عليه الأرض، ثم نزلت توبته. قال: «إنما أنجاني الله بالصدق».","Ka'b stayed behind from the Tabuk expedition with no excuse, and when the Prophet ﷺ asked him he did not lie. People avoided him for fifty nights until the earth felt narrow for him, then his repentance was accepted. He said: \"Allah saved me through truthfulness.\"","سورة التوبة (118)، وصحيح البخاري ومسلم / Surah at-Tawba (9:118), Bukhari and Muslim"],
+ ["إبراهيم وإسماعيل يرفعان الكعبة","Ibrahim and Ismail raise the Kaaba","رفع إبراهيم وإسماعيل قواعد البيت وهما يدعوان: «ربنا تقبّل منا إنك أنت السميع العليم». عملٌ كبير بدأ بدعاء بسيط.","Ibrahim and Ismail raised the foundations of the House, praying: \"Our Lord, accept this from us. You are the All-Hearing, All-Knowing.\" A great work that began with a simple prayer.","سورة البقرة (127) / Surah al-Baqarah (2:127)"],
+ ["مصعب بن عمير: من النعيم إلى الدعوة","Mus'ab ibn Umayr: from comfort to the mission","كان مصعب من أنعم شباب مكة عيشًا، فترك ذلك لما أسلم. أرسله النبي ﷺ إلى المدينة ليعلّم أهلها، فأسلم على يديه كثيرون. واستُشهد يوم أحد ولم يجدوا له إلا شملة قصيرة يكفّنونه بها.","Mus'ab was among the best-off young men of Makkah and gave that up when he became Muslim. The Prophet ﷺ sent him to teach the people of Medina, and many accepted Islam through him. He was martyred at Uhud and they found only a short cloak to shroud him.","صحيح البخاري / Sahih al-Bukhari"]
+],
+word: [
+ ["resilient","adj.","able to recover quickly after difficulty","مَرِن، قادر على التعافي بسرعة","She stayed resilient after losing her job and found a better one."],
+ ["diligent","adj.","careful and hard-working","مجتهد ومثابر","A diligent student reviews the lesson every day."],
+ ["meticulous","adj.","very careful about small details","دقيق جدًا في التفاصيل","He is meticulous about checking every number."],
+ ["ambiguous","adj.","having more than one possible meaning","غامض، يحتمل أكثر من معنى","The instructions were ambiguous, so I asked for help."],
+ ["candid","adj.","honest and direct","صريح","I appreciate your candid answer."],
+ ["eloquent","adj.","able to speak clearly and convincingly","بليغ، فصيح","She gave an eloquent speech about kindness."],
+ ["frugal","adj.","careful about spending money","مقتصد","They live a frugal life and save every month."],
+ ["humble","adj.","not proud, not thinking you are better than others","متواضع","Despite his success he stayed humble."],
+ ["integrity","n.","being honest and keeping strong moral principles","النزاهة والاستقامة","A person of integrity does the right thing when nobody is watching."],
+ ["jargon","n.","special words used by a profession that others may not understand","مصطلحات متخصصة صعبة","The manual is full of technical jargon."],
+ ["lucid","adj.","clear and easy to understand","واضح وسهل الفهم","He gave a lucid explanation of the problem."],
+ ["mundane","adj.","ordinary and not exciting","عادي ومألوف","Even mundane chores can be done with a good intention."],
+ ["novice","n.","a person who is new to an activity","مبتدئ","As a novice, she asked many questions."],
+ ["persevere","v.","to keep trying despite difficulty","يثابر","If you persevere, you will improve."],
+ ["reluctant","adj.","not willing, hesitating","متردد، غير راغب","He was reluctant to ask for help."],
+ ["scrutinize","v.","to examine very carefully","يدقّق في الفحص","The engineer scrutinized the report for mistakes."],
+ ["tangible","adj.","real and able to be seen or measured","ملموس","The new habit gave tangible results within a month."],
+ ["ubiquitous","adj.","found everywhere","موجود في كل مكان","Smartphones are ubiquitous today."],
+ ["vivid","adj.","very clear, bright or detailed","حيّ، واضح التفاصيل","I have vivid memories of that summer."],
+ ["wary","adj.","careful because you think there may be danger","حَذِر","Be wary of messages that ask for your password."],
+ ["zeal","n.","great energy and enthusiasm for something","حماس شديد","She studied with great zeal."],
+ ["benevolent","adj.","kind and generous toward others","خيّر، كريم","A benevolent neighbour left food for the family."],
+ ["concise","adj.","giving the needed information in few words","موجز","Please write a concise summary."],
+ ["feasible","adj.","possible to do","ممكن التنفيذ","Is it feasible to finish this by Friday?"],
+ ["hinder","v.","to make something harder to do or happen","يعيق","Noise can hinder your focus."],
+ ["inevitable","adj.","certain to happen, impossible to avoid","حتمي","Mistakes are inevitable when you learn something new."],
+ ["articulate","adj.","able to express ideas clearly","قادر على التعبير بوضوح","He is an articulate and calm speaker."],
+ ["consistent","adj.","always behaving or happening in the same way","متّسق، منتظم","Consistent practice beats rare long sessions."],
+ ["prioritize","v.","to decide what is most important and do it first","يضع الأولويات","Prioritize your tasks before you start the day."],
+ ["gratify","v.","to give pleasure or satisfaction","يُرضي ويُسعد","It gratified him to see his students succeed."]
+]
+};
+const dailyIdx = n => { const k = todayKey().split("-").map(Number), d = Date.UTC(k[0], k[1]-1, k[2]), y0 = Date.UTC(k[0], 0, 0); return Math.floor((d - y0) / 864e5) % n; };
+const dailySections = () => [["info",L("معلومة اليوم","Fact of the day")],["qa",L("سؤال اليوم","Question of the day")],["story",L("قصة اليوم","Story of the day")],["word",L("كلمة إنجليزية","English word")]];
+function dailyCard(){
+  const sec = state.dailySec || "info", d = DAILY[sec], i = dailyIdx(d.length), it = d[i];
+  const seg = `<div class="seg" style="flex-wrap:wrap">${dailySections().map(([k,n]) => `<button data-act="daily-sec" data-v="${k}" aria-pressed="${sec===k}">${n}</button>`).join("")}</div>`;
+  let body = "";
+  if (sec === "info") body = `<p style="font-size:17px;line-height:1.7;margin:0">${esc(L(it[0], it[1]))}</p><div class="small muted" style="margin-top:8px">${L("المصدر: ","Source: ")}${esc(it[2])}</div>`;
+  else if (sec === "qa") body = `<p style="font-size:17px;line-height:1.7;margin:0 0 10px"><b>${esc(L(it[0], it[1]))}</b></p>${state.dailyShow === i ? `<div class="chip good" style="font-size:16px">${esc(L(it[2], it[3]))}</div><div class="small muted" style="margin-top:8px">${L("المصدر: ","Source: ")}${esc(it[4])}</div>` : `<button class="btn sm primary" data-act="daily-show" data-i="${i}">${L("أظهر الإجابة","Show the answer")}</button>`}`;
+  else if (sec === "story") body = `<h3 style="margin:0 0 6px">${esc(L(it[0], it[1]))}</h3><p style="font-size:16px;line-height:1.8;margin:0">${esc(L(it[2], it[3]))}</p><div class="small muted" style="margin-top:8px">${L("المصدر: ","Source: ")}${esc(it[4])}</div>`;
+  else body = `<div class="row" style="gap:10px"><span style="font-size:26px;font-weight:700" dir="ltr">${esc(it[0])}</span><span class="chip">${esc(it[1])}</span>${"speechSynthesis" in window ? `<button class="btn sm ghost" data-act="daily-say" data-w="${esc(it[0])}" aria-label="${L("نطق الكلمة","Pronounce")}">🔊</button>` : ""}</div>
+    <p style="margin:8px 0 0;font-size:16px" dir="ltr">${esc(it[2])}</p><p style="margin:4px 0 0;font-size:16px">${esc(it[3])}</p><p class="muted" style="margin:6px 0 0" dir="ltr">“${esc(it[4])}”</p>`;
+  return `<section class="card c12"><h2>${L("ركن اليوم","Daily corner")} <span class="right muted small">${L("يتغير كل يوم","changes daily")}</span></h2><div style="margin-bottom:10px">${seg}</div>${body}</section>`;
+}
+
 function todayTasksCard(){
   const k = todayKey(), all = tasksArr();
   const open = sortTasks(all.filter(t => t.status !== "done" && (t.status === "doing" || t.prio === "high" || (t.due && t.due <= k)))).slice(0, 8);
@@ -852,7 +981,7 @@ function weekFocus(){ const prev = state.reviews[addDays(weekStart(todayKey()),-
 function viewToday(){
   const f = weekFocus(), live = state.day === todayKey(), night = live && isNight(), morning = live && !night && isMorning();
   return dayBar() + `<div class="mob-only" style="margin:-8px 0 12px"><button class="btn sm" data-act="quick-exp-go">+ ${L("إضافة مصروف","Add expense")}</button></div>` + (f ? `<div class="focus">${L("هدف هذا الأسبوع","This week's focus")}: <b>${esc(f)}</b></div>` : "") +
-    `<div class="grid">${night ? nightCard() + reflectCard() : morning ? morningCard() : ""}${pauseCard()}${prayerCard()}${todayTasksCard()}${scoreCard()}${deenCard()}${quranCard()}${gymCard()}${workCard()}${peopleCard()}${moneyCard()}${coursesCard()}${(()=>{ const up = upcomingCard(); return up + tasbihCard(!up, false); })()}${night ? "" : reflectCard()}${bodyCard()}</div>`;
+    `<div class="grid">${night ? nightCard() + reflectCard() : morning ? morningCard() : ""}${pauseCard()}${prayerCard()}${todayTasksCard()}${scoreCard()}${dailyCard()}${deenCard()}${quranCard()}${gymCard()}${workCard()}${peopleCard()}${moneyCard()}${coursesCard()}${(()=>{ const up = upcomingCard(); return up + tasbihCard(!up, false); })()}${night ? "" : reflectCard()}${bodyCard()}</div>`;
 }
 
 /* --- deen --- */
@@ -2488,6 +2617,9 @@ const ACT = {
   "qr-play": el => qrPlay(el.dataset.pgs.split(",").map(Number)),
   "qr-stop": () => qrStop(),
   "qr-dl": el => qrDownload(el.dataset.pgs.split(",").map(Number)),
+  "daily-sec": el => { state.dailySec = el.dataset.v; render(); },
+  "daily-show": el => { state.dailyShow = +el.dataset.i; render(); },
+  "daily-say": el => { try { const u = new SpeechSynthesisUtterance(el.dataset.w); u.lang = "en-US"; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch(e){} },
   "dhikr-play": el => adhkarPlay(+el.dataset.ci, el.dataset.j == null ? null : +el.dataset.j),
   "listen-adhkar": el => { const i = DATA.adhkar ? DATA.adhkar.cats.findIndex(c => c.c === el.dataset.n) : -1; state.duaCatName = el.dataset.n; state.duaCat = null; location.hash = "#adhkar"; if (i >= 0) adhkarPlay(i, null); },
   "dhikr": el => { const counts = dhikrCounts(), k = el.dataset.k, max = +el.dataset.max || 1; counts[k] = (counts[k]||0) >= max ? 0 : (counts[k]||0) + 1; saveDhikr(); render(); },
