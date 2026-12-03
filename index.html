@@ -256,6 +256,47 @@ footer.foot{padding-block:10px 30px;color:var(--ink-3);font-size:13px;display:fl
 .catlist button{text-align:start;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:9px 12px;display:flex;gap:8px;align-items:center;justify-content:space-between}
 .catlist button:hover{border-color:var(--ink-3)}
 .catlist button span{direction:rtl}
+/* pause + healthy feed */
+.pz-entry{background:var(--accent-soft);border-color:transparent}
+.pz-card{grid-column:span 12;display:grid;justify-items:center;gap:12px;text-align:center;padding:26px 16px}
+.pz-circle{width:190px;height:190px;display:grid;place-items:center;position:relative}
+.pz-circle::before{content:"";position:absolute;inset:0;border-radius:50%;background:var(--accent);opacity:.2;animation:pz-breathe 10s ease-in-out infinite;animation-delay:var(--d,0s)}
+@keyframes pz-breathe{0%{transform:scale(.55)}40%{transform:scale(1)}100%{transform:scale(.55)}}
+#pz-phase{position:relative;font-size:22px;font-weight:700;color:var(--accent)}
+.pz-left{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+.pz-tap{width:220px;height:220px;border-radius:50%;border:0;background:var(--accent);color:var(--accent-ink);display:grid;place-content:center;gap:2px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.pz-tap:active{transform:scale(.97)}
+.pz-tap .pz-ph{font-family:var(--ar);font-size:28px;line-height:1.4}
+.pz-tap b{font-size:46px;line-height:1}
+.pz-tap .pz-of{opacity:.8;font-size:14px}
+.pz-big{font-size:22px;font-weight:700;line-height:1.4}
+.pz-opts{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.pz-opt{display:grid;gap:3px;text-align:start;padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2)}
+.pz-opt b{font-size:16px}
+.pz-opt span{font-size:13px;color:var(--ink-3)}
+.pz-opt:hover{border-color:var(--accent)}
+.feed{height:calc(100dvh - var(--hdr,60px) - 34px);min-height:420px;overflow-y:auto;scroll-snap-type:y mandatory;max-width:560px;margin:0 auto;border-radius:var(--r);overscroll-behavior:contain;scrollbar-width:none}
+.feed::-webkit-scrollbar{display:none}
+.fcard{height:100%;box-sizing:border-box;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:40px 22px 36px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);position:relative;overflow-y:auto;text-align:center}
+.fcard.fc-paper{background:linear-gradient(180deg,var(--gold-soft),var(--surface) 70%)}
+.fcard.fc-calm{background:linear-gradient(180deg,var(--accent-soft),var(--surface) 70%)}
+.fcard.fc-end{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.fcard.fc-end .btn{background:var(--surface);color:var(--ink);border-color:transparent}
+.fcard.fc-end .btn.ghost{background:transparent;color:var(--accent-ink);border-color:currentColor}
+.fc-n{position:absolute;top:12px;inset-inline-end:16px;font-size:12px;color:var(--ink-3)}
+.fc-kind{font-size:13px;font-weight:600;color:var(--accent)}
+.fc-ar{font-family:var(--ar);font-size:25px;line-height:2;color:var(--ink)}
+.fc-ar.fc-dhikr{font-size:22px}
+.fc-ref{color:var(--gold);font-size:14px}
+.fc-big{font-size:20px;font-weight:600;line-height:1.5}
+.fc-acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.fc-hide{filter:blur(8px);user-select:none}
+.fc-swipe{position:absolute;bottom:12px;left:0;right:0;font-size:12.5px;color:var(--ink-3)}
+.fc-stats{display:grid;gap:16px}
+.fc-stats div{display:grid}
+.fc-stats b{font-size:40px;line-height:1.1;color:var(--accent)}
+.fc-stats span{color:var(--ink-2)}
+.fcard .item{text-align:start}
 @media (max-width:1000px) and (min-width:761px){nav.tabs a{padding:6px 7px;font-size:14px}}
 @media (max-width:760px){
   /* phones: the tabs sit in the sticky header, as a second row under the name */
@@ -752,7 +793,7 @@ function weekFocus(){ const prev = state.reviews[addDays(weekStart(todayKey()),-
 function viewToday(){
   const f = weekFocus();
   return dayBar() + (f ? `<div class="focus">${L("هدف هذا الأسبوع","This week's focus")}: <b>${esc(f)}</b></div>` : "") +
-    `<div class="grid">${prayerCard()}${scoreCard()}${deenCard()}${quranCard()}${gymCard()}${workCard()}${peopleCard()}${moneyCard()}${coursesCard()}${(()=>{ const up = upcomingCard(); return up + tasbihCard(!up, false); })()}${reflectCard()}${bodyCard()}</div>`;
+    `<div class="grid">${pauseCard()}${prayerCard()}${scoreCard()}${deenCard()}${quranCard()}${gymCard()}${workCard()}${peopleCard()}${moneyCard()}${coursesCard()}${(()=>{ const up = upcomingCard(); return up + tasbihCard(!up, false); })()}${reflectCard()}${bodyCard()}</div>`;
 }
 
 /* --- deen --- */
@@ -1612,9 +1653,192 @@ function goalsSection(){
 }
 
 /* ---------- render ---------- */
-const VIEWS = {today:viewToday, prayers:viewPrayers, quran:viewQuran, gym:viewGym, work:viewWork, people:viewPeople, money:viewMoney, reflect:viewReflect, mushaf:viewMushaf, adhkar:viewAdhkar, "deen-courses":()=>viewCourses("deen"), "work-courses":()=>viewCourses("work")};
-const PARENT = {mushaf:"quran", adhkar:"prayers", "deen-courses":"prayers", "work-courses":"work"};
+const VIEWS = {today:viewToday, prayers:viewPrayers, quran:viewQuran, gym:viewGym, work:viewWork, people:viewPeople, money:viewMoney, reflect:viewReflect, mushaf:viewMushaf, adhkar:viewAdhkar, "deen-courses":()=>viewCourses("deen"), "work-courses":()=>viewCourses("work"), pause:viewPause, feed:viewFeed};
+const PARENT = {pause:"today", feed:"today", mushaf:"quran", adhkar:"prayers", "deen-courses":"prayers", "work-courses":"work"};
 let renderQueued = false;
+/* ---------- instead of scrolling: a one-minute pause, then something better, and a short feed that ends ---------- */
+/* day.urge = {ok, gave}: times the urge was turned into something else / times it won. day.feed = feed rounds finished. day.grat = gratitude lines. */
+const FEED_AYAHS = [[2,152],[2,153],[2,186],[3,139],[3,173],[7,56],[11,115],[12,87],[13,28],[14,7],[15,97,99],[16,97],[16,128],[18,46],[20,25,28],[21,87],[25,63],[28,24],[29,69],[33,41,42],[39,53],[40,44],[40,60],[47,7],[51,56],[55,60],[59,18],[64,16],[67,2],[93,5],[94,5,8],[99,7,8],[103,1,3],[2,45,46],[3,133],[8,2],[17,80],[20,114],[57,16],[62,10],[73,8],[76,25,26],[87,14,15],[89,27,30],[2,201],[3,8],[7,23]];
+const FEED_DHIKR_CATS = ["الاستغفار و التوبة","فضل التسبيح و التحميد، و التهليل، و التكبير","فضل الصلاة على النبي صلى الله عليه و سلم","دعاء الهم والحزن","دعاء الكرب","دعاء من استصعب عليه أمر","الدعاء بعد التشهد الأخير قبل السلام","دعاء السجود"];
+const PZ_MOVES = [["قوم اتمشى 5 دقايق، حتى لو جوه البيت","Get up and walk for 5 minutes, even indoors"],["اشرب كوباية مية","Drink a glass of water"],["اتوضّا، الوضوء بيهدّي","Make wudu, it calms you down"],["رتّب حاجة واحدة حواليك 5 دقايق","Tidy one thing around you for 5 minutes"],["اطلع البلكونة أو الشباك وخد نفس هوا","Go to the balcony or a window and get some air"],["اعمل 10 ضغط أو 20 سكوات","Do 10 push-ups or 20 squats"],["اقرأ 5 صفحات من كتاب","Read 5 pages of a book"]];
+const FEED_ROUNDS = 3, FEED_SIZE = 10, PZ_SECONDS = 60;
+const timesWord = n => L(n===1 ? "مرة واحدة" : n===2 ? "مرتين" : n<=10 ? `${n} مرات` : `${n} مرة`, n===1 ? "once" : `${n} times`);
+const urgeOf = k => Object.assign({ok:0, gave:0}, (state.days[k]||{}).urge||{});
+function logUrge(f){ const k = todayKey(), day = getDay(k); day.urge = Object.assign({ok:0, gave:0}, day.urge||{}); day.urge[f]++; saveDay(k, day); }
+function rng(seed){ let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const pickR = (r, arr) => arr[Math.floor(r() * arr.length)];
+function shuffleR(r, arr){ const a = arr.slice(); for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const overdueContacts = () => contactsArr().map(c=>Object.assign({cd: contactDue(c)}, c)).filter(c=>c.cd.over).sort((a,b)=>(b.cd.days??9999)-(a.cd.days??9999));
+const sinceText = c => c.cd.days==null ? L("لسه ما سجلتش تواصل","No contact logged yet") : L(`بقالك ${daysWord(c.cd.days)} من آخر تواصل`, `${c.cd.days} days since you last talked`);
+
+/* Today: the way in */
+function pauseCard(){
+  const u = urgeOf(todayKey());
+  return `<section class="card c12 pz-entry"><div class="row"><div style="flex:1 1 220px"><b>${L("عايز تمسك الموبايل وتسكرول؟","Feel like picking up your phone to scroll?")}</b>
+    <div class="small muted">${u.ok ? L(`قاومت ${timesWord(u.ok)} النهارده`, `You turned it around ${timesWord(u.ok)} today`) : L("خد دقيقة هنا الأول، وبعدين قرّر","Take a minute here first, then decide")}</div></div>
+    <a class="btn primary" href="#pause">${L("دقيقة هدوء","One calm minute")}</a><a class="btn" href="#feed">${L("الفيد الصحي","Healthy feed")}</a></div></section>`;
+}
+
+/* the pause: breathe (or tasbih) for a minute, then pick one real thing */
+function newPause(){ state.pz = {step:"breathe", t0:Date.now(), mode:"breath", count:0}; }
+function viewPause(){
+  if (!state.pz) newPause();
+  const pz = state.pz;
+  const head = `<div class="daybar"><div><h1>${L("لحظة قبل ما تسكرول","A moment before you scroll")}</h1><div class="sub">${L("الرغبة بتعدّي في حوالي دقيقة. خليك معاها لحد ما تهدى.","The urge passes in about a minute. Stay with it until it settles.")}</div></div></div>`;
+  let body;
+  if (pz.step === "breathe" && pz.mode === "tasbih"){
+    const c = pz.count, ph = c < 33 ? ["سبحان الله", c, 33] : c < 66 ? ["الحمد لله", c-33, 33] : ["الله أكبر", c-66, 34];
+    body = `<section class="card pz-card"><button class="pz-tap" data-act="pz-tap" aria-label="${L("سبّح","Count")}"><span class="pz-ph" dir="rtl">${ph[0]}</span><b>${ph[1]}</b><span class="pz-of">/ ${ph[2]}</span></button>
+      <div class="muted small">${L(`${c} من 100 · اضغط على الدايرة مع كل تسبيحة`, `${c} of 100 · tap the circle with each one`)}</div>
+      <div class="row" style="justify-content:center"><button class="btn sm" data-act="pz-mode" data-m="breath">${L("تنفّس بدل كده","Breathe instead")}</button><button class="btn sm ghost" data-act="pz-next">${L("هديت، كمّل","I'm calmer, continue")}</button></div></section>`;
+  } else if (pz.step === "breathe"){
+    const el = (Date.now() - pz.t0) / 1000, left = Math.max(0, Math.ceil(PZ_SECONDS - el));
+    body = `<section class="card pz-card"><div class="pz-circle" style="--d:-${(el % 10).toFixed(2)}s"><span id="pz-phase">${el % 10 < 4 ? L("شهيق","Breathe in") : L("زفير","Breathe out")}</span></div>
+      <div class="pz-left" id="pz-left">${left}</div>
+      <div class="muted small">${L("شهيق 4 ثواني من مناخيرك، وزفير 6 ثواني بالراحة","In through your nose for 4 seconds, out slowly for 6")}</div>
+      <div class="row" style="justify-content:center"><button class="btn sm" data-act="pz-mode" data-m="tasbih">${L("سبّح بدل كده","Do tasbih instead")}</button><button class="btn sm ghost" data-act="pz-next">${L("تخطّي","Skip")}</button></div></section>`;
+  } else if (pz.step === "choose") body = pauseChoices();
+  else body = pauseDone(pz);
+  return head + `<div class="grid">${body}${pauseStats()}</div>`;
+}
+function pauseOptions(){
+  const s = S(), k = todayKey(), u = urgeOf(k), r = rng(+k.replace(/-/g, "") * 7 + u.ok + u.gave), opts = [];
+  opts.push({k:"quran", t:L("اقرأ صفحة من المصحف","Read one page of the mushaf"), d:L(`صفحة ${s.readingPage}، من عند علامة الختمة`, `Page ${s.readingPage}, from your khatma bookmark`)});
+  opts.push({k:"feed", t:L("الفيد الصحي","The healthy feed"), d:L("10 كروت بتقلّبها زي الريلز، وبعدين بيخلص","10 cards you swipe like reels, and then it ends")});
+  const c = overdueContacts()[0];
+  if (c) opts.push({k:"contact", id:c.id, t:L(`كلّم ${c.name}`, `Call ${c.name}`), d:sinceText(c)});
+  else { const morning = new Date().getHours() < 12; opts.push({k:"adhkar", t: morning ? L("أذكار الصباح","Morning adhkar") : L("أذكار المساء","Evening adhkar"), d:L("من حصن المسلم، 5 دقايق","From Hisn al-Muslim, about 5 minutes")}); }
+  const m = pickR(r, PZ_MOVES); opts.push({k:"move", t:L(m[0], m[1]), d:L("حاجة بسيطة في الحقيقة، بعيد عن الشاشة","Something small and real, away from the screen")});
+  return opts;
+}
+function pauseChoices(){
+  return `<section class="card c12"><h2>${L("اختار حاجة واحدة بدل السكرول","Pick one thing instead of scrolling")}</h2>
+    <div class="pz-opts">${pauseOptions().map(o => `<button class="pz-opt" data-act="pz-do" data-k="${o.k}" ${o.id?`data-id="${esc(o.id)}"`:""} ${o.k==="move"?`data-t="${esc(o.t)}"`:""}><b>${esc(o.t)}</b><span>${esc(o.d)}</span></button>`).join("")}</div>
+    <div style="margin-top:12px;text-align:center"><button class="btn sm ghost" data-act="pz-gave">${L("لأ، هفتح السوشيال برضه","No, I'll open social media anyway")}</button></div></section>`;
+}
+function pauseDone(pz){
+  const u = urgeOf(todayKey());
+  if (pz.did === "gave") return `<section class="card pz-card"><div class="pz-big">${L("ماشي، مفيش مشكلة","Okay, no problem")}</div>
+    <p class="muted" style="margin:0;max-width:420px">${L("بس حط لنفسك حد: 10 دقايق بالظبط، وبعدها ارجع هنا. ولما تقاوم المرة الجاية هتتحسب.","Just set yourself a limit: 10 minutes exactly, then come back here. Next time you turn it around, it counts.")}</p>
+    <div class="row" style="justify-content:center"><a class="btn" href="#today">${L("ارجع لليوم","Back to today")}</a></div></section>`;
+  const c = pz.did === "contact" ? state.contacts[pz.id] : null, talked = c && c.last === todayKey();
+  return `<section class="card pz-card"><div class="pz-big">${L("ما شاء الله، اخترت الأحسن ✓","Masha'Allah, you chose better ✓")}</div>
+    ${pz.did === "move" ? `<div class="fc-big">${esc(pz.t)}</div><p class="muted" style="margin:0">${L("يلا دلوقتي، والموبايل يستنى.","Go now, the phone can wait.")}</p>` : ""}
+    ${c ? `<p class="muted" style="margin:0">${L(`كلّم ${esc(c.name)} دلوقتي، ولما تخلّص سجّل إنكم اتكلمتوا.`, `Call ${esc(c.name)} now, and log it when you're done.`)}</p>${talked ? `<span class="chip good">${L("اتسجّل ✓","Logged ✓")}</span>` : `<button class="btn primary" data-act="contact-done" data-id="${esc(pz.id)}">${L("اتكلمنا ✓","We talked ✓")}</button>`}` : ""}
+    <div class="muted small">${L(`قاومت ${timesWord(u.ok)} النهارده`, `You turned it around ${timesWord(u.ok)} today`)}</div>
+    <div class="row" style="justify-content:center"><a class="btn" href="#today">${L("ارجع لليوم","Back to today")}</a></div></section>`;
+}
+function pauseStats(){
+  const days = lastNDays(7), t = todayKey(), u = urgeOf(t), ok = days.map(k => urgeOf(k).ok), week = ok.reduce((a,b)=>a+b,0);
+  const fr = (state.days[t]||{}).feed || 0;
+  return `<section class="card c12"><h2>${L("متابعتك","Your progress")}</h2><div class="metrics">
+    <div class="metric"><span class="l">${L("قاومت النهارده","Turned around today")}</span><span class="num"><b style="font-size:22px">${u.ok}</b></span></div>
+    <div class="metric"><span class="l">${L("فتحت السوشيال النهارده","Opened social today")}</span><span class="num"><b style="font-size:22px">${u.gave}</b></span></div>
+    <div class="metric"><span class="l">${L("قاومت الأسبوع ده","Turned around this week")}</span><span class="num"><b style="font-size:22px">${week}</b></span></div>
+    <div class="metric"><span class="l">${L("جولات الفيد النهارده","Feed rounds today")}</span><span class="num"><b style="font-size:22px">${fr}</b> <span class="muted">/ ${FEED_ROUNDS}</span></span></div></div>
+    <div style="margin-top:12px">${barChart(ok, {h:70, labels: days.map(k => fmtDay(k, {weekday:"narrow"}))})}</div></section>`;
+}
+
+/* the feed: ten cards from your own deen and life, then it ends on purpose */
+function buildDeck(){
+  const k = todayKey(), id = Date.now(), r = rng(id), s = S(), used = new Set();
+  const ayah = () => { const fav = s.favAyahs || [];
+    for (let i = 0; i < 30; i++){ const ref = fav.length && r() < .3 ? pickR(r, fav) : pickR(r, FEED_AYAHS), key = ref[0]+":"+ref[1]; if (used.has(key)) continue; used.add(key); return {type:"ayah", s:ref[0], a:ref[1], b:ref[2] || ref[1]}; } return null; };
+  const hifz = () => { const list = Object.entries(s.hifz || {}).filter(([n,v]) => +v > 0); if (!list.length) return null; const [n, v] = pickR(r, list); return {type:"hifz", s:+n, a:1 + Math.floor(r() * Math.min(+v, AYAHS[n-1]))}; };
+  const pool = DATA.adhkar.cats.filter(c => FEED_DHIKR_CATS.includes(c.c)).flatMap(c => c.i.filter(it => it.t.length <= 300).map(it => ({c:c.c, t:it.t})));
+  const dhikr = () => { for (let i = 0; i < 30; i++){ const d = pickR(r, pool); if (!d || used.has(d.t)) continue; used.add(d.t); return {type:"dhikr", c:d.c, t:d.t}; } return null; };
+  const personal = shuffleR(r, [].concat(
+    (s.myDuas || []).filter(d => !d.ans).map(d => ({type:"dua", t:d.t, who:d.who||""})),
+    overdueContacts().slice(0, 2).map(c => ({type:"contact", id:c.id})),
+    coursesArr().filter(c => (c.status || "active") === "active").map(c => ({type:"course", id:c.id})),
+    ygoalsArr().filter(g => +g.year === +k.slice(0,4)).map(g => ({type:"goal", id:g.id}))));
+  const plan = ["ayah","dhikr","personal","ayah","grat","hifz","personal","dhikr","ayah","stat"];
+  const cards = plan.map(p => p === "ayah" ? ayah() : p === "dhikr" ? dhikr() || ayah() : p === "hifz" ? hifz() || ayah() : p === "personal" ? personal.shift() || dhikr() || ayah() : {type:p}).filter(Boolean).slice(0, FEED_SIZE);
+  const fromPause = !!state.feedFromPause; state.feedFromPause = false;
+  return {id, day:k, cards, logged:false, fromPause};
+}
+function feedCard(c, i, n){
+  const Q = DATA.quran.s, num = `<div class="fc-n">${L(`${toArDigits(i+1)} من ${toArDigits(n)}`, `${i+1} / ${n}`)}</div>`, swipe = i === 0 ? `<div class="fc-swipe">${L("اسحب لفوق ↑","Swipe up ↑")}</div>` : "";
+  const kind = (ar, en) => `<div class="fc-kind">${L(ar, en)}</div>`;
+  let cls = "", body = "";
+  if (c.type === "ayah"){
+    const t = Q[c.s-1].a.slice(c.a-1, c.b).map((x, j) => `${esc(x)} <span class="aya-n">﴿${toArDigits(c.a + j)}﴾</span>`).join(" ");
+    const saved = (S().favAyahs || []).some(f => f[0] === c.s && f[1] === c.a);
+    cls = "fc-paper"; body = kind("آية","Ayah") + `<div class="fc-ar" dir="rtl">${t}</div><div class="fc-ref">${L(`سورة ${SURAH_AR[c.s-1]} · ${toArDigits(c.a)}${c.b > c.a ? "–" + toArDigits(c.b) : ""}`, `${SURAH_TR[c.s-1]} ${c.s}:${c.a}${c.b > c.a ? "–" + c.b : ""}`)}</div>
+      <div class="fc-acts"><button class="btn sm" data-act="q-go" data-s="${c.s}" data-a="${c.a}">${L("افتحها في المصحف","Open in the mushaf")}</button><button class="btn sm ${saved ? "primary" : ""}" data-act="feed-fav" data-s="${c.s}" data-a="${c.a}">${saved ? L("⭐ محفوظة","⭐ Saved") : L("⭐ احفظها","⭐ Save")}</button></div>`;
+  } else if (c.type === "hifz"){
+    cls = "fc-paper"; body = kind("راجع من حفظك","Revise your hifz") + `<div class="fc-big">${L(`سورة ${SURAH_AR[c.s-1]}، الآية ${toArDigits(c.a)}`, `${SURAH_TR[c.s-1]}, ayah ${c.a}`)}</div><div class="muted small">${L("سمّعها من حفظك الأول، وبعدين اكشفها وشوف.","Recite it from memory first, then reveal it and check.")}</div>
+      <div class="fc-ar ${c.shown ? "" : "fc-hide"}" dir="rtl">${esc(Q[c.s-1].a[c.a-1])} <span class="aya-n">﴿${toArDigits(c.a)}﴾</span></div>
+      ${c.shown ? "" : `<div class="fc-acts"><button class="btn sm primary" data-act="feed-reveal" data-i="${i}">${L("اكشف الآية","Reveal the ayah")}</button></div>`}`;
+  } else if (c.type === "dhikr"){
+    cls = "fc-calm"; body = kind("ذكر","Dhikr") + `<div class="fc-ar fc-dhikr" dir="rtl">${esc(c.t)}</div><div class="fc-ref">${L(`حصن المسلم · ${c.c}`, `Hisn al-Muslim · ${c.c}`)}</div>`;
+  } else if (c.type === "dua"){
+    cls = "fc-calm"; body = kind("من أدعيتك","From your duas") + `<div class="fc-ar" dir="rtl" style="white-space:pre-wrap">${esc(c.t)}</div>${c.who ? `<div class="fc-ref">${esc(c.who)}</div>` : ""}<div class="muted small" style="text-align:center">${L("ادعي بيها دلوقتي، الدعاء عبادة.","Make this dua now. Dua is worship.")}</div>`;
+  } else if (c.type === "contact"){
+    const p = state.contacts[c.id]; if (!p) return feedCard({type:"grat"}, i, n);
+    const cd = contactDue(p), done = p.last === todayKey();
+    body = kind("صلة","Keep in touch") + `<div class="fc-big">${done ? L(`اتكلمت مع ${esc(p.name)} النهارده ✓`, `You talked to ${esc(p.name)} today ✓`) : L(`${esc(p.name)}: ${esc(sinceText(Object.assign({cd}, p)))}`, `${esc(p.name)}: ${esc(sinceText(Object.assign({cd}, p)))}`)}</div>
+      ${done ? "" : `<div class="muted small">${L("رسالة صغيرة أو مكالمة دقيقتين بتفرق.","A short message or a two-minute call makes a difference.")}</div><div class="fc-acts"><button class="btn sm primary" data-act="contact-done" data-id="${esc(c.id)}">${L("كلمته ✓","Talked ✓")}</button></div>`}`;
+  } else if (c.type === "course"){
+    const co = state.courses[c.id]; if (!co) return feedCard({type:"grat"}, i, n);
+    const tot = +co.total || 0, done = +co.done || 0, url = safeUrl(co.url);
+    body = kind("كمّل اللي بدأته","Keep going") + `<div class="fc-big">${esc(co.title)}</div><div class="muted">${tot ? L(`خلصت ${done} من ${tot} درس`, `${done} of ${tot} lessons done`) : L(`خلصت ${done} درس`, `${done} lessons done`)}</div>
+      ${tot ? `<div class="bar" style="width:100%"><i style="width:${Math.min(100, pct(done, tot))}%"></i></div>` : ""}
+      <div class="fc-acts">${url ? `<a class="btn sm" href="${esc(url)}" target="_blank" rel="noopener">${L("افتح الدرس","Open the lesson")}</a>` : ""}<button class="btn sm primary" data-act="course-lesson" data-id="${esc(c.id)}">${L("خلصت درس ✓","Finished a lesson ✓")}</button></div>`;
+  } else if (c.type === "goal"){
+    const g = state.ygoals[c.id]; if (!g) return feedCard({type:"grat"}, i, n);
+    const v = goalValue(g), tg = +g.target || 1;
+    body = kind(`هدفك في ${g.year}`, `Your goal for ${g.year}`) + `<div class="fc-big">${esc(g.title)}</div><div class="bar gold" style="width:100%"><i style="width:${Math.min(100, pct(v, tg))}%"></i></div><div class="muted">${L(`${nf(v)} من ${nf(tg)}`, `${nf(v)} of ${nf(tg)}`)}</div>
+      <div class="muted small">${L("خطوة صغيرة النهارده أحسن من ساعة سكرول.","One small step today beats an hour of scrolling.")}</div>`;
+  } else if (c.type === "grat"){
+    const list = (state.days[todayKey()] || {}).grat || [];
+    body = kind("امتنان","Gratitude") + `<div class="fc-big">${L("اكتب حاجة واحدة حلوة في يومك، أو نعمة ممتن لها.","Write one good thing about your day, or a blessing you're grateful for.")}</div>
+      <form class="inline" data-form="grat-add" style="width:100%"><input type="text" id="grat-in" name="t" maxlength="300" required placeholder="${L("الحمد لله على…","Alhamdulillah for…")}" aria-label="${L("نعمة ممتن لها","Something you're grateful for")}" style="flex:1 1 180px"><button class="btn primary">${L("سجّل","Save")}</button></form>
+      ${list.length ? `<div class="list" style="width:100%">${list.map(x => `<div class="item"><div class="t">${esc(x)}</div></div>`).join("")}</div>` : ""}`;
+  } else if (c.type === "stat"){
+    const days = lastNDays(7), week = days.reduce((a,k) => a + urgeOf(k).ok, 0), pages = days.reduce((a,k) => a + quranOf(k).read, 0), ps = prayerStreak();
+    body = kind("إنجازك","Your wins") + `<div class="fc-stats">
+      <div><b>${week}</b><span>${L("مرة قاومت فيها السكرول الأسبوع ده","times you turned the urge around this week")}</span></div>
+      <div><b>${pages}</b><span>${L("صفحة قريتها الأسبوع ده","pages of Quran read this week")}</span></div>
+      ${ps ? `<div><b>${ps}</b><span>${L("يوم ورا بعض صليت فيهم الخمس","days in a row with all five prayers")}</span></div>` : ""}</div>`;
+  }
+  return `<section class="fcard ${cls}">${num}${body}${swipe}</section>`;
+}
+function feedEnd(){
+  const fr = (state.days[todayKey()] || {}).feed || 0, more = fr < FEED_ROUNDS;
+  return `<section class="fcard fc-end"><div class="pz-big">${L("كده كفاية","That's enough")}</div>
+    <p style="margin:0;max-width:380px">${L("الفيد ده بيخلص عن قصد. قوم دلوقتي اعمل حاجة في حياتك الحقيقية.","This feed ends on purpose. Now get up and do something in your real life.")}</p>
+    <div class="fc-acts"><a class="btn" href="#today">${L("ارجع لليوم","Back to today")}</a>${more && state.feedDeck && state.feedDeck.logged ? `<button class="btn ghost" data-act="feed-more">${L(`جولة كمان (${fr} من ${FEED_ROUNDS})`, `One more round (${fr} of ${FEED_ROUNDS})`)}</button>` : ""}</div>
+    ${!more ? `<div class="small" style="opacity:.85">${L("خلصت جولات النهارده. الفيد يرجع بكرة إن شاء الله.","That's all of today's rounds. The feed is back tomorrow.")}</div>` : ""}</section>`;
+}
+function viewFeed(){
+  need("quran"); need("adhkar");
+  if (!DATA.quran || !DATA.adhkar){ const bad = DATA.err.quran ? "quran" : DATA.err.adhkar ? "adhkar" : null; return bad ? loadingCard(bad) : `<div class="card"><div class="empty">${L("بنجهّز الكروت…","Getting the cards ready…")}</div></div>`; }
+  const fr = (state.days[todayKey()] || {}).feed || 0;
+  if (!state.feedDeck && fr >= FEED_ROUNDS) return `<div class="feed"><section class="fcard fc-end"><div class="pz-big">${L("خلصت جولات النهارده","Today's rounds are done")}</div>
+    <p style="margin:0;max-width:380px">${L(`شفت ${FEED_ROUNDS} جولات النهارده. الفيد يرجع بكرة إن شاء الله.`, `You've seen ${FEED_ROUNDS} rounds today. The feed is back tomorrow.`)}</p>
+    <div class="fc-acts"><a class="btn" href="#pause">${L("دقيقة هدوء","One calm minute")}</a><a class="btn" href="#today">${L("ارجع لليوم","Back to today")}</a></div></section></div>`;
+  if (!state.feedDeck) state.feedDeck = buildDeck();
+  const d = state.feedDeck;
+  return `<div class="feed" id="feed" data-deck="${d.id}">${d.cards.map((c, i) => feedCard(c, i, d.cards.length)).join("")}${feedEnd()}</div>`;
+}
+function feedScrolled(f){
+  const d = state.feedDeck; if (!d || d.logged || f.dataset.deck !== String(d.id)) return;
+  if (f.scrollTop + f.clientHeight < f.scrollHeight - 40) return;
+  d.logged = true;
+  const k = todayKey(), day = getDay(k); day.feed = (day.feed || 0) + 1;
+  if (d.fromPause){ day.urge = Object.assign({ok:0, gave:0}, day.urge || {}); day.urge.ok++; }
+  saveDay(k, day);
+}
+setInterval(() => {
+  const pz = state.pz; if (state.view !== "pause" || !pz || pz.step !== "breathe" || pz.mode !== "breath") return;
+  const el = (Date.now() - pz.t0) / 1000;
+  if (el >= PZ_SECONDS){ pz.step = "choose"; render(); return; }
+  const a = document.getElementById("pz-left"), b = document.getElementById("pz-phase");
+  if (a) a.textContent = Math.max(0, Math.ceil(PZ_SECONDS - el));
+  if (b) b.textContent = el % 10 < 4 ? L("شهيق","Breathe in") : L("زفير","Breathe out");
+}, 250);
+
 function scheduleRender(){ if (renderQueued) return; renderQueued = true; setTimeout(()=>{ renderQueued = false; render(); }, 0); }
 function syncLangFromSettings(){
   const sl = state.settings && state.settings.lang;
@@ -1631,15 +1855,20 @@ function render(){
     : state.stale ? `<div class="banner">${L("لا يمكن الوصول لبياناتك المحفوظة الآن. ما تراه قد لا يكون محدّثًا.","Can't reach your saved data yet. What you see may be out of date.")}</div>` : "";
   if (state.mode === "private"){ main.innerHTML = `<div class="private"><div style="font-family:var(--ar);font-size:38px;color:var(--accent)">حياتي</div><h1 style="font-size:21px">${L("هذه اللوحة خاصة","This dashboard is private")}</h1><p class="muted">${L("صاحبها فقط يستطيع رؤيتها وتعديلها.","Only its owner can see and change it.")}</p></div>`; document.getElementById("foot").innerHTML=""; return; }
   const ae = document.activeElement, keep = ae && ae.id && main.contains(ae) && (ae.tagName==="INPUT"||ae.tagName==="SELECT"||ae.tagName==="TEXTAREA") ? {id:ae.id, v:ae.value, s:ae.selectionStart, e:ae.selectionEnd} : null;
-  const sy = window.scrollY, surahScroll = main.querySelector(".surahs")?.scrollTop;
+  const sy = window.scrollY, surahScroll = main.querySelector(".surahs")?.scrollTop, feedEl = main.querySelector("#feed"), feedKeep = feedEl ? {deck: feedEl.dataset.deck, top: feedEl.scrollTop} : null;
   main.innerHTML = VIEWS[state.view]();
   if (keep){ const el = document.getElementById(keep.id); if (el){ el.value = keep.v; el.focus({preventScroll:true}); try { if (keep.s!=null) el.setSelectionRange(keep.s, keep.e); } catch(e){} } }
   if (surahScroll){ const sl = main.querySelector(".surahs"); if (sl) sl.scrollTop = surahScroll; }
+  if (feedKeep){ const fe = main.querySelector("#feed"); if (fe && fe.dataset.deck === feedKeep.deck) fe.scrollTop = feedKeep.top; }
+  setHeaderVar();
   if (state.view === "mushaf") hydrateMushaf();
   window.scrollTo(0, sy);
   document.getElementById("foot").innerHTML = APP_MODE ? `<span>${L("محفوظة على الجهاز ده · بتشتغل من غير نت","Stored on this device · works offline")}</span><button class="btn sm" data-act="backup">${L("تنزيل نسخة احتياطية","Download backup")}</button><label class="btn sm" for="import-file" style="cursor:pointer">${L("استيراد نسخة احتياطية","Import a backup")}</label><input type="file" id="import-file" accept="application/json,.json" data-change="import-file" hidden>${installPrompt?`<button class="btn sm primary" data-act="install">${L("ثبّت التطبيق","Install the app")}</button>`:""}` : `<span>${state.mode==="db"?L("متزامنة مع حساب Claude · خاصة بك وحدك","Synced to your Claude account · private to you"):state.mode==="loading"?L("جارٍ التحميل…","Loading…"):L("محفوظة في هذا المتصفح","Stored in this browser")}</span>${downloads?`<button class="btn sm" data-act="backup">${L("تنزيل نسخة احتياطية","Download backup")}</button>`:""}`;
 }
-function route(){ const h = location.hash.slice(1); state.view = VIEWS[h] ? h : "today"; state.openPrayer = null; state.armed = null; render(); }
+function route(){ const h = location.hash.slice(1), prev = state.view; state.view = VIEWS[h] ? h : "today"; state.openPrayer = null; state.armed = null;
+  if (state.view === "pause" && prev !== "pause") newPause();
+  if (state.view === "feed" && state.feedDeck && (state.feedDeck.logged || state.feedDeck.day !== todayKey())) state.feedDeck = null;
+  render(); if (state.view === "feed" && prev !== "feed") window.scrollTo(0, 0); }
 let toastTimer;
 function toast(msg){ const t = document.getElementById("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(()=>{ t.hidden = true; }, 3500); }
 function tick(){
@@ -1663,7 +1892,21 @@ function editWorkout(fn){ const k = state.day, day = getDay(k); day.workout = da
 function arm(key){ if (state.armed === key) return true; state.armed = key; render(); setTimeout(()=>{ if (state.armed===key){ state.armed=null; render(); } }, 3500); return false; }
 
 const goMushaf = (p, sel) => { state.mushafPage = clamp(p,1,604); state.selAya = sel || null; state.hitAya = sel || null; if (state.view !== "mushaf") location.hash = "#mushaf"; else { render(); } };
+const setHeaderVar = () => { const h = document.querySelector("header.top"); if (h) document.documentElement.style.setProperty("--hdr", h.offsetHeight + "px"); };
 const ACT = {
+  "pz-tap": () => { const pz = state.pz; if (!pz) return; pz.count++; if (pz.count >= 100) pz.step = "choose"; render(); },
+  "pz-mode": el => { const pz = state.pz; if (!pz) return; pz.mode = el.dataset.m; pz.t0 = Date.now(); render(); },
+  "pz-next": () => { if (state.pz){ state.pz.step = "choose"; render(); } },
+  "pz-do": el => { const k = el.dataset.k;
+    if (k === "feed"){ state.feedFromPause = true; state.feedDeck = null; state.pz = null; location.hash = "#feed"; return; }
+    logUrge("ok");
+    if (k === "quran"){ state.pz = null; goMushaf(S().readingPage); window.scrollTo(0,0); return; }
+    if (k === "adhkar"){ state.pz = null; state.duaCatName = "أذكار الصباح والمساء"; state.duaCat = null; location.hash = "#adhkar"; return; }
+    state.pz = {step:"done", did:k, id:el.dataset.id || null, t:el.dataset.t || ""}; render(); window.scrollTo(0,0); },
+  "pz-gave": () => { logUrge("gave"); state.pz = {step:"done", did:"gave"}; render(); window.scrollTo(0,0); },
+  "feed-fav": el => { const s = +el.dataset.s, a = +el.dataset.a, fav = (S().favAyahs||[]).slice(), i = fav.findIndex(f=>f[0]===s&&f[1]===a); if (i >= 0) fav.splice(i,1); else { fav.push([s,a]); toast(L("اتحفظت في آياتك المفضلة ⭐","Saved to your ayahs ⭐")); } saveSettings({favAyahs: fav.slice(-500)}); },
+  "feed-reveal": el => { const d = state.feedDeck, c = d && d.cards[+el.dataset.i]; if (c){ c.shown = true; render(); } },
+  "feed-more": () => { state.feedDeck = null; render(); const fe = document.getElementById("feed"); if (fe) fe.scrollTop = 0; },
   "retry": el => { DATA.err[el.dataset.k] = false; need(el.dataset.k); render(); },
   "open-mushaf": () => { state.mushafPage = S().readingPage || 1; state.selAya = null; state.hitAya = null; location.hash = "#mushaf"; },
   "open-adhkar": el => { state.duaCatName = el.dataset.n; state.duaCat = null; location.hash = "#adhkar"; },
@@ -1804,6 +2047,7 @@ const CHANGE = {
   "budget": el => { const b = S().budgets, v = parseFloat(el.value); if (isNaN(v) || v <= 0) delete b[el.dataset.cat]; else b[el.dataset.cat] = Math.round(v); saveSettings({budgets:b}); },
 };
 const FORMS = {
+  "grat-add": f => { const t = f.t.value.trim().slice(0,300); if (!t) return; const k = todayKey(), day = getDay(k); day.grat = (day.grat||[]).concat(t).slice(-30); saveDay(k, day); f.reset(); toast(L("الحمد لله ✓","Alhamdulillah ✓")); },
   "task-quick": f => { const title = f.title.value.trim(); if (!title) return; put("tasks/"+uid(), {title:title.slice(0,200), status:"todo", prio:"normal", created:Date.now()}); f.reset(); },
   "task-add": f => { const title = f.title.value.trim(); if (!title) return; const t = {title:title.slice(0,200), status:"todo", prio:f.prio.value, created:Date.now()};
     if (f.due.value) t.due = f.due.value; const est = parseFloat(f.est.value); if (!isNaN(est) && est>0) t.est = round1(est); put("tasks/"+uid(), t); f.reset(); },
@@ -1858,6 +2102,8 @@ document.addEventListener("input", e => {
 document.addEventListener("submit", e => { const f = e.target.closest("form[data-form]"); if (!f) return; e.preventDefault(); FORMS[f.dataset.form]?.(f); });
 document.addEventListener("toggle", e => { if (e.target.id === "bud-details") state.budgetsOpen = e.target.open; }, true);
 window.addEventListener("hashchange", route);
+document.addEventListener("scroll", e => { if (e.target && e.target.id === "feed") feedScrolled(e.target); }, true);
+window.addEventListener("resize", setHeaderVar);
 setInterval(tick, 20000);
 let lastToday = todayKey();
 function rollDay(){ const t = todayKey(); if (t !== lastToday){ if (state.day === lastToday) state.day = t; lastToday = t; render(); } }
