@@ -24,7 +24,7 @@
 /* Layout: phone-first single column, right-to-left in Arabic and left-to-right in English; on wide screens Today becomes a 3-column board. Sticky header, bottom tab bar on phones. */
 :root{
   --bg:#F2F4F0; --surface:#FFFFFF; --surface-2:#E8ECE6; --line:#D7DDD4;
-  --ink:#13201A; --ink-2:#47564F; --ink-3:#6F7D76;
+  --ink:#13201A; --ink-2:#47564F; --ink-3:#57655D;
   --accent:#0E7563; --accent-ink:#FFFFFF; --accent-soft:#DCEFE9;
   --gold:#9A6510; --gold-soft:#F5EAD3;
   --good:#2F7A34; --good-soft:#E2F0DF; --warn:#A86200; --warn-soft:#FAEDD6;
@@ -375,7 +375,7 @@ form.item.tx-edit{flex-wrap:wrap;background:var(--surface-2);border-radius:10px;
 "use strict";
 /* the same file runs as the Claude page and as the offline app (the app sets window.HAYATI_APP first) */
 const APP_MODE = !!window.HAYATI_APP;
-const APP_VERSION = "2026-12-03.8";
+const APP_VERSION = "2026-12-03.9";
 /* ---------- language: Arabic (right-to-left) or English; remembered on this device and in your saved settings ---------- */
 let LANG = "ar";
 try { const l = localStorage.getItem("hayati-lang"); if (l === "en" || l === "ar") LANG = l; } catch(e){}
@@ -710,7 +710,7 @@ function scoreCard(){
   return `<section class="card c4"><h2>${L("تقييم اليوم","Day score")}</h2>
     <div class="row" style="align-items:baseline"><span class="big num">${sc.total}</span><span class="muted">${L("من 100","/ 100")}</span></div>
     <div class="stack" style="margin:12px 0">${rows.map(([l,v,m])=>`<div><div class="row small"><span>${l}</span><span class="spacer"></span><span class="num muted">${v}/${m}</span></div><div class="bar"><i style="width:${pct(v,m)}%"></i></div></div>`).join("")}</div>
-    ${barChart(days.map(x=>dayScore(x).total),{h:56,labels:[fmtDay(days[0],{weekday:"short"}),L("آخر 7 أيام","last 7 days"),fmtDay(days[6],{weekday:"short"})]})}</section>`;
+    ${(()=>{ const vals = days.map(x=>dayScore(x).total); return vals.some(v=>v>0) ? barChart(vals,{h:56,labels:[fmtDay(days[0],{weekday:"short"}),L("آخر 7 أيام","last 7 days"),fmtDay(days[6],{weekday:"short"})]}) : `<div class="empty">${L("لسه مفيش بيانات. سجّل يومك وأيام الأسبوع هتظهر هنا.","No data yet. Log your day and the week will show here.")}</div>`; })()}</section>`;
 }
 
 function quranCard(){
@@ -1689,7 +1689,7 @@ function occasionsSection(){
 function billsSection(){
   const list = eventsArr().filter(e=>e.kind==="bill"), t = todayKey();
   return `<section class="card c12"><h2>${L("الفواتير والاشتراكات","Bills and subscriptions")} <span class="right muted">${L("بتظهر في صفحة اليوم قبل ميعادها بأسبوع","they show on Today a week before they're due")}</span></h2>
-    <form class="inline" data-form="bill-add" style="margin-bottom:10px"><input type="text" id="bl-title" name="title" required placeholder="${L("فاتورة الكهربا","Electricity bill")}" aria-label="${L("الفاتورة","Bill")}" style="flex:1 1 180px">
+    <form class="inline" data-form="bill-add" style="margin-bottom:10px"><input type="text" id="bl-title" name="title" required placeholder="${L("فاتورة الكهرباء","Electricity bill")}" aria-label="${L("الفاتورة","Bill")}" style="flex:1 1 180px">
       <input type="number" id="bl-amt" name="amount" min="0" step="0.01" placeholder="${L("المبلغ","Amount")}" aria-label="${L("المبلغ بالجنيه","Amount in EGP")}" style="width:110px">
       <label class="small muted" for="bl-day">${L("يوم","Day")}</label><input type="number" id="bl-day" name="day" min="1" max="31" required placeholder="1" aria-label="${L("يوم الاستحقاق في الشهر","Day of the month it's due")}" style="width:70px"><span class="small muted">${L("من كل شهر","of every month")}</span>
       <button class="btn">${L("إضافة","Add")}</button></form>
@@ -1697,7 +1697,7 @@ function billsSection(){
       return `<div class="item"><div class="t">${esc(e.title)}${+e.amount?` <span class="muted small">· ${fmtMoney(+e.amount)}</span>`:""}<div class="small muted">${L(`يوم ${e.day} من كل شهر`, `day ${e.day} of every month`)}${o?` · ${L("الجاية","next")} ${esc(fmtDay(o.k,{day:"numeric",month:"short"}))}`:""}</div></div>
         ${o&&o.prev?`<span class="chip bad">${L("متأخرة","Overdue")}</span>`:""}
         ${o&&!paid?`<button class="btn sm" data-act="bill-paid" data-id="${e.id}" data-occ="${o.k}">${L("دفعت ✓","Paid ✓")}</button>`:`<span class="chip good">${L("مدفوعة","Paid")}</span>`}
-        <button class="btn sm ${armed?"danger":"ghost"}" data-act="del" data-path="events/${e.id}" aria-label="${L("حذف","Delete")}">${armed?L("حذف؟","Delete?"):"×"}</button></div>`; }).join("") || `<div class="empty">${L("الكهربا، النت، الإيجار، الاشتراكات… «دفعت ✓» بيسجّلها كمصروف لوحده.","Electricity, internet, rent, subscriptions… \"Paid ✓\" logs the expense for you.")}</div>`}</div></section>`;
+        <button class="btn sm ${armed?"danger":"ghost"}" data-act="del" data-path="events/${e.id}" aria-label="${L("حذف","Delete")}">${armed?L("حذف؟","Delete?"):"×"}</button></div>`; }).join("") || `<div class="empty">${L("الكهرباء، النت، الإيجار، الاشتراكات… «دفعت ✓» بيسجّلها كمصروف لوحده.","Electricity, internet, rent, subscriptions… \"Paid ✓\" logs the expense for you.")}</div>`}</div></section>`;
 }
 function debtsSection(){
   const open = debtsArr().filter(d=>!d.closedAt).sort((a,b)=>(a.due||"9999").localeCompare(b.due||"9999")), closed = debtsArr().filter(d=>d.closedAt).sort((a,b)=>b.closedAt.localeCompare(a.closedAt)).slice(0,5);
