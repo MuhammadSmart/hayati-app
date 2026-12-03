@@ -403,7 +403,7 @@ form.item.tx-edit{flex-wrap:wrap;background:var(--surface-2);border-radius:10px;
 "use strict";
 /* the same file runs as the Claude page and as the offline app (the app sets window.HAYATI_APP first) */
 const APP_MODE = !!window.HAYATI_APP;
-const APP_VERSION = "2026-12-03.18";
+const APP_VERSION = "2026-12-03.19";
 /* ---------- language: Arabic (right-to-left) or English; remembered on this device and in your saved settings ---------- */
 let LANG = "ar";
 try { const l = localStorage.getItem("hayati-lang"); if (l === "en" || l === "ar") LANG = l; } catch(e){}
@@ -2628,7 +2628,9 @@ function render(){
     : state.stale ? `<div class="banner">${L("لا يمكن الوصول لبياناتك المحفوظة الآن. ما تراه قد لا يكون محدّثًا.","Can't reach your saved data yet. What you see may be out of date.")}</div>` : "";
   if (state.mode === "private"){ main.innerHTML = `<div class="private"><div style="font-family:var(--ar);font-size:38px;color:var(--accent)">حياتي</div><h1 style="font-size:21px">${L("هذه اللوحة خاصة","This dashboard is private")}</h1><p class="muted">${L("صاحبها فقط يستطيع رؤيتها وتعديلها.","Only its owner can see and change it.")}</p></div>`; document.getElementById("foot").innerHTML=""; return; }
   const ae = document.activeElement, keep = ae && ae.id && main.contains(ae) && (ae.tagName==="INPUT"||ae.tagName==="SELECT"||ae.tagName==="TEXTAREA") ? {id:ae.id, v:ae.value, s:ae.selectionStart, e:ae.selectionEnd} : null;
+  if (feedEl0()) feedStopHidden(feedEl0(), state.view !== "feed" || document.hidden);
   const sy = window.scrollY, surahScroll = main.querySelector(".surahs")?.scrollTop, feedEl = main.querySelector("#feed"), feedKeep = feedEl ? {deck: feedEl.dataset.deck, top: feedEl.scrollTop} : null;
+  if (state.view !== "feed" && state.feedDeck) state.feedDeck.cards.forEach(c => { c.play = false; });
   main.innerHTML = VIEWS[state.view]();
   if (keep){ const el = document.getElementById(keep.id); if (el){ el.value = keep.v; el.focus({preventScroll:true}); try { if (keep.s!=null) el.setSelectionRange(keep.s, keep.e); } catch(e){} } }
   if (surahScroll){ const sl = main.querySelector(".surahs"); if (sl) sl.scrollTop = surahScroll; }
@@ -2966,23 +2968,24 @@ document.addEventListener("click", e => { const t = e.target; if (t && t.classLi
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "feed") feedScrolled(e.target); }, true);
 /* stop a playing clip once its card is scrolled away, so it never keeps playing or restarts on the next render */
 let feedStopT = 0;
-function feedStopHidden(f){
+function feedEl0(){ return document.querySelector("#main #feed"); }
+function feedStopHidden(f, all){
   const d = state.feedDeck, fr = f.getBoundingClientRect();
   f.querySelectorAll(".fc-vid[data-i]").forEach(w => {
     const r = w.getBoundingClientRect(), vis = Math.min(r.bottom, fr.bottom) - Math.max(r.top, fr.top);
-    if (vis > r.height * .3) return;
+    if (!all && vis > r.height * .3) return;
     const c = d && d.cards[+w.dataset.i]; if (!c) return;
     c.play = false;
     w.outerHTML = `<button class="fc-vid fc-poster" data-act="feed-play" data-i="${w.dataset.i}" aria-label="${L("شغّل المقطع","Play the clip")}"><img src="https://i.ytimg.com/vi/${c.v}/hqdefault.jpg" alt="" loading="lazy"><span class="fc-play">▶</span></button>`;
   });
 }
-document.addEventListener("scroll", e => { if (e.target && e.target.id === "feed"){ const f = e.target; clearTimeout(feedStopT); feedStopT = setTimeout(() => feedStopHidden(f), 120); } }, true);
+document.addEventListener("scroll", e => { if (e.target && e.target.id === "feed"){ const f = e.target; clearTimeout(feedStopT); feedStopT = setTimeout(() => feedStopHidden(f), 50); } }, true);
 window.addEventListener("resize", setHeaderVar);
 setInterval(tick, 20000);
 let lastToday = todayKey();
 function rollDay(){ const t = todayKey(); if (t !== lastToday){ if (state.day === lastToday) state.day = t; lastToday = t; render(); } }
 setInterval(rollDay, 60000);
-document.addEventListener("visibilitychange", () => { if (!document.hidden){ rollDay(); render(); } });
+document.addEventListener("visibilitychange", () => { if (document.hidden){ const fe = feedEl0(); if (fe) feedStopHidden(fe, true); if (state.feedDeck) state.feedDeck.cards.forEach(c => { c.play = false; }); } if (!document.hidden){ rollDay(); render(); } });
 let installPrompt = null;
 if (APP_MODE){
   window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installPrompt = e; scheduleRender(); });
