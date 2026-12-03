@@ -258,12 +258,15 @@ footer.foot{padding-block:10px 30px;color:var(--ink-3);font-size:13px;display:fl
 .catlist button span{direction:rtl}
 @media (max-width:1000px) and (min-width:761px){nav.tabs a{padding:6px 7px;font-size:14px}}
 @media (max-width:760px){
+  /* phones: the tabs sit in the sticky header, as a second row under the name */
+  header.top .wrap{flex-wrap:wrap;row-gap:6px;padding-block:8px 6px}
   header.top .brand{margin-inline-end:auto}
-  nav.tabs{position:fixed;left:0;right:0;bottom:0;margin:0;background:var(--surface);border-top:1px solid var(--line);gap:0;
-    padding:6px max(6px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px));justify-content:space-around;z-index:25}
-  nav.tabs a{padding:7px 1px;font-size:12.5px;flex:1;text-align:center}
-  main{padding-bottom:96px}
-  footer.foot{padding-bottom:100px}
+  header.top .brand .ar{font-size:24px}
+  nav.tabs{order:3;flex:0 0 100%;margin:0;gap:2px;justify-content:space-between;overflow-x:auto;scrollbar-width:none}
+  nav.tabs::-webkit-scrollbar{display:none}
+  nav.tabs a{padding:6px 2px;font-size:12.5px;flex:1 0 auto;text-align:center}
+  .toast{bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+  footer.foot{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
   .daybar h1{font-size:21px}
 }
 @media (max-width:400px){nav.tabs a{font-size:11.5px}}
