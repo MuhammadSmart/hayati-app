@@ -375,7 +375,7 @@ form.item.tx-edit{flex-wrap:wrap;background:var(--surface-2);border-radius:10px;
 "use strict";
 /* the same file runs as the Claude page and as the offline app (the app sets window.HAYATI_APP first) */
 const APP_MODE = !!window.HAYATI_APP;
-const APP_VERSION = "2026-12-03.14";
+const APP_VERSION = "2026-12-03.15";
 /* ---------- language: Arabic (right-to-left) or English; remembered on this device and in your saved settings ---------- */
 let LANG = "ar";
 try { const l = localStorage.getItem("hayati-lang"); if (l === "en" || l === "ar") LANG = l; } catch(e){}
@@ -517,7 +517,7 @@ const nf = v => (Math.round(v*100)/100).toLocaleString("en-US",{maximumFractionD
 /* ---------- state + storage ---------- */
 const state = {days:{}, tasks:{}, wins:{}, goals:{}, money:{}, reviews:{}, courses:{}, contacts:{}, events:{}, debts:{}, ygoals:{}, settings:{}, goalYear:null, mode:"loading", reviewWeek:null,
   view:"today", day:todayKey(), openPrayer:null, openSurah:null, hifzFilter:"all", hifzSearch:"",
-  progEx:null, armed:null, stale:false, moneyMonth:todayKey().slice(0,7), txType:"exp", budgetsOpen:false,
+  progEx:null, armed:null, stale:false, moneyMonth:todayKey().slice(0,7), txType:"exp", budgetsOpen:false, adhOpen:false, sunOpen:false,
   juzDl:null, allDl:null, importData:null, mushafPage:null, mushafMode:(()=>{ try { return localStorage.getItem("hayati-mmode") === "text" ? "text" : "page"; } catch(e){ return "page"; } })(), selAya:null, hitAya:null, qSearch:"", qSearchRes:null, duaCat:null, duaCatName:null, duaSearch:""};
 const COLS = ["days","tasks","wins","goals","money","reviews","courses","contacts","events","debts","ygoals"];
 const LS_KEY = "hayati-v1";
@@ -610,7 +610,7 @@ function dayScore(k){
   const q = quranOf(k), goal = S().quranGoal || 1;
   const qu = Math.round(Math.min(q.read/goal,1)*15) + ((q.rev>0||q.newA>0||d.hifzRev)?5:0);
   const gy = (d.workout && (d.workout.ex||[]).length) || d.rest ? 15 : 0;
-  const wk = tasksArr().some(t=>t.doneAt===k) || winsArr().some(w=>w.date===k) ? 10 : 0;
+  const wk = d.off || tasksArr().some(t=>t.doneAt===k) || winsArr().some(w=>w.date===k) ? 10 : 0;
   const fa = goalsArr().some(g=>(g.checkins||[]).includes(k)) ? 5 : 0;
   return {total:pr+qu+gy+wk+fa, pr, qu, gy, wk, fa};
 }
@@ -683,14 +683,15 @@ function prayerCard(){
   const nextLine = np ? `<div class="nextp"><span class="muted">${L("الصلاة القادمة","Next")}</span><span class="big ${LANG==="ar"?"arf":""}" id="np-name">${pName(np.p)}</span><span class="muted" id="np-in">${L("بعد","in")} ${untilText(np.at-new Date())} · ${fmtTime(np.at)}</span></div>` : "";
   return `<section class="card c8"><h2>${L("الصلاة","Salah")} <span class="right muted">${L("الشروق","Sunrise")} ${fmtTime(t.sunrise)} · ${L("حساب الهيئة المصرية","Egyptian authority method")}</span></h2>
     ${nextLine}<div class="prayers">${tiles}</div>${opts}
-    <div class="row" style="margin-top:12px"><span class="muted small">${L("الأذكار","Adhkar")}</span>
+    <details id="adh-details" style="margin-top:12px" ${state.adhOpen?"open":""}><summary>${L("الأذكار","Adhkar")}${(ad.morning||ad.evening||ad.sleep)?` <span class="muted small">· ${[ad.morning?L("الصباح","Morning"):"",ad.evening?L("المساء","Evening"):"",ad.sleep?L("النوم","Before sleep"):""].filter(Boolean).join(" · ")} ✓</span>`:""}</summary>
+    <div class="row" style="margin-top:8px">
       <button class="btn sm ${ad.morning?"primary":""}" data-act="adhkar" data-k="morning">${L("الصباح","Morning")}</button>
       <button class="btn sm ${ad.evening?"primary":""}" data-act="adhkar" data-k="evening">${L("المساء","Evening")}</button>
       <button class="btn sm ${ad.sleep?"primary":""}" data-act="adhkar" data-k="sleep">${L("النوم","Before sleep")}</button>
       <button class="btn sm" data-act="listen-adhkar" data-n="أذكار الصباح والمساء">${L("▶ استمع","▶ Listen")}</button>
-      <button class="btn sm ghost" data-act="open-adhkar" data-n="أذكار الصباح والمساء">${L("اقرأ الأذكار ↗","Read the adhkar ↗")}</button></div>
-    <div style="margin-top:10px"><div class="muted small" style="margin-bottom:6px">${L("السنن","Sunnah prayers")}</div><div class="toggles">
-      ${SUNNAH.map(x=>`<button class="btn sm ${(d.sunnah||{})[x.k]?"on":""}" data-act="sunnah" data-k="${x.k}" aria-pressed="${!!(d.sunnah||{})[x.k]}">${L(x.ar,x.en)}</button>`).join("")}</div></div></section>`;
+      <button class="btn sm ghost" data-act="open-adhkar" data-n="أذكار الصباح والمساء">${L("اقرأ الأذكار ↗","Read the adhkar ↗")}</button></div></details>
+    <details id="sun-details" style="margin-top:10px" ${state.sunOpen?"open":""}><summary>${L("السنن","Sunnah prayers")}${Object.keys(d.sunnah||{}).length?` <span class="muted small">· ${Object.keys(d.sunnah||{}).length}/${SUNNAH.length} ✓</span>`:""}</summary><div class="toggles" style="margin-top:8px">
+      ${SUNNAH.map(x=>`<button class="btn sm ${(d.sunnah||{})[x.k]?"on":""}" data-act="sunnah" data-k="${x.k}" aria-pressed="${!!(d.sunnah||{})[x.k]}">${L(x.ar,x.en)}</button>`).join("")}</div></details></section>`;
 }
 
 function deenCard(){
@@ -766,6 +767,7 @@ function workload(){
   return {open, hours, cap, overdue, doneWeek, load: pct(hours,cap)};
 }
 function workCard(){
+  if ((state.days[state.day]||{}).off) return "";
   const wl = workload(), top = sortTasks(wl.open.slice()).slice(0,5);
   const lvl = wl.load>100?"bad":wl.load>75?"warn":"good";
   return `<section class="card c4 md6"><h2>${L("الشغل","Work")} <span class="right"><span class="chip ${lvl}">${L(`الضغط ${wl.load}%`, `${wl.load}% load`)}</span></span></h2>
@@ -903,7 +905,14 @@ function dailyCard(){
   return `<section class="card c12"><h2>${L("ركن اليوم","Daily corner")} <span class="right muted small">${L("يتغير كل يوم","changes daily")}</span></h2><div style="margin-bottom:10px">${seg}</div>${body}</section>`;
 }
 
+function dayOffCard(){
+  const k = state.day, off = !!(state.days[k]||{}).off;
+  return `<section class="card c12"><div class="row"><div style="flex:1 1 200px"><b>${off?L("🌴 مفيش شغل النهاردة (إجازة)","🌴 No work today (day off)"):L("عندك شغل النهاردة؟","Working today?")}</b>
+    <div class="small muted">${off?L("مهام الشغل مخفية النهاردة ومش هتتحسب عليك.","Work tasks are hidden today and won't count against you."):L("لو مفيش شغل أو إجازة، علّم اليوم.","If there's no work or it's a day off, mark the day.")}</div></div>
+    <button class="btn sm ${off?"primary":""}" data-act="day-off" aria-pressed="${off}">${off?L("رجّع الشغل","Back to work"):L("مفيش شغل النهاردة","No work today")}</button></div></section>`;
+}
 function todayTasksCard(){
+  if ((state.days[state.day]||{}).off) return "";
   const k = todayKey(), all = tasksArr();
   const open = sortTasks(all.filter(t => t.status !== "done" && (t.status === "doing" || t.prio === "high" || (t.due && t.due <= k)))).slice(0, 8);
   const doneToday = all.filter(t => t.status === "done" && t.doneAt === k);
@@ -981,7 +990,7 @@ function weekFocus(){ const prev = state.reviews[addDays(weekStart(todayKey()),-
 function viewToday(){
   const f = weekFocus(), live = state.day === todayKey(), night = live && isNight(), morning = live && !night && isMorning();
   return dayBar() + `<div class="mob-only" style="margin:-8px 0 12px"><button class="btn sm" data-act="quick-exp-go">+ ${L("إضافة مصروف","Add expense")}</button></div>` + (f ? `<div class="focus">${L("هدف هذا الأسبوع","This week's focus")}: <b>${esc(f)}</b></div>` : "") +
-    `<div class="grid">${night ? nightCard() + reflectCard() : morning ? morningCard() : ""}${pauseCard()}${prayerCard()}${dailyCard()}${todayTasksCard()}${scoreCard()}${deenCard()}${quranCard()}${gymCard()}${workCard()}${peopleCard()}${moneyCard()}${coursesCard()}${(()=>{ const up = upcomingCard(); return up + tasbihCard(!up, false); })()}${night ? "" : reflectCard()}${bodyCard()}</div>`;
+    `<div class="grid">${night ? nightCard() + reflectCard() : morning ? morningCard() : ""}${pauseCard()}${prayerCard()}${dailyCard()}${dayOffCard()}${todayTasksCard()}${scoreCard()}${deenCard()}${quranCard()}${gymCard()}${workCard()}${peopleCard()}${moneyCard()}${coursesCard()}${(()=>{ const up = upcomingCard(); return up + tasbihCard(!up, false); })()}${night ? "" : reflectCard()}${bodyCard()}</div>`;
 }
 
 /* --- deen --- */
@@ -2631,6 +2640,7 @@ const ACT = {
   "prayer-open": el => { state.openPrayer = state.openPrayer===el.dataset.p ? null : el.dataset.p; render(); },
   "prayer-set": el => { const k = state.day, day = getDay(k); day.prayers = day.prayers||{}; if (el.dataset.s) day.prayers[el.dataset.p] = el.dataset.s; else delete day.prayers[el.dataset.p]; state.openPrayer = null; saveDay(k, day); },
   "adhkar": el => { const k = state.day, day = getDay(k); day.adhkar = day.adhkar||{}; day.adhkar[el.dataset.k] = !day.adhkar[el.dataset.k]; saveDay(k, day); },
+  "day-off": el => { const k = state.day, day = getDay(k); if (day.off) delete day.off; else day.off = true; saveDay(k, day); },
   "sunnah": el => { const k = state.day, day = getDay(k); day.sunnah = day.sunnah||{}; day.sunnah[el.dataset.k] = !day.sunnah[el.dataset.k]; if (!day.sunnah[el.dataset.k]) delete day.sunnah[el.dataset.k]; saveDay(k, day); },
   "fast": el => { const k = state.day, day = getDay(k); if (day.fast === el.dataset.f) delete day.fast; else day.fast = el.dataset.f; saveDay(k, day); },
   "friday": el => { const k = state.day, day = getDay(k); day.friday = day.friday||{}; day.friday[el.dataset.k] = !day.friday[el.dataset.k]; if (!day.friday[el.dataset.k]) delete day.friday[el.dataset.k]; saveDay(k, day); },
@@ -2789,7 +2799,7 @@ document.addEventListener("input", e => {
   const el = e.target; if (el.tagName === "TEXTAREA" && CHANGE[el.dataset.change]){ clearTimeout(typeTimers[el.id]); const id = el.id; typeTimers[id] = setTimeout(()=>{ const cur = document.getElementById(id); if (cur && CHANGE[cur.dataset.change]) CHANGE[cur.dataset.change](cur); }, 1200); }
 });
 document.addEventListener("submit", e => { const f = e.target.closest("form[data-form]"); if (!f) return; e.preventDefault(); FORMS[f.dataset.form]?.(f); });
-document.addEventListener("toggle", e => { if (e.target.id === "bud-details") state.budgetsOpen = e.target.open; }, true);
+document.addEventListener("toggle", e => { if (e.target.id === "bud-details") state.budgetsOpen = e.target.open; if (e.target.id === "adh-details") state.adhOpen = e.target.open; if (e.target.id === "sun-details") state.sunOpen = e.target.open; }, true);
 window.addEventListener("hashchange", route);
 document.addEventListener("click", e => { const t = e.target; if (t && t.classList && t.classList.contains("dpick-in") && window.matchMedia("(pointer:fine)").matches){ try { t.showPicker(); } catch(_){} } });
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "feed") feedScrolled(e.target); }, true);
