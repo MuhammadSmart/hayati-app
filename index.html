@@ -338,6 +338,7 @@ footer.foot{padding-block:10px 30px;color:var(--ink-3);font-size:13px;display:fl
 "use strict";
 /* the same file runs as the Claude page and as the offline app (the app sets window.HAYATI_APP first) */
 const APP_MODE = !!window.HAYATI_APP;
+const APP_VERSION = "2026-12-03.6";
 /* ---------- language: Arabic (right-to-left) or English; remembered on this device and in your saved settings ---------- */
 let LANG = "ar";
 try { const l = localStorage.getItem("hayati-lang"); if (l === "en" || l === "ar") LANG = l; } catch(e){}
@@ -1672,7 +1673,14 @@ const AMGAD_SHORTS = [["FB1cX7sbL_c","رفقا بالقوارير",1],["5drvmAbz
 const VID_CH = {1:["أمجد سمير","Amgad Samir"], 2:["أمجد سمير | القناة العلمية","Amgad Samir | Scholarly channel"]};
 const ytId = u => { u = String(u || "").trim(); const m = u.match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:shorts\/|watch\?(?:.*&)?v=|embed\/|live\/))([\w-]{11})/); return m ? m[1] : /^[\w-]{11}$/.test(u) ? u : null; };
 function videoPool(){ const s = S(); return {mine: (s.videos || []).map(x => ({v:x.v, t:x.t || "", ch:0})), base: s.videosOff ? [] : AMGAD_SHORTS.map(([v, t, ch]) => ({v, t, ch}))}; }
-const FEED_ROUNDS = 3, FEED_SIZE = 10, PZ_SECONDS = 60;
+const FEED_MAX = 10, FEED_MIN = 3, FEED_SIZE = 10, PZ_SECONDS = 60;
+const feedWeeks = () => { const st = S().feedStart; return st ? Math.floor(Math.max(0, diffDays(st, todayKey())) / 7) : 0; };
+const feedRoundsToday = () => Math.max(FEED_MIN, FEED_MAX - feedWeeks());
+function feedPlanText(){
+  const n = feedRoundsToday(); if (n <= FEED_MIN) return L(`وصلت للهدف: ${FEED_MIN} جولات في اليوم.`, `You've reached the goal: ${FEED_MIN} rounds a day.`);
+  const st = S().feedStart || todayKey(), left = 7 - (Math.max(0, diffDays(st, todayKey())) % 7);
+  return L(`النهارده ${n} جولات. بعد ${daysWord(left)} يبقوا ${n-1}، وكل أسبوع بتقل جولة لحد ${FEED_MIN}.`, `${n} rounds today. In ${left} days it becomes ${n-1}, then one fewer each week down to ${FEED_MIN}.`);
+}
 const timesWord = n => L(n===1 ? "مرة واحدة" : n===2 ? "مرتين" : n<=10 ? `${n} مرات` : `${n} مرة`, n===1 ? "once" : `${n} times`);
 const urgeOf = k => Object.assign({ok:0, gave:0}, (state.days[k]||{}).urge||{});
 function logUrge(f){ const k = todayKey(), day = getDay(k); day.urge = Object.assign({ok:0, gave:0}, day.urge||{}); day.urge[f]++; saveDay(k, day); }
@@ -1746,7 +1754,8 @@ function pauseStats(){
     <div class="metric"><span class="l">${L("قاومت النهارده","Turned around today")}</span><span class="num"><b style="font-size:22px">${u.ok}</b></span></div>
     <div class="metric"><span class="l">${L("فتحت السوشيال النهارده","Opened social today")}</span><span class="num"><b style="font-size:22px">${u.gave}</b></span></div>
     <div class="metric"><span class="l">${L("قاومت الأسبوع ده","Turned around this week")}</span><span class="num"><b style="font-size:22px">${week}</b></span></div>
-    <div class="metric"><span class="l">${L("جولات الفيد النهارده","Feed rounds today")}</span><span class="num"><b style="font-size:22px">${fr}</b> <span class="muted">/ ${FEED_ROUNDS}</span></span></div></div>
+    <div class="metric"><span class="l">${L("جولات الفيد النهارده","Feed rounds today")}</span><span class="num"><b style="font-size:22px">${fr}</b> <span class="muted">/ ${feedRoundsToday()}</span></span></div></div>
+    <div class="small muted" style="margin-top:10px">${feedPlanText()}</div>
     <div style="margin-top:12px">${barChart(ok, {h:70, labels: days.map(k => fmtDay(k, {weekday:"narrow"}))})}</div></section>`;
 }
 
@@ -1770,6 +1779,7 @@ function buildDeck(){
     ygoalsArr().filter(g => +g.year === +k.slice(0,4)).map(g => ({type:"goal", id:g.id}))));
   const plan = ["ayah","hadith","video","personal","dhikr","grat","ayah","hifz","personal","stat"];
   const cards = plan.map(p => p === "ayah" ? ayah() : p === "dhikr" ? dhikr() || ayah() : p === "hadith" ? hadith() || dhikr() || ayah() : p === "video" ? video() || dhikr() || ayah() : p === "hifz" ? hifz() || ayah() : p === "personal" ? personal.shift() || dhikr() || ayah() : {type:p}).filter(Boolean).slice(0, FEED_SIZE);
+  if (!s.feedStart) saveSettings({feedStart: k});
   const fromPause = !!state.feedFromPause; state.feedFromPause = false;
   return {id, day:k, cards, logged:false, fromPause};
 }
@@ -1835,10 +1845,11 @@ function feedCard(c, i, n){
   return `<section class="fcard ${cls}">${num}${body}${swipe}</section>`;
 }
 function feedEnd(){
-  const fr = (state.days[todayKey()] || {}).feed || 0, more = fr < FEED_ROUNDS;
+  const fr = (state.days[todayKey()] || {}).feed || 0, more = fr < feedRoundsToday();
   return `<section class="fcard fc-end"><div class="pz-big">${L("كده كفاية","That's enough")}</div>
     <p style="margin:0;max-width:380px">${L("الفيد ده بيخلص عن قصد. قوم دلوقتي اعمل حاجة في حياتك الحقيقية.","This feed ends on purpose. Now get up and do something in your real life.")}</p>
-    <div class="fc-acts"><a class="btn" href="#today">${L("ارجع لليوم","Back to today")}</a>${more && state.feedDeck && state.feedDeck.logged ? `<button class="btn ghost" data-act="feed-more">${L(`جولة كمان (${fr} من ${FEED_ROUNDS})`, `One more round (${fr} of ${FEED_ROUNDS})`)}</button>` : ""}</div>
+    <div class="fc-acts"><a class="btn" href="#today">${L("ارجع لليوم","Back to today")}</a>${more && state.feedDeck && state.feedDeck.logged ? `<button class="btn ghost" data-act="feed-more">${L(`جولة كمان (${fr} من ${feedRoundsToday()})`, `One more round (${fr} of ${feedRoundsToday()})`)}</button>` : ""}</div>
+    <div class="small" style="opacity:.9;max-width:400px">${feedPlanText()}</div>
     <div class="small" style="opacity:.75;max-width:400px">${L("المصادر: مصحف المدينة (tanzil.net)، التفسير الميسر (مجمع الملك فهد)، رياض الصالحين للنووي (sunnah.com)، حصن المسلم.","Sources: Madinah mushaf text (tanzil.net), al-Muyassar (King Fahd Complex), Riyad as-Salihin by al-Nawawi (sunnah.com), Hisn al-Muslim.")}</div>
     ${!more ? `<div class="small" style="opacity:.85">${L("خلصت جولات النهارده. الفيد يرجع بكرة إن شاء الله.","That's all of today's rounds. The feed is back tomorrow.")}</div>` : ""}</section>`;
 }
@@ -1854,8 +1865,8 @@ function viewFeed(){
   need("quran"); need("adhkar"); need("hadith");
   if (!DATA.quran || !DATA.adhkar || (!DATA.hadith && !DATA.err.hadith)){ const bad = DATA.err.quran ? "quran" : DATA.err.adhkar ? "adhkar" : null; return bad ? loadingCard(bad) : `<div class="card"><div class="empty">${L("بنجهّز الكروت…","Getting the cards ready…")}</div></div>`; }
   const fr = (state.days[todayKey()] || {}).feed || 0;
-  if (!state.feedDeck && fr >= FEED_ROUNDS) return `<div class="feed"><section class="fcard fc-end"><div class="pz-big">${L("خلصت جولات النهارده","Today's rounds are done")}</div>
-    <p style="margin:0;max-width:380px">${L(`شفت ${FEED_ROUNDS} جولات النهارده. الفيد يرجع بكرة إن شاء الله.`, `You've seen ${FEED_ROUNDS} rounds today. The feed is back tomorrow.`)}</p>
+  if (!state.feedDeck && fr >= feedRoundsToday()) return `<div class="feed"><section class="fcard fc-end"><div class="pz-big">${L("خلصت جولات النهارده","Today's rounds are done")}</div>
+    <p style="margin:0;max-width:380px">${L(`شفت ${feedRoundsToday()} جولات النهارده. الفيد يرجع بكرة إن شاء الله.`, `You've seen ${feedRoundsToday()} rounds today. The feed is back tomorrow.`)}</p>
     <div class="fc-acts"><a class="btn" href="#pause">${L("دقيقة هدوء","One calm minute")}</a><a class="btn" href="#today">${L("ارجع لليوم","Back to today")}</a></div></section></div>`;
   if (!state.feedDeck) state.feedDeck = buildDeck();
   const d = state.feedDeck;
@@ -1902,7 +1913,7 @@ function render(){
   setHeaderVar();
   if (state.view === "mushaf") hydrateMushaf();
   window.scrollTo(0, sy);
-  document.getElementById("foot").innerHTML = APP_MODE ? `<span>${L("محفوظة على الجهاز ده · بتشتغل من غير نت","Stored on this device · works offline")}</span><button class="btn sm" data-act="backup">${L("تنزيل نسخة احتياطية","Download backup")}</button><label class="btn sm" for="import-file" style="cursor:pointer">${L("استيراد نسخة احتياطية","Import a backup")}</label><input type="file" id="import-file" accept="application/json,.json" data-change="import-file" hidden>${installPrompt?`<button class="btn sm primary" data-act="install">${L("ثبّت التطبيق","Install the app")}</button>`:""}` : `<span>${state.mode==="db"?L("متزامنة مع حساب Claude · خاصة بك وحدك","Synced to your Claude account · private to you"):state.mode==="loading"?L("جارٍ التحميل…","Loading…"):L("محفوظة في هذا المتصفح","Stored in this browser")}</span>${downloads?`<button class="btn sm" data-act="backup">${L("تنزيل نسخة احتياطية","Download backup")}</button>`:""}`;
+  document.getElementById("foot").innerHTML = APP_MODE ? `<span>${L("محفوظة على الجهاز ده · بتشتغل من غير نت","Stored on this device · works offline")} · <span dir="ltr">${L("إصدار","v")} ${APP_VERSION}</span></span><button class="btn sm" data-act="backup">${L("تنزيل نسخة احتياطية","Download backup")}</button><label class="btn sm" for="import-file" style="cursor:pointer">${L("استيراد نسخة احتياطية","Import a backup")}</label><input type="file" id="import-file" accept="application/json,.json" data-change="import-file" hidden>${installPrompt?`<button class="btn sm primary" data-act="install">${L("ثبّت التطبيق","Install the app")}</button>`:""}` : `<span>${state.mode==="db"?L("متزامنة مع حساب Claude · خاصة بك وحدك","Synced to your Claude account · private to you"):state.mode==="loading"?L("جارٍ التحميل…","Loading…"):L("محفوظة في هذا المتصفح","Stored in this browser")}</span>${downloads?`<button class="btn sm" data-act="backup">${L("تنزيل نسخة احتياطية","Download backup")}</button>`:""}`;
 }
 function route(){ const h = location.hash.slice(1), prev = state.view; state.view = VIEWS[h] ? h : "today"; state.openPrayer = null; state.armed = null;
   if (state.view === "pause" && prev !== "pause") newPause();
@@ -2157,7 +2168,12 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden){ rol
 let installPrompt = null;
 if (APP_MODE){
   window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installPrompt = e; scheduleRender(); });
-  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+  if ("serviceWorker" in navigator){
+    // when a newer version takes over, reload once so the new page shows right away (not on first install)
+    const hadCtrl = !!navigator.serviceWorker.controller; let reloaded = false;
+    navigator.serviceWorker.addEventListener("controllerchange", () => { if (hadCtrl && !reloaded){ reloaded = true; location.reload(); } });
+    navigator.serviceWorker.register("sw.js", {updateViaCache: "none"}).then(r => r.update()).catch(()=>{});
+  }
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch(e){}
   if (window.caches) caches.open("hayati-mushaf").then(c => c.keys()).then(keys => { keys.forEach(k => { const m = /page(\d{3})\.png/.exec(k.url); if (m) MUSHAF.ready[+m[1] - 1] = true; }); scheduleRender(); }).catch(()=>{});
 }
