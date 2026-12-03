@@ -375,7 +375,7 @@ form.item.tx-edit{flex-wrap:wrap;background:var(--surface-2);border-radius:10px;
 "use strict";
 /* the same file runs as the Claude page and as the offline app (the app sets window.HAYATI_APP first) */
 const APP_MODE = !!window.HAYATI_APP;
-const APP_VERSION = "2026-12-03.11";
+const APP_VERSION = "2026-12-03.12";
 /* ---------- language: Arabic (right-to-left) or English; remembered on this device and in your saved settings ---------- */
 let LANG = "ar";
 try { const l = localStorage.getItem("hayati-lang"); if (l === "en" || l === "ar") LANG = l; } catch(e){}
@@ -774,6 +774,17 @@ function workCard(){
     <form class="inline" data-form="task-quick" style="margin-top:10px"><input type="text" id="quick-task" name="title" placeholder="${L("ابعت الفاتورة للعميل","Send invoice to the client")}" aria-label="${L("مهمة جديدة","New task")}" required><button class="btn">${L("إضافة","Add")}</button></form></section>`;
 }
 
+function todayTasksCard(){
+  const k = todayKey(), all = tasksArr();
+  const open = sortTasks(all.filter(t => t.status !== "done" && (t.status === "doing" || t.prio === "high" || (t.due && t.due <= k)))).slice(0, 8);
+  const doneToday = all.filter(t => t.status === "done" && t.doneAt === k);
+  const total = open.length + doneToday.length;
+  return `<section class="card c12"><h2>${L("مهام اليوم","Today's tasks")} <span class="right"><span class="chip ${total && !open.length ? "good" : ""}">${doneToday.length}/${total}</span></span></h2>
+    <div class="small muted" style="margin-bottom:8px">${L("أهم حاجات اليوم: المهم، وجارٍ العمل عليه، وموعده النهارده أو فات. باقي المهام في صفحة الشغل.","The most important things today: high priority, in progress, or due today or overdue. The rest are on the Work page.")}</div>
+    <div class="list">${open.map(t=>taskRow(t)).join("") || `<div class="empty">${L("مفيش مهام لليوم. أضف أهم حاجة هتعملها النهارده.","No tasks for today. Add the most important thing you'll do today.")}</div>`}${doneToday.map(t=>taskRow(t,true)).join("")}</div>
+    <form class="inline" data-form="task-today" style="margin-top:10px"><input type="text" id="today-task" name="title" placeholder="${L("أهم مهمة النهارده","Most important task today")}" aria-label="${L("مهمة جديدة لليوم","New task for today")}" required>
+      <select name="prio" aria-label="${L("الأولوية","Priority")}"><option value="high">${L("مهم","High")}</option><option value="normal">${L("عادية","Normal")}</option></select><button class="btn primary">${L("إضافة","Add")}</button></form></section>`;
+}
 const cadLabel = g => ({daily:L("كل يوم","Every day"), weekly:L("هذا الأسبوع","This week"), monthly:L("هذا الشهر","This month"), once:L("مرة واحدة","One time")}[g.cadence]||"");
 function peopleCard(){
   const gs = goalsArr().sort((a,b)=>goalDoneNow(a)-goalDoneNow(b));
@@ -841,7 +852,7 @@ function weekFocus(){ const prev = state.reviews[addDays(weekStart(todayKey()),-
 function viewToday(){
   const f = weekFocus(), live = state.day === todayKey(), night = live && isNight(), morning = live && !night && isMorning();
   return dayBar() + `<div class="mob-only" style="margin:-8px 0 12px"><button class="btn sm" data-act="quick-exp-go">+ ${L("إضافة مصروف","Add expense")}</button></div>` + (f ? `<div class="focus">${L("هدف هذا الأسبوع","This week's focus")}: <b>${esc(f)}</b></div>` : "") +
-    `<div class="grid">${night ? nightCard() + reflectCard() : morning ? morningCard() : ""}${pauseCard()}${prayerCard()}${scoreCard()}${deenCard()}${quranCard()}${gymCard()}${workCard()}${peopleCard()}${moneyCard()}${coursesCard()}${(()=>{ const up = upcomingCard(); return up + tasbihCard(!up, false); })()}${night ? "" : reflectCard()}${bodyCard()}</div>`;
+    `<div class="grid">${night ? nightCard() + reflectCard() : morning ? morningCard() : ""}${pauseCard()}${prayerCard()}${todayTasksCard()}${scoreCard()}${deenCard()}${quranCard()}${gymCard()}${workCard()}${peopleCard()}${moneyCard()}${coursesCard()}${(()=>{ const up = upcomingCard(); return up + tasbihCard(!up, false); })()}${night ? "" : reflectCard()}${bodyCard()}</div>`;
 }
 
 /* --- deen --- */
@@ -1268,6 +1279,83 @@ const deenNav = () => subnav([["prayers",L("الصلاة والصيام","Salah 
 const workNav = () => subnav([["work",L("المهام والإنجازات","Tasks and wins")],["work-courses",L("دورات المجال","Courses in my field")]]);
 let QSIZE = 26; try { QSIZE = clamp(+localStorage.getItem("hayati-qsize") || 26, 18, 40); } catch(e){}
 
+/* ---------- Quran recitation: one ayah file per verse from everyayah.com, saved on this device the first time it plays ---------- */
+const QR_RECITERS = [["Husary_Mujawwad_64kbps","الحصري (مجوّد)","Al-Husary (Mujawwad)"],["Husary_128kbps","الحصري (مرتّل)","Al-Husary (Murattal)"],["Minshawy_Mujawwad_64kbps","المنشاوي (مجوّد)","Al-Minshawi (Mujawwad)"],["Abdul_Basit_Mujawwad_128kbps","عبد الباسط (مجوّد)","Abdul Basit (Mujawwad)"],["Alafasy_64kbps","مشاري العفاسي","Mishary Alafasy"]];
+let QR_ID = QR_RECITERS[0][0]; try { const v = localStorage.getItem("hayati-reciter"); if (QR_RECITERS.some(r => r[0] === v)) QR_ID = v; } catch(e){}
+const QR_CACHE = "hayati-quran-audio", QR_BASE = "https://everyayah.com/data/";
+const QR = {have:new Set(), el:null, url:null, sig:null, list:[], i:0, playing:false, err:false, dl:null, wait:false};
+const qrKey = (s, a) => QR_ID + "/" + String(s).padStart(3,"0") + String(a).padStart(3,"0");
+(async () => { try { if (!window.caches) return; const c = await caches.open(QR_CACHE); (await c.keys()).forEach(r => QR.have.add(r.url.replace(QR_BASE,"").replace(/\.mp3$/,""))); scheduleRender(); } catch(e){} })();
+async function qrEnsure(){
+  need("quran");
+  for (let i = 0; i < 80 && !(DATA.quran && PAGES); i++){ if (DATA.err.quran) break; await new Promise(r => setTimeout(r, 250)); }
+  return !!(DATA.quran && PAGES);
+}
+const qrPagesOf = pgs => pgs.flatMap(p => PAGES && PAGES[p] ? PAGES[p] : []);
+async function qrBlob(key){
+  const url = QR_BASE + key + ".mp3";
+  let c = null; try { c = window.caches ? await caches.open(QR_CACHE) : null; } catch(e){}
+  if (c){ const hit = await c.match(url); if (hit) return URL.createObjectURL(await hit.blob()); }
+  const r = await fetch(url); if (!r.ok) throw new Error("http " + r.status);
+  if (c){ try { await c.put(url, r.clone()); QR.have.add(key); } catch(e){} }
+  return URL.createObjectURL(await r.blob());
+}
+function qrStop(){ if (QR.el){ QR.el.pause(); QR.el.src = ""; } if (QR.url){ URL.revokeObjectURL(QR.url); QR.url = null; } QR.el = null; QR.sig = null; QR.playing = false; QR.wait = false; state.hitAya = null; scheduleRender(); }
+async function qrPlayAt(sig, list, i){
+  if (QR.sig !== sig) return;
+  if (i >= list.length){ qrStop(); return; }
+  const [s, a] = list[i]; QR.i = i; QR.err = false; QR.wait = true; scheduleRender();
+  let u; try { u = await qrBlob(qrKey(s, a)); } catch(e){ if (QR.sig === sig){ QR.err = true; QR.wait = false; QR.playing = false; scheduleRender(); } return; }
+  if (QR.sig !== sig){ URL.revokeObjectURL(u); return; }
+  if (QR.el){ QR.el.pause(); } if (QR.url) URL.revokeObjectURL(QR.url);
+  QR.url = u; const el = new Audio(u); QR.el = el; QR.wait = false; state.hitAya = [s, a];
+  el.addEventListener("play", () => { QR.playing = true; scheduleRender(); });
+  el.addEventListener("pause", () => { if (QR.el === el){ QR.playing = false; scheduleRender(); } });
+  el.addEventListener("ended", () => qrPlayAt(sig, list, i + 1));
+  el.addEventListener("error", () => { QR.err = true; QR.playing = false; scheduleRender(); });
+  try { if ("mediaSession" in navigator) navigator.mediaSession.metadata = new MediaMetadata({title: SURAH_AR[s-1] + " : " + a, artist: (QR_RECITERS.find(r => r[0] === QR_ID)||[])[1] || ""}); } catch(e){}
+  el.play().catch(() => { QR.err = true; scheduleRender(); });
+  if (list[i+1]) qrBlob(qrKey(list[i+1][0], list[i+1][1])).then(x => URL.revokeObjectURL(x)).catch(()=>{});
+  scheduleRender();
+}
+async function qrPlay(pgs){
+  const sig = QR_ID + ":" + pgs.join(",");
+  if (QR.sig === sig && QR.el){ if (QR.el.paused) QR.el.play().catch(()=>{}); else QR.el.pause(); return; }
+  qrStop(); QR.sig = sig; QR.wait = true; scheduleRender();
+  if (!(await qrEnsure())){ QR.err = true; QR.wait = false; QR.sig = null; scheduleRender(); return; }
+  if (QR.sig !== sig) return;
+  QR.list = qrPagesOf(pgs); qrPlayAt(sig, QR.list, 0);
+}
+async function qrDownload(pgs){
+  if (QR.dl && QR.dl.busy) return;
+  QR.dl = {busy:true, done:0, total:0, err:false}; scheduleRender();
+  if (!(await qrEnsure())){ QR.dl = {busy:false, err:true, done:0, total:0}; scheduleRender(); return; }
+  const rid = QR_ID, todo = qrPagesOf(pgs).map(([s,a]) => qrKey(s,a)).filter(k => !QR.have.has(k));
+  QR.dl.total = todo.length; scheduleRender();
+  try {
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{}); } catch(e){}
+    const c = await caches.open(QR_CACHE); let n = 0;
+    const worker = async () => { while (n < todo.length){ const k = todo[n++]; const r = await fetch(QR_BASE + k + ".mp3"); if (!r.ok) throw new Error("http " + r.status); await c.put(QR_BASE + k + ".mp3", r); QR.have.add(k); QR.dl.done++; scheduleRender(); } };
+    await Promise.all([worker(), worker(), worker()]);
+  } catch(e){ QR.dl.err = true; }
+  QR.dl.busy = false; scheduleRender();
+}
+function qrecBar(pgs){
+  const ready = PAGES ? qrPagesOf(pgs) : null, saved = ready && ready.length && ready.every(([s,a]) => QR.have.has(qrKey(s,a)));
+  const j = juzOf(pgs[0]), on = QR.sig === QR_ID + ":" + pgs.join(","), dl = QR.dl;
+  const juzPages = Array.from({length: (JUZ_START[j] || 605) - JUZ_START[j-1]}, (_, i) => JUZ_START[j-1] + i);
+  const opts = QR_RECITERS.map(r => `<option value="${r[0]}" ${r[0]===QR_ID?"selected":""}>${LANG==="en"?r[2]:r[1]}</option>`).join("");
+  const playLbl = QR.wait && on ? L("… جارٍ التحميل","… Loading") : on && QR.playing ? L("⏸ إيقاف مؤقت","⏸ Pause") : L("▶ استمع للصفحة","▶ Listen to this page");
+  const dlLbl = dl && dl.busy ? L(`جارٍ التحميل ${dl.done}/${dl.total}`, `Saving ${dl.done}/${dl.total}`) : null;
+  return `<div class="row" style="margin:12px 0;gap:8px;flex-wrap:wrap"><b>${L("🎧 التلاوة","🎧 Recitation")}</b>
+    <select data-change="qr-reciter" aria-label="${L("القارئ","Reciter")}">${opts}</select>
+    <button class="btn sm primary" data-act="qr-play" data-pgs="${pgs.join(",")}">${playLbl}</button>
+    ${QR.sig ? `<button class="btn sm ghost" data-act="qr-stop">${L("⏹ إنهاء","⏹ Stop")}</button>` : ""}
+    ${dlLbl ? `<span class="chip">${dlLbl}</span>` : `<button class="btn sm ${saved?"ghost":""}" data-act="qr-dl" data-pgs="${pgs.join(",")}" ${saved?"disabled":""}>${saved?L("✓ صوت الصفحة محفوظ للأوفلاين","✓ Page audio saved offline"):L("⬇ حمّل صوت الصفحة للأوفلاين","⬇ Save page audio offline")}</button>
+    <button class="btn sm ghost" data-act="qr-dl" data-pgs="${juzPages.join(",")}">${L(`⬇ حمّل الجزء ${j} (حوالي 50 ميجا)`, `⬇ Save juz ${j} (about 50 MB)`)}</button>`}
+    ${QR.err ? `<span class="small" style="color:var(--bad,#b3261e)">${L("تعذّر تشغيل الصوت. اتأكد من النت أو حمّل الصفحة قبل كدة.","Couldn't play. Check your connection, or save the page first.")}</span>` : ""}
+    ${dl && dl.err && !dl.busy ? `<span class="small" style="color:var(--bad,#b3261e)">${L("التحميل وقف. حاول تاني، اللي اتحمّل متحفظ.","Saving stopped. Try again; saved files are kept.")}</span>` : ""}</div>`;
+}
 function viewMushaf(){
   const head = `<div class="daybar"><div><h1>${L("المصحف","Mushaf")}</h1><div class="sub">${L("برواية حفص عن عاصم · الرسم العثماني","Hafs an Asim · Uthmani script")}</div></div></div>${quranNav()}`;
   const mode = state.mushafMode;
@@ -1334,6 +1422,7 @@ function viewMushaf(){
       ${mode==="text"?`<button class="btn sm" data-act="qsize" data-d="-2" aria-label="${L("تصغير الخط","Smaller text")}">A−</button><button class="btn sm" data-act="qsize" data-d="2" aria-label="${L("تكبير الخط","Larger text")}">A+</button>`:""}
       ${isMark?"":`<button class="btn sm" data-act="m-mark-go">${L(`علامتي: صفحة ${s.readingPage}`, `My bookmark: page ${s.readingPage}`)}</button>`}
     </div>
+    ${qrecBar(pgs)}
     ${mode==="page" ? book : `<div class="mhead" style="margin-top:12px"><span>${esc(names)}</span><span>${L("الجزء","Juz")} ${toArDigits(juz)} · ${L("الحزب","Hizb")} ${toArDigits(Math.ceil(hq/4))}</span></div>
     <div class="mpage" dir="rtl" lang="ar" style="--qsize:${QSIZE}px">${body}</div>
     ${bar}
@@ -2396,6 +2485,9 @@ const ACT = {
   "off-remove": el => offlineRemove(+el.dataset.ci),
   "off-save-quick": () => offlineSave(ADHKAR_QUICK.map(n=>DATA.adhkar.cats.findIndex(c=>c.c===n)).filter(i=>i>=0)),
   "off-save-all": () => { if (confirm(L("التحميل حوالي 193 ميجا. تكمل؟","This downloads about 193 MB. Continue?"))) offlineSave(DATA.adhkar.cats.map((c,i)=>i)); },
+  "qr-play": el => qrPlay(el.dataset.pgs.split(",").map(Number)),
+  "qr-stop": () => qrStop(),
+  "qr-dl": el => qrDownload(el.dataset.pgs.split(",").map(Number)),
   "dhikr-play": el => adhkarPlay(+el.dataset.ci, el.dataset.j == null ? null : +el.dataset.j),
   "listen-adhkar": el => { const i = DATA.adhkar ? DATA.adhkar.cats.findIndex(c => c.c === el.dataset.n) : -1; state.duaCatName = el.dataset.n; state.duaCat = null; location.hash = "#adhkar"; if (i >= 0) adhkarPlay(i, null); },
   "dhikr": el => { const counts = dhikrCounts(), k = el.dataset.k, max = +el.dataset.max || 1; counts[k] = (counts[k]||0) >= max ? 0 : (counts[k]||0) + 1; saveDhikr(); render(); },
@@ -2468,6 +2560,7 @@ const CHANGE = {
   "gym-goal": el => { const v = parseInt(el.value,10); if (!isNaN(v)) saveSettings({gymGoal: clamp(v,1,14)}); },
   "capacity": el => { const v = parseInt(el.value,10); if (!isNaN(v)) saveSettings({workCapacity: clamp(v,1,120)}); },
   "prog-ex": el => { state.progEx = el.value; render(); },
+  "qr-reciter": el => { if (!QR_RECITERS.some(r => r[0] === el.value)) return; qrStop(); QR_ID = el.value; try { localStorage.setItem("hayati-reciter", QR_ID); } catch(e){} render(); },
   "m-surah": el => { const n = +el.value; if (SURAH_START[n]) goMushaf(SURAH_START[n]); },
   "m-juz": el => { const p = +el.value; if (p) goMushaf(p); },
   "m-page": el => { const p = parseInt(el.value,10); if (p >= 1 && p <= 604) goMushaf(p); },
@@ -2505,6 +2598,7 @@ const FORMS = {
   "vid-add": f => { const v = ytId(f.url.value), t = f.t.value.trim().slice(0,120); if (!v){ toast(L("ده مش لينك يوتيوب. انسخ لينك المقطع من زرار «مشاركة».","That isn't a YouTube link. Copy the clip's link from \"Share\".")); return; }
     const mine = (S().videos || []).filter(x => x.v !== v); saveSettings({videos: mine.concat({v, t}).slice(-300)}); f.reset(); toast(L("اتضاف للفيد ✓","Added to the feed ✓")); },
   "grat-add": f => { const t = f.t.value.trim().slice(0,300); if (!t) return; const k = todayKey(), day = getDay(k); day.grat = (day.grat||[]).concat(t).slice(-30); saveDay(k, day); f.reset(); toast(L("الحمد لله ✓","Alhamdulillah ✓")); },
+  "task-today": f => { const title = f.title.value.trim(); if (!title) return; put("tasks/"+uid(), {title:title.slice(0,200), status:"todo", prio:f.prio.value === "normal" ? "normal" : "high", due:todayKey(), created:Date.now()}); f.reset(); },
   "task-quick": f => { const title = f.title.value.trim(); if (!title) return; put("tasks/"+uid(), {title:title.slice(0,200), status:"todo", prio:"normal", created:Date.now()}); f.reset(); },
   "task-add": f => { const title = f.title.value.trim(); if (!title) return; const t = {title:title.slice(0,200), status:"todo", prio:f.prio.value, created:Date.now()};
     if (f.due.value) t.due = f.due.value; const est = parseFloat(f.est.value); if (!isNaN(est) && est>0) t.est = round1(est); put("tasks/"+uid(), t); f.reset(); },
