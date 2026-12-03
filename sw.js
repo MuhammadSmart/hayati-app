@@ -2,7 +2,7 @@
    The page itself is network-first: with internet you always get the newest version, without it the saved copy.
    Quran, adhkar, hadith and tafsir data are saved at install and refreshed in the background.
    Mushaf pages and fonts are cached the first time they load, then served from the device. */
-const SHELL_CACHE = "hayati-shell-v5";
+const SHELL_CACHE = "hayati-shell-v6";
 const MUSHAF_CACHE = "hayati-mushaf";
 const FONT_CACHE = "hayati-fonts";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "quran.json", "adhkar.json", "hadith.json", "tafsir.json", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
