@@ -62,7 +62,7 @@ function breatheStage(pz){
     const el = (Date.now() - pz.t0) / 1000, left = Math.max(0, Math.ceil(PZ_SECONDS - el)), pc = Math.min(100, Math.round(el / PZ_SECONDS * 100));
     core = `<div class="pz-dial" id="pz-dial" style="--p:${pc}"><div class="pz-circle" style="--d:-${(el % 10).toFixed(2)}s"><span id="pz-phase">${el % 10 < 4 ? L("شهيق","Breathe in") : L("زفير","Breathe out")}</span></div></div>
       <div class="pz-left" id="pz-left">${left}<span>${L("ثانية","s")}</span></div>
-      <p class="pz-hint">${L("شهيق 4 ثواني من مناخيرك، وزفير 6 ثواني بالراحة","In through your nose for 4 seconds, out slowly for 6")}</p>`;
+      <p class="pz-hint">${L("شهيق 4 ثواني من أنفك، وزفير 6 ثواني بالراحة","In through your nose for 4 seconds, out slowly for 6")}</p>`;
   }
   return `<section class="card pz-stage">${seg}${core}
     <div class="pz-act"><button class="btn primary" data-act="pz-next">${L("هديت، كمّل","I'm calmer, continue")}</button>${tasbih ? "" : `<button class="btn ghost sm" data-act="pz-next">${L("تخطّي","Skip")}</button>`}</div></section>`;
