@@ -65,3 +65,34 @@ e2e: run 12, phase2 8, phase3 6, phase3b 6, phase4 5, fonts 1, keyboard 2, total
 Lighthouse (gzip, 3 runs) after content-visibility on cards below the first screen: performance 0.95 to 0.96, LCP 2.1 to 2.2 s, FCP about 2.0 s, TBT 140 to 150 ms, CLS 0.06. Baseline e661327: 0.76, 4.9 s, 190 ms. Lab numbers only.
 320 px sweep of 10 routes: no horizontal overflow, no page errors.
 Keyboard: Tab through the first 70 stops on Today (phone and desktop): every focused control shows an indicator, no errors.
+
+## Hayati 2.1 (cache v13, APP_VERSION 2026-12-04.7)
+Run after the Today rebuild, the record forms and the Pause redesign. Every suite is run on its own against a static server started by the test itself.
+
+| Suite | Checks | Result |
+|---|---|---|
+| tests/e2e/run.js | 12 | pass |
+| tests/e2e/phase2.js | 8 | pass |
+| tests/e2e/phase3.js | 6 | pass |
+| tests/e2e/phase3b.js | 6 | pass (Quick Add assertion rewritten for the record sheet) |
+| tests/e2e/phase4.js | 5 | pass (customization tests rewritten for the focused default) |
+| tests/e2e/phase5.js | 9 | pass (new) |
+| tests/e2e/fonts.js | 1 | pass |
+| tests/e2e/keyboard.js | 2 | pass |
+| **Total** | **49** | **0 failed** |
+| tests/e2e/axe.js | 10 routes x 2 schemes | 0 critical/serious; 50 minor empty-table-header nodes on 2 screens (pre-existing) |
+
+New in phase5: six record types save in place (hash unchanged, sheet closes, data stored for the viewed day); validation keeps the sheet open; recording works with gym/money/reflect/quran hidden; a past-day record lands on that day while a new task still lands on today; a historical day shows what was done with no add form and no overdue chips; the prayer method label follows the chosen method; the timeline combines tasks, due items, workout and prayers without repeating priorities; reorder moves a card, keeps focus on the control, saves the order and survives a reload; two lanes at 1280 px with balanced heights and one column at 390 px; English and Arabic both render the new Today.
+
+Lighthouse with gzip (like GitHub Pages), mobile emulation, 1 run each:
+| Build | Performance | LCP | FCP | TBT | CLS |
+|---|---|---|---|---|---|
+| 2.0 (cache v12) | 0.95 to 0.96 | 2.1 to 2.2 s | ~2.0 s | 140 to 150 ms | 0.06 |
+| 2.1 first measurement | 0.88 | 2.35 s | 1.48 s | 360 ms | 0.07 |
+| 2.1 after the fixes below | 0.92 | 2.21 s | 1.47 s | 255 ms | 0.07 |
+
+Fixes between the two 2.1 measurements: local mode paints once at boot instead of painting empty and then painting again with data (startLocal now runs before the first render); the customization list is built only when it is opened; cards from the third one on in a column use content-visibility with a remembered intrinsic size.
+Remaining regression: TBT is 255 ms against 140 ms in 2.0 and performance is 0.92 against 0.95. `mainthread-work-breakdown` puts 1.26 s of 2.8 s in Style & Layout (4x CPU throttling): the first screen now carries a hero with five tiles, the top three, a timeline and the record affordance. NOT fixed; the next step would be to paint the fold first and fill the rest after input, which changes the first-paint order and needs its own review.
+
+Visual review: before/after screenshots of Today and Pause at 390, 820 and 1280 px, Arabic and English, light and dark, populated and empty profiles, plus the Pause breathe/tasbih/choose/done steps. Baseline shots were rendered from live main c7a7e65 with the same harness. Found and fixed across five passes: setup card above the hero, tablet column stretched edge to edge, focus lost after a keyboard reorder, announcement wiped by the follow-up render, empty screen-time card showing three dash boxes, badges wall, "where do I find the number" help spanning the card, a `.hint` class collision with the old gold banner, English labels wrapping in the progress row.
+Not reviewed: real device, screen reader, Money/Work/Courses inner cards.
