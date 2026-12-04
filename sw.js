@@ -1,20 +1,32 @@
 /* Hayati offline service worker.
-   The page itself is network-first: with internet you always get the newest version, without it the saved copy.
-   Quran, adhkar, hadith and tafsir data are saved at install and refreshed in the background.
-   Mushaf pages and fonts are cached the first time they load, then served from the device. */
-const SHELL_CACHE = "hayati-shell-v7";
+   Install only needs the small app shell (page, manifest, icons). The large data files (Quran, adhkar, hadith, tafsir)
+   are saved on a best-effort basis: if one fails to download, installation still succeeds and the file is fetched and
+   cached the next time it is requested. The page is network-first (newest version when online, saved copy offline).
+   Mushaf pages and fonts are cached the first time they load, then served from the device.
+   User data is never stored in these caches, so deleting or replacing a cache never touches user records. */
+const SHELL_CACHE = "hayati-shell-v12";
 const MUSHAF_CACHE = "hayati-mushaf";
 const FONT_CACHE = "hayati-fonts";
-const SHELL = ["./", "index.html", "manifest.webmanifest", "quran.json", "adhkar.json", "hadith.json", "tafsir.json", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
+const CRITICAL = ["./", "index.html", "manifest.webmanifest", "css/fonts.css", "css/app.css", "js/app.js", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
+const OPTIONAL = ["quran.json", "adhkar.json", "hadith.json", "tafsir.json", "fonts/Amiri-400-arabic.woff2", "fonts/Amiri-400-latin-ext.woff2", "fonts/Amiri-400-latin.woff2", "fonts/Amiri-700-arabic.woff2", "fonts/Amiri-700-latin-ext.woff2", "fonts/Amiri-700-latin.woff2", "fonts/AmiriQuran-400-arabic.woff2", "fonts/AmiriQuran-400-latin.woff2", "fonts/IBMPlexSansArabic-400-arabic.woff2", "fonts/IBMPlexSansArabic-400-latin-ext.woff2", "fonts/IBMPlexSansArabic-400-latin.woff2", "fonts/IBMPlexSansArabic-500-arabic.woff2", "fonts/IBMPlexSansArabic-500-latin-ext.woff2", "fonts/IBMPlexSansArabic-500-latin.woff2", "fonts/IBMPlexSansArabic-600-arabic.woff2", "fonts/IBMPlexSansArabic-600-latin-ext.woff2", "fonts/IBMPlexSansArabic-600-latin.woff2", "fonts/IBMPlexSansArabic-700-arabic.woff2", "fonts/IBMPlexSansArabic-700-latin-ext.woff2", "fonts/IBMPlexSansArabic-700-latin.woff2"];
 
 self.addEventListener("install", e => {
   // cache: "reload" skips the browser's HTTP cache, so an old copy is never saved as the new one
-  e.waitUntil(caches.open(SHELL_CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, {cache: "reload"})))).then(() => self.skipWaiting()));
+  e.waitUntil((async () => {
+    const c = await caches.open(SHELL_CACHE);
+    await c.addAll(CRITICAL.map(u => new Request(u, {cache: "reload"})));
+    // optional data: failures are tolerated and reported to open pages
+    const res = await Promise.allSettled(OPTIONAL.map(async u => { const r = await fetch(new Request(u, {cache: "reload"})); if (!r.ok) throw new Error(u + " " + r.status); await c.put(u, r); return u; }));
+    const failed = OPTIONAL.filter((u, i) => res[i].status === "rejected");
+    const all = await self.clients.matchAll({includeUncontrolled: true});
+    all.forEach(cl => cl.postMessage({type: "hayati-data-cache", failed}));
+    await self.skipWaiting();
+  })());
 });
 self.addEventListener("activate", e => {
+  // only old *shell* caches are removed; mushaf and font caches and all user data are kept
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith("hayati-shell-") && k !== SHELL_CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
-
 async function cacheFirst(cacheName, req, opts){
   const cache = await caches.open(cacheName);
   const hit = await cache.match(req, opts);
@@ -42,7 +54,6 @@ self.addEventListener("fetch", e => {
   const req = e.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
-  if (url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com"){ e.respondWith(staleWhileRevalidate(FONT_CACHE, req)); return; }
   if (url.origin !== self.location.origin) return;
   if (/\/mushaf\/page\d{3}\.png$/.test(url.pathname)){ e.respondWith(cacheFirst(MUSHAF_CACHE, new Request(url.origin + url.pathname), {ignoreSearch:true})); return; }
   if (req.mode === "navigate" || /\/(index\.html)?$/.test(url.pathname) && url.pathname.startsWith(new URL(self.registration.scope).pathname)){ e.respondWith(pageNetworkFirst()); return; }
