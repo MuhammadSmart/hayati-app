@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-04.7 (Hayati 2.1, UX refinement)
+Today: focused by default (priorities, timeline, Quran, pause) with Balanced and Everything one tap away; one strong object per screen (next prayer), then top three, then one timeline that no longer repeats the prayers; historical days show what was finished that day with no add form and no overdue noise; reorder by keyboard arrows with focus kept and a spoken announcement; two balanced lanes from 900 px and a readable single column on tablets.
+Quick Add became real recording forms (prayer, Quran, task, expense, workout, reflection) that save for the day you are viewing and close without leaving the page, including when the related cards are hidden.
+Pause rebuilt as one calm room: breathing dial with a progress ring, breathe/tasbih switch, one primary action, one decision step, folded badges, honest empty states.
+Prayer method label now follows the chosen method instead of a hardcoded authority.
+Structure: js/app.js split into app, pause, shell, record, today, boot (one global scope, fixed load order, same order in the service-worker shell list). New css/today.css identity layer.
+Performance: one paint at boot in local mode instead of two; the customization list is built only when opened; cards below the first screen skip layout. Lighthouse (gzip) 0.92, LCP 2.21 s, TBT 255 ms against 2.0's 0.95 / 2.1 s / 140 ms: the richer first screen costs blocking time, recorded in docs/EVALUATION.md.
+Cache v13. 49 e2e checks pass, axe 0 critical/serious.
+
 ## 2026-12-04.6 (unreleased)
 Performance: cards below the first screen skip rendering until near view (Lighthouse 0.96, TBT 140 ms). Accessibility: visible focus ring on form fields. Product: Deen page shows counts instead of streaks; manual prayer-minute adjustments (-30 to +30). Cache v12.
 
