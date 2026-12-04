@@ -1,7 +1,9 @@
 "use strict";
 /* the same file runs as the Claude page and as the offline app (the app sets window.HAYATI_APP first) */
 const APP_MODE = !!window.HAYATI_APP;
-const APP_VERSION = "2026-12-04.7";
+const APP_VERSION = "2026-12-04.8";
+window.__HAYATI_BUILD__ = APP_VERSION;
+try { sessionStorage.removeItem("hayati-recover"); } catch(e){}
 /* ---------- language: Arabic (right-to-left) or English; remembered on this device and in your saved settings ---------- */
 let LANG = "ar";
 try { const l = localStorage.getItem("hayati-lang"); if (l === "en" || l === "ar") LANG = l; } catch(e){}
