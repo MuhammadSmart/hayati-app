@@ -45,5 +45,25 @@
 <script src="js/today.js" defer></script>
 <script src="js/boot.js" defer></script>
 
+
+<script>
+/* Mixed-build guard. If an older service worker answers with a cached copy of js/app.js beside this page, the scripts
+   no longer match and the app renders wrong. This detects it once, clears the old shell and reloads into one build. */
+(function(){
+  if (!navigator.onLine) return;
+  window.addEventListener("load", function(){
+    if (!document.querySelector('script[src$="js/boot.js"]')) return;
+    if (window.__HAYATI_BUILD__) return;
+    var seen = false; try { seen = sessionStorage.getItem("hayati-recover") === "1"; } catch(e){}
+    if (seen) return;
+    try { sessionStorage.setItem("hayati-recover", "1"); } catch(e){}
+    (async function(){
+      try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i = 0; i < rs.length; i++) await rs[i].unregister(); } catch(e){}
+      try { var ks = await caches.keys(); await Promise.all(ks.filter(function(k){ return k.indexOf("hayati-shell-") === 0; }).map(function(k){ return caches.delete(k); })); } catch(e){}
+      location.reload();
+    })();
+  });
+})();
+</script>
 </body>
 </html>
