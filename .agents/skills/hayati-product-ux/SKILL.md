@@ -18,3 +18,10 @@ description: Use when changing what Hayati shows or how users move through it: T
 Before/after screenshots at 390 and 1280; step counts recorded in docs/ITERATION_LOG.md; no feature lost.
 ## Common failures
 Equal-weight card stacks; 0% shown for new users; penalizing rest days; hiding features without a route.
+
+## 2.1 rules that came out of the second audit
+Focused by default: Today opens with priorities, timeline, Quran and pause. Balanced and Everything are one tap away, and a saved per-card choice always wins over the default.
+Record where you are: if the user is looking at Today, the action to record a prayer, a task, an expense, a workout, a page of Quran or a reflection happens in a sheet on Today and closes there. Never send someone to another page to record one thing.
+A past day is a record, not a to-do list: show what was finished, hide add forms, never show overdue chips for a day that is over.
+One timeline, not two: if a list and a card print the same times, merge them.
+Pause is one decision: a minute to settle, then one choice. Everything else (progress, reasons, screen time, badges) waits below, folded where it is secondary.
