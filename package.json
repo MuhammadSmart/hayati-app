@@ -1,0 +1,10 @@
+{
+  "name": "hayati-app",
+  "private": true,
+  "description": "Hayati: local-first Islamic life dashboard (static files, GitHub Pages)",
+  "scripts": {
+    "serve": "python3 -m http.server 8790 --bind 127.0.0.1",
+    "test:e2e": "node tests/e2e/run.js"
+  },
+  "devDependencies": { "playwright-core": "^1.50.0", "axe-core": "^4.10.0" }
+}
