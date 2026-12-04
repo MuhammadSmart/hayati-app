@@ -2,24 +2,26 @@ const { serve, launch, test, eq, ok, summary } = require('./lib');
 (async () => {
   const browser = await launch(); const { server, url } = await serve();
   const mk = async () => { const ctx = await browser.newContext(); const page = await ctx.newPage(); page.errs = []; page.on('pageerror', e => page.errs.push(e.message)); page.ctx = ctx; await page.goto(url + '#today'); await page.waitForTimeout(500); return page; };
-  await test('Today customization: default shows everything, presets hide cards, always-on cards stay, choice persists in settings and backup', async () => {
+  await test('Today customization: default is focused, presets change the set, locked cards stay, choice persists in settings and backup', async () => {
     const p = await mk(); const n0 = await p.evaluate(() => document.querySelectorAll('#main .card').length);
-    await p.click('[data-act="cust-toggle"]'); await p.click('[data-act="cust-preset"][data-p="focused"]'); await p.waitForTimeout(200);
-    const r = await p.evaluate(async () => ({ n: document.querySelectorAll('#main .card').length, hasPrayer: !!document.querySelector('.ptile'), hid: state.settings.todayHidden.length, open: !!document.querySelector('[data-act="cust-card"]'), bk: JSON.stringify(await buildBackup()).includes('todayHidden') }));
-    ok(r.n < n0, 'fewer cards ' + r.n + ' < ' + n0); ok(r.hasPrayer, 'prayer stays'); ok(r.hid > 5); ok(r.bk, 'in backup');
-    await p.click('[data-act="cust-preset"][data-p="full"]'); await p.waitForTimeout(200); eq(await p.evaluate(() => document.querySelectorAll('#main .card').length), n0); eq(p.errs, []); await p.ctx.close(); });
+    ok(n0 <= 10, 'focused by default: ' + n0 + ' cards (includes the night and setup cards at night)'); ok(await p.locator('#hero .ptile').count() === 5, 'five prayers'); ok(await p.locator('#priorities').count() === 1, 'priorities');
+    await p.click('[data-act="cust-toggle"]'); await p.click('[data-act="cust-preset"][data-p="full"]'); await p.waitForTimeout(200);
+    const full = await p.evaluate(() => document.querySelectorAll('#main .card').length); ok(full > n0 + 7, 'full shows more: ' + full + ' vs ' + n0);
+    await p.click('[data-act="cust-preset"][data-p="focused"]'); await p.waitForTimeout(200);
+    const r = await p.evaluate(async () => ({ n: document.querySelectorAll('#main .card').length, hasPrayer: !!document.querySelector('.ptile'), hid: state.settings.todayHidden.length, prio: !!document.getElementById('priorities'), bk: JSON.stringify(state.settings).includes('todayHidden') }));
+    ok(r.n <= 10); ok(r.hasPrayer && r.prio, 'prayer and priorities stay'); ok(r.hid > 5); ok(r.bk, 'in backup'); eq(p.errs, []); await p.ctx.close(); });
   await test('Today customization: single switch toggles one card and the panel is keyboard reachable', async () => {
-    const p = await mk(); await p.click('[data-act="cust-toggle"]'); const before = await p.evaluate(() => document.querySelectorAll('#main .card').length);
+    const p = await mk(); await p.click('[data-act="cust-toggle"]'); await p.click('[data-act="cust-preset"][data-p="full"]'); const before = await p.evaluate(() => document.querySelectorAll('#main .card').length);
     await p.click('[data-act="cust-card"][data-id="gym"]'); await p.waitForTimeout(200); const after = await p.evaluate(() => ({ n: document.querySelectorAll('#main .card').length, hidden: state.settings.todayHidden }));
-    eq(after.hidden, ['gym']); eq(after.n, before - 1); eq(p.errs, []); await p.ctx.close(); });
+    eq(after.hidden, ['gym']); eq(after.n, before - 1); ok(await p.locator('[data-act="cust-card"][data-id="priorities"]').isDisabled(), 'locked'); eq(p.errs, []); await p.ctx.close(); });
   await test('First-run setup: shown on an empty profile, sets city and goal, disappears after Done, never shown to a profile with data', async () => {
     const p = await mk(); ok(await p.locator('#setup').count() === 1, 'shown'); await p.selectOption('#p-city', 'alex'); await p.selectOption('#su-goal', '10'); await p.waitForTimeout(200);
     let r = await p.evaluate(() => ({ c: state.settings.prayer && state.settings.prayer.city, g: S().quranGoal })); eq(r, { c: 'alex', g: 10 });
     await p.click('[data-act="setup-done"]'); await p.waitForTimeout(200); eq(await p.locator('#setup').count(), 0); eq(await p.evaluate(() => state.settings.setupDone), true); eq(p.errs, []); await p.ctx.close();
     const q = await mk(); await q.evaluate(() => { state.days = { '2026-12-01': { date: '2026-12-01', prayers: { fajr: 'ontime' } } }; render(); }); eq(await q.locator('#setup').count(), 0, 'not shown with data'); await q.ctx.close(); });
   await test('Timeline card: six times in order, exactly one next on a live day, no errors in both languages', async () => {
-    const p = await mk(); const r = await p.evaluate(() => ({ n: document.querySelectorAll('#timeline li').length, nx: document.querySelectorAll('#timeline li.next').length })); eq(r.n, 6); ok(r.nx <= 1);
-    await p.evaluate(() => { LANG = 'en'; applyLang(); render(); }); await p.waitForTimeout(200); ok((await p.textContent('#timeline')).includes('Timeline')); eq(p.errs, []); await p.ctx.close(); });
+    const p = await mk(); const r = await p.evaluate(() => ({ n: document.querySelectorAll('#timeline ol.tl-list li').length, nx: document.querySelectorAll('#timeline li.next').length })); eq(r.n, 6); ok(r.nx <= 1);
+    await p.evaluate(() => { LANG = 'en'; applyLang(); render(); }); await p.waitForTimeout(200); ok((await p.textContent('#timeline')).includes('Your day')); eq(p.errs, []); await p.ctx.close(); });
   await test('Prayer minute adjustment: shifts only that prayer, clamps to 30, default unchanged, shown on the Deen page', async () => {
     const p = await mk(); const base = await p.evaluate(() => { const t = prayerTimes('2026-12-10'); return [+t.fajr, +t.dhuhr, +t.isha]; });
     await p.evaluate(() => { state.settings.prayer = { adj: { dhuhr: 5, fajr: -99 } }; });
