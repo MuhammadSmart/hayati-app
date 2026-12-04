@@ -4,7 +4,7 @@
    cached the next time it is requested. The page is network-first (newest version when online, saved copy offline).
    Mushaf pages and fonts are cached the first time they load, then served from the device.
    User data is never stored in these caches, so deleting or replacing a cache never touches user records. */
-const SHELL_CACHE = "hayati-shell-v13";
+const SHELL_CACHE = "hayati-shell-v14";
 const MUSHAF_CACHE = "hayati-mushaf";
 const FONT_CACHE = "hayati-fonts";
 const CRITICAL = ["./", "index.html", "manifest.webmanifest", "css/fonts.css", "css/app.css", "css/today.css", "js/app.js", "js/pause.js", "js/shell.js", "js/record.js", "js/today.js", "js/boot.js", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
@@ -50,6 +50,19 @@ async function pageNetworkFirst(){
   return (await cache.match(url)) || (await net) || Response.error();
 }
 
+async function assetNetworkFirst(req){
+  const cache = await caches.open(SHELL_CACHE);
+  try {
+    const res = await fetch(req, {cache: "no-cache"});
+    if (res && res.ok) cache.put(req, res.clone());
+    return res;
+  } catch (e) {
+    const hit = await cache.match(req, {ignoreSearch: true});
+    if (hit) return hit;
+    throw e;
+  }
+}
+
 self.addEventListener("fetch", e => {
   const req = e.request;
   if (req.method !== "GET") return;
@@ -57,5 +70,8 @@ self.addEventListener("fetch", e => {
   if (url.origin !== self.location.origin) return;
   if (/\/mushaf\/page\d{3}\.png$/.test(url.pathname)){ e.respondWith(cacheFirst(MUSHAF_CACHE, new Request(url.origin + url.pathname), {ignoreSearch:true})); return; }
   if (req.mode === "navigate" || /\/(index\.html)?$/.test(url.pathname) && url.pathname.startsWith(new URL(self.registration.scope).pathname)){ e.respondWith(pageNetworkFirst()); return; }
+  /* code and styles come from the network first: after an update the page HTML and the scripts it loads must never
+     come from different builds (a stale script beside a fresh index.html is a broken app, not a slow one) */
+  if (/\.(js|css)$/.test(url.pathname)){ e.respondWith(assetNetworkFirst(req)); return; }
   e.respondWith(staleWhileRevalidate(SHELL_CACHE, req, {ignoreSearch:true}));
 });
