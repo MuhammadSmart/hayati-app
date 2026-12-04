@@ -13,3 +13,9 @@ description: Use for architecture refactors, performance work, PWA/service worke
 All tests pass (skips are reported as skips); offline reload works after first online load; update path keeps user data; before/after perf numbers recorded in docs/TEST_REPORT.md.
 ## Common failures
 `cache.addAll` over large optional files; hand-bumped versions drifting apart; full re-render on every keystroke.
+
+## 2.1 module layout
+js/app.js (data, storage, domain helpers), js/pause.js (pause, feed, quick), js/shell.js (render, router, nav, sheets, ACT, FORMS, listeners), js/record.js (record sheet and its forms), js/today.js (Today cards, timeline, customization), js/boot.js (start-up, must be last). One global scope: no import/export, so load order is the contract. The same order is listed in sw.js CRITICAL and in index.html; change all three together.
+Anything a module registers late (VIEWS entries that point at a later module) must stay a lazy arrow, or it is undefined at parse time.
+Paint once: in local mode `boot()` loads localStorage before the first render. Do not add an empty-state render before the data is in.
+Keyboard focus must survive a re-render: `render()` records the focused control's `data-act`/`data-id`/`data-d` and restores it after `innerHTML`. Announcements go to the page-level `#live` region, not into re-rendered markup.
