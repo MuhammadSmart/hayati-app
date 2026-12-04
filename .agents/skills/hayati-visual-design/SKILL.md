@@ -14,3 +14,10 @@ description: Use when styling or restyling Hayati: tokens, typography, spacing, 
 Contrast measured (text 4.5:1, large 3:1, UI 3:1) for both themes; focus ring visible; consistent radius and spacing; documented in docs/DESIGN_SYSTEM.md.
 ## Common failures
 Default browser blue buttons; mixed icon styles; spacing off the scale; dark theme with unchecked contrast.
+
+## 2.1 identity (css/today.css)
+Ground is warm paper (#F6F1E8 light, #0D1311 dark), ink is deep green-black, accent is #0F6552 (#46C3A6 dark), brass #B8873A is decoration only, `--gold` #7E5410 is the text-safe brass.
+One dark or gradient surface per screen, and it is the one thing the page is about: the next-prayer hero on Today, the breathing dial on Pause. It uses `--night` to `--night-2` with a 5.5% white geometric pattern at 72px.
+Everything else is paper: one border (`--line`), one soft shadow, 18px radius, 14px section headings in `--ink-3`.
+Do not give a card a gradient, a coloured border or an icon tile just to make it feel important; importance comes from position and from being the only dark object.
+When a screen's job changes (a past day, an empty profile), change its shape, not just its copy: a past day has no add form, an empty screen-time card has no dash-filled metric boxes.
