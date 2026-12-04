@@ -1131,7 +1131,7 @@ function weekFocus(){ const prev = state.reviews[addDays(weekStart(todayKey()),-
 function viewToday(){
   const f = weekFocus(), live = state.day === todayKey(), night = live && isNight(), morning = live && !night && isMorning();
   return dayBar() + `<div class="mob-only" style="margin:-8px 0 12px"><button class="btn sm" data-act="quick-exp-go">+ ${L("إضافة مصروف","Add expense")}</button></div>` + (f ? `<div class="focus">${L("هدف هذا الأسبوع","This week's focus")}: <b>${esc(f)}</b></div>` : "") +
-    `<div class="grid">${night ? nightCard() + reflectCard() : morning ? morningCard() : ""}${pauseCard()}${prayerCard()}${dailyCard()}${dayOffCard()}${todayTasksCard()}${scoreCard()}${gardenCard()}${deenCard()}${quranCard()}${gymCard()}${challengeCard()}${workCard()}${peopleCard()}${photoCard()}${moneyCard()}${coursesCard()}${(()=>{ const up = upcomingCard(); return up + tasbihCard(!up, false); })()}${night ? "" : reflectCard()}${bodyCard()}</div>`;
+    `<div class="grid">${night ? nightCard() + reflectCard() : morning ? morningCard() : ""}${pauseCard()}${prayerCard()}${dailyCard()}${dayOffCard()}${todayTasksCard()}${scoreCard()}${gardenCard()}${deenCard()}${quranCard()}${gymCard()}${challengeCard()}${workCard()}${peopleCard()}${moneyCard()}${coursesCard()}${(()=>{ const up = upcomingCard(); return up + tasbihCard(!up, false); })()}${night ? "" : reflectCard()}${bodyCard()}</div>`;
 }
 
 /* --- deen --- */
