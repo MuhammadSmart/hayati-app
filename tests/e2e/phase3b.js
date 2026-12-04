@@ -10,11 +10,11 @@ const { serve, launch, test, eq, ok, summary } = require('./lib');
     const p = await mk(); await p.click('#bnav [data-id=worship]'); await p.waitForTimeout(200); eq(await p.evaluate(() => location.hash), '#prayers'); eq(await p.locator('#bnav [aria-current=page]').getAttribute('data-id'), 'worship');
     await p.click('#bnav [data-id=progress]'); await p.waitForTimeout(200); eq(await p.evaluate(() => location.hash), '#reflect'); await p.goBack(); await p.waitForTimeout(200); eq(await p.evaluate(() => location.hash), '#prayers'); eq(await p.locator('#bnav [aria-current=page]').getAttribute('data-id'), 'worship');
     await p.goto(url + '#gym'); await p.waitForTimeout(300); eq(await p.locator('#bnav [aria-current=page]').getAttribute('data-id'), 'more', 'deep link keeps working'); await p.ctx.close(); });
-  await test('Quick Add sheet: opens, traps focus, Esc closes and restores focus, goes to a task field', async () => {
+  await test('Quick Add sheet: opens, traps focus, Esc closes and restores focus, opens a real form', async () => {
     const p = await mk(); await p.focus('#bnav [data-id=add]'); await p.click('#bnav [data-id=add]'); ok(await p.locator('#sheet-bg.open [role=dialog]').isVisible());
     eq(await p.evaluate(() => document.activeElement.closest('.sheet') !== null), true, 'focus inside'); for (let i = 0; i < 12; i++) await p.keyboard.press('Tab'); eq(await p.evaluate(() => document.activeElement.closest('.sheet') !== null), true, 'trap');
     await p.keyboard.press('Escape'); eq(await p.locator('#sheet-bg.open').count(), 0); eq(await p.evaluate(() => document.activeElement.dataset.id), 'add', 'focus restored');
-    await p.click('#bnav [data-id=add]'); await p.click('.sheet [data-h="#today"][data-f="#today-task"]'); await p.waitForTimeout(400); eq(await p.evaluate(() => document.activeElement.id), 'today-task'); eq(p.errs, []); await p.ctx.close(); });
+    await p.click('#bnav [data-id=add]'); await p.click('.sheet [data-act=rec-type][data-t=task]'); eq(await p.evaluate(() => document.activeElement.id), 'rec-first', 'form focused'); eq(p.errs, []); await p.ctx.close(); });
   await test('More sheet reaches every route that is not a primary destination', async () => {
     const p = await mk(); await p.click('#bnav [data-id=more]'); const hs = await p.locator('.sheet [data-act=sheet-go]').evaluateAll(b => b.map(x => x.dataset.h.slice(1)));
     const routes = await p.evaluate(() => Object.keys(VIEWS)); const primary = ['today', 'prayers', 'reflect']; const missing = routes.filter(r => !primary.includes(r) && !hs.includes(r)); eq(missing, []); await p.ctx.close(); });
