@@ -1,0 +1,14 @@
+---
+name: hayati-data-reliability
+description: Use for any change to stored data, backup/restore/import, migrations, privacy or security in Hayati.
+---
+# Hayati data reliability, privacy and security
+**Data map** localStorage `hayati-v1` (schemaVersion, settings, COLS), `hayati-dhikr-YYYY-MM-DD`, prefs `hayati-lang|mmode|qsize|reciter`; IndexedDB `hayati-photos`; safety keys `hayati-v1.pre-v2`, `hayati-v1.pre-import`, `hayati-v1.corrupt-*`. Caches hold no user data.
+## Workflow for a storage change
+1. Write the legacy fixture first. 2. Add migration to `MIGRATIONS`, bump `SCHEMA_VERSION`. 3. Keep the old data until the new write is verified (write, read back, compare). 4. Test interruption/quota failure and rollback. 5. Update backup (`buildBackup`) and validator (`validateBackup`) together; round-trip test including photos.
+## Import rules
+Treat files as hostile: size cap, schema/version check, strip `__proto__`/`constructor`/`prototype`, validate keys and data-URL images, preview counts, merge (existing wins) or replace, auto safety copy first, cancel if the copy cannot be saved, roll back if the save fails, undo.
+## Privacy/security
+No telemetry, no accounts, no new third-party hosts. Render user text with `esc()`. Never put real data in fixtures, screenshots or commits. Document that local storage is not encrypted and can be evicted (ask for persistent storage, remind to back up).
+## Acceptance
+tests/e2e/run.js passes; hostile-string render test passes; no destructive step without a verified copy.
