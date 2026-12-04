@@ -1,0 +1,433 @@
+/* Render loop, router, bottom navigation, sheets and the action table. Loaded after pause.js. */
+function render(){
+  syncLangFromSettings();
+  const main = document.getElementById("main");
+  const navView = PARENT[state.view] || state.view;
+  document.querySelectorAll("#tabs a").forEach(a=>a.setAttribute("aria-current", a.getAttribute("href")==="#"+navView ? "page" : "false"));
+  updateBnav(state.view);
+  const bn = document.getElementById("banner");
+  bn.innerHTML = state.importData ? importBanner()
+    : (state.undo || state.recovery) ? recoveryBanner()
+    : state.mode==="local" && !APP_MODE ? `<div class="banner">${L("الحفظ على هذا الجهاز فقط. افتح «حياتي» من حساب Claude لتتزامن بياناتك بين الموبايل والكمبيوتر.","Saving on this device only. Open Hayati from your Claude account to keep it synced between your phone and computer.")}</div>`
+    : state.stale ? `<div class="banner">${L("لا يمكن الوصول لبياناتك المحفوظة الآن. ما تراه قد لا يكون محدّثًا.","Can't reach your saved data yet. What you see may be out of date.")}</div>` : "";
+  if (state.mode === "private"){ main.innerHTML = `<div class="private"><div style="font-family:var(--ar);font-size:38px;color:var(--accent)">حياتي</div><h1 style="font-size:21px">${L("هذه اللوحة خاصة","This dashboard is private")}</h1><p class="muted">${L("صاحبها فقط يستطيع رؤيتها وتعديلها.","Only its owner can see and change it.")}</p></div>`; document.getElementById("foot").innerHTML=""; return; }
+  const ae = document.activeElement, keep = ae && ae.id && main.contains(ae) && (ae.tagName==="INPUT"||ae.tagName==="SELECT"||ae.tagName==="TEXTAREA") ? {id:ae.id, v:ae.value, s:ae.selectionStart, e:ae.selectionEnd} : null;
+  /* Keyboard focus survives a re-render: a button that acts on the view keeps focus on the same control (or its nearest match). */
+  const keepAct = !keep && ae && ae.dataset && ae.dataset.act && main.contains(ae) && ae.tagName !== "BODY" ? {act: ae.dataset.act, id: ae.dataset.id, d: ae.dataset.d} : null;
+  if (feedEl0()) feedStopHidden(feedEl0(), state.view !== "feed" || document.hidden);
+  const sy = window.scrollY, surahScroll = main.querySelector(".surahs")?.scrollTop, feedEl = main.querySelector("#feed"), feedKeep = feedEl ? {deck: feedEl.dataset.deck, top: feedEl.scrollTop} : null;
+  if (state.view !== "feed" && state.feedDeck) state.feedDeck.cards.forEach(c => { c.play = false; });
+  main.innerHTML = VIEWS[state.view]();
+  if (keep){ const el = document.getElementById(keep.id); if (el){ el.value = keep.v; el.focus({preventScroll:true}); try { if (keep.s!=null) el.setSelectionRange(keep.s, keep.e); } catch(e){} } }
+  if (keepAct){
+    const q = a => `[data-act="${a.act}"]` + (a.id!=null ? `[data-id="${CSS.escape(a.id)}"]` : "") + (a.d!=null ? `[data-d="${CSS.escape(a.d)}"]` : "");
+    const cand = [q(keepAct), keepAct.id!=null ? q(Object.assign({}, keepAct, {d:null})) : null].filter(Boolean);
+    let el = null; for (const s of cand){ const f = [...main.querySelectorAll(s)].find(x => !x.disabled); if (f){ el = f; break; } }
+    if (!el) el = [...main.querySelectorAll(`[data-act="${keepAct.act}"]`)].find(x => !x.disabled);
+    if (el) el.focus({preventScroll:true});
+  }
+  if (surahScroll){ const sl = main.querySelector(".surahs"); if (sl) sl.scrollTop = surahScroll; }
+  if (feedKeep){ const fe = main.querySelector("#feed"); if (fe && fe.dataset.deck === feedKeep.deck) fe.scrollTop = feedKeep.top; }
+  setHeaderVar();
+  if (state.view === "mushaf") hydrateMushaf();
+  window.scrollTo(0, sy);
+  document.getElementById("foot").innerHTML = APP_MODE ? `<span>${L("محفوظة على الجهاز ده · بتشتغل من غير نت","Stored on this device · works offline")} · <span dir="ltr">${L("إصدار","v")} ${APP_VERSION}</span></span><button class="btn sm" data-act="backup">${L("تنزيل نسخة احتياطية","Download backup")}</button><label class="btn sm" for="import-file" style="cursor:pointer">${L("استيراد نسخة احتياطية","Import a backup")}</label><input type="file" id="import-file" accept="application/json,.json" data-change="import-file" hidden>${installPrompt?`<button class="btn sm primary" data-act="install">${L("ثبّت التطبيق","Install the app")}</button>`:""}` : `<span>${state.mode==="db"?L("متزامنة مع حساب Claude · خاصة بك وحدك","Synced to your Claude account · private to you"):state.mode==="loading"?L("جارٍ التحميل…","Loading…"):L("محفوظة في هذا المتصفح","Stored in this browser")}</span>${downloads?`<button class="btn sm" data-act="backup">${L("تنزيل نسخة احتياطية","Download backup")}</button>`:""}`;
+}
+function route(){ const h = location.hash.slice(1), prev = state.view; state.view = VIEWS[h] ? h : "today"; state.openPrayer = null; state.armed = null;
+  if (state.view === "pause" && prev !== "pause") newPause();
+  if (state.view === "quick" && prev !== "quick") state.quick = null;
+  if (state.view === "feed" && state.feedDeck && (state.feedDeck.logged || state.feedDeck.day !== todayKey())) state.feedDeck = null;
+  render(); if (state.view === "feed" && prev !== "feed") window.scrollTo(0, 0); }
+let toastTimer;
+function toast(msg){ const t = document.getElementById("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(()=>{ t.hidden = true; }, 3500); }
+function tick(){
+  if (state.view !== "today" || state.day !== todayKey()) return;
+  const np = nextPrayer(), nameEl = document.getElementById("np-name"), inEl = document.getElementById("np-in");
+  if (nameEl && nameEl.textContent !== pName(np.p)){ render(); return; }
+  if (inEl) inEl.textContent = `${L("بعد","in")} ${untilText(np.at-new Date())} · ${fmtTime(np.at)}`;
+}
+
+/* ---------- actions ---------- */
+function setQuran(f, delta){
+  const k = state.day, day = getDay(k), q = Object.assign({read:0,rev:0,newA:0}, day.quran||{});
+  const before = q[f]; q[f] = Math.max(0, q[f]+delta); const real = q[f]-before; day.quran = q; saveDay(k, day);
+  if (f==="read" && real){ const s = S(); let page = s.readingPage + real, kh = s.khatmas;
+    while (page > 604){ page -= 604; kh++; } if (page < 1){ if (kh>0 && real<0){ page += 604; kh--; } else page = 1; }
+    saveSettings({readingPage:page, khatmas:kh}); }
+  if (f==="newA" && real){ const s = S(); if (s.hifzCurrent){ const n = s.hifzCurrent, h = Object.assign({}, s.hifz); h[n] = clamp((h[n]||0)+real,0,AYAHS[n-1]); saveSettings({hifz:h}); } }
+}
+function setHifz(n, v){ const s = S(), h = Object.assign({}, s.hifz); h[n] = clamp(v,0,AYAHS[n-1]); if (!h[n]) delete h[n]; saveSettings({hifz:h}); }
+function editWorkout(fn){ const k = state.day, day = getDay(k); day.workout = day.workout || {name:"", ex:[]}; fn(day.workout, day); saveDay(k, day); }
+function arm(key){ if (state.armed === key) return true; state.armed = key; render(); setTimeout(()=>{ if (state.armed===key){ state.armed=null; render(); } }, 3500); return false; }
+
+function quickDone(silent, stay){
+  const k = todayKey(), day = getDay(k); day.quick = (day.quick || 0) + 1; saveDay(k, day);
+  if (!silent) toast(L("ما شاء الله ✓ اتحسبت","Masha'Allah ✓ counted"));
+  if (!stay) state.quick = null; render();
+}
+const goMushaf = (p, sel) => { state.mushafPage = clamp(p,1,604); state.selAya = sel || null; state.hitAya = sel || null; if (state.view !== "mushaf") location.hash = "#mushaf"; else { render(); } };
+const setHeaderVar = () => { const h = document.querySelector("header.top"); if (h) document.documentElement.style.setProperty("--hdr", h.offsetHeight + "px"); };
+
+/* ---------- bottom navigation and action sheet (Phase 3) ---------- */
+const ICONS = {today:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>', worship:'<path d="M12 3c-3 3-6 5-6 9a6 6 0 0012 0c0-4-3-6-6-9z"/>', add:'<path d="M12 5v14M5 12h14"/>', progress:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', more:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>'};
+const BNAV = [["today","اليوم","Today"],["worship","العبادات","Worship"],["add","تسجيل","Add"],["progress","التقدم","Progress"],["more","المزيد","More"]];
+const BNAV_OF = {today:"today", prayers:"worship", quran:"worship", mushaf:"worship", adhkar:"worship", "deen-courses":"worship", reflect:"progress"};
+const MORE_LINKS = [["quran","القرآن","Quran"],["mushaf","المصحف","Mushaf"],["adhkar","الأذكار","Adhkar"],["gym","الجيم","Gym"],["work","الشغل","Work"],["people","الناس","People"],["money","الفلوس","Money"],["pause","وقفة","Pause"],["album","الألبوم","Album"],["deen-courses","دورات الدين","Deen courses"],["work-courses","دورات الشغل","Work courses"],["quick","الأكثر استخدامًا","Quick access"],["feed","مقاطع قصيرة","Short clips"]];
+let sheetReturn = null;
+function updateBnav(view){
+  const el = document.getElementById("bnav"); if (!el) return; const cur = BNAV_OF[view] || (view ? "more" : "today");
+  el.innerHTML = BNAV.map(([id,a,e]) => `<button type="button" data-act="bnav" data-id="${id}" class="${id==="add"?"add":""}" ${id===cur?'aria-current="page"':""} aria-label="${L(a,e)}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[id]}</svg><span>${L(a,e)}</span></button>`).join("");
+}
+function openSheet(kind){
+  if (kind === "add") return openRecord();
+  const bg = document.getElementById("sheet-bg"); sheetReturn = document.activeElement;
+  const items = MORE_LINKS.map(([h,a,e]) => `<button type="button" data-act="sheet-go" data-h="#${h}" data-f="">${L(a,e)}</button>`);
+  bg.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t"><h2 id="sheet-t">${L("المزيد","More")}</h2><div class="opts">${items.join("")}</div><button type="button" class="close" data-act="sheet-close">${L("إغلاق","Close")}</button></div>`;
+  bg.classList.add("open"); const first = bg.querySelector(".opts button"); if (first) first.focus();
+}
+function closeSheet(){ const bg = document.getElementById("sheet-bg"); if (!bg.classList.contains("open")) return; bg.classList.remove("open"); bg.innerHTML = ""; if (sheetReturn && document.contains(sheetReturn)) sheetReturn.focus(); sheetReturn = null; }
+document.getElementById("sheet-bg").addEventListener("click", e => { if (e.target.id === "sheet-bg") closeSheet(); });
+document.addEventListener("keydown", e => { const bg = document.getElementById("sheet-bg"); if (!bg.classList.contains("open")) return;
+  if (e.key === "Escape"){ e.preventDefault(); closeSheet(); return; }
+  if (e.key === "Tab"){ const f = [...bg.querySelectorAll("button,input,select,textarea")].filter(x => !x.disabled); if (!f.length) return; const i = f.indexOf(document.activeElement); if (e.shiftKey && i <= 0){ e.preventDefault(); f[f.length-1].focus(); } else if (!e.shiftKey && i === f.length-1){ e.preventDefault(); f[0].focus(); } } });
+const ACT = {
+  "bnav": el => { const id = el.dataset.id; if (id === "add" || id === "more") openSheet(id); else location.hash = id === "worship" ? "#prayers" : id === "progress" ? "#reflect" : "#today"; },
+  "sheet-close": () => closeSheet(),
+  "sheet-go": el => { const h = el.dataset.h; closeSheet(); if (location.hash !== h) location.hash = h; else render(); },
+  "open-day": el => { const k = el.dataset.k; if (!k || k > todayKey()) return; state.day = k; state.openPrayer = null; location.hash = "#today"; window.scrollTo(0,0); },
+  "tx-edit-open": el => { state.txEdit = el.dataset.id; state.armed = null; render(); },
+  "tx-cancel": () => { state.txEdit = null; render(); },
+  "tx-fclear": () => { state.txF = {date:"", cat:""}; render(); },
+  "pz-tap": () => { const pz = state.pz; if (!pz) return; pz.count++; if (pz.count >= 100) pz.step = "choose"; render(); },
+  "pz-mode": el => { const pz = state.pz; if (!pz) return; pz.mode = el.dataset.m; pz.t0 = Date.now(); render(); },
+  "pz-next": () => { if (state.pz){ state.pz.step = "choose"; render(); } },
+  "pz-do": el => { const k = el.dataset.k;
+    const trig = state.pz && state.pz.trig;
+    if (k === "feed"){ state.feedFromPause = true; state.feedTrig = trig; state.feedDeck = null; state.pz = null; location.hash = "#feed"; return; }
+    logUrge("ok", trig);
+    if (k === "quick"){ state.pz = null; location.hash = "#quick"; return; }
+    if (k === "karb"){ state.pz = null; state.duaCatName = "دعاء الكرب"; state.duaCat = null; location.hash = "#adhkar"; return; }
+    if (k === "quran"){ state.pz = null; goMushaf(S().readingPage); window.scrollTo(0,0); return; }
+    if (k === "adhkar"){ state.pz = null; state.duaCatName = "أذكار الصباح والمساء"; state.duaCat = null; location.hash = "#adhkar"; return; }
+    state.pz = {step:"done", did:k, id:el.dataset.id || null, t:el.dataset.t || ""}; render(); window.scrollTo(0,0); },
+  "pz-gave": () => { if (state.pz){ state.pz.step = "why"; render(); window.scrollTo(0,0); } },
+  "pz-gave2": () => { logUrge("gave", state.pz && state.pz.trig); state.pz = {step:"done", did:"gave"}; render(); window.scrollTo(0,0); },
+  "pz-trig": el => { const pz = state.pz; if (!pz) return; pz.trig = pz.trig === el.dataset.t ? null : el.dataset.t; render(); },
+  "why-del": el => { const id = el.dataset.id; if (!arm("why/" + id)) return; state.armed = null; saveSettings({why: whyList().filter(w => w.id !== id)}); },
+  "feed-share": el => { const d = state.feedDeck, c = d && d.cards[+el.dataset.i]; if (c) shareText(cardShareText(c)); },
+  "top3-done": el => { const k = todayKey(), day = getDay(k), t = (day.top3 || []).concat([{}, {}, {}]).slice(0, 3), i = +el.dataset.i; t[i] = Object.assign({}, t[i], {done: !t[i].done}); day.top3 = t; saveDay(k, day); },
+  "quick-pick": el => { startQuick(+el.dataset.m); render(); },
+  "quick-next": () => { const q = state.quick; if (!q) return; Object.assign(q, {i: q.i + 1, lvl: 0, cnt: 0, shown: false}); render(); },
+  "quick-reveal": () => { if (state.quick){ state.quick.shown = true; render(); } },
+  "quick-lvl": el => { const q = state.quick; if (q){ q.lvl = clamp(q.lvl + +el.dataset.d, 0, 3); render(); } },
+  "quick-tap": () => { const q = state.quick; if (!q) return; q.cnt++; if (q.cnt >= 100) quickDone(); else render(); },
+  "quick-mushaf": () => { quickDone(true); goMushaf(S().readingPage); window.scrollTo(0,0); },
+  "quick-hifz": () => { const prev = state.day; state.day = todayKey(); setQuran("newA", 1); state.day = prev; const q = state.quick; if (q) q.lvl = 0; quickDone(false, true); },
+  "quick-done": () => quickDone(),
+  "feed-fav": el => { const s = +el.dataset.s, a = +el.dataset.a, fav = (S().favAyahs||[]).slice(), i = fav.findIndex(f=>f[0]===s&&f[1]===a); if (i >= 0) fav.splice(i,1); else { fav.push([s,a]); toast(L("اتحفظت في آياتك المفضلة ⭐","Saved to your ayahs ⭐")); } saveSettings({favAyahs: fav.slice(-500)}); },
+  "feed-tafsir": el => { const d = state.feedDeck, c = d && d.cards[+el.dataset.i]; if (c){ c.tf = true; need("tafsir"); render(); } },
+  "feed-play": el => { const d = state.feedDeck, c = d && d.cards[+el.dataset.i]; if (!c) return; c.play = true; saveSettings({vSeen: (S().vSeen || []).filter(x => x !== c.v).concat(c.v).slice(-300)}); },
+  "vid-base": () => saveSettings({videosOff: !S().videosOff}),
+  "vid-del": el => { const v = el.dataset.v; if (!arm("vid/" + v)) return; state.armed = null; saveSettings({videos: (S().videos || []).filter(x => x.v !== v)}); },
+  "feed-reveal": el => { const d = state.feedDeck, c = d && d.cards[+el.dataset.i]; if (c){ c.shown = true; render(); } },
+  "feed-more": () => { state.feedDeck = null; render(); const fe = document.getElementById("feed"); if (fe) fe.scrollTop = 0; },
+  "retry": el => { DATA.err[el.dataset.k] = false; need(el.dataset.k); render(); },
+  "open-mushaf": () => { state.mushafPage = S().readingPage || 1; state.selAya = null; state.hitAya = null; location.hash = "#mushaf"; },
+  "open-adhkar": el => { state.duaCatName = el.dataset.n; state.duaCat = null; location.hash = "#adhkar"; },
+  "mp": el => { goMushaf((state.mushafPage||1) + +el.dataset.d); },
+  "hifz-rev": el => { const k = el.dataset.k || state.day, day = getDay(k); day.hifzRev = !day.hifzRev; if (!day.hifzRev) delete day.hifzRev; saveDay(k, day); },
+  "khatma-target-clear": () => saveSettings({khatmaTarget: null}),
+  "aya-fav": () => { if (!state.selAya) return; const [s,a] = state.selAya, fav = (S().favAyahs||[]).slice(), i = fav.findIndex(f=>f[0]===s&&f[1]===a); if (i >= 0) fav.splice(i,1); else fav.push([s,a]); saveSettings({favAyahs: fav.slice(-500)}); },
+  "fav-ayah-del": el => { const s = +el.dataset.s, a = +el.dataset.a; saveSettings({favAyahs: (S().favAyahs||[]).filter(f=>!(f[0]===s&&f[1]===a))}); },
+  "tz": el => { const k = todayKey(), day = getDay(k), id = el.dataset.id; day.tasbih = day.tasbih || {}; day.tasbih[id] = Math.max(0, (day.tasbih[id]||0) + +el.dataset.d); saveDay(k, day); },
+  "tz-del": el => { const id = el.dataset.id; if (!arm("tz/"+id)) return; state.armed = null; saveSettings({tasbih: tasbihList().filter(x=>x.id!==id)}); },
+  "dua-ans": el => { saveSettings({myDuas: (S().myDuas||[]).map(d => d.id===el.dataset.id ? Object.assign({}, d, {ans: d.ans ? null : todayKey()}) : d)}); },
+  "dua-del": el => { const id = el.dataset.id; if (!arm("dua/"+id)) return; state.armed = null; saveSettings({myDuas: (S().myDuas||[]).filter(d=>d.id!==id)}); },
+  "contact-done": el => { const c = clone(state.contacts[el.dataset.id]); if (!c) return; const k = todayKey(); c.last = k; c.log = (c.log||[]).concat(k).slice(-200); put("contacts/"+el.dataset.id, c); toast(L(`تمام، اتسجّل تواصلك مع ${c.name}`, `Logged: you talked to ${c.name}`)); },
+  "bill-paid": el => { const e = clone(state.events[el.dataset.id]); if (!e) return; const occ = el.dataset.occ; e.paid = (e.paid||[]).filter(x=>x!==occ).concat(occ).slice(-60); put("events/"+el.dataset.id, e);
+    if (+e.amount){ addTx({id:uid(), t:"exp", amt:Math.round(+e.amount*100)/100, cat:"Bills and rent", note:e.title, date:todayKey(), created:Date.now()}); toast(L(`اتسجّلت ${fmtMoney(+e.amount)} في المصروف`, `${fmtMoney(+e.amount)} logged as an expense`)); } },
+  "debt-close": el => { const d = clone(state.debts[el.dataset.id]); if (!d) return; d.paid = +d.amount||0; d.closedAt = todayKey(); put("debts/"+el.dataset.id, d); },
+  "goal-year": el => { state.goalYear = +el.dataset.y; render(); },
+  "ygoal-val": el => { const g = clone(state.ygoals[el.dataset.id]); if (!g) return; g.val = Math.max(0, (+g.val||0) + +el.dataset.d); put("ygoals/"+el.dataset.id, g); },
+  "ygoal-step": el => { const g = clone(state.ygoals[el.dataset.id]); if (!g) return; const s = (g.steps||[])[+el.dataset.i]; if (!s) return; s.done = !s.done; put("ygoals/"+el.dataset.id, g); },
+  "ygoal-step-del": el => { const g = clone(state.ygoals[el.dataset.id]); if (!g) return; (g.steps||[]).splice(+el.dataset.i, 1); put("ygoals/"+el.dataset.id, g); },
+  "m-retry": () => { document.querySelectorAll(".mp-frame.err img").forEach(i => i.removeAttribute("src")); hydrateMushaf(); },
+  "m-dl-all": async () => { if (state.allDl && !state.allDl.err && state.allDl.done < state.allDl.total) return;
+    const todo = Array.from({length:604}, (_,i)=>i).filter(b => !MUSHAF.ready[b]); state.allDl = {done: 604 - todo.length, total: 604, err:false}; render();
+    let i = 0; const worker = async () => { while (i < todo.length && !state.allDl.err){ const b = todo[i++]; try { await mushafBundle(b); state.allDl.done++; } catch(e){ state.allDl.err = true; } if (state.allDl.done % 8 === 0) scheduleRender(); } };
+    await Promise.all([worker(), worker(), worker(), worker()]); render(); },
+  "course-open": el => { state.openCourse = state.openCourse === el.dataset.id ? null : el.dataset.id; render(); },
+  "course-lesson": el => { const c = clone(state.courses[el.dataset.id]); if (!c) return; const k = todayKey();
+    c.done = (+c.done||0) + 1; c.log = (c.log||[]).concat(k).slice(-1000); c.lastAt = k; if ((c.status||"active") === "plan") c.status = "active";
+    if (+c.total && c.done >= +c.total){ c.done = +c.total; c.status = "done"; toast(L(`ما شاء الله، خلصت «${c.title}» كاملة!`, `Masha'Allah, you finished "${c.title}"!`)); }
+    put("courses/"+el.dataset.id, c); },
+  "course-undo": el => { const c = clone(state.courses[el.dataset.id]); if (!c || !(+c.done)) return; c.done = +c.done - 1; const log = c.log||[]; log.pop(); c.log = log; c.lastAt = log[log.length-1] || null;
+    if (c.status === "done" && (!+c.total || c.done < +c.total)) c.status = "active"; put("courses/"+el.dataset.id, c); },
+  "import-merge": () => { applyImport("merge"); },
+  "import-replace": () => { applyImport("replace"); },
+  "import-undo": () => { undoImport(); },
+  "undo-dismiss": () => { state.undo = null; render(); },
+  "dl-corrupt": () => { try { const k = Object.keys(localStorage).filter(x => x.startsWith(BAD_PREFIX)).sort().pop(); if (k) downloadText("hayati-unreadable-data.txt", localStorage.getItem(k), "text/plain"); } catch(e){} },
+  "import-no": () => { state.importData = null; render(); },
+  "install": async () => { if (!installPrompt) return; installPrompt.prompt(); try { await installPrompt.userChoice; } catch(e){} installPrompt = null; render(); },
+  "m-dl-juz": async () => {
+    const j = juzOf(state.mushafPage || 1), bs = juzBundles(j);
+    if (state.juzDl && state.juzDl.j === j && !state.juzDl.err && state.juzDl.done < state.juzDl.total) return;
+    state.juzDl = {j, done:bs.filter(b=>MUSHAF.ready[b]).length, total:bs.length, err:false}; render();
+    for (const b of bs){ if (MUSHAF.ready[b]) continue; try { await mushafBundle(b); state.juzDl.done++; } catch(e){ state.juzDl.err = true; break; } render(); }
+    render();
+  },
+  "aya": el => { const s = +el.dataset.s, a = +el.dataset.a; state.selAya = state.selAya && state.selAya[0]===s && state.selAya[1]===a ? null : [s,a]; state.hitAya = null; render(); },
+  "aya-hifz": () => { if (!state.selAya) return; const [s,a] = state.selAya; setHifz(s, a); toast(L(`تم: حفظت ${a} آية من سورة ${SURAH_AR[s-1]}`, `Saved: ${a} ayahs of ${SURAH_TR[s-1]} memorized`)); },
+  "aya-copy": () => { if (!state.selAya || !DATA.quran) return; const [s,a] = state.selAya, txt = `${DATA.quran.s[s-1].a[a-1]} ﴿${toArDigits(a)}﴾ [${SURAH_AR[s-1]}: ${a}]`;
+    try { navigator.clipboard.writeText(txt).then(()=>toast(L("تم نسخ الآية","Ayah copied")), ()=>toast(L("لم يتم النسخ","Couldn't copy"))); } catch(e){ toast(L("لم يتم النسخ","Couldn't copy")); } },
+  "qsize": el => { QSIZE = clamp(QSIZE + +el.dataset.d, 18, 40); try { localStorage.setItem("hayati-qsize", QSIZE); } catch(e){} render(); },
+  "m-mark-go": () => { goMushaf(S().readingPage || 1); },
+  "m-mark": () => { saveSettings({readingPage: clamp(state.mushafPage||1,1,604)}); toast(L("تم نقل علامة الختمة","Bookmark moved")); },
+  "m-read": el => { markPagesRead(clamp(+el.dataset.p || state.mushafPage || 1, 1, 604), +el.dataset.n || 1); },
+  "m-mode": el => { state.mushafMode = el.dataset.v; try { localStorage.setItem("hayati-mmode", state.mushafMode); } catch(e){} render(); },
+  "q-search-clear": () => { state.qSearchRes = null; state.qSearchPending = false; state.qSearch = ""; render(); },
+  "q-go": el => { const s = +el.dataset.s, a = +el.dataset.a; goMushaf(DATA.quran.s[s-1].p[a-1], [s,a]); window.scrollTo(0,0); },
+  "dua-open": el => { state.duaCat = +el.dataset.i; render(); window.scrollTo(0,0); },
+  "dua-back": () => { state.duaCat = null; render(); },
+  "dua-fav": () => { const c = DATA.adhkar.cats[state.duaCat].c, fav = (S().favDuas||[]).slice(), i = fav.indexOf(c); if (i>=0) fav.splice(i,1); else fav.push(c); saveSettings({favDuas:fav}); },
+  "dua-reset": () => { const counts = dhikrCounts(), pre = state.duaCat + "-"; Object.keys(counts).forEach(k=>{ if (k.startsWith(pre)) delete counts[k]; }); saveDhikr(); render(); },
+  "off-save": el => offlineSave([+el.dataset.ci]),
+  "off-remove": el => offlineRemove(+el.dataset.ci),
+  "off-save-quick": () => offlineSave(ADHKAR_QUICK.map(n=>DATA.adhkar.cats.findIndex(c=>c.c===n)).filter(i=>i>=0)),
+  "off-save-all": () => { if (confirm(L("التحميل حوالي 193 ميجا. تكمل؟","This downloads about 193 MB. Continue?"))) offlineSave(DATA.adhkar.cats.map((c,i)=>i)); },
+  "qr-play": el => qrPlay(el.dataset.pgs.split(",").map(Number)),
+  "qr-stop": () => qrStop(),
+  "qr-dl": el => qrDownload(el.dataset.pgs.split(",").map(Number)),
+  "daily-sec": el => { state.dailySec = el.dataset.v; render(); },
+  "daily-show": el => { state.dailyShow = +el.dataset.i; render(); },
+  "daily-say": el => { try { const u = new SpeechSynthesisUtterance(el.dataset.w); u.lang = "en-US"; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch(e){} },
+  "dhikr-play": el => adhkarPlay(+el.dataset.ci, el.dataset.j == null ? null : +el.dataset.j),
+  "listen-adhkar": el => { const i = DATA.adhkar ? DATA.adhkar.cats.findIndex(c => c.c === el.dataset.n) : -1; state.duaCatName = el.dataset.n; state.duaCat = null; location.hash = "#adhkar"; if (i >= 0) adhkarPlay(i, null); },
+  "dhikr": el => { const counts = dhikrCounts(), k = el.dataset.k, max = +el.dataset.max || 1; counts[k] = (counts[k]||0) >= max ? 0 : (counts[k]||0) + 1; saveDhikr(); render(); },
+  "adhkar-today": el => { const k = todayKey(), day = getDay(k); day.adhkar = day.adhkar||{}; day.adhkar[el.dataset.k] = !day.adhkar[el.dataset.k]; saveDay(k, day); },
+  "setup-done": () => { saveSettings({setupDone:true}); render(); },
+  "lang": () => { LANG = LANG === "ar" ? "en" : "ar"; try { localStorage.setItem("hayati-lang", LANG); } catch(e){} applyLang(); if (state.mode === "db" || state.mode === "local") saveSettings({lang:LANG}); else render(); },
+  "day": el => { const n = addDays(state.day, +el.dataset.d); if (n <= todayKey()){ state.day = n; state.openPrayer = null; render(); } },
+  "day-today": () => { state.day = todayKey(); render(); },
+  "goto-day": el => { state.day = el.dataset.k; render(); window.scrollTo(0,0); },
+  "prayer-open": el => { state.openPrayer = state.openPrayer===el.dataset.p ? null : el.dataset.p; render(); },
+  "prayer-set": el => { const k = state.day, day = getDay(k); day.prayers = day.prayers||{}; if (el.dataset.s) day.prayers[el.dataset.p] = el.dataset.s; else delete day.prayers[el.dataset.p]; state.openPrayer = null; saveDay(k, day); },
+  "adhkar": el => { const k = state.day, day = getDay(k); day.adhkar = day.adhkar||{}; day.adhkar[el.dataset.k] = !day.adhkar[el.dataset.k]; saveDay(k, day); },
+  "day-off": el => { const k = state.day, day = getDay(k); if (day.off) delete day.off; else day.off = true; saveDay(k, day); },
+  "sunnah": el => { const k = state.day, day = getDay(k); day.sunnah = day.sunnah||{}; day.sunnah[el.dataset.k] = !day.sunnah[el.dataset.k]; if (!day.sunnah[el.dataset.k]) delete day.sunnah[el.dataset.k]; saveDay(k, day); },
+  "fast": el => { const k = state.day, day = getDay(k); if (day.fast === el.dataset.f) delete day.fast; else day.fast = el.dataset.f; saveDay(k, day); },
+  "friday": el => { const k = state.day, day = getDay(k); day.friday = day.friday||{}; day.friday[el.dataset.k] = !day.friday[el.dataset.k]; if (!day.friday[el.dataset.k]) delete day.friday[el.dataset.k]; saveDay(k, day); },
+  "fast-owed": el => { const s = S(); saveSettings({fastOwedAdded: Math.max(0,(s.fastOwedAdded||0) + +el.dataset.d)}); },
+  "hijri-off": el => saveSettings({hijriOffset: +el.dataset.v}),
+  "chal-start": el => saveSettings({challenge:{id:el.dataset.id, start:todayKey(), done:[]}}),
+  "chal-done": () => { const s = S(); if (!s.challenge) return; const t = todayKey(), had = (s.challenge.done||[]).includes(t);
+    saveSettings({challenge:Object.assign({}, s.challenge, {done: had ? (s.challenge.done||[]).filter(x=>x!==t) : (s.challenge.done||[]).concat(t)})}); },
+  "chal-cancel": () => { if (!arm("chal")) return; state.armed = null; saveSettings({challenge:null}); },
+  "chal-finish": () => { const s = S(); if (!s.challenge) return; saveSettings({challenge:null, challengeLog:(s.challengeLog||[]).concat({id:s.challenge.id, end:todayKey()}).slice(-50)}); toast(L("ما شاء الله ✓","Masha'Allah ✓")); },
+  "focus-done": el => { const w = el.dataset.w, r = clone(state.reviews[w]) || {week:w}, v = +el.dataset.v; if (r.focusResult === v) delete r.focusResult; else r.focusResult = v; put("reviews/"+w, r); },
+  "alb-mon": el => { const n = addMonths(state.albumMonth || monthKey(todayKey()), +el.dataset.d); if (n <= monthKey(todayKey())){ state.albumMonth = n; render(); } },
+  "alb-now": () => { state.albumMonth = monthKey(todayKey()); render(); },
+  "photo-go": () => { state.albumMonth = monthKey(state.day); location.hash = "#album"; },
+  "photo-del": el => { const k = el.dataset.k; if (!arm("photo/"+k)) return; state.armed = null; idbDel(k); },
+  "reflect-n": el => { const k = state.day, day = getDay(k), f = el.dataset.f, v = +el.dataset.v; day.reflect = day.reflect||{}; if (day.reflect[f] === v) delete day.reflect[f]; else day.reflect[f] = v; saveDay(k, day); },
+  "rv-week": el => { const n = addDays(state.reviewWeek || weekStart(todayKey()), +el.dataset.d); if (n <= weekStart(todayKey())){ state.reviewWeek = n; render(); window.scrollTo(0,0); } },
+  "rv-now": () => { state.reviewWeek = null; render(); },
+  "rv-open": el => { state.reviewWeek = el.dataset.w; render(); window.scrollTo(0,0); },
+  "rv-rate": el => { const ws = state.reviewWeek || weekStart(todayKey()), r = clone(state.reviews[ws]) || {week:ws}, v = +el.dataset.v; if (r.rating === v) delete r.rating; else r.rating = v; put("reviews/"+ws, r); },
+  "q-read": el => setQuran("read", +el.dataset.d),
+  "q-rev": el => setQuran("rev", +el.dataset.d),
+  "q-new": el => setQuran("newA", +el.dataset.d),
+  "water": el => { const k = state.day, day = getDay(k), n = +el.dataset.n; day.water = day.water===n ? n-1 : n; saveDay(k, day); },
+  "sleep": el => { const k = state.day, day = getDay(k); day.sleep = clamp((day.sleep||0)+0.5*el.dataset.d,0,16); saveDay(k, day); },
+  "rest": () => { const k = state.day, day = getDay(k); day.rest = !day.rest; saveDay(k, day); },
+  "qada": el => { const s = S(); saveSettings({qadaMadeUp: Math.max(0,(s.qadaMadeUp||0)+ +el.dataset.d)}); },
+  "surah-open": el => { const n = +el.dataset.n; state.openSurah = state.openSurah===n ? null : n; render(); },
+  "hifz": el => { const n = +el.dataset.n; setHifz(n, (S().hifz[n]||0) + +el.dataset.d); },
+  "hifz-add": el => { const n = +el.dataset.n; setHifz(n, (S().hifz[n]||0) + +el.dataset.d); },
+  "hifz-set": el => setHifz(+el.dataset.n, +el.dataset.v),
+  "hifz-current": el => { const n = +el.dataset.n; saveSettings({hifzCurrent: S().hifzCurrent===n ? null : n}); },
+  "hifz-filter": el => { state.hifzFilter = el.dataset.f; render(); },
+  "wk-start": el => editWorkout(w => { w.name = el.dataset.v; }),
+  "wk-name": el => editWorkout(w => { w.name = el.dataset.v; }),
+  "wk-del": () => { if (!arm("wk")) return; const k = state.day, day = getDay(k); delete day.workout; state.armed = null; saveDay(k, day); },
+  "ex-del": el => { const i = +el.dataset.i; if (!arm(`ex/${i}`)) return; state.armed = null; editWorkout(w => { w.ex.splice(i,1); }); },
+  "set-add": el => editWorkout(w => { const e = w.ex[+el.dataset.i]; e.s = e.s||[]; const last = e.s[e.s.length-1]; e.s.push(last ? last.slice() : [0,10]); }),
+  "set-del": el => editWorkout(w => { w.ex[+el.dataset.i].s.splice(+el.dataset.j,1); }),
+  "task-toggle": el => { const t = clone(state.tasks[el.dataset.id]); if (!t) return; if (t.status==="done"){ t.status = "todo"; delete t.doneAt; } else { t.status = "done"; t.doneAt = todayKey(); } put("tasks/"+el.dataset.id, t); },
+  "task-start": el => { const t = clone(state.tasks[el.dataset.id]); if (!t) return; t.status = "doing"; put("tasks/"+el.dataset.id, t); },
+  "goal-check": el => { const g = clone(state.goals[el.dataset.id]); if (!g) return; const k = todayKey(), pk = goalPeriodKey(g,k); g.checkins = g.checkins||[];
+    if (goalDoneNow(g)) g.checkins = g.checkins.filter(c=>goalPeriodKey(g,c)!==pk); else g.checkins.push(k);
+    if (g.checkins.length > 400) g.checkins = g.checkins.slice(-400); put("goals/"+el.dataset.id, g); },
+  "mon": el => { const n = addMonths(state.moneyMonth, +el.dataset.d); if (n <= monthKey(todayKey())){ state.moneyMonth = n; render(); } },
+  "mon-now": () => { state.moneyMonth = monthKey(todayKey()); render(); },
+  "tx-type": el => { state.txType = el.dataset.v; render(); },
+  "tx-del": el => { if (!arm("tx/"+el.dataset.id)) return; state.armed = null; delTx(el.dataset.m, el.dataset.id); },
+  "sv-del": el => { if (!arm("sv/"+el.dataset.id)) return; state.armed = null; saveSettings({savings: S().savings.filter(g=>g.id!==el.dataset.id)}); },
+  "del": el => { const p = el.dataset.path; if (!arm(p)) return; state.armed = null; put(p, null); },
+  "backup": async () => { try { const o = await buildBackup(), data = JSON.stringify(o);
+      if (APP_MODE || !downloads){ downloadText(`hayati-backup-${todayKey()}.json`, data); toast(L(`تم تنزيل النسخة (${Object.keys(o.photos).length} صورة)`, `Backup downloaded (${Object.keys(o.photos).length} photos)`)); return; }
+      await downloads.save({filename:`hayati-backup-${todayKey()}.json`, data}); } catch(e){ if (e && e.code !== "dismissed" && e.code !== "declined") toast(L("لم يتم حفظ النسخة الاحتياطية.","The backup wasn't saved.")); } },
+};
+const CHANGE = {
+  "pick-day": el => { const v = el.value; if (/^\d{4}-\d{2}-\d{2}$/.test(v) && v <= todayKey() && v !== state.day){ state.day = v; state.openPrayer = null; render(); } },
+  "tx-fdate": el => { const v = el.value, F = state.txF || (state.txF = {date:"", cat:""}); F.date = /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : ""; if (F.date) state.moneyMonth = monthKey(F.date); render(); },
+  "tx-fcat": el => { const F = state.txF || (state.txF = {date:"", cat:""}); F.cat = el.value; render(); },
+  "day-field": el => { const f = el.dataset.f; if (f !== "niyya" && f !== "tomorrow") return; const k = el.dataset.k || todayKey(), day = getDay(k), v = el.value.trim().slice(0,200); if (v) day[f] = v; else delete day[f]; saveDay(k, day); },
+  "top3": el => { const k = todayKey(), day = getDay(k), t = (day.top3 || []).concat([{}, {}, {}]).slice(0, 3), i = +el.dataset.i; t[i] = Object.assign({}, t[i], {t: el.value.trim().slice(0,150)}); day.top3 = t; saveDay(k, day); },
+  "top3-next": el => { const k = addDays(nightKey(), 1), day = getDay(k), t = (day.top3 || []).concat([{}, {}, {}]).slice(0, 3), i = +el.dataset.i; t[i] = Object.assign({}, t[i], {t: el.value.trim().slice(0,150), done:false}); day.top3 = t; saveDay(k, day); },
+  "photo-add": el => { const f = el.files && el.files[0], k = state.day; el.value = ""; if (!f || !/^image\//.test(f.type)) return; readPhoto(f, url => { idbPut(k, url); toast(L("اتحفظت صورة اليوم ✓","Photo saved ✓")); }); },
+  "sleep-at": el => { if (/^\d{2}:\d{2}$/.test(el.value)) saveSettings({sleepAt: el.value}); },
+  "screen-floor": el => { const v = parseInt(el.value, 10); if (v) saveSettings({screenFloor: clamp(v, 30, 600)}); },
+  "weight": el => { const k = state.day, day = getDay(k), v = parseFloat(el.value); if (isNaN(v)) delete day.weight; else day.weight = round1(clamp(v,20,300)); saveDay(k, day); },
+  "wk-custom": el => editWorkout(w => { const v = el.value.trim().slice(0,40); const key = Object.keys(WORKOUTS).find(n=>n===v || WORKOUTS[n]===v); w.name = key || v; }),
+  "wk-min": el => editWorkout(w => { const v = parseInt(el.value,10); if (isNaN(v)) delete w.min; else w.min = clamp(v,0,600); }),
+  "set": el => editWorkout(w => { const v = parseFloat(el.value); w.ex[+el.dataset.i].s[+el.dataset.j][+el.dataset.f] = isNaN(v) ? 0 : clamp(v,0,2000); }),
+  "su-goal": el => { const v = parseInt(el.value,10); if (!isNaN(v)) setQuranGoal(clamp(v,1,604)); },
+  "p-city": el => { if (PRAYER_CITIES.some(x => x[0] === el.value)) saveSettings({prayer:Object.assign({}, state.settings.prayer, {city:el.value})}); render(); },
+  "p-method": el => { if (PRAYER_METHODS[el.value]) saveSettings({prayer:Object.assign({}, state.settings.prayer, {method:el.value})}); render(); },
+  "p-adj": el => { const k = el.dataset.k, v = Math.max(-30, Math.min(30, Math.round(Number(el.value) || 0))); const adj = Object.assign({}, (state.settings.prayer || {}).adj, {[k]: v}); saveSettings({prayer:Object.assign({}, state.settings.prayer, {adj})}); render(); },
+  "p-asr": el => { if (el.value === "standard" || el.value === "hanafi") saveSettings({prayer:Object.assign({}, state.settings.prayer, {asr:el.value})}); render(); },
+  "q-page": el => { const v = parseInt(el.value,10); if (!isNaN(v)) saveSettings({readingPage: clamp(v,1,604)}); },
+  "q-goal": el => { const v = parseInt(el.value,10); if (!isNaN(v)) setQuranGoal(clamp(v,1,604)); },
+  "gym-goal": el => { const v = parseInt(el.value,10); if (!isNaN(v)) saveSettings({gymGoal: clamp(v,1,14)}); },
+  "capacity": el => { const v = parseInt(el.value,10); if (!isNaN(v)) saveSettings({workCapacity: clamp(v,1,120)}); },
+  "prog-ex": el => { state.progEx = el.value; render(); },
+  "qr-reciter": el => { if (!QR_RECITERS.some(r => r[0] === el.value)) return; qrStop(); QR_ID = el.value; try { localStorage.setItem("hayati-reciter", QR_ID); } catch(e){} render(); },
+  "m-surah": el => { const n = +el.value; if (SURAH_START[n]) goMushaf(SURAH_START[n]); },
+  "m-juz": el => { const p = +el.value; if (p) goMushaf(p); },
+  "m-page": el => { const p = parseInt(el.value,10); if (p >= 1 && p <= 604) goMushaf(p); },
+  "reflect": el => { const k = state.day, day = getDay(k), f = el.dataset.f, v = el.value.trim().slice(0,2000); day.reflect = day.reflect||{}; if (v) day.reflect[f] = v; else delete day.reflect[f]; saveDay(k, day); },
+  "review": el => { const ws = state.reviewWeek || weekStart(todayKey()), r = clone(state.reviews[ws]) || {week:ws}, f = el.dataset.f, v = el.value.trim().slice(0,3000); if (v) r[f] = v; else delete r[f]; put("reviews/"+ws, r); },
+  "course-field": el => { const c = clone(state.courses[el.dataset.id]); if (!c) return; const f = el.dataset.f; let v = el.value;
+    if (f === "total" || f === "done" || f === "weekly"){ v = parseInt(v,10); v = isNaN(v) ? 0 : clamp(v, 0, f==="weekly"?50:5000); }
+    else if (f === "title"){ v = v.trim().slice(0,150); if (!v) return; }
+    else if (f === "notes") v = v.slice(0,5000);
+    else if (f === "status"){ if (!COURSE_STATUS[v]) return; }
+    else v = v.trim().slice(0, f==="url"?600:100);
+    c[f] = v; if (f === "done" && +c.total && c.done > +c.total) c.done = +c.total; put("courses/"+el.dataset.id, c); },
+  "rev-days": el => { const v = parseInt(el.value,10); if (!isNaN(v)) saveSettings({revDays: clamp(v,2,30)}); },
+  "khatma-target": el => { const v = el.value; saveSettings({khatmaTarget: /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null}); },
+  "import-file": el => { const f = el.files && el.files[0]; if (!f) return;
+    const bad = () => toast(L("الملف ده مش نسخة احتياطية صالحة من «حياتي». ما اتغيرش حاجة.","That isn't a valid Hayati backup. Nothing was changed."));
+    if (f.size > MAX_IMPORT_BYTES){ el.value = ""; bad(); return; }
+    const r = new FileReader();
+    r.onload = () => { try { const v = validateBackup(JSON.parse(r.result));
+        if (!v.ok){ if (v.errors.includes("newer-version")) toast(L("النسخة دي من تطبيق أحدث. حدّث التطبيق الأول.","This backup is from a newer app version. Update the app first.")); else bad(); return; }
+        state.importData = v; render(); window.scrollTo(0,0); } catch(e){ bad(); } };
+    r.onerror = bad; r.readAsText(f); el.value = ""; },
+  "budget": el => { const b = S().budgets, v = parseFloat(el.value); if (isNaN(v) || v <= 0) delete b[el.dataset.cat]; else b[el.dataset.cat] = Math.round(v); saveSettings({budgets:b}); },
+};
+const FORMS = {
+  "tx-edit": f => { const id = f.dataset.id, om = f.dataset.m, doc = state.money[om], old = doc && (doc.tx || []).find(t => t.id === id);
+    if (!old){ state.txEdit = null; render(); return; }
+    const amt = parseFloat(f.amt.value); if (!(amt > 0)) return;
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(f.date.value) && f.date.value <= todayKey() ? f.date.value : old.date, nm = monthKey(date);
+    const nt = Object.assign({}, old, {amt: Math.round(amt*100)/100, cat: f.cat.value, date}), note = f.note.value.trim().slice(0,200); if (note) nt.note = note; else delete nt.note;
+    state.txEdit = null;
+    if (nm === om){ const d2 = clone(doc); d2.tx = d2.tx.map(t => t.id === id ? nt : t); put("money/" + om, d2); toast(L("اتعدّل ✓","Updated ✓")); }
+    else { delTx(om, id); addTx(nt); toast(L(`اتنقل لـ ${fmtDay(date, {day:"numeric", month:"long"})}`, `Moved to ${fmtDay(date, {day:"numeric", month:"short"})}`)); } },
+  "why-add": f => { const t = f.t.value.trim().slice(0,200); if (!t) return; saveSettings({why: whyList().concat({id: "w" + Date.now().toString(36), t}).slice(-20)}); f.reset(); },
+  "screen-add": f => { const h = parseInt(f.h.value, 10) || 0, m = parseInt(f.m.value, 10) || 0, mins = clamp(h * 60 + m, 0, 24 * 60); if (!h && !m) return;
+    const t = todayKey(), k = f.day.value === "t" ? t : addDays(t, -1), day = getDay(k); day.screen = mins; saveDay(k, day);
+    const s = S(), start = s.screenStart || t;
+    if (!s.screenStart || diffDays(start, t) < 7){ const vals = Object.values(state.days).map(d => d.screen).filter(v => v != null); saveSettings({screenStart: start, screenBase: Math.round(vals.reduce((a,b) => a+b, 0) / vals.length)}); }
+    f.reset(); toast(L(`اتسجّل: ${fmtMins(mins)}`, `Logged: ${fmtMins(mins)}`)); },
+  "vid-add": f => { const v = ytId(f.url.value), t = f.t.value.trim().slice(0,120); if (!v){ toast(L("ده مش لينك يوتيوب. انسخ لينك المقطع من زرار «مشاركة».","That isn't a YouTube link. Copy the clip's link from \"Share\".")); return; }
+    const mine = (S().videos || []).filter(x => x.v !== v); saveSettings({videos: mine.concat({v, t}).slice(-300)}); f.reset(); toast(L("اتضاف للفيد ✓","Added to the feed ✓")); },
+  "grat-add": f => { const t = f.t.value.trim().slice(0,300); if (!t) return; const k = todayKey(), day = getDay(k); day.grat = (day.grat||[]).concat(t).slice(-30); saveDay(k, day); f.reset(); toast(L("الحمد لله ✓","Alhamdulillah ✓")); },
+  "task-today": f => { const title = f.title.value.trim(); if (!title) return; const t = {title:title.slice(0,200), status:"todo", prio:f.prio.value === "normal" ? "normal" : "high", due:todayKey(), created:Date.now()}, why = (f.why && f.why.value || "").trim(); if (why) t.why = why.slice(0,150); put("tasks/"+uid(), t); f.reset(); },
+  "task-quick": f => { const title = f.title.value.trim(); if (!title) return; put("tasks/"+uid(), {title:title.slice(0,200), status:"todo", prio:"normal", created:Date.now()}); f.reset(); },
+  "task-add": f => { const title = f.title.value.trim(); if (!title) return; const t = {title:title.slice(0,200), status:"todo", prio:f.prio.value, created:Date.now()};
+    if (f.due.value) t.due = f.due.value; const est = parseFloat(f.est.value); if (!isNaN(est) && est>0) t.est = round1(est); const why = (f.why && f.why.value || "").trim(); if (why) t.why = why.slice(0,150); put("tasks/"+uid(), t); f.reset(); },
+  "win-add": f => { const text = f.text.value.trim(); if (!text) return; put("wins/"+uid(), {text:text.slice(0,300), tag:f.tag.value, date:f.date.value||todayKey(), created:Date.now()}); f.reset(); f.date.value = todayKey(); },
+  "goal-add": f => { const title = f.title.value.trim(); if (!title) return; put("goals/"+uid(), {title:title.slice(0,200), who:f.who.value.trim().slice(0,80), circle:f.circle.value, cadence:f.cadence.value, checkins:[], created:Date.now()}); f.reset(); },
+  "tx-quick": async f => { const amt = parseFloat(f.amt.value); if (!(amt > 0)) return;
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(f.dataset.date || "") && f.dataset.date <= todayKey() ? f.dataset.date : todayKey(), m = monthKey(date), before = clone(state.money[m]) || null, cat = f.cat.value;
+    addTx({id:uid(), t:"exp", amt:Math.round(amt*100)/100, cat, date, created:Date.now()});
+    const ok = await saveNow();
+    if (ok){ const i = document.getElementById("quick-amt"); if (i) i.value = ""; toast(L(`اتسجّل ليوم ${fmtDay(date, {day:"numeric", month:"long"})}`, `Saved for ${fmtDay(date, {day:"numeric", month:"short"})}`)); }
+    else { applyLocal("money/" + m, before); render(); const i = document.getElementById("quick-amt"), c = document.getElementById("quick-cat"); if (i) i.value = String(amt); if (c) c.value = cat;
+      toast(L("ما اتسجّلش المصروف. المبلغ لسه موجود، جرّب تاني.","The expense wasn't saved. The amount is still there, try again.")); } },
+  "tx-add": f => { const amt = parseFloat(f.amt.value); if (!(amt > 0)) return; const date = f.date.value && f.date.value <= todayKey() ? f.date.value : todayKey();
+    addTx({id:uid(), t:state.txType, amt:Math.round(amt*100)/100, cat:f.cat.value, note:f.note.value.trim().slice(0,120), date, created:Date.now()});
+    if (monthKey(date) !== state.moneyMonth) state.moneyMonth = monthKey(date); f.amt.value = ""; f.note.value = ""; },
+  "sv-add": f => { const name = f.name.value.trim(), target = parseFloat(f.target.value); if (!name || !(target > 0)) return; saveSettings({savings:[...S().savings, {id:uid(), name:name.slice(0,60), target:Math.round(target), saved:0}]}); f.reset(); },
+  "sv-put": f => { const amt = parseFloat(f.amt.value); if (isNaN(amt) || !amt) return; saveSettings({savings: S().savings.map(g=>g.id===f.dataset.id ? Object.assign(g,{saved:Math.max(0,Math.round(((g.saved||0)+amt)*100)/100)}) : g)}); f.reset(); },
+  "q-search": f => { const raw = f.q.value.trim(); state.qSearch = raw; if (!normAr(raw)) return;
+    if (!DATA.quran){ state.qSearchPending = true; state.qSearchRes = null; need("quran"); render(); return; }
+    runQuranSearch(raw); render(); },
+  "course-add": f => { const title = f.title.value.trim(); if (!title) return;
+    const total = parseInt(f.total.value,10), weekly = parseInt(f.weekly.value,10), url = f.url.value.trim();
+    if (url && !safeUrl(url)){ toast(L("الرابط لازم يبدأ بـ https://","The link must start with https://")); return; }
+    put("courses/"+uid(), {cat: f.dataset.cat === "work" ? "work" : "deen", title:title.slice(0,150), by:f.by.value.trim().slice(0,100), url:url.slice(0,600),
+      total: isNaN(total) ? 0 : clamp(total,0,5000), done:0, weekly: isNaN(weekly) ? 0 : clamp(weekly,0,50), status: f.status.value === "plan" ? "plan" : "active", log:[], notes:"", created:Date.now()});
+    f.reset(); },
+  "tz-add": f => { const t = f.t.value.trim().slice(0,200), goal = clamp(parseInt(f.goal.value,10)||100, 1, 10000); if (!t) return; saveSettings({tasbih: tasbihList().concat({id:uid(), t, goal})}); f.reset(); },
+  "dua-add": f => { const t = f.t.value.trim().slice(0,2000); if (!t) return; saveSettings({myDuas: (S().myDuas||[]).concat({id:uid(), t, who:f.who.value.trim().slice(0,100), at:Date.now(), ans:null}).slice(-300)}); f.reset(); },
+  "contact-add": f => { const name = f.name.value.trim().slice(0,80); if (!name) return; const b = f.bday.value; put("contacts/"+uid(), {name, rel: f.rel.value==="friends"?"friends":"family", every: clamp(parseInt(f.every.value,10)||14, 1, 365), last:null, log:[], bday: /^\d{4}-\d{2}-\d{2}$/.test(b) ? b.slice(5) : "", created:Date.now()}); f.reset(); },
+  "occ-add": f => { const title = f.title.value.trim().slice(0,120), d = f.date.value; if (!title || !/^\d{4}-\d{2}-\d{2}$/.test(d)) return; const yearly = f.repeat.value !== "once"; put("events/"+uid(), {kind:"occasion", title, repeat: yearly?"yearly":"once", date: yearly ? d.slice(5) : d, created:Date.now()}); f.reset(); },
+  "bill-add": f => { const title = f.title.value.trim().slice(0,120), day = parseInt(f.day.value,10); if (!title || !(day>=1 && day<=31)) return; const amt = parseFloat(f.amount.value); put("events/"+uid(), {kind:"bill", title, repeat:"monthly", day, amount: isNaN(amt) ? 0 : Math.round(amt*100)/100, paid:[], created:Date.now()}); f.reset(); },
+  "debt-add": f => { const who = f.who.value.trim().slice(0,80), amt = parseFloat(f.amount.value); if (!who || !(amt>0)) return; const due = f.due.value; put("debts/"+uid(), {dir: f.dir.value==="borrowed"?"borrowed":"lent", who, amount: Math.round(amt*100)/100, paid:0, due: /^\d{4}-\d{2}-\d{2}$/.test(due) ? due : "", note: f.note.value.trim().slice(0,150), created:Date.now(), closedAt:null}); f.reset(); },
+  "debt-pay": f => { const d = clone(state.debts[f.dataset.id]); const amt = parseFloat(f.amt.value); if (!d || !(amt>0)) return; d.paid = Math.round(((+d.paid||0) + amt)*100)/100; if (d.paid >= (+d.amount||0)){ d.paid = +d.amount||0; d.closedAt = todayKey(); toast(L("اتسدد بالكامل ✓","Fully settled ✓")); } put("debts/"+f.dataset.id, d); f.reset(); },
+  "ygoal-add": f => { const title = f.title.value.trim().slice(0,150), target = parseInt(f.target.value,10); if (!title || !(target>0)) return; put("ygoals/"+uid(), {year: +f.dataset.y, title, metric: GOAL_METRICS[f.metric.value] ? f.metric.value : "manual", target, val:0, steps:[], created:Date.now()}); f.reset(); },
+  "ygoal-step-add": f => { const g = clone(state.ygoals[f.dataset.id]); const t = f.t.value.trim().slice(0,150); if (!g || !t) return; g.steps = (g.steps||[]).concat({t, done:false}).slice(-30); put("ygoals/"+f.dataset.id, g); f.reset(); },
+  "ex-add": f => { const n = f.ex.value.trim().slice(0,60); if (!n) return; editWorkout(w => { w.ex.push({n, s:[[0,10]]}); }); f.reset(); },
+};
+document.addEventListener("click", e => { const el = e.target.closest("[data-act]"); if (!el || el.disabled) return; const fn = ACT[el.dataset.act]; if (fn){ e.preventDefault(); fn(el, e); } });
+document.addEventListener("keydown", e => {
+  if ((e.key==="Enter"||e.key===" ") && e.target.matches("[role=button][data-act]")){ e.preventDefault(); ACT[e.target.dataset.act]?.(e.target, e); return; }
+  if (state.view === "mushaf" && DATA.quran && !e.target.closest("input,select,textarea") && (e.key==="ArrowLeft"||e.key==="ArrowRight")){ e.preventDefault(); turnPage(e.key==="ArrowLeft"?1:-1); }
+});
+/* page turning: arrows, keyboard, and swipe on phones (swipe right = next page, as in a right-to-left book) */
+const mushafStep = () => state.mushafMode === "page" && window.innerWidth >= 900 ? 2 : 1;
+function turnPage(dir){ goMushaf((state.mushafPage||1) + dir * mushafStep()); }
+let touchX = null, touchY = null;
+document.addEventListener("touchstart", e => { if (state.view === "mushaf" && e.target.closest("#book") && e.touches.length === 1){ touchX = e.touches[0].clientX; touchY = e.touches[0].clientY; } else touchX = null; }, {passive:true});
+document.addEventListener("touchend", e => { if (touchX == null) return; const t = e.changedTouches[0], dx = t.clientX - touchX, dy = t.clientY - touchY; touchX = null; if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) turnPage(dx > 0 ? 1 : -1); }, {passive:true});
+let lastSpread = window.innerWidth >= 900;
+window.addEventListener("resize", () => { const sp = window.innerWidth >= 900; if (sp !== lastSpread){ lastSpread = sp; if (state.view === "mushaf") render(); } });
+document.addEventListener("change", e => { const el = e.target.closest("[data-change]"); if (el && CHANGE[el.dataset.change]) CHANGE[el.dataset.change](el, e); });
+const typeTimers = {};
+document.addEventListener("input", e => {
+  if (e.target.dataset.input === "hifz-search"){ state.hifzSearch = e.target.value; render(); return; }
+  if (e.target.dataset.input === "dua-search"){ state.duaSearch = e.target.value; render(); return; }
+  const el = e.target; if (el.tagName === "TEXTAREA" && CHANGE[el.dataset.change]){ clearTimeout(typeTimers[el.id]); const id = el.id; typeTimers[id] = setTimeout(()=>{ const cur = document.getElementById(id); if (cur && CHANGE[cur.dataset.change]) CHANGE[cur.dataset.change](cur); }, 1200); }
+});
+document.addEventListener("submit", e => { const f = e.target.closest("form[data-form]"); if (!f) return; e.preventDefault(); FORMS[f.dataset.form]?.(f); });
+document.addEventListener("toggle", e => { if (e.target.id === "bud-details") state.budgetsOpen = e.target.open; if (e.target.id === "adh-details") state.adhOpen = e.target.open; if (e.target.id === "sun-details") state.sunOpen = e.target.open; if (e.target.id === "fast-details") state.fastOpen = e.target.open; }, true);
+window.addEventListener("hashchange", route);
+document.addEventListener("click", e => { const t = e.target; if (t && t.classList && t.classList.contains("dpick-in") && window.matchMedia("(pointer:fine)").matches){ try { t.showPicker(); } catch(_){} } });
+document.addEventListener("scroll", e => { if (e.target && e.target.id === "feed") feedScrolled(e.target); }, true);
+/* stop a playing clip once its card is scrolled away, so it never keeps playing or restarts on the next render */
+let feedStopT = 0;
+function feedEl0(){ return document.querySelector("#main #feed"); }
+function feedStopHidden(f, all){
+  const d = state.feedDeck, fr = f.getBoundingClientRect();
+  f.querySelectorAll(".fc-vid[data-i]").forEach(w => {
+    const r = w.getBoundingClientRect(), vis = Math.min(r.bottom, fr.bottom) - Math.max(r.top, fr.top);
+    if (!all && vis > r.height * .3) return;
+    const c = d && d.cards[+w.dataset.i]; if (!c) return;
+    c.play = false;
+    w.outerHTML = `<button class="fc-vid fc-poster" data-act="feed-play" data-i="${w.dataset.i}" aria-label="${L("شغّل المقطع","Play the clip")}"><img src="https://i.ytimg.com/vi/${c.v}/hqdefault.jpg" alt="" loading="lazy"><span class="fc-play">▶</span></button>`;
+  });
+}
+document.addEventListener("scroll", e => { if (e.target && e.target.id === "feed"){ const f = e.target; clearTimeout(feedStopT); feedStopT = setTimeout(() => feedStopHidden(f), 50); } }, true);
+window.addEventListener("resize", setHeaderVar);
+setInterval(tick, 20000);
+let lastToday = todayKey();
+function rollDay(){ const t = todayKey(); if (t !== lastToday){ if (state.day === lastToday) state.day = t; lastToday = t; render(); } }
+setInterval(rollDay, 60000);
+document.addEventListener("visibilitychange", () => { if (document.hidden){ const fe = feedEl0(); if (fe) feedStopHidden(fe, true); if (state.feedDeck) state.feedDeck.cards.forEach(c => { c.play = false; }); } if (!document.hidden){ rollDay(); render(); } });
+let installPrompt = null;
+if (APP_MODE){
+  window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installPrompt = e; scheduleRender(); });
+  if ("serviceWorker" in navigator){
+    // when a newer version takes over, reload once so the new page shows right away (not on first install)
+    const hadCtrl = !!navigator.serviceWorker.controller; let reloaded = false;
+    navigator.serviceWorker.addEventListener("controllerchange", () => { if (hadCtrl && !reloaded){ reloaded = true; location.reload(); } });
+    navigator.serviceWorker.register("sw.js", {updateViaCache: "none"}).then(r => r.update()).catch(()=>{});
+  }
+  try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch(e){}
+  if (window.caches) caches.open("hayati-mushaf").then(c => c.keys()).then(keys => { keys.forEach(k => { const m = /page(\d{3})\.png/.exec(k.url); if (m) MUSHAF.ready[+m[1] - 1] = true; }); scheduleRender(); }).catch(()=>{});
+}
