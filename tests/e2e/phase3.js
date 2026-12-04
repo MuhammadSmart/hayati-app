@@ -20,7 +20,7 @@ const { serve, launch, test, eq, ok, summary } = require('./lib');
       const f = k => { const q = planAdherence(k).rows[1]; return [q.done, q.partial, q.notrecorded]; }; return { old: f('2026-12-01'), neu: f('2026-12-04'), empty: f('2026-12-02') }; });
     eq(r, { old: [1, 0, 0], neu: [0, 1, 0], empty: [0, 0, 1] }); await p.ctx.close(); });
   await test('Today renders the plan card in both languages with no errors and no 100-point score text', async () => {
-    const p = await mk(); const ar = await p.textContent('#main'); ok(ar.includes('الالتزام بخطة اليوم'), 'ar title'); ok(!ar.includes('تقييم اليوم'), 'old title gone');
+    const p = await mk(); await p.evaluate(() => { saveSettings({ todayHidden: [] }); render(); }); await p.waitForTimeout(200); const ar = await p.textContent('#main'); ok(ar.includes('الالتزام بخطة اليوم'), 'ar title'); ok(!ar.includes('تقييم اليوم'), 'old title gone');
     await p.evaluate(() => { LANG = 'en'; applyLang(); render(); }); await p.waitForTimeout(300); const en = await p.textContent('#main'); ok(en.includes('Daily plan'), 'en title'); eq(p.errs, []); await p.ctx.close(); });
   await browser.close(); server.close(); const s = summary(); console.log(`\n${s.pass} passed, ${s.fail} failed`); process.exit(s.fail ? 1 : 0);
 })();
