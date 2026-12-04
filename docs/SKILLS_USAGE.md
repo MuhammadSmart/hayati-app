@@ -7,3 +7,8 @@
 | hayati-product-ux | Phase 3a, 3b | plan adherence replaces day score (no universal score, unrecorded is not missed), Today order by priority, bottom nav, Quick Add |
 | hayati-mobile-accessibility | Phase 3b | 44px+ nav targets, safe area, focus trap and restore, axe fixes (contrast, focusable scroll region) |
 | hayati-visual-design | Phase 3b (partial) | themed link buttons, gold token darkened for 4.5:1. The full visual pass (Phase 4) is NOT done |
+| hayati-visual-design | Phase 4 (2.1) | Identity layer in css/today.css (warm paper, deep emerald hero, brass), one strong object per screen, before/after review at 3 widths x 2 languages x 2 schemes; skill updated with the new tokens |
+| hayati-product-ux | Phase 4 (2.1) | Focused default Today, record-in-place forms, historical days show what was done, Pause as one decision; skill updated with the "record where you are" rule |
+| hayati-frontend-engineering | Phase 4 (2.1) | Module split with a fixed load order mirrored in sw.js; single paint at boot in local mode; focus preservation in render(); page-level live region |
+| hayati-mobile-accessibility | Phase 4 (2.1) | Focus kept across re-renders, reorder announcement in a live region, record sheet focus trap, axe 0 critical/serious |
+| hayati-data-reliability | Phase 4 (2.1) | Record forms reuse saveDay/put; past-day write test added; no new storage path |
