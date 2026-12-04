@@ -1,0 +1,24 @@
+const { serve, launch, test, eq, ok, summary } = require('./lib');
+(async () => {
+  const browser = await launch(); const { server, url } = await serve();
+  const mk = async (w = 390, h = 844) => { const ctx = await browser.newContext({ viewport: { width: w, height: h } }); const page = await ctx.newPage(); page.errs = []; page.on('pageerror', e => page.errs.push(e.message)); page.ctx = ctx; await page.goto(url + '#today'); await page.waitForTimeout(500); return page; };
+  await test('phone: bottom nav has 5 items, top tabs hidden, no horizontal overflow', async () => {
+    const p = await mk(); eq(await p.locator('#bnav button').count(), 5); ok(!(await p.locator('#tabs').isVisible()), 'tabs hidden'); ok(await p.locator('#bnav').isVisible());
+    eq(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'overflow'); const hs = await p.locator('#bnav button').evaluateAll(b => b.map(x => x.getBoundingClientRect().height)); ok(hs.every(h => h >= 44), 'targets ' + hs); await p.ctx.close(); });
+  await test('desktop: bottom nav hidden, top tabs visible', async () => { const p = await mk(1280, 800); ok(!(await p.locator('#bnav').isVisible())); ok(await p.locator('#tabs').isVisible()); await p.ctx.close(); });
+  await test('nav buttons route and mark the active destination; Back/Forward work', async () => {
+    const p = await mk(); await p.click('#bnav [data-id=worship]'); await p.waitForTimeout(200); eq(await p.evaluate(() => location.hash), '#prayers'); eq(await p.locator('#bnav [aria-current=page]').getAttribute('data-id'), 'worship');
+    await p.click('#bnav [data-id=progress]'); await p.waitForTimeout(200); eq(await p.evaluate(() => location.hash), '#reflect'); await p.goBack(); await p.waitForTimeout(200); eq(await p.evaluate(() => location.hash), '#prayers'); eq(await p.locator('#bnav [aria-current=page]').getAttribute('data-id'), 'worship');
+    await p.goto(url + '#gym'); await p.waitForTimeout(300); eq(await p.locator('#bnav [aria-current=page]').getAttribute('data-id'), 'more', 'deep link keeps working'); await p.ctx.close(); });
+  await test('Quick Add sheet: opens, traps focus, Esc closes and restores focus, goes to a task field', async () => {
+    const p = await mk(); await p.focus('#bnav [data-id=add]'); await p.click('#bnav [data-id=add]'); ok(await p.locator('#sheet-bg.open [role=dialog]').isVisible());
+    eq(await p.evaluate(() => document.activeElement.closest('.sheet') !== null), true, 'focus inside'); for (let i = 0; i < 12; i++) await p.keyboard.press('Tab'); eq(await p.evaluate(() => document.activeElement.closest('.sheet') !== null), true, 'trap');
+    await p.keyboard.press('Escape'); eq(await p.locator('#sheet-bg.open').count(), 0); eq(await p.evaluate(() => document.activeElement.dataset.id), 'add', 'focus restored');
+    await p.click('#bnav [data-id=add]'); await p.click('.sheet [data-h="#today"][data-f="#today-task"]'); await p.waitForTimeout(400); eq(await p.evaluate(() => document.activeElement.id), 'today-task'); eq(p.errs, []); await p.ctx.close(); });
+  await test('More sheet reaches every route that is not a primary destination', async () => {
+    const p = await mk(); await p.click('#bnav [data-id=more]'); const hs = await p.locator('.sheet [data-act=sheet-go]').evaluateAll(b => b.map(x => x.dataset.h.slice(1)));
+    const routes = await p.evaluate(() => Object.keys(VIEWS)); const primary = ['today', 'prayers', 'reflect']; const missing = routes.filter(r => !primary.includes(r) && !hs.includes(r)); eq(missing, []); await p.ctx.close(); });
+  await test('every route renders on phone without page errors or horizontal overflow', async () => {
+    const p = await mk(); const bad = []; for (const r of await p.evaluate(() => Object.keys(VIEWS))) { await p.evaluate(h => { location.hash = '#' + h; }, r); await p.waitForTimeout(250); const o = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (o > 0) bad.push(r + ':' + o); } eq(p.errs, []); eq(bad, [], 'overflow routes'); await p.ctx.close(); });
+  await browser.close(); server.close(); const s = summary(); console.log(`\n${s.pass} passed, ${s.fail} failed`); process.exit(s.fail ? 1 : 0);
+})();
