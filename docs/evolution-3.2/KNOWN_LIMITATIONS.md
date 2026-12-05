@@ -26,7 +26,7 @@
   - If it cannot load, the app draws without roles and the Roles page offers "Try again".
   - A request that hangs is skipped after 8 s.
 - **js/widgets.js** loads when an interactive item is drawn. That card shows its title and summary until the widget arrives (a few milliseconds from the cache).
-- **Everyday Explore still loads every content package**, as before 3.2. Only the interest picker (no topic chosen) skips them. Loading only the packages of the chosen topics would save more, but was outside this release.
+- **Everyday Explore still loads every content package**, as before 3.2. Only the interest picker (no topic chosen) skips them, and even then the service worker precaches them in the background after install, for offline use. Loading only the packages of the chosen topics would save more, but was outside this release.
 
 ## Content
 - The 40 new items (family 20, career 15, personal growth 5) are AI-written and published as `editorial-unreviewed` with their sources named. No person has checked them against the sources yet. Every card says so.

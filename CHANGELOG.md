@@ -32,7 +32,7 @@ Roles you live by, and discovery that respects your interests and never repeats 
   - With no interests, Explore asks for them.
   - Empty states are honest and offer to add a topic.
   - Search, saved items, history and learning paths stay reachable whatever the interests.
-- **Startup:** js/roles.js loads only when a role is stored or the Roles page is opened (preloaded early when roles exist). js/widgets.js (3.1 explainers) now loads only when an interactive item is drawn. Both stay precached for offline. Explore's interest picker (a first visit) no longer downloads the content packages: nothing can be suggested before a topic is chosen.
+- **Startup:** js/roles.js loads only when a role is stored or the Roles page is opened (preloaded early when roles exist). js/widgets.js (3.1 explainers) now loads only when an interactive item is drawn. Both stay precached for offline. Explore's interest picker (a first visit) no longer requests the content packages itself, because nothing can be suggested before a topic is chosen. The service worker still precaches them in the background for offline use, as before.
 - **Data:** new `roles` collection (additive, in backups, no schema bump). Library records gain `c` (consumed at) and `k` (knowledge keys). Settings keys: `rolesToday`, `rolesWeekly`, `rolesSkip`, `dailyPick`, `dailySeen`.
 - APP_VERSION 2026-12-05.9, cache v23, content 2026-12-05.7. Tests: new roles.js (9) and discovery.js (10); explore.js, content.js, videos.js and widgets.js (on-demand loading) updated. Docs in docs/evolution-3.2/.
 

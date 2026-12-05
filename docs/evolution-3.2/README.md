@@ -105,8 +105,11 @@ Accessibility was 100 on every route. In this setup FCP is sometimes reported at
   - featured.json gained 13 KB: 8 items for the two new topics.
   - The LCP median is 0.15 s higher. That is inside origin/main's own range, but at its top: 3.2 measured 6.02 s in every run, origin/main between 5.72 and 6.03 s.
   - Main-thread work did not grow (script evaluation 167 ms in origin/main, 151 ms in an intermediate 3.2 build that already loaded js/roles.js on demand).
-- **Explore, first visit: −1.06 MB, LCP −6.3 s.** The interest picker no longer downloads the content packages: with strict interests, nothing can be suggested before a topic is chosen.
-  - **Caveat:** an everyday Explore visit with interests set still loads the packages, as in origin/main. It was not measured here.
+- **Explore, first visit: the page waits on 1.06 MB less, LCP −6.3 s.** The interest picker no longer requests the content packages itself: with strict interests, nothing can be suggested before a topic is chosen.
+  - **Caveats:**
+    - The service worker still precaches every package in the background after it installs, for offline use (3.1 behaviour, unchanged). On a real first visit, the total data downloaded is therefore about the same. What improves is the page: the picker no longer waits on or competes with those downloads.
+    - Lighthouse's numbers do not include the service worker's background downloads.
+    - An everyday Explore visit with interests set still loads the packages, as in origin/main. It was not measured here.
 
 **Warm start.** This measures what Lighthouse does not:
 - `#today` with a populated synthetic profile;
