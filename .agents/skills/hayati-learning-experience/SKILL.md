@@ -1,6 +1,6 @@
 ---
 name: hayati-learning-experience
-description: Use when changing Learn (#learn), learning paths (content/paths), quizzes, flashcards, code questions, puzzles, spaced repetition (HayatiExplore.review, library box/due), hifz revision, or the link to Deen courses. Covers microlearning, interactive content, retention, challenges and course continuation.
+description: Use when changing Learn (#learn), learning paths (content/paths), quizzes, flashcards, code questions, puzzles, spaced repetition (HayatiExplore.review, library box/due), hifz revision, or the link to Deen courses. Covers microlearning, interactive content, retention, challenges and course continuation. Also the interactive-learning skill (3.1): visual widgets (pointer, stack, sort, binary, irab, timeline) and the exposure/practice/understanding/completion distinction.
 ---
 # Hayati learning experience
 **Activate when** a change touches viewLearn, pathView, exAnswer, the review queue (dueItems), hifzSet, path files or quiz-type items.
@@ -16,7 +16,7 @@ description: Use when changing Learn (#learn), learning paths (content/paths), q
 6. No grades of the person, no leaderboards, no streak loss. A wrong answer is information, not failure.
 
 ## Workflow
-1. Add or change items in a pack, add the path to `content/paths/<pack>.json`, run `node tools/content/validate.mjs --write`.
+1. Add or change items in a package, add the path to `content/paths/<topic>.json`, run `npm run content:build` and `npm run content:validate`.
 2. Walk the path at 390 px: lesson, check, explanation, next step, leave and come back (reload), continue from Today.
 3. Answer a question, move the clock to the due day, confirm it appears in the review (test "answering a question…").
 
@@ -31,3 +31,8 @@ Passive "courses" that are only text; quizzes without explanations; answer index
 
 ## Project constraints
 Deen courses (#deen-courses) stay as they are (external courses the person tracks); Learn links to them rather than replacing them. Learn has no bottom-nav tab (five-tab limit): it is reached from Explore, More, Today and the desktop sidebar.
+
+## 3.1: interactive learning (this skill is also "hayati-interactive-learning")
+- Interactive items (`type: "interactive"`, rendered by js/widgets.js) show a concept step by step in SVG/CSS: memory and pointers, a stack, a sorting pass, binary numbers, i'rab of a sentence, a timeline. Every step has a text description for screen readers; motion respects prefers-reduced-motion; the learner moves the steps, nothing animates on its own.
+- Four levels, never mixed up in the UI or the data: exposure (seen), practice (answered or stepped through), understanding (answered right again after a spaced gap: box 2 or higher), completion (a path's items all done). A path shows completion; the review queue builds understanding.
+- Explore and Learn are one system: an item answered in Explore enters the same review queue, and Learn's paths appear in Explore's Learning tab.

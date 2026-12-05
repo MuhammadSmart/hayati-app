@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-12-05.7 (Hayati 3.1, "Content & Engagement")
+Explore becomes content-first, with real video, games and a content system that can be updated safely.
+- **One publication rule everywhere.** Sets, search, saved items, direct links, Today, Learn and the viewer all ask `isContentPublishable`. Drafts, items in review and rejected items never appear. An archived item still opens from a saved link but is never suggested.
+- **Time is a real budget.** "5 minutes" now means the set adds up to about 5 minutes (10% slack), not "items of up to 5 minutes each".
+- **Honest history.** An item counts as seen only after it was really on screen for over a second. "Why this?" no longer says you opened something you only scrolled past.
+- **Explore:** a compact header with search, eight tabs (For you, New, Videos, Knowledge, Games, Learning, Islam, Saved), filters in a sheet, a pick of the day. Cards show Save plus one ⋯ menu (more, less, not interested, hide topic, why this, copy link, report a problem). Direct links `#item/<id>`.
+- **Clips:** 97 verified clips from 47 named channels (Islam and Quran from official and scholars' channels, Arabic, programming, technology, science, history, practical skills), with real lengths. A full-screen viewer (`#watch`) with swipe, arrow keys, no autoplay, no two clips in a row from one channel, Arabic captions toggle, privacy-enhanced embeds. 6 clips are held for the owner's review.
+- **Games** (`#games`): chess puzzles, sudoku, Arabic words, memory and logic. Offline, no timers, streaks or scores to chase. Puzzles are proved by `tools/games/verify.mjs`.
+- **Interactive explainers:** pointers, recursion, sorting and binary, stepped through with a text description of every step. 5 more (i'rab, timelines) wait for review.
+- **Learn** shows four levels: seen, practised, understood, paths done.
+- **Today** reads a small featured index instead of the whole library, shows two compact discovery tiles and a games tile.
+- **Content system:** versioned packages with hashes, a featured index, schemas, build, validate, report, publish and media-check tools, a CI check. Content can update without an app release. A damaged or too-new package falls back to the last good copy. Content has its own offline cache. Load failures show "Try again" and retry when the connection returns.
+- **Fixes:** the 768 px header no longer scrolls sideways. Explore's first visit, Learn, the Library and the viewer no longer download the Quran, hadith and adhkar files before a screen needs them (first-visit Explore transfer 3.1 MB in 3.0 to 1.4 MB, Lighthouse, uncompressed).
+- Data: game progress in a new `games` collection, `started` added to library statuses. Both are additive and included in backups. Cache v21.
+- Tests: new content.js (15) and games.js (12). explore.js updated (16). axe covers the viewer and games. Docs in docs/evolution-3.1/.
+
 ## 2026-12-05.6 (Hayati 3.0, "Beyond Scrolling")
 Hayati becomes a good place to spend free time, not only to run the day.
 - **Explore** (new tab): finite sets for 1, 5, 10, 15 or 30 minutes, chosen by mood (surprise, learn, relax, interesting, read, watch, challenge) and topic. Facts, articles in a reader that keeps your place, quizzes, true/false, flashcards, puzzles, C code questions, short lecture clips (load only on tap), and ayat with tafsir, hadith, adhkar and Quran questions built on the device from the bundled datasets. Every set ends with a stopping card. Save, more like this, less, not interested, hide a topic, "why this?", reset.

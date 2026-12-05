@@ -21,3 +21,10 @@
 | hayati-learning-experience (new) | 3.0 | Learn: paths with checks, Leitner review with due dates, hifz revision, continue from Today |
 | hayati-content-integrity (new) | 3.0 | content schema and validator, no religious text in packs, honest statuses, two second-read passes (12 corrections) |
 | hayati-product-ux, hayati-context-engine, hayati-islamic-content, hayati-frontend-engineering, hayati-data-reliability, hayati-mobile-accessibility, hayati-visual-design | 3.0 | nav and Today order, discover rule, dataset Quran questions rebuilt from id, SW content caching, additive library, axe routes, card surfaces; each skill got a 3.0 section |
+| hayati-content-engineering (new) | 3.1 | content packages and schemas, build/validate/report/publish/verify-media, manifest hashes, last-known-good, content cache, CI workflow |
+| hayati-video-experience (new) | 3.1 | videos package with real lengths (verify-media), channel list, held clips, #watch viewer, channel diversity, compact posters |
+| hayati-game-experience (new) | 3.1 | five games without timers, streaks or scores to chase; tools/games/verify.mjs proves puzzles; Today tile |
+| hayati-content-integrity | 3.1 | `isContentPublishable` on every path, publication and verification states, tamper and schema fallback tests, review files for held items |
+| hayati-meaningful-engagement | 3.1 | cumulative time budget, honest seen history, ⋯ action menu, report a problem, no autoplay in the viewer |
+| hayati-learning-experience | 3.1 | four learning levels in Learn, flashcard flips counted as started, interactive explainers |
+| hayati-content-experience, hayati-visual-design, hayati-mobile-accessibility, hayati-frontend-engineering | 3.1 | Explore tabs, filter sheet, pick of the day, 768 px header overflow fix, viewer heading for axe, deferred large data files on Explore and Learn |

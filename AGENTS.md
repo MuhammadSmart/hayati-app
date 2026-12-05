@@ -1,18 +1,18 @@
 # Hayati: agent guide
 
-Calm Islamic life dashboard and, since 3.0, a meaningful place to spend free time (Explore, Learn, Library). Overview: docs/PROJECT_OVERVIEW.md. Static, local-first PWA, Arabic first (English toggle), hosted on GitHub Pages at a repository-relative path (https://muhammadsmart.github.io/hayati-app/). No build step, no framework, no server.
+Calm Islamic life dashboard and, since 3.0, a meaningful place to spend free time (Explore, Learn, Library; since 3.1 also Play & Discover and a clip viewer). Claude Code also reads CLAUDE.md. Overview: docs/PROJECT_OVERVIEW.md. Static, local-first PWA, Arabic first (English toggle), hosted on GitHub Pages at a repository-relative path (https://muhammadsmart.github.io/hayati-app/). No build step, no framework, no server.
 
 ## Layout
-- `index.html` (markup), `css/app.css`, `css/today.css`, `css/explore.css`. Scripts share one global scope, in this order: `js/context-engine.js`, `js/explore-engine.js`, `js/app.js`, `js/pause.js`, `js/shell.js`, `js/record.js`, `js/today.js`, `js/explore.js`, `js/boot.js` (same order in sw.js CRITICAL). `sw.js`: service worker. `manifest.webmanifest`. Data: `quran.json`, `tafsir.json`, `hadith.json`, `adhkar.json`, `mushaf/*.png`.
-- Editorial content: `content/packs/*.json`, `content/paths/*.json`, generated `content/manifest.json`. Validate with `node tools/content/validate.mjs`, regenerate the manifest with `--write` (docs/evolution-3.0/CONTENT_ARCHITECTURE.md).
+- `index.html` (markup), `css/app.css`, `css/today.css`, `css/explore.css`, `css/widgets.css`, `css/games.css`. Scripts share one global scope, in this order: `js/context-engine.js`, `js/explore-engine.js`, `js/app.js`, `js/pause.js`, `js/shell.js`, `js/record.js`, `js/today.js`, `js/content-store.js`, `js/explore.js`, `js/games.js`, `js/widgets.js`, `js/boot.js` (same order in sw.js CRITICAL). `sw.js`: service worker. `manifest.webmanifest`. Data: `quran.json`, `tafsir.json`, `hadith.json`, `adhkar.json`, `mushaf/*.png`.
+- Editorial content (3.1): `content/packages/*.json`, `content/paths/*.json`, generated `content/featured.json` and `content/manifest.json`; drafts and review files in `content/drafts/`, `content/review/` never ship. `npm run content:build` writes the manifest; content updates never need a SHELL_CACHE bump (docs/evolution-3.1/CONTENT_ARCHITECTURE.md, CONTENT_UPDATE_GUIDE.md). Game data: `content/games/`.
 - `tests/e2e/*.js`: Playwright (playwright-core, system Chrome) tests with synthetic fixtures in `tests/fixtures/`.
 - `docs/`: audits, plans, design system. `.agents/skills/`: project skills (below).
 
 ## Commands
 - Serve: `python3 -m http.server 8790 --bind 127.0.0.1` then open http://127.0.0.1:8790/
 - Install test deps: `npm install` (playwright-core, axe-core). Chrome path: `CHROME_PATH=/usr/bin/google-chrome`.
-- Tests: every file in `tests/e2e/` (run.js, phase2 to phase9, keyboard, fonts, explore, axe). phase6 and phase7 cover persistence, Now, dates; explore.js covers Explore, Learn, Library, content and the free-time journeys. All must pass before any change is called done.
-- Content: `node tools/content/validate.mjs` must print `content OK`.
+- Tests: every file in `tests/e2e/` except lib.js (run, phase2 to phase9, keyboard, fonts, explore, content, games, widgets, axe). phase6 and phase7 cover persistence, Now, dates; explore.js covers Explore, Learn, Library, videos and the free-time journeys; content.js covers eligibility, budgets, history, retry, manifest updates, rollback and offline; games.js and widgets.js cover Play & Discover and the explainers. All must pass before any change is called done.
+- Content: `npm run content:validate` must print `content OK`; games: `node tools/games/verify.mjs` must print `games OK`.
 
 ## Rules that must not be broken
 1. Never lose user data. Storage keys stay (`hayati-v1`, `hayati-dhikr-*`, `hayati-*` prefs, IndexedDB `hayati-photos`). Changes to stored shape need a migration in `MIGRATIONS`, a bumped `SCHEMA_VERSION`, a legacy fixture and a test. No destructive cleanup before success is verified.
@@ -22,19 +22,22 @@ Calm Islamic life dashboard and, since 3.0, a meaningful place to spend free tim
 5. Religious text (Quran, hadith, adhkar) is never edited by hand. Unverified religious claims are flagged, not invented.
 6. Never publish or deploy without the owner's explicit OK. Test with synthetic data only, never the owner's real data.
 7. Bump `APP_VERSION` (js/app.js) and `SHELL_CACHE` (sw.js) together on every release.
-8. Editorial packs never contain Quran, hadith or sayings of the Prophet ﷺ or the Companions; Islamic items come only from the bundled datasets. Never rename a content id (saves, progress and reviews point at it). `editorial-checked` is set only by a human reader.
+8. Editorial packages never contain Quran, hadith or sayings of the Prophet ﷺ or the Companions; Islamic items come only from the bundled datasets. Never rename a content id (saves, progress and reviews point at it). `editorial-checked` is set only by a human reader. Every way of showing an item goes through `HayatiExplore.isContentPublishable`. AI-written religious, medical, financial or educational content is never published without human review; video lengths are measured or `null`.
 9. Free time is finite and the person's own: no infinite feeds, autoplay, notifications, streak loss or guilt copy; limits are opt-in.
 
 ## Skills (`.agents/skills/`)
 - `hayati-product-ux`: product design, IA, behavioral design, UX audit.
-- `hayati-visual-design`: design system, tokens, typography, hierarchy, anti-"AI dashboard" review.
+- `hayati-visual-design` (also "visual-audit"): design system, tokens, typography, hierarchy, anti-"AI dashboard" review.
 - `hayati-mobile-accessibility`: mobile-first, Arabic/RTL, accessibility, responsive checks.
 - `hayati-data-reliability`: storage, backup/restore, migrations, privacy and security.
 - `hayati-frontend-engineering`: architecture, performance, PWA/offline, automated and visual tests.
 - `hayati-context-engine`: the Now recommendation rules, ranking and dismissals (js/context-engine.js).
 - `hayati-islamic-content`: content verification, prayer-time accuracy, Quran text integrity, religious UX.
-- `hayati-meaningful-engagement`: social-media substitution, finite sets, stopping points, digital well-being, autonomy.
+- `hayati-meaningful-engagement` (also "engagement-design"): social-media substitution, finite sets, stopping points, digital well-being, autonomy.
 - `hayati-content-experience`: Explore ranking and variety, card types, reader, personalization controls, Library.
-- `hayati-learning-experience`: Learn, paths, quizzes, spaced repetition, hifz revision.
-- `hayati-content-integrity`: content schema, sources, verification status, licensing, external media.
+- `hayati-learning-experience` (also "interactive-learning"): Learn, paths, quizzes, spaced repetition, hifz revision.
+- `hayati-content-integrity` (also "content-quality"): content schema, sources, verification and publication status, licensing, the content audit.
+- `hayati-content-engineering`: packages, manifest, build tools, content store, content cache, publishing without a release.
+- `hayati-game-experience`: Play & Discover games, puzzle correctness, calm game design, game progress.
+- `hayati-video-experience`: video sources and diversity, verified lengths, the #watch viewer.
 Usage log: docs/SKILLS_USAGE.md.

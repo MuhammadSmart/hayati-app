@@ -11,7 +11,7 @@ description: Use when changing what Explore shows and how it is presented: ranki
 - Pure engine: `HayatiExplore.rank/collection/explain/feedback/review` take items, a profile and a ctx; no DOM, storage or clock. Same input, same set (seeded hash jitter).
 - Score = interest match, topic and tag affinity (bounded -3..3), intent-by-type weight, difficulty distance from the person's level, novelty (unseen +0.6; seen recently penalised), calm adjustments, a small bonus for dataset items, plus jitter.
 - Variety: in a set, at most a third from one topic or one format and no two neighbours from the same topic, unless the person filtered to one topic.
-- Items come from editorial packs (content/packs), on-device dataset items (Quran, tafsir, hadith, adhkar, rebuilt from their id by `islamicById`) and videos (curated list plus the person's own clips).
+- Items come from editorial packages (content/packages, loaded by js/content-store.js), on-device dataset items (Quran, tafsir, hadith, adhkar, rebuilt from their id by `islamicById`) and videos (curated list plus the person's own clips).
 
 ## Workflow
 1. Write the question the change answers ("what should I see now, for the time I have?").

@@ -1,6 +1,6 @@
 ---
 name: hayati-content-integrity
-description: Use when adding, editing or reviewing any content Hayati shows: editorial packs (content/packs), learning paths, dataset-derived Islamic items, video lists, sources, licences, verification status, or external media. Covers source verification, Islamic authenticity, educational accuracy, copyright, licensing and external media safety.
+description: Use when adding, editing or reviewing any content Hayati shows: editorial packages (content/packages), learning paths, dataset-derived Islamic items, video lists, sources, licences, verification status, or external media. Covers source verification, Islamic authenticity, educational accuracy, copyright, licensing and external media safety. Also the content-quality skill (3.1): publication states, the content audit, executed code examples.
 ---
 # Hayati content integrity
 **Activate when** any file under content/ changes, when Islamic items or videos are added, or when an item's verificationStatus changes.
@@ -22,7 +22,7 @@ description: Use when adding, editing or reviewing any content Hayati shows: edi
 1. Write or edit the item; run `node tools/content/validate.mjs` (schema, ids, duplicates and near-duplicates, path order, religious markers, manifest sync).
 2. Fact-check every claim, answer index and distractor; run code snippets mentally or for real against the stated standard.
 3. Set the status honestly and record what was checked, by whom, in CONTENT_VERIFICATION.md.
-4. `node tools/content/validate.mjs --write`, then `node tests/e2e/explore.js`.
+4. `npm run content:build`, `npm run content:validate`, then `node tests/e2e/explore.js` and `node tests/e2e/content.js`.
 
 ## Acceptance
 Validator prints "content OK"; no religious text in packs; every status in CONTENT_VERIFICATION.md matches the files; needs-review items never appear in a set (engine test).
@@ -35,3 +35,9 @@ Calling AI-reviewed text "checked"; vague sources ("the internet", "studies show
 
 ## Project constraints
 AGENTS.md rule 5: religious text is never edited by hand, unverified religious claims are flagged, not invented. Content is Arabic only for now; the English UI shows it right-to-left.
+
+## 3.1: content quality (this skill is also "hayati-content-quality")
+- Two separate fields: `publicationStatus` (draft, review, approved, published, archived, rejected) says whether it may ship; `verificationStatus` (editorial-unreviewed, editorial-checked, needs-review, curated, rejected; "dataset" for on-device Islamic items) says how far it was checked. `isContentPublishable` needs both to allow it.
+- Code examples are executed, not eyeballed: every C snippet in the programming package compiles and prints what its answer claims (docs/evolution-3.1/CONTENT_AUDIT.md lists the run and its output). A snippet that cannot run is fixed or rewritten as a non-code question.
+- The audit (CONTENT_AUDIT.md) records per package: items, duplicates and near-duplicates, sources checked, factual problems found and fixed, and what is still unverified. CONTENT_VERIFICATION.md says plainly that editorial items are AI-written and not yet human-checked.
+- A wrong item is fixed in place (same id) or archived; never deleted while someone may have it saved.

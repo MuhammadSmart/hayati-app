@@ -1,6 +1,6 @@
 ---
 name: hayati-visual-design
-description: Use when styling or restyling Hayati: tokens, typography, spacing, components, light/dark themes, or reviewing a screen for generic AI-dashboard patterns.
+description: Use when styling or restyling Hayati: tokens, typography, spacing, components, light/dark themes, or reviewing a screen for generic AI-dashboard patterns. Also the visual-audit skill (3.1): screenshot audits across six viewports, both languages and themes.
 ---
 # Hayati visual design
 **Identity** calm, editorial, warm, restrained; green primary #0E7563, gold accent #9A6510, background #F2F4F0. Islamic without cliches or heavy ornament.
@@ -24,3 +24,8 @@ When a screen's job changes (a past day, an empty profile), change its shape, no
 
 ## 3.0: Explore look
 Each card type has its own surface so a set reads like a magazine, not a list: article (.ex-mag, display type), ayah and Quran questions (.ex-paper), hadith and dhikr (.ex-calm), true/false (.ex-tf), flashcard (.ex-flash), puzzle (.ex-puz, ink background), code (.ex-code, dark, LTR). Topic colour comes from .k-<category> on a small label only. Two columns from 900 px; articles and the stopping card span both.
+
+## 3.1: visual audit (this skill is also "hayati-visual-audit")
+- Audit rendered screens, not CSS: 360x800, 390x844, 412x915, 768x1024, 1280x800, 1440x900; Arabic and English; light and dark. Store them under docs/evolution-3.1/screenshots/{before,after}.
+- Check per screen: no horizontal overflow, the first screen shows content (not controls), text never clipped, chips scroll instead of wrapping into tall blocks, cards vary by content type, tap targets at least 44 px, focus visible.
+- Identity tokens are the ones in css/app.css :root (green #0E7563, gold, paper-like background). Do not introduce a new palette without the owner.
