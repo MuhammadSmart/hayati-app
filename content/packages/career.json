@@ -1,6 +1,6 @@
 {
   "id": "career",
-  "version": "2026-12-05.1",
+  "version": "2026-12-05.3",
   "schemaVersion": 2,
   "title": {
     "ar": "الشغل والتطور المهني",
@@ -565,6 +565,74 @@
       "relatedItems": [
         "car-deliberate-practice"
       ]
+    },
+    {
+      "id": "car-premortem",
+      "type": "article",
+      "title": "اجتماع «ما قبل الفشل»: تخيّل أن المشروع فشل",
+      "summary": "طريقة غاري كلاين (2007): قبل البدء، تخيّل أن المشروع فشل بالفعل واكتب الأسباب، فيتكلم الناس عن المخاطر بحرية.",
+      "category": "career",
+      "tags": [
+        "planning",
+        "teams",
+        "decision-making"
+      ],
+      "roleTags": [
+        "worker"
+      ],
+      "knowledge": [
+        "premortem-klein"
+      ],
+      "language": "ar",
+      "difficulty": 2,
+      "estimatedDuration": 140,
+      "source": "Gary Klein, Performing a Project Premortem, Harvard Business Review (September 2007)",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "offlineAvailable": true,
+      "publicationStatus": "published",
+      "relatedItems": [
+        "car-psych-safety",
+        "car-zeigarnik-plan"
+      ],
+      "body": "معظم الفرق تناقش الخطة بعد أن يتحمس لها الجميع، فيصعب على أحد أن يعترض. اقترح عالم النفس غاري كلاين في مجلة هارفارد بزنس ريفيو (2007) طريقة مختلفة: «اجتماع ما قبل الفشل».\n\nالخطوات: بعد الاتفاق على الخطة وقبل التنفيذ، يقول القائد للفريق: تخيّلوا أننا بعد سنة، وقد فشل المشروع فشلًا كاملًا. اكتب كل واحد، بمفرده وبصمت، الأسباب التي أدّت إلى ذلك. ثم تُجمع الأسباب وتُناقش، وتُعدَّل الخطة لمعالجة أقواها.\n\nيستند كلاين إلى بحث سابق (ميتشل وروسو وبينينغتون، 1989) يرى أن تخيّل أن الحدث وقع بالفعل يساعد على تحديد أسبابه بشكل أفضل. وهذا الاستشهاد يخص بحثًا مخبريًا محدودًا، ولا يعني أن الطريقة تضمن نجاح كل مشروع.\n\nفائدتها أن الاعتراض هنا يصبح «مساهمة» مطلوبة، وليس تشكيكًا في زميل."
+    },
+    {
+      "id": "car-reflection-learning",
+      "type": "article",
+      "title": "١٥ دقيقة تأمّل في نهاية اليوم: هل تُحسّن التعلّم؟",
+      "summary": "دراسة هارفارد على موظفي مركز اتصال في ويبرو: من كتبوا ما تعلموه في آخر ١٥ دقيقة كل يوم تفوقوا في الاختبار النهائي.",
+      "category": "career",
+      "tags": [
+        "learning",
+        "productivity",
+        "reflection"
+      ],
+      "roleTags": [
+        "worker",
+        "self"
+      ],
+      "knowledge": [
+        "reflection-di-stefano"
+      ],
+      "language": "ar",
+      "difficulty": 2,
+      "estimatedDuration": 130,
+      "source": "Giada Di Stefano, Francesca Gino, Gary Pisano & Bradley Staats, Making Experience Count: The Role of Reflection in Individual Learning, Harvard Business School Working Paper 14-093 (2014); HBS Working Knowledge summary",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "offlineAvailable": true,
+      "publicationStatus": "published",
+      "relatedItems": [
+        "car-70-20-10"
+      ],
+      "body": "هل الخبرة وحدها تكفي لنتعلم؟ اختبر باحثو كلية هارفارد للأعمال ذلك مع موظفين جدد في مركز اتصال تابع لشركة ويبرو في الهند. تلقّى الجميع التدريب التقني نفسه، لكن مجموعة التأمل قضت آخر 15 دقيقة من كل يوم تدريب، من اليوم السادس إلى السادس عشر، في كتابة ما تعلمته في ذلك اليوم والتفكير فيه.\n\nفي الاختبار النهائي تفوقت مجموعة التأمل على المجموعة الضابطة بنحو 22.8%. ومجموعة ثالثة شرحت ملاحظاتها لزميل 5 دقائق إضافية فتفوقت بنحو 25%، أي قريبًا من الأولى.\n\nالدرس العملي: اجعل لنهاية اليوم دقائق ثابتة تكتب فيها ثلاثة أشياء: ماذا تعلمت، وما الذي لم ينجح، وماذا ستغير غدًا. وهذه دراسة واحدة على مجموعة محددة، فخذها دليلًا مشجعًا لا قاعدة مطلقة."
     }
   ]
 }
