@@ -14,9 +14,16 @@ const { serve, launch, test, eq, ok, summary } = require('./lib');
     const p = await mk(); await p.click('[data-act="cust-toggle"]'); await p.click('[data-act="cust-preset"][data-p="full"]'); const before = await p.evaluate(() => document.querySelectorAll('#main .card').length);
     await p.click('[data-act="cust-card"][data-id="gym"]'); await p.waitForTimeout(200); const after = await p.evaluate(() => ({ n: document.querySelectorAll('#main .card').length, hidden: state.settings.todayHidden }));
     eq(after.hidden, ['gym']); eq(after.n, before - 1); ok(await p.locator('[data-act="cust-card"][data-id="priorities"]').isDisabled(), 'locked'); eq(p.errs, []); await p.ctx.close(); });
-  await test('First-run setup: shown on an empty profile, sets city and goal, disappears after Done, never shown to a profile with data', async () => {
-    const p = await mk(); ok(await p.locator('#setup').count() === 1, 'shown'); await p.selectOption('#p-city', 'alex'); await p.selectOption('#su-goal', '10'); await p.waitForTimeout(200);
+  await test('First-run setup: shown on an empty profile, offers restore, sets city, goal, bedtime, work hours, gym and layout, disappears after Done, never shown to a profile with data', async () => {
+    const p = await mk(); ok(await p.locator('#setup').count() === 1, 'shown'); ok(await p.locator('#setup label[for="su-import"]').count() === 1, 'restore offered first');
+    await p.click('[data-act="setup-new"]'); await p.waitForTimeout(200); await p.selectOption('#p-city', 'alex'); await p.selectOption('#su-goal', '10'); await p.waitForTimeout(200);
     let r = await p.evaluate(() => ({ c: state.settings.prayer && state.settings.prayer.city, g: S().quranGoal })); eq(r, { c: 'alex', g: 10 });
+    await p.selectOption('#su-sleep', '22:30'); await p.selectOption('#su-work-from', '10'); await p.selectOption('#su-work-to', '18'); await p.waitForTimeout(200);
+    eq(await p.evaluate(() => [state.settings.sleepAt, workHours()]), ['22:30', [10, 18]]);
+    await p.click('[data-act="su-layout"][data-p="balanced"]'); await p.click('[data-act="su-gym"][data-v="0"]'); await p.waitForTimeout(200);
+    r = await p.evaluate(() => ({ shown: todayShown(), noGym: state.settings.noGym })); ok(r.shown.includes('money') && !r.shown.includes('gym') && r.noGym, 'balanced without gym: ' + r.shown);
+    await p.click('[data-act="su-gym"][data-v="3"]'); await p.waitForTimeout(200); r = await p.evaluate(() => ({ shown: todayShown(), g: S().gymGoal })); ok(r.shown.includes('gym') && r.g === 3, 'gym back with goal 3');
+    await p.check('#su-work-none'); await p.waitForTimeout(200); eq(await p.evaluate(() => [workHours(), nowContext().workHours]), [null, [0, 0]], 'not working: no focus hours');
     await p.click('[data-act="setup-done"]'); await p.waitForTimeout(200); eq(await p.locator('#setup').count(), 0); eq(await p.evaluate(() => state.settings.setupDone), true); eq(p.errs, []); await p.ctx.close();
     const q = await mk(); await q.evaluate(() => { state.days = { '2026-12-01': { date: '2026-12-01', prayers: { fajr: 'ontime' } } }; render(); }); eq(await q.locator('#setup').count(), 0, 'not shown with data'); await q.ctx.close(); });
   await test('Timeline card: six times in order, exactly one next on a live day, no errors in both languages', async () => {

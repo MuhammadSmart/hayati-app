@@ -1,7 +1,7 @@
 "use strict";
 /* the same file runs as the Claude page and as the offline app (the app sets window.HAYATI_APP first) */
 const APP_MODE = !!window.HAYATI_APP;
-const APP_VERSION = "2026-12-05.3";
+const APP_VERSION = "2026-12-05.4";
 window.__HAYATI_BUILD__ = APP_VERSION;
 try { sessionStorage.removeItem("hayati-recover"); } catch(e){}
 /* ---------- language: Arabic (right-to-left) or English; remembered on this device and in your saved settings ---------- */
@@ -394,6 +394,8 @@ async function boot(){
 /* ---------- domain helpers ---------- */
 function getDay(k){ return clone(state.days[k]) || {date:k}; }
 function saveDay(k, day){ day.date = k; put("days/"+k, day); }
+/* [from, to] in whole hours, default 9 to 17; null when the person said they don't work */
+function workHours(){ const w = state.settings.workHours; if (w === false) return null; return Array.isArray(w) && w.length === 2 && w.every(Number.isFinite) && w[0] < w[1] ? w : [9, 17]; }
 function saveSettings(patch){ put("life/settings", Object.assign({}, state.settings, patch)); }
 const quranOf = k => Object.assign({read:0,rev:0,newA:0}, (state.days[k]||{}).quran||{});
 const tasksArr = () => Object.entries(state.tasks).map(([id,t])=>Object.assign({id},t));
@@ -1102,7 +1104,8 @@ function viewWork(){
       <h3>${L("خلصت في آخر 7 أيام","Done in the last 7 days")}</h3><div class="list">${done.map(t=>taskRow(t)).join("") || `<div class="empty">${L("المهام المنتهية تظهر هنا لمدة أسبوع.","Finished tasks show here for a week.")}</div>`}</div></section>
     <div class="c4 stack" style="align-content:start">
       <section class="card"><h2>${L("المهام المنتهية أسبوعيًا","Tasks done per week")}</h2>${barChart(perWeek,{h:80,labels:[L("قبل 8 أسابيع","8 weeks ago"),"",L("هذا الأسبوع","this week")]})}
-        <div class="row small" style="margin-top:10px"><label for="capacity" class="muted">${L("ساعات الشغل المتاحة أسبوعيًا","Hours I can work a week")}</label><input id="capacity" type="number" min="1" max="120" style="width:70px" data-change="capacity" value="${wl.cap}"></div></section>
+        <div class="row small" style="margin-top:10px"><label for="capacity" class="muted">${L("ساعات الشغل المتاحة أسبوعيًا","Hours I can work a week")}</label><input id="capacity" type="number" min="1" max="120" style="width:70px" data-change="capacity" value="${wl.cap}"></div>
+        <div class="stack" style="gap:4px;margin-top:10px"><span class="small muted">${L("مواعيد الشغل (عشان «الآن» في صفحة اليوم)","Work hours (for Now on Today)")}</span>${workHoursRow("wk-hours")}</div></section>
       <section class="card"><h2>${L("الإنجازات","Achievements")}</h2>
         <form class="stack" data-form="win-add" style="margin-bottom:10px"><input type="text" id="win-text" name="text" placeholder="${L("العميل وافق على فيديو الكيكة","Client approved the cake video")}" aria-label="${L("الإنجاز","Achievement")}" required>
           <div class="row"><select id="win-tag" name="tag" aria-label="${L("النوع","Type")}">${Object.entries(WIN_TAGS).map(([v,l])=>`<option value="${v}">${L(l[0],l[1])}</option>`).join("")}</select><input type="date" id="win-date" name="date" value="${k}" aria-label="${L("التاريخ","Date")}"><button class="btn primary">${L("إضافة","Add")}</button></div></form>

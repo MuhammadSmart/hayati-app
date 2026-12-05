@@ -206,7 +206,6 @@ const ACT = {
   "listen-adhkar": el => { const i = DATA.adhkar ? DATA.adhkar.cats.findIndex(c => c.c === el.dataset.n) : -1; state.duaCatName = el.dataset.n; state.duaCat = null; location.hash = "#adhkar"; if (i >= 0) adhkarPlay(i, null); },
   "dhikr": el => { const counts = dhikrCounts(), k = el.dataset.k, max = +el.dataset.max || 1; counts[k] = (counts[k]||0) >= max ? 0 : (counts[k]||0) + 1; saveDhikr(); render(); },
   "adhkar-today": el => { const k = todayKey(), day = getDay(k); day.adhkar = day.adhkar||{}; day.adhkar[el.dataset.k] = !day.adhkar[el.dataset.k]; saveDay(k, day); },
-  "setup-done": () => { saveSettings({setupDone:true}); render(); },
   "lang": () => { LANG = LANG === "ar" ? "en" : "ar"; try { localStorage.setItem("hayati-lang", LANG); } catch(e){} applyLang(); if (state.mode === "db" || state.mode === "local") saveSettings({lang:LANG}); else render(); },
   "day": el => { const n = addDays(state.day, +el.dataset.d); if (n <= todayKey()){ state.day = n; state.openPrayer = null; render(); } },
   "day-today": () => { state.day = todayKey(); render(); },

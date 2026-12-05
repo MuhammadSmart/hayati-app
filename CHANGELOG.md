@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-05.4
+First-run setup rebuilt. It says it shows only once and why, and first asks whether this is a fresh start or a restore from a backup (restoring works straight from the card). A fresh start asks six things: city (with tomorrow's Fajr time shown), daily Quran goal, bedtime, work hours or "I don't work", gym (no, or 2 to 5 times a week; "no" removes the gym card from Today), and how Today should look (focused, balanced, everything). Let's start or Skip closes it for good with a note that everything can be changed on its own page.
+Work hours are now a real setting (they were fixed at 9 to 17 in the code): set them on the Work page or in the setup card; Now only suggests focus time inside them, and never when you don't work. Cache v18.
+
 ## 2026-12-05.3
 Fixes: ticking a priority on a past day now changes that day (it changed today's list); the footer buttons are no longer hidden under the phone bottom bar; tomorrow's priority fields in the sleep card have spoken labels.
 Today without repeats: the separate morning card is gone (its adhkar button and top-3 list repeated the prayer card, Now and the priorities card); the intention and last night's plan now sit at the top of the priorities card. The timeline folds its prayer times (shown in the prayer card) into one line with the next prayer, and skips the Quran row while the Quran card is shown. The Pause entry moved up, right under Now, in the default card order (a saved custom order is kept). Cache v17.

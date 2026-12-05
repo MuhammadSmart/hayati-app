@@ -132,17 +132,50 @@ function timelineCard(){
     <details class="tl-times"${allRows ? "" : " open"}><summary class="tl-group-h small muted">${L("مواقيت الصلاة", "Prayer times")}${nxtT ? ` · ${L("الجاي", "Next")}: ${nxtT.title} ${esc(fmtTime(nxtT.at))}` : ""}</summary><ol class="tl-list" aria-label="${L("مواقيت اليوم بالترتيب", "Today's times in order")}">${timedRows}</ol></details></section>`;
 }
 
-/* ---------- first run ---------- */
+/* ---------- first run: shown once, on an empty profile, to fit the app to the person's day ---------- */
+const SLEEP_TIMES = ["21:00", "21:30", "22:00", "22:30", "23:00", "23:30", "00:00", "00:30", "01:00"];
+const SETUP_LAYOUTS = [["focused", "مركّزة", "Focused", "الأهم بس", "Only the essentials"],
+  ["balanced", "متوازنة", "Balanced", "+ الجيم والشغل والفلوس والمحاسبة", "+ gym, work, money and muhasabah"],
+  ["full", "كاملة", "Everything", "كل الكروت", "Every card"]];
+const hh = h => `${String(h % 24).padStart(2, "0")}:00`;
+/* work hours, shared by the setup card and the Work page. Off means "I don't work": Now never suggests focus time. */
+function workHoursRow(id){
+  const w = workHours(), [a, b] = w || [9, 17], dis = w ? "" : " disabled";
+  const from = Array.from({length: 23}, (_, h) => `<option value="${h}" ${h === a ? "selected" : ""}>${hh(h)}</option>`).join("");
+  const to = Array.from({length: 24}, (_, i) => i + 1).map(h => `<option value="${h}" ${h === b ? "selected" : ""}>${hh(h)}</option>`).join("");
+  return `<div class="row wh"><label for="${id}-from" class="small">${L("من", "From")}</label><select id="${id}-from" data-change="work-from"${dis}>${from}</select>
+    <label for="${id}-to" class="small">${L("لحد", "to")}</label><select id="${id}-to" data-change="work-to"${dis}>${to}</select>
+    <label class="row small wh-none"><input type="checkbox" id="${id}-none" data-change="work-none" ${w ? "" : "checked"}> ${L("مش بشتغل", "I don't work")}</label></div>`;
+}
+/* the chosen layout, without the gym card when the person said they don't go */
+function applySetupLayout(){
+  const ids = (TODAY_PRESETS[state.settings.setupLayout] || TODAY_PRESETS.focused).filter(id => !(state.settings.noGym && id === "gym"));
+  setTodayShown(ids);
+}
 function setupCard(){
   if (state.settings.setupDone || Object.keys(state.days).length || state.mode === "private") return "";
-  const c = prayerCfg(), g = S().quranGoal;
-  return `<section class="card c12 setup" id="setup"><h2>${L("ابدأ في ٣٠ ثانية", "Set up in 30 seconds")}</h2>
-    <p class="small muted" style="margin:0 0 10px">${L("اختياري. كل حاجة هنا تقدر تغيّرها بعدين، وبياناتك بتفضل على جهازك.", "Optional. You can change all of this later. Your data stays on your device.")}</p>
-    <div class="row" style="gap:10px;flex-wrap:wrap">
-      <label class="stack" style="gap:2px;flex:1 1 160px"><span class="lbl">${L("المدينة (لمواقيت الصلاة)", "City (for prayer times)")}</span><select id="p-city" data-change="p-city">${PRAYER_CITIES.map(x => `<option value="${esc(x[0])}" ${x[0] === c.city[0] ? "selected" : ""}>${esc(L(x[1], x[2]))}</option>`).join("")}</select></label>
-      <label class="stack" style="gap:2px;flex:1 1 160px"><span class="lbl">${L("هدف القرآن (صفحات في اليوم)", "Quran goal (pages a day)")}</span><select id="su-goal" data-change="su-goal">${[1, 2, 4, 5, 10, 20].map(n => `<option value="${n}" ${n === g ? "selected" : ""}>${n}</option>`).join("")}</select></label>
-      <div class="stack" style="justify-content:flex-end"><button class="btn" type="button" data-act="setup-done">${L("تمام", "Done")}</button></div></div>
-    <p class="small muted" style="margin:10px 0 0">${L("نصيحة: من «المزيد» تقدر تحفظ نسخة احتياطية من بياناتك في أي وقت.", "Tip: under More you can save a backup of your data at any time.")}</p></section>`;
+  const head = `<h2>${L("أهلاً بيك في حياتي", "Welcome to Hayati")}</h2>
+    <p class="small su-why">${L("الكارت ده بيظهر مرة واحدة بس، عشان نظبط التطبيق على مواعيدك. كل حاجة هنا تقدر تغيّرها بعدين، وبياناتك بتفضل على جهازك.", "This card shows only once, to fit the app to your day. You can change all of it later, and your data stays on your device.")}</p>`;
+  const restore = `<label class="btn" for="su-import" style="cursor:pointer">${L("عندي نسخة احتياطية · استرجعها", "I have a backup · restore it")}</label><input type="file" id="su-import" accept="application/json,.json" data-change="import-file" hidden>`;
+  const skip = `<button class="btn ghost sm" type="button" data-act="setup-skip">${L("تخطّي", "Skip")}</button>`;
+  if (!state.setupNew) return `<section class="card c12 setup" id="setup">${head}
+    <div class="row su-start"><button class="btn primary" type="button" data-act="setup-new">${L("أول مرة أستخدمه", "First time here")}</button>${restore}</div>
+    <div class="su-foot">${skip}</div></section>`;
+  const c = prayerCfg(), s = S(), sl = s.sleepAt || "23:00", fajr = prayerTimes(addDays(todayKey(), 1)).fajr, gym = s.noGym ? 0 : s.gymGoal, lay = s.setupLayout || "focused";
+  const q = (label, ctrl, hint, forId) => `<div class="su-q">${forId ? `<label class="lbl" for="${forId}">${label}</label>` : `<span class="lbl">${label}</span>`}${ctrl}${hint ? `<span class="small muted">${hint}</span>` : ""}</div>`;
+  return `<section class="card c12 setup" id="setup">${head}
+    <div class="su-grid">
+      ${q(L("المدينة (لمواقيت الصلاة)", "City (for prayer times)"), `<select id="p-city" data-change="p-city">${PRAYER_CITIES.map(x => `<option value="${esc(x[0])}" ${x[0] === c.city[0] ? "selected" : ""}>${esc(L(x[1], x[2]))}</option>`).join("")}</select>`,
+        `${L("الفجر بكرة", "Fajr tomorrow")}: <b>${esc(fmtTime(fajr))}</b>`, "p-city")}
+      ${q(L("ورد القرآن (صفحات في اليوم)", "Quran goal (pages a day)"), `<select id="su-goal" data-change="su-goal">${[1, 2, 4, 5, 10, 20].map(n => `<option value="${n}" ${n === s.quranGoal ? "selected" : ""}>${n}</option>`).join("")}</select>`, "", "su-goal")}
+      ${q(L("ميعاد النوم", "Bedtime"), `<select id="su-sleep" data-change="sleep-at">${SLEEP_TIMES.map(v => `<option value="${v}" ${v === sl ? "selected" : ""}>${v}</option>`).join("")}</select>`,
+        L("وقتها يظهر كارت النوم ويتقفل الفيد لحد الفجر.", "Then the sleep card shows and the feed locks until Fajr."), "su-sleep")}
+      ${q(L("مواعيد الشغل", "Work hours"), workHoursRow("su-work"), L("في المواعيد دي «الآن» يفكّرك بأولوياتك.", "During these hours, Now points you to your priorities."))}
+      ${q(L("بتروح الجيم؟", "Do you go to the gym?"), `<div class="seg" role="group" aria-label="${L("مرات الجيم في الأسبوع", "Gym sessions a week")}">${[0, 2, 3, 4, 5].map(n => `<button type="button" data-act="su-gym" data-v="${n}" aria-pressed="${n === gym}">${n ? n : L("لا", "No")}</button>`).join("")}</div>`,
+        L("كام مرة في الأسبوع. «لا» تشيل كارت الجيم من صفحة اليوم.", "Times a week. “No” removes the gym card from Today."))}
+      ${q(L("عايز صفحة اليوم تبان إزاي؟", "How should Today look?"), `<div class="su-layouts" role="group" aria-label="${L("شكل صفحة اليوم", "Today layout")}">${SETUP_LAYOUTS.map(x => `<button type="button" class="su-lay" data-act="su-layout" data-p="${x[0]}" aria-pressed="${x[0] === lay}"><b>${L(x[1], x[2])}</b><span class="small">${L(x[3], x[4])}</span></button>`).join("")}</div>`, "")}
+    </div>
+    <div class="row su-foot"><button class="btn primary" type="button" data-act="setup-done">${L("يلا نبدأ", "Let's start")}</button>${skip}${restore}</div></section>`;
 }
 
 /* ---------- customize: switch cards on and off, and move them up or down (works with the keyboard) ---------- */
@@ -194,7 +227,12 @@ function viewToday(){
   return dayBar(null, rec) + (f ? `<div class="focus">${L("هدف هذا الأسبوع", "This week's focus")}: <b>${esc(f)}</b></div>` : "") + (top ? `<div class="flow top-cards">${top}</div>` : "") + body + `<div class="flow" style="margin-top:14px">${todayCustomizer()}</div>`;
 }
 
+const setupFinish = () => { saveSettings({setupDone: true}); render(); toast(L("تمام! تقدر تغيّر الحاجات دي من صفحاتها في أي وقت.", "Done! You can change any of this on its own page at any time.")); };
 Object.assign(ACT, {
+  "setup-new": () => { state.setupNew = true; render(); },
+  "setup-done": setupFinish, "setup-skip": setupFinish,
+  "su-gym": el => { const v = +el.dataset.v; saveSettings(v ? {noGym: false, gymGoal: clamp(v, 1, 14)} : {noGym: true}); applySetupLayout(); },
+  "su-layout": el => { saveSettings({setupLayout: TODAY_PRESETS[el.dataset.p] ? el.dataset.p : "focused"}); applySetupLayout(); },
   "cust-toggle": () => { state.custToday = !state.custToday; render(); },
   "cust-preset": el => setTodayShown(TODAY_PRESETS[el.dataset.p] || TODAY_PRESETS.full),
   "cust-card": el => { const on = new Set(todayShown()); if (el.checked) on.add(el.dataset.id); else on.delete(el.dataset.id); setTodayShown([...on]); },
@@ -216,7 +254,7 @@ function nowContext(now = new Date()){
   return {now: +now, live: state.day === k, off: !!d.off, hour, sleepHour: Math.floor(sl / 60) >= 12 ? Math.max(20, Math.floor(sl / 60) - 1) : 22,
     prayers: PRAYERS.map(x => ({k: x.k, at: +t[x.k], status: pr[x.k] || null})), next: {k: np.p.k, at: +np.at},
     quran: {read: q.read, goal: quranGoalOn(k)}, adhkar: d.adhkar || {}, reflected: !!(d.reflect && (d.reflect.mood || d.reflect.good)),
-    openPriorities: priorityItems(k).filter(x => !x.done).map(x => ({t: x.t})), workHours: [9, 17]};
+    openPriorities: priorityItems(k).filter(x => !x.done).map(x => ({t: x.t})), workHours: workHours() || [0, 0]};
 }
 function nowCard(){
   const st = nowStore(); if (!st.enabled || state.day !== todayKey()) return "";
@@ -246,4 +284,10 @@ Object.assign(ACT, {
   "now-dismiss": el => { nowSet({nowDismissed: HayatiContext.dismiss(nowStore(), el.dataset.id, Date.now(), "dismiss").dismissed}); nowFocus(); },
   "now-off": () => { nowSet({nowEnabled: false}); toast(L("اتوقفت التوصيات. تقدر ترجّعها من «تخصيص اليوم».", "Suggestions are off. You can turn them back on under Customize Today.")); },
   "now-on": () => { nowSkip = []; nowSet({nowEnabled: true}); }
+});
+
+Object.assign(CHANGE, {
+  "work-from": el => { const v = clamp(+el.value, 0, 22), b = (workHours() || [9, 17])[1]; saveSettings({workHours: [v, Math.max(b, v + 1)]}); render(); },
+  "work-to": el => { const v = clamp(+el.value, 1, 24), a = (workHours() || [9, 17])[0]; saveSettings({workHours: [Math.min(a, v - 1), v]}); render(); },
+  "work-none": el => { saveSettings({workHours: el.checked ? false : [9, 17]}); render(); }
 });
