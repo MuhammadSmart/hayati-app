@@ -1,0 +1,1381 @@
+{
+ "version": 1,
+ "note": "Very common MSA words for the Hayati word game. Roots are triliteral (فعل). Missing-letter distractors were chosen so that no option other than the answer forms a real word; checked by hand, structure checked by tools/games/verify.mjs.",
+ "root": [
+  {
+   "id": "r01",
+   "word": "مكتبة",
+   "root": "ك ت ب",
+   "pattern": "مَفْعَلة",
+   "options": [
+    "ك ت ب",
+    "م ك ت",
+    "ت ك ب",
+    "ك ب ت"
+   ],
+   "meaningAr": "مكان تُحفظ فيه الكتب للقراءة والاستعارة",
+   "meaningEn": "library"
+  },
+  {
+   "id": "r02",
+   "word": "مدرسة",
+   "root": "د ر س",
+   "pattern": "مَفْعَلة",
+   "options": [
+    "د ر س",
+    "م د ر",
+    "د س ر",
+    "ر د س"
+   ],
+   "meaningAr": "مكان الدراسة والتعليم",
+   "meaningEn": "school"
+  },
+  {
+   "id": "r03",
+   "word": "ملعب",
+   "root": "ل ع ب",
+   "pattern": "مَفْعَل",
+   "options": [
+    "ل ع ب",
+    "م ل ع",
+    "ع ل ب",
+    "ل ب ع"
+   ],
+   "meaningAr": "مكان اللعب والمباريات",
+   "meaningEn": "playground, stadium"
+  },
+  {
+   "id": "r04",
+   "word": "مطبخ",
+   "root": "ط ب خ",
+   "pattern": "مَفْعَل",
+   "options": [
+    "ط ب خ",
+    "م ط ب",
+    "ب ط خ",
+    "ط خ ب"
+   ],
+   "meaningAr": "مكان إعداد الطعام",
+   "meaningEn": "kitchen"
+  },
+  {
+   "id": "r05",
+   "word": "مسجد",
+   "root": "س ج د",
+   "pattern": "مَفْعِل",
+   "options": [
+    "س ج د",
+    "م س ج",
+    "ج س د",
+    "س د ج"
+   ],
+   "meaningAr": "بيت الصلاة",
+   "meaningEn": "mosque"
+  },
+  {
+   "id": "r06",
+   "word": "مفتاح",
+   "root": "ف ت ح",
+   "pattern": "مِفْعال",
+   "options": [
+    "ف ت ح",
+    "م ف ت",
+    "ف ح ت",
+    "ت ف ح"
+   ],
+   "meaningAr": "أداة يُفتح بها القفل",
+   "meaningEn": "key"
+  },
+  {
+   "id": "r07",
+   "word": "مخبز",
+   "root": "خ ب ز",
+   "pattern": "مَفْعَل",
+   "options": [
+    "خ ب ز",
+    "م خ ب",
+    "ب خ ز",
+    "خ ز ب"
+   ],
+   "meaningAr": "مكان صنع الخبز",
+   "meaningEn": "bakery"
+  },
+  {
+   "id": "r08",
+   "word": "مزرعة",
+   "root": "ز ر ع",
+   "pattern": "مَفْعَلة",
+   "options": [
+    "ز ر ع",
+    "م ز ر",
+    "ر ز ع",
+    "ز ع ر"
+   ],
+   "meaningAr": "أرض تُزرع فيها النباتات",
+   "meaningEn": "farm"
+  },
+  {
+   "id": "r09",
+   "word": "مصنع",
+   "root": "ص ن ع",
+   "pattern": "مَفْعَل",
+   "options": [
+    "ص ن ع",
+    "م ص ن",
+    "ن ص ع",
+    "ص ع ن"
+   ],
+   "meaningAr": "مكان صناعة الأشياء",
+   "meaningEn": "factory"
+  },
+  {
+   "id": "r10",
+   "word": "محكمة",
+   "root": "ح ك م",
+   "pattern": "مَفْعَلة",
+   "options": [
+    "ح ك م",
+    "م ح ك",
+    "ك ح م",
+    "ح م ك"
+   ],
+   "meaningAr": "مكان الفصل بين الناس بالقانون",
+   "meaningEn": "court (of law)"
+  },
+  {
+   "id": "r11",
+   "word": "مدخل",
+   "root": "د خ ل",
+   "pattern": "مَفْعَل",
+   "options": [
+    "د خ ل",
+    "م د خ",
+    "خ د ل",
+    "د ل خ"
+   ],
+   "meaningAr": "المكان الذي نَدخل منه",
+   "meaningEn": "entrance"
+  },
+  {
+   "id": "r12",
+   "word": "مخرج",
+   "root": "خ ر ج",
+   "pattern": "مَفْعَل",
+   "options": [
+    "خ ر ج",
+    "م خ ر",
+    "ر خ ج",
+    "خ ج ر"
+   ],
+   "meaningAr": "المكان الذي نَخرج منه",
+   "meaningEn": "exit"
+  },
+  {
+   "id": "r13",
+   "word": "مجلس",
+   "root": "ج ل س",
+   "pattern": "مَفْعِل",
+   "options": [
+    "ج ل س",
+    "م ج ل",
+    "ل ج س",
+    "ج س ل"
+   ],
+   "meaningAr": "مكان الجلوس، أو جماعة تجتمع للتشاور",
+   "meaningEn": "sitting room; council"
+  },
+  {
+   "id": "r14",
+   "word": "منزل",
+   "root": "ن ز ل",
+   "pattern": "مَفْعِل",
+   "options": [
+    "ن ز ل",
+    "م ن ز",
+    "ز ن ل",
+    "ن ل ز"
+   ],
+   "meaningAr": "البيت الذي نسكنه",
+   "meaningEn": "house, home"
+  },
+  {
+   "id": "r15",
+   "word": "ناجح",
+   "root": "ن ج ح",
+   "pattern": "فاعِل",
+   "options": [
+    "ن ج ح",
+    "ن ا ج",
+    "ج ن ح",
+    "ن ح ج"
+   ],
+   "meaningAr": "من حقق ما أراد",
+   "meaningEn": "successful"
+  },
+  {
+   "id": "r16",
+   "word": "عالِم",
+   "root": "ع ل م",
+   "pattern": "فاعِل",
+   "options": [
+    "ع ل م",
+    "ع ا ل",
+    "ل ع م",
+    "ع م ل"
+   ],
+   "meaningAr": "صاحب العلم الواسع",
+   "meaningEn": "scholar, scientist"
+  },
+  {
+   "id": "r17",
+   "word": "حارس",
+   "root": "ح ر س",
+   "pattern": "فاعِل",
+   "options": [
+    "ح ر س",
+    "ح ا ر",
+    "ر ح س",
+    "ح س ر"
+   ],
+   "meaningAr": "من يحرس المكان ويحميه",
+   "meaningEn": "guard"
+  },
+  {
+   "id": "r18",
+   "word": "مشروب",
+   "root": "ش ر ب",
+   "pattern": "مَفْعول",
+   "options": [
+    "ش ر ب",
+    "م ش ر",
+    "ش ب ر",
+    "ر ش ب"
+   ],
+   "meaningAr": "ما يُشرب",
+   "meaningEn": "drink"
+  },
+  {
+   "id": "r19",
+   "word": "مفهوم",
+   "root": "ف ه م",
+   "pattern": "مَفْعول",
+   "options": [
+    "ف ه م",
+    "م ف ه",
+    "ه ف م",
+    "ف م ه"
+   ],
+   "meaningAr": "ما يُفهم، أو فكرة",
+   "meaningEn": "concept; understood"
+  },
+  {
+   "id": "r20",
+   "word": "معروف",
+   "root": "ع ر ف",
+   "pattern": "مَفْعول",
+   "options": [
+    "ع ر ف",
+    "م ع ر",
+    "ع ف ر",
+    "ر ع ف"
+   ],
+   "meaningAr": "ما يعرفه الناس، أو فعل الخير",
+   "meaningEn": "known; a kindness"
+  },
+  {
+   "id": "r21",
+   "word": "مكسور",
+   "root": "ك س ر",
+   "pattern": "مَفْعول",
+   "options": [
+    "ك س ر",
+    "م ك س",
+    "س ك ر",
+    "ك ر س"
+   ],
+   "meaningAr": "ما أصابه الكسر",
+   "meaningEn": "broken"
+  },
+  {
+   "id": "r22",
+   "word": "استخدام",
+   "root": "خ د م",
+   "pattern": "اسْتِفْعال",
+   "options": [
+    "خ د م",
+    "س ت خ",
+    "خ م د",
+    "د خ م"
+   ],
+   "meaningAr": "الانتفاع بالشيء",
+   "meaningEn": "use"
+  },
+  {
+   "id": "r23",
+   "word": "استقبال",
+   "root": "ق ب ل",
+   "pattern": "اسْتِفْعال",
+   "options": [
+    "ق ب ل",
+    "س ت ق",
+    "ب ق ل",
+    "ق ل ب"
+   ],
+   "meaningAr": "لقاء القادم والترحيب به",
+   "meaningEn": "reception, welcoming"
+  },
+  {
+   "id": "r24",
+   "word": "استغفار",
+   "root": "غ ف ر",
+   "pattern": "اسْتِفْعال",
+   "options": [
+    "غ ف ر",
+    "س ت غ",
+    "ف غ ر",
+    "غ ر ف"
+   ],
+   "meaningAr": "طلب المغفرة من الله",
+   "meaningEn": "asking God's forgiveness"
+  },
+  {
+   "id": "r25",
+   "word": "اجتماع",
+   "root": "ج م ع",
+   "pattern": "افْتِعال",
+   "options": [
+    "ج م ع",
+    "ج ت م",
+    "م ج ع",
+    "ج ع م"
+   ],
+   "meaningAr": "التقاء الناس في مكان واحد",
+   "meaningEn": "meeting",
+   "noteAr": "التاء زائدة من وزن افتعال، وليست من الجذر.",
+   "noteEn": "The t comes from the pattern iftiʿāl, not from the root."
+  },
+  {
+   "id": "r26",
+   "word": "احترام",
+   "root": "ح ر م",
+   "pattern": "افْتِعال",
+   "options": [
+    "ح ر م",
+    "ح ت ر",
+    "ر ح م",
+    "ح م ر"
+   ],
+   "meaningAr": "التقدير وحسن المعاملة",
+   "meaningEn": "respect"
+  },
+  {
+   "id": "r27",
+   "word": "انتظار",
+   "root": "ن ظ ر",
+   "pattern": "افْتِعال",
+   "options": [
+    "ن ظ ر",
+    "ن ت ظ",
+    "ظ ن ر",
+    "ن ر ظ"
+   ],
+   "meaningAr": "البقاء حتى يأتي شيء أو أحد",
+   "meaningEn": "waiting"
+  },
+  {
+   "id": "r28",
+   "word": "استماع",
+   "root": "س م ع",
+   "pattern": "افْتِعال",
+   "options": [
+    "س م ع",
+    "س ت م",
+    "م س ع",
+    "س ع م"
+   ],
+   "meaningAr": "الإصغاء بانتباه",
+   "meaningEn": "listening",
+   "noteAr": "التاء هنا زائدة من وزن افتعال، والسين من أصل الكلمة (سمع).",
+   "noteEn": "The t is added by the pattern iftiʿāl; the s belongs to the root (to hear)."
+  },
+  {
+   "id": "r29",
+   "word": "اكتشاف",
+   "root": "ك ش ف",
+   "pattern": "افْتِعال",
+   "options": [
+    "ك ش ف",
+    "ك ت ش",
+    "ش ك ف",
+    "ك ف ش"
+   ],
+   "meaningAr": "الوصول إلى شيء لم يكن معروفًا",
+   "meaningEn": "discovery"
+  },
+  {
+   "id": "r30",
+   "word": "انطلاق",
+   "root": "ط ل ق",
+   "pattern": "انْفِعال",
+   "options": [
+    "ط ل ق",
+    "ن ط ل",
+    "ل ط ق",
+    "ط ق ل"
+   ],
+   "meaningAr": "بدء الحركة والسير",
+   "meaningEn": "setting off, launch"
+  },
+  {
+   "id": "r31",
+   "word": "انصراف",
+   "root": "ص ر ف",
+   "pattern": "انْفِعال",
+   "options": [
+    "ص ر ف",
+    "ن ص ر",
+    "ر ص ف",
+    "ص ف ر"
+   ],
+   "meaningAr": "المغادرة والذهاب",
+   "meaningEn": "leaving, departure"
+  },
+  {
+   "id": "r32",
+   "word": "تدريب",
+   "root": "د ر ب",
+   "pattern": "تَفْعيل",
+   "options": [
+    "د ر ب",
+    "ت د ر",
+    "ر د ب",
+    "د ب ر"
+   ],
+   "meaningAr": "التمرين لاكتساب مهارة",
+   "meaningEn": "training"
+  },
+  {
+   "id": "r33",
+   "word": "تفكير",
+   "root": "ف ك ر",
+   "pattern": "تَفْعيل",
+   "options": [
+    "ف ك ر",
+    "ت ف ك",
+    "ك ف ر",
+    "ف ر ك"
+   ],
+   "meaningAr": "إعمال العقل في أمر",
+   "meaningEn": "thinking"
+  },
+  {
+   "id": "r34",
+   "word": "تنظيف",
+   "root": "ن ظ ف",
+   "pattern": "تَفْعيل",
+   "options": [
+    "ن ظ ف",
+    "ت ن ظ",
+    "ظ ن ف",
+    "ن ف ظ"
+   ],
+   "meaningAr": "إزالة الأوساخ",
+   "meaningEn": "cleaning"
+  },
+  {
+   "id": "r35",
+   "word": "مشاركة",
+   "root": "ش ر ك",
+   "pattern": "مُفاعَلة",
+   "options": [
+    "ش ر ك",
+    "م ش ر",
+    "ر ش ك",
+    "ش ك ر"
+   ],
+   "meaningAr": "أن تكون مع غيرك في عمل",
+   "meaningEn": "participation"
+  },
+  {
+   "id": "r36",
+   "word": "مساعدة",
+   "root": "س ع د",
+   "pattern": "مُفاعَلة",
+   "options": [
+    "س ع د",
+    "م س ع",
+    "ع س د",
+    "س د ع"
+   ],
+   "meaningAr": "العون والمعاونة",
+   "meaningEn": "help"
+  },
+  {
+   "id": "r37",
+   "word": "مسافر",
+   "root": "س ف ر",
+   "pattern": "مُفاعِل",
+   "options": [
+    "س ف ر",
+    "م س ف",
+    "ف س ر",
+    "س ر ف"
+   ],
+   "meaningAr": "من يرحل من بلد إلى آخر",
+   "meaningEn": "traveller"
+  },
+  {
+   "id": "r38",
+   "word": "رسالة",
+   "root": "ر س ل",
+   "pattern": "فِعالة",
+   "options": [
+    "ر س ل",
+    "ر س ا",
+    "س ر ل",
+    "ر ل س"
+   ],
+   "meaningAr": "كلام مكتوب يُرسل إلى أحد",
+   "meaningEn": "letter, message"
+  },
+  {
+   "id": "r39",
+   "word": "حديقة",
+   "root": "ح د ق",
+   "pattern": "فَعيلة",
+   "options": [
+    "ح د ق",
+    "ح د ي",
+    "د ح ق",
+    "ح ق د"
+   ],
+   "meaningAr": "أرض فيها أشجار وزهور",
+   "meaningEn": "garden"
+  },
+  {
+   "id": "r40",
+   "word": "جريدة",
+   "root": "ج ر د",
+   "pattern": "فَعيلة",
+   "options": [
+    "ج ر د",
+    "ج ر ي",
+    "ر ج د",
+    "ج د ر"
+   ],
+   "meaningAr": "صحيفة تنشر الأخبار",
+   "meaningEn": "newspaper"
+  },
+  {
+   "id": "r41",
+   "word": "قاعدة",
+   "root": "ق ع د",
+   "pattern": "فاعِلة",
+   "options": [
+    "ق ع د",
+    "ق ا ع",
+    "ع ق د",
+    "ق د ع"
+   ],
+   "meaningAr": "أساس الشيء، أو قانون عام",
+   "meaningEn": "base; rule"
+  },
+  {
+   "id": "r42",
+   "word": "مركز",
+   "root": "ر ك ز",
+   "pattern": "مَفْعَل",
+   "options": [
+    "ر ك ز",
+    "م ر ك",
+    "ك ر ز",
+    "ر ز ك"
+   ],
+   "meaningAr": "وسط الشيء، أو مكان رئيسي لنشاط",
+   "meaningEn": "centre"
+  },
+  {
+   "id": "r43",
+   "word": "مختبر",
+   "root": "خ ب ر",
+   "pattern": "مُفْتَعَل",
+   "options": [
+    "خ ب ر",
+    "م خ ت",
+    "خ ت ب",
+    "ب خ ر"
+   ],
+   "meaningAr": "مكان إجراء التجارب العلمية",
+   "meaningEn": "laboratory",
+   "noteAr": "التاء زائدة من وزن مُفْتَعَل، والميم في أوله زائدة أيضًا.",
+   "noteEn": "The t comes from the pattern muftaʿal, and so does the initial m."
+  },
+  {
+   "id": "r44",
+   "word": "مستشفى",
+   "root": "ش ف ي",
+   "pattern": "مُسْتَفْعَل",
+   "options": [
+    "ش ف ي",
+    "س ت ش",
+    "م ش ف",
+    "ف ش ي"
+   ],
+   "meaningAr": "مكان علاج المرضى",
+   "meaningEn": "hospital",
+   "noteAr": "الياء الأخيرة في الجذر تُكتب ألفًا مقصورة في آخر الكلمة.",
+   "noteEn": "The root's final y is written as alif maqsura at the end of the word."
+  },
+  {
+   "id": "r45",
+   "word": "سؤال",
+   "root": "س أ ل",
+   "pattern": "فُعال",
+   "options": [
+    "س أ ل",
+    "س و ل",
+    "ء س ل",
+    "س ل أ"
+   ],
+   "meaningAr": "طلب المعرفة أو الجواب",
+   "meaningEn": "question",
+   "noteAr": "الهمزة أصلية في الجذر، وتُكتب هنا على واو.",
+   "noteEn": "The hamza belongs to the root; here it is written on a waw seat."
+  },
+  {
+   "id": "r46",
+   "word": "قراءة",
+   "root": "ق ر أ",
+   "pattern": "فِعالة",
+   "options": [
+    "ق ر أ",
+    "ق ر ا",
+    "ر ق أ",
+    "ق أ ر"
+   ],
+   "meaningAr": "النظر في المكتوب وفهمه",
+   "meaningEn": "reading",
+   "noteAr": "الهمزة الأخيرة من أصل الكلمة (قرأ).",
+   "noteEn": "The final hamza belongs to the root (to read)."
+  },
+  {
+   "id": "r47",
+   "word": "مطار",
+   "root": "ط ي ر",
+   "pattern": "مَفْعَل",
+   "options": [
+    "ط ي ر",
+    "م ط ر",
+    "ط ا ر",
+    "ط ر ي"
+   ],
+   "meaningAr": "مكان هبوط الطائرات وإقلاعها",
+   "meaningEn": "airport",
+   "weak": true,
+   "noteAr": "أصلها مَطْيَر، فقُلبت الياء ألفًا، لذلك لا تظهر الياء في الكلمة.",
+   "noteEn": "Originally maṭyar: the y of the root turned into a long a, so it does not show in the word."
+  },
+  {
+   "id": "r48",
+   "word": "مخزن",
+   "root": "خ ز ن",
+   "pattern": "مَفْعَل",
+   "options": [
+    "خ ز ن",
+    "م خ ز",
+    "ز خ ن",
+    "خ ن ز"
+   ],
+   "meaningAr": "مكان حفظ البضائع",
+   "meaningEn": "storehouse"
+  },
+  {
+   "id": "r49",
+   "word": "مسرح",
+   "root": "س ر ح",
+   "pattern": "مَفْعَل",
+   "options": [
+    "س ر ح",
+    "م س ر",
+    "ر س ح",
+    "س ح ر"
+   ],
+   "meaningAr": "مكان عرض المسرحيات",
+   "meaningEn": "theatre"
+  }
+ ],
+ "missing": [
+  {
+   "id": "m01",
+   "word": "مدرسة",
+   "index": 2,
+   "answer": "ر",
+   "options": [
+    "ر",
+    "ك",
+    "ح",
+    "ف"
+   ],
+   "meaningAr": "مكان الدراسة والتعليم",
+   "meaningEn": "school"
+  },
+  {
+   "id": "m02",
+   "word": "كتاب",
+   "index": 1,
+   "answer": "ت",
+   "options": [
+    "ت",
+    "ط",
+    "خ",
+    "ز"
+   ],
+   "meaningAr": "صفحات مجموعة نقرؤها",
+   "meaningEn": "book"
+  },
+  {
+   "id": "m03",
+   "word": "مستشفى",
+   "index": 3,
+   "answer": "ش",
+   "options": [
+    "ش",
+    "ل",
+    "ب",
+    "ز"
+   ],
+   "meaningAr": "مكان علاج المرضى",
+   "meaningEn": "hospital"
+  },
+  {
+   "id": "m04",
+   "word": "حديقة",
+   "index": 1,
+   "answer": "د",
+   "options": [
+    "د",
+    "ز",
+    "ب",
+    "ط"
+   ],
+   "meaningAr": "أرض فيها أشجار وزهور",
+   "meaningEn": "garden"
+  },
+  {
+   "id": "m05",
+   "word": "سيارة",
+   "index": 3,
+   "answer": "ر",
+   "options": [
+    "ر",
+    "ف",
+    "ك",
+    "ب"
+   ],
+   "meaningAr": "مركبة نركبها في الطريق",
+   "meaningEn": "car"
+  },
+  {
+   "id": "m06",
+   "word": "طاولة",
+   "index": 2,
+   "answer": "و",
+   "options": [
+    "و",
+    "ح",
+    "ك",
+    "ن"
+   ],
+   "meaningAr": "منضدة نضع عليها الأشياء",
+   "meaningEn": "table"
+  },
+  {
+   "id": "m07",
+   "word": "نافذة",
+   "index": 2,
+   "answer": "ف",
+   "options": [
+    "ف",
+    "ك",
+    "ح",
+    "ل"
+   ],
+   "meaningAr": "فتحة في الجدار للضوء والهواء",
+   "meaningEn": "window"
+  },
+  {
+   "id": "m08",
+   "word": "مفتاح",
+   "index": 2,
+   "answer": "ت",
+   "options": [
+    "ت",
+    "ب",
+    "ز",
+    "ن"
+   ],
+   "meaningAr": "أداة يُفتح بها القفل",
+   "meaningEn": "key"
+  },
+  {
+   "id": "m09",
+   "word": "مكتبة",
+   "index": 2,
+   "answer": "ت",
+   "options": [
+    "ت",
+    "ز",
+    "ف",
+    "ط"
+   ],
+   "meaningAr": "مكان تُحفظ فيه الكتب",
+   "meaningEn": "library"
+  },
+  {
+   "id": "m10",
+   "word": "مطبخ",
+   "index": 2,
+   "answer": "ب",
+   "options": [
+    "ب",
+    "ر",
+    "ل",
+    "ن"
+   ],
+   "meaningAr": "مكان إعداد الطعام",
+   "meaningEn": "kitchen"
+  },
+  {
+   "id": "m11",
+   "word": "مسجد",
+   "index": 2,
+   "answer": "ج",
+   "options": [
+    "ج",
+    "ت",
+    "ك",
+    "ق"
+   ],
+   "meaningAr": "بيت الصلاة",
+   "meaningEn": "mosque"
+  },
+  {
+   "id": "m12",
+   "word": "ملعب",
+   "index": 2,
+   "answer": "ع",
+   "options": [
+    "ع",
+    "ح",
+    "ج",
+    "ز"
+   ],
+   "meaningAr": "مكان اللعب والمباريات",
+   "meaningEn": "playground"
+  },
+  {
+   "id": "m13",
+   "word": "صديق",
+   "index": 1,
+   "answer": "د",
+   "options": [
+    "د",
+    "ل",
+    "ج",
+    "ب"
+   ],
+   "meaningAr": "من تحبه ويحبك وتثق به",
+   "meaningEn": "friend"
+  },
+  {
+   "id": "m14",
+   "word": "جامعة",
+   "index": 2,
+   "answer": "م",
+   "options": [
+    "م",
+    "ن",
+    "ل",
+    "ب"
+   ],
+   "meaningAr": "مؤسسة للتعليم العالي",
+   "meaningEn": "university"
+  },
+  {
+   "id": "m15",
+   "word": "مدينة",
+   "index": 2,
+   "answer": "ي",
+   "options": [
+    "ي",
+    "ع",
+    "ق",
+    "ك"
+   ],
+   "meaningAr": "مكان كبير يسكنه كثير من الناس",
+   "meaningEn": "city"
+  },
+  {
+   "id": "m16",
+   "word": "كرسي",
+   "index": 1,
+   "answer": "ر",
+   "options": [
+    "ر",
+    "ج",
+    "ب",
+    "ف"
+   ],
+   "meaningAr": "ما نجلس عليه",
+   "meaningEn": "chair"
+  },
+  {
+   "id": "m17",
+   "word": "برتقال",
+   "index": 2,
+   "answer": "ت",
+   "options": [
+    "ت",
+    "ك",
+    "ن",
+    "س"
+   ],
+   "meaningAr": "فاكهة برتقالية اللون",
+   "meaningEn": "orange (fruit)"
+  },
+  {
+   "id": "m18",
+   "word": "طبيب",
+   "index": 1,
+   "answer": "ب",
+   "options": [
+    "ب",
+    "ل",
+    "ج",
+    "ن"
+   ],
+   "meaningAr": "من يعالج المرضى",
+   "meaningEn": "doctor"
+  },
+  {
+   "id": "m19",
+   "word": "مهندس",
+   "index": 2,
+   "answer": "ن",
+   "options": [
+    "ن",
+    "ر",
+    "ل",
+    "ك"
+   ],
+   "meaningAr": "من يصمم المباني والآلات",
+   "meaningEn": "engineer"
+  },
+  {
+   "id": "m20",
+   "word": "ممرضة",
+   "index": 2,
+   "answer": "ر",
+   "options": [
+    "ر",
+    "ح",
+    "ل",
+    "ت"
+   ],
+   "meaningAr": "من تعتني بالمرضى",
+   "meaningEn": "nurse"
+  },
+  {
+   "id": "m21",
+   "word": "مطعم",
+   "index": 2,
+   "answer": "ع",
+   "options": [
+    "ع",
+    "ل",
+    "ر",
+    "ح"
+   ],
+   "meaningAr": "مكان نأكل فيه",
+   "meaningEn": "restaurant"
+  },
+  {
+   "id": "m22",
+   "word": "مصباح",
+   "index": 2,
+   "answer": "ب",
+   "options": [
+    "ب",
+    "ف",
+    "ر",
+    "ك"
+   ],
+   "meaningAr": "أداة للإضاءة",
+   "meaningEn": "lamp"
+  },
+  {
+   "id": "m23",
+   "word": "فراشة",
+   "index": 3,
+   "answer": "ش",
+   "options": [
+    "ش",
+    "ك",
+    "ج",
+    "ب"
+   ],
+   "meaningAr": "حشرة جناحاها ملوّنان",
+   "meaningEn": "butterfly"
+  },
+  {
+   "id": "m24",
+   "word": "عصفور",
+   "index": 2,
+   "answer": "ف",
+   "options": [
+    "ف",
+    "ب",
+    "ن",
+    "م"
+   ],
+   "meaningAr": "طائر صغير",
+   "meaningEn": "sparrow"
+  },
+  {
+   "id": "m25",
+   "word": "ثلاجة",
+   "index": 3,
+   "answer": "ج",
+   "options": [
+    "ج",
+    "ب",
+    "م",
+    "ف"
+   ],
+   "meaningAr": "جهاز يحفظ الطعام باردًا",
+   "meaningEn": "fridge"
+  },
+  {
+   "id": "m26",
+   "word": "مكنسة",
+   "index": 2,
+   "answer": "ن",
+   "options": [
+    "ن",
+    "ل",
+    "ت",
+    "ف"
+   ],
+   "meaningAr": "أداة للتنظيف",
+   "meaningEn": "broom"
+  },
+  {
+   "id": "m27",
+   "word": "حاسوب",
+   "index": 2,
+   "answer": "س",
+   "options": [
+    "س",
+    "ج",
+    "ل",
+    "ك"
+   ],
+   "meaningAr": "جهاز الكمبيوتر",
+   "meaningEn": "computer"
+  },
+  {
+   "id": "m28",
+   "word": "هاتف",
+   "index": 2,
+   "answer": "ت",
+   "options": [
+    "ت",
+    "ر",
+    "ل",
+    "ج"
+   ],
+   "meaningAr": "جهاز للاتصال",
+   "meaningEn": "phone"
+  },
+  {
+   "id": "m29",
+   "word": "رسالة",
+   "index": 1,
+   "answer": "س",
+   "options": [
+    "س",
+    "ك",
+    "ب",
+    "ف"
+   ],
+   "meaningAr": "كلام مكتوب يُرسل إلى أحد",
+   "meaningEn": "letter, message"
+  },
+  {
+   "id": "m30",
+   "word": "مسافر",
+   "index": 3,
+   "answer": "ف",
+   "options": [
+    "ف",
+    "ك",
+    "ل",
+    "ج"
+   ],
+   "meaningAr": "من يرحل من بلد إلى آخر",
+   "meaningEn": "traveller"
+  },
+  {
+   "id": "m31",
+   "word": "مروحة",
+   "index": 3,
+   "answer": "ح",
+   "options": [
+    "ح",
+    "ب",
+    "ك",
+    "ف"
+   ],
+   "meaningAr": "جهاز يحرّك الهواء",
+   "meaningEn": "fan"
+  },
+  {
+   "id": "m32",
+   "word": "صحراء",
+   "index": 2,
+   "answer": "ر",
+   "options": [
+    "ر",
+    "ب",
+    "ل",
+    "ف"
+   ],
+   "meaningAr": "أرض واسعة رملية",
+   "meaningEn": "desert"
+  },
+  {
+   "id": "m33",
+   "word": "بحيرة",
+   "index": 2,
+   "answer": "ي",
+   "options": [
+    "ي",
+    "ل",
+    "ق",
+    "ط"
+   ],
+   "meaningAr": "ماء واسع تحيط به اليابسة",
+   "meaningEn": "lake"
+  },
+  {
+   "id": "m34",
+   "word": "جزيرة",
+   "index": 2,
+   "answer": "ي",
+   "options": [
+    "ي",
+    "ب",
+    "ل",
+    "ك"
+   ],
+   "meaningAr": "أرض يحيط بها الماء",
+   "meaningEn": "island"
+  },
+  {
+   "id": "m35",
+   "word": "ملعقة",
+   "index": 2,
+   "answer": "ع",
+   "options": [
+    "ع",
+    "ب",
+    "ك",
+    "ت"
+   ],
+   "meaningAr": "أداة نأكل بها",
+   "meaningEn": "spoon"
+  },
+  {
+   "id": "m36",
+   "word": "سكين",
+   "index": 1,
+   "answer": "ك",
+   "options": [
+    "ك",
+    "ل",
+    "ب",
+    "ط"
+   ],
+   "meaningAr": "أداة للقطع",
+   "meaningEn": "knife"
+  },
+  {
+   "id": "m37",
+   "word": "صابون",
+   "index": 2,
+   "answer": "ب",
+   "options": [
+    "ب",
+    "ف",
+    "ك",
+    "ج"
+   ],
+   "meaningAr": "ما نغسل به أيدينا",
+   "meaningEn": "soap"
+  },
+  {
+   "id": "m38",
+   "word": "بطاطس",
+   "index": 3,
+   "answer": "ط",
+   "options": [
+    "ط",
+    "ل",
+    "ب",
+    "ق"
+   ],
+   "meaningAr": "خضار تنمو تحت الأرض",
+   "meaningEn": "potatoes"
+  },
+  {
+   "id": "m39",
+   "word": "طماطم",
+   "index": 3,
+   "answer": "ط",
+   "options": [
+    "ط",
+    "ل",
+    "ق",
+    "ن"
+   ],
+   "meaningAr": "خضار حمراء",
+   "meaningEn": "tomatoes"
+  },
+  {
+   "id": "m40",
+   "word": "مسطرة",
+   "index": 2,
+   "answer": "ط",
+   "options": [
+    "ط",
+    "ت",
+    "ب",
+    "ل"
+   ],
+   "meaningAr": "أداة لرسم الخطوط المستقيمة",
+   "meaningEn": "ruler"
+  },
+  {
+   "id": "m41",
+   "word": "حقيبة",
+   "index": 1,
+   "answer": "ق",
+   "options": [
+    "ق",
+    "ج",
+    "ط",
+    "ز"
+   ],
+   "meaningAr": "ما نحمل فيه أغراضنا",
+   "meaningEn": "bag"
+  },
+  {
+   "id": "m42",
+   "word": "تفاحة",
+   "index": 3,
+   "answer": "ح",
+   "options": [
+    "ح",
+    "ق",
+    "ب",
+    "ك"
+   ],
+   "meaningAr": "فاكهة حمراء أو خضراء",
+   "meaningEn": "apple"
+  },
+  {
+   "id": "m43",
+   "word": "فنجان",
+   "index": 2,
+   "answer": "ج",
+   "options": [
+    "ج",
+    "ك",
+    "ح",
+    "ب"
+   ],
+   "meaningAr": "كوب صغير للقهوة",
+   "meaningEn": "cup"
+  },
+  {
+   "id": "m44",
+   "word": "منديل",
+   "index": 2,
+   "answer": "د",
+   "options": [
+    "د",
+    "ج",
+    "ق",
+    "ح"
+   ],
+   "meaningAr": "قطعة قماش أو ورق للمسح",
+   "meaningEn": "tissue, handkerchief"
+  },
+  {
+   "id": "m45",
+   "word": "قميص",
+   "index": 1,
+   "answer": "م",
+   "options": [
+    "م",
+    "ل",
+    "ب",
+    "ج"
+   ],
+   "meaningAr": "لباس للجزء العلوي من الجسم",
+   "meaningEn": "shirt"
+  },
+  {
+   "id": "m46",
+   "word": "مصعد",
+   "index": 2,
+   "answer": "ع",
+   "options": [
+    "ع",
+    "ر",
+    "ل",
+    "ب"
+   ],
+   "meaningAr": "جهاز ينقل الناس بين الطوابق",
+   "meaningEn": "lift, elevator"
+  },
+  {
+   "id": "m47",
+   "word": "سحابة",
+   "index": 3,
+   "answer": "ب",
+   "options": [
+    "ب",
+    "ك",
+    "ج",
+    "م"
+   ],
+   "meaningAr": "بخار ماء في السماء",
+   "meaningEn": "cloud"
+  },
+  {
+   "id": "m48",
+   "word": "دفتر",
+   "index": 1,
+   "answer": "ف",
+   "options": [
+    "ف",
+    "ل",
+    "ب",
+    "ج"
+   ],
+   "meaningAr": "أوراق مجموعة نكتب فيها",
+   "meaningEn": "notebook"
+  }
+ ]
+}

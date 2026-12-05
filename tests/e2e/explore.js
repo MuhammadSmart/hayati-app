@@ -23,13 +23,19 @@ const ROOT = path.resolve(__dirname, '../..');
     const out = execFileSync(process.execPath, [path.join(ROOT, 'tools/content/validate.mjs')], { encoding: 'utf8' }); ok(/content OK/.test(out), out.slice(-400));
     const n = +out.match(/items (\d+)/)[1]; ok(n >= 150, 'at least 150 editorial items: ' + n); });
 
-  await test('engine: deterministic, varied, fits the time, respects not-interested, hidden topics and review status', async () => {
-    const items = []; const cats = ['science', 'arabic', 'logic', 'programming']; for (let i = 0; i < 40; i++) items.push({ id: `x-${i}`, type: ['fact', 'quiz', 'puzzle', 'article'][i % 4], category: cats[i % 4], tags: ['t' + (i % 5)], difficulty: 1 + (i % 3), estimatedDuration: i % 4 === 3 ? 400 : 60 });
-    items.push({ id: 'x-bad', type: 'fact', category: 'science', tags: [], difficulty: 1, estimatedDuration: 30, verificationStatus: 'needs-review' });
+  await test('engine: deterministic, varied, fits the time budget, respects not-interested, hidden topics and publication status', async () => {
+    const base = { source: 'synthetic', publicationStatus: 'published' };
+    const items = []; const cats = ['science', 'arabic', 'logic', 'programming']; for (let i = 0; i < 40; i++) items.push(Object.assign({ id: `x-${i}`, title: 'T' + i, type: ['fact', 'quiz', 'puzzle', 'article'][i % 4], category: cats[i % 4], tags: ['t' + (i % 5)], difficulty: 1 + (i % 3), estimatedDuration: i % 4 === 3 ? 400 : 60 }, base));
+    items.push(Object.assign({ id: 'x-bad', title: 'B', type: 'fact', category: 'science', tags: [], difficulty: 1, estimatedDuration: 30, verificationStatus: 'needs-review' }, base));
+    items.push(Object.assign({ id: 'x-draft', title: 'D', type: 'fact', category: 'science', tags: [], difficulty: 1, estimatedDuration: 30 }, base, { publicationStatus: 'draft' }));
+    items.push(Object.assign({ id: 'x-nolen', title: 'N', type: 'fact', category: 'science', tags: [], difficulty: 1, estimatedDuration: null }, base));
     const prof = { interests: cats, no: ['x-0'], hidden: ['logic'] }, ctx = { seed: 9, minutes: 5, now: 0, history: {} };
     const a = E.collection(items, prof, ctx).map(x => x.id), b = E.collection(items, prof, ctx).map(x => x.id); eq(a, b, 'same input, same set');
-    const set = E.collection(items, prof, ctx); eq(set.length, E.SET_SIZE[5]);
-    ok(set.every(x => x.estimatedDuration <= 300), 'nothing longer than 5 minutes'); ok(!a.includes('x-0') && !a.includes('x-bad'), 'not-interested and needs-review excluded');
+    const set = E.collection(items, prof, ctx), tot = set.reduce((t, x) => t + x.estimatedDuration, 0);
+    ok(tot <= 300 * 1.1 && tot >= 240, 'the whole set fits five minutes: ' + tot + ' s'); ok(!a.includes('x-draft') && !a.includes('x-nolen'), 'drafts and unknown lengths stay out of a timed set');
+    for (const m of [1, 10, 15, 30]){ const t = E.collection(items, prof, Object.assign({}, ctx, { minutes: m })).reduce((s2, x) => s2 + x.estimatedDuration, 0); ok(t <= m * 60 * 1.1, m + ' min budget: ' + t + ' s'); }
+    eq(E.isContentPublishable({ id: 'z', title: 'z', type: 'fact', category: 'science', source: 's', publicationStatus: 'archived' }, { mode: 'discover' }), false, 'archived is not discoverable');
+    eq(E.isContentPublishable({ id: 'z', title: 'z', type: 'fact', category: 'science', source: 's', publicationStatus: 'archived' }, { mode: 'direct' }), true, 'archived still opens from a save or a link'); ok(!a.includes('x-0') && !a.includes('x-bad'), 'not-interested and needs-review excluded');
     ok(set.every(x => x.category !== 'logic'), 'hidden topic excluded'); ok(set.every((x, i) => !i || set[i - 1].category !== x.category), 'no two neighbours share a topic');
     const seen = Object.fromEntries(a.map(id => [id, { st: 'seen', l: 0 }])); const next = E.collection(items, prof, Object.assign({}, ctx, { history: seen, now: 3600e3 })).map(x => x.id); ok(next.filter(id => a.includes(id)).length === 0, 'fresh items come before seen ones');
     eq(E.review(null, true), { box: 1, days: 1 }); eq(E.review({ box: 2 }, true), { box: 3, days: 7 }); eq(E.review({ box: 4 }, false), { box: 1, days: 1 });
@@ -38,7 +44,7 @@ const ROOT = path.resolve(__dirname, '../..');
   await test('bored: Today offers worthwhile things first, and one tap reaches real content', async () => {
     const p = await mk({ explore: ready }); const order = await p.evaluate(() => [...document.querySelectorAll('#main section.card')].map(s => s.id).filter(Boolean));
     eq(order.slice(0, 3), ['hero', 'discover', 'now'], 'discover right under the prayer card'); ok(await p.locator('#discover .dc-go').count() >= 6, 'six ways in');
-    ok(await p.locator('#picks .ex-card').count() >= 1, "today's discoveries are on Today itself"); eq(order.indexOf('picks'), order.indexOf('now') + 1, 'discoveries right under Now');
+    ok(await p.locator('#picks .dc-pick').count() >= 1, "today's discoveries are on Today itself"); eq(order.indexOf('picks'), order.indexOf('now') + 1, 'discoveries right under Now');
     ok(await p.evaluate(() => { const n = document.querySelector('#now, .now'); return !!n && n.getBoundingClientRect().top < innerHeight - 60; }), 'the next action is on the first screen');
     await p.click('#discover .dc-go >> nth=0'); await p.waitForTimeout(1500); eq(await p.evaluate(() => location.hash), '#explore');
     const n = await p.locator('.ex-set .ex-card').count(); ok(n >= 2, 'a set of real items after one tap: ' + n); eq(p.errs, []); await p.ctx.close(); });
@@ -48,12 +54,13 @@ const ROOT = path.resolve(__dirname, '../..');
     const on = await p.locator('#ex-interests [aria-pressed=true]').count(); ok(on > 0 && on < 14, 'some, not all, preselected: ' + on);
     await p.click('[data-act=ex-pick][data-c=programming]'); await p.click('[data-act=ex-pick-save]'); await p.waitForTimeout(800);
     eq(await p.evaluate(() => state.settings.explore.interests.includes('programming')), true);
-    const ids1 = await p.evaluate(() => state.exSet.ids); eq(ids1.length, 4, '5 minutes = 4 items'); ok(await p.locator('.ex-end [data-act=ex-next]').isVisible(), 'stopping point with a choice');
+    const ids1 = await p.evaluate(() => state.exSet.ids), tot = await p.evaluate(ids => ids.reduce((t, id) => t + exGet(id).estimatedDuration, 0), ids1);
+    ok(ids1.length >= 2 && tot <= 330, '5 minutes in total: ' + ids1.length + ' items, ' + tot + ' s'); ok(await p.locator('.ex-end [data-act=ex-next]').isVisible(), 'stopping point with a choice');
     await p.click('.ex-end [data-act=ex-next]'); await p.waitForTimeout(300); const ids2 = await p.evaluate(() => state.exSet.ids);
     ok(ids2.length && ids2.every(id => !ids1.includes(id)), 'next set has nothing repeated from this session'); eq(p.errs, []); await p.ctx.close(); });
 
   await test('thirty minutes: ten varied items, several topics and formats, no repeats across three sets', async () => {
-    const p = await mk({ route: 'explore', explore: ready }); await p.click('[data-act=ex-time][data-v="30"]'); await p.waitForTimeout(300);
+    const p = await mk({ route: 'explore', explore: ready }); await p.click('#ex-filters summary'); await p.click('[data-act=ex-time][data-v="30"]'); await p.waitForTimeout(300);
     const all = []; for (let k = 0; k < 3; k++){ const ids = await p.evaluate(() => state.exSet.ids); all.push(...ids); if (k < 2){ await p.click('.ex-end [data-act=ex-next]'); await p.waitForTimeout(250); } }
     eq(new Set(all).size, all.length, 'no repeats'); ok(all.length >= 28, 'about ten per set: ' + all.length);
     const mix = await p.evaluate(ids => ({ cats: new Set(ids.map(id => exGet(id).category)).size, types: new Set(ids.map(id => exGet(id).type)).size }), all); ok(mix.cats >= 5 && mix.types >= 5, JSON.stringify(mix)); await p.ctx.close(); });
@@ -81,10 +88,10 @@ const ROOT = path.resolve(__dirname, '../..');
     eq(await p.evaluate(() => [state.settings.explore.hidden.length, state.settings.explore.no.length]), [0, 0]); eq(p.errs, []); await p.ctx.close(); });
 
   await test('topic filter and interests change what is shown', async () => {
-    const p = await mk({ route: 'explore', explore: ready }); await p.click('[data-act=ex-only][data-c=logic]'); await p.waitForTimeout(250);
+    const p = await mk({ route: 'explore', explore: ready }); await p.click('#ex-filters summary'); await p.click('[data-act=ex-only][data-c=logic]'); await p.waitForTimeout(250);
     ok(await p.evaluate(() => state.exSet.ids.length > 0 && state.exSet.ids.every(id => exGet(id).category === 'logic')), 'only puzzles');
     await p.click('[data-act=ex-interests]'); await p.click('[data-act=ex-pick][data-c=finance]'); await p.click('[data-act=ex-pick-save]'); await p.waitForTimeout(250);
-    ok(await p.locator('[data-act=ex-only][data-c=finance]').count() === 1, 'new interest becomes a topic chip'); await p.ctx.close(); });
+    await p.click('#ex-filters summary').catch(() => {}); ok(await p.locator('[data-act=ex-only][data-c=finance]').count() === 1, 'new interest becomes a topic chip'); await p.ctx.close(); });
 
   await test('reader: opening is not finishing; progress, explicit finish and a note are stored', async () => {
     const p = await mk({ route: 'explore', explore: Object.assign({}, ready, { intent: 'read', time: 0 }) });
@@ -116,10 +123,19 @@ const ROOT = path.resolve(__dirname, '../..');
     const d2 = populated('2026-12-05'); d2.settings.explore = Object.assign({}, ready, { nightLock: true });
     p = await mk({ data: d2, route: 'feed', wait: 2200, time: '2026-12-05T21:30:00Z' }); ok((await p.locator('#main').innerText()).includes('الفيد نايم'), 'optional lock works'); await p.ctx.close(); });
 
-  await test('videos never load before a tap and drop out offline', async () => {
-    const p = await mk({ route: 'explore', explore: Object.assign({}, ready, { intent: 'watch' }) }); ok(await p.locator('.ex-set iframe').count() === 0, 'no player before a tap');
-    const n = await p.locator('.ex-set .ex-poster').count(); ok(n >= 1, 'clips offered');
-    eq(E.collection([{ id: 'v-1', type: 'video', category: 'video', tags: [], difficulty: 1, estimatedDuration: 60 }], {}, { online: false }).length, 0); await p.ctx.close(); });
+  await test('videos: real lengths, nothing loads before a tap, one player, varied channels, offline label', async () => {
+    const p = await mk({ route: 'explore', explore: ready, wait: 2000 }); await p.click('[data-act=ex-tab][data-k=videos]'); await p.waitForTimeout(300);
+    ok(await p.locator('.ex-vtile').count() >= 6, 'a finite grid of clips'); eq(await p.locator('iframe').count(), 0, 'no player before a tap');
+    const lens = await p.evaluate(() => exAll().filter(x => x.type === 'video').map(x => x.estimatedDuration)); ok(lens.length >= 50 && lens.every(d => d === null || d > 0), 'lengths measured or unknown, never made up');
+    await p.click('.ex-vtile >> nth=0'); await p.waitForTimeout(400); eq(await p.evaluate(() => location.hash), '#watch'); eq(await p.locator('iframe').count(), 0, 'viewer opens on a poster, no autoplay');
+    const chans = await p.evaluate(() => state.watch.ids.slice(0, 12).map(id => exGet(id).video.channel)); ok(chans.every((c, i) => !i || c !== chans[i - 1]), 'no two clips in a row from one channel');
+    await p.click('.watch [data-act=watch-play]'); await p.waitForTimeout(200); eq(await p.locator('iframe').count(), 1, 'one player after the tap');
+    ok(/youtube-nocookie.com/.test(await p.locator('iframe').getAttribute('src')), 'privacy-enhanced embed');
+    await p.click('.watch [data-act=watch-step][data-d="1"]'); await p.waitForTimeout(200); eq(await p.locator('iframe').count(), 0, 'moving on stops the player');
+    await p.goto(url + '#today'); await p.waitForTimeout(300); eq(await p.locator('iframe').count(), 0, 'leaving removes it');
+    eq(E.collection([{ id: 'v-1', title: 'v', source: 's', publicationStatus: 'published', type: 'video', category: 'video', tags: [], difficulty: 1, estimatedDuration: 60 }], {}, { online: false }).length, 0, 'offline: no clips in sets');
+    await p.ctx.setOffline(true); await p.goto(url + '#watch'); await p.waitForTimeout(800); ok(await p.locator('.watch-off').count() === 1, 'offline viewer says so'); await p.ctx.setOffline(false);
+    eq(p.errs.filter(e => !/Failed to load resource|ERR_INTERNET_DISCONNECTED/.test(e)), []); await p.ctx.close(); });
 
   await test('content that fails to load: Explore still works with the on-device Quran, hadith and adhkar items', async () => {
     const p = await mk({ route: 'explore', explore: ready, block: true, wait: 2500 }); ok(await p.locator('.ex-set .ex-card').count() >= 2, 'dataset items shown'); ok(await p.locator('.banner').count() >= 1, 'honest note');

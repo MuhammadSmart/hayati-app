@@ -1,0 +1,168 @@
+// Hayati 3.1: Play & Discover (تسلية مفيدة). Synthetic data only. js/games.js and css/games.css are injected after load
+// (until they are wired into index.html), then the page goes to #games.
+const path = require('path'), { execFileSync } = require('child_process');
+const { serve, launch, test, eq, ok, summary } = require('./lib');
+const { populated } = require('../fixtures/populated');
+const ROOT = path.resolve(__dirname, '../..');
+const JS = path.join(ROOT, 'js/games.js'), CSS = path.join(ROOT, 'css/games.css');
+(async () => {
+  const browser = await launch(); const { server, url } = await serve();
+  const T = '2026-12-05T13:10:00Z';
+  /* inject the games files (no-op if index.html already loads them) and open #games */
+  const inject = async p => {
+    await p.evaluate(() => { if (location.hash === '#games') location.hash = '#today'; });
+    if (!(await p.evaluate(() => typeof viewGames === 'function'))){ await p.addScriptTag({ path: JS }); await p.addStyleTag({ path: CSS }); }
+    await p.evaluate(() => { location.hash = '#games'; }); await p.waitForTimeout(150);
+    await p.evaluate(() => { if (state.view !== 'games') route(); render(); });
+  };
+  const mk = async (opts = {}) => {
+    const ctx = await browser.newContext({ viewport: { width: opts.w || 390, height: 844 }, timezoneId: 'Africa/Cairo', colorScheme: opts.dark ? 'dark' : 'light', reducedMotion: opts.motion ? 'no-preference' : 'reduce' });
+    await ctx.clock.setFixedTime(new Date(T));
+    const d = populated('2026-12-05'); if (opts.lang) d.settings.lang = opts.lang; await ctx.addInitScript(x => { if (!localStorage.getItem('hayati-v1')) localStorage.setItem('hayati-v1', x); }, JSON.stringify(d));
+    if (opts.lang) await ctx.addInitScript(l => localStorage.setItem('hayati-lang', l), opts.lang);
+    const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/youtube|ytimg|ERR_/.test(m.text())) p.errs.push(m.text()); }); p.ctx = ctx;
+    await p.goto(url + '#today'); await p.waitForTimeout(1200); await inject(p); return p;
+  };
+  const noSideways = p => p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1);
+  const open = (p, k, extra) => p.evaluate(([k, extra]) => { gOpen(k, extra || {}); render(); }, [k, extra]);
+
+  await test('verify.mjs: perft, puzzles, sudoku uniqueness, word data and logic answers all pass', async () => {
+    const out = execFileSync(process.execPath, [path.join(ROOT, 'tools/games/verify.mjs')], { encoding: 'utf8' }); ok(/games OK/.test(out), out.slice(-600)); });
+
+  await test('hub: five games, Arabic and English, no page errors; the Today tile is self-contained', async () => {
+    let p = await mk(); const ar = await p.locator('#games').innerText();
+    ok(ar.includes('تسلية مفيدة'), 'Arabic title'); eq(await p.locator('.g-tile').count(), 5); eq(await p.evaluate(() => document.documentElement.dir), 'rtl');
+    eq(await p.evaluate(() => GAMES_LIST.map(g => g.id)), ['chess', 'sudoku', 'words', 'memory', 'logic']);
+    const tile = await p.evaluate(() => gamesTodayTile()); ok(/data-act="g-go"/.test(tile) && /g-today/.test(tile), 'tile markup');
+    await p.evaluate(t => { location.hash = '#today'; }); await p.waitForTimeout(300);
+    await p.evaluate(t => { document.getElementById('main').insertAdjacentHTML('afterbegin', t); }, tile); await p.click('#g-today [data-act=g-go]'); await p.waitForTimeout(400);
+    eq(await p.evaluate(() => [location.hash, state.game && state.game.k]), ['#games', 'chess'], 'tile opens the puzzle'); ok(await p.locator('.g-board .g-sq').count() === 64, 'board shown');
+    eq(p.errs, []); await p.ctx.close();
+    p = await mk({ lang: 'en', dark: true }); const en = await p.locator('#games').innerText(); ok(en.includes('Play & Discover') && en.includes('Chess puzzles'), en.slice(0, 200));
+    eq(await p.evaluate(() => document.documentElement.dir), 'ltr');
+    for (const k of ['chess', 'sudoku', 'words', 'memory', 'logic']){ await open(p, k); await p.waitForTimeout(250); ok(await p.locator('.g-back').count() === 1, k + ' has a back control'); }
+    await p.click('.g-back'); eq(await p.locator('.g-tile').count(), 5, 'back to the hub'); eq(p.errs, []); await p.ctx.close(); });
+
+  await test('chess: illegal and wrong moves are refused; a mate in one solved by tapping squares; accessible squares', async () => {
+    const p = await mk(); await open(p, 'chess', { p: 'c01' }); const fen0 = await p.evaluate(() => state.game.fen);
+    eq(await p.locator('[data-act=g-sq][data-id=g1]').getAttribute('aria-label'), 'g1، ملك أبيض');
+    eq(await p.evaluate(() => getComputedStyle(document.querySelector('.g-board')).direction), 'ltr', 'board stays left-to-right');
+    await p.click('[data-id=d1]'); ok(await p.locator('.g-sq.dest').count() > 3, 'legal destinations highlighted'); eq(await p.locator('[data-id=d1]').getAttribute('aria-pressed'), 'true');
+    await p.click('[data-id=e2]'); eq(await p.evaluate(() => [state.game.fen, state.game.msg]), [fen0, 'illegal'], 'diagonal rook move refused');
+    await p.click('[data-id=d1]'); await p.click('[data-id=d5]'); eq(await p.evaluate(() => [state.game.fen, state.game.msg]), [fen0, 'try'], 'legal but not mate: try again');
+    ok((await p.locator('.g-msg').innerText()).includes('جرّب'), 'gentle message');
+    await p.click('[data-act=g-c-hint]'); eq(await p.locator('.g-sq.hint').getAttribute('data-id'), 'd1', 'hint highlights the piece');
+    await p.click('[data-id=d1]'); await p.click('[data-id=d8]');
+    ok((await p.locator('.g-msg').innerText()).includes('كش مات'), 'success'); ok(await p.locator('.g-explain').isVisible(), 'pattern explanation');
+    ok((await p.locator('.g-explain').innerText()).includes('Rd8#'), 'solution line');
+    eq(await p.evaluate(() => state.games.chess.solved), ['c01']); eq(p.errs, []); await p.ctx.close(); });
+
+  await test('chess: mate in two, the defence is played automatically; show solution and next', async () => {
+    const p = await mk(); await open(p, 'chess', { p: 'c18' });
+    await p.click('[data-id=c4]'); await p.click('[data-id=g8]'); await p.waitForTimeout(400);
+    eq(await p.evaluate(() => state.game.line), ['c4g8', 'd8g8'], 'Black recaptured'); ok((await p.locator('.g-msg').innerText()).includes('Rxg8'), 'reply named');
+    await p.click('[data-id=h6]'); await p.click('[data-id=f7]'); eq(await p.evaluate(() => [state.game.done, state.game.msg]), [true, 'solved']);
+    await p.click('[data-act=g-c-next]'); eq(await p.evaluate(() => state.game.pid), 'c19');
+    await p.click('[data-act=g-c-show]'); eq(await p.evaluate(() => [state.game.done, state.game.msg]), [true, 'shown']); ok(!(await p.evaluate(() => state.games.chess.solved)).includes('c19'), 'shown is not solved');
+    await open(p, 'chess', { p: 'c05' }); eq(await p.evaluate(() => document.querySelector('.g-board .g-sq').dataset.id), 'h1', 'Black to move: board seen from Black');
+    eq(p.errs, []); await p.ctx.close(); });
+
+  await test('sudoku: notes, undo, conflicts, progress survives a reload, the full solution shows completion', async () => {
+    let p = await mk(); await open(p, 'sudoku'); await p.click('[data-act=g-s-new][data-l=easy]');
+    const r = await p.evaluate(() => state.games.sudoku); eq(r.seed, 20261205, 'seed from the fixed clock'); eq([...r.puzzle].filter(c => c !== '0').length, 40);
+    const empty = [...r.puzzle].map((c, i) => c === '0' ? i : -1).filter(i => i >= 0);
+    const [a, b] = empty; const da = r.solution[a];
+    await p.click(`[data-id=c${a}]`); await p.click(`[data-act=g-num][data-d="${da}"]`); eq(await p.evaluate(i => state.games.sudoku.board[i], a), da, 'digit entered');
+    await p.click(`[data-id=c${b}]`); await p.click('[data-act=g-s-notes]'); await p.click('[data-act=g-num][data-d="1"]'); await p.click('[data-act=g-num][data-d="2"]');
+    eq(await p.evaluate(i => state.games.sudoku.notes[i], b), '12', 'notes'); await p.click('[data-act=g-s-notes]');
+    await p.click('[data-act=g-s-undo]'); eq(await p.evaluate(i => state.games.sudoku.notes[i], b), '1', 'undo removes the last note');
+    /* a clashing digit is flagged */
+    const clash = r.solution[a]; const peer = empty.find(i => i !== a && i !== b && Math.floor(i / 9) === Math.floor(a / 9));
+    if (peer != null){ await p.click(`[data-id=c${peer}]`); await p.click(`[data-act=g-num][data-d="${clash}"]`); ok(await p.locator(`[data-id=c${peer}].conf`).count() === 1, 'conflict highlighted');
+      await p.click('[data-act=g-s-undo]'); eq(await p.evaluate(i => state.games.sudoku.board[i], peer), '0', 'undo clears the digit'); }
+    await p.evaluate(async () => { await saveNow(); }); await p.reload(); await p.waitForTimeout(1200); await inject(p);
+    ok((await p.locator('.g-tile.g-k-sudoku .g-cont').innerText()).includes('كمّل'), 'hub offers to continue');
+    await p.click('[data-act=g-open][data-k=sudoku]'); eq(await p.evaluate(i => state.games.sudoku.board[i], a), da, 'progress restored after reload');
+    ok((await p.locator(`[data-id=c${a}]`).innerText()).trim() === da, 'digit on screen');
+    /* fill the rest through the same action the number pad uses */
+    await p.evaluate(() => { const r = state.games.sudoku; for (let i = 0; i < 81; i++){ if (r.puzzle[i] === '0' && state.games.sudoku.board[i] !== r.solution[i]){ state.game.sel = i; state.game.notes = false; sdkPut(+r.solution[i]); } } });
+    await p.waitForTimeout(200); ok(await p.locator('.g-end').isVisible(), 'completion message'); eq(await p.evaluate(() => state.games.sudoku.done), true);
+    ok(await p.locator('.g-end [data-act=g-s-pick]').count() === 1 && await p.locator('.g-end [data-act=g-back]').count() === 1, 'another one / back');
+    eq(p.errs, []); await p.ctx.close(); });
+
+  await test('sudoku: hint fills a correct cell; keyboard digits work', async () => {
+    const p = await mk({ lang: 'en' }); await open(p, 'sudoku'); await p.click('[data-act=g-s-new][data-l=hard]');
+    const before = await p.evaluate(() => [...state.games.sudoku.board].filter(c => c !== '0').length); eq(before, 26);
+    await p.click('[data-act=g-s-hint]'); const s = await p.evaluate(() => { const r = state.games.sudoku, i = state.game.sel; return [r.board[i] === r.solution[i], [...r.board].filter(c => c !== '0').length]; }); eq(s, [true, 27]);
+    const i = await p.evaluate(() => state.games.sudoku.puzzle.indexOf('0', state.game.sel + 1)); await p.click(`[data-id=c${i}]`);
+    await p.keyboard.press('7'); eq(await p.evaluate(i => state.games.sudoku.board[i], i), '7'); await p.keyboard.press('Backspace'); eq(await p.evaluate(i => state.games.sudoku.board[i], i), '0');
+    eq(p.errs, []); await p.ctx.close(); });
+
+  await test('words: answering shows the explanation (root and missing letter)', async () => {
+    const p = await mk(); await open(p, 'words'); await p.waitForTimeout(500);
+    await p.click('[data-act=g-w-new][data-m=root]'); ok(await p.locator('.g-word').isVisible(), 'word shown'); eq(await p.locator('.g-opt').count(), 4);
+    await p.locator('.g-opt').first().click(); const fb = await p.locator('.g-fb').innerText(); ok(/على وزن .+ من الجذر/.test(fb), fb);
+    eq(await p.locator('.g-opt.right').count(), 1, 'right answer marked');
+    for (let k = 1; k < 6; k++){ await p.click('[data-act=g-w-next]'); await p.locator('.g-opt').first().click(); }
+    await p.click('[data-act=g-w-next]'); ok((await p.locator('.g-end').innerText()).includes('انتهت الجولة'), 'finite round with a stopping point');
+    await p.click('[data-act=g-w-pick]'); await p.click('[data-act=g-w-new][data-m=missing]'); await p.locator('.g-opt').nth(2).click();
+    ok((await p.locator('.g-fb').innerText()).includes('الكلمة'), 'missing-letter explanation'); eq(p.errs, []); await p.ctx.close(); });
+
+  await test('memory: every card is a labelled button; a game can be completed; play again', async () => {
+    const p = await mk(); await open(p, 'memory'); await p.click('[data-act=g-m-theme][data-t=capitals]'); await p.click('[data-act=g-m-new][data-s="12"]');
+    eq(await p.locator('.g-card').count(), 12); eq(await p.locator('.g-card').first().getAttribute('aria-label'), 'بطاقة 1، مقلوبة');
+    const deck = await p.evaluate(() => state.games.memory.deck);
+    /* one deliberate miss first */
+    const a = 0, miss = deck.findIndex((c, i) => i > 0 && parseInt(c, 10) !== parseInt(deck[0], 10));
+    await p.click('[data-id=m0]'); ok(!/مقلوبة/.test(await p.locator('[data-id=m0]').getAttribute('aria-label')), 'flipped card announces its text');
+    await p.click(`[data-id=m${miss}]`); eq(await p.evaluate(() => state.games.memory.moves), 1); ok((await p.locator('.g-msg').innerText()).includes('ليستا'), 'mismatch said in words');
+    const done = new Set();
+    for (let i = 0; i < deck.length; i++){ if (done.has(i)) continue; const j = deck.findIndex((c, k) => k !== i && parseInt(c, 10) === parseInt(deck[i], 10)); await p.click(`[data-id=m${i}]`); await p.click(`[data-id=m${j}]`); done.add(i); done.add(j); }
+    ok(await p.locator('.g-end').isVisible(), 'completion'); ok((await p.locator('.g-end').innerText()).includes('7'), 'moves in the message (6 pairs + 1 miss)');
+    ok(await p.locator('#games').innerText().then(t => !/[0-9]+:[0-9]{2}/.test(t)), 'no timer');
+    await p.click('[data-act=g-m-again]'); eq(await p.evaluate(() => [state.games.memory.moves, state.games.memory.matched.length]), [0, 0]); eq(p.errs, []); await p.ctx.close(); });
+
+  await test('logic: a round of five with explanations and a calm end', async () => {
+    const p = await mk({ lang: 'en' }); await open(p, 'logic'); await p.click('[data-act=g-l-new]');
+    for (let k = 0; k < 5; k++){ const ans = await p.evaluate(() => { const r = state.games.logic; return HG.LOGIC.find(x => x.id === r.round[r.i]).answer; });
+      await p.locator('.g-opt').nth(ans).click(); ok(await p.locator('.g-fb.ok').isVisible(), 'explanation after answering'); await p.click('[data-act=g-l-next]'); }
+    ok((await p.locator('.g-end').innerText()).includes('5 of 5'), 'round summary'); eq(p.errs, []); await p.ctx.close(); });
+
+  await test('360 px wide: no sideways scroll on any game screen; touch targets', async () => {
+    const p = await mk({ w: 360 }); ok(await noSideways(p), 'hub');
+    await open(p, 'chess', { p: 'c13' }); ok(await noSideways(p), 'chess'); const sq = await p.evaluate(() => document.querySelector('.g-sq').getBoundingClientRect().width); ok(sq >= 43.5, 'chess square ' + sq);
+    await open(p, 'sudoku'); await p.click('[data-act=g-s-new][data-l=medium]'); ok(await noSideways(p), 'sudoku');
+    const num = await p.evaluate(() => { const r = document.querySelector('.g-num').getBoundingClientRect(); return Math.min(r.height, 99); }); ok(num >= 44, 'number pad height ' + num);
+    await open(p, 'memory'); await p.click('[data-act=g-m-theme][data-t=elements]'); await p.click('[data-act=g-m-new][data-s="16"]'); ok(await noSideways(p), 'memory 4x4');
+    await open(p, 'words'); await p.waitForTimeout(400); await p.click('[data-act=g-w-new][data-m=missing]'); ok(await noSideways(p), 'words');
+    await open(p, 'logic'); await p.click('[data-act=g-l-new]'); ok(await noSideways(p), 'logic');
+    const small = await p.evaluate(() => [...document.querySelectorAll('#games button')].filter(b => b.offsetParent && b.getBoundingClientRect().height < 44).map(b => b.className)); eq(small, [], 'buttons at least 44px tall');
+    eq(p.errs, []); await p.ctx.close(); });
+
+  await test('axe: no critical or serious accessibility issues on the game screens (light and dark)', async () => {
+    const axeSrc = require('fs').readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8'), found = [];
+    for (const dark of [false, true]){
+      const p = await mk({ dark }); await p.evaluate(axeSrc);
+      const scan = async name => { const v = await p.evaluate(async () => (await axe.run(document.getElementById('games'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] })).violations.filter(x => x.impact === 'critical' || x.impact === 'serious').map(x => x.id + ' ' + x.nodes.length + ' ' + x.nodes[0].target.join(' ')));
+        v.forEach(x => found.push(`${dark ? 'dark' : 'light'}:${name}: ${x}`)); };
+      await scan('hub');
+      await open(p, 'chess', { p: 'c18' }); await p.click('[data-id=h6]'); await scan('chess');
+      await open(p, 'sudoku'); await p.click('[data-act=g-s-new][data-l=easy]'); await p.click('[data-id=c3]'); await scan('sudoku');
+      await open(p, 'words'); await p.waitForTimeout(400); await p.click('[data-act=g-w-new][data-m=root]'); await p.locator('.g-opt').first().click(); await scan('words');
+      await open(p, 'memory'); await p.click('[data-act=g-m-theme][data-t=words]'); await p.click('[data-act=g-m-new][data-s="12"]'); await p.click('[data-id=m0]'); await scan('memory');
+      await open(p, 'logic'); await p.click('[data-act=g-l-new]'); await p.locator('.g-opt').first().click(); await scan('logic');
+      await p.ctx.close();
+    }
+    eq(found, [], 'axe'); });
+
+  await test('games are part of backups and validate', async () => {
+    const p = await mk(); await open(p, 'chess', { p: 'c01' }); await p.click('[data-id=d1]'); await p.click('[data-id=d8]');
+    const b = await p.evaluate(async () => { const o = await buildBackup(); return { has: !!(o.games && o.games.chess), v: validateBackup(JSON.parse(JSON.stringify(o))).ok }; }); eq(b, { has: true, v: true });
+    /* malformed records (say, from an edited backup) are ignored, never rendered or fatal */
+    await p.evaluate(() => { Object.assign(state.games, { sudoku: { level: 'easy', board: '<img src=x onerror=alert(1)>', puzzle: 1 }, memory: { theme: '__proto__', deck: ['99a'] }, words: { mode: 'constructor', round: 5 }, logic: { round: ['nope'], i: 'x' }, chess: { solved: 'c01' } }); state.game = null; render(); });
+    for (const k of ['sudoku', 'memory', 'words', 'logic', 'chess']){ await open(p, k); await p.waitForTimeout(150); }
+    eq(await p.locator('#games img').count(), 0, 'nothing injected'); ok(await p.evaluate(() => /سودوكو|Sudoku/.test(gamesTodayTile()) || /g-go/.test(gamesTodayTile())), 'tile still renders');
+    eq(p.errs, []); await p.ctx.close(); });
+
+  const s = summary(); console.log(`\n${s.pass} passed, ${s.fail} failed`); await browser.close(); server.close(); process.exit(s.fail ? 1 : 0);
+})();

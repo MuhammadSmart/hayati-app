@@ -1,0 +1,810 @@
+[
+  {
+    "id": "ar-wg-irab-four",
+    "type": "interactive",
+    "title": "أعرب بلمسة: أربعة أنواع من الجمل",
+    "summary": "جملة اسمية وجملة فعلية وجملة مع كان وجملة مع إنّ: اضغط على كل كلمة لترى موقعها الإعرابي وعلامتها.",
+    "body": "المبتدأ والخبر مرفوعان. كان ترفع الاسم وتنصب الخبر، وإنّ تنصب الاسم وترفع الخبر. والفاعل مرفوع والمفعول به منصوب.",
+    "category": "arabic",
+    "tags": [
+      "grammar",
+      "irab"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 150,
+    "source": "ابن هشام، شرح قطر الندى وبل الصدى؛ مصطفى الغلاييني، جامع الدروس العربية",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "publishedAt": "2026-12-05",
+    "updatedAt": "2026-12-05",
+    "offlineAvailable": true,
+    "relatedItems": [
+      "ar-nahw-mubtada-khabar",
+      "ar-nahw-fail-mafool",
+      "ar-nahw-kana-sisters",
+      "ar-nahw-inna-sisters"
+    ],
+    "widget": {
+      "kind": "irab",
+      "sentences": [
+        {
+          "type": {
+            "ar": "جملة اسمية",
+            "en": "Nominal sentence"
+          },
+          "note": {
+            "ar": "الجملة الاسمية تبدأ باسم، وركناها المبتدأ والخبر، وكلاهما مرفوع.",
+            "en": "A nominal sentence starts with a noun; its two parts, subject (mubtadaʾ) and predicate (khabar), are both nominative."
+          },
+          "words": [
+            {
+              "w": "الطالبُ",
+              "c": "raf",
+              "role": {
+                "ar": "مبتدأ مرفوع وعلامة رفعه الضمة الظاهرة على آخره.",
+                "en": "Subject (mubtadaʾ), nominative, marked by the damma on its last letter."
+              }
+            },
+            {
+              "w": "مجتهدٌ",
+              "c": "raf",
+              "role": {
+                "ar": "خبر مرفوع وعلامة رفعه الضمة الظاهرة على آخره.",
+                "en": "Predicate (khabar), nominative, marked by the damma on its last letter."
+              }
+            }
+          ]
+        },
+        {
+          "type": {
+            "ar": "جملة فعلية",
+            "en": "Verbal sentence"
+          },
+          "note": {
+            "ar": "الجملة الفعلية تبدأ بفعل. الفاعل مرفوع، والمفعول به منصوب.",
+            "en": "A verbal sentence starts with a verb. The doer (fāʿil) is nominative and the object (mafʿūl bihi) is accusative."
+          },
+          "words": [
+            {
+              "w": "كتبَ",
+              "c": "mabni",
+              "role": {
+                "ar": "فعل ماضٍ مبني على الفتح.",
+                "en": "Past-tense verb, fixed (mabnī) on the fatha."
+              }
+            },
+            {
+              "w": "الطالبُ",
+              "c": "raf",
+              "role": {
+                "ar": "فاعل مرفوع وعلامة رفعه الضمة الظاهرة على آخره.",
+                "en": "Doer (fāʿil), nominative, marked by the damma on its last letter."
+              }
+            },
+            {
+              "w": "الدرسَ",
+              "c": "nasb",
+              "role": {
+                "ar": "مفعول به منصوب وعلامة نصبه الفتحة الظاهرة على آخره.",
+                "en": "Direct object (mafʿūl bihi), accusative, marked by the fatha on its last letter."
+              }
+            }
+          ]
+        },
+        {
+          "type": {
+            "ar": "كان وأخواتها",
+            "en": "Kāna and its sisters"
+          },
+          "note": {
+            "ar": "كان فعل ناقص يدخل على المبتدأ والخبر: يرفع الأول ويسمى اسمها، وينصب الثاني ويسمى خبرها.",
+            "en": "Kāna is an incomplete verb that enters on a subject and predicate: the first stays nominative (its ism), the second becomes accusative (its khabar)."
+          },
+          "words": [
+            {
+              "w": "كانَ",
+              "c": "mabni",
+              "role": {
+                "ar": "فعل ماضٍ ناقص مبني على الفتح.",
+                "en": "Incomplete past-tense verb, fixed (mabnī) on the fatha."
+              }
+            },
+            {
+              "w": "الجوُّ",
+              "c": "raf",
+              "role": {
+                "ar": "اسم كان مرفوع وعلامة رفعه الضمة الظاهرة على آخره.",
+                "en": "Ism of kāna, nominative, marked by the damma on its last letter."
+              }
+            },
+            {
+              "w": "جميلًا",
+              "c": "nasb",
+              "role": {
+                "ar": "خبر كان منصوب وعلامة نصبه الفتحة الظاهرة على آخره.",
+                "en": "Khabar of kāna, accusative, marked by the fatha on its last letter."
+              }
+            }
+          ]
+        },
+        {
+          "type": {
+            "ar": "إنّ وأخواتها",
+            "en": "Inna and its sisters"
+          },
+          "note": {
+            "ar": "إنّ حرف يدخل على المبتدأ والخبر: ينصب الأول ويسمى اسمها، ويرفع الثاني ويسمى خبرها، عكس كان.",
+            "en": "Inna is a particle that enters on a subject and predicate: the first becomes accusative (its ism), the second stays nominative (its khabar), the reverse of kāna."
+          },
+          "words": [
+            {
+              "w": "إنَّ",
+              "c": "mabni",
+              "role": {
+                "ar": "حرف توكيد ونصب مبني على الفتح، لا محل له من الإعراب.",
+                "en": "Particle of emphasis that takes the accusative, fixed (mabnī) on the fatha; it has no grammatical position."
+              }
+            },
+            {
+              "w": "العلمَ",
+              "c": "nasb",
+              "role": {
+                "ar": "اسم إنّ منصوب وعلامة نصبه الفتحة الظاهرة على آخره.",
+                "en": "Ism of inna, accusative, marked by the fatha on its last letter."
+              }
+            },
+            {
+              "w": "نافعٌ",
+              "c": "raf",
+              "role": {
+                "ar": "خبر إنّ مرفوع وعلامة رفعه الضمة الظاهرة على آخره.",
+                "en": "Khabar of inna, nominative, marked by the damma on its last letter."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "reviewNote": "Arabic grammar wording needs a human reader"
+  },
+  {
+    "id": "ar-wg-irab-more",
+    "type": "interactive",
+    "title": "أعرب بلمسة: صفة ومضاف إليه وحرف جر",
+    "summary": "ست جمل قصيرة فيها أصبح ولعلّ والصفة والمضاف إليه والجار والمجرور وجمع المذكر السالم، وإعراب كل كلمة بلمسة.",
+    "body": "الصفة تتبع موصوفها في إعرابه، والمضاف إليه مجرور دائمًا، والاسم بعد حرف الجر مجرور. وجمع المذكر السالم يُرفع بالواو بدل الضمة.",
+    "category": "arabic",
+    "tags": [
+      "grammar",
+      "irab"
+    ],
+    "language": "ar",
+    "difficulty": 2,
+    "estimatedDuration": 180,
+    "source": "ابن هشام، شرح قطر الندى وبل الصدى؛ مصطفى الغلاييني، جامع الدروس العربية",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "publishedAt": "2026-12-05",
+    "updatedAt": "2026-12-05",
+    "offlineAvailable": true,
+    "relatedItems": [
+      "ar-wg-irab-four",
+      "ar-card-irab-muallimun",
+      "ar-nahw-kana-sisters",
+      "ar-nahw-inna-sisters"
+    ],
+    "widget": {
+      "kind": "irab",
+      "sentences": [
+        {
+          "type": {
+            "ar": "أصبح",
+            "en": "Aṣbaḥa"
+          },
+          "note": {
+            "ar": "أصبح من أخوات كان، تعمل عملها: ترفع الاسم وتنصب الخبر.",
+            "en": "Aṣbaḥa is a sister of kāna and works the same way: its ism is nominative, its khabar accusative."
+          },
+          "words": [
+            {
+              "w": "أصبحَ",
+              "c": "mabni",
+              "role": {
+                "ar": "فعل ماضٍ ناقص مبني على الفتح.",
+                "en": "Incomplete past-tense verb, fixed (mabnī) on the fatha."
+              }
+            },
+            {
+              "w": "الطقسُ",
+              "c": "raf",
+              "role": {
+                "ar": "اسم أصبح مرفوع وعلامة رفعه الضمة الظاهرة على آخره.",
+                "en": "Ism of aṣbaḥa, nominative, marked by the damma on its last letter."
+              }
+            },
+            {
+              "w": "باردًا",
+              "c": "nasb",
+              "role": {
+                "ar": "خبر أصبح منصوب وعلامة نصبه الفتحة الظاهرة على آخره.",
+                "en": "Khabar of aṣbaḥa, accusative, marked by the fatha on its last letter."
+              }
+            }
+          ]
+        },
+        {
+          "type": {
+            "ar": "لعلّ",
+            "en": "Laʿalla"
+          },
+          "note": {
+            "ar": "لعلّ من أخوات إنّ، وتفيد الترجي: تنصب الاسم وترفع الخبر.",
+            "en": "Laʿalla is a sister of inna expressing hope: its ism is accusative, its khabar nominative."
+          },
+          "words": [
+            {
+              "w": "لعلَّ",
+              "c": "mabni",
+              "role": {
+                "ar": "حرف ترجٍّ ونصب مبني على الفتح، لا محل له من الإعراب.",
+                "en": "Particle of hope that takes the accusative, fixed (mabnī) on the fatha; it has no grammatical position."
+              }
+            },
+            {
+              "w": "المطرَ",
+              "c": "nasb",
+              "role": {
+                "ar": "اسم لعلّ منصوب وعلامة نصبه الفتحة الظاهرة على آخره.",
+                "en": "Ism of laʿalla, accusative, marked by the fatha on its last letter."
+              }
+            },
+            {
+              "w": "قريبٌ",
+              "c": "raf",
+              "role": {
+                "ar": "خبر لعلّ مرفوع وعلامة رفعه الضمة الظاهرة على آخره.",
+                "en": "Khabar of laʿalla, nominative, marked by the damma on its last letter."
+              }
+            }
+          ]
+        },
+        {
+          "type": {
+            "ar": "الصفة",
+            "en": "Adjective"
+          },
+          "note": {
+            "ar": "الصفة (النعت) تتبع موصوفها في الإعراب، فـ«جميلةً» منصوبة لأن «قصةً» منصوبة.",
+            "en": "An adjective follows the noun it describes in case: jamīlatan is accusative because qiṣṣatan is."
+          },
+          "words": [
+            {
+              "w": "يقرأُ",
+              "c": "raf",
+              "role": {
+                "ar": "فعل مضارع مرفوع وعلامة رفعه الضمة الظاهرة على آخره.",
+                "en": "Present-tense verb, nominative (marfūʿ), marked by the damma on its last letter."
+              }
+            },
+            {
+              "w": "الطفلُ",
+              "c": "raf",
+              "role": {
+                "ar": "فاعل مرفوع وعلامة رفعه الضمة الظاهرة على آخره.",
+                "en": "Doer (fāʿil), nominative, marked by the damma on its last letter."
+              }
+            },
+            {
+              "w": "قصةً",
+              "c": "nasb",
+              "role": {
+                "ar": "مفعول به منصوب وعلامة نصبه الفتحة الظاهرة على آخره.",
+                "en": "Direct object, accusative, marked by the fatha on its last letter."
+              }
+            },
+            {
+              "w": "جميلةً",
+              "c": "nasb",
+              "role": {
+                "ar": "صفة لـ«قصة» منصوبة مثلها وعلامة نصبها الفتحة الظاهرة على آخرها.",
+                "en": "Adjective describing qiṣṣa, accusative like it, marked by the fatha on its last letter."
+              }
+            }
+          ]
+        },
+        {
+          "type": {
+            "ar": "المضاف إليه",
+            "en": "Possessive construction"
+          },
+          "note": {
+            "ar": "المضاف يُعرب حسب موقعه، والمضاف إليه مجرور دائمًا.",
+            "en": "The first noun of the construction takes the case of its position; the second (muḍāf ilayhi) is always genitive."
+          },
+          "words": [
+            {
+              "w": "بابُ",
+              "c": "raf",
+              "role": {
+                "ar": "مبتدأ مرفوع وعلامة رفعه الضمة الظاهرة على آخره، وهو مضاف.",
+                "en": "Subject (mubtadaʾ), nominative, marked by the damma on its last letter; it is the first term of a possessive construction."
+              }
+            },
+            {
+              "w": "البيتِ",
+              "c": "jarr",
+              "role": {
+                "ar": "مضاف إليه مجرور وعلامة جره الكسرة الظاهرة على آخره.",
+                "en": "Muḍāf ilayhi, genitive, marked by the kasra on its last letter."
+              }
+            },
+            {
+              "w": "مفتوحٌ",
+              "c": "raf",
+              "role": {
+                "ar": "خبر مرفوع وعلامة رفعه الضمة الظاهرة على آخره.",
+                "en": "Predicate (khabar), nominative, marked by the damma on its last letter."
+              }
+            }
+          ]
+        },
+        {
+          "type": {
+            "ar": "الجار والمجرور",
+            "en": "Preposition and its noun"
+          },
+          "note": {
+            "ar": "الاسم بعد حرف الجر مجرور، والجار والمجرور «في الحديقة» متعلقان بالفعل «جلس».",
+            "en": "A noun after a preposition is genitive; the phrase fī al-ḥadīqa is attached to the verb jalasa."
+          },
+          "words": [
+            {
+              "w": "جلسَ",
+              "c": "mabni",
+              "role": {
+                "ar": "فعل ماضٍ مبني على الفتح.",
+                "en": "Past-tense verb, fixed (mabnī) on the fatha."
+              }
+            },
+            {
+              "w": "الولدُ",
+              "c": "raf",
+              "role": {
+                "ar": "فاعل مرفوع وعلامة رفعه الضمة الظاهرة على آخره.",
+                "en": "Doer (fāʿil), nominative, marked by the damma on its last letter."
+              }
+            },
+            {
+              "w": "في",
+              "c": "mabni",
+              "role": {
+                "ar": "حرف جر مبني على السكون، لا محل له من الإعراب.",
+                "en": "Preposition, fixed (mabnī) on the sukūn; it has no grammatical position."
+              }
+            },
+            {
+              "w": "الحديقةِ",
+              "c": "jarr",
+              "role": {
+                "ar": "اسم مجرور بـ«في» وعلامة جره الكسرة الظاهرة على آخره.",
+                "en": "Noun governed by fī, genitive, marked by the kasra on its last letter."
+              }
+            }
+          ]
+        },
+        {
+          "type": {
+            "ar": "جمع المذكر السالم",
+            "en": "Sound masculine plural"
+          },
+          "note": {
+            "ar": "جمع المذكر السالم يُرفع بالواو بدل الضمة، والنون في آخره عوض عن التنوين في الاسم المفرد.",
+            "en": "The sound masculine plural is marked nominative by wāw instead of damma; its final nūn replaces the tanwīn of the singular."
+          },
+          "words": [
+            {
+              "w": "المهندسونَ",
+              "c": "raf",
+              "role": {
+                "ar": "مبتدأ مرفوع وعلامة رفعه الواو لأنه جمع مذكر سالم.",
+                "en": "Subject (mubtadaʾ), nominative, marked by the wāw because it is a sound masculine plural."
+              }
+            },
+            {
+              "w": "ماهرونَ",
+              "c": "raf",
+              "role": {
+                "ar": "خبر مرفوع وعلامة رفعه الواو لأنه جمع مذكر سالم.",
+                "en": "Predicate (khabar), nominative, marked by the wāw because it is a sound masculine plural."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "reviewNote": "Arabic grammar wording needs a human reader"
+  },
+  {
+    "id": "hist-wg-computing-timeline",
+    "type": "interactive",
+    "title": "محطات في تاريخ الحوسبة",
+    "summary": "خط زمني تفاعلي من ملاحظات آدا لوفلايس عام 1843 إلى إتاحة الويب للعامة عام 1991.",
+    "category": "history",
+    "tags": [
+      "computing",
+      "inventions",
+      "timeline"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 150,
+    "source": "Encyclopaedia Britannica: ENIAC, Transistor, Integrated circuit, ARPANET, Intel 4004; Computer History Museum: Timeline of Computer History; Dennis M. Ritchie, The Development of the C Language (1993)",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "publishedAt": "2026-12-05",
+    "updatedAt": "2026-12-05",
+    "offlineAvailable": true,
+    "relatedItems": [
+      "hist-eniac-transistor",
+      "hist-quiz-ada-lovelace",
+      "tech-dns"
+    ],
+    "widget": {
+      "kind": "timeline",
+      "events": [
+        {
+          "year": 1843,
+          "label": {
+            "ar": "ملاحظات آدا لوفلايس",
+            "en": "Ada Lovelace's notes"
+          },
+          "note": {
+            "ar": "نشرت آدا لوفلايس ترجمة لمقال عن «المحرك التحليلي» الذي صممه تشارلز بابيج، وأضافت إليه ملاحظات طويلة منها خطوات لحساب أعداد برنولي، وتُعد من أوائل البرامج المكتوبة لآلة.",
+            "en": "Ada Lovelace published a translation of an article on Charles Babbage's Analytical Engine with long notes of her own, including steps to compute Bernoulli numbers, often counted among the first programs written for a machine."
+          }
+        },
+        {
+          "year": 1936,
+          "label": {
+            "ar": "آلة تورنغ",
+            "en": "The Turing machine"
+          },
+          "note": {
+            "ar": "نشر آلان تورنغ ورقته «On Computable Numbers» ووصف فيها آلة نظرية بسيطة صارت تعرف بآلة تورنغ، تحدد ما يمكن حسابه بخطوات آلية.",
+            "en": "Alan Turing published \"On Computable Numbers\", describing a simple theoretical machine, now called the Turing machine, that defines what can be computed by mechanical steps."
+          }
+        },
+        {
+          "year": 1945,
+          "label": {
+            "ar": "اكتمال ENIAC",
+            "en": "ENIAC completed"
+          },
+          "note": {
+            "ar": "اكتمل ENIAC في الولايات المتحدة، وهو من أوائل الحواسيب الإلكترونية متعددة الأغراض، وأُعلن عنه في فبراير 1946. احتوى على نحو 18 ألف صمام مفرغ.",
+            "en": "ENIAC, one of the first general-purpose electronic computers, was completed in the United States and unveiled in February 1946. It held about 18,000 vacuum tubes."
+          }
+        },
+        {
+          "year": 1947,
+          "label": {
+            "ar": "اختراع الترانزستور",
+            "en": "The transistor"
+          },
+          "note": {
+            "ar": "في ديسمبر 1947 عرض جون باردين ووالتر براتين في مختبرات بِل أول ترانزستور، ضمن فريق قاده ويليام شوكلي. صار الترانزستور لبنة كل الإلكترونيات الحديثة.",
+            "en": "In December 1947 John Bardeen and Walter Brattain at Bell Labs demonstrated the first transistor, in a group led by William Shockley. It became the building block of modern electronics."
+          }
+        },
+        {
+          "year": 1958,
+          "label": {
+            "ar": "الدائرة المتكاملة",
+            "en": "The integrated circuit"
+          },
+          "note": {
+            "ar": "عرض جاك كيلبي في شركة Texas Instruments أول دائرة متكاملة في سبتمبر 1958، وطوّر روبرت نويس في شركة Fairchild نسخة من السيليكون عام 1959.",
+            "en": "Jack Kilby at Texas Instruments demonstrated the first integrated circuit in September 1958; Robert Noyce at Fairchild developed a silicon version in 1959."
+          }
+        },
+        {
+          "year": 1969,
+          "label": {
+            "ar": "أول رسالة على ARPANET",
+            "en": "First ARPANET message"
+          },
+          "note": {
+            "ar": "في 29 أكتوبر 1969 أُرسلت أول رسالة بين حاسوبين على شبكة ARPANET، من جامعة UCLA إلى معهد ستانفورد للأبحاث. ومن هذه الشبكة تطور الإنترنت.",
+            "en": "On 29 October 1969 the first message between two computers on ARPANET went from UCLA to the Stanford Research Institute. The internet grew out of this network."
+          }
+        },
+        {
+          "year": 1971,
+          "label": {
+            "ar": "المعالج Intel 4004",
+            "en": "The Intel 4004"
+          },
+          "note": {
+            "ar": "طرحت Intel المعالج 4004، أول معالج دقيق تجاري على رقاقة واحدة، وفيه نحو 2300 ترانزستور.",
+            "en": "Intel released the 4004, the first commercial single-chip microprocessor, with about 2,300 transistors."
+          }
+        },
+        {
+          "year": 1972,
+          "label": {
+            "ar": "لغة C",
+            "en": "The C language"
+          },
+          "note": {
+            "ar": "طوّر دينيس ريتشي لغة C في مختبرات بِل بين عامي 1969 و1973 تقريبًا، وكانت أخصب سنوات تطويرها 1972، ثم أُعيدت كتابة نواة يونكس بها عام 1973.",
+            "en": "Dennis Ritchie developed C at Bell Labs between about 1969 and 1973, with the most creative period in 1972; the Unix kernel was rewritten in C in 1973."
+          },
+          "approx": true
+        },
+        {
+          "year": 1983,
+          "label": {
+            "ar": "ARPANET تنتقل إلى TCP/IP",
+            "en": "ARPANET switches to TCP/IP"
+          },
+          "note": {
+            "ar": "في 1 يناير 1983 انتقلت ARPANET رسميًا إلى بروتوكولات TCP/IP، وكثيرًا ما يُعد هذا التاريخ ميلاد الإنترنت الحديث.",
+            "en": "On 1 January 1983 ARPANET officially switched to the TCP/IP protocols, a date often taken as the birth of the modern internet."
+          }
+        },
+        {
+          "year": 1991,
+          "label": {
+            "ar": "الويب متاح للعامة",
+            "en": "The Web goes public"
+          },
+          "note": {
+            "ar": "اقترح تيم بيرنرز لي الشبكة العنكبوتية العالمية في سيرن عام 1989، وفي أغسطس 1991 أُعلن المشروع للعامة وصار متاحًا خارج سيرن.",
+            "en": "Tim Berners-Lee proposed the World Wide Web at CERN in 1989; in August 1991 the project was announced publicly and became available outside CERN."
+          }
+        }
+      ]
+    },
+    "reviewNote": "Historical dates and claims need a human reader (see \"some accounts\" wording)"
+  },
+  {
+    "id": "hist-wg-house-of-wisdom-timeline",
+    "type": "interactive",
+    "title": "بغداد العباسية وعصر بيت الحكمة",
+    "summary": "خط زمني تفاعلي من قيام الدولة العباسية عام 750م إلى سقوط بغداد عام 1258م، بالتواريخ الميلادية والهجرية الثابتة.",
+    "body": "بيت الحكمة اسم ارتبط ببغداد العباسية وبلغ نشاط الترجمة حوله أوجه في عهد المأمون. ويختلف المؤرخون في طبيعته الدقيقة: هل كان مكتبة للقصر أم مؤسسة علمية منظمة.",
+    "category": "history",
+    "tags": [
+      "golden-age",
+      "baghdad",
+      "timeline"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 150,
+    "source": "Encyclopaedia Britannica: Abbasid caliphate, Baghdad, al-Maʾmūn, Hārūn al-Rashīd; Dimitri Gutas, Greek Thought, Arabic Culture (Routledge, 1998)",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "publishedAt": "2026-12-05",
+    "updatedAt": "2026-12-05",
+    "offlineAvailable": true,
+    "relatedItems": [
+      "hist-house-of-wisdom",
+      "hist-card-algebra",
+      "hist-paper-journey"
+    ],
+    "widget": {
+      "kind": "timeline",
+      "events": [
+        {
+          "year": 750,
+          "label": {
+            "ar": "قيام الدولة العباسية",
+            "en": "The Abbasid caliphate begins"
+          },
+          "note": {
+            "ar": "بويع أبو العباس السفاح بالخلافة في الكوفة أواخر 749م، وهُزم مروان الثاني آخر خلفاء الأمويين في المشرق في معركة الزاب مطلع 750م (132هـ).",
+            "en": "Abu al-Abbas al-Saffah was proclaimed caliph in Kufa in late 749, and Marwan II, the last Umayyad caliph in the east, was defeated at the Battle of the Zab in early 750 (132 AH)."
+          }
+        },
+        {
+          "year": 762,
+          "label": {
+            "ar": "تأسيس بغداد",
+            "en": "Baghdad founded"
+          },
+          "note": {
+            "ar": "بدأ الخليفة أبو جعفر المنصور بناء بغداد عام 762م (145هـ) على نهر دجلة وسماها مدينة السلام، وبُنيت مدينته الأولى على شكل دائري.",
+            "en": "The caliph al-Mansur began building Baghdad on the Tigris in 762 (145 AH) and named it Madinat al-Salam; his original city was round."
+          }
+        },
+        {
+          "year": 786,
+          "label": {
+            "ar": "خلافة هارون الرشيد",
+            "en": "Harun al-Rashid becomes caliph"
+          },
+          "note": {
+            "ar": "تولى هارون الرشيد الخلافة عام 786م (170هـ). وتربط روايات بداية خزانة كتب كبيرة في القصر بعهده، والمؤرخون يختلفون في تفاصيلها.",
+            "en": "Harun al-Rashid became caliph in 786 (170 AH). Some accounts link the start of a large palace library to his reign; historians differ on the details."
+          }
+        },
+        {
+          "year": 809,
+          "label": {
+            "ar": "وفاة الرشيد",
+            "en": "Death of Harun al-Rashid"
+          },
+          "note": {
+            "ar": "توفي هارون الرشيد عام 809م (193هـ)، وتلا ذلك صراع على الخلافة بين ابنيه الأمين والمأمون.",
+            "en": "Harun al-Rashid died in 809 (193 AH), followed by a struggle for the caliphate between his sons al-Amin and al-Maʾmun."
+          }
+        },
+        {
+          "year": 813,
+          "label": {
+            "ar": "المأمون خليفة",
+            "en": "Al-Maʾmun becomes caliph"
+          },
+          "note": {
+            "ar": "انتهى الصراع بتولي المأمون الخلافة عام 813م (198هـ). في عهده بلغت حركة الترجمة في بغداد أوجها، وكتب الخوارزمي كتابه في الجبر بتشجيع منه كما يذكر في مقدمته.",
+            "en": "The struggle ended with al-Maʾmun becoming caliph in 813 (198 AH). Under him the translation movement in Baghdad reached its peak, and al-Khwarizmi wrote his book on algebra with his encouragement, as its preface says."
+          }
+        },
+        {
+          "year": 833,
+          "label": {
+            "ar": "وفاة المأمون",
+            "en": "Death of al-Maʾmun"
+          },
+          "note": {
+            "ar": "توفي المأمون عام 833م (218هـ). واستمرت حركة الترجمة بعده، ومن أعلامها حنين بن إسحاق الذي اشتهر بترجمة كتب جالينوس الطبية.",
+            "en": "Al-Maʾmun died in 833 (218 AH). The translation movement continued after him; among its leading figures was Hunayn ibn Ishaq, known for translating Galen's medical works."
+          }
+        },
+        {
+          "year": 1258,
+          "label": {
+            "ar": "سقوط بغداد",
+            "en": "The fall of Baghdad"
+          },
+          "note": {
+            "ar": "اجتاح المغول بقيادة هولاكو بغداد عام 1258م (656هـ) وقُتل الخليفة المستعصم، فانتهت الخلافة العباسية في بغداد، وتذكر المصادر أن مكتباتها دُمّرت.",
+            "en": "The Mongols under Hulagu took Baghdad in 1258 (656 AH) and killed the caliph al-Mustaʿsim, ending the Abbasid caliphate in Baghdad; the sources report that its libraries were destroyed."
+          }
+        }
+      ]
+    },
+    "reviewNote": "Historical dates and claims need a human reader (see \"some accounts\" wording)"
+  },
+  {
+    "id": "sci-wg-solar-discoveries-timeline",
+    "type": "interactive",
+    "title": "كيف كبرت خريطة المجموعة الشمسية",
+    "summary": "خط زمني تفاعلي لاكتشافات غيّرت صورتنا عن المجموعة الشمسية، من أقمار المشتري عام 1610 إلى تعريف الكوكب عام 2006.",
+    "category": "science",
+    "tags": [
+      "astronomy",
+      "solar-system",
+      "timeline"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 150,
+    "source": "NASA Science: Uranus, Neptune, Pluto, Ceres, Kuiper Belt; IAU Resolution B5 (2006); NobelPrize.org: The Nobel Prize in Physics 2019",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "publishedAt": "2026-12-05",
+    "updatedAt": "2026-12-05",
+    "offlineAvailable": true,
+    "relatedItems": [
+      "sci-solar-system-tour",
+      "sci-solar-jupiter"
+    ],
+    "widget": {
+      "kind": "timeline",
+      "events": [
+        {
+          "year": 1610,
+          "label": {
+            "ar": "أقمار المشتري",
+            "en": "Jupiter's moons"
+          },
+          "note": {
+            "ar": "رصد غاليليو بمقرابه في يناير 1610 أربعة أقمار تدور حول المشتري، فكانت أول أجرام تُرى تدور حول كوكب غير الأرض.",
+            "en": "In January 1610 Galileo saw through his telescope four moons circling Jupiter, the first bodies seen orbiting a planet other than Earth."
+          }
+        },
+        {
+          "year": 1781,
+          "label": {
+            "ar": "اكتشاف أورانوس",
+            "en": "Uranus discovered"
+          },
+          "note": {
+            "ar": "اكتشف ويليام هيرشل كوكب أورانوس في 13 مارس 1781، وهو أول كوكب يُكتشف بالمقراب.",
+            "en": "William Herschel discovered Uranus on 13 March 1781, the first planet found with a telescope."
+          }
+        },
+        {
+          "year": 1801,
+          "label": {
+            "ar": "اكتشاف سيريس",
+            "en": "Ceres discovered"
+          },
+          "note": {
+            "ar": "اكتشف جوزيبي بياتزي الجرم سيريس في 1 يناير 1801، وهو أكبر أجرام حزام الكويكبات، ويُصنف اليوم كوكبًا قزمًا.",
+            "en": "Giuseppe Piazzi discovered Ceres on 1 January 1801. It is the largest body in the asteroid belt and is classed today as a dwarf planet."
+          }
+        },
+        {
+          "year": 1846,
+          "label": {
+            "ar": "اكتشاف نبتون",
+            "en": "Neptune discovered"
+          },
+          "note": {
+            "ar": "رصد يوهان غاله نبتون في 23 سبتمبر 1846 قرب الموضع الذي حسبه أوربان لوفيرييه من اضطراب حركة أورانوس، فكان أول كوكب يُتنبأ بمكانه بالرياضيات قبل رؤيته.",
+            "en": "Johann Galle observed Neptune on 23 September 1846 close to the position Urbain Le Verrier had calculated from irregularities in Uranus's motion: the first planet whose place was predicted by mathematics before it was seen."
+          }
+        },
+        {
+          "year": 1930,
+          "label": {
+            "ar": "اكتشاف بلوتو",
+            "en": "Pluto discovered"
+          },
+          "note": {
+            "ar": "اكتشف كلايد تومبو بلوتو عام 1930 في مرصد لويل بمقارنة صور فوتوغرافية للسماء نفسها في ليالٍ مختلفة.",
+            "en": "Clyde Tombaugh discovered Pluto in 1930 at Lowell Observatory by comparing photographs of the same patch of sky taken on different nights."
+          }
+        },
+        {
+          "year": 1992,
+          "label": {
+            "ar": "حزام كايبر",
+            "en": "The Kuiper Belt"
+          },
+          "note": {
+            "ar": "رصد ديفيد جويت وجين لو الجرم 1992 QB1، أول جرم يُكتشف في حزام كايبر بعد بلوتو وقمره شارون.",
+            "en": "David Jewitt and Jane Luu found 1992 QB1, the first Kuiper Belt object discovered after Pluto and its moon Charon."
+          }
+        },
+        {
+          "year": 1995,
+          "label": {
+            "ar": "كوكب حول نجم شبيه بالشمس",
+            "en": "A planet around a Sun-like star"
+          },
+          "note": {
+            "ar": "أعلن ميشيل مايور وديدييه كيلوز اكتشاف الكوكب 51 Pegasi b، أول كوكب يُكتشف حول نجم شبيه بالشمس، ونالا عنه جائزة نوبل في الفيزياء عام 2019.",
+            "en": "Michel Mayor and Didier Queloz announced 51 Pegasi b, the first planet found around a Sun-like star; they shared the 2019 Nobel Prize in Physics for it."
+          }
+        },
+        {
+          "year": 2006,
+          "label": {
+            "ar": "تعريف الكوكب",
+            "en": "What counts as a planet"
+          },
+          "note": {
+            "ar": "أقر الاتحاد الفلكي الدولي في أغسطس 2006 تعريفًا للكوكب، فصار بلوتو كوكبًا قزمًا وصار عدد كواكب المجموعة الشمسية ثمانية.",
+            "en": "In August 2006 the International Astronomical Union adopted a definition of a planet: Pluto became a dwarf planet and the Solar System was left with eight planets."
+          }
+        }
+      ]
+    },
+    "reviewNote": "Historical dates and claims need a human reader (see \"some accounts\" wording)"
+  }
+]

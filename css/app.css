@@ -348,7 +348,9 @@ form.item.tx-edit{flex-wrap:wrap;background:var(--surface-2);border-radius:10px;
 .wkday.fut{cursor:default;opacity:.6}
 .wkday.fut:hover{background:none}
 @media (max-width:760px){.mob-only{display:block}}
-@media (max-width:1000px) and (min-width:761px){nav.tabs a{padding:6px 7px;font-size:14px}}
+@media (max-width:1000px) and (min-width:761px){nav.tabs a{padding:6px 7px;font-size:14px}
+  /* 3.1: the tabs may shrink and scroll instead of pushing the language button off the page (was +18 px at 768) */
+  header.top .wrap{gap:10px} nav.tabs{min-width:0;overflow-x:auto;scrollbar-width:none} nav.tabs::-webkit-scrollbar{display:none}}
 @media (max-width:760px){
   /* phones: the tabs sit in the sticky header, as a second row under the name */
   header.top .wrap{flex-wrap:wrap;row-gap:6px;padding-block:8px 6px}

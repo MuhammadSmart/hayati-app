@@ -1,0 +1,905 @@
+{
+  "id": "science",
+  "version": "2026-12-05.1",
+  "schemaVersion": 2,
+  "title": {
+    "ar": "علوم",
+    "en": "Science"
+  },
+  "items": [
+    {
+      "id": "sci-solar-system-tour",
+      "type": "article",
+      "title": "جولة سريعة في المجموعة الشمسية",
+      "summary": "ثمانية كواكب وشمس تحمل معظم الكتلة: خريطة مبسطة لجيراننا في الفضاء وكيف نرتبهم.",
+      "body": "تخيل أنك تقف على الشمس وتنظر إلى الخارج. حولك عائلة كبيرة تشكلت قبل نحو 4.6 مليار سنة من سحابة هائلة من الغاز والغبار. انهار معظم تلك السحابة نحو مركزها فصار الشمس، ولهذا تحمل الشمس وحدها نحو 99.8% من كتلة المجموعة الشمسية كلها، وما تبقى من كواكب وأقمار وكويكبات ومذنبات لا يتجاوز جزءًا صغيرًا جدًا.\n\nأقرب الكواكب إلى الشمس أربعة كواكب صخرية صغيرة: عطارد ثم الزهرة ثم الأرض ثم المريخ. لها أسطح صلبة، وتتكون أساسًا من الصخور والمعادن. تبعد الأرض عن الشمس نحو 150 مليون كيلومتر، وهي مسافة يقطعها ضوء الشمس في نحو 8 دقائق و20 ثانية، ويستخدمها الفلكيون وحدة قياس يسمونها «الوحدة الفلكية».\n\nبعد المريخ يأتي حزام الكويكبات، وهو منطقة تدور فيها أعداد هائلة من القطع الصخرية بأحجام مختلفة، أكبرها الكوكب القزم سيريس. ورغم ما تصوره الأفلام، فالمسافات بين الكويكبات واسعة جدًا، وقد عبرت مركبات فضائية كثيرة هذا الحزام بأمان.\n\nثم نصل إلى العمالقة. المشتري وزحل عملاقان غازيان يتكونان في معظمهما من الهيدروجين والهيليوم، وليس لهما سطح صلب نقف عليه. وأبعد منهما أورانوس ونبتون، ويسميهما العلماء «العملاقين الجليديين» لأن داخلهما غني بالماء والأمونيا والميثان في حالات كثيفة. وتملك الكواكب العملاقة الأربعة حلقات، أشهرها وأوضحها حلقات زحل.\n\nوبعد نبتون يمتد حزام كايبر، وهو منطقة باردة مليئة بالأجسام الجليدية، ومنها بلوتو. كان بلوتو يعد الكوكب التاسع حتى عام 2006، حين وضع الاتحاد الفلكي الدولي تعريفًا دقيقًا للكوكب، فصار بلوتو «كوكبًا قزمًا» لأنه لم يُخلِ جوار مداره من الأجسام الأخرى.\n\nولتتذكر ترتيب الكواكب الثمانية من الأقرب إلى الأبعد: عطارد، الزهرة، الأرض، المريخ، المشتري، زحل، أورانوس، نبتون. في الدروس التالية سنزور بعضها عن قرب ونختبر ما تعلمناه.",
+      "category": "science",
+      "tags": [
+        "astronomy",
+        "solar-system",
+        "planets"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 110,
+      "source": "NASA Solar System Exploration: Our Solar System; IAU Resolution B5 (2006): Definition of a planet",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "sci-solar-nearest-planet",
+        "sci-solar-jupiter",
+        "sci-moon-phases"
+      ],
+      "offlineAvailable": true,
+      "path": {
+        "id": "solar-system",
+        "order": 1
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "id": "sci-solar-nearest-planet",
+      "type": "quiz",
+      "title": "أي الكواكب أقرب إلى الشمس؟",
+      "summary": "سؤال سريع عن ترتيب الكواكب يثبت ما قرأته في جولة المجموعة الشمسية.",
+      "category": "science",
+      "tags": [
+        "astronomy",
+        "solar-system",
+        "planets"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 35,
+      "source": "NASA Solar System Exploration: Mercury",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "sci-solar-system-tour",
+        "sci-solar-hottest-planet-tf"
+      ],
+      "offlineAvailable": true,
+      "quiz": {
+        "q": "أي كواكب المجموعة الشمسية هو الأقرب إلى الشمس؟",
+        "options": [
+          "الزهرة",
+          "عطارد",
+          "المريخ",
+          "الأرض"
+        ],
+        "answer": 1,
+        "explain": "عطارد أقرب الكواكب إلى الشمس، إذ يبعد عنها في المتوسط نحو 58 مليون كيلومتر، ويكمل دورته حولها في 88 يومًا أرضيًا فقط، وهي أقصر سنة بين الكواكب."
+      },
+      "path": {
+        "id": "solar-system",
+        "order": 2
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "id": "sci-solar-jupiter",
+      "type": "fact",
+      "title": "المشتري: عملاق المجموعة الشمسية",
+      "summary": "كوكب أعرض من الأرض بنحو 11 مرة، يومه أقل من 10 ساعات، وفيه عاصفة أعرض من كوكبنا.",
+      "body": "المشتري أكبر كواكب المجموعة الشمسية بفارق كبير: قطره نحو 140 ألف كيلومتر، أي قرابة 11 ضعف قطر الأرض، وكتلته أكبر من ضعفي كتل الكواكب الأخرى مجتمعة. ورغم حجمه الهائل، فهو أسرع الكواكب دورانًا حول نفسه، إذ يكمل يومه في أقل من 10 ساعات.\n\nفي غيومه تدور «البقعة الحمراء العظيمة»، وهي عاصفة يرصدها الفلكيون منذ أكثر من 150 عامًا، وعرضها أكبر من عرض الأرض، وإن كانت تتقلص ببطء في العقود الأخيرة.\n\nوللمشتري عشرات الأقمار، أكبرها غانيميد، وهو أكبر قمر في المجموعة الشمسية كلها، بل إنه أكبر من كوكب عطارد. ويرجح العلماء أن تحت قشرة قمره أوروبا الجليدية محيطًا من الماء المالح، ولذلك أُرسلت إليه مهمة «يوروبا كليبر» التابعة لناسا.",
+      "category": "science",
+      "tags": [
+        "astronomy",
+        "solar-system",
+        "jupiter"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 50,
+      "source": "NASA Solar System Exploration: Jupiter; NASA: Europa Clipper mission",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "sci-solar-system-tour",
+        "sci-solar-mars-red"
+      ],
+      "offlineAvailable": true,
+      "path": {
+        "id": "solar-system",
+        "order": 3
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "id": "sci-solar-hottest-planet-tf",
+      "type": "truefalse",
+      "title": "هل عطارد أسخن الكواكب؟",
+      "summary": "يبدو منطقيًا أن الأقرب إلى الشمس هو الأسخن، لكن للغلاف الجوي رأيًا آخر.",
+      "category": "science",
+      "tags": [
+        "astronomy",
+        "solar-system",
+        "venus"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "NASA Solar System Exploration: Venus; NASA Solar System Exploration: Mercury",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "sci-solar-nearest-planet",
+        "sci-solar-system-tour"
+      ],
+      "offlineAvailable": true,
+      "tf": {
+        "statement": "عطارد هو أسخن كواكب المجموعة الشمسية لأنه الأقرب إلى الشمس.",
+        "answer": false,
+        "explain": "أسخن الكواكب هو الزهرة لا عطارد. يحيط بالزهرة غلاف جوي كثيف جدًا معظمه ثاني أكسيد الكربون، يحبس الحرارة فتتجاوز حرارة سطحه 460 درجة مئوية ليلًا ونهارًا، وهي حرارة تكفي لصهر الرصاص. أما عطارد فلا يكاد يملك غلافًا جويًا، فيسخن نهارًا إلى نحو 430 درجة مئوية ثم يبرد ليلًا إلى نحو 180 درجة تحت الصفر."
+      },
+      "path": {
+        "id": "solar-system",
+        "order": 4
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "id": "sci-solar-mars-red",
+      "type": "fact",
+      "title": "لماذا يبدو المريخ أحمر؟",
+      "summary": "أكاسيد الحديد في غبار المريخ تمنحه لونه، وعليه أعلى بركان معروف في المجموعة الشمسية.",
+      "body": "يلقب المريخ بالكوكب الأحمر، وسر لونه بسيط: صخوره وغباره غنية بأكاسيد الحديد، وهي من عائلة المركبات التي نعرفها على الأرض باسم الصدأ. وترفع الرياح هذا الغبار الناعم إلى الجو، فتبدو سماء المريخ أحيانًا مائلة إلى البرتقالي.\n\nالمريخ أصغر من الأرض، فقطره نحو نصف قطرها، وجاذبيته نحو 38% فقط من جاذبية الأرض، فلو قفزت هناك لارتفعت قرابة ضعفين ونصف ما ترتفعه هنا. أما يومه فقريب جدًا من يومنا: نحو 24 ساعة و37 دقيقة.\n\nوعلى المريخ يقع جبل أوليمبوس، أعلى بركان معروف في المجموعة الشمسية، إذ يرتفع أكثر من 20 كيلومترًا، أي أكثر من ضعفي ارتفاع جبل إيفرست. وللمريخ قمران صغيران غير منتظمي الشكل هما فوبوس وديموس.",
+      "category": "science",
+      "tags": [
+        "astronomy",
+        "solar-system",
+        "mars"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 50,
+      "source": "NASA Solar System Exploration: Mars",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "sci-solar-jupiter",
+        "sci-solar-sunlight-time"
+      ],
+      "offlineAvailable": true,
+      "path": {
+        "id": "solar-system",
+        "order": 5
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "id": "sci-solar-sunlight-time",
+      "type": "quiz",
+      "title": "كم يستغرق ضوء الشمس ليصلنا؟",
+      "summary": "سؤال ختامي لمسار المجموعة الشمسية عن المسافة بين الأرض والشمس وسرعة الضوء.",
+      "category": "science",
+      "tags": [
+        "astronomy",
+        "solar-system",
+        "light"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 50,
+      "source": "NASA Solar System Exploration: Sun",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "sci-card-light-speed",
+        "sci-solar-system-tour"
+      ],
+      "offlineAvailable": true,
+      "quiz": {
+        "q": "يقطع الضوء نحو 300 ألف كيلومتر في الثانية، والشمس تبعد عنا نحو 150 مليون كيلومتر. كم يستغرق ضوء الشمس تقريبًا ليصل إلى الأرض؟",
+        "options": [
+          "نحو 8 ثوانٍ",
+          "نحو 8 دقائق",
+          "نحو 8 ساعات",
+          "نحو 8 أيام"
+        ],
+        "answer": 1,
+        "explain": "150 مليون كيلومتر ÷ 300 ألف كيلومتر في الثانية = 500 ثانية، أي نحو 8 دقائق و20 ثانية. معنى ذلك أننا نرى الشمس كما كانت قبل ثماني دقائق تقريبًا، لا كما هي في هذه اللحظة."
+      },
+      "path": {
+        "id": "solar-system",
+        "order": 6
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "id": "sci-sky-blue",
+      "type": "fact",
+      "title": "لماذا السماء زرقاء والغروب أحمر؟",
+      "summary": "ضوء الشمس الأبيض يتبعثر في الهواء، والأزرق يتبعثر أكثر بكثير من الأحمر.",
+      "body": "ضوء الشمس يبدو أبيض، لكنه في الحقيقة خليط من كل ألوان الطيف. وحين يدخل الغلاف الجوي يصطدم بجزيئات الهواء الصغيرة جدًا، فتبعثر هذه الجزيئات الموجات القصيرة كالأزرق أكثر بكثير من الطويلة كالأحمر. تسمى هذه الظاهرة «تشتت رايلي»، وبسببها يصل إلى أعيننا ضوء أزرق من كل اتجاه في السماء.\n\nلكن البنفسجي أقصر موجة من الأزرق، فلماذا لا تبدو السماء بنفسجية؟ لأن ضوء الشمس يحمل من البنفسجي أقل، ويمتص جزء منه في طبقات الجو العليا، ولأن أعيننا أكثر حساسية للأزرق.\n\nوعند الغروب يقطع الضوء مسافة أطول بكثير داخل الغلاف الجوي قبل أن يصلنا، فيتبعثر معظم الأزرق في الطريق، ولا يبقى إلا البرتقالي والأحمر.",
+      "category": "science",
+      "tags": [
+        "physics",
+        "light",
+        "atmosphere"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 45,
+      "source": "NASA Space Place: Why Is the Sky Blue?",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "sci-card-light-speed",
+        "geo-why-seasons"
+      ],
+      "offlineAvailable": true,
+      "publicationStatus": "published"
+    },
+    {
+      "id": "sci-microwave-oven",
+      "type": "fact",
+      "title": "كيف يسخن الميكروويف الطعام؟",
+      "summary": "موجات بتردد نحو 2.45 جيجاهرتز تجعل جزيئات الماء تدور وتتصادم فتتحول حركتها إلى حرارة.",
+      "body": "داخل فرن الميكروويف جهاز اسمه «المغنيترون» يطلق موجات كهرومغناطيسية بتردد يبلغ عادة نحو 2.45 جيجاهرتز. جزيء الماء قطبي: أحد طرفيه موجب قليلًا والآخر سالب قليلًا، فيحاول أن يدور ليتبع المجال الكهربائي الذي ينقلب اتجاهه مليارات المرات في الثانية. هذا الدوران والتصادم بين الجزيئات يتحول إلى حرارة.\n\nوخلافًا للشائع، لا يطبخ الميكروويف الطعام «من الداخل إلى الخارج»؛ فالموجات تخترق الطعام بضعة سنتيمترات فقط، ثم تنتقل الحرارة إلى العمق بالتوصيل. ولهذا يُنصح بتقليب الطعام وتركه دقيقة قبل الأكل حتى تتوزع الحرارة.\n\nولا يجعل الميكروويف الطعام مشعًا؛ فالموجات تتوقف لحظة إطفاء الجهاز، وجدران الفرن المعدنية وشبكة الباب تحبسها في الداخل. أما المعادن داخل الفرن فقد تعكس الموجات وتسبب شرارات، فلا تضع فيه أواني معدنية إلا إذا نص دليل الجهاز على ذلك.",
+      "category": "science",
+      "tags": [
+        "physics",
+        "technology",
+        "home"
+      ],
+      "language": "ar",
+      "difficulty": 2,
+      "estimatedDuration": 55,
+      "source": "U.S. FDA: Microwave Oven Radiation",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "sci-fridge-cooling",
+        "sci-gps-relativity"
+      ],
+      "offlineAvailable": true,
+      "publicationStatus": "published"
+    },
+    {
+      "id": "sci-fridge-cooling",
+      "type": "fact",
+      "title": "الثلاجة لا تصنع البرودة بل تنقل الحرارة",
+      "summary": "سائل التبريد يتبخر في الداخل فيمتص الحرارة، ثم يطلقها من الخلف بعد ضغطه.",
+      "body": "لا تملك الثلاجة «مصدر برودة»، بل هي مضخة تنقل الحرارة من داخلها إلى المطبخ. سرها مادة تسمى «سائل التبريد» تدور في أنابيب مغلقة. وحين يتبخر سائل يمتص حرارة من محيطه، وهو ما تشعر به حين يتبخر الماء عن جلدك بعد الاستحمام.\n\nفي الداخل يمر سائل التبريد في أنابيب المبخر وهو منخفض الضغط، فيتبخر ويسحب الحرارة من الطعام والهواء. ثم يضغط الضاغط هذا الغاز فترتفع حرارته، فيمر في أنابيب المكثف خلف الثلاجة أو أسفلها ويطلق حرارته إلى الغرفة ويعود سائلًا. بعد ذلك يمر عبر صمام أو أنبوب ضيق ينخفض فيه ضغطه، فتبدأ الدورة من جديد.\n\nلهذا تشعر بدفء خلف الثلاجة، ولهذا يُنصح بترك مسافة حولها للتهوية. وللسبب نفسه لا يبرد المطبخ إذا تركت باب الثلاجة مفتوحًا، بل يسخن قليلًا، لأن المحرك يعمل أكثر ويضيف حرارته هو إلى الحرارة المنقولة.",
+      "category": "science",
+      "tags": [
+        "physics",
+        "technology",
+        "thermodynamics"
+      ],
+      "language": "ar",
+      "difficulty": 3,
+      "estimatedDuration": 60,
+      "source": "Encyclopaedia Britannica: Refrigeration",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "sci-microwave-oven",
+        "sci-ice-floats"
+      ],
+      "offlineAvailable": true,
+      "publicationStatus": "published"
+    },
+    {
+      "id": "sci-gps-relativity",
+      "type": "fact",
+      "title": "نظام GPS يحتاج إلى نظرية أينشتاين",
+      "summary": "ساعات أقمار GPS تتقدم نحو 38 ميكروثانية يوميًا، ولولا تصحيحها لانحرف موقعك كيلومترات.",
+      "body": "يحدد هاتفك موقعه بقياس الوقت الذي تستغرقه إشارات الأقمار الصناعية لتصل إليه. الإشارة تسير بسرعة الضوء، فخطأ قدره جزء من مليون من الثانية يعني خطأ في المسافة قدره نحو 300 متر. ويحتاج المستقبل إلى إشارات أربعة أقمار على الأقل: ثلاثة لتحديد الموقع، والرابع لتصحيح ساعة الجهاز نفسه.\n\nتدور أقمار GPS على ارتفاع نحو 20 ألف كيلومتر، وهنا تتدخل النسبية. وفق النسبية العامة تمضي الساعة أسرع حيث الجاذبية أضعف، فتتقدم ساعات الأقمار نحو 45 ميكروثانية يوميًا. ووفق النسبية الخاصة تمضي الساعة المتحركة بسرعة كبيرة أبطأ، فتتأخر نحو 7 ميكروثانية. المحصلة: تقدم بنحو 38 ميكروثانية كل يوم.\n\nيبدو الرقم صغيرًا، لكنه لو ترك دون تصحيح لتراكم في حساب المواقع خطأ يزيد على 10 كيلومترات في اليوم الواحد. ولذلك تضبط ساعات الأقمار لتعمل بتردد أبطأ قليلًا، فتتفق مع الساعات على الأرض. إنه مثال يومي على أن نظرية بدت مجردة صارت جزءًا من الخريطة التي في جيبك.",
+      "category": "science",
+      "tags": [
+        "physics",
+        "relativity",
+        "technology"
+      ],
+      "language": "ar",
+      "difficulty": 3,
+      "estimatedDuration": 65,
+      "source": "GPS.gov: GPS Accuracy; Neil Ashby, Relativity and the Global Positioning System, Physics Today (May 2002)",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "sci-card-light-speed",
+        "sci-microwave-oven"
+      ],
+      "offlineAvailable": true,
+      "publicationStatus": "published"
+    },
+    {
+      "id": "sci-ice-floats",
+      "type": "fact",
+      "title": "لماذا يطفو الجليد فوق الماء؟",
+      "summary": "الماء يتمدد حين يتجمد، وهذه الخاصية النادرة تحمي الحياة في البحيرات شتاءً.",
+      "body": "معظم المواد تصبح أكثر كثافة حين تتجمد، لكن الماء شاذ عن القاعدة. حين يتجمد ترتب جزيئاته نفسها في شبكة سداسية تربطها روابط هيدروجينية وتترك بينها فراغات، فيزداد حجمه بنحو 9% وتقل كثافته. لذلك يطفو مكعب الثلج في كوبك، ويطفو جبل الجليد في المحيط وأغلبه مختفٍ تحت السطح.\n\nيبلغ الماء أعلى كثافة له عند نحو 4 درجات مئوية. وحين تبرد بحيرة في الشتاء ينزل الماء الأكثف إلى القاع، ويبقى الأبرد منه على السطح حتى يتجمد، فتتكون طبقة جليد تعزل ما تحتها، ويظل الماء في العمق سائلًا تعيش فيه الأسماك.\n\nوهذا التمدد نفسه يفسر تشقق زجاجة ماء مغلقة نسيتها في الفريزر، وتفتت الصخور حين يتجمد الماء في شقوقها مرة بعد مرة.",
+      "category": "science",
+      "tags": [
+        "chemistry",
+        "water",
+        "physics"
+      ],
+      "language": "ar",
+      "difficulty": 2,
+      "estimatedDuration": 50,
+      "source": "USGS Water Science School: Water Density",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "sci-boiling-altitude",
+        "geo-tf-ocean-water"
+      ],
+      "offlineAvailable": true,
+      "publicationStatus": "published"
+    },
+    {
+      "id": "sci-dna-length",
+      "type": "fact",
+      "title": "مترا الحمض النووي في كل خلية",
+      "summary": "لو فرد الحمض النووي في خلية بشرية واحدة لبلغ طوله نحو مترين، ومع ذلك يتسع لنواة مجهرية.",
+      "body": "في نواة كل خلية من خلايا جسمك تقريبًا نسختان من الجينوم البشري، واحدة من كل والد. تحتوي كل نسخة على نحو 3 مليارات زوج من القواعد، وهي الحروف الكيميائية الأربعة التي يرمز لها بـ A وT وC وG.\n\nلو فردنا الحمض النووي (DNA) في خلية واحدة خيطًا مستقيمًا لبلغ طوله نحو مترين، بينما لا يتجاوز قطر النواة بضعة ميكرومترات. السر في التغليف: يلتف الخيط حول بروتينات تسمى الهستونات مثل خيط حول بكرات، ثم تلتف البكرات وتنطوي طبقة فوق طبقة حتى تتكون الكروموسومات، ويبلغ هذا التغليف أقصى كثافته حين تنقسم الخلية.\n\nولا يمثل الجزء الذي يشفر البروتينات مباشرة إلا نحو 1 إلى 2% من الجينوم، أما الباقي فيضم مناطق تنظم عمل الجينات وأجزاء ما زال العلماء يدرسون وظائفها.",
+      "category": "science",
+      "tags": [
+        "biology",
+        "genetics",
+        "cells"
+      ],
+      "language": "ar",
+      "difficulty": 3,
+      "estimatedDuration": 55,
+      "source": "NHGRI: Deoxyribonucleic Acid (DNA) Fact Sheet",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "sci-card-mitochondria",
+        "sci-bones-count"
+      ],
+      "offlineAvailable": true,
+      "publicationStatus": "published"
+    },
+    {
+      "id": "sci-bones-count",
+      "type": "fact",
+      "title": "يولد الطفل بعظام أكثر من البالغ",
+      "summary": "يولد الإنسان بنحو 270 عظمة أو أكثر، تلتحم مع النمو حتى تستقر عند 206 لدى البالغ.",
+      "body": "هيكل الإنسان البالغ يتكون عادة من 206 عظمة. لكن المولود يبدأ حياته بعدد أكبر يقدر بنحو 270 إلى 300 عظمة وجزء غضروفي يتعظم لاحقًا، لأن كثيرًا منها يكون في صورة أجزاء منفصلة تلتحم تدريجيًا مع النمو. جمجمة الرضيع مثلًا تتكون من صفائح بينها مناطق لينة تسمى اليوافيخ، تسمح للرأس بالمرور عند الولادة ثم تنغلق خلال العامين الأولين تقريبًا.\n\nأطول عظمة في الجسم هي عظمة الفخذ، وهي من أقواها أيضًا، وأصغرها عظمة الركاب في الأذن الوسطى، وطولها نحو 3 ملليمترات فقط، وهي تنقل اهتزازات الصوت إلى الأذن الداخلية.\n\nوالعظام ليست حجارة جامدة، بل نسيج حي يهدم نفسه ويبنيها باستمرار، ويخزن الكالسيوم، وفي نخاع بعضها تصنع خلايا الدم.",
+      "category": "science",
+      "tags": [
+        "biology",
+        "human-body",
+        "bones"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 50,
+      "source": "Encyclopaedia Britannica: human skeleton",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "sci-red-blood-cells",
+        "sci-heart-pump"
+      ],
+      "offlineAvailable": true,
+      "publicationStatus": "published"
+    },
+    {
+      "id": "sci-thunder-distance",
+      "type": "fact",
+      "title": "احسب بعد العاصفة بساعتك",
+      "summary": "الضوء يصلك فورًا تقريبًا والصوت يحتاج نحو 3 ثوانٍ لكل كيلومتر، ففارق الزمن يكشف المسافة.",
+      "body": "البرق والرعد يحدثان في اللحظة نفسها، لكنهما يصلان إليك في وقتين مختلفين. الضوء يقطع المسافة في جزء ضئيل من الثانية، أما الصوت فيسير في الهواء بسرعة نحو 343 مترًا في الثانية عند 20 درجة مئوية، أي نحو كيلومتر كل 3 ثوانٍ.\n\nفإذا رأيت البرق ثم عددت 9 ثوانٍ حتى سمعت الرعد، فالبرقة على بعد نحو 3 كيلومترات. والرعد نفسه صوت تمدد الهواء المفاجئ: فقناة البرق تسخن الهواء إلى نحو 27 ألف درجة مئوية في جزء من الثانية، أي قرابة خمسة أضعاف حرارة سطح الشمس، فيتمدد الهواء تمددًا انفجاريًا.\n\nتنبيه مهم: إذا سمعت الرعد فأنت قريب بما يكفي لأن يصيبك البرق. توصي هيئات الأرصاد بالدخول إلى مبنى مغلق أو سيارة ذات سقف معدني، والانتظار نحو 30 دقيقة بعد آخر رعد.",
+      "category": "science",
+      "tags": [
+        "physics",
+        "sound",
+        "weather"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 55,
+      "source": "NOAA National Weather Service: Understanding Lightning: Thunder",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "sci-tf-lightning-twice",
+        "sci-sound-space"
+      ],
+      "offlineAvailable": true,
+      "publicationStatus": "published"
+    },
+    {
+      "id": "sci-scientific-method",
+      "type": "fact",
+      "title": "المنهج العلمي في خمس خطوات",
+      "summary": "كيف يتحول سؤال فضولي إلى معرفة موثوقة: ملاحظة، فرضية قابلة للاختبار، تجربة، تحليل، تكرار.",
+      "body": "المنهج العلمي ليس وصفة جامدة، لكنه طريقة لتقليل خداع النفس. خطواته المعتادة:\n- ملاحظة شيء يثير السؤال: لماذا تذبل هذه النبتة أسرع من جارتها؟\n- فرضية قابلة للاختبار: «النبتة تحتاج إلى ضوء أكثر». والفرضية الجيدة يمكن أن يثبت خطؤها.\n- تجربة مضبوطة: نغير عاملًا واحدًا (الضوء) ونثبت الباقي (الماء والتربة)، ونترك مجموعة ضابطة للمقارنة.\n- تحليل النتائج بالأرقام لا بالانطباع.\n- تكرار التجربة ونشر طريقتها كي يعيدها غيرنا، فالنتيجة التي لا يمكن تكرارها لا يبنى عليها.\n\nوحين تصمد فكرة أمام اختبارات كثيرة من باحثين مختلفين تصبح جزءًا من نظرية علمية. والنظرية في العلم ليست «تخمينًا»، بل تفسير واسع تدعمه أدلة كثيرة، ويبقى مفتوحًا للتعديل إذا ظهرت أدلة جديدة.",
+      "category": "science",
+      "tags": [
+        "science",
+        "method",
+        "thinking"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 50,
+      "source": "Encyclopaedia Britannica: scientific method",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "hist-ibn-al-haytham",
+        "sci-tf-brain-10"
+      ],
+      "offlineAvailable": true,
+      "publicationStatus": "published"
+    },
+    {
+      "id": "sci-heart-pump",
+      "type": "article",
+      "title": "القلب: مضخة لا تتوقف",
+      "summary": "كيف يدفع قلبك نحو خمسة لترات من الدم كل دقيقة عبر دورتين، ومن يضبط إيقاعه.",
+      "body": "بحجم قبضة اليد تقريبًا، يعمل قلبك منذ ما قبل ولادتك دون استراحة. في أثناء الراحة ينبض قلب البالغ عادة بين 60 و100 نبضة في الدقيقة، أي نحو 100 ألف نبضة في اليوم، ويدفع في كل دقيقة قرابة خمسة لترات من الدم، وهي تقريبًا كل كمية الدم في جسمك.\n\nالقلب مضخة مزدوجة من أربع حجرات: أذينان في الأعلى يستقبلان الدم، وبطينان في الأسفل يدفعانه. الجانب الأيمن يستقبل الدم العائد من الجسم بعد أن فقد معظم أكسجينه، ويرسله إلى الرئتين. هناك يتخلص الدم من ثاني أكسيد الكربون ويحمل الأكسجين، ثم يعود إلى الجانب الأيسر الذي يضخه بقوة إلى بقية الجسم عبر الشريان الأورطي. ولهذا تكون جدران البطين الأيسر أسمك من جدران الأيمن: فمهمته أصعب.\n\nوبين الحجرات صمامات تعمل كأبواب في اتجاه واحد، تمنع الدم من الرجوع إلى الخلف. وصوت «لب-دب» الذي يسمعه الطبيب بالسماعة هو في الأساس صوت انغلاق هذه الصمامات: الأول عند انغلاق الصمامين بين الأذينين والبطينين، والثاني عند انغلاق صمامي الشريانين الكبيرين الخارجين من القلب.\n\nمن يعطي الأمر بالنبض؟ في جدار الأذين الأيمن مجموعة صغيرة من الخلايا تسمى العقدة الجيبية الأذينية، وهي منظم الإيقاع الطبيعي. تطلق إشارة كهربائية تنتشر في الأذينين فينقبضان، ثم تمر عبر العقدة الأذينية البطينية التي تؤخرها جزءًا صغيرًا من الثانية حتى يمتلئ البطينان، ثم تنتشر فيهما فينقبضان. وهذه الإشارات هي ما يسجله تخطيط القلب الكهربائي.\n\nويتكيف القلب مع حاجتك: يسرع في أثناء الجري أو الخوف ليوصل أكسجينًا أكثر إلى العضلات، ويبطئ في أثناء النوم. والنشاط البدني المنتظم يقوي عضلة القلب كما يقوي أي عضلة أخرى. أما الخفقان غير المعتاد أو ألم الصدر أو ضيق النفس فهي علامات تستدعي مراجعة الطبيب دون تأخير.",
+      "category": "science",
+      "tags": [
+        "biology",
+        "human-body",
+        "heart"
+      ],
+      "language": "ar",
+      "difficulty": 2,
+      "estimatedDuration": 110,
+      "source": "NIH NHLBI: How the Heart Works; American Heart Association: All About Heart Rate (Pulse)",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "sci-red-blood-cells",
+        "health-activity-150"
+      ],
+      "offlineAvailable": true,
+      "publicationStatus": "published"
+    },
+    {
+      "id": "sci-moon-phases",
+      "type": "article",
+      "title": "لماذا يتغير شكل القمر؟",
+      "summary": "القمر لا يضيء بنفسه ونصفه مضاء دائمًا؛ الذي يتغير هو مقدار ما نراه من هذا النصف.",
+      "body": "القمر لا يصدر ضوءًا خاصًا به؛ إنه صخرة رمادية تعكس ضوء الشمس. وفي كل لحظة يكون نصفه المواجه للشمس مضاءً ونصفه الآخر مظلمًا، تمامًا مثل الأرض التي يكون نصفها في نهار والآخر في ليل.\n\nلكن القمر يدور حول الأرض، فتتغير الزاوية التي ننظر منها إلى نصفه المضاء. حين يقع القمر بين الأرض والشمس تقريبًا يكون نصفه المضاء متجهًا بعيدًا عنا، فلا نرى منه شيئًا تقريبًا، وهذا هو المحاق. وبعد أيام نرى حافة رفيعة من الجانب المضاء هي الهلال، ثم يكبر الجزء المرئي حتى نرى نصف القرص في التربيع الأول، ثم القرص كله في البدر حين تكون الأرض بين الشمس والقمر تقريبًا. بعد ذلك يتناقص الجزء المضاء بالترتيب المعاكس.\n\nتستغرق الدورة الكاملة من محاق إلى محاق نحو 29.5 يومًا. أما دورة القمر حول الأرض نسبة إلى النجوم البعيدة فأقصر، نحو 27.3 يومًا. والفرق سببه أن الأرض نفسها تتحرك حول الشمس في أثناء ذلك، فيحتاج القمر إلى يومين إضافيين تقريبًا ليعود إلى الوضع نفسه بالنسبة إلى الشمس.\n\nوهناك ظاهرة أخرى لافتة: نرى دائمًا الوجه نفسه من القمر. السبب أن القمر يدور حول نفسه في المدة نفسها التي يدور فيها حول الأرض، وهي حالة تسمى «التقييد المدي» نتجت عن جاذبية الأرض عبر زمن طويل. لكن الوجه البعيد ليس «مظلمًا» كما توحي التسمية الشائعة، فهو يتلقى ضوء الشمس كالوجه القريب، وكل ما في الأمر أننا لا نراه من الأرض. وقد صور لأول مرة عام 1959 بالمسبار السوفيتي لونا 3.\n\nولماذا لا يحدث كسوف للشمس وخسوف للقمر كل شهر؟ لأن مدار القمر مائل بنحو 5 درجات عن مستوى مدار الأرض، فيمر القمر غالبًا فوق ظل الأرض أو تحته. ولا تحدث الظاهرتان إلا حين تصطف الأجرام الثلاثة على خط واحد تقريبًا.",
+      "category": "science",
+      "tags": [
+        "astronomy",
+        "moon",
+        "solar-system"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 115,
+      "source": "NASA Science: Moon Phases; NASA Science: Earth's Moon",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "sci-solar-system-tour",
+        "geo-why-seasons"
+      ],
+      "offlineAvailable": true,
+      "publicationStatus": "published"
+    },
+    {
+      "id": "sci-boiling-altitude",
+      "type": "quiz",
+      "title": "درجة غليان الماء على قمة الجبل",
+      "summary": "سؤال عن الضغط الجوي ودرجة الغليان، ولماذا يطول طهي الطعام في المرتفعات.",
+      "category": "science",
+      "tags": [
+        "physics",
+        "chemistry",
+        "pressure"
+      ],
+      "language": "ar",
+      "difficulty": 2,
+      "estimatedDuration": 55,
+      "source": "Encyclopaedia Britannica: boiling point",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "sci-ice-floats",
+        "geo-plates-everest"
+      ],
+      "offlineAvailable": true,
+      "quiz": {
+        "q": "يغلي الماء عند مستوى سطح البحر عند 100 درجة مئوية تقريبًا. ماذا يحدث لدرجة غليانه على قمة جبل مرتفع؟",
+        "options": [
+          "ترتفع لأن الهواء أبرد",
+          "تبقى 100 درجة دائمًا",
+          "تنخفض لأن ضغط الهواء أقل",
+          "تنخفض لأن الأكسجين أكثر"
+        ],
+        "answer": 2,
+        "explain": "يغلي السائل حين يتساوى ضغط بخاره مع ضغط الهواء فوقه. وفي المرتفعات يقل الضغط الجوي، فيصل الماء إلى الغليان عند حرارة أقل. على قمة إيفرست يغلي الماء عند نحو 70 درجة مئوية فقط، ولهذا يطول سلق الطعام هناك. وطنجرة الضغط تفعل العكس: ترفع الضغط فترتفع درجة الغليان فوق 100."
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "id": "sci-red-blood-cells",
+      "type": "quiz",
+      "title": "من يحمل الأكسجين في الدم؟",
+      "summary": "اختبر معرفتك بمكونات الدم: أي خلاياه تنقل الأكسجين من الرئتين إلى بقية الجسم؟",
+      "category": "science",
+      "tags": [
+        "biology",
+        "human-body",
+        "blood"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 50,
+      "source": "Encyclopaedia Britannica: red blood cell",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "sci-heart-pump",
+        "sci-bones-count"
+      ],
+      "offlineAvailable": true,
+      "quiz": {
+        "q": "أي مكونات الدم تحمل معظم الأكسجين من الرئتين إلى خلايا الجسم؟",
+        "options": [
+          "خلايا الدم الحمراء",
+          "الصفائح الدموية",
+          "خلايا الدم البيضاء",
+          "البلازما"
+        ],
+        "answer": 0,
+        "explain": "تحتوي خلايا الدم الحمراء على بروتين الهيموغلوبين الغني بالحديد، وهو يرتبط بالأكسجين في الرئتين ويطلقه في الأنسجة، ويمنح الدم لونه الأحمر. وتعيش الخلية الحمراء نحو 120 يومًا. أما خلايا الدم البيضاء فتدافع عن الجسم، والصفائح تساعد على تخثر الدم، والبلازما تنقل الغذاء والهرمونات ولا يذوب فيها إلا قدر قليل من الأكسجين."
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "id": "sci-sound-space",
+      "type": "quiz",
+      "title": "هل ينتقل الصوت في الفضاء؟",
+      "summary": "الشمس تموج بانفجارات هائلة، فلماذا لا يصلنا منها أي ضجيج؟",
+      "category": "science",
+      "tags": [
+        "physics",
+        "sound",
+        "space"
+      ],
+      "language": "ar",
+      "difficulty": 2,
+      "estimatedDuration": 60,
+      "source": "Encyclopaedia Britannica: sound (physics)",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "sci-thunder-distance",
+        "sci-solar-sunlight-time"
+      ],
+      "offlineAvailable": true,
+      "quiz": {
+        "q": "تحدث على الشمس انفجارات هائلة، لكننا لا نسمع منها شيئًا على الأرض. ما السبب الأساسي؟",
+        "options": [
+          "لأن الصوت أسرع من أن تلتقطه الأذن",
+          "لأن الغلاف الجوي يعكس كل الأصوات القادمة من الفضاء",
+          "لأن ضوء الشمس يلغي موجات الصوت",
+          "لأن الفضاء بين الشمس والأرض شبه فارغ ولا ينقل الصوت"
+        ],
+        "answer": 3,
+        "explain": "الصوت اهتزاز ينتقل عبر وسط مادي كالهواء أو الماء أو المعادن، بأن تدفع كل جزيئة جارتها. والفضاء بين الكواكب شبه فارغ، فلا توجد جزيئات كافية لنقل الاهتزاز. أما الضوء فموجة كهرومغناطيسية لا تحتاج إلى وسط، ولهذا يصلنا ضوء الشمس ولا يصلنا صوتها. وأصوات الانفجارات في أفلام الفضاء مضافة للإثارة فقط."
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "id": "sci-ph-neutral",
+      "type": "quiz",
+      "title": "ما الرقم الهيدروجيني للماء النقي؟",
+      "summary": "مقياس pH يخبرك هل المحلول حمضي أم قاعدي؛ أين يقع الماء النقي عليه؟",
+      "category": "science",
+      "tags": [
+        "chemistry",
+        "acids",
+        "water"
+      ],
+      "language": "ar",
+      "difficulty": 2,
+      "estimatedDuration": 50,
+      "source": "USGS Water Science School: pH and Water",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "sci-ice-floats",
+        "sci-boiling-altitude"
+      ],
+      "offlineAvailable": true,
+      "quiz": {
+        "q": "على مقياس الرقم الهيدروجيني (pH) من 0 إلى 14، ما قيمة الماء النقي عند 25 درجة مئوية؟",
+        "options": [
+          "1",
+          "4",
+          "7",
+          "14"
+        ],
+        "answer": 2,
+        "explain": "الماء النقي متعادل عند 7. ما دون 7 حمضي وما فوقه قاعدي. والمقياس لوغاريتمي: كل رقم واحد يعني فرقًا بعشرة أضعاف في تركيز أيونات الهيدروجين، فعصير الليمون (نحو 2) أكثر حمضية من القهوة (نحو 5) بنحو ألف مرة. ونقطة التعادل نفسها تتغير قليلًا مع الحرارة، ولهذا نذكر 25 درجة مئوية."
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "id": "sci-tf-brain-10",
+      "type": "truefalse",
+      "title": "خرافة العشرة بالمئة من الدماغ",
+      "summary": "من أشهر الخرافات العلمية أننا لا نستخدم إلا جزءًا صغيرًا من أدمغتنا؛ فما الحقيقة؟",
+      "category": "science",
+      "tags": [
+        "biology",
+        "brain",
+        "myths"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "Encyclopaedia Britannica: Do We Really Use Only 10 Percent of Our Brain?",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "sci-scientific-method",
+        "sci-heart-pump"
+      ],
+      "offlineAvailable": true,
+      "tf": {
+        "statement": "لا يستخدم الإنسان إلا 10% من دماغه، وتبقى البقية خاملة.",
+        "answer": false,
+        "explain": "هذه خرافة. تظهر صور الدماغ الوظيفية أن كل مناطقه تقريبًا تنشط خلال اليوم، وإن لم تنشط كلها في اللحظة نفسها. والدماغ يشكل نحو 2% من وزن الجسم لكنه يستهلك نحو 20% من طاقته، والجسم لا يبقي عضوًا مكلفًا كهذا ليعمل بعشر طاقته. كما أن إصابة أي منطقة صغيرة تقريبًا تترك أثرًا ملحوظًا."
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "id": "sci-tf-lightning-twice",
+      "type": "truefalse",
+      "title": "هل يضرب البرق المكان نفسه مرتين؟",
+      "summary": "مثل شائع يقول إن البرق لا يتكرر في المكان ذاته؛ ماذا تقول بيانات الأرصاد؟",
+      "category": "science",
+      "tags": [
+        "physics",
+        "weather",
+        "myths"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 35,
+      "source": "NOAA National Weather Service: Lightning Myths",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "sci-thunder-distance"
+      ],
+      "offlineAvailable": true,
+      "tf": {
+        "statement": "البرق لا يضرب المكان نفسه مرتين أبدًا.",
+        "answer": false,
+        "explain": "البرق يضرب المكان نفسه مرارًا، خصوصًا المباني والأبراج العالية والقمم المنعزلة. فمبنى إمباير ستيت في نيويورك مثلًا يتلقى في المتوسط أكثر من 20 ضربة في السنة. ولهذا تركب على المباني العالية مانعات صواعق توجه التيار بأمان إلى الأرض."
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "id": "sci-tf-great-wall",
+      "type": "truefalse",
+      "title": "سور الصين من القمر؟",
+      "summary": "يتردد كثيرًا أن سور الصين العظيم يرى من القمر؛ اختبر هذه المعلومة.",
+      "category": "science",
+      "tags": [
+        "astronomy",
+        "vision",
+        "myths"
+      ],
+      "language": "ar",
+      "difficulty": 2,
+      "estimatedDuration": 40,
+      "source": "NASA Earth Observatory: Great Wall of China",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "sci-moon-phases",
+        "sci-solar-system-tour"
+      ],
+      "offlineAvailable": true,
+      "tf": {
+        "statement": "يمكن رؤية سور الصين العظيم بالعين المجردة من سطح القمر.",
+        "answer": false,
+        "explain": "القمر يبعد نحو 384 ألف كيلومتر، ومن هناك لا يمكن تمييز أي بناء بشري بالعين المجردة، بل تبدو القارات نفسها بقعًا. والسور طويل جدًا لكنه ضيق، لا يتجاوز عرضه في الغالب بضعة أمتار، ولونه قريب من لون الأرض حوله. وحتى من المدار المنخفض على ارتفاع نحو 400 كيلومتر يصعب جدًا تمييزه دون عدسات مكبرة، كما ذكر رواد فضاء."
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "id": "sci-card-newton-third",
+      "type": "flashcard",
+      "title": "قانون نيوتن الثالث",
+      "summary": "بطاقة مراجعة: ما الذي يقوله قانون الفعل ورد الفعل، وأين نراه في حياتنا؟",
+      "category": "science",
+      "tags": [
+        "physics",
+        "motion",
+        "newton"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 25,
+      "source": "Encyclopaedia Britannica: Newton's laws of motion",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "sci-gps-relativity"
+      ],
+      "offlineAvailable": true,
+      "card": {
+        "front": "ماذا ينص قانون نيوتن الثالث للحركة؟",
+        "back": "لكل فعل رد فعل مساوٍ له في المقدار ومعاكس له في الاتجاه. حين تدفع الحائط يدفعك بالقوة نفسها، والصاروخ يدفع الغازات إلى الخلف فتدفعه إلى الأمام، حتى في الفضاء حيث لا هواء يستند إليه."
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "id": "sci-card-photosynthesis",
+      "type": "flashcard",
+      "title": "معادلة البناء الضوئي",
+      "summary": "بطاقة مراجعة لأهم تفاعل كيميائي على الأرض: كيف تصنع النباتات غذاءها والأكسجين.",
+      "category": "science",
+      "tags": [
+        "biology",
+        "chemistry",
+        "plants"
+      ],
+      "language": "ar",
+      "difficulty": 3,
+      "estimatedDuration": 25,
+      "source": "Encyclopaedia Britannica: photosynthesis",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "sci-card-mitochondria"
+      ],
+      "offlineAvailable": true,
+      "card": {
+        "front": "ما المعادلة المختصرة للبناء الضوئي؟",
+        "back": "ثاني أكسيد الكربون + ماء + طاقة ضوئية يعطي جلوكوز + أكسجين، وبالرموز: 6CO2 + 6H2O → C6H12O6 + 6O2. يلتقط الكلوروفيل الضوء، والأكسجين الناتج مصدره جزيئات الماء لا ثاني أكسيد الكربون."
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "id": "sci-card-light-speed",
+      "type": "flashcard",
+      "title": "سرعة الضوء بالأرقام",
+      "summary": "بطاقة مراجعة: كم سرعة الضوء في الفراغ، وكم يستغرق ليصل من القمر والشمس؟",
+      "category": "science",
+      "tags": [
+        "physics",
+        "light",
+        "units"
+      ],
+      "language": "ar",
+      "difficulty": 3,
+      "estimatedDuration": 30,
+      "source": "NIST: CODATA value, speed of light in vacuum; BIPM SI Brochure (9th edition): definition of the metre",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "sci-solar-sunlight-time",
+        "sci-gps-relativity"
+      ],
+      "offlineAvailable": true,
+      "card": {
+        "front": "كم تبلغ سرعة الضوء في الفراغ؟",
+        "back": "299,792,458 مترًا في الثانية بالضبط، أي نحو 300 ألف كيلومتر في الثانية. الرقم دقيق لأن المتر نفسه معرف منذ عام 1983 بالمسافة التي يقطعها الضوء في جزء من 299,792,458 جزءًا من الثانية. يصلنا ضوء القمر في نحو 1.3 ثانية، وضوء الشمس في نحو 8 دقائق و20 ثانية."
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "id": "sci-card-mitochondria",
+      "type": "flashcard",
+      "title": "الميتوكوندريا: محطات الطاقة في الخلية",
+      "summary": "بطاقة مراجعة عن العضية التي تصنع معظم طاقة الخلية وتحمل حمضًا نوويًا خاصًا بها.",
+      "category": "science",
+      "tags": [
+        "biology",
+        "cells",
+        "energy"
+      ],
+      "language": "ar",
+      "difficulty": 3,
+      "estimatedDuration": 30,
+      "source": "NHGRI Talking Glossary: Mitochondria; Encyclopaedia Britannica: mitochondrion",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "sci-dna-length",
+        "sci-card-photosynthesis"
+      ],
+      "offlineAvailable": true,
+      "card": {
+        "front": "ما وظيفة الميتوكوندريا، وما الذي يميزها عن بقية عضيات الخلية؟",
+        "back": "تنتج معظم جزيئات ATP، عملة الطاقة في الخلية، بالتنفس الخلوي الذي يستخدم الأكسجين لتفكيك الغذاء. ولها حمض نووي خاص صغير يرثه الإنسان في الغالب من أمه، ويرجح العلماء أنها تنحدر من بكتيريا قديمة عاشت داخل خلية أكبر قبل أكثر من مليار سنة."
+      },
+      "publicationStatus": "published"
+    }
+  ]
+}

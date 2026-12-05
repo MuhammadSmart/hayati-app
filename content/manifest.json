@@ -1,104 +1,184 @@
 {
   "format": "hayati-content",
-  "version": "2026-12-05.3",
-  "schema": 1,
-  "items": 266,
-  "categories": {
-    "arabic": 40,
-    "finance": 18,
-    "general": 22,
-    "personal": 23,
-    "health": 12,
-    "language": 12,
-    "logic": 26,
-    "programming": 48,
-    "tech": 9,
-    "science": 28,
-    "history": 16,
-    "geography": 12
-  },
-  "packs": [
+  "schemaVersion": 2,
+  "contentVersion": "2026-12-05.4",
+  "generatedAt": "2026-12-05T11:40:55Z",
+  "items": 373,
+  "published": 373,
+  "packages": [
     {
       "id": "arabic",
-      "file": "content/packs/arabic.json",
+      "file": "content/packages/arabic.json",
+      "version": "2026-12-05.1",
+      "sha256": "a075d5c51d214805",
+      "itemsHash": "dddf3c1abe3decf1",
       "count": 40,
-      "sha256": "e408a8853e56606c"
+      "published": 40,
+      "categories": {
+        "arabic": 40
+      }
     },
     {
       "id": "finance",
-      "file": "content/packs/finance.json",
+      "file": "content/packages/finance.json",
+      "version": "2026-12-05.1",
+      "sha256": "20c84cefb1043169",
+      "itemsHash": "c712cf01cea5d02d",
       "count": 18,
-      "sha256": "98bd695136de79e0"
+      "published": 18,
+      "categories": {
+        "finance": 18
+      }
     },
     {
       "id": "general",
-      "file": "content/packs/general.json",
+      "file": "content/packages/general.json",
+      "version": "2026-12-05.1",
+      "sha256": "550304bf0a30334b",
+      "itemsHash": "104353f6fbb4b647",
       "count": 22,
-      "sha256": "734482ccd0c98ecd"
+      "published": 22,
+      "categories": {
+        "general": 22
+      }
     },
     {
       "id": "growth",
-      "file": "content/packs/growth.json",
+      "file": "content/packages/growth.json",
+      "version": "2026-12-05.1",
+      "sha256": "9974f9f04e56cb07",
+      "itemsHash": "f04212cd20e5b976",
       "count": 23,
-      "sha256": "697f4382a74e1148"
+      "published": 23,
+      "categories": {
+        "personal": 23
+      }
     },
     {
       "id": "health",
-      "file": "content/packs/health.json",
+      "file": "content/packages/health.json",
+      "version": "2026-12-05.1",
+      "sha256": "7215b0768485c647",
+      "itemsHash": "2f70d3fed01baa71",
       "count": 12,
-      "sha256": "b2689c751655a047"
+      "published": 12,
+      "categories": {
+        "health": 12
+      }
+    },
+    {
+      "id": "interactive",
+      "file": "content/packages/interactive.json",
+      "version": "2026-12-05.1",
+      "sha256": "f4bcc48da2e9d663",
+      "itemsHash": "2e67c3f8c8b4be95",
+      "count": 10,
+      "published": 10,
+      "categories": {
+        "programming": 9,
+        "tech": 1
+      }
     },
     {
       "id": "language",
-      "file": "content/packs/language.json",
+      "file": "content/packages/language.json",
+      "version": "2026-12-05.1",
+      "sha256": "28812ac228c9de19",
+      "itemsHash": "b11c38c48d64f5d1",
       "count": 12,
-      "sha256": "a2aeabe58cac3f93"
+      "published": 12,
+      "categories": {
+        "language": 12
+      }
     },
     {
       "id": "logic",
-      "file": "content/packs/logic.json",
+      "file": "content/packages/logic.json",
+      "version": "2026-12-05.1",
+      "sha256": "233405b750eb2681",
+      "itemsHash": "b302519f72a7b733",
       "count": 26,
-      "sha256": "bba1c9ea75afee2f"
+      "published": 26,
+      "categories": {
+        "logic": 26
+      }
     },
     {
       "id": "programming",
-      "file": "content/packs/programming.json",
+      "file": "content/packages/programming.json",
+      "version": "2026-12-05.1",
+      "sha256": "9a8f4977d79f7bb9",
+      "itemsHash": "feee9149141779ed",
       "count": 57,
-      "sha256": "1488d02d1db2c7e1"
+      "published": 57,
+      "categories": {
+        "programming": 48,
+        "tech": 9
+      }
     },
     {
       "id": "science",
-      "file": "content/packs/science.json",
+      "file": "content/packages/science.json",
+      "version": "2026-12-05.1",
+      "sha256": "8ff06fdd5c54ce8e",
+      "itemsHash": "bcacba2380059e30",
       "count": 28,
-      "sha256": "7f0e971e41eb5c63"
+      "published": 28,
+      "categories": {
+        "science": 28
+      }
+    },
+    {
+      "id": "videos",
+      "file": "content/packages/videos.json",
+      "version": "2026-12-05.1",
+      "sha256": "f0c5a8fcb20230c0",
+      "itemsHash": "1f91f8c944f05aee",
+      "count": 97,
+      "published": 97,
+      "categories": {
+        "video": 97
+      }
     },
     {
       "id": "world",
-      "file": "content/packs/world.json",
+      "file": "content/packages/world.json",
+      "version": "2026-12-05.1",
+      "sha256": "d83d25a92e18803c",
+      "itemsHash": "4cd16b963896e8ad",
       "count": 28,
-      "sha256": "907444f01f3dee4b"
+      "published": 28,
+      "categories": {
+        "history": 16,
+        "geography": 12
+      }
     }
   ],
   "paths": [
     {
       "file": "content/paths/arabic.json",
-      "count": 1,
-      "sha256": "0c86a65599f58dbe"
+      "sha256": "0c86a65599f58dbe",
+      "count": 1
     },
     {
       "file": "content/paths/finance.json",
-      "count": 1,
-      "sha256": "282fe072948d9a21"
+      "sha256": "282fe072948d9a21",
+      "count": 1
     },
     {
       "file": "content/paths/programming.json",
-      "count": 2,
-      "sha256": "979e8b661fba678a"
+      "sha256": "979e8b661fba678a",
+      "count": 2
     },
     {
       "file": "content/paths/science.json",
-      "count": 1,
-      "sha256": "3e755f37aa32ae84"
+      "sha256": "3e755f37aa32ae84",
+      "count": 1
     }
-  ]
+  ],
+  "featured": {
+    "file": "content/featured.json",
+    "sha256": "c609eb79f9a06b76",
+    "count": 46
+  }
 }

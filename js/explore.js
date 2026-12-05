@@ -12,14 +12,14 @@ const EX_DEFAULT = ["islam", "science", "arabic", "general", "logic"];
 const EX_TIMES = [[1,"دقيقة","1 min"],[5,"5 دقايق","5 min"],[10,"10","10 min"],[15,"15","15 min"],[30,"30","30 min"],[0,"براحتي","Any"]];
 const EX_INTENTS = [["surprise","فاجئني","Surprise me"],["learn","أتعلم","Learn"],["relax","أرتاح","Relax"],["interesting","حاجة مثيرة","Interesting"],["read","أقرأ","Read"],["watch","أتفرج","Watch"],["challenge","تحدّي","Challenge"]];
 const EX_TYPE = {fact:["معلومة","Fact"], article:["مقال","Article"], quiz:["سؤال","Question"], truefalse:["صح ولا غلط؟","True or false?"], flashcard:["بطاقة","Flashcard"], puzzle:["لغز","Puzzle"],
-  code:["كود","Code"], video:["مقطع","Clip"], ayah:["آية وتفسيرها","Ayah and tafsir"], hadith:["حديث","Hadith"], dhikr:["ذكر","Dhikr"], qquiz:["سؤال من القرآن","Quran question"]};
+  code:["كود","Code"], video:["مقطع","Clip"], ayah:["آية وتفسيرها","Ayah and tafsir"], hadith:["حديث","Hadith"], dhikr:["ذكر","Dhikr"], qquiz:["سؤال من القرآن","Quran question"], interactive:["شرح تفاعلي","Interactive"]};
 const EX_REVIEW = ["quiz", "truefalse", "flashcard", "code", "qquiz"];
 /* answers, opened cards and hints live for the session only; what matters is stored in the library */
 state.exAns = {}; state.exOpen = new Set(); state.exHint = new Set();
 const exCatL = c => { const x = EX_CATS.find(y => y[0] === c); return x ? L(x[1], x[2]) : c; };
 /* Arabic minute counts: دقيقة، دقيقتين، 3–10 دقايق، 11+ دقيقة */
 const minsAr = n => n === 1 ? "دقيقة" : n === 2 ? "دقيقتين" : n <= 10 ? `${n} دقايق` : `${n} دقيقة`;
-const exDur = s => s < 60 ? L("أقل من دقيقة", "under 1 min") : L(`${Math.round(s / 60)} د`, `${Math.round(s / 60)} min`);
+const exDur = s => !(s > 0) ? L("المدة مش معروفة", "length unknown") : s < 60 ? L("أقل من دقيقة", "under 1 min") : L(`${Math.round(s / 60)} د`, `${Math.round(s / 60)} min`);
 const exInl = s => esc(s).replace(/`([^`]+)`/g, '<code dir="ltr">$1</code>');
 function exText(t){
   return String(t || "").split(/\n\n+/).filter(p => p.trim()).map(p => { const lines = p.split("\n");
@@ -28,22 +28,7 @@ function exText(t){
 /* content in Arabic stays right-to-left inside the English interface */
 const exDir = it => it.language === "en" ? 'lang="en" dir="ltr"' : 'lang="ar" dir="rtl"';
 
-/* ---------- content loading: the manifest, then every file it lists. A broken file is skipped, never fatal. ---------- */
-const CONTENT = {items: [], byId: {}, paths: [], status: "idle", version: null, failed: []};
-const exValid = it => it && typeof it.id === "string" && typeof it.title === "string" && EX_TYPE[it.type] && typeof it.category === "string";
-function needContent(){
-  if (CONTENT.status !== "idle") return;
-  CONTENT.status = "loading";
-  fetch("content/manifest.json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(async m => {
-    CONTENT.version = m.version;
-    const files = (m.packs || []).map(p => p.file).concat((m.paths || []).map(p => p.file)).filter(f => /^content\/[\w\/-]+\.json$/.test(f));
-    const res = await Promise.allSettled(files.map(f => fetch(f).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })));
-    res.forEach((r, i) => { const f = files[i]; if (r.status !== "fulfilled" || !Array.isArray(r.value)){ CONTENT.failed.push(f); return; }
-      if (f.includes("/paths/")) CONTENT.paths.push(...r.value.filter(p => p && p.id && Array.isArray(p.items)));
-      else r.value.forEach(it => { if (exValid(it) && !CONTENT.byId[it.id]){ CONTENT.byId[it.id] = it; CONTENT.items.push(it); } }); });
-    CONTENT.status = "ready";
-  }).catch(() => { CONTENT.status = "error"; }).finally(() => scheduleRender());
-}
+/* content loading lives in js/content-store.js (CONTENT, FEATURED, needContent, needFeatured, contentRetry) */
 
 /* ---------- items built on the device from the verified datasets (never typed by hand) ----------
    Every item is rebuilt from its id alone (islamicById), so saves, history and reviews work on any day:
@@ -115,13 +100,22 @@ function islamicItems(){
   }
   ISL = {key, items: out, byId: Object.fromEntries(out.map(x => [x.id, x]))}; return out;
 }
+/* clips that are not in the videos package: the person's own (settings.videos) and, until the package loads, the built-in list.
+   Their length was never measured, so it stays unknown (null): a timed set skips them, an untimed one may show them. */
 function videoItems(){
-  const {mine, base} = videoPool();
-  return mine.concat(base).map(x => ({id: `vid-${x.v}`, type: "video", category: "video", language: "ar", tags: x.ch ? ["lecture", "islam"] : ["mine"], difficulty: 1, estimatedDuration: 75, verificationStatus: "curated",
+  const {mine, base} = videoPool(), pkg = new Set(CONTENT.items.filter(it => it.type === "video").map(it => it.video && it.video.youtube));
+  return mine.concat(contentUsable() ? [] : base).filter(x => !pkg.has(x.v)).map(x => ({id: `vid-${x.v}`, type: "video", category: "video", language: "ar", tags: x.ch ? ["lecture", "islam"] : ["mine"], difficulty: 1, estimatedDuration: null, verificationStatus: "curated",
     title: x.t || L("مقطع", "Clip"), summary: x.t || "", video: {youtube: x.v, channel: x.ch ? L(VID_CH[x.ch][0], VID_CH[x.ch][1]) : L("من مقاطعك", "From your clips")}, offlineAvailable: false, relatedItems: []}));
 }
-const exAll = () => CONTENT.items.filter(it => it.verificationStatus !== "needs-review").concat(islamicItems(), videoItems());
-const exGet = id => CONTENT.byId[id] || (islamicItems(), ISL.byId[id]) || (String(id).startsWith("isl-") ? islamicById(id) : null) || videoItems().find(x => x.id === id) || null;
+/* Every way to reach an item goes through HayatiExplore.isContentPublishable (js/explore-engine.js):
+   discover mode (sets, search, Today, related, Learn) shows published items only; direct mode (saved items, history,
+   links, notes) also opens archived ones, so nothing the person saved disappears. Drafts, review and rejected never show. */
+const exOk = (it, mode) => !!it && HayatiExplore.isContentPublishable(it, {mode: mode || "discover"});
+const exAll = () => CONTENT.items.concat(islamicItems(), videoItems()).filter(it => exOk(it));
+function exGet(id, mode){
+  const it = CONTENT.byId[id] || FEATURED.byId[id] || (islamicItems(), ISL.byId[id]) || (String(id).startsWith("isl-") ? islamicById(id) : null) || videoItems().find(x => x.id === id) || null;
+  return exOk(it, mode || "direct") ? it : null;
+}
 
 /* ---------- preferences, history ---------- */
 function exPrefs(){ const e = S().explore || {}; return Object.assign({interests: null, cats: {}, tags: {}, hidden: [], no: [], level: 2, limit: 0, nightLock: false, calm: "auto", time: 5, intent: "surprise"}, e); }
@@ -129,10 +123,32 @@ function saveExPrefs(patch){ saveSettings({explore: Object.assign({}, S().explor
 const exProfile = () => { const p = exPrefs(); return Object.assign({}, p, {interests: Array.isArray(p.interests) ? p.interests : EX_DEFAULT}); };
 const libOf = id => (state.library || {})[id] || null;
 function libSet(id, patch){ const cur = libOf(id) || {f: Date.now(), v: 0}; put("library/" + id, Object.assign({}, cur, patch, {l: Date.now()})); }
-const ST_RANK = {seen: 0, opened: 1, progress: 2, done: 3};
-/* status only ever moves forward (opened never overwrites done); each open counts a visit */
-function libTouch(id, st, extra){ const cur = libOf(id) || {}; const keep = cur.st && ST_RANK[cur.st] >= ST_RANK[st] ? cur.st : st;
-  libSet(id, Object.assign({st: keep, v: (cur.v || 0) + (st === "seen" ? 0 : 1)}, extra || {})); }
+/* History (3.1), from weakest to strongest: recommended (in a set, this session only) → rendered → seen (the card was at least
+   60% on screen, or filled most of it, for 1.2 s) → opened → started (played, flipped, hint, began reading) → progress → done.
+   Status only moves forward; each open counts a visit (v), so v > 1 means revisited. t keeps the title so Today and the
+   library can name an item without loading the whole library. */
+const ST_RANK = {seen: 0, opened: 1, started: 2, progress: 2, done: 3};
+function libTouch(id, st, extra){ const cur = libOf(id) || {}; const keep = cur.st && ST_RANK[cur.st] >= ST_RANK[st] ? cur.st : st, it = exGet(id);
+  libSet(id, Object.assign({st: keep, v: (cur.v || 0) + (st === "seen" || st === "started" ? 0 : 1)}, it && it.title ? {t: String(it.title).slice(0, 120)} : {}, extra || {})); }
+/* "seen" is written without a re-render: nothing on screen depends on it */
+function libSeenQuiet(ids){
+  const now = Date.now();
+  ids.forEach(id => { if (libOf(id)) return; const path = "library/" + id, rec = {st: "seen", v: 0, f: now, l: now}; pending.set(path, rec); applyLocal(path, rec); });
+  clearTimeout(flushTimer); flushTimer = setTimeout(flush, 500);
+}
+const EX_SEEN = {obs: null, timers: new Map(), batch: new Set(), flushT: 0, session: {rendered: new Set(), seen: new Set()}};
+function exSeenFlush(){ const ids = [...EX_SEEN.batch]; EX_SEEN.batch.clear(); if (ids.length) libSeenQuiet(ids); }
+AFTER_RENDER.push(main => {
+  const T = EX_SEEN; T.timers.forEach(clearTimeout); T.timers.clear(); if (T.obs) T.obs.disconnect();
+  const cards = main.querySelectorAll("[data-seen]"); cards.forEach(el => T.session.rendered.add(el.dataset.seen));
+  if (!cards.length || !("IntersectionObserver" in window)) return;
+  if (!T.obs) T.obs = new IntersectionObserver(es => es.forEach(e => {
+    const id = e.target.dataset.seen, enough = e.isIntersecting && (e.intersectionRatio >= 0.6 || e.intersectionRect.height >= innerHeight * 0.6);
+    if (enough && !T.timers.has(id)) T.timers.set(id, setTimeout(() => { T.timers.delete(id); T.session.seen.add(id); T.batch.add(id); clearTimeout(T.flushT); T.flushT = setTimeout(exSeenFlush, 400); }, 1200));
+    else if (!enough && T.timers.has(id)){ clearTimeout(T.timers.get(id)); T.timers.delete(id); }
+  }), {threshold: [0, 0.25, 0.5, 0.6, 0.75, 1]});
+  cards.forEach(el => T.obs.observe(el));
+});
 const exCalm = () => { const p = exPrefs(); if (p.calm === "off") return false; try { const t = prayerTimes(todayKey()); return new Date() >= t.isha || isNight(); } catch(e){ return false; } };
 function exCtx(extra){ const p = exPrefs(); return Object.assign({seed: state.exSeed || 1, minutes: state.exTime ?? p.time, intent: (state.exIntent ?? p.intent) === "surprise" ? null : (state.exIntent ?? p.intent),
   calm: exCalm(), online: navigator.onLine, history: state.library || {}, now: Date.now(), only: state.exOnly || null, exclude: (state.exSession && state.exSession.ids) || []}, extra || {}); }
@@ -141,22 +157,23 @@ function exCtx(extra){ const p = exPrefs(); return Object.assign({seed: state.ex
 function exNewSet(){
   if (!state.exSession) state.exSession = {start: Date.now(), ids: [], sets: 0};
   state.exSeed = (state.exSeed || Date.now() % 100000) + 7919;
-  const items = HayatiExplore.collection(exAll(), exProfile(), exCtx());
-  state.exSet = {ids: items.map(x => x.id), at: Date.now()}; state.exSession.sets++; state.exSession.ids.push(...state.exSet.ids);
+  const tab = ["knowledge", "islam"].includes(state.exTab) ? state.exTab : "for", pool = exTabPool(tab), feat = tab === "for" ? exFeatured() : null;
+  const items = HayatiExplore.collection(pool, exProfile(), exCtx(feat ? {exclude: ((state.exSession && state.exSession.ids) || []).concat([feat.id])} : {}));
+  state.exSet = {ids: items.map(x => x.id), at: Date.now(), tab, pool: pool.length, lib: contentUsable()}; state.exSession.sets++; state.exSession.ids.push(...state.exSet.ids);
   state.exAns = {}; state.exOpen = new Set(); state.exWhy = null; state.exMenu = null;
-  /* remember what was shown (for freshness) after this paint, in one batch */
-  setTimeout(() => { items.forEach(it => { if (!libOf(it.id)) libSet(it.id, {st: "seen", v: 0}); }); }, 0);
+  /* what was only recommended is not history: a card counts as seen when it was actually on screen (AFTER_RENDER above) */
 }
 const exNightLocked = () => exPrefs().nightLock && isNight();
 
 /* ---------- card ---------- */
+/* card actions (3.1): Save is the one visible action; feedback, why, link and report sit behind ⋯ */
+const exLink = id => location.origin + location.pathname + "#item/" + encodeURIComponent(id);
 function exActs(it, opts){
-  const saved = !!(libOf(it.id) || {}).s, why = state.exWhy === it.id, menu = state.exMenu === it.id;
-  return `<div class="ex-acts"><button type="button" class="ex-a" data-act="ex-save" data-id="${esc(it.id)}" aria-pressed="${saved}">${saved ? "★" : "☆"} ${saved ? L("محفوظ", "Saved") : L("احفظ", "Save")}</button>
-    ${opts.noFeedback ? "" : `<button type="button" class="ex-a" data-act="ex-fb" data-k="more" data-id="${esc(it.id)}">${L("زي ده أكتر", "More like this")}</button>
-    <button type="button" class="ex-a" data-act="ex-menu" data-id="${esc(it.id)}" aria-expanded="${menu}">${L("أقل", "Less")} ▾</button>`}
-    <button type="button" class="ex-a" data-act="ex-why" data-id="${esc(it.id)}" aria-expanded="${why}">${L("ليه ده؟", "Why this?")}</button></div>
-    ${menu ? `<div class="ex-menu"><button type="button" class="btn sm" data-act="ex-fb" data-k="less" data-id="${esc(it.id)}">${L("أقل من النوع ده", "Less like this")}</button><button type="button" class="btn sm" data-act="ex-fb" data-k="no" data-id="${esc(it.id)}">${L("مش مهتم بده", "Not interested")}</button><button type="button" class="btn sm" data-act="ex-fb" data-k="hide" data-id="${esc(it.id)}">${L(`خبّي «${exCatL(it.category)}»`, `Hide “${exCatL(it.category)}”`)}</button></div>` : ""}
+  const saved = !!(libOf(it.id) || {}).s, why = state.exWhy === it.id, menu = state.exMenu === it.id, id = esc(it.id);
+  const mi = (act, k, ar, en) => `<button type="button" class="ex-mi" data-act="${act}"${k ? ` data-k="${k}"` : ""} data-id="${id}">${L(ar, en)}</button>`;
+  return `<div class="ex-acts"><button type="button" class="ex-a" data-act="ex-save" data-id="${id}" aria-pressed="${saved}">${saved ? "★" : "☆"} ${saved ? L("محفوظ", "Saved") : L("احفظ", "Save")}</button>
+    <button type="button" class="ex-a ex-more" data-act="ex-menu" data-id="${id}" aria-expanded="${menu}" aria-label="${L("خيارات أكتر", "More options")}"><span aria-hidden="true">⋯</span></button></div>
+    ${menu ? `<div class="ex-menu" role="group" aria-label="${L("خيارات", "Options")}">${opts.noFeedback ? "" : mi("ex-fb", "more", "زي ده أكتر", "More like this") + mi("ex-fb", "less", "أقل من النوع ده", "Less like this") + mi("ex-fb", "no", "مش مهتم بده", "Not interested") + mi("ex-fb", "hide", `خبّي «${exCatL(it.category)}»`, `Hide “${exCatL(it.category)}”`)}${mi("ex-why", "", "ليه ده؟", "Why this?")}${mi("ex-link", "", "انسخ الرابط", "Copy link")}${mi("ex-report", "", "فيه غلط؟ بلّغ", "Report a problem")}</div>` : ""}
     ${why ? `<ul class="ex-why small">${HayatiExplore.explain(it, exProfile(), exCtx()).map(x => `<li>${esc(L(x.ar, x.en))}</li>`).join("")}</ul>` : ""}`;
 }
 function exMcq(it, o, lab){
@@ -183,12 +200,11 @@ function exCard(it, opts = {}){
   else if (it.type === "puzzle"){ cls = "ex-puz"; const hint = state.exHint && state.exHint.has(it.id);
     body = title + `<div class="ex-q" ${exDir(it)}>${exInl(it.puzzle.q)}</div>${hint && it.puzzle.hint ? `<div class="ex-hint small" ${exDir(it)}>💡 ${exInl(it.puzzle.hint)}</div>` : ""}
       ${open ? `<div class="ex-fb ok" ${exDir(it)}><b>${L("الحل", "Answer")}:</b> ${exInl(it.puzzle.answer)}<div>${exInl(it.puzzle.explain)}</div></div>` : `<div class="row">${it.puzzle.hint && !hint ? `<button type="button" class="btn sm" data-act="ex-hint" data-id="${esc(it.id)}">${L("تلميح", "Hint")}</button>` : ""}<button type="button" class="btn sm primary" data-act="ex-reveal" data-id="${esc(it.id)}">${L("اكشف الحل", "Show the answer")}</button></div>`}`; }
-  else if (it.type === "video"){ const v = it.video.youtube, play = state.exPlay === it.id; cls = "ex-vid";
+  /* a clip in a set or on Today is a compact poster; tapping it opens the viewer (#watch), so there is only ever one player */
+  else if (it.type === "video"){ const v = it.video.youtube; cls = "ex-vid";
     body = (!navigator.onLine ? `<div class="empty">${L("المقطع ده محتاج نت. جرّب معلومة أو سؤال لحد ما النت يرجع.", "This clip needs internet. Try a fact or a question until you're back online.")}</div>`
-      : !APP_MODE ? `<a class="btn primary" href="https://www.youtube.com/shorts/${v}" target="_blank" rel="noopener">${L("شغّل على يوتيوب", "Play on YouTube")}</a>`
-      : play ? `<div class="ex-frame"><iframe src="https://www.youtube-nocookie.com/embed/${v}?autoplay=1&rel=0&playsinline=1&modestbranding=1" title="${esc(it.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`
-      : `<button type="button" class="ex-poster" data-act="ex-play" data-id="${esc(it.id)}" aria-label="${L("شغّل المقطع", "Play the clip")}: ${esc(it.title)}"><img src="https://i.ytimg.com/vi/${v}/hqdefault.jpg" alt="" loading="lazy"><span class="fc-play">▶</span></button>`)
-      + `<h3 class="ex-t">${esc(it.title)}</h3><div class="small muted">${esc(it.video.channel)} · ${L("يوتيوب بيعرض اقتراحاته جوه المشغّل", "YouTube may show its own suggestions inside the player")}</div>`; }
+      : `<button type="button" class="ex-poster" data-act="watch-open" data-id="${esc(it.id)}" aria-label="${L("افتح المقطع", "Open the clip")}: ${esc(it.title)}"><img src="https://i.ytimg.com/vi/${esc(v)}/mqdefault.jpg" alt="" loading="lazy"><span class="fc-play">▶</span><span class="ex-vdur">${exDur(it.estimatedDuration)}</span></button>`)
+      + `<h3 class="ex-t" ${exDir(it)}>${esc(it.title)}</h3><div class="small muted">${esc(it.video.channel)}</div>`; }
   else if (it.type === "ayah" && Q){ cls = "ex-paper";
     const tx = Q[it.s-1].a.slice(it.a-1, it.b).map((x, j) => `${esc(x)} <span class="aya-n">﴿${toArDigits(it.a + j)}﴾</span>`).join(" ");
     const tf = open ? (DATA.tafsir ? `<div class="fc-tafsir" dir="rtl"><b>${L("التفسير الميسر", "Al-Muyassar")}:</b> ${DATA.tafsir.t[it.s-1].slice(it.a-1, it.b).map(esc).join(" ")}</div>` : `<div class="small muted">${DATA.err.tafsir ? L("تعذّر تحميل التفسير.", "Couldn't load the tafsir.") : L("جارٍ تحميل التفسير…", "Loading the tafsir…")}</div>`) : "";
@@ -200,16 +216,18 @@ function exCard(it, opts = {}){
     const q = it.qk === "count" ? `<div class="ex-q ex-big">${esc(it.quiz.q)}</div>` : `<div class="small muted">${it.qk === "which" ? L("الآية دي من أي سورة؟", "Which surah is this ayah from?") : L("كمّل الآية:", "Complete the ayah:")}</div><div class="ex-quran" dir="rtl" lang="ar">${esc(it.quiz.q)}</div>`;
     const explain = it.qk === "which" ? `سورة ${SURAH_AR[it.s-1]}، الآية ${toArDigits(it.a)}.` : it.qk === "count" ? `سورة ${SURAH_AR[it.s-1]} ${toArDigits(AYAHS[it.s-1])} آية.` : `الآية ${toArDigits(it.a)} من سورة ${SURAH_AR[it.s-1]}.`;
     body = q + exMcq(Object.assign({}, it, {language: "ar"}), Object.assign({}, it.quiz, {explain})) + (a !== undefined && it.a ? `<button type="button" class="btn sm" data-act="q-go" data-s="${it.s}" data-a="${it.a}">${L("افتحها في المصحف", "Open in the mushaf")}</button>` : ""); }
+  else if (it.type === "interactive"){ cls = "ex-int"; body = typeof widgetCard === "function" ? widgetCard(it) : title + `<p class="muted">${esc(it.summary || "")}</p>`; }
   else body = title + `<p class="muted">${esc(it.summary || "")}</p>`;
   const extra = (it.type === "quiz" || it.type === "code" || it.type === "truefalse") && state.exAns[it.id] !== undefined && it.body ? `<div class="ex-body" ${exDir(it)}>${exText(it.body)}</div>` : "";
-  const src = it.source && !["ayah", "hadith", "dhikr"].includes(it.type) ? `<div class="ex-src small">${L("المصدر", "Source")}: ${esc(it.source)}${it.verificationStatus === "editorial-unreviewed" ? ` · ${L("محتوى تحريري لم يُراجع بعد", "Editorial, not yet reviewed")}` : ""}</div>` : "";
+  const src = it.source && !["ayah", "hadith", "dhikr", "video"].includes(it.type) ? `<div class="ex-src small">${L("المصدر", "Source")}: ${esc(it.source)}${it.verificationStatus === "editorial-unreviewed" ? ` · ${L("محتوى تحريري لم يُراجع بعد", "Editorial, not yet reviewed")}` : ""}</div>` : "";
   const done = opts.lesson && ["fact", "article"].includes(it.type) && lib.st !== "done" ? `<button type="button" class="btn primary" data-act="ex-done" data-id="${esc(it.id)}">${L("خلصت الدرس ✓", "Lesson done ✓")}</button>` : "";
-  return `<article class="ex-card ${cls} t-${it.type}" id="ex-${esc(it.id)}">${kick}${body}${extra}${done}${src}${opts.noActs ? "" : exActs(it, opts)}</article>`;
+  return `<article class="ex-card ${cls}${opts.wide ? " wide" : ""} t-${it.type}" id="ex-${esc(it.id)}"${opts.noSeen ? "" : ` data-seen="${esc(it.id)}"`}>${kick}${body}${extra}${done}${src}${opts.noActs ? "" : exActs(it, opts)}</article>`;
 }
 
 /* ---------- reader (articles) ---------- */
 function readerView(){
-  const it = exGet(state.exRead); if (!it){ state.exRead = null; return ""; }
+  const it = exGet(state.exRead);
+  if (!it){ if (!contentUsable() && CONTENT.status !== "error") return `<div class="empty">${L("بنحمّل…", "Loading…")}</div>`; state.exRead = null; return `<div class="empty">${L("المقال ده مش متاح دلوقتي.", "This article isn't available right now.")}</div>`; }
   const lib = libOf(it.id) || {}, rel = (it.relatedItems || []).map(exGet).filter(Boolean).slice(0, 4);
   return `<article class="reader" id="reader" ${exDir(it)}><button type="button" class="btn ghost" data-act="ex-close">${L("‹ رجوع", "‹ Back")}</button>
     <div class="ex-kick"><span class="ex-cat k-${esc(it.category)}">${esc(exCatL(it.category))}</span><span>${L("مقال", "Article")}</span><span>${exDur(it.estimatedDuration)}</span></div>
@@ -239,13 +257,6 @@ function interestsPicker(first){
     <div class="ex-chips">${EX_CATS.map(([id, a, e]) => `<button type="button" class="ex-chip" data-act="ex-pick" data-c="${id}" aria-pressed="${cur.includes(id)}">${L(a, e)}</button>`).join("")}</div>
     <div class="row" style="gap:8px;margin-top:12px"><button type="button" class="btn primary" data-act="ex-pick-save">${first ? L("يلا نبدأ", "Let's go") : L("حفظ", "Save")}</button>${first ? "" : `<button type="button" class="btn ghost" data-act="ex-pick-close">${L("إلغاء", "Cancel")}</button>`}</div></section>`;
 }
-function exControls(){
-  const p = exPrefs(), tm = state.exTime ?? p.time, it = state.exIntent ?? p.intent, prof = exProfile();
-  return `<section class="ex-ctl" aria-label="${L("اختياراتك", "Your choices")}">
-    <div class="ex-ctl-row"><span class="lbl">${L("معاك قد إيه؟", "How much time?")}</span><div class="ex-chips">${EX_TIMES.map(([v, a, e]) => `<button type="button" class="ex-chip" data-act="ex-time" data-v="${v}" aria-pressed="${(tm || 0) === v}">${v && v !== 1 && v !== 5 ? L(`${a} د`, e) : L(a, e)}</button>`).join("")}</div></div>
-    <div class="ex-ctl-row"><span class="lbl">${L("عايز إيه؟", "In the mood for?")}</span><div class="ex-chips">${EX_INTENTS.map(([v, a, e]) => `<button type="button" class="ex-chip" data-act="ex-intent" data-v="${v}" aria-pressed="${it === v}">${L(a, e)}</button>`).join("")}</div></div>
-    <div class="ex-ctl-row"><span class="lbl">${L("الموضوع", "Topic")}</span><div class="ex-chips"><button type="button" class="ex-chip" data-act="ex-only" data-c="" aria-pressed="${!state.exOnly}">${L("كله", "All")}</button>${prof.interests.map(c => `<button type="button" class="ex-chip" data-act="ex-only" data-c="${c}" aria-pressed="${state.exOnly === c}">${esc(exCatL(c))}</button>`).join("")}<button type="button" class="ex-chip ghost" data-act="ex-interests">${L("✎ اهتماماتك", "✎ Interests")}</button></div></div></section>`;
-}
 function exEnd(){
   const ses = state.exSession || {start: Date.now()}, mins = Math.max(1, Math.round((Date.now() - ses.start) / 60000)), lim = exPrefs().limit, over = lim && mins >= lim;
   return `<section class="ex-end"><div class="ex-end-t">${L("خلصت المجموعة دي", "That's the end of this set")}</div>
@@ -260,39 +271,126 @@ function exContinue(){
     `<a class="ex-tile" href="#feed"><b>${L("الجولة الهادية", "The calm round")}</b><span>${L("آيات وأحاديث وأذكار، كارت ورا كارت", "Ayahs, hadith and adhkar, one card at a time")}</span></a>`].filter(Boolean);
   return `<section class="ex-sec"><h2>${L("كمّل من مكان ما وقفت", "Pick up where you left off")}</h2><div class="ex-tiles">${tiles.join("")}</div>${rows.length ? `<div class="ex-list">${rows.join("")}</div>` : ""}</section>`;
 }
-function exCollections(){
-  const c = (k, ar, en, sar, sen, act) => `<button type="button" class="ex-col c-${k}" ${act}><b>${L(ar, en)}</b><span>${L(sar, sen)}</span></button>`;
-  return `<section class="ex-sec"><h2>${L("مجموعات", "Collections")}</h2><div class="ex-cols">
-    ${c("puz", "ألغاز وتحديات", "Puzzles and challenges", "شغّل دماغك شوية", "Give your brain a workout", 'data-act="ex-preset" data-only="logic" data-intent="challenge"')}
-    ${c("quran", "من القرآن", "From the Quran", "آيات بتفسيرها وأسئلة من المصحف", "Ayahs with tafsir, and Quran questions", 'data-act="ex-preset" data-only="islam" data-intent="surprise"')}
-    ${c("vid", "مقاطع مفيدة", "Worthwhile clips", "مقاطع قصيرة، بتشتغل لما تدوس", "Short clips that play only when you tap", 'data-act="ex-preset" data-only="video" data-intent="watch"')}
-    ${c("read", "قراءة على راحتك", "Unhurried reading", "مقالات أطول لوقت فاضي أكتر", "Longer reads for more free time", 'data-act="ex-preset" data-only="" data-intent="read" data-time="30"')}
-    ${c("learn", "مسارات التعلّم", "Learning paths", "دروس قصيرة بالترتيب، وأسئلة", "Short lessons in order, with checks", 'data-act="go" data-h="#learn"')}</div></section>`;
-}
 function exSearchResults(){
   const q = normAr(String(state.exQ || "").toLowerCase()); if (!q) return "";
-  const hits = CONTENT.items.filter(it => normAr([it.title, it.summary, (it.tags || []).join(" "), it.body || ""].join(" ").toLowerCase()).includes(q)).slice(0, 30);
+  const hits = CONTENT.items.concat(videoItems()).filter(it => exOk(it) && normAr([it.title, it.summary, (it.tags || []).join(" "), it.body || ""].join(" ").toLowerCase()).includes(q)).slice(0, 30);
   return `<section class="ex-sec"><h2>${L(`نتايج «${esc(state.exQ)}»`, `Results for “${esc(state.exQ)}”`)} <span class="muted small">${hits.length}</span></h2>${hits.length ? `<div class="ex-list">${hits.map(exRow).join("")}</div>` : `<div class="empty">${L("مفيش نتايج. جرّب كلمة تانية.", "No results. Try another word.")}</div>`}
     <p class="small muted">${L("للبحث في آيات القرآن استخدم البحث في صفحة القرآن.", "To search the Quran itself, use search on the Quran page.")} <a href="#quran">${L("صفحة القرآن", "Quran page")}</a></p></section>`;
 }
+/* ---------- Explore (3.1): content first. A compact header, eight tabs, one pick of the day, then a finite set.
+   Time, mood and topic live in a filter sheet; the content starts on the first screen. ---------- */
+const EX_TABS = [["for", "لك", "For you"], ["new", "جديد", "New"], ["videos", "فيديوهات", "Videos"], ["knowledge", "معرفة", "Knowledge"], ["games", "ألعاب", "Games"], ["learning", "تعلّم", "Learning"], ["islam", "الدين", "Islam"], ["saved", "المحفوظات", "Saved"]];
+const EX_KNOW_TYPES = ["fact", "article", "interactive", "flashcard", "truefalse"];
+const EX_PAGE = 12;
+/* the pool a set is built from depends on the tab: everything, knowledge only, or the religious items only */
+function exTabPool(tab){
+  const all = exAll();
+  if (tab === "knowledge") return all.filter(it => EX_KNOW_TYPES.includes(it.type) && it.category !== "islam");
+  if (tab === "islam") return all.filter(it => it.category === "islam");
+  return all;
+}
+function exControls(){
+  const p = exPrefs(), tm = state.exTime ?? p.time, it = state.exIntent ?? p.intent, prof = exProfile();
+  return `<section class="ex-ctl" aria-label="${L("اختياراتك", "Your choices")}">
+    <div class="ex-ctl-row"><span class="lbl">${L("معاك قد إيه؟", "How much time?")}</span><div class="ex-chips">${EX_TIMES.map(([v, a, e]) => `<button type="button" class="ex-chip" data-act="ex-time" data-v="${v}" aria-pressed="${(tm || 0) === v}">${v && v !== 1 && v !== 5 ? L(`${a} د`, e) : L(a, e)}</button>`).join("")}</div></div>
+    <div class="ex-ctl-row"><span class="lbl">${L("عايز إيه؟", "In the mood for?")}</span><div class="ex-chips">${EX_INTENTS.map(([v, a, e]) => `<button type="button" class="ex-chip" data-act="ex-intent" data-v="${v}" aria-pressed="${it === v}">${L(a, e)}</button>`).join("")}</div></div>
+    <div class="ex-ctl-row"><span class="lbl">${L("الموضوع", "Topic")}</span><div class="ex-chips"><button type="button" class="ex-chip" data-act="ex-only" data-c="" aria-pressed="${!state.exOnly}">${L("كله", "All")}</button>${prof.interests.map(c => `<button type="button" class="ex-chip" data-act="ex-only" data-c="${c}" aria-pressed="${state.exOnly === c}">${esc(exCatL(c))}</button>`).join("")}<button type="button" class="ex-chip ghost" data-act="ex-interests">${L("✎ اهتماماتك", "✎ Interests")}</button></div></div></section>`;
+}
+/* one line that says what the filters are set to, so the sheet can stay closed */
+function exFilterSummary(){
+  const p = exPrefs(), tm = state.exTime ?? p.time, it = state.exIntent ?? p.intent, t = EX_TIMES.find(x => x[0] === (tm || 0)), m = EX_INTENTS.find(x => x[0] === it);
+  return [t ? (t[0] && t[0] !== 1 && t[0] !== 5 ? L(`${t[1]} د`, t[2]) : L(t[1], t[2])) : "", m ? L(m[1], m[2]) : "", state.exOnly ? exCatL(state.exOnly) : ""].filter(Boolean).join(" · ");
+}
+function exHeader(){
+  const tab = state.exTab || "for";
+  return `<div class="ex-head"><h1>${L("استكشف", "Explore")}</h1>
+    <form class="ex-search" data-form="ex-search" role="search"><input type="search" name="q" value="${esc(state.exQ || "")}" placeholder="${L("دوّر على موضوع أو كلمة", "Search a topic or word")}" aria-label="${L("بحث في المحتوى", "Search content")}"><button class="btn">${L("بحث", "Search")}</button>${state.exQ ? `<button type="button" class="btn ghost" data-act="ex-q-clear">${L("مسح", "Clear")}</button>` : ""}</form>
+    <a class="btn sm" href="#library">${L("مكتبتي", "Library")}</a></div>
+    <nav class="ex-tabs" aria-label="${L("أقسام الاستكشاف", "Explore sections")}">${EX_TABS.map(([k, a, e]) => `<button type="button" class="ex-tab" data-act="ex-tab" data-k="${k}" aria-pressed="${tab === k}">${L(a, e)}</button>`).join("")}</nav>
+    ${["for", "knowledge", "islam"].includes(tab) ? `<details class="ex-filters" id="ex-filters" ${state.exFiltOpen ? "open" : ""}><summary><span>${L("الفلاتر", "Filters")}</span> <span class="small muted">${esc(exFilterSummary())}</span></summary>${exControls()}</details>` : ""}`;
+}
+/* the pick of the day: one longer or richer item, the same all day, never repeated in the set below */
+function exFeatured(){
+  const pool = exAll().filter(it => ["article", "interactive"].includes(it.type) && (libOf(it.id) || {}).st !== "done");
+  if (!pool.length) return null;
+  const ctx = Object.assign(exCtx({seed: +todayKey().replace(/-/g, "") + 3, minutes: 0, intent: null, only: null, exclude: []}), {history: {}});
+  return HayatiExplore.rank(pool, exProfile(), ctx).map(x => x.it)[0] || null;
+}
+function exFeaturedCard(it){
+  const t = EX_TYPE[it.type] || ["", ""], id = esc(it.id);
+  return `<section class="ex-feat k-${esc(it.category)}" aria-label="${L("اختيار النهارده", "Today's pick")}"><span class="ex-feat-k">${L("اختيار النهارده", "Today's pick")} · ${esc(exCatL(it.category))} · ${L(t[0], t[1])} · ${exDur(it.estimatedDuration)}</span>
+    <h2 class="ex-display" ${exDir(it)}>${esc(it.title)}</h2>${it.summary ? `<p class="ex-sum" ${exDir(it)}>${esc(it.summary)}</p>` : ""}
+    <button type="button" class="btn primary" data-act="ex-show" data-id="${id}">${it.type === "article" ? L("اقرأه", "Read it") : L("افتحه", "Open it")}</button></section>`;
+}
+function exSetHtml(items){
+  return `<section class="ex-set" aria-label="${L("مجموعتك", "Your set")}">${items.length ? items.map(it => exCard(it, {wide: ["article", "interactive"].includes(it.type)})).join("") + exEnd()
+    : `<section class="ex-end"><div class="ex-end-t">${L("شفت كل الجديد هنا", "You've seen everything new here")}</div><p>${L("جرّب موضوع تاني، أو وقت أطول، أو ابدأ من جديد.", "Try another topic, a longer time, or start fresh.")}</p><div class="row" style="gap:8px;justify-content:center"><button type="button" class="btn primary" data-act="ex-reset-session">${L("ابدأ من جديد", "Start fresh")}</button><button type="button" class="btn" data-act="ex-only" data-c="">${L("كل المواضيع", "All topics")}</button></div></section>`}</section>`;
+}
+/* New: what was published most recently and never opened. Finite pages, each one asked for. */
+function exNewTab(){
+  const all = CONTENT.items.filter(it => exOk(it) && !((libOf(it.id) || {}).st && libOf(it.id).st !== "seen")).sort((a, b) => String(b.publishedAt || "").localeCompare(String(a.publishedAt || "")) || a.id.localeCompare(b.id));
+  const n = state.exNewN || EX_PAGE, shown = all.slice(0, n);
+  return `<section class="ex-sec"><h2>${L("أحدث المحتوى", "Newest")} <span class="small muted">${L(`${all.length} لسه ما فتحتهاش`, `${all.length} not opened yet`)}</span></h2>
+    ${shown.length ? `<div class="ex-set">${shown.map(it => exCard(it, {wide: it.type === "article"})).join("")}</div>${all.length > n ? `<div class="row" style="justify-content:center;margin-top:12px"><button type="button" class="btn" data-act="ex-new-more">${L(`اعرض ${Math.min(EX_PAGE, all.length - n)} كمان`, `Show ${Math.min(EX_PAGE, all.length - n)} more`)}</button></div>` : ""}`
+      : `<div class="empty">${contentUsable() ? L("فتحت كل الجديد. هيظهر هنا أول ما ينزل محتوى جديد.", "You've opened everything new. New content shows up here.") : L("بنحمّل المحتوى…", "Loading content…")}</div>`}</section>`;
+}
+function exVideosTab(){
+  const vids = exAll().filter(it => it.type === "video"), topics = [...new Set(vids.map(vTopic).filter(Boolean))], f = state.exVidTopic || "";
+  const list = vids.filter(v => !f || vTopic(v) === f), n = state.exVidN || EX_PAGE, shown = list.slice(0, n);
+  return `<section class="ex-sec"><p class="small muted" style="margin:0 0 10px">${L("مقاطع قصيرة مختارة. مفيش تشغيل تلقائي: المقطع بيشتغل لما تدوس عليه بس، ومحتاج نت.", "Short, chosen clips. Nothing autoplays: a clip plays only when you tap it, and needs internet.")}</p>
+    ${topics.length > 1 ? `<div class="ex-chips" style="margin-bottom:12px"><button type="button" class="ex-chip" data-act="ex-vid-topic" data-k="" aria-pressed="${!f}">${L("كله", "All")}</button>${topics.map(t => `<button type="button" class="ex-chip" data-act="ex-vid-topic" data-k="${esc(t)}" aria-pressed="${f === t}">${esc(vidTopicL(t))}</button>`).join("")}</div>` : ""}
+    ${shown.length ? `<div class="ex-vgrid">${shown.map(v => `<button type="button" class="ex-vtile" data-act="watch-open" data-id="${esc(v.id)}" data-seen="${esc(v.id)}"><span class="ex-vthumb"><img src="https://i.ytimg.com/vi/${esc(v.video.youtube)}/mqdefault.jpg" alt="" loading="lazy"><span class="ex-vdur">${exDur(v.estimatedDuration)}</span></span><b ${exDir(v)}>${esc(v.title)}</b><span class="small muted">${esc(v.video.channel || "")}</span></button>`).join("")}</div>
+      ${list.length > n ? `<div class="row" style="justify-content:center;margin-top:12px"><button type="button" class="btn" data-act="ex-vid-more">${L(`اعرض ${Math.min(EX_PAGE, list.length - n)} كمان`, `Show ${Math.min(EX_PAGE, list.length - n)} more`)}</button></div>` : ""}` : `<div class="empty">${L("مفيش مقاطع هنا دلوقتي.", "No clips here right now.")}</div>`}</section>`;
+}
+function exGamesTab(){
+  const games = typeof GAMES_LIST !== "undefined" ? GAMES_LIST : [];
+  return `<section class="ex-sec"><p class="small muted" style="margin:0 0 10px">${L("تسلية مفيدة: ألعاب تشغّل الدماغ، من غير عدّاد وقت ولا سلاسل أيام. تقدر تقف في أي وقت وتكمّل بعدين.", "Worthwhile play: games that work your brain, with no timers or streaks. Stop any time and pick up later.")}</p>
+    ${games.length ? `<div class="ex-cols">${games.map(g => `<button type="button" class="ex-col c-game" data-act="g-go" data-k="${esc(g.id)}"><b>${esc(L(g.ar, g.en))}</b><span>${esc(L(g.descAr || "", g.descEn || ""))}</span></button>`).join("")}</div>` : `<div class="empty">${L("الألعاب مش متاحة دلوقتي.", "Games aren't available right now.")}</div>`}
+    <h2 style="margin-top:18px">${L("ألغاز قصيرة", "Short puzzles")}</h2><div class="ex-cols"><button type="button" class="ex-col c-puz" data-act="ex-preset" data-only="logic" data-intent="challenge" data-time="5"><b>${L("ألغاز ومنطق", "Puzzles and logic")}</b><span>${L("مجموعة من 5 دقايق", "A five-minute set")}</span></button></div></section>`;
+}
+function exLearningTab(){
+  const paths = learnPaths(), due = dueItems();
+  return `<section class="ex-sec">${due.length ? `<div class="card learn-due"><b>${L(`عندك ${due.length} للمراجعة النهارده`, `${due.length} to review today`)}</b> <a class="btn sm primary" href="#learn">${L("راجع", "Review")}</a></div>` : ""}
+    ${contentUsable() ? `<div class="path-cards">${paths.map(exPathCard).join("") || `<div class="empty">${L("مفيش مسارات لسه.", "No paths yet.")}</div>`}</div>` : `<div class="empty">${L("بنحمّل المسارات…", "Loading paths…")}</div>`}
+    <div class="row" style="margin-top:12px"><a class="btn" href="#learn">${L("افتح صفحة التعلّم", "Open Learn")}</a></div></section>`;
+}
+function exSavedTab(){
+  const rows = Object.entries(state.library || {}).filter(([, r]) => r.s).sort((a, b) => (b[1].l || 0) - (a[1].l || 0)), shown = rows.map(([id]) => exGet(id)).filter(Boolean);
+  return `<section class="ex-sec">${shown.length ? `<div class="ex-list">${shown.map(exRow).join("")}</div>` : `<div class="empty">${L("لسه ما حفظتش حاجة. دوس ☆ على أي حاجة عجبتك.", "Nothing saved yet. Tap ☆ on anything you like.")}</div>`}
+    ${rows.length > shown.length ? `<p class="small muted">${L(`${rows.length - shown.length} محفوظ مش ظاهر لأن محتواه لسه بيتحمّل.`, `${rows.length - shown.length} saved items aren't shown while their content loads.`)}</p>` : ""}<a class="btn sm" href="#library">${L("المكتبة كلها", "The whole library")}</a></section>`;
+}
+function exLoadNote(){
+  if (CONTENT.status === "error") return `<div class="banner ex-retry" role="status">${L("تعذّر تحميل المحتوى. بنعرض المتاح على الجهاز بس.", "Content couldn't load. Showing only what's on this device.")} <button type="button" class="btn sm" data-act="ex-retry">${L("حاول تاني", "Try again")}</button></div>`;
+  if (CONTENT.status === "partial") return `<div class="banner ex-retry" role="status">${L(`جزء من المحتوى ما اتحمّلش (${CONTENT.failed.length}). الباقي شغّال عادي.`, `Part of the content didn't load (${CONTENT.failed.length}). The rest works as usual.`)} <button type="button" class="btn sm" data-act="ex-retry">${L("حاول تاني", "Try again")}</button></div>`;
+  return "";
+}
 function viewExplore(){
-  need("quran"); need("hadith"); need("adhkar"); needContent();
+  needContent();
+  /* the Quran, hadith and adhkar files (about 2 MB) are only needed once a set is shown: not for the interest picker or the night lock */
+  const needIsl = () => { need("quran"); need("hadith"); need("adhkar"); };
   if (state.exRead) return readerView();
-  if (state.exShow) return `<button type="button" class="btn ghost" data-act="ex-unshow">${L("‹ رجوع", "‹ Back")}</button>` + (exGet(state.exShow) ? exCard(exGet(state.exShow)) : "");
-  const p = exPrefs(), first = !Array.isArray(p.interests), head = `<div class="daybar"><div><h1>${L("استكشف", "Explore")}</h1><div class="sub">${L("حاجات مفيدة وممتعة لوقتك الفاضي. إنت اللي بتقرر تبدأ إمتى وتقف إمتى.", "Worthwhile, enjoyable things for your free time. You decide when to start and when to stop.")}</div></div>
-    <div class="nav"><a class="btn" href="#learn">${L("تعلّم", "Learn")}</a><a class="btn" href="#library">${L("مكتبتي", "My library")}</a></div></div>`;
-  if (exNightLocked()) return head + `<section class="card"><h2>${L("وقت النوم", "Bedtime")}</h2><p>${L("اخترت إن الاستكشاف يقفل من وقت النوم لحد الفجر.", "You chose to close Explore from bedtime until Fajr.")}</p><div class="row" style="gap:8px"><button class="btn" data-act="open-adhkar" data-n="أذكار النوم">${L("أذكار النوم", "Adhkar before sleep")}</button><button class="btn ghost" data-act="ex-unlock">${L("افتحه المرة دي", "Open it this time")}</button></div></section>`;
-  if (first || state.exPickOpen) return head + interestsPicker(first);
-  const loading = CONTENT.status !== "ready" && CONTENT.status !== "error" && !DATA.quran;
-  if (loading) return head + `<div class="card"><div class="empty">${L("بنجهّز المحتوى…", "Getting things ready…")}</div></div>`;
-  if (!state.exSet) exNewSet();
-  const items = state.exSet.ids.map(exGet).filter(Boolean), calm = exCalm();
-  const search = `<form class="ex-search" data-form="ex-search" role="search"><input type="search" name="q" value="${esc(state.exQ || "")}" placeholder="${L("دوّر على موضوع أو كلمة", "Search a topic or word")}" aria-label="${L("بحث في المحتوى", "Search content")}"><button class="btn">${L("بحث", "Search")}</button>${state.exQ ? `<button type="button" class="btn ghost" data-act="ex-q-clear">${L("مسح", "Clear")}</button>` : ""}</form>`;
-  const note = CONTENT.status === "error" ? `<div class="banner">${L("تعذّر تحميل بعض المحتوى، فبنعرض المتاح بس. هيتحمّل لما النت يرجع.", "Some content couldn't load, so only what's available is shown. It loads when you're back online.")}</div>` : "";
+  if (state.exShow){ if (String(state.exShow).startsWith("isl-")) needIsl(); const it = exGet(state.exShow);
+    return `<button type="button" class="btn ghost" data-act="ex-unshow">${L("‹ رجوع", "‹ Back")}</button>` + (it ? exCard(it) : !contentUsable() && CONTENT.status !== "error" ? `<div class="empty">${L("بنحمّل…", "Loading…")}</div>` : `<div class="empty">${L("العنصر ده مش متاح. ممكن يكون اتشال أو لسه تحت المراجعة.", "This item isn't available. It may have been removed or still be under review.")}</div>`); }
+  const p = exPrefs(), first = !Array.isArray(p.interests);
+  if (exNightLocked()) return `<div class="ex-head"><h1>${L("استكشف", "Explore")}</h1></div><section class="card"><h2>${L("وقت النوم", "Bedtime")}</h2><p>${L("اخترت إن الاستكشاف يقفل من وقت النوم لحد الفجر.", "You chose to close Explore from bedtime until Fajr.")}</p><div class="row" style="gap:8px"><button class="btn" data-act="open-adhkar" data-n="أذكار النوم">${L("أذكار النوم", "Adhkar before sleep")}</button><button class="btn ghost" data-act="ex-unlock">${L("افتحه المرة دي", "Open it this time")}</button></div></section>`;
+  if (first || state.exPickOpen) return `<div class="ex-head"><h1>${L("استكشف", "Explore")}</h1></div>` + interestsPicker(first);
+  if (!["games", "saved"].includes(state.exTab || "for")) needIsl();
+  const head = exHeader() + exLoadNote(), tab = state.exTab || "for";
+  if (state.exQ) return head + exSearchResults();
+  if ((CONTENT.status === "idle" || CONTENT.status === "loading") && !DATA.quran) return head + `<div class="card"><div class="empty">${L("بنجهّز المحتوى…", "Getting things ready…")}</div></div>`;
+  if (tab === "new") return head + exNewTab();
+  if (tab === "videos") return head + exVideosTab();
+  if (tab === "games") return head + exGamesTab();
+  if (tab === "learning") return head + exLearningTab();
+  if (tab === "saved") return head + exSavedTab();
+  /* for / knowledge / islam: a finite set. It is rebuilt once more content arrives only if it came out empty or was built
+     before the library loaded, and only while nothing in it was touched, so what the person is reading never changes under them. */
+  const untouched = !Object.keys(state.exAns).length && !state.exOpen.size;
+  const stale = state.exSet && ((!state.exSet.ids.length && exTabPool(tab).length > (state.exSet.pool || 0)) || (!state.exSet.lib && contentUsable()));
+  if (!state.exSet || state.exSet.tab !== tab || (untouched && stale)){ if (state.exSet && state.exSession && state.exSet.tab === tab){ state.exSession.ids = state.exSession.ids.filter(id => !state.exSet.ids.includes(id)); state.exSession.sets--; } exNewSet(); }
+  const feat = tab === "for" ? exFeatured() : null, items = state.exSet.ids.map(id => exGet(id)).filter(Boolean).filter(it => !feat || it.id !== feat.id), calm = exCalm();
   const calmNote = calm ? `<p class="small ex-calm-note">${L("🌙 وضع المساء: اختيارات أهدى.", "🌙 Evening mode: calmer picks.")} <button type="button" class="btn sm ghost" data-act="ex-calm-off">${L("اقفله", "Turn off")}</button></p>` : "";
-  return head + note + exControls() + search + (state.exQ ? exSearchResults() : `${calmNote}<section class="ex-set" aria-label="${L("مجموعتك", "Your set")}">${items.length ? items.map(it => exCard(it)).join("") + exEnd()
-    : `<section class="ex-end"><div class="ex-end-t">${L("شفت كل الجديد هنا", "You've seen everything new here")}</div><p>${L("جرّب موضوع تاني، أو وقت أطول، أو ابدأ من جديد.", "Try another topic, a longer time, or start fresh.")}</p><div class="row" style="gap:8px;justify-content:center"><button type="button" class="btn primary" data-act="ex-reset-session">${L("ابدأ من جديد", "Start fresh")}</button><button type="button" class="btn" data-act="ex-only" data-c="">${L("كل المواضيع", "All topics")}</button></div></section>`}</section>`)
-    + exContinue() + exCollections() + exSettingsCard();
+  return head + (feat ? exFeaturedCard(feat) : "") + calmNote + exSetHtml(items) + (tab === "for" ? exContinue() : "") + exSettingsCard();
 }
 function exSettingsCard(){
   const p = exPrefs();
@@ -319,20 +417,32 @@ function pathView(p){
     <div class="path-lesson">${exCard(CONTENT.byId[cur], {lesson: true, noFeedback: true})}${CONTENT.byId[cur].type === "article" ? `<div class="ex-body reader-body" ${exDir(CONTENT.byId[cur])}>${exText(CONTENT.byId[cur].body)}</div>` : ""}
       <div class="row" style="gap:8px;margin-top:10px">${i > 0 ? `<button type="button" class="btn" data-act="ex-lesson" data-id="${esc(p.items[i - 1])}">${L("‹ اللي قبله", "‹ Previous")}</button>` : ""}${i < p.items.length - 1 ? `<button type="button" class="btn primary" data-act="ex-lesson" data-id="${esc(p.items[i + 1])}">${L("الدرس اللي بعده ›", "Next lesson ›")}</button>` : `<span class="chip good">${p.done === p.items.length ? L("خلصت المسار ✓ ما شاء الله", "Path complete ✓") : L("آخر درس", "Last lesson")}</span>`}</div></div></div>`;
 }
+const exPathCard = p => `<button type="button" class="path-card k-${esc(p.category)}" data-act="ex-path" data-p="${esc(p.id)}"><span class="ex-cat k-${esc(p.category)}">${esc(exCatL(p.category))}</span><b>${esc(p.title)}</b><span class="small">${esc(p.summary)}</span>
+    <span class="small muted">${L(`${p.items.length} دروس · حوالي ${minsAr(p.mins)}`, `${p.items.length} lessons · about ${p.mins} min`)}</span><span class="bar"><i style="width:${pct(p.done, p.items.length)}%"></i></span><span class="btn sm ${p.done ? "" : "primary"}">${p.done === p.items.length ? L("راجعه", "Revisit") : p.done ? L("كمّل", "Continue") : L("ابدأ", "Start")}</span></button>`;
+/* four levels, never mixed up (3.1): exposure = seen; practice = answered or worked through; understanding = answered right
+   again after a spaced gap (review box 2+); completion = every item of a path done */
+function learnLevels(paths){
+  const lib = Object.values(state.library || {}), seen = lib.filter(r => r.st).length, practised = lib.filter(r => r.a !== undefined || r.st === "done").length;
+  const understood = lib.filter(r => (r.box || 0) >= 2).length, completed = paths.filter(p => p.items.length && p.done === p.items.length).length;
+  if (!seen) return "";
+  const cell = (n, ar, en, sar, sen) => `<div class="ll-c"><b>${n}</b><span>${L(ar, en)}</span><small>${L(sar, sen)}</small></div>`;
+  return `<section class="ex-sec learn-levels" aria-label="${L("تقدّمك", "Your progress")}"><div class="ll">${cell(seen, "شفته", "Seen", "مرّ عليك", "came across")}${cell(practised, "اتمرّنت عليه", "Practised", "جاوبت أو خلّصت", "answered or finished")}${cell(understood, "ثبت معاك", "Understood", "صح تاني بعد فترة", "right again after a gap")}${cell(completed, "مسارات خلصت", "Paths done", "كل دروسها", "every lesson")}</div></section>`;
+}
 function viewLearn(){
-  needContent(); need("quran");
+  needContent();
+  /* the Quran file serves only hifz revision and Quran questions waiting for review here */
+  if (Object.keys(S().hifz || {}).length || Object.entries(state.library || {}).some(([id, r]) => r.due && id.startsWith("isl-"))) need("quran");
   if (state.exRead) return readerView();
   const paths = learnPaths(), cur = state.exPath && paths.find(p => p.id === state.exPath);
   if (cur) return pathView(cur);
   const due = dueItems(), going = paths.filter(p => p.done > 0 && p.done < p.items.length), s = S(), hifz = Object.keys(s.hifz || {}).length;
   const review = state.exReview ? `<section class="ex-sec"><h2>${L("مراجعة", "Review")} <button type="button" class="btn sm ghost" data-act="ex-review-end">${L("إنهاء", "End")}</button></h2>${state.exReview.map(exGet).filter(Boolean).map(it => exCard(it, {noFeedback: true})).join("")}</section>` : "";
-  const pathCard = p => `<button type="button" class="path-card k-${esc(p.category)}" data-act="ex-path" data-p="${esc(p.id)}"><span class="ex-cat k-${esc(p.category)}">${esc(exCatL(p.category))}</span><b>${esc(p.title)}</b><span class="small">${esc(p.summary)}</span>
-    <span class="small muted">${L(`${p.items.length} دروس · حوالي ${minsAr(p.mins)}`, `${p.items.length} lessons · about ${p.mins} min`)}</span><span class="bar"><i style="width:${pct(p.done, p.items.length)}%"></i></span><span class="btn sm ${p.done ? "" : "primary"}">${p.done === p.items.length ? L("راجعه", "Revisit") : p.done ? L("كمّل", "Continue") : L("ابدأ", "Start")}</span></button>`;
   const active = coursesArr().filter(c => (c.status || "active") === "active").length;
   return `<div class="daybar"><div><h1>${L("تعلّم", "Learn")}</h1><div class="sub">${L("دروس قصيرة بالترتيب، أسئلة تثبّت المعلومة، ومراجعة على فترات. خمس دقايق كفاية.", "Short lessons in order, questions that make it stick, and spaced review. Five minutes is enough.")}</div></div><div class="nav"><a class="btn" href="#explore">${L("استكشف", "Explore")}</a><a class="btn" href="#library">${L("مكتبتي", "My library")}</a></div></div>
     ${review || (due.length ? `<section class="card learn-due"><h2>${L(`عندك ${due.length} للمراجعة النهارده`, `${due.length} to review today`)}</h2><p class="small muted" style="margin:0 0 8px">${L("أسئلة جاوبتها قبل كده، راجعة في وقتها عشان المعلومة تثبت.", "Questions you answered before, back at the right time so they stick.")}</p><button type="button" class="btn primary" data-act="ex-review">${L("ابدأ المراجعة", "Start the review")}</button></section>` : "")}
-    ${going.length ? `<section class="ex-sec"><h2>${L("كمّل مسارك", "Continue your path")}</h2><div class="path-cards">${going.map(pathCard).join("")}</div></section>` : ""}
-    <section class="ex-sec"><h2>${L("مسارات التعلّم", "Learning paths")}</h2>${CONTENT.status === "ready" ? `<div class="path-cards">${paths.filter(p => !going.includes(p)).map(pathCard).join("") || `<div class="empty">${L("مفيش مسارات لسه.", "No paths yet.")}</div>`}</div>` : `<div class="empty">${CONTENT.status === "error" ? L("تعذّر تحميل المسارات. هتظهر لما النت يرجع.", "Couldn't load the paths. They appear when you're back online.") : L("بنحمّل المسارات…", "Loading paths…")}</div>`}</section>
+    ${going.length ? `<section class="ex-sec"><h2>${L("كمّل مسارك", "Continue your path")}</h2><div class="path-cards">${going.map(exPathCard).join("")}</div></section>` : ""}
+    ${learnLevels(paths)}
+    <section class="ex-sec"><h2>${L("مسارات التعلّم", "Learning paths")}</h2>${contentUsable() ? `<div class="path-cards">${paths.filter(p => !going.includes(p)).map(exPathCard).join("") || `<div class="empty">${L("مفيش مسارات لسه.", "No paths yet.")}</div>`}</div>` : `<div class="empty">${CONTENT.status === "error" ? L("تعذّر تحميل المسارات. هتظهر لما النت يرجع.", "Couldn't load the paths. They appear when you're back online.") : L("بنحمّل المسارات…", "Loading paths…")}</div>`}</section>
     <section class="ex-sec"><h2>${L("خمس دقايق؟", "Five minutes?")}</h2><div class="ex-cols">
       <button type="button" class="ex-col c-puz" data-act="ex-preset" data-only="" data-intent="challenge" data-time="5"><b>${L("اختبر نفسك", "Test yourself")}</b><span>${L("أسئلة سريعة من اهتماماتك", "Quick questions from your interests")}</span></button>
       ${hifz ? `<button type="button" class="ex-col c-quran" data-act="ex-hifz"><b>${L("راجع حفظك", "Revise your hifz")}</b><span>${L("كمّل الآية من السور اللي بتحفظها", "Complete ayahs from the surahs you memorize")}</span></button>` : `<button type="button" class="ex-col c-quran" data-act="ex-preset" data-only="islam" data-intent="challenge" data-time="5"><b>${L("أسئلة من القرآن", "Quran questions")}</b><span>${L("من أي سورة؟ كام آية؟ كمّل الآية", "Which surah? How many ayahs? Complete it")}</span></button>`}
@@ -349,50 +459,120 @@ function hifzSet(){
 
 /* ---------- Library ---------- */
 function viewLibrary(){
-  needContent(); need("quran"); need("hadith"); need("adhkar");
+  needContent();
+  if (Object.keys(state.library || {}).some(id => id.startsWith("isl-")) || String(state.exShow || "").startsWith("isl-")){ need("quran"); need("hadith"); need("adhkar"); }
   if (state.exRead) return readerView();
   if (state.exShow) return `<button type="button" class="btn ghost" data-act="ex-unshow">${L("‹ رجوع", "‹ Back")}</button>` + (exGet(state.exShow) ? exCard(exGet(state.exShow)) : `<div class="empty">${L("العنصر ده مش متاح دلوقتي.", "This item isn't available right now.")}</div>`);
   const f = state.libTab || "saved", lib = Object.entries(state.library || {});
-  const sel = {saved: ([, r]) => r.s, going: ([, r]) => r.st === "opened" || r.st === "progress", done: ([, r]) => r.st === "done", notes: ([, r]) => r.n, history: ([, r]) => r.st && r.st !== "seen"}[f] || (() => true);
+  const sel = {saved: ([, r]) => r.s, going: ([, r]) => r.st === "opened" || r.st === "started" || r.st === "progress", reported: ([, r]) => r.x, done: ([, r]) => r.st === "done", notes: ([, r]) => r.n, history: ([, r]) => r.st && r.st !== "seen"}[f] || (() => true);
   const rows = lib.filter(sel).sort((a, b) => (b[1].l || 0) - (a[1].l || 0)), shown = rows.map(([id]) => exGet(id)).filter(Boolean), missing = rows.length - shown.length;
   const tab = (k, a, e, n) => `<button type="button" class="ex-chip" data-act="lib-tab" data-k="${k}" aria-pressed="${f === k}">${L(a, e)}${n ? ` <span class="muted">${n}</span>` : ""}</button>`, cnt = fn => lib.filter(fn).length;
   return `<div class="daybar"><div><h1>${L("مكتبتي", "My library")}</h1><div class="sub">${L("اللي حفظته، واللي بتقرا فيه، واللي خلصته. محفوظ على جهازك وبيتنسخ مع النسخة الاحتياطية.", "What you saved, are reading and finished. Kept on your device and included in backups.")}</div></div><div class="nav"><a class="btn" href="#explore">${L("استكشف", "Explore")}</a><a class="btn" href="#learn">${L("تعلّم", "Learn")}</a></div></div>
-    <div class="ex-chips" style="margin-bottom:12px">${tab("saved", "محفوظ", "Saved", cnt(([, r]) => r.s))}${tab("going", "بقرا فيه", "In progress", cnt(([, r]) => r.st === "opened" || r.st === "progress"))}${tab("done", "خلصته", "Finished", cnt(([, r]) => r.st === "done"))}${tab("notes", "ملاحظاتي", "Notes", cnt(([, r]) => r.n))}${tab("history", "السجل", "History", 0)}</div>
+    <div class="ex-chips" style="margin-bottom:12px">${tab("saved", "محفوظ", "Saved", cnt(([, r]) => r.s))}${tab("going", "بقرا فيه", "In progress", cnt(([, r]) => r.st === "opened" || r.st === "started" || r.st === "progress"))}${tab("done", "خلصته", "Finished", cnt(([, r]) => r.st === "done"))}${tab("notes", "ملاحظاتي", "Notes", cnt(([, r]) => r.n))}${tab("history", "السجل", "History", 0)}${cnt(([, r]) => r.x) ? tab("reported", "بلّغت عنه", "Reported", cnt(([, r]) => r.x)) : ""}</div>
+    ${f === "reported" && shown.length ? `<p class="small muted">${L("دي حاجات قلت إن فيها مشكلة. لو عايز تبلّغ صاحب المحتوى، افتح بلاغ على GitHub (فيه رقم العنصر ونسخة المحتوى بس).", "Items you reported. To tell the maintainer, open a GitHub issue (it carries only the item id and content version).")}</p>${shown.map(it => `<a class="btn sm" target="_blank" rel="noopener" href="https://github.com/MuhammadSmart/hayati-app/issues/new?title=${encodeURIComponent("Content issue: " + it.id)}&body=${encodeURIComponent("Item: " + it.id + " / content " + (CONTENT.version || "?") + " / what is wrong: ")}">${esc(it.id)} ↗</a>`).join(" ")}` : ""}
     ${shown.length ? `<div class="ex-list">${shown.map(exRow).join("")}</div>` : `<div class="empty">${f === "saved" ? L("لسه ما حفظتش حاجة. دوس ☆ على أي حاجة عجبتك في استكشف.", "Nothing saved yet. Tap ☆ on anything you like in Explore.") : L("مفيش حاجة هنا لسه.", "Nothing here yet.")}</div>`}
     ${missing > 0 ? `<p class="small muted">${L(`${missing} عنصر مش ظاهر لأن محتواه لسه بيتحمّل أو اتشال.`, `${missing} items aren't shown because their content is still loading or was removed.`)}</p>` : ""}
     ${f === "history" && rows.length ? `<button type="button" class="btn sm ${state.armed === "lib-clear" ? "danger" : "ghost"}" data-act="lib-clear">${state.armed === "lib-clear" ? L("متأكد؟ دوس تاني", "Sure? Tap again") : L("امسح السجل (المحفوظ والملاحظات بيفضلوا)", "Clear history (saves and notes stay)")}</button>` : ""}`;
 }
 
-/* ---------- Today: "got time? make it count" ---------- */
+/* ---------- Today: "got time? make it count" ----------
+   Today never loads the Explore library: it reads content/featured.json (about 46 items, ~19 KB gzipped) through
+   needFeatured(), and the library's own records (state.library keeps each title as t). */
+function todayPaths(){ return todayPool().paths.map(p => Object.assign({}, p, {done: p.items.filter(id => (libOf(id) || {}).st === "done").length})); }
 function discoverCard(){
-  needContent();
+  needFeatured();
   const go = (intent, ar, en, sub_ar, sub_en, extra) => `<button type="button" class="dc-go" data-act="ex-preset" data-intent="${intent}" data-only="${extra || ""}"><b>${L(ar, en)}</b><span>${L(sub_ar, sub_en)}</span></button>`;
-  const lastRead = Object.entries(state.library || {}).filter(([id, r]) => (r.st === "opened" || r.st === "progress") && CONTENT.byId[id]).sort((a, b) => b[1].l - a[1].l)[0];
-  const pth = learnPaths().find(p => p.done > 0 && p.done < p.items.length);
-  const cont = pth ? `<button type="button" class="dc-go dc-cont" data-act="ex-path" data-p="${esc(pth.id)}"><b>${L("كمّل اللي بدأته", "Continue")}</b><span>${esc(pth.title)} · ${L(`${pth.done}/${pth.items.length}`, `${pth.done}/${pth.items.length}`)}</span></button>`
-    : lastRead ? `<button type="button" class="dc-go dc-cont" data-act="ex-read" data-id="${esc(lastRead[0])}"><b>${L("كمّل اللي بدأته", "Continue")}</b><span>${esc(CONTENT.byId[lastRead[0]].title)}</span></button>`
+  const lastRead = Object.entries(state.library || {}).filter(([id, r]) => (r.st === "opened" || r.st === "progress") && r.t && !id.startsWith("vid-")).sort((a, b) => b[1].l - a[1].l)[0];
+  const pth = todayPaths().find(p => p.done > 0 && p.done < p.items.length);
+  const cont = pth ? `<button type="button" class="dc-go dc-cont" data-act="ex-path" data-p="${esc(pth.id)}"><b>${L("كمّل اللي بدأته", "Continue")}</b><span>${esc(pth.title)} · ${pth.done}/${pth.items.length}</span></button>`
+    : lastRead ? `<button type="button" class="dc-go dc-cont" data-act="ex-read" data-id="${esc(lastRead[0])}"><b>${L("كمّل اللي بدأته", "Continue")}</b><span>${esc(lastRead[1].t)}</span></button>`
     : `<a class="dc-go dc-cont" href="#learn"><b>${L("ابدأ مسار تعلّم", "Start a learning path")}</b><span>${L("دروس قصيرة بالترتيب", "Short lessons in order")}</span></a>`;
+  const game = typeof GAMES_LIST !== "undefined" && GAMES_LIST.length ? `<a class="dc-go dc-game" href="#games"><b>${L("العب حاجة مفيدة", "Play something worthwhile")}</b><span>${L("شطرنج، سودوكو، كلمات", "Chess, Sudoku, words")}</span></a>` : go("challenge", "حل تحدّي", "Take a challenge", "لغز أو سؤال", "A puzzle or a question");
   return `<section class="card c12 discover" id="discover"><h2>${L("معاك وقت؟ خلّيه مفيد", "Got some time? Make it count")}</h2>
-    <div class="dc-grid">${go("read", "اقرأ حاجة حلوة", "Read something good", "معلومة أو مقال", "A fact or an article")}${go("watch", "اتفرج على مقطع مفيد", "Watch a good clip", "مقاطع قصيرة", "Short clips", "video")}${go("learn", "اتعلم حاجة جديدة", "Learn something new", "من اهتماماتك", "From your interests")}${go("challenge", "حل تحدّي", "Take a challenge", "لغز أو سؤال", "A puzzle or a question")}${cont}${go("surprise", "فاجئني", "Surprise me", "تشكيلة متنوعة", "A varied mix")}</div>
+    <div class="dc-grid">${go("read", "اقرأ حاجة حلوة", "Read something good", "معلومة أو مقال", "A fact or an article")}<a class="dc-go" href="#watch"><b>${L("اتفرج على مقطع مفيد", "Watch a good clip")}</b><span>${L("واحد واحد، من غير تشغيل تلقائي", "One at a time, no autoplay")}</span></a>${go("learn", "اتعلم حاجة جديدة", "Learn something new", "من اهتماماتك", "From your interests")}${game}${cont}${go("surprise", "فاجئني", "Surprise me", "تشكيلة متنوعة", "A varied mix")}</div>
     <div class="dc-foot small"><a href="#explore">${L("كل الاستكشاف ›", "All of Explore ›")}</a><a href="#pause">${L("أو دقيقة هدوء", "or a calm minute")}</a></div></section>`;
 }
-/* today's discoveries: its own card under Now, so the next action stays on the first screen */
+/* today's discoveries: its own card under Now, so the next action stays on the first screen. Compact previews: tap to open. */
 function picksCard(){
-  needContent(); const picks = todayDiscoveries(); if (!picks.length) return "";
-  return `<section class="card c12 picks" id="picks"><h2>${L("اكتشافات النهارده", "Today's discoveries")}</h2><div class="dc-picks">${picks.map(it => exCard(it, {noFeedback: true})).join("")}</div></section>`;
+  needFeatured(); const picks = todayDiscoveries(); if (!picks.length) return "";
+  const tile = it => { const t = EX_TYPE[it.type] || ["", ""];
+    return `<a class="dc-pick k-${esc(it.category)}" href="#item/${encodeURIComponent(it.id)}" data-seen="${esc(it.id)}"><span class="dc-pick-k"><span class="ex-cat k-${esc(it.category)}">${esc(exCatL(it.category))}</span> · ${L(t[0], t[1])} · ${exDur(it.estimatedDuration)}</span><b ${exDir(it)}>${esc(it.title)}</b>${it.summary ? `<span class="dc-pick-s" ${exDir(it)}>${esc(it.summary)}</span>` : ""}<span class="dc-pick-go">${["quiz", "truefalse", "code", "puzzle", "flashcard"].includes(it.type) ? L("جرّبه ›", "Try it ›") : L("اقرأه ›", "Read it ›")}</span></a>`; };
+  return `<section class="card c12 picks" id="picks"><h2>${L("اكتشافات النهارده", "Today's discoveries")}</h2><div class="dc-picks">${picks.map(tile).join("")}</div></section>`;
 }
-/* two picks for the day, the same all day: one to interact with, one to read. Editorial packs only, so Today never loads the 1.4 MB Quran file. */
+/* two picks for the day, the same all day: one to interact with, one to read. From the featured index only. */
 function todayDiscoveries(){
-  if (CONTENT.status !== "ready") return [];
+  const pool0 = todayPool(); if (!pool0.items.length) return [];
   const ctx = Object.assign(exCtx({seed: +todayKey().replace(/-/g, ""), minutes: 5, intent: null, only: null, exclude: []}), {history: {}}), prof = exProfile();
-  const pool = CONTENT.items.filter(it => it.verificationStatus !== "needs-review" && it.type !== "article");
+  const pool = pool0.items.filter(it => exOk(it) && it.type !== "article");
   const ranked = HayatiExplore.rank(pool, prof, ctx).map(x => x.it);
   const a = ranked.find(it => ["quiz", "truefalse", "puzzle", "code"].includes(it.type)), b = ranked.find(it => ["fact", "flashcard"].includes(it.type) && (!a || it.category !== a.category));
   return [a, b].filter(Boolean);
 }
 
+
+
+/* ---------- vertical video viewer (#watch, 3.1) ----------
+   One clip at a time, swipe or ‹ › to move, nothing plays until tapped, one player at most, paused when the page is
+   hidden, removed when leaving. Consecutive clips come from different channels where the list allows it. */
+const VID_TOPICS = {quran: ["قرآن", "Quran"], islam: ["دين", "Islam"], arabic: ["لغة عربية", "Arabic"], programming: ["برمجة", "Programming"], tech: ["تكنولوجيا", "Technology"], science: ["علوم", "Science"], history: ["تاريخ", "History"], practical: ["مهارات عملية", "Practical"], curiosity: ["معلومة", "Curiosity"], lecture: ["محاضرات", "Lectures"], mine: ["مقاطعي", "My clips"]};
+const vTopic = it => (it.video && it.video.topic) || it.topic || "";
+const vidTopicL = t => VID_TOPICS[t] ? L(VID_TOPICS[t][0], VID_TOPICS[t][1]) : t;
+/* keep rank order, but never two clips from the same channel in a row when another channel is still waiting */
+function vidDiverse(list){
+  const rest = list.slice(), out = [];
+  while (rest.length){ const last = out.length ? out[out.length - 1].video.channel : null; let k = rest.findIndex(x => x.video.channel !== last); if (k < 0) k = 0; out.push(rest.splice(k, 1)[0]); }
+  return out;
+}
+function watchIds(){
+  const vids = exAll().filter(it => it.type === "video" && (!state.exVidTopic || vTopic(it) === state.exVidTopic));
+  const ctx = Object.assign(exCtx({seed: +todayKey().replace(/-/g, ""), minutes: 0, intent: "watch", only: null, exclude: []}), {history: state.library || {}});
+  return vidDiverse(HayatiExplore.rank(vids, exProfile(), ctx).map(x => x.it)).map(x => x.id);
+}
+function watchSrc(v){ return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(v)}?autoplay=1&rel=0&playsinline=1&modestbranding=1&enablejsapi=1${state.watchCC ? "&cc_load_policy=1&cc_lang_pref=ar" : ""}`; }
+function viewWatch(){
+  if (!state.watch) state.watch = {ids: watchIds(), i: 0};
+  const list = state.watch.ids.map(id => exGet(id)).filter(it => it && it.type === "video");
+  const top = `<div class="watch-top"><a class="btn ghost" href="#explore">${L("‹ رجوع", "‹ Back")}</a>`;
+  if (!list.length) return top + `</div><div class="empty">${contentUsable() || CONTENT.status === "error" ? L("مفيش مقاطع دلوقتي.", "No clips right now.") : L("بنحمّل…", "Loading…")}</div>`;
+  const i = clamp(state.watch.i || 0, 0, list.length - 1), it = list[i], v = it.video.youtube, play = state.watchPlay === it.id, lib = libOf(it.id) || {}, id = esc(it.id);
+  const stage = !navigator.onLine ? `<div class="watch-off">${L("المقاطع محتاجة نت. ارجع لها لما النت يرجع.", "Clips need internet. Come back when you're online.")}</div>`
+    : play ? `<iframe id="watch-frame" src="${watchSrc(v)}" title="${esc(it.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`
+    : `<button type="button" class="watch-poster" data-act="watch-play" data-id="${id}" aria-label="${L("شغّل", "Play")}: ${esc(it.title)}"><img src="https://i.ytimg.com/vi/${esc(v)}/hqdefault.jpg" alt="" loading="lazy"><span class="fc-play">▶</span></button>`;
+  return `<section class="watch" id="watch" aria-label="${L("مقاطع", "Clips")}">${top}<span class="small muted" aria-live="polite">${L(`${toArDigits(i + 1)} من ${toArDigits(list.length)}`, `${i + 1} of ${list.length}`)}</span></div>
+    <div class="watch-stage">${stage}</div>
+    <div class="watch-meta"><h1 ${exDir(it)}>${esc(it.title)}</h1>
+      <div class="small">${esc(it.video.channel || "")} · ${exDur(it.estimatedDuration)}${vTopic(it) ? " · " + esc(vidTopicL(vTopic(it))) : ""} · <span class="chip">${L("محتاج نت", "Online only")}</span></div>
+      <div class="small muted">${L("المصدر: يوتيوب", "Source: YouTube")} · ${L("يوتيوب ممكن يعرض اقتراحاته جوه المشغّل", "YouTube may show its own suggestions inside the player")}</div></div>
+    <div class="watch-ctl">
+      <button type="button" class="btn" data-act="watch-step" data-d="-1" ${i === 0 ? "disabled" : ""} aria-label="${L("المقطع اللي قبله", "Previous clip")}">${L("‹ اللي قبله", "‹ Previous")}</button>
+      <button type="button" class="btn primary" data-act="${play ? "watch-stop" : "watch-play"}" data-id="${id}" ${navigator.onLine ? "" : "disabled"}>${play ? L("⏸ وقّف", "⏸ Stop") : L("▶ شغّل", "▶ Play")}</button>
+      <button type="button" class="btn" data-act="watch-step" data-d="1" ${i >= list.length - 1 ? "disabled" : ""} aria-label="${L("المقطع اللي بعده", "Next clip")}">${L("اللي بعده ›", "Next ›")}</button></div>
+    <div class="watch-ctl small">
+      <button type="button" class="ex-a" data-act="ex-save" data-id="${id}" aria-pressed="${!!lib.s}">${lib.s ? "★ " + L("محفوظ", "Saved") : "☆ " + L("احفظ", "Save")}</button>
+      <button type="button" class="ex-a" data-act="watch-cc" aria-pressed="${!!state.watchCC}">${L("ترجمة مكتوبة", "Captions")}</button>
+      <button type="button" class="ex-a" data-act="ex-fb" data-k="more" data-id="${id}">${L("زي ده أكتر", "More like this")}</button>
+      <button type="button" class="ex-a" data-act="ex-fb" data-k="less" data-id="${id}">${L("أقل", "Less")}</button>
+      <button type="button" class="ex-a" data-act="watch-broken" data-id="${id}">${L("مش شغّال؟ اتخطاه", "Not playing? Skip it")}</button></div>
+    ${state.watchCC ? `<p class="small muted">${L("الترجمة بتظهر لو صاحب المقطع رافعها. لو مش ظاهرة، المقطع مالوش ترجمة.", "Captions show when the uploader provided them. If none appear, the clip has none.")}</p>` : ""}
+    <p class="small muted watch-end">${i >= list.length - 1 ? L("ده آخر مقطع في القايمة. مفيش تشغيل تلقائي ولا قايمة لا نهائية.", "That's the last clip in the list. No autoplay, no endless list.") : ""}</p></section>`;
+}
+function watchStep(d){
+  if (!state.watch) return; const n = state.watch.ids.length, j = clamp((state.watch.i || 0) + d, 0, Math.max(0, n - 1));
+  if (j === state.watch.i) return; state.watch.i = j; state.watchPlay = null; render();
+}
+/* one player: pause it when the page is hidden (YouTube's iframe API command; the player keeps its position) */
+function watchPause(){ const f = document.getElementById("watch-frame"); if (f && f.contentWindow) try { f.contentWindow.postMessage(JSON.stringify({event: "command", func: "pauseVideo", args: []}), "https://www.youtube-nocookie.com"); } catch (e){} }
+document.addEventListener("visibilitychange", () => { if (document.hidden) watchPause(); });
+/* swipe up / down on the viewer (outside the player itself, which keeps its own touches) */
+let watchTouch = null;
+document.addEventListener("touchstart", e => { if (state.view !== "watch" || !e.target.closest(".watch") || e.target.closest("iframe")) return; watchTouch = {x: e.touches[0].clientX, y: e.touches[0].clientY}; }, {passive: true});
+document.addEventListener("touchend", e => { if (!watchTouch) return; const t = e.changedTouches[0], dy = t.clientY - watchTouch.y, dx = t.clientX - watchTouch.x; watchTouch = null;
+  if (Math.abs(dy) > 70 && Math.abs(dy) > Math.abs(dx) * 1.5) watchStep(dy < 0 ? 1 : -1); }, {passive: true});
+document.addEventListener("keydown", e => { if (state.view !== "watch" || e.altKey || e.ctrlKey || e.metaKey || /INPUT|TEXTAREA|SELECT/.test((e.target.tagName || ""))) return;
+  if (e.key === "ArrowDown" || e.key === "PageDown"){ e.preventDefault(); watchStep(1); } else if (e.key === "ArrowUp" || e.key === "PageUp"){ e.preventDefault(); watchStep(-1); } });
+
 /* leaving Explore, Learn or the Library: keep how far an article was read, close single-item views */
-function exLeave(){ closeReader(); state.exShow = null; state.exReview = null; state.exPickOpen = false; }
+function exLeave(){ closeReader(); state.exShow = null; state.exReview = null; state.exPickOpen = false; state.watchPlay = null; state.exPlay = null; }
 
 /* ---------- actions ---------- */
 function exAnswer(it, correct){
@@ -409,20 +589,19 @@ Object.assign(ACT, {
     exNewSet(); if (state.view !== "explore") location.hash = "#explore"; else { render(); window.scrollTo(0, 0); } },
   "ex-next": () => { exNewSet(); render(); const s = document.querySelector(".ex-set"); if (s) s.scrollIntoView({block: "start"}); },
   "ex-reset-session": () => { state.exSession = null; exNewSet(); render(); },
-  "ex-open": el => { const id = el.dataset.id, it = exFind(id); state.exOpen = state.exOpen || new Set(); state.exOpen.add(id); if (it && it.type === "ayah") need("tafsir"); if (it && !["flashcard"].includes(it.type)) libTouch(id, "opened"); render(); },
-  "ex-hint": el => { state.exHint = state.exHint || new Set(); state.exHint.add(el.dataset.id); render(); },
+  "ex-open": el => { const id = el.dataset.id, it = exFind(id); state.exOpen = state.exOpen || new Set(); state.exOpen.add(id); if (it && it.type === "ayah") need("tafsir"); if (it) libTouch(id, it.type === "flashcard" ? "started" : "opened"); render(); },
+  "ex-hint": el => { state.exHint = state.exHint || new Set(); state.exHint.add(el.dataset.id); libTouch(el.dataset.id, "started"); render(); },
   "ex-reveal": el => { const id = el.dataset.id; state.exOpen = state.exOpen || new Set(); state.exOpen.add(id); libTouch(id, "done"); render(); },
   "ex-ans": el => { const id = el.dataset.id, it = exFind(id); state.exAns = state.exAns || {}; if (!it || state.exAns[id] !== undefined) return; const i = +el.dataset.i; state.exAns[id] = i;
     const o = it.type === "truefalse" ? {answer: it.tf.answer ? 0 : 1} : it.type === "code" ? it.code : it.quiz; exAnswer(it, i === o.answer); render(); },
   "ex-grade": el => { const id = el.dataset.id, it = exFind(id); if (!it) return; state.exAns = state.exAns || {}; state.exAns[id] = el.dataset.v === "1"; exAnswer(it, el.dataset.v === "1"); render(); },
-  "ex-play": el => { if (!navigator.onLine) return; state.exPlay = el.dataset.id; libTouch(el.dataset.id, "opened"); const v = el.dataset.id.slice(4), s = S(); if (!(s.vSeen || []).includes(v)) saveSettings({vSeen: (s.vSeen || []).concat([v]).slice(-400)}); render(); },
   "ex-save": el => { const id = el.dataset.id, cur = libOf(id) || {}; libSet(id, {s: !cur.s, st: cur.st || "seen", v: cur.v || 0}); toast(cur.s ? L("اتشال من المحفوظات", "Removed from saved") : L("اتحفظ في مكتبتك ★", "Saved to your library ★")); },
   "ex-why": el => { state.exWhy = state.exWhy === el.dataset.id ? null : el.dataset.id; state.exMenu = null; render(); },
   "ex-menu": el => { state.exMenu = state.exMenu === el.dataset.id ? null : el.dataset.id; state.exWhy = null; render(); },
   "ex-fb": el => { const it = exFind(el.dataset.id); if (!it) return; const k = el.dataset.k, p = HayatiExplore.feedback(exPrefs(), it, k);
     saveExPrefs({cats: p.cats, tags: p.tags, no: p.no || exPrefs().no, hidden: p.hidden || exPrefs().hidden}); state.exMenu = null;
     toast(k === "more" ? L("تمام، هنجيبلك حاجات زي دي أكتر.", "Got it: more like this.") : k === "less" ? L("تمام، هتشوف من النوع ده أقل.", "Got it: less like this.") : k === "no" ? L("مش هيظهر تاني.", "It won't show again.") : L(`«${exCatL(it.category)}» اتخبّى. ترجّعه من اهتماماتك.`, `“${exCatL(it.category)}” is hidden. Bring it back in your interests.`));
-    if (k === "no" || k === "hide"){ if (state.exSet) state.exSet.ids = state.exSet.ids.filter(id => k === "no" ? id !== it.id : (exGet(id) || {}).category !== it.category); } render(); },
+    if (k === "no" || k === "hide"){ const keep = id => k === "no" ? id !== it.id : (exGet(id) || {}).category !== it.category; if (state.exSet) state.exSet.ids = state.exSet.ids.filter(keep); if (state.watch && k === "no"){ state.watch.ids = state.watch.ids.filter(keep); state.watchPlay = null; } } render(); },
   "ex-interests": () => { state.exPickOpen = true; state.exPick = null; render(); window.scrollTo(0, 0); },
   "ex-pick": el => { const c = el.dataset.c, cur = state.exPick || (Array.isArray(exPrefs().interests) ? exPrefs().interests.slice() : EX_DEFAULT.slice()); state.exPick = cur.includes(c) ? cur.filter(x => x !== c) : cur.concat([c]); render(); },
   "ex-pick-save": () => { const cur = state.exPick || (Array.isArray(exPrefs().interests) ? exPrefs().interests : EX_DEFAULT); const ints = cur.length ? cur : EX_DEFAULT;
@@ -443,6 +622,28 @@ Object.assign(ACT, {
   "ex-review-end": () => { state.exReview = null; render(); },
   "ex-hifz": () => { const items = hifzSet(); state.exReviewItems = items; state.exReview = items.map(x => x.id); state.exAns = {}; render(); },
   "lib-tab": el => { state.libTab = el.dataset.k; render(); },
+  "ex-tab": el => { state.exTab = el.dataset.k || "for"; state.exQ = ""; state.exMenu = null; state.exWhy = null; render(); },
+  "ex-new-more": () => { state.exNewN = (state.exNewN || EX_PAGE) + EX_PAGE; render(); },
+  "ex-vid-topic": el => { state.exVidTopic = el.dataset.k || ""; state.exVidN = EX_PAGE; state.watch = null; render(); },
+  "ex-vid-more": () => { state.exVidN = (state.exVidN || EX_PAGE) + EX_PAGE; render(); },
+  "ex-retry": () => { contentRetry(); render(); },
+  "ex-link": el => { const u = exLink(el.dataset.id); state.exMenu = null;
+    const done = () => toast(L("الرابط اتنسخ.", "Link copied."));
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(done, () => toast(u)); else toast(u); render(); },
+  /* a report stays on the device: the item leaves every set and shows under Library › Reported, with an optional
+     link to open a GitHub issue that carries the item id and content version only */
+  "ex-report": el => { const id = el.dataset.id; libSet(id, {x: 1, st: (libOf(id) || {}).st || "seen", v: (libOf(id) || {}).v || 0}); const no = exPrefs().no || [];
+    saveExPrefs({no: no.includes(id) ? no : no.concat([id]).slice(-500)}); state.exMenu = null; if (state.exSet) state.exSet.ids = state.exSet.ids.filter(x => x !== id);
+    toast(L("اتسجّل عندك وهيختفي من الاقتراحات. تلاقيه في المكتبة › بلّغت عنه.", "Noted on this device and removed from suggestions. Find it under Library › Reported.")); render(); },
+  "watch-open": el => { const ids = watchIds(), id = el.dataset.id; if (!ids.includes(id)) ids.unshift(id); state.watch = {ids, i: ids.indexOf(id)}; state.watchPlay = null; state.exPlay = null; location.hash = "#watch"; },
+  "watch-play": el => { if (!navigator.onLine) return; const id = el.dataset.id; state.watchPlay = id; state.exPlay = null; libTouch(id, "opened"); libTouch(id, "started");
+    const v = id.slice(4), s = S(); if (!(s.vSeen || []).includes(v)) saveSettings({vSeen: (s.vSeen || []).concat([v]).slice(-400)}); render(); },
+  "watch-stop": () => { state.watchPlay = null; render(); },
+  "watch-step": el => watchStep(+el.dataset.d || 0),
+  "watch-cc": () => { state.watchCC = !state.watchCC; render(); },
+  "watch-broken": el => { const id = el.dataset.id; libSet(id, {x: 1, st: (libOf(id) || {}).st || "seen", v: (libOf(id) || {}).v || 0}); const no = exPrefs().no || [];
+    saveExPrefs({no: no.includes(id) ? no : no.concat([id]).slice(-500)}); if (state.watch){ state.watch.ids = state.watch.ids.filter(x => x !== id); state.watch.i = Math.min(state.watch.i, Math.max(0, state.watch.ids.length - 1)); }
+    state.watchPlay = null; toast(L("اتخطّيناه ومش هيظهر تاني.", "Skipped. It won't show again.")); render(); },
   "lib-clear": () => { if (!arm("lib-clear")) return; for (const [id, r] of Object.entries(state.library || {})){ if (r.s || r.n) put("library/" + id, {s: r.s, n: r.n, st: r.st === "done" ? "done" : "seen", f: r.f, l: r.l, v: 0}); else put("library/" + id, null); } state.armed = null; toast(L("السجل اتمسح.", "History cleared.")); },
   "q-go-page": el => { goMushaf(+el.dataset.p || 1); },
   "go": el => { location.hash = el.dataset.h; }
@@ -457,4 +658,4 @@ Object.assign(CHANGE, {
 Object.assign(FORMS, {
   "ex-search": (f) => { state.exQ = String(new FormData(f).get("q") || "").trim().slice(0, 80); render(); }
 });
-Object.assign(VIEWS, {explore: () => viewExplore(), learn: () => viewLearn(), library: () => viewLibrary()});
+Object.assign(VIEWS, {explore: () => viewExplore(), learn: () => viewLearn(), library: () => viewLibrary(), watch: () => { needContent(); return viewWatch(); }});

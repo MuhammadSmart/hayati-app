@@ -1,0 +1,22 @@
+# Validates content on every push and pull request that touches it. It never publishes anything:
+# publication stays a reviewed, manual step (docs/evolution-3.1/CONTENT_UPDATE_GUIDE.md).
+name: content-validation
+on:
+  push:
+    paths: ["content/**", "tools/content/**", ".github/workflows/content-validation.yml"]
+  pull_request:
+    paths: ["content/**", "tools/content/**"]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Validate content (schema, duplicates, religious text, paths, manifest in sync)
+        run: node tools/content/validate.mjs
+      - name: Inventory
+        run: node tools/content/report.mjs >> "$GITHUB_STEP_SUMMARY"

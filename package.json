@@ -4,7 +4,15 @@
   "description": "Hayati: local-first Islamic life dashboard (static files, GitHub Pages)",
   "scripts": {
     "serve": "python3 -m http.server 8790 --bind 127.0.0.1",
-    "test:e2e": "node tests/e2e/run.js"
+    "test:e2e": "node tests/e2e/run.js",
+    "content:validate": "node tools/content/validate.mjs",
+    "content:build": "node tools/content/build.mjs",
+    "content:report": "node tools/content/report.mjs",
+    "content:media": "node tools/content/verify-media.mjs"
   },
-  "devDependencies": { "playwright-core": "^1.50.0", "axe-core": "^4.10.0" }
+  "devDependencies": {
+    "axe-core": "^4.10.0",
+    "lighthouse": "^13.7.0",
+    "playwright-core": "^1.50.0"
+  }
 }

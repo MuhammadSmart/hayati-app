@@ -4,11 +4,18 @@
    cached the next time it is requested. The page is network-first (newest version when online, saved copy offline).
    Mushaf pages and fonts are cached the first time they load, then served from the device.
    User data is never stored in these caches, so deleting or replacing a cache never touches user records. */
-const SHELL_CACHE = "hayati-shell-v20";
+const SHELL_CACHE = "hayati-shell-v21";
 const MUSHAF_CACHE = "hayati-mushaf";
 const FONT_CACHE = "hayati-fonts";
-const CRITICAL = ["./", "index.html", "manifest.webmanifest", "css/fonts.css", "css/app.css", "css/today.css", "css/explore.css", "js/context-engine.js", "js/explore-engine.js", "js/app.js", "js/pause.js", "js/shell.js", "js/record.js", "js/today.js", "js/explore.js", "js/boot.js", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
-const OPTIONAL = ["quran.json", "adhkar.json", "hadith.json", "tafsir.json", "fonts/Amiri-400-arabic.woff2", "fonts/Amiri-400-latin-ext.woff2", "fonts/Amiri-400-latin.woff2", "fonts/Amiri-700-arabic.woff2", "fonts/Amiri-700-latin-ext.woff2", "fonts/Amiri-700-latin.woff2", "fonts/AmiriQuran-400-arabic.woff2", "fonts/AmiriQuran-400-latin.woff2", "fonts/IBMPlexSansArabic-400-arabic.woff2", "fonts/IBMPlexSansArabic-400-latin-ext.woff2", "fonts/IBMPlexSansArabic-400-latin.woff2", "fonts/IBMPlexSansArabic-500-arabic.woff2", "fonts/IBMPlexSansArabic-500-latin-ext.woff2", "fonts/IBMPlexSansArabic-500-latin.woff2", "fonts/IBMPlexSansArabic-600-arabic.woff2", "fonts/IBMPlexSansArabic-600-latin-ext.woff2", "fonts/IBMPlexSansArabic-600-latin.woff2", "fonts/IBMPlexSansArabic-700-arabic.woff2", "fonts/IBMPlexSansArabic-700-latin-ext.woff2", "fonts/IBMPlexSansArabic-700-latin.woff2"];
+/* Explore content (3.1) has its own cache, kept across app updates: publishing content never needs a new SHELL_CACHE.
+   Files are requested as "<file>?v=<hash>" (js/content-store.js), so each version is its own cache entry. The manifest is
+   network-first. When a new manifest arrives, entries listed by neither it nor the one before it are pruned, so the
+   previous version stays available as the page's last-known-good fallback. */
+const CONTENT_CACHE = "hayati-content";
+const contentEntries = m => [].concat(m && m.packages || [], m && m.paths || [], m && m.featured ? [m.featured] : []).filter(p => p && /^content\/[\w\/-]+\.json$/.test(p.file));
+const contentUrl = p => new URL(p.file + (p.sha256 ? "?v=" + p.sha256 : ""), self.registration.scope).href;
+const CRITICAL = ["./", "index.html", "manifest.webmanifest", "css/fonts.css", "css/app.css", "css/today.css", "css/explore.css", "css/widgets.css", "css/games.css", "js/context-engine.js", "js/explore-engine.js", "js/app.js", "js/pause.js", "js/shell.js", "js/record.js", "js/today.js", "js/content-store.js", "js/explore.js", "js/games.js", "js/widgets.js", "js/boot.js", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
+const OPTIONAL = ["content/games/arabic-words.json", "quran.json", "adhkar.json", "hadith.json", "tafsir.json", "fonts/Amiri-400-arabic.woff2", "fonts/Amiri-400-latin-ext.woff2", "fonts/Amiri-400-latin.woff2", "fonts/Amiri-700-arabic.woff2", "fonts/Amiri-700-latin-ext.woff2", "fonts/Amiri-700-latin.woff2", "fonts/AmiriQuran-400-arabic.woff2", "fonts/AmiriQuran-400-latin.woff2", "fonts/IBMPlexSansArabic-400-arabic.woff2", "fonts/IBMPlexSansArabic-400-latin-ext.woff2", "fonts/IBMPlexSansArabic-400-latin.woff2", "fonts/IBMPlexSansArabic-500-arabic.woff2", "fonts/IBMPlexSansArabic-500-latin-ext.woff2", "fonts/IBMPlexSansArabic-500-latin.woff2", "fonts/IBMPlexSansArabic-600-arabic.woff2", "fonts/IBMPlexSansArabic-600-latin-ext.woff2", "fonts/IBMPlexSansArabic-600-latin.woff2", "fonts/IBMPlexSansArabic-700-arabic.woff2", "fonts/IBMPlexSansArabic-700-latin-ext.woff2", "fonts/IBMPlexSansArabic-700-latin.woff2"];
 
 self.addEventListener("install", e => {
   // cache: "reload" skips the browser's HTTP cache, so an old copy is never saved as the new one
@@ -18,18 +25,18 @@ self.addEventListener("install", e => {
     // optional data: failures are tolerated and reported to open pages
     const res = await Promise.allSettled(OPTIONAL.map(async u => { const r = await fetch(new Request(u, {cache: "reload"})); if (!r.ok) throw new Error(u + " " + r.status); await c.put(u, r); return u; }));
     const failed = OPTIONAL.filter((u, i) => res[i].status === "rejected");
-    // Explore content: the manifest lists every pack and path file; each is cached on its own, so one failure never blocks the rest
-    try { const mr = await fetch(new Request("content/manifest.json", {cache: "reload"})); if (mr.ok){ const m = await mr.clone().json(); await c.put("content/manifest.json", mr);
-      const files = (m.packs || []).concat(m.paths || []).map(p => p.file).filter(f => /^content\/[\w\/-]+\.json$/.test(f));
-      const cr = await Promise.allSettled(files.map(async u => { const r = await fetch(new Request(u, {cache: "reload"})); if (!r.ok) throw new Error(u); await c.put(u, r); }));
-      files.forEach((u, i) => { if (cr[i].status === "rejected") failed.push(u); }); } else failed.push("content/manifest.json"); } catch (x){ failed.push("content/manifest.json"); }
+    // Explore content, best effort, into its own cache: one failed file never blocks the rest or the install
+    try { const cc = await caches.open(CONTENT_CACHE), mr = await fetch(new Request("content/manifest.json", {cache: "reload"}));
+      if (mr.ok){ const m = await mr.clone().json(); await cc.put(new URL("content/manifest.json", self.registration.scope).href, mr);
+        const list = contentEntries(m), cr = await Promise.allSettled(list.map(async p => { const u = contentUrl(p); if (await cc.match(u)) return; const r = await fetch(new Request(u, {cache: "reload"})); if (!r.ok) throw new Error(u); await cc.put(u, r); }));
+        list.forEach((p, k) => { if (cr[k].status === "rejected") failed.push(p.file); }); } else failed.push("content/manifest.json"); } catch (x){ failed.push("content/manifest.json"); }
     const all = await self.clients.matchAll({includeUncontrolled: true});
     all.forEach(cl => cl.postMessage({type: "hayati-data-cache", failed}));
     await self.skipWaiting();
   })());
 });
 self.addEventListener("activate", e => {
-  // only old *shell* caches are removed; mushaf and font caches and all user data are kept
+  // only old *shell* caches are removed; mushaf, font and content caches and all user data are kept
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith("hayati-shell-") && k !== SHELL_CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 async function cacheFirst(cacheName, req, opts){
@@ -68,12 +75,30 @@ async function assetNetworkFirst(req){
   }
 }
 
+async function contentManifest(req){
+  const cache = await caches.open(CONTENT_CACHE), key = new URL("content/manifest.json", self.registration.scope).href;
+  try {
+    const res = await fetch(req, {cache: "no-cache"});
+    if (res && res.ok){
+      const old = await cache.match(key).then(r => r ? r.json() : null).catch(() => null), m = await res.clone().json().catch(() => null);
+      if (m && Array.isArray(m.packages)){
+        await cache.put(key, res.clone());
+        const keep = new Set([key].concat(contentEntries(m).map(contentUrl), contentEntries(old).map(contentUrl)));
+        (await cache.keys()).forEach(k => { if (!keep.has(k.url)) cache.delete(k); });
+      }
+    }
+    return res;
+  } catch (e){ const hit = await cache.match(key); if (hit) return hit; throw e; }
+}
+
 self.addEventListener("fetch", e => {
   const req = e.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
   if (/\/mushaf\/page\d{3}\.png$/.test(url.pathname)){ e.respondWith(cacheFirst(MUSHAF_CACHE, new Request(url.origin + url.pathname), {ignoreSearch:true})); return; }
+  if (/\/content\/manifest\.json$/.test(url.pathname)){ e.respondWith(contentManifest(req)); return; }
+  if (/\/content\/[\w\/-]+\.json$/.test(url.pathname) && url.searchParams.has("v")){ e.respondWith(cacheFirst(CONTENT_CACHE, req)); return; }
   if (req.mode === "navigate" || /\/(index\.html)?$/.test(url.pathname) && url.pathname.startsWith(new URL(self.registration.scope).pathname)){ e.respondWith(pageNetworkFirst()); return; }
   /* code and styles come from the network first: after an update the page HTML and the scripts it loads must never
      come from different builds (a stale script beside a fresh index.html is a broken app, not a slow one) */

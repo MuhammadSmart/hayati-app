@@ -1,0 +1,1928 @@
+{
+  "id": "programming",
+  "version": "2026-12-05.1",
+  "schemaVersion": 2,
+  "title": {
+    "ar": "برمجة وتقنية",
+    "en": "Programming and tech"
+  },
+  "items": [
+    {
+      "id": "prog-ptr-what",
+      "type": "article",
+      "title": "المؤشرات في C: متغير يحمل عنوانًا لا قيمة",
+      "summary": "ما المؤشر (pointer)، وكيف يعمل عامل العنوان & وعامل فك الإشارة *، ومتى يصبح المؤشر خطرًا.",
+      "body": "كل متغير في برنامجك يعيش في مكان ما من الذاكرة، ولهذا المكان عنوان. المؤشر (pointer) متغير عادي، لكن ما يخزنه هو عنوان متغير آخر بدل قيمة مثل 5 أو 3.14. عندما تكتب `int x = 5;` يحجز المترجم مكانًا لعدد صحيح ويضع فيه 5. وعندما تكتب `int *p = &x;` فأنت تنشئ متغيرًا ثانيًا اسمه p، ويحمل عنوان x.\n\nهناك عاملان تحتاجهما دائمًا. عامل العنوان `&` يعطيك عنوان متغير. وعامل فك الإشارة (dereference) `*` يأخذك من العنوان إلى القيمة المخزنة فيه. فإذا كتبت `*p = 10;` تغيرت قيمة x نفسها إلى 10، لأن p يشير إليها. انتبه إلى أن النجمة في التصريح `int *p` معناها «p مؤشر إلى int»، أما النجمة في تعبير مثل `*p + 1` فمعناها «القيمة التي يشير إليها p».\n\nلنوع المؤشر معنى حقيقي. المؤشر من النوع `int *` يخبر المترجم أن ما في ذلك العنوان يُقرأ على أنه int، فيعرف كم بايتًا يقرأ عند فك الإشارة، وكم يتقدم العنوان عندما تضيف 1 إلى المؤشر. لهذا لا تخلط بين أنواع المؤشرات دون سبب واضح.\n\nالمؤشر الذي لا يشير إلى أي شيء نعطيه القيمة `NULL`. فك إشارة مؤشر قيمته NULL سلوك غير معرَّف (undefined behaviour)، وفي معظم الأنظمة ينهار البرنامج فورًا. لذلك افحص المؤشر قبل استعماله إن كان من الممكن أن يكون NULL، مثل القيمة التي تعيدها `malloc`.\n\nوالقاعدة الأهم: المؤشر صالح فقط ما دام الشيء الذي يشير إليه موجودًا. إذا انتهى عمر المتغير، كمتغير محلي خرجت دالته، أو حُررت الذاكرة بـ `free`، صار المؤشر معلّقًا (dangling)، واستعماله خطأ حتى لو بدا أن البرنامج يعمل.",
+      "category": "programming",
+      "tags": [
+        "c",
+        "pointers",
+        "memory"
+      ],
+      "language": "ar",
+      "difficulty": 2,
+      "estimatedDuration": 240,
+      "source": "ISO/IEC 9899:2018 (C17) §6.5.3.2; Kernighan & Ritchie, The C Programming Language, 2nd ed., ch. 5",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "prog-ptr-deref-check",
+        "prog-ptr-arith",
+        "prog-mem-stack-heap"
+      ],
+      "offlineAvailable": true,
+      "path": {
+        "id": "c-pointers",
+        "order": 1
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "id": "prog-ptr-deref-check",
+      "type": "code",
+      "title": "تغيير متغير عبر مؤشر",
+      "summary": "اختبار قصير: ماذا يحدث للمتغير عندما نكتب في العنوان الذي يشير إليه المؤشر؟",
+      "code": {
+        "lang": "c",
+        "snippet": "#include <stdio.h>\n\nint main(void) {\n    int x = 5;\n    int *p = &x;\n    *p = 10;\n    printf(\"%d\\n\", x);\n    return 0;\n}",
+        "q": "ماذا يطبع هذا البرنامج؟",
+        "options": [
+          "5",
+          "10",
+          "عنوان x في الذاكرة",
+          "لا يُترجم البرنامج"
+        ],
+        "answer": 1,
+        "explain": "p يحمل عنوان x، والتعبير `*p = 10` يكتب 10 في ذلك العنوان، أي في x نفسه. لذلك يطبع البرنامج 10. لم نغيّر p، بل غيّرنا ما يشير إليه."
+      },
+      "category": "programming",
+      "tags": [
+        "c",
+        "pointers"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 45,
+      "source": "ISO/IEC 9899:2018 (C17) §6.5.3.2",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "prog-ptr-what"
+      ],
+      "offlineAvailable": true,
+      "path": {
+        "id": "c-pointers",
+        "order": 2
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "id": "prog-ptr-arith",
+      "type": "fact",
+      "title": "حساب المؤشرات يقفز بحجم العنصر لا بالبايت",
+      "summary": "إضافة 1 إلى مؤشر تنقله إلى العنصر التالي، مهما كان حجم العنصر بالبايت.",
+      "body": "عندما تضيف 1 إلى مؤشر من النوع `int *` لا يتقدم العنوان بايتًا واحدًا، بل بمقدار `sizeof(int)`، أي إلى العدد الصحيح التالي. فإذا كان p يشير إلى `a[0]` فإن `p + 2` يشير إلى `a[2]`. والمعيار يعرّف `a[i]` أصلاً على أنه `*(a + i)`.\n\nوطرح مؤشرين يشيران إلى المصفوفة نفسها يعطي عدد العناصر بينهما (من النوع `ptrdiff_t`) لا عدد البايتات.\n- الحساب مسموح داخل المصفوفة، وإلى الموضع الذي يلي آخر عنصر مباشرة.\n- الذهاب أبعد من ذلك، أو قبل أول عنصر، سلوك غير معرَّف حتى لو لم تقرأ شيئًا.",
+      "category": "programming",
+      "tags": [
+        "c",
+        "pointers",
+        "arrays"
+      ],
+      "language": "ar",
+      "difficulty": 2,
+      "estimatedDuration": 60,
+      "source": "ISO/IEC 9899:2018 (C17) §6.5.6, §6.5.2.1",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "prog-ptr-arith-check",
+        "prog-ds-array"
+      ],
+      "offlineAvailable": true,
+      "path": {
+        "id": "c-pointers",
+        "order": 3
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "id": "prog-ptr-arith-check",
+      "type": "code",
+      "title": "أين يقف المؤشر بعد p += 2؟",
+      "summary": "تتبّع مؤشرًا يتحرك داخل مصفوفة أعداد صحيحة.",
+      "code": {
+        "lang": "c",
+        "snippet": "#include <stdio.h>\n\nint main(void) {\n    int a[] = {10, 20, 30, 40};\n    int *p = a;\n    p += 2;\n    printf(\"%d %d\\n\", *p, *(p - 1));\n    return 0;\n}",
+        "q": "ماذا يطبع البرنامج؟",
+        "options": [
+          "30 20",
+          "12 11",
+          "20 10",
+          "30 10"
+        ],
+        "answer": 0,
+        "explain": "p يبدأ عند `a[0]`، و`p += 2` ينقله عنصرين إلى `a[2]` وقيمته 30. و`*(p - 1)` هو `a[1]` وقيمته 20. الجمع على المؤشر يعدّ عناصر لا بايتات."
+      },
+      "category": "programming",
+      "tags": [
+        "c",
+        "pointers",
+        "arrays"
+      ],
+      "language": "ar",
+      "difficulty": 2,
+      "estimatedDuration": 60,
+      "source": "ISO/IEC 9899:2018 (C17) §6.5.6",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "prog-ptr-arith"
+      ],
+      "offlineAvailable": true,
+      "path": {
+        "id": "c-pointers",
+        "order": 4
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "id": "prog-ptr-to-ptr",
+      "type": "fact",
+      "title": "مؤشر إلى مؤشر: متى نحتاج int **؟",
+      "summary": "حين تريد من دالة أن تغيّر المؤشر نفسه لا ما يشير إليه، تمرر لها عنوان المؤشر.",
+      "body": "لغة C تمرر الوسائط بالقيمة: الدالة تتلقى نسخة. فإذا أردت أن تغيّر الدالة متغيرًا عندك، مررت لها عنوانه. والأمر نفسه مع المؤشرات: إذا أردت أن تجعل الدالة مؤشرك يشير إلى مكان جديد، مثل ذاكرة حجزتها، فعليك أن تمرر عنوان المؤشر، ونوعه عندئذ `int **`.\n\nمثال: `void make(int **out) { *out = malloc(sizeof(int)); }` ثم تستدعيها هكذا: `make(&p);`. داخل الدالة يكون `*out` هو المؤشر p الأصلي، ويكون `**out` هو العدد الذي يشير إليه. وسترى هذا النوع أيضًا في `char **argv` في الدالة `main`: مؤشر إلى أول عنصر في مصفوفة من المؤشرات إلى سلاسل نصية.",
+      "category": "programming",
+      "tags": [
+        "c",
+        "pointers",
+        "functions"
+      ],
+      "language": "ar",
+      "difficulty": 3,
+      "estimatedDuration": 70,
+      "source": "Kernighan & Ritchie, The C Programming Language, 2nd ed., §5.2, §5.10; ISO/IEC 9899:2018 (C17) §5.1.2.2.1",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "prog-ptr-to-ptr-check",
+        "prog-ptr-what"
+      ],
+      "offlineAvailable": true,
+      "path": {
+        "id": "c-pointers",
+        "order": 5
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "id": "prog-ptr-to-ptr-check",
+      "type": "code",
+      "title": "دالة تغيّر وجهة المؤشر",
+      "summary": "دالة تستقبل int ** وتعيد توجيه مؤشر المستدعي: ماذا يتغير بعد ذلك؟",
+      "code": {
+        "lang": "c",
+        "snippet": "#include <stdio.h>\n\nvoid set_to_b(int **pp, int *b) {\n    *pp = b;\n}\n\nint main(void) {\n    int a = 1, b = 2;\n    int *p = &a;\n    set_to_b(&p, &b);\n    *p = 9;\n    printf(\"%d %d\\n\", a, b);\n    return 0;\n}",
+        "q": "ماذا يطبع البرنامج؟",
+        "options": [
+          "9 2",
+          "1 9",
+          "1 2",
+          "9 9"
+        ],
+        "answer": 1,
+        "explain": "مررنا عنوان p، فصار `*pp` داخل الدالة هو p نفسه، وجعلناه يشير إلى b. لذلك `*p = 9` يكتب في b، وتبقى a على قيمتها 1. لو مررنا p وحده (`int *`) لتغيرت النسخة داخل الدالة فقط."
+      },
+      "category": "programming",
+      "tags": [
+        "c",
+        "pointers",
+        "functions"
+      ],
+      "language": "ar",
+      "difficulty": 3,
+      "estimatedDuration": 75,
+      "source": "Kernighan & Ritchie, The C Programming Language, 2nd ed., §5.2",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "prog-ptr-to-ptr"
+      ],
+      "offlineAvailable": true,
+      "path": {
+        "id": "c-pointers",
+        "order": 6
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "id": "prog-ptr-local-return",
+      "type": "quiz",
+      "title": "إرجاع عنوان متغير محلي",
+      "summary": "دالة تعيد عنوان متغير محلي: هل المؤشر الناتج صالح؟",
+      "quiz": {
+        "q": "ما المشكلة في هذه الدالة: `int *make(void) { int n = 42; return &n; }`؟",
+        "options": [
+          "لا مشكلة، فهي تعيد عنوانًا صالحًا للعدد 42",
+          "تعيد عنوان متغير محلي ينتهي عمره عند خروج الدالة، فيصبح المؤشر معلّقًا",
+          "لا يمكن إرجاع مؤشر من دالة في C",
+          "يجب كتابة `return *n;` بدل ذلك"
+        ],
+        "answer": 1,
+        "explain": "n متغير تلقائي (automatic) يعيش ما دامت الدالة تعمل فقط. بعد خروجها يشير المؤشر المُعاد إلى مكان لم يعد يخص n، واستعماله سلوك غير معرَّف. الحلول: حجز الذاكرة بـ `malloc` وتحريرها لاحقًا، أو أن يمرر المستدعي مكانًا يكتب فيه الناتج."
+      },
+      "category": "programming",
+      "tags": [
+        "c",
+        "pointers",
+        "memory"
+      ],
+      "language": "ar",
+      "difficulty": 2,
+      "estimatedDuration": 50,
+      "source": "ISO/IEC 9899:2018 (C17) §6.2.4",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "prog-ptr-what",
+        "prog-mem-stack-heap"
+      ],
+      "offlineAvailable": true,
+      "path": {
+        "id": "c-pointers",
+        "order": 7
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "id": "prog-ds-array",
+      "type": "fact",
+      "title": "المصفوفة: عناصر متجاورة في الذاكرة",
+      "summary": "لماذا يكون الوصول إلى عنصر المصفوفة بالفهرس سريعًا، ولماذا يكون الإدراج في وسطها مكلفًا.",
+      "body": "المصفوفة (array) تخزن عناصر من النوع نفسه متجاورة في الذاكرة. لذلك يُحسب عنوان أي عنصر مباشرة: عنوان البداية + الفهرس × حجم العنصر. هذا يجعل الوصول بالفهرس ثابت الزمن، أي O(1)، سواء طلبت العنصر الأول أو العنصر رقم مليون.\n\nالثمن يظهر عند الإدراج أو الحذف في الوسط: يجب إزاحة كل العناصر التي بعده، وهذا O(n). وفي C حجم المصفوفة العادية ثابت يُحدد عند إنشائها. اخترها عندما تعرف عدد العناصر تقريبًا، وتحتاج وصولاً سريعًا بالفهرس أو مرورًا متتابعًا على العناصر.",
+      "category": "programming",
+      "tags": [
+        "data-structures",
+        "arrays"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 60,
+      "source": "Skiena, The Algorithm Design Manual, 2nd ed., §3.1",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "prog-ds-linked-list",
+        "prog-ptr-arith"
+      ],
+      "offlineAvailable": true,
+      "path": {
+        "id": "ds-basics",
+        "order": 1
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "id": "prog-ds-linked-list",
+      "type": "fact",
+      "title": "القائمة المترابطة: عُقد يدل بعضها على بعض",
+      "summary": "كل عقدة في القائمة المترابطة تحمل قيمة ومؤشرًا إلى العقدة التالية.",
+      "body": "في القائمة المترابطة (linked list) يكون كل عنصر عقدة (node) مستقلة في الذاكرة، تحمل القيمة ومؤشرًا إلى العقدة التالية، وآخر عقدة يكون مؤشرها `NULL`. في C تبدو هكذا: `struct node { int value; struct node *next; };`\n\nميزتها: إذا كانت معك العقدة التي تريد الإدراج بعدها، فالإدراج أو الحذف يكون بتعديل مؤشرين فقط، أي O(1)، دون إزاحة شيء.\n- عيبها الأول: للوصول إلى العنصر رقم k يجب المشي من البداية، أي O(k).\n- عيبها الثاني: كل عقدة تحتاج ذاكرة إضافية للمؤشر، والعقد متفرقة في الذاكرة فلا تستفيد من ذاكرة المعالج المؤقتة كما تستفيد المصفوفة.",
+      "category": "programming",
+      "tags": [
+        "data-structures",
+        "linked-list",
+        "pointers"
+      ],
+      "language": "ar",
+      "difficulty": 2,
+      "estimatedDuration": 70,
+      "source": "Cormen, Leiserson, Rivest & Stein, Introduction to Algorithms, 3rd ed., §10.2",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "prog-ds-array",
+        "prog-ds-array-vs-list"
+      ],
+      "offlineAvailable": true,
+      "path": {
+        "id": "ds-basics",
+        "order": 2
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "id": "prog-ds-array-vs-list",
+      "type": "quiz",
+      "title": "مصفوفة أم قائمة مترابطة للوصول بالفهرس؟",
+      "summary": "اختر البنية المناسبة لقراءة عنصر محدد بالفهرس مرات كثيرة.",
+      "quiz": {
+        "q": "لديك مليون عنصر، وتحتاج إلى قراءة العنصر رقم 500 ألف مرات كثيرة جدًا. أي بنية أنسب؟",
+        "options": [
+          "مصفوفة",
+          "قائمة مترابطة",
+          "كلاهما بالسرعة نفسها"
+        ],
+        "answer": 0,
+        "explain": "المصفوفة تحسب عنوان العنصر مباشرة فتصل إليه في O(1). أما القائمة المترابطة فتمشي من أول عقدة حتى تصل إلى العنصر المطلوب، أي نحو 500 ألف خطوة في كل مرة."
+      },
+      "category": "programming",
+      "tags": [
+        "data-structures",
+        "arrays",
+        "linked-list"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "Skiena, The Algorithm Design Manual, 2nd ed., §3.1",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "prog-ds-array",
+        "prog-ds-linked-list"
+      ],
+      "offlineAvailable": true,
+      "path": {
+        "id": "ds-basics",
+        "order": 3
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "id": "prog-ds-stack-queue",
+      "type": "fact",
+      "title": "المكدس والطابور: من يخرج أولاً؟",
+      "summary": "المكدس يُخرج آخر ما دخل، والطابور يُخرج أول ما دخل، ولكل منهما استعمالاته.",
+      "body": "المكدس (stack) يعمل بمبدأ «آخر من يدخل أول من يخرج» (LIFO)، مثل كومة صحون: تضع صحنًا فوق الكومة (push) وتأخذ الصحن العلوي (pop). من استعمالاته: زر التراجع (undo) في المحررات، وتتبع استدعاءات الدوال، وفحص توازن الأقواس.\n\nالطابور (queue) يعمل بمبدأ «أول من يدخل أول من يخرج» (FIFO)، مثل صف الانتظار: تضيف في آخره (enqueue) وتأخذ من أوله (dequeue). من استعمالاته: أوامر الطباعة، والبيانات الواصلة التي تنتظر المعالجة، والبحث بالعرض (BFS) في الرسوم البيانية. وكلاهما، إذا بُني جيدًا، يضيف ويحذف في O(1).",
+      "category": "programming",
+      "tags": [
+        "data-structures",
+        "stack",
+        "queue"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 70,
+      "source": "Cormen, Leiserson, Rivest & Stein, Introduction to Algorithms, 3rd ed., §10.1",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "prog-ds-stack-check",
+        "prog-ds-queue-pick"
+      ],
+      "offlineAvailable": true,
+      "path": {
+        "id": "ds-basics",
+        "order": 4
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "id": "prog-ds-stack-check",
+      "type": "code",
+      "title": "تتبّع مكدس مبني على مصفوفة",
+      "summary": "ثلاث عمليات push وثلاث pop: بأي ترتيب تخرج القيم؟",
+      "code": {
+        "lang": "c",
+        "snippet": "#include <stdio.h>\n\nint stack[10];\nint top = 0;\n\nvoid push(int v) { stack[top++] = v; }\nint pop(void) { return stack[--top]; }\n\nint main(void) {\n    push(1);\n    push(2);\n    push(3);\n    int a = pop();\n    push(4);\n    int b = pop();\n    int c = pop();\n    printf(\"%d %d %d\\n\", a, b, c);\n    return 0;\n}",
+        "q": "ماذا يطبع البرنامج؟",
+        "options": [
+          "3 4 2",
+          "1 2 3",
+          "3 4 1",
+          "1 4 2"
+        ],
+        "answer": 0,
+        "explain": "بعد إدخال 1 و2 و3 يكون 3 في القمة، فيخرج أولاً (a = 3). ثم ندخل 4 فيصبح في القمة ويخرج (b = 4). يبقى 1 و2، والقمة 2 (c = 2). هذا هو مبدأ LIFO."
+      },
+      "category": "programming",
+      "tags": [
+        "data-structures",
+        "stack",
+        "c"
+      ],
+      "language": "ar",
+      "difficulty": 2,
+      "estimatedDuration": 70,
+      "source": "Cormen, Leiserson, Rivest & Stein, Introduction to Algorithms, 3rd ed., §10.1",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "prog-ds-stack-queue"
+      ],
+      "offlineAvailable": true,
+      "path": {
+        "id": "ds-basics",
+        "order": 5
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "id": "prog-ds-queue-pick",
+      "type": "quiz",
+      "title": "بنية بيانات لأوامر الطابعة",
+      "summary": "أوامر طباعة يجب أن تُنفذ بترتيب وصولها: أي بنية تناسبها؟",
+      "quiz": {
+        "q": "طابعة في مكتب تستقبل أوامر طباعة من عدة موظفين، ويجب أن تُطبع بترتيب وصولها. أي بنية بيانات تناسب قائمة الانتظار هذه؟",
+        "options": [
+          "مكدس (stack)",
+          "طابور (queue)",
+          "شجرة بحث ثنائية",
+          "جدول تجزئة (hash table)"
+        ],
+        "answer": 1,
+        "explain": "الطابور يُخرج أول ما دخل (FIFO)، وهذا بالضبط ترتيب الوصول المطلوب. المكدس كان سيطبع آخر أمر وصل قبل غيره."
+      },
+      "category": "programming",
+      "tags": [
+        "data-structures",
+        "queue"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "Cormen, Leiserson, Rivest & Stein, Introduction to Algorithms, 3rd ed., §10.1",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "prog-ds-stack-queue"
+      ],
+      "offlineAvailable": true,
+      "path": {
+        "id": "ds-basics",
+        "order": 6
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "id": "prog-mem-stack-heap",
+      "type": "article",
+      "title": "المكدس والكومة: أين تعيش متغيراتك؟",
+      "summary": "الفرق بين ذاكرة المكدس وذاكرة الكومة في C، وأشهر ثلاثة أخطاء في إدارة الذاكرة وكيف تتجنبها.",
+      "body": "معيار C لا يستعمل كلمتي «مكدس» و«كومة»، بل يتحدث عن مدة التخزين (storage duration): تلقائية للمتغيرات المحلية، وثابتة للمتغيرات العامة والمعرّفة بـ static، ومحجوزة (allocated) للذاكرة التي تطلبها بـ `malloc`. لكن عمليًا تضع معظم الأنظمة المتغيرات التلقائية على مكدس الاستدعاءات (stack)، والذاكرة المحجوزة في الكومة (heap).\n\nالمكدس سريع ومنظم: كل استدعاء دالة يأخذ إطارًا (frame) فيه متغيراته المحلية، ويُزال الإطار تلقائيًا عند العودة من الدالة. لكنه محدود الحجم، وفي الأنظمة المكتبية يكون عادةً بين ميغابايت واحد وبضعة ميغابايتات. لذلك قد تؤدي مصفوفة محلية ضخمة أو عَوْدية (recursion) عميقة جدًا إلى فيضان المكدس (stack overflow).\n\nالكومة تعطيك حرية أكبر: `malloc(n)` تعيد مؤشرًا إلى n بايت، أو `NULL` إن فشل الحجز، وتبقى هذه الذاكرة موجودة حتى تستدعي `free`. أنت من يقرر عمرها، ولهذا يمكن أن تعيش بعد خروج الدالة التي حجزتها. و`calloc` تحجز وتملأ بالأصفار، و`realloc` تغيّر حجم كتلة محجوزة.\n\nهذه الحرية تأتي مع ثلاثة أخطاء مشهورة:\n- تسرب الذاكرة (memory leak): تفقد آخر مؤشر إلى كتلة دون تحريرها، فتبقى محجوزة بلا فائدة حتى ينتهي البرنامج.\n- المؤشر المعلّق (dangling pointer): تستعمل الذاكرة بعد تحريرها.\n- التحرير المزدوج (double free): تحرر الكتلة نفسها مرتين.\nالخطآن الأخيران سلوك غير معرَّف، وقد يسببان انهيارًا أو ثغرة أمنية.\n\nعادات تحميك: اجعل لكل `malloc` مالكًا واضحًا مسؤولاً عن `free` المقابلة. ضع `NULL` في المؤشر بعد تحريره، فـ `free(NULL)` لا تفعل شيئًا. واختبر برامجك بأدوات مثل Valgrind أو AddressSanitizer (الخيار `-fsanitize=address` في GCC وClang)، فهي تكشف هذه الأخطاء وتدلك على السطر المسؤول.",
+      "category": "programming",
+      "tags": [
+        "c",
+        "memory",
+        "malloc"
+      ],
+      "language": "ar",
+      "difficulty": 2,
+      "estimatedDuration": 300,
+      "source": "ISO/IEC 9899:2018 (C17) §6.2.4, §7.22.3; cppreference.com: malloc, free",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "prog-mem-double-free",
+        "prog-mem-free-null-tf",
+        "prog-ptr-local-return"
+      ],
+      "offlineAvailable": true,
+      "publicationStatus": "published"
+    },
+    {
+      "id": "prog-c-ub",
+      "type": "article",
+      "title": "السلوك غير المعرَّف: حين يتخلى المعيار عن برنامجك",
+      "summary": "ما السلوك غير المعرَّف (undefined behaviour) في C، ولماذا هو أخطر من مجرد قيمة خاطئة، وكيف تكشفه.",
+      "body": "السلوك غير المعرَّف (undefined behaviour) في معيار C يعني أن المعيار لا يفرض أي متطلبات على ما يحدث. ليس المقصود «ستحصل على قيمة عشوائية» فقط: قد يعمل البرنامج كما تتوقع اليوم، وينهار غدًا بعد تغيير خيارات الترجمة، أو يتصرف بطريقة لا علاقة لها بالسطر المخطئ.\n\nأمثلة شائعة:\n- فيضان عدد صحيح ذي إشارة، مثل `INT_MAX + 1`.\n- قراءة عنصر خارج حدود المصفوفة أو الكتابة فيه.\n- فك إشارة مؤشر NULL أو مؤشر معلّق.\n- تعديل سلسلة حرفية (string literal) مثل `char *s = \"hi\"; s[0] = 'H';`.\n- تعديل المتغير نفسه مرتين دون ترتيب بينهما، مثل `i = i++ + 1;`.\n\nلماذا هو خطير إلى هذا الحد؟ لأن المترجم المُحسِّن يفترض أن السلوك غير المعرَّف لا يحدث أبدًا، ويبني على ذلك. مثلاً، إذا كتبت `if (x + 1 < x)` لتكشف فيضان int، فمن حق المترجم أن يستنتج أن الشرط لا يتحقق أبدًا لعدد ذي إشارة، فيحذف الفحص كله.\n\nميّز بينه وبين نوعين آخرين يذكرهما المعيار. السلوك المعرَّف حسب التنفيذ (implementation-defined): كل مترجم يختار سلوكًا ويوثقه، مثل حجم int. والسلوك غير المحدد (unspecified): المعيار يسمح بعدة احتمالات دون أن يلزم المترجم بتوثيق اختياره، مثل ترتيب تقييم وسائط الدالة. في هاتين الحالتين يبقى البرنامج صحيحًا ما دمت لا تعتمد على اختيار بعينه.\n\nكيف تحمي نفسك؟ فعّل التحذيرات (`-Wall -Wextra`)، وجرّب برنامجك مع `-fsanitize=undefined` في GCC وClang ليكشف كثيرًا من هذه الحالات وقت التشغيل، وافحص قبل الحساب لا بعده: `if (b > 0 && a > INT_MAX - b)` يكشف الفيضان قبل وقوعه.",
+      "category": "programming",
+      "tags": [
+        "c",
+        "undefined-behaviour",
+        "compilers"
+      ],
+      "language": "ar",
+      "difficulty": 3,
+      "estimatedDuration": 300,
+      "source": "ISO/IEC 9899:2018 (C17) §3.4.1, §3.4.3, §3.4.4, §6.5; GCC manual: Instrumentation Options (-fsanitize=undefined)",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "prog-c-signed-overflow",
+        "prog-c-overflow-unsigned",
+        "prog-mem-double-free"
+      ],
+      "offlineAvailable": true,
+      "publicationStatus": "published"
+    },
+    {
+      "id": "prog-algo-big-o",
+      "type": "article",
+      "title": "ترميز Big-O: كيف ينمو وقت البرنامج مع البيانات؟",
+      "summary": "Big-O يصف كيف يكبر وقت الخوارزمية أو ذاكرتها عندما يكبر حجم المدخلات، لا كم ثانية تستغرق.",
+      "body": "عندما نقول إن خوارزمية «من رتبة O(n)» فنحن لا نتحدث عن ثوانٍ، بل عن طريقة النمو: إذا تضاعف حجم المدخلات n، تضاعف الوقت تقريبًا. ترميز Big-O يهمل الثوابت والحدود الصغيرة، ويركز على ما يحدث حين تصبح n كبيرة جدًا، وهو عادةً يصف أسوأ الحالات أو حدًا أعلى للنمو.\n\nرتب ستقابلها كثيرًا:\n- O(1): وقت ثابت لا يتأثر بحجم البيانات.\n- O(log n): مضاعفة حجم البيانات تضيف خطوة واحدة تقريبًا.\n- O(n): خطوة لكل عنصر.\n- O(n log n): رتبة أفضل خوارزميات الترتيب العامة.\n- O(n²): يحدث عادةً مع حلقتين متداخلتين على البيانات نفسها.\n\nمثال يوضح الفرق: البحث عن اسم في قائمة غير مرتبة فيها مليون اسم قد يحتاج مليون مقارنة (O(n)). أما إذا كانت القائمة مرتبة واستعملت البحث الثنائي (O(log n)) فيكفيك نحو 20 مقارنة. وعند عشرة ملايين اسم يصبح الفرق عشرة ملايين مقابل نحو 24.\n\nلكن لا تجعل Big-O كل شيء. مع بيانات صغيرة قد تتفوق خوارزمية O(n²) بسيطة على خوارزمية O(n log n) معقدة لأن ثوابتها أصغر. وتذكّر أن للذاكرة تعقيدًا أيضًا، وأن طريقة الوصول إلى الذاكرة قد تغيّر السرعة الفعلية كثيرًا. استعمل Big-O لتختار الاتجاه الصحيح، ثم قِس على بياناتك الحقيقية.",
+      "category": "programming",
+      "tags": [
+        "algorithms",
+        "big-o",
+        "complexity"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 240,
+      "source": "Cormen, Leiserson, Rivest & Stein, Introduction to Algorithms, 3rd ed., ch. 3",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "prog-algo-binary-search-steps",
+        "prog-fc-big-o-classes",
+        "prog-algo-sort-idea"
+      ],
+      "offlineAvailable": true,
+      "publicationStatus": "published"
+    },
+    {
+      "id": "prog-emb-volatile-isr",
+      "type": "article",
+      "title": "volatile والمقاطعات: متغير يتغير من وراء ظهر المترجم",
+      "summary": "لماذا يجب تعريف المتغيرات التي تغيّرها المقاطعات أو العتاد بـ volatile، وما الذي لا يفعله volatile.",
+      "body": "المقاطعة (interrupt) إشارة من العتاد، كضغط زر أو وصول بايت عبر المنفذ التسلسلي أو انتهاء مؤقت، توقف البرنامج الرئيسي مؤقتًا، وتشغّل دالة قصيرة تسمى معالج المقاطعة (ISR)، ثم يعود البرنامج من حيث توقف.\n\nتخيّل أن معالج المقاطعة يضع `flag = 1`، والحلقة الرئيسية تنتظر: `while (!flag) {}`. المترجم يرى أن لا شيء داخل الحلقة يغيّر flag، فقد يقرؤه مرة واحدة ويحتفظ به في سجل، فتدور الحلقة إلى الأبد. المؤهل `volatile` يخبر المترجم أن قيمة المتغير قد تتغير بطرق لا يراها، فيجب أن يقرأه من الذاكرة ويكتبه فيها في كل مرة يظهر فيها في الشيفرة. والسبب نفسه يجعل سجلات العتاد المعيّنة في الذاكرة تُقرأ عبر مؤشرات `volatile`.\n\nلكن volatile ليس قفلاً ولا يجعل العملية ذرّية (atomic). إذا كان المتغير أكبر مما يقرؤه المعالج في تعليمة واحدة، كعدّاد من 32 بت على متحكم 8 بت، فقد تقرأ الحلقة الرئيسية نصفه قبل المقاطعة ونصفه بعدها. الحل أن تعطّل المقاطعات لحظة القراءة، أو تستعمل الأنواع الذرّية إن توفرت. وعلى الحواسيب متعددة الأنوية لا تستعمل volatile للتزامن بين الخيوط، بل `stdatomic.h` أو الأقفال.\n\nومن العادات الجيدة في معالجات المقاطعة: اجعلها قصيرة، تضع علامة أو تنسخ البيانات ثم تخرج، واترك العمل الثقيل للحلقة الرئيسية. وامسح علامة المقاطعة في العتاد إن كان المتحكم يتطلب ذلك، وإلا عادت المقاطعة فورًا.",
+      "category": "programming",
+      "tags": [
+        "embedded",
+        "c",
+        "volatile",
+        "interrupts"
+      ],
+      "language": "ar",
+      "difficulty": 3,
+      "estimatedDuration": 280,
+      "source": "ISO/IEC 9899:2018 (C17) §5.1.2.3, §6.7.3; BARR-C:2018 Embedded C Coding Standard",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "prog-emb-volatile-quiz",
+        "prog-fc-mmio-register",
+        "prog-emb-watchdog"
+      ],
+      "offlineAvailable": true,
+      "publicationStatus": "published"
+    },
+    {
+      "id": "tech-dns",
+      "type": "article",
+      "title": "كيف يجد جهازك عنوان أي موقع؟ رحلة داخل نظام DNS",
+      "summary": "نظام أسماء النطاقات (DNS) يترجم اسمًا مثل example.com إلى عنوان IP، عبر سلسلة من الخوادم وذاكرة مؤقتة.",
+      "body": "الأجهزة على الإنترنت تتخاطب بعناوين رقمية تسمى عناوين IP، لكننا نحفظ أسماء مثل example.com. نظام أسماء النطاقات (DNS) هو الذي يترجم الاسم إلى عنوان، كدليل هاتف موزّع على آلاف الخوادم حول العالم.\n\nعندما تكتب اسم موقع، يبحث جهازك أولاً في ذاكرته المؤقتة. إن لم يجد الجواب، سأل خادمًا يسمى المحلِّل التكراري (recursive resolver)، وهو غالبًا خادم مزود الإنترنت أو خدمة عامة. إن لم يكن الجواب عند المحلِّل، بدأ رحلة البحث:\n- يسأل أحد خوادم الجذر (root): من المسؤول عن النطاقات المنتهية بـ .com؟\n- يسأل خادم النطاق العلوي (TLD) لـ .com: من المسؤول عن example.com؟\n- يسأل الخادم الموثوق (authoritative) لذلك النطاق، فيعطيه العنوان المطلوب.\nثم يعيد المحلِّل الجواب إلى جهازك.\n\nهذه الرحلة لا تتكرر في كل مرة. كل جواب يأتي مع مدة صلاحية (TTL)، فيحفظه المحلِّل وجهازك ويعيدان استعماله حتى تنتهي. لهذا تكون معظم الاستعلامات سريعة جدًا، ولهذا أيضًا قد يتأخر ظهور تغيير في عنوان موقع حتى تنتهي النسخ المحفوظة.\n\nملاحظة عن الخصوصية: استعلامات DNS التقليدية تمر بلا تشفير، فيستطيع من على الشبكة أن يرى أسماء المواقع التي تسأل عنها. لذلك ظهرت طرق مشفرة مثل DNS عبر HTTPS (DoH) وDNS عبر TLS (DoT)، وتدعمها اليوم أنظمة ومتصفحات كثيرة.",
+      "category": "tech",
+      "tags": [
+        "networking",
+        "dns",
+        "internet"
+      ],
+      "language": "ar",
+      "difficulty": 2,
+      "estimatedDuration": 220,
+      "source": "RFC 1034, RFC 1035 (DNS); RFC 8484 (DNS over HTTPS); RFC 7858 (DNS over TLS)",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "tech-fc-dns-records",
+        "tech-https",
+        "tech-https-visible"
+      ],
+      "offlineAvailable": true,
+      "publicationStatus": "published"
+    },
+    {
+      "id": "prog-c-string-null",
+      "type": "fact",
+      "title": "السلسلة النصية في C تنتهي بالحرف الصفري",
+      "summary": "لا يوجد نوع نصي مستقل في C: السلسلة مصفوفة محارف تنتهي بالمحرف '\\0'.",
+      "body": "في C لا يوجد نوع اسمه string. السلسلة النصية مصفوفة من المحارف تنتهي بمحرف قيمته صفر يُكتب `'\\0'` ويسمى المحرف الصفري (null terminator). لذلك تشغل السلسلة \"Hi\" ثلاثة بايتات: H وi و`'\\0'`.\n\nالدالة `strlen` تعدّ المحارف حتى تصل إلى `'\\0'` دون أن تعدّه. وإذا غاب المحرف الصفري، تابعت `strlen` و`printf(\"%s\")` القراءة خارج المصفوفة، وهذا سلوك غير معرَّف. لهذا تذكّر دائمًا عند نسخ نص أن تحجز طول النص + 1.",
+      "category": "programming",
+      "tags": [
+        "c",
+        "strings"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 55,
+      "source": "ISO/IEC 9899:2018 (C17) §7.1.1, §6.4.5, §7.24.6.3",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "prog-c-strlen-sizeof",
+        "prog-c-ub"
+      ],
+      "offlineAvailable": true,
+      "publicationStatus": "published"
+    },
+    {
+      "id": "prog-c-const-ptr",
+      "type": "fact",
+      "title": "const مع المؤشرات: أيّهما الثابت؟",
+      "summary": "موضع const في تصريح المؤشر يحدد هل الثابت هو القيمة المشار إليها أم المؤشر نفسه.",
+      "body": "موضع `const` يغيّر المعنى:\n- `const int *p`: لا يمكنك تعديل القيمة عبر p، لكن يمكنك جعل p يشير إلى مكان آخر.\n- `int *const p`: المؤشر نفسه ثابت لا يتغير، لكن يمكنك تعديل القيمة التي يشير إليها.\n- `const int *const p`: لا هذا ولا ذاك.\n\nحيلة للقراءة: اقرأ التصريح من اليمين إلى اليسار، فـ `int *const p` تعني «p مؤشر ثابت إلى int». واستعمل `const char *` في معاملات الدوال التي تقرأ النص فقط، كما في `size_t strlen(const char *s)`، فهذا يوثّق نيتك ويمنع التعديل بالخطأ.",
+      "category": "programming",
+      "tags": [
+        "c",
+        "const",
+        "pointers"
+      ],
+      "language": "ar",
+      "difficulty": 2,
+      "estimatedDuration": 65,
+      "source": "ISO/IEC 9899:2018 (C17) §6.7.3, §6.7.6.1; cppreference.com: const type qualifier",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "prog-ptr-what"
+      ],
+      "offlineAvailable": true,
+      "publicationStatus": "published"
+    },
+    {
+      "id": "prog-ds-hash-table",
+      "type": "fact",
+      "title": "جدول التجزئة: بحث بالمفتاح في وقت ثابت تقريبًا",
+      "summary": "دالة تجزئة تحوّل المفتاح إلى موضع في مصفوفة، فيصبح البحث والإدراج O(1) في المتوسط.",
+      "body": "جدول التجزئة (hash table) يخزن أزواجًا من مفتاح وقيمة. دالة التجزئة (hash function) تحوّل المفتاح، كاسم مستخدم، إلى رقم يحدد خانة في مصفوفة. لذلك يكون البحث والإدراج والحذف في المتوسط O(1).\n\nقد يقع مفتاحان في الخانة نفسها، وهذا يسمى تصادمًا (collision). يُحل إما بقائمة صغيرة في كل خانة (chaining) أو بالبحث عن خانة فارغة أخرى (open addressing). ومع كثرة التصادمات قد يسوء الأداء إلى O(n)، لذلك يكبّر الجدول نفسه عندما يمتلئ إلى حد معين. وانتبه: جدول التجزئة لا يحفظ ترتيبًا، فإن احتجت المفاتيح مرتبة فالشجرة المتوازنة أنسب.",
+      "category": "programming",
+      "tags": [
+        "data-structures",
+        "hash-table"
+      ],
+      "language": "ar",
+      "difficulty": 2,
+      "estimatedDuration": 70,
+      "source": "Cormen, Leiserson, Rivest & Stein, Introduction to Algorithms, 3rd ed., ch. 11",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "prog-ds-binary-tree",
+        "prog-ds-array"
+      ],
+      "offlineAvailable": true,
+      "publicationStatus": "published"
+    },
+    {
+      "id": "prog-ds-binary-tree",
+      "type": "fact",
+      "title": "شجرة البحث الثنائية: يسار أصغر ويمين أكبر",
+      "summary": "في شجرة البحث الثنائية تنقسم المساحة إلى نصفين عند كل عقدة، ما دامت الشجرة متوازنة.",
+      "body": "الشجرة الثنائية (binary tree) بنية من عُقد، لكل عقدة ابنان على الأكثر. وفي شجرة البحث الثنائية (BST) قاعدة إضافية: كل ما في الفرع الأيسر أصغر من العقدة، وكل ما في الفرع الأيمن أكبر منها. للبحث تقارن بالجذر ثم تنزل يسارًا أو يمينًا.\n\nإذا كانت الشجرة متوازنة فارتفاعها نحو log n، فيكون البحث والإدراج O(log n). أما إذا أدخلت بيانات مرتبة مسبقًا في شجرة بسيطة، فستميل كلها إلى جهة واحدة وتصبح كقائمة مترابطة. لهذا توجد أشجار تحافظ على توازنها بنفسها، مثل AVL والشجرة الحمراء والسوداء. ومن مزاياها: المرور عليها بالترتيب الأوسط (in-order) يعطي العناصر مرتبة.",
+      "category": "programming",
+      "tags": [
+        "data-structures",
+        "trees"
+      ],
+      "language": "ar",
+      "difficulty": 2,
+      "estimatedDuration": 75,
+      "source": "Cormen, Leiserson, Rivest & Stein, Introduction to Algorithms, 3rd ed., ch. 12, ch. 13",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "prog-ds-bst-worst-tf",
+        "prog-ds-hash-table"
+      ],
+      "offlineAvailable": true,
+      "publicationStatus": "published"
+    },
+    {
+      "id": "prog-emb-watchdog",
+      "type": "fact",
+      "title": "مؤقت المراقبة (watchdog): منبّه يعيد تشغيل الجهاز",
+      "summary": "مؤقت عتادي يعيد ضبط المتحكم الدقيق إذا توقف البرنامج عن تحديثه في الوقت المحدد.",
+      "body": "مؤقت المراقبة (watchdog timer) عدّاد عتادي يعدّ تنازليًا. على البرنامج أن يعيد تعبئته (يُقال «إطعامه») بانتظام. إذا علِق البرنامج في حلقة أو توقف عن العمل ولم يُعِد تعبئته، يصل العدّاد إلى الصفر فيعيد ضبط (reset) المتحكم الدقيق، فيعود الجهاز إلى العمل بدل أن يبقى معطلاً.\n\nنصيحة عملية: أعِد تعبئة المؤقت من مكان يثبت أن النظام سليم فعلاً، كالحلقة الرئيسية بعد إنجاز مهامها، لا من مقاطعة مؤقت دوري تستمر في العمل حتى لو علِق البرنامج الرئيسي.",
+      "category": "programming",
+      "tags": [
+        "embedded",
+        "watchdog",
+        "reliability"
+      ],
+      "language": "ar",
+      "difficulty": 2,
+      "estimatedDuration": 55,
+      "source": "STMicroelectronics RM0090 (STM32F4 reference manual): Independent watchdog (IWDG)",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "prog-emb-volatile-isr"
+      ],
+      "offlineAvailable": true,
+      "publicationStatus": "published"
+    },
+    {
+      "id": "prog-emb-fixed-point",
+      "type": "fact",
+      "title": "الفاصلة الثابتة: كسور بأعداد صحيحة",
+      "summary": "على المتحكمات التي لا تملك وحدة فاصلة عائمة، نمثّل الكسور بأعداد صحيحة مضروبة في معامل ثابت.",
+      "body": "كثير من المتحكمات الدقيقة الصغيرة لا تحتوي وحدة للفاصلة العائمة (FPU)، فتُنفّذ عمليات float برمجيًا ببطء. البديل هو الفاصلة الثابتة (fixed-point): نخزن العدد مضروبًا في معامل ثابت. في الصيغة Q8.8 مثلاً نخزن القيمة × 256 في عدد من 16 بت، فيصبح 1.5 هو 384، و2.0 هو 512.\n\nالجمع والطرح عمليات صحيحة عادية. أما الضرب فيكون في نوع أعرض ثم إزاحة: `(int32_t)a * b >> 8`. مثال: 384 × 512 = 196608، وبعد الإزاحة 8 بتات يصبح 768، أي 3.0. انتبه للفيضان، ولأن إزاحة عدد سالب إلى اليمين سلوك معرَّف حسب التنفيذ في C. وأبسط صور الفكرة: تخزين المبالغ بالقروش أو الجهد بالمِلّي فولت.",
+      "category": "programming",
+      "tags": [
+        "embedded",
+        "fixed-point",
+        "math"
+      ],
+      "language": "ar",
+      "difficulty": 3,
+      "estimatedDuration": 80,
+      "source": "Texas Instruments, IQmath Library User's Guide; Wikipedia: Q (number format); ISO/IEC 9899:2018 (C17) §6.5.7",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "prog-fc-bit-shifts",
+        "prog-c-int-size-tf"
+      ],
+      "offlineAvailable": true,
+      "publicationStatus": "published"
+    },
+    {
+      "id": "prog-se-debugging",
+      "type": "fact",
+      "title": "طريقة منهجية لاصطياد الأخطاء البرمجية",
+      "summary": "بدل التخمين: أعِد إنتاج الخطأ، ضيّق مكانه، اختبر فرضية واحدة في كل مرة، ثم ثبّت الإصلاح باختبار.",
+      "body": "أسرع طريق لإصلاح خطأ هو التوقف عن التخمين. خطوات تنفع دائمًا:\n- أعِد إنتاج الخطأ بطريقة موثوقة، وبأصغر مُدخل ممكن.\n- ضيّق مكانه: عطّل نصف الشيفرة أو نصف المُدخل وانظر أين يختفي. والأمر `git bisect` يطبّق الفكرة نفسها على تاريخ الإيداعات.\n- ضع فرضية واحدة، وغيّر شيئًا واحدًا لتختبرها.\n- اقرأ رسالة الخطأ كاملة، واستعمل المنقّح (debugger) لتتوقف عند سطر وترى قيم المتغيرات.\n\nوبعد الإصلاح، أضف اختبارًا يعيد إنتاج الخطأ القديم، حتى لا يعود دون أن تلاحظ.",
+      "category": "programming",
+      "tags": [
+        "software-engineering",
+        "debugging"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 70,
+      "source": "Andreas Zeller, Why Programs Fail, 2nd ed. (Morgan Kaufmann, 2009); git-scm.com: git-bisect documentation",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "prog-se-testing-tf",
+        "prog-se-small-commits"
+      ],
+      "offlineAvailable": true,
+      "publicationStatus": "published"
+    },
+    {
+      "id": "tech-https",
+      "type": "fact",
+      "title": "HTTP وHTTPS: الفرق الذي يحمي بياناتك",
+      "summary": "HTTPS هو HTTP فوق اتصال TLS مشفّر: يمنع قراءة البيانات وتعديلها، ويثبت هوية الخادم.",
+      "body": "بروتوكول HTTP ينقل الصفحات نصًا مكشوفًا، فيستطيع أي طرف في الطريق، كمشغّل شبكة Wi-Fi عامة، أن يقرأ ما ترسله أو يعدّله. أما HTTPS فهو HTTP يمر داخل اتصال TLS، ويضيف ثلاث حمايات:\n- التشفير: لا يستطيع الوسيط قراءة المحتوى.\n- السلامة: أي تعديل في الطريق يُكتشف.\n- التوثيق: شهادة الخادم تثبت أنه يملك اسم النطاق الذي تزوره.\n\nلكن HTTPS لا يخفي أنك اتصلت بخادم معيّن، ولا يضمن أن صاحب الموقع نفسه أمين. إنه يحمي الطريق، لا النوايا.",
+      "category": "tech",
+      "tags": [
+        "networking",
+        "security",
+        "https"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 55,
+      "source": "MDN Web Docs: HTTP; RFC 9110 (HTTP Semantics); RFC 8446 (TLS 1.3)",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "tech-https-padlock-tf",
+        "tech-https-visible",
+        "tech-dns"
+      ],
+      "offlineAvailable": true,
+      "publicationStatus": "published"
+    },
+    {
+      "id": "tech-cpu-cache",
+      "type": "fact",
+      "title": "ذاكرة المعالج المؤقتة: لماذا يهم ترتيب الوصول إلى البيانات؟",
+      "summary": "المعالج أسرع بكثير من الذاكرة الرئيسية، فيحتفظ بنسخ قريبة من البيانات في ذاكرة مؤقتة صغيرة وسريعة.",
+      "body": "الذاكرة الرئيسية (RAM) أبطأ بكثير من المعالج، فلو انتظرها في كل قراءة لضاع معظم وقته. لذلك توجد داخل المعالج ذاكرة مؤقتة (cache) صغيرة وسريعة على مستويات: L1 الأصغر والأسرع، ثم L2، ثم L3 الأكبر. وتُنقل البيانات إليها في كتل تسمى خطوط الذاكرة (cache lines)، وطولها 64 بايت في كثير من المعالجات الحديثة.\n\nتنجح الفكرة بفضل المحلية (locality): ما استعملته للتو ستستعمله غالبًا مرة أخرى، وما بجواره ستحتاجه قريبًا. لهذا يكون المرور على مصفوفة بالترتيب أسرع بكثير من القفز بين عُقد متفرقة. ومصفوفات C ثنائية الأبعاد تُخزن صفًا بعد صف، فالحلقة التي تمر على الصفوف في الخارج والأعمدة في الداخل أسرع عادةً من العكس.",
+      "category": "tech",
+      "tags": [
+        "hardware",
+        "cpu",
+        "performance"
+      ],
+      "language": "ar",
+      "difficulty": 3,
+      "estimatedDuration": 75,
+      "source": "Hennessy & Patterson, Computer Architecture: A Quantitative Approach, 6th ed., ch. 2; ISO/IEC 9899:2018 (C17) §6.5.2.1",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "prog-ds-array",
+        "prog-ds-linked-list"
+      ],
+      "offlineAvailable": true,
+      "publicationStatus": "published"
+    },
+    {
+      "id": "tech-wifi-mobile",
+      "type": "fact",
+      "title": "Wi-Fi وبيانات الهاتف: طريقان مختلفان إلى الإنترنت",
+      "summary": "شبكة Wi-Fi شبكة لاسلكية محلية قصيرة المدى، أما بيانات الهاتف فتصلك عبر أبراج شركة الاتصالات.",
+      "body": "شبكة Wi-Fi شبكة محلية لاسلكية يبثها جهاز توجيه (router) في بيتك أو مكانك، ومداها عشرات الأمتار. والراوتر نفسه متصل بالإنترنت عبر خط، كالألياف الضوئية أو DSL، فسرعتك محدودة بذلك الخط وبجودة الإشارة. تعمل Wi-Fi على نطاقات ترددية لا تحتاج ترخيصًا، مثل 2.4 و5 غيغاهرتز.\n\nأما بيانات الهاتف (4G وLTE و5G) فتتصل فيها مباشرة بأبراج شركة الاتصالات التي تغطي مساحات بالكيلومترات، على ترددات مرخصة تشتريها الشركة. ميزتها أنها تعمل وأنت تتنقل، إذ ينتقل هاتفك من برج إلى آخر دون انقطاع. وعلى شبكات Wi-Fi العامة تذكّر أن غيرك يشاركك الشبكة نفسها، فلا ترسل بيانات حساسة إلا عبر اتصال مشفّر.",
+      "category": "tech",
+      "tags": [
+        "networking",
+        "wireless",
+        "mobile"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 60,
+      "source": "IEEE 802.11 (Wi-Fi) standard; 3GPP: LTE and 5G specifications overview (3gpp.org)",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "tech-https",
+        "tech-https-visible"
+      ],
+      "offlineAvailable": true,
+      "publicationStatus": "published"
+    },
+    {
+      "id": "tech-passwords",
+      "type": "fact",
+      "title": "كلمات مرور قوية دون أن تحفظها كلها",
+      "summary": "الطول وعدم التكرار أهم من الرموز الغريبة، ومدير كلمات المرور والتحقق بخطوتين يكملان الحماية.",
+      "body": "كلمة المرور الطويلة أصعب على المهاجم من كلمة قصيرة مليئة بالرموز. عبارة من عدة كلمات عشوائية أسهل في الحفظ وأقوى. والأهم ألا تكرر كلمة المرور نفسها في أكثر من موقع: إذا تسربت قاعدة بيانات موقع واحد، جرّب المهاجمون الكلمة نفسها على حساباتك الأخرى.\n\nولأنك لن تحفظ عشرات الكلمات المختلفة، استعمل مدير كلمات مرور (password manager) يولّدها ويحفظها لك، وفعّل التحقق بخطوتين (2FA) في الحسابات المهمة. وإرشادات NIST الأمريكية تنصح الجهات بالسماح بكلمات مرور طويلة، وبفحصها مقابل قوائم الكلمات المسرّبة، وبعدم فرض تغييرها دوريًا بلا سبب.",
+      "category": "tech",
+      "tags": [
+        "security",
+        "passwords"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 65,
+      "source": "NIST SP 800-63B (Revision 3, 2017), Digital Identity Guidelines: Authentication and Lifecycle Management, §5.1.1",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "tech-2fa",
+        "tech-https"
+      ],
+      "offlineAvailable": true,
+      "publicationStatus": "published"
+    },
+    {
+      "id": "prog-c-overflow-unsigned",
+      "type": "code",
+      "title": "ماذا يحدث بعد 255 في unsigned char؟",
+      "summary": "عدد بلا إشارة يتجاوز أكبر قيمة له: هل هو خطأ أم سلوك معرَّف؟",
+      "code": {
+        "lang": "c",
+        "snippet": "#include <stdio.h>\n\nint main(void) {\n    unsigned char c = 255;\n    c = c + 1;\n    printf(\"%d\\n\", c);\n    return 0;\n}",
+        "q": "على نظام يكون فيه البايت 8 بتات (كمعظم الأنظمة)، ماذا يطبع البرنامج؟",
+        "options": [
+          "256",
+          "0",
+          "255",
+          "سلوك غير معرَّف"
+        ],
+        "answer": 1,
+        "explain": "`c + 1` يُحسب بالنوع int فيعطي 256، ثم يُحوَّل عند الإسناد إلى unsigned char، والتحويل إلى نوع بلا إشارة يلتف بقسمة القيمة على 256 وأخذ الباقي، فتصبح 0. هذا معرَّف تمامًا للأنواع بلا إشارة، بخلاف فيضان الأنواع ذات الإشارة."
+      },
+      "category": "programming",
+      "tags": [
+        "c",
+        "integers",
+        "overflow"
+      ],
+      "language": "ar",
+      "difficulty": 2,
+      "estimatedDuration": 60,
+      "source": "ISO/IEC 9899:2018 (C17) §6.2.5p9, §6.3.1.3",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "prog-c-signed-overflow",
+        "prog-c-ub"
+      ],
+      "offlineAvailable": true,
+      "publicationStatus": "published"
+    },
+    {
+      "id": "prog-c-strlen-sizeof",
+      "type": "code",
+      "title": "sizeof مقابل strlen على السلسلة نفسها",
+      "summary": "لماذا يعطي sizeof وstrlen رقمين مختلفين للنص نفسه؟",
+      "code": {
+        "lang": "c",
+        "snippet": "#include <stdio.h>\n#include <string.h>\n\nint main(void) {\n    char s[] = \"Hi\";\n    printf(\"%zu %zu\\n\", sizeof s, strlen(s));\n    return 0;\n}",
+        "q": "ماذا يطبع البرنامج؟",
+        "options": [
+          "2 2",
+          "3 2",
+          "2 3",
+          "3 3"
+        ],
+        "answer": 1,
+        "explain": "المصفوفة s تحجز ثلاثة بايتات: H وi والمحرف الصفري `'\\0'`، فـ `sizeof s` يساوي 3. أما `strlen` فتعدّ المحارف قبل `'\\0'` فقط، فتعطي 2."
+      },
+      "category": "programming",
+      "tags": [
+        "c",
+        "strings",
+        "sizeof"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 50,
+      "source": "ISO/IEC 9899:2018 (C17) §6.5.3.4, §7.24.6.3",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "prog-c-string-null"
+      ],
+      "offlineAvailable": true,
+      "publicationStatus": "published"
+    },
+    {
+      "id": "prog-c-int-division",
+      "type": "code",
+      "title": "قسمة عددين صحيحين في C",
+      "summary": "7 / 2 في C لا تعطي 3.5 كما قد تتوقع، حتى لو خزنت الناتج في double.",
+      "code": {
+        "lang": "c",
+        "snippet": "#include <stdio.h>\n\nint main(void) {\n    int a = 7, b = 2;\n    double d = a / b;\n    printf(\"%d %d %.1f\\n\", a / b, a % b, d);\n    return 0;\n}",
+        "q": "ماذا يطبع البرنامج؟",
+        "options": [
+          "3 1 3.0",
+          "3.5 1 3.5",
+          "3 1 3.5",
+          "4 1 4.0"
+        ],
+        "answer": 0,
+        "explain": "قسمة int على int تعطي int مع حذف الكسر (نحو الصفر)، فـ `a / b` يساوي 3، والباقي `a % b` يساوي 1. والتحويل إلى double يحدث بعد القسمة، فيصبح d هو 3.0. لتحصل على 3.5 اكتب `(double)a / b`."
+      },
+      "category": "programming",
+      "tags": [
+        "c",
+        "integers",
+        "operators"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 45,
+      "source": "ISO/IEC 9899:2018 (C17) §6.5.5",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "prog-c-char-digit"
+      ],
+      "offlineAvailable": true,
+      "publicationStatus": "published"
+    },
+    {
+      "id": "prog-mem-double-free",
+      "type": "code",
+      "title": "مؤشران إلى كتلة واحدة وتحريران",
+      "summary": "ابحث عن الخطأ في برنامج يحرر الذاكرة عبر مؤشرين مختلفين.",
+      "code": {
+        "lang": "c",
+        "snippet": "#include <stdlib.h>\n\nint main(void) {\n    int *p = malloc(sizeof *p);\n    if (p == NULL) return 1;\n    *p = 7;\n    int *q = p;\n    free(p);\n    free(q);\n    return 0;\n}",
+        "q": "ما الخطأ في هذا البرنامج؟",
+        "options": [
+          "لا خطأ، لأن q متغير مختلف عن p",
+          "تحرير الكتلة نفسها مرتين (double free)، وهو سلوك غير معرَّف",
+          "تسرب ذاكرة لأن الكتلة لم تُحرر",
+          "يجب تحويل نتيجة malloc إلى `(int *)` وإلا لا يُترجم البرنامج"
+        ],
+        "answer": 1,
+        "explain": "p وq يحملان العنوان نفسه، فـ `free(q)` يحرر كتلة حُررت للتو. هذا سلوك غير معرَّف وقد يفسد إدارة الذاكرة أو يفتح ثغرة. وضع NULL في p بعد تحريره لا ينقذ q، فالحل أن يكون للكتلة مالك واحد واضح يحررها. أما تحويل نتيجة malloc فغير لازم في C."
+      },
+      "category": "programming",
+      "tags": [
+        "c",
+        "memory",
+        "malloc"
+      ],
+      "language": "ar",
+      "difficulty": 2,
+      "estimatedDuration": 60,
+      "source": "ISO/IEC 9899:2018 (C17) §7.22.3.3; cppreference.com: free",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "prog-mem-stack-heap",
+        "prog-mem-free-null-tf"
+      ],
+      "offlineAvailable": true,
+      "publicationStatus": "published"
+    },
+    {
+      "id": "prog-ptr-func-ptr",
+      "type": "code",
+      "title": "مصفوفة من مؤشرات الدوال",
+      "summary": "مؤشرات الدوال تسمح باختيار الدالة وقت التشغيل: تتبّع هذا المثال.",
+      "code": {
+        "lang": "c",
+        "snippet": "#include <stdio.h>\n\nint add(int a, int b) { return a + b; }\nint mul(int a, int b) { return a * b; }\n\nint main(void) {\n    int (*ops[2])(int, int) = {add, mul};\n    int r = ops[1](3, 4) - ops[0](3, 4);\n    printf(\"%d\\n\", r);\n    return 0;\n}",
+        "q": "ماذا يطبع البرنامج؟",
+        "options": [
+          "5",
+          "19",
+          "7",
+          "12"
+        ],
+        "answer": 0,
+        "explain": "ops مصفوفة من مؤشرين إلى دوال تأخذ int وint وتعيد int. `ops[1]` هو mul فيعطي 12، و`ops[0]` هو add فيعطي 7، والفرق 5. بهذه الفكرة تمرر دالة المقارنة إلى `qsort`، وتُبنى جداول الأوامر وآلات الحالة."
+      },
+      "category": "programming",
+      "tags": [
+        "c",
+        "pointers",
+        "functions"
+      ],
+      "language": "ar",
+      "difficulty": 3,
+      "estimatedDuration": 70,
+      "source": "ISO/IEC 9899:2018 (C17) §6.7.6.3, §6.5.2.2; cppreference.com: qsort",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "prog-ptr-to-ptr",
+        "prog-ptr-what"
+      ],
+      "offlineAvailable": true,
+      "publicationStatus": "published"
+    },
+    {
+      "id": "prog-emb-bitmask",
+      "type": "code",
+      "title": "ضبط بت ومسح آخر في سجل",
+      "summary": "عمليات OR وAND مع الأقنعة والإزاحة هي لغة التعامل مع سجلات العتاد.",
+      "code": {
+        "lang": "c",
+        "snippet": "#include <stdio.h>\n#include <stdint.h>\n\nint main(void) {\n    uint8_t reg = 0x0F;\n    reg |= (1u << 7);\n    reg &= ~(1u << 0);\n    printf(\"0x%02X\\n\", (unsigned)reg);\n    return 0;\n}",
+        "q": "ماذا يطبع البرنامج؟",
+        "options": [
+          "0x8F",
+          "0x8E",
+          "0x0E",
+          "0x80"
+        ],
+        "answer": 1,
+        "explain": "`reg |= (1u << 7)` يضبط البت 7 دون أن يمس غيره: 0x0F يصبح 0x8F. ثم `reg &= ~(1u << 0)` يمسح البت 0 فقط: 0x8F يصبح 0x8E. هذا النمط (OR للضبط، وAND مع المتمم للمسح) يغيّر بتًا واحدًا ويترك البقية كما هي."
+      },
+      "category": "programming",
+      "tags": [
+        "embedded",
+        "c",
+        "bitwise"
+      ],
+      "language": "ar",
+      "difficulty": 2,
+      "estimatedDuration": 70,
+      "source": "ISO/IEC 9899:2018 (C17) §6.5.7, §6.5.10, §6.5.12, §6.5.3.3",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "prog-fc-bit-shifts",
+        "prog-fc-mmio-register"
+      ],
+      "offlineAvailable": true,
+      "publicationStatus": "published"
+    },
+    {
+      "id": "prog-algo-recursion-digits",
+      "type": "code",
+      "title": "دالة عَوْدية تجمع الأرقام",
+      "summary": "تتبّع دالة تستدعي نفسها حتى تصل إلى حالة التوقف.",
+      "code": {
+        "lang": "c",
+        "snippet": "#include <stdio.h>\n\nint f(int n) {\n    if (n == 0) return 0;\n    return n % 10 + f(n / 10);\n}\n\nint main(void) {\n    printf(\"%d\\n\", f(1234));\n    return 0;\n}",
+        "q": "ماذا يطبع البرنامج؟",
+        "options": [
+          "10",
+          "4321",
+          "1234",
+          "4"
+        ],
+        "answer": 0,
+        "explain": "في كل استدعاء تأخذ الدالة الرقم الأخير (`n % 10`) وتستدعي نفسها على الباقي (`n / 10`): 4 + 3 + 2 + 1 + f(0)، وf(0) هي حالة التوقف وتعيد 0. المجموع 10. كل دالة عَوْدية تحتاج حالة توقف يقترب منها كل استدعاء، وإلا لم تنتهِ."
+      },
+      "category": "programming",
+      "tags": [
+        "algorithms",
+        "recursion",
+        "c"
+      ],
+      "language": "ar",
+      "difficulty": 2,
+      "estimatedDuration": 60,
+      "source": "Kernighan & Ritchie, The C Programming Language, 2nd ed., §4.10",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "prog-algo-big-o"
+      ],
+      "offlineAvailable": true,
+      "publicationStatus": "published"
+    },
+    {
+      "id": "prog-c-char-digit",
+      "type": "code",
+      "title": "تحويل محرف رقمي إلى قيمته",
+      "summary": "لماذا يعطي التعبير c - '0' قيمة الرقم في أي ترميز؟",
+      "code": {
+        "lang": "c",
+        "snippet": "#include <stdio.h>\n\nint main(void) {\n    char c = '7';\n    int n = c - '0';\n    printf(\"%d\\n\", n * 2);\n    return 0;\n}",
+        "q": "ماذا يطبع البرنامج؟",
+        "options": [
+          "14",
+          "77",
+          "110",
+          "قيمة تختلف حسب ترميز المحارف في الجهاز"
+        ],
+        "answer": 0,
+        "explain": "المعيار يضمن أن المحارف من '0' إلى '9' متتالية في أي ترميز، لذلك `'7' - '0'` يساوي 7 دائمًا، والناتج 14. أما 110 فكان سيظهر لو نسيت طرح '0' على نظام ASCII، حيث قيمة '7' هي 55."
+      },
+      "category": "programming",
+      "tags": [
+        "c",
+        "characters"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 45,
+      "source": "ISO/IEC 9899:2018 (C17) §5.2.1p3",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "prog-c-int-division",
+        "prog-c-string-null"
+      ],
+      "offlineAvailable": true,
+      "publicationStatus": "published"
+    },
+    {
+      "id": "prog-c-signed-overflow",
+      "type": "quiz",
+      "title": "INT_MAX + 1 حسب معيار C",
+      "summary": "ماذا يقول المعيار عن تجاوز أكبر قيمة لعدد صحيح ذي إشارة؟",
+      "quiz": {
+        "q": "إذا كان `int x = INT_MAX;` فما نتيجة `x + 1` حسب معيار C؟",
+        "options": [
+          "INT_MIN دائمًا",
+          "0",
+          "سلوك غير معرَّف (undefined behaviour)",
+          "INT_MAX، لأن القيمة تتوقف عند حدها الأعلى"
+        ],
+        "answer": 2,
+        "explain": "فيضان الأعداد ذات الإشارة سلوك غير معرَّف. كثير من الأجهزة تلتف عمليًا إلى INT_MIN، لكن المترجم يحق له أن يفترض أن الفيضان لا يحدث ويُحسّن على هذا الأساس. أما الأنواع بلا إشارة فالتفافها معرَّف."
+      },
+      "category": "programming",
+      "tags": [
+        "c",
+        "integers",
+        "undefined-behaviour"
+      ],
+      "language": "ar",
+      "difficulty": 3,
+      "estimatedDuration": 45,
+      "source": "ISO/IEC 9899:2018 (C17) §6.5p5, §6.2.5p9",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "prog-c-ub",
+        "prog-c-overflow-unsigned"
+      ],
+      "offlineAvailable": true,
+      "publicationStatus": "published"
+    },
+    {
+      "id": "prog-algo-binary-search-steps",
+      "type": "quiz",
+      "title": "كم خطوة يحتاج البحث الثنائي في مليون عنصر؟",
+      "summary": "البحث الثنائي يقسم المساحة نصفين في كل خطوة: قدّر عدد المقارنات.",
+      "quiz": {
+        "q": "في مصفوفة مرتبة فيها مليون عنصر، كم مقارنة تقريبًا يحتاج البحث الثنائي (binary search) في أسوأ الحالات؟",
+        "options": [
+          "نحو 20",
+          "نحو 1000",
+          "نحو 500 ألف",
+          "مليون"
+        ],
+        "answer": 0,
+        "explain": "كل مقارنة مع العنصر الأوسط تستبعد نصف ما بقي. وبما أن 2 مرفوعة إلى 20 تساوي 1,048,576، فيكفي نحو 20 مقارنة لتصل إلى العنصر أو تتأكد من غيابه، أي O(log n). شرط البحث الثنائي أن تكون البيانات مرتبة."
+      },
+      "category": "programming",
+      "tags": [
+        "algorithms",
+        "binary-search",
+        "big-o"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 45,
+      "source": "Knuth, The Art of Computer Programming, Vol. 3, 2nd ed., §6.2.1",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "prog-algo-big-o",
+        "prog-fc-big-o-classes"
+      ],
+      "offlineAvailable": true,
+      "publicationStatus": "published"
+    },
+    {
+      "id": "prog-algo-sort-idea",
+      "type": "quiz",
+      "title": "خوارزمية ترتيب لا تسوء في أسوأ الحالات",
+      "summary": "قارن بين أفكار الترتيب الشهيرة من حيث أسوأ الحالات.",
+      "quiz": {
+        "q": "أي خوارزمية ترتيب تبقى O(n log n) حتى في أسوأ الحالات؟",
+        "options": [
+          "الترتيب بالدمج (merge sort)",
+          "الترتيب الفقاعي (bubble sort)",
+          "الترتيب بالإدراج (insertion sort)",
+          "الترتيب السريع (quicksort) بصورته البسيطة"
+        ],
+        "answer": 0,
+        "explain": "الترتيب بالدمج يقسم المصفوفة نصفين، يرتب كل نصف، ثم يدمجهما، فيبقى O(n log n) دائمًا، لكنه يحتاج ذاكرة إضافية بحجم n. الترتيب السريع متوسطه O(n log n) لكن أسوأ حالاته O(n²) مع اختيار سيئ للمحور. والترتيب بالإدراج O(n²) في الأسوأ، لكنه سريع مع المصفوفات الصغيرة أو شبه المرتبة."
+      },
+      "category": "programming",
+      "tags": [
+        "algorithms",
+        "sorting",
+        "big-o"
+      ],
+      "language": "ar",
+      "difficulty": 3,
+      "estimatedDuration": 55,
+      "source": "Cormen, Leiserson, Rivest & Stein, Introduction to Algorithms, 3rd ed., §2.3, ch. 7",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "prog-algo-big-o"
+      ],
+      "offlineAvailable": true,
+      "publicationStatus": "published"
+    },
+    {
+      "id": "prog-emb-volatile-quiz",
+      "type": "quiz",
+      "title": "حلقة انتظار لا تنتهي بعد تفعيل التحسين",
+      "summary": "متغير تغيّره مقاطعة، وحلقة رئيسية لا ترى التغيير: ما الإصلاح؟",
+      "quiz": {
+        "q": "متغير `flag` يغيّره معالج مقاطعة (ISR)، والحلقة الرئيسية تنتظر بـ `while (!flag) {}`. بعد تفعيل التحسين علِق البرنامج في الحلقة. ما الإصلاح المناسب؟",
+        "options": [
+          "تعريف flag بالمؤهل volatile",
+          "تعريف flag بالمؤهل const",
+          "تغيير نوع flag إلى long",
+          "نقل الحلقة إلى داخل معالج المقاطعة"
+        ],
+        "answer": 0,
+        "explain": "دون volatile قد يقرأ المترجم flag مرة واحدة خارج الحلقة لأنه لا يرى ما يغيّره داخلها. volatile يجبره على قراءته من الذاكرة في كل دورة، فيرى التغيير الذي أحدثته المقاطعة."
+      },
+      "category": "programming",
+      "tags": [
+        "embedded",
+        "volatile",
+        "interrupts"
+      ],
+      "language": "ar",
+      "difficulty": 2,
+      "estimatedDuration": 45,
+      "source": "ISO/IEC 9899:2018 (C17) §6.7.3, §5.1.2.3",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "prog-emb-volatile-isr"
+      ],
+      "offlineAvailable": true,
+      "publicationStatus": "published"
+    },
+    {
+      "id": "prog-se-small-commits",
+      "type": "quiz",
+      "title": "لماذا الإيداعات الصغيرة أفضل؟",
+      "summary": "فائدة أن يفعل كل إيداع (commit) في Git شيئًا واحدًا.",
+      "quiz": {
+        "q": "لماذا ينصح المطورون بإيداعات (commits) صغيرة، يفعل كل منها شيئًا واحدًا؟",
+        "options": [
+          "لأن Git يرفض الإيداعات الكبيرة",
+          "لأنها أسهل في المراجعة والتراجع عنها، وتجعل البحث عن الإيداع المسبب لخطأ أدق",
+          "لأنها تجعل البرنامج أسرع في التنفيذ",
+          "لأنها تقلل حجم المستودع إلى النصف"
+        ],
+        "answer": 1,
+        "explain": "الإيداع الصغير يُفهم بسرعة عند المراجعة، ويمكن التراجع عنه وحده دون أن تخسر تغييرات أخرى، وعندما تستعمل `git bisect` تصل إلى تغيير صغير محدد بدل كومة تغييرات مختلطة. ورسالة الإيداع الواضحة تكمل الفائدة."
+      },
+      "category": "programming",
+      "tags": [
+        "software-engineering",
+        "git",
+        "version-control"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "Chacon & Straub, Pro Git, 2nd ed., §5.2 (Commit Guidelines)",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "prog-fc-git-terms",
+        "prog-se-debugging"
+      ],
+      "offlineAvailable": true,
+      "publicationStatus": "published"
+    },
+    {
+      "id": "prog-se-naming",
+      "type": "quiz",
+      "title": "أي اسم متغير أوضح؟",
+      "summary": "الاسم الجيد يقول ما الذي يحمله المتغير، وبأي وحدة إن لزم.",
+      "quiz": {
+        "q": "متغير يحمل الزمن المنقضي بالثواني منذ تشغيل الجهاز. أي اسم أوضح؟",
+        "options": [
+          "t",
+          "data",
+          "elapsed_seconds",
+          "x2"
+        ],
+        "answer": 2,
+        "explain": "elapsed_seconds يخبر القارئ بالمعنى والوحدة معًا، فلا يحتاج إلى تعليق. الأسماء القصيرة جدًا مقبولة لعدّاد حلقة صغيرة مثل i، لكن المتغير الذي يعيش طويلاً ويُستعمل في أماكن كثيرة يستحق اسمًا وصفيًا."
+      },
+      "category": "programming",
+      "tags": [
+        "software-engineering",
+        "naming",
+        "clean-code"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 35,
+      "source": "Kernighan & Pike, The Practice of Programming, ch. 1 (Names)",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "prog-fc-code-review"
+      ],
+      "offlineAvailable": true,
+      "publicationStatus": "published"
+    },
+    {
+      "id": "tech-2fa",
+      "type": "quiz",
+      "title": "ما الذي يُعد عاملاً ثانيًا في التحقق بخطوتين؟",
+      "summary": "التحقق بخطوتين يعني شيئًا تملكه أو شيئًا هو أنت، لا شيئًا آخر تعرفه.",
+      "quiz": {
+        "q": "أي مما يلي يُعد عاملاً ثانيًا حقيقيًا في التحقق بخطوتين (2FA) إلى جانب كلمة المرور؟",
+        "options": [
+          "رمز مؤقت من تطبيق مصادقة على هاتفك",
+          "كلمة مرور ثانية",
+          "سؤال أمان عن اسم مدرستك الأولى",
+          "اسم المستخدم"
+        ],
+        "answer": 0,
+        "explain": "عوامل التحقق ثلاثة أنواع: شيء تعرفه (كلمة مرور)، وشيء تملكه (هاتف أو مفتاح أمان)، وشيء هو أنت (بصمة). كلمة المرور الثانية وسؤال الأمان كلاهما «شيء تعرفه»، فلا يضيفان عاملاً جديدًا. أما رمز تطبيق المصادقة فيثبت أنك تملك الجهاز. ورموز الرسائل القصيرة أضعف من تطبيقات المصادقة ومفاتيح الأمان."
+      },
+      "category": "tech",
+      "tags": [
+        "security",
+        "2fa",
+        "authentication"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 45,
+      "source": "NIST SP 800-63B (Revision 3, 2017), Digital Identity Guidelines: Authentication and Lifecycle Management, §4, §5.1.3.3; RFC 6238 (TOTP)",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "tech-passwords"
+      ],
+      "offlineAvailable": true,
+      "publicationStatus": "published"
+    },
+    {
+      "id": "tech-https-visible",
+      "type": "quiz",
+      "title": "ماذا يرى مشغّل الشبكة رغم HTTPS؟",
+      "summary": "التشفير يحمي المحتوى، لكن بعض المعلومات تبقى ظاهرة لتوجيه الاتصال.",
+      "quiz": {
+        "q": "تتصفح موقعًا عبر HTTPS على شبكة Wi-Fi عامة. أي مما يلي يستطيع مشغّل الشبكة رؤيته؟",
+        "options": [
+          "كلمة المرور التي تكتبها في الموقع",
+          "عنوان IP للخادم الذي تتصل به",
+          "محتوى الرسائل التي ترسلها",
+          "المسار الكامل للصفحة وما بعد علامة الاستفهام فيه"
+        ],
+        "answer": 1,
+        "explain": "TLS يشفّر المحتوى، ومسار الصفحة، ومعاملات الاستعلام، والترويسات وملفات تعريف الارتباط. لكن عنوان IP للخادم يجب أن يبقى ظاهرًا في كل حزمة حتى تصل. وغالبًا يظهر اسم النطاق أيضًا عبر DNS غير المشفر أو بداية مصافحة TLS."
+      },
+      "category": "tech",
+      "tags": [
+        "security",
+        "https",
+        "privacy"
+      ],
+      "language": "ar",
+      "difficulty": 2,
+      "estimatedDuration": 50,
+      "source": "RFC 8446 (TLS 1.3); MDN Web Docs: Transport Layer Security",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "tech-https",
+        "tech-dns"
+      ],
+      "offlineAvailable": true,
+      "publicationStatus": "published"
+    },
+    {
+      "id": "prog-c-int-size-tf",
+      "type": "truefalse",
+      "title": "هل حجم int أربعة بايتات دائمًا؟",
+      "summary": "صح أم خطأ: المعيار يحدد حجم int بأربعة بايتات.",
+      "tf": {
+        "statement": "في لغة C يكون حجم `int` أربعة بايتات دائمًا.",
+        "answer": false,
+        "explain": "المعيار يشترط فقط أن يتسع int للمدى من -32767 إلى 32767 على الأقل، أي 16 بتًا. في الحواسيب المكتبية يكون عادةً 4 بايتات، لكن في متحكمات 8 و16 بت يكون غالبًا بايتين. إن احتجت حجمًا محددًا فاستعمل `int32_t` من `<stdint.h>`، وتحقق بـ `sizeof`."
+      },
+      "category": "programming",
+      "tags": [
+        "c",
+        "types",
+        "sizeof"
+      ],
+      "language": "ar",
+      "difficulty": 2,
+      "estimatedDuration": 40,
+      "source": "ISO/IEC 9899:2018 (C17) §5.2.4.2.1, §7.20.1.1",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "prog-c-overflow-unsigned",
+        "prog-emb-fixed-point"
+      ],
+      "offlineAvailable": true,
+      "publicationStatus": "published"
+    },
+    {
+      "id": "prog-mem-free-null-tf",
+      "type": "truefalse",
+      "title": "تحرير مؤشر قيمته NULL",
+      "summary": "صح أم خطأ: استدعاء free على مؤشر NULL آمن.",
+      "tf": {
+        "statement": "استدعاء `free(NULL)` آمن ولا يفعل شيئًا.",
+        "answer": true,
+        "explain": "المعيار ينص على أن `free` لا تفعل شيئًا إذا كان المؤشر NULL. لهذا تنفع عادة وضع NULL في المؤشر بعد تحريره: لو حُرر مرة أخرى بالخطأ عبر المؤشر نفسه فلن يحدث تحرير مزدوج."
+      },
+      "category": "programming",
+      "tags": [
+        "c",
+        "memory",
+        "malloc"
+      ],
+      "language": "ar",
+      "difficulty": 2,
+      "estimatedDuration": 35,
+      "source": "ISO/IEC 9899:2018 (C17) §7.22.3.3",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "prog-mem-double-free",
+        "prog-mem-stack-heap"
+      ],
+      "offlineAvailable": true,
+      "publicationStatus": "published"
+    },
+    {
+      "id": "prog-c-array-assign-tf",
+      "type": "truefalse",
+      "title": "نسخ مصفوفة بعامل الإسناد",
+      "summary": "صح أم خطأ: يمكن نسخ مصفوفة إلى أخرى بكتابة b = a.",
+      "tf": {
+        "statement": "يمكنك نسخ مصفوفة إلى أخرى من النوع والحجم نفسيهما في C بعامل الإسناد، مثل `b = a;`.",
+        "answer": false,
+        "explain": "اسم المصفوفة ليس قيمة يمكن الإسناد إليها، فالسطر `b = a;` خطأ ترجمة. انسخ بحلقة أو بـ `memcpy(b, a, sizeof a)`. والطريف أن المصفوفة الموجودة داخل struct تُنسخ كاملة عند إسناد struct إلى آخر."
+      },
+      "category": "programming",
+      "tags": [
+        "c",
+        "arrays"
+      ],
+      "language": "ar",
+      "difficulty": 2,
+      "estimatedDuration": 40,
+      "source": "ISO/IEC 9899:2018 (C17) §6.3.2.1p1, §6.5.16.1; cppreference.com: memcpy",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "prog-ds-array",
+        "prog-ptr-arith"
+      ],
+      "offlineAvailable": true,
+      "publicationStatus": "published"
+    },
+    {
+      "id": "prog-se-testing-tf",
+      "type": "truefalse",
+      "title": "هل نجاح الاختبارات يعني غياب الأخطاء؟",
+      "summary": "صح أم خطأ: نجاح كل الاختبارات يثبت أن البرنامج سليم.",
+      "tf": {
+        "statement": "إذا نجحت كل الاختبارات فهذا يثبت أن البرنامج خالٍ من الأخطاء.",
+        "answer": false,
+        "explain": "الاختبار يكشف وجود الأخطاء في الحالات التي جرّبتها فقط، ولا يمكنه إثبات غيابها في كل الحالات الأخرى. الاختبارات الجيدة تقلل الخطر كثيرًا، خاصة إذا غطت الحالات الحدّية، لكنها ليست برهانًا."
+      },
+      "category": "programming",
+      "tags": [
+        "software-engineering",
+        "testing"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 35,
+      "source": "Glenford J. Myers et al., The Art of Software Testing, 3rd ed., ch. 2",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "prog-se-debugging"
+      ],
+      "offlineAvailable": true,
+      "publicationStatus": "published"
+    },
+    {
+      "id": "tech-https-padlock-tf",
+      "type": "truefalse",
+      "title": "هل القفل في المتصفح يعني أن الموقع موثوق؟",
+      "summary": "صح أم خطأ: رمز القفل بجوار العنوان يضمن أن الموقع ليس احتياليًا.",
+      "tf": {
+        "statement": "ظهور رمز القفل بجوار عنوان الموقع يعني أن الموقع موثوق وليس احتياليًا.",
+        "answer": false,
+        "explain": "القفل يعني أن الاتصال مشفّر وأن الشهادة صالحة لاسم النطاق الظاهر. لكن مواقع الاحتيال تستطيع الحصول على شهادات بسهولة، بعضها مجاني. لذلك تأكد من اسم النطاق نفسه حرفًا حرفًا، ولا تكتفِ بالقفل."
+      },
+      "category": "tech",
+      "tags": [
+        "security",
+        "https",
+        "phishing"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 35,
+      "source": "MDN Web Docs: Transport Layer Security; RFC 8446 (TLS 1.3)",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "tech-https"
+      ],
+      "offlineAvailable": true,
+      "publicationStatus": "published"
+    },
+    {
+      "id": "prog-ds-bst-worst-tf",
+      "type": "truefalse",
+      "title": "هل البحث في شجرة البحث الثنائية O(log n) دائمًا؟",
+      "summary": "صح أم خطأ: شجرة البحث الثنائية تضمن بحثًا لوغاريتميًا مهما كانت البيانات.",
+      "tf": {
+        "statement": "البحث في شجرة بحث ثنائية (BST) عادية يستغرق دائمًا O(log n).",
+        "answer": false,
+        "explain": "هذا صحيح فقط إذا كانت الشجرة متوازنة. لو أدخلت الأعداد 1، 2، 3، ... بالترتيب في شجرة عادية، فسيكون لكل عقدة ابن أيمن فقط، ويصبح البحث O(n). الأشجار ذاتية التوازن مثل AVL والحمراء والسوداء تضمن O(log n)."
+      },
+      "category": "programming",
+      "tags": [
+        "data-structures",
+        "trees",
+        "big-o"
+      ],
+      "language": "ar",
+      "difficulty": 3,
+      "estimatedDuration": 45,
+      "source": "Cormen, Leiserson, Rivest & Stein, Introduction to Algorithms, 3rd ed., §12.2, ch. 13",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "prog-ds-binary-tree"
+      ],
+      "offlineAvailable": true,
+      "publicationStatus": "published"
+    },
+    {
+      "id": "prog-fc-big-o-classes",
+      "type": "flashcard",
+      "title": "بطاقة: رتب التعقيد مع أمثلة",
+      "summary": "خمس رتب تعقيد شائعة، من الأسرع إلى الأبطأ، مع مثال لكل منها.",
+      "card": {
+        "front": "رتّب رتب التعقيد O(n) وO(1) وO(n²) وO(log n) وO(n log n) من الأسرع إلى الأبطأ، مع مثال لكل منها.",
+        "back": "O(1): قراءة عنصر مصفوفة بفهرسه. O(log n): البحث الثنائي. O(n): المرور على كل العناصر مرة. O(n log n): الترتيب بالدمج. O(n²): مقارنة كل عنصر بكل عنصر آخر، كالترتيب الفقاعي."
+      },
+      "category": "programming",
+      "tags": [
+        "algorithms",
+        "big-o"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 30,
+      "source": "Cormen, Leiserson, Rivest & Stein, Introduction to Algorithms, 3rd ed., ch. 3",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "prog-algo-big-o"
+      ],
+      "offlineAvailable": true,
+      "publicationStatus": "published"
+    },
+    {
+      "id": "prog-fc-bit-shifts",
+      "type": "flashcard",
+      "title": "بطاقة: الإزاحة إلى اليسار واليمين",
+      "summary": "ماذا تفعل x << n وx >> n بعدد بلا إشارة، ومتى تصبح الإزاحة خطأ.",
+      "card": {
+        "front": "ماذا يعني `x << n` و`x >> n` إذا كان x عددًا بلا إشارة (unsigned)؟",
+        "back": "`x << n` يزيح البتات n خانة إلى اليسار، ويساوي x × 2^n ما لم تخرج بتات من أعلى النوع. `x >> n` يزيح إلى اليمين، ويساوي قسمة x على 2^n مع إهمال الباقي. والإزاحة بعدد سالب أو بعدد يساوي عرض النوع أو يزيد عليه سلوك غير معرَّف."
+      },
+      "category": "programming",
+      "tags": [
+        "c",
+        "bitwise",
+        "embedded"
+      ],
+      "language": "ar",
+      "difficulty": 2,
+      "estimatedDuration": 30,
+      "source": "ISO/IEC 9899:2018 (C17) §6.5.7",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "prog-emb-bitmask",
+        "prog-emb-fixed-point"
+      ],
+      "offlineAvailable": true,
+      "publicationStatus": "published"
+    },
+    {
+      "id": "prog-fc-git-terms",
+      "type": "flashcard",
+      "title": "بطاقة: commit وbranch وmerge",
+      "summary": "ثلاثة مصطلحات أساسية في نظام التحكم بالإصدارات Git.",
+      "card": {
+        "front": "ما معنى commit وbranch وmerge في Git؟",
+        "back": "commit: لقطة محفوظة لحالة المشروع مع رسالة تشرح التغيير. branch: مؤشر متحرك إلى إيداع، يتيح خط عمل مستقلاً دون إزعاج الفرع الرئيسي. merge: دمج تغييرات فرعين في فرع واحد."
+      },
+      "category": "programming",
+      "tags": [
+        "software-engineering",
+        "git",
+        "version-control"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 30,
+      "source": "Chacon & Straub, Pro Git, 2nd ed., ch. 1-3",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "prog-se-small-commits"
+      ],
+      "offlineAvailable": true,
+      "publicationStatus": "published"
+    },
+    {
+      "id": "prog-fc-code-review",
+      "type": "flashcard",
+      "title": "بطاقة: ماذا تفحص في مراجعة الشيفرة؟",
+      "summary": "النقاط الأهم التي يركز عليها المراجع الجيد في مراجعة الشيفرة.",
+      "card": {
+        "front": "ما أهم ما يبحث عنه المراجع في مراجعة الشيفرة (code review)؟",
+        "back": "صحة المنطق والحالات الحدّية، ووضوح الشيفرة والأسماء، ووجود اختبارات مناسبة، والتعامل الآمن مع المدخلات، والتوافق مع تصميم المشروع وأسلوبه. والتعليق يكون على الشيفرة لا على الشخص، مع شرح السبب."
+      },
+      "category": "programming",
+      "tags": [
+        "software-engineering",
+        "code-review"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 35,
+      "source": "Google Engineering Practices: How to do a code review (google.github.io/eng-practices)",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "prog-se-naming",
+        "prog-se-small-commits"
+      ],
+      "offlineAvailable": true,
+      "publicationStatus": "published"
+    },
+    {
+      "id": "tech-fc-dns-records",
+      "type": "flashcard",
+      "title": "بطاقة: أنواع سجلات DNS",
+      "summary": "وظيفة أربعة سجلات DNS شائعة: A وAAAA وCNAME وMX.",
+      "card": {
+        "front": "ما وظيفة سجلات DNS التالية: A وAAAA وCNAME وMX؟",
+        "back": "A: يربط الاسم بعنوان IPv4. AAAA: يربط الاسم بعنوان IPv6. CNAME: يجعل الاسم اسمًا بديلاً لاسم آخر. MX: يحدد خادم البريد الذي يستقبل رسائل النطاق."
+      },
+      "category": "tech",
+      "tags": [
+        "networking",
+        "dns"
+      ],
+      "language": "ar",
+      "difficulty": 2,
+      "estimatedDuration": 30,
+      "source": "RFC 1035 §3.3, §3.4.1; RFC 3596 (DNS extensions for IPv6)",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "tech-dns"
+      ],
+      "offlineAvailable": true,
+      "publicationStatus": "published"
+    },
+    {
+      "id": "prog-fc-mmio-register",
+      "type": "flashcard",
+      "title": "بطاقة: السجلات المعيّنة في الذاكرة",
+      "summary": "كيف يتحكم البرنامج بالعتاد في المتحكمات الدقيقة عبر عناوين ذاكرة ثابتة.",
+      "card": {
+        "front": "ما المقصود بسجل معيَّن في الذاكرة (memory-mapped register) في المتحكمات الدقيقة؟",
+        "back": "سجل عتادي، كإعدادات منافذ الإدخال والإخراج أو مؤقت أو منفذ تسلسلي، له عنوان ثابت في فضاء الذاكرة. القراءة من هذا العنوان أو الكتابة فيه تقرأ حالة العتاد أو تتحكم فيه. يُوصَل إليه عبر مؤشر volatile، وتؤخذ العناوين من الدليل المرجعي للمتحكم."
+      },
+      "category": "programming",
+      "tags": [
+        "embedded",
+        "registers",
+        "hardware"
+      ],
+      "language": "ar",
+      "difficulty": 3,
+      "estimatedDuration": 35,
+      "source": "STMicroelectronics RM0090 (STM32F4 reference manual): Memory and bus architecture, memory map",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "relatedItems": [
+        "prog-emb-volatile-isr",
+        "prog-emb-bitmask"
+      ],
+      "offlineAvailable": true,
+      "publicationStatus": "published"
+    }
+  ]
+}

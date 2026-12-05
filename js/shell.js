@@ -1,4 +1,6 @@
 /* Render loop, router, bottom navigation, sheets and the action table. Loaded after pause.js. */
+/* modules loaded later add functions here; each runs after every render with the main element (3.1: Explore's visibility history) */
+const AFTER_RENDER = [];
 function render(){
   syncLangFromSettings();
   const main = document.getElementById("main");
@@ -30,14 +32,19 @@ function render(){
   if (feedKeep){ const fe = main.querySelector("#feed"); if (fe && fe.dataset.deck === feedKeep.deck) fe.scrollTop = feedKeep.top; }
   setHeaderVar();
   if (state.view === "mushaf") hydrateMushaf();
+  AFTER_RENDER.forEach(f => { try { f(main); } catch (e){} });
   window.scrollTo(0, sy);
   document.getElementById("foot").innerHTML = APP_MODE ? `<span>${L("محفوظة على الجهاز ده · بتشتغل من غير نت","Stored on this device · works offline")} · <span dir="ltr">${L("إصدار","v")} ${APP_VERSION}</span></span><button class="btn sm" data-act="backup">${L("تنزيل نسخة احتياطية","Download backup")}</button><label class="btn sm" for="import-file" style="cursor:pointer">${L("استيراد نسخة احتياطية","Import a backup")}</label><input type="file" id="import-file" accept="application/json,.json" data-change="import-file" hidden>${installPrompt?`<button class="btn sm primary" data-act="install">${L("ثبّت التطبيق","Install the app")}</button>`:""}` : `<span>${state.mode==="db"?L("متزامنة مع حساب Claude · خاصة بك وحدك","Synced to your Claude account · private to you"):state.mode==="loading"?L("جارٍ التحميل…","Loading…"):L("محفوظة في هذا المتصفح","Stored in this browser")}</span>${downloads?`<button class="btn sm" data-act="backup">${L("تنزيل نسخة احتياطية","Download backup")}</button>`:""}`;
 }
-function route(){ const h = location.hash.slice(1), prev = state.view; state.view = VIEWS[h] ? h : "today"; state.openPrayer = null; state.armed = null;
+/* direct links: #item/<id> opens one Explore item (3.1). The item still has to pass isContentPublishable in direct mode. */
+function route(){ let h = location.hash.slice(1), show = null; const prev = state.view;
+  if (h.startsWith("item/")){ try { show = decodeURIComponent(h.slice(5)).slice(0, 120); } catch (e){} h = "explore"; }
+  state.view = VIEWS[h] ? h : "today"; state.openPrayer = null; state.armed = null;
   if (state.view === "pause" && prev !== "pause") newPause();
   if (state.view === "quick" && prev !== "quick") state.quick = null;
   if (state.view === "feed" && state.feedDeck && (state.feedDeck.logged || state.feedDeck.day !== todayKey())) state.feedDeck = null;
-  if (prev !== state.view && ["explore", "learn", "library"].includes(prev) && typeof exLeave === "function") exLeave();
+  if (prev !== state.view && ["explore", "learn", "library", "watch"].includes(prev) && typeof exLeave === "function") exLeave();
+  if (show){ state.exShow = show; state.exRead = null; }
   render(); if (state.view === "feed" && prev !== "feed") window.scrollTo(0, 0); }
 let toastTimer;
 function toast(msg){ const t = document.getElementById("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(()=>{ t.hidden = true; }, 3500); }
@@ -74,7 +81,7 @@ const ICONS = {today:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>', wors
 /* Hayati 3.0: managing the day and spending free time well are both one tap away. Progress (#reflect) moved to More. */
 const BNAV = [["today","اليوم","Today"],["explore","استكشف","Explore"],["add","تسجيل","Add"],["worship","العبادات","Worship"],["more","المزيد","More"]];
 const BNAV_OF = {today:"today", prayers:"worship", quran:"worship", mushaf:"worship", adhkar:"worship", "deen-courses":"worship", explore:"explore", learn:"explore", library:"explore", feed:"explore"};
-const MORE_LINKS = [["learn","تعلّم","Learn"],["library","مكتبتي","My library"],["reflect","المراجعة والتقدم","Review and progress"],["quran","القرآن","Quran"],["mushaf","المصحف","Mushaf"],["adhkar","الأذكار","Adhkar"],["gym","الجيم","Gym"],["work","الشغل","Work"],["people","الناس","People"],["money","الفلوس","Money"],["pause","وقفة","Pause"],["album","الألبوم","Album"],["deen-courses","دورات الدين","Deen courses"],["work-courses","دورات الشغل","Work courses"],["quick","الأكثر استخدامًا","Quick access"],["feed","الجولة الهادية","The calm round"]];
+const MORE_LINKS = [["learn","تعلّم","Learn"],["library","مكتبتي","My library"],["games","تسلية مفيدة","Play & Discover"],["watch","مقاطع مفيدة","Worthwhile clips"],["reflect","المراجعة والتقدم","Review and progress"],["quran","القرآن","Quran"],["mushaf","المصحف","Mushaf"],["adhkar","الأذكار","Adhkar"],["gym","الجيم","Gym"],["work","الشغل","Work"],["people","الناس","People"],["money","الفلوس","Money"],["pause","وقفة","Pause"],["album","الألبوم","Album"],["deen-courses","دورات الدين","Deen courses"],["work-courses","دورات الشغل","Work courses"],["quick","الأكثر استخدامًا","Quick access"],["feed","الجولة الهادية","The calm round"]];
 let sheetReturn = null;
 function updateBnav(view){
   const el = document.getElementById("bnav"); if (!el) return; const cur = BNAV_OF[view] || (view ? "more" : "today");
@@ -396,7 +403,7 @@ document.addEventListener("input", e => {
   const el = e.target; if (el.tagName === "TEXTAREA" && CHANGE[el.dataset.change]){ clearTimeout(typeTimers[el.id]); const id = el.id; typeTimers[id] = setTimeout(()=>{ const cur = document.getElementById(id); if (cur && CHANGE[cur.dataset.change]) CHANGE[cur.dataset.change](cur); }, 1200); }
 });
 document.addEventListener("submit", e => { const f = e.target.closest("form[data-form]"); if (!f) return; e.preventDefault(); FORMS[f.dataset.form]?.(f); });
-document.addEventListener("toggle", e => { if (e.target.id === "bud-details") state.budgetsOpen = e.target.open; if (e.target.id === "adh-details") state.adhOpen = e.target.open; if (e.target.id === "sun-details") state.sunOpen = e.target.open; if (e.target.id === "fast-details") state.fastOpen = e.target.open; if (e.target.id === "ex-settings") state.exSettingsOpen = e.target.open; }, true);
+document.addEventListener("toggle", e => { if (e.target.id === "bud-details") state.budgetsOpen = e.target.open; if (e.target.id === "adh-details") state.adhOpen = e.target.open; if (e.target.id === "sun-details") state.sunOpen = e.target.open; if (e.target.id === "fast-details") state.fastOpen = e.target.open; if (e.target.id === "ex-settings") state.exSettingsOpen = e.target.open; if (e.target.id === "ex-filters") state.exFiltOpen = e.target.open; }, true);
 window.addEventListener("hashchange", route);
 document.addEventListener("click", e => { const t = e.target; if (t && t.classList && t.classList.contains("dpick-in") && window.matchMedia("(pointer:fine)").matches){ try { t.showPicker(); } catch(_){} } });
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "feed") feedScrolled(e.target); }, true);

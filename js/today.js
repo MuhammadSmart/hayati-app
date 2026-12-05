@@ -6,6 +6,7 @@ const TODAY_CARDS = [
   ["discover", "معاك وقت؟", "Got time?", () => discoverCard()],
   ["now", "الآن", "Now", () => nowCard()],
   ["picks", "اكتشافات النهارده", "Today's discoveries", () => picksCard()],
+  ["play", "تسلية مفيدة", "Play & Discover", () => typeof gamesTodayTile === "function" ? gamesTodayTile() : ""],
   ["pause", "وقفة", "Pause", () => pauseCard()],
   ["priorities", "أولويات اليوم", "Priorities", () => prioritiesCard(), true],
   ["timeline", "يومك بالترتيب", "Your day", () => timelineCard()],
@@ -19,7 +20,7 @@ const TODAY_CARDS = [
 const TODAY_PRESETS = {
   /* Hayati 3.0: the way into free time ("got time?") replaces the anti-scrolling pause card; Pause stays one tap away inside it */
   focused: ["discover", "now", "picks", "priorities", "timeline", "quran"],
-  balanced: ["discover", "now", "picks", "priorities", "timeline", "quran", "plan", "deen", "gym", "work", "money", "upcoming", "reflect"],
+  balanced: ["discover", "now", "picks", "priorities", "timeline", "quran", "play", "plan", "deen", "gym", "work", "money", "upcoming", "reflect"],
   full: TODAY_CARDS.map(c => c[0])};
 const todayLocked = id => (TODAY_CARDS.find(c => c[0] === id) || [])[4] === true;
 /* No saved choice yet means the focused set. An older saved list of hidden cards still works: everything not in it is shown. */
@@ -256,9 +257,9 @@ const nowStore = () => ({dismissed: state.settings.nowDismissed || {}, enabled: 
 /* free time for Now: one worthwhile item that fits before the next prayer, and whether the day's commitments are all done */
 function nowFree(now, t, pr, q, k){
   if (typeof HayatiExplore === "undefined") return {};
-  needContent(); if (CONTENT.status !== "ready") return {};
+  needFeatured(); const tp = todayPool(); if (!tp.items.length) return {};
   const np = nextPrayer(), left = Math.round((np.at - now) / 60000), minutes = left <= 6 ? 1 : left <= 12 ? 5 : left <= 20 ? 10 : left <= 35 ? 15 : 30;
-  const pool = CONTENT.items.filter(it => it.verificationStatus !== "needs-review"), ctx = exCtx({seed: +k.replace(/-/g, "") + now.getHours(), minutes, intent: null, only: null, exclude: []});
+  const pool = tp.items.filter(it => exOk(it)), ctx = exCtx({seed: +k.replace(/-/g, "") + now.getHours(), minutes, intent: null, only: null, exclude: []});
   const it = HayatiExplore.collection(pool, exProfile(), ctx, 1)[0]; if (!it) return {};
   const past = PRAYERS.filter(x => +t[x.k] <= +now), allDone = past.every(x => pr[x.k]) && q.read >= quranGoalOn(k) && !priorityItems(k).some(x => !x.done);
   const ty = EX_TYPE[it.type];

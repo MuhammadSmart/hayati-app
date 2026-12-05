@@ -1,7 +1,7 @@
 "use strict";
 /* the same file runs as the Claude page and as the offline app (the app sets window.HAYATI_APP first) */
 const APP_MODE = !!window.HAYATI_APP;
-const APP_VERSION = "2026-12-05.6";
+const APP_VERSION = "2026-12-05.7";
 window.__HAYATI_BUILD__ = APP_VERSION;
 try { sessionStorage.removeItem("hayati-recover"); } catch(e){}
 /* ---------- language: Arabic (right-to-left) or English; remembered on this device and in your saved settings ---------- */
@@ -162,12 +162,13 @@ const pct = (a,b) => b ? Math.round(a/b*100) : 0;
 const nf = v => (Math.round(v*100)/100).toLocaleString("en-US",{maximumFractionDigits:2});
 
 /* ---------- state + storage ---------- */
-const state = {days:{}, tasks:{}, wins:{}, goals:{}, money:{}, reviews:{}, courses:{}, contacts:{}, events:{}, debts:{}, ygoals:{}, library:{}, settings:{}, goalYear:null, mode:"loading", reviewWeek:null,
+const state = {days:{}, tasks:{}, wins:{}, goals:{}, money:{}, reviews:{}, courses:{}, contacts:{}, events:{}, debts:{}, ygoals:{}, library:{}, games:{}, settings:{}, goalYear:null, mode:"loading", reviewWeek:null,
   view:"today", day:todayKey(), openPrayer:null, openSurah:null, hifzFilter:"all", hifzSearch:"",
   progEx:null, armed:null, stale:false, moneyMonth:todayKey().slice(0,7), txType:"exp", budgetsOpen:false, adhOpen:false, sunOpen:false, fastOpen:false, albumMonth:null,
   juzDl:null, allDl:null, importData:null, mushafPage:null, mushafMode:(()=>{ try { return localStorage.getItem("hayati-mmode") === "text" ? "text" : "page"; } catch(e){ return "page"; } })(), selAya:null, hitAya:null, qSearch:"", qSearchRes:null, duaCat:null, duaCatName:null, duaSearch:""};
-/* library (Hayati 3.0): saved, read and answered content. Additive: older data and backups simply have none, so no schema bump is needed. */
-const COLS = ["days","tasks","wins","goals","money","reviews","courses","contacts","events","debts","ygoals","library"];
+/* library (Hayati 3.0): saved, read and answered content. games (3.1): saved game progress and results.
+   Both additive: older data and backups simply have none, so no schema bump is needed. */
+const COLS = ["days","tasks","wins","goals","money","reviews","courses","contacts","events","debts","ygoals","library","games"];
 const LS_KEY = "hayati-v1";
 let db = null, downloads = null;
 const pending = new Map();
@@ -1972,5 +1973,5 @@ function goalsSection(){
 
 /* ---------- render ---------- */
 const VIEWS = {today:()=>viewToday(), prayers:viewPrayers, quran:viewQuran, gym:viewGym, work:viewWork, people:viewPeople, money:viewMoney, reflect:viewReflect, mushaf:viewMushaf, adhkar:viewAdhkar, "deen-courses":()=>viewCourses("deen"), "work-courses":()=>viewCourses("work"), pause:()=>viewPause(), feed:()=>viewFeed(), quick:()=>viewQuick(), album:viewAlbum};
-const PARENT = {pause:"pause", feed:"explore", quick:"today", mushaf:"quran", adhkar:"prayers", "deen-courses":"prayers", "work-courses":"work", album:"today"};
+const PARENT = {pause:"pause", feed:"explore", watch:"explore", games:"explore", quick:"today", mushaf:"quran", adhkar:"prayers", "deen-courses":"prayers", "work-courses":"work", album:"today"};
 let renderQueued = false;

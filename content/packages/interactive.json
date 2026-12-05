@@ -1,0 +1,1773 @@
+{
+  "id": "interactive",
+  "version": "2026-12-05.1",
+  "schemaVersion": 2,
+  "title": {
+    "ar": "شروحات تفاعلية",
+    "en": "Interactive explainers"
+  },
+  "items": [
+    {
+      "id": "prog-wg-ptr-basics",
+      "type": "interactive",
+      "title": "تابع المؤشر في الذاكرة: & و *",
+      "summary": "نفّذ أربعة أسطر من C خطوة خطوة، وشاهد كيف يحمل المؤشر عنوان متغير وكيف تغيّر *p قيمة x نفسها.",
+      "body": "المؤشر متغير له عنوانه الخاص، وقيمته عنوان متغير آخر. العامل `&` يعطي العنوان، والعامل `*` يصل من العنوان إلى القيمة المخزنة فيه.",
+      "category": "programming",
+      "tags": [
+        "c",
+        "pointers",
+        "memory"
+      ],
+      "language": "ar",
+      "difficulty": 2,
+      "estimatedDuration": 90,
+      "source": "ISO/IEC 9899:2018 (C17) §6.5.3.2; Kernighan & Ritchie, The C Programming Language, 2nd ed., §5.1",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "offlineAvailable": true,
+      "relatedItems": [
+        "prog-ptr-what",
+        "prog-ptr-deref-check",
+        "prog-wg-ptr-to-ptr"
+      ],
+      "widget": {
+        "kind": "pointer",
+        "code": [
+          "int x = 5;",
+          "int *p = &x;",
+          "*p = 10;",
+          "int y = *p + 1;"
+        ],
+        "steps": [
+          {
+            "line": 1,
+            "vars": [
+              {
+                "name": "x",
+                "type": "int",
+                "addr": "0x1000",
+                "value": "5"
+              }
+            ],
+            "note": {
+              "ar": "حُجز مكان لعدد صحيح اسمه `x` عند العنوان `0x1000`، ووُضعت فيه القيمة 5.",
+              "en": "Space for an int called x is reserved at address 0x1000 and holds 5."
+            }
+          },
+          {
+            "line": 2,
+            "vars": [
+              {
+                "name": "x",
+                "type": "int",
+                "addr": "0x1000",
+                "value": "5"
+              },
+              {
+                "name": "p",
+                "type": "int *",
+                "addr": "0x1008",
+                "value": "0x1000",
+                "pointsTo": "x"
+              }
+            ],
+            "note": {
+              "ar": "`p` متغير مستقل له عنوانه الخاص (`0x1008`)، لكن قيمته هي عنوان `x`، ولهذا نرسم سهمًا من `p` إلى `x`.",
+              "en": "p is a separate variable with its own address (0x1008), but its value is the address of x, so an arrow goes from p to x."
+            }
+          },
+          {
+            "line": 3,
+            "vars": [
+              {
+                "name": "x",
+                "type": "int",
+                "addr": "0x1000",
+                "value": "10"
+              },
+              {
+                "name": "p",
+                "type": "int *",
+                "addr": "0x1008",
+                "value": "0x1000",
+                "pointsTo": "x"
+              }
+            ],
+            "note": {
+              "ar": "`*p` تعني «المكان الذي يشير إليه `p`». الكتابة في `*p` غيّرت `x` نفسها إلى 10، أما `p` فلم يتغير.",
+              "en": "*p means \"the place p points to\". Writing to *p changed x itself to 10; p did not change."
+            }
+          },
+          {
+            "line": 4,
+            "vars": [
+              {
+                "name": "x",
+                "type": "int",
+                "addr": "0x1000",
+                "value": "10"
+              },
+              {
+                "name": "p",
+                "type": "int *",
+                "addr": "0x1008",
+                "value": "0x1000",
+                "pointsTo": "x"
+              },
+              {
+                "name": "y",
+                "type": "int",
+                "addr": "0x1010",
+                "value": "11"
+              }
+            ],
+            "note": {
+              "ar": "قراءة `*p` تعطي قيمة `x` الحالية (10)، فتصبح `y = 11`. أما ترتيب المتغيرات في الذاكرة فيقرره المترجم.",
+              "en": "Reading *p gives the current value of x (10), so y = 11. Where variables sit in memory is up to the compiler."
+            }
+          }
+        ]
+      },
+      "verificationNote": "Code compiled with gcc -std=c17 -Wall -Wextra -Werror and run; every step checked against traced output; sort counts checked against a reference implementation (tests/e2e/widgets.js)."
+    },
+    {
+      "id": "prog-wg-ptr-to-ptr",
+      "type": "interactive",
+      "title": "مؤشر إلى مؤشر خطوة بخطوة",
+      "summary": "شاهد int **pp وهو يصل إلى x عبر p، ثم يغيّر p نفسه ليشير إلى متغير آخر.",
+      "body": "المؤشر إلى مؤشر يحمل عنوان مؤشر. النجمة الأولى في `**pp` تصل إلى المؤشر، والثانية تصل إلى ما يشير إليه. وبكتابة `*pp` نغيّر المؤشر نفسه.",
+      "category": "programming",
+      "tags": [
+        "c",
+        "pointers",
+        "memory"
+      ],
+      "language": "ar",
+      "difficulty": 3,
+      "estimatedDuration": 120,
+      "source": "ISO/IEC 9899:2018 (C17) §6.5.3.2; Kernighan & Ritchie, The C Programming Language, 2nd ed., §5.6, §5.10",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "offlineAvailable": true,
+      "relatedItems": [
+        "prog-ptr-to-ptr",
+        "prog-ptr-to-ptr-check",
+        "prog-wg-ptr-basics"
+      ],
+      "widget": {
+        "kind": "pointer",
+        "code": [
+          "int x = 7, y = 1;",
+          "int *p = &x;",
+          "int **pp = &p;",
+          "**pp = 9;",
+          "*pp = &y;",
+          "**pp = 2;"
+        ],
+        "steps": [
+          {
+            "line": 1,
+            "vars": [
+              {
+                "name": "x",
+                "type": "int",
+                "addr": "0x1000",
+                "value": "7"
+              },
+              {
+                "name": "y",
+                "type": "int",
+                "addr": "0x1004",
+                "value": "1"
+              }
+            ],
+            "note": {
+              "ar": "متغيران صحيحان: `x = 7` عند `0x1000` و`y = 1` عند `0x1004`.",
+              "en": "Two ints: x = 7 at 0x1000 and y = 1 at 0x1004."
+            }
+          },
+          {
+            "line": 2,
+            "vars": [
+              {
+                "name": "x",
+                "type": "int",
+                "addr": "0x1000",
+                "value": "7"
+              },
+              {
+                "name": "y",
+                "type": "int",
+                "addr": "0x1004",
+                "value": "1"
+              },
+              {
+                "name": "p",
+                "type": "int *",
+                "addr": "0x1008",
+                "value": "0x1000",
+                "pointsTo": "x"
+              }
+            ],
+            "note": {
+              "ar": "`p` يحمل عنوان `x` (`0x1000`)، فهو يشير إلى `x`.",
+              "en": "p holds the address of x (0x1000), so it points to x."
+            }
+          },
+          {
+            "line": 3,
+            "vars": [
+              {
+                "name": "x",
+                "type": "int",
+                "addr": "0x1000",
+                "value": "7"
+              },
+              {
+                "name": "y",
+                "type": "int",
+                "addr": "0x1004",
+                "value": "1"
+              },
+              {
+                "name": "p",
+                "type": "int *",
+                "addr": "0x1008",
+                "value": "0x1000",
+                "pointsTo": "x"
+              },
+              {
+                "name": "pp",
+                "type": "int **",
+                "addr": "0x1010",
+                "value": "0x1008",
+                "pointsTo": "p"
+              }
+            ],
+            "note": {
+              "ar": "`pp` يحمل عنوان `p` نفسه (`0x1008`)، فهو مؤشر إلى مؤشر ونوعه `int **`.",
+              "en": "pp holds the address of p itself (0x1008): a pointer to a pointer, of type int **."
+            }
+          },
+          {
+            "line": 4,
+            "vars": [
+              {
+                "name": "x",
+                "type": "int",
+                "addr": "0x1000",
+                "value": "9"
+              },
+              {
+                "name": "y",
+                "type": "int",
+                "addr": "0x1004",
+                "value": "1"
+              },
+              {
+                "name": "p",
+                "type": "int *",
+                "addr": "0x1008",
+                "value": "0x1000",
+                "pointsTo": "x"
+              },
+              {
+                "name": "pp",
+                "type": "int **",
+                "addr": "0x1010",
+                "value": "0x1008",
+                "pointsTo": "p"
+              }
+            ],
+            "note": {
+              "ar": "`**pp`: النجمة الأولى تصل إلى `p`، والثانية تصل إلى ما يشير إليه `p`، أي `x`. فصارت `x = 9`.",
+              "en": "**pp: the first * reaches p, the second reaches what p points to, which is x. So x = 9."
+            }
+          },
+          {
+            "line": 5,
+            "vars": [
+              {
+                "name": "x",
+                "type": "int",
+                "addr": "0x1000",
+                "value": "9"
+              },
+              {
+                "name": "y",
+                "type": "int",
+                "addr": "0x1004",
+                "value": "1"
+              },
+              {
+                "name": "p",
+                "type": "int *",
+                "addr": "0x1008",
+                "value": "0x1004",
+                "pointsTo": "y"
+              },
+              {
+                "name": "pp",
+                "type": "int **",
+                "addr": "0x1010",
+                "value": "0x1008",
+                "pointsTo": "p"
+              }
+            ],
+            "note": {
+              "ar": "`*pp` هو `p` نفسه. كتبنا فيه عنوان `y`، فصار `p` يشير إلى `y`. هكذا تغيّر دالة تستقبل `int **` مؤشرًا عند من استدعاها.",
+              "en": "*pp is p itself. We stored the address of y in it, so p now points to y. This is how a function taking int ** changes its caller's pointer."
+            }
+          },
+          {
+            "line": 6,
+            "vars": [
+              {
+                "name": "x",
+                "type": "int",
+                "addr": "0x1000",
+                "value": "9"
+              },
+              {
+                "name": "y",
+                "type": "int",
+                "addr": "0x1004",
+                "value": "2"
+              },
+              {
+                "name": "p",
+                "type": "int *",
+                "addr": "0x1008",
+                "value": "0x1004",
+                "pointsTo": "y"
+              },
+              {
+                "name": "pp",
+                "type": "int **",
+                "addr": "0x1010",
+                "value": "0x1008",
+                "pointsTo": "p"
+              }
+            ],
+            "note": {
+              "ar": "الآن يصل `**pp` إلى `y`، فصارت `y = 2`، وبقيت `x = 9`.",
+              "en": "Now **pp reaches y, so y = 2, and x stays 9."
+            }
+          }
+        ]
+      },
+      "verificationNote": "Code compiled with gcc -std=c17 -Wall -Wextra -Werror and run; every step checked against traced output; sort counts checked against a reference implementation (tests/e2e/widgets.js)."
+    },
+    {
+      "id": "prog-wg-ptr-swap",
+      "type": "interactive",
+      "title": "تبديل قيمتين عبر المؤشرات",
+      "summary": "تابع الدالة swap وهي تبدّل x وy في main عن طريق عنوانيهما، وشاهد إطارها يختفي بعد الرجوع.",
+      "body": "لغة `C` تمرر الوسائط بالقيمة، فالدالة تأخذ نسخة. لكي تغيّر الدالة متغيرات من استدعاها نمرر لها عناوينها، فتكتب فيها عبر المؤشرات.",
+      "category": "programming",
+      "tags": [
+        "c",
+        "pointers",
+        "functions"
+      ],
+      "language": "ar",
+      "difficulty": 2,
+      "estimatedDuration": 120,
+      "source": "Kernighan & Ritchie, The C Programming Language, 2nd ed., §5.2 (Pointers and Function Arguments); ISO/IEC 9899:2018 (C17) §6.5.2.2",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "offlineAvailable": true,
+      "relatedItems": [
+        "prog-ptr-what",
+        "prog-mem-stack-heap",
+        "prog-wg-ptr-basics"
+      ],
+      "widget": {
+        "kind": "pointer",
+        "code": [
+          "void swap(int *a, int *b) {",
+          "    int t = *a;",
+          "    *a = *b;",
+          "    *b = t;",
+          "}",
+          "int main(void) {",
+          "    int x = 3, y = 7;",
+          "    swap(&x, &y);",
+          "    printf(\"%d %d\\n\", x, y);",
+          "    return 0;",
+          "}"
+        ],
+        "steps": [
+          {
+            "line": 7,
+            "vars": [
+              {
+                "name": "x",
+                "type": "int",
+                "addr": "0x1000",
+                "value": "3",
+                "scope": "main()"
+              },
+              {
+                "name": "y",
+                "type": "int",
+                "addr": "0x1004",
+                "value": "7",
+                "scope": "main()"
+              }
+            ],
+            "note": {
+              "ar": "`main` ينشئ `x = 3` و`y = 7`.",
+              "en": "main creates x = 3 and y = 7."
+            }
+          },
+          {
+            "line": 1,
+            "vars": [
+              {
+                "name": "x",
+                "type": "int",
+                "addr": "0x1000",
+                "value": "3",
+                "scope": "main()"
+              },
+              {
+                "name": "y",
+                "type": "int",
+                "addr": "0x1004",
+                "value": "7",
+                "scope": "main()"
+              },
+              {
+                "name": "a",
+                "type": "int *",
+                "addr": "0x0F00",
+                "value": "0x1000",
+                "pointsTo": "x",
+                "scope": "swap()"
+              },
+              {
+                "name": "b",
+                "type": "int *",
+                "addr": "0x0F08",
+                "value": "0x1004",
+                "pointsTo": "y",
+                "scope": "swap()"
+              }
+            ],
+            "note": {
+              "ar": "الاستدعاء `swap(&x, &y)` ينسخ العنوانين إلى المعاملين `a` و`b`. الدالة لا تملك `x` و`y`، لكنها تعرف مكانهما.",
+              "en": "The call swap(&x, &y) copies the two addresses into the parameters a and b. The function does not own x and y, but it knows where they are."
+            }
+          },
+          {
+            "line": 2,
+            "vars": [
+              {
+                "name": "x",
+                "type": "int",
+                "addr": "0x1000",
+                "value": "3",
+                "scope": "main()"
+              },
+              {
+                "name": "y",
+                "type": "int",
+                "addr": "0x1004",
+                "value": "7",
+                "scope": "main()"
+              },
+              {
+                "name": "a",
+                "type": "int *",
+                "addr": "0x0F00",
+                "value": "0x1000",
+                "pointsTo": "x",
+                "scope": "swap()"
+              },
+              {
+                "name": "b",
+                "type": "int *",
+                "addr": "0x0F08",
+                "value": "0x1004",
+                "pointsTo": "y",
+                "scope": "swap()"
+              },
+              {
+                "name": "t",
+                "type": "int",
+                "addr": "0x0F10",
+                "value": "3",
+                "scope": "swap()"
+              }
+            ],
+            "note": {
+              "ar": "`t = *a`: نقرأ القيمة التي يشير إليها `a`، أي قيمة `x`، فتصبح `t = 3`.",
+              "en": "t = *a: read the value a points to, which is x, so t = 3."
+            }
+          },
+          {
+            "line": 3,
+            "vars": [
+              {
+                "name": "x",
+                "type": "int",
+                "addr": "0x1000",
+                "value": "7",
+                "scope": "main()"
+              },
+              {
+                "name": "y",
+                "type": "int",
+                "addr": "0x1004",
+                "value": "7",
+                "scope": "main()"
+              },
+              {
+                "name": "a",
+                "type": "int *",
+                "addr": "0x0F00",
+                "value": "0x1000",
+                "pointsTo": "x",
+                "scope": "swap()"
+              },
+              {
+                "name": "b",
+                "type": "int *",
+                "addr": "0x0F08",
+                "value": "0x1004",
+                "pointsTo": "y",
+                "scope": "swap()"
+              },
+              {
+                "name": "t",
+                "type": "int",
+                "addr": "0x0F10",
+                "value": "3",
+                "scope": "swap()"
+              }
+            ],
+            "note": {
+              "ar": "`*a = *b`: نكتب في `x` (عبر `a`) القيمة الموجودة في `y` (عبر `b`). الآن `x = 7` و`y = 7`، والقيمة القديمة لـ `x` محفوظة في `t`.",
+              "en": "*a = *b: write into x (through a) the value in y (through b). Now x = 7 and y = 7; the old value of x is kept in t."
+            }
+          },
+          {
+            "line": 4,
+            "vars": [
+              {
+                "name": "x",
+                "type": "int",
+                "addr": "0x1000",
+                "value": "7",
+                "scope": "main()"
+              },
+              {
+                "name": "y",
+                "type": "int",
+                "addr": "0x1004",
+                "value": "3",
+                "scope": "main()"
+              },
+              {
+                "name": "a",
+                "type": "int *",
+                "addr": "0x0F00",
+                "value": "0x1000",
+                "pointsTo": "x",
+                "scope": "swap()"
+              },
+              {
+                "name": "b",
+                "type": "int *",
+                "addr": "0x0F08",
+                "value": "0x1004",
+                "pointsTo": "y",
+                "scope": "swap()"
+              },
+              {
+                "name": "t",
+                "type": "int",
+                "addr": "0x0F10",
+                "value": "3",
+                "scope": "swap()"
+              }
+            ],
+            "note": {
+              "ar": "`*b = t`: نكتب 3 في `y` عبر `b`. تم التبديل.",
+              "en": "*b = t: write 3 into y through b. The swap is done."
+            }
+          },
+          {
+            "line": 5,
+            "vars": [
+              {
+                "name": "x",
+                "type": "int",
+                "addr": "0x1000",
+                "value": "7",
+                "scope": "main()"
+              },
+              {
+                "name": "y",
+                "type": "int",
+                "addr": "0x1004",
+                "value": "3",
+                "scope": "main()"
+              }
+            ],
+            "note": {
+              "ar": "انتهت `swap` فزال إطارها بما فيه `a` و`b` و`t`، لكن التغيير بقي لأنه حدث في `x` و`y` نفسيهما.",
+              "en": "swap returns and its frame, with a, b and t, is gone, but the change stays because it was made in x and y themselves."
+            }
+          },
+          {
+            "line": 9,
+            "vars": [
+              {
+                "name": "x",
+                "type": "int",
+                "addr": "0x1000",
+                "value": "7",
+                "scope": "main()"
+              },
+              {
+                "name": "y",
+                "type": "int",
+                "addr": "0x1004",
+                "value": "3",
+                "scope": "main()"
+              }
+            ],
+            "note": {
+              "ar": "يطبع البرنامج: 7 3. لو كانت `swap` تستقبل `int a, int b` (نسختين من القيمتين) لما تغير شيء في `main`.",
+              "en": "The program prints: 7 3. Had swap taken int a, int b (copies of the values), nothing in main would change."
+            }
+          }
+        ]
+      },
+      "verificationNote": "Code compiled with gcc -std=c17 -Wall -Wextra -Werror and run; every step checked against traced output; sort counts checked against a reference implementation (tests/e2e/widgets.js)."
+    },
+    {
+      "id": "prog-wg-ptr-array",
+      "type": "interactive",
+      "title": "المؤشر يمشي في مصفوفة",
+      "summary": "شاهد p + 1 وهي تنقل المؤشر عنصرًا كاملًا (4 بايت) لا بايتًا واحدًا، وكيف تساوي *(p + 1) العنصر التالي.",
+      "body": "عناصر المصفوفة متجاورة في الذاكرة. إضافة 1 إلى مؤشر من النوع `int *` تنقله بمقدار `sizeof(int)`، وفي `C` تعني `p[i]` بالضبط `*(p + i)`.",
+      "category": "programming",
+      "tags": [
+        "c",
+        "pointers",
+        "arrays"
+      ],
+      "language": "ar",
+      "difficulty": 2,
+      "estimatedDuration": 100,
+      "source": "ISO/IEC 9899:2018 (C17) §6.5.2.1 (array subscripting), §6.5.6 (additive operators); Kernighan & Ritchie, The C Programming Language, 2nd ed., §5.3–5.4",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "offlineAvailable": true,
+      "relatedItems": [
+        "prog-ptr-arith",
+        "prog-ptr-arith-check",
+        "prog-ds-array"
+      ],
+      "widget": {
+        "kind": "pointer",
+        "code": [
+          "int a[3] = {10, 20, 30};",
+          "int *p = a;",
+          "p = p + 1;",
+          "*p = 25;",
+          "int v = *(p + 1);"
+        ],
+        "steps": [
+          {
+            "line": 1,
+            "vars": [
+              {
+                "name": "a[0]",
+                "type": "int",
+                "addr": "0x1000",
+                "value": "10"
+              },
+              {
+                "name": "a[1]",
+                "type": "int",
+                "addr": "0x1004",
+                "value": "20"
+              },
+              {
+                "name": "a[2]",
+                "type": "int",
+                "addr": "0x1008",
+                "value": "30"
+              }
+            ],
+            "note": {
+              "ar": "عناصر المصفوفة متجاورة. حجم `int` هنا 4 بايت (وهو الشائع)، فالعناوين تزيد 4 من عنصر لآخر.",
+              "en": "Array elements sit next to each other. An int is 4 bytes here (the common size), so the addresses go up by 4."
+            }
+          },
+          {
+            "line": 2,
+            "vars": [
+              {
+                "name": "a[0]",
+                "type": "int",
+                "addr": "0x1000",
+                "value": "10"
+              },
+              {
+                "name": "a[1]",
+                "type": "int",
+                "addr": "0x1004",
+                "value": "20"
+              },
+              {
+                "name": "a[2]",
+                "type": "int",
+                "addr": "0x1008",
+                "value": "30"
+              },
+              {
+                "name": "p",
+                "type": "int *",
+                "addr": "0x1010",
+                "value": "0x1000",
+                "pointsTo": "a[0]"
+              }
+            ],
+            "note": {
+              "ar": "اسم المصفوفة `a` في هذا التعبير يتحول إلى عنوان أول عنصر، فيشير `p` إلى `a[0]`.",
+              "en": "In this expression the array name a turns into the address of its first element, so p points to a[0]."
+            }
+          },
+          {
+            "line": 3,
+            "vars": [
+              {
+                "name": "a[0]",
+                "type": "int",
+                "addr": "0x1000",
+                "value": "10"
+              },
+              {
+                "name": "a[1]",
+                "type": "int",
+                "addr": "0x1004",
+                "value": "20"
+              },
+              {
+                "name": "a[2]",
+                "type": "int",
+                "addr": "0x1008",
+                "value": "30"
+              },
+              {
+                "name": "p",
+                "type": "int *",
+                "addr": "0x1010",
+                "value": "0x1004",
+                "pointsTo": "a[1]"
+              }
+            ],
+            "note": {
+              "ar": "`p + 1` لا تضيف بايتًا واحدًا، بل حجم `int` كاملًا: من `0x1000` إلى `0x1004`، فيشير `p` إلى `a[1]`.",
+              "en": "p + 1 does not add one byte but the size of a whole int: from 0x1000 to 0x1004, so p points to a[1]."
+            }
+          },
+          {
+            "line": 4,
+            "vars": [
+              {
+                "name": "a[0]",
+                "type": "int",
+                "addr": "0x1000",
+                "value": "10"
+              },
+              {
+                "name": "a[1]",
+                "type": "int",
+                "addr": "0x1004",
+                "value": "25"
+              },
+              {
+                "name": "a[2]",
+                "type": "int",
+                "addr": "0x1008",
+                "value": "30"
+              },
+              {
+                "name": "p",
+                "type": "int *",
+                "addr": "0x1010",
+                "value": "0x1004",
+                "pointsTo": "a[1]"
+              }
+            ],
+            "note": {
+              "ar": "`*p = 25` تكتب في `a[1]` لأن `p` يشير إليه.",
+              "en": "*p = 25 writes into a[1], because p points to it."
+            }
+          },
+          {
+            "line": 5,
+            "vars": [
+              {
+                "name": "a[0]",
+                "type": "int",
+                "addr": "0x1000",
+                "value": "10"
+              },
+              {
+                "name": "a[1]",
+                "type": "int",
+                "addr": "0x1004",
+                "value": "25"
+              },
+              {
+                "name": "a[2]",
+                "type": "int",
+                "addr": "0x1008",
+                "value": "30"
+              },
+              {
+                "name": "p",
+                "type": "int *",
+                "addr": "0x1010",
+                "value": "0x1004",
+                "pointsTo": "a[1]"
+              },
+              {
+                "name": "v",
+                "type": "int",
+                "addr": "0x1018",
+                "value": "30"
+              }
+            ],
+            "note": {
+              "ar": "`*(p + 1)` هو العنصر الذي بعد `a[1]`، أي `a[2] = 30`. وفي `C` تعني `p[1]` بالضبط `*(p + 1)`.",
+              "en": "*(p + 1) is the element after a[1], which is a[2] = 30. In C, p[1] means exactly *(p + 1)."
+            }
+          }
+        ]
+      },
+      "verificationNote": "Code compiled with gcc -std=c17 -Wall -Wextra -Werror and run; every step checked against traced output; sort counts checked against a reference implementation (tests/e2e/widgets.js)."
+    },
+    {
+      "id": "prog-wg-stack-factorial",
+      "type": "interactive",
+      "title": "مكدس الاستدعاءات في factorial(3)",
+      "summary": "شاهد كل استدعاء لـ factorial يضيف إطارًا جديدًا بنسخته الخاصة من n، ثم تُزال الإطارات واحدًا بعد الآخر وهي ترجع القيم.",
+      "body": "كل استدعاء لدالة يحصل على إطار (`frame`) خاص في مكدس الاستدعاءات فيه معاملاته ومتغيراته المحلية. في الاستدعاء الذاتي تتراكم الإطارات حتى حالة التوقف، ثم تُزال بالترتيب العكسي.",
+      "category": "programming",
+      "tags": [
+        "c",
+        "recursion",
+        "stack"
+      ],
+      "language": "ar",
+      "difficulty": 2,
+      "estimatedDuration": 120,
+      "source": "Kernighan & Ritchie, The C Programming Language, 2nd ed., §4.10 (Recursion); Bryant & O'Hallaron, Computer Systems: A Programmer's Perspective, 3rd ed., §3.7",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "offlineAvailable": true,
+      "relatedItems": [
+        "prog-algo-recursion-digits",
+        "prog-mem-stack-heap",
+        "prog-ds-stack-queue"
+      ],
+      "widget": {
+        "kind": "stack",
+        "code": [
+          "int factorial(int n) {",
+          "    if (n <= 1) return 1;",
+          "    return n * factorial(n - 1);",
+          "}",
+          "int main(void) {",
+          "    int r = factorial(3);",
+          "    printf(\"%d\\n\", r);",
+          "    return 0;",
+          "}"
+        ],
+        "steps": [
+          {
+            "line": 6,
+            "frames": [
+              {
+                "fn": "main()",
+                "vars": [
+                  {
+                    "name": "r",
+                    "value": "?"
+                  }
+                ]
+              }
+            ],
+            "note": {
+              "ar": "يبدأ البرنامج في `main`. قبل أن تأخذ `r` قيمة يجب حساب `factorial(3)`.",
+              "en": "The program starts in main. Before r gets a value, factorial(3) must be computed."
+            }
+          },
+          {
+            "line": 2,
+            "frames": [
+              {
+                "fn": "main()",
+                "vars": [
+                  {
+                    "name": "r",
+                    "value": "?"
+                  }
+                ],
+                "wait": "r = factorial(3)"
+              },
+              {
+                "fn": "factorial(3)",
+                "vars": [
+                  {
+                    "name": "n",
+                    "value": "3"
+                  }
+                ]
+              }
+            ],
+            "note": {
+              "ar": "استدعاء `factorial(3)` يضيف إطارًا فوق `main` فيه نسخة خاصة من `n = 3`. الشرط `n <= 1` غير متحقق.",
+              "en": "Calling factorial(3) pushes a frame on top of main with its own n = 3. The test n <= 1 is false."
+            }
+          },
+          {
+            "line": 2,
+            "frames": [
+              {
+                "fn": "main()",
+                "vars": [
+                  {
+                    "name": "r",
+                    "value": "?"
+                  }
+                ],
+                "wait": "r = factorial(3)"
+              },
+              {
+                "fn": "factorial(3)",
+                "vars": [
+                  {
+                    "name": "n",
+                    "value": "3"
+                  }
+                ],
+                "wait": "3 * factorial(2)"
+              },
+              {
+                "fn": "factorial(2)",
+                "vars": [
+                  {
+                    "name": "n",
+                    "value": "2"
+                  }
+                ]
+              }
+            ],
+            "note": {
+              "ar": "السطر 3 في `factorial(3)` يحتاج `factorial(2)`، فيُضاف إطار ثالث فيه `n = 2`. لكل استدعاء `n` خاص به.",
+              "en": "Line 3 of factorial(3) needs factorial(2), so a third frame with n = 2 is pushed. Every call has its own n."
+            }
+          },
+          {
+            "line": 2,
+            "frames": [
+              {
+                "fn": "main()",
+                "vars": [
+                  {
+                    "name": "r",
+                    "value": "?"
+                  }
+                ],
+                "wait": "r = factorial(3)"
+              },
+              {
+                "fn": "factorial(3)",
+                "vars": [
+                  {
+                    "name": "n",
+                    "value": "3"
+                  }
+                ],
+                "wait": "3 * factorial(2)"
+              },
+              {
+                "fn": "factorial(2)",
+                "vars": [
+                  {
+                    "name": "n",
+                    "value": "2"
+                  }
+                ],
+                "wait": "2 * factorial(1)"
+              },
+              {
+                "fn": "factorial(1)",
+                "vars": [
+                  {
+                    "name": "n",
+                    "value": "1"
+                  }
+                ],
+                "ret": "1"
+              }
+            ],
+            "note": {
+              "ar": "في `factorial(1)` الشرط `n <= 1` متحقق، فترجع 1 دون استدعاء جديد. هذه حالة التوقف (الحالة الأساسية).",
+              "en": "In factorial(1) the test n <= 1 is true, so it returns 1 without another call. This is the base case."
+            }
+          },
+          {
+            "line": 3,
+            "frames": [
+              {
+                "fn": "main()",
+                "vars": [
+                  {
+                    "name": "r",
+                    "value": "?"
+                  }
+                ],
+                "wait": "r = factorial(3)"
+              },
+              {
+                "fn": "factorial(3)",
+                "vars": [
+                  {
+                    "name": "n",
+                    "value": "3"
+                  }
+                ],
+                "wait": "3 * factorial(2)"
+              },
+              {
+                "fn": "factorial(2)",
+                "vars": [
+                  {
+                    "name": "n",
+                    "value": "2"
+                  }
+                ],
+                "ret": "2"
+              }
+            ],
+            "note": {
+              "ar": "أُزيل إطار `factorial(1)`، وأكملت `factorial(2)` حسابها: `2 * 1 = 2`، وترجع 2.",
+              "en": "The frame of factorial(1) is popped and factorial(2) finishes: 2 * 1 = 2, and returns 2."
+            }
+          },
+          {
+            "line": 3,
+            "frames": [
+              {
+                "fn": "main()",
+                "vars": [
+                  {
+                    "name": "r",
+                    "value": "?"
+                  }
+                ],
+                "wait": "r = factorial(3)"
+              },
+              {
+                "fn": "factorial(3)",
+                "vars": [
+                  {
+                    "name": "n",
+                    "value": "3"
+                  }
+                ],
+                "ret": "6"
+              }
+            ],
+            "note": {
+              "ar": "أُزيل إطار `factorial(2)`، فأكملت `factorial(3)`: `3 * 2 = 6`، وترجع 6.",
+              "en": "The frame of factorial(2) is popped, so factorial(3) finishes: 3 * 2 = 6, and returns 6."
+            }
+          },
+          {
+            "line": 6,
+            "frames": [
+              {
+                "fn": "main()",
+                "vars": [
+                  {
+                    "name": "r",
+                    "value": "6"
+                  }
+                ]
+              }
+            ],
+            "note": {
+              "ar": "أُزيل آخر إطار لـ `factorial`، ووصلت القيمة 6 إلى `main` فصارت `r = 6`. أقصى عمق كان 4 إطارات: `main` وثلاثة استدعاءات.",
+              "en": "The last factorial frame is popped and 6 reaches main, so r = 6. The deepest point was 4 frames: main and three calls."
+            }
+          },
+          {
+            "line": 7,
+            "frames": [
+              {
+                "fn": "main()",
+                "vars": [
+                  {
+                    "name": "r",
+                    "value": "6"
+                  }
+                ]
+              }
+            ],
+            "note": {
+              "ar": "يطبع البرنامج 6. لو لم توجد حالة توقف لاستمرت إضافة الإطارات حتى ينفد المكدس وينهار البرنامج، وهذا ما يسمى فيض المكدس (`stack overflow`).",
+              "en": "The program prints 6. Without a base case, frames would keep piling up until the stack runs out and the program crashes (stack overflow)."
+            }
+          }
+        ]
+      },
+      "verificationNote": "Code compiled with gcc -std=c17 -Wall -Wextra -Werror and run; every step checked against traced output; sort counts checked against a reference implementation (tests/e2e/widgets.js)."
+    },
+    {
+      "id": "prog-wg-stack-fib",
+      "type": "interactive",
+      "title": "استدعاءان في كل خطوة: fib(3) على المكدس",
+      "summary": "تابع fib(3) وهي تستدعي نفسها مرتين في كل مستوى، ولاحظ أن fib(1) تُحسب مرتين من جديد.",
+      "body": "الدالة `fib` تستدعي نفسها مرتين، فيتفرع الحساب ويتكرر: `fib(3)` تحتاج 5 استدعاءات، منها `fib(1)` مرتين. كتبنا الاستدعاءين في سطرين لأن ترتيب حساب طرفي + في `C` غير محدد.",
+      "category": "programming",
+      "tags": [
+        "c",
+        "recursion",
+        "stack"
+      ],
+      "language": "ar",
+      "difficulty": 3,
+      "estimatedDuration": 150,
+      "source": "Kernighan & Ritchie, The C Programming Language, 2nd ed., §4.10; ISO/IEC 9899:2018 (C17) §6.5 ¶3 (order of evaluation); Cormen et al., Introduction to Algorithms, 3rd ed., §15.1",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "offlineAvailable": true,
+      "relatedItems": [
+        "prog-wg-stack-factorial",
+        "prog-algo-recursion-digits",
+        "prog-algo-big-o"
+      ],
+      "widget": {
+        "kind": "stack",
+        "code": [
+          "int fib(int n) {",
+          "    if (n < 2) return n;",
+          "    int a = fib(n - 1);",
+          "    int b = fib(n - 2);",
+          "    return a + b;",
+          "}",
+          "int main(void) {",
+          "    int r = fib(3);",
+          "    printf(\"%d\\n\", r);",
+          "    return 0;",
+          "}"
+        ],
+        "steps": [
+          {
+            "line": 8,
+            "frames": [
+              {
+                "fn": "main()",
+                "vars": [
+                  {
+                    "name": "r",
+                    "value": "?"
+                  }
+                ]
+              }
+            ],
+            "note": {
+              "ar": "`main` يستدعي `fib(3)`.",
+              "en": "main calls fib(3)."
+            }
+          },
+          {
+            "line": 2,
+            "frames": [
+              {
+                "fn": "main()",
+                "vars": [
+                  {
+                    "name": "r",
+                    "value": "?"
+                  }
+                ],
+                "wait": "r = fib(3)"
+              },
+              {
+                "fn": "fib(3)",
+                "vars": [
+                  {
+                    "name": "n",
+                    "value": "3"
+                  },
+                  {
+                    "name": "a",
+                    "value": "?"
+                  },
+                  {
+                    "name": "b",
+                    "value": "?"
+                  }
+                ]
+              }
+            ],
+            "note": {
+              "ar": "إطار `fib(3)`: الشرط `n < 2` غير متحقق، فنحتاج `fib(2)` و`fib(1)`.",
+              "en": "Frame for fib(3): n < 2 is false, so we need fib(2) and fib(1)."
+            }
+          },
+          {
+            "line": 2,
+            "frames": [
+              {
+                "fn": "main()",
+                "vars": [
+                  {
+                    "name": "r",
+                    "value": "?"
+                  }
+                ],
+                "wait": "r = fib(3)"
+              },
+              {
+                "fn": "fib(3)",
+                "vars": [
+                  {
+                    "name": "n",
+                    "value": "3"
+                  },
+                  {
+                    "name": "a",
+                    "value": "?"
+                  },
+                  {
+                    "name": "b",
+                    "value": "?"
+                  }
+                ],
+                "wait": "a = fib(2)"
+              },
+              {
+                "fn": "fib(2)",
+                "vars": [
+                  {
+                    "name": "n",
+                    "value": "2"
+                  },
+                  {
+                    "name": "a",
+                    "value": "?"
+                  },
+                  {
+                    "name": "b",
+                    "value": "?"
+                  }
+                ]
+              }
+            ],
+            "note": {
+              "ar": "السطر 3 يستدعي `fib(2)` أولًا. كتبنا الاستدعاءين في سطرين منفصلين لأن ترتيب حساب طرفي + في `C` غير محدد.",
+              "en": "Line 3 calls fib(2) first. The two calls are on separate lines because C leaves the order of evaluating the two sides of + unspecified."
+            }
+          },
+          {
+            "line": 2,
+            "frames": [
+              {
+                "fn": "main()",
+                "vars": [
+                  {
+                    "name": "r",
+                    "value": "?"
+                  }
+                ],
+                "wait": "r = fib(3)"
+              },
+              {
+                "fn": "fib(3)",
+                "vars": [
+                  {
+                    "name": "n",
+                    "value": "3"
+                  },
+                  {
+                    "name": "a",
+                    "value": "?"
+                  },
+                  {
+                    "name": "b",
+                    "value": "?"
+                  }
+                ],
+                "wait": "a = fib(2)"
+              },
+              {
+                "fn": "fib(2)",
+                "vars": [
+                  {
+                    "name": "n",
+                    "value": "2"
+                  },
+                  {
+                    "name": "a",
+                    "value": "?"
+                  },
+                  {
+                    "name": "b",
+                    "value": "?"
+                  }
+                ],
+                "wait": "a = fib(1)"
+              },
+              {
+                "fn": "fib(1)",
+                "vars": [
+                  {
+                    "name": "n",
+                    "value": "1"
+                  }
+                ],
+                "ret": "1"
+              }
+            ],
+            "note": {
+              "ar": "`fib(1)`: بما أن 1 < 2 ترجع `n`، أي 1.",
+              "en": "fib(1): since 1 < 2 it returns n, which is 1."
+            }
+          },
+          {
+            "line": 2,
+            "frames": [
+              {
+                "fn": "main()",
+                "vars": [
+                  {
+                    "name": "r",
+                    "value": "?"
+                  }
+                ],
+                "wait": "r = fib(3)"
+              },
+              {
+                "fn": "fib(3)",
+                "vars": [
+                  {
+                    "name": "n",
+                    "value": "3"
+                  },
+                  {
+                    "name": "a",
+                    "value": "?"
+                  },
+                  {
+                    "name": "b",
+                    "value": "?"
+                  }
+                ],
+                "wait": "a = fib(2)"
+              },
+              {
+                "fn": "fib(2)",
+                "vars": [
+                  {
+                    "name": "n",
+                    "value": "2"
+                  },
+                  {
+                    "name": "a",
+                    "value": "1"
+                  },
+                  {
+                    "name": "b",
+                    "value": "?"
+                  }
+                ],
+                "wait": "b = fib(0)"
+              },
+              {
+                "fn": "fib(0)",
+                "vars": [
+                  {
+                    "name": "n",
+                    "value": "0"
+                  }
+                ],
+                "ret": "0"
+              }
+            ],
+            "note": {
+              "ar": "أُزيل إطار `fib(1)` فصارت `a = 1` في `fib(2)`. ثم استدعت `fib(0)` التي ترجع 0.",
+              "en": "The fib(1) frame is popped, so a = 1 in fib(2). Then it calls fib(0), which returns 0."
+            }
+          },
+          {
+            "line": 5,
+            "frames": [
+              {
+                "fn": "main()",
+                "vars": [
+                  {
+                    "name": "r",
+                    "value": "?"
+                  }
+                ],
+                "wait": "r = fib(3)"
+              },
+              {
+                "fn": "fib(3)",
+                "vars": [
+                  {
+                    "name": "n",
+                    "value": "3"
+                  },
+                  {
+                    "name": "a",
+                    "value": "?"
+                  },
+                  {
+                    "name": "b",
+                    "value": "?"
+                  }
+                ],
+                "wait": "a = fib(2)"
+              },
+              {
+                "fn": "fib(2)",
+                "vars": [
+                  {
+                    "name": "n",
+                    "value": "2"
+                  },
+                  {
+                    "name": "a",
+                    "value": "1"
+                  },
+                  {
+                    "name": "b",
+                    "value": "0"
+                  }
+                ],
+                "ret": "1"
+              }
+            ],
+            "note": {
+              "ar": "`fib(2)` ترجع `a + b = 1 + 0 = 1`.",
+              "en": "fib(2) returns a + b = 1 + 0 = 1."
+            }
+          },
+          {
+            "line": 2,
+            "frames": [
+              {
+                "fn": "main()",
+                "vars": [
+                  {
+                    "name": "r",
+                    "value": "?"
+                  }
+                ],
+                "wait": "r = fib(3)"
+              },
+              {
+                "fn": "fib(3)",
+                "vars": [
+                  {
+                    "name": "n",
+                    "value": "3"
+                  },
+                  {
+                    "name": "a",
+                    "value": "1"
+                  },
+                  {
+                    "name": "b",
+                    "value": "?"
+                  }
+                ],
+                "wait": "b = fib(1)"
+              },
+              {
+                "fn": "fib(1)",
+                "vars": [
+                  {
+                    "name": "n",
+                    "value": "1"
+                  }
+                ],
+                "ret": "1"
+              }
+            ],
+            "note": {
+              "ar": "في `fib(3)` صارت `a = 1`، ثم السطر 4 يستدعي `fib(1)` فتُحسب مرة ثانية من جديد وترجع 1.",
+              "en": "In fib(3) a = 1 now; line 4 calls fib(1), which is computed a second time from scratch and returns 1."
+            }
+          },
+          {
+            "line": 5,
+            "frames": [
+              {
+                "fn": "main()",
+                "vars": [
+                  {
+                    "name": "r",
+                    "value": "?"
+                  }
+                ],
+                "wait": "r = fib(3)"
+              },
+              {
+                "fn": "fib(3)",
+                "vars": [
+                  {
+                    "name": "n",
+                    "value": "3"
+                  },
+                  {
+                    "name": "a",
+                    "value": "1"
+                  },
+                  {
+                    "name": "b",
+                    "value": "1"
+                  }
+                ],
+                "ret": "2"
+              }
+            ],
+            "note": {
+              "ar": "`fib(3)` ترجع `a + b = 1 + 1 = 2`.",
+              "en": "fib(3) returns a + b = 1 + 1 = 2."
+            }
+          },
+          {
+            "line": 8,
+            "frames": [
+              {
+                "fn": "main()",
+                "vars": [
+                  {
+                    "name": "r",
+                    "value": "2"
+                  }
+                ]
+              }
+            ],
+            "note": {
+              "ar": "صارت `r = 2`. حدثت 5 استدعاءات لـ `fib`، منها `fib(1)` مرتين، وأقصى عمق كان 4 إطارات مع `main`.",
+              "en": "r = 2. There were 5 calls to fib, fib(1) twice, and the deepest point was 4 frames including main."
+            }
+          },
+          {
+            "line": 9,
+            "frames": [
+              {
+                "fn": "main()",
+                "vars": [
+                  {
+                    "name": "r",
+                    "value": "2"
+                  }
+                ]
+              }
+            ],
+            "note": {
+              "ar": "يطبع البرنامج 2. هذا التكرار يتضخم بسرعة كلما كبرت `n`، ولهذا تُحفظ النتائج المحسوبة أو يُكتب الحل بحلقة.",
+              "en": "The program prints 2. This repeated work grows fast as n grows, which is why results are cached or the solution is written as a loop."
+            }
+          }
+        ]
+      },
+      "verificationNote": "Code compiled with gcc -std=c17 -Wall -Wextra -Werror and run; every step checked against traced output; sort counts checked against a reference implementation (tests/e2e/widgets.js)."
+    },
+    {
+      "id": "prog-wg-sort-bubble-insertion",
+      "type": "interactive",
+      "title": "ترتيب الفقاعة أمام الترتيب بالإدراج",
+      "summary": "رتّب المصفوفة نفسها بالخوارزميتين خطوة خطوة، وقارن عدد المقارنات والتبديلات في كل منهما.",
+      "body": "على المصفوفة 5 1 4 2 8 يحتاج ترتيب الفقاعة (مع التوقف المبكر) 9 مقارنات و4 تبديلات، والإدراج 7 مقارنات و4 تبديلات. عدد التبديلات المتجاورة في الاثنين يساوي عدد الأزواج المقلوبة.",
+      "category": "programming",
+      "tags": [
+        "algorithms",
+        "sorting"
+      ],
+      "language": "ar",
+      "difficulty": 2,
+      "estimatedDuration": 180,
+      "source": "Cormen, Leiserson, Rivest & Stein, Introduction to Algorithms, 3rd ed., §2.1 and Problems 2-2, 2-4; Knuth, The Art of Computer Programming, Vol. 3, §5.2.1–5.2.2",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "offlineAvailable": true,
+      "relatedItems": [
+        "prog-algo-sort-idea",
+        "prog-algo-big-o",
+        "prog-wg-sort-nearly-sorted"
+      ],
+      "widget": {
+        "kind": "sort",
+        "array": [
+          5,
+          1,
+          4,
+          2,
+          8
+        ],
+        "algo": "bubble"
+      },
+      "verificationNote": "Code compiled with gcc -std=c17 -Wall -Wextra -Werror and run; every step checked against traced output; sort counts checked against a reference implementation (tests/e2e/widgets.js)."
+    },
+    {
+      "id": "prog-wg-sort-nearly-sorted",
+      "type": "interactive",
+      "title": "مصفوفة شبه مرتبة: أي خوارزمية أسرع؟",
+      "summary": "في مصفوفة لا ينقصها إلا تبديل واحد، شاهد كيف ينهي الترتيب بالإدراج عمله بمقارنات أقل من ترتيب الفقاعة.",
+      "body": "على المصفوفة 1 2 3 5 4 6 7 يحتاج الإدراج 7 مقارنات وتبديلًا واحدًا، ويحتاج ترتيب الفقاعة مع التوقف المبكر 11 مقارنة وتبديلًا واحدًا. الإدراج يقترب من `n` مقارنة حين تكون المصفوفة شبه مرتبة.",
+      "category": "programming",
+      "tags": [
+        "algorithms",
+        "sorting"
+      ],
+      "language": "ar",
+      "difficulty": 2,
+      "estimatedDuration": 120,
+      "source": "Cormen, Leiserson, Rivest & Stein, Introduction to Algorithms, 3rd ed., §2.1–2.2; Knuth, The Art of Computer Programming, Vol. 3, §5.2.1",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "offlineAvailable": true,
+      "relatedItems": [
+        "prog-wg-sort-bubble-insertion",
+        "prog-algo-sort-idea"
+      ],
+      "widget": {
+        "kind": "sort",
+        "array": [
+          1,
+          2,
+          3,
+          5,
+          4,
+          6,
+          7
+        ],
+        "algo": "insertion"
+      },
+      "verificationNote": "Code compiled with gcc -std=c17 -Wall -Wextra -Werror and run; every step checked against traced output; sort counts checked against a reference implementation (tests/e2e/widgets.js)."
+    },
+    {
+      "id": "tech-wg-binary-byte",
+      "type": "interactive",
+      "title": "البايت الواحد: ثنائي وعشري وست عشري",
+      "summary": "اقلب ثمانية بتات بنفسك، وشاهد القيمة بلا إشارة والقيمة الست عشرية والقيمة بإشارة في صيغة المكمّل الثنائي.",
+      "body": "كل بت في البايت له وزن: 128 و64 و32 و16 و8 و4 و2 و1. كل أربعة بتات تكوّن خانة ست عشرية واحدة. وفي صيغة المكمّل الثنائي يصبح وزن البت الأعلى `−128` بدل 128.",
+      "category": "tech",
+      "tags": [
+        "binary",
+        "hex",
+        "numbers"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 120,
+      "source": "Bryant & O'Hallaron, Computer Systems: A Programmer's Perspective, 3rd ed., §2.1–2.2",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "offlineAvailable": true,
+      "relatedItems": [
+        "prog-fc-bit-shifts",
+        "prog-emb-bitmask",
+        "prog-wg-twos-complement"
+      ],
+      "widget": {
+        "kind": "binary",
+        "bits": 45
+      },
+      "verificationNote": "Code compiled with gcc -std=c17 -Wall -Wextra -Werror and run; every step checked against traced output; sort counts checked against a reference implementation (tests/e2e/widgets.js)."
+    },
+    {
+      "id": "prog-wg-twos-complement",
+      "type": "interactive",
+      "title": "الأعداد السالبة في 8 بتات",
+      "summary": "ابدأ من 11111011 وهي `−5`، اقلب البتات ثم أضف 1 لتصل إلى 5، وجرّب الفيضان من 127 إلى `−128`.",
+      "body": "في المكمّل الثنائي تُقرأ القيمة بإشارة هكذا: إن كان البت الأعلى 1 نطرح 256 من القيمة بلا إشارة. ولتحصل على سالب عدد تقلب كل بتاته ثم تضيف 1. مدى int8 من `−128` إلى 127.",
+      "category": "programming",
+      "tags": [
+        "binary",
+        "integers",
+        "c"
+      ],
+      "language": "ar",
+      "difficulty": 2,
+      "estimatedDuration": 120,
+      "source": "Bryant & O'Hallaron, Computer Systems: A Programmer's Perspective, 3rd ed., §2.2.3, §2.3.3; ISO/IEC 9899:2018 (C17) §7.20.1.1 (exact-width integer types)",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "offlineAvailable": true,
+      "relatedItems": [
+        "prog-c-signed-overflow",
+        "prog-c-overflow-unsigned",
+        "tech-wg-binary-byte"
+      ],
+      "widget": {
+        "kind": "binary",
+        "bits": 251,
+        "how": {
+          "ar": "ابدأ من `−5`: اضغط «اقلب كل البتات» ثم «+1». جرّب أيضًا `01111111` ثم «+1».",
+          "en": "Start from −5: press \"Flip all bits\", then \"+1\". Also try `01111111` and then \"+1\"."
+        }
+      },
+      "verificationNote": "Code compiled with gcc -std=c17 -Wall -Wextra -Werror and run; every step checked against traced output; sort counts checked against a reference implementation (tests/e2e/widgets.js)."
+    }
+  ]
+}
