@@ -100,12 +100,21 @@ function islamicItems(){
   }
   ISL = {key, items: out, byId: Object.fromEntries(out.map(x => [x.id, x]))}; return out;
 }
-/* clips that are not in the videos package: the person's own (settings.videos) and, until the package loads, the built-in list.
-   Their length was never measured, so it stays unknown (null): a timed set skips them, an untimed one may show them. */
+/* The owner's own clips (settings.videos). The same video policy as the catalog (HayatiExplore.videoAllowed): a clip plays
+   only after the owner recorded, for that clip, that they watched all of it and that it has no music, no woman in it or
+   its thumbnail, and is beneficial and in context (x.rv). Older entries without that record stay pending and never play.
+   Their length was never measured, so it stays unknown (null). There is no built-in list any more: catalog clips come
+   only from the reviewed videos package. */
+function ownVideoItems(){
+  return (S().videos || []).filter(x => x && /^[\w-]{11}$/.test(x.v)).map(x => { const rv = x.rv && typeof x.rv === "object" ? x.rv : null;
+    return {id: `vid-${x.v}`, type: "video", category: "video", language: "ar", tags: ["mine"], difficulty: 1, estimatedDuration: null, verificationStatus: "curated", publicationStatus: "published",
+      title: x.t || L("مقطع من مقاطعك", "One of your clips"), summary: "", offlineAvailable: false, relatedItems: [],
+      video: Object.assign({youtube: x.v, channel: L("من مقاطعك", "From your clips"), speaker: "mine", topic: "mine", reviewStatus: rv ? "approved" : "pending", reviewedAt: rv ? rv.at || null : null, reviewedBy: rv ? "owner" : null},
+        Object.fromEntries(HayatiExplore.VIDEO_POLICY.checks.map(k => [k, rv ? rv[k] === true : null])))}; });
+}
 function videoItems(){
-  const {mine, base} = videoPool(), pkg = new Set(CONTENT.items.filter(it => it.type === "video").map(it => it.video && it.video.youtube));
-  return mine.concat(contentUsable() ? [] : base).filter(x => !pkg.has(x.v)).map(x => ({id: `vid-${x.v}`, type: "video", category: "video", language: "ar", tags: x.ch ? ["lecture", "islam"] : ["mine"], difficulty: 1, estimatedDuration: null, verificationStatus: "curated",
-    title: x.t || L("مقطع", "Clip"), summary: x.t || "", video: {youtube: x.v, channel: x.ch ? L(VID_CH[x.ch][0], VID_CH[x.ch][1]) : L("من مقاطعك", "From your clips")}, offlineAvailable: false, relatedItems: []}));
+  const pkg = new Set(CONTENT.items.filter(it => it.type === "video").map(it => it.video && it.video.youtube));
+  return ownVideoItems().filter(it => !pkg.has(it.video.youtube));
 }
 /* Every way to reach an item goes through HayatiExplore.isContentPublishable (js/explore-engine.js):
    discover mode (sets, search, Today, related, Learn) shows published items only; direct mode (saved items, history,
@@ -335,12 +344,19 @@ function exNewTab(){
       : `<div class="empty">${contentUsable() ? L("فتحت كل الجديد. هيظهر هنا أول ما ينزل محتوى جديد.", "You've opened everything new. New content shows up here.") : L("بنحمّل المحتوى…", "Loading content…")}</div>`}</section>`;
 }
 function exVideosTab(){
-  const vids = exAll().filter(it => it.type === "video"), topics = [...new Set(vids.map(vTopic).filter(Boolean))], f = state.exVidTopic || "";
-  const list = vids.filter(v => !f || vTopic(v) === f), n = state.exVidN || EX_PAGE, shown = list.slice(0, n);
-  return `<section class="ex-sec"><p class="small muted" style="margin:0 0 10px">${L("مقاطع قصيرة مختارة. مفيش تشغيل تلقائي: المقطع بيشتغل لما تدوس عليه بس، ومحتاج نت.", "Short, chosen clips. Nothing autoplays: a clip plays only when you tap it, and needs internet.")}</p>
-    ${topics.length > 1 ? `<div class="ex-chips" style="margin-bottom:12px"><button type="button" class="ex-chip" data-act="ex-vid-topic" data-k="" aria-pressed="${!f}">${L("كله", "All")}</button>${topics.map(t => `<button type="button" class="ex-chip" data-act="ex-vid-topic" data-k="${esc(t)}" aria-pressed="${f === t}">${esc(vidTopicL(t))}</button>`).join("")}</div>` : ""}
-    ${shown.length ? `<div class="ex-vgrid">${shown.map(v => `<button type="button" class="ex-vtile" data-act="watch-open" data-id="${esc(v.id)}" data-seen="${esc(v.id)}"><span class="ex-vthumb"><img src="https://i.ytimg.com/vi/${esc(v.video.youtube)}/mqdefault.jpg" alt="" loading="lazy"><span class="ex-vdur">${exDur(v.estimatedDuration)}</span></span><b ${exDir(v)}>${esc(v.title)}</b><span class="small muted">${esc(v.video.channel || "")}</span></button>`).join("")}</div>
-      ${list.length > n ? `<div class="row" style="justify-content:center;margin-top:12px"><button type="button" class="btn" data-act="ex-vid-more">${L(`اعرض ${Math.min(EX_PAGE, list.length - n)} كمان`, `Show ${Math.min(EX_PAGE, list.length - n)} more`)}</button></div>` : ""}` : `<div class="empty">${L("مفيش مقاطع هنا دلوقتي.", "No clips here right now.")}</div>`}</section>`;
+  const all = exAll().filter(it => it.type === "video"), f = state.exVidTopic || "", sp = state.exVidSpk || "";
+  const bySpk = all.filter(v => !sp || vSpeaker(v) === sp), topics = [...new Set(bySpk.map(vTopic).filter(Boolean))];
+  const list = bySpk.filter(v => !f || vTopic(v) === f), n = state.exVidN || EX_PAGE, shown = list.slice(0, n);
+  const spks = ["amjad-samir", "yasser-alhazimi", "fahem-podcast"].concat(all.some(v => vSpeaker(v) === "mine") ? ["mine"] : []);
+  const cnt = k => all.filter(v => vSpeaker(v) === k).length;
+  const chip = (k, label, c) => `<button type="button" class="ex-chip" data-act="ex-vid-spk" data-k="${esc(k)}" aria-pressed="${sp === k}">${esc(label)}${c != null ? ` <span class="muted">${toArDigits(c)}</span>` : ""}</button>`;
+  const empty = !all.length ? L("مفيش مقاطع متراجعة لسه. المقاطع الجديدة من الشيخ أمجد سمير وياسر الحزيمي وبودكاست فاهم مستنية المراجعة، ومش هتظهر غير لما تتشاف كلها.", "No reviewed clips yet. New clips from Sheikh Amjad Samir, Yasser Al-Hazimi and Fahem Podcast are waiting for review and will appear only after they have been watched in full.")
+    : sp && !list.length ? L(`مفيش مقاطع متراجعة من ${vidSpeakerL(sp)} لسه.`, `No reviewed clips from ${vidSpeakerL(sp)} yet.`) : L("مفيش مقاطع هنا دلوقتي.", "No clips here right now.");
+  return `<section class="ex-sec">
+    <div class="ex-chips" role="group" aria-label="${L("المتحدث", "Speaker")}" style="margin-bottom:8px">${chip("", L("الكل", "All"), null)}${spks.map(k => chip(k, vidSpeakerL(k), cnt(k))).join("")}</div>
+    ${topics.length > 1 ? `<div class="ex-chips" role="group" aria-label="${L("الموضوع", "Topic")}" style="margin-bottom:12px"><button type="button" class="ex-chip" data-act="ex-vid-topic" data-k="" aria-pressed="${!f}">${L("كل المواضيع", "All topics")}</button>${topics.map(t => `<button type="button" class="ex-chip" data-act="ex-vid-topic" data-k="${esc(t)}" aria-pressed="${f === t}">${esc(vidTopicL(t))}</button>`).join("")}</div>` : ""}
+    ${shown.length ? `<div class="ex-vgrid">${shown.map(v => `<button type="button" class="ex-vtile" data-act="watch-open" data-id="${esc(v.id)}" data-seen="${esc(v.id)}"><span class="ex-vthumb"><img src="https://i.ytimg.com/vi/${esc(v.video.youtube)}/mqdefault.jpg" alt="" loading="lazy"><span class="ex-vdur">${exDur(v.estimatedDuration)}</span></span><b ${exDir(v)}>${esc(v.title)}</b><span class="small muted">${esc(vidSpeakerL(vSpeaker(v)) || v.video.channel || "")}</span></button>`).join("")}</div>
+      ${list.length > n ? `<div class="row" style="justify-content:center;margin-top:12px"><button type="button" class="btn" data-act="ex-vid-more">${L(`اعرض ${Math.min(EX_PAGE, list.length - n)} كمان`, `Show ${Math.min(EX_PAGE, list.length - n)} more`)}</button></div>` : ""}` : `<div class="empty">${empty}</div>`}</section>`;
 }
 function exGamesTab(){
   const games = typeof GAMES_LIST !== "undefined" ? GAMES_LIST : [];
@@ -489,7 +505,7 @@ function discoverCard(){
     : `<a class="dc-go dc-cont" href="#learn"><b>${L("ابدأ مسار تعلّم", "Start a learning path")}</b><span>${L("دروس قصيرة بالترتيب", "Short lessons in order")}</span></a>`;
   const game = typeof GAMES_LIST !== "undefined" && GAMES_LIST.length ? `<a class="dc-go dc-game" href="#games"><b>${L("العب حاجة مفيدة", "Play something worthwhile")}</b><span>${L("شطرنج، سودوكو، كلمات", "Chess, Sudoku, words")}</span></a>` : go("challenge", "حل تحدّي", "Take a challenge", "لغز أو سؤال", "A puzzle or a question");
   return `<section class="card c12 discover" id="discover"><h2>${L("معاك وقت؟ خلّيه مفيد", "Got some time? Make it count")}</h2>
-    <div class="dc-grid">${go("read", "اقرأ حاجة حلوة", "Read something good", "معلومة أو مقال", "A fact or an article")}<a class="dc-go" href="#watch"><b>${L("اتفرج على مقطع مفيد", "Watch a good clip")}</b><span>${L("واحد واحد، من غير تشغيل تلقائي", "One at a time, no autoplay")}</span></a>${go("learn", "اتعلم حاجة جديدة", "Learn something new", "من اهتماماتك", "From your interests")}${game}${cont}${go("surprise", "فاجئني", "Surprise me", "تشكيلة متنوعة", "A varied mix")}</div>
+    <div class="dc-grid">${go("read", "اقرأ حاجة حلوة", "Read something good", "معلومة أو مقال", "A fact or an article")}${hasVideos() ? `<a class="dc-go" href="#watch"><b>${L("اتفرج على مقطع مفيد", "Watch a good clip")}</b><span>${L("مقاطع متراجعة، واحد واحد", "Reviewed clips, one at a time")}</span></a>` : ""}${go("learn", "اتعلم حاجة جديدة", "Learn something new", "من اهتماماتك", "From your interests")}${game}${cont}${go("surprise", "فاجئني", "Surprise me", "تشكيلة متنوعة", "A varied mix")}</div>
     <div class="dc-foot small"><a href="#explore">${L("كل الاستكشاف ›", "All of Explore ›")}</a><a href="#pause">${L("أو دقيقة هدوء", "or a calm minute")}</a></div></section>`;
 }
 /* today's discoveries: its own card under Now, so the next action stays on the first screen. Compact previews: tap to open. */
@@ -514,7 +530,15 @@ function todayDiscoveries(){
 /* ---------- vertical video viewer (#watch, 3.1) ----------
    One clip at a time, swipe or ‹ › to move, nothing plays until tapped, one player at most, paused when the page is
    hidden, removed when leaving. Consecutive clips come from different channels where the list allows it. */
-const VID_TOPICS = {quran: ["قرآن", "Quran"], islam: ["دين", "Islam"], arabic: ["لغة عربية", "Arabic"], programming: ["برمجة", "Programming"], tech: ["تكنولوجيا", "Technology"], science: ["علوم", "Science"], history: ["تاريخ", "History"], practical: ["مهارات عملية", "Practical"], curiosity: ["معلومة", "Curiosity"], lecture: ["محاضرات", "Lectures"], mine: ["مقاطعي", "My clips"]};
+const VID_TOPICS = {quran: ["قرآن", "Quran"], islam: ["دين", "Islam"], arabic: ["لغة عربية", "Arabic"], programming: ["برمجة", "Programming"], tech: ["تكنولوجيا", "Technology"], science: ["علوم", "Science"], history: ["تاريخ", "History"], practical: ["مهارات عملية", "Practical"], curiosity: ["معلومة", "Curiosity"], lecture: ["محاضرات", "Lectures"], mine: ["مقاطعي", "My clips"],
+  self: ["تطوير الذات", "Personal growth"], family: ["الزواج والأسرة", "Marriage and family"], parenting: ["التربية", "Parenting"], communication: ["التواصل", "Communication"], emotions: ["النضج العاطفي", "Emotional maturity"], character: ["الأخلاق", "Character"], responsibility: ["المسؤولية", "Responsibility"], meaning: ["معنى الحياة", "Meaningful living"]};
+/* the approved sources (content/video-policy.json); "mine" is the owner's own reviewed clips */
+const VID_SPEAKERS = {"amjad-samir": ["الشيخ أمجد سمير", "Sheikh Amjad Samir"], "yasser-alhazimi": ["ياسر الحزيمي", "Yasser Al-Hazimi"], "fahem-podcast": ["بودكاست فاهم", "Fahem Podcast"], mine: ["مقاطعي", "My clips"]};
+const vSpeaker = it => (it.video && it.video.speaker) || "";
+const vidSpeakerL = k => VID_SPEAKERS[k] ? L(VID_SPEAKERS[k][0], VID_SPEAKERS[k][1]) : "";
+const vidFilter = it => (!state.exVidTopic || vTopic(it) === state.exVidTopic) && (!state.exVidSpk || vSpeaker(it) === state.exVidSpk);
+/* approved clips exist? Today asks without loading the library: the featured index carries the count */
+const hasVideos = () => (contentUsable() ? CONTENT.items.some(it => it.type === "video" && exOk(it)) : (FEATURED.videos || 0) > 0) || ownVideoItems().some(it => exOk(it));
 const vTopic = it => (it.video && it.video.topic) || it.topic || "";
 const vidTopicL = t => VID_TOPICS[t] ? L(VID_TOPICS[t][0], VID_TOPICS[t][1]) : t;
 /* keep rank order, but never two clips from the same channel in a row when another channel is still waiting */
@@ -524,7 +548,7 @@ function vidDiverse(list){
   return out;
 }
 function watchIds(){
-  const vids = exAll().filter(it => it.type === "video" && (!state.exVidTopic || vTopic(it) === state.exVidTopic));
+  const vids = exAll().filter(it => it.type === "video" && vidFilter(it));
   const ctx = Object.assign(exCtx({seed: +todayKey().replace(/-/g, ""), minutes: 0, intent: "watch", only: null, exclude: []}), {history: state.library || {}});
   return vidDiverse(HayatiExplore.rank(vids, exProfile(), ctx).map(x => x.it)).map(x => x.id);
 }
@@ -541,8 +565,8 @@ function viewWatch(){
   return `<section class="watch" id="watch" aria-label="${L("مقاطع", "Clips")}">${top}<span class="small muted" aria-live="polite">${L(`${toArDigits(i + 1)} من ${toArDigits(list.length)}`, `${i + 1} of ${list.length}`)}</span></div>
     <div class="watch-stage">${stage}</div>
     <div class="watch-meta"><h1 ${exDir(it)}>${esc(it.title)}</h1>
-      <div class="small">${esc(it.video.channel || "")} · ${exDur(it.estimatedDuration)}${vTopic(it) ? " · " + esc(vidTopicL(vTopic(it))) : ""} · <span class="chip">${L("محتاج نت", "Online only")}</span></div>
-      <div class="small muted">${L("المصدر: يوتيوب", "Source: YouTube")} · ${L("يوتيوب ممكن يعرض اقتراحاته جوه المشغّل", "YouTube may show its own suggestions inside the player")}</div></div>
+      <div class="small">${esc(vidSpeakerL(vSpeaker(it)) || it.video.channel || "")} · ${exDur(it.estimatedDuration)}${vTopic(it) ? " · " + esc(vidTopicL(vTopic(it))) : ""} · <span class="chip">${L("محتاج نت", "Online only")}</span></div>
+      <div class="small muted">${L("المصدر", "Source")}: ${vSpeaker(it) === "mine" ? L("مقطع ضفته وراجعته بنفسك", "A clip you added and reviewed yourself") : `${L("يوتيوب", "YouTube")}, ${esc(it.video.channel || "")}${it.video.sourceChannel ? ` <span dir="ltr">(${esc(it.video.sourceChannel)})</span>` : ""}${it.video.reviewedAt ? " · " + L(`اتراجع ${esc(it.video.reviewedAt)}`, `reviewed ${esc(it.video.reviewedAt)}`) : ""}`} · ${L("يوتيوب ممكن يعرض اقتراحاته جوه المشغّل", "YouTube may show its own suggestions inside the player")}</div></div>
     <div class="watch-ctl">
       <button type="button" class="btn" data-act="watch-step" data-d="-1" ${i === 0 ? "disabled" : ""} aria-label="${L("المقطع اللي قبله", "Previous clip")}">${L("‹ اللي قبله", "‹ Previous")}</button>
       <button type="button" class="btn primary" data-act="${play ? "watch-stop" : "watch-play"}" data-id="${id}" ${navigator.onLine ? "" : "disabled"}>${play ? L("⏸ وقّف", "⏸ Stop") : L("▶ شغّل", "▶ Play")}</button>
@@ -625,6 +649,7 @@ Object.assign(ACT, {
   "ex-tab": el => { state.exTab = el.dataset.k || "for"; state.exQ = ""; state.exMenu = null; state.exWhy = null; render(); },
   "ex-new-more": () => { state.exNewN = (state.exNewN || EX_PAGE) + EX_PAGE; render(); },
   "ex-vid-topic": el => { state.exVidTopic = el.dataset.k || ""; state.exVidN = EX_PAGE; state.watch = null; render(); },
+  "ex-vid-spk": el => { state.exVidSpk = el.dataset.k || ""; state.exVidTopic = ""; state.exVidN = EX_PAGE; state.watch = null; render(); },
   "ex-vid-more": () => { state.exVidN = (state.exVidN || EX_PAGE) + EX_PAGE; render(); },
   "ex-retry": () => { contentRetry(); render(); },
   "ex-link": el => { const u = exLink(el.dataset.id); state.exMenu = null;

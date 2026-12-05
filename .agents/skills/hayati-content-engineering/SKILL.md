@@ -18,7 +18,7 @@ description: Use when changing how Explore content is stored, built, shipped or 
 1. Never reuse or rename an id. Retire with `publicationStatus: "archived"` (still opens from saves and links, never discovered).
 2. Only `published` and `archived` items may sit in a package. Generation (drafts) is separate from publication (`tools/content/publish.mjs` moves approved review items in).
 3. Never auto-publish AI-written religious, medical, financial or educational content. `editorial-checked` needs `review: {by, date, evidence}` from a human.
-4. Video `estimatedDuration` is a measured number or `null`; `verify-media.mjs --write` measures and archives removed videos.
+4. Videos follow video policy v2 (content/video-policy.json): candidates come only from `collect-videos.mjs` (approved channels, pending), publication only from `apply-video-review.mjs` after a full human review; `publish.mjs` refuses videos. `estimatedDuration` equals the measured `video.durationSeconds`; `verify-media.mjs --write` archives clips that are gone, moved off an approved channel or changed length.
 5. Today must not load the library: use `needFeatured()` / `todayPool()`.
 
 ## Verification

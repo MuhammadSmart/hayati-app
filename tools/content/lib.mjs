@@ -15,7 +15,10 @@ export const VERIFY = ["editorial-unreviewed", "editorial-checked", "needs-revie
 export const PUBLICATION = ["draft", "review", "approved", "published", "archived", "rejected"];
 export const SHIPPED = ["published", "archived"];
 export const WIDGETS = ["pointer", "stack", "sort", "binary", "irab", "timeline"];
-export const VIDEO_TOPICS = ["quran", "islam", "arabic", "programming", "tech", "science", "history", "practical", "curiosity", "lecture", "mine"];
+/* video policy v2: the approved sources, the review checks and the vocabularies live in content/video-policy.json */
+export const VIDEO_POLICY = JSON.parse(readFileSync(join(DIR, "video-policy.json"), "utf8"));
+export const VIDEO_TOPICS = VIDEO_POLICY.topics;
+const VIDEO_CHECKS = Object.keys(VIDEO_POLICY.requiredChecks), REVIEW_STATES = ["pending", "approved", "rejected"];
 const ISO = /^\d{4}-\d{2}-\d{2}$/, ID = /^[a-z0-9]+(-[a-z0-9_]+)+$/;
 /* religious text is never authored in editorial content (AGENTS rule 5); videos are exempt (they are references, not text) */
 export const RELIGIOUS = [/[﴿﴾]/, /قال (الله )?تعالى/, /صلى الله عليه وسلم|ﷺ/, /قال رسول الله/, /رضي الله عن/, /\bhadith\b/i, /\bsurah\b/i];
@@ -67,9 +70,26 @@ export function checkItem(it, where, err, { shipped = true } = {}){
   if (it.type === "video"){
     const v = it.video || {};
     if (!/^[\w-]{11}$/.test(v.youtube || "") || !str(v.channel, 2, 120)) e("video.youtube (11-char id) and video.channel required");
-    if (!VIDEO_TOPICS.includes(v.topic)) e("video.topic in " + VIDEO_TOPICS.join("|"));
     if (!ISO.test(v.checkedAt || "")) e("video.checkedAt: the day availability and embedding were last checked");
     if (it.offlineAvailable) e("a video is online-only (offlineAvailable must be false)");
+    const src = VIDEO_POLICY.sources.find(x => x.id === v.speaker);
+    if (!src) e("video.speaker must be one of the approved sources: " + VIDEO_POLICY.sources.map(x => x.id).join("|"));
+    else if (!src.channels.some(c => c.id === v.channelId)) e(`video.channelId must be one of ${src.id}'s verified channels`);
+    if (v.sourceUrl !== `https://www.youtube.com/watch?v=${v.youtube}`) e("video.sourceUrl must be the clip's watch URL");
+    const { min, max, preferredMax } = VIDEO_POLICY.duration;
+    if (!Number.isInteger(v.durationSeconds) || v.durationSeconds < min || v.durationSeconds > max) e(`video.durationSeconds: measured seconds, ${min}-${max}`);
+    else if (it.estimatedDuration !== v.durationSeconds) e("estimatedDuration must equal video.durationSeconds");
+    if (!Array.isArray(v.topics) || !v.topics.length || !v.topics.every(t => VIDEO_TOPICS.includes(t)) || v.topic !== v.topics[0]) e("video.topics: 1+ of " + VIDEO_TOPICS.join("|") + ", and video.topic = topics[0]");
+    if (!Array.isArray(v.roleTags) || !v.roleTags.every(t => VIDEO_POLICY.roleTags.includes(t))) e("video.roleTags: any of " + VIDEO_POLICY.roleTags.join("|"));
+    if (v.start != null || v.end != null) e("excerpts (video.start/end) are not allowed: the player cannot keep playback inside the segment");
+    if (!REVIEW_STATES.includes(v.reviewStatus)) e("video.reviewStatus: pending | approved | rejected");
+    const live = ["published", "approved"].includes(it.publicationStatus);
+    if (v.reviewStatus === "approved"){
+      const miss = VIDEO_CHECKS.filter(k => v[k] !== true); if (miss.length) e("approved video without every check recorded as true: " + miss.join(", "));
+      if (!ISO.test(v.reviewedAt || "") || !str(v.reviewedBy, 2, 80)) e("approved video needs video.reviewedAt (date) and video.reviewedBy (the person who watched it)");
+      if (v.durationSeconds > preferredMax && !str(v.reviewNote, 10, 400)) e(`a clip over ${preferredMax} s needs video.reviewNote saying why the length is worth it`);
+      if (v.reviewMethod != null && !["review-page", "owner-statement"].includes(v.reviewMethod)) e("video.reviewMethod: review-page (checks ticked per clip) | owner-statement (approved by the owner in one statement)");
+    } else if (live) e("only a clip with reviewStatus approved can be published: unknown is never approved");
   }
   if (it.path && (!ID.test(it.path.id || "") || !Number.isInteger(it.path.order) || it.path.order < 1)) e("path.id and path.order (1+) required");
   if (it.type !== "video" && RELIGIOUS.some(re => re.test(textOf(it)))) e("religious quotation in editorial content: religious text must come from the verified datasets, never from a package");
@@ -123,5 +143,6 @@ export function featuredFrom(items, paths){
   const pick = [], per = {};
   /* two "do" items (question, puzzle, code) and two "read" items (fact, flashcard) per topic: enough for a daily pick by interest, about 50 KB */
   for (const it of pool.sort((a, b) => a.id < b.id ? -1 : 1)){ const k = it.category + "|" + (["fact", "flashcard"].includes(it.type) ? "read" : "do"); if ((per[k] || 0) >= 2) continue; per[k] = (per[k] || 0) + 1; const { _pkg, ...clean } = it; pick.push(clean); }
-  return { items: pick, paths: paths.map(p => ({ id: p.id, title: p.title, summary: p.summary, category: p.category, level: p.level, items: p.items })) };
+  const videos = items.filter(it => it.type === "video" && it.publicationStatus === "published" && it.video && it.video.reviewStatus === "approved").length;
+  return { videos, items: pick, paths: paths.map(p => ({ id: p.id, title: p.title, summary: p.summary, category: p.category, level: p.level, items: p.items })) };
 }

@@ -41,3 +41,10 @@ AGENTS.md rule 5: religious text is never edited by hand, unverified religious c
 - Code examples are executed, not eyeballed: every C snippet in the programming package compiles and prints what its answer claims (docs/evolution-3.1/CONTENT_AUDIT.md lists the run and its output). A snippet that cannot run is fixed or rewritten as a non-code question.
 - The audit (CONTENT_AUDIT.md) records per package: items, duplicates and near-duplicates, sources checked, factual problems found and fixed, and what is still unverified. CONTENT_VERIFICATION.md says plainly that editorial items are AI-written and not yet human-checked.
 - A wrong item is fixed in place (same id) or archived; never deleted while someone may have it saved.
+
+## Video policy v2 (2026-12-05)
+- Videos have their own, stricter gate: `HayatiExplore.videoAllowed` inside `isContentPublishable`, in every mode. A clip
+  needs `video.reviewStatus: "approved"`, `reviewedAt`, `reviewedBy` and every check in content/video-policy.json set to
+  `true` by a person who watched the whole clip (no music, no woman in the clip or thumbnail, beneficial, honest title,
+  in context). Only the three approved sources on their verified channels; no excerpts. Unknown is never approval.
+- AI or tools may collect candidates and suggest topics, never approve. See hayati-video-experience.

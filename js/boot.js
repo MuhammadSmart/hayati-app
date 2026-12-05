@@ -1,4 +1,5 @@
 /* Start-up. Loaded last, after every module has defined its functions. */
+BOOTED = true;
 applyLang();
 route();
 boot();

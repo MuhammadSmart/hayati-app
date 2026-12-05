@@ -1,5 +1,7 @@
 # Video experience (3.1)
 
+> **Superseded for the catalog by video policy v2 (2026-12-05.8).** The 97-clip catalog and the channel list described below were removed. The viewer, the Videos tab and the calm-round card described here are still in use. For the sources, the review rules and the current clips, see [VIDEO_POLICY.md](VIDEO_POLICY.md).
+
 ## Before (3.0, confirmed in code)
 - Every default clip came from one speaker (AMGAD_SHORTS in js/pause.js, 90 shorts from Amgad Samir's two channels).
 - Every clip had a made-up length of 75 seconds (`estimatedDuration: 75` in videoItems()).

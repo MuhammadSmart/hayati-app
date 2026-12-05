@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-05.8 (video content policy v2)
+Clips now come from three sources only, and a clip appears only once it has been approved. The viewer, the content pipeline and the recommendation engine are unchanged.
+- **Sources:** Sheikh Amjad Samir, Yasser Al-Hazimi and Fahem Podcast, on five verified channels (`content/video-policy.json`, with the evidence for each channel). Fan and re-upload channels are not sources.
+- **Policy:** no music, no women in the clip or the thumbnail, beneficial, an honest title, no distorting excerpt, clear attribution, whole embeddable videos of 30 s to 15 min. Seven checks plus a reviewer and a date. Unknown is never approved.
+- **One gate everywhere:** `HayatiExplore.videoAllowed` runs inside `isContentPublishable`. Explore, the Videos tab, the viewer, Today, Now, search, related items, saved links, the calm round, old cached packages and last-known-good copies all go through it, so the old catalog can never come back from a cache.
+- **Removed:** the 3.1 catalog (97 clips from 47 channels, plus 6 held) and the built-in list of 90 Amjad Samir shorts in js/pause.js. Saved records of removed clips stay in the Library data and are not shown as playable.
+- **Added:** 236 clips (Amjad Samir 94, Yasser Al-Hazimi 66, Fahem Podcast 76; 573 min). They were approved by the owner's statement in chat, not clip by clip; each clip records `reviewMethod: "owner-statement"`. Topics are suggested from the titles. 32 re-uploads of the same clip (Fahem's main and clips channels, two Yasser Al-Hazimi re-uploads) were kept once; the collector and the apply script now refuse re-uploads.
+- **Videos tab:** speaker filter (الكل, الشيخ أمجد سمير, ياسر الحزيمي, بودكاست فاهم), topic filter, honest empty states. The viewer names the speaker, the channel and the review date.
+- **Own clips** (Pause settings) need the same checks. Older own clips wait for the owner's review and play nowhere until then.
+- **Workflow:** `tools/content/collect-videos.mjs` (adds pending clips from the policy channels), `tools/review/videos.html` (the owner's review page and export), `tools/content/apply-video-review.mjs`. `publish.mjs` refuses videos. The validator enforces the policy and checks that the engine and the policy file match.
+- **Fix:** a render queued between deferred scripts could throw "render is not defined" on a cached reload. `render()` now waits for boot.
+- APP_VERSION 2026-12-05.8, cache v22. Tests: new tests/e2e/videos.js (10). explore.js updated.
+
 ## 2026-12-05.7 (Hayati 3.1, "Content & Engagement")
 Explore becomes content-first, with real video, games and a content system that can be updated safely.
 - **One publication rule everywhere.** Sets, search, saved items, direct links, Today, Learn and the viewer all ask `isContentPublishable`. Drafts, items in review and rejected items never appear. An archived item still opens from a saved link but is never suggested.

@@ -19,11 +19,16 @@ How to add, fix, retire or roll back content without releasing a new app version
 Religious, medical, financial and educational text written by an AI is never published straight from a draft: it goes
 through review. Quran, hadith and sayings of the Prophet ﷺ or the Companions never go in a package at all.
 
-## Add videos
-1. Add candidates to `content/drafts/` with the YouTube id, channel, topic and language.
-2. `npm run content:media` after publishing checks every clip: still online, embeddable, real length.
-   `node tools/content/verify-media.mjs --write` records lengths and archives removed clips.
-3. Religious channels are reviewed by the owner (content/drafts/videos-channels.md).
+## Add videos (video policy v2)
+Only the sources and channels in `content/video-policy.json`. Never write a clip into a package by hand, and never set a check yourself.
+1. `node tools/content/collect-videos.mjs` (or `--ids file` for specific clips) adds clips from the policy channels to
+   `content/review/videos.json` as pending, with their real length and suggested topics.
+2. The owner reviews them on `tools/review/videos.html` (serve the repo locally) and exports `video-review-YYYY-MM-DD.json`.
+3. `node tools/content/apply-video-review.mjs <export>` moves approved clips into `content/packages/videos.json` and keeps
+   rejected ones in the queue. Then `npm run content:build && npm run content:validate` and the tests.
+4. `npm run content:media` re-checks published clips: still online, still on an approved channel, same length.
+   `node tools/content/verify-media.mjs --write` archives clips that fail.
+Full policy and workflow: docs/evolution-3.1/VIDEO_POLICY.md.
 
 ## Fix an item
 Edit it in its package (same id), set `updatedAt`, run build and validate. Saves, notes and review progress keep working

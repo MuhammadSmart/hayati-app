@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>مراجعة المقاطع · حياتي</title>
+<!-- Owner's video review page (video policy v2). Serve the repo locally (python -m http.server 8790 --bind 127.0.0.1)
+     and open http://127.0.0.1:8790/tools/review/videos.html. Reads content/review/videos.json and content/video-policy.json.
+     Decisions stay in this browser (localStorage) until you export them; then:
+     node tools/content/apply-video-review.mjs <exported file> && npm run content:build && npm run content:validate
+     Nothing here publishes by itself, and nothing is sent anywhere. -->
+<style>
+  :root{--bg:#F2F4F0;--card:#fff;--ink:#16211d;--muted:#5b6762;--green:#0E7563;--red:#a3271b;--line:#d9dfdb}
+  *{box-sizing:border-box} body{margin:0;font:16px/1.6 system-ui,"Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--ink)}
+  header{position:sticky;top:0;z-index:2;background:var(--card);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  header h1{font-size:18px;margin:0 0 0 auto} main{max-width:980px;margin:0 auto;padding:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+  .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px} @media(max-width:760px){.grid{grid-template-columns:1fr}}
+  .thumbs{display:flex;gap:8px} .thumbs figure{margin:0;flex:1} .thumbs img{width:100%;border-radius:8px;display:block} figcaption{font-size:12px;color:var(--muted)}
+  .player{aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden} .player iframe{width:100%;height:100%;border:0}
+  .player button{width:100%;height:100%;background:#111;color:#fff;border:0;font-size:18px;cursor:pointer}
+  label{display:flex;gap:10px;align-items:flex-start;padding:6px 0;min-height:40px;cursor:pointer} input[type=checkbox]{width:22px;height:22px;flex:none;margin-top:2px}
+  fieldset{border:1px solid var(--line);border-radius:10px;margin:0 0 10px;padding:8px 12px} legend{font-weight:600;padding:0 4px}
+  .tags{display:flex;flex-wrap:wrap;gap:4px 14px} .tags label{min-height:32px;padding:2px 0}
+  button.b{font:inherit;border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 14px;min-height:44px;cursor:pointer}
+  button.ok{background:var(--green);color:#fff;border-color:var(--green)} button.no{background:var(--red);color:#fff;border-color:var(--red)} button:disabled{opacity:.45;cursor:not-allowed}
+  .muted{color:var(--muted)} .small{font-size:13px} .chip{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:0 10px;font-size:13px}
+  .st-approve{border-inline-start:6px solid var(--green)} .st-reject{border-inline-start:6px solid var(--red)}
+  textarea,input[type=text],select{font:inherit;width:100%;border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+  header select{width:auto;min-height:40px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center} .ended{color:var(--green);font-weight:600}
+</style>
+</head>
+<body>
+<header>
+  <h1>مراجعة المقاطع</h1>
+  <label class="small" style="min-height:0">اسم المراجِع <input type="text" id="who" style="width:160px" autocomplete="off"></label>
+  <select id="flt" aria-label="عرض"><option value="todo">لسه ما اتراجعش</option><option value="all">الكل</option><option value="approve">موافق عليه</option><option value="reject">مرفوض</option></select>
+  <select id="spk" aria-label="المتحدث"><option value="">كل المتحدثين</option></select>
+  <span id="count" class="small muted"></span>
+  <button class="b" id="export">نزّل القرارات (JSON)</button>
+</header>
+<main>
+  <div class="card small">
+    <b>القاعدة:</b> المقطع ما يتنشرش غير لو اتشاف كله بالصوت والصورة، من أوله لآخره، والصورة المصغرة كمان.
+    لو مش متأكد من حاجة، سيبه من غير قرار أو ارفضه. المجهول عمره ما يبقى موافقة.
+    العناوين والمواضيع المقترحة مكتوبة من العنوان بس: صحّحها.
+  </div>
+  <div id="list"></div>
+</main>
+<script>
+"use strict";
+const KEY = "hayati-video-review", store = JSON.parse(localStorage.getItem(KEY) || '{"who":"","d":{}}');
+const save = () => localStorage.setItem(KEY, JSON.stringify(store));
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const CHECK_AR = {fullClipWatched: "شفته كله بالصوت والصورة: البداية والنص والنهاية", musicFree: "مفيهوش موسيقى خالص: لا خلفية ولا مقدمة ولا انتقالات ولا خاتمة",
+  noFemaleAppearance: "مفيش أي ست بتظهر في أي لحظة", thumbnailChecked: "الصورة المصغرة (الاتنين تحت) مفيهاش ستات", beneficial: "مفيد ومناسب",
+  titleAccurate: "العنوان مش مضلل ومش طُعم", contextIntact: "المقطع مش مقطوع بشكل يغيّر قصد المتكلم"};
+const TOPIC_AR = {islam: "علم شرعي", quran: "تدبر القرآن", self: "تطوير الذات والوعي بالنفس", family: "الزواج والأسرة", parenting: "التربية", communication: "التواصل",
+  emotions: "النضج العاطفي", character: "الأخلاق", responsibility: "المسؤولية", meaning: "معنى الحياة"};
+const ROLE_AR = {self: "النفس", worshipper: "العبد", spouse: "زوج/زوجة", parent: "أب/أم", child: "ابن/بنت", family: "الأسرة", friend: "صديق", worker: "العمل", community: "المجتمع"};
+let ITEMS = [], POLICY = null, ended = new Set();
+const fmt = s => s == null ? "؟" : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+function dec(id){ return store.d[id] || null; }
+function render(){
+  const f = document.getElementById("flt").value, sp = document.getElementById("spk").value;
+  const list = ITEMS.filter(it => (!sp || it.video.speaker === sp) && (f === "all" || (f === "todo" ? !dec(it.id) : (dec(it.id) || {}).decision === f)));
+  const n = k => Object.values(store.d).filter(x => x.decision === k).length;
+  document.getElementById("count").textContent = `${ITEMS.length} مقطع · موافقة ${n("approve")} · رفض ${n("reject")} · فاضل ${ITEMS.filter(it => !dec(it.id)).length}`;
+  document.getElementById("list").innerHTML = list.map(card).join("") || `<div class="card muted">مفيش مقاطع هنا.</div>`;
+}
+function card(it){
+  const v = it.video, d = dec(it.id) || {}, c = d.checks || {}, tp = d.topics || v.topics || [], rl = d.roleTags || v.roleTags || [], id = esc(it.id);
+  const spk = (POLICY.sources.find(s => s.id === v.speaker) || {speaker: {ar: v.speaker}}).speaker.ar;
+  return `<section class="card ${d.decision ? "st-" + d.decision : ""}" data-id="${id}">
+    <div class="row" style="justify-content:space-between"><b dir="auto">${esc(it.title)}</b><span class="chip">${esc(spk)}</span></div>
+    <div class="small muted">${esc(v.channel)} <span dir="ltr">(${esc(v.sourceChannel)})</span> · ${fmt(v.durationSeconds)} · <a href="${esc(v.sourceUrl)}" target="_blank" rel="noopener">افتحه على يوتيوب</a>${v.durationSeconds > POLICY.duration.preferredMax ? ` · <b>أطول من ${POLICY.duration.preferredMax / 60} دقايق: اكتب ليه يستاهل</b>` : ""}</div>
+    <div class="grid" style="margin-top:10px">
+      <div>
+        <div class="player" id="p-${id}"><button type="button" data-play="${id}">▶ حمّل المشغّل (من غير تشغيل تلقائي)</button></div>
+        <div class="small" id="e-${id}">${ended.has(it.id) || d.endedSeen ? `<span class="ended">اتشغّل للآخر ✓</span>` : `<span class="muted">لسه ما اتشغّلش للآخر هنا</span>`}</div>
+        <div class="thumbs" style="margin-top:8px"><figure><img src="https://i.ytimg.com/vi/${esc(v.youtube)}/mqdefault.jpg" alt="" loading="lazy"><figcaption>الصورة اللي التطبيق بيعرضها</figcaption></figure>
+          <figure><img src="https://i.ytimg.com/vi/${esc(v.youtube)}/hqdefault.jpg" alt="" loading="lazy"><figcaption>صورة المشغّل</figcaption></figure></div>
+      </div>
+      <div>
+        <fieldset><legend>الشروط (كلها لازم)</legend>${Object.keys(POLICY.requiredChecks).map(k => `<label><input type="checkbox" data-chk="${k}" ${c[k] ? "checked" : ""}> ${esc(CHECK_AR[k] || POLICY.requiredChecks[k])}</label>`).join("")}</fieldset>
+        <fieldset><legend>المواضيع</legend><div class="tags">${POLICY.topics.map(t => `<label><input type="checkbox" data-topic="${t}" ${tp.includes(t) ? "checked" : ""}> ${esc(TOPIC_AR[t] || t)}</label>`).join("")}</div></fieldset>
+        <fieldset><legend>أدوار الحياة</legend><div class="tags">${POLICY.roleTags.map(t => `<label><input type="checkbox" data-role="${t}" ${rl.includes(t) ? "checked" : ""}> ${esc(ROLE_AR[t] || t)}</label>`).join("")}</div></fieldset>
+        <label style="display:block">ملاحظة (لازم مع الرفض، ومع أي مقطع أطول من ${POLICY.duration.preferredMax / 60} دقايق)<textarea data-note rows="2">${esc(d.note || "")}</textarea></label>
+        <div class="row"><button class="b ok" data-act="approve">موافق، ينشر</button><button class="b no" data-act="reject">ارفضه</button>${d.decision ? `<button class="b" data-act="clear">امسح القرار</button>` : ""}</div>
+      </div>
+    </div></section>`;
+}
+function read(sec){
+  const q = s => [...sec.querySelectorAll(s)], checks = Object.fromEntries(q("[data-chk]").map(x => [x.dataset.chk, x.checked]));
+  return {checks, topics: q("[data-topic]:checked").map(x => x.dataset.topic), roleTags: q("[data-role]:checked").map(x => x.dataset.role), note: sec.querySelector("[data-note]").value.trim()};
+}
+document.addEventListener("click", e => {
+  const p = e.target.closest("[data-play]"); if (p){ const id = p.dataset.play, it = ITEMS.find(x => x.id === id);
+    document.getElementById("p-" + id).innerHTML = `<iframe id="f-${esc(id)}" src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(it.video.youtube)}?rel=0&playsinline=1&modestbranding=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="${esc(it.title)}"></iframe>`;
+    const fr = document.getElementById("f-" + id); fr.addEventListener("load", () => fr.contentWindow.postMessage(JSON.stringify({event: "listening", id})), "*"); return; }
+  const b = e.target.closest("[data-act]"); if (!b) return; const sec = b.closest("[data-id]"), id = sec.dataset.id, it = ITEMS.find(x => x.id === id), r = read(sec);
+  if (b.dataset.act === "clear"){ delete store.d[id]; save(); render(); return; }
+  if (!store.who.trim()){ alert("اكتب اسم المراجِع فوق الأول."); return; }
+  if (b.dataset.act === "approve"){
+    const miss = Object.keys(POLICY.requiredChecks).filter(k => !r.checks[k]); if (miss.length){ alert("لازم كل الشروط تكون متعلّمة. لو مش متأكد من شرط، ما توافقش."); return; }
+    if (!r.topics.length){ alert("اختار موضوع واحد على الأقل."); return; }
+    if (it.video.durationSeconds > POLICY.duration.preferredMax && r.note.length < 10){ alert("المقطع طويل: اكتب في الملاحظة ليه يستاهل."); return; }
+  }
+  if (b.dataset.act === "reject" && r.note.length < 3){ alert("اكتب سبب الرفض في الملاحظة."); return; }
+  store.d[id] = Object.assign(r, {decision: b.dataset.act, at: new Date().toISOString().slice(0, 10), endedSeen: ended.has(id) || !!(store.d[id] || {}).endedSeen}); save(); render();
+});
+window.addEventListener("message", e => {
+  if (!/youtube(-nocookie)?\.com$/.test(new URL(e.origin).hostname)) return;
+  let m; try { m = typeof e.data === "string" ? JSON.parse(e.data) : e.data; } catch (x){ return; }
+  if (m && m.event === "infoDelivery" && m.info && m.info.playerState === 0 && m.id){ ended.add(m.id); const el = document.getElementById("e-" + m.id); if (el) el.innerHTML = `<span class="ended">اتشغّل للآخر ✓</span>`; if (store.d[m.id]){ store.d[m.id].endedSeen = true; save(); } }
+});
+document.getElementById("who").addEventListener("input", e => { store.who = e.target.value; save(); });
+document.getElementById("flt").addEventListener("change", render); document.getElementById("spk").addEventListener("change", render);
+document.getElementById("export").addEventListener("click", () => {
+  const decisions = Object.entries(store.d).map(([id, d]) => Object.assign({id}, d));
+  if (!decisions.length){ alert("مفيش قرارات لسه."); return; }
+  const blob = new Blob([JSON.stringify({format: "hayati-video-review", policyVersion: POLICY.version, reviewer: store.who.trim(), exportedAt: new Date().toISOString(), decisions}, null, 2)], {type: "application/json"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `video-review-${new Date().toISOString().slice(0, 10)}.json`; a.click(); URL.revokeObjectURL(a.href);
+});
+(async () => {
+  document.getElementById("who").value = store.who || "";
+  POLICY = await (await fetch("../../content/video-policy.json", {cache: "no-cache"})).json();
+  ITEMS = (await (await fetch("../../content/review/videos.json", {cache: "no-cache"})).json()).filter(it => it.type === "video" && it.video && it.video.reviewStatus === "pending");
+  document.getElementById("spk").innerHTML += POLICY.sources.map(s => `<option value="${esc(s.id)}">${esc(s.speaker.ar)}</option>`).join("");
+  render();
+})().catch(e => { document.getElementById("list").innerHTML = `<div class="card">ما قدرتش أقرأ قايمة المراجعة: ${esc(e.message)}. لازم الصفحة تتفتح من سيرفر محلي (python -m http.server).</div>`; });
+</script>
+</body>
+</html>

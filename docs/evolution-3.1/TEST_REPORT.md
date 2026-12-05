@@ -31,6 +31,17 @@ All results below are from runs on 2026-12-05, on the final code (APP_VERSION 20
 
 content.js was run once more on its own after an assertion was added to the "history is honest" test: 15 passed.
 
+## Video policy v2 run (APP_VERSION 2026-12-05.8, hayati-shell-v22)
+Full run on 2026-12-05, after the owner's approval was applied and re-uploads were removed (236 published clips), same setup and synthetic fixtures:
+- **run.js to widgets.js** (the suites above): all passed. The counts are the same, except that explore.js's "six ways in" check now expects five Today tiles while no clip is approved.
+- **videos.js (new):** 10 passed. The policy engine, every path, the empty states, Today via the featured count, the speaker filter, last-known-good, saved records, own clips, the validator, and the review workflow end to end. The workflow test includes a tampered export and a re-upload, both refused.
+- **axe.js:** 0 critical or serious.
+- **Total:** 141 passed, 0 failed.
+- **Content:** `npm run content:validate` reported content OK: 512 items, manifest 2026-12-05.6.
+- **Re-run:** explore.js was run once more after the policy sentence was removed from the Videos tab: 16 passed.
+
+The run before the approval (0 clips approved) had 140 passed and 1 failed. The failure was the "six ways in" check, which was then fixed as described above.
+
 ## tests/e2e/content.js (15 regression tests for the 3.1 fixes)
 1. One eligibility rule: draft, review and rejected items never appear in sets, search, Today, related items or direct links.
 2. Archived items are never discovered but still open from a save or a link.

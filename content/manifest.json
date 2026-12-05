@@ -1,10 +1,10 @@
 {
   "format": "hayati-content",
   "schemaVersion": 2,
-  "contentVersion": "2026-12-05.4",
-  "generatedAt": "2026-12-05T11:40:55Z",
-  "items": 373,
-  "published": 373,
+  "contentVersion": "2026-12-05.6",
+  "generatedAt": "2026-12-05T12:54:49Z",
+  "items": 512,
+  "published": 512,
   "packages": [
     {
       "id": "arabic",
@@ -131,13 +131,13 @@
     {
       "id": "videos",
       "file": "content/packages/videos.json",
-      "version": "2026-12-05.1",
-      "sha256": "f0c5a8fcb20230c0",
-      "itemsHash": "1f91f8c944f05aee",
-      "count": 97,
-      "published": 97,
+      "version": "2026-12-05.3",
+      "sha256": "1b95fc243edcd42d",
+      "itemsHash": "2ddbf69b685c9881",
+      "count": 236,
+      "published": 236,
       "categories": {
-        "video": 97
+        "video": 236
       }
     },
     {
@@ -178,7 +178,7 @@
   ],
   "featured": {
     "file": "content/featured.json",
-    "sha256": "c609eb79f9a06b76",
+    "sha256": "ed3909aff3ca30e0",
     "count": 46
   }
 }

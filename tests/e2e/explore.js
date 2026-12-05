@@ -3,6 +3,7 @@ const path = require('path'), { execFileSync } = require('child_process');
 const { serve, launch, test, eq, ok, summary } = require('./lib');
 const { populated } = require('../fixtures/populated');
 const { legacyV1 } = require('../fixtures/synthetic');
+const V = require('../fixtures/videos');
 const E = require('../../js/explore-engine.js');
 const ROOT = path.resolve(__dirname, '../..');
 (async () => {
@@ -15,6 +16,7 @@ const ROOT = path.resolve(__dirname, '../..');
     if (opts.lang) await ctx.addInitScript(l => localStorage.setItem('hayati-lang', l), opts.lang);
     const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/youtube|ytimg|ERR_/.test(m.text())) p.errs.push(m.text()); }); p.ctx = ctx;
     if (opts.block) await p.route('**/content/**', r => r.abort());
+    if (opts.pre) await opts.pre(p);
     await p.goto(url + '#' + (opts.route || 'today')); await p.waitForTimeout(opts.wait || 1300); return p;
   };
   const ready = { interests: ['islam', 'science', 'arabic', 'general', 'logic', 'programming'] };
@@ -43,7 +45,7 @@ const ROOT = path.resolve(__dirname, '../..');
 
   await test('bored: Today offers worthwhile things first, and one tap reaches real content', async () => {
     const p = await mk({ explore: ready }); const order = await p.evaluate(() => [...document.querySelectorAll('#main section.card')].map(s => s.id).filter(Boolean));
-    eq(order.slice(0, 3), ['hero', 'discover', 'now'], 'discover right under the prayer card'); ok(await p.locator('#discover .dc-go').count() >= 6, 'six ways in');
+    eq(order.slice(0, 3), ['hero', 'discover', 'now'], 'discover right under the prayer card'); const ways = await p.locator('#discover .dc-go').count(), vids = await p.evaluate(() => hasVideos()); ok(ways >= (vids ? 6 : 5), 'six ways in (five while no clip is approved): ' + ways);
     ok(await p.locator('#picks .dc-pick').count() >= 1, "today's discoveries are on Today itself"); eq(order.indexOf('picks'), order.indexOf('now') + 1, 'discoveries right under Now');
     ok(await p.evaluate(() => { const n = document.querySelector('#now, .now'); return !!n && n.getBoundingClientRect().top < innerHeight - 60; }), 'the next action is on the first screen');
     await p.click('#discover .dc-go >> nth=0'); await p.waitForTimeout(1500); eq(await p.evaluate(() => location.hash), '#explore');
@@ -124,9 +126,11 @@ const ROOT = path.resolve(__dirname, '../..');
     p = await mk({ data: d2, route: 'feed', wait: 2200, time: '2026-12-05T21:30:00Z' }); ok((await p.locator('#main').innerText()).includes('الفيد نايم'), 'optional lock works'); await p.ctx.close(); });
 
   await test('videos: real lengths, nothing loads before a tap, one player, varied channels, offline label', async () => {
-    const p = await mk({ route: 'explore', explore: ready, wait: 2000 }); await p.click('[data-act=ex-tab][data-k=videos]'); await p.waitForTimeout(300);
+    /* the published catalog starts empty under video policy v2, so the viewer is exercised with synthetic approved clips */
+    const clips = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(n => V.approved(n, ['amjad-samir', 'yasser-alhazimi', 'fahem-podcast'][n % 3]));
+    const p = await mk({ route: 'explore', explore: ready, wait: 2000, pre: async p => { await V.serveVideos(p, clips); await V.blockYouTube(p); } }); await p.click('[data-act=ex-tab][data-k=videos]'); await p.waitForTimeout(300);
     ok(await p.locator('.ex-vtile').count() >= 6, 'a finite grid of clips'); eq(await p.locator('iframe').count(), 0, 'no player before a tap');
-    const lens = await p.evaluate(() => exAll().filter(x => x.type === 'video').map(x => x.estimatedDuration)); ok(lens.length >= 50 && lens.every(d => d === null || d > 0), 'lengths measured or unknown, never made up');
+    const lens = await p.evaluate(() => exAll().filter(x => x.type === 'video').map(x => x.estimatedDuration)); ok(lens.length === 12 && lens.every(d => d === null || d > 0), 'lengths measured or unknown, never made up');
     await p.click('.ex-vtile >> nth=0'); await p.waitForTimeout(400); eq(await p.evaluate(() => location.hash), '#watch'); eq(await p.locator('iframe').count(), 0, 'viewer opens on a poster, no autoplay');
     const chans = await p.evaluate(() => state.watch.ids.slice(0, 12).map(id => exGet(id).video.channel)); ok(chans.every((c, i) => !i || c !== chans[i - 1]), 'no two clips in a row from one channel');
     await p.click('.watch [data-act=watch-play]'); await p.waitForTimeout(200); eq(await p.locator('iframe').count(), 1, 'one player after the tap');

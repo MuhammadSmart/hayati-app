@@ -1,0 +1,46 @@
+{
+  "version": 2,
+  "updated": "2026-12-05",
+  "summary": "Only the three approved sources. Every clip needs a full human review of picture, sound, intro, outro and thumbnail before it is published. Unknown is never approved.",
+  "sources": [
+    {
+      "id": "amjad-samir",
+      "speaker": { "ar": "الشيخ أمجد سمير", "en": "Sheikh Amjad Samir" },
+      "channels": [
+        { "id": "UC_FFy2YxiElNMba-t-6VwTA", "handle": "@amgad_samir", "name": "أمجد سمير", "evidence": "Main channel: 884K subscribers, no verified badge. Its home and channels pages link to the scholarly channel below. Checked 2026-12-05." },
+        { "id": "UCoFflcHXUS78RlNMQJDbNGw", "handle": "@قناةأمجدسميرالعلمية", "name": "أمجد سمير | القناة العلمية", "evidence": "Scholarly channel, linked from the main channel; 128K subscribers. Checked 2026-12-05." }
+      ],
+      "notOfficial": ["@qtofAmjadSamir (قطوف ربانية, fan clips)", "@رقائق_أمجد_سمير", "@Sheikh_Amjad_Samir (محبي الشيخ)", "@amgadsamirmusic (a different person, a musician)"]
+    },
+    {
+      "id": "yasser-alhazimi",
+      "speaker": { "ar": "ياسر الحزيمي", "en": "Yasser Al-Hazimi" },
+      "channels": [
+        { "id": "UC5Tdzct1NlgjX1CsmnGuWGg", "handle": "@ybh_1000", "name": "ياسر الحزيمي | القناة الرسمية", "evidence": "Titled 'the official channel', verified badge, 1.51M subscribers; the handle matches his Snapchat ybh100. Checked 2026-12-05." }
+      ],
+      "notOfficial": ["@Mashura_ksa (مشورة: a Saudi Broadcasting Authority programme he presents, not his channel; not used)", "many small re-upload channels named after him"]
+    },
+    {
+      "id": "fahem-podcast",
+      "speaker": { "ar": "بودكاست فاهم", "en": "Fahem Podcast" },
+      "channels": [
+        { "id": "UCuIayeub56xP83u7u-_d-SQ", "handle": "@Fahem.Podcast", "name": "فاهم بودكاست", "evidence": "Verified badge, 1.5M subscribers; links to the clips channel below. Checked 2026-12-05." },
+        { "id": "UCHsCmuI9Tc3a5YDA1Zll74Q", "handle": "@fahem.podcast.videos", "name": "فاهم بودكاست _ قناة المقاطع", "evidence": "Clips channel cut from the episodes; the main channel links to it and it links back. 75.1K subscribers. Checked 2026-12-05." }
+      ],
+      "notOfficial": ["@FahemPodcast (describes itself as a fan page)"]
+    }
+  ],
+  "duration": { "min": 30, "preferredMax": 300, "max": 900, "note": "Clips over 300 s need a reason in reviewNote." },
+  "requiredChecks": {
+    "fullClipWatched": "Watched every second, with sound: intro, middle, outro.",
+    "musicFree": "No music at all: none in the background, intro, transitions or outro.",
+    "noFemaleAppearance": "No woman appears at any point in the clip.",
+    "thumbnailChecked": "No woman in the thumbnail or preview image (the poster the app shows).",
+    "beneficial": "Meaningful, beneficial and appropriate.",
+    "titleAccurate": "The title is not misleading or clickbait.",
+    "contextIntact": "The excerpt does not distort what the speaker meant."
+  },
+  "excerpts": "Not allowed. A YouTube embed with start/end can still be scrubbed outside the segment, so only whole videos are published.",
+  "topics": ["islam", "quran", "self", "family", "parenting", "communication", "emotions", "character", "responsibility", "meaning"],
+  "roleTags": ["self", "worshipper", "spouse", "parent", "child", "family", "friend", "worker", "community"]
+}

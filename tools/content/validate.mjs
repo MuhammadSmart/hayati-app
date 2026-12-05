@@ -5,11 +5,18 @@
 import { readFileSync, existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { loadAll, featuredFrom, sha, DIR } from "./lib.mjs";
+import { loadAll, featuredFrom, sha, DIR, ROOT, VIDEO_POLICY } from "./lib.mjs";
 export { TYPES, CATEGORIES } from "./lib.mjs";
 
 export function validate(){
   const r = loadAll(), err = m => r.errors.push(m);
+  /* the app enforces the same video policy (js/explore-engine.js VIDEO_POLICY): its sources, channels and checks must match the policy file */
+  try { const eng = readFileSync(join(ROOT, "js", "explore-engine.js"), "utf8"), arr = k => { const m = eng.match(new RegExp(k + ":\\s*(\\[[^\\]]*\\])")); return m ? JSON.parse(m[1]) : null; };
+    const same = (a, b) => JSON.stringify([...(a || [])].sort()) === JSON.stringify([...b].sort());
+    if (!same(arr("speakers"), VIDEO_POLICY.sources.map(x => x.id))) err("js/explore-engine.js VIDEO_POLICY.speakers differs from content/video-policy.json");
+    if (!same(arr("channels"), VIDEO_POLICY.sources.flatMap(x => x.channels.map(c => c.id)))) err("js/explore-engine.js VIDEO_POLICY.channels differs from content/video-policy.json");
+    if (!same(arr("checks"), Object.keys(VIDEO_POLICY.requiredChecks))) err("js/explore-engine.js VIDEO_POLICY.checks differs from content/video-policy.json");
+  } catch (x){ err("could not compare the app's video policy with content/video-policy.json: " + x.message); }
   let man = null; try { man = JSON.parse(readFileSync(join(DIR, "manifest.json"), "utf8")); } catch (x){ err("content/manifest.json missing or invalid: run node tools/content/build.mjs"); }
   if (man){
     const want = r.packages.map(p => ({ id: p.id, sha256: sha(p.raw) })), have = (man.packages || []).map(p => ({ id: p.id, sha256: p.sha256 }));
@@ -18,7 +25,7 @@ export function validate(){
     const fp = join(DIR, "featured.json");
     if (!existsSync(fp)) err("content/featured.json missing: run node tools/content/build.mjs");
     else { const raw = readFileSync(fp, "utf8"); if (!man.featured || man.featured.sha256 !== sha(raw)) err("content/featured.json does not match the manifest: run node tools/content/build.mjs");
-      else { const f = JSON.parse(raw), fresh = featuredFrom(r.items, r.paths); if (JSON.stringify({ items: f.items, paths: f.paths }) !== JSON.stringify(fresh)) err("content/featured.json is out of date: run node tools/content/build.mjs"); } }
+      else { const f = JSON.parse(raw), fresh = featuredFrom(r.items, r.paths); if (JSON.stringify({ videos: f.videos, items: f.items, paths: f.paths }) !== JSON.stringify(fresh)) err("content/featured.json is out of date: run node tools/content/build.mjs"); } }
   }
   const counts = {}; r.items.filter(it => it.publicationStatus === "published").forEach(it => { counts[it.category] = (counts[it.category] || 0) + 1; });
   return Object.assign(r, { counts, manifest: man });

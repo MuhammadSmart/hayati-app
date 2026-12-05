@@ -32,7 +32,7 @@
     "tf": {"type": "object", "required": ["statement", "answer", "explain"]},
     "card": {"type": "object", "required": ["front", "back"]},
     "puzzle": {"type": "object", "required": ["q", "answer", "explain"]},
-    "video": {"type": "object", "required": ["youtube", "channel", "topic", "checkedAt"], "properties": {"youtube": {"type": "string", "pattern": "^[\\w-]{11}$"}, "channel": {"type": "string"}, "channelUrl": {"type": "string"}, "topic": {"enum": ["quran", "islam", "arabic", "programming", "tech", "science", "history", "practical", "curiosity", "lecture", "mine"]}, "checkedAt": {"type": "string", "format": "date"}}},
+    "video": {"type": "object", "required": ["youtube", "channel", "topic", "checkedAt"], "properties": {"youtube": {"type": "string", "pattern": "^[\\w-]{11}$"}, "channel": {"type": "string"}, "channelUrl": {"type": "string"}, "topic": {"enum": ["islam", "quran", "self", "family", "parenting", "communication", "emotions", "character", "responsibility", "meaning", "mine"], "description": "video policy v2: the topics in content/video-policy.json; every review field is enforced by tools/content/lib.mjs"}, "checkedAt": {"type": "string", "format": "date"}}},
     "widget": {"type": "object", "required": ["kind"], "properties": {"kind": {"enum": ["pointer", "stack", "sort", "binary", "irab", "timeline"]}}}
   },
   "$defs": {"mcq": {"type": "object", "required": ["q", "options", "answer", "explain"], "properties": {"q": {"type": "string"}, "options": {"type": "array", "minItems": 2, "maxItems": 5}, "answer": {"type": "integer", "minimum": 0}, "explain": {"type": "string"}}}}

@@ -1,7 +1,11 @@
 /* Render loop, router, bottom navigation, sheets and the action table. Loaded after pause.js. */
 /* modules loaded later add functions here; each runs after every render with the main element (3.1: Explore's visibility history) */
 const AFTER_RENDER = [];
+/* deferred scripts run one by one, and a render queued meanwhile (setTimeout) can fire before the later modules exist:
+   nothing renders until boot.js has run, after every module is defined */
+let BOOTED = false;
 function render(){
+  if (!BOOTED) return;
   syncLangFromSettings();
   const main = document.getElementById("main");
   const navView = PARENT[state.view] || state.view;
@@ -342,7 +346,10 @@ const FORMS = {
     if (!s.screenStart || diffDays(start, t) < 7){ const vals = Object.values(state.days).map(d => d.screen).filter(v => v != null); saveSettings({screenStart: start, screenBase: Math.round(vals.reduce((a,b) => a+b, 0) / vals.length)}); }
     f.reset(); toast(L(`اتسجّل: ${fmtMins(mins)}`, `Logged: ${fmtMins(mins)}`)); },
   "vid-add": f => { const v = ytId(f.url.value), t = f.t.value.trim().slice(0,120); if (!v){ toast(L("ده مش لينك يوتيوب. انسخ لينك المقطع من زرار «مشاركة».","That isn't a YouTube link. Copy the clip's link from \"Share\".")); return; }
-    const mine = (S().videos || []).filter(x => x.v !== v); saveSettings({videos: mine.concat({v, t}).slice(-300)}); f.reset(); toast(L("اتضاف للفيد ✓","Added to the feed ✓")); },
+    const rv = vidReviewFrom(f); if (!rv){ toast(L("علّم على كل المربعات الأول: المقطع بيظهر بس بعد ما تشوفه كله.","Tick every box first: a clip appears only after you have watched all of it.")); return; }
+    const mine = (S().videos || []).filter(x => x.v !== v); saveSettings({videos: mine.concat({v, t, rv}).slice(-300)}); f.reset(); toast(L("اتضاف للفيد ✓","Added to the feed ✓")); },
+  "vid-approve": f => { const v = f.dataset.v, rv = vidReviewFrom(f); if (!rv){ toast(L("علّم على كل المربعات الأول.","Tick every box first.")); return; }
+    saveSettings({videos: (S().videos || []).map(x => x.v === v ? Object.assign({}, x, {rv}) : x)}); toast(L("اتراجع ✓","Reviewed ✓")); },
   "grat-add": f => { const t = f.t.value.trim().slice(0,300); if (!t) return; const k = todayKey(), day = getDay(k); day.grat = (day.grat||[]).concat(t).slice(-30); saveDay(k, day); f.reset(); toast(L("الحمد لله ✓","Alhamdulillah ✓")); },
   "task-today": f => { const title = f.title.value.trim(); if (!title) return; const t = {title:title.slice(0,200), status:"todo", prio:f.prio.value === "normal" ? "normal" : "high", due:todayKey(), created:Date.now()}, why = (f.why && f.why.value || "").trim(); if (why) t.why = why.slice(0,150); put("tasks/"+uid(), t); f.reset(); },
   "task-quick": f => { const title = f.title.value.trim(); if (!title) return; put("tasks/"+uid(), {title:title.slice(0,200), status:"todo", prio:"normal", created:Date.now()}); f.reset(); },

@@ -14,6 +14,7 @@ const list = JSON.parse(readFileSync(sp, "utf8")), pack = JSON.parse(readFileSyn
 const today = new Date().toISOString().slice(0, 10), moved = [], kept = [], errors = [];
 for (const it of list){
   if (it.publicationStatus !== "approved"){ kept.push(it); continue; }
+  if (it.type === "video"){ errors.push(`${it.id}: videos are published only through tools/content/apply-video-review.mjs (full human review)`); kept.push(it); continue; }
   if (ids.has(it.id)){ errors.push(`${it.id}: id already in ${pkg} (never reuse an id)`); kept.push(it); continue; }
   const out = Object.assign({}, it, { publicationStatus: "published", publishedAt: it.publishedAt || today, updatedAt: today });
   const e = []; checkItem(out, src, m => e.push(m)); if (e.length){ errors.push(...e); kept.push(it); continue; }

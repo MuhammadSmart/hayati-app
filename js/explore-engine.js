@@ -21,8 +21,28 @@
      under review, rejected or needs-review ones. Dataset items (Quran, hadith, adhkar from the bundled files) and the
      curated videos are generated on the device and count as published. */
   const SHOWABLE_VERIFY = ["editorial-unreviewed", "editorial-checked", "dataset", "curated"];
+  /* Video policy (v2, content/video-policy.json): a clip plays only after a person watched all of it and recorded that it has
+     no music, no woman in it or in its thumbnail, and that it is beneficial, accurately titled and not cut out of context.
+     Only the three approved sources, or the owner's own clips that the owner reviewed the same way. Unknown (null) is never
+     approved. Whole videos only: an embed with start/end can still be scrubbed outside the segment. Applies in every mode,
+     so a saved link to a removed or unreviewed clip does not play either. */
+  const VIDEO_POLICY = {version: 2,
+    speakers: ["amjad-samir", "yasser-alhazimi", "fahem-podcast"],
+    channels: ["UC_FFy2YxiElNMba-t-6VwTA", "UCoFflcHXUS78RlNMQJDbNGw", "UC5Tdzct1NlgjX1CsmnGuWGg", "UCuIayeub56xP83u7u-_d-SQ", "UCHsCmuI9Tc3a5YDA1Zll74Q"],
+    checks: ["musicFree", "noFemaleAppearance", "thumbnailChecked", "fullClipWatched", "beneficial", "titleAccurate", "contextIntact"],
+    minSeconds: 30, maxSeconds: 900};
+  function videoAllowed(it){
+    const v = it && it.video; if (!v || typeof v.youtube !== "string" || !/^[\w-]{11}$/.test(v.youtube)) return false;
+    if (v.reviewStatus !== "approved" || !v.reviewedAt || !v.reviewedBy) return false;
+    if (!VIDEO_POLICY.checks.every(k => v[k] === true)) return false;
+    if (v.start != null || v.end != null) return false;
+    if (v.speaker === "mine") return v.reviewedBy === "owner";
+    return VIDEO_POLICY.speakers.includes(v.speaker) && VIDEO_POLICY.channels.includes(v.channelId)
+      && typeof v.durationSeconds === "number" && v.durationSeconds >= VIDEO_POLICY.minSeconds && v.durationSeconds <= VIDEO_POLICY.maxSeconds;
+  }
   function isContentPublishable(it, ctx){
     if (!it || typeof it.id !== "string" || !it.id || typeof it.title !== "string" || !it.title || !it.type || !it.category) return false;
+    if (it.type === "video" && !videoAllowed(it)) return false;
     const v = it.verificationStatus || "editorial-unreviewed";
     if (!SHOWABLE_VERIFY.includes(v)) return false;
     const generated = v === "dataset" || v === "curated";
@@ -129,6 +149,6 @@
   /* spaced repetition (Leitner): right answers move a card up a box, wrong answers back to box 1. Returns {box, due (days from now)}. */
   const BOX_DAYS = [1, 3, 7, 16, 35];
   function review(prev, correct){ const box = correct ? Math.min(BOX_DAYS.length, ((prev && prev.box) || 0) + 1) : 1; return {box, days: BOX_DAYS[box - 1]}; }
-  const api = {rank, collection, explain, feedback, review, blocked, score, isContentPublishable, isVerified, setSeconds, BUDGET, SET_SIZE, INTENT, BOX_DAYS, ISLAMIC, hash01};
+  const api = {rank, collection, explain, feedback, review, blocked, score, isContentPublishable, videoAllowed, VIDEO_POLICY, isVerified, setSeconds, BUDGET, SET_SIZE, INTENT, BOX_DAYS, ISLAMIC, hash01};
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.HayatiExplore = api;
 })(typeof window !== "undefined" ? window : globalThis);

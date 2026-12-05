@@ -11,7 +11,7 @@ Calm Islamic life dashboard and, since 3.0, a meaningful place to spend free tim
 ## Commands
 - Serve: `python3 -m http.server 8790 --bind 127.0.0.1` then open http://127.0.0.1:8790/
 - Install test deps: `npm install` (playwright-core, axe-core). Chrome path: `CHROME_PATH=/usr/bin/google-chrome`.
-- Tests: every file in `tests/e2e/` except lib.js (run, phase2 to phase9, keyboard, fonts, explore, content, games, widgets, axe). phase6 and phase7 cover persistence, Now, dates; explore.js covers Explore, Learn, Library, videos and the free-time journeys; content.js covers eligibility, budgets, history, retry, manifest updates, rollback and offline; games.js and widgets.js cover Play & Discover and the explainers. All must pass before any change is called done.
+- Tests: every file in `tests/e2e/` except lib.js (run, phase2 to phase9, keyboard, fonts, explore, content, games, widgets, videos, axe). phase6 and phase7 cover persistence, Now, dates; explore.js covers Explore, Learn, Library, videos and the free-time journeys; content.js covers eligibility, budgets, history, retry, manifest updates, rollback and offline; games.js and widgets.js cover Play & Discover and the explainers; videos.js covers video policy v2 on every path and the review workflow. All must pass before any change is called done.
 - Content: `npm run content:validate` must print `content OK`; games: `node tools/games/verify.mjs` must print `games OK`.
 
 ## Rules that must not be broken
@@ -22,7 +22,7 @@ Calm Islamic life dashboard and, since 3.0, a meaningful place to spend free tim
 5. Religious text (Quran, hadith, adhkar) is never edited by hand. Unverified religious claims are flagged, not invented.
 6. Never publish or deploy without the owner's explicit OK. Test with synthetic data only, never the owner's real data.
 7. Bump `APP_VERSION` (js/app.js) and `SHELL_CACHE` (sw.js) together on every release.
-8. Editorial packages never contain Quran, hadith or sayings of the Prophet ﷺ or the Companions; Islamic items come only from the bundled datasets. Never rename a content id (saves, progress and reviews point at it). `editorial-checked` is set only by a human reader. Every way of showing an item goes through `HayatiExplore.isContentPublishable`. AI-written religious, medical, financial or educational content is never published without human review; video lengths are measured or `null`.
+8. Editorial packages never contain Quran, hadith or sayings of the Prophet ﷺ or the Companions; Islamic items come only from the bundled datasets. Never rename a content id (saves, progress and reviews point at it). `editorial-checked` is set only by a human reader. Every way of showing an item goes through `HayatiExplore.isContentPublishable`. AI-written religious, medical, financial or educational content is never published without human review. Videos follow video policy v2 (content/video-policy.json): only the three approved sources, and only after a person watched the whole clip and recorded every check (no music, no women, also in the thumbnail); unknown is never approval, and no tool or agent may set those checks.
 9. Free time is finite and the person's own: no infinite feeds, autoplay, notifications, streak loss or guilt copy; limits are opt-in.
 
 ## Skills (`.agents/skills/`)
@@ -39,5 +39,5 @@ Calm Islamic life dashboard and, since 3.0, a meaningful place to spend free tim
 - `hayati-content-integrity` (also "content-quality"): content schema, sources, verification and publication status, licensing, the content audit.
 - `hayati-content-engineering`: packages, manifest, build tools, content store, content cache, publishing without a release.
 - `hayati-game-experience`: Play & Discover games, puzzle correctness, calm game design, game progress.
-- `hayati-video-experience`: video sources and diversity, verified lengths, the #watch viewer.
+- `hayati-video-experience`: video policy v2 (approved sources, full human review), the review workflow, the #watch viewer and speaker filter.
 Usage log: docs/SKILLS_USAGE.md.

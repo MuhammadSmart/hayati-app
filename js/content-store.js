@@ -98,6 +98,7 @@ function needFeatured(){
     FEATURED.items = f.items.filter(it => HayatiExplore.isContentPublishable(it, {mode: "discover"}));
     FEATURED.byId = Object.fromEntries(FEATURED.items.map(it => [it.id, it]));
     FEATURED.paths = (f.paths || []).filter(p => p && typeof p.id === "string" && Array.isArray(p.items));
+    FEATURED.videos = Math.max(0, +f.videos || 0);   // approved clips in the library: only decides whether Today offers the viewer
     FEATURED.status = "ready";
   })().catch(() => { FEATURED.status = "error"; }).finally(() => scheduleRender());
 }
