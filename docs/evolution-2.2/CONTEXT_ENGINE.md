@@ -1,0 +1,2 @@
+# Context engine
+See .agents/skills/hayati-context-engine/SKILL.md and docs IMPLEMENTATION.md for rules and priorities. Inputs: clock (injected), prayer times and logged status, Quran read vs the goal of that day, open priorities, adhkar flags, rest day, reflection, set bedtime. Dismiss hides 18 h, Not now 2 h, Another skips for the session, Off persists. No network, no AI, nothing leaves the device. 8 unit tests plus 4 browser tests. Defaults not yet user settings: working hours 09-17, prayer lead 30 min.
