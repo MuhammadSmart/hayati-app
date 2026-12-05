@@ -1,6 +1,6 @@
 {
   "id": "world",
-  "version": "2026-12-05.2",
+  "version": "2026-12-05.3",
   "schemaVersion": 2,
   "title": {
     "ar": "تاريخ وجغرافيا",
@@ -378,7 +378,6 @@
       "category": "history",
       "tags": [
         "computing",
-        "programming",
         "inventions"
       ],
       "language": "ar",
@@ -500,7 +499,11 @@
         "front": "ما الكلمتان المستخدمتان في الرياضيات والحوسبة اليوم وتعودان إلى الخوارزمي؟",
         "back": "«Algebra» من كلمة «الجبر» في عنوان كتابه «الكتاب المختصر في حساب الجبر والمقابلة» (نحو عام 820م)، الذي عرض فيه طرقًا منهجية لحل المعادلات. و«Algorithm» من الصيغة اللاتينية لاسمه «Algoritmi»."
       },
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "lang-algorithm-from-khwarizmi",
+        "lang-algebra-from-jabr"
+      ]
     },
     {
       "id": "geo-why-seasons",
