@@ -142,3 +142,14 @@ Fixed after looking at the screens:
 - The Today card's link style.
 
 Limitations: KNOWN_LIMITATIONS.md.
+
+## Additions after the first 3.2 push (2026-12-05.10)
+Built on top of the live 3.2; nothing in it was replaced.
+- **The weekly review covers any week.** ‹ › move back and forward, the header shows the Saturday-to-Friday range, and "this week" returns. A priority is saved against the week on screen, so last week's intention is still readable when you look back. "Coming up" is shown only for the current week, because for a past week it would list things that are already done.
+- **Bidi isolation.** Task, goal, course, milestone, tracker and reflection lines in the review are wrapped in `<bdi>`, so an Arabic title inside an English sentence no longer reorders the text around it.
+- **Numbers keep their order.** `.num` is `direction:ltr; unicode-bidi:isolate`, so "8 / 30" no longer displays as "30 / 8" in Arabic, where Arabic-Indic digits next to a slash reorder.
+- **Wording.** "1 lesson" / "2 lessons" instead of "1 lesson(s)"; "(2 times)" instead of "(2×)"; the goal ± buttons use the same digits as the rest of the app.
+- **Tests.** `tests/e2e/phase10.js` runs the thirteen behaviours the 3.2 brief named against this implementation: roles CRUD, one record for two roles, the weekly review (including another week), role ranking that never widens eligibility, strict interests, changing interests on an existing queue, consumption across every path, knowledge duplicates and real extensions, honest exhaustion, the publication and video pipeline, backup/restore, and content validation plus the offline shell.
+
+### 2026-12-05.11: title and label in a row
+A list row's title and the small label after it (cadence, due date, progress) were separated by only the inline space, about 3px. Arabic descenders in the label ran into the title's letters, and a done row's strike-through crossed the label as well. The label now carries `.meta`: `display:inline-block`, `margin-inline-start:6px`, `text-decoration:none`. Measured on the commitments, task, course, path and tracker rows at 360 and 390 in Arabic and English: no ink intersection, gap 6 to 9.5px, and the label's computed `text-decoration-line` is `none` inside a done row. Because it is an atomic inline, the label moves to its own line when it doesn't fit rather than crowding the title.
