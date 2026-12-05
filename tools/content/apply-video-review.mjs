@@ -40,9 +40,11 @@ for (const d of errors.length ? [] : rev.decisions){
     clips.set(clipKey(it), d.id);
     /* reviewMethod keeps the provenance honest: "review-page" = checks ticked per clip on tools/review/videos.html;
        "owner-statement" = the owner approved the clips in one statement without the review page (topics stay as suggested from the title) */
-    const method = rev.method === "owner-statement" ? "owner-statement" : "review-page";
+    if (rev.method === "owner-statement"){ errors.push(`${d.id}: a batch statement is not an individual review (policy v3): approve each clip on the review page`); continue; }
+    if (d.endedSeen !== true){ errors.push(`${d.id}: approval needs the clip played to its end on the review page (endedSeen), so the outro was reviewed too`); continue; }
+    const method = "review-page";
     const v = Object.assign({}, it.video, Object.fromEntries(CHECKS.map(k => [k, true])), { topics, topic: topics[0], roleTags: roles, reviewStatus: "approved", reviewedAt: at, reviewedBy: who, reviewMethod: method, endedSeen: !!d.endedSeen });
-    if (method === "owner-statement") v.topicsSuggested = true;
+    delete v.priorApproval;
     delete v.suggested; if (note) v.reviewNote = note; else delete v.reviewNote;
     const out = Object.assign({}, it, { video: v, publicationStatus: "published", verificationStatus: "curated", publishedAt: today, updatedAt: today });
     const e = []; checkItem(out, "content/packages/videos.json", m => e.push(m)); if (e.length){ errors.push(...e); continue; }
