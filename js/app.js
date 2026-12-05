@@ -890,7 +890,7 @@ function bodyCard(){
 
 function reflectCard(){
   const k = state.day, r = (state.days[k]||{}).reflect||{}, isFri = dow(todayKey())===5, ws = weekStart(todayKey()), reviewed = !!state.reviews[ws];
-  const scale = (f, label) => `<div class="row small"><span class="muted" style="min-width:48px">${label}</span><div class="seg">${MOODS_EN.map((m,i)=>`<button data-act="reflect-n" data-f="${f}" data-v="${i+1}" aria-pressed="${r[f]===i+1}" title="${moodL(i)}" aria-label="${label}: ${moodL(i)}">${i+1}</button>`).join("")}</div><span class="muted">${r[f]?moodL(r[f]-1):""}</span></div>`;
+  const scale = (f, label) => `<div class="row small"><span class="muted" style="min-width:48px">${label}</span><div class="seg">${MOODS_EN.map((m,i)=>`<button data-act="reflect-n" data-f="${f}" data-v="${i+1}" aria-pressed="${r[f]===i+1}" title="${moodL(i)}" aria-label="${i+1} – ${label}: ${moodL(i)}">${i+1}</button>`).join("")}</div><span class="muted">${r[f]?moodL(r[f]-1):""}</span></div>`;
   const ta = (f, label, ph) => `<label class="c4 stack" style="gap:4px" for="rf-${f}"><span class="lbl">${label}</span><textarea id="rf-${f}" data-change="reflect" data-f="${f}" placeholder="${ph}">${esc(r[f]||"")}</textarea></label>`;
   return `<section class="card c8"><h2>${L("المحاسبة","Muhasabah")} <span class="right muted">${L("سطرين قبل النوم","a few lines before you sleep")}</span></h2>
     <div class="stack">
@@ -1289,7 +1289,7 @@ function weekDayRows(ws){
     const label = `<span class="d">${esc(fmtDay(k, {weekday:"short", day:"numeric", month:"short"}))}</span>`;
     if (k > t) return `<div class="wkday fut">${label}<span class="s">${L("لسه","Upcoming")}</span></div>`;
     const bits = daySummaryBits(k);
-    return `<button class="wkday" data-act="open-day" data-k="${k}" aria-label="${L("افتح يوم","Open")} ${esc(fmtDay(k, {weekday:"long", day:"numeric", month:"long"}))}">${label}<span class="s">${bits.length ? esc(bits.join(" · ")) : `<span class="muted">${L("مفيش تسجيلات","Nothing logged")}</span>`}</span><span class="go" aria-hidden="true">›</span></button>`;
+    return `<button class="wkday" data-act="open-day" data-k="${k}">${label}<span class="s">${bits.length ? esc(bits.join(" · ")) : `<span class="muted">${L("مفيش تسجيلات","Nothing logged")}</span>`}</span><span class="go" aria-hidden="true">›</span></button>`;
   }).join("")}</div>`;
 }
 function viewReflect(){
@@ -1329,7 +1329,7 @@ function viewReflect(){
       ${entries.length ? entries.map(k=>{ const r = state.days[k].reflect; return `<div class="entry"><div class="row small"><b>${esc(fmtDay(k,{weekday:"long",day:"numeric",month:"short"}))}</b>${r.mood?`<span class="chip accent">${L("المزاج","Mood")} ${r.mood}</span>`:""}${r.energy?`<span class="chip gold">${L("الطاقة","Energy")} ${r.energy}</span>`:""}</div>
         ${r.good?`<p><span class="lbl">${L("أحسنت","Went well")} · </span>${esc(r.good)}</p>`:""}${r.improve?`<p><span class="lbl">${L("سأحسّن","Do better")} · </span>${esc(r.improve)}</p>`:""}${r.grateful?`<p><span class="lbl">${L("الحمد لله","Alhamdulillah")} · </span>${esc(r.grateful)}</p>`:""}</div>`; }).join("") : `<div class="empty">${L("مفيش محاسبة مكتوبة في الأسبوع ده. اكتب كل ليلة سطر أو اتنين في كارت المحاسبة في صفحة اليوم.","No muhasabah written this week. Each night, write a line or two in the Muhasabah card on Today.")}</div>`}</section>
     <section class="card c5"><h2>${L("المراجعة","Review")}</h2><div class="stack">
-      <div class="row small"><span class="muted">${L("كيف كان أسبوعك؟","How was this week?")}</span><div class="seg">${MOODS_EN.map((x,i)=>`<button data-act="rv-rate" data-v="${i+1}" aria-pressed="${rv.rating===i+1}" title="${moodL(i)}" aria-label="${moodL(i)}">${i+1}</button>`).join("")}</div><span class="muted">${rv.rating?moodL(rv.rating-1):""}</span></div>
+      <div class="row small"><span class="muted">${L("كيف كان أسبوعك؟","How was this week?")}</span><div class="seg">${MOODS_EN.map((x,i)=>`<button data-act="rv-rate" data-v="${i+1}" aria-pressed="${rv.rating===i+1}" title="${moodL(i)}" aria-label="${i+1} – ${moodL(i)}">${i+1}</button>`).join("")}</div><span class="muted">${rv.rating?moodL(rv.rating-1):""}</span></div>
       ${ta("good", L("ما أحسنت فيه هذا الأسبوع","What went well this week"), L("صليت الفجر في وقته كل يوم","Prayed every Fajr on time"))}
       ${ta("bad", L("ما لم يمضِ جيدًا، ولماذا","What didn't go well, and why"), L("فوّت الجيم مرتين لأني سهرت","Skipped the gym twice because I slept late"))}
       ${(()=>{ const pw = addDays(ws,-7), pr = state.reviews[pw]||{}; if (!pr.focus) return "";

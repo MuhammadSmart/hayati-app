@@ -252,12 +252,12 @@ function viewFeed(){
   need("quran"); need("adhkar"); need("hadith"); if (navigator.onLine && !S().videosOff) needContent();
   if (!DATA.quran || !DATA.adhkar || (!DATA.hadith && !DATA.err.hadith)){ const bad = DATA.err.quran ? "quran" : DATA.err.adhkar ? "adhkar" : null; return bad ? loadingCard(bad) : `<div class="card"><div class="empty">${L("بنجهّز الكروت…","Getting the cards ready…")}</div></div>`; }
   const fr = (state.days[todayKey()] || {}).feed || 0;
-  if (!state.feedDeck && isNight() && exPrefs().nightLock) return `<div class="feed"><section class="fcard fc-end"><div class="pz-big">${L("الفيد نايم","The feed is asleep")}</div>
+  if (!state.feedDeck && isNight() && exPrefs().nightLock) return `<h1 class="sr">${L("الجولة الهادية","Calm round")}</h1><div class="feed"><section class="fcard fc-end"><div class="pz-big">${L("الفيد نايم","The feed is asleep")}</div>
     <p style="margin:0;max-width:380px">${L("الفيد مقفول من وقت النوم لحد الفجر. اقرأ أذكار النوم وحط الموبايل بعيد.","The feed is closed from bedtime until Fajr. Read the adhkar before sleep and put the phone away.")}</p>
     <div class="fc-acts"><button class="btn" data-act="open-adhkar" data-n="أذكار النوم">${L("أذكار النوم","Adhkar before sleep")}</button><a class="btn ghost" href="#today">${L("ارجع لليوم","Back to today")}</a></div></section></div>`;
   if (!state.feedDeck) state.feedDeck = buildDeck();
   const d = state.feedDeck;
-  return `<div class="feed" id="feed" data-deck="${d.id}">${d.cards.map((c, i) => feedCard(c, i, d.cards.length)).join("")}${feedEnd()}</div>`;
+  return `<h1 class="sr">${L("الجولة الهادية","Calm round")}</h1><div class="feed" id="feed" data-deck="${d.id}">${d.cards.map((c, i) => feedCard(c, i, d.cards.length)).join("")}${feedEnd()}</div>`;
 }
 function feedScrolled(f){
   const d = state.feedDeck; if (!d || d.logged || f.dataset.deck !== String(d.id)) return;
