@@ -20,7 +20,7 @@ const { serve, launch, test, eq, ok, summary } = require('./lib');
     await p.click('[data-act="setup-done"]'); await p.waitForTimeout(200); eq(await p.locator('#setup').count(), 0); eq(await p.evaluate(() => state.settings.setupDone), true); eq(p.errs, []); await p.ctx.close();
     const q = await mk(); await q.evaluate(() => { state.days = { '2026-12-01': { date: '2026-12-01', prayers: { fajr: 'ontime' } } }; render(); }); eq(await q.locator('#setup').count(), 0, 'not shown with data'); await q.ctx.close(); });
   await test('Timeline card: six times in order, exactly one next on a live day, no errors in both languages', async () => {
-    const p = await mk(); const r = await p.evaluate(() => ({ n: document.querySelectorAll('#timeline ol.tl-list li').length, nx: document.querySelectorAll('#timeline li.next').length })); eq(r.n, 6); ok(r.nx <= 1);
+    const p = await mk(); const r = await p.evaluate(() => ({ n: document.querySelectorAll('#timeline li.tl-it .tl-tm').length, nx: document.querySelectorAll('#timeline li.next').length })); eq(r.n, 6); ok(r.nx <= 1);
     await p.evaluate(() => { LANG = 'en'; applyLang(); render(); }); await p.waitForTimeout(200); ok((await p.textContent('#timeline')).includes('Your day')); eq(p.errs, []); await p.ctx.close(); });
   await test('Prayer minute adjustment: shifts only that prayer, clamps to 30, default unchanged, shown on the Deen page', async () => {
     const p = await mk(); const base = await p.evaluate(() => { const t = prayerTimes('2026-12-10'); return [+t.fajr, +t.dhuhr, +t.isha]; });
