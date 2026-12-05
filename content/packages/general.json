@@ -1,6 +1,6 @@
 {
   "id": "general",
-  "version": "2026-12-05.2",
+  "version": "2026-12-05.3",
   "schemaVersion": 2,
   "title": {
     "ar": "معلومات عامة",
@@ -35,7 +35,8 @@
       "offlineAvailable": true,
       "publicationStatus": "published",
       "knowledge": [
-        "lang-arabic-loanwords-en"
+        "lang-arabic-loanwords-en",
+        "lang-algebra-from-jabr"
       ]
     },
     {
@@ -67,7 +68,13 @@
         "gen-liber-abaci"
       ],
       "offlineAvailable": true,
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "lang-algorithm-from-khwarizmi"
+      ],
+      "distinctFrom": [
+        "hist-zero-numerals"
+      ]
     },
     {
       "id": "gen-ok-origin",
@@ -188,7 +195,10 @@
         "gen-post-it"
       ],
       "offlineAvailable": true,
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "distinctFrom": [
+        "sci-microwave-oven"
+      ]
     },
     {
       "id": "gen-barcode",
@@ -439,7 +449,10 @@
         "gen-leap-year"
       ],
       "offlineAvailable": true,
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "distinctFrom": [
+        "sci-card-light-speed"
+      ]
     },
     {
       "id": "gen-sixty-minutes",
