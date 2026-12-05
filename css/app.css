@@ -162,7 +162,7 @@ form.inline input[type=text]{flex:1 1 180px}
 /* gym */
 .ex{border:1px solid var(--line);border-radius:12px;padding:12px}
 .sets{display:grid;gap:6px;margin:8px 0}
-.set{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(0,1fr) 32px;gap:6px;align-items:center}
+.set{display:grid;grid-template-columns:4.6em minmax(0,1fr) minmax(0,1fr) 32px;gap:6px;align-items:center}
 .set input{width:100%}
 .water{display:flex;gap:5px;flex-wrap:wrap}
 .water button{width:24px;height:30px;border-radius:6px 6px 9px 9px;border:1.5px solid var(--mosque);background:transparent;padding:0}

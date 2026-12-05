@@ -46,6 +46,8 @@ const EXERCISES_EN = ["Bench press","Incline dumbbell press","Chest fly","Overhe
 const EXERCISES_AR = ["بنش برس","بنش مائل دمبل","فلاي صدر","ضغط أكتاف","رفرفة جانبي","ترايسبس حبل","عقلة","سحب أمامي","تجديف بار","تجديف كابل","فيس بول","بايسبس بار","هامر","سكوات","ديدليفت","ديدليفت روماني","ليج برس","ليج كيرل","ليج إكستنشن","سمانة","هيب ثرست","بلانك","مشاية","عجلة"];
 const WORKOUTS = {"Push":"دفع","Pull":"سحب","Legs":"رجل","Upper":"جزء علوي","Lower":"جزء سفلي","Full body":"جسم كامل","Cardio":"كارديو"};
 const wkLabel = n => n ? (WORKOUTS[n] ? L(WORKOUTS[n], n) : n) : L("تمرين","Workout");
+/* A quick-logged workout stores its type key ("Push") as the first exercise name; show it localised (display only) */
+const exLabel = n => WORKOUTS[n] ? wkLabel(n) : n;
 const WIN_TAGS = {Project:["مشروع","Project"], Client:["عميل","Client"], Skill:["مهارة","Skill"], Milestone:["إنجاز كبير","Milestone"], Other:["أخرى","Other"]};
 const CAT_AR = {"Groceries":"بقالة وخضار","Eating out":"أكل بره","Transport":"مواصلات","Bills and rent":"فواتير وإيجار","Home":"البيت","Family":"العيلة","Health":"صحة","Gym":"جيم","Clothes":"لبس","Education":"تعليم","Work tools":"أدوات شغل","Charity":"صدقة","Gifts":"هدايا","Fun":"ترفيه","Other":"أخرى",
   "Salary":"مرتب","Clients":"عملاء","Business":"مشروع","Gift":"هدية","Other income":"دخل آخر"};
@@ -680,7 +682,7 @@ function gymCard(){
   if (w && (w.ex||[]).length){
     const sets = w.ex.reduce((a,e)=>a+(e.s||[]).length,0), vol = w.ex.reduce((a,e)=>a+(e.s||[]).reduce((b,x)=>b+(x[0]||0)*(x[1]||0),0),0);
     body = `<div class="row"><span class="chip accent">${esc(wkLabel(w.name))}</span><span class="muted small">${L(`تمارين: ${w.ex.length} · مجموعات: ${sets} · الحجم: ${nf(vol)} كجم${w.min?` · ${w.min} دقيقة`:""}`, `${w.ex.length} exercises · ${sets} sets · ${nf(vol)} kg volume${w.min?` · ${w.min} min`:""}`)}</span></div>
-      <div class="small muted" style="margin-top:6px">${w.ex.map(e=>esc(e.n)).join(L("، ",", "))}</div>`;
+      <div class="small muted" style="margin-top:6px">${w.ex.map(e=>esc(exLabel(e.n))).join(L("، ",", "))}</div>`;
   } else if (d.rest) body = `<div class="row"><span class="chip">${L("يوم راحة","Rest day")}</span></div>`;
   else body = `<div class="empty">${L("لا يوجد تمرين مسجل في هذا اليوم.","No workout logged for this day.")}</div>`;
   return `<section class="card c4 md6"><h2>${L("الجيم","Gym")} <span class="right muted">${L(`${n} من ${s.gymGoal} هذا الأسبوع`, `${n} of ${s.gymGoal} this week`)}</span></h2>
@@ -1077,7 +1079,7 @@ function viewGym(){
       <div class="row">${presetBtns("sm")}</div>
       <div class="row small"><label for="wk-custom" class="muted">${L("الاسم","Name")}</label><input id="wk-custom" type="text" data-change="wk-custom" value="${esc(w.name?wkLabel(w.name):"")}" placeholder="${L("دفع","Push")}" style="width:140px">
         <label for="wk-min" class="muted">${L("الدقائق","Minutes")}</label><input id="wk-min" type="number" min="0" max="600" data-change="wk-min" value="${w.min??""}" placeholder="60" style="width:80px"></div>
-      ${(w.ex||[]).map((e,i)=>`<div class="ex"><div class="row"><b>${esc(e.n)}</b><span class="spacer"></span><button class="btn sm ${state.armed===`ex/${i}`?"danger":"ghost"}" data-act="ex-del" data-i="${i}">${state.armed===`ex/${i}`?L("حذف؟","Remove?"):L("حذف","Remove")}</button></div>
+      ${(w.ex||[]).map((e,i)=>`<div class="ex"><div class="row"><b>${esc(exLabel(e.n))}</b><span class="spacer"></span><button class="btn sm ${state.armed===`ex/${i}`?"danger":"ghost"}" data-act="ex-del" data-i="${i}">${state.armed===`ex/${i}`?L("حذف؟","Remove?"):L("حذف","Remove")}</button></div>
         <div class="sets"><div class="set small muted"><span>${L("المجموعة","Set")}</span><span>${kg}</span><span>${L("العدات","Reps")}</span><span></span></div>
         ${(e.s||[]).map((x,j)=>`<div class="set"><span class="muted num">${j+1}</span><input type="number" step="0.5" min="0" id="kg-${i}-${j}" data-change="set" data-i="${i}" data-j="${j}" data-f="0" value="${x[0]??""}" aria-label="${L("الوزن، مجموعة","Weight, set")} ${j+1}"><input type="number" min="0" id="rp-${i}-${j}" data-change="set" data-i="${i}" data-j="${j}" data-f="1" value="${x[1]??""}" aria-label="${L("العدات، مجموعة","Reps, set")} ${j+1}"><button class="btn sm ghost" data-act="set-del" data-i="${i}" data-j="${j}" aria-label="${L("حذف المجموعة","Delete set")}">×</button></div>`).join("")}</div>
         <button class="btn sm" data-act="set-add" data-i="${i}">${L("إضافة مجموعة","Add set")}</button></div>`).join("")}
@@ -1102,7 +1104,7 @@ function viewGym(){
         <div class="row small" style="margin-top:8px"><label for="gym-goal" class="muted">${L("هدف الأسبوع","Weekly goal")}</label><input id="gym-goal" type="number" min="1" max="14" style="width:70px" data-change="gym-goal" value="${s.gymGoal}"><span class="muted">${L("تمارين","workouts")}</span></div></section>
       <section class="card"><h2>${L("آخر التمارين","Recent")}</h2><div class="list">${recent.length?recent.map(dk=>{const x=state.days[dk].workout;return `<div class="item"><div class="t"><b>${esc(wkLabel(x.name))}</b> <span class="muted small">${L(`تمارين: ${x.ex.length}`, `${x.ex.length} exercises`)}</span></div><button class="btn sm ghost" data-act="goto-day" data-k="${dk}">${esc(fmtDay(dk,{weekday:"short",day:"numeric",month:"short"}))}</button></div>`;}).join(""):`<div class="empty">${L("التمارين المسجلة ستظهر هنا.","Your logged workouts will show here.")}</div>`}</div></section>
     </div>
-    <section class="card c7"><h2>${L("تطور القوة","Strength progress")} <span class="right"><select id="prog-ex" data-change="prog-ex" aria-label="${L("التمرين","Exercise")}">${ex.map(e=>`<option ${e===prog?"selected":""}>${esc(e)}</option>`).join("")}</select></span></h2>
+    <section class="card c7"><h2>${L("تطور القوة","Strength progress")} <span class="right"><select id="prog-ex" data-change="prog-ex" aria-label="${L("التمرين","Exercise")}">${ex.map(e=>`<option value="${esc(e)}" ${e===prog?"selected":""}>${esc(exLabel(e))}</option>`).join("")}</select></span></h2>
       ${lineChart(hist,{unit:" "+kg})}<p class="small muted" style="margin:8px 0 0">${L("أقصى وزن تقديري لتكرار واحد من أفضل مجموعة في كل حصة: الوزن × (1 + العدات ÷ 30).","Estimated one-rep max from your best set each session: weight × (1 + reps ÷ 30).")}</p></section>
     <section class="card c5"><h2>${L("الأرقام القياسية","Personal records")}</h2><div class="list">${prs.length?prs.map(p=>`<div class="item"><div class="t">${esc(p.e)}</div><span class="num small">${L(`أعلى وزن ${p.top} كجم · تقديري ${round1(p.best)} كجم`, `${p.top} kg top · ${round1(p.best)} kg e1RM`)}</span></div>`).join(""):`<div class="empty">${L("ستظهر الأرقام بعد تسجيل المجموعات.","Records appear once you log sets.")}</div>`}</div></section>
     <section class="card c12"><h2>${L("الوزن","Body weight")} <span class="right muted">${L("سجّله من صفحة اليوم","log it on Today")}</span></h2>${lineChart(bw,{unit:" "+kg,h:100})}</section>
