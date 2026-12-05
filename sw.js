@@ -1,10 +1,10 @@
 /* Hayati offline service worker.
-   Install only needs the small app shell (page, manifest, icons). The large data files (Quran, adhkar, hadith, tafsir)
-   are saved on a best-effort basis: if one fails to download, installation still succeeds and the file is fetched and
-   cached the next time it is requested. The page is network-first (newest version when online, saved copy offline).
+   Install only needs the small app shell (page, manifest, icons, scripts). The large data files (Quran, adhkar, hadith, tafsir)
+   are saved afterwards on a best-effort basis (see "warm" below): if one fails to download, nothing else is affected and the file
+   is fetched and cached the next time it is requested. The page is network-first (newest version when online, saved copy offline).
    Mushaf pages and fonts are cached the first time they load, then served from the device.
    User data is never stored in these caches, so deleting or replacing a cache never touches user records. */
-const SHELL_CACHE = "hayati-shell-v25";
+const SHELL_CACHE = "hayati-shell-v26";
 const MUSHAF_CACHE = "hayati-mushaf";
 const FONT_CACHE = "hayati-fonts";
 /* Explore content (3.1) has its own cache, kept across app updates: publishing content never needs a new SHELL_CACHE.
@@ -17,23 +17,39 @@ const contentUrl = p => new URL(p.file + (p.sha256 ? "?v=" + p.sha256 : ""), sel
 const CRITICAL = ["./", "index.html", "manifest.webmanifest", "css/fonts.css", "css/app.css", "css/today.css", "css/explore.css", "css/widgets.css", "css/games.css", "js/context-engine.js", "js/explore-engine.js", "js/app.js", "js/pause.js", "js/shell.js", "js/record.js", "js/today.js", "js/content-store.js", "js/explore.js", "js/roles.js", "js/games.js", "js/widgets.js", "js/boot.js", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
 const OPTIONAL = ["content/games/arabic-words.json", "quran.json", "adhkar.json", "hadith.json", "tafsir.json", "fonts/Amiri-400-arabic.woff2", "fonts/Amiri-400-latin-ext.woff2", "fonts/Amiri-400-latin.woff2", "fonts/Amiri-700-arabic.woff2", "fonts/Amiri-700-latin-ext.woff2", "fonts/Amiri-700-latin.woff2", "fonts/AmiriQuran-400-arabic.woff2", "fonts/AmiriQuran-400-latin.woff2", "fonts/IBMPlexSansArabic-400-arabic.woff2", "fonts/IBMPlexSansArabic-400-latin-ext.woff2", "fonts/IBMPlexSansArabic-400-latin.woff2", "fonts/IBMPlexSansArabic-500-arabic.woff2", "fonts/IBMPlexSansArabic-500-latin-ext.woff2", "fonts/IBMPlexSansArabic-500-latin.woff2", "fonts/IBMPlexSansArabic-600-arabic.woff2", "fonts/IBMPlexSansArabic-600-latin-ext.woff2", "fonts/IBMPlexSansArabic-600-latin.woff2", "fonts/IBMPlexSansArabic-700-arabic.woff2", "fonts/IBMPlexSansArabic-700-latin-ext.woff2", "fonts/IBMPlexSansArabic-700-latin.woff2"];
 
+/* Install is the critical path (3.2): only the app shell is awaited, so a slow or failing download of the big data files can never delay
+   or break activation. The optional files (Quran, hadith, adhkar, tafsir, fonts, games) and the Explore content are warmed afterwards,
+   in the background, on a message from the page (js/shell.js sends it on every start; files already saved are skipped, so it is cheap).
+   When a new version installs, optional files already saved by the previous shell cache are copied across first (no network), so the app
+   is as offline-capable right after an update as it was before it. */
 self.addEventListener("install", e => {
   // cache: "reload" skips the browser's HTTP cache, so an old copy is never saved as the new one
   e.waitUntil((async () => {
     const c = await caches.open(SHELL_CACHE);
     await c.addAll(CRITICAL.map(u => new Request(u, {cache: "reload"})));
-    // optional data: failures are tolerated and reported to open pages
-    const res = await Promise.allSettled(OPTIONAL.map(async u => { const r = await fetch(new Request(u, {cache: "reload"})); if (!r.ok) throw new Error(u + " " + r.status); await c.put(u, r); return u; }));
-    const failed = OPTIONAL.filter((u, i) => res[i].status === "rejected");
-    // Explore content, best effort, into its own cache: one failed file never blocks the rest or the install
-    try { const cc = await caches.open(CONTENT_CACHE), mr = await fetch(new Request("content/manifest.json", {cache: "reload"}));
-      if (mr.ok){ const m = await mr.clone().json(); await cc.put(new URL("content/manifest.json", self.registration.scope).href, mr);
-        const list = contentEntries(m), cr = await Promise.allSettled(list.map(async p => { const u = contentUrl(p); if (await cc.match(u)) return; const r = await fetch(new Request(u, {cache: "reload"})); if (!r.ok) throw new Error(u); await cc.put(u, r); }));
-        list.forEach((p, k) => { if (cr[k].status === "rejected") failed.push(p.file); }); } else failed.push("content/manifest.json"); } catch (x){ failed.push("content/manifest.json"); }
-    const all = await self.clients.matchAll({includeUncontrolled: true});
-    all.forEach(cl => cl.postMessage({type: "hayati-data-cache", failed}));
+    try { for (const name of (await caches.keys()).filter(k => k.startsWith("hayati-shell-") && k !== SHELL_CACHE)){
+      const old = await caches.open(name);
+      for (const u of OPTIONAL){ if (await c.match(u)) continue; const hit = await old.match(u); if (hit) await c.put(u, hit); } } } catch (x){}
     await self.skipWaiting();
   })());
+});
+let warming = null;
+async function warm(){
+  const c = await caches.open(SHELL_CACHE), failed = [];
+  const res = await Promise.allSettled(OPTIONAL.map(async u => { if (await c.match(u)) return u; const r = await fetch(new Request(u, {cache: "reload"})); if (!r.ok) throw new Error(u + " " + r.status); await c.put(u, r); return u; }));
+  OPTIONAL.forEach((u, i) => { if (res[i].status === "rejected") failed.push(u); });
+  // Explore content into its own cache: one failed file never blocks the rest
+  try { const cc = await caches.open(CONTENT_CACHE), mr = await fetch(new Request("content/manifest.json", {cache: "reload"}));
+    if (mr.ok){ const m = await mr.clone().json(); await cc.put(new URL("content/manifest.json", self.registration.scope).href, mr);
+      const list = contentEntries(m), cr = await Promise.allSettled(list.map(async p => { const u = contentUrl(p); if (await cc.match(u)) return; const r = await fetch(new Request(u, {cache: "reload"})); if (!r.ok) throw new Error(u); await cc.put(u, r); }));
+      list.forEach((p, k) => { if (cr[k].status === "rejected") failed.push(p.file); }); } else failed.push("content/manifest.json"); } catch (x){ failed.push("content/manifest.json"); }
+  const all = await self.clients.matchAll({includeUncontrolled: true});
+  all.forEach(cl => cl.postMessage({type: "hayati-data-cache", failed}));
+}
+self.addEventListener("message", e => {
+  if (!e.data || e.data.type !== "hayati-warm") return;
+  if (!warming) warming = warm().catch(() => {}).finally(() => { warming = null; });
+  e.waitUntil(warming);
 });
 self.addEventListener("activate", e => {
   // only old *shell* caches are removed; mushaf, font and content caches and all user data are kept
