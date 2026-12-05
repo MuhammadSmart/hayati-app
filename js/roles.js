@@ -62,9 +62,9 @@ const roleWeekDays = ws => Array.from({length: 7}, (_, i) => addDays(ws, i)).fil
 function roleWeek(r, ws){
   const we = addDays(ws, 6), inW = d => d && d >= ws && d <= we, days = roleWeekDays(ws), out = {done: [], notes: [], acts: []};
   roleLinks(r, "task").forEach(id => { const t = state.tasks[id]; if (t && t.status === "done" && inW(t.doneAt)) out.done.push({ar: `مهمة: ${t.title}`, en: `Task: ${t.title}`}); });
-  roleLinks(r, "goal").forEach(id => { const g = state.goals[id]; const n = g ? (g.checkins || []).filter(inW).length : 0; if (n) out.done.push({ar: `${g.title} (${toArDigits(n)} ${n === 1 ? "مرة" : "مرات"})`, en: `${g.title} (${n}×)`}); });
+  roleLinks(r, "goal").forEach(id => { const g = state.goals[id]; const n = g ? (g.checkins || []).filter(inW).length : 0; if (n) out.done.push({ar: `${g.title} (${toArDigits(n)} ${n === 1 ? "مرة" : "مرات"})`, en: `${g.title} (${n} ${n === 1 ? "time" : "times"})`}); });
   roleLinks(r, "ygoal").forEach(id => { const g = state.ygoals[id]; (g ? g.steps || [] : []).forEach(s => { if (s.done && inW(s.d)) out.done.push({ar: `خطوة: ${s.t}`, en: `Milestone: ${s.t}`}); }); });
-  roleLinks(r, "course").forEach(id => { const c = state.courses[id]; const n = c ? (c.log || []).filter(inW).length : 0; if (n) out.done.push({ar: `${c.title}: ${toArDigits(n)} ${n === 1 ? "درس" : "دروس"}`, en: `${c.title}: ${n} lesson(s)`}); });
+  roleLinks(r, "course").forEach(id => { const c = state.courses[id]; const n = c ? (c.log || []).filter(inW).length : 0; if (n) out.done.push({ar: `${c.title}: ${toArDigits(n)} ${n === 1 ? "درس" : "دروس"}`, en: `${c.title}: ${n} lesson${n === 1 ? "" : "s"}`}); });
   roleLinks(r, "act").forEach(id => { const a = ROLE_ACTS[id]; if (a) out.acts.push({id, n: a.week(days), a}); });
   out.notes = arrOf(r.notes).filter(n => n && inW(n.d) && typeof n.t === "string");
   return out;
@@ -89,7 +89,7 @@ function rolesTodayCard(){
   const pick = Array.isArray(S().rolesToday) ? act.filter(r => S().rolesToday.includes(r.id)) : act.slice(0, 3);
   if (!pick.length) return "";
   const row = r => { const n = roleNext(r);
-    return `<div class="item role-row">${n ? n.act : `<span class="role-dot" aria-hidden="true"></span>`}<div class="t"><b><bdi>${esc(roleName(r))}</bdi></b> <span class="small muted">${n ? `${esc(n.k)}: <bdi>${esc(n.t)}</bdi>` : L("مفيش خطوة جاية محددة", "No next step set")}</span></div>
+    return `<div class="item role-row">${n ? n.act : `<span class="role-dot" aria-hidden="true"></span>`}<div class="t"><b><bdi>${esc(roleName(r))}</bdi></b> <span class="small muted meta">${n ? `${esc(n.k)}: <bdi>${esc(n.t)}</bdi>` : L("مفيش خطوة جاية محددة", "No next step set")}</span></div>
       <button type="button" class="btn sm ghost" data-act="role-open" data-id="${esc(r.id)}">${n ? "›" : L("حدد خطوة ›", "Set one ›")}</button></div>`; };
   return `<section class="card c12 roles-today" id="roles-today"><h2>${L("أدواري", "My roles")} <span class="right"><a class="btn sm ghost" href="#roles">${L("كل الأدوار", "All roles")}</a></span></h2><div class="list">${pick.map(row).join("")}</div></section>`;
 }
@@ -134,24 +134,35 @@ function rolesSettings(act){
       <p class="small muted" style="margin:6px 0 0">${L("تقدر تخفي الكارت كله أو تحرّكه من «تخصيص اليوم».", "Hide or move the whole card in Today's customize panel.")}</p></div>
     <label class="row small" style="gap:8px"><input type="checkbox" data-change="role-weekly" ${s.rolesWeekly ? "checked" : ""}> ${L("مراجعة أسبوعية لأدواري (اللي اتعمل، الأهداف، تأملاتي، والجاي)", "A weekly review of my roles (what was done, goals, reflections, what's next)")}</label></div></details>`;
 }
-/* the optional weekly review: achievements, goal progress, reflections and priorities, per active role */
+/* the optional weekly review: achievements, goal progress, reflections and priorities, per active role.
+   Any week can be reviewed, not only this one: the arrows move back and forward, and a priority is saved
+   against the week you were looking at, so last week's intention is still there when you look back. */
+function roleReviewWeek(){ const cur = weekStart(todayKey()), ws = state.roleWeek; return (typeof ws === "string" && /^\d{4}-\d{2}-\d{2}$/.test(ws) && ws <= cur) ? ws : cur; }
 function rolesWeeklyReview(act){
   if (!S().rolesWeekly || !act.length) return "";
-  const ws = weekStart(todayKey()), rev = (state.reviews[ws] || {}).roles || {}, k = todayKey(), soon = addDays(k, 7);
+  const cur = weekStart(todayKey()), ws = roleReviewWeek(), we = addDays(ws, 6), isCur = ws === cur;
+  const rev = (state.reviews[ws] || {}).roles || {}, k = todayKey(), soon = addDays(k, 7), day = w => fmtDay(w, {day: "numeric", month: "short"});
   const block = r => { const w = roleWeek(r, ws);
-    const goals = roleLinks(r, "ygoal").map(id => [id, state.ygoals[id]]).filter(x => x[1]).map(([id, g]) => { const v = goalValue(Object.assign({id}, g)), tg = +g.target || 1; return `<li><bdi>${esc(g.title)}</bdi>: <span class="num">${nf(v)} / ${nf(tg)}</span></li>`; });
-    const next = [].concat(
-      roleLinks(r, "task").map(id => state.tasks[id]).filter(t => t && t.status !== "done" && t.due && t.due <= soon).map(t => `<li><bdi>${esc(t.title)}</bdi> <span class="small muted">${esc(t.due)}</span></li>`),
+    const goals = roleLinks(r, "ygoal").map(id => [id, state.ygoals[id]]).filter(x => x[1]).map(([id, g]) => { const v = goalValue(Object.assign({id}, g)), tg = +g.target || 1; return `<li><bdi>${esc(g.title)}</bdi>: <span class="num">${L(toArDigits(nf(v)), nf(v))} / ${L(toArDigits(nf(tg)), nf(tg))}</span></li>`; });
+    const next = isCur ? [].concat(
+      roleLinks(r, "task").map(id => state.tasks[id]).filter(t => t && t.status !== "done" && t.due && t.due <= soon).map(t => `<li><bdi>${esc(t.title)}</bdi> <span class="small muted meta">${esc(t.due)}</span></li>`),
       roleLinks(r, "ygoal").map(id => state.ygoals[id]).filter(Boolean).map(g => (g.steps || []).find(s => !s.done)).filter(Boolean).map(s => `<li>${L("خطوة", "Milestone")}: <bdi>${esc(s.t)}</bdi></li>`),
-      roleLinks(r, "goal").map(id => [id, state.goals[id]]).filter(([id, g]) => g && g.cadence !== "once" && !goalDoneNow(Object.assign({id}, g))).map(([, g]) => `<li><bdi>${esc(g.title)}</bdi> <span class="small muted">${esc(cadLabel(g))}</span></li>`));
+      roleLinks(r, "goal").map(id => [id, state.goals[id]]).filter(([id, g]) => g && g.cadence !== "once" && !goalDoneNow(Object.assign({id}, g))).map(([, g]) => `<li><bdi>${esc(g.title)}</bdi> <span class="small muted meta">${esc(cadLabel(g))}</span></li>`)) : [];
     return `<div class="role-week"><h3>${esc(roleName(r))}</h3>
-      <div class="small"><b>${L("اللي اتعمل", "Done")}:</b> ${w.done.length ? `<ul>${w.done.map(x => `<li>${esc(L(x.ar, x.en))}</li>`).join("")}</ul>` : `<span class="muted">${L("مفيش تسجيلات الأسبوع ده، وده عادي.", "Nothing recorded this week, and that's fine.")}</span>`}</div>
-      ${w.acts.length ? `<div class="small">${w.acts.map(x => `${esc(L(x.a.ar, x.a.en))}: <span class="num">${toArDigits(x.n)}</span>`).join(" · ")}</div>` : ""}
+      <div class="small"><b>${L("اللي اتعمل", "Done")}:</b> ${w.done.length ? `<ul>${w.done.map(x => `<li><bdi>${esc(L(x.ar, x.en))}</bdi></li>`).join("")}</ul>` : `<span class="muted">${L("مفيش تسجيلات الأسبوع ده، وده عادي.", "Nothing recorded this week, and that's fine.")}</span>`}</div>
+      ${w.acts.length ? `<div class="small">${w.acts.map(x => `<bdi>${esc(L(x.a.ar, x.a.en))}</bdi>: <span class="num">${toArDigits(x.n)}</span>`).join(" · ")}</div>` : ""}
       ${goals.length ? `<div class="small"><b>${L("الأهداف", "Goals")}:</b><ul>${goals.join("")}</ul></div>` : ""}
       ${w.notes.length ? `<div class="small"><b>${L("تأملاتك", "Your reflections")}:</b><ul>${w.notes.map(n => `<li><bdi>${esc(n.t)}</bdi></li>`).join("")}</ul></div>` : ""}
       ${next.length ? `<div class="small"><b>${L("الجاي", "Coming up")}:</b><ul>${next.slice(0, 5).join("")}</ul></div>` : ""}
-      <label class="stack small"><span class="lbl">${L("أولويتي في الدور ده الأسبوع الجاي (اختياري)", "My priority in this role next week (optional)")}</span><textarea data-change="role-week" data-id="${esc(r.id)}" maxlength="600" rows="2">${esc(rev[r.id] || "")}</textarea></label></div>`; };
-  return `<section class="card role-review" id="role-review"><h2>${L("مراجعة الأسبوع", "This week's review")} <span class="right small muted">${L(`من ${fmtDay(ws, {day: "numeric", month: "short"})}`, `From ${fmtDay(ws, {day: "numeric", month: "short"})}`)}</span></h2>${act.map(block).join("")}</section>`;
+      <label class="stack small"><span class="lbl">${L("أولويتي في الدور ده (اختياري)", "My priority in this role (optional)")}</span><textarea data-change="role-week" data-id="${esc(r.id)}" data-ws="${esc(ws)}" maxlength="600" rows="2" placeholder="${isCur ? L("حاجة واحدة صغيرة للأسبوع الجاي", "One small thing for next week") : L("أولويتك في الأسبوع ده", "Your priority for that week")}">${esc(rev[r.id] || "")}</textarea></label></div>`; };
+  return `<section class="card role-review" id="role-review"><h2>${L("مراجعة الأسبوع", "Weekly review")}
+      <span class="right small muted rv-range">${esc(day(ws))} – ${esc(day(we))}${isCur ? ` · ${L("الأسبوع ده", "this week")}` : ""}</span></h2>
+    <div class="row rv-nav" style="gap:6px;margin:0 0 8px">
+      <button type="button" class="iconbtn" data-act="role-rv-week" data-d="-7" aria-label="${L("الأسبوع السابق", "Previous week")}">${L("›", "‹")}</button>
+      ${isCur ? "" : `<button type="button" class="btn sm ghost" data-act="role-rv-now">${L("الأسبوع ده", "This week")}</button>`}
+      <button type="button" class="iconbtn" data-act="role-rv-week" data-d="7" aria-label="${L("الأسبوع الجاي", "Next week")}" ${isCur ? "disabled" : ""}>${L("‹", "›")}</button>
+      <span class="spacer"></span><span class="small muted">${L("من السبت للجمعة", "Saturday to Friday")}</span></div>
+    ${act.map(block).join("")}</section>`;
 }
 
 /* ---------- one role ---------- */
@@ -164,16 +175,16 @@ function roleDetail(r){
   const goalHtml = ([gid, g]) => { const v = goalValue(Object.assign({id: gid}, g)), tg = +g.target || 1, steps = g.steps || [], doneSteps = steps.filter(s => s.done).length;
     return `<div class="role-goal"><div class="row"><b style="flex:1;min-width:0"><bdi>${esc(g.title)}</bdi></b>${unlink("ygoal", gid, g.title)}</div>
       <div class="row small" style="gap:8px;flex-wrap:wrap;margin-top:4px"><span class="chip">${g.term === "short" ? L("قصير المدى", "Short-term") : L("طويل المدى", "Long-term")}</span>${g.due ? `<span class="muted">${L("لحد", "by")} ${esc(g.due)}</span>` : ""}</div>
-      <div class="row small" style="margin:6px 0"><span class="num"><b>${nf(v)}</b> <span class="muted">/ ${nf(tg)}</span></span>${g.metric === "manual" ? `<button class="btn sm" data-act="ygoal-val" data-id="${esc(gid)}" data-d="1">+1</button><button class="btn sm ghost" data-act="ygoal-val" data-id="${esc(gid)}" data-d="-1" aria-label="${L("ناقص واحد", "Minus one")}">−1</button>` : `<span class="chip">${esc(L(GOAL_METRICS[g.metric]?.[0] || "", GOAL_METRICS[g.metric]?.[1] || ""))}</span>`}${steps.length ? `<span class="muted">${L(`${toArDigits(doneSteps)} من ${toArDigits(steps.length)} خطوات`, `${doneSteps} of ${steps.length} milestones`)}</span>` : ""}</div>
+      <div class="row small" style="margin:6px 0"><span class="num"><b>${nf(v)}</b> <span class="muted">/ ${nf(tg)}</span></span>${g.metric === "manual" ? `<button class="btn sm" data-act="ygoal-val" data-id="${esc(gid)}" data-d="1" aria-label="${L("زود واحد", "Plus one")}">+${toArDigits(1)}</button><button class="btn sm ghost" data-act="ygoal-val" data-id="${esc(gid)}" data-d="-1" aria-label="${L("ناقص واحد", "Minus one")}">−${toArDigits(1)}</button>` : `<span class="chip">${esc(L(GOAL_METRICS[g.metric]?.[0] || "", GOAL_METRICS[g.metric]?.[1] || ""))}</span>`}${steps.length ? `<span class="muted">${L(`${toArDigits(doneSteps)} من ${toArDigits(steps.length)} خطوات`, `${doneSteps} of ${steps.length} milestones`)}</span>` : ""}</div>
       <div class="bar" role="img" aria-label="${L(`${nf(v)} من ${nf(tg)}`, `${nf(v)} of ${nf(tg)}`)}"><i style="width:${Math.min(100, pct(v, tg))}%"></i></div>
       <div class="list" style="margin-top:6px">${steps.map((s, i) => `<div class="item small ${s.done ? "done" : ""}"><button class="check ${s.done ? "on" : ""}" data-act="ygoal-step" data-id="${esc(gid)}" data-i="${i}" aria-label="${L("تم", "Done")}: ${esc(s.t)}"></button><div class="t"><bdi>${esc(s.t)}</bdi></div></div>`).join("")}</div>
       <form class="inline" data-form="ygoal-step-add" data-id="${esc(gid)}" style="margin-top:6px"><input type="text" name="t" required maxlength="150" placeholder="${L("خطوة (milestone)", "A milestone")}" aria-label="${L("خطوة جديدة", "New milestone")}: ${esc(g.title)}"><button class="btn sm">${L("ضيف خطوة", "Add milestone")}</button></form></div>`; };
   const commitHtml = ([gid, g]) => { const done = goalDoneNow(Object.assign({id: gid}, g)), n = (g.checkins || []).filter(d => d >= weekStart(k)).length;
-    return `<div class="item ${done ? "done" : ""}"><button class="check ${done ? "on" : ""}" data-act="goal-check" data-id="${esc(gid)}" aria-label="${L("تم", "Done")}: ${esc(g.title)}"></button><div class="t"><bdi>${esc(g.title)}</bdi> <span class="small muted">${esc(cadLabel(g))}${n && g.cadence === "daily" ? L(` · ${toArDigits(n)} الأسبوع ده`, ` · ${n} this week`) : ""}</span></div>${unlink("goal", gid, g.title)}</div>`; };
-  const taskHtml = ([tid, x]) => `<div class="item ${x.status === "done" ? "done" : ""}"><button class="check ${x.status === "done" ? "on" : ""}" data-act="task-toggle" data-id="${esc(tid)}" aria-label="${L("تم", "Done")}: ${esc(x.title)}"></button><div class="t"><bdi>${esc(x.title)}</bdi>${x.due ? ` <span class="small muted">${esc(x.due)}</span>` : ""}</div>${unlink("task", tid, x.title)}</div>`;
-  const courseHtml = ([cid, c]) => `<div class="item"><div class="t">${esc(c.title)} <span class="small muted">${+c.total ? L(`${toArDigits(+c.done || 0)} من ${toArDigits(+c.total)}`, `${+c.done || 0} of ${+c.total}`) : ""}</span></div><a class="btn sm ghost" href="#${c.cat === "work" ? "work" : "deen"}-courses">›</a>${unlink("course", cid, c.title)}</div>`;
-  const pathHtml = p => { const done = p.items.filter(x => (libOf(x) || {}).st === "done").length; return `<div class="item"><div class="t">${esc(p.title)} <span class="small muted">${L(`${toArDigits(done)} من ${toArDigits(p.items.length)} دروس`, `${done} of ${p.items.length} lessons`)}</span></div><button type="button" class="btn sm ghost" data-act="ex-path" data-p="${esc(p.id)}">›</button>${unlink("path", p.id, p.title)}</div>`; };
-  const days = roleWeekDays(weekStart(k)), actHtml = x => { const a = ROLE_ACTS[x]; return `<div class="item"><div class="t">${esc(L(a.ar, a.en))}: <b class="num">${toArDigits(a.week(days))}</b> <span class="small muted">${a.total ? "" : L("الأسبوع ده", "this week")}</span></div><a class="btn sm ghost" href="${a.href}">›</a>${unlink("act", x, L(a.ar, a.en))}</div>`; };
+    return `<div class="item ${done ? "done" : ""}"><button class="check ${done ? "on" : ""}" data-act="goal-check" data-id="${esc(gid)}" aria-label="${L("تم", "Done")}: ${esc(g.title)}"></button><div class="t"><bdi>${esc(g.title)}</bdi> <span class="small muted meta">${esc(cadLabel(g))}${n && g.cadence === "daily" ? L(` · ${toArDigits(n)} الأسبوع ده`, ` · ${n} this week`) : ""}</span></div>${unlink("goal", gid, g.title)}</div>`; };
+  const taskHtml = ([tid, x]) => `<div class="item ${x.status === "done" ? "done" : ""}"><button class="check ${x.status === "done" ? "on" : ""}" data-act="task-toggle" data-id="${esc(tid)}" aria-label="${L("تم", "Done")}: ${esc(x.title)}"></button><div class="t"><bdi>${esc(x.title)}</bdi>${x.due ? ` <span class="small muted meta">${esc(x.due)}</span>` : ""}</div>${unlink("task", tid, x.title)}</div>`;
+  const courseHtml = ([cid, c]) => `<div class="item"><div class="t">${esc(c.title)} <span class="small muted meta">${+c.total ? L(`${toArDigits(+c.done || 0)} من ${toArDigits(+c.total)}`, `${+c.done || 0} of ${+c.total}`) : ""}</span></div><a class="btn sm ghost" href="#${c.cat === "work" ? "work" : "deen"}-courses">›</a>${unlink("course", cid, c.title)}</div>`;
+  const pathHtml = p => { const done = p.items.filter(x => (libOf(x) || {}).st === "done").length; return `<div class="item"><div class="t">${esc(p.title)} <span class="small muted meta">${L(`${toArDigits(done)} من ${toArDigits(p.items.length)} دروس`, `${done} of ${p.items.length} lessons`)}</span></div><button type="button" class="btn sm ghost" data-act="ex-path" data-p="${esc(p.id)}">›</button>${unlink("path", p.id, p.title)}</div>`; };
+  const days = roleWeekDays(weekStart(k)), actHtml = x => { const a = ROLE_ACTS[x]; return `<div class="item"><div class="t">${esc(L(a.ar, a.en))}: <b class="num">${toArDigits(a.week(days))}</b> <span class="small muted meta">${a.total ? "" : L("الأسبوع ده", "this week")}</span></div><a class="btn sm ghost" href="${a.href}">›</a>${unlink("act", x, L(a.ar, a.en))}</div>`; };
   const sug = (t ? t.sug : []).filter(s => !goals.some(([, g]) => g.title === L(s.ar, s.en) || g.title === s.ar) && !commits.some(([, g]) => g.title === L(s.ar, s.en) || g.title === s.ar));
   const sugActs = (t && t.acts || []).filter(a => !acts.includes(a));
   /* link something that already exists: one record, several roles, no copy */
@@ -246,6 +257,10 @@ function roleAddGoal(rid, title, o){ const gid = uid(), due = /^\d{4}-\d{2}-\d{2
 function roleAddCommit(rid, title, cad){ const r = roleById(rid); if (!r) return; const gid = uid();
   put("goals/" + gid, {title: String(title).trim().slice(0, 200), who: "", circle: roleCircle(r), cadence: ["daily", "weekly", "monthly"].includes(cad) ? cad : "weekly", checkins: [], created: Date.now()}); roleLink(rid, "goal", gid); }
 Object.assign(ACT, {
+  "role-rv-week": el => { const cur = weekStart(todayKey()), ws = addDays(roleReviewWeek(), +el.dataset.d || 0); if (ws > cur) return;
+    state.roleWeek = ws === cur ? null : ws; render();
+    const live = document.getElementById("live"); if (live) live.textContent = L(`مراجعة الأسبوع من ${fmtDay(ws, {day: "numeric", month: "short"})}`, `Reviewing the week from ${fmtDay(ws, {day: "numeric", month: "short"})}`); },
+  "role-rv-now": () => { state.roleWeek = null; render(); },
   "role-tpl": el => { const s = new Set(state.roleTplPick || []), k = el.dataset.k; if (s.has(k)) s.delete(k); else s.add(k); state.roleTplPick = s; render(); },
   "role-setup": () => { const pick = [...(state.roleTplPick || [])]; if (!pick.length) return; ROLE_TPLS.filter(t => pick.includes(t.k)).forEach(t => roleNew(L(t.ar, t.en), t.k)); state.roleTplPick = null; state.roleSetupOpen = false; toast(L("أدوارك جاهزة. افتح أي دور وضيف رؤيتك وأهدافك.", "Your roles are ready. Open one to add your vision and goals.")); },
   "role-skip": () => { saveSettings({rolesSkip: true}); state.roleSetupOpen = false; state.roleTplPick = null; },
@@ -279,7 +294,7 @@ Object.assign(FORMS, {
 Object.assign(CHANGE, {
   "role-vision": el => rolePut(el.dataset.id, {vision: el.value.slice(0, 600)}),
   "role-weekly": el => saveSettings({rolesWeekly: el.checked}),
-  "role-week": el => { const ws = weekStart(todayKey()), r = clone(state.reviews[ws]) || {week: ws}, roles = Object.assign({}, r.roles || {}), v = el.value.trim().slice(0, 600);
+  "role-week": el => { const ws = /^\d{4}-\d{2}-\d{2}$/.test(el.dataset.ws || "") ? el.dataset.ws : roleReviewWeek(), r = clone(state.reviews[ws]) || {week: ws}, roles = Object.assign({}, r.roles || {}), v = el.value.trim().slice(0, 600);
     if (v) roles[el.dataset.id] = v; else delete roles[el.dataset.id]; r.roles = roles; put("reviews/" + ws, r); }
 });
 Object.assign(VIEWS, {roles: () => viewRoles()});
