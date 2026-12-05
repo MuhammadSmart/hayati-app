@@ -13,7 +13,7 @@ function approved(n, speaker = 'amjad-samir', extra = {}){
     source: `YouTube · ${c.name}`, author: speaker, license: 'test fixture', difficulty: 1, estimatedDuration: dur, offlineAvailable: false, relatedItems: [],
     createdAt: '2026-12-05', updatedAt: '2026-12-05', publishedAt: '2026-12-05', publicationStatus: 'published', verificationStatus: 'curated',
     video: Object.assign({ youtube: vid(n), channel: c.name, channelId: c.id, speaker, sourceChannel: c.handle, sourceUrl: `https://www.youtube.com/watch?v=${vid(n)}`,
-      durationSeconds: dur, topic: topics[0], topics, roleTags: ['self'], reviewStatus: 'approved', reviewedAt: '2026-12-05', reviewedBy: 'test fixture', checkedAt: '2026-12-05' },
+      durationSeconds: dur, topic: topics[0], topics, roleTags: ['self'], reviewStatus: 'approved', reviewedAt: '2026-12-05', reviewedBy: 'test fixture', reviewMethod: 'review-page', endedSeen: true, checkedAt: '2026-12-05' },
       Object.fromEntries(CHECKS.map(k => [k, true])), extra.video || {})
   };
 }
