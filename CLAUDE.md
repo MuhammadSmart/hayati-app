@@ -43,7 +43,7 @@ node tools/games/verify.mjs                           # chess puzzles legal + un
 - Never reuse or rename an item id. Never auto-publish AI-generated religious, medical, financial or educational content:
   it goes to `content/drafts/` and is published only after a human review (`editorial-checked` needs a review record).
 - Durations are measured or left `null`. Never invent a video length, a source or a test result.
-- Videos (policy v2, content/video-policy.json): only Sheikh Amjad Samir, Yasser Al-Hazimi and Fahem Podcast on their
+- Videos (policy v3: per-clip review-page approval with endedSeen; batch statements never publish; content/video-policy.json): only Sheikh Amjad Samir, Yasser Al-Hazimi and Fahem Podcast on their
   verified channels; a clip is published only after the owner watched all of it (no music, no women, also in the
   thumbnail) and recorded it on tools/review/videos.html. Never mark a video check true yourself. Whole videos only.
 
