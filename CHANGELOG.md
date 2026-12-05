@@ -31,3 +31,6 @@ Privacy/performance: fonts (IBM Plex Sans Arabic, Amiri, Amiri Quran) are bundle
 Accessibility: gold token darkened for contrast, focusable scrollable heat map, themed link buttons.
 Tests: tests/e2e (32 checks) and axe run.
 Known: heat map, best-day and streak still use the legacy dayScore total; LCP about 6 s lab; desktop sidebar, timeline, personalization, Pause revisions, design system doc, module split not done yet.
+
+## 2026-12-05.1 (unreleased, not pushed)
+Quick record persistence lifecycle for all forms, historical Quran goal in Today, balanced desktop columns, "Now" suggestions, folded timeline. See docs/evolution-2.2/.
