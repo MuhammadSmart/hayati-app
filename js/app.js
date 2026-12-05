@@ -1,7 +1,7 @@
 "use strict";
 /* the same file runs as the Claude page and as the offline app (the app sets window.HAYATI_APP first) */
 const APP_MODE = !!window.HAYATI_APP;
-const APP_VERSION = "2026-12-04.8";
+const APP_VERSION = "2026-12-05.1";
 window.__HAYATI_BUILD__ = APP_VERSION;
 try { sessionStorage.removeItem("hayati-recover"); } catch(e){}
 /* ---------- language: Arabic (right-to-left) or English; remembered on this device and in your saved settings ---------- */
@@ -190,7 +190,8 @@ async function flush(){
         ok = false; toast(e && e.code === "quota_exceeded" ? L("المساحة ممتلئة. احذف بعض البيانات القديمة.","Storage is full. Delete some old entries.") : L("لم يتم حفظ التغيير. تأكد من الاتصال بالإنترنت.","Couldn't save that change. Check your connection."));
       }
     }
-  } else if (!saveLocal()){ ok = false; toast(L("ما اتحفظش التغيير على الجهاز ده. ممكن المساحة تكون مليانة.","The change wasn't saved on this device. Storage may be full.")); }
+  } else if (!saveLocal(items)){ ok = false; restoreFromStorage(); toast(L("ما اتحفظش التغيير على الجهاز ده واتلغى. ممكن المساحة تكون مليانة.","The change wasn't saved on this device and was undone. Storage may be full.")); render(); }
+  else if (state.mergedExternal){ state.mergedExternal = false; toast(L("اتحدّثت بياناتك من نافذة تانية مفتوحة.","Your data was updated from another open window.")); render(); }
   flushing = false;
   return ok;
 }
@@ -211,14 +212,25 @@ function migrateData(raw){
   while (v < SCHEMA_VERSION){ raw = MIGRATIONS[v](raw); v++; }
   raw.schemaVersion = SCHEMA_VERSION; return raw;
 }
-function saveLocal(){
+let lastText = null; /* the exact text this tab last read or wrote; if storage differs, another tab wrote in between */
+const adoptText = text => { const raw = JSON.parse(text); if (!isObj(raw) || !Number.isInteger(raw.schemaVersion) || raw.schemaVersion > SCHEMA_VERSION) return false;
+  const m = migrateData(clone(raw)); if (!m) return false; COLS.forEach(c => { state[c] = isObj(m[c]) ? m[c] : {}; }); state.settings = isObj(m.settings) ? m.settings : {}; return true; };
+/* A failed save puts memory back to what storage still holds, so the screen never shows a change that is not stored. */
+function restoreFromStorage(){ try { const t = localStorage.getItem(LS_KEY); if (t !== null) adoptText(t); } catch(e){} }
+/* Per-document merge, never a silent whole-store overwrite: if another tab saved first, start from its data and re-apply only the documents this tab changed (those documents are last-write-wins). */
+function saveLocal(items){
   if (state.noSave) return false;
-  try { const o = {schemaVersion:SCHEMA_VERSION, settings:state.settings}; COLS.forEach(c => { o[c] = state[c]; });
-    const s = JSON.stringify(o); localStorage.setItem(LS_KEY, s); return localStorage.getItem(LS_KEY) === s; } catch(e){ return false; }
+  try { if (items && items.length){ const cur = localStorage.getItem(LS_KEY);
+      if (cur !== null && lastText !== null && cur !== lastText && adoptText(cur)){ items.forEach(([pa,d]) => applyLocal(pa, d)); state.mergedExternal = true; } }
+    const o = {schemaVersion:SCHEMA_VERSION, settings:state.settings}; COLS.forEach(c => { o[c] = state[c]; });
+    const s = JSON.stringify(o); localStorage.setItem(LS_KEY, s); const okw = localStorage.getItem(LS_KEY) === s; if (okw) lastText = s; return okw; } catch(e){ return false; }
 }
+/* another tab saved while this one is idle: take its data and redraw */
+window.addEventListener("storage", e => { if (e.key !== LS_KEY || e.newValue === null || pending.size || flushing || state.noSave) return; try { if (adoptText(e.newValue)){ lastText = e.newValue; render(); } } catch(err){} });
 function startLocal(){
   state.mode = "local";
   let text = null; try { text = localStorage.getItem(LS_KEY); } catch(e){}
+  lastText = text;
   if (text){
     let raw = null;
     try { raw = JSON.parse(text); if (!isObj(raw)) throw 0; } catch(e){
