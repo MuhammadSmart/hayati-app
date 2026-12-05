@@ -1,0 +1,7 @@
+# Data reliability
+Lifecycle for quick records: validate -> snapshot affected paths -> mutate -> saveNow (localStorage write plus read-back compare) -> on failure restore snapshot and keep the form -> on success close and toast. `recBusy` blocks double submit.
+Storage here is localStorage (`hayati-v1`) with a read-back check, so "resolved request is not a committed transaction" applies to the IndexedDB photo path, which was NOT re-audited in 2.2.
+Every other mutator (task toggles, steppers, settings, dashboard customization) uses `put`/`flush`. They still show the change at once, but a failed save now restores memory from what storage still holds (`restoreFromStorage`), redraws, and says the change was undone. Tested in phase9.
+Undo: after a quick record a 7-second Undo button restores the snapshot through the same verified save. It refuses if the stored documents changed since.
+Cross-tab: an idle tab adopts another tab's save through the `storage` event. A tab with stale data merges at save time: it starts from the other tab's stored data and re-applies only the documents it changed (per-document last-write-wins, never a whole-store overwrite) and tells the user. Two tabs editing the same document at the same moment: the later save wins for that document. Tested in phase9.
+Backups: unchanged. New settings keys `nowEnabled`, `nowDismissed` travel with the backup and restore (phase7). No schema bump needed (additive keys).
