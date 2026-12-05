@@ -9,7 +9,9 @@ const EX_CATS = [["islam","إسلاميات","Islam"],["programming","برمجة
   ["health","صحة","Health"],["history","تاريخ","History"],["geography","جغرافيا","Geography"],["general","معلومات عامة","General knowledge"],["personal","تطوير الذات","Personal growth"],
   ["family","الأسرة والعلاقات","Family & relationships"],["career","الشغل والتطور المهني","Work & career"],
   ["finance","فلوس","Money"],["logic","ألغاز ومنطق","Puzzles & logic"],["language","إنجليزي","English"],["video","مقاطع","Clips"]];
-const EX_DEFAULT = ["islam", "science", "arabic", "general", "logic"];
+/* the interest picker starts empty: nothing is chosen for the person. He picks his own topics on
+   the first visit, and from then on the same screen is the place he edits them. */
+const EX_DEFAULT = [];
 const EX_TIMES = [[1,"دقيقة","1 min"],[5,"5 دقايق","5 min"],[10,"10","10 min"],[15,"15","15 min"],[30,"30","30 min"],[0,"براحتي","Any"]];
 const EX_INTENTS = [["surprise","فاجئني","Surprise me"],["learn","أتعلم","Learn"],["relax","أرتاح","Relax"],["interesting","حاجة مثيرة","Interesting"],["read","أقرأ","Read"],["watch","أتفرج","Watch"],["challenge","تحدّي","Challenge"]];
 const EX_TYPE = {fact:["معلومة","Fact"], article:["مقال","Article"], quiz:["سؤال","Question"], truefalse:["صح ولا غلط؟","True or false?"], flashcard:["بطاقة","Flashcard"], puzzle:["لغز","Puzzle"],
