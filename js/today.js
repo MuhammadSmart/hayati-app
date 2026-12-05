@@ -137,7 +137,7 @@ const SLEEP_TIMES = ["21:00", "21:30", "22:00", "22:30", "23:00", "23:30", "00:0
 const SETUP_LAYOUTS = [["focused", "مركّزة", "Focused", "الأهم بس", "Only the essentials"],
   ["balanced", "متوازنة", "Balanced", "+ الجيم والشغل والفلوس والمحاسبة", "+ gym, work, money and muhasabah"],
   ["full", "كاملة", "Everything", "كل الكروت", "Every card"]];
-const hh = h => `${String(h % 24).padStart(2, "0")}:00`;
+const hh = h => fmtHM(h);
 /* work hours, shared by the setup card and the Work page. Off means "I don't work": Now never suggests focus time. */
 function workHoursRow(id){
   const w = workHours(), [a, b] = w || [9, 17], dis = w ? "" : " disabled";
@@ -168,7 +168,7 @@ function setupCard(){
       ${q(L("المدينة (لمواقيت الصلاة)", "City (for prayer times)"), `<select id="p-city" data-change="p-city">${PRAYER_CITIES.map(x => `<option value="${esc(x[0])}" ${x[0] === c.city[0] ? "selected" : ""}>${esc(L(x[1], x[2]))}</option>`).join("")}</select>`,
         `${L("الفجر بكرة", "Fajr tomorrow")}: <b>${esc(fmtTime(fajr))}</b>`, "p-city")}
       ${q(L("ورد القرآن (صفحات في اليوم)", "Quran goal (pages a day)"), `<select id="su-goal" data-change="su-goal">${[1, 2, 4, 5, 10, 20].map(n => `<option value="${n}" ${n === s.quranGoal ? "selected" : ""}>${n}</option>`).join("")}</select>`, "", "su-goal")}
-      ${q(L("ميعاد النوم", "Bedtime"), `<select id="su-sleep" data-change="sleep-at">${SLEEP_TIMES.map(v => `<option value="${v}" ${v === sl ? "selected" : ""}>${v}</option>`).join("")}</select>`,
+      ${q(L("ميعاد النوم", "Bedtime"), `<select id="su-sleep" data-change="sleep-at">${SLEEP_TIMES.map(v => `<option value="${v}" ${v === sl ? "selected" : ""}>${fmtHM(v)}</option>`).join("")}</select>`,
         L("وقتها يظهر كارت النوم ويتقفل الفيد لحد الفجر.", "Then the sleep card shows and the feed locks until Fajr."), "su-sleep")}
       ${q(L("مواعيد الشغل", "Work hours"), workHoursRow("su-work"), L("في المواعيد دي «الآن» يفكّرك بأولوياتك.", "During these hours, Now points you to your priorities."))}
       ${q(L("بتروح الجيم؟", "Do you go to the gym?"), `<div class="seg" role="group" aria-label="${L("مرات الجيم في الأسبوع", "Gym sessions a week")}">${[0, 2, 3, 4, 5].map(n => `<button type="button" data-act="su-gym" data-v="${n}" aria-pressed="${n === gym}">${n ? n : L("لا", "No")}</button>`).join("")}</div>`,

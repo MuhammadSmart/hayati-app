@@ -1,7 +1,7 @@
 "use strict";
 /* the same file runs as the Claude page and as the offline app (the app sets window.HAYATI_APP first) */
 const APP_MODE = !!window.HAYATI_APP;
-const APP_VERSION = "2026-12-05.4";
+const APP_VERSION = "2026-12-05.5";
 window.__HAYATI_BUILD__ = APP_VERSION;
 try { sessionStorage.removeItem("hayati-recover"); } catch(e){}
 /* ---------- language: Arabic (right-to-left) or English; remembered on this device and in your saved settings ---------- */
@@ -76,7 +76,11 @@ const weekStart = k => addDays(k, -((dow(k)+1)%7)); // weeks start on Saturday
 const monthKey = k => k.slice(0,7);
 const diffDays = (a,b) => Math.round((keyDate(b)-keyDate(a))/86400000);
 const fmtDay = (k,o) => keyDate(k).toLocaleDateString(loc(),Object.assign({timeZone:TZ},o));
-const fmtTime = d => LANG==="en" ? d.toLocaleTimeString("en-GB",{timeZone:TZ,hour:"2-digit",minute:"2-digit"}) : d.toLocaleTimeString("ar-EG-u-nu-latn",{timeZone:TZ,hour:"numeric",minute:"2-digit"});
+/* times are always shown on a 12-hour clock: 5:04 ص / 5:04 AM */
+const fmtTime = d => LANG==="en" ? d.toLocaleTimeString("en-US",{timeZone:TZ,hour:"numeric",minute:"2-digit",hour12:true}) : d.toLocaleTimeString("ar-EG-u-nu-latn",{timeZone:TZ,hour:"numeric",minute:"2-digit",hour12:true});
+/* a stored "HH:MM" (or a whole hour, 0-24) on the same 12-hour clock, for settings lists */
+const fmtHM = v => { const [h, m] = typeof v === "number" ? [v % 24, 0] : String(v).split(":").map(Number), h12 = h % 12 || 12, mm = String(m || 0).padStart(2, "0");
+  return LANG === "en" ? `${h12}:${mm} ${h < 12 ? "AM" : "PM"}` : `${h12}:${mm} ${h < 12 ? "ص" : "م"}`; };
 const hijOff = () => +((state.settings||{}).hijriOffset||0);
 let hijFmt = null; const hijCache = {};
 function hijri(k){

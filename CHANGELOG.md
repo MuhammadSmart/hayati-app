@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-05.5
+Times on a 12-hour clock everywhere: English prayer times now read 2:36 PM instead of 14:36 (Arabic already showed 2:36 م), and the bedtime and work-hours lists in the setup card, the Work page and the night card show 11:00 م / 11:00 PM instead of 23:00. Stored values are unchanged ("23:00", whole hours). Cache v19.
+
 ## 2026-12-05.4
 First-run setup rebuilt. It says it shows only once and why, and first asks whether this is a fresh start or a restore from a backup (restoring works straight from the card). A fresh start asks six things: city (with tomorrow's Fajr time shown), daily Quran goal, bedtime, work hours or "I don't work", gym (no, or 2 to 5 times a week; "no" removes the gym card from Today), and how Today should look (focused, balanced, everything). Let's start or Skip closes it for good with a note that everything can be changed on its own page.
 Work hours are now a real setting (they were fixed at 9 to 17 in the code): set them on the Work page or in the setup card; Now only suggests focus time inside them, and never when you don't work. Cache v18.
