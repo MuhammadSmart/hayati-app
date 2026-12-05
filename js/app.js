@@ -10,7 +10,7 @@ try { const l = localStorage.getItem("hayati-lang"); if (l === "en" || l === "ar
 const L = (ar, en) => LANG === "en" ? en : ar;
 const loc = () => LANG === "en" ? "en-GB" : "ar-EG-u-nu-latn";
 /* two groups on wide screens: daily life, then discovery (a separator and a group label in the sidebar) */
-const NAV = [["today","اليوم","Today"],["roles","أدواري","My roles"],["prayers","الدين","Deen"],["quran","القرآن","Quran"],["gym","الجيم","Gym"],["work","الشغل","Work"],["people","الناس","People"],["money","الفلوس","Money"],["reflect","المراجعة","Reflect"]];
+const NAV = [["today","اليوم","Today"],["roles","أدواري","My roles"],["prayers","العبادات","Worship"],["quran","القرآن","Quran"],["gym","الجيم","Gym"],["work","الشغل","Work"],["people","الناس","People"],["money","الفلوس","Money"],["reflect","المراجعة","Reflect"]];
 const NAV_DISCOVER = [["explore","استكشف","Explore"],["learn","تعلّم","Learn"],["library","مكتبتي","Library"],["pause","وقفة","Pause"]];
 function applyLang(){
   const r = document.documentElement; r.lang = LANG; r.dir = LANG === "ar" ? "rtl" : "ltr";
@@ -941,10 +941,10 @@ function viewPrayers(){
     for (const x of PRAYERS){ const st = p[x.k]; if (!st) continue; if (st==="missed") missedAll++;
       if (diffDays(dk,k) < 30 && dk <= k){ logged++; per[x.k].logged++; if (st==="mosque"||st==="ontime"){ good++; per[x.k].good++; } if (st==="mosque") mosque++; } } }
   const owed = Math.max(0, missedAll - (s.qadaMadeUp||0));
-  const grid = `<div class="heat" tabindex="0" role="region" aria-label="${L("آخر 30 يومًا","Last 30 days")}"><table><thead><tr><th></th>${days.map((d,i)=>`<th class="num" style="text-align:center">${i%5===4||i===29?parseKey(d).d:""}</th>`).join("")}</tr></thead><tbody>
+  const grid = `<div class="heat" tabindex="0" role="region" aria-label="${L("آخر 30 يومًا","Last 30 days")}"><table><thead><tr><th><span class="sr">${L("الصلاة","Prayer")}</span></th>${days.map((d,i)=>`<th class="num"><span class="${i%5===4||i===29?"":"sr"}">${parseKey(d).d}</span></th>`).join("")}</tr></thead><tbody>
     ${PRAYERS.map(x=>`<tr><th>${pName(x)}</th>${days.map(d=>{const st=((state.days[d]||{}).prayers||{})[x.k]; return `<td class="c ${st||""}" title="${esc(fmtDay(d,{day:"numeric",month:"short"}))} · ${pName(x)}: ${st?psL(st):L("لم تُسجَّل","not logged")}"></td>`;}).join("")}</tr>`).join("")}</tbody></table></div>`;
   const t = prayerTimes(k), tm = prayerTimes(addDays(k,1));
-  return `<div class="daybar"><div><h1>${L("الدين","Deen")}</h1><div class="sub">${L("الصلاة والسنن والصيام والجمعة · سجّلها من صفحة اليوم","Salah, sunnah, fasting and Jumu'ah · log them on Today")}</div></div></div>${deenNav()}
+  return `<div class="daybar"><div><h1>${L("العبادات","Worship")}</h1><div class="sub">${L("الصلاة والسنن والصيام والجمعة · سجّلها من صفحة اليوم","Salah, sunnah, fasting and Jumu'ah · log them on Today")}</div></div></div>${deenNav()}
   <div class="grid">
     <section class="card c12"><div class="metrics">
       <div class="metric"><span class="l">${L("أيام سجّلت فيها الخمس","Days with all five recorded")}</span><span class="big num">${lastNDays(30).filter(allFive).length}</span><span class="small muted">${L("من آخر 30 يومًا","of the last 30 days")}</span></div>

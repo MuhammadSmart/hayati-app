@@ -131,8 +131,12 @@ form.inline input[type=text]{flex:1 1 180px}
 @media (max-width:420px){.ptile .ar{font-size:18px}.ptile{padding:8px 2px}.ptile .tm{font-size:13px}.ptile .st{font-size:11px}}
 /* heat grid */
 .heat{overflow-x:auto}
-.heat table{border-collapse:separate;border-spacing:3px;font-size:12px}
-.heat td.c{width:18px;height:18px;border-radius:4px;background:var(--surface-2)}
+/* Fixed layout: 30 equal day columns at every width (auto layout made the labelled days 3x wider on phones).
+   Day numbers may spill out of their narrow header cell; max-width keeps the desktop cells near 18 px. */
+.heat table{border-collapse:separate;border-spacing:3px;font-size:12px;table-layout:fixed;width:100%;max-width:720px}
+.heat thead th:first-child{width:4.6em}
+.heat th.num{text-align:center;padding:0;overflow:visible}
+.heat td.c{height:18px;border-radius:4px;background:var(--surface-2)}
 .heat td.c.mosque{background:var(--mosque)} .heat td.c.ontime{background:var(--good)}
 .heat td.c.late{background:var(--warn)} .heat td.c.missed{background:var(--bad)}
 .heat th{font-weight:500;color:var(--ink-3);text-align:start;padding-inline-end:6px;white-space:nowrap}
