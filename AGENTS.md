@@ -11,7 +11,7 @@ Calm Islamic life dashboard and, since 3.0, a meaningful place to spend free tim
 ## Commands
 - Serve: `python3 -m http.server 8790 --bind 127.0.0.1` then open http://127.0.0.1:8790/
 - Install test deps: `npm install` (playwright-core, axe-core). Chrome path: `CHROME_PATH=/usr/bin/google-chrome`.
-- Tests: every file in `tests/e2e/` except lib.js (run, phase2 to phase9, keyboard, fonts, explore, content, games, widgets, videos, roles, discovery, axe). phase6 and phase7 cover persistence, Now, dates; explore.js covers Explore, Learn, Library, videos and the free-time journeys; content.js covers eligibility, budgets, history, retry, manifest updates, rollback and offline; games.js and widgets.js cover Play & Discover and the explainers; videos.js covers video policy v2 on every path and the review workflow; roles.js covers life roles (setup, links without copies, neutral progress, weekly review, Today card, storage); discovery.js covers strict interests, the pipeline order, role ranking, semantic anti-repetition and the publishing duplicate check. All must pass before any change is called done.
+- Tests: every file in `tests/e2e/` except lib.js (run, phase2 to phase11, keyboard, fonts, explore, content, games, widgets, videos, roles, discovery, axe). phase6 and phase7 cover persistence, Now, dates; explore.js covers Explore, Learn, Library, videos and the free-time journeys; content.js covers eligibility, budgets, history, retry, manifest updates, rollback and offline; games.js and widgets.js cover Play & Discover and the explainers; videos.js covers video policy v2 on every path and the review workflow; roles.js covers life roles (setup, links without copies, neutral progress, weekly review, Today card, storage); discovery.js covers strict interests, the pipeline order, role ranking, semantic anti-repetition and the publishing duplicate check. All must pass before any change is called done.
 - Content: `npm run content:validate` must print `content OK`; games: `node tools/games/verify.mjs` must print `games OK`.
 
 ## Rules that must not be broken
@@ -39,5 +39,5 @@ Calm Islamic life dashboard and, since 3.0, a meaningful place to spend free tim
 - `hayati-content-integrity` (also "content-quality"): content schema, sources, verification and publication status, licensing, the content audit.
 - `hayati-content-engineering`: packages, manifest, build tools, content store, content cache, publishing without a release.
 - `hayati-game-experience`: Play & Discover games, puzzle correctness, calm game design, game progress.
-- `hayati-video-experience`: video policy v2 (approved sources, full human review), the review workflow, the #watch viewer and speaker filter.
+- `hayati-video-experience`: video policy v3 (approved sources, per-clip review on the review page with the clip seen to the end; a batch owner statement never publishes), the review workflow, the #watch viewer and speaker filter.
 Usage log: docs/SKILLS_USAGE.md.
