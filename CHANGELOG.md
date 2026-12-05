@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-05.13 (UX consolidation, phase 0: local branch claude/ux-consolidation, not deployed)
+Fixes from the independent UI/UX audit (H-xx numbers); the plan and decisions are in the audit response. No stored data shape changed.
+- **Changes are saved when the page is hidden or closed (H-29).** A change made shortly before you switched apps or closed the tab could be lost if the browser discarded the page during the 500 ms save delay. Pending changes are now written as soon as the page is hidden, and changes made while it is hidden are written at once.
+- **Prayer-status options are readable in the light theme (H-01).** The options under the hero ("في المسجد", "في وقتها", ...) had 1.2:1 contrast and 29 px targets; now at least 7.8:1 in both themes, 44 px tall.
+- **Calm round end card in dark mode (H-02).** The primary button was the same colour as the card (1.03:1); now it has full contrast.
+- **Accessibility (H-24).** Rating buttons' accessible names start with their visible number; the week strip's day buttons are named by their visible text; the light-theme warning colour is #945600 (5:1); the calm round has a page heading. axe now reports no critical or serious nodes in the states it used to miss (open picker, end card, review, late night).
+- **30-day prayer grid (H-10).** Equal columns, day numbers every five days instead of a squashed row of 30.
+- **One name for Worship (H-11).** The page heading and the navigation now say the same thing.
+- **Sheets (H-27, part of H-12).** The More and record sheets have a sticky header with a visible close button; the separate Close button at the bottom is gone.
+- **Clip labels say who approved them (D-1, H-18).** A clip shows "Fully reviewed" (watched end to end on the review page) or "Approved by the app's owner" (owner attestation), with the date. The clip count on the courses page is computed from the clips that can actually play, and waits for the content to load instead of showing 0.
+- **Bedtime copy follows the setting (H-03).** The text only says Explore is closed until Fajr when the night lock is on; otherwise it says picks get calmer and offers a button that turns the lock on.
+- **Small fixes.** The More tile says what it opens (H-04); workout keys such as "push" show in Arabic on the gym page (H-16); the Quran card shows its count once (the stepper no longer repeats it), with the right Arabic plural (H-26).
+- Tests: new `tests/e2e/ux0.js` (15 tests; all fail on the previous build and pass on this one). APP_VERSION 2026-12-05.13, cache v27.
+
 ## 2026-12-05.12 (3.2 focused quality improvements, local build, not deployed)
 - **Videos: per-clip review is now required (policy v3).** A clip plays only with `reviewMethod: review-page` and `endedSeen: true`; a source approval or batch owner statement is not enough. All 236 clips that were approved by one batch statement moved back to `content/review/videos.json` as pending (ids unchanged, earlier approval kept in `video.priorApproval`). The Videos tab shows an honest empty state until clips are reviewed one by one on `tools/review/videos.html`. `apply-video-review.mjs` refuses batch statements and approvals never played to the end.
 - **Specialized content cannot bypass interests.** Programming content filed under tech/general/other (type code, code, pointer/stack/binary widgets, programming tags) now needs the programming interest. Fixed `tech-wg-binary-byte` (now programming) and `hist-quiz-ada-lovelace` (tag removed). The validator fails misfiled programming.
