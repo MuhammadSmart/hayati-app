@@ -44,6 +44,111 @@ const TODAY = '2026-12-05', NOON = new Date('2026-12-05T10:30:00Z');
     await ctx.close();
   });
 
+  // ---- helpers for contrast and size, computed the WCAG way over the element's real background stack ----
+  const contrastOf = (page, sel) => page.evaluate(sel => {
+    const parse = c => { const m = String(c).match(/rgba?\(([^)]+)\)/); if (!m) return null; const a = m[1].split(/[ ,\/]+/).filter(Boolean).map(Number); return [a[0], a[1], a[2], a.length > 3 ? a[3] : 1]; };
+    const over = (t, b) => [0, 1, 2].map(i => t[i] * t[3] + b[i] * (1 - t[3])).concat(1);
+    const lum = c => { const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+    const bgOf = el => { const layers = []; for (let e = el; e; e = e.parentElement) { const cs = getComputedStyle(e), c = parse(cs.backgroundColor);
+        if (c && c[3] > 0) { layers.push(c); if (c[3] >= 1) break; } else if (cs.backgroundImage.includes('gradient')) { const g = parse(cs.backgroundImage); if (g) { layers.push([g[0], g[1], g[2], 1]); break; } } }
+      let base = [255, 255, 255, 1]; for (let i = layers.length - 1; i >= 0; i--) base = over(layers[i], base); return base; };
+    return [...document.querySelectorAll(sel)].map(e => { const bg = bgOf(e), fg = over(parse(getComputedStyle(e).color), bg), a = lum(fg), b = lum(bg);
+      return { t: e.textContent.trim(), ratio: (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05), h: e.getBoundingClientRect().height }; });
+  }, sel);
+  const axeSrc = require('fs').readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
+  const axeSerious = async (page, scope) => { await page.evaluate(axeSrc); return page.evaluate(async sc => (await axe.run(sc ? document.querySelector(sc) : document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] }))
+    .violations.filter(v => v.impact === 'serious' || v.impact === 'critical').map(v => v.id + ':' + v.nodes.length), scope); };
+  const openPicker = async page => { await page.locator('#hero [data-act="prayer-open"][data-p="fajr"]').click(); await page.waitForTimeout(300); };
+
+  // ---- H-01: prayer-status options readable and 44 px in both themes, logged or not ----
+  for (const [scheme, data] of [['light', null], ['light', populated(TODAY)], ['dark', populated(TODAY)]]) {
+    await test(`H-01: status options at least 4.5:1 and 44 px tall (${scheme}, ${data ? 'logged' : 'empty'})`, async () => {
+      const page = await mk({ colorScheme: scheme }, data); await openPicker(page);
+      const r = await contrastOf(page, '#hero .popts .btn'); eq(r.length, 5, 'five options');
+      for (const x of r) { ok(x.ratio >= 4.5, `${x.t} is ${x.ratio.toFixed(2)}:1`); ok(x.h >= 44, `${x.t} is ${x.h}px tall`); }
+      eq(await axeSerious(page, '#hero'), []); eq(page.errs, []); await page.ctx.close();
+    });
+  }
+  // ---- H-02: the calm round's primary action is visible in dark mode ----
+  await test('H-02: New round button at least 4.5:1 in dark and light', async () => {
+    for (const scheme of ['dark', 'light']) { const page = await mk({ colorScheme: scheme }, populated(TODAY), '#feed');
+      const [b] = await contrastOf(page, '[data-act="feed-more"]'); ok(b && b.ratio >= 4.5, `${scheme}: ${b && b.ratio.toFixed(2)}:1`);
+      eq(await axeSerious(page), [], scheme); await page.ctx.close(); }
+  });
+  // ---- H-03: the sleep card only says closed when the optional lock is on ----
+  await test('H-03: sleep card copy follows nightLock; its button turns the same setting on', async () => {
+    const page = await mk({}, populated(TODAY), '#today', new Date('2026-12-05T21:30:00Z'));
+    const card = page.locator('.nt-card'); ok(await card.count() === 1, 'sleep card shown at 23:30');
+    ok(!(await card.innerText()).includes('مقفول'), 'no lock claim while the lock is off');
+    await card.locator('[data-act="ex-night-on"]').click(); await page.waitForTimeout(300);
+    eq(await page.evaluate(() => exPrefs().nightLock), true, 'setting on');
+    ok((await page.locator('.nt-card').innerText()).includes('مقفول'), 'card says closed once the lock is on');
+    await page.goto(url + '#explore'); await page.waitForTimeout(400); ok(await page.locator('[data-act="ex-unlock"]').count() === 1, 'Explore is closed now');
+    eq(page.errs, []); await page.ctx.close();
+  });
+  // ---- H-04 and H-27: the More tile names its page; the close control is visible on a small phone ----
+  await test('H-04, H-27: More sheet tile label and a visible close button at 360x800', async () => {
+    const page = await mk({ viewport: { width: 360, height: 800 } }, populated(TODAY));
+    await page.locator('.bnav [data-id="more"]').click(); await page.waitForTimeout(300);
+    const txt = await page.locator('#sheet-bg').innerText(); ok(txt.includes('عندي كام دقيقة؟') && !txt.includes('الأكثر استخدامًا'), 'tile label');
+    const x = await page.locator('#sheet-bg .sheet-x').boundingBox(); ok(x && x.y >= 0 && x.y + x.height <= 800 && x.height >= 44 && x.width >= 44, 'close visible, 44 px');
+    await page.locator('#sheet-bg .sheet-x').click(); await page.waitForTimeout(200);
+    ok(!(await page.locator('#sheet-bg').getAttribute('class')).includes('open'), 'closed');
+    eq(await page.evaluate(() => document.activeElement && document.activeElement.dataset.id), 'more', 'focus back on the More button');
+    eq(page.errs, []); await page.ctx.close();
+  });
+  // ---- H-10, H-11: equal grid columns on a phone; one name for Worship ----
+  await test('H-10, H-11: 30 equal day columns at 390 px; العبادات in the title and the desktop tab', async () => {
+    const page = await mk({}, populated(TODAY), '#prayers');
+    const w = await page.evaluate(() => [...document.querySelectorAll('.heat tbody tr:first-child td.c')].map(td => td.getBoundingClientRect().width));
+    eq(w.length, 30); ok(Math.max(...w) - Math.min(...w) < 1, 'widths ' + Math.min(...w).toFixed(1) + '..' + Math.max(...w).toFixed(1));
+    eq((await page.locator('h1').first().innerText()).trim(), 'العبادات');
+    ok(await page.evaluate(() => [...document.querySelectorAll('.heat thead th')].every(th => th.textContent.trim())), 'every header cell has text');
+    await page.ctx.close();
+    const d = await mk({ viewport: { width: 1280, height: 800 } }, populated(TODAY), '#today');
+    ok((await d.locator('a[href="#prayers"]').first().innerText()).includes('العبادات'), 'desktop tab'); await d.ctx.close();
+  });
+  // ---- H-16: a quick-logged workout shows its Arabic label ----
+  await test('H-16: a workout stored as "Push" shows دفع on the gym page and in Today', async () => {
+    const data = populated(TODAY); data.days[TODAY].workout = { name: 'Push', min: 45, ex: [{ n: 'Push', s: [] }] };
+    const page = await mk({}, data, '#gym'); const t = await page.locator('#main').innerText();
+    ok(!/\bPush\b/.test(t), 'no English key on the page'); ok(t.includes('دفع'));
+    eq(await page.evaluate(() => [...document.querySelectorAll('#prog-ex option')].some(o => o.value === 'Push' && o.textContent === 'دفع')), true, 'selector keeps the stored value');
+    await page.goto(url + '#today'); await page.waitForTimeout(400); ok(!/\bPush\b/.test(await page.locator('#main').innerText()), 'Today');
+    eq(page.errs, []); await page.ctx.close();
+  });
+  // ---- D-1, H-18: approval labels say how a clip was approved; the count matches the published set ----
+  await test('D-1: approval label by method (owner-attested, review-page, pending)', async () => {
+    const page = await mk({}, populated(TODAY));
+    const r = await page.evaluate(() => [vidApprovalL({ video: { reviewMethod: 'owner-attested', attestedAt: '2026-12-05T19:15:28+02:00' } }),
+      vidApprovalL({ video: { reviewMethod: 'review-page', endedSeen: true, reviewedAt: '2026-12-05' } }), vidApprovalL({ video: { reviewMethod: 'review-page', endedSeen: false } }), vidApprovalL({ video: {} })]);
+    ok(r[0].startsWith('وافق عليه صاحب التطبيق') && r[0].includes('ديسمبر'), r[0]); ok(r[1].startsWith('اتراجع كامل'), r[1]); eq([r[2], r[3]], ['', '']);
+    eq(page.errs, []); await page.ctx.close();
+  });
+  await test('H-18: Deen courses counts the same published clips as Explore, after the catalogue loads', async () => {
+    const page = await mk({}, populated(TODAY), '#deen-courses'); await page.waitForTimeout(1500);
+    const r = await page.evaluate(() => ({ n: CONTENT.items.filter(it => it.type === 'video' && HayatiExplore.isContentPublishable(it, { mode: 'discover' })).length,
+      t: [...document.querySelectorAll('.item')].map(e => e.innerText).find(t => t.includes('مقطع معتمد')) || '' }));
+    ok(r.n > 0, 'published clips exist'); ok(r.t.includes(r.n.toLocaleString('ar-EG', { useGrouping: false })), `count ${r.n} in: ${r.t}`);
+    eq(page.errs, []); await page.ctx.close();
+  });
+  // ---- H-24: names include the visible digit; no serious axe findings on review and night screens ----
+  await test('H-24: rating buttons are named after their visible digit; review and night screens pass axe', async () => {
+    const page = await mk({}, populated(TODAY), '#reflect');
+    eq(await page.evaluate(() => [...document.querySelectorAll('[data-act="rv-rate"]')].every(b => b.getAttribute('aria-label').startsWith(b.textContent.trim()))), true);
+    eq(await axeSerious(page), []); await page.ctx.close();
+    const night = await mk({}, populated(TODAY), '#today', new Date('2026-12-05T21:30:00Z')); eq(await axeSerious(night), []); await night.ctx.close();
+  });
+  // ---- H-26: the Quran card shows its number once, with the right plural ----
+  await test('H-26: Quran card number shown once; من 4 صفحات', async () => {
+    const page = await mk({}, populated(TODAY));
+    eq(await page.locator('#quran-card .qr-main .stepper .v').count(), 0, 'no second number');
+    ok((await page.locator('#quran-card .qr-n').innerText()).includes('من 4 صفحات'));
+    await page.locator('#quran-card .qr-main [data-act="q-read"][data-d="1"]').click(); await page.waitForTimeout(200);
+    eq((await page.locator('#quran-card .qr-n b').innerText()).trim(), '3', 'stepper still records');
+    eq(page.errs, []); await page.ctx.close();
+  });
+
   console.log(`\n${require('./lib').summary().pass} passed, ${require('./lib').summary().fail} failed`);
   server.close(); await browser.close(); process.exit(require('./lib').summary().fail ? 1 : 0);
 })();
