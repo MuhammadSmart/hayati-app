@@ -1,17 +1,17 @@
 {
   "format": "hayati-content",
   "schemaVersion": 2,
-  "contentVersion": "2026-12-05.7",
-  "generatedAt": "2026-12-05T13:41:08Z",
-  "items": 552,
-  "published": 552,
+  "contentVersion": "2026-12-05.10",
+  "generatedAt": "2026-12-05T17:16:05Z",
+  "items": 557,
+  "published": 557,
   "packages": [
     {
       "id": "arabic",
       "file": "content/packages/arabic.json",
-      "version": "2026-12-05.2",
-      "sha256": "4b18b9067887cf8a",
-      "itemsHash": "4cec82356439dc9b",
+      "version": "2026-12-05.3",
+      "sha256": "a0256e8f16ae0d36",
+      "itemsHash": "27a7f919849fc068",
       "count": 40,
       "published": 40,
       "categories": {
@@ -21,33 +21,33 @@
     {
       "id": "career",
       "file": "content/packages/career.json",
-      "version": "2026-12-05.1",
-      "sha256": "efade25735a7ec79",
-      "itemsHash": "a2de35ca43cb596e",
-      "count": 15,
-      "published": 15,
+      "version": "2026-12-05.3",
+      "sha256": "32356662e14b62a2",
+      "itemsHash": "affa977bf9d3fa35",
+      "count": 17,
+      "published": 17,
       "categories": {
-        "career": 15
+        "career": 17
       }
     },
     {
       "id": "family",
       "file": "content/packages/family.json",
-      "version": "2026-12-05.1",
-      "sha256": "d1c93022a94057cf",
-      "itemsHash": "403b3a2a6c313b14",
-      "count": 20,
-      "published": 20,
+      "version": "2026-12-05.4",
+      "sha256": "7aef8871539fb8b0",
+      "itemsHash": "3f353702cf3d80f8",
+      "count": 23,
+      "published": 23,
       "categories": {
-        "family": 20
+        "family": 23
       }
     },
     {
       "id": "finance",
       "file": "content/packages/finance.json",
-      "version": "2026-12-05.2",
-      "sha256": "cad836b3c97f152c",
-      "itemsHash": "133c3b8c84370032",
+      "version": "2026-12-05.3",
+      "sha256": "2dd9b01698b62794",
+      "itemsHash": "d2917b6532589bfc",
       "count": 18,
       "published": 18,
       "categories": {
@@ -57,9 +57,9 @@
     {
       "id": "general",
       "file": "content/packages/general.json",
-      "version": "2026-12-05.2",
-      "sha256": "490acf2b56339660",
-      "itemsHash": "86368b77227d0114",
+      "version": "2026-12-05.3",
+      "sha256": "72a64ca7b9f49a34",
+      "itemsHash": "97f59d0c1a52c853",
       "count": 22,
       "published": 22,
       "categories": {
@@ -69,9 +69,9 @@
     {
       "id": "growth",
       "file": "content/packages/growth.json",
-      "version": "2026-12-05.2",
-      "sha256": "cf4f31bf930a82ff",
-      "itemsHash": "b961587af2b56497",
+      "version": "2026-12-05.3",
+      "sha256": "c9bd7b413eed9311",
+      "itemsHash": "02c3406d41f06e17",
       "count": 28,
       "published": 28,
       "categories": {
@@ -93,14 +93,13 @@
     {
       "id": "interactive",
       "file": "content/packages/interactive.json",
-      "version": "2026-12-05.2",
-      "sha256": "6d49eafe65883883",
-      "itemsHash": "427db5a927c53689",
+      "version": "2026-12-05.3",
+      "sha256": "13728029f0fc984b",
+      "itemsHash": "a5dd2e9d1bd0246b",
       "count": 10,
       "published": 10,
       "categories": {
-        "programming": 9,
-        "tech": 1
+        "programming": 10
       }
     },
     {
@@ -130,9 +129,9 @@
     {
       "id": "programming",
       "file": "content/packages/programming.json",
-      "version": "2026-12-05.2",
-      "sha256": "5c07e764454670ce",
-      "itemsHash": "0d631ffe1731acf3",
+      "version": "2026-12-05.3",
+      "sha256": "f2bcf6bb04141074",
+      "itemsHash": "8f696dfbb9e845f5",
       "count": 57,
       "published": 57,
       "categories": {
@@ -143,9 +142,9 @@
     {
       "id": "science",
       "file": "content/packages/science.json",
-      "version": "2026-12-05.2",
-      "sha256": "bfc05b6bba6ecfb2",
-      "itemsHash": "647eb7cddac13ac0",
+      "version": "2026-12-05.3",
+      "sha256": "2492b1de9af180e0",
+      "itemsHash": "d259b39ff9f0f457",
       "count": 28,
       "published": 28,
       "categories": {
@@ -155,9 +154,9 @@
     {
       "id": "videos",
       "file": "content/packages/videos.json",
-      "version": "2026-12-05.3",
-      "sha256": "1b95fc243edcd42d",
-      "itemsHash": "2ddbf69b685c9881",
+      "version": "2026-12-05.6",
+      "sha256": "dcffdb1fe385a0be",
+      "itemsHash": "f199e5bceb4680bf",
       "count": 236,
       "published": 236,
       "categories": {
@@ -167,9 +166,9 @@
     {
       "id": "world",
       "file": "content/packages/world.json",
-      "version": "2026-12-05.2",
-      "sha256": "4e64251fe3c6cc5d",
-      "itemsHash": "2bd123c8d195c251",
+      "version": "2026-12-05.3",
+      "sha256": "df03838f2e81b1e8",
+      "itemsHash": "65d80a3a6c9eccab",
       "count": 28,
       "published": 28,
       "categories": {
@@ -202,7 +201,7 @@
   ],
   "featured": {
     "file": "content/featured.json",
-    "sha256": "bbfd7ad7e3d1fc47",
+    "sha256": "f21c2818e467bc29",
     "count": 54
   }
 }
