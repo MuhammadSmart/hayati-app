@@ -63,7 +63,7 @@ const PKG = id => JSON.parse(fs.readFileSync(path.join(ROOT, 'content/packages',
     eq(E.isConsumed({ st: 'seen' }, it('a', 'family', { type: 'article' })), false, 'an article only scrolled past: not consumed');
     eq(E.isConsumed({ st: 'seen' }, { id: 'h', type: 'hadith' }), true, 'a hadith seen whole on its card: consumed');
     eq(E.isConsumed({ st: 'seen' }, it('a', 'family', { body: 'short' })), true, 'a one-paragraph fact seen whole: consumed');
-    eq([E.isConsumed({ st: 'opened' }), E.isConsumed({ a: 0 }), E.isConsumed({ c: 5 })], [true, true, true], 'opened, answered, or marked consumed');
+    eq([E.isConsumed({ st: 'opened' }), E.isConsumed({ a: 0 }), E.isConsumed({ c: 5 }), E.isConsumed({ st: 'seen', c: 5 })], [false, true, false, true], 'opening is not consuming; answering is; a bare counter is not trusted, a seen item with it is');
     const prof = { interests: ['family'] };
     const art = it('f-art', 'family', { type: 'article', body: 'x'.repeat(500) });
     eq(E.blocked(art, prof, { history: { 'f-art': { st: 'seen' } }, mode: 'set' }), 'already-seen', 'sets skip what was on screen');
