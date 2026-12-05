@@ -474,8 +474,8 @@ function exVideosTab(){
   const spks = ["amjad-samir", "yasser-alhazimi", "fahem-podcast"].concat(all.some(v => vSpeaker(v) === "mine") ? ["mine"] : []);
   const cnt = k => all.filter(v => vSpeaker(v) === k).length;
   const chip = (k, label, c) => `<button type="button" class="ex-chip" data-act="ex-vid-spk" data-k="${esc(k)}" aria-pressed="${sp === k}">${esc(label)}${c != null ? ` <span class="muted">${toArDigits(c)}</span>` : ""}</button>`;
-  const empty = !all.length ? (watched ? L("لسه ما اتفرجتش على مقاطع.", "No watched clips yet.") : nWatched && exAll().some(it => it.type === "video") ? L("اتفرجت على كل المقاطع المتاحة. هتظهر هنا مقاطع جديدة أول ما تتراجع وتنزل، واللي شفته تحت «اتفرجت عليها».", "You've watched every clip available. New ones appear here once they are reviewed; the ones you saw are under “Watched”.") : L("مفيش مقاطع متراجعة لسه. المقاطع الجديدة من الشيخ أمجد سمير وياسر الحزيمي وبودكاست فاهم مستنية المراجعة، ومش هتظهر غير لما تتشاف كلها.", "No reviewed clips yet. New clips from Sheikh Amjad Samir, Yasser Al-Hazimi and Fahem Podcast are waiting for review and will appear only after they have been watched in full."))
-    : sp && !list.length ? L(`مفيش مقاطع متراجعة من ${vidSpeakerL(sp)} لسه.`, `No reviewed clips from ${vidSpeakerL(sp)} yet.`) : L("مفيش مقاطع هنا دلوقتي.", "No clips here right now.");
+  const empty = !all.length ? (watched ? L("لسه ما اتفرجتش على مقاطع.", "No watched clips yet.") : nWatched && exAll().some(it => it.type === "video") ? L("اتفرجت على كل المقاطع المتاحة. هتظهر هنا مقاطع جديدة أول ما تتراجع وتنزل، واللي شفته تحت «اتفرجت عليها».", "You've watched every clip available. New ones appear here once they are reviewed; the ones you saw are under “Watched”.") : L("مفيش مقاطع معتمدة لسه. المقاطع الجديدة من الشيخ أمجد سمير وياسر الحزيمي وبودكاست فاهم مستنية المراجعة، ومش هتظهر غير لما تتشاف كلها.", "No approved clips yet. New clips from Sheikh Amjad Samir, Yasser Al-Hazimi and Fahem Podcast are waiting for review and will appear only after they have been watched in full."))
+    : sp && !list.length ? L(`مفيش مقاطع معتمدة من ${vidSpeakerL(sp)} لسه.`, `No approved clips from ${vidSpeakerL(sp)} yet.`) : L("مفيش مقاطع هنا دلوقتي.", "No clips here right now.");
   return `<section class="ex-sec">
     <div class="ex-chips" role="group" aria-label="${L("المتحدث", "Speaker")}" style="margin-bottom:8px">${chip("", L("الكل", "All"), null)}${spks.map(k => chip(k, vidSpeakerL(k), cnt(k))).join("")}${nWatched ? `<button type="button" class="ex-chip" data-act="ex-vid-watched" aria-pressed="${!!watched}">${L("اتفرجت عليها", "Watched")} <span class="muted">${toArDigits(nWatched)}</span></button>` : ""}</div>
     ${topics.length > 1 ? `<div class="ex-chips" role="group" aria-label="${L("الموضوع", "Topic")}" style="margin-bottom:12px"><button type="button" class="ex-chip" data-act="ex-vid-topic" data-k="" aria-pressed="${!f}">${L("كل المواضيع", "All topics")}</button>${topics.map(t => `<button type="button" class="ex-chip" data-act="ex-vid-topic" data-k="${esc(t)}" aria-pressed="${f === t}">${esc(vidTopicL(t))}</button>`).join("")}</div>` : ""}
@@ -638,7 +638,7 @@ function discoverCard(){
     : `<a class="dc-go dc-cont" href="#learn"><b>${L("ابدأ مسار تعلّم", "Start a learning path")}</b><span>${L("دروس قصيرة بالترتيب", "Short lessons in order")}</span></a>`;
   const game = typeof GAMES_LIST !== "undefined" && GAMES_LIST.length ? `<a class="dc-go dc-game" href="#games"><b>${L("العب حاجة مفيدة", "Play something worthwhile")}</b><span>${L("شطرنج، سودوكو، كلمات", "Chess, Sudoku, words")}</span></a>` : go("challenge", "حل تحدّي", "Take a challenge", "لغز أو سؤال", "A puzzle or a question");
   return `<section class="card c12 discover" id="discover"><h2>${L("معاك وقت؟ خلّيه مفيد", "Got some time? Make it count")}</h2>
-    <div class="dc-grid">${go("read", "اقرأ حاجة حلوة", "Read something good", "معلومة أو مقال", "A fact or an article")}${hasVideos() ? `<a class="dc-go" href="#watch"><b>${L("اتفرج على مقطع مفيد", "Watch a good clip")}</b><span>${L("مقاطع متراجعة، واحد واحد", "Reviewed clips, one at a time")}</span></a>` : ""}${go("learn", "اتعلم حاجة جديدة", "Learn something new", "من اهتماماتك", "From your interests")}${game}${cont}${go("surprise", "فاجئني", "Surprise me", "تشكيلة متنوعة", "A varied mix")}</div>
+    <div class="dc-grid">${go("read", "اقرأ حاجة حلوة", "Read something good", "معلومة أو مقال", "A fact or an article")}${hasVideos() ? `<a class="dc-go" href="#watch"><b>${L("اتفرج على مقطع مفيد", "Watch a good clip")}</b><span>${L("مقاطع معتمدة، واحد واحد", "Approved clips, one at a time")}</span></a>` : ""}${go("learn", "اتعلم حاجة جديدة", "Learn something new", "من اهتماماتك", "From your interests")}${game}${cont}${go("surprise", "فاجئني", "Surprise me", "تشكيلة متنوعة", "A varied mix")}</div>
     <div class="dc-foot small"><a href="#explore">${L("كل الاستكشاف ›", "All of Explore ›")}</a><a href="#pause">${L("أو دقيقة هدوء", "or a calm minute")}</a></div></section>`;
 }
 /* today's discoveries: its own card under Now, so the next action stays on the first screen. Compact previews: tap to open. */
@@ -689,6 +689,16 @@ function watchIds(){
   return vidDiverse(HayatiExplore.rank(vids, exProfile(), ctx).map(x => x.it)).map(x => x.id);
 }
 function watchSrc(v){ return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(v)}?autoplay=1&rel=0&playsinline=1&modestbranding=1&enablejsapi=1${state.watchCC ? "&cc_load_policy=1&cc_lang_pref=ar" : ""}`; }
+/* D-1: say how a clip was approved. "full": the owner watched it to the end on the review page (review-page, endedSeen).
+   "attested": the owner's own recorded statement for a batch of clips (2026-12-05), which is not a per-clip review.
+   Display only: whether a clip is shown is still decided by HayatiExplore.isContentPublishable. */
+function vidApproval(it){ const v = (it && it.video) || {}; return v.reviewMethod === "review-page" && v.endedSeen === true ? "full" : v.reviewMethod === "owner-attested" ? "attested" : null; }
+function vidApprovalL(it){ const a = vidApproval(it), v = (it && it.video) || {};
+  /* dates through fmtDay: a raw ISO date is reordered by the bidi algorithm in Arabic text (05-12-2026) */
+  const day = x => { const k = String(x || "").slice(0, 10); return /^\d{4}-\d{2}-\d{2}$/.test(k) ? " " + esc(fmtDay(k, {day: "numeric", month: "long", year: "numeric"})) : ""; };
+  if (a === "full") return L("اتراجع كامل", "Fully reviewed") + day(v.reviewedAt);
+  if (a === "attested") return L("وافق عليه صاحب التطبيق", "Approved by the app's owner") + day(v.attestedAt);
+  return ""; }
 function viewWatch(){
   if (!state.watch) state.watch = {ids: watchIds(), i: 0};
   const list = state.watch.ids.map(id => exGet(id)).filter(it => it && it.type === "video");
@@ -702,7 +712,7 @@ function viewWatch(){
     <div class="watch-stage">${stage}</div>
     <div class="watch-meta"><h1 ${exDir(it)}>${esc(it.title)}</h1>
       <div class="small">${esc(vidSpeakerL(vSpeaker(it)) || it.video.channel || "")} · ${exDur(it.estimatedDuration)}${vTopic(it) ? " · " + esc(vidTopicL(vTopic(it))) : ""} · <span class="chip">${L("محتاج نت", "Online only")}</span></div>
-      <div class="small muted">${L("المصدر", "Source")}: ${vSpeaker(it) === "mine" ? L("مقطع ضفته وراجعته بنفسك", "A clip you added and reviewed yourself") : `${L("يوتيوب", "YouTube")}, ${esc(it.video.channel || "")}${it.video.sourceChannel ? ` <span dir="ltr">(${esc(it.video.sourceChannel)})</span>` : ""}${it.video.reviewedAt ? " · " + L(`اتراجع ${esc(it.video.reviewedAt)}`, `reviewed ${esc(it.video.reviewedAt)}`) : ""}`} · ${L("يوتيوب ممكن يعرض اقتراحاته جوه المشغّل", "YouTube may show its own suggestions inside the player")}</div></div>
+      <div class="small muted">${L("المصدر", "Source")}: ${vSpeaker(it) === "mine" ? L("مقطع ضفته وراجعته بنفسك", "A clip you added and reviewed yourself") : `${L("يوتيوب", "YouTube")}, ${esc(it.video.channel || "")}${it.video.sourceChannel ? ` <span dir="ltr">(${esc(it.video.sourceChannel)})</span>` : ""}${vidApprovalL(it) ? " · " + vidApprovalL(it) : ""}`} · ${L("يوتيوب ممكن يعرض اقتراحاته جوه المشغّل", "YouTube may show its own suggestions inside the player")}</div></div>
     <div class="watch-ctl">
       <button type="button" class="btn" data-act="watch-step" data-d="-1" ${i === 0 ? "disabled" : ""} aria-label="${L("المقطع اللي قبله", "Previous clip")}">${L("‹ اللي قبله", "‹ Previous")}</button>
       <button type="button" class="btn primary" data-act="${play ? "watch-stop" : "watch-play"}" data-id="${id}" ${navigator.onLine ? "" : "disabled"}>${play ? L("⏸ وقّف", "⏸ Stop") : L("▶ شغّل", "▶ Play")}</button>

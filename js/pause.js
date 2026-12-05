@@ -236,11 +236,17 @@ function vidReviewFrom(f){
 }
 function videosSection(){
   const s = S(), mine = s.videos || [], ok = mine.filter(x => x.rv), wait = mine.filter(x => !x.rv);
-  const lib = typeof CONTENT !== "undefined" ? CONTENT.items.filter(it => it.type === "video" && HayatiExplore.isContentPublishable(it, {mode: "discover"})).length : 0;
+  /* H-18: the catalogue loads on demand, so this page used to count before it was loaded and said 0. Load it here and
+     count from the same publishable set Explore lists. */
+  needContent();
+  const lib = contentUsable() ? CONTENT.items.filter(it => it.type === "video" && HayatiExplore.isContentPublishable(it, {mode: "discover"})) : null;
+  const full = lib ? lib.filter(it => vidApproval(it) === "full").length : 0, att = lib ? lib.filter(it => vidApproval(it) === "attested").length : 0;
+  const libNote = !lib ? (CONTENT.status === "error" ? L("مش قادرين نحسب المقاطع دلوقتي.", "Couldn't count the clips right now.") : L("بنحسب المقاطع…", "Counting the clips…"))
+    : L(`${toArDigits(lib.length)} مقطع معتمد دلوقتي: ${toArDigits(full)} اتراجع كامل، و${toArDigits(att)} وافق عليه صاحب التطبيق`, `${lib.length} approved clips now: ${full} fully reviewed, ${att} approved by the app's owner`);
   const row = x => { const armed = state.armed === "vid/" + x.v; return `<div class="item"><div class="t">${esc(x.t || L("مقطع","Clip"))} <a class="small muted" href="https://www.youtube.com/watch?v=${esc(x.v)}" target="_blank" rel="noopener" dir="ltr">${esc(x.v)}</a>${x.rv ? ` <span class="chip">${L("راجعته ✓","Reviewed ✓")}</span>` : ""}</div><button class="btn sm ${armed ? "danger" : "ghost"}" data-act="vid-del" data-v="${esc(x.v)}" aria-label="${L("حذف","Delete")}">${armed ? L("حذف؟","Delete?") : "×"}</button></div>`; };
   return `<section class="card c12"><h2>${L("مقاطع الفيد الصحي","Clips in the healthy feed")} <span class="right muted">${L("مقطع واحد في كل جولة، ومحتاج نت","one clip per round, needs internet")}</span></h2>
-    <p class="small muted" style="margin:0 0 8px">${L("أي مقطع لازم يتشاف كله الأول: من غير موسيقى، ومن غير ستات حتى في الصورة المصغرة. المقطع اللي ما اتراجعش ما بيظهرش في أي حتة.", "Every clip has to be watched in full first: no music, no women, not even in the thumbnail. A clip that was not reviewed never appears anywhere.")}</p>
-    <div class="item"><div class="t"><b>${L("مقاطع متراجعة من الشيخ أمجد سمير وياسر الحزيمي وبودكاست فاهم","Reviewed clips from Sheikh Amjad Samir, Yasser Al-Hazimi and Fahem Podcast")}</b><div class="small muted">${L(`${toArDigits(lib)} مقطع متراجع دلوقتي`, `${lib} reviewed clips now`)}</div></div>
+    <p class="small muted" style="margin:0 0 8px">${L("أي مقطع لازم يتشاف كله الأول: من غير موسيقى، ومن غير ستات حتى في الصورة المصغرة. المقطع اللي ما اتعتمدش ما بيظهرش في أي حتة.", "Every clip has to be watched in full first: no music, no women, not even in the thumbnail. A clip that was not approved never appears anywhere.")}</p>
+    <div class="item"><div class="t"><b>${L("مقاطع معتمدة من الشيخ أمجد سمير وياسر الحزيمي وبودكاست فاهم","Approved clips from Sheikh Amjad Samir, Yasser Al-Hazimi and Fahem Podcast")}</b><div class="small muted">${libNote}</div></div>
       <button class="btn sm ${s.videosOff ? "" : "primary"}" data-act="vid-base">${s.videosOff ? L("مقفولة، شغّلها","Off, turn on") : L("شغّالة ✓","On ✓")}</button></div>
     <form class="vid-add" data-form="vid-add" style="margin:10px 0"><div class="inline"><input type="url" id="vid-url" name="url" required dir="ltr" placeholder="https://youtube.com/shorts/…" aria-label="${L("لينك المقطع","Clip link")}" style="flex:2 1 220px"><input type="text" id="vid-title" name="t" maxlength="120" placeholder="${L("العنوان (اختياري)","Title (optional)")}" aria-label="${L("عنوان المقطع","Clip title")}" style="flex:1 1 140px"></div>
       ${vidChecklist()}<button class="btn primary">${L("أضف مقطع","Add clip")}</button></form>
