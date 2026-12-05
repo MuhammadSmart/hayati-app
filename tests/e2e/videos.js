@@ -176,6 +176,12 @@ const ROOT = path.resolve(__dirname, '../..');
     await p.selectOption('#flt', 'all'); await p.waitForTimeout(100);
     const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#export')]); const file = path.join(tmp, 'review.json'); await dl.saveAs(file);
     const exp = JSON.parse(fs.readFileSync(file, 'utf8')); eq(exp.decisions.map(d => d.decision).sort(), ['approve', 'reject']);
+    /* policy v3: without "played to the end" on the review page an approval is refused; the page records it from the player's ended event, simulated here */
+    const noEnd = JSON.parse(JSON.stringify(exp)); noEnd.decisions.forEach(d => { d.endedSeen = false; }); fs.writeFileSync(path.join(tmp, 'noend.json'), JSON.stringify(noEnd));
+    let noEndRefused = false; try { execFileSync(process.execPath, [path.join(tmp, 'tools/content/apply-video-review.mjs'), path.join(tmp, 'noend.json')], { stdio: 'pipe' }); } catch (e){ noEndRefused = /ended|endedSeen|to the end/i.test(String(e.stdout) + String(e.stderr)); }
+    ok(noEndRefused, 'an approval for a clip never played to the end is refused');
+    const own = JSON.parse(JSON.stringify(exp)); own.decisions.forEach(d => { d.reviewMethod = 'owner-statement'; d.endedSeen = true; }); fs.writeFileSync(path.join(tmp, 'own.json'), JSON.stringify(own));
+    exp.decisions.forEach(d => { d.endedSeen = true; }); fs.writeFileSync(file, JSON.stringify(exp));
     /* a tampered export (one check flipped) is refused as a whole */
     const bad = JSON.parse(JSON.stringify(exp)); bad.decisions.find(d => d.decision === 'approve').checks.musicFree = false; fs.writeFileSync(path.join(tmp, 'bad.json'), JSON.stringify(bad));
     let refused = false; try { execFileSync(process.execPath, [path.join(tmp, 'tools/content/apply-video-review.mjs'), path.join(tmp, 'bad.json')], { stdio: 'pipe' }); } catch (e){ refused = /musicFree/.test(String(e.stdout)); }
