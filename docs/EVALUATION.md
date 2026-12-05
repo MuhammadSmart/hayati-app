@@ -25,7 +25,7 @@ Not iterated: real device, screen reader, the inner cards of Money/Work/Courses,
 
 ## Remaining limitations (honest list)
 - Lighthouse performance is 0.92, below the 2.0 result of 0.95. The first screen renders more, and Style & Layout dominates. Not fixed in this pass.
-- The fonts/ folder is still not on GitHub (binary files cannot go through the web editor), so the live site shows fallback fonts until it is uploaded by hand.
+- The fonts/ folder was uploaded in 2026-12-05.2; the live site now serves the bundled fonts.
 - Money, Work and Courses inner cards still use the older component language.
 - Badges are positive-only but still a collection to complete; the Pause streak still counts consecutive days.
 - No automated visual regression; screenshots are reviewed by eye.

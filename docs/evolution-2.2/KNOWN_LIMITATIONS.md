@@ -5,6 +5,6 @@
 - Timezone: the app uses a fixed Africa/Cairo calendar (const TZ). Every prayer city in the list is in Egypt, so this is correct for all of them; supporting other countries needs non-Egypt cities and a stored timezone, which would change how day keys are cut, so it was deliberately not done.
 - Quran 30-day chart reference line uses today's goal.
 - Two tabs editing the same document at the same moment: the later save wins for that document (documented, tested).
-- IndexedDB photo path was not re-audited. Fonts test fails until fonts/ is uploaded.
+- IndexedDB photo path was not re-audited. (fonts/ was uploaded in 2026-12-05.2.)
 - Five improvement passes: only a partial UX/visual pass (Now card contrast and buttons, timeline fold, desktop columns) was done.
 - No numeric re-score given: not enough evidence to claim 93.

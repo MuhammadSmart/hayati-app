@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-05.2
+Fonts: the fonts/ folder (20 woff2 files: Amiri 400/700, Amiri Quran 400, IBM Plex Sans Arabic 400 to 700, OFL, from Google Fonts with the same names and unicode ranges as css/fonts.css) is now in the repo, so the live site stops getting 404s and shows the intended typefaces. Cache v16. No code or data changes.
+
 ## 2026-12-04.7 (Hayati 2.1, UX refinement)
 Today: focused by default (priorities, timeline, Quran, pause) with Balanced and Everything one tap away; one strong object per screen (next prayer), then top three, then one timeline that no longer repeats the prayers; historical days show what was finished that day with no add form and no overdue noise; reorder by keyboard arrows with focus kept and a spoken announcement; two balanced lanes from 900 px and a readable single column on tablets.
 Quick Add became real recording forms (prayer, Quran, task, expense, workout, reflection) that save for the day you are viewing and close without leaving the page, including when the related cards are hidden.
