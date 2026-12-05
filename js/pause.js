@@ -377,13 +377,16 @@ function morningBits(k, day){
 function nightCard(){
   const k = nightKey(), d = state.days[k] || {}, fajr = prayerTimes(addDays(k, 1)).fajr, sl = S().sleepAt || "23:00";
   const t3 = ((state.days[addDays(k,1)]||{}).top3||[]).concat([{},{},{}]).slice(0,3);
-  return `<section class="card c12 nt-card"><h2>${L("وضع النوم","Sleep mode")} <span class="right">${L("الفيد مقفول لحد الفجر","the feed is closed until Fajr")}</span></h2>
+  /* H-03: the night lock is optional and off by default, so the card only says "closed" when it is on */
+  const locked = exPrefs().nightLock;
+  return `<section class="card c12 nt-card"><h2>${L("وضع النوم","Sleep mode")} <span class="right">${locked ? L("الاستكشاف مقفول لحد الفجر","Explore is closed until Fajr") : L("اختيارات أهدى لحد الفجر","Calmer picks until Fajr")}</span></h2>
     <p style="margin:0 0 10px">${L("حط الموبايل بعيد عن السرير. السكرول قبل النوم بيسرق نومك والفجر.","Put the phone away from your bed. Scrolling before sleep steals your sleep and Fajr.")}</p>
     <div class="row" style="margin-bottom:10px"><button class="btn primary" data-act="open-adhkar" data-n="أذكار النوم">${L("أذكار النوم","Adhkar before sleep")}</button><span class="small">${L(`حط منبّه للفجر: ${fmtTime(fajr)}`, `Set an alarm for Fajr: ${fmtTime(fajr)}`)}</span></div>
     <label class="stack" style="gap:4px;margin-bottom:10px" for="nt-tom"><span class="lbl">${L("أهم حاجة هتعملها بكرة","The most important thing tomorrow")}</span><input type="text" id="nt-tom" data-change="day-field" data-k="${k}" data-f="tomorrow" maxlength="200" value="${esc(d.tomorrow || "")}" placeholder="${L("أصلي الفجر في المسجد وأخلص التقرير","Pray Fajr in the mosque and finish the report")}"></label>
     <div class="lbl" style="margin-bottom:4px">${L("أهم 3 حاجات بكرة","Tomorrow's top 3")}</div>
     <div class="stack" style="gap:6px;margin-bottom:10px">${t3.map((x,i)=>`<input type="text" id="nt-t${i}" data-change="top3-next" data-i="${i}" maxlength="150" aria-label="${L(`أولوية بكرة ${i+1}`, `Tomorrow's priority ${i+1}`)}" value="${esc(x.t||"")}" placeholder="${[L("أهم حاجة بكرة","The most important thing tomorrow"),L("التانية","The second"),L("التالتة","The third")][i]}">`).join("")}</div>
-    <div class="row small"><label for="nt-sleep">${L("وضع النوم بيبدأ الساعة","Sleep mode starts at")}</label><select id="nt-sleep" data-change="sleep-at">${["21:00","21:30","22:00","22:30","23:00","23:30","00:00","00:30","01:00"].map(v => `<option value="${v}" ${v === sl ? "selected" : ""}>${fmtHM(v)}</option>`).join("")}</select></div></section>`;
+    <div class="row small"><label for="nt-sleep">${L("وضع النوم بيبدأ الساعة","Sleep mode starts at")}</label><select id="nt-sleep" data-change="sleep-at">${["21:00","21:30","22:00","22:30","23:00","23:30","00:00","00:30","01:00"].map(v => `<option value="${v}" ${v === sl ? "selected" : ""}>${fmtHM(v)}</option>`).join("")}</select></div>
+    ${locked ? "" : `<div class="row small" style="margin-top:10px"><button class="btn sm ghost" data-act="ex-night-on">${L("اقفل الاستكشاف والجولة الهادية من وقت النوم لحد الفجر","Close Explore and the calm round from bedtime until Fajr")}</button></div>`}</section>`;
 }
 
 /* "I have N minutes": one thing that fits the time you have */

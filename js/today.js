@@ -178,7 +178,7 @@ function setupCard(){
         `${L("الفجر بكرة", "Fajr tomorrow")}: <b>${esc(fmtTime(fajr))}</b>`, "p-city")}
       ${q(L("ورد القرآن (صفحات في اليوم)", "Quran goal (pages a day)"), `<select id="su-goal" data-change="su-goal">${[1, 2, 4, 5, 10, 20].map(n => `<option value="${n}" ${n === s.quranGoal ? "selected" : ""}>${n}</option>`).join("")}</select>`, "", "su-goal")}
       ${q(L("ميعاد النوم", "Bedtime"), `<select id="su-sleep" data-change="sleep-at">${SLEEP_TIMES.map(v => `<option value="${v}" ${v === sl ? "selected" : ""}>${fmtHM(v)}</option>`).join("")}</select>`,
-        L("وقتها يظهر كارت النوم ويتقفل الفيد لحد الفجر.", "Then the sleep card shows and the feed locks until Fajr."), "su-sleep")}
+        (exPrefs().nightLock ? L("وقتها يظهر كارت النوم ويتقفل الاستكشاف لحد الفجر.", "Then the sleep card shows and Explore closes until Fajr.") : L("وقتها يظهر كارت النوم والاختيارات تبقى أهدى لحد الفجر. قفل الاستكشاف بالليل اختياري من إعداداته.", "Then the sleep card shows and picks get calmer until Fajr. Closing Explore at night is optional, in its settings.")), "su-sleep")}
       ${q(L("مواعيد الشغل", "Work hours"), workHoursRow("su-work"), L("في المواعيد دي «الآن» يفكّرك بأولوياتك.", "During these hours, Now points you to your priorities."))}
       ${q(L("بتروح الجيم؟", "Do you go to the gym?"), `<div class="seg" role="group" aria-label="${L("مرات الجيم في الأسبوع", "Gym sessions a week")}">${[0, 2, 3, 4, 5].map(n => `<button type="button" data-act="su-gym" data-v="${n}" aria-pressed="${n === gym}">${n ? n : L("لا", "No")}</button>`).join("")}</div>`,
         L("كام مرة في الأسبوع. «لا» تشيل كارت الجيم من صفحة اليوم.", "Times a week. “No” removes the gym card from Today."))}

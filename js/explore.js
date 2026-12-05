@@ -792,6 +792,7 @@ Object.assign(ACT, {
   "ex-unshow": () => { state.exShow = null; render(); },
   "ex-q-clear": () => { state.exQ = ""; render(); },
   "ex-calm-off": () => { saveExPrefs({calm: "off"}); exNewSet(); render(); },
+  "ex-night-on": () => { state.exUnlocked = false; saveExPrefs({nightLock: true}); toast(L("اتقفل. الاستكشاف والجولة الهادية هيتقفلوا كل ليلة من وقت النوم لحد الفجر، وتقدر تلغي ده من إعدادات الاستكشاف.", "Done. Explore and the calm round now close every night from bedtime until Fajr; turn this off in Explore's settings.")); render(); },
   "ex-unlock": () => { state.exUnlocked = true; saveExPrefs({nightLock: false}); toast(L("الاستكشاف مفتوح. ترجّع القفل من الإعدادات.", "Explore is open. Turn the lock back on in settings.")); render(); },
   "ex-reset": () => { if (!arm("ex-reset")) return; saveExPrefs({cats: {}, tags: {}, no: [], hidden: []}); state.armed = null; exNewSet(); toast(L("الاقتراحات رجعت من الأول.", "Recommendations reset.")); render(); },
   "ex-path": el => { state.exPath = el.dataset.p || null; state.exLesson = null; state.exRead = null; if (state.view !== "learn") location.hash = "#learn"; else { render(); window.scrollTo(0, 0); } },
