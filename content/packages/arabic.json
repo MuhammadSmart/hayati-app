@@ -1,6 +1,6 @@
 {
   "id": "arabic",
-  "version": "2026-12-05.2",
+  "version": "2026-12-05.3",
   "schemaVersion": 2,
   "title": {
     "ar": "اللغة العربية",
@@ -155,6 +155,9 @@
       "publicationStatus": "published",
       "knowledge": [
         "ar-mubtada-khabar"
+      ],
+      "distinctFrom": [
+        "ar-quiz-kana-khabar"
       ]
     },
     {
@@ -192,6 +195,9 @@
       "knowledge": [
         "ar-fail-mafool",
         "ar-lazim-mutaaddi"
+      ],
+      "distinctFrom": [
+        "ar-quiz-kana-khabar"
       ]
     },
     {
@@ -239,7 +245,8 @@
         "ar-fail-mafool"
       ],
       "distinctFrom": [
-        "ar-quiz-kana-khabar"
+        "ar-quiz-kana-khabar",
+        "ar-quiz-zarf-sabahan"
       ]
     },
     {
@@ -310,7 +317,13 @@
         "ar-nahw-inna-sisters"
       ],
       "offlineAvailable": true,
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "ar-kana-sisters"
+      ],
+      "distinctFrom": [
+        "ar-quiz-inna-ism"
+      ]
     },
     {
       "id": "ar-nahw-inna-sisters",
@@ -496,7 +509,10 @@
         "ar-mistake-hamza-wasl"
       ],
       "offlineAvailable": true,
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "ar-inshaa-vs-in-shaa"
+      ]
     },
     {
       "id": "ar-mistake-hamza-wasl",
@@ -527,6 +543,9 @@
       "publicationStatus": "published",
       "knowledge": [
         "ar-hamza-wasl-qat"
+      ],
+      "distinctFrom": [
+        "ar-imlaa-screen-mistakes"
       ]
     },
     {
@@ -645,7 +664,12 @@
         "ar-quiz-alif-layyina"
       ],
       "offlineAvailable": true,
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "ar-ta-marbuta-test",
+        "ar-inshaa-vs-in-shaa",
+        "ar-imlaa-screen-overview"
+      ]
     },
     {
       "id": "ar-words-travelled",
@@ -676,7 +700,9 @@
       "publicationStatus": "published",
       "knowledge": [
         "lang-arabic-loanwords-en",
-        "lang-arabic-loanwords-routes"
+        "lang-arabic-loanwords-routes",
+        "lang-algebra-from-jabr",
+        "lang-algorithm-from-khwarizmi"
       ]
     },
     {
@@ -719,6 +745,9 @@
       "distinctFrom": [
         "ar-quiz-inna-ism",
         "ar-quiz-zarf-sabahan"
+      ],
+      "knowledge": [
+        "ar-kana-sisters"
       ]
     },
     {
@@ -760,6 +789,9 @@
       "publicationStatus": "published",
       "knowledge": [
         "ar-inna-sisters"
+      ],
+      "distinctFrom": [
+        "ar-tf-laysa-family"
       ]
     },
     {
@@ -1105,7 +1137,11 @@
         "answer": false,
         "explain": "«ليس» فعل ماضٍ ناقص من أخوات «كان»، ترفع الاسم وتنصب الخبر: ليس الطريقُ طويلًا. ويكثر دخول الباء الزائدة على خبرها: ليس الطريقُ بطويلٍ."
       },
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "ar-kana-sisters",
+        "ar-laysa-kana-sister"
+      ]
     },
     {
       "id": "ar-tf-la-siyyama",
