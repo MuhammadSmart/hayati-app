@@ -21,3 +21,6 @@ One dark or gradient surface per screen, and it is the one thing the page is abo
 Everything else is paper: one border (`--line`), one soft shadow, 18px radius, 14px section headings in `--ink-3`.
 Do not give a card a gradient, a coloured border or an icon tile just to make it feel important; importance comes from position and from being the only dark object.
 When a screen's job changes (a past day, an empty profile), change its shape, not just its copy: a past day has no add form, an empty screen-time card has no dash-filled metric boxes.
+
+## 3.0: Explore look
+Each card type has its own surface so a set reads like a magazine, not a list: article (.ex-mag, display type), ayah and Quran questions (.ex-paper), hadith and dhikr (.ex-calm), true/false (.ex-tf), flashcard (.ex-flash), puzzle (.ex-puz, ink background), code (.ex-code, dark, LTR). Topic colour comes from .k-<category> on a small label only. Two columns from 900 px; articles and the stopping card span both.

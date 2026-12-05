@@ -8,7 +8,7 @@ const { serve, launch, test, eq, ok, summary } = require('./lib');
   await test('desktop: bottom nav hidden, top tabs visible', async () => { const p = await mk(1280, 800); ok(!(await p.locator('#bnav').isVisible())); ok(await p.locator('#tabs').isVisible()); await p.ctx.close(); });
   await test('nav buttons route and mark the active destination; Back/Forward work', async () => {
     const p = await mk(); await p.click('#bnav [data-id=worship]'); await p.waitForTimeout(200); eq(await p.evaluate(() => location.hash), '#prayers'); eq(await p.locator('#bnav [aria-current=page]').getAttribute('data-id'), 'worship');
-    await p.click('#bnav [data-id=progress]'); await p.waitForTimeout(200); eq(await p.evaluate(() => location.hash), '#reflect'); await p.goBack(); await p.waitForTimeout(200); eq(await p.evaluate(() => location.hash), '#prayers'); eq(await p.locator('#bnav [aria-current=page]').getAttribute('data-id'), 'worship');
+    await p.click('#bnav [data-id=explore]'); await p.waitForTimeout(200); eq(await p.evaluate(() => location.hash), '#explore'); eq(await p.locator('#bnav [aria-current=page]').getAttribute('data-id'), 'explore'); await p.goBack(); await p.waitForTimeout(200); eq(await p.evaluate(() => location.hash), '#prayers'); eq(await p.locator('#bnav [aria-current=page]').getAttribute('data-id'), 'worship');
     await p.goto(url + '#gym'); await p.waitForTimeout(300); eq(await p.locator('#bnav [aria-current=page]').getAttribute('data-id'), 'more', 'deep link keeps working'); await p.ctx.close(); });
   await test('Quick Add sheet: opens, traps focus, Esc closes and restores focus, opens a real form', async () => {
     const p = await mk(); await p.focus('#bnav [data-id=add]'); await p.click('#bnav [data-id=add]'); ok(await p.locator('#sheet-bg.open [role=dialog]').isVisible());
@@ -17,7 +17,7 @@ const { serve, launch, test, eq, ok, summary } = require('./lib');
     await p.click('#bnav [data-id=add]'); await p.click('.sheet [data-act=rec-type][data-t=task]'); eq(await p.evaluate(() => document.activeElement.id), 'rec-first', 'form focused'); eq(p.errs, []); await p.ctx.close(); });
   await test('More sheet reaches every route that is not a primary destination', async () => {
     const p = await mk(); await p.click('#bnav [data-id=more]'); const hs = await p.locator('.sheet [data-act=sheet-go]').evaluateAll(b => b.map(x => x.dataset.h.slice(1)));
-    const routes = await p.evaluate(() => Object.keys(VIEWS)); const primary = ['today', 'prayers', 'reflect']; const missing = routes.filter(r => !primary.includes(r) && !hs.includes(r)); eq(missing, []); await p.ctx.close(); });
+    const routes = await p.evaluate(() => Object.keys(VIEWS)); const primary = ['today', 'prayers', 'explore']; const missing = routes.filter(r => !primary.includes(r) && !hs.includes(r)); eq(missing, []); await p.ctx.close(); });
   await test('every route renders on phone without page errors or horizontal overflow', async () => {
     const p = await mk(); const bad = []; for (const r of await p.evaluate(() => Object.keys(VIEWS))) { await p.evaluate(h => { location.hash = '#' + h; }, r); await p.waitForTimeout(250); const o = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (o > 0) bad.push(r + ':' + o); } eq(p.errs, []); eq(bad, [], 'overflow routes'); await p.ctx.close(); });
   await browser.close(); server.close(); const s = summary(); console.log(`\n${s.pass} passed, ${s.fail} failed`); process.exit(s.fail ? 1 : 0);

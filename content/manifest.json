@@ -1,0 +1,104 @@
+{
+  "format": "hayati-content",
+  "version": "2026-12-05.3",
+  "schema": 1,
+  "items": 266,
+  "categories": {
+    "arabic": 40,
+    "finance": 18,
+    "general": 22,
+    "personal": 23,
+    "health": 12,
+    "language": 12,
+    "logic": 26,
+    "programming": 48,
+    "tech": 9,
+    "science": 28,
+    "history": 16,
+    "geography": 12
+  },
+  "packs": [
+    {
+      "id": "arabic",
+      "file": "content/packs/arabic.json",
+      "count": 40,
+      "sha256": "e408a8853e56606c"
+    },
+    {
+      "id": "finance",
+      "file": "content/packs/finance.json",
+      "count": 18,
+      "sha256": "98bd695136de79e0"
+    },
+    {
+      "id": "general",
+      "file": "content/packs/general.json",
+      "count": 22,
+      "sha256": "734482ccd0c98ecd"
+    },
+    {
+      "id": "growth",
+      "file": "content/packs/growth.json",
+      "count": 23,
+      "sha256": "697f4382a74e1148"
+    },
+    {
+      "id": "health",
+      "file": "content/packs/health.json",
+      "count": 12,
+      "sha256": "b2689c751655a047"
+    },
+    {
+      "id": "language",
+      "file": "content/packs/language.json",
+      "count": 12,
+      "sha256": "a2aeabe58cac3f93"
+    },
+    {
+      "id": "logic",
+      "file": "content/packs/logic.json",
+      "count": 26,
+      "sha256": "bba1c9ea75afee2f"
+    },
+    {
+      "id": "programming",
+      "file": "content/packs/programming.json",
+      "count": 57,
+      "sha256": "1488d02d1db2c7e1"
+    },
+    {
+      "id": "science",
+      "file": "content/packs/science.json",
+      "count": 28,
+      "sha256": "7f0e971e41eb5c63"
+    },
+    {
+      "id": "world",
+      "file": "content/packs/world.json",
+      "count": 28,
+      "sha256": "907444f01f3dee4b"
+    }
+  ],
+  "paths": [
+    {
+      "file": "content/paths/arabic.json",
+      "count": 1,
+      "sha256": "0c86a65599f58dbe"
+    },
+    {
+      "file": "content/paths/finance.json",
+      "count": 1,
+      "sha256": "282fe072948d9a21"
+    },
+    {
+      "file": "content/paths/programming.json",
+      "count": 2,
+      "sha256": "979e8b661fba678a"
+    },
+    {
+      "file": "content/paths/science.json",
+      "count": 1,
+      "sha256": "3e755f37aa32ae84"
+    }
+  ]
+}

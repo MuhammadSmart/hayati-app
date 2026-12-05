@@ -8,13 +8,13 @@ const AMGAD_SHORTS = [["FB1cX7sbL_c","رفقا بالقوارير",1],["5drvmAbz
 const VID_CH = {1:["أمجد سمير","Amgad Samir"], 2:["أمجد سمير | القناة العلمية","Amgad Samir | Scholarly channel"]};
 const ytId = u => { u = String(u || "").trim(); const m = u.match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:shorts\/|watch\?(?:.*&)?v=|embed\/|live\/))([\w-]{11})/); return m ? m[1] : /^[\w-]{11}$/.test(u) ? u : null; };
 function videoPool(){ const s = S(); return {mine: (s.videos || []).map(x => ({v:x.v, t:x.t || "", ch:0})), base: s.videosOff ? [] : AMGAD_SHORTS.map(([v, t, ch]) => ({v, t, ch}))}; }
-const FEED_MAX = 10, FEED_MIN = 3, FEED_SIZE = 10, PZ_SECONDS = 60;
-const feedWeeks = () => { const st = S().feedStart; return st ? Math.floor(Math.max(0, diffDays(st, todayKey())) / 7) : 0; };
-const feedRoundsToday = () => Math.max(FEED_MIN, FEED_MAX - feedWeeks());
+const FEED_SIZE = 10, PZ_SECONDS = 60;
+/* Hayati 3.0: no daily cap by default. A round still ends (a natural stopping point) and the next one starts only when asked.
+   settings.feedLimit (0 = none) is an optional personal reminder, never a lock. The old weekly taper is gone. */
+const feedRoundsToday = () => (+S().feedLimit > 0 ? +S().feedLimit : Infinity);
 function feedPlanText(){
-  const n = feedRoundsToday(); if (n <= FEED_MIN) return L(`وصلت للهدف: ${FEED_MIN} جولات في اليوم.`, `You've reached the goal: ${FEED_MIN} rounds a day.`);
-  const st = S().feedStart || todayKey(), left = 7 - (Math.max(0, diffDays(st, todayKey())) % 7);
-  return L(`النهارده ${n} جولات. بعد ${daysWord(left)} يبقوا ${n-1}، وكل أسبوع بتقل جولة لحد ${FEED_MIN}.`, `${n} rounds today. In ${left} days it becomes ${n-1}, then one fewer each week down to ${FEED_MIN}.`);
+  const n = feedRoundsToday(); if (!Number.isFinite(n)) return L("مفيش حد للجولات. كل جولة بتخلص، والجولة الجاية بتبدأ لما إنت تختار.", "No cap on rounds. Each round ends, and the next starts only when you choose.");
+  return L(`اخترت تذكير بعد ${n} جولات في اليوم.`, `You chose a reminder after ${n} rounds a day.`);
 }
 const timesWord = n => L(n===1 ? "مرة واحدة" : n===2 ? "مرتين" : n<=10 ? `${n} مرات` : `${n} مرة`, n===1 ? "once" : `${n} times`);
 const urgeOf = k => Object.assign({ok:0, gave:0}, (state.days[k]||{}).urge||{});
@@ -113,7 +113,7 @@ function pauseStats(){
       <div><b>${st}</b><span>${L("أيام ورا بعض","days in a row")}</span></div>
     </div>
     <div class="pz-week" aria-hidden="true">${days.map((k, i) => `<i class="${ok[i] ? "on" : ""}" style="--h:${Math.round(ok[i] / top * 100)}%"></i>`).join("")}</div>
-    <p class="small muted" style="margin:8px 0 0">${L(`فتحت السوشيال ${u.gave} مرة النهارده · جولات الفيد ${fr} من ${feedRoundsToday()}`, `Opened social ${u.gave} time(s) today · feed rounds ${fr} of ${feedRoundsToday()}`)}</p>
+    <p class="small muted" style="margin:8px 0 0">${L(`فتحت السوشيال ${u.gave} مرة النهارده · جولات هادية ${fr}`, `Opened social ${u.gave} time(s) today · calm rounds ${fr}`)}</p>
     <p class="small muted" style="margin:6px 0 0">${feedPlanText()}</p>
     ${ins ? `<p class="small" style="margin:8px 0 0"><b>${L("ملاحظة:","Pattern:")}</b> ${esc(ins)}</p>` : ""}</section>`;
 }
@@ -205,13 +205,13 @@ function feedCard(c, i, n){
   return `<section class="fcard ${cls}">${num}${body}${swipe}</section>`;
 }
 function feedEnd(){
-  const fr = (state.days[todayKey()] || {}).feed || 0, more = fr < feedRoundsToday();
-  return `<section class="fcard fc-end"><div class="pz-big">${L("كده كفاية","That's enough")}</div>
-    <p style="margin:0;max-width:380px">${L("الفيد ده بيخلص عن قصد. قوم دلوقتي اعمل حاجة في حياتك الحقيقية.","This feed ends on purpose. Now get up and do something in your real life.")}</p>
-    <div class="fc-acts"><a class="btn" href="#today">${L("ارجع لليوم","Back to today")}</a>${more && state.feedDeck && state.feedDeck.logged ? `<button class="btn ghost" data-act="feed-more">${L(`جولة كمان (${fr} من ${feedRoundsToday()})`, `One more round (${fr} of ${feedRoundsToday()})`)}</button>` : ""}</div>
+  const fr = (state.days[todayKey()] || {}).feed || 0, lim = feedRoundsToday(), over = Number.isFinite(lim) && fr >= lim;
+  return `<section class="fcard fc-end"><div class="pz-big">${L("خلصت الجولة","End of the round")}</div>
+    <p style="margin:0;max-width:380px">${over ? L(`دي جولة رقم ${fr}، ووصلت للتذكير اللي اخترته (${lim}). القرار ليك.`, `That's round ${fr}, the reminder you chose (${lim}). Your call.`) : L("الجولة بتخلص عشان يبقى عندك نقطة وقوف. تقدر تقف هنا، أو تبدأ جولة جديدة، أو تروح لحاجة تانية.", "Rounds end so you have a place to stop. Stop here, start a new round, or go somewhere else.")}</p>
+    <div class="fc-acts"><button class="btn primary" data-act="feed-more">${L("جولة جديدة","A new round")}</button><a class="btn" href="#explore">${L("استكشف","Explore")}</a><a class="btn ghost" href="#today">${L("ارجع لليوم","Back to today")}</a></div>
     <div class="small" style="opacity:.9;max-width:400px">${feedPlanText()}</div>
     <div class="small" style="opacity:.75;max-width:400px">${L("المصادر: مصحف المدينة (tanzil.net)، التفسير الميسر (مجمع الملك فهد)، رياض الصالحين للنووي (sunnah.com)، حصن المسلم.","Sources: Madinah mushaf text (tanzil.net), al-Muyassar (King Fahd Complex), Riyad as-Salihin by al-Nawawi (sunnah.com), Hisn al-Muslim.")}</div>
-    ${!more ? `<div class="small" style="opacity:.85">${L("خلصت جولات النهارده. الفيد يرجع بكرة إن شاء الله.","That's all of today's rounds. The feed is back tomorrow.")}</div>` : ""}</section>`;
+</section>`;
 }
 function videosSection(){
   const s = S(), mine = s.videos || [], seen = new Set(s.vSeen || []);
@@ -225,12 +225,9 @@ function viewFeed(){
   need("quran"); need("adhkar"); need("hadith");
   if (!DATA.quran || !DATA.adhkar || (!DATA.hadith && !DATA.err.hadith)){ const bad = DATA.err.quran ? "quran" : DATA.err.adhkar ? "adhkar" : null; return bad ? loadingCard(bad) : `<div class="card"><div class="empty">${L("بنجهّز الكروت…","Getting the cards ready…")}</div></div>`; }
   const fr = (state.days[todayKey()] || {}).feed || 0;
-  if (!state.feedDeck && isNight()) return `<div class="feed"><section class="fcard fc-end"><div class="pz-big">${L("الفيد نايم","The feed is asleep")}</div>
+  if (!state.feedDeck && isNight() && exPrefs().nightLock) return `<div class="feed"><section class="fcard fc-end"><div class="pz-big">${L("الفيد نايم","The feed is asleep")}</div>
     <p style="margin:0;max-width:380px">${L("الفيد مقفول من وقت النوم لحد الفجر. اقرأ أذكار النوم وحط الموبايل بعيد.","The feed is closed from bedtime until Fajr. Read the adhkar before sleep and put the phone away.")}</p>
     <div class="fc-acts"><button class="btn" data-act="open-adhkar" data-n="أذكار النوم">${L("أذكار النوم","Adhkar before sleep")}</button><a class="btn ghost" href="#today">${L("ارجع لليوم","Back to today")}</a></div></section></div>`;
-  if (!state.feedDeck && fr >= feedRoundsToday()) return `<div class="feed"><section class="fcard fc-end"><div class="pz-big">${L("خلصت جولات النهارده","Today's rounds are done")}</div>
-    <p style="margin:0;max-width:380px">${L(`شفت ${feedRoundsToday()} جولات النهارده. الفيد يرجع بكرة إن شاء الله.`, `You've seen ${feedRoundsToday()} rounds today. The feed is back tomorrow.`)}</p>
-    <div class="fc-acts"><a class="btn" href="#pause">${L("دقيقة هدوء","One calm minute")}</a><a class="btn" href="#today">${L("ارجع لليوم","Back to today")}</a></div></section></div>`;
   if (!state.feedDeck) state.feedDeck = buildDeck();
   const d = state.feedDeck;
   return `<div class="feed" id="feed" data-deck="${d.id}">${d.cards.map((c, i) => feedCard(c, i, d.cards.length)).join("")}${feedEnd()}</div>`;

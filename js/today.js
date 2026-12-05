@@ -3,7 +3,9 @@
 
 /* ---------- cards you can show, hide and reorder (kept in settings, so they travel with backups) ---------- */
 const TODAY_CARDS = [
+  ["discover", "معاك وقت؟", "Got time?", () => discoverCard()],
   ["now", "الآن", "Now", () => nowCard()],
+  ["picks", "اكتشافات النهارده", "Today's discoveries", () => picksCard()],
   ["pause", "وقفة", "Pause", () => pauseCard()],
   ["priorities", "أولويات اليوم", "Priorities", () => prioritiesCard(), true],
   ["timeline", "يومك بالترتيب", "Your day", () => timelineCard()],
@@ -15,8 +17,9 @@ const TODAY_CARDS = [
   ["upcoming", "الجاي والتسبيح", "Upcoming and tasbih", () => { const up = upcomingCard(); return up + tasbihCard(!up, false); }],
   ["reflect", "تأمل اليوم", "Reflection", () => reflectCard()], ["body", "الجسم", "Body", () => bodyCard()]];
 const TODAY_PRESETS = {
-  focused: ["now", "pause", "priorities", "timeline", "quran"],
-  balanced: ["now", "pause", "priorities", "timeline", "quran", "plan", "deen", "gym", "work", "money", "upcoming", "reflect"],
+  /* Hayati 3.0: the way into free time ("got time?") replaces the anti-scrolling pause card; Pause stays one tap away inside it */
+  focused: ["discover", "now", "picks", "priorities", "timeline", "quran"],
+  balanced: ["discover", "now", "picks", "priorities", "timeline", "quran", "plan", "deen", "gym", "work", "money", "upcoming", "reflect"],
   full: TODAY_CARDS.map(c => c[0])};
 const todayLocked = id => (TODAY_CARDS.find(c => c[0] === id) || [])[4] === true;
 /* No saved choice yet means the focused set. An older saved list of hidden cards still works: everything not in it is shown. */
@@ -26,8 +29,11 @@ function todayShown(){
 }
 function todayOrder(){
   const all = TODAY_CARDS.map(c => c[0]), saved = Array.isArray(state.settings.todayOrder) ? state.settings.todayOrder.filter((id, i, a) => all.includes(id) && a.indexOf(id) === i) : [];
-  const rest = all.filter(id => !saved.includes(id)); /* a card added later starts on top if it is "now", else at the end */
-  return (rest.includes("now") ? ["now"] : []).concat(saved, rest.filter(id => id !== "now"));
+  const rest = all.filter(id => !saved.includes(id)); /* a card added later starts on top if it is "discover" or "now", "picks" goes right after Now, anything else at the end */
+  const top = ["discover", "now"].filter(id => rest.includes(id));
+  const out = top.concat(saved, rest.filter(id => !top.includes(id)));
+  if (rest.includes("picks")){ out.splice(out.indexOf("picks"), 1); out.splice(out.indexOf("now") + 1, 0, "picks"); }
+  return out;
 }
 function setTodayShown(ids){ const keep = new Set(ids); saveSettings({todayHidden: TODAY_CARDS.map(c => c[0]).filter(id => !keep.has(id) && !todayLocked(id))}); render(); }
 function moveTodayCard(id, d){
@@ -247,6 +253,17 @@ window.matchMedia("(min-width:900px)").addEventListener("change", () => { if (st
    Nothing is ever marked done from here: every action opens the normal screen or form. (Appended to today.js to save a request.) */
 let nowSkip = [];
 const nowStore = () => ({dismissed: state.settings.nowDismissed || {}, enabled: state.settings.nowEnabled !== false});
+/* free time for Now: one worthwhile item that fits before the next prayer, and whether the day's commitments are all done */
+function nowFree(now, t, pr, q, k){
+  if (typeof HayatiExplore === "undefined") return {};
+  needContent(); if (CONTENT.status !== "ready") return {};
+  const np = nextPrayer(), left = Math.round((np.at - now) / 60000), minutes = left <= 6 ? 1 : left <= 12 ? 5 : left <= 20 ? 10 : left <= 35 ? 15 : 30;
+  const pool = CONTENT.items.filter(it => it.verificationStatus !== "needs-review"), ctx = exCtx({seed: +k.replace(/-/g, "") + now.getHours(), minutes, intent: null, only: null, exclude: []});
+  const it = HayatiExplore.collection(pool, exProfile(), ctx, 1)[0]; if (!it) return {};
+  const past = PRAYERS.filter(x => +t[x.k] <= +now), allDone = past.every(x => pr[x.k]) && q.read >= quranGoalOn(k) && !priorityItems(k).some(x => !x.done);
+  const ty = EX_TYPE[it.type];
+  return {allDone, discover: {id: it.id, mins: left, ar: `${ty[0]}: ${it.title}`, en: `${ty[1]}: ${it.title}`, ctaAr: ["quiz", "truefalse", "code", "puzzle"].includes(it.type) ? "جرّبه" : it.type === "video" ? "شغّله" : "اقرأه", ctaEn: ["quiz", "truefalse", "code", "puzzle"].includes(it.type) ? "Try it" : it.type === "video" ? "Play it" : "Read it"}};
+}
 function nowContext(now = new Date()){
   const k = todayKey(), t = prayerTimes(k), d = state.days[k] || {}, pr = d.prayers || {}, q = quranOf(k), np = nextPrayer();
   const hour = +new Intl.DateTimeFormat("en-GB", {timeZone: TZ, hour: "2-digit", hourCycle: "h23"}).format(now);
@@ -254,7 +271,7 @@ function nowContext(now = new Date()){
   return {now: +now, live: state.day === k, off: !!d.off, hour, sleepHour: Math.floor(sl / 60) >= 12 ? Math.max(20, Math.floor(sl / 60) - 1) : 22,
     prayers: PRAYERS.map(x => ({k: x.k, at: +t[x.k], status: pr[x.k] || null})), next: {k: np.p.k, at: +np.at},
     quran: {read: q.read, goal: quranGoalOn(k)}, adhkar: d.adhkar || {}, reflected: !!(d.reflect && (d.reflect.mood || d.reflect.good)),
-    openPriorities: priorityItems(k).filter(x => !x.done).map(x => ({t: x.t})), workHours: workHours() || [0, 0]};
+    openPriorities: priorityItems(k).filter(x => !x.done).map(x => ({t: x.t})), workHours: workHours() || [0, 0], ...nowFree(now, t, pr, q, k)};
 }
 function nowCard(){
   const st = nowStore(); if (!st.enabled || state.day !== todayKey()) return "";
@@ -276,6 +293,7 @@ Object.assign(ACT, {
   "now-go": el => {
     const c = nowContext(), r = HayatiContext.rank(c, nowStore(), nowSkip).find(x => x.id === el.dataset.id); if (!r || !r.action) return; const a = r.action;
     if (a.type === "record") openRecord(a.form);
+    else if (a.type === "explore"){ const it = exGet(a.id); if (!it) return; if (it.type === "article"){ state.exRead = it.id; libTouch(it.id, "opened"); } else state.exShow = it.id; location.hash = "#explore"; }
     else if (a.type === "adhkar"){ state.duaCatName = "أذكار الصباح والمساء"; state.duaCat = null; location.hash = "#adhkar"; }
     else if (a.type === "scroll"){ const e = document.getElementById(a.target); if (e){ e.scrollIntoView({block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}); const f = e.querySelector("button, input, summary"); if (f) f.focus({preventScroll: true}); } }
   },

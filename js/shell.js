@@ -37,6 +37,7 @@ function route(){ const h = location.hash.slice(1), prev = state.view; state.vie
   if (state.view === "pause" && prev !== "pause") newPause();
   if (state.view === "quick" && prev !== "quick") state.quick = null;
   if (state.view === "feed" && state.feedDeck && (state.feedDeck.logged || state.feedDeck.day !== todayKey())) state.feedDeck = null;
+  if (prev !== state.view && ["explore", "learn", "library"].includes(prev) && typeof exLeave === "function") exLeave();
   render(); if (state.view === "feed" && prev !== "feed") window.scrollTo(0, 0); }
 let toastTimer;
 function toast(msg){ const t = document.getElementById("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(()=>{ t.hidden = true; }, 3500); }
@@ -69,10 +70,11 @@ const goMushaf = (p, sel) => { state.mushafPage = clamp(p,1,604); state.selAya =
 const setHeaderVar = () => { const h = document.querySelector("header.top"); if (h) document.documentElement.style.setProperty("--hdr", h.offsetHeight + "px"); };
 
 /* ---------- bottom navigation and action sheet (Phase 3) ---------- */
-const ICONS = {today:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>', worship:'<path d="M12 3c-3 3-6 5-6 9a6 6 0 0012 0c0-4-3-6-6-9z"/>', add:'<path d="M12 5v14M5 12h14"/>', progress:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', more:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>'};
-const BNAV = [["today","اليوم","Today"],["worship","العبادات","Worship"],["add","تسجيل","Add"],["progress","التقدم","Progress"],["more","المزيد","More"]];
-const BNAV_OF = {today:"today", prayers:"worship", quran:"worship", mushaf:"worship", adhkar:"worship", "deen-courses":"worship", reflect:"progress"};
-const MORE_LINKS = [["quran","القرآن","Quran"],["mushaf","المصحف","Mushaf"],["adhkar","الأذكار","Adhkar"],["gym","الجيم","Gym"],["work","الشغل","Work"],["people","الناس","People"],["money","الفلوس","Money"],["pause","وقفة","Pause"],["album","الألبوم","Album"],["deen-courses","دورات الدين","Deen courses"],["work-courses","دورات الشغل","Work courses"],["quick","الأكثر استخدامًا","Quick access"],["feed","مقاطع قصيرة","Short clips"]];
+const ICONS = {today:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>', worship:'<path d="M12 3c-3 3-6 5-6 9a6 6 0 0012 0c0-4-3-6-6-9z"/>', add:'<path d="M12 5v14M5 12h14"/>', progress:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', more:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>', explore:'<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>'};
+/* Hayati 3.0: managing the day and spending free time well are both one tap away. Progress (#reflect) moved to More. */
+const BNAV = [["today","اليوم","Today"],["explore","استكشف","Explore"],["add","تسجيل","Add"],["worship","العبادات","Worship"],["more","المزيد","More"]];
+const BNAV_OF = {today:"today", prayers:"worship", quran:"worship", mushaf:"worship", adhkar:"worship", "deen-courses":"worship", explore:"explore", learn:"explore", library:"explore", feed:"explore"};
+const MORE_LINKS = [["learn","تعلّم","Learn"],["library","مكتبتي","My library"],["reflect","المراجعة والتقدم","Review and progress"],["quran","القرآن","Quran"],["mushaf","المصحف","Mushaf"],["adhkar","الأذكار","Adhkar"],["gym","الجيم","Gym"],["work","الشغل","Work"],["people","الناس","People"],["money","الفلوس","Money"],["pause","وقفة","Pause"],["album","الألبوم","Album"],["deen-courses","دورات الدين","Deen courses"],["work-courses","دورات الشغل","Work courses"],["quick","الأكثر استخدامًا","Quick access"],["feed","الجولة الهادية","The calm round"]];
 let sheetReturn = null;
 function updateBnav(view){
   const el = document.getElementById("bnav"); if (!el) return; const cur = BNAV_OF[view] || (view ? "more" : "today");
@@ -91,7 +93,7 @@ document.addEventListener("keydown", e => { const bg = document.getElementById("
   if (e.key === "Escape"){ e.preventDefault(); closeSheet(); return; }
   if (e.key === "Tab"){ const f = [...bg.querySelectorAll("button,input,select,textarea")].filter(x => !x.disabled); if (!f.length) return; const i = f.indexOf(document.activeElement); if (e.shiftKey && i <= 0){ e.preventDefault(); f[f.length-1].focus(); } else if (!e.shiftKey && i === f.length-1){ e.preventDefault(); f[0].focus(); } } });
 const ACT = {
-  "bnav": el => { const id = el.dataset.id; if (id === "add" || id === "more") openSheet(id); else location.hash = id === "worship" ? "#prayers" : id === "progress" ? "#reflect" : "#today"; },
+  "bnav": el => { const id = el.dataset.id; if (id === "add" || id === "more") openSheet(id); else location.hash = id === "worship" ? "#prayers" : id === "explore" ? "#explore" : "#today"; },
   "sheet-close": () => closeSheet(),
   "sheet-go": el => { const h = el.dataset.h; closeSheet(); if (location.hash !== h) location.hash = h; else render(); },
   "open-day": el => { const k = el.dataset.k; if (!k || k > todayKey()) return; state.day = k; state.openPrayer = null; location.hash = "#today"; window.scrollTo(0,0); },
@@ -394,7 +396,7 @@ document.addEventListener("input", e => {
   const el = e.target; if (el.tagName === "TEXTAREA" && CHANGE[el.dataset.change]){ clearTimeout(typeTimers[el.id]); const id = el.id; typeTimers[id] = setTimeout(()=>{ const cur = document.getElementById(id); if (cur && CHANGE[cur.dataset.change]) CHANGE[cur.dataset.change](cur); }, 1200); }
 });
 document.addEventListener("submit", e => { const f = e.target.closest("form[data-form]"); if (!f) return; e.preventDefault(); FORMS[f.dataset.form]?.(f); });
-document.addEventListener("toggle", e => { if (e.target.id === "bud-details") state.budgetsOpen = e.target.open; if (e.target.id === "adh-details") state.adhOpen = e.target.open; if (e.target.id === "sun-details") state.sunOpen = e.target.open; if (e.target.id === "fast-details") state.fastOpen = e.target.open; }, true);
+document.addEventListener("toggle", e => { if (e.target.id === "bud-details") state.budgetsOpen = e.target.open; if (e.target.id === "adh-details") state.adhOpen = e.target.open; if (e.target.id === "sun-details") state.sunOpen = e.target.open; if (e.target.id === "fast-details") state.fastOpen = e.target.open; if (e.target.id === "ex-settings") state.exSettingsOpen = e.target.open; }, true);
 window.addEventListener("hashchange", route);
 document.addEventListener("click", e => { const t = e.target; if (t && t.classList && t.classList.contains("dpick-in") && window.matchMedia("(pointer:fine)").matches){ try { t.showPicker(); } catch(_){} } });
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "feed") feedScrolled(e.target); }, true);

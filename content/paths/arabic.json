@@ -1,0 +1,18 @@
+[
+  {
+    "id": "nahw-basics",
+    "title": "أساسيات النحو",
+    "summary": "سبع خطوات قصيرة: أقسام الكلمة والإعراب، ثم الجملة الاسمية، ثم الجملة الفعلية، مع سؤال يثبّت كل درس.",
+    "category": "arabic",
+    "level": 1,
+    "items": [
+      "ar-nahw-intro",
+      "ar-nahw-word-kinds-check",
+      "ar-nahw-mubtada-khabar",
+      "ar-nahw-khabar-check",
+      "ar-nahw-fail-mafool",
+      "ar-nahw-mafool-check",
+      "ar-nahw-word-order-check"
+    ]
+  }
+]

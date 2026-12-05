@@ -12,3 +12,6 @@ Treat files as hostile: size cap, schema/version check, strip `__proto__`/`const
 No telemetry, no accounts, no new third-party hosts. Render user text with `esc()`. Never put real data in fixtures, screenshots or commits. Document that local storage is not encrypted and can be evicted (ask for persistent storage, remind to back up).
 ## Acceptance
 tests/e2e/run.js passes; hostile-string render test passes; no destructive step without a verified copy.
+
+## 3.0: library and explore preferences
+New stored data: `library/<itemId>` records `{s saved, st seen|opened|progress|done, f first ms, l last ms, v visits, p reading %, a last answer, box, due, n note}` and `settings.explore` (interests, cats, tags, hidden, no, level, limit, nightLock, calm, time, intent). Both go into backups; a backup without `library` (older versions) restores with an empty library (test "library is in backups"). Status only moves forward. Clearing history keeps saved items and notes.

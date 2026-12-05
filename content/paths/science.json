@@ -1,0 +1,17 @@
+[
+  {
+    "id": "solar-system",
+    "title": "المجموعة الشمسية",
+    "summary": "ستة دروس قصيرة: جولة في الكواكب، ثم المشتري والمريخ، مع أسئلة تثبت ما تعلمته.",
+    "category": "science",
+    "level": 1,
+    "items": [
+      "sci-solar-system-tour",
+      "sci-solar-nearest-planet",
+      "sci-solar-jupiter",
+      "sci-solar-hottest-planet-tf",
+      "sci-solar-mars-red",
+      "sci-solar-sunlight-time"
+    ]
+  }
+]

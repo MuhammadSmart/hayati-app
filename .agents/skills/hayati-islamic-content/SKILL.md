@@ -10,3 +10,6 @@ description: Use when touching Quran, hadith, adhkar, tafsir text, prayer times,
 4. UX: no scores of faith or acceptance; no guilt wording; missed or unrecorded is not judgment; reminders gentle.
 ## Acceptance
 Diff of content files empty unless sourced; prayer validation table updated with dates, reference URL and max difference; unverified items listed.
+
+## 3.0: Islamic items in Explore and Learn
+Ayah (with al-Muyassar tafsir on tap), hadith, dhikr and Quran questions are generated on the device from the datasets (`islamicItems`, `islamicById` in js/explore.js) and marked `dataset`. Question options are shuffled with a seed made from the id, so a saved or reviewed question is identical on any day. Editorial packs must never contain religious text; tools/content/validate.mjs enforces it. See hayati-content-integrity.

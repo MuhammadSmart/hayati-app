@@ -12,3 +12,6 @@ Pure and deterministic: `js/context-engine.js` has no DOM, storage, network or c
 Fake urgency, repeating a dismissed item, suggesting a finished activity, suggesting on a past day, numbers not derived from data, a rule that throws on missing fields (the engine catches, but fix it).
 ## Acceptance
 Engine tests pass, dismissal survives reload, disable removes the card and re-enable is reachable in Customize Today, no Now on historical days.
+
+## 3.0: free time
+The `discover` rule (prio 40, ctx "free-time") suggests one editorial item that fits the minutes left before the next prayer, or a general "Got time?" when the day's plan is done. It must stay below worship and commitment rules (test "Now offers free-time content only when nothing more important is due" in tests/e2e/explore.js). Its action `{type: "explore", id}` opens the article in the reader or the item in Explore; it never marks anything done. `nowFree()` in js/today.js builds the ctx part.

@@ -17,3 +17,6 @@ Zero axe critical/serious on tested states; overflow check passes at all sizes; 
 Reorder controls are real buttons with aria-labels, and their result is announced through `#live` (role=status, aria-live=polite) in the page, outside the re-rendered region.
 The record sheet traps Tab, closes on Esc, and returns focus to the control that opened it; an error message inside the sheet keeps it open and is announced.
 Cards below the first screen use content-visibility with `contain-intrinsic-size:auto`, so they are not laid out until they are near the view; keep the intrinsic size close to the real one or scrolling jumps.
+
+## 3.0 checks
+Explore chip rows scroll sideways inside themselves on phones; the page must never scroll sideways (test "English, dark, tablet and desktop…"). Arabic content keeps `dir="rtl"` inside the English UI. Quiz options are buttons with visible right/wrong states and a role="status" feedback line. Explore, Learn and Library are in the axe route list.

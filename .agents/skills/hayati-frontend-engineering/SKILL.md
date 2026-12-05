@@ -19,3 +19,8 @@ js/app.js (data, storage, domain helpers), js/pause.js (pause, feed, quick), js/
 Anything a module registers late (VIEWS entries that point at a later module) must stay a lazy arrow, or it is undefined at parse time.
 Paint once: in local mode `boot()` loads localStorage before the first render. Do not add an empty-state render before the data is in.
 Keyboard focus must survive a re-render: `render()` records the focused control's `data-act`/`data-id`/`data-d` and restores it after `innerHTML`. Announcements go to the page-level `#live` region, not into re-rendered markup.
+
+## 3.0 additions
+Load order: context-engine.js, explore-engine.js, app.js, pause.js, shell.js, record.js, today.js, explore.js, boot.js (mirrored in sw.js CRITICAL). css/explore.css is critical too. The service worker caches content/manifest.json and every file it lists at install (failures are reported, not fatal); the app skips any pack that fails to load, and Explore still works on dataset items alone (test "content that fails to load").
+`library` is an additive collection in COLS (no SCHEMA_VERSION bump): a 2.2 build reading 3.0 data ignores it.
+Tests: tests/e2e/explore.js (16 tests) covers the engine, journeys, reader, learn, Now, calm round, videos, offline and backups.

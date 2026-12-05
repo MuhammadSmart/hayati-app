@@ -1,0 +1,17 @@
+[
+  {
+    "id": "money-basics",
+    "title": "أساسيات إدارة الفلوس",
+    "summary": "ست خطوات قصيرة: الميزانية، والفرق بين الحاجة والرغبة، وصندوق الطوارئ، مع أسئلة تثبّت ما تعلمته.",
+    "category": "finance",
+    "level": 1,
+    "items": [
+      "fin-budget-basics",
+      "fin-budget-quiz",
+      "fin-needs-wants",
+      "fin-needs-wants-tf",
+      "fin-emergency-fund",
+      "fin-emergency-quiz"
+    ]
+  }
+]

@@ -16,3 +16,8 @@
 | hayati-context-engine (new) | 2.2 | Now rules, ranking, dismissals, 8 unit tests |
 | hayati-frontend-engineering | 2.2 | measured layout (CSS columns) replaces HTML-length guess; Lighthouse medians recorded in docs/evolution-2.2/PERFORMANCE.md |
 | hayati-product-ux, hayati-visual-design | 2.2 (partial) | Now card contrast and tap targets, timeline fold. Route-by-route redesign NOT done |
+| hayati-meaningful-engagement (new) | 3.0 | finite sets with stopping card, feed cap/taper/guilt removed, optional night lock and reminder, calm evening, free-time Now below worship |
+| hayati-content-experience (new) | 3.0 | Explore engine (scoring, variety, explain, feedback), card types, reader progress, Library, contained chip rows |
+| hayati-learning-experience (new) | 3.0 | Learn: paths with checks, Leitner review with due dates, hifz revision, continue from Today |
+| hayati-content-integrity (new) | 3.0 | content schema and validator, no religious text in packs, honest statuses, two second-read passes (12 corrections) |
+| hayati-product-ux, hayati-context-engine, hayati-islamic-content, hayati-frontend-engineering, hayati-data-reliability, hayati-mobile-accessibility, hayati-visual-design | 3.0 | nav and Today order, discover rule, dataset Quran questions rebuilt from id, SW content caching, additive library, axe routes, card surfaces; each skill got a 3.0 section |

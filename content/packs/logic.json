@@ -1,0 +1,822 @@
+[
+  {
+    "id": "logic-river-crossing",
+    "type": "puzzle",
+    "title": "المزارع والذئب والماعز والملفوف",
+    "summary": "لغز العبور الشهير: كيف ينقل المزارع ثلاثة أشياء بقارب صغير دون أن يأكل أحدها الآخر؟",
+    "category": "logic",
+    "tags": [
+      "logic",
+      "planning",
+      "classic"
+    ],
+    "language": "ar",
+    "difficulty": 2,
+    "estimatedDuration": 120,
+    "source": "Classic river-crossing puzzle (Alcuin of York, Propositiones ad acuendos juvenes)",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publishedAt": "2026-12-05",
+    "updatedAt": "2026-12-05",
+    "relatedItems": [
+      "logic-water-jugs",
+      "logic-mislabeled-boxes"
+    ],
+    "offlineAvailable": true,
+    "puzzle": {
+      "q": "مزارع معه ذئب وماعز وحزمة ملفوف، ويريد عبور نهر بقارب لا يتسع إلا له ولشيء واحد معه. إذا تُرك الذئب مع الماعز دونه أكلها، وإذا تُركت الماعز مع الملفوف دونه أكلته. كيف يعبر بالجميع سالمين؟",
+      "hint": "لا بأس أن يعيد شيئًا إلى الضفة الأولى بعد أن نقله.",
+      "answer": "ينقل الماعز أولًا، ثم ينقل الذئب ويعيد الماعز معه، ثم ينقل الملفوف، ثم يعود وحده فينقل الماعز.",
+      "explain": "الماعز هي المشكلة لأنها تؤكل وتأكل، فتُنقل أولًا. 1) ينقل الماعز ويعود وحده. 2) ينقل الذئب، ولا يتركه مع الماعز، بل يعيد الماعز معه. 3) يترك الماعز وينقل الملفوف إلى جانب الذئب، والذئب لا يأكل الملفوف، ثم يعود وحده. 4) ينقل الماعز. سبع رحلات، ولا يجتمع في أي لحظة طرفان خطران دون المزارع."
+    }
+  },
+  {
+    "id": "logic-water-jugs",
+    "type": "puzzle",
+    "title": "أربعة لترات بإناءين من 5 و3",
+    "summary": "إناءان بلا علامات وصنبور ماء: كيف تقيس أربعة لترات بالضبط؟",
+    "category": "logic",
+    "tags": [
+      "logic",
+      "math",
+      "classic"
+    ],
+    "language": "ar",
+    "difficulty": 2,
+    "estimatedDuration": 120,
+    "source": "Classic water-pouring puzzle",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publishedAt": "2026-12-05",
+    "updatedAt": "2026-12-05",
+    "relatedItems": [
+      "logic-river-crossing"
+    ],
+    "offlineAvailable": true,
+    "puzzle": {
+      "q": "معك إناءان بلا أي علامات، سعة الأول 5 لترات وسعة الثاني 3 لترات، ومعك صنبور ماء لا ينقطع. كيف تحصل على 4 لترات بالضبط في أحد الإناءين؟",
+      "hint": "ابدأ بملء الإناء الكبير، واسكب منه في الصغير حتى يمتلئ.",
+      "answer": "املأ إناء الخمسة، واسكب منه في إناء الثلاثة فيبقى 2، أفرغ الثلاثة واسكب فيه اللترين، املأ الخمسة من جديد، ثم أكمل منه إناء الثلاثة، فيبقى في إناء الخمسة 4 لترات.",
+      "explain": "تتبع الكميات (الخمسة، الثلاثة): (5، 0) ← (2، 3) ← (2، 0) ← (0، 2) ← (5، 2) ← (4، 3). في الخطوة الأخيرة يحتاج إناء الثلاثة لترًا واحدًا ليمتلئ، فيأخذه من الخمسة ويبقى فيه 4."
+    }
+  },
+  {
+    "id": "logic-seq-fibonacci",
+    "type": "puzzle",
+    "title": "ما العدد التالي بعد 13؟",
+    "summary": "متتالية مشهورة يصنع فيها كل عدد من العددين اللذين قبله.",
+    "category": "logic",
+    "tags": [
+      "sequences",
+      "math"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 45,
+    "source": "Fibonacci sequence (Leonardo of Pisa, Liber Abaci, 1202)",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publishedAt": "2026-12-05",
+    "updatedAt": "2026-12-05",
+    "relatedItems": [
+      "logic-seq-double-plus-two",
+      "logic-seq-growing-gaps"
+    ],
+    "offlineAvailable": true,
+    "puzzle": {
+      "q": "ما العدد التالي في المتتالية: 1، 1، 2، 3، 5، 8، 13، ؟",
+      "hint": "انظر إلى كل عددين متتاليين معًا.",
+      "answer": "21",
+      "explain": "كل عدد هو مجموع العددين اللذين قبله: 1+1=2، 1+2=3، 2+3=5، 3+5=8، 5+8=13، ثم 8+13=21. تُعرف هذه المتتالية بمتتالية فيبوناتشي."
+    }
+  },
+  {
+    "id": "logic-seq-double-plus-two",
+    "type": "puzzle",
+    "title": "متتالية تتضاعف ثم تزيد: 2، 6، 14، 30",
+    "summary": "متتالية تكبر بسرعة: اكتشف القاعدة التي تصنع كل حد من الحد الذي قبله.",
+    "category": "logic",
+    "tags": [
+      "sequences",
+      "math"
+    ],
+    "language": "ar",
+    "difficulty": 2,
+    "estimatedDuration": 60,
+    "source": "لغز أصلي من تحرير حياتي",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publishedAt": "2026-12-05",
+    "updatedAt": "2026-12-05",
+    "relatedItems": [
+      "logic-seq-fibonacci",
+      "logic-seq-growing-gaps"
+    ],
+    "offlineAvailable": true,
+    "puzzle": {
+      "q": "ما العدد التالي في المتتالية: 2، 6، 14، 30، ؟",
+      "hint": "جرّب أن تضرب في عدد ثم تضيف عددًا.",
+      "answer": "62",
+      "explain": "كل عدد يساوي ضعف العدد الذي قبله زائد 2: 2×2+2=6، 6×2+2=14، 14×2+2=30، 30×2+2=62. ويمكن ملاحظة القاعدة من الفروق أيضًا: 4، 8، 16، ثم 32، فهي تتضاعف كل مرة."
+    }
+  },
+  {
+    "id": "logic-seq-growing-gaps",
+    "type": "puzzle",
+    "title": "فجوات تكبر: 3، 5، 9، 15، 23",
+    "summary": "الأعداد نفسها لا تكشف القاعدة، لكن المسافات بينها تكشفها.",
+    "category": "logic",
+    "tags": [
+      "sequences",
+      "math"
+    ],
+    "language": "ar",
+    "difficulty": 2,
+    "estimatedDuration": 50,
+    "source": "لغز أصلي من تحرير حياتي",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publishedAt": "2026-12-05",
+    "updatedAt": "2026-12-05",
+    "relatedItems": [
+      "logic-seq-double-plus-two"
+    ],
+    "offlineAvailable": true,
+    "puzzle": {
+      "q": "ما العدد التالي في المتتالية: 3، 5، 9، 15، 23، ؟",
+      "hint": "احسب الفرق بين كل عددين متتاليين.",
+      "answer": "33",
+      "explain": "الفروق بين الأعداد: 2، 4، 6، 8، أي أعداد زوجية متتالية. فالفرق التالي 10، والعدد التالي 23+10=33."
+    }
+  },
+  {
+    "id": "logic-pen-eraser-price",
+    "type": "puzzle",
+    "title": "ثمن الممحاة: الجواب السريع خاطئ",
+    "summary": "سؤال حسابي بسيط يوقع أغلب الناس في جواب متسرع.",
+    "category": "logic",
+    "tags": [
+      "math",
+      "trick"
+    ],
+    "language": "ar",
+    "difficulty": 2,
+    "estimatedDuration": 60,
+    "source": "Cognitive Reflection Test (Shane Frederick, 2005), adapted",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publishedAt": "2026-12-05",
+    "updatedAt": "2026-12-05",
+    "relatedItems": [
+      "logic-five-machines",
+      "logic-up-down-ten-percent"
+    ],
+    "offlineAvailable": true,
+    "puzzle": {
+      "q": "قلم وممحاة ثمنهما معًا 11 ريالًا، والقلم أغلى من الممحاة بـ10 ريالات. كم ثمن الممحاة؟",
+      "hint": "إن خطر لك «ريال واحد» فاحسب المجموع وتحقق.",
+      "answer": "نصف ريال (والقلم عشرة ريالات ونصف).",
+      "explain": "لو كانت الممحاة بريال لكان القلم بـ11 ريالًا والمجموع 12، وهذا خطأ. نفرض ثمن الممحاة س، فالقلم س+10، والمجموع 2س+10=11، إذن 2س=1 وس=0.5. التحقق: 0.5+10.5=11، والفرق 10."
+    }
+  },
+  {
+    "id": "logic-five-machines",
+    "type": "puzzle",
+    "title": "خمس آلات وخمس قطع وخمس دقائق",
+    "summary": "إذا زاد عدد الآلات والقطع معًا، فهل يزيد الوقت؟",
+    "category": "logic",
+    "tags": [
+      "math",
+      "trick"
+    ],
+    "language": "ar",
+    "difficulty": 2,
+    "estimatedDuration": 45,
+    "source": "Cognitive Reflection Test (Shane Frederick, 2005), adapted",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publishedAt": "2026-12-05",
+    "updatedAt": "2026-12-05",
+    "relatedItems": [
+      "logic-pen-eraser-price"
+    ],
+    "offlineAvailable": true,
+    "puzzle": {
+      "q": "5 آلات تصنع 5 قطع في 5 دقائق. كم دقيقة تحتاج 100 آلة لصنع 100 قطعة؟",
+      "hint": "كم تحتاج آلة واحدة لصنع قطعة واحدة؟",
+      "answer": "5 دقائق.",
+      "explain": "من المعطيات: كل آلة تصنع قطعة واحدة في 5 دقائق. فإذا عملت 100 آلة في الوقت نفسه صنعت كل منها قطعة في 5 دقائق، فتكتمل 100 قطعة في 5 دقائق."
+    }
+  },
+  {
+    "id": "logic-nine-coins-scale",
+    "type": "puzzle",
+    "title": "القطعة الثقيلة بين تسع قطع",
+    "summary": "ميزان بكفتين ووزنتان فقط: كيف تجد القطعة الأثقل بين تسع قطع متشابهة؟",
+    "category": "logic",
+    "tags": [
+      "logic",
+      "classic",
+      "weighing"
+    ],
+    "language": "ar",
+    "difficulty": 3,
+    "estimatedDuration": 120,
+    "source": "Classic balance-scale puzzle",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publishedAt": "2026-12-05",
+    "updatedAt": "2026-12-05",
+    "relatedItems": [
+      "logic-mislabeled-boxes"
+    ],
+    "offlineAvailable": true,
+    "puzzle": {
+      "q": "معك تسع قطع نقدية متشابهة، واحدة منها أثقل قليلًا من البقية. ومعك ميزان ذو كفتين بلا أوزان. كيف تجد القطعة الثقيلة باستعمال الميزان مرتين فقط؟",
+      "hint": "قسّم القطع ثلاث مجموعات لا مجموعتين.",
+      "answer": "قسّمها ثلاث مجموعات في كل منها ثلاث قطع، وزن مجموعتين: إن رجحت إحداهما فالثقيلة فيها، وإن تعادلتا فهي في الثالثة. ثم خذ المجموعة المشتبه بها وزن قطعة مقابل قطعة: إن رجحت إحداهما فهي الثقيلة، وإن تعادلتا فهي الثالثة.",
+      "explain": "لكل وزنة ثلاث نتائج ممكنة: رجحان اليمين، أو رجحان اليسار، أو التعادل. لذلك يكون التقسيم على ثلاثة أنجع: الوزنة الأولى تحصر القطعة في 3 من 9، والثانية تحصرها في 1 من 3."
+    }
+  },
+  {
+    "id": "logic-truth-teller-liar",
+    "type": "puzzle",
+    "title": "جزيرة الصادقين والكاذبين",
+    "summary": "جملة واحدة يقولها أحد سكان الجزيرة تكفي لمعرفة حقيقة الاثنين.",
+    "category": "logic",
+    "tags": [
+      "logic",
+      "classic",
+      "deduction"
+    ],
+    "language": "ar",
+    "difficulty": 3,
+    "estimatedDuration": 90,
+    "source": "Raymond Smullyan, What Is the Name of This Book? (knights and knaves)",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publishedAt": "2026-12-05",
+    "updatedAt": "2026-12-05",
+    "relatedItems": [
+      "logic-syllogism-cats"
+    ],
+    "offlineAvailable": true,
+    "puzzle": {
+      "q": "في جزيرة يسكنها نوعان من الناس: صادق لا يكذب أبدًا، وكاذب لا يصدق أبدًا. قابلتَ اثنين من سكانها، فقال الأول: «كلانا كاذب». ما نوع كل منهما؟",
+      "hint": "افترض أن الأول صادق، وانظر هل يستقيم ذلك.",
+      "answer": "الأول كاذب، والثاني صادق.",
+      "explain": "لو كان الأول صادقًا لكان قوله «كلانا كاذب» صحيحًا، فيكون هو نفسه كاذبًا، وهذا تناقض. إذن الأول كاذب، وقوله خاطئ، أي ليس صحيحًا أن الاثنين كاذبان. وبما أن الأول كاذب، فلا بد أن يكون الثاني صادقًا."
+    }
+  },
+  {
+    "id": "logic-three-switches",
+    "type": "puzzle",
+    "title": "ثلاثة مفاتيح ومصباح خلف الباب",
+    "summary": "دخول واحد إلى الغرفة يكفي لتعرف أي المفاتيح الثلاثة يشغّل المصباح.",
+    "category": "logic",
+    "tags": [
+      "lateral-thinking",
+      "classic"
+    ],
+    "language": "ar",
+    "difficulty": 2,
+    "estimatedDuration": 90,
+    "source": "Classic light-switch puzzle",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publishedAt": "2026-12-05",
+    "updatedAt": "2026-12-05",
+    "relatedItems": [
+      "logic-riddle-hole"
+    ],
+    "offlineAvailable": true,
+    "puzzle": {
+      "q": "في غرفة مغلقة مصباح متوهج عادي (من النوع الذي يسخن)، وخارج الغرفة ثلاثة مفاتيح، واحد منها فقط يشغّل المصباح. لا ترى المصباح من الخارج، ولا يُسمح لك بدخول الغرفة إلا مرة واحدة. كيف تعرف المفتاح الصحيح؟",
+      "hint": "المصباح لا يعطي ضوءًا فقط.",
+      "answer": "شغّل المفتاح الأول بضع دقائق ثم أطفئه، وشغّل الثاني وادخل: إن كان المصباح مضيئًا فهو الثاني، وإن كان مطفأً وساخنًا فهو الأول، وإن كان مطفأً وباردًا فهو الثالث.",
+      "explain": "دخول واحد يعطيك معلومة واحدة إذا اعتمدت على الضوء وحده (مضيء أو مطفأ)، وهذا لا يكفي لثلاثة احتمالات. الحرارة تضيف معلومة ثانية: المصباح الذي اشتغل مدة ثم أُطفئ يبقى دافئًا، فتصبح الاحتمالات الثلاثة مميزة."
+    }
+  },
+  {
+    "id": "logic-father-son-ages",
+    "type": "puzzle",
+    "title": "عمر الأب ثلاثة أضعاف عمر ابنه",
+    "summary": "مسألة أعمار قصيرة تُحل بمعادلة واحدة.",
+    "category": "logic",
+    "tags": [
+      "math",
+      "algebra"
+    ],
+    "language": "ar",
+    "difficulty": 2,
+    "estimatedDuration": 90,
+    "source": "لغز أصلي من تحرير حياتي",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publishedAt": "2026-12-05",
+    "updatedAt": "2026-12-05",
+    "relatedItems": [
+      "logic-pen-eraser-price"
+    ],
+    "offlineAvailable": true,
+    "puzzle": {
+      "q": "عمر أبٍ اليوم ثلاثة أضعاف عمر ابنه، وبعد 12 سنة يصبح عمره ضعف عمر ابنه. كم عمر الابن اليوم؟",
+      "hint": "اجعل عمر الابن اليوم س، واكتب عمر كل منهما بعد 12 سنة.",
+      "answer": "12 سنة، وعمر الأب 36 سنة.",
+      "explain": "عمر الأب 3س. بعد 12 سنة يصبح الأب 3س+12 والابن س+12، والمطلوب: 3س+12 = 2×(س+12) = 2س+24، إذن س=12. التحقق: بعد 12 سنة يصبح الأب 48 والابن 24، و48 ضعف 24."
+    }
+  },
+  {
+    "id": "logic-handshakes",
+    "type": "puzzle",
+    "title": "كم مصافحة بين عشرة أشخاص؟",
+    "summary": "عدّ المصافحات دون أن تحسب أي واحدة منها مرتين.",
+    "category": "logic",
+    "tags": [
+      "math",
+      "counting"
+    ],
+    "language": "ar",
+    "difficulty": 2,
+    "estimatedDuration": 60,
+    "source": "لغز أصلي من تحرير حياتي",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publishedAt": "2026-12-05",
+    "updatedAt": "2026-12-05",
+    "relatedItems": [
+      "logic-sum-one-to-hundred"
+    ],
+    "offlineAvailable": true,
+    "puzzle": {
+      "q": "في اجتماع حضره 10 أشخاص، صافح كل واحد منهم كل واحد من الآخرين مرة واحدة فقط. كم مصافحة حدثت؟",
+      "hint": "كل مصافحة يشترك فيها شخصان، فاحذر أن تعدّها مرتين.",
+      "answer": "45 مصافحة.",
+      "explain": "كل شخص يصافح 9 أشخاص، فيبدو العدد 10×9=90. لكن كل مصافحة حُسبت مرتين، مرة لكل طرف، فالعدد الصحيح 90÷2=45. والقاعدة العامة لعدد ن من الأشخاص: ن×(ن−1)÷2."
+    }
+  },
+  {
+    "id": "logic-day-before-yesterday",
+    "type": "puzzle",
+    "title": "إذا كان بعد غدٍ الجمعة",
+    "summary": "لغز أيام قصير يحتاج إلى خطوة واحدة في كل مرة.",
+    "category": "logic",
+    "tags": [
+      "logic",
+      "calendar"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "لغز أصلي من تحرير حياتي",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publishedAt": "2026-12-05",
+    "updatedAt": "2026-12-05",
+    "relatedItems": [
+      "logic-pills-half-hour"
+    ],
+    "offlineAvailable": true,
+    "puzzle": {
+      "q": "إذا كان بعد غدٍ يوم الجمعة، فما اليوم الذي كان قبل أمس؟",
+      "hint": "حدّد اليوم الحالي أولًا.",
+      "answer": "الاثنين.",
+      "explain": "بعد غدٍ الجمعة، إذن غدًا الخميس، واليوم الأربعاء. أمس الثلاثاء، وقبل أمس الاثنين."
+    }
+  },
+  {
+    "id": "logic-riddle-hole",
+    "type": "puzzle",
+    "title": "شيء يكبر كلما أخذتَ منه",
+    "summary": "لغز شعبي قديم: كيف يكبر الشيء إذا نقص منه؟",
+    "category": "logic",
+    "tags": [
+      "riddle",
+      "lateral-thinking"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 20,
+    "source": "لغز شعبي عربي متداول",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publishedAt": "2026-12-05",
+    "updatedAt": "2026-12-05",
+    "relatedItems": [
+      "logic-riddle-comb"
+    ],
+    "offlineAvailable": true,
+    "puzzle": {
+      "q": "ما الشيء الذي كلما أخذتَ منه كبر؟",
+      "hint": "تحتاج إلى مجرفة.",
+      "answer": "الحفرة.",
+      "explain": "كلما أخذت من تراب الحفرة اتسعت وكبرت، فالأخذ منها يزيدها بدل أن ينقصها."
+    }
+  },
+  {
+    "id": "logic-riddle-comb",
+    "type": "puzzle",
+    "title": "له أسنان ولا يعضّ",
+    "summary": "لغز من أدوات الصباح اليومية.",
+    "category": "logic",
+    "tags": [
+      "riddle"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 20,
+    "source": "لغز شعبي عربي متداول",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publishedAt": "2026-12-05",
+    "updatedAt": "2026-12-05",
+    "relatedItems": [
+      "logic-riddle-hole"
+    ],
+    "offlineAvailable": true,
+    "puzzle": {
+      "q": "له أسنان كثيرة ولا يعضّ، ويمرّ على رأسك كل صباح. ما هو؟",
+      "hint": "تجده قرب المرآة.",
+      "answer": "المشط.",
+      "explain": "للمشط صف من «الأسنان» الرفيعة، لكنها لا تعضّ، وإنما تمرّ على الرأس لتسريح الشعر."
+    }
+  },
+  {
+    "id": "logic-word-palindrome-door",
+    "type": "puzzle",
+    "title": "كلمة تُقرأ من الجهتين وتفتحها كل يوم",
+    "summary": "لعبة كلمات: كلمة عربية من ثلاثة أحرف لا تتغير إذا قرأتها معكوسة.",
+    "category": "logic",
+    "tags": [
+      "word-games",
+      "arabic"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 30,
+    "source": "لغز أصلي من تحرير حياتي",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publishedAt": "2026-12-05",
+    "updatedAt": "2026-12-05",
+    "relatedItems": [
+      "logic-word-sky-water"
+    ],
+    "offlineAvailable": true,
+    "puzzle": {
+      "q": "كلمة من ثلاثة أحرف تُقرأ من اليمين ومن اليسار بالشكل نفسه، وتفتحها وتغلقها كل يوم. ما هي؟",
+      "hint": "حرفها الأول هو نفسه حرفها الأخير.",
+      "answer": "باب.",
+      "explain": "«باب»: الحرف الأول والأخير باء، والأوسط ألف، فتُقرأ معكوسة كما هي. ومن الكلمات العربية التي تُقرأ كذلك أيضًا «توت»."
+    }
+  },
+  {
+    "id": "logic-word-sky-water",
+    "type": "puzzle",
+    "title": "احذف أول حرف فتشربها",
+    "summary": "لعبة كلمات: حرف واحد يفصل بين ما فوقك وما تشربه.",
+    "category": "logic",
+    "tags": [
+      "word-games",
+      "arabic"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 30,
+    "source": "لغز أصلي من تحرير حياتي",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publishedAt": "2026-12-05",
+    "updatedAt": "2026-12-05",
+    "relatedItems": [
+      "logic-word-palindrome-door"
+    ],
+    "offlineAvailable": true,
+    "puzzle": {
+      "q": "ما الكلمة التي إذا حذفتَ أول حرف منها بقي ما تشربه، وإذا كتبتها كاملة دلّت على ما تراه فوقك؟",
+      "hint": "انظر إلى الأعلى في يوم صافٍ.",
+      "answer": "سماء.",
+      "explain": "«سماء» إذا حُذفت سينها صارت «ماء»."
+    }
+  },
+  {
+    "id": "logic-remainder-301",
+    "type": "puzzle",
+    "title": "عدد يترك الباقي 1 ويقبل القسمة على 7",
+    "summary": "مسألة بواقي القسمة التي درسها ابن الهيثم: أصغر عدد يحقق ستة شروط معًا.",
+    "category": "logic",
+    "tags": [
+      "math",
+      "number-theory",
+      "classic"
+    ],
+    "language": "ar",
+    "difficulty": 3,
+    "estimatedDuration": 150,
+    "source": "MacTutor History of Mathematics: Ibn al-Haytham (remainder problem)",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publishedAt": "2026-12-05",
+    "updatedAt": "2026-12-05",
+    "relatedItems": [
+      "logic-sum-one-to-hundred"
+    ],
+    "offlineAvailable": true,
+    "puzzle": {
+      "q": "ما أصغر عدد صحيح موجب إذا قسمته على 2 أو 3 أو 4 أو 5 أو 6 كان الباقي 1 في كل مرة، ويقبل القسمة على 7 بلا باقٍ؟",
+      "hint": "العدد الذي يقبل القسمة على 2 و3 و4 و5 و6 معًا مضاعف لـ60.",
+      "answer": "301",
+      "explain": "العدد يساوي مضاعفًا لـ60 زائد 1: 1، 61، 121، 181، 241، 301... نختبرها على 7: العدد 1 لا يقبل القسمة على 7، و61 باقيه 5، و121 باقيه 2، و181 باقيه 6، و241 باقيه 3، أما 301 فيساوي 7×43 بلا باقٍ. التحقق: 301 = 300+1، و300 يقبل القسمة على 2 و3 و4 و5 و6."
+    }
+  },
+  {
+    "id": "logic-clock-quarter-past-three",
+    "type": "puzzle",
+    "title": "الزاوية بين العقربين عند الثالثة والربع",
+    "summary": "يظن كثيرون أن العقربين متطابقان عند الثالثة والربع، والحقيقة غير ذلك.",
+    "category": "logic",
+    "tags": [
+      "math",
+      "geometry",
+      "clock"
+    ],
+    "language": "ar",
+    "difficulty": 3,
+    "estimatedDuration": 90,
+    "source": "لغز أصلي من تحرير حياتي",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publishedAt": "2026-12-05",
+    "updatedAt": "2026-12-05",
+    "relatedItems": [
+      "logic-day-before-yesterday"
+    ],
+    "offlineAvailable": true,
+    "puzzle": {
+      "q": "كم درجة هي الزاوية الصغرى بين عقربي الساعة عند الثالثة والربع تمامًا؟",
+      "hint": "عقرب الساعات لا يبقى ثابتًا عند الرقم 3 خلال الدقائق الخمس عشرة.",
+      "answer": "7.5 درجات (سبع درجات ونصف).",
+      "explain": "عقرب الدقائق عند الرقم 3، أي على بعد 90 درجة من الرقم 12. عقرب الساعات يقطع 30 درجة كل ساعة، أي نصف درجة كل دقيقة؛ فبعد 15 دقيقة من الثالثة يكون قد تقدم 7.5 درجات بعد الرقم 3، أي عند 97.5 درجة. الفرق بينهما 7.5 درجات."
+    }
+  },
+  {
+    "id": "logic-mislabeled-boxes",
+    "type": "puzzle",
+    "title": "ثلاثة صناديق وبطاقات كلها خاطئة",
+    "summary": "ثمرة واحدة تسحبها من الصندوق الصحيح تكفي لتصحيح البطاقات الثلاث.",
+    "category": "logic",
+    "tags": [
+      "logic",
+      "classic",
+      "deduction"
+    ],
+    "language": "ar",
+    "difficulty": 3,
+    "estimatedDuration": 120,
+    "source": "Classic mislabeled boxes puzzle",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publishedAt": "2026-12-05",
+    "updatedAt": "2026-12-05",
+    "relatedItems": [
+      "logic-truth-teller-liar",
+      "logic-nine-coins-scale"
+    ],
+    "offlineAvailable": true,
+    "puzzle": {
+      "q": "ثلاثة صناديق: في أحدها تفاح فقط، وفي آخر برتقال فقط، وفي الثالث خليط من الاثنين. على الصناديق ثلاث بطاقات: «تفاح» و«برتقال» و«خليط»، لكن كل بطاقة وُضعت على صندوق غير صندوقها. يمكنك أن تسحب ثمرة واحدة من صندوق واحد دون أن تنظر داخله. من أي صندوق تسحب لتعرف محتوى الصناديق الثلاثة؟",
+      "hint": "أي صندوق تعطيك بطاقته الخاطئة أكثر يقين؟",
+      "answer": "من الصندوق المكتوب عليه «خليط».",
+      "explain": "بطاقة هذا الصندوق خاطئة، فهو ليس خليطًا، بل تفاح فقط أو برتقال فقط، والثمرة التي تسحبها تكشف أيهما. لنفرض أنها تفاحة: هذا صندوق التفاح. يبقى صندوقا «تفاح» و«برتقال» ومحتوياهما البرتقال والخليط. صندوق «برتقال» لا يمكن أن يكون برتقالًا لأن بطاقته خاطئة، فهو الخليط، ويبقى صندوق «تفاح» للبرتقال. وبالمنطق نفسه لو سحبت برتقالة."
+    }
+  },
+  {
+    "id": "logic-sum-one-to-hundred",
+    "type": "quiz",
+    "title": "مجموع الأعداد من 1 إلى 100",
+    "summary": "حيلة الأزواج التي تحوّل جمع مئة عدد إلى عملية ضرب واحدة.",
+    "category": "logic",
+    "tags": [
+      "math",
+      "series"
+    ],
+    "language": "ar",
+    "difficulty": 2,
+    "estimatedDuration": 45,
+    "source": "Arithmetic series formula n(n+1)/2 (Gauss schoolroom anecdote)",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publishedAt": "2026-12-05",
+    "updatedAt": "2026-12-05",
+    "relatedItems": [
+      "logic-handshakes"
+    ],
+    "offlineAvailable": true,
+    "quiz": {
+      "q": "ما مجموع الأعداد الصحيحة من 1 إلى 100؟",
+      "options": [
+        "5000",
+        "5050",
+        "4950",
+        "10100"
+      ],
+      "answer": 1,
+      "explain": "اجمع الأطراف أزواجًا: 1+100، 2+99، 3+98... كل زوج مجموعه 101، وعدد الأزواج 50، فالمجموع 50×101=5050. وتُروى هذه الحيلة عن عالم الرياضيات غاوس في صغره، والقاعدة العامة: ن×(ن+1)÷2."
+    }
+  },
+  {
+    "id": "logic-syllogism-cats",
+    "type": "quiz",
+    "title": "هل يلزم أن بعض القطط سريعة؟",
+    "summary": "مقدمتان صحيحتان قد تبدو منهما نتيجة معقولة لا تلزم منطقيًا.",
+    "category": "logic",
+    "tags": [
+      "logic",
+      "deduction"
+    ],
+    "language": "ar",
+    "difficulty": 2,
+    "estimatedDuration": 45,
+    "source": "Aristotle, Prior Analytics (categorical syllogism)",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publishedAt": "2026-12-05",
+    "updatedAt": "2026-12-05",
+    "relatedItems": [
+      "logic-truth-teller-liar"
+    ],
+    "offlineAvailable": true,
+    "quiz": {
+      "q": "إذا كانت كل القطط حيوانات، وبعض الحيوانات سريعة، فأيّ العبارات التالية صحيحة منطقيًا؟",
+      "options": [
+        "بعض القطط سريعة حتمًا",
+        "لا يمكن أن تكون أي قطة سريعة",
+        "لا يلزم من المقدمتين أن تكون بعض القطط سريعة",
+        "كل الحيوانات قطط"
+      ],
+      "answer": 2,
+      "explain": "الحيوانات السريعة المذكورة قد تكون كلها من غير القطط، كالخيول والفهود، فالمقدمتان لا تخبراننا بشيء عن سرعة القطط. فلا يلزم أن تكون بعض القطط سريعة، ولا يلزم العكس أيضًا. هذا مثال على نتيجة تبدو معقولة لكنها لا تلزم من المقدمات."
+    }
+  },
+  {
+    "id": "logic-odd-number-out",
+    "type": "quiz",
+    "title": "العدد الغريب بين خمسة أعداد فردية",
+    "summary": "أربعة أعداد تشترك في صفة واحدة، وعدد واحد يخالفها.",
+    "category": "logic",
+    "tags": [
+      "math",
+      "primes"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 30,
+    "source": "لغز أصلي من تحرير حياتي",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publishedAt": "2026-12-05",
+    "updatedAt": "2026-12-05",
+    "relatedItems": [
+      "logic-remainder-301"
+    ],
+    "offlineAvailable": true,
+    "quiz": {
+      "q": "أيّ عدد يختلف عن البقية: 13، 17، 19، 21، 23؟",
+      "options": [
+        "17",
+        "19",
+        "21",
+        "23"
+      ],
+      "answer": 2,
+      "explain": "13 و17 و19 و23 أعداد أولية لا تقبل القسمة إلا على 1 وعلى نفسها، أما 21 فيقبل القسمة على 3 وعلى 7 (3×7=21)."
+    }
+  },
+  {
+    "id": "logic-race-second-place",
+    "type": "quiz",
+    "title": "تجاوزتَ صاحب المركز الثاني",
+    "summary": "سؤال سباق قصير يتسرع فيه أكثر الناس.",
+    "category": "logic",
+    "tags": [
+      "riddle",
+      "trick"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 20,
+    "source": "Classic overtaking riddle",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publishedAt": "2026-12-05",
+    "updatedAt": "2026-12-05",
+    "relatedItems": [
+      "logic-five-machines"
+    ],
+    "offlineAvailable": true,
+    "quiz": {
+      "q": "في سباق جري، تجاوزتَ المتسابق الذي في المركز الثاني. في أي مركز أصبحت؟",
+      "options": [
+        "الأول",
+        "الثاني",
+        "الثالث"
+      ],
+      "answer": 1,
+      "explain": "حين تتجاوز صاحب المركز الثاني تأخذ مكانه أنت، ويصبح هو الثالث، أما صاحب المركز الأول فما زال أمامك."
+    }
+  },
+  {
+    "id": "logic-pills-half-hour",
+    "type": "quiz",
+    "title": "ثلاث حبات كل نصف ساعة",
+    "summary": "كم يستغرق تناول ثلاث حبات إذا كانت المسافة بين كل حبتين نصف ساعة؟",
+    "category": "logic",
+    "tags": [
+      "math",
+      "trick"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 25,
+    "source": "Classic pills riddle",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publishedAt": "2026-12-05",
+    "updatedAt": "2026-12-05",
+    "relatedItems": [
+      "logic-day-before-yesterday"
+    ],
+    "offlineAvailable": true,
+    "quiz": {
+      "q": "أعطاك الطبيب ثلاث حبات، وطلب أن تتناول حبة كل نصف ساعة. كم يستغرق تناولها كلها من أول حبة إلى آخر حبة؟",
+      "options": [
+        "ساعة واحدة",
+        "ساعة ونصف",
+        "نصف ساعة",
+        "ساعتان"
+      ],
+      "answer": 0,
+      "explain": "تتناول الأولى فورًا (الدقيقة 0)، والثانية بعد نصف ساعة (الدقيقة 30)، والثالثة بعد نصف ساعة أخرى (الدقيقة 60). بين ثلاث حبات فترتان فقط، فالمدة ساعة واحدة."
+    }
+  },
+  {
+    "id": "logic-up-down-ten-percent",
+    "type": "quiz",
+    "title": "زيادة 10% ثم خصم 10%",
+    "summary": "هل يعود السعر إلى ما كان عليه بعد زيادة ونقص بالنسبة نفسها؟",
+    "category": "logic",
+    "tags": [
+      "math",
+      "percentages"
+    ],
+    "language": "ar",
+    "difficulty": 2,
+    "estimatedDuration": 40,
+    "source": "لغز أصلي من تحرير حياتي",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publishedAt": "2026-12-05",
+    "updatedAt": "2026-12-05",
+    "relatedItems": [
+      "logic-pen-eraser-price"
+    ],
+    "offlineAvailable": true,
+    "quiz": {
+      "q": "ارتفع سعر جهاز ثمنه 100 ريال بنسبة 10%، ثم انخفض السعر الجديد بنسبة 10%. كم أصبح سعره؟",
+      "options": [
+        "100 ريال",
+        "99 ريالًا",
+        "101 ريال",
+        "90 ريالًا"
+      ],
+      "answer": 1,
+      "explain": "بعد الزيادة: 100+10=110 ريالات. الخصم 10% من 110 يساوي 11، فيصبح السعر 110−11=99 ريالًا. النسبة الثانية حُسبت من رقم أكبر، لذلك لا تُلغي الأولى."
+    }
+  }
+]

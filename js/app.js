@@ -1,7 +1,7 @@
 "use strict";
 /* the same file runs as the Claude page and as the offline app (the app sets window.HAYATI_APP first) */
 const APP_MODE = !!window.HAYATI_APP;
-const APP_VERSION = "2026-12-05.5";
+const APP_VERSION = "2026-12-05.6";
 window.__HAYATI_BUILD__ = APP_VERSION;
 try { sessionStorage.removeItem("hayati-recover"); } catch(e){}
 /* ---------- language: Arabic (right-to-left) or English; remembered on this device and in your saved settings ---------- */
@@ -9,10 +9,12 @@ let LANG = "ar";
 try { const l = localStorage.getItem("hayati-lang"); if (l === "en" || l === "ar") LANG = l; } catch(e){}
 const L = (ar, en) => LANG === "en" ? en : ar;
 const loc = () => LANG === "en" ? "en-GB" : "ar-EG-u-nu-latn";
+/* two groups on wide screens: daily life, then discovery (a separator and a group label in the sidebar) */
 const NAV = [["today","اليوم","Today"],["prayers","الدين","Deen"],["quran","القرآن","Quran"],["gym","الجيم","Gym"],["work","الشغل","Work"],["people","الناس","People"],["money","الفلوس","Money"],["reflect","المراجعة","Reflect"]];
+const NAV_DISCOVER = [["explore","استكشف","Explore"],["learn","تعلّم","Learn"],["library","مكتبتي","Library"],["pause","وقفة","Pause"]];
 function applyLang(){
   const r = document.documentElement; r.lang = LANG; r.dir = LANG === "ar" ? "rtl" : "ltr";
-  document.getElementById("tabs").innerHTML = NAV.map(([h,a,e])=>`<a href="#${h}">${L(a,e)}</a>`).join("");
+  document.getElementById("tabs").innerHTML = `<span class="tabgrp">${L("حياتك اليومية","Daily life")}</span>` + NAV.map(([h,a,e])=>`<a href="#${h}">${L(a,e)}</a>`).join("") + `<span class="tabgrp tabsep">${L("اكتشف","Discover")}</span>` + NAV_DISCOVER.map(([h,a,e])=>`<a href="#${h}">${L(a,e)}</a>`).join("");
   document.getElementById("brand").innerHTML = `<span class="ar">حياتي</span>${LANG==="en"?`<span class="en">Hayati</span>`:""}`;
   const b = document.getElementById("langbtn"); b.textContent = L("English","عربي"); b.setAttribute("aria-label", L("Switch to English","التبديل إلى العربية"));
 }
@@ -160,11 +162,12 @@ const pct = (a,b) => b ? Math.round(a/b*100) : 0;
 const nf = v => (Math.round(v*100)/100).toLocaleString("en-US",{maximumFractionDigits:2});
 
 /* ---------- state + storage ---------- */
-const state = {days:{}, tasks:{}, wins:{}, goals:{}, money:{}, reviews:{}, courses:{}, contacts:{}, events:{}, debts:{}, ygoals:{}, settings:{}, goalYear:null, mode:"loading", reviewWeek:null,
+const state = {days:{}, tasks:{}, wins:{}, goals:{}, money:{}, reviews:{}, courses:{}, contacts:{}, events:{}, debts:{}, ygoals:{}, library:{}, settings:{}, goalYear:null, mode:"loading", reviewWeek:null,
   view:"today", day:todayKey(), openPrayer:null, openSurah:null, hifzFilter:"all", hifzSearch:"",
   progEx:null, armed:null, stale:false, moneyMonth:todayKey().slice(0,7), txType:"exp", budgetsOpen:false, adhOpen:false, sunOpen:false, fastOpen:false, albumMonth:null,
   juzDl:null, allDl:null, importData:null, mushafPage:null, mushafMode:(()=>{ try { return localStorage.getItem("hayati-mmode") === "text" ? "text" : "page"; } catch(e){ return "page"; } })(), selAya:null, hitAya:null, qSearch:"", qSearchRes:null, duaCat:null, duaCatName:null, duaSearch:""};
-const COLS = ["days","tasks","wins","goals","money","reviews","courses","contacts","events","debts","ygoals"];
+/* library (Hayati 3.0): saved, read and answered content. Additive: older data and backups simply have none, so no schema bump is needed. */
+const COLS = ["days","tasks","wins","goals","money","reviews","courses","contacts","events","debts","ygoals","library"];
 const LS_KEY = "hayati-v1";
 let db = null, downloads = null;
 const pending = new Map();
@@ -1969,5 +1972,5 @@ function goalsSection(){
 
 /* ---------- render ---------- */
 const VIEWS = {today:()=>viewToday(), prayers:viewPrayers, quran:viewQuran, gym:viewGym, work:viewWork, people:viewPeople, money:viewMoney, reflect:viewReflect, mushaf:viewMushaf, adhkar:viewAdhkar, "deen-courses":()=>viewCourses("deen"), "work-courses":()=>viewCourses("work"), pause:()=>viewPause(), feed:()=>viewFeed(), quick:()=>viewQuick(), album:viewAlbum};
-const PARENT = {pause:"today", feed:"today", quick:"today", mushaf:"quran", adhkar:"prayers", "deen-courses":"prayers", "work-courses":"work", album:"today"};
+const PARENT = {pause:"pause", feed:"explore", quick:"today", mushaf:"quran", adhkar:"prayers", "deen-courses":"prayers", "work-courses":"work", album:"today"};
 let renderQueued = false;

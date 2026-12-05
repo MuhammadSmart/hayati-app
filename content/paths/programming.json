@@ -1,0 +1,33 @@
+[
+  {
+    "id": "c-pointers",
+    "title": "المؤشرات والذاكرة في C",
+    "summary": "من عامل العنوان وفك الإشارة إلى حساب المؤشرات والمؤشر إلى مؤشر، مع اختبار بعد كل درس.",
+    "category": "programming",
+    "level": 2,
+    "items": [
+      "prog-ptr-what",
+      "prog-ptr-deref-check",
+      "prog-ptr-arith",
+      "prog-ptr-arith-check",
+      "prog-ptr-to-ptr",
+      "prog-ptr-to-ptr-check",
+      "prog-ptr-local-return"
+    ]
+  },
+  {
+    "id": "ds-basics",
+    "title": "أساسيات بنى البيانات",
+    "summary": "المصفوفة والقائمة المترابطة والمكدس والطابور: كيف تعمل كل بنية ومتى تختارها.",
+    "category": "programming",
+    "level": 1,
+    "items": [
+      "prog-ds-array",
+      "prog-ds-linked-list",
+      "prog-ds-array-vs-list",
+      "prog-ds-stack-queue",
+      "prog-ds-stack-check",
+      "prog-ds-queue-pick"
+    ]
+  }
+]

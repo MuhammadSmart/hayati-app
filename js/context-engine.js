@@ -5,7 +5,8 @@
      now: ms, live: bool (the day on screen is today), off: bool (rest day),
      hour: 0-23 local hour, sleepHour: hour the evening winds down (default 22),
      prayers: [{k, at: ms, status: string|null}] for today in order, next: {k, at: ms} | null,
-     reflected: bool, quran: {read, goal}, openPriorities: [{t}], adhkar: {morning, evening, sleep}, workHours: [from, to]
+     reflected: bool, quran: {read, goal}, openPriorities: [{t}], adhkar: {morning, evening, sleep}, workHours: [from, to],
+     discover: {id, mins, ar, en, ctaAr, ctaEn} | undefined (one worthwhile item that fits the free time, chosen by the caller), allDone: bool
    }
    store = {dismissed: {recId: untilMs}, enabled: bool}
    A recommendation: {id, prio, ctx, ar:{title,why,cta}, en:{...}, action:{type,...}, explain:{ar,en}} */
@@ -72,6 +73,16 @@
         action: {type: "record", form: "reflect"}, explain: {ar: "اقترب وقت النوم حسب إعدادك.", en: "It is close to your set bedtime."}};
     }
   ];
+  /* Hayati 3.0: free time is worth something too. Lowest priority of the real suggestions, so worship, logging and the day's
+     commitments always come first; it never invents a responsibility, it offers one thing to read, solve or watch. */
+  RULES.push(ctx => {
+    const c = ctx.discover; if (!c || !c.id) return null;
+    const n = ctx.next, m = num(c.mins), soon = n && m !== null && m > 0 && m <= 60;
+    return {id: "discover:" + c.id, prio: 40, ctx: "free-time",
+      ar: {title: ctx.allDone ? "يومك ماشي كويس. خد حاجة لنفسك" : soon ? `معاك ${m === 1 ? "دقيقة" : m === 2 ? "دقيقتين" : m <= 10 ? m + " دقايق" : m + " دقيقة"} قبل ${PRAYER_AR[n.k] || "الصلاة"}` : "معاك وقت؟ خلّيه مفيد", why: c.ar, cta: c.ctaAr || "افتحه"},
+      en: {title: ctx.allDone ? "Your day is in good shape. Take something for yourself" : soon ? `${m} minutes before ${PRAYER_EN[n.k] || "prayer"}` : "Got time? Make it count", why: c.en, cta: c.ctaEn || "Open it"},
+      action: {type: "explore", id: c.id}, explain: {ar: "مفيش حاجة ملحّة دلوقتي، فده اقتراح من اهتماماتك يناسب الوقت اللي معاك.", en: "Nothing pressing right now, so here is something from your interests that fits the time you have."}};
+  });
   const REST = {id: "rest", prio: 0, ctx: "rest",
     ar: {title: "مساحة للراحة", why: "لا شيء يحتاج انتباهك الآن", cta: ""}, en: {title: "Room to rest", why: "Nothing needs your attention right now", cta: ""},
     action: null, explain: {ar: "لا توجد توصية مناسبة الآن.", en: "No suggestion fits right now."}};

@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-05.6 (Hayati 3.0, "Beyond Scrolling")
+Hayati becomes a good place to spend free time, not only to run the day.
+- **Explore** (new tab): finite sets for 1, 5, 10, 15 or 30 minutes, chosen by mood (surprise, learn, relax, interesting, read, watch, challenge) and topic. Facts, articles in a reader that keeps your place, quizzes, true/false, flashcards, puzzles, C code questions, short lecture clips (load only on tap), and ayat with tafsir, hadith, adhkar and Quran questions built on the device from the bundled datasets. Every set ends with a stopping card. Save, more like this, less, not interested, hide a topic, "why this?", reset.
+- **Learn**: five learning paths with lessons and checks (C pointers, data structures, money basics, nahw basics, the solar system), spaced review of what you answered (1, 3, 7, 16, 35 days), hifz revision, a link to your courses.
+- **My library**: saved, in progress, finished, notes, history. Included in backups.
+- **Today**: "Got time? Make it count" under the prayer card, today's two discoveries under Now; Now suggests something that fits the minutes before the next prayer once nothing more important is due.
+- **Navigation**: Today · Explore · Add · Worship · More. Learn, My library and Review and progress are at the top of More; the desktop sidebar is grouped into Daily life and Discover.
+- **Calm round** (the old healthy feed, `#feed` still works): no daily cap, no weekly taper, no "that's enough" message. Evenings switch Explore to calm mode; a night lock and a session reminder exist if you want them (both off by default).
+- **Content**: 266 original editorial items in 12 topics with sources, validated by `tools/content/validate.mjs`; no religious text outside the verified datasets; every editorial card says it has not yet been reviewed by a person.
+- Data: new `library` collection and `settings.explore`, additive (no schema change, safe to roll back). Cache v20.
+- Tests: new tests/e2e/explore.js (16 tests); axe now covers Explore, Learn and Library. Docs in docs/evolution-3.0/.
+
 ## 2026-12-05.5
 Times on a 12-hour clock everywhere: English prayer times now read 2:36 PM instead of 14:36 (Arabic already showed 2:36 م), and the bedtime and work-hours lists in the setup card, the Work page and the night card show 11:00 م / 11:00 PM instead of 23:00. Stored values are unchanged ("23:00", whole hours). Cache v19.
 

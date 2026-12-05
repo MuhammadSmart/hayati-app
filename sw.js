@@ -4,10 +4,10 @@
    cached the next time it is requested. The page is network-first (newest version when online, saved copy offline).
    Mushaf pages and fonts are cached the first time they load, then served from the device.
    User data is never stored in these caches, so deleting or replacing a cache never touches user records. */
-const SHELL_CACHE = "hayati-shell-v19";
+const SHELL_CACHE = "hayati-shell-v20";
 const MUSHAF_CACHE = "hayati-mushaf";
 const FONT_CACHE = "hayati-fonts";
-const CRITICAL = ["./", "index.html", "manifest.webmanifest", "css/fonts.css", "css/app.css", "css/today.css", "js/context-engine.js", "js/app.js", "js/pause.js", "js/shell.js", "js/record.js", "js/today.js", "js/boot.js", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
+const CRITICAL = ["./", "index.html", "manifest.webmanifest", "css/fonts.css", "css/app.css", "css/today.css", "css/explore.css", "js/context-engine.js", "js/explore-engine.js", "js/app.js", "js/pause.js", "js/shell.js", "js/record.js", "js/today.js", "js/explore.js", "js/boot.js", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
 const OPTIONAL = ["quran.json", "adhkar.json", "hadith.json", "tafsir.json", "fonts/Amiri-400-arabic.woff2", "fonts/Amiri-400-latin-ext.woff2", "fonts/Amiri-400-latin.woff2", "fonts/Amiri-700-arabic.woff2", "fonts/Amiri-700-latin-ext.woff2", "fonts/Amiri-700-latin.woff2", "fonts/AmiriQuran-400-arabic.woff2", "fonts/AmiriQuran-400-latin.woff2", "fonts/IBMPlexSansArabic-400-arabic.woff2", "fonts/IBMPlexSansArabic-400-latin-ext.woff2", "fonts/IBMPlexSansArabic-400-latin.woff2", "fonts/IBMPlexSansArabic-500-arabic.woff2", "fonts/IBMPlexSansArabic-500-latin-ext.woff2", "fonts/IBMPlexSansArabic-500-latin.woff2", "fonts/IBMPlexSansArabic-600-arabic.woff2", "fonts/IBMPlexSansArabic-600-latin-ext.woff2", "fonts/IBMPlexSansArabic-600-latin.woff2", "fonts/IBMPlexSansArabic-700-arabic.woff2", "fonts/IBMPlexSansArabic-700-latin-ext.woff2", "fonts/IBMPlexSansArabic-700-latin.woff2"];
 
 self.addEventListener("install", e => {
@@ -18,6 +18,11 @@ self.addEventListener("install", e => {
     // optional data: failures are tolerated and reported to open pages
     const res = await Promise.allSettled(OPTIONAL.map(async u => { const r = await fetch(new Request(u, {cache: "reload"})); if (!r.ok) throw new Error(u + " " + r.status); await c.put(u, r); return u; }));
     const failed = OPTIONAL.filter((u, i) => res[i].status === "rejected");
+    // Explore content: the manifest lists every pack and path file; each is cached on its own, so one failure never blocks the rest
+    try { const mr = await fetch(new Request("content/manifest.json", {cache: "reload"})); if (mr.ok){ const m = await mr.clone().json(); await c.put("content/manifest.json", mr);
+      const files = (m.packs || []).concat(m.paths || []).map(p => p.file).filter(f => /^content\/[\w\/-]+\.json$/.test(f));
+      const cr = await Promise.allSettled(files.map(async u => { const r = await fetch(new Request(u, {cache: "reload"})); if (!r.ok) throw new Error(u); await c.put(u, r); }));
+      files.forEach((u, i) => { if (cr[i].status === "rejected") failed.push(u); }); } else failed.push("content/manifest.json"); } catch (x){ failed.push("content/manifest.json"); }
     const all = await self.clients.matchAll({includeUncontrolled: true});
     all.forEach(cl => cl.postMessage({type: "hayati-data-cache", failed}));
     await self.skipWaiting();

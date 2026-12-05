@@ -1,0 +1,356 @@
+[
+  {
+    "id": "health-sleep-adults",
+    "type": "fact",
+    "title": "كم ساعة نوم يحتاج جسمك؟",
+    "summary": "يحتاج معظم البالغين إلى 7 ساعات نوم أو أكثر كل ليلة، والمراهقون إلى ما بين 8 و10 ساعات.",
+    "body": "توصي المراكز الأمريكية لمكافحة الأمراض والوقاية منها (CDC) بأن ينام البالغون 7 ساعات أو أكثر كل ليلة، والمراهقون من 13 إلى 18 عامًا ما بين 8 و10 ساعات، والأطفال أكثر من ذلك. وقلة النوم المزمنة لا تعني تعبًا في الصباح فقط، بل ترتبط بضعف التركيز وتقلب المزاج وزيادة مخاطر أمراض مثل السكري من النوع الثاني وأمراض القلب.\n\nعادات تساعد على نوم أفضل:\n- النوم والاستيقاظ في مواعيد ثابتة، حتى في العطلات.\n- غرفة مظلمة وهادئة ومعتدلة الحرارة.\n- إبعاد الشاشات قبل النوم بوقت كافٍ، فضوؤها وما تعرضه يبقيان الدماغ متيقظًا.\n- تجنب الكافيين في المساء والوجبات الثقيلة قبل النوم مباشرة.\n- الحركة والتعرض لضوء النهار خلال اليوم.\n\nإذا استمر الأرق أو الشخير الشديد أو النعاس المفرط في النهار عدة أسابيع، فاستشر طبيبًا.",
+    "category": "health",
+    "tags": [
+      "sleep",
+      "habits",
+      "wellbeing"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 60,
+    "source": "CDC: About Sleep (How Much Sleep Do I Need?); NHS: How to get to sleep",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publishedAt": "2026-12-05",
+    "updatedAt": "2026-12-05",
+    "relatedItems": [
+      "health-20-20-20",
+      "health-activity-150"
+    ],
+    "offlineAvailable": true
+  },
+  {
+    "id": "health-hydration",
+    "type": "fact",
+    "title": "كم كوبًا من السوائل نحتاج يوميًا؟",
+    "summary": "توصي هيئة الصحة البريطانية بنحو 6 إلى 8 أكواب من السوائل يوميًا، وتزداد الحاجة في الحر وعند الحركة.",
+    "body": "يوصي دليل التغذية في هيئة الخدمات الصحية البريطانية (NHS) بشرب نحو 6 إلى 8 أكواب من السوائل يوميًا. والماء هو الخيار الأفضل، لكن الحليب قليل الدسم والمشروبات غير المحلاة، بما فيها الشاي والقهوة، تحتسب أيضًا. ويحصل الجسم على جزء من حاجته من الطعام نفسه، كالخضار والفواكه والشوربة.\n\nتزداد الحاجة في الطقس الحار، وعند ممارسة الرياضة، وفي أثناء المرض المصحوب بالحمى أو القيء أو الإسهال. ومن العلامات العملية أن البول الفاتح بلون القش يدل غالبًا على شرب كافٍ، والبول الداكن قليل الكمية علامة على حاجتك إلى مزيد من السوائل.\n\nبعض المرضى، كأصحاب أمراض الكلى أو القلب، قد يطلب منهم تحديد كمية السوائل، فاتبع في هذه الحالة تعليمات طبيبك.",
+    "category": "health",
+    "tags": [
+      "hydration",
+      "water",
+      "habits"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 50,
+    "source": "NHS: Water, drinks and your health; NHS: Dehydration",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publishedAt": "2026-12-05",
+    "updatedAt": "2026-12-05",
+    "relatedItems": [
+      "health-card-dehydration",
+      "health-activity-150"
+    ],
+    "offlineAvailable": true
+  },
+  {
+    "id": "health-activity-150",
+    "type": "fact",
+    "title": "150 دقيقة أسبوعيًا تصنع الفرق",
+    "summary": "توصي منظمة الصحة العالمية البالغين بما بين 150 و300 دقيقة أسبوعيًا من النشاط المعتدل كالمشي السريع.",
+    "body": "توصي منظمة الصحة العالمية البالغين من 18 إلى 64 عامًا بأحد الخيارين كل أسبوع:\n- من 150 إلى 300 دقيقة من النشاط المعتدل، كالمشي السريع أو ركوب الدراجة بهدوء.\n- أو من 75 إلى 150 دقيقة من النشاط الشديد، كالجري.\nوتضيف تمارين تقوية العضلات يومين أو أكثر في الأسبوع.\n\nقد يبدو الرقم كبيرًا، لكن 150 دقيقة تعني نحو 30 دقيقة في خمسة أيام، ويمكن تقسيمها إلى فترات قصيرة. ومن علامات النشاط المعتدل أنك تستطيع الكلام في أثنائه لكنك لا تستطيع الغناء. وتؤكد المنظمة أن أي نشاط أفضل من لا شيء، وأن تقليل وقت الجلوس الطويل مفيد بحد ذاته.\n\nالنشاط المنتظم يرتبط بانخفاض مخاطر أمراض القلب والسكري من النوع الثاني وبعض السرطانات، وبتحسن المزاج والنوم. ومن لديه مرض مزمن أو لم يمارس الرياضة منذ مدة طويلة فليستشر طبيبه قبل البدء بنشاط شديد.",
+    "category": "health",
+    "tags": [
+      "activity",
+      "walking",
+      "fitness"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 60,
+    "source": "WHO fact sheet: Physical activity (2024); WHO guidelines on physical activity and sedentary behaviour (2020)",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publishedAt": "2026-12-05",
+    "updatedAt": "2026-12-05",
+    "relatedItems": [
+      "health-tf-short-walks",
+      "health-desk-posture",
+      "sci-heart-pump"
+    ],
+    "offlineAvailable": true
+  },
+  {
+    "id": "health-20-20-20",
+    "type": "fact",
+    "title": "قاعدة 20-20-20 لراحة العينين",
+    "summary": "كل 20 دقيقة أمام الشاشة، انظر إلى شيء يبعد نحو 6 أمتار مدة 20 ثانية.",
+    "body": "حين نحدق في شاشة الهاتف أو الحاسوب يقل رمش العين بوضوح، فتجف العين وتتعب عضلات التركيز فيها. والنتيجة المعروفة: حرقة وجفاف وتشوش مؤقت في الرؤية، وصداع أحيانًا. ويسمى ذلك إجهاد العين الرقمي.\n\nقاعدة سهلة يذكرها أطباء العيون: كل 20 دقيقة، انظر إلى شيء على بعد 20 قدمًا (نحو 6 أمتار) مدة 20 ثانية على الأقل. ومما يساعد أيضًا:\n- ضبط سطوع الشاشة ليقارب إضاءة الغرفة، وتكبير الخط بدل الاقتراب من الشاشة.\n- تقليل الوهج والانعكاسات من النوافذ والمصابيح.\n- الرمش عمدًا من حين لآخر.\n\nإجهاد العين الرقمي مزعج لكنه مؤقت في العادة. أما إذا استمرت الأعراض أو صاحبها صداع متكرر أو تغير في الرؤية، فراجع طبيب العيون، فقد تحتاج إلى فحص نظر أو نظارة مناسبة.",
+    "category": "health",
+    "tags": [
+      "eyes",
+      "screens",
+      "habits"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 55,
+    "source": "Mayo Clinic: Eyestrain (symptoms and causes); American Academy of Ophthalmology: Computers, Digital Devices and Eye Strain",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publishedAt": "2026-12-05",
+    "updatedAt": "2026-12-05",
+    "relatedItems": [
+      "health-desk-posture",
+      "health-tf-dim-light"
+    ],
+    "offlineAvailable": true
+  },
+  {
+    "id": "health-handwashing",
+    "type": "fact",
+    "title": "غسل اليدين خطوة بخطوة",
+    "summary": "الماء والصابون وفرك كل أجزاء اليدين 20 ثانية على الأقل من أبسط طرق الوقاية من العدوى.",
+    "body": "غسل اليدين جيدًا من أرخص وسائل الوقاية وأكثرها فعالية، إذ يقلل انتقال الجراثيم المسببة لأمراض الإسهال والتهابات الجهاز التنفسي. وتلخص المراكز الأمريكية لمكافحة الأمراض الطريقة في خمس خطوات:\n- بلل يديك بماء نظيف.\n- ضع الصابون وافرك حتى تتكون رغوة، بما في ذلك ظهر اليدين وبين الأصابع وتحت الأظافر.\n- استمر في الفرك 20 ثانية على الأقل، أي ما يقارب العد على مهل حتى عشرين.\n- اشطف يديك جيدًا بماء جارٍ.\n- جففهما بمنشفة نظيفة أو بالهواء.\n\nأهم الأوقات: قبل الأكل وتحضير الطعام، وبعد استخدام المرحاض، وبعد العطس أو السعال، وبعد لمس الحيوانات أو القمامة. وإن لم يتوفر الماء والصابون، فمعقم اليدين الذي يحتوي على 60% كحول على الأقل بديل مؤقت جيد، لكنه أقل فعالية إذا كانت اليدان متسختين بوضوح.",
+    "category": "health",
+    "tags": [
+      "hygiene",
+      "infection",
+      "habits"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 55,
+    "source": "CDC: Clean Hands (When and How to Wash Your Hands)",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publishedAt": "2026-12-05",
+    "updatedAt": "2026-12-05",
+    "relatedItems": [
+      "health-quiz-handwash-time",
+      "health-tf-cold-weather"
+    ],
+    "offlineAvailable": true
+  },
+  {
+    "id": "health-desk-posture",
+    "type": "article",
+    "title": "الجلوس الطويل والشاشات: كيف تحمي ظهرك ورقبتك",
+    "summary": "إعداد بسيط للمكتب وفواصل حركة قصيرة يخففان آلام الرقبة والظهر المرتبطة بساعات الشاشة.",
+    "body": "يقضي كثير منا ساعات طويلة كل يوم جالسين أمام حاسوب أو منحنين فوق هاتف. والجسم لم يصمم ليبقى في وضعية واحدة كل هذا الوقت، فتتعب العضلات التي تمسك الرأس والكتفين، وتظهر آلام الرقبة وأسفل الظهر وتيبس الكتفين. والخبر الجيد أن تعديلات صغيرة تصنع فرقًا ملموسًا.\n\nابدأ بالكرسي والمكتب. تنصح هيئة الخدمات الصحية البريطانية بأن يدعم الكرسي أسفل الظهر، وأن تكون القدمان مسطحتين على الأرض أو على مسند للقدمين، والركبتان في مستوى الوركين تقريبًا أو أدنى قليلًا. اجعل لوحة المفاتيح أمامك مباشرة بحيث يبقى المرفقان قريبين من الجسم والساعدان أفقيين تقريبًا، وضع الفأرة قريبة منها حتى لا تمد ذراعك طويلًا.\n\nثم الشاشة: ضعها على بعد ذراع تقريبًا، وليكن أعلاها في مستوى العينين أو أدنى قليلًا، حتى لا تميل برأسك إلى الأمام أو ترفعه إلى الأعلى. ومن يعمل على حاسوب محمول ساعات طويلة يستفيد من رفعه على حامل واستخدام لوحة مفاتيح وفأرة منفصلتين.\n\nوالهاتف حكاية أخرى. الرأس يزن عدة كيلوغرامات، وكلما انحنى إلى الأمام زاد الحمل على عضلات الرقبة. لذلك ارفع الهاتف إلى مستوى أقرب إلى عينيك بدل أن تخفض رأسك إليه، وغير وضعيتك كثيرًا. ومن المفيد أيضًا أن تقسم جلسات التصفح الطويلة إلى فترات أقصر، وأن تستند إلى ظهر الكرسي حين تقرأ على الهاتف بدل الانحناء فوقه.\n\nلكن أفضل وضعية جلوس هي الوضعية التالية؛ أي أن الحركة أهم من الوضع المثالي. قم كل نصف ساعة تقريبًا، وتمشَّ قليلًا، أو مدد رقبتك وكتفيك بلطف. وتنصح منظمة الصحة العالمية بتقليل وقت الجلوس واستبداله بأي نشاط بدني ولو كان خفيفًا، لأن الجلوس الطويل المتواصل يرتبط بمخاطر صحية.\n\nهذه نصائح عامة للوقاية. أما الألم المستمر أو الشديد، أو الألم المصحوب بتنميل أو ضعف في الذراعين أو الساقين، فيستحق مراجعة الطبيب أو أخصائي العلاج الطبيعي.",
+    "category": "health",
+    "tags": [
+      "posture",
+      "screens",
+      "back-pain"
+    ],
+    "language": "ar",
+    "difficulty": 2,
+    "estimatedDuration": 115,
+    "source": "NHS: How to sit at your desk correctly; WHO guidelines on physical activity and sedentary behaviour (2020)",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publishedAt": "2026-12-05",
+    "updatedAt": "2026-12-05",
+    "relatedItems": [
+      "health-20-20-20",
+      "health-activity-150"
+    ],
+    "offlineAvailable": true
+  },
+  {
+    "id": "health-quiz-handwash-time",
+    "type": "quiz",
+    "title": "كم ثانية تفرك يديك بالصابون؟",
+    "summary": "سؤال سريع عن المدة التي توصي بها هيئات الصحة لفرك اليدين بالصابون قبل الشطف.",
+    "category": "health",
+    "tags": [
+      "hygiene",
+      "infection"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 45,
+    "source": "CDC: Clean Hands (When and How to Wash Your Hands); CDC: Show Me the Science, How to Wash Your Hands",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publishedAt": "2026-12-05",
+    "updatedAt": "2026-12-05",
+    "relatedItems": [
+      "health-handwashing"
+    ],
+    "offlineAvailable": true,
+    "quiz": {
+      "q": "ما أقل مدة توصي بها المراكز الأمريكية لمكافحة الأمراض لفرك اليدين بالماء والصابون؟",
+      "options": [
+        "5 ثوانٍ",
+        "20 ثانية",
+        "دقيقتان",
+        "لا تهم المدة إذا كان الماء ساخنًا"
+      ],
+      "answer": 1,
+      "explain": "توصي CDC بفرك اليدين 20 ثانية على الأقل، لأن الصابون يحتاج إلى وقت وفرك ليفكك الزيوت والأوساخ التي تلتصق بها الجراثيم، ثم يزيلها الشطف. وحرارة الماء ليست هي المهمة؛ فالماء الدافئ والبارد يزيلان الجراثيم بقدر متقارب."
+    }
+  },
+  {
+    "id": "health-quiz-vitamin-d",
+    "type": "quiz",
+    "title": "من أين يأتي معظم فيتامين د؟",
+    "summary": "فيتامين د فريد بين الفيتامينات: يصنعه الجسم بنفسه في ظروف معينة. اختبر معرفتك.",
+    "category": "health",
+    "tags": [
+      "vitamins",
+      "sunlight",
+      "nutrition"
+    ],
+    "language": "ar",
+    "difficulty": 2,
+    "estimatedDuration": 55,
+    "source": "NHS: Vitamin D",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publishedAt": "2026-12-05",
+    "updatedAt": "2026-12-05",
+    "relatedItems": [
+      "health-activity-150",
+      "geo-why-seasons"
+    ],
+    "offlineAvailable": true,
+    "quiz": {
+      "q": "ما المصدر الطبيعي الذي يحصل منه معظم الناس على أغلب حاجتهم من فيتامين د؟",
+      "options": [
+        "الفواكه الحمضية",
+        "شرب الماء",
+        "تعرض الجلد لأشعة الشمس",
+        "الخبز الأبيض"
+      ],
+      "answer": 2,
+      "explain": "يصنع الجلد فيتامين د حين تصله الأشعة فوق البنفسجية من نوع B في ضوء الشمس، ولهذا يلقب أحيانًا «فيتامين الشمس». ويوجد في أطعمة قليلة كالأسماك الزيتية وصفار البيض والأطعمة المدعمة. وفي الشتاء أو لمن لا يتعرض للشمس كثيرًا قد لا يكفي ما يصنعه الجسم، والطبيب هو من يحدد الحاجة إلى الفحص أو المكملات. وتجنب حروق الشمس في كل الأحوال."
+    }
+  },
+  {
+    "id": "health-tf-dim-light",
+    "type": "truefalse",
+    "title": "هل تتلف القراءة في الضوء الخافت عينيك؟",
+    "summary": "نصيحة نسمعها منذ الطفولة: لا تقرأ في الظلام وإلا ضعف بصرك. هل هي صحيحة علميًا؟",
+    "category": "health",
+    "tags": [
+      "eyes",
+      "myths",
+      "reading"
+    ],
+    "language": "ar",
+    "difficulty": 2,
+    "estimatedDuration": 35,
+    "source": "American Academy of Ophthalmology: Eye health myths (reading in dim light); Mayo Clinic: Eyestrain",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publishedAt": "2026-12-05",
+    "updatedAt": "2026-12-05",
+    "relatedItems": [
+      "health-20-20-20"
+    ],
+    "offlineAvailable": true,
+    "tf": {
+      "statement": "القراءة في الضوء الخافت تسبب ضررًا دائمًا للعينين.",
+      "answer": false,
+      "explain": "القراءة في الضوء الخافت قد تتعب العينين مؤقتًا، فتشعر بجفاف أو صداع أو صعوبة في التركيز لأن العين تعمل بجهد أكبر، لكن لا دليل على أنها تسبب ضررًا دائمًا للبصر. ومع ذلك فالإضاءة الجيدة تجعل القراءة أريح. وإذا لاحظت تغيرًا مستمرًا في رؤيتك فراجع طبيب العيون."
+    }
+  },
+  {
+    "id": "health-tf-cold-weather",
+    "type": "truefalse",
+    "title": "هل البرد وحده يسبب الزكام؟",
+    "summary": "نربط نزلات البرد بالطقس البارد، لكن المسبب الحقيقي شيء آخر تمامًا.",
+    "category": "health",
+    "tags": [
+      "infection",
+      "myths",
+      "colds"
+    ],
+    "language": "ar",
+    "difficulty": 2,
+    "estimatedDuration": 40,
+    "source": "CDC: About Common Cold; NHS: Common cold",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publishedAt": "2026-12-05",
+    "updatedAt": "2026-12-05",
+    "relatedItems": [
+      "health-handwashing"
+    ],
+    "offlineAvailable": true,
+    "tf": {
+      "statement": "التعرض للطقس البارد وحده هو ما يسبب نزلات البرد.",
+      "answer": false,
+      "explain": "نزلة البرد عدوى تسببها فيروسات، أشهرها الفيروسات الأنفية، وتنتقل عبر الرذاذ ولمس الأسطح الملوثة ثم لمس الأنف أو العينين. أما زيادتها في الشتاء فترتبط بعوامل منها قضاء وقت أطول في أماكن مغلقة مزدحمة، وأثر الهواء البارد الجاف في بقاء بعض الفيروسات وانتشارها. لذلك يبقى غسل اليدين وتغطية الفم والأنف عند العطس من أهم وسائل الوقاية."
+    }
+  },
+  {
+    "id": "health-tf-short-walks",
+    "type": "truefalse",
+    "title": "هل للمشي القصير فائدة؟",
+    "summary": "يظن بعضهم أن الحركة لا تفيد إلا إذا كانت طويلة ومتواصلة؛ ماذا تقول منظمة الصحة العالمية؟",
+    "category": "health",
+    "tags": [
+      "activity",
+      "walking",
+      "myths"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "WHO guidelines on physical activity and sedentary behaviour (2020)",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publishedAt": "2026-12-05",
+    "updatedAt": "2026-12-05",
+    "relatedItems": [
+      "health-activity-150",
+      "health-desk-posture"
+    ],
+    "offlineAvailable": true,
+    "tf": {
+      "statement": "المشي لبضع دقائق متفرقة لا فائدة صحية منه، فالنشاط لا يحتسب إلا إذا استمر نصف ساعة متواصلة.",
+      "answer": false,
+      "explain": "كانت إرشادات أقدم تشترط فترات نشاط لا تقل عن 10 دقائق، لكن إرشادات منظمة الصحة العالمية لعام 2020 أزالت هذا الشرط وأكدت أن كل حركة تحتسب، وأن أي نشاط أفضل من لا شيء. فالمشي القصير بعد الوجبات، وصعود الدرج، وفترات الحركة بين ساعات الجلوس كلها تتراكم نحو الهدف الأسبوعي."
+    }
+  },
+  {
+    "id": "health-card-dehydration",
+    "type": "flashcard",
+    "title": "علامات الجفاف الشائعة",
+    "summary": "بطاقة مراجعة: كيف تعرف أن جسمك يحتاج إلى مزيد من السوائل؟",
+    "category": "health",
+    "tags": [
+      "hydration",
+      "symptoms"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 25,
+    "source": "NHS: Dehydration",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publishedAt": "2026-12-05",
+    "updatedAt": "2026-12-05",
+    "relatedItems": [
+      "health-hydration"
+    ],
+    "offlineAvailable": true,
+    "card": {
+      "front": "ما العلامات الشائعة لنقص السوائل في الجسم (الجفاف)؟",
+      "back": "العطش، وبول أصفر داكن قوي الرائحة، وقلة مرات التبول، ودوخة، وتعب، وجفاف الفم والشفتين واللسان، وغؤور العينين. اشرب السوائل على دفعات، واطلب المساعدة الطبية إذا اشتدت الأعراض أو لم تتحسن، أو ظهرت على رضيع أو مسن."
+    }
+  }
+]

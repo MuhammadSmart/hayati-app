@@ -25,3 +25,9 @@ Record where you are: if the user is looking at Today, the action to record a pr
 A past day is a record, not a to-do list: show what was finished, hide add forms, never show overdue chips for a day that is over.
 One timeline, not two: if a list and a card print the same times, merge them.
 Pause is one decision: a minute to settle, then one choice. Everything else (progress, reasons, screen time, badges) waits below, folded where it is secondary.
+
+## 3.0 rules (Beyond Scrolling)
+Hayati serves two intentions: managing the day and enjoying free time well. Today shows both: the next prayer and the day first, then "Got time?" (discover card) right under it, with one-tap entries for 1, 5, 15 and 30 minutes, puzzles, reading, Quran questions and the calm round.
+Bottom nav is Today, Explore, Add, Worship, More. Learn and Library are in More and in Explore's header; Progress (#reflect) moved to More. The desktop sidebar groups Daily life and Discover.
+Old routes keep working: #feed is the calm round (labelled "الجولة الهادية"), and its parent tab is Explore.
+For free-time screens, also apply hayati-meaningful-engagement (finite sets, stopping points, no guilt) and hayati-content-experience.
