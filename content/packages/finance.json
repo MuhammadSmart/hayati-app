@@ -1,6 +1,6 @@
 {
   "id": "finance",
-  "version": "2026-12-05.1",
+  "version": "2026-12-05.2",
   "schemaVersion": 2,
   "title": {
     "ar": "الفلوس",
@@ -38,7 +38,12 @@
         "id": "money-basics",
         "order": 1
       },
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "fin-budget-basics",
+        "fin-50-30-20",
+        "fin-zero-based"
+      ]
     },
     {
       "id": "fin-budget-quiz",
@@ -79,7 +84,10 @@
         "id": "money-basics",
         "order": 2
       },
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "fin-50-30-20"
+      ]
     },
     {
       "id": "fin-needs-wants",
@@ -111,7 +119,10 @@
         "id": "money-basics",
         "order": 3
       },
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "fin-needs-wants"
+      ]
     },
     {
       "id": "fin-needs-wants-tf",
@@ -145,7 +156,10 @@
         "id": "money-basics",
         "order": 4
       },
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "fin-needs-wants"
+      ]
     },
     {
       "id": "fin-emergency-fund",
@@ -275,7 +289,10 @@
         "fin-budget-basics"
       ],
       "offlineAvailable": true,
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "fin-zero-based"
+      ]
     },
     {
       "id": "fin-inflation",
@@ -303,7 +320,11 @@
         "fin-saving-goals"
       ],
       "offlineAvailable": true,
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "fin-inflation",
+        "fin-rule-of-70"
+      ]
     },
     {
       "id": "fin-inflation-quiz",
@@ -340,7 +361,10 @@
         "fin-inflation"
       ],
       "offlineAvailable": true,
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "fin-rule-of-70"
+      ]
     },
     {
       "id": "fin-debt-cost",
@@ -368,7 +392,11 @@
         "fin-emergency-fund"
       ],
       "offlineAvailable": true,
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "fin-debt-total-cost",
+        "fin-debt-future-income"
+      ]
     },
     {
       "id": "fin-installment-tf",
@@ -399,7 +427,10 @@
         "fin-debt-cost"
       ],
       "offlineAvailable": true,
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "fin-debt-total-cost"
+      ]
     },
     {
       "id": "fin-phishing",
@@ -427,7 +458,11 @@
         "fin-ponzi-tf"
       ],
       "offlineAvailable": true,
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "fin-phishing-signs",
+        "fin-otp-never-share"
+      ]
     },
     {
       "id": "fin-scam-quiz",
@@ -464,7 +499,10 @@
         "fin-phishing"
       ],
       "offlineAvailable": true,
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "fin-otp-never-share"
+      ]
     },
     {
       "id": "fin-ponzi-tf",
@@ -556,7 +594,11 @@
         "fin-budget-basics"
       ],
       "offlineAvailable": true,
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "fin-saving-goal-plan",
+        "smart-goals"
+      ]
     },
     {
       "id": "fin-diversification",

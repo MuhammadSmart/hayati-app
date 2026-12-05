@@ -1,0 +1,766 @@
+{
+  "id": "family",
+  "version": "2026-12-05.1",
+  "schemaVersion": 2,
+  "title": {
+    "ar": "الأسرة والعلاقات",
+    "en": "Family & relationships"
+  },
+  "items": [
+    {
+      "id": "fam-four-horsemen",
+      "type": "fact",
+      "title": "«الفرسان الأربعة»: أربع عادات في الخلاف تُنهك العلاقة",
+      "summary": "رصد عالم النفس جون غوتمان أربعة أنماط في نقاشات الأزواج ترتبط بتدهور العلاقة، ولكل نمط بديل عملي.",
+      "body": "بعد عقود من مراقبة أزواج في مختبره، وصف جون غوتمان أربعة أنماط سمّاها «الفرسان الأربعة»: النقد (مهاجمة شخص الطرف الآخر بدل الحديث عن تصرف محدد)، والاحتقار (السخرية والتهكم ونظرات الاستعلاء)، والدفاعية (رد كل ملاحظة باتهام مضاد أو تبرير)، والانسحاب الصامت (إغلاق الحوار وتجاهل الطرف الآخر).\n\nوجد غوتمان أن الاحتقار تحديدًا أقوى هذه الأنماط في التنبؤ بالانفصال.\n\nولكل نمط بديل: بداية هادئة تصف الموقف لا الشخص، وثقافة تقدير وشكر يومية، وتحمّل جزء من المسؤولية ولو صغيرًا، وأخذ استراحة لتهدئة النفس قبل العودة إلى الحديث.",
+      "category": "family",
+      "tags": [
+        "marriage",
+        "conflict",
+        "gottman"
+      ],
+      "roleTags": [
+        "spouse",
+        "family"
+      ],
+      "knowledge": [
+        "gottman-four-horsemen",
+        "gottman-contempt-predictor"
+      ],
+      "language": "ar",
+      "difficulty": 2,
+      "estimatedDuration": 75,
+      "source": "John Gottman & Nan Silver, The Seven Principles for Making Marriage Work (1999), ch. 2; John Gottman, Why Marriages Succeed or Fail (1994)",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "offlineAvailable": true,
+      "publicationStatus": "published",
+      "relatedItems": [
+        "fam-contempt-quiz",
+        "fam-soft-startup",
+        "fam-repair-attempts"
+      ]
+    },
+    {
+      "id": "fam-contempt-quiz",
+      "type": "quiz",
+      "title": "أي نمط في الخلاف هو الأخطر على العلاقة؟",
+      "summary": "سؤال عن أقوى مؤشر على تدهور العلاقة الزوجية في أبحاث جون غوتمان.",
+      "quiz": {
+        "q": "من بين «الفرسان الأربعة» الذين وصفهم جون غوتمان، أيّها وجد أنه أقوى مؤشر على الانفصال؟",
+        "options": [
+          "النقد",
+          "الاحتقار",
+          "الدفاعية",
+          "الانسحاب الصامت"
+        ],
+        "answer": 1,
+        "explain": "الاحتقار (السخرية، التهكم، الاستعلاء) يرسل رسالة «أنا أفضل منك»، ووجده غوتمان أقوى الأنماط الأربعة في التنبؤ بالانفصال. بديله اليومي: تعبير صريح عن التقدير والامتنان لما يفعله الطرف الآخر."
+      },
+      "category": "family",
+      "tags": [
+        "marriage",
+        "conflict",
+        "gottman"
+      ],
+      "roleTags": [
+        "spouse",
+        "family"
+      ],
+      "knowledge": [
+        "gottman-contempt-predictor"
+      ],
+      "language": "ar",
+      "difficulty": 2,
+      "estimatedDuration": 40,
+      "source": "John Gottman & Nan Silver, The Seven Principles for Making Marriage Work (1999), ch. 2",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "offlineAvailable": true,
+      "publicationStatus": "published",
+      "relatedItems": [
+        "fam-four-horsemen"
+      ]
+    },
+    {
+      "id": "fam-soft-startup",
+      "type": "fact",
+      "title": "البداية الهادئة: الخلاف ينتهي غالبًا كما بدأ",
+      "summary": "طريقة افتتاح نقاش الخلاف تتنبأ بالكثير عن نهايته، والبداية الهادئة مهارة يمكن تعلمها.",
+      "body": "في دراسة على أزواج حديثي الزواج (Carrère وGottman، 1999) كانت الدقائق الثلاث الأولى من نقاش خلافي كافية للتنبؤ بقدر كبير من الدقة بمسار النقاش، وبمن انفصل منهم بعد ست سنوات.\n\nالبداية الهادئة لها ثلاثة أجزاء: ابدأ بنفسك («أنا متضايق» بدل «إنت دايمًا…»)، وصف الموقف المحدد بلا حكم على الشخص، ثم قل ما تحتاجه بصيغة إيجابية («محتاج نتفق على ميعاد للمصاريف»).\n\nالفكرة ليست كبت الشكوى، بل قولها بطريقة تسمح للطرف الآخر بأن يسمعها.",
+      "category": "family",
+      "tags": [
+        "marriage",
+        "communication",
+        "conflict"
+      ],
+      "roleTags": [
+        "spouse",
+        "family"
+      ],
+      "knowledge": [
+        "gottman-soft-startup"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 70,
+      "source": "Sybil Carrère & John Gottman, Predicting divorce among newlyweds from the first three minutes of a marital conflict discussion, Family Process 38(3) (1999); John Gottman & Nan Silver, The Seven Principles for Making Marriage Work (1999)",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "offlineAvailable": true,
+      "publicationStatus": "published",
+      "relatedItems": [
+        "fam-four-horsemen",
+        "fam-flooding-break"
+      ]
+    },
+    {
+      "id": "fam-bids",
+      "type": "fact",
+      "title": "«طلبات التواصل» الصغيرة: لماذا تهم تعليقات اليوم العادي؟",
+      "summary": "ملاحظة عابرة أو سؤال بسيط قد يكون طلبًا للتواصل، والاستجابة له ترتبط باستمرار العلاقة.",
+      "body": "يسمي جون غوتمان المحاولات الصغيرة لجذب انتباه الطرف الآخر «طلبات تواصل»: «شوف العصفورة دي»، أو تنهيدة بعد يوم طويل، أو سؤال عابر.\n\nفي متابعته لأزواج حديثي الزواج بعد ست سنوات، كان الأزواج الذين استمروا قد «التفتوا نحو» هذه الطلبات (ردوا باهتمام ولو بكلمة) في نحو 86% من المرات، مقابل نحو 33% عند من انفصلوا.\n\nالتطبيق سهل: انتبه للطلبات الصغيرة، وردّ عليها ولو بجملة، قبل أن تنشغل بالهاتف أو بالمهمة التالية.",
+      "category": "family",
+      "tags": [
+        "marriage",
+        "connection",
+        "gottman"
+      ],
+      "roleTags": [
+        "spouse",
+        "family",
+        "friend"
+      ],
+      "knowledge": [
+        "gottman-bids"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 65,
+      "source": "John Gottman & Joan DeClaire, The Relationship Cure (2001); Emily Esfahani Smith, Masters of Love, The Atlantic (June 2014)",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "offlineAvailable": true,
+      "publicationStatus": "published",
+      "relatedItems": [
+        "fam-active-constructive",
+        "fam-five-to-one"
+      ]
+    },
+    {
+      "id": "fam-five-to-one",
+      "type": "truefalse",
+      "title": "هل الأزواج المستقرون لا يتجادلون؟",
+      "summary": "عبارة عن الخلاف في العلاقات المستقرة، ونسبة غوتمان الشهيرة.",
+      "tf": {
+        "statement": "الأزواج الذين تستمر علاقتهم مستقرة لا تحدث بينهم تفاعلات سلبية أثناء الخلاف.",
+        "answer": false,
+        "explain": "الخلاف موجود في العلاقات المستقرة أيضًا. ما وجده جون غوتمان أن الأزواج المستقرين يحافظون أثناء الخلاف على نحو خمس تفاعلات إيجابية (اهتمام، دعابة، تفهم، لمسة) مقابل كل تفاعل سلبي، بينما تنقلب النسبة عند الأزواج المتجهين للانفصال."
+      },
+      "category": "family",
+      "tags": [
+        "marriage",
+        "conflict",
+        "gottman"
+      ],
+      "roleTags": [
+        "spouse",
+        "family"
+      ],
+      "knowledge": [
+        "gottman-5-to-1"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 35,
+      "source": "John Gottman, Why Marriages Succeed or Fail (1994)",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "offlineAvailable": true,
+      "publicationStatus": "published",
+      "relatedItems": [
+        "fam-bids",
+        "fam-four-horsemen"
+      ]
+    },
+    {
+      "id": "fam-perpetual-problems",
+      "type": "fact",
+      "title": "خلافات لا تُحل بل تُدار",
+      "summary": "معظم خلافات الأزواج دائمة لأنها تنبع من اختلاف الطباع، والهدف معها حوار هادئ لا حل نهائي.",
+      "body": "وجد جون غوتمان أن نحو 69% من خلافات الأزواج «دائمة»: تعود في صور مختلفة لأنها نابعة من اختلافات ثابتة في الطباع أو الاحتياجات، مثل اختلاف حب النظام أو طريقة التعامل مع المال.\n\nالأزواج المستقرون لا ينهون هذه الخلافات، بل يتحدثون عنها بهدوء ودعابة، ويفهم كل طرف الحلم أو القيمة التي تقف وراء موقف الآخر، ثم يصلون إلى تسويات مؤقتة.\n\nالسؤال المفيد إذن ليس «كيف ننهي هذا الخلاف؟» بل «كيف نعيش مع هذا الاختلاف دون أن يجرح أحدنا الآخر؟».",
+      "category": "family",
+      "tags": [
+        "marriage",
+        "conflict",
+        "acceptance"
+      ],
+      "roleTags": [
+        "spouse",
+        "family"
+      ],
+      "knowledge": [
+        "gottman-perpetual-problems"
+      ],
+      "language": "ar",
+      "difficulty": 2,
+      "estimatedDuration": 70,
+      "source": "John Gottman & Nan Silver, The Seven Principles for Making Marriage Work (1999)",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "offlineAvailable": true,
+      "publicationStatus": "published",
+      "relatedItems": [
+        "fam-soft-startup",
+        "fam-repair-attempts"
+      ]
+    },
+    {
+      "id": "fam-active-constructive",
+      "type": "quiz",
+      "title": "كيف ترد على خبر سعيد؟",
+      "summary": "طريقة استقبالك لأخبار من تحب السعيدة تؤثر في قوة العلاقة، وفقًا لأبحاث شيلي غيبل.",
+      "quiz": {
+        "q": "شريك حياتك يقول لك: «اترقّيت في الشغل!». أي رد ارتبط في أبحاث شيلي غيبل بعلاقة أقوى؟",
+        "options": [
+          "«كويس» ثم تكمل ما كنت تفعله",
+          "«ده هيزود الضغط عليك»",
+          "«مبروك! حصل إزاي؟ احكيلي»",
+          "تغيّر الموضوع إلى يومك أنت"
+        ],
+        "answer": 2,
+        "explain": "صنّفت غيبل وزملاؤها (2004) الردود إلى أربعة أنواع، والرد «النشط البنّاء» (فرح صادق وأسئلة عن التفاصيل) وحده ارتبط بثقة ورضا أعلى في العلاقة. الرد الفاتر أو المحبِط أو المتجاهِل ارتبط بالعكس، حتى لو كان بنية طيبة."
+      },
+      "category": "family",
+      "tags": [
+        "relationships",
+        "communication",
+        "positive-psychology"
+      ],
+      "roleTags": [
+        "spouse",
+        "family",
+        "friend"
+      ],
+      "knowledge": [
+        "capitalization-acr"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "Shelly L. Gable, Harry T. Reis, Emily A. Impett & Evan R. Asher, What do you do when things go right?, Journal of Personality and Social Psychology 87(2) (2004)",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "offlineAvailable": true,
+      "publicationStatus": "published",
+      "relatedItems": [
+        "fam-bids"
+      ]
+    },
+    {
+      "id": "fam-repair-attempts",
+      "type": "flashcard",
+      "title": "بطاقة: ما «محاولة الإصلاح» في الخلاف؟",
+      "summary": "مفهوم من أبحاث جون غوتمان يميّز الأزواج الذين يتجاوزون خلافاتهم.",
+      "card": {
+        "front": "ما «محاولة الإصلاح» في الخلاف؟",
+        "back": "أي كلمة أو تصرف يوقف تصاعد التوتر: دعابة، أو لمسة، أو «خلّينا ناخد نفس»، أو «عندك حق في دي». وجد غوتمان أن نجاح هذه المحاولات من أهم ما يميز العلاقات المستقرة، والمهم أن يلاحظها الطرف الآخر ويقبلها."
+      },
+      "category": "family",
+      "tags": [
+        "marriage",
+        "conflict",
+        "gottman"
+      ],
+      "roleTags": [
+        "spouse",
+        "family"
+      ],
+      "knowledge": [
+        "gottman-repair"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 30,
+      "source": "John Gottman & Nan Silver, The Seven Principles for Making Marriage Work (1999)",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "offlineAvailable": true,
+      "publicationStatus": "published",
+      "relatedItems": [
+        "fam-four-horsemen",
+        "fam-flooding-break"
+      ]
+    },
+    {
+      "id": "fam-flooding-break",
+      "type": "fact",
+      "title": "الاستراحة وقت الغضب: عشرون دقيقة على الأقل",
+      "summary": "عندما يرتفع النبض أثناء الخلاف يصعب الاستماع، واستراحة حقيقية تساعد أكثر من مواصلة الجدال.",
+      "body": "يصف جون غوتمان حالة «الإغراق»: أثناء خلاف حاد يرتفع النبض (أحيانًا فوق 100 نبضة في الدقيقة) ويستعد الجسم للمواجهة، فيصعب الاستماع والتفكير بهدوء.\n\nنصيحته: اتفقا مسبقًا على كلمة للتوقف، ثم خذا استراحة لا تقل عن عشرين دقيقة، يقضيها كل طرف في شيء يهدئه (مشي، قراءة، وضوء أو ماء بارد) لا في تكرار حججه في رأسه، ثم عودا لإكمال الحديث.\n\nالاستراحة ليست هروبًا من النقاش، بل شرط لكي يكون النقاش مفيدًا.",
+      "category": "family",
+      "tags": [
+        "marriage",
+        "conflict",
+        "emotions"
+      ],
+      "roleTags": [
+        "spouse",
+        "family",
+        "parent"
+      ],
+      "knowledge": [
+        "gottman-flooding"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 65,
+      "source": "John Gottman & Nan Silver, The Seven Principles for Making Marriage Work (1999); John Gottman, Why Marriages Succeed or Fail (1994)",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "offlineAvailable": true,
+      "publicationStatus": "published",
+      "relatedItems": [
+        "fam-repair-attempts",
+        "fam-soft-startup"
+      ]
+    },
+    {
+      "id": "fam-parenting-styles",
+      "type": "article",
+      "title": "أساليب التربية الأربعة: الدفء والحزم معًا",
+      "summary": "تصنيف ديانا باومريند لأساليب التربية، وما وجدته الأبحاث عن الجمع بين الدفء ووضوح الحدود، مع حدود هذا التصنيف.",
+      "body": "في ستينيات القرن العشرين لاحظت عالمة النفس ديانا باومريند أن أساليب الآباء تختلف في بُعدين: مقدار الدفء والاستجابة لمشاعر الطفل، ومقدار التوقعات والحدود الواضحة. ومن هذين البعدين خرجت ثلاثة أساليب، أضاف إليها ماكوبي ومارتن (1983) أسلوبًا رابعًا.\n\nالأسلوب «الحازم الدافئ» يجمع بين الحب والقواعد الواضحة، ويشرح للطفل سبب القاعدة ويستمع لرأيه دون أن يتخلى عنها. والأسلوب «المتسلط» قواعده صارمة ودفؤه قليل، وحجته «عشان أنا قلت كده». والأسلوب «المتساهل» دافئ لكنه قليل الحدود. أما الأسلوب «المهمِل» فقليل الدفء وقليل الحدود معًا.\n\nارتبط الأسلوب الحازم الدافئ في كثير من الدراسات بنتائج أفضل للأطفال في التحصيل والثقة بالنفس والعلاقات. لكن معظم هذه الدراسات ارتباطية وأُجريت في مجتمعات غربية، وقد نبّهت باحثات مثل روث تشاو (1994) إلى أن معنى الحزم يختلف بين الثقافات.\n\nالخلاصة العملية لا تحتاج تصنيفًا: دفء ظاهر، وقواعد قليلة واضحة تُشرح ويُلتزم بها، واستماع حقيقي لرأي الطفل.",
+      "category": "family",
+      "tags": [
+        "parenting",
+        "discipline",
+        "child-development"
+      ],
+      "roleTags": [
+        "parent"
+      ],
+      "knowledge": [
+        "baumrind-styles"
+      ],
+      "language": "ar",
+      "difficulty": 2,
+      "estimatedDuration": 150,
+      "source": "Diana Baumrind, Effects of Authoritative Parental Control on Child Behavior, Child Development 37(4) (1966); Maccoby & Martin, Socialization in the context of the family, in Handbook of Child Psychology vol. 4 (1983); Ruth K. Chao, Child Development 65(4) (1994)",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "offlineAvailable": true,
+      "publicationStatus": "published",
+      "relatedItems": [
+        "fam-praise-effort",
+        "fam-emotion-coaching"
+      ]
+    },
+    {
+      "id": "fam-praise-effort",
+      "type": "quiz",
+      "title": "«شاطر» أم «تعبت فيها»؟",
+      "summary": "تجربة شهيرة عن أثر نوع المديح على إقبال الأطفال على التحدي.",
+      "quiz": {
+        "q": "في تجارب ميولر ودويك (1998)، ماذا فعل الأطفال الذين مُدحوا على ذكائهم («أكيد إنت ذكي») عندما خُيّروا بين مهمة سهلة ومهمة صعبة؟",
+        "options": [
+          "اختار أغلبهم المهمة الأصعب",
+          "اختار أغلبهم المهمة الأسهل التي تضمن النجاح",
+          "رفضوا إكمال التجربة",
+          "لم يختلفوا عن غيرهم"
+        ],
+        "answer": 1,
+        "explain": "الأطفال الذين مُدحوا على الذكاء مالوا إلى المهام السهلة، واستمتعوا أقل وتراجع أداؤهم بعد الفشل، بينما مال من مُدحوا على الجهد والطريقة إلى المهام الأصعب. المديح المفيد يصف ما فعله الطفل: «جربت طريقة جديدة لما الأولى ما نفعتش»."
+      },
+      "category": "family",
+      "tags": [
+        "parenting",
+        "praise",
+        "motivation"
+      ],
+      "roleTags": [
+        "parent",
+        "learner"
+      ],
+      "knowledge": [
+        "praise-effort-vs-ability"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 45,
+      "source": "Claudia M. Mueller & Carol S. Dweck, Praise for intelligence can undermine children's motivation and performance, Journal of Personality and Social Psychology 75(1) (1998)",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "offlineAvailable": true,
+      "publicationStatus": "published",
+      "relatedItems": [
+        "fam-parenting-styles"
+      ]
+    },
+    {
+      "id": "fam-serve-and-return",
+      "type": "fact",
+      "title": "«الإرسال والرد»: حوار صغير يبني دماغ الطفل",
+      "summary": "التفاعل المتبادل بين الطفل ومن يرعاه من أهم ما يبني قدراته في السنوات الأولى، وفق مركز هارفارد لنمو الطفل.",
+      "body": "يشبّه مركز «نمو الطفل» في جامعة هارفارد التفاعل مع الطفل الصغير بمباراة تنس: الطفل «يرسل» بنظرة أو صوت أو إشارة، والكبير «يرد» بالانتباه والكلام والابتسام. هذا التبادل المتكرر من أهم ما يبني مهارات اللغة والتواصل في السنوات الأولى.\n\nخطوات المركز الخمس: لاحظ «إرسال» الطفل وما يلفت انتباهه، ورد عليه بالتشجيع، وسمِّ ما يراه أو يشعر به، وانتظر دوره في الرد، ولاحظ متى يريد أن ينهي اللعب ليبدأ شيئًا جديدًا.\n\nالانشغال الدائم بالهاتف يقطع هذه الدورة، ولا تعوضها الشاشات مهما كانت تعليمية.",
+      "category": "family",
+      "tags": [
+        "parenting",
+        "early-childhood",
+        "language"
+      ],
+      "roleTags": [
+        "parent"
+      ],
+      "knowledge": [
+        "serve-and-return"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 65,
+      "source": "Center on the Developing Child, Harvard University: Serve and Return (5 Steps for Brain-Building Serve and Return)",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "offlineAvailable": true,
+      "publicationStatus": "published",
+      "relatedItems": [
+        "fam-read-aloud",
+        "fam-screen-under-5"
+      ]
+    },
+    {
+      "id": "fam-read-aloud",
+      "type": "fact",
+      "title": "القراءة بصوت عالٍ من الشهور الأولى",
+      "summary": "توصي الأكاديمية الأمريكية لطب الأطفال بالقراءة للطفل بصوت عالٍ منذ الرضاعة.",
+      "body": "توصي الأكاديمية الأمريكية لطب الأطفال (2014) بأن يقرأ الأهل لأطفالهم بصوت عالٍ يوميًا منذ الشهور الأولى، لأن ذلك يرتبط بثروة لغوية أكبر واستعداد أفضل للقراءة، ويقوّي العلاقة بين الطفل ووالديه. حتى تقليب كتاب مصور والحديث عن صوره يُحسب قراءة.",
+      "category": "family",
+      "tags": [
+        "parenting",
+        "reading",
+        "early-childhood"
+      ],
+      "roleTags": [
+        "parent"
+      ],
+      "knowledge": [
+        "aap-read-aloud"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 30,
+      "source": "Pamela C. High, Perri Klass et al., Literacy Promotion: An Essential Component of Primary Care Pediatric Practice, Pediatrics 134(2) (2014)",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "offlineAvailable": true,
+      "publicationStatus": "published",
+      "relatedItems": [
+        "fam-serve-and-return"
+      ]
+    },
+    {
+      "id": "fam-screen-under-5",
+      "type": "quiz",
+      "title": "كم ساعة شاشة لطفل في الثالثة؟",
+      "summary": "سؤال عن إرشادات منظمة الصحة العالمية لوقت الشاشة للأطفال دون الخامسة.",
+      "quiz": {
+        "q": "حسب إرشادات منظمة الصحة العالمية (2019)، ما أقصى وقت يومي أمام الشاشات لطفل عمره ثلاث سنوات؟",
+        "options": [
+          "لا يوجد حد ما دام المحتوى تعليميًا",
+          "ساعة واحدة، والأقل أفضل",
+          "ثلاث ساعات موزعة على اليوم",
+          "ساعتان في أيام العطلة فقط"
+        ],
+        "answer": 1,
+        "explain": "توصي المنظمة بألا يزيد وقت الشاشة الخامل للأطفال من سنتين إلى أربع سنوات على ساعة يوميًا، والأقل أفضل، ولا توصي بأي وقت شاشة خامل للرضّع ولمن عمرهم سنة. وتقترح بدلًا منه اللعب والحركة والقراءة مع الكبار."
+      },
+      "category": "family",
+      "tags": [
+        "parenting",
+        "screens",
+        "early-childhood"
+      ],
+      "roleTags": [
+        "parent"
+      ],
+      "knowledge": [
+        "who-screen-under5"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "World Health Organization, Guidelines on physical activity, sedentary behaviour and sleep for children under 5 years of age (2019)",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "offlineAvailable": true,
+      "publicationStatus": "published",
+      "relatedItems": [
+        "fam-child-sleep",
+        "fam-serve-and-return"
+      ]
+    },
+    {
+      "id": "fam-child-sleep",
+      "type": "flashcard",
+      "title": "بطاقة: كم ساعة نوم يحتاج طفلك؟",
+      "summary": "توصيات الأكاديمية الأمريكية لطب النوم لساعات نوم الأطفال والمراهقين حسب العمر.",
+      "card": {
+        "front": "كم ساعة نوم يحتاج الطفل في كل عمر (خلال 24 ساعة)؟",
+        "back": "من 4 إلى 12 شهرًا: 12 إلى 16 ساعة مع القيلولة. من سنة إلى سنتين: 11 إلى 14. من 3 إلى 5 سنوات: 10 إلى 13. من 6 إلى 12 سنة: 9 إلى 12. من 13 إلى 18 سنة: 8 إلى 10 ساعات."
+      },
+      "category": "family",
+      "tags": [
+        "parenting",
+        "sleep",
+        "health"
+      ],
+      "roleTags": [
+        "parent"
+      ],
+      "knowledge": [
+        "aasm-child-sleep"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 30,
+      "source": "Shalini Paruthi et al., Recommended Amount of Sleep for Pediatric Populations: A Consensus Statement of the American Academy of Sleep Medicine, Journal of Clinical Sleep Medicine 12(6) (2016)",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "offlineAvailable": true,
+      "publicationStatus": "published",
+      "relatedItems": [
+        "fam-screen-under-5"
+      ]
+    },
+    {
+      "id": "fam-emotion-coaching",
+      "type": "article",
+      "title": "تدريب الطفل على مشاعره: خمس خطوات",
+      "summary": "طريقة جون غوتمان لتحويل نوبة غضب أو بكاء إلى فرصة يتعلم فيها الطفل فهم مشاعره، مع وضع حدود للسلوك.",
+      "body": "لاحظ جون غوتمان في دراسته للأسر أن بعض الآباء يتجاهلون مشاعر أطفالهم السلبية أو يرفضونها («مفيش حاجة تزعل»)، بينما يتعامل آخرون معها كفرصة للتعليم. سمّى الأسلوب الثاني «تدريب المشاعر»، وارتبط في متابعته بأطفال أقدر على تهدئة أنفسهم والتركيز وبناء الصداقات.\n\nالخطوات الخمس: أن تنتبه لمشاعر الطفل وهي ما زالت صغيرة، وأن تراها فرصة للقرب والتعليم لا مشكلة يجب إسكاتها، وأن تستمع بتعاطف وتعترف بالشعور، وأن تساعد الطفل على تسمية ما يشعر به («إنت زعلان عشان اللعبة اتكسرت»)، ثم أن تضع حدودًا للتصرف وتفكر معه في حل.\n\nالنقطة الأخيرة مهمة: قبول المشاعر لا يعني قبول كل سلوك. «زعلك مفهوم، بس الضرب ممنوع. تعال نفكر نعمل إيه».\n\nلا يحتاج الأمر إلى كمال: يكفي أن يحدث هذا كثيرًا، لا في كل مرة.",
+      "category": "family",
+      "tags": [
+        "parenting",
+        "emotions",
+        "gottman"
+      ],
+      "roleTags": [
+        "parent"
+      ],
+      "knowledge": [
+        "gottman-emotion-coaching"
+      ],
+      "language": "ar",
+      "difficulty": 2,
+      "estimatedDuration": 140,
+      "source": "John Gottman & Joan DeClaire, Raising an Emotionally Intelligent Child (1997)",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "offlineAvailable": true,
+      "publicationStatus": "published",
+      "relatedItems": [
+        "fam-parenting-styles",
+        "fam-flooding-break"
+      ]
+    },
+    {
+      "id": "fam-family-meals",
+      "type": "fact",
+      "title": "الوجبة العائلية: ثلاث مرات في الأسبوع",
+      "summary": "مراجعة لعدة دراسات ربطت تناول الأطفال الطعام مع أسرهم بانتظام بعادات غذائية أفضل.",
+      "body": "جمعت مراجعة منهجية (Hammons وFiese، 2011) نتائج 17 دراسة عن الأطفال والمراهقين، ووجدت أن من يتناولون ثلاث وجبات أسبوعيًا أو أكثر مع أسرهم كانوا أكثر ميلًا إلى وزن صحي وغذاء صحي، وأقل عرضة لاضطرابات الأكل، مقارنة بمن يأكلون مع أسرهم أقل من ذلك.\n\nهذه نتائج ارتباطية: الوجبة العائلية قد تكون علامة على أسرة مترابطة أكثر من كونها السبب الوحيد. لكنها وسيلة سهلة للحديث اليومي، خصوصًا إذا بقيت الهواتف بعيدًا عن المائدة.",
+      "category": "family",
+      "tags": [
+        "family",
+        "parenting",
+        "nutrition"
+      ],
+      "roleTags": [
+        "parent",
+        "family"
+      ],
+      "knowledge": [
+        "family-meals-3pw"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 55,
+      "source": "Amber J. Hammons & Barbara H. Fiese, Is Frequency of Shared Family Meals Related to the Nutritional Health of Children and Adolescents?, Pediatrics 127(6) (2011)",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "offlineAvailable": true,
+      "publicationStatus": "published",
+      "relatedItems": [
+        "fam-serve-and-return"
+      ]
+    },
+    {
+      "id": "fam-relationships-health",
+      "type": "fact",
+      "title": "العلاقات الاجتماعية والعمر",
+      "summary": "تحليل جمع 148 دراسة وجد أن قوة العلاقات الاجتماعية ترتبط بفرصة أكبر للبقاء على قيد الحياة.",
+      "body": "جمعت جوليان هولت-لونستاد وزملاؤها (2010) نتائج 148 دراسة شملت أكثر من 300 ألف شخص تابعتهم سنوات، فوجدوا أن من لديهم علاقات اجتماعية أقوى كانت فرصتهم في البقاء على قيد الحياة خلال فترة المتابعة أعلى بنحو 50% ممن علاقاتهم أضعف.\n\nحجم هذا الارتباط قارنه الباحثون بعوامل معروفة مثل التدخين. والنتائج ارتباطية، لكنها سبب وجيه لاعتبار زيارة قريب أو مكالمة صديق جزءًا من العناية بالصحة.",
+      "category": "family",
+      "tags": [
+        "relationships",
+        "health",
+        "loneliness"
+      ],
+      "roleTags": [
+        "family",
+        "friend",
+        "child",
+        "self"
+      ],
+      "knowledge": [
+        "holt-lunstad-2010"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 55,
+      "source": "Julianne Holt-Lunstad, Timothy B. Smith & J. Bradley Layton, Social Relationships and Mortality Risk: A Meta-analytic Review, PLoS Medicine 7(7) (2010)",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "offlineAvailable": true,
+      "publicationStatus": "published",
+      "relatedItems": [
+        "fam-harvard-study"
+      ]
+    },
+    {
+      "id": "fam-harvard-study",
+      "type": "fact",
+      "title": "أطول دراسة عن السعادة: العلاقات أولًا",
+      "summary": "دراسة هارفارد لنمو البالغين تابعت مئات الرجال منذ 1938، وأبرز نتائجها أن جودة العلاقات تتنبأ بالصحة في الشيخوخة.",
+      "body": "بدأت دراسة هارفارد لنمو البالغين عام 1938 بمتابعة 724 شابًا: طلاب في جامعة هارفارد وشباب من أحياء فقيرة في بوسطن، ثم امتدت إلى زوجاتهم وأبنائهم.\n\nمن أبرز ما وجدته: الرضا عن العلاقات في سن الخمسين كان أفضل في التنبؤ بالصحة في سن الثمانين من مستوى الكوليسترول. ويلخص مديرها الحالي روبرت والدينغر النتائج بأن العلاقات الدافئة تحمي الجسد والعقل، وأن العبرة بجودتها لا بعددها.",
+      "category": "family",
+      "tags": [
+        "relationships",
+        "happiness",
+        "longevity"
+      ],
+      "roleTags": [
+        "family",
+        "spouse",
+        "friend",
+        "self"
+      ],
+      "knowledge": [
+        "harvard-adult-development"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 55,
+      "source": "Robert Waldinger & Marc Schulz, The Good Life: Lessons from the World's Longest Scientific Study of Happiness (2023)",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "offlineAvailable": true,
+      "publicationStatus": "published",
+      "relatedItems": [
+        "fam-relationships-health"
+      ]
+    },
+    {
+      "id": "fam-gratitude-letter",
+      "type": "quiz",
+      "title": "رسالة شكر لشخص لم تشكره كما يستحق",
+      "summary": "تجربة في علم النفس الإيجابي قارنت عدة تمارين، وكانت «زيارة الامتنان» صاحبة الأثر الفوري الأكبر.",
+      "quiz": {
+        "q": "في تجربة سيليغمان وزملائه (2005)، ما التمرين الذي أحدث أكبر زيادة فورية في السعادة؟",
+        "options": [
+          "كتابة رسالة شكر وتسليمها بنفسك لشخص أحسن إليك",
+          "تدوين ذكريات الطفولة",
+          "مشاهدة فيلم كوميدي",
+          "عدم استخدام الهاتف ليوم كامل"
+        ],
+        "answer": 0,
+        "explain": "«زيارة الامتنان» (كتابة رسالة شكر وقراءتها على صاحبها) أحدثت أكبر أثر فوري، واستمر أثرها نحو شهر. وتمرين تدوين ثلاثة أشياء جيدة كل مساء كان أبطأ أثرًا لكنه استمر أطول. رسالة أو مكالمة لأحد والديك أو معلم قديم تطبيق قريب."
+      },
+      "category": "family",
+      "tags": [
+        "gratitude",
+        "relationships",
+        "positive-psychology"
+      ],
+      "roleTags": [
+        "child",
+        "family",
+        "self"
+      ],
+      "knowledge": [
+        "gratitude-visit"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 45,
+      "source": "Martin E. P. Seligman, Tracy A. Steen, Nansook Park & Christopher Peterson, Positive Psychology Progress: Empirical Validation of Interventions, American Psychologist 60(5) (2005)",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "offlineAvailable": true,
+      "publicationStatus": "published",
+      "relatedItems": [
+        "fam-relationships-health"
+      ]
+    }
+  ]
+}

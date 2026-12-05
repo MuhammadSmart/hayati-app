@@ -32,3 +32,25 @@ Ranking by popularity or time spent; one topic flooding a set; explanations that
 
 ## Project constraints
 No third-party requests except YouTube thumbnails and the nocookie player after a tap. The `#feed` route must keep working (it is the "calm round"). Library is an additive collection: no schema bump, rollback-safe.
+
+## 3.2: one pipeline, strict interests, no repetition, roles
+- **Order, in `HayatiExplore.blocked`** (stages 1 to 4 are mandatory on every automatic surface):
+  1. publication;
+  2. interests and excluded topics (no interests = nothing automatic; "not interested" and hidden topics);
+  3. filters (topic, role, offline, time budget);
+  4. history and knowledge (in the session, consumed, seen in set mode, known information);
+  5. role relevance;
+  6. context, novelty and variety (`score` and `collection`).
+- **Interests are hard filters.** They apply to sets, New, Videos, Today's picks, the daily corner, role content, Now and the calm round's clip. With no interests, Explore shows the picker. Search, saved items, history and learning paths are explicit access and stay unfiltered.
+- **Consumed** (`isConsumed`):
+  - opened, started, progress, done or answered, or `c` set;
+  - "seen" only for items whole on the card (hadith, dhikr, ayah, a fact of one paragraph up to 420 characters).
+  - Recommending, rendering or prefetching never consumes.
+  - Set mode also skips anything that was on screen; browse lists (Videos, New) skip only consumed items.
+- **Knowledge.**
+  - `knowledgeOf(item)` gives the item's keys; `exKnown()` is the cached set of keys of everything consumed.
+  - An item whose keys are all known is "known-information".
+  - A set never holds two items that share a key.
+- **Roles.** `roleBoost` is at most 0.8 and is 0 when the intent is "relax". A role filter (Explore filters, role pages) is a hard filter on `roleTagsOf`, and still runs after interests.
+- **Honest empty states.** When a pool is used up, say how many were seen and offer to add a topic or open the history. Never refill with consumed items without an explicit tap ("start again" in the daily corner).
+- **Tests:** tests/e2e/discovery.js (engine, order, roles, anti-repetition, shared history, prefetch, exhausted, no interests, daily corner, validator).

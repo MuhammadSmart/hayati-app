@@ -1,6 +1,6 @@
 {
   "id": "world",
-  "version": "2026-12-05.1",
+  "version": "2026-12-05.2",
   "schemaVersion": 2,
   "title": {
     "ar": "تاريخ وجغرافيا",
@@ -117,7 +117,11 @@
         "hist-house-of-wisdom"
       ],
       "offlineAvailable": true,
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "hist-zero-origin",
+        "hist-hindu-arabic-numerals-europe"
+      ]
     },
     {
       "id": "hist-house-of-wisdom",

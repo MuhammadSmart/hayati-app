@@ -6,8 +6,12 @@ const AFTER_RENDER = [];
 let BOOTED = false;
 function render(){
   if (!BOOTED) return;
-  syncLangFromSettings();
   const main = document.getElementById("main");
+  /* 3.2: js/roles.js is loaded on demand (needRoles in app.js). With roles stored, wait for it (render runs again when it is
+     there) and keep the screen drawn before the data hidden meanwhile, so the first visible screen has the data and the roles. */
+  if ((state.view === "roles" || hasRoles()) && !needRoles()){ main.style.visibility = "hidden"; return; }
+  main.style.visibility = "";
+  syncLangFromSettings();
   const navView = PARENT[state.view] || state.view;
   document.querySelectorAll("#tabs a").forEach(a=>a.setAttribute("aria-current", a.getAttribute("href")==="#"+navView ? "page" : "false"));
   updateBnav(state.view);
@@ -46,6 +50,7 @@ function route(){ let h = location.hash.slice(1), show = null; const prev = stat
   state.view = VIEWS[h] ? h : "today"; state.openPrayer = null; state.armed = null;
   if (state.view === "pause" && prev !== "pause") newPause();
   if (state.view === "quick" && prev !== "quick") state.quick = null;
+  if (prev === "roles" && state.view !== "roles"){ state.roleOpen = null; state.roleRecs = null; } /* 3.2: leaving the Roles page closes an open role */
   if (state.view === "feed" && state.feedDeck && (state.feedDeck.logged || state.feedDeck.day !== todayKey())) state.feedDeck = null;
   if (prev !== state.view && ["explore", "learn", "library", "watch"].includes(prev) && typeof exLeave === "function") exLeave();
   if (show){ state.exShow = show; state.exRead = null; }
@@ -85,7 +90,7 @@ const ICONS = {today:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>', wors
 /* Hayati 3.0: managing the day and spending free time well are both one tap away. Progress (#reflect) moved to More. */
 const BNAV = [["today","اليوم","Today"],["explore","استكشف","Explore"],["add","تسجيل","Add"],["worship","العبادات","Worship"],["more","المزيد","More"]];
 const BNAV_OF = {today:"today", prayers:"worship", quran:"worship", mushaf:"worship", adhkar:"worship", "deen-courses":"worship", explore:"explore", learn:"explore", library:"explore", feed:"explore"};
-const MORE_LINKS = [["learn","تعلّم","Learn"],["library","مكتبتي","My library"],["games","تسلية مفيدة","Play & Discover"],["watch","مقاطع مفيدة","Worthwhile clips"],["reflect","المراجعة والتقدم","Review and progress"],["quran","القرآن","Quran"],["mushaf","المصحف","Mushaf"],["adhkar","الأذكار","Adhkar"],["gym","الجيم","Gym"],["work","الشغل","Work"],["people","الناس","People"],["money","الفلوس","Money"],["pause","وقفة","Pause"],["album","الألبوم","Album"],["deen-courses","دورات الدين","Deen courses"],["work-courses","دورات الشغل","Work courses"],["quick","الأكثر استخدامًا","Quick access"],["feed","الجولة الهادية","The calm round"]];
+const MORE_LINKS = [["roles","أدواري","My roles"],["learn","تعلّم","Learn"],["library","مكتبتي","My library"],["games","تسلية مفيدة","Play & Discover"],["watch","مقاطع مفيدة","Worthwhile clips"],["reflect","المراجعة والتقدم","Review and progress"],["quran","القرآن","Quran"],["mushaf","المصحف","Mushaf"],["adhkar","الأذكار","Adhkar"],["gym","الجيم","Gym"],["work","الشغل","Work"],["people","الناس","People"],["money","الفلوس","Money"],["pause","وقفة","Pause"],["album","الألبوم","Album"],["deen-courses","دورات الدين","Deen courses"],["work-courses","دورات الشغل","Work courses"],["quick","الأكثر استخدامًا","Quick access"],["feed","الجولة الهادية","The calm round"]];
 let sheetReturn = null;
 function updateBnav(view){
   const el = document.getElementById("bnav"); if (!el) return; const cur = BNAV_OF[view] || (view ? "more" : "today");
@@ -139,7 +144,8 @@ const ACT = {
   "quick-done": () => quickDone(),
   "feed-fav": el => { const s = +el.dataset.s, a = +el.dataset.a, fav = (S().favAyahs||[]).slice(), i = fav.findIndex(f=>f[0]===s&&f[1]===a); if (i >= 0) fav.splice(i,1); else { fav.push([s,a]); toast(L("اتحفظت في آياتك المفضلة ⭐","Saved to your ayahs ⭐")); } saveSettings({favAyahs: fav.slice(-500)}); },
   "feed-tafsir": el => { const d = state.feedDeck, c = d && d.cards[+el.dataset.i]; if (c){ c.tf = true; need("tafsir"); render(); } },
-  "feed-play": el => { const d = state.feedDeck, c = d && d.cards[+el.dataset.i]; if (!c) return; c.play = true; saveSettings({vSeen: (S().vSeen || []).filter(x => x !== c.v).concat(c.v).slice(-300)}); },
+  "feed-play": el => { const d = state.feedDeck, c = d && d.cards[+el.dataset.i]; if (!c) return; c.play = true; saveSettings({vSeen: (S().vSeen || []).filter(x => x !== c.v).concat(c.v).slice(-300)});
+    if (typeof libTouch === "function") libTouch("vid-" + c.v, "started"); /* the shared history (3.2): played here counts everywhere */ },
   "vid-base": () => saveSettings({videosOff: !S().videosOff}),
   "vid-del": el => { const v = el.dataset.v; if (!arm("vid/" + v)) return; state.armed = null; saveSettings({videos: (S().videos || []).filter(x => x.v !== v)}); },
   "feed-reveal": el => { const d = state.feedDeck, c = d && d.cards[+el.dataset.i]; if (c){ c.shown = true; render(); } },
@@ -162,7 +168,7 @@ const ACT = {
   "debt-close": el => { const d = clone(state.debts[el.dataset.id]); if (!d) return; d.paid = +d.amount||0; d.closedAt = todayKey(); put("debts/"+el.dataset.id, d); },
   "goal-year": el => { state.goalYear = +el.dataset.y; render(); },
   "ygoal-val": el => { const g = clone(state.ygoals[el.dataset.id]); if (!g) return; g.val = Math.max(0, (+g.val||0) + +el.dataset.d); put("ygoals/"+el.dataset.id, g); },
-  "ygoal-step": el => { const g = clone(state.ygoals[el.dataset.id]); if (!g) return; const s = (g.steps||[])[+el.dataset.i]; if (!s) return; s.done = !s.done; put("ygoals/"+el.dataset.id, g); },
+  "ygoal-step": el => { const g = clone(state.ygoals[el.dataset.id]); if (!g) return; const s = (g.steps||[])[+el.dataset.i]; if (!s) return; s.done = !s.done; if (s.done) s.d = todayKey(); else delete s.d; put("ygoals/"+el.dataset.id, g); },
   "ygoal-step-del": el => { const g = clone(state.ygoals[el.dataset.id]); if (!g) return; (g.steps||[]).splice(+el.dataset.i, 1); put("ygoals/"+el.dataset.id, g); },
   "m-retry": () => { document.querySelectorAll(".mp-frame.err img").forEach(i => i.removeAttribute("src")); hydrateMushaf(); },
   "m-dl-all": async () => { if (state.allDl && !state.allDl.err && state.allDl.done < state.allDl.total) return;
@@ -214,6 +220,8 @@ const ACT = {
   "qr-dl": el => qrDownload(el.dataset.pgs.split(",").map(Number)),
   "daily-sec": el => { state.dailySec = el.dataset.v; render(); },
   "daily-show": el => { state.dailyShow = +el.dataset.i; render(); },
+  "roles-retry": () => { delete LAZY["js/roles.js"]; render(); },
+  "daily-replay": el => { const ds = Object.assign({}, S().dailySeen || {}); delete ds[el.dataset.v]; saveSettings({dailySeen: ds}); }, /* 3.2: replay only when asked */
   "daily-say": el => { try { const u = new SpeechSynthesisUtterance(el.dataset.w); u.lang = "en-US"; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch(e){} },
   "dhikr-play": el => adhkarPlay(+el.dataset.ci, el.dataset.j == null ? null : +el.dataset.j),
   "listen-adhkar": el => { const i = DATA.adhkar ? DATA.adhkar.cats.findIndex(c => c.c === el.dataset.n) : -1; state.duaCatName = el.dataset.n; state.duaCat = null; location.hash = "#adhkar"; if (i >= 0) adhkarPlay(i, null); },

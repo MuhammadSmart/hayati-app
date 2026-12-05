@@ -48,3 +48,8 @@ AGENTS.md rule 5: religious text is never edited by hand, unverified religious c
   `true` by a person who watched the whole clip (no music, no woman in the clip or thumbnail, beneficial, honest title,
   in context). Only the three approved sources on their verified channels; no excerpts. Unknown is never approval.
 - AI or tools may collect candidates and suggest topics, never approve. See hayati-video-experience.
+
+## 3.2: semantic duplicates
+- `validate.mjs` runs `semanticPairs` on live non-video items. Each flagged pair must share a `knowledge` key or declare `distinctFrom`, otherwise validation fails. What counts as a pair, and how to resolve one: docs/evolution-3.1/CONTENT_UPDATE_GUIDE.md, "Knowledge ids, distinct items and role tags".
+- Resolve every pair by reading both items. Never add a shared key just to silence the check when the items teach different things.
+- Limits: videos have no text to compare. Short items give TF-IDF little to work with. Across languages, only a shared source or shared anchors are caught.

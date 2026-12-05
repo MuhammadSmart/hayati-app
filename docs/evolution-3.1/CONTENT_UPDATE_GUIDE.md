@@ -19,6 +19,27 @@ How to add, fix, retire or roll back content without releasing a new app version
 Religious, medical, financial and educational text written by an AI is never published straight from a draft: it goes
 through review. Quran, hadith and sayings of the Prophet ﷺ or the Companions never go in a package at all.
 
+## Knowledge ids, distinct items and role tags (3.2)
+- **`knowledge`**: 1 to 12 stable keys (`gottman-contempt-predictor`) for what an item teaches.
+  - Two items that teach the same thing share a key.
+  - A deeper item keeps the shared key and adds one of its own, so it still shows after the shorter one.
+  - A question that only checks a lesson gets a subset of the lesson's keys, so it is skipped once the lesson was read.
+  - Without the field, an item is its own piece of knowledge.
+  - Never rename a key that is in use: people's histories store it (`library/<id>.k`).
+- **`distinctFrom`**: ids of items that look alike but teach different things (same topic words, different finding).
+- **Semantic check.** `validate.mjs` fails on any similar published pair that neither shares a key nor declares `distinctFrom`. Similar means:
+  - TF-IDF cosine ≥ 0.35 in the same language;
+  - ≥ 0.20 for a lesson and its check (related or adjacent in a path);
+  - across languages, the same first source or three shared numbers or Latin names.
+  - Fix a flagged pair by reading both items, then pick one:
+    - give the pair a shared key (same knowledge);
+    - add a key of the deeper item's own;
+    - declare `distinctFrom`;
+    - retire the repeat.
+  - `report.mjs` counts the pairs checked.
+- **`roleTags`**: roles the item helps with, from `self, worshipper, spouse, parent, child, family, friend, worker, learner, community` (the engine's `ROLE_TAGS`; the validator checks they match). Without it, the topic gives a cautious default. Tags only rank: they never show an item outside the person's interests.
+- **New topics:** `family` (family and relationships) and `career` (work and career growth).
+
 ## Add videos (video policy v2)
 Only the sources and channels in `content/video-policy.json`. Never write a clip into a package by hand, and never set a check yourself.
 1. `node tools/content/collect-videos.mjs` (or `--ids file` for specific clips) adds clips from the policy channels to

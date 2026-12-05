@@ -1,6 +1,6 @@
 {
   "id": "science",
-  "version": "2026-12-05.1",
+  "version": "2026-12-05.2",
   "schemaVersion": 2,
   "title": {
     "ar": "علوم",
@@ -38,7 +38,12 @@
         "id": "solar-system",
         "order": 1
       },
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "sci-planet-order",
+        "sci-sun-mass-share",
+        "sci-sunlight-8min"
+      ]
     },
     {
       "id": "sci-solar-nearest-planet",
@@ -80,7 +85,10 @@
         "id": "solar-system",
         "order": 2
       },
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "sci-planet-order"
+      ]
     },
     {
       "id": "sci-solar-jupiter",
@@ -112,7 +120,10 @@
         "id": "solar-system",
         "order": 3
       },
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "distinctFrom": [
+        "sci-solar-nearest-planet"
+      ]
     },
     {
       "id": "sci-solar-hottest-planet-tf",
@@ -222,7 +233,13 @@
         "id": "solar-system",
         "order": 6
       },
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "sci-sunlight-8min"
+      ],
+      "distinctFrom": [
+        "sci-card-light-speed"
+      ]
     },
     {
       "id": "sci-sky-blue",

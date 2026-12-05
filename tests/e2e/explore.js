@@ -128,7 +128,7 @@ const ROOT = path.resolve(__dirname, '../..');
   await test('videos: real lengths, nothing loads before a tap, one player, varied channels, offline label', async () => {
     /* the published catalog starts empty under video policy v2, so the viewer is exercised with synthetic approved clips */
     const clips = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(n => V.approved(n, ['amjad-samir', 'yasser-alhazimi', 'fahem-podcast'][n % 3]));
-    const p = await mk({ route: 'explore', explore: ready, wait: 2000, pre: async p => { await V.serveVideos(p, clips); await V.blockYouTube(p); } }); await p.click('[data-act=ex-tab][data-k=videos]'); await p.waitForTimeout(300);
+    const p = await mk({ route: 'explore', explore: Object.assign({}, ready, { interests: ready.interests.concat(['video']) }), wait: 2000, pre: async p => { await V.serveVideos(p, clips); await V.blockYouTube(p); } }); await p.click('[data-act=ex-tab][data-k=videos]'); await p.waitForTimeout(300);
     ok(await p.locator('.ex-vtile').count() >= 6, 'a finite grid of clips'); eq(await p.locator('iframe').count(), 0, 'no player before a tap');
     const lens = await p.evaluate(() => exAll().filter(x => x.type === 'video').map(x => x.estimatedDuration)); ok(lens.length === 12 && lens.every(d => d === null || d > 0), 'lengths measured or unknown, never made up');
     await p.click('.ex-vtile >> nth=0'); await p.waitForTimeout(400); eq(await p.evaluate(() => location.hash), '#watch'); eq(await p.locator('iframe').count(), 0, 'viewer opens on a poster, no autoplay');
@@ -137,7 +137,7 @@ const ROOT = path.resolve(__dirname, '../..');
     ok(/youtube-nocookie.com/.test(await p.locator('iframe').getAttribute('src')), 'privacy-enhanced embed');
     await p.click('.watch [data-act=watch-step][data-d="1"]'); await p.waitForTimeout(200); eq(await p.locator('iframe').count(), 0, 'moving on stops the player');
     await p.goto(url + '#today'); await p.waitForTimeout(300); eq(await p.locator('iframe').count(), 0, 'leaving removes it');
-    eq(E.collection([{ id: 'v-1', title: 'v', source: 's', publicationStatus: 'published', type: 'video', category: 'video', tags: [], difficulty: 1, estimatedDuration: 60 }], {}, { online: false }).length, 0, 'offline: no clips in sets');
+    eq(E.collection([{ id: 'v-1', title: 'v', source: 's', publicationStatus: 'published', type: 'video', category: 'video', tags: [], difficulty: 1, estimatedDuration: 60 }], { interests: ['video'] }, { online: false }).length, 0, 'offline: no clips in sets');
     await p.ctx.setOffline(true); await p.goto(url + '#watch'); await p.waitForTimeout(800); ok(await p.locator('.watch-off').count() === 1, 'offline viewer says so'); await p.ctx.setOffline(false);
     eq(p.errs.filter(e => !/Failed to load resource|ERR_INTERNET_DISCONNECTED/.test(e)), []); await p.ctx.close(); });
 

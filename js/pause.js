@@ -8,8 +8,12 @@ const ytId = u => { u = String(u || "").trim(); const m = u.match(/(?:youtu\.be\
 /* Clips for the calm round follow the video policy (HayatiExplore.videoAllowed): approved catalog clips from the reviewed
    videos package, and the owner's own clips that the owner reviewed. The old built-in list of unreviewed shorts is gone;
    its clips are in the review queue (content/review/videos.json) like every other candidate. */
+/* 3.2: the calm round's clip goes through the same pipeline as Explore (policy, interests, then the shared history: a clip
+   played anywhere in the app is not offered again). */
 function videoPool(){
-  const s = S(), ok = it => HayatiExplore.isContentPublishable(it, {mode: "discover"}), card = it => ({v: it.video.youtube, t: it.title, ch: it.video.channel || ""});
+  const s = S(), card = it => ({v: it.video.youtube, t: it.title, ch: it.video.channel || ""}), seen = new Set(s.vSeen || []);
+  const prof = typeof exProfile === "function" ? exProfile() : {interests: []}, ctx = typeof exCtx === "function" ? exCtx({mode: "browse", minutes: 0, intent: null, only: null, role: null, exclude: [], online: true}) : {};
+  const ok = it => !HayatiExplore.blocked(it, prof, ctx) && !seen.has(it.video.youtube);
   const lib = !s.videosOff && typeof CONTENT !== "undefined" ? CONTENT.items.filter(it => it.type === "video" && ok(it)) : [];
   return {mine: ownVideoItems().filter(ok).map(card), base: lib.map(card)};
 }
@@ -132,9 +136,9 @@ function buildDeck(){
   const pool = DATA.adhkar.cats.filter(c => FEED_DHIKR_CATS.includes(c.c)).flatMap(c => c.i.filter(it => it.t.length <= 300).map(it => ({c:c.c, t:it.t})));
   const hpool = DATA.hadith ? DATA.hadith.h.filter(x => x[2].length <= 300) : [];
   const hadith = () => { for (let i = 0; i < 30 && hpool.length; i++){ const x = pickR(r, hpool); if (used.has("h" + x[0])) continue; used.add("h" + x[0]); return {type:"hadith", n:x[0], c:x[1], t:x[2], ref:x[3]}; } return null; };
-  const video = () => { if (!navigator.onLine) return null; const {mine, base} = videoPool(), seen = new Set(s.vSeen || []);
-    const fm = mine.filter(x => !seen.has(x.v)), fb = base.filter(x => !seen.has(x.v)), all = mine.concat(base); if (!all.length) return null;
-    const x = fm.length && (r() < .5 || !fb.length) ? pickR(r, fm) : fb.length ? pickR(r, fb) : pickR(r, all); return {type:"video", v:x.v, t:x.t, ch:x.ch}; };
+  /* 3.2: a clip already played anywhere in the app is never offered again here, and nothing is recycled when none is left */
+  const video = () => { if (!navigator.onLine) return null; const {mine, base} = videoPool(); if (!mine.length && !base.length) return null;
+    const x = mine.length && (r() < .5 || !base.length) ? pickR(r, mine) : pickR(r, base); return {type:"video", v:x.v, t:x.t, ch:x.ch}; };
   const dhikr = () => { for (let i = 0; i < 30; i++){ const d = pickR(r, pool); if (!d || used.has(d.t)) continue; used.add(d.t); return {type:"dhikr", c:d.c, t:d.t}; } return null; };
   const personal = shuffleR(r, [].concat(
     (s.myDuas || []).filter(d => !d.ans).map(d => ({type:"dua", t:d.t, who:d.who||""})),

@@ -1,5 +1,41 @@
 # Changelog
 
+## 2026-12-05.9 (Hayati 3.2, "Life Roles & Personalized Discovery")
+Roles you live by, and discovery that respects your interests and never repeats itself.
+- **My roles (`#roles`, js/roles.js).**
+  - Optional templates: عبد لله، أب، زوج، ابن، أخ، مهندس، طالب علم، نفسي. You can also write your own.
+  - Rename, reorder, pause, archive or delete a role.
+  - Each role has:
+    - a vision and goals with milestones (year goals);
+    - recurring commitments;
+    - links to existing tasks, courses, learning paths and trackers (prayers, Quran, adhkar, gym, fasting, hifz);
+    - reflections, "this week", and content picked for the role.
+  - Links point at the existing records, never copies. One goal can belong to two roles, and deleting a role keeps everything it linked.
+  - No score of the person. A week without records says "that's fine".
+  - Optional weekly review on the Roles page (priorities saved in the week's review record).
+  - A compact "My roles" card on Today, shown after the priorities. It can be turned off and reordered in Customize Today; you choose which roles it shows.
+- **Role-based discovery.**
+  - Items carry `roleTags`. Explore filters gain a role.
+  - Role relevance is a bounded ranking nudge: it never overrides interests or eligibility, and is off when you choose "relax".
+  - New verified-source packages: family (20) and career (15), plus 5 personal-growth items. All are `editorial-unreviewed`, AI-written and labelled.
+- **Semantic anti-repetition.**
+  - One consumption history for every section.
+  - Opened, started, answered or finished counts as consumed. So does a short card seen whole: hadith, dhikr, ayah, or a one-paragraph fact.
+  - Being recommended, rendered or prefetched never counts.
+  - Items declare `knowledge` ids. An item whose knowledge is already known is skipped; a deeper item that adds something still shows.
+  - A set never holds two items that teach the same thing.
+  - The publishing workflow flags similar pairs: same-language TF-IDF, lesson and check pairs, and cross-language shared sources or anchors. Each pair must share a knowledge id or declare `distinctFrom`.
+  - Consumed items stay in history, search, saved items, paths and reviews. The daily corner has an explicit "start again".
+  - When everything is consumed, the screen says so instead of recycling.
+- **Strict interests.**
+  - Interests are hard filters on every automatic surface: sets, New, Videos, Today, the daily corner, role content and the calm round's clip.
+  - With no interests, Explore asks for them.
+  - Empty states are honest and offer to add a topic.
+  - Search, saved items, history and learning paths stay reachable whatever the interests.
+- **Startup:** js/roles.js loads only when a role is stored or the Roles page is opened (preloaded early when roles exist). js/widgets.js (3.1 explainers) now loads only when an interactive item is drawn. Both stay precached for offline. Explore's interest picker (a first visit) no longer downloads the content packages: nothing can be suggested before a topic is chosen.
+- **Data:** new `roles` collection (additive, in backups, no schema bump). Library records gain `c` (consumed at) and `k` (knowledge keys). Settings keys: `rolesToday`, `rolesWeekly`, `rolesSkip`, `dailyPick`, `dailySeen`.
+- APP_VERSION 2026-12-05.9, cache v23, content 2026-12-05.7. Tests: new roles.js (9) and discovery.js (10); explore.js, content.js, videos.js and widgets.js (on-demand loading) updated. Docs in docs/evolution-3.2/.
+
 ## 2026-12-05.8 (video content policy v2)
 Clips now come from three sources only, and a clip appears only once it has been approved. The viewer, the content pipeline and the recommendation engine are unchanged.
 - **Sources:** Sheikh Amjad Samir, Yasser Al-Hazimi and Fahem Podcast, on five verified channels (`content/video-policy.json`, with the evidence for each channel). Fan and re-upload channels are not sources.

@@ -8,7 +8,7 @@ const E = require('../../js/explore-engine.js');
 const ROOT = path.resolve(__dirname, '../..');
 (async () => {
   const browser = await launch(); const { server, url } = await serve();
-  const ready = { interests: ['islam', 'science', 'arabic', 'general', 'logic', 'programming'] };
+  const ready = { interests: ['islam', 'science', 'arabic', 'general', 'logic', 'programming', 'video'] }; // 3.2: clips are a topic like any other, so the strict interest filter needs "video"
   const mk = async (opts = {}) => {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'Africa/Cairo', serviceWorkers: 'block' });
     await ctx.clock.setFixedTime(new Date('2026-12-05T13:10:00Z'));
@@ -38,7 +38,8 @@ const ROOT = path.resolve(__dirname, '../..');
     const shortC = V.approved(14); shortC.video.durationSeconds = 12; ok(!pass(shortC), 'under 30 s refused'); const longC = V.approved(15); longC.video.durationSeconds = 1200; ok(!pass(longC), 'over 15 min refused');
     const mine = V.approved(16); Object.assign(mine.video, { speaker: 'mine', channelId: undefined, reviewedBy: 'owner' }); ok(pass(mine), "the owner's own reviewed clip passes");
     const mine2 = V.approved(17); Object.assign(mine2.video, { speaker: 'mine', reviewedBy: 'someone else' }); ok(!pass(mine2), 'an own clip needs the owner as reviewer');
-    eq(E.collection(mix, {}, { minutes: 0, intent: 'watch', online: true, seed: 1 }).map(x => x.id).sort(), [A.id, Y.id, F.id].sort(), 'sets contain only the approved clips'); });
+    eq(E.collection(mix, { interests: ['video'] }, { minutes: 0, intent: 'watch', online: true, seed: 1 }).map(x => x.id).sort(), [A.id, Y.id, F.id].sort(), 'sets contain only the approved clips');
+    eq(E.collection(mix, {}, { minutes: 0, intent: 'watch', online: true, seed: 1 }).length, 0, '3.2: no interests chosen means no automatic clips at all'); });
 
   await test('every path: Videos tab, sets, search, direct link, viewer, Today, Now and the calm round show approved clips only', async () => {
     const p = await mk({ items: mix });

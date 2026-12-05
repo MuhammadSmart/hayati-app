@@ -76,7 +76,7 @@ const readJ = f => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8'));
     ok(after.filter(x => !x.onScreen).every(x => x.st === null), 'cards never scrolled to stay unrecorded: ' + JSON.stringify(after));
     const seenId = (after.find(x => x.st === 'seen') || {}).id;
     if (seenId){ const why = await p.evaluate(id => HayatiExplore.explain(exGet(id), exProfile(), exCtx()).map(x => x.en).join(' | '), seenId);
-      ok(/saw it before/.test(why) && !/opened/i.test(why), '"why this?" says seen, not opened: ' + why); }
+      ok(/in a list before/.test(why) && !/opened/i.test(why), '"why this?" says seen, not opened: ' + why); }
     const flash = await p.evaluate(() => { const it = exAll().find(x => x.type === 'flashcard'); return it && it.id; });
     if (flash){ await p.evaluate(id => ACT['ex-open']({ dataset: { id } }), flash); eq(await p.evaluate(id => state.library[id].st, flash), 'started', 'flipping a card = started'); }
     eq(p.errs, []); await p.ctx.close(); });

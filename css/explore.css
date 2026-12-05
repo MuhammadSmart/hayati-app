@@ -2,7 +2,7 @@
    Same identity (warm paper, deep emerald, brass, ink), but each content type gets its own layout so a set never reads as a
    stack of identical boxes: articles are editorial, Quran on paper, puzzles on ink, true/false as one big statement. */
 .k-islam{--k:var(--accent)} .k-programming,.k-tech{--k:var(--mosque)} .k-arabic,.k-language{--k:var(--gold)} .k-science,.k-health{--k:var(--good)}
-.k-history,.k-geography{--k:var(--warn)} .k-general,.k-personal{--k:var(--ink-2)} .k-finance{--k:var(--gold)} .k-logic{--k:var(--bad)} .k-video{--k:var(--mosque)}
+.k-history,.k-geography{--k:var(--warn)} .k-general,.k-personal{--k:var(--ink-2)} .k-finance{--k:var(--gold)} .k-logic{--k:var(--bad)} .k-video{--k:var(--mosque)} .k-family{--k:var(--good)} .k-career{--k:var(--mosque)}
 
 /* controls */
 .ex-ctl{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:0 0 12px}

@@ -1,6 +1,6 @@
 {
   "id": "general",
-  "version": "2026-12-05.1",
+  "version": "2026-12-05.2",
   "schemaVersion": 2,
   "title": {
     "ar": "معلومات عامة",
@@ -33,7 +33,10 @@
         "gen-ok-origin"
       ],
       "offlineAvailable": true,
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "lang-arabic-loanwords-en"
+      ]
     },
     {
       "id": "gen-algorithm-name",
@@ -531,7 +534,11 @@
         "gen-algorithm-name"
       ],
       "offlineAvailable": true,
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "hist-liber-abaci",
+        "hist-hindu-arabic-numerals-europe"
+      ]
     },
     {
       "id": "gen-leap-year",
@@ -621,7 +628,11 @@
         "gen-mercator"
       ],
       "offlineAvailable": true,
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "geo-time-zones-history",
+        "geo-15-deg-per-hour"
+      ]
     },
     {
       "id": "gen-longitude-hour",
@@ -658,7 +669,10 @@
         "gen-time-zones"
       ],
       "offlineAvailable": true,
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "geo-15-deg-per-hour"
+      ]
     },
     {
       "id": "gen-most-time-zones",

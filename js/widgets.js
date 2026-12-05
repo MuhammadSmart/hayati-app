@@ -1,4 +1,4 @@
-/* Interactive knowledge widgets (type "interactive", item.widget = {kind, ...data}). Loaded after explore.js; shares the global scope.
+/* Interactive knowledge widgets (type "interactive", item.widget = {kind, ...data}). Loaded on demand by needWidgets() in js/app.js when an interactive item is drawn (3.2); shares the global scope.
    widgetCard(item) is a pure function of (item, state.w[item.id]): it only reads. Clicks go through ACT ("w-*"), which write
    state.w[id] (session only, never persisted) and call render(). Kinds: pointer, stack, sort, binary, irab, timeline.
    Nothing starts by itself: the sort "play" runs only after a tap, stops at the last step and is slower under reduced motion. */

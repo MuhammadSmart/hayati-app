@@ -1,0 +1,570 @@
+{
+  "id": "career",
+  "version": "2026-12-05.1",
+  "schemaVersion": 2,
+  "title": {
+    "ar": "الشغل والتطور المهني",
+    "en": "Work & career"
+  },
+  "items": [
+    {
+      "id": "car-deliberate-practice",
+      "type": "fact",
+      "title": "الممارسة المتعمدة: التدريب الذي يصنع الفرق",
+      "summary": "ليس كل تكرار تدريبًا: الممارسة المتعمدة تستهدف نقطة ضعف محددة، مع تغذية راجعة، عند حافة قدرتك.",
+      "body": "درس أندرس إريكسون وزملاؤه (1993) عازفي كمان في أكاديمية برلين للموسيقى، فوجدوا أن أمهرهم قضوا ساعات أكثر بكثير في نوع محدد من التدريب سمّوه «الممارسة المتعمدة».\n\nخصائصها: هدف محدد لتحسين جزء بعينه من المهارة، وتغذية راجعة سريعة (من مدرب أو نتيجة قابلة للقياس)، وعمل عند حافة القدرة لا في منطقة الراحة، وتركيز كامل يجعلها متعبة فلا تستمر أكثر من ساعات قليلة يوميًا.\n\nفي العمل: بدل تكرار ما تجيده، اختر مهارة واحدة ضعيفة، واطلب عليها ملاحظات، وتدرب عليها بانتظام.",
+      "category": "career",
+      "tags": [
+        "skills",
+        "practice",
+        "expertise"
+      ],
+      "roleTags": [
+        "worker",
+        "learner"
+      ],
+      "knowledge": [
+        "deliberate-practice"
+      ],
+      "language": "ar",
+      "difficulty": 2,
+      "estimatedDuration": 65,
+      "source": "K. Anders Ericsson, Ralf Th. Krampe & Clemens Tesch-Römer, The role of deliberate practice in the acquisition of expert performance, Psychological Review 100(3) (1993)",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "offlineAvailable": true,
+      "publicationStatus": "published",
+      "relatedItems": [
+        "car-10000-hours"
+      ]
+    },
+    {
+      "id": "car-10000-hours",
+      "type": "truefalse",
+      "title": "قاعدة العشرة آلاف ساعة",
+      "summary": "هل تضمن عشرة آلاف ساعة من التدريب الإتقان؟ ما تقوله الأبحاث اللاحقة.",
+      "tf": {
+        "statement": "عشرة آلاف ساعة من التدريب تضمن الإتقان في أي مجال.",
+        "answer": false,
+        "explain": "الرقم متوسط تقريبي من دراسة عازفي الكمان، واشتهر كقاعدة بعد كتاب مالكوم غلادويل «المتميزون» (2008)، واعترض إريكسون نفسه على تحويله إلى قاعدة. وجد تحليل جمع عشرات الدراسات (Macnamara وزملاؤه، 2014) أن كمية التدريب تفسر نحو 26% من الفروق في الألعاب، و21% في الموسيقى، و18% في الرياضة، وأقل من 1% في المهن. التدريب مهم، لكنه ليس العامل الوحيد."
+      },
+      "category": "career",
+      "tags": [
+        "skills",
+        "practice",
+        "myths"
+      ],
+      "roleTags": [
+        "worker",
+        "learner"
+      ],
+      "knowledge": [
+        "10000-hours-myth"
+      ],
+      "language": "ar",
+      "difficulty": 2,
+      "estimatedDuration": 45,
+      "source": "Brooke N. Macnamara, David Z. Hambrick & Frederick L. Oswald, Deliberate practice and performance in music, games, sports, education, and professions: a meta-analysis, Psychological Science 25(8) (2014)",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "offlineAvailable": true,
+      "publicationStatus": "published",
+      "relatedItems": [
+        "car-deliberate-practice"
+      ]
+    },
+    {
+      "id": "car-psych-safety",
+      "type": "article",
+      "title": "الأمان النفسي: لماذا تعترف الفرق الجيدة بأخطاء أكثر؟",
+      "summary": "مفهوم إيمي إدموندسون عن الفريق الذي يشعر أفراده بالأمان لطرح الأسئلة والاعتراف بالأخطاء، وما وجده مشروع غوغل عن الفرق الناجحة.",
+      "body": "في التسعينيات كانت إيمي إدموندسون تدرس فرق التمريض في المستشفيات، وتوقعت أن الفرق الأفضل ترتكب أخطاء أقل. فوجئت بأن الفرق الأفضل «سجلت» أخطاء أكثر. التفسير: أفرادها كانوا يشعرون بالأمان للإبلاغ عن الأخطاء ومناقشتها، بينما كانت الفرق الأخرى تخفيها.\n\nسمّت إدموندسون هذا «الأمان النفسي»: اعتقاد مشترك بين أفراد الفريق أن طرح سؤال أو فكرة غير مكتملة أو الاعتراف بخطأ لن يجلب السخرية أو العقاب. وهذا لا يعني التساهل في المعايير، بل يعني أن المشكلات تظهر مبكرًا وهي صغيرة.\n\nفي مشروع «أرسطو» (2015) درست غوغل أكثر من 180 فريقًا من فرقها، ووجدت أن الأمان النفسي أهم خمسة عوامل ميّزت الفرق الفعّالة، يليه الاعتماد المتبادل، ووضوح الأدوار والخطط، والمعنى، والأثر.\n\nخطوات عملية لقائد أو زميل: اسأل «إيه اللي ممكن يكون فاتني؟»، واشكر من يبلّغ عن مشكلة، وتحدث عن أخطائك أنت أولًا.",
+      "category": "career",
+      "tags": [
+        "teams",
+        "leadership",
+        "workplace"
+      ],
+      "roleTags": [
+        "worker"
+      ],
+      "knowledge": [
+        "psych-safety"
+      ],
+      "language": "ar",
+      "difficulty": 2,
+      "estimatedDuration": 150,
+      "source": "Amy C. Edmondson, Psychological Safety and Learning Behavior in Work Teams, Administrative Science Quarterly 44(2) (1999); Google re:Work, Guide: Understand team effectiveness (Project Aristotle); Charles Duhigg, The New York Times Magazine (2016)",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "offlineAvailable": true,
+      "publicationStatus": "published",
+      "relatedItems": [
+        "car-batna"
+      ]
+    },
+    {
+      "id": "car-pomodoro",
+      "type": "flashcard",
+      "title": "بطاقة: ما تقنية «بومودورو»؟",
+      "summary": "طريقة بسيطة لتقسيم العمل إلى فترات تركيز قصيرة تتخللها استراحات.",
+      "card": {
+        "front": "ما تقنية «بومودورو» في تنظيم الوقت؟",
+        "back": "25 دقيقة عمل على مهمة واحدة دون مقاطعة، ثم استراحة 5 دقائق، وبعد أربع فترات استراحة أطول من 15 إلى 30 دقيقة. ابتكرها فرانشيسكو تشيريلو في أواخر الثمانينيات، وسمّاها باسم مؤقّت مطبخ على شكل طماطم (pomodoro بالإيطالية)."
+      },
+      "category": "career",
+      "tags": [
+        "productivity",
+        "focus",
+        "time-management"
+      ],
+      "roleTags": [
+        "worker",
+        "learner"
+      ],
+      "knowledge": [
+        "pomodoro"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 30,
+      "source": "Francesco Cirillo, The Pomodoro Technique (2006; revised edition 2018)",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "offlineAvailable": true,
+      "publicationStatus": "published",
+      "relatedItems": [
+        "car-parkinsons-law"
+      ]
+    },
+    {
+      "id": "car-parkinsons-law",
+      "type": "fact",
+      "title": "قانون باركنسون: العمل يتمدد ليملأ الوقت",
+      "summary": "ملاحظة ساخرة من 1955 صارت قاعدة عملية في تحديد المواعيد.",
+      "body": "كتب المؤرخ البريطاني سيريل نورثكوت باركنسون عام 1955 مقالًا ساخرًا في مجلة «الإيكونوميست» يبدأ بجملة صارت قانونًا شهيرًا: «العمل يتمدد ليملأ الوقت المتاح لإنجازه».\n\nالتطبيق العملي: حدّد للمهام الصغيرة وقتًا أقصر وصريحًا («نص ساعة للإيميلات»)، بدل تركها مفتوحة طوال اليوم. لكن احذر العكس مع المهام الكبيرة: نميل إلى التقليل من وقتها، كما يشرح «خطأ التخطيط».",
+      "category": "career",
+      "tags": [
+        "productivity",
+        "deadlines",
+        "time-management"
+      ],
+      "roleTags": [
+        "worker"
+      ],
+      "knowledge": [
+        "parkinsons-law"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 50,
+      "source": "C. Northcote Parkinson, Parkinson's Law, The Economist (19 November 1955)",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "offlineAvailable": true,
+      "publicationStatus": "published",
+      "relatedItems": [
+        "car-planning-fallacy",
+        "car-pomodoro"
+      ]
+    },
+    {
+      "id": "car-planning-fallacy",
+      "type": "quiz",
+      "title": "كم ستستغرق فعلًا؟",
+      "summary": "تجربة عن ميلنا لتقدير وقت أقل مما تحتاجه المهام، وطريقة بسيطة لتقدير أدق.",
+      "quiz": {
+        "q": "في دراسة بولر وغريفين وروس (1994) توقع طلاب إنهاء رسائلهم البحثية في نحو 34 يومًا في المتوسط. كم استغرقوا فعلًا؟",
+        "options": [
+          "نحو 20 يومًا",
+          "نحو 34 يومًا كما توقعوا",
+          "نحو 55 يومًا",
+          "نحو 120 يومًا"
+        ],
+        "answer": 2,
+        "explain": "استغرق الطلاب نحو 55 يومًا في المتوسط، ولم ينته في الموعد الذي توقعوه إلا أقل من الثلث. سمّى كانمان وتفيرسكي هذا «خطأ التخطيط». العلاج: لا تتخيل خطوات المهمة فقط، بل اسأل كم استغرقت مهام مشابهة في الماضي، وأضف هامشًا."
+      },
+      "category": "career",
+      "tags": [
+        "planning",
+        "estimation",
+        "biases"
+      ],
+      "roleTags": [
+        "worker",
+        "self"
+      ],
+      "knowledge": [
+        "planning-fallacy"
+      ],
+      "language": "ar",
+      "difficulty": 2,
+      "estimatedDuration": 45,
+      "source": "Roger Buehler, Dale Griffin & Michael Ross, Exploring the \"planning fallacy\", Journal of Personality and Social Psychology 67(3) (1994); Daniel Kahneman & Amos Tversky, Intuitive prediction: biases and corrective procedures, TIMS Studies in Management Science 12 (1979)",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "offlineAvailable": true,
+      "publicationStatus": "published",
+      "relatedItems": [
+        "car-parkinsons-law"
+      ]
+    },
+    {
+      "id": "car-goal-setting",
+      "type": "fact",
+      "title": "هدف محدد وصعب أم «اعمل أحسن ما عندك»؟",
+      "summary": "خلاصة عقود من أبحاث لوك ولاثام عن الأهداف: الهدف المحدد الصعب يرفع الأداء أكثر من الهدف المبهم.",
+      "body": "لخص إدوين لوك وغاري لاثام (2002) نتائج عقود من التجارب في المختبر وأماكن العمل: الأهداف المحددة والصعبة أدت إلى أداء أعلى من الهدف المبهم «اعمل أحسن ما عندك».\n\nلكن هذا الأثر يحتاج إلى شروط: التزام حقيقي بالهدف، وتغذية راجعة تبين التقدم، وقدرة كافية على تحقيقه. وفي المهام المعقدة الجديدة يفيد أكثر هدف تعلّم («أجرّب ثلاث طرق») من هدف نتيجة.\n\nلذلك تفيد كتابة الهدف برقم أو علامة واضحة، مع خطوات وسيطة تتابعها.",
+      "category": "career",
+      "tags": [
+        "goals",
+        "motivation",
+        "performance"
+      ],
+      "roleTags": [
+        "worker",
+        "self",
+        "learner"
+      ],
+      "knowledge": [
+        "locke-latham-goals"
+      ],
+      "language": "ar",
+      "difficulty": 2,
+      "estimatedDuration": 60,
+      "source": "Edwin A. Locke & Gary P. Latham, Building a practically useful theory of goal setting and task motivation, American Psychologist 57(9) (2002)",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "offlineAvailable": true,
+      "publicationStatus": "published",
+      "relatedItems": [
+        "car-planning-fallacy",
+        "car-zeigarnik-plan"
+      ]
+    },
+    {
+      "id": "car-peter-principle",
+      "type": "quiz",
+      "title": "لماذا يتعثر أحيانًا أفضل الموظفين بعد الترقية؟",
+      "summary": "سؤال عن «مبدأ بيتر» ودليل حديث عليه من شركات المبيعات.",
+      "quiz": {
+        "q": "ماذا يقول «مبدأ بيتر» (1969) عن الترقيات؟",
+        "options": [
+          "الموظف يُرقّى حتى يصل إلى منصب لا يجيده",
+          "الأقدمية أعدل معيار للترقية",
+          "الترقية ترفع الأداء دائمًا",
+          "أفضل المديرين هم أقدم الموظفين"
+        ],
+        "answer": 0,
+        "explain": "صاغه لورنس بيتر وريموند هَل: إذا كانت الترقية مكافأة على النجاح في المنصب الحالي، فسيتوقف الموظف في النهاية عند منصب لا يجيده. ووجدت دراسة على شركات مبيعات (Benson وLi وShue، 2019) أن أفضل البائعين كانوا الأكثر ترقية إلى الإدارة، بينما تراجع أداء فرقهم. الحل: تقييم مهارات المنصب الجديد نفسه."
+      },
+      "category": "career",
+      "tags": [
+        "management",
+        "promotion",
+        "workplace"
+      ],
+      "roleTags": [
+        "worker"
+      ],
+      "knowledge": [
+        "peter-principle"
+      ],
+      "language": "ar",
+      "difficulty": 2,
+      "estimatedDuration": 45,
+      "source": "Laurence J. Peter & Raymond Hull, The Peter Principle (1969); Alan Benson, Danielle Li & Kelly Shue, Promotions and the Peter Principle, The Quarterly Journal of Economics 134(4) (2019)",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "offlineAvailable": true,
+      "publicationStatus": "published",
+      "relatedItems": [
+        "car-psych-safety"
+      ]
+    },
+    {
+      "id": "car-weak-ties",
+      "type": "fact",
+      "title": "قوة المعارف البعيدين",
+      "summary": "فرص العمل الجديدة تأتي كثيرًا من المعارف لا من الأصدقاء المقربين، كما بيّن مارك غرانوفيتر وأكدته تجربة حديثة.",
+      "body": "في 1973 نشر عالم الاجتماع مارك غرانوفيتر بحثه «قوة الروابط الضعيفة»: كثير ممن غيّروا وظائفهم عرفوا بالفرصة من معارف بعيدين لا من أصدقاء مقربين، لأن المقربين يعرفون غالبًا ما تعرفه أنت، بينما يصلك المعارف بدوائر ومعلومات جديدة.\n\nوفي 2022 اختبرت دراسة في مجلة «ساينس» الفكرة على ملايين المستخدمين في لينكدإن، ووجدت أن الروابط المتوسطة الضعف كانت الأنفع في الانتقال إلى وظيفة جديدة.\n\nالتطبيق: حافظ على تواصل خفيف ومنتظم مع زملاء قدامى ومعارف من مجالات أخرى، بلا انتظار مصلحة.",
+      "category": "career",
+      "tags": [
+        "networking",
+        "jobs",
+        "sociology"
+      ],
+      "roleTags": [
+        "worker",
+        "community"
+      ],
+      "knowledge": [
+        "weak-ties"
+      ],
+      "language": "ar",
+      "difficulty": 2,
+      "estimatedDuration": 60,
+      "source": "Mark S. Granovetter, The Strength of Weak Ties, American Journal of Sociology 78(6) (1973); Karthik Rajkumar et al., A causal test of the strength of weak ties, Science 377(6612) (2022)",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "offlineAvailable": true,
+      "publicationStatus": "published",
+      "relatedItems": [
+        "car-psych-safety"
+      ]
+    },
+    {
+      "id": "car-impostor",
+      "type": "flashcard",
+      "title": "بطاقة: ما «ظاهرة المحتال»؟",
+      "summary": "شعور شائع عند الناجحين بأنهم لا يستحقون نجاحهم، وصفته باحثتان عام 1978.",
+      "card": {
+        "front": "ما «ظاهرة المحتال» (impostor phenomenon)؟",
+        "back": "شعور مستمر بأن نجاحك جاء صدفة أو بالحظ، وخوف من أن «ينكشف» أنك أقل كفاءة مما يظن الناس، رغم إنجازات حقيقية. وصفتها بولين كلانس وسوزان آيمز عام 1978، ووجدتها الأبحاث اللاحقة عند الرجال والنساء. وهي ليست تشخيصًا مرضيًا."
+      },
+      "category": "career",
+      "tags": [
+        "confidence",
+        "workplace",
+        "psychology"
+      ],
+      "roleTags": [
+        "worker",
+        "self",
+        "learner"
+      ],
+      "knowledge": [
+        "impostor-phenomenon"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 30,
+      "source": "Pauline R. Clance & Suzanne A. Imes, The imposter phenomenon in high achieving women, Psychotherapy: Theory, Research & Practice 15(3) (1978); Bravata et al., Journal of General Internal Medicine 35(4) (2020)",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "offlineAvailable": true,
+      "publicationStatus": "published",
+      "relatedItems": [
+        "car-burnout"
+      ]
+    },
+    {
+      "id": "car-burnout",
+      "type": "truefalse",
+      "title": "هل الاحتراق الوظيفي مرض في تصنيف منظمة الصحة العالمية؟",
+      "summary": "عبارة عن تعريف منظمة الصحة العالمية للاحتراق الوظيفي في التصنيف الدولي للأمراض.",
+      "tf": {
+        "statement": "تصنّف منظمة الصحة العالمية الاحتراق الوظيفي مرضًا في التصنيف الدولي للأمراض (ICD-11).",
+        "answer": false,
+        "explain": "أدرجته المنظمة (2019) «ظاهرةً مهنية» مرتبطة بضغط العمل المزمن الذي لم يُدَر بنجاح، لا حالةً طبية. وتعرّفه بثلاثة أبعاد: الإنهاك، والابتعاد النفسي عن العمل أو السلبية تجاهه، وتراجع الإحساس بالكفاءة. ويخص سياق العمل وحده."
+      },
+      "category": "career",
+      "tags": [
+        "burnout",
+        "workplace",
+        "health"
+      ],
+      "roleTags": [
+        "worker",
+        "self"
+      ],
+      "knowledge": [
+        "who-burnout-icd11"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "World Health Organization, Burn-out an \"occupational phenomenon\": International Classification of Diseases (28 May 2019); Christina Maslach & Michael P. Leiter, Burnout research",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "offlineAvailable": true,
+      "publicationStatus": "published",
+      "relatedItems": [
+        "car-impostor",
+        "car-sleep-performance"
+      ]
+    },
+    {
+      "id": "car-zeigarnik-plan",
+      "type": "fact",
+      "title": "المهمة الناقصة تشغل بالك، والخطة تهدئه",
+      "summary": "المهام غير المنتهية تعود إلى الذهن، لكن تجارب حديثة وجدت أن كتابة خطة محددة لها تكفي لتهدئتها.",
+      "body": "لاحظت عالمة النفس بلوما زيغارنيك في العشرينيات أن الناس يتذكرون المهام التي قوطعت أكثر من التي أنهوها. ووجد ماسيكامبو وباومايستر (2011) أن الأهداف غير المنتهية تقتحم التفكير وتضعف التركيز في مهام أخرى.\n\nلكن المفاجأة: كتابة خطة محددة للمهمة الناقصة (متى وأين وما الخطوة التالية) أزالت هذا التشويش، حتى قبل تنفيذها.\n\nلذلك يفيد قبل نهاية يوم العمل أن تكتب الخطوة التالية لكل مهمة مفتوحة.",
+      "category": "career",
+      "tags": [
+        "focus",
+        "planning",
+        "psychology"
+      ],
+      "roleTags": [
+        "worker",
+        "self"
+      ],
+      "knowledge": [
+        "zeigarnik-plan"
+      ],
+      "language": "ar",
+      "difficulty": 2,
+      "estimatedDuration": 55,
+      "source": "E. J. Masicampo & Roy F. Baumeister, Consider it done! Plan making can eliminate the cognitive effects of unfulfilled goals, Journal of Personality and Social Psychology 101(4) (2011); Bluma Zeigarnik, Psychologische Forschung 9 (1927)",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "offlineAvailable": true,
+      "publicationStatus": "published",
+      "relatedItems": [
+        "car-goal-setting"
+      ]
+    },
+    {
+      "id": "car-batna",
+      "type": "quiz",
+      "title": "ما «بديلك الأفضل» قبل أي تفاوض؟",
+      "summary": "سؤال عن مفهوم أساسي في كتاب «الوصول إلى نعم».",
+      "quiz": {
+        "q": "ماذا يعني مصطلح BATNA في كتاب «الوصول إلى نعم» لفيشر وأوري؟",
+        "options": [
+          "أعلى سعر تطلبه في البداية",
+          "أفضل بديل لديك إذا لم تصل إلى اتفاق",
+          "آخر موعد لإنهاء التفاوض",
+          "نسبة التنازل المقبولة"
+        ],
+        "answer": 1,
+        "explain": "BATNA هو أفضل ما ستفعله إذا فشل التفاوض (عرض عمل آخر، مورد آخر). كلما كان بديلك أقوى قلّت حاجتك لقبول اتفاق سيئ. ويقترح الكتاب أربعة مبادئ: افصل الأشخاص عن المشكلة، وركز على المصالح لا المواقف، وابتكر خيارات لمنفعة الطرفين، واعتمد معايير موضوعية."
+      },
+      "category": "career",
+      "tags": [
+        "negotiation",
+        "communication",
+        "workplace"
+      ],
+      "roleTags": [
+        "worker"
+      ],
+      "knowledge": [
+        "batna"
+      ],
+      "language": "ar",
+      "difficulty": 2,
+      "estimatedDuration": 45,
+      "source": "Roger Fisher & William Ury, Getting to Yes: Negotiating Agreement Without Giving In (1981)",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "offlineAvailable": true,
+      "publicationStatus": "published",
+      "relatedItems": [
+        "car-psych-safety"
+      ]
+    },
+    {
+      "id": "car-sleep-performance",
+      "type": "fact",
+      "title": "السهر الطويل والأداء",
+      "summary": "دراسة قارنت أثر قلة النوم على الأداء بأثر الكحول في الدم، فوجدت أن 17 ساعة بلا نوم تُضعف الأداء بوضوح.",
+      "body": "قارنت دراسة أسترالية (Williamson وFeyer، 2000) أداء متطوعين بعد ساعات طويلة بلا نوم بأدائهم بعد شرب كمية محسوبة من الكحول. بعد 17 إلى 19 ساعة متواصلة دون نوم كان الأداء في بعض اختبارات الانتباه وسرعة الاستجابة مثل الأداء عند تركيز كحول في الدم يبلغ 0.05%، وهو الحد القانوني للقيادة في دول كثيرة، أو أسوأ.\n\nالخلاصة للعمل: ساعات السهر الإضافية قبل التسليم كثيرًا ما تنتج عملًا أقل جودة يحتاج تصحيحًا لاحقًا.",
+      "category": "career",
+      "tags": [
+        "sleep",
+        "performance",
+        "workplace"
+      ],
+      "roleTags": [
+        "worker",
+        "self"
+      ],
+      "knowledge": [
+        "sleep-deprivation-bac"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 55,
+      "source": "A. M. Williamson & Anne-Marie Feyer, Moderate sleep deprivation produces impairments in cognitive and motor performance equivalent to legally prescribed levels of alcohol intoxication, Occupational and Environmental Medicine 57(10) (2000)",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "offlineAvailable": true,
+      "publicationStatus": "published",
+      "relatedItems": [
+        "car-burnout"
+      ]
+    },
+    {
+      "id": "car-70-20-10",
+      "type": "truefalse",
+      "title": "قاعدة 70-20-10 في التعلم",
+      "summary": "هل نسبة 70% من التجربة و20% من الآخرين و10% من الدورات نتيجة علمية مقيسة؟",
+      "tf": {
+        "statement": "قاعدة 70-20-10 (70% من التعلم بالتجربة و20% من الآخرين و10% من الدورات) نتيجة علمية مقيسة بدقة.",
+        "answer": false,
+        "explain": "جاءت القاعدة من مقابلات أجراها مركز القيادة الإبداعية مع مديرين ناجحين سُئلوا عن أهم تجارب تعلّمهم (McCall وLombardo وMorrison، 1988)، ثم صاغها لومباردو وآيكنغر (1996) كنسب تقريبية. هي قاعدة إرشادية مفيدة: معظم التعلم في العمل يأتي من مهام حقيقية صعبة ومن الآخرين، لكن النسب ليست قياسًا."
+      },
+      "category": "career",
+      "tags": [
+        "learning",
+        "training",
+        "myths"
+      ],
+      "roleTags": [
+        "worker",
+        "learner"
+      ],
+      "knowledge": [
+        "70-20-10"
+      ],
+      "language": "ar",
+      "difficulty": 2,
+      "estimatedDuration": 40,
+      "source": "Morgan W. McCall, Michael M. Lombardo & Ann M. Morrison, The Lessons of Experience (1988); Michael M. Lombardo & Robert W. Eichinger, The Career Architect Development Planner (1996)",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "offlineAvailable": true,
+      "publicationStatus": "published",
+      "relatedItems": [
+        "car-deliberate-practice"
+      ]
+    }
+  ]
+}

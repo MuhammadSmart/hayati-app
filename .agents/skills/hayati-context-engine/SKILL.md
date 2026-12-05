@@ -15,3 +15,6 @@ Engine tests pass, dismissal survives reload, disable removes the card and re-en
 
 ## 3.0: free time
 The `discover` rule (prio 40, ctx "free-time") suggests one editorial item that fits the minutes left before the next prayer, or a general "Got time?" when the day's plan is done. It must stay below worship and commitment rules (test "Now offers free-time content only when nothing more important is due" in tests/e2e/explore.js). Its action `{type: "explore", id}` opens the article in the reader or the item in Explore; it never marks anything done. `nowFree()` in js/today.js builds the ctx part.
+
+## 3.2
+`nowFree()` picks its item with `HayatiExplore.collection` and the person's profile, so the discover rule obeys the same pipeline as Explore: interests are hard filters, and consumed or already-known items are never suggested. With no interests, there is no discover suggestion.

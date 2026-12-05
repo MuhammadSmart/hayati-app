@@ -9,6 +9,7 @@ const TODAY_CARDS = [
   ["play", "تسلية مفيدة", "Play & Discover", () => typeof gamesTodayTile === "function" ? gamesTodayTile() : ""],
   ["pause", "وقفة", "Pause", () => pauseCard()],
   ["priorities", "أولويات اليوم", "Priorities", () => prioritiesCard(), true],
+  ["roles", "أدواري", "My roles", () => typeof rolesTodayCard === "function" ? rolesTodayCard() : ""],
   ["timeline", "يومك بالترتيب", "Your day", () => timelineCard()],
   ["quran", "القرآن", "Quran", () => quranCard()],
   ["plan", "الالتزام بالخطة", "Plan", () => scoreCard()], ["daily", "معلومة اليوم", "Daily fact", () => dailyCard()],
@@ -19,8 +20,8 @@ const TODAY_CARDS = [
   ["reflect", "تأمل اليوم", "Reflection", () => reflectCard()], ["body", "الجسم", "Body", () => bodyCard()]];
 const TODAY_PRESETS = {
   /* Hayati 3.0: the way into free time ("got time?") replaces the anti-scrolling pause card; Pause stays one tap away inside it */
-  focused: ["discover", "now", "picks", "priorities", "timeline", "quran"],
-  balanced: ["discover", "now", "picks", "priorities", "timeline", "quran", "play", "plan", "deen", "gym", "work", "money", "upcoming", "reflect"],
+  focused: ["discover", "now", "picks", "priorities", "roles", "timeline", "quran"],
+  balanced: ["discover", "now", "picks", "priorities", "roles", "timeline", "quran", "play", "plan", "deen", "gym", "work", "money", "upcoming", "reflect"],
   full: TODAY_CARDS.map(c => c[0])};
 const todayLocked = id => (TODAY_CARDS.find(c => c[0] === id) || [])[4] === true;
 /* No saved choice yet means the focused set. An older saved list of hidden cards still works: everything not in it is shown. */
@@ -30,10 +31,11 @@ function todayShown(){
 }
 function todayOrder(){
   const all = TODAY_CARDS.map(c => c[0]), saved = Array.isArray(state.settings.todayOrder) ? state.settings.todayOrder.filter((id, i, a) => all.includes(id) && a.indexOf(id) === i) : [];
-  const rest = all.filter(id => !saved.includes(id)); /* a card added later starts on top if it is "discover" or "now", "picks" goes right after Now, anything else at the end */
+  const rest = all.filter(id => !saved.includes(id)); /* a card added later starts on top if it is "discover" or "now", "picks" goes right after Now, "roles" right after the priorities, anything else at the end */
   const top = ["discover", "now"].filter(id => rest.includes(id));
   const out = top.concat(saved, rest.filter(id => !top.includes(id)));
   if (rest.includes("picks")){ out.splice(out.indexOf("picks"), 1); out.splice(out.indexOf("now") + 1, 0, "picks"); }
+  if (rest.includes("roles") && saved.includes("priorities")){ out.splice(out.indexOf("roles"), 1); out.splice(out.indexOf("priorities") + 1, 0, "roles"); } /* 3.2: next to the priorities */
   return out;
 }
 function setTodayShown(ids){ const keep = new Set(ids); saveSettings({todayHidden: TODAY_CARDS.map(c => c[0]).filter(id => !keep.has(id) && !todayLocked(id))}); render(); }

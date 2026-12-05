@@ -1,6 +1,6 @@
 {
   "id": "arabic",
-  "version": "2026-12-05.1",
+  "version": "2026-12-05.2",
   "schemaVersion": 2,
   "title": {
     "ar": "اللغة العربية",
@@ -112,7 +112,12 @@
         "id": "nahw-basics",
         "order": 3
       },
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "ar-mubtada-khabar",
+        "ar-khabar-types",
+        "ar-khabar-agreement"
+      ]
     },
     {
       "id": "ar-nahw-khabar-check",
@@ -147,7 +152,10 @@
         "answer": true,
         "explain": "«الحديقةُ» مبتدأ مرفوع، و«واسعةٌ» خبر مرفوع بالضمة الظاهرة، وقد طابقت المبتدأ في التأنيث والإفراد."
       },
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "ar-mubtada-khabar"
+      ]
     },
     {
       "id": "ar-nahw-fail-mafool",
@@ -180,7 +188,11 @@
         "id": "nahw-basics",
         "order": 5
       },
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "ar-fail-mafool",
+        "ar-lazim-mutaaddi"
+      ]
     },
     {
       "id": "ar-nahw-mafool-check",
@@ -222,7 +234,13 @@
         "answer": 1,
         "explain": "الجملة فعلية تبدأ بالفعل «قرأ»، والتاء الساكنة في آخره للتأنيث. «مريمُ» هي التي قامت بالقراءة فهي الفاعل، و«القصةَ» هي التي وقعت عليها القراءة فهي مفعول به منصوب وعلامة نصبه الفتحة."
       },
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "ar-fail-mafool"
+      ],
+      "distinctFrom": [
+        "ar-quiz-kana-khabar"
+      ]
     },
     {
       "id": "ar-nahw-word-order-check",
@@ -259,7 +277,11 @@
         "answer": true,
         "explain": "الحركة هي التي تحدد الوظيفة لا الترتيب: «الطالبُ» مرفوع فهو الفاعل، و«الدرسَ» منصوب فهو المفعول به. وتقديم المفعول به على الفاعل جائز في العربية."
       },
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "ar-fail-mafool",
+        "ar-word-order-by-case"
+      ]
     },
     {
       "id": "ar-nahw-kana-sisters",
@@ -316,7 +338,11 @@
         "ar-nahw-kana-sisters"
       ],
       "offlineAvailable": true,
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "ar-inna-sisters",
+        "ar-inna-delayed-ism"
+      ]
     },
     {
       "id": "ar-nahw-five-verbs",
@@ -343,7 +369,10 @@
         "ar-quiz-five-verbs"
       ],
       "offlineAvailable": true,
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "ar-five-verbs"
+      ]
     },
     {
       "id": "ar-nahw-mamnu-sarf",
@@ -371,7 +400,11 @@
         "ar-tf-mamnu-al"
       ],
       "offlineAvailable": true,
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "ar-mamnu-sarf",
+        "ar-mamnu-al-idafa"
+      ]
     },
     {
       "id": "ar-sarf-mizan",
@@ -399,7 +432,13 @@
         "ar-card-mujarrad-mazeed"
       ],
       "offlineAvailable": true,
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "ar-sarf-mizan"
+      ],
+      "distinctFrom": [
+        "ar-card-mujarrad-mazeed"
+      ]
     },
     {
       "id": "ar-sarf-active-passive-participle",
@@ -427,7 +466,10 @@
         "ar-quiz-mustakhdam"
       ],
       "offlineAvailable": true,
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "ar-ism-fail-mafool"
+      ]
     },
     {
       "id": "ar-mistake-inshaa",
@@ -482,7 +524,10 @@
         "ar-imlaa-screen-mistakes"
       ],
       "offlineAvailable": true,
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "ar-hamza-wasl-qat"
+      ]
     },
     {
       "id": "ar-mistake-ta-marbuta",
@@ -509,7 +554,11 @@
         "ar-imlaa-screen-mistakes"
       ],
       "offlineAvailable": true,
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "ar-ta-marbuta-test",
+        "ar-ta-in-verbs-open"
+      ]
     },
     {
       "id": "ar-word-hatif",
@@ -563,7 +612,10 @@
         "ar-quiz-adad-khams"
       ],
       "offlineAvailable": true,
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "ar-adad-rules"
+      ]
     },
     {
       "id": "ar-imlaa-screen-mistakes",
@@ -621,7 +673,11 @@
         "lang-affect-effect"
       ],
       "offlineAvailable": true,
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "lang-arabic-loanwords-en",
+        "lang-arabic-loanwords-routes"
+      ]
     },
     {
       "id": "ar-quiz-kana-khabar",
@@ -659,7 +715,11 @@
         "answer": 1,
         "explain": "«كان» فعل ماضٍ ناقص يرفع الاسم وينصب الخبر: «الجوُّ» اسمها مرفوع، و«باردًا» خبرها منصوب وعلامة نصبه الفتحة. ولا مفعول به هنا، لأن «كان» الناقصة لا تدل على حدث يقع على شيء."
       },
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "distinctFrom": [
+        "ar-quiz-inna-ism",
+        "ar-quiz-zarf-sabahan"
+      ]
     },
     {
       "id": "ar-quiz-inna-ism",
@@ -697,7 +757,10 @@
         "answer": 2,
         "explain": "«لعلّ» من أخوات «إنّ»، تنصب المبتدأ ويسمى اسمها، وترفع الخبر ويسمى خبرها. فـ«المطرَ» اسم لعلّ منصوب بالفتحة، و«قادمٌ» خبرها مرفوع بالضمة. و«لعلّ» حرف لا فعل، فلا مفعول به هنا."
       },
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "ar-inna-sisters"
+      ]
     },
     {
       "id": "ar-quiz-five-verbs",
@@ -735,7 +798,10 @@
         "answer": 2,
         "explain": "«لم» تجزم الفعل المضارع، والأفعال الخمسة تُجزم بحذف النون، فالصواب «لم يتدربوا». والصواب في البقية: «لن تتأخرا»، «لم تنسَيْ»، «لن يتأخروا»، لأن «لن» تنصب و«لم» تجزم، والنصب والجزم في الأفعال الخمسة يكونان بحذف النون."
       },
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "ar-five-verbs"
+      ]
     },
     {
       "id": "ar-quiz-mamnu-word",
@@ -773,7 +839,10 @@
         "answer": 1,
         "explain": "«مصابيح» جمع تكسير على صيغة منتهى الجموع: بعد ألف الجمع فيه ثلاثة أحرف أوسطها ساكن، فلا يُنوّن: «أضاءت مصابيحُ كثيرةٌ»، ويُجرّ بالفتحة: «في مصابيحَ ملونةٍ». أما الكلمات الأخرى فمصروفة: كتابٌ، قلمٌ، بستانٌ."
       },
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "ar-mamnu-sarf"
+      ]
     },
     {
       "id": "ar-quiz-mizan-istikhraj",
@@ -810,7 +879,10 @@
         "answer": 1,
         "explain": "أصل الكلمة «خرج»: الخاء تقابل الفاء، والراء تقابل العين، والجيم تقابل اللام. والحروف الزائدة (الألف والسين والتاء في أولها، والألف قبل آخرها) تُكتب في الميزان كما هي في مواضعها، فيصير الوزن «استفعال»، وهو مصدر الفعل السداسي «استخرج»."
       },
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "ar-sarf-mizan"
+      ]
     },
     {
       "id": "ar-quiz-mustakhdam",
@@ -848,7 +920,10 @@
         "answer": 2,
         "explain": "تُصاغ من الفعل غير الثلاثي «استخدم» على وزن مضارعه مع إبدال حرف المضارعة ميمًا مضمومة. فإذا فُتح ما قبل الآخر كانت اسم مفعول (مُستخدَم: الذي يُستخدم)، وإذا كُسر كانت اسم فاعل (مُستخدِم: الذي يَستخدم)."
       },
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "ar-ism-fail-mafool"
+      ]
     },
     {
       "id": "ar-quiz-adad-khams",
@@ -884,7 +959,10 @@
         "answer": 1,
         "explain": "الأعداد من 3 إلى 10 تخالف مفرد المعدود في التذكير والتأنيث. مفرد «طالبات» هو «طالبة» وهو مؤنث، فيأتي العدد مذكرًا: خمسُ طالباتٍ. ولو كان المعدود «طلاب» (مفرده طالب، مذكر) لقلنا: خمسةُ طلابٍ. أما «خامسة» فعدد ترتيبي لا يصلح هنا."
       },
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "ar-adad-rules"
+      ]
     },
     {
       "id": "ar-quiz-alif-layyina",
@@ -956,7 +1034,10 @@
         "answer": 2,
         "explain": "«استماع» مصدر الفعل الخماسي «استمع»، ومصادر الخماسي والسداسي همزتها همزة وصل. أما «إسراع» فمصدر الفعل الرباعي «أسرع» فهمزته قطع، و«أخذ» و«أكرم» همزتهما قطع. جرّب الاختبار: في «واستماع» تختفي الهمزة، وفي «وإسراع» تظهر."
       },
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "ar-hamza-wasl-qat"
+      ]
     },
     {
       "id": "ar-quiz-zarf-sabahan",
@@ -1084,7 +1165,10 @@
         "answer": false,
         "explain": "تاء التأنيث التي تلحق الفعل الماضي تُكتب مفتوحة دائمًا (ت)، ولا تأتي التاء المربوطة في آخر الأفعال أبدًا؛ فهي خاصة بالأسماء مثل: شجرة، مدرسة."
       },
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "ar-ta-in-verbs-open"
+      ]
     },
     {
       "id": "ar-tf-mamnu-al",
@@ -1116,7 +1200,10 @@
         "answer": true,
         "explain": "يُجرّ الممنوع من الصرف بالفتحة نيابة عن الكسرة ما دام نكرة غير مضاف: «في حدائقَ واسعةٍ». فإذا دخلته «أل» أو أُضيف عاد إلى الأصل فجُرّ بالكسرة: «في الحدائقِ الواسعة»، «في حدائقِ المدينة»."
       },
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "ar-mamnu-al-idafa"
+      ]
     },
     {
       "id": "ar-card-mukrim-mukram",
@@ -1147,7 +1234,10 @@
         "front": "ما الفرق بين «مُكرِم» و«مُكرَم»؟",
         "back": "«مُكرِم» بكسر الراء اسم فاعل: هو الذي يُكرم غيره. «مُكرَم» بفتح الراء اسم مفعول: هو الذي وقع عليه الإكرام. والقاعدة في غير الثلاثي: كسر ما قبل الآخر لاسم الفاعل، وفتحه لاسم المفعول."
       },
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "ar-ism-fail-mafool"
+      ]
     },
     {
       "id": "ar-card-safar-origin",
@@ -1267,7 +1357,10 @@
         "front": "أعرب جملة: «نجحَ الطالبانِ».",
         "back": "نجحَ: فعل ماضٍ مبني على الفتح. الطالبانِ: فاعل مرفوع وعلامة رفعه الألف لأنه مثنى، والنون عوض عن التنوين في الاسم المفرد."
       },
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "distinctFrom": [
+        "ar-card-irab-muallimun"
+      ]
     },
     {
       "id": "ar-card-irab-muallimun",
@@ -1298,7 +1391,11 @@
         "front": "أعرب جملة: «المعلمونَ حاضرونَ».",
         "back": "المعلمونَ: مبتدأ مرفوع وعلامة رفعه الواو لأنه جمع مذكر سالم. حاضرونَ: خبر مرفوع وعلامة رفعه الواو لأنه جمع مذكر سالم. والنون في الكلمتين عوض عن التنوين في الاسم المفرد."
       },
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "ar-mubtada-khabar",
+        "ar-jam-mudhakkar-salim-raf"
+      ]
     }
   ]
 }

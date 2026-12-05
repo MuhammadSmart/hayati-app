@@ -41,3 +41,6 @@ saved records, own clips, validator, the review workflow end to end), tests/e2e/
 Marking a clip approved because the channel is trusted; approving from the thumbnail or title only; adding a fan channel;
 embedding an excerpt of a long episode; a built-in list of clips in the code that bypasses the package; forgetting that
 YouTube can still show its own end-screen suggestions or ads (documented, not controllable).
+
+## 3.2
+`video.roleTags` (in the policy's list, which now includes `learner`) only rank. Clips still obey interests: a clip whose topic is outside the person's interests is not offered automatically, including the calm round's clip. A clip played anywhere in the app (`vSeen` or a consumed library record) is not offered again by itself.

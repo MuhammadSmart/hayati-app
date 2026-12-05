@@ -1,6 +1,6 @@
 {
   "id": "health",
-  "version": "2026-12-05.1",
+  "version": "2026-12-05.2",
   "schemaVersion": 2,
   "title": {
     "ar": "صحة",
@@ -90,7 +90,11 @@
         "sci-heart-pump"
       ],
       "offlineAvailable": true,
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "health-who-150-min",
+        "health-any-activity-counts"
+      ]
     },
     {
       "id": "health-20-20-20",
@@ -146,7 +150,12 @@
         "health-tf-cold-weather"
       ],
       "offlineAvailable": true,
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "health-handwash-steps",
+        "health-handwash-20s",
+        "health-sanitizer-60"
+      ]
     },
     {
       "id": "health-desk-posture",
@@ -210,7 +219,10 @@
         "answer": 1,
         "explain": "توصي CDC بفرك اليدين 20 ثانية على الأقل، لأن الصابون يحتاج إلى وقت وفرك ليفكك الزيوت والأوساخ التي تلتصق بها الجراثيم، ثم يزيلها الشطف. وحرارة الماء ليست هي المهمة؛ فالماء الدافئ والبارد يزيلان الجراثيم بقدر متقارب."
       },
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "health-handwash-20s"
+      ]
     },
     {
       "id": "health-quiz-vitamin-d",
@@ -342,7 +354,10 @@
         "answer": false,
         "explain": "كانت إرشادات أقدم تشترط فترات نشاط لا تقل عن 10 دقائق، لكن إرشادات منظمة الصحة العالمية لعام 2020 أزالت هذا الشرط وأكدت أن كل حركة تحتسب، وأن أي نشاط أفضل من لا شيء. فالمشي القصير بعد الوجبات، وصعود الدرج، وفترات الحركة بين ساعات الجلوس كلها تتراكم نحو الهدف الأسبوعي."
       },
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "health-any-activity-counts"
+      ]
     },
     {
       "id": "health-card-dehydration",

@@ -8,7 +8,11 @@ export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 export const DIR = join(ROOT, "content");
 export const SCHEMA_VERSION = 2;
 export const TYPES = ["fact", "article", "quiz", "truefalse", "flashcard", "puzzle", "code", "video", "interactive"];
-export const CATEGORIES = ["programming", "tech", "arabic", "science", "health", "history", "geography", "general", "personal", "finance", "logic", "language", "video", "islam"];
+export const CATEGORIES = ["programming", "tech", "arabic", "science", "health", "history", "geography", "general", "personal", "finance", "logic", "language", "video", "islam", "family", "career"];
+/* Hayati 3.2: the life roles an item can serve (optional roleTags), the same list as ROLE_TAGS in js/explore-engine.js (checked) */
+export const ROLE_TAGS = ["self", "worshipper", "spouse", "parent", "child", "family", "friend", "worker", "learner", "community"];
+/* stable knowledge ids: two items that teach the same thing share one, so the app never recommends that information twice */
+const KEY = /^[a-z0-9][a-z0-9:._-]{1,60}$/;
 export const VERIFY = ["editorial-unreviewed", "editorial-checked", "needs-review", "curated", "rejected"];
 /* publication lifecycle: draft → review → approved → published → (archived); rejected ends in content/archive/.
    Only "published" and "archived" may sit inside a shipped package; the others live in content/drafts or content/review. */
@@ -91,6 +95,10 @@ export function checkItem(it, where, err, { shipped = true } = {}){
       if (v.reviewMethod != null && !["review-page", "owner-statement"].includes(v.reviewMethod)) e("video.reviewMethod: review-page (checks ticked per clip) | owner-statement (approved by the owner in one statement)");
     } else if (live) e("only a clip with reviewStatus approved can be published: unknown is never approved");
   }
+  /* 3.2: optional role tags, knowledge ids and declared distinctness (the targets of distinctFrom are checked in loadAll) */
+  if (it.roleTags !== undefined && (!Array.isArray(it.roleTags) || !it.roleTags.length || !it.roleTags.every(t => ROLE_TAGS.includes(t)) || new Set(it.roleTags).size !== it.roleTags.length)) e("roleTags: 1+ distinct of " + ROLE_TAGS.join("|"));
+  if (it.knowledge !== undefined && (!Array.isArray(it.knowledge) || !it.knowledge.length || it.knowledge.length > 12 || !it.knowledge.every(k => typeof k === "string" && KEY.test(k)) || new Set(it.knowledge).size !== it.knowledge.length)) e("knowledge: 1-12 distinct ids (lowercase letters, digits, : . _ -)");
+  if (it.distinctFrom !== undefined && (!Array.isArray(it.distinctFrom) || !it.distinctFrom.every(x => typeof x === "string" && x !== it.id))) e("distinctFrom: ids of other items");
   if (it.path && (!ID.test(it.path.id || "") || !Number.isInteger(it.path.order) || it.path.order < 1)) e("path.id and path.order (1+) required");
   if (it.type !== "video" && RELIGIOUS.some(re => re.test(textOf(it)))) e("religious quotation in editorial content: religious text must come from the verified datasets, never from a package");
 }
@@ -115,6 +123,12 @@ export function loadAll(){
     if (it.type === "video"){ const v = it.video.youtube; if (seenV.has(v)) err(`${it.id}: same video as ${seenV.get(v)}`); else seenV.set(v, it.id); } }
   const dups = [];
   for (let i = 0; i < g.length; i++) for (let j = i + 1; j < g.length; j++){ const s = jacc(g[i][1], g[j][1]); if (s > 0.6){ err(`${g[i][0].id} and ${g[j][0].id}: near-duplicate text (${s.toFixed(2)})`); dups.push([g[i][0].id, g[j][0].id, s]); } }
+  /* 3.2 semantic duplicates: the same information in other words, another format (fact and quiz) or another language.
+     Every flagged pair must either share a knowledge id (the app then treats the information as one) or declare
+     distinctFrom (an editor says each teaches something the other does not). See KNOWN_LIMITATIONS for what this misses. */
+  for (const it of items) for (const x of it.distinctFrom || []) if (!byId.has(x)) err(`${it.id}: distinctFrom points to unknown id ${x}`);
+  const semantic = semanticPairs(live.filter(it => it.type !== "video"));
+  for (const p of semantic) if (!p.resolved) err(`${p.a.id} and ${p.b.id}: possible semantic duplicate (${p.why}): give both the same knowledge id if they teach the same thing, or list each other in distinctFrom if each adds something new`);
   /* learning paths */
   const paths = [], pathFiles = [], PD = join(DIR, "paths");
   if (existsSync(PD)) for (const f of readdirSync(PD).filter(f => f.endsWith(".json")).sort()){
@@ -134,8 +148,46 @@ export function loadAll(){
   for (const sub of ["drafts", "review"]){ const D = join(DIR, sub); if (!existsSync(D)) continue;
     for (const f of readdirSync(D).filter(f => f.endsWith(".json")).sort()){ const r = readJSON(join(D, f), m => warn.push(m)); if (!r || !Array.isArray(r.data)) continue;
       r.data.forEach(it => { if (it && it.type){ checkItem(it, `${sub}/${f}`, m => warn.push(m), { shipped: false }); pending.push({ it, file: `${sub}/${f}` }); } }); } }
-  return { errors, warn, items, byId, packages, paths, pathFiles, pending, dups };
+  return { errors, warn, items, byId, packages, paths, pathFiles, pending, dups, semantic };
 }
+
+/* ---------- semantic duplicate detection (3.2) ----------
+   1. Same language: TF-IDF cosine over normalised, lightly stemmed words of every text field (title, summary, body, question,
+      options, explanation, card, puzzle). Catches the same fact reworded. A lesson and a question that are linked (relatedItems
+      or next to each other in a path) are flagged from a lower score, because a short question shares few words with the
+      lesson it tests.
+   2. Across languages: words do not match, so two items in different languages that cite the same first source, or share
+      the same distinctive numbers and Latin names, are flagged. Translations without a shared source or number are missed. */
+export const SEMANTIC_THRESHOLD = 0.35, LINKED_THRESHOLD = 0.2;
+const READ_T = ["fact", "article", "interactive"], DO_T = ["quiz", "truefalse", "flashcard", "puzzle", "code"];
+const linked = (a, b) => (a.relatedItems || []).includes(b.id) || (b.relatedItems || []).includes(a.id) || !!(a.path && b.path && a.path.id === b.path.id && Math.abs(a.path.order - b.path.order) === 1);
+const lessonAndCheck = (a, b) => (READ_T.includes(a.type) && DO_T.includes(b.type)) || (READ_T.includes(b.type) && DO_T.includes(a.type));
+const STOP = new Set("في من على الى إلى عن مع هذا هذه ذلك تلك التي الذي الذين هو هي هم ما ماذا لا لم لن أن ان إن كان كانت يكون تكون كل بعض او أو ثم قد لقد حتى عند بين كما مثل أي اي اذا إذا لكن بل غير ليس ولا وهو وهي هل كيف لماذا متى اين أين جدا أكثر اكثر اقل أقل عدد واحد نفس the a an of to in on and or is are was be it this that for with as by at from not no you your".split(" ").map(norm));
+const stemW = w => { w = w.replace(/^(وال|بال|كال|فال|لل|ال|و(?=..{3}))/, ""); w = w.replace(/(ات|ون|ين|ها|هم|هن|كم|نا|ية|يه|ه)$/, m => w.length > 4 ? "" : m); return w.replace(/(ing|ed|es|s)$/, m => w.length > 5 ? "" : m); };
+const semText = it => [it.title, it.summary, it.body, it.quiz && [it.quiz.q, ...(it.quiz.options || []), it.quiz.explain].join(" "), it.tf && [it.tf.statement, it.tf.explain].join(" "), it.card && [it.card.front, it.card.back].join(" "), it.puzzle && [it.puzzle.q, it.puzzle.answer, it.puzzle.explain].join(" "), it.code && [it.code.q, it.code.explain].join(" ")].filter(Boolean).join(" ");
+const semToks = it => norm(semText(it).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d))).split(" ").filter(w => w.length > 2 && !STOP.has(w)).map(stemW).filter(w => w.length > 2);
+const firstSource = it => norm(String(it.source || "").split(";")[0]).replace(/\b(19|20)\d\d\b/g, "").trim();
+const anchors = it => new Set((semText(it).match(/\b(1[5-9]\d\d|20\d\d|\d{3,}[.,]?\d*)\b/g) || []).concat((semText(it).match(/\b[A-Z][a-z]{3,}\b/g) || []).map(w => w.toLowerCase())));
+export function semanticPairs(items, threshold = SEMANTIC_THRESHOLD){
+  const docs = items.map(it => ({ it, t: semToks(it) })), df = new Map(), N = docs.length || 1;
+  docs.forEach(d => new Set(d.t).forEach(w => df.set(w, (df.get(w) || 0) + 1)));
+  docs.forEach(d => { const m = new Map(); d.t.forEach(w => m.set(w, (m.get(w) || 0) + 1)); let n = 0; for (const [w, c] of m){ const v = (1 + Math.log(c)) * Math.log(N / df.get(w)); m.set(w, v); n += v * v; } d.v = m; d.n = Math.sqrt(n); d.src = firstSource(d.it); d.anc = anchors(d.it); });
+  const cos = (a, b) => { let s = 0; const [x, y] = a.v.size < b.v.size ? [a, b] : [b, a]; for (const [w, v] of x.v) if (y.v.has(w)) s += v * y.v.get(w); return s / (a.n * b.n || 1); };
+  const keys = it => new Set(Array.isArray(it.knowledge) && it.knowledge.length ? it.knowledge : [it.id]);
+  const out = [];
+  for (let i = 0; i < docs.length; i++) for (let j = i + 1; j < docs.length; j++){
+    const a = docs[i], b = docs[j]; let why = "";
+    if (a.it.language === b.it.language){ const c = cos(a, b); if (c >= threshold) why = `similar wording ${c.toFixed(2)}`; else if (c >= LINKED_THRESHOLD && linked(a.it, b.it) && lessonAndCheck(a.it, b.it)) why = `a linked lesson and question ${c.toFixed(2)}`; }
+    else if (a.src && a.src === b.src) why = "same source in two languages";
+    else { let n = 0; for (const x of a.anc) if (b.anc.has(x)) n++; if (n >= 3) why = `${n} shared numbers and names in two languages`; }
+    if (!why) continue;
+    const ka = keys(a.it), shared = [...keys(b.it)].some(k => ka.has(k)), declared = (a.it.distinctFrom || []).includes(b.it.id) || (b.it.distinctFrom || []).includes(a.it.id);
+    out.push({ a: a.it, b: b.it, why, shared, declared, resolved: shared || declared });
+  }
+  return out;
+}
+/* the ROLE_TAGS list in the app must match the one here (the engine is plain JS, read as text) */
+export function engineRoleTags(){ const m = /const ROLE_TAGS = \[([^\]]*)\]/.exec(readFileSync(join(ROOT, "js/explore-engine.js"), "utf8")); return m ? m[1].split(",").map(x => x.trim().replace(/^"|"$/g, "")).filter(Boolean) : null; }
 
 /* a small, separately cached index for Today: short published items (no articles, no videos) and the path list, so Today never loads the library */
 export function featuredFrom(items, paths){

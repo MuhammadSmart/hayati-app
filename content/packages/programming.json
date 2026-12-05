@@ -1,6 +1,6 @@
 {
   "id": "programming",
-  "version": "2026-12-05.1",
+  "version": "2026-12-05.2",
   "schemaVersion": 2,
   "title": {
     "ar": "برمجة وتقنية",
@@ -38,7 +38,15 @@
         "id": "c-pointers",
         "order": 1
       },
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "c-ptr-address",
+        "c-ptr-deref",
+        "c-ptr-type"
+      ],
+      "distinctFrom": [
+        "prog-ptr-local-return"
+      ]
     },
     {
       "id": "prog-ptr-deref-check",
@@ -80,7 +88,10 @@
         "id": "c-pointers",
         "order": 2
       },
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "c-ptr-deref"
+      ]
     },
     {
       "id": "prog-ptr-arith",
@@ -112,7 +123,12 @@
         "id": "c-pointers",
         "order": 3
       },
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "c-ptr-arith",
+        "c-ptr-subtract",
+        "c-ptr-bounds"
+      ]
     },
     {
       "id": "prog-ptr-arith-check",
@@ -155,7 +171,10 @@
         "id": "c-pointers",
         "order": 4
       },
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "c-ptr-arith"
+      ]
     },
     {
       "id": "prog-ptr-to-ptr",
@@ -187,7 +206,11 @@
         "id": "c-pointers",
         "order": 5
       },
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "c-ptr-to-ptr",
+        "c-argv"
+      ]
     },
     {
       "id": "prog-ptr-to-ptr-check",
@@ -230,7 +253,10 @@
         "id": "c-pointers",
         "order": 6
       },
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "c-ptr-to-ptr"
+      ]
     },
     {
       "id": "prog-ptr-local-return",
@@ -272,7 +298,10 @@
         "id": "c-pointers",
         "order": 7
       },
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "c-dangling-local"
+      ]
     },
     {
       "id": "prog-ds-array",
@@ -303,7 +332,11 @@
         "id": "ds-basics",
         "order": 1
       },
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "ds-array-index-o1",
+        "ds-array-insert-on"
+      ]
     },
     {
       "id": "prog-ds-linked-list",
@@ -335,7 +368,12 @@
         "id": "ds-basics",
         "order": 2
       },
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "ds-list-index-ok",
+        "ds-list-insert-o1",
+        "ds-list-memory"
+      ]
     },
     {
       "id": "prog-ds-array-vs-list",
@@ -376,7 +414,11 @@
         "id": "ds-basics",
         "order": 3
       },
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "ds-array-index-o1",
+        "ds-list-index-ok"
+      ]
     },
     {
       "id": "prog-ds-stack-queue",
@@ -408,7 +450,11 @@
         "id": "ds-basics",
         "order": 4
       },
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "ds-stack-lifo",
+        "ds-queue-fifo"
+      ]
     },
     {
       "id": "prog-ds-stack-check",
@@ -491,7 +537,10 @@
         "id": "ds-basics",
         "order": 6
       },
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "ds-queue-fifo"
+      ]
     },
     {
       "id": "prog-mem-stack-heap",
@@ -520,7 +569,12 @@
         "prog-ptr-local-return"
       ],
       "offlineAvailable": true,
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "c-stack-heap",
+        "c-free-null",
+        "c-memory-bugs"
+      ]
     },
     {
       "id": "prog-c-ub",
@@ -549,7 +603,12 @@
         "prog-mem-double-free"
       ],
       "offlineAvailable": true,
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "c-ub-meaning",
+        "c-signed-overflow-ub",
+        "c-ub-optimizer"
+      ]
     },
     {
       "id": "prog-algo-big-o",
@@ -578,7 +637,11 @@
         "prog-algo-sort-idea"
       ],
       "offlineAvailable": true,
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "algo-big-o",
+        "algo-binary-search-log"
+      ]
     },
     {
       "id": "prog-emb-volatile-isr",
@@ -608,7 +671,12 @@
         "prog-emb-watchdog"
       ],
       "offlineAvailable": true,
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "c-volatile-isr",
+        "c-volatile-not-atomic",
+        "c-volatile-mmio"
+      ]
     },
     {
       "id": "tech-dns",
@@ -637,7 +705,10 @@
         "tech-https-visible"
       ],
       "offlineAvailable": true,
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "distinctFrom": [
+        "tech-https-visible"
+      ]
     },
     {
       "id": "prog-c-string-null",
@@ -664,7 +735,11 @@
         "prog-c-ub"
       ],
       "offlineAvailable": true,
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "c-string-null",
+        "c-strlen-vs-size"
+      ]
     },
     {
       "id": "prog-c-const-ptr",
@@ -745,7 +820,11 @@
         "prog-ds-hash-table"
       ],
       "offlineAvailable": true,
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "ds-bst-basics",
+        "ds-bst-degenerate"
+      ]
     },
     {
       "id": "prog-emb-watchdog",
@@ -856,7 +935,11 @@
         "tech-dns"
       ],
       "offlineAvailable": true,
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "tech-https-protections",
+        "tech-https-metadata-visible"
+      ]
     },
     {
       "id": "tech-cpu-cache",
@@ -1018,7 +1101,10 @@
         "prog-c-string-null"
       ],
       "offlineAvailable": true,
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "c-strlen-vs-size"
+      ]
     },
     {
       "id": "prog-c-int-division",
@@ -1293,7 +1379,10 @@
         "prog-c-overflow-unsigned"
       ],
       "offlineAvailable": true,
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "c-signed-overflow-ub"
+      ]
     },
     {
       "id": "prog-algo-binary-search-steps",
@@ -1331,7 +1420,10 @@
         "prog-fc-big-o-classes"
       ],
       "offlineAvailable": true,
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "algo-binary-search-log"
+      ]
     },
     {
       "id": "prog-algo-sort-idea",
@@ -1405,7 +1497,10 @@
         "prog-emb-volatile-isr"
       ],
       "offlineAvailable": true,
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "c-volatile-isr"
+      ]
     },
     {
       "id": "prog-se-small-commits",
@@ -1555,7 +1650,11 @@
         "tech-dns"
       ],
       "offlineAvailable": true,
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "tech-https-metadata-visible",
+        "tech-dns-leaks-domain"
+      ]
     },
     {
       "id": "prog-c-int-size-tf",
@@ -1619,7 +1718,10 @@
         "prog-mem-stack-heap"
       ],
       "offlineAvailable": true,
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "c-free-null"
+      ]
     },
     {
       "id": "prog-c-array-assign-tf",
@@ -1742,7 +1844,10 @@
         "prog-ds-binary-tree"
       ],
       "offlineAvailable": true,
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "ds-bst-degenerate"
+      ]
     },
     {
       "id": "prog-fc-big-o-classes",
@@ -1922,7 +2027,11 @@
         "prog-emb-bitmask"
       ],
       "offlineAvailable": true,
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "c-mmio-register",
+        "c-volatile-mmio"
+      ]
     }
   ]
 }

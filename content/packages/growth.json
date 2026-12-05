@@ -1,6 +1,6 @@
 {
   "id": "growth",
-  "version": "2026-12-05.1",
+  "version": "2026-12-05.2",
   "schemaVersion": 2,
   "title": {
     "ar": "تطوير الذات",
@@ -342,7 +342,12 @@
         "pers-notifications"
       ],
       "offlineAvailable": true,
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "pers-stopping-cues",
+        "pers-variable-rewards",
+        "pers-infinite-scroll-origin"
+      ]
     },
     {
       "id": "pers-variable-rewards",
@@ -408,7 +413,10 @@
         "pers-infinite-feed"
       ],
       "offlineAvailable": true,
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "pers-stopping-cues"
+      ]
     },
     {
       "id": "pers-two-minute-rule",
@@ -719,6 +727,187 @@
       ],
       "offlineAvailable": true,
       "publicationStatus": "published"
+    },
+    {
+      "id": "pers-self-compassion",
+      "type": "fact",
+      "title": "الرحمة بالنفس: أن تعامل نفسك كما تعامل صديقًا",
+      "summary": "مفهوم كريستين نيف عن التعامل مع الأخطاء دون جلد للذات، بثلاثة مكونات.",
+      "body": "تصف عالمة النفس كريستين نيف (2003) «الرحمة بالنفس» بثلاثة مكونات: اللطف مع النفس بدل القسوة عند الخطأ، وتذكّر أن الخطأ والضعف تجربة إنسانية مشتركة لا عيب خاص بك، والانتباه الهادئ للمشاعر المؤلمة دون تضخيمها أو كبتها.\n\nالرحمة بالنفس ليست تساهلًا: وجدت أبحاث لاحقة أنها ترتبط بمحاولة إصلاح الخطأ أكثر، لا أقل. سؤال بسيط يلخصها: «ماذا كنت سأقول لصديق في موقفي؟».",
+      "category": "personal",
+      "tags": [
+        "self-compassion",
+        "emotions",
+        "wellbeing"
+      ],
+      "roleTags": [
+        "self"
+      ],
+      "knowledge": [
+        "self-compassion"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 55,
+      "source": "Kristin Neff, Self-Compassion: An Alternative Conceptualization of a Healthy Attitude Toward Oneself, Self and Identity 2(2) (2003)",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "offlineAvailable": true,
+      "publicationStatus": "published",
+      "relatedItems": [
+        "pers-expressive-writing"
+      ]
+    },
+    {
+      "id": "pers-fresh-start",
+      "type": "fact",
+      "title": "أثر «البداية الجديدة»",
+      "summary": "الناس يبدؤون أهدافهم أكثر بعد معالم زمنية مثل بداية الأسبوع أو الشهر، ويمكن استغلال ذلك.",
+      "body": "وجدت هينغتشين داي وكاثرين ميلكمان وجيسون ريس (2014) أن عمليات البحث عن كلمة «حمية» وزيارات صالات الرياضة والالتزام بأهداف جديدة تزداد بعد «معالم زمنية»: بداية أسبوع أو شهر أو سنة، وبعد عيد ميلاد أو إجازة.\n\nالتفسير: هذه المعالم تفصل «النسخة القديمة» منك عن «الجديدة»، فتسهل البداية.\n\nالتطبيق: اجعل مراجعة الأسبوع موعدًا ثابتًا لاختيار خطوة واحدة للأسبوع الجديد، بدل انتظار بداية سنة.",
+      "category": "personal",
+      "tags": [
+        "goals",
+        "motivation",
+        "habits"
+      ],
+      "roleTags": [
+        "self"
+      ],
+      "knowledge": [
+        "fresh-start-effect"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 55,
+      "source": "Hengchen Dai, Katherine L. Milkman & Jason Riis, The Fresh Start Effect: Temporal Landmarks Motivate Aspirational Behavior, Management Science 60(10) (2014)",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "offlineAvailable": true,
+      "publicationStatus": "published",
+      "relatedItems": [
+        "pers-weekly-review"
+      ]
+    },
+    {
+      "id": "pers-expressive-writing",
+      "type": "quiz",
+      "title": "ربع ساعة من الكتابة عن مشاعرك",
+      "summary": "تجربة جيمس بينيبيكر الشهيرة عن الكتابة التعبيرية وأثرها.",
+      "quiz": {
+        "q": "في تجربة بينيبيكر وبيل (1986) كتب طلاب عن أعمق أفكارهم ومشاعرهم تجاه تجربة صعبة 15 دقيقة لأربعة أيام متتالية. ماذا لوحظ عليهم في الشهور التالية؟",
+        "options": [
+          "زيارات أقل للمركز الصحي الجامعي",
+          "انخفاض في درجاتهم الدراسية",
+          "لا فرق عن غيرهم",
+          "زيادة في ساعات النوم فقط"
+        ],
+        "answer": 0,
+        "explain": "زار من كتبوا عن مشاعرهم وأفكارهم المركز الصحي أقل في الشهور التالية، رغم أن الكتابة أزعجتهم في وقتها. تكررت نتائج قريبة في دراسات كثيرة، بآثار متوسطة. الكتابة هنا للنفس فقط، وليست بديلًا عن علاج عند الحاجة."
+      },
+      "category": "personal",
+      "tags": [
+        "writing",
+        "emotions",
+        "wellbeing"
+      ],
+      "roleTags": [
+        "self"
+      ],
+      "knowledge": [
+        "expressive-writing"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 45,
+      "source": "James W. Pennebaker & Sandra K. Beall, Confronting a traumatic event: Toward an understanding of inhibition and disease, Journal of Abnormal Psychology 95(3) (1986)",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "offlineAvailable": true,
+      "publicationStatus": "published",
+      "relatedItems": [
+        "pers-self-compassion"
+      ]
+    },
+    {
+      "id": "pers-walking-ideas",
+      "type": "truefalse",
+      "title": "المشي يولّد أفكارًا؟",
+      "summary": "عبارة عن أثر المشي على توليد الأفكار، من تجارب في جامعة ستانفورد.",
+      "tf": {
+        "statement": "المشي قد يزيد قدرتك على توليد أفكار جديدة مقارنة بالجلوس.",
+        "answer": true,
+        "explain": "في تجارب ماريلي أوبيتزو ودانيال شوارتز (2014) ولّد معظم المشاركين أفكارًا أكثر وأكثر تنوعًا وهم يمشون، سواء في الخارج أو على جهاز المشي، مقارنة بالجلوس، واستمر جزء من الأثر بعد الجلوس مباشرة. لكن المشي لم يساعد في الأسئلة التي لها إجابة واحدة صحيحة."
+      },
+      "category": "personal",
+      "tags": [
+        "creativity",
+        "walking",
+        "thinking"
+      ],
+      "roleTags": [
+        "self",
+        "worker"
+      ],
+      "knowledge": [
+        "walking-creativity"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 35,
+      "source": "Marily Oppezzo & Daniel L. Schwartz, Give your ideas some legs: The positive effect of walking on creative thinking, Journal of Experimental Psychology: Learning, Memory, and Cognition 40(4) (2014)",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "offlineAvailable": true,
+      "publicationStatus": "published",
+      "relatedItems": [
+        "pers-nature-120"
+      ]
+    },
+    {
+      "id": "pers-nature-120",
+      "type": "fact",
+      "title": "ساعتان في الأسبوع في الطبيعة",
+      "summary": "دراسة على نحو عشرين ألف شخص ربطت قضاء 120 دقيقة أسبوعيًا على الأقل في الطبيعة بصحة وراحة أفضل.",
+      "body": "حللت دراسة ماثيو وايت وزملائه (2019) بيانات نحو عشرين ألف شخص في إنجلترا، فوجدت أن من قضوا 120 دقيقة أسبوعيًا على الأقل في أماكن طبيعية (حدائق، شواطئ، ريف) أفادوا بصحة وراحة نفسية أفضل، ولم يظهر هذا الارتباط عند أقل من ذلك.\n\nلم يهم كيف توزعت الدقائق: زيارة طويلة واحدة أو عدة زيارات قصيرة. والنتيجة ارتباطية، لكن مشية في حديقة قريبة مرتين في الأسبوع هدف سهل.",
+      "category": "personal",
+      "tags": [
+        "nature",
+        "wellbeing",
+        "health"
+      ],
+      "roleTags": [
+        "self",
+        "family"
+      ],
+      "knowledge": [
+        "nature-120-min"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 50,
+      "source": "Mathew P. White et al., Spending at least 120 minutes a week in nature is associated with good health and wellbeing, Scientific Reports 9: 7730 (2019)",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "offlineAvailable": true,
+      "publicationStatus": "published",
+      "relatedItems": [
+        "pers-walking-ideas"
+      ]
     }
   ]
 }

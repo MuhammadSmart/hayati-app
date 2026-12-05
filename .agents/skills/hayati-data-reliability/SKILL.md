@@ -15,3 +15,14 @@ tests/e2e/run.js passes; hostile-string render test passes; no destructive step 
 
 ## 3.0: library and explore preferences
 New stored data: `library/<itemId>` records `{s saved, st seen|opened|progress|done, f first ms, l last ms, v visits, p reading %, a last answer, box, due, n note}` and `settings.explore` (interests, cats, tags, hidden, no, level, limit, nightLock, calm, time, intent). Both go into backups; a backup without `library` (older versions) restores with an empty library (test "library is in backups"). Status only moves forward. Clearing history keeps saved items and notes.
+
+## 3.2: roles and consumption
+- `roles/<id>` is `{name, tpl, tag, vision, order, status: active|paused|archived, links: [{k, id}], notes: [{d, t}], created, updated}`.
+  - It is an additive collection: in COLS, in backups and in the generic validator, so no schema bump.
+  - Links point at existing records (`ygoal`, `goal`, `task`, `course`, `path`, `act`): never copy a record into a role.
+  - Deleting a role deletes only the role.
+  - Renderers skip non-object records and unknown link kinds (test "storage, backup, hostile and broken records" in tests/e2e/roles.js).
+- Weekly role priorities: `reviews/<weekStart>.roles[roleId]` (text, at most 600 characters).
+- Library records gain `c` (first consumed, ms) and `k` (knowledge keys at that time). An old record without them is read through `isConsumed` from its status.
+- Settings keys: `rolesToday` (ids, or unset = first three active), `rolesWeekly`, `rolesSkip`, `dailyPick` ({d, section: index}) and `dailySeen` ({section: [indexes]}).
+- Known pre-existing risk, not changed in 3.2: `put()` saves after a 500 ms debounce and there is no flush on `pagehide`. A change made less than half a second before the tab closes can be lost.

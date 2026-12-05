@@ -42,5 +42,5 @@
   },
   "excerpts": "Not allowed. A YouTube embed with start/end can still be scrubbed outside the segment, so only whole videos are published.",
   "topics": ["islam", "quran", "self", "family", "parenting", "communication", "emotions", "character", "responsibility", "meaning"],
-  "roleTags": ["self", "worshipper", "spouse", "parent", "child", "family", "friend", "worker", "community"]
+  "roleTags": ["self", "worshipper", "spouse", "parent", "child", "family", "friend", "worker", "learner", "community"]
 }

@@ -7,6 +7,7 @@
 
 const EX_CATS = [["islam","إسلاميات","Islam"],["programming","برمجة","Programming"],["tech","تكنولوجيا","Technology"],["arabic","اللغة العربية","Arabic"],["science","علوم","Science"],
   ["health","صحة","Health"],["history","تاريخ","History"],["geography","جغرافيا","Geography"],["general","معلومات عامة","General knowledge"],["personal","تطوير الذات","Personal growth"],
+  ["family","الأسرة والعلاقات","Family & relationships"],["career","الشغل والتطور المهني","Work & career"],
   ["finance","فلوس","Money"],["logic","ألغاز ومنطق","Puzzles & logic"],["language","إنجليزي","English"],["video","مقاطع","Clips"]];
 const EX_DEFAULT = ["islam", "science", "arabic", "general", "logic"];
 const EX_TIMES = [[1,"دقيقة","1 min"],[5,"5 دقايق","5 min"],[10,"10","10 min"],[15,"15","15 min"],[30,"30","30 min"],[0,"براحتي","Any"]];
@@ -40,26 +41,26 @@ const qWords = t => t.split(/\s+/).filter(Boolean);
 function islAyah(s, a){
   const Q = DATA.quran && DATA.quran.s; if (!Q || !Q[s-1] || !Q[s-1].a[a-1]) return null;
   const ref = FEED_AYAHS.concat(S().favAyahs || []).find(x => x[0] === s && x[1] === a), b = Math.min((ref && ref[2]) || a, Q[s-1].a.length);
-  return Object.assign({}, ISL_BASE, {id: `isl-ayah-${s}-${a}`, type: "ayah", s, a, b, tags: ["quran", "tafsir"], estimatedDuration: 40 + 20 * (b - a), title: `سورة ${SURAH_AR[s-1]} · ${a}${b > a ? "–" + b : ""}`, summary: Q[s-1].a[a-1].slice(0, 120), source: "مصحف المدينة (tanzil.net) · التفسير الميسر"});
+  return Object.assign({}, ISL_BASE, {id: `isl-ayah-${s}-${a}`, type: "ayah", s, a, b, tags: ["quran", "tafsir"], knowledge: Array.from({length: b - a + 1}, (_, j) => `q:${s}:${a + j}`), estimatedDuration: 40 + 20 * (b - a), title: `سورة ${SURAH_AR[s-1]} · ${a}${b > a ? "–" + b : ""}`, summary: Q[s-1].a[a-1].slice(0, 120), source: "مصحف المدينة (tanzil.net) · التفسير الميسر"});
 }
 function islHadith(x){
-  return x && Object.assign({}, ISL_BASE, {id: `isl-hadith-${x[0]}`, type: "hadith", n: x[0], t: x[2], ref: x[3], tags: ["hadith", "riyad"], estimatedDuration: Math.max(30, Math.round(x[2].length / 5)), title: `رياض الصالحين (${x[0]})`, summary: x[2].slice(0, 120), source: `رياض الصالحين (${x[0]}) · ${x[3]}`});
+  return x && Object.assign({}, ISL_BASE, {id: `isl-hadith-${x[0]}`, type: "hadith", n: x[0], t: x[2], ref: x[3], tags: ["hadith", "riyad"], knowledge: [`h:${x[0]}`], estimatedDuration: Math.max(30, Math.round(x[2].length / 5)), title: `رياض الصالحين (${x[0]})`, summary: x[2].slice(0, 120), source: `رياض الصالحين (${x[0]}) · ${x[3]}`});
 }
 function islDhikr(ci, ii){
   const c = DATA.adhkar && DATA.adhkar.cats[ci], it = c && c.i[ii]; if (!it) return null;
-  return Object.assign({}, ISL_BASE, {id: `isl-dhikr-${ci}-${ii}`, type: "dhikr", c: c.c, t: it.t, tags: ["dhikr"], estimatedDuration: 30, title: c.c, summary: it.t.slice(0, 120), source: `حصن المسلم · ${c.c}`});
+  return Object.assign({}, ISL_BASE, {id: `isl-dhikr-${ci}-${ii}`, type: "dhikr", c: c.c, t: it.t, tags: ["dhikr"], knowledge: [`d:${Math.floor(HayatiExplore.hash01(1, it.t) * 1e9)}`], estimatedDuration: 30, title: c.c, summary: it.t.slice(0, 120), source: `حصن المسلم · ${c.c}`});
 }
 function islWhich(s, a){
   const Q = DATA.quran && DATA.quran.s, t = Q && Q[s-1] && Q[s-1].a[a-1]; if (!t) return null;
   const id = `isl-qq-which-${s}-${a}`, r = idRng(id), opts = shuffleR(r, [s].concat(shuffleR(r, Array.from({length: 114}, (_, j) => j + 1).filter(x => x !== s)).slice(0, 3)));
-  return Object.assign({}, ISL_BASE, {id, type: "qquiz", qk: "which", s, a, tags: ["quran", "surah"], estimatedDuration: 35, title: `من أي سورة؟ (${a})`, summary: t.slice(0, 100),
+  return Object.assign({}, ISL_BASE, {id, type: "qquiz", qk: "which", s, a, tags: ["quran", "surah"], knowledge: [`q:${s}:${a}`], estimatedDuration: 35, title: `من أي سورة؟ (${a})`, summary: t.slice(0, 100),
     quiz: {q: t, options: opts.map(x => "سورة " + SURAH_AR[x-1]), answer: opts.indexOf(s)}, source: "مصحف المدينة (tanzil.net)"});
 }
 function islCount(s){
   if (!AYAHS[s-1]) return null;
   const id = `isl-qq-count-${s}`, r = idRng(id), n = AYAHS[s-1], set = new Set([n]); let g = 0; while (set.size < 4 && g++ < 60){ const d = n + (Math.floor(r() * 15) - 7); if (d > 2) set.add(d); }
   const opts = shuffleR(r, [...set]);
-  return Object.assign({}, ISL_BASE, {id, type: "qquiz", qk: "count", s, tags: ["quran", "surah"], estimatedDuration: 25, title: `عدد آيات سورة ${SURAH_AR[s-1]}`, summary: `كم آية في سورة ${SURAH_AR[s-1]}؟`,
+  return Object.assign({}, ISL_BASE, {id, type: "qquiz", qk: "count", s, tags: ["quran", "surah"], knowledge: [`qc:${s}`], estimatedDuration: 25, title: `عدد آيات سورة ${SURAH_AR[s-1]}`, summary: `كم آية في سورة ${SURAH_AR[s-1]}؟`,
     quiz: {q: `كم آية في سورة ${SURAH_AR[s-1]}؟`, options: opts.map(String), answer: opts.indexOf(n)}, source: "مصحف المدينة (tanzil.net)"});
 }
 function islComplete(s, a){
@@ -68,7 +69,7 @@ function islComplete(s, a){
   const others = sur.a.map((x, j) => [j + 1, qWords(x)]).filter(x => x[0] !== a && x[1].length >= 6); if (others.length < 2) return null;
   const id = `isl-qq-complete-${s}-${a}`, r = idRng(id), tail = ws => ws.slice(Math.ceil(ws.length / 2)).join(" "), head = w.slice(0, Math.ceil(w.length / 2)).join(" ");
   const opts = shuffleR(r, [tail(w)].concat(shuffleR(r, others).slice(0, 2).map(x => tail(x[1]))));
-  return Object.assign({}, ISL_BASE, {id, type: "qquiz", qk: "complete", s, a, tags: ["quran", "hifz"], difficulty: 2, estimatedDuration: 40, title: `أكمل الآية · سورة ${SURAH_AR[s-1]}`, summary: head,
+  return Object.assign({}, ISL_BASE, {id, type: "qquiz", qk: "complete", s, a, tags: ["quran", "hifz"], knowledge: [`q:${s}:${a}`], difficulty: 2, estimatedDuration: 40, title: `أكمل الآية · سورة ${SURAH_AR[s-1]}`, summary: head,
     quiz: {q: head + " …", options: opts, answer: opts.indexOf(tail(w))}, source: "مصحف المدينة (tanzil.net)"});
 }
 function islamicById(id){
@@ -129,9 +130,34 @@ function exGet(id, mode){
 /* ---------- preferences, history ---------- */
 function exPrefs(){ const e = S().explore || {}; return Object.assign({interests: null, cats: {}, tags: {}, hidden: [], no: [], level: 2, limit: 0, nightLock: false, calm: "auto", time: 5, intent: "surprise"}, e); }
 function saveExPrefs(patch){ saveSettings({explore: Object.assign({}, S().explore || {}, patch)}); }
-const exProfile = () => { const p = exPrefs(); return Object.assign({}, p, {interests: Array.isArray(p.interests) ? p.interests : EX_DEFAULT}); };
+/* 3.2: selected interests are a hard filter for every automatic recommendation (HayatiExplore.blocked, stage 2). Nothing
+   chosen yet (null) or nothing left ([]) means no automatic content: the screens ask the person to pick topics instead. */
+const exInterests = () => { const i = exPrefs().interests; return Array.isArray(i) ? i.filter(c => EX_CATS.some(x => x[0] === c)) : null; };
+const exProfile = () => Object.assign({}, exPrefs(), {interests: exInterests() || []});
 const libOf = id => (state.library || {})[id] || null;
-function libSet(id, patch){ const cur = libOf(id) || {f: Date.now(), v: 0}; put("library/" + id, Object.assign({}, cur, patch, {l: Date.now()})); }
+/* any item by id, without the publication check (only to read its type and knowledge keys for the history) */
+const exLookup = id => CONTENT.byId[id] || FEATURED.byId[id] || ISL.byId[id] || (String(id).startsWith("isl-") ? islamicById(id) : null) || (String(id).startsWith("vid-") ? videoItems().find(x => x.id === id) : null) || null;
+/* 3.2: one consumption history for every section. When an item is consumed (opened, started, read, finished, answered, or a
+   whole-on-card item really seen) its record keeps c (when) and k (its knowledge keys), so the knowledge it carried is
+   known even when its content is not loaded. */
+function exConsumeFields(id, rec){ const it = exLookup(id); return {c: Date.now(), k: HayatiExplore.knowledgeOf(it || {id}).slice(0, 12)}; }
+function libSet(id, patch){ const cur = libOf(id) || {f: Date.now(), v: 0}, next = Object.assign({}, cur, patch, {l: Date.now()});
+  if (!next.c && HayatiExplore.isConsumed(Object.assign({}, next, {st: next.st === "seen" ? "" : next.st}), null)) Object.assign(next, exConsumeFields(id, next));
+  put("library/" + id, next); }
+/* the knowledge keys of everything consumed so far, rebuilt only when the library changes */
+const EX_KNOWN = {lib: null, ver: -1, keys: new Set()};
+function exKnown(){
+  const lib = state.library || {}, ver = state.libVer || 0;
+  if (EX_KNOWN.lib === lib && EX_KNOWN.ver === ver) return EX_KNOWN.keys;
+  const keys = new Set();
+  for (const [id, r] of Object.entries(lib)){
+    if (!r || !r.st && r.a === undefined && !r.c) continue;
+    let it = null;
+    if (!r.c && !HayatiExplore.isConsumed(Object.assign({}, r, {st: r.st === "seen" ? "" : r.st}), null)){ if (r.st !== "seen") continue; it = exLookup(id); if (!HayatiExplore.wholeOnCard(it)) continue; }
+    (Array.isArray(r.k) && r.k.length ? r.k : HayatiExplore.knowledgeOf(it || exLookup(id) || {id})).forEach(k => keys.add(k));
+  }
+  Object.assign(EX_KNOWN, {lib, ver, keys}); return keys;
+}
 /* History (3.1), from weakest to strongest: recommended (in a set, this session only) → rendered → seen (the card was at least
    60% on screen, or filled most of it, for 1.2 s) → opened → started (played, flipped, hint, began reading) → progress → done.
    Status only moves forward; each open counts a visit (v), so v > 1 means revisited. t keeps the title so Today and the
@@ -142,7 +168,9 @@ function libTouch(id, st, extra){ const cur = libOf(id) || {}; const keep = cur.
 /* "seen" is written without a re-render: nothing on screen depends on it */
 function libSeenQuiet(ids){
   const now = Date.now();
-  ids.forEach(id => { if (libOf(id)) return; const path = "library/" + id, rec = {st: "seen", v: 0, f: now, l: now}; pending.set(path, rec); applyLocal(path, rec); });
+  ids.forEach(id => { if (libOf(id)) return; const path = "library/" + id, rec = {st: "seen", v: 0, f: now, l: now}, it = exLookup(id);
+    if (HayatiExplore.wholeOnCard(it)) Object.assign(rec, {c: now, k: HayatiExplore.knowledgeOf(it).slice(0, 12)});
+    pending.set(path, rec); applyLocal(path, rec); });
   clearTimeout(flushTimer); flushTimer = setTimeout(flush, 500);
 }
 const EX_SEEN = {obs: null, timers: new Map(), batch: new Set(), flushT: 0, session: {rendered: new Set(), seen: new Set()}};
@@ -160,7 +188,23 @@ AFTER_RENDER.push(main => {
 });
 const exCalm = () => { const p = exPrefs(); if (p.calm === "off") return false; try { const t = prayerTimes(todayKey()); return new Date() >= t.isha || isNight(); } catch(e){ return false; } };
 function exCtx(extra){ const p = exPrefs(); return Object.assign({seed: state.exSeed || 1, minutes: state.exTime ?? p.time, intent: (state.exIntent ?? p.intent) === "surprise" ? null : (state.exIntent ?? p.intent),
-  calm: exCalm(), online: navigator.onLine, history: state.library || {}, now: Date.now(), only: state.exOnly || null, exclude: (state.exSession && state.exSession.ids) || []}, extra || {}); }
+  calm: exCalm(), online: navigator.onLine, history: state.library || {}, known: exKnown(), now: Date.now(), only: state.exOnly || null, exclude: (state.exSession && state.exSession.ids) || [],
+  mode: "set", role: exRoleFilter(), roles: typeof rolesRankCtx === "function" ? rolesRankCtx() : [], goalWords: typeof rolesGoalWords === "function" ? rolesGoalWords() : []}, extra || {}); }
+/* the role filter in Explore (3.2): the chosen role's content tags, while that role is still active */
+function exRoleFilter(){ if (!state.exRole || typeof roleById !== "function") return null; const r = roleById(state.exRole); return r && r.status === "active" ? roleTagsFor(r) : null; }
+/* items picked for today (the pick of the day, Today's two discoveries) stay the same all day, even after they were seen.
+   They are re-checked against stages 1 to 3 on every use, so removing an interest or a policy change takes effect at once.
+   Kept in localStorage only (hayati-daily): it is a cache, not data, and is never backed up. */
+function exDaily(slot, pool, prof, ctx, pick){
+  const day = todayKey(); let mem = {}; try { mem = JSON.parse(localStorage.getItem("hayati-daily") || "{}") || {}; } catch (e){}
+  const free = Object.assign({}, ctx, {history: {}, known: null, exclude: []}), byId = new Map(pool.map(it => [it.id, it]));
+  const sig = (prof.interests || []).slice().sort().join(",");
+  const kept = mem.d === day && mem.sig === sig && Array.isArray((mem.s || {})[slot]) ? mem.s[slot].map(id => byId.get(id)).filter(it => it && !HayatiExplore.blocked(it, prof, free)) : null;
+  if (kept && kept.length === mem.s[slot].length && kept.length) return kept;
+  const out = pick(HayatiExplore.rank(pool, prof, ctx).map(x => x.it));
+  if (out.length){ const next = mem.d === day && mem.sig === sig ? mem : {d: day, sig, s: {}}; next.s = Object.assign({}, next.s, {[slot]: out.map(x => x.id)}); try { localStorage.setItem("hayati-daily", JSON.stringify(next)); } catch (e){} }
+  return out;
+}
 
 /* ---------- one finite collection ---------- */
 function exNewSet(){
@@ -225,7 +269,7 @@ function exCard(it, opts = {}){
     const q = it.qk === "count" ? `<div class="ex-q ex-big">${esc(it.quiz.q)}</div>` : `<div class="small muted">${it.qk === "which" ? L("الآية دي من أي سورة؟", "Which surah is this ayah from?") : L("كمّل الآية:", "Complete the ayah:")}</div><div class="ex-quran" dir="rtl" lang="ar">${esc(it.quiz.q)}</div>`;
     const explain = it.qk === "which" ? `سورة ${SURAH_AR[it.s-1]}، الآية ${toArDigits(it.a)}.` : it.qk === "count" ? `سورة ${SURAH_AR[it.s-1]} ${toArDigits(AYAHS[it.s-1])} آية.` : `الآية ${toArDigits(it.a)} من سورة ${SURAH_AR[it.s-1]}.`;
     body = q + exMcq(Object.assign({}, it, {language: "ar"}), Object.assign({}, it.quiz, {explain})) + (a !== undefined && it.a ? `<button type="button" class="btn sm" data-act="q-go" data-s="${it.s}" data-a="${it.a}">${L("افتحها في المصحف", "Open in the mushaf")}</button>` : ""); }
-  else if (it.type === "interactive"){ cls = "ex-int"; body = typeof widgetCard === "function" ? widgetCard(it) : title + `<p class="muted">${esc(it.summary || "")}</p>`; }
+  else if (it.type === "interactive"){ cls = "ex-int"; body = needWidgets() && typeof widgetCard === "function" ? widgetCard(it) : title + `<p class="muted">${esc(it.summary || "")}</p>`; } /* js/widgets.js loads on demand (3.2) */
   else body = title + `<p class="muted">${esc(it.summary || "")}</p>`;
   const extra = (it.type === "quiz" || it.type === "code" || it.type === "truefalse") && state.exAns[it.id] !== undefined && it.body ? `<div class="ex-body" ${exDir(it)}>${exText(it.body)}</div>` : "";
   const src = it.source && !["ayah", "hadith", "dhikr", "video"].includes(it.type) ? `<div class="ex-src small">${L("المصدر", "Source")}: ${esc(it.source)}${it.verificationStatus === "editorial-unreviewed" ? ` · ${L("محتوى تحريري لم يُراجع بعد", "Editorial, not yet reviewed")}` : ""}</div>` : "";
@@ -237,7 +281,8 @@ function exCard(it, opts = {}){
 function readerView(){
   const it = exGet(state.exRead);
   if (!it){ if (!contentUsable() && CONTENT.status !== "error") return `<div class="empty">${L("بنحمّل…", "Loading…")}</div>`; state.exRead = null; return `<div class="empty">${L("المقال ده مش متاح دلوقتي.", "This article isn't available right now.")}</div>`; }
-  const lib = libOf(it.id) || {}, rel = (it.relatedItems || []).map(exGet).filter(Boolean).slice(0, 4);
+  const lib = libOf(it.id) || {}, rprof = exProfile(), rctx = exCtx({minutes: 0, intent: null, only: null, role: null, exclude: [it.id]});
+  const rel = (it.relatedItems || []).map(id => exGet(id, "discover")).filter(x => x && !HayatiExplore.blocked(x, rprof, rctx)).slice(0, 4);
   return `<article class="reader" id="reader" ${exDir(it)}><button type="button" class="btn ghost" data-act="ex-close">${L("‹ رجوع", "‹ Back")}</button>
     <div class="ex-kick"><span class="ex-cat k-${esc(it.category)}">${esc(exCatL(it.category))}</span><span>${L("مقال", "Article")}</span><span>${exDur(it.estimatedDuration)}</span></div>
     <h1 class="ex-display">${esc(it.title)}</h1><p class="ex-sum">${esc(it.summary)}</p><div class="reader-body">${exText(it.body)}</div>
@@ -260,9 +305,10 @@ function exRow(it){
 
 /* ---------- Explore ---------- */
 function interestsPicker(first){
-  const cur = state.exPick || (Array.isArray(exPrefs().interests) ? exPrefs().interests : EX_DEFAULT);
+  const cur = state.exPick || exInterests() || EX_DEFAULT;
   return `<section class="card ex-interests" id="ex-interests"><h2>${first ? L("إيه اللي يهمك؟", "What are you into?") : L("اهتماماتك", "Your interests")}</h2>
-    <p class="small muted" style="margin:0 0 10px">${L("اختار المواضيع اللي تحب تشوفها. تقدر تغيّرها في أي وقت، ومش لازم تختار كل حاجة.", "Pick the topics you'd like to see. Change them any time; you don't need them all.")}</p>
+    <p class="small muted" style="margin:0 0 10px">${L("اختار المواضيع اللي تحب تشوفها. الاقتراحات كلها هتبقى منها بس، ومش هيظهرلك موضوع ما اخترتهوش. تقدر تغيّرها في أي وقت.", "Pick the topics you'd like to see. Every suggestion comes from them only; a topic you didn't pick never shows up. Change them any time.")}</p>
+    ${!cur.length ? `<p class="small" role="status" style="margin:0 0 10px">${L("مفيش ولا موضوع مختار. اختار واحد على الأقل عشان نقدر نقترح عليك.", "No topic selected. Pick at least one so we can suggest something.")}</p>` : ""}
     <div class="ex-chips">${EX_CATS.map(([id, a, e]) => `<button type="button" class="ex-chip" data-act="ex-pick" data-c="${id}" aria-pressed="${cur.includes(id)}">${L(a, e)}</button>`).join("")}</div>
     <div class="row" style="gap:8px;margin-top:12px"><button type="button" class="btn primary" data-act="ex-pick-save">${first ? L("يلا نبدأ", "Let's go") : L("حفظ", "Save")}</button>${first ? "" : `<button type="button" class="btn ghost" data-act="ex-pick-close">${L("إلغاء", "Cancel")}</button>`}</div></section>`;
 }
@@ -303,12 +349,14 @@ function exControls(){
   return `<section class="ex-ctl" aria-label="${L("اختياراتك", "Your choices")}">
     <div class="ex-ctl-row"><span class="lbl">${L("معاك قد إيه؟", "How much time?")}</span><div class="ex-chips">${EX_TIMES.map(([v, a, e]) => `<button type="button" class="ex-chip" data-act="ex-time" data-v="${v}" aria-pressed="${(tm || 0) === v}">${v && v !== 1 && v !== 5 ? L(`${a} د`, e) : L(a, e)}</button>`).join("")}</div></div>
     <div class="ex-ctl-row"><span class="lbl">${L("عايز إيه؟", "In the mood for?")}</span><div class="ex-chips">${EX_INTENTS.map(([v, a, e]) => `<button type="button" class="ex-chip" data-act="ex-intent" data-v="${v}" aria-pressed="${it === v}">${L(a, e)}</button>`).join("")}</div></div>
-    <div class="ex-ctl-row"><span class="lbl">${L("الموضوع", "Topic")}</span><div class="ex-chips"><button type="button" class="ex-chip" data-act="ex-only" data-c="" aria-pressed="${!state.exOnly}">${L("كله", "All")}</button>${prof.interests.map(c => `<button type="button" class="ex-chip" data-act="ex-only" data-c="${c}" aria-pressed="${state.exOnly === c}">${esc(exCatL(c))}</button>`).join("")}<button type="button" class="ex-chip ghost" data-act="ex-interests">${L("✎ اهتماماتك", "✎ Interests")}</button></div></div></section>`;
+    <div class="ex-ctl-row"><span class="lbl">${L("الموضوع", "Topic")}</span><div class="ex-chips"><button type="button" class="ex-chip" data-act="ex-only" data-c="" aria-pressed="${!state.exOnly}">${L("كله", "All")}</button>${prof.interests.map(c => `<button type="button" class="ex-chip" data-act="ex-only" data-c="${c}" aria-pressed="${state.exOnly === c}">${esc(exCatL(c))}</button>`).join("")}<button type="button" class="ex-chip ghost" data-act="ex-interests">${L("✎ اهتماماتك", "✎ Interests")}</button></div></div>
+    ${typeof rolesActive === "function" && rolesActive().length ? `<div class="ex-ctl-row"><span class="lbl">${L("لدور من أدوارك", "For one of your roles")}</span><div class="ex-chips"><button type="button" class="ex-chip" data-act="ex-role" data-id="" aria-pressed="${!state.exRole}">${L("كل الأدوار", "Any role")}</button>${rolesActive().map(r => `<button type="button" class="ex-chip" data-act="ex-role" data-id="${esc(r.id)}" aria-pressed="${state.exRole === r.id}">${esc(r.name)}</button>`).join("")}</div></div>` : ""}</section>`;
 }
 /* one line that says what the filters are set to, so the sheet can stay closed */
 function exFilterSummary(){
   const p = exPrefs(), tm = state.exTime ?? p.time, it = state.exIntent ?? p.intent, t = EX_TIMES.find(x => x[0] === (tm || 0)), m = EX_INTENTS.find(x => x[0] === it);
-  return [t ? (t[0] && t[0] !== 1 && t[0] !== 5 ? L(`${t[1]} د`, t[2]) : L(t[1], t[2])) : "", m ? L(m[1], m[2]) : "", state.exOnly ? exCatL(state.exOnly) : ""].filter(Boolean).join(" · ");
+  const role = state.exRole && typeof roleById === "function" ? roleById(state.exRole) : null;
+  return [t ? (t[0] && t[0] !== 1 && t[0] !== 5 ? L(`${t[1]} د`, t[2]) : L(t[1], t[2])) : "", m ? L(m[1], m[2]) : "", state.exOnly ? exCatL(state.exOnly) : "", role ? role.name : ""].filter(Boolean).join(" · ");
 }
 function exHeader(){
   const tab = state.exTab || "for";
@@ -320,10 +368,9 @@ function exHeader(){
 }
 /* the pick of the day: one longer or richer item, the same all day, never repeated in the set below */
 function exFeatured(){
-  const pool = exAll().filter(it => ["article", "interactive"].includes(it.type) && (libOf(it.id) || {}).st !== "done");
-  if (!pool.length) return null;
-  const ctx = Object.assign(exCtx({seed: +todayKey().replace(/-/g, "") + 3, minutes: 0, intent: null, only: null, exclude: []}), {history: {}});
-  return HayatiExplore.rank(pool, exProfile(), ctx).map(x => x.it)[0] || null;
+  const pool = exAll().filter(it => ["article", "interactive"].includes(it.type)); if (!pool.length) return null;
+  const ctx = exCtx({seed: +todayKey().replace(/-/g, "") + 3, minutes: 0, intent: null, only: null, role: null, exclude: []});
+  return exDaily("feat", pool, exProfile(), ctx, r => r.slice(0, 1))[0] || null;
 }
 function exFeaturedCard(it){
   const t = EX_TYPE[it.type] || ["", ""], id = esc(it.id);
@@ -332,28 +379,55 @@ function exFeaturedCard(it){
     <button type="button" class="btn primary" data-act="ex-show" data-id="${id}">${it.type === "article" ? L("اقرأه", "Read it") : L("افتحه", "Open it")}</button></section>`;
 }
 function exSetHtml(items){
-  return `<section class="ex-set" aria-label="${L("مجموعتك", "Your set")}">${items.length ? items.map(it => exCard(it, {wide: ["article", "interactive"].includes(it.type)})).join("") + exEnd()
-    : `<section class="ex-end"><div class="ex-end-t">${L("شفت كل الجديد هنا", "You've seen everything new here")}</div><p>${L("جرّب موضوع تاني، أو وقت أطول، أو ابدأ من جديد.", "Try another topic, a longer time, or start fresh.")}</p><div class="row" style="gap:8px;justify-content:center"><button type="button" class="btn primary" data-act="ex-reset-session">${L("ابدأ من جديد", "Start fresh")}</button><button type="button" class="btn" data-act="ex-only" data-c="">${L("كل المواضيع", "All topics")}</button></div></section>`}</section>`;
+  return `<section class="ex-set" aria-label="${L("مجموعتك", "Your set")}">${items.length ? items.map(it => exCard(it, {wide: ["article", "interactive"].includes(it.type)})).join("") + exEnd() : exEmpty(exTabPool(state.exTab || "for"))}</section>`;
+}
+/* 3.2: when nothing is left, say why, in plain words. Seen or already-known content is never brought back by itself: it stays
+   in the library, the history and search. The counts come from the same pipeline (HayatiExplore.eligibility). */
+function exEmpty(pool, opts = {}){
+  const prof = exProfile(), ctx = exCtx(opts.ctx || {}), e = HayatiExplore.eligibility(pool, prof, ctx), n = k => e[k] || 0;
+  if (!prof.interests.length) return exAskInterests();
+  const filt = n("filter") + n("role-filter") + n("too-long") + n("unknown-duration") + n("not-a-video") + n("offline"), used = n("consumed") + n("already-seen") + n("known-information") + n("already-in-session");
+  const why = filt && (state.exOnly || state.exRole || ctx.minutes || ctx.intent) ? L("الفلاتر اللي اخترتها (الموضوع أو الدور أو الوقت أو المزاج) ضيّقت الاختيار. جرّب تشيل فلتر.", "Your filters (topic, role, time or mood) narrowed it down. Try removing one.")
+    : L(`شفت كل الجديد في اهتماماتك هنا${used ? ` (${toArDigits(used)} حاجة شفتها أو معلومتها اتكررت قبل كده)` : ""}. مش هنكرر عليك حاجة لوحدنا.`, `You've seen everything new in your interests here${used ? ` (${used} items seen or repeating something you know)` : ""}. Nothing is repeated by itself.`);
+  return `<section class="ex-end ex-empty"><div class="ex-end-t">${filt && (state.exOnly || state.exRole) ? L("مفيش حاجة بالفلاتر دي", "Nothing with these filters") : L("خلص الجديد هنا", "Nothing new left here")}</div><p>${why}</p>
+    <div class="row" style="gap:8px;justify-content:center;flex-wrap:wrap">${state.exOnly || state.exRole ? `<button type="button" class="btn primary" data-act="ex-clear-filters">${L("شيل الفلاتر", "Clear filters")}</button>` : ""}<button type="button" class="btn ${state.exOnly || state.exRole ? "" : "primary"}" data-act="ex-interests">${L("ضيف اهتمامات", "Add interests")}</button><a class="btn" href="#library">${L("مكتبتك وسجلك", "Your library and history")}</a></div>
+    <p class="small muted" style="margin-top:8px">${L("اللي شفته موجود في السجل والبحث لو حبيت ترجعله.", "What you've seen stays in your history and in search if you want it again.")}</p></section>`;
+}
+function exAskInterests(){
+  return `<section class="ex-end ex-empty"><div class="ex-end-t">${L("اختار اهتماماتك الأول", "Pick your interests first")}</div><p>${L("بنقترح بس من المواضيع اللي إنت اخترتها. اختار موضوع واحد على الأقل.", "Suggestions come only from topics you chose. Pick at least one.")}</p><button type="button" class="btn primary" data-act="ex-interests">${L("اختار اهتماماتك", "Pick your interests")}</button></section>`;
 }
 /* New: what was published most recently and never opened. Finite pages, each one asked for. */
 function exNewTab(){
-  const all = CONTENT.items.filter(it => exOk(it) && !((libOf(it.id) || {}).st && libOf(it.id).st !== "seen")).sort((a, b) => String(b.publishedAt || "").localeCompare(String(a.publishedAt || "")) || a.id.localeCompare(b.id));
+  const prof = exProfile(), ctx = exCtx({mode: "browse", minutes: 0, intent: null, only: null, role: null, exclude: []});
+  if (!prof.interests.length) return `<section class="ex-sec">${exAskInterests()}</section>`;
+  const all = CONTENT.items.filter(it => !HayatiExplore.blocked(it, prof, ctx)).sort((a, b) => String(b.publishedAt || "").localeCompare(String(a.publishedAt || "")) || a.id.localeCompare(b.id));
   const n = state.exNewN || EX_PAGE, shown = all.slice(0, n);
   return `<section class="ex-sec"><h2>${L("أحدث المحتوى", "Newest")} <span class="small muted">${L(`${all.length} لسه ما فتحتهاش`, `${all.length} not opened yet`)}</span></h2>
     ${shown.length ? `<div class="ex-set">${shown.map(it => exCard(it, {wide: it.type === "article"})).join("")}</div>${all.length > n ? `<div class="row" style="justify-content:center;margin-top:12px"><button type="button" class="btn" data-act="ex-new-more">${L(`اعرض ${Math.min(EX_PAGE, all.length - n)} كمان`, `Show ${Math.min(EX_PAGE, all.length - n)} more`)}</button></div>` : ""}`
-      : `<div class="empty">${contentUsable() ? L("فتحت كل الجديد. هيظهر هنا أول ما ينزل محتوى جديد.", "You've opened everything new. New content shows up here.") : L("بنحمّل المحتوى…", "Loading content…")}</div>`}</section>`;
+      : `<div class="empty">${contentUsable() ? L("خلّصت كل الجديد في اهتماماتك. هيظهر هنا أول ما ينزل محتوى جديد.", "You've been through everything new in your interests. New content shows up here.") : L("بنحمّل المحتوى…", "Loading content…")}</div>`}</section>`;
+}
+/* the clips the Videos tab and the viewer may offer: policy, interests and history (browse mode: a clip whose tile was on
+   screen stays, one that was played leaves). "Watched" lists the played ones on purpose (explicit replay). */
+function exVideoPool(watched){
+  const vids = exAll().filter(it => it.type === "video");
+  if (watched) return vids.filter(it => HayatiExplore.isConsumed(libOf(it.id), it));
+  const prof = exProfile(), ctx = exCtx({mode: "browse", minutes: 0, intent: null, only: null, role: null, exclude: [], online: true});
+  return vids.filter(it => !HayatiExplore.blocked(it, prof, ctx));
 }
 function exVideosTab(){
-  const all = exAll().filter(it => it.type === "video"), f = state.exVidTopic || "", sp = state.exVidSpk || "";
+  const prof = exProfile(); if (!prof.interests.length) return `<section class="ex-sec">${exAskInterests()}</section>`;
+  if (!prof.interests.includes("video")) return `<section class="ex-sec"><div class="empty">${L("المقاطع مش من اهتماماتك، فمش بنقترح منها. تقدر تضيفها في أي وقت.", "Clips aren't among your interests, so none are suggested. You can add them any time.")}<div class="row" style="justify-content:center;margin-top:10px"><button type="button" class="btn primary" data-act="ex-add-interest" data-c="video">${L("ضيف المقاطع لاهتماماتك", "Add clips to your interests")}</button></div></div></section>`;
+  const watched = state.exVidWatched, nWatched = exVideoPool(true).length;
+  const all = exVideoPool(watched), f = state.exVidTopic || "", sp = state.exVidSpk || "";
   const bySpk = all.filter(v => !sp || vSpeaker(v) === sp), topics = [...new Set(bySpk.map(vTopic).filter(Boolean))];
   const list = bySpk.filter(v => !f || vTopic(v) === f), n = state.exVidN || EX_PAGE, shown = list.slice(0, n);
   const spks = ["amjad-samir", "yasser-alhazimi", "fahem-podcast"].concat(all.some(v => vSpeaker(v) === "mine") ? ["mine"] : []);
   const cnt = k => all.filter(v => vSpeaker(v) === k).length;
   const chip = (k, label, c) => `<button type="button" class="ex-chip" data-act="ex-vid-spk" data-k="${esc(k)}" aria-pressed="${sp === k}">${esc(label)}${c != null ? ` <span class="muted">${toArDigits(c)}</span>` : ""}</button>`;
-  const empty = !all.length ? L("مفيش مقاطع متراجعة لسه. المقاطع الجديدة من الشيخ أمجد سمير وياسر الحزيمي وبودكاست فاهم مستنية المراجعة، ومش هتظهر غير لما تتشاف كلها.", "No reviewed clips yet. New clips from Sheikh Amjad Samir, Yasser Al-Hazimi and Fahem Podcast are waiting for review and will appear only after they have been watched in full.")
+  const empty = !all.length ? (watched ? L("لسه ما اتفرجتش على مقاطع.", "No watched clips yet.") : nWatched && exAll().some(it => it.type === "video") ? L("اتفرجت على كل المقاطع المتاحة. هتظهر هنا مقاطع جديدة أول ما تتراجع وتنزل، واللي شفته تحت «اتفرجت عليها».", "You've watched every clip available. New ones appear here once they are reviewed; the ones you saw are under “Watched”.") : L("مفيش مقاطع متراجعة لسه. المقاطع الجديدة من الشيخ أمجد سمير وياسر الحزيمي وبودكاست فاهم مستنية المراجعة، ومش هتظهر غير لما تتشاف كلها.", "No reviewed clips yet. New clips from Sheikh Amjad Samir, Yasser Al-Hazimi and Fahem Podcast are waiting for review and will appear only after they have been watched in full."))
     : sp && !list.length ? L(`مفيش مقاطع متراجعة من ${vidSpeakerL(sp)} لسه.`, `No reviewed clips from ${vidSpeakerL(sp)} yet.`) : L("مفيش مقاطع هنا دلوقتي.", "No clips here right now.");
   return `<section class="ex-sec">
-    <div class="ex-chips" role="group" aria-label="${L("المتحدث", "Speaker")}" style="margin-bottom:8px">${chip("", L("الكل", "All"), null)}${spks.map(k => chip(k, vidSpeakerL(k), cnt(k))).join("")}</div>
+    <div class="ex-chips" role="group" aria-label="${L("المتحدث", "Speaker")}" style="margin-bottom:8px">${chip("", L("الكل", "All"), null)}${spks.map(k => chip(k, vidSpeakerL(k), cnt(k))).join("")}${nWatched ? `<button type="button" class="ex-chip" data-act="ex-vid-watched" aria-pressed="${!!watched}">${L("اتفرجت عليها", "Watched")} <span class="muted">${toArDigits(nWatched)}</span></button>` : ""}</div>
     ${topics.length > 1 ? `<div class="ex-chips" role="group" aria-label="${L("الموضوع", "Topic")}" style="margin-bottom:12px"><button type="button" class="ex-chip" data-act="ex-vid-topic" data-k="" aria-pressed="${!f}">${L("كل المواضيع", "All topics")}</button>${topics.map(t => `<button type="button" class="ex-chip" data-act="ex-vid-topic" data-k="${esc(t)}" aria-pressed="${f === t}">${esc(vidTopicL(t))}</button>`).join("")}</div>` : ""}
     ${shown.length ? `<div class="ex-vgrid">${shown.map(v => `<button type="button" class="ex-vtile" data-act="watch-open" data-id="${esc(v.id)}" data-seen="${esc(v.id)}"><span class="ex-vthumb"><img src="https://i.ytimg.com/vi/${esc(v.video.youtube)}/mqdefault.jpg" alt="" loading="lazy"><span class="ex-vdur">${exDur(v.estimatedDuration)}</span></span><b ${exDir(v)}>${esc(v.title)}</b><span class="small muted">${esc(vidSpeakerL(vSpeaker(v)) || v.video.channel || "")}</span></button>`).join("")}</div>
       ${list.length > n ? `<div class="row" style="justify-content:center;margin-top:12px"><button type="button" class="btn" data-act="ex-vid-more">${L(`اعرض ${Math.min(EX_PAGE, list.length - n)} كمان`, `Show ${Math.min(EX_PAGE, list.length - n)} more`)}</button></div>` : ""}` : `<div class="empty">${empty}</div>`}</section>`;
@@ -381,15 +455,16 @@ function exLoadNote(){
   return "";
 }
 function viewExplore(){
-  needContent();
-  /* the Quran, hadith and adhkar files (about 2 MB) are only needed once a set is shown: not for the interest picker or the night lock */
+  /* the Quran, hadith and adhkar files (about 2 MB) are only needed once a set is shown: not for the interest picker or the night lock.
+     3.2: the content packages neither. With no interests nothing is suggested, so nothing is downloaded until a topic is chosen. */
   const needIsl = () => { need("quran"); need("hadith"); need("adhkar"); };
-  if (state.exRead) return readerView();
-  if (state.exShow){ if (String(state.exShow).startsWith("isl-")) needIsl(); const it = exGet(state.exShow);
+  if (state.exRead){ needContent(); return readerView(); }
+  if (state.exShow){ needContent(); if (String(state.exShow).startsWith("isl-")) needIsl(); const it = exGet(state.exShow);
     return `<button type="button" class="btn ghost" data-act="ex-unshow">${L("‹ رجوع", "‹ Back")}</button>` + (it ? exCard(it) : !contentUsable() && CONTENT.status !== "error" ? `<div class="empty">${L("بنحمّل…", "Loading…")}</div>` : `<div class="empty">${L("العنصر ده مش متاح. ممكن يكون اتشال أو لسه تحت المراجعة.", "This item isn't available. It may have been removed or still be under review.")}</div>`); }
-  const p = exPrefs(), first = !Array.isArray(p.interests);
+  const p = exPrefs(), first = !Array.isArray(p.interests), none = !first && !exInterests().length;
   if (exNightLocked()) return `<div class="ex-head"><h1>${L("استكشف", "Explore")}</h1></div><section class="card"><h2>${L("وقت النوم", "Bedtime")}</h2><p>${L("اخترت إن الاستكشاف يقفل من وقت النوم لحد الفجر.", "You chose to close Explore from bedtime until Fajr.")}</p><div class="row" style="gap:8px"><button class="btn" data-act="open-adhkar" data-n="أذكار النوم">${L("أذكار النوم", "Adhkar before sleep")}</button><button class="btn ghost" data-act="ex-unlock">${L("افتحه المرة دي", "Open it this time")}</button></div></section>`;
-  if (first || state.exPickOpen) return `<div class="ex-head"><h1>${L("استكشف", "Explore")}</h1></div>` + interestsPicker(first);
+  if (first || none || state.exPickOpen) return `<div class="ex-head"><h1>${L("استكشف", "Explore")}</h1></div>` + interestsPicker(first || none);
+  needContent();
   if (!["games", "saved"].includes(state.exTab || "for")) needIsl();
   const head = exHeader() + exLoadNote(), tab = state.exTab || "for";
   if (state.exQ) return head + exSearchResults();
@@ -458,11 +533,19 @@ function viewLearn(){
     ${review || (due.length ? `<section class="card learn-due"><h2>${L(`عندك ${due.length} للمراجعة النهارده`, `${due.length} to review today`)}</h2><p class="small muted" style="margin:0 0 8px">${L("أسئلة جاوبتها قبل كده، راجعة في وقتها عشان المعلومة تثبت.", "Questions you answered before, back at the right time so they stick.")}</p><button type="button" class="btn primary" data-act="ex-review">${L("ابدأ المراجعة", "Start the review")}</button></section>` : "")}
     ${going.length ? `<section class="ex-sec"><h2>${L("كمّل مسارك", "Continue your path")}</h2><div class="path-cards">${going.map(exPathCard).join("")}</div></section>` : ""}
     ${learnLevels(paths)}
-    <section class="ex-sec"><h2>${L("مسارات التعلّم", "Learning paths")}</h2>${contentUsable() ? `<div class="path-cards">${paths.filter(p => !going.includes(p)).map(exPathCard).join("") || `<div class="empty">${L("مفيش مسارات لسه.", "No paths yet.")}</div>`}</div>` : `<div class="empty">${CONTENT.status === "error" ? L("تعذّر تحميل المسارات. هتظهر لما النت يرجع.", "Couldn't load the paths. They appear when you're back online.") : L("بنحمّل المسارات…", "Loading paths…")}</div>`}</section>
+    ${contentUsable() ? learnPathSections(paths.filter(p => !going.includes(p))) : `<section class="ex-sec"><h2>${L("مسارات التعلّم", "Learning paths")}</h2><div class="empty">${CONTENT.status === "error" ? L("تعذّر تحميل المسارات. هتظهر لما النت يرجع.", "Couldn't load the paths. They appear when you're back online.") : L("بنحمّل المسارات…", "Loading paths…")}</div></section>`}
     <section class="ex-sec"><h2>${L("خمس دقايق؟", "Five minutes?")}</h2><div class="ex-cols">
       <button type="button" class="ex-col c-puz" data-act="ex-preset" data-only="" data-intent="challenge" data-time="5"><b>${L("اختبر نفسك", "Test yourself")}</b><span>${L("أسئلة سريعة من اهتماماتك", "Quick questions from your interests")}</span></button>
       ${hifz ? `<button type="button" class="ex-col c-quran" data-act="ex-hifz"><b>${L("راجع حفظك", "Revise your hifz")}</b><span>${L("كمّل الآية من السور اللي بتحفظها", "Complete ayahs from the surahs you memorize")}</span></button>` : `<button type="button" class="ex-col c-quran" data-act="ex-preset" data-only="islam" data-intent="challenge" data-time="5"><b>${L("أسئلة من القرآن", "Quran questions")}</b><span>${L("من أي سورة؟ كام آية؟ كمّل الآية", "Which surah? How many ayahs? Complete it")}</span></button>`}
       <a class="ex-col c-learn" href="#deen-courses"><b>${L("دوراتك", "Your courses")}</b><span>${active ? L(`${active} دورة شغّالة`, `${active} active`) : L("تابع دورة من برّه التطبيق", "Track a course from outside the app")}</span></a></div></section>`;
+}
+/* 3.2: suggested paths are those in the person's interests, roles first; every other path stays one tap away (explicit) */
+function learnPathSections(rest){
+  const ints = exProfile().interests, roles = typeof rolesRankCtx === "function" ? rolesRankCtx() : [];
+  const fit = p => roles.reduce((a, r) => a + (HayatiExplore.roleTagsOf({category: p.category, roleTags: p.roleTags}).tags.includes(r.tag) ? r.w : 0), 0);
+  const sug = rest.filter(p => ints.includes(p.category) && p.done < p.items.length).sort((a, b) => fit(b) - fit(a)), other = rest.filter(p => !sug.includes(p));
+  return `<section class="ex-sec"><h2>${L("مسارات مقترحة لك", "Paths for you")}</h2>${sug.length ? `<div class="path-cards">${sug.map(exPathCard).join("")}</div>` : `<div class="empty">${ints.length ? L("مفيش مسارات جديدة في اهتماماتك.", "No new paths in your interests.") : L("اختار اهتماماتك عشان نقترح مسارات.", "Pick your interests to get path suggestions.")}</div>`}</section>
+    ${other.length ? `<details class="ex-sec"><summary><b>${L(`كل المسارات (${toArDigits(other.length)})`, `All paths (${other.length})`)}</b></summary><div class="path-cards" style="margin-top:10px">${other.map(exPathCard).join("")}</div></details>` : ""}`;
 }
 /* hifz revision: "complete the ayah" from the surahs the person memorizes (quran.json text) */
 function hifzSet(){
@@ -510,7 +593,10 @@ function discoverCard(){
 }
 /* today's discoveries: its own card under Now, so the next action stays on the first screen. Compact previews: tap to open. */
 function picksCard(){
-  needFeatured(); const picks = todayDiscoveries(); if (!picks.length) return "";
+  needFeatured();
+  if (!exProfile().interests.length) return `<section class="card c12 picks" id="picks"><h2>${L("اكتشافات النهارده", "Today's discoveries")}</h2><p class="small muted" style="margin:0 0 8px">${L("بنقترح بس من المواضيع اللي إنت اخترتها. اختار اهتماماتك الأول.", "Suggestions come only from topics you chose. Pick your interests first.")}</p><a class="btn primary" href="#explore">${L("اختار اهتماماتك", "Pick your interests")}</a></section>`;
+  const picks = todayDiscoveries(); if (!picks.length && !todayPool().items.length) return ""; /* the index is still loading */
+  if (!picks.length) return `<section class="card c12 picks" id="picks"><h2>${L("اكتشافات النهارده", "Today's discoveries")}</h2><p class="small muted" style="margin:0 0 8px">${L("شفت كل الاكتشافات الجديدة في اهتماماتك اللي على الجهاز، ومش هنكرر عليك حاجة. هيظهر الجديد أول ما ينزل، أو ضيف موضوع تاني.", "You've seen every new discovery in your interests on this device, and nothing is repeated. New ones show up when they arrive, or add another topic.")}</p><a class="btn" href="#explore">${L("استكشف أو ضيف اهتمامات", "Explore or add interests")}</a></section>`;
   const tile = it => { const t = EX_TYPE[it.type] || ["", ""];
     return `<a class="dc-pick k-${esc(it.category)}" href="#item/${encodeURIComponent(it.id)}" data-seen="${esc(it.id)}"><span class="dc-pick-k"><span class="ex-cat k-${esc(it.category)}">${esc(exCatL(it.category))}</span> · ${L(t[0], t[1])} · ${exDur(it.estimatedDuration)}</span><b ${exDir(it)}>${esc(it.title)}</b>${it.summary ? `<span class="dc-pick-s" ${exDir(it)}>${esc(it.summary)}</span>` : ""}<span class="dc-pick-go">${["quiz", "truefalse", "code", "puzzle", "flashcard"].includes(it.type) ? L("جرّبه ›", "Try it ›") : L("اقرأه ›", "Read it ›")}</span></a>`; };
   return `<section class="card c12 picks" id="picks"><h2>${L("اكتشافات النهارده", "Today's discoveries")}</h2><div class="dc-picks">${picks.map(tile).join("")}</div></section>`;
@@ -518,11 +604,10 @@ function picksCard(){
 /* two picks for the day, the same all day: one to interact with, one to read. From the featured index only. */
 function todayDiscoveries(){
   const pool0 = todayPool(); if (!pool0.items.length) return [];
-  const ctx = Object.assign(exCtx({seed: +todayKey().replace(/-/g, ""), minutes: 5, intent: null, only: null, exclude: []}), {history: {}}), prof = exProfile();
+  const ctx = exCtx({seed: +todayKey().replace(/-/g, ""), minutes: 5, intent: null, only: null, role: null, exclude: []}), prof = exProfile();
   const pool = pool0.items.filter(it => exOk(it) && it.type !== "article");
-  const ranked = HayatiExplore.rank(pool, prof, ctx).map(x => x.it);
-  const a = ranked.find(it => ["quiz", "truefalse", "puzzle", "code"].includes(it.type)), b = ranked.find(it => ["fact", "flashcard"].includes(it.type) && (!a || it.category !== a.category));
-  return [a, b].filter(Boolean);
+  return exDaily("picks", pool, prof, ctx, ranked => { const a = ranked.find(it => ["quiz", "truefalse", "puzzle", "code"].includes(it.type)), b = ranked.find(it => ["fact", "flashcard"].includes(it.type) && (!a || it.category !== a.category) && (!a || !HayatiExplore.knowledgeOf(it).some(k => HayatiExplore.knowledgeOf(a).includes(k))));
+    return [a, b].filter(Boolean); });
 }
 
 
@@ -538,7 +623,7 @@ const vSpeaker = it => (it.video && it.video.speaker) || "";
 const vidSpeakerL = k => VID_SPEAKERS[k] ? L(VID_SPEAKERS[k][0], VID_SPEAKERS[k][1]) : "";
 const vidFilter = it => (!state.exVidTopic || vTopic(it) === state.exVidTopic) && (!state.exVidSpk || vSpeaker(it) === state.exVidSpk);
 /* approved clips exist? Today asks without loading the library: the featured index carries the count */
-const hasVideos = () => (contentUsable() ? CONTENT.items.some(it => it.type === "video" && exOk(it)) : (FEATURED.videos || 0) > 0) || ownVideoItems().some(it => exOk(it));
+const hasVideos = () => exProfile().interests.includes("video") && ((contentUsable() ? CONTENT.items.some(it => it.type === "video" && exOk(it)) : (FEATURED.videos || 0) > 0) || ownVideoItems().some(it => exOk(it)));
 const vTopic = it => (it.video && it.video.topic) || it.topic || "";
 const vidTopicL = t => VID_TOPICS[t] ? L(VID_TOPICS[t][0], VID_TOPICS[t][1]) : t;
 /* keep rank order, but never two clips from the same channel in a row when another channel is still waiting */
@@ -548,8 +633,9 @@ function vidDiverse(list){
   return out;
 }
 function watchIds(){
-  const vids = exAll().filter(it => it.type === "video" && vidFilter(it));
-  const ctx = Object.assign(exCtx({seed: +todayKey().replace(/-/g, ""), minutes: 0, intent: "watch", only: null, exclude: []}), {history: state.library || {}});
+  const vids = exVideoPool(state.exVidWatched).filter(vidFilter);
+  if (state.exVidWatched) return vids.map(x => x.id);
+  const ctx = exCtx({seed: +todayKey().replace(/-/g, ""), minutes: 0, intent: "watch", only: null, role: null, exclude: [], mode: "browse", online: true});
   return vidDiverse(HayatiExplore.rank(vids, exProfile(), ctx).map(x => x.it)).map(x => x.id);
 }
 function watchSrc(v){ return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(v)}?autoplay=1&rel=0&playsinline=1&modestbranding=1&enablejsapi=1${state.watchCC ? "&cc_load_policy=1&cc_lang_pref=ar" : ""}`; }
@@ -557,7 +643,7 @@ function viewWatch(){
   if (!state.watch) state.watch = {ids: watchIds(), i: 0};
   const list = state.watch.ids.map(id => exGet(id)).filter(it => it && it.type === "video");
   const top = `<div class="watch-top"><a class="btn ghost" href="#explore">${L("‹ رجوع", "‹ Back")}</a>`;
-  if (!list.length) return top + `</div><div class="empty">${contentUsable() || CONTENT.status === "error" ? L("مفيش مقاطع دلوقتي.", "No clips right now.") : L("بنحمّل…", "Loading…")}</div>`;
+  if (!list.length) return top + `</div><div class="empty">${!exProfile().interests.includes("video") ? L("المقاطع مش من اهتماماتك، فمش بنقترح منها.", "Clips aren't among your interests, so none are suggested.") + `<div class="row" style="justify-content:center;margin-top:10px"><button type="button" class="btn primary" data-act="ex-add-interest" data-c="video">${L("ضيف المقاطع لاهتماماتك", "Add clips to your interests")}</button></div>` : contentUsable() || CONTENT.status === "error" ? L("مفيش مقاطع جديدة عليك دلوقتي. اللي اتفرجت عليه في تبويب الفيديوهات تحت «اتفرجت عليها».", "No clips new to you right now. The ones you watched are in the Videos tab under “Watched”.") : L("بنحمّل…", "Loading…")}</div>`;
   const i = clamp(state.watch.i || 0, 0, list.length - 1), it = list[i], v = it.video.youtube, play = state.watchPlay === it.id, lib = libOf(it.id) || {}, id = esc(it.id);
   const stage = !navigator.onLine ? `<div class="watch-off">${L("المقاطع محتاجة نت. ارجع لها لما النت يرجع.", "Clips need internet. Come back when you're online.")}</div>`
     : play ? `<iframe id="watch-frame" src="${watchSrc(v)}" title="${esc(it.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`
@@ -613,6 +699,10 @@ Object.assign(ACT, {
     exNewSet(); if (state.view !== "explore") location.hash = "#explore"; else { render(); window.scrollTo(0, 0); } },
   "ex-next": () => { exNewSet(); render(); const s = document.querySelector(".ex-set"); if (s) s.scrollIntoView({block: "start"}); },
   "ex-reset-session": () => { state.exSession = null; exNewSet(); render(); },
+  "ex-clear-filters": () => { state.exOnly = null; state.exRole = null; exNewSet(); render(); },
+  "ex-role": el => { state.exRole = el.dataset.id || null; state.exQ = ""; exNewSet(); render(); },
+  "ex-add-interest": el => { const c = el.dataset.c, cur = exInterests() || []; if (!EX_CATS.some(x => x[0] === c)) return; saveExPrefs({interests: cur.includes(c) ? cur : cur.concat([c]), hidden: (exPrefs().hidden || []).filter(x => x !== c)}); state.watch = null; exNewSet(); toast(L(`«${exCatL(c)}» اتضافت لاهتماماتك.`, `“${exCatL(c)}” added to your interests.`)); render(); },
+  "ex-vid-watched": () => { state.exVidWatched = !state.exVidWatched; state.exVidN = EX_PAGE; state.watch = null; render(); },
   "ex-open": el => { const id = el.dataset.id, it = exFind(id); state.exOpen = state.exOpen || new Set(); state.exOpen.add(id); if (it && it.type === "ayah") need("tafsir"); if (it) libTouch(id, it.type === "flashcard" ? "started" : "opened"); render(); },
   "ex-hint": el => { state.exHint = state.exHint || new Set(); state.exHint.add(el.dataset.id); libTouch(el.dataset.id, "started"); render(); },
   "ex-reveal": el => { const id = el.dataset.id; state.exOpen = state.exOpen || new Set(); state.exOpen.add(id); libTouch(id, "done"); render(); },
@@ -627,9 +717,11 @@ Object.assign(ACT, {
     toast(k === "more" ? L("تمام، هنجيبلك حاجات زي دي أكتر.", "Got it: more like this.") : k === "less" ? L("تمام، هتشوف من النوع ده أقل.", "Got it: less like this.") : k === "no" ? L("مش هيظهر تاني.", "It won't show again.") : L(`«${exCatL(it.category)}» اتخبّى. ترجّعه من اهتماماتك.`, `“${exCatL(it.category)}” is hidden. Bring it back in your interests.`));
     if (k === "no" || k === "hide"){ const keep = id => k === "no" ? id !== it.id : (exGet(id) || {}).category !== it.category; if (state.exSet) state.exSet.ids = state.exSet.ids.filter(keep); if (state.watch && k === "no"){ state.watch.ids = state.watch.ids.filter(keep); state.watchPlay = null; } } render(); },
   "ex-interests": () => { state.exPickOpen = true; state.exPick = null; render(); window.scrollTo(0, 0); },
-  "ex-pick": el => { const c = el.dataset.c, cur = state.exPick || (Array.isArray(exPrefs().interests) ? exPrefs().interests.slice() : EX_DEFAULT.slice()); state.exPick = cur.includes(c) ? cur.filter(x => x !== c) : cur.concat([c]); render(); },
-  "ex-pick-save": () => { const cur = state.exPick || (Array.isArray(exPrefs().interests) ? exPrefs().interests : EX_DEFAULT); const ints = cur.length ? cur : EX_DEFAULT;
-    saveExPrefs({interests: ints, hidden: (exPrefs().hidden || []).filter(c => !ints.includes(c))}); state.exPick = null; state.exPickOpen = false; state.exOnly = null; exNewSet(); render(); },
+  "ex-pick": el => { const c = el.dataset.c, cur = state.exPick || (exInterests() || EX_DEFAULT).slice(); state.exPick = cur.includes(c) ? cur.filter(x => x !== c) : cur.concat([c]); render(); },
+  /* takes effect at once everywhere: the set, the viewer's list, Today's pins (re-checked) and Now. Saving none is allowed:
+     then nothing is suggested and the screens ask for interests. */
+  "ex-pick-save": () => { const ints = (state.exPick || exInterests() || EX_DEFAULT).filter(c => EX_CATS.some(x => x[0] === c));
+    saveExPrefs({interests: ints, hidden: (exPrefs().hidden || []).filter(c => !ints.includes(c))}); state.exPick = null; state.exPickOpen = false; state.exOnly = null; state.watch = null; exNewSet(); render(); },
   "ex-pick-close": () => { state.exPick = null; state.exPickOpen = false; render(); },
   "ex-read": el => { state.exRead = el.dataset.id; readMax = 0; libTouch(el.dataset.id, "opened"); if (!["explore", "learn", "library"].includes(state.view)) location.hash = "#explore"; else render(); window.scrollTo(0, 0); },
   "ex-close": () => { closeReader(); render(); },

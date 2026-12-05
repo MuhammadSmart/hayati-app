@@ -1,7 +1,7 @@
 "use strict";
 /* the same file runs as the Claude page and as the offline app (the app sets window.HAYATI_APP first) */
 const APP_MODE = !!window.HAYATI_APP;
-const APP_VERSION = "2026-12-05.8";
+const APP_VERSION = "2026-12-05.9";
 window.__HAYATI_BUILD__ = APP_VERSION;
 try { sessionStorage.removeItem("hayati-recover"); } catch(e){}
 /* ---------- language: Arabic (right-to-left) or English; remembered on this device and in your saved settings ---------- */
@@ -10,7 +10,7 @@ try { const l = localStorage.getItem("hayati-lang"); if (l === "en" || l === "ar
 const L = (ar, en) => LANG === "en" ? en : ar;
 const loc = () => LANG === "en" ? "en-GB" : "ar-EG-u-nu-latn";
 /* two groups on wide screens: daily life, then discovery (a separator and a group label in the sidebar) */
-const NAV = [["today","اليوم","Today"],["prayers","الدين","Deen"],["quran","القرآن","Quran"],["gym","الجيم","Gym"],["work","الشغل","Work"],["people","الناس","People"],["money","الفلوس","Money"],["reflect","المراجعة","Reflect"]];
+const NAV = [["today","اليوم","Today"],["roles","أدواري","My roles"],["prayers","الدين","Deen"],["quran","القرآن","Quran"],["gym","الجيم","Gym"],["work","الشغل","Work"],["people","الناس","People"],["money","الفلوس","Money"],["reflect","المراجعة","Reflect"]];
 const NAV_DISCOVER = [["explore","استكشف","Explore"],["learn","تعلّم","Learn"],["library","مكتبتي","Library"],["pause","وقفة","Pause"]];
 function applyLang(){
   const r = document.documentElement; r.lang = LANG; r.dir = LANG === "ar" ? "rtl" : "ltr";
@@ -162,13 +162,14 @@ const pct = (a,b) => b ? Math.round(a/b*100) : 0;
 const nf = v => (Math.round(v*100)/100).toLocaleString("en-US",{maximumFractionDigits:2});
 
 /* ---------- state + storage ---------- */
-const state = {days:{}, tasks:{}, wins:{}, goals:{}, money:{}, reviews:{}, courses:{}, contacts:{}, events:{}, debts:{}, ygoals:{}, library:{}, games:{}, settings:{}, goalYear:null, mode:"loading", reviewWeek:null,
+const state = {days:{}, tasks:{}, wins:{}, goals:{}, money:{}, reviews:{}, courses:{}, contacts:{}, events:{}, debts:{}, ygoals:{}, library:{}, games:{}, roles:{}, settings:{}, goalYear:null, mode:"loading", reviewWeek:null,
   view:"today", day:todayKey(), openPrayer:null, openSurah:null, hifzFilter:"all", hifzSearch:"",
   progEx:null, armed:null, stale:false, moneyMonth:todayKey().slice(0,7), txType:"exp", budgetsOpen:false, adhOpen:false, sunOpen:false, fastOpen:false, albumMonth:null,
   juzDl:null, allDl:null, importData:null, mushafPage:null, mushafMode:(()=>{ try { return localStorage.getItem("hayati-mmode") === "text" ? "text" : "page"; } catch(e){ return "page"; } })(), selAya:null, hitAya:null, qSearch:"", qSearchRes:null, duaCat:null, duaCatName:null, duaSearch:""};
 /* library (Hayati 3.0): saved, read and answered content. games (3.1): saved game progress and results.
-   Both additive: older data and backups simply have none, so no schema bump is needed. */
-const COLS = ["days","tasks","wins","goals","money","reviews","courses","contacts","events","debts","ygoals","library","games"];
+   roles (3.2): life roles with vision, links to existing goals, commitments, tasks and courses, and reflections.
+   All additive: older data and backups simply have none, so no schema bump is needed. */
+const COLS = ["days","tasks","wins","goals","money","reviews","courses","contacts","events","debts","ygoals","library","games","roles"];
 const LS_KEY = "hayati-v1";
 let db = null, downloads = null;
 const pending = new Map();
@@ -178,7 +179,7 @@ function S(){ return Object.assign({}, DEFAULTS, state.settings, {hifz:Object.as
 function applyLocal(path, data){
   const [col,id] = path.split("/");
   if (col === "life") state.settings = data || {};
-  else { if (data) state[col][id] = data; else delete state[col][id]; }
+  else { if (data) state[col][id] = data; else delete state[col][id]; if (col === "library") state.libVer = (state.libVer || 0) + 1; }
 }
 function put(path, data){
   pending.set(path, data);
@@ -409,6 +410,8 @@ const quranOf = k => Object.assign({read:0,rev:0,newA:0}, (state.days[k]||{}).qu
 const tasksArr = () => Object.entries(state.tasks).map(([id,t])=>Object.assign({id},t));
 const winsArr = () => Object.entries(state.wins).map(([id,t])=>Object.assign({id},t));
 const goalsArr = () => Object.entries(state.goals).map(([id,t])=>Object.assign({id},t));
+/* recurring commitments of non-family roles (3.2) use circle "self": they belong to the Roles page, not to "Family and friends" */
+const peopleGoalsArr = () => goalsArr().filter(g => g.circle !== "self");
 const juzOf = page => { let j = 1; for (let i=0;i<30;i++) if (JUZ_START[i] <= page) j = i+1; return j; };
 const hifzTotal = h => Object.entries(h).reduce((a,[n,v])=>a+clamp(v,0,AYAHS[n-1]||0),0);
 const e1rm = (kg,reps) => kg*(1+reps/30);
@@ -432,7 +435,7 @@ function dayScore(k){
   const qu = Math.round(Math.min(q.read/goal,1)*15) + ((q.rev>0||q.newA>0||d.hifzRev)?5:0);
   const gy = (d.workout && (d.workout.ex||[]).length) || d.rest ? 15 : 0;
   const wk = d.off || tasksArr().some(t=>t.doneAt===k) || winsArr().some(w=>w.date===k) ? 10 : 0;
-  const fa = goalsArr().some(g=>(g.checkins||[]).includes(k)) ? 5 : 0;
+  const fa = peopleGoalsArr().some(g=>(g.checkins||[]).includes(k)) ? 5 : 0;
   return {total:pr+qu+gy+wk+fa, pr, qu, gy, wk, fa};
 }
 /* how many things were recorded that day (a tally, not a grade; a missing record is never a failure) */
@@ -442,7 +445,7 @@ function recordedCount(k){
   if (quranOf(k).read > 0) n++;
   if ((d.workout && (d.workout.ex||[]).length) || d.rest) n++;
   if (d.off || tasksArr().some(t=>t.doneAt===k) || winsArr().some(w=>w.date===k)) n++;
-  if (goalsArr().some(g=>(g.checkins||[]).includes(k))) n++;
+  if (peopleGoalsArr().some(g=>(g.checkins||[]).includes(k))) n++;
   return n;
 }
 function allFive(k){ const p = (state.days[k]||{}).prayers||{}; return PRAYERS.every(x=>p[x.k] && p[x.k]!=="missed"); }
@@ -535,7 +538,7 @@ function planAdherence(k, now = new Date()){
   // optional areas appear only when the user recorded something or marked the day: never as a failure
   const gy = area("gym","الجيم","Gym"); if (d.rest){ gy.total = 1; gy.na = 1; } else if (d.workout && (d.workout.ex||[]).length){ gy.total = 1; gy.done = 1; }
   const wk = area("work","الشغل","Work"); if (d.off){ wk.total = 1; wk.na = 1; } else if (tasksArr().some(x => x.doneAt === k) || winsArr().some(w => w.date === k)){ wk.total = 1; wk.done = 1; }
-  const fa = area("people","الأهل والأصدقاء","Family and friends"); if (goalsArr().some(g => (g.checkins||[]).includes(k))){ fa.total = 1; fa.done = 1; }
+  const fa = area("people","الأهل والأصدقاء","Family and friends"); if (peopleGoalsArr().some(g => (g.checkins||[]).includes(k))){ fa.total = 1; fa.done = 1; }
   for (const r of [gy, wk, fa]) if (r.total) rows.push(r);
   return {rows, day:k};
 }
@@ -825,22 +828,39 @@ word: [
 ]
 };
 const dailyIdx = n => { const k = todayKey().split("-").map(Number), d = Date.UTC(k[0], k[1]-1, k[2]), y0 = Date.UTC(k[0], 0, 0); return Math.floor((d - y0) / 864e5) % n; };
-const dailySections = () => [["info",L("معلومة اليوم","Fact of the day")],["qa",L("سؤال اليوم","Question of the day")],["story",L("قصة اليوم","Story of the day")],["word",L("كلمة إنجليزية","English word")]];
+/* 3.2: each section belongs to an interest (strict filter), and every built-in item is shown once. The day's item stays
+   all day; when a section has shown everything the card says so instead of starting over, and only the person can replay it.
+   settings.dailySeen = {section: [indexes]}, settings.dailyPick = {d: day, section: index}. */
+const DAILY_TOPIC = {info:"general", qa:"general", story:"islam", word:"language"};
+const dailySections = () => { const i = typeof exInterests === "function" ? exInterests() || [] : null;
+  return [["info",L("معلومة اليوم","Fact of the day")],["qa",L("سؤال اليوم","Question of the day")],["story",L("قصة اليوم","Story of the day")],["word",L("كلمة إنجليزية","English word")]].filter(([k]) => !i || i.includes(DAILY_TOPIC[k])); };
+function dailyPick(sec, n){
+  const s = S(), day = todayKey(), pk = s.dailyPick && s.dailyPick.d === day ? s.dailyPick : {d: day};
+  if (Number.isInteger(pk[sec]) && pk[sec] >= 0 && pk[sec] < n) return pk[sec];
+  const seen = new Set(((s.dailySeen || {})[sec] || []).filter(Number.isInteger)), start = dailyIdx(n);
+  for (let k = 0; k < n; k++){ const i = (start + k) % n; if (seen.has(i)) continue;
+    const ds = Object.assign({}, s.dailySeen || {}); ds[sec] = [...seen, i];
+    setTimeout(() => saveSettings({dailyPick: Object.assign({}, pk, {[sec]: i}), dailySeen: ds}), 0); return i; }
+  return -1;
+}
 function dailyCard(){
-  const sec = state.dailySec || "info", d = DAILY[sec], i = dailyIdx(d.length), it = d[i];
-  const seg = `<div class="seg" style="flex-wrap:wrap">${dailySections().map(([k,n]) => `<button data-act="daily-sec" data-v="${k}" aria-pressed="${sec===k}">${n}</button>`).join("")}</div>`;
+  const secs = dailySections();
+  if (!secs.length) return `<section class="card c12"><h2>${L("ركن اليوم","Daily corner")}</h2><p class="small muted" style="margin:0 0 8px">${L("ركن اليوم من «معلومات عامة» و«الإسلام» و«لغات». مفيش منهم في اهتماماتك.","The daily corner comes from General knowledge, Islam and Languages. None of them is in your interests.")}</p><a class="btn sm" href="#explore">${L("اختار اهتماماتك","Pick your interests")}</a></section>`;
+  const sec = secs.some(x => x[0] === state.dailySec) ? state.dailySec : secs[0][0], d = DAILY[sec], i = dailyPick(sec, d.length), it = d[i];
+  const seg = `<div class="seg" style="flex-wrap:wrap">${secs.map(([k,n]) => `<button data-act="daily-sec" data-v="${k}" aria-pressed="${sec===k}">${n}</button>`).join("")}</div>`;
+  if (i < 0) return `<section class="card c12"><h2>${L("ركن اليوم","Daily corner")}</h2><div style="margin-bottom:10px">${seg}</div><p style="margin:0 0 8px">${L(`شفت كل الـ${toArDigits(d.length)} في القسم ده، ومش هنكررها عليك لوحدنا. فيه جديد في «استكشف».`, `You've seen all ${d.length} in this section, and they won't repeat by themselves. There's more in Explore.`)}</p><div class="row" style="gap:8px"><a class="btn sm" href="#explore">${L("استكشف","Explore")}</a><button class="btn sm ghost" data-act="daily-replay" data-v="${sec}">${L("اعرضها من الأول","Start again")}</button></div></section>`;
   let body = "";
   if (sec === "info") body = `<p style="font-size:17px;line-height:1.7;margin:0">${esc(L(it[0], it[1]))}</p><div class="small muted" style="margin-top:8px">${L("المصدر: ","Source: ")}${esc(it[2])}</div>`;
   else if (sec === "qa") body = `<p style="font-size:17px;line-height:1.7;margin:0 0 10px"><b>${esc(L(it[0], it[1]))}</b></p>${state.dailyShow === i ? `<div class="chip good" style="font-size:16px">${esc(L(it[2], it[3]))}</div><div class="small muted" style="margin-top:8px">${L("المصدر: ","Source: ")}${esc(it[4])}</div>` : `<button class="btn sm primary" data-act="daily-show" data-i="${i}">${L("أظهر الإجابة","Show the answer")}</button>`}`;
   else if (sec === "story") body = `<h3 style="margin:0 0 6px">${esc(L(it[0], it[1]))}</h3><p style="font-size:16px;line-height:1.8;margin:0">${esc(L(it[2], it[3]))}</p><div class="small muted" style="margin-top:8px">${L("المصدر: ","Source: ")}${esc(it[4])}</div>`;
   else body = `<div class="row" style="gap:10px"><span style="font-size:26px;font-weight:700" dir="ltr">${esc(it[0])}</span><span class="chip">${esc(it[1])}</span>${"speechSynthesis" in window ? `<button class="btn sm ghost" data-act="daily-say" data-w="${esc(it[0])}" aria-label="${L("نطق الكلمة","Pronounce")}">🔊</button>` : ""}</div>
     <p style="margin:8px 0 0;font-size:16px" dir="ltr">${esc(it[2])}</p><p style="margin:4px 0 0;font-size:16px">${esc(it[3])}</p><p class="muted" style="margin:6px 0 0" dir="ltr">“${esc(it[4])}”</p>`;
-  return `<section class="card c12"><h2>${L("ركن اليوم","Daily corner")} <span class="right muted small">${L("يتغير كل يوم","changes daily")}</span></h2><div style="margin-bottom:10px">${seg}</div>${body}</section>`;
+  return `<section class="card c12"><h2>${L("ركن اليوم","Daily corner")} <span class="right muted small">${L("جديد كل يوم، من غير تكرار","new each day, never repeated")}</span></h2><div style="margin-bottom:10px">${seg}</div>${body}</section>`;
 }
 
 const cadLabel = g => ({daily:L("كل يوم","Every day"), weekly:L("هذا الأسبوع","This week"), monthly:L("هذا الشهر","This month"), once:L("مرة واحدة","One time")}[g.cadence]||"");
 function peopleCard(){
-  const gs = goalsArr().sort((a,b)=>goalDoneNow(a)-goalDoneNow(b));
+  const gs = peopleGoalsArr().sort((a,b)=>goalDoneNow(a)-goalDoneNow(b));
   const rows = gs.slice(0,5).map(g=>{ const done = goalDoneNow(g);
     return `<div class="item ${done?"done":""}"><button class="check ${done?"on":""}" data-act="goal-check" data-id="${g.id}" aria-label="${L("تم","Done")}: ${esc(g.title)}"></button>
       <div class="t">${esc(g.title)} <span class="chip ${g.circle==="family"?"gold":"accent"}">${g.circle==="family"?L("العيلة","Family"):L("الأصدقاء","Friends")}</span></div><span class="small muted">${cadLabel(g)}</span></div>`; }).join("");
@@ -1237,7 +1257,7 @@ function weekSummary(ws){
   let workouts = 0; for (const k of keys){ if (((state.days[k]||{}).workout?.ex||[]).length) workouts++; }
   const tasks = tasksArr().filter(x=>x.doneAt && x.doneAt>=ws && x.doneAt<=we).length, wins = winsArr().filter(w=>w.date>=ws && w.date<=we);
   let spent = 0, earned = 0; for (const m of new Set([monthKey(ws), monthKey(we)])) for (const x of monthTx(m)) if (x.date>=ws && x.date<=we){ if (x.t==="inc") earned += x.amt; else spent += x.amt; }
-  const people = goalsArr().reduce((a,g)=>a+(g.checkins||[]).filter(c=>c>=ws && c<=we).length,0);
+  const people = peopleGoalsArr().reduce((a,g)=>a+(g.checkins||[]).filter(c=>c>=ws && c<=we).length,0);
   const lessons = coursesArr().reduce((a,c)=>a+(c.log||[]).filter(d=>d>=ws && d<=we).length,0);
   return {lessons, n:keys.length, logged, good, five, raw, witr, fasts, read, newA, rev, workouts, tasks, wins, spent, earned, people,
     mood: moodN ? moodS/moodN : null, energy: enN ? enS/enN : null, best};
@@ -1972,6 +1992,26 @@ function goalsSection(){
 }
 
 /* ---------- render ---------- */
-const VIEWS = {today:()=>viewToday(), prayers:viewPrayers, quran:viewQuran, gym:viewGym, work:viewWork, people:viewPeople, money:viewMoney, reflect:viewReflect, mushaf:viewMushaf, adhkar:viewAdhkar, "deen-courses":()=>viewCourses("deen"), "work-courses":()=>viewCourses("work"), pause:()=>viewPause(), feed:()=>viewFeed(), quick:()=>viewQuick(), album:viewAlbum};
+/* 3.2: scripts that most screens don't need load on demand, after boot, instead of with the shell scripts, so they add
+   nothing to startup. They stay in the shell cache (sw.js CRITICAL), so they work offline. needScript returns true once the
+   script is there (or failed to load), false while it is loading; render() runs again when it arrives.
+   - js/roles.js: only when a role is stored or #roles is opened. With roles stored, render() waits for it, so Explore, Today
+     and Now rank with the roles from the first screen. A first visit or a profile without roles never downloads it.
+   - js/widgets.js (3.1 explainers): only when an interactive item is drawn; until then the card shows its title and summary. */
+const LAZY = {}; /* src -> 1 loading, 2 failed */
+function needScript(src, ready){
+  if (ready() || LAZY[src] === 2) return true;
+  if (!LAZY[src]){ LAZY[src] = 1; const s = document.createElement("script"); s.src = src;
+    s.onload = () => render(); s.onerror = () => { LAZY[src] = 2; s.remove(); render(); }; document.head.appendChild(s);
+    /* a request that hangs never keeps the screen waiting: draw without it after 8 s (it still applies if it arrives later) */
+    setTimeout(() => { if (LAZY[src] === 1 && !ready()){ LAZY[src] = 2; render(); } }, 8000); }
+  return false;
+}
+const hasRoles = () => isObj(state.roles) && Object.values(state.roles).some(isObj);
+const needRoles = () => needScript("js/roles.js", () => typeof viewRoles === "function");
+const needWidgets = () => needScript("js/widgets.js", () => typeof widgetCard === "function");
+/* stored roles: start the download now, in parallel with the shell scripts (preload only; it runs from needRoles, after them) */
+try { const t = localStorage.getItem(LS_KEY); if (t && t.includes('"roles":{"')){ const l = document.createElement("link"); l.rel = "preload"; l.as = "script"; l.href = "js/roles.js"; document.head.appendChild(l); } } catch(e){}
+const VIEWS = {roles:()=>`<div class="daybar"><div><h1>${L("أدواري","My roles")}</h1></div></div><section class="card"><p style="margin:0 0 10px">${L("صفحة الأدوار ما اتحمّلتش. بياناتك محفوظة زي ما هي.","The roles page didn't load. Your data is safe.")}</p><button type="button" class="btn" data-act="roles-retry">${L("جرّب تاني","Try again")}</button></section>`, today:()=>viewToday(), prayers:viewPrayers, quran:viewQuran, gym:viewGym, work:viewWork, people:viewPeople, money:viewMoney, reflect:viewReflect, mushaf:viewMushaf, adhkar:viewAdhkar, "deen-courses":()=>viewCourses("deen"), "work-courses":()=>viewCourses("work"), pause:()=>viewPause(), feed:()=>viewFeed(), quick:()=>viewQuick(), album:viewAlbum};
 const PARENT = {pause:"pause", feed:"explore", watch:"explore", games:"explore", quick:"today", mushaf:"quran", adhkar:"prayers", "deen-courses":"prayers", "work-courses":"work", album:"today"};
 let renderQueued = false;

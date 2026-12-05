@@ -1,6 +1,6 @@
 {
   "id": "logic",
-  "version": "2026-12-05.1",
+  "version": "2026-12-05.2",
   "schemaVersion": 2,
   "title": {
     "ar": "ألغاز ومنطق",
@@ -102,7 +102,11 @@
         "answer": "21",
         "explain": "كل عدد هو مجموع العددين اللذين قبله: 1+1=2، 1+2=3، 2+3=5، 3+5=8، 5+8=13، ثم 8+13=21. تُعرف هذه المتتالية بمتتالية فيبوناتشي."
       },
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "distinctFrom": [
+        "logic-seq-double-plus-two",
+        "logic-seq-growing-gaps"
+      ]
     },
     {
       "id": "logic-seq-double-plus-two",
@@ -134,7 +138,10 @@
         "answer": "62",
         "explain": "كل عدد يساوي ضعف العدد الذي قبله زائد 2: 2×2+2=6، 6×2+2=14، 14×2+2=30، 30×2+2=62. ويمكن ملاحظة القاعدة من الفروق أيضًا: 4، 8، 16، ثم 32، فهي تتضاعف كل مرة."
       },
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "distinctFrom": [
+        "logic-seq-growing-gaps"
+      ]
     },
     {
       "id": "logic-seq-growing-gaps",

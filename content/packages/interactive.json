@@ -1,6 +1,6 @@
 {
   "id": "interactive",
-  "version": "2026-12-05.1",
+  "version": "2026-12-05.2",
   "schemaVersion": 2,
   "title": {
     "ar": "شروحات تفاعلية",
@@ -133,7 +133,11 @@
           }
         ]
       },
-      "verificationNote": "Code compiled with gcc -std=c17 -Wall -Wextra -Werror and run; every step checked against traced output; sort counts checked against a reference implementation (tests/e2e/widgets.js)."
+      "verificationNote": "Code compiled with gcc -std=c17 -Wall -Wextra -Werror and run; every step checked against traced output; sort counts checked against a reference implementation (tests/e2e/widgets.js).",
+      "knowledge": [
+        "c-ptr-address",
+        "c-ptr-deref"
+      ]
     },
     {
       "id": "prog-wg-ptr-to-ptr",
@@ -365,7 +369,11 @@
           }
         ]
       },
-      "verificationNote": "Code compiled with gcc -std=c17 -Wall -Wextra -Werror and run; every step checked against traced output; sort counts checked against a reference implementation (tests/e2e/widgets.js)."
+      "verificationNote": "Code compiled with gcc -std=c17 -Wall -Wextra -Werror and run; every step checked against traced output; sort counts checked against a reference implementation (tests/e2e/widgets.js).",
+      "knowledge": [
+        "c-ptr-to-ptr",
+        "c-ptr-deref"
+      ]
     },
     {
       "id": "prog-wg-ptr-swap",
@@ -870,7 +878,10 @@
           }
         ]
       },
-      "verificationNote": "Code compiled with gcc -std=c17 -Wall -Wextra -Werror and run; every step checked against traced output; sort counts checked against a reference implementation (tests/e2e/widgets.js)."
+      "verificationNote": "Code compiled with gcc -std=c17 -Wall -Wextra -Werror and run; every step checked against traced output; sort counts checked against a reference implementation (tests/e2e/widgets.js).",
+      "knowledge": [
+        "c-ptr-arith"
+      ]
     },
     {
       "id": "prog-wg-stack-factorial",
@@ -1614,7 +1625,10 @@
           }
         ]
       },
-      "verificationNote": "Code compiled with gcc -std=c17 -Wall -Wextra -Werror and run; every step checked against traced output; sort counts checked against a reference implementation (tests/e2e/widgets.js)."
+      "verificationNote": "Code compiled with gcc -std=c17 -Wall -Wextra -Werror and run; every step checked against traced output; sort counts checked against a reference implementation (tests/e2e/widgets.js).",
+      "distinctFrom": [
+        "prog-algo-recursion-digits"
+      ]
     },
     {
       "id": "prog-wg-sort-bubble-insertion",
@@ -1654,7 +1668,10 @@
         ],
         "algo": "bubble"
       },
-      "verificationNote": "Code compiled with gcc -std=c17 -Wall -Wextra -Werror and run; every step checked against traced output; sort counts checked against a reference implementation (tests/e2e/widgets.js)."
+      "verificationNote": "Code compiled with gcc -std=c17 -Wall -Wextra -Werror and run; every step checked against traced output; sort counts checked against a reference implementation (tests/e2e/widgets.js).",
+      "distinctFrom": [
+        "prog-wg-sort-nearly-sorted"
+      ]
     },
     {
       "id": "prog-wg-sort-nearly-sorted",
@@ -1695,7 +1712,10 @@
         ],
         "algo": "insertion"
       },
-      "verificationNote": "Code compiled with gcc -std=c17 -Wall -Wextra -Werror and run; every step checked against traced output; sort counts checked against a reference implementation (tests/e2e/widgets.js)."
+      "verificationNote": "Code compiled with gcc -std=c17 -Wall -Wextra -Werror and run; every step checked against traced output; sort counts checked against a reference implementation (tests/e2e/widgets.js).",
+      "distinctFrom": [
+        "prog-algo-sort-idea"
+      ]
     },
     {
       "id": "tech-wg-binary-byte",
@@ -1729,7 +1749,12 @@
         "kind": "binary",
         "bits": 45
       },
-      "verificationNote": "Code compiled with gcc -std=c17 -Wall -Wextra -Werror and run; every step checked against traced output; sort counts checked against a reference implementation (tests/e2e/widgets.js)."
+      "verificationNote": "Code compiled with gcc -std=c17 -Wall -Wextra -Werror and run; every step checked against traced output; sort counts checked against a reference implementation (tests/e2e/widgets.js).",
+      "knowledge": [
+        "tech-bit-weights",
+        "tech-hex-nibbles",
+        "tech-twos-complement-read"
+      ]
     },
     {
       "id": "prog-wg-twos-complement",
@@ -1767,7 +1792,12 @@
           "en": "Start from −5: press \"Flip all bits\", then \"+1\". Also try `01111111` and then \"+1\"."
         }
       },
-      "verificationNote": "Code compiled with gcc -std=c17 -Wall -Wextra -Werror and run; every step checked against traced output; sort counts checked against a reference implementation (tests/e2e/widgets.js)."
+      "verificationNote": "Code compiled with gcc -std=c17 -Wall -Wextra -Werror and run; every step checked against traced output; sort counts checked against a reference implementation (tests/e2e/widgets.js).",
+      "knowledge": [
+        "tech-twos-complement-read",
+        "tech-twos-complement-negate",
+        "tech-int8-overflow"
+      ]
     }
   ]
 }
