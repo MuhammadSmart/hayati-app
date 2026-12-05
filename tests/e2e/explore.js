@@ -53,7 +53,7 @@ const ROOT = path.resolve(__dirname, '../..');
 
   await test('first visit asks for interests (not everything on), then shows a finite set with a stopping point', async () => {
     const p = await mk({ route: 'explore' }); ok(await p.locator('#ex-interests').isVisible(), 'interest picker first');
-    const on = await p.locator('#ex-interests [aria-pressed=true]').count(); ok(on > 0 && on < 14, 'some, not all, preselected: ' + on);
+    const on = await p.locator('#ex-interests [aria-pressed=true]').count(); ok(on < 14, 'not everything preselected (the picker starts empty since 3.1): ' + on);
     await p.click('[data-act=ex-pick][data-c=programming]'); await p.click('[data-act=ex-pick-save]'); await p.waitForTimeout(800);
     eq(await p.evaluate(() => state.settings.explore.interests.includes('programming')), true);
     const ids1 = await p.evaluate(() => state.exSet.ids), tot = await p.evaluate(ids => ids.reduce((t, id) => t + exGet(id).estimatedDuration, 0), ids1);
