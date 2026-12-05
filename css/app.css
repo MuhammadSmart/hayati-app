@@ -62,7 +62,7 @@ main{padding-block:20px 40px}
 .card h2 .right{margin-inline-start:auto;font-weight:500;font-size:13px}
 .card h3{font-size:15px;margin:0 0 8px}
 .muted{color:var(--ink-3)} .small{font-size:13px}
-.num{font-variant-numeric:tabular-nums}
+.num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
 .big{font-size:30px;font-weight:700;line-height:1.15}
 .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .stack{display:grid;gap:10px}
@@ -101,6 +101,11 @@ form.inline input[type=text]{flex:1 1 180px}
 .item{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line);min-width:0}
 .item:first-child{border-top:0}
 .item .t{flex:1;min-width:0;overflow-wrap:anywhere}
+/* a row's small meta label (cadence, due date, progress) that follows a title:
+   keep it as one piece on the text baseline with a real gap, so an Arabic
+   descender in the label can never touch the title, and let a done row's
+   strike-through stop at the label instead of crossing it out too */
+.meta{display:inline-block;margin-inline-start:6px;max-width:100%;text-decoration:none}
 .check{width:22px;height:22px;border-radius:7px;border:1.5px solid var(--ink-3);background:transparent;flex:none;display:inline-flex;align-items:center;justify-content:center;padding:0}
 .check.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .check.on::after{content:"";width:6px;height:11px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
