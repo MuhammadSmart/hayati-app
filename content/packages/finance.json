@@ -1,6 +1,6 @@
 {
   "id": "finance",
-  "version": "2026-12-05.2",
+  "version": "2026-12-05.3",
   "schemaVersion": 2,
   "title": {
     "ar": "الفلوس",
@@ -191,7 +191,11 @@
         "id": "money-basics",
         "order": 5
       },
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "fin-emergency-fund-purpose",
+        "fin-emergency-fund-size"
+      ]
     },
     {
       "id": "fin-emergency-quiz",
@@ -232,7 +236,10 @@
         "id": "money-basics",
         "order": 6
       },
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "fin-emergency-fund-purpose"
+      ]
     },
     {
       "id": "fin-tracking-spending",
