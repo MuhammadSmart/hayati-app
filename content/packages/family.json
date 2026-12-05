@@ -1,6 +1,6 @@
 {
   "id": "family",
-  "version": "2026-12-05.1",
+  "version": "2026-12-05.4",
   "schemaVersion": 2,
   "title": {
     "ar": "الأسرة والعلاقات",
@@ -575,6 +575,9 @@
       "publicationStatus": "published",
       "relatedItems": [
         "fam-screen-under-5"
+      ],
+      "distinctFrom": [
+        "health-sleep-adults"
       ]
     },
     {
@@ -761,6 +764,109 @@
       "relatedItems": [
         "fam-relationships-health"
       ]
+    },
+    {
+      "id": "fam-curse-of-knowledge",
+      "type": "article",
+      "title": "لماذا لا يفهمك الآخرون وأنت واضح عندك؟",
+      "summary": "تجربة «الطرق على الإيقاع» لإليزابيث نيوتن (1990) تشرح لماذا يصعب على من يعرف شيئًا أن يتخيل حال من لا يعرفه.",
+      "category": "family",
+      "tags": [
+        "communication",
+        "relationships",
+        "psychology"
+      ],
+      "roleTags": [
+        "parent",
+        "spouse",
+        "friend",
+        "self"
+      ],
+      "knowledge": [
+        "curse-of-knowledge-tapping"
+      ],
+      "language": "ar",
+      "difficulty": 2,
+      "estimatedDuration": 150,
+      "source": "Elizabeth Newton, Overconfidence in the Communication of Intent: Heard and Unheard Melodies, doctoral dissertation, Stanford University (1990); Chip Heath & Dan Heath, Made to Stick (2007)",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "offlineAvailable": true,
+      "publicationStatus": "published",
+      "relatedItems": [
+        "fam-active-constructive"
+      ],
+      "body": "في عام 1990 أجرت الباحثة إليزابيث نيوتن تجربة بسيطة في جامعة ستانفورد. قسّمت المشاركين إلى «طرّاقين» و«مستمعين». اختار كل طرّاق أغنية معروفة، مثل النشيد الوطني، وطرق إيقاعها بأصابعه على الطاولة، وعلى المستمع أن يخمّن الأغنية.\n\nقبل البدء سُئل الطرّاقون عن توقعهم، فقالوا إن المستمع سيعرف الأغنية في نحو نصف المرات. أما النتيجة الفعلية فكانت أن المستمعين خمّنوا 3 أغنيات فقط من 120، أي نحو 2.5%.\n\nالسبب أن الطرّاق يسمع اللحن كاملًا في رأسه وهو يطرق، أما المستمع فلا يسمع إلا نقرات متفرقة. هذا ما يسمى «لعنة المعرفة»: بعد أن تعرف شيئًا يصعب أن تتذكر كيف كان الأمر قبل أن تعرفه.\n\nفي البيت والعمل يظهر هذا حين نعطي تعليمات مختصرة لطفل، أو نفترض أن الشريك «يفهم قصدي»، أو نشرح فكرة لزميل بمصطلحات نعرفها وحدنا. الحل العملي: اذكر السياق والغرض قبل الطلب، واطلب من الطرف الآخر أن يعيد الفكرة بكلماته، وجرّب المثال قبل القاعدة."
+    },
+    {
+      "id": "fam-aap-discipline",
+      "type": "article",
+      "title": "التأديب الفعّال: ماذا تقول الأكاديمية الأمريكية لطب الأطفال؟",
+      "summary": "بيان الأكاديمية الأمريكية لطب الأطفال (2018، أُعيد تأكيده 2024) عن أساليب التأديب التي تعلّم الطفل، وعن العقاب البدني والصراخ والإهانة.",
+      "category": "family",
+      "tags": [
+        "parenting",
+        "discipline",
+        "child-development"
+      ],
+      "roleTags": [
+        "parent"
+      ],
+      "knowledge": [
+        "aap-effective-discipline"
+      ],
+      "language": "ar",
+      "difficulty": 2,
+      "estimatedDuration": 160,
+      "source": "Robert D. Sege & Benjamin S. Siegel, Effective Discipline to Raise Healthy Children, Pediatrics 142(6): e20183112 (AAP policy statement, 2018; reaffirmed June 2024)",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "offlineAvailable": true,
+      "publicationStatus": "published",
+      "relatedItems": [
+        "fam-parenting-styles",
+        "fam-emotion-coaching"
+      ],
+      "body": "التأديب في الأصل يعني «التعليم»، لا العقاب. وفي بيانها الصادر عام 2018 (وأُعيد تأكيده في يونيو 2024) ذكرت الأكاديمية الأمريكية لطب الأطفال أن الأساليب المنفّرة، ومنها كل أشكال العقاب البدني والصراخ على الطفل وإهانته، قليلة الفائدة على المدى القصير وغير مفيدة على المدى البعيد.\n\nوأشار البيان إلى أن الأبحاث الحديثة ربطت العقاب البدني بزيادة احتمال النتائج السلبية في سلوك الطفل وقدراته الذهنية ونموه النفسي والعاطفي.\n\nوما الذي تنصح به؟ علاقة دافئة وآمنة مع الطفل، وتوقعات واضحة تناسب عمره، وتعزيز السلوك الجيد بالانتباه والثناء، وعواقب هادئة ومتوقعة ومرتبطة بالسلوك، وضبط الوالد لانفعاله قبل أن يتدخل.\n\nهذا ملخص تعليمي لا يغني عن استشارة طبيب الأطفال عند وجود مشكلة سلوكية مستمرة."
+    },
+    {
+      "id": "fam-novelty-couples",
+      "type": "article",
+      "title": "نشاط جديد مع الشريك: ماذا وجد الباحثون؟",
+      "summary": "دراسة آرون وزملائه (2000) وجدت أن ممارسة نشاط جديد ومثير معًا ترفع الرضا عن العلاقة أكثر من نشاط عادي.",
+      "category": "family",
+      "tags": [
+        "marriage",
+        "relationships",
+        "psychology"
+      ],
+      "roleTags": [
+        "spouse"
+      ],
+      "knowledge": [
+        "novelty-couples-aron"
+      ],
+      "language": "ar",
+      "difficulty": 2,
+      "estimatedDuration": 120,
+      "source": "Arthur Aron, Christina C. Norman, Elaine N. Aron, Colin McKenna & Richard E. Heyman, Couples' Shared Participation in Novel and Arousing Activities and Experienced Relationship Quality, Journal of Personality and Social Psychology 78(2): 273-284 (2000)",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "offlineAvailable": true,
+      "publicationStatus": "published",
+      "relatedItems": [
+        "fam-relationships-health"
+      ],
+      "body": "مع السنين تتحول حياة كثير من الأزواج إلى روتين متشابه. فهل تغيير النشاط المشترك يصنع فرقًا؟ نشر آرثر آرون وزملاؤه عام 2000 سلسلة دراسات: استبيان في صحيفة، ومسح بالمرور على البيوت، وثلاث تجارب معملية.\n\nفي الاستبيان والمسح ارتبط ما يذكره الأزواج من أنشطة مشتركة «مثيرة» برضا أعلى عن العلاقة. وفي التجارب الثلاث أدّى الأزواج مهمة مدتها 7 دقائق، إما جديدة ومثيرة أو عادية، فزاد الرضا عن العلاقة بعد المهمة الجديدة أكثر من العادية.\n\nتنبيه: التجارب المعملية قصيرة وتقيس أثرًا فوريًا، ولا تثبت أن نشاطًا واحدًا يصلح علاقة متعبة. الفكرة العملية صغيرة: جرّبا معًا شيئًا لم تفعلاه من قبل، مشيًا في مكان جديد أو وصفة جديدة، بدل تكرار الجلسة نفسها."
     }
   ]
 }
