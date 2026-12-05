@@ -1,9 +1,11 @@
 /* Shared rules for Hayati content tools (no dependencies). Documented in docs/evolution-3.1/CONTENT_ARCHITECTURE.md. */
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { createHash } from "node:crypto";
+import { createRequire } from "node:module";
 import { join, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+const ENGINE = createRequire(import.meta.url)("../../js/explore-engine.js");
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 export const DIR = join(ROOT, "content");
 export const SCHEMA_VERSION = 2;
@@ -92,7 +94,9 @@ export function checkItem(it, where, err, { shipped = true } = {}){
       const miss = VIDEO_CHECKS.filter(k => v[k] !== true); if (miss.length) e("approved video without every check recorded as true: " + miss.join(", "));
       if (!ISO.test(v.reviewedAt || "") || !str(v.reviewedBy, 2, 80)) e("approved video needs video.reviewedAt (date) and video.reviewedBy (the person who watched it)");
       if (v.durationSeconds > preferredMax && !str(v.reviewNote, 10, 400)) e(`a clip over ${preferredMax} s needs video.reviewNote saying why the length is worth it`);
-      if (v.reviewMethod != null && !["review-page", "owner-statement"].includes(v.reviewMethod)) e("video.reviewMethod: review-page (checks ticked per clip) | owner-statement (approved by the owner in one statement)");
+      const attested = v.reviewMethod === "owner-attested" && v.reviewedBy === "owner" && v.attestedAt && v.attestedBasis;
+      if (!attested && v.reviewMethod !== "review-page") e("video.reviewMethod must be review-page (policy v3): every check ticked for this clip on tools/review/videos.html. A batch statement is not an individual audiovisual review, so that clip stays pending (only the owner-attested clips he re-confirmed himself on 2026-12-05 are exempt)");
+      if (!attested && v.endedSeen !== true) e("video.endedSeen must be true (policy v3): the review page confirms the clip played to its end, so the outro was reviewed too");
     } else if (live) e("only a clip with reviewStatus approved can be published: unknown is never approved");
   }
   /* 3.2: optional role tags, knowledge ids and declared distinctness (the targets of distinctFrom are checked in loadAll) */
@@ -100,6 +104,8 @@ export function checkItem(it, where, err, { shipped = true } = {}){
   if (it.knowledge !== undefined && (!Array.isArray(it.knowledge) || !it.knowledge.length || it.knowledge.length > 12 || !it.knowledge.every(k => typeof k === "string" && KEY.test(k)) || new Set(it.knowledge).size !== it.knowledge.length)) e("knowledge: 1-12 distinct ids (lowercase letters, digits, : . _ -)");
   if (it.distinctFrom !== undefined && (!Array.isArray(it.distinctFrom) || !it.distinctFrom.every(x => typeof x === "string" && x !== it.id))) e("distinctFrom: ids of other items");
   if (it.path && (!ID.test(it.path.id || "") || !Number.isInteger(it.path.order) || it.path.order < 1)) e("path.id and path.order (1+) required");
+  /* 3.2: specialised content cannot sit in a general category (strict interests filter on the category) */
+  { const sp = ENGINE.specialized(it); if (sp) e(`this is ${sp} content (code, a code widget, programming tags or a language in the title) filed under "${it.category}": set category to "${sp}" so strict interests keep it away from people who did not choose it`); }
   if (it.type !== "video" && RELIGIOUS.some(re => re.test(textOf(it)))) e("religious quotation in editorial content: religious text must come from the verified datasets, never from a package");
 }
 
@@ -129,6 +135,11 @@ export function loadAll(){
   for (const it of items) for (const x of it.distinctFrom || []) if (!byId.has(x)) err(`${it.id}: distinctFrom points to unknown id ${x}`);
   const semantic = semanticPairs(live.filter(it => it.type !== "video"));
   for (const p of semantic) if (!p.resolved) err(`${p.a.id} and ${p.b.id}: possible semantic duplicate (${p.why}): give both the same knowledge id if they teach the same thing, or list each other in distinctFrom if each adds something new`);
+  const audit = knowledgeAudit(live);
+  for (const p of audit) (p.score >= AUDIT_ERROR ? err : m => warn.push(m))(`${p.a.id} and ${p.b.id}: may teach the same thing (${p.why}): give both the same knowledge id, or list each other in distinctFrom if each adds something new`);
+  /* videos: the same clip under another id (a re-upload) or the same title from two channels */
+  { const vids = live.filter(it => it.type === "video"), key = it => norm(it.title) + "|" + (it.video && it.video.durationSeconds);
+    const m = new Map(); for (const it of vids){ const k = key(it); if (m.has(k)) err(`${it.id}: the same clip as ${m.get(k)} (same title and length): publish one copy`); else m.set(k, it.id); } }
   /* learning paths */
   const paths = [], pathFiles = [], PD = join(DIR, "paths");
   if (existsSync(PD)) for (const f of readdirSync(PD).filter(f => f.endsWith(".json")).sort()){
@@ -148,7 +159,7 @@ export function loadAll(){
   for (const sub of ["drafts", "review"]){ const D = join(DIR, sub); if (!existsSync(D)) continue;
     for (const f of readdirSync(D).filter(f => f.endsWith(".json")).sort()){ const r = readJSON(join(D, f), m => warn.push(m)); if (!r || !Array.isArray(r.data)) continue;
       r.data.forEach(it => { if (it && it.type){ checkItem(it, `${sub}/${f}`, m => warn.push(m), { shipped: false }); pending.push({ it, file: `${sub}/${f}` }); } }); } }
-  return { errors, warn, items, byId, packages, paths, pathFiles, pending, dups, semantic };
+  return { errors, warn, items, byId, packages, paths, pathFiles, pending, dups, semantic, audit };
 }
 
 /* ---------- semantic duplicate detection (3.2) ----------
@@ -183,6 +194,23 @@ export function semanticPairs(items, threshold = SEMANTIC_THRESHOLD){
     if (!why) continue;
     const ka = keys(a.it), shared = [...keys(b.it)].some(k => ka.has(k)), declared = (a.it.distinctFrom || []).includes(b.it.id) || (b.it.distinctFrom || []).includes(a.it.id);
     out.push({ a: a.it, b: b.it, why, shared, declared, resolved: shared || declared });
+  }
+  return out;
+}
+/* 3.2 knowledge audit: the first pass only fires from 0.35 (0.2 for a linked lesson and question). An item with NO knowledge ids
+   counts as its own piece of knowledge, so a reworded copy of it is invisible to the app. For pairs that involve such an
+   item, look lower (0.15) when the two share at least two tags (or one tag and the same category in two formats), and look at
+   cross-category pairs too. Equivalent items must share a knowledge id; items that merely sit near each other declare distinctFrom. */
+export const AUDIT_THRESHOLD = 0.15, AUDIT_ERROR = 0.22;
+export function knowledgeAudit(items){
+  const live = items.filter(it => it.type !== "video"), out = [];
+  for (const p of semanticPairs(live, AUDIT_THRESHOLD - 0.001)){
+    if (p.resolved) continue;
+    const unkeyed = !(p.a.knowledge && p.a.knowledge.length) || !(p.b.knowledge && p.b.knowledge.length);
+    const ta = new Set(p.a.tags || []), tags = (p.b.tags || []).filter(t => ta.has(t));
+    const c = parseFloat((p.why.match(/[\d.]+$/) || [0])[0]);
+    const sameTopic = tags.length >= 2 || (tags.length >= 1 && p.a.category === p.b.category && p.a.type !== p.b.type) || p.a.category !== p.b.category && c >= 0.2;
+    if (unkeyed && sameTopic && c >= AUDIT_THRESHOLD) out.push({ ...p, score: c, why: `${p.why}; ${unkeyed ? "an item has no knowledge id" : ""}${tags.length ? "; shared tags: " + tags.join(",") : ""}` });
   }
   return out;
 }
