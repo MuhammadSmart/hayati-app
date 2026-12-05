@@ -12,3 +12,7 @@
 | hayati-frontend-engineering | Phase 4 (2.1) | Module split with a fixed load order mirrored in sw.js; single paint at boot in local mode; focus preservation in render(); page-level live region |
 | hayati-mobile-accessibility | Phase 4 (2.1) | Focus kept across re-renders, reorder announcement in a live region, record sheet focus trap, axe 0 critical/serious |
 | hayati-data-reliability | Phase 4 (2.1) | Record forms reuse saveDay/put; past-day write test added; no new storage path |
+| hayati-data-reliability | 2.2 | persistChange lifecycle for all six record forms, failure and double-submit tests |
+| hayati-context-engine (new) | 2.2 | Now rules, ranking, dismissals, 8 unit tests |
+| hayati-frontend-engineering | 2.2 | measured layout (CSS columns) replaces HTML-length guess; Lighthouse medians recorded in docs/evolution-2.2/PERFORMANCE.md |
+| hayati-product-ux, hayati-visual-design | 2.2 (partial) | Now card contrast and tap targets, timeline fold. Route-by-route redesign NOT done |
