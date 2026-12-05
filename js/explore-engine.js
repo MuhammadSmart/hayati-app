@@ -14,7 +14,7 @@
      1. publication and content policy (isContentPublishable, video policy v2)
      2. selected interests (a hard filter on the category: no interests = nothing), hidden topics, "not interested"
      3. the person's own filters (topic, role, time, mood, tab, online)
-     4. consumption history and knowledge: never an item already seen or consumed, nor one whose every piece of knowledge
+     4. consumption history and knowledge (3.2: opening is not consuming; an unfinished article or video is resumable, not recycled): never an item already seen or consumed, nor one whose every piece of knowledge
         (knowledge keys) is already known from another item. "browse" lists (the Videos tab, New) drop consumed items only.
      5. role and goal relevance, 6. context, novelty and variety.
    Search, the library, history, saved items, direct links, learning paths and reviews are explicit and skip 2 to 4. */
@@ -38,7 +38,7 @@
      Only the three approved sources, or the owner's own clips that the owner reviewed the same way. Unknown (null) is never
      approved. Whole videos only: an embed with start/end can still be scrubbed outside the segment. Applies in every mode,
      so a saved link to a removed or unreviewed clip does not play either. */
-  const VIDEO_POLICY = {version: 2,
+  const VIDEO_POLICY = {version: 3,
     speakers: ["amjad-samir", "yasser-alhazimi", "fahem-podcast"],
     channels: ["UC_FFy2YxiElNMba-t-6VwTA", "UCoFflcHXUS78RlNMQJDbNGw", "UC5Tdzct1NlgjX1CsmnGuWGg", "UCuIayeub56xP83u7u-_d-SQ", "UCHsCmuI9Tc3a5YDA1Zll74Q"],
     checks: ["musicFree", "noFemaleAppearance", "thumbnailChecked", "fullClipWatched", "beneficial", "titleAccurate", "contextIntact"],
@@ -48,7 +48,13 @@
     if (v.reviewStatus !== "approved" || !v.reviewedAt || !v.reviewedBy) return false;
     if (!VIDEO_POLICY.checks.every(k => v[k] === true)) return false;
     if (v.start != null || v.end != null) return false;
-    if (v.speaker === "mine") return v.reviewedBy === "owner";
+    /* 3.2 (policy v3): the checks must come from a per-clip review (the review page), outro included. A batch statement
+       ("I reviewed them all") or a missing outro check is not an individual audiovisual review: that clip stays pending. */
+    if (v.speaker === "mine") return v.reviewedBy === "owner"; /* a clip the owner added and checked himself in the app */
+    /* "owner-attested": the owner's own recorded statement that he watched the clip (attestedAt + attestedBasis). It exists only for the
+       clips he re-confirmed on 2026-12-05; the review page and apply-video-review never produce it, so new clips still need a review-page review. */
+    const attested = v.reviewMethod === "owner-attested" && v.reviewedBy === "owner" && !!v.attestedAt && !!v.attestedBasis;
+    if (!attested && (v.reviewMethod !== "review-page" || v.endedSeen !== true)) return false;
     return VIDEO_POLICY.speakers.includes(v.speaker) && VIDEO_POLICY.channels.includes(v.channelId)
       && typeof v.durationSeconds === "number" && v.durationSeconds >= VIDEO_POLICY.minSeconds && v.durationSeconds <= VIDEO_POLICY.maxSeconds;
   }
@@ -62,6 +68,23 @@
     if (!generated && !it.source) return false;
     if (pub === "published") return true;
     return !!(ctx && ctx.mode === "direct" && pub === "archived");
+  }
+  /* Specialised content cannot hide in a general category. Strict interests filter on the category, so an item that is really
+     programming but filed under "tech", "general" or "science" would reach someone who never chose programming. The engine
+     therefore also derives a domain from what the item IS (a code question, a code or pointer widget, programming tags, a
+     language name in the title) and requires that interest as well. The publishing check (tools/content/lib.mjs) fails the
+     build for such items, so this only guards content that did not go through it. */
+  const PROG_TAGS = new Set(["programming", "coding", "code", "python", "javascript", "typescript", "java", "html", "css", "sql", "git", "c", "cpp", "c++", "rust", "golang", "embedded",
+    "pointers", "data-structures", "algorithms", "big-o", "software-engineering", "compilers", "debugging", "recursion", "malloc", "bitwise", "version-control", "regex", "twos-complement"]);
+  const PROG_WIDGETS = ["pointer", "stack", "binary"];
+  const PROG_TITLE = /\b(python|javascript|typescript|sql|html|css|git|c\+\+|rust|golang|regex|malloc|compiler)\b|بايثون|جافاسكريبت|جافاسكربت/i;
+  function specialized(it){
+    if (!it || it.type === "video" || it.category === "programming") return null;
+    if (it.type === "code" || it.code) return "programming";
+    if (it.widget && PROG_WIDGETS.includes(it.widget.kind)) return "programming";
+    if ((it.tags || []).some(t => PROG_TAGS.has(String(t).toLowerCase()))) return "programming";
+    if (PROG_TITLE.test(it.title || "")) return "programming";
+    return null;
   }
   /* "checked" is shown only with a recorded human review */
   const isVerified = it => it && (it.verificationStatus === "dataset" || (it.verificationStatus === "editorial-checked" && it.review && it.review.by && it.review.date));
@@ -84,11 +107,32 @@
      Being recommended, rendered or prefetched never counts. A record keeps c (when) and k (knowledge keys) once consumed. */
   const WHOLE_ON_CARD = ["hadith", "dhikr", "ayah"];
   const wholeOnCard = it => !!it && (WHOLE_ON_CARD.includes(it.type) || (it.type === "fact" && String(it.body || "").split(/\n\n+/).length <= 1 && String(it.body || "").length <= 420));
+  /* Opening is not consuming (3.2). Per kind of item:
+       article  consumed when marked finished, or read to the end (85%+ of the way down) for at least 40% of its estimated time;
+       video    consumed when marked finished, or watched for 80%+ of its length (seconds of the clip on screen);
+       question, card, puzzle, exercise: only an answer, a reveal or "done" counts, never opening or a hint;
+       short fact, hadith, dhikr, ayah: reading it counts (a card that was really on screen counts when it shows the whole item).
+     Unfinished articles and videos stay resumable and add nothing to the knowledge that is already known. The stored c and k
+     fields are never trusted alone (older builds wrote them on opening): consumption is re-derived from the record. */
+  const UNFINISHED = ["opened", "started", "progress"], LONG_FORM = ["article", "video"], PRACTICE = ["quiz", "truefalse", "puzzle", "code", "flashcard", "interactive", "qquiz"];
+  const READ_PCT = 85, READ_DWELL = 0.4, WATCH_FRAC = 0.8;
+  function finishedLongForm(rec, it){
+    if (it.type === "video"){ const d = it.estimatedDuration || (it.video && it.video.durationSeconds) || 0; return d > 0 && rec.w >= d * WATCH_FRAC; }
+    const est = it.estimatedDuration || 60;
+    return rec.p >= READ_PCT && (rec.w === undefined || rec.w >= est * READ_DWELL);
+  }
   function isConsumed(rec, it){
     if (!rec) return false;
-    if (rec.c || rec.a !== undefined || ["opened", "started", "progress", "done"].includes(rec.st)) return true;
-    return rec.st === "seen" && wholeOnCard(it);
+    if (rec.st === "done" || rec.a !== undefined) return true;
+    const type = it && it.type;
+    if (type && LONG_FORM.includes(type)) return finishedLongForm(rec, it);
+    if (type && PRACTICE.includes(type)) return false;
+    if (rec.st === "seen") return type ? wholeOnCard(it) : !!rec.c;
+    if (UNFINISHED.includes(rec.st)) return type ? true : rec.p >= READ_PCT;
+    return false;
   }
+  /* an article or video that was opened or started and not finished: it can be picked up again */
+  function isResumable(rec, it){ return !!rec && !!it && LONG_FORM.includes(it.type) && UNFINISHED.includes(rec.st) && !isConsumed(rec, it); }
   /* stable knowledge identifiers: items that teach the same thing share a key; a deeper item adds a key of its own, so it
      stays eligible while it still has something new. Without declared keys an item is its own piece of knowledge. */
   const knowledgeOf = it => it && Array.isArray(it.knowledge) && it.knowledge.length ? it.knowledge : it ? [it.id] : [];
@@ -110,7 +154,8 @@
     /* 2. interests are a hard filter on the category; secondary tags never widen it */
     if (!Array.isArray(p.interests) || !p.interests.length) return "no-interests";
     if (!p.interests.includes(it.category)) return "outside-interests";
-    if ((p.hidden || []).includes(it.category)) return "hidden-topic";
+    const sp = specialized(it); if (sp && !p.interests.includes(sp)) return "outside-interests";
+    if ((p.hidden || []).includes(it.category) || (sp && (p.hidden || []).includes(sp))) return "hidden-topic";
     if ((p.no || []).includes(it.id)) return "not-interested";
     /* 3. the person's own filters */
     if (ctx.only && it.category !== ctx.only) return "filter";
@@ -121,9 +166,19 @@
     /* 4. consumption history and knowledge */
     if ((ctx.exclude || []).includes(it.id)) return "already-in-session";
     const rec = (ctx.history || {})[it.id];
-    if (rec && (isConsumed(rec, it) || (ctx.mode !== "browse" && rec.st))) return isConsumed(rec, it) ? "consumed" : "already-seen";
+    if (rec){
+      if (isConsumed(rec, it)) return "consumed";
+      /* unfinished long-form items come back only through the resume path (and in browse lists); other unfinished items may be offered again */
+      if (isResumable(rec, it)){ if (ctx.mode !== "browse" && !ctx.resume) return "in-progress"; }
+      else if (ctx.mode !== "browse" && rec.st && !UNFINISHED.includes(rec.st)) return "already-seen";
+    }
     const known = ctx.known; if (known && known.size && knowledgeOf(it).every(k => known.has(k))) return "known-information";
     return null;
+  }
+  /* unfinished articles and videos that pass every stage (interests, filters, knowledge), most recently touched first */
+  function resumable(items, profile, ctx){
+    const p = profile || {}, c = Object.assign({}, ctx || {}, {resume: true, mode: "set"}), h = c.history || {};
+    return (items || []).filter(it => isResumable(h[it.id], it) && !blocked(it, p, c)).sort((a, b) => (h[b.id].l || 0) - (h[a.id].l || 0) || (a.id < b.id ? -1 : 1));
   }
   /* how many items each stage removed: lets the screen say honestly why nothing is left */
   function eligibility(items, profile, ctx){
@@ -216,7 +271,7 @@
   /* spaced repetition (Leitner): right answers move a card up a box, wrong answers back to box 1. Returns {box, due (days from now)}. */
   const BOX_DAYS = [1, 3, 7, 16, 35];
   function review(prev, correct){ const box = correct ? Math.min(BOX_DAYS.length, ((prev && prev.box) || 0) + 1) : 1; return {box, days: BOX_DAYS[box - 1]}; }
-  const api = {rank, collection, explain, feedback, review, blocked, eligibility, score, isContentPublishable, videoAllowed, VIDEO_POLICY, isVerified, setSeconds, BUDGET, SET_SIZE, INTENT, BOX_DAYS, ISLAMIC, hash01,
+  const api = {rank, collection, resumable, isResumable, specialized, UNFINISHED, READ_PCT, READ_DWELL, WATCH_FRAC, explain, feedback, review, blocked, eligibility, score, isContentPublishable, videoAllowed, VIDEO_POLICY, isVerified, setSeconds, BUDGET, SET_SIZE, INTENT, BOX_DAYS, ISLAMIC, hash01,
     isConsumed, wholeOnCard, knowledgeOf, roleTagsOf, ROLE_TAGS, CAT_ROLES, wordsOf};
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.HayatiExplore = api;
 })(typeof window !== "undefined" ? window : globalThis);
