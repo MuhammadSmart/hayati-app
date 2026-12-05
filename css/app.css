@@ -268,6 +268,9 @@ footer.foot{padding-block:10px 30px;color:var(--ink-3);font-size:13px;display:fl
 .fcard.fc-end{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .fcard.fc-end .btn{background:var(--surface);color:var(--ink);border-color:transparent}
 .fcard.fc-end .btn.ghost{background:transparent;color:var(--accent-ink);border-color:currentColor}
+/* Primary action on the accent card: the inverse pair. In dark mode it used to get the surface background plus the dark
+   primary text (1.03:1); :root raises it above the dark-mode .btn.primary rule in today.css. */
+:root .fcard.fc-end .btn.primary{background:var(--accent-ink);color:var(--accent);border-color:var(--accent-ink);font-weight:600}
 .fc-n{position:absolute;top:12px;inset-inline-end:16px;font-size:12px;color:var(--ink-3)}
 .fc-kind{font-size:13px;font-weight:600;color:var(--accent)}
 .fc-ar{font-family:var(--ar);font-size:25px;line-height:2;color:var(--ink)}
