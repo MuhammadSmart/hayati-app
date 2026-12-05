@@ -498,9 +498,10 @@ function lineChart(pts, {h=120, unit=""}={}){
     <polygon points="${area}" fill="var(--accent-soft)"/><polyline points="${line}" fill="none" stroke="var(--accent)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
     <div class="axis"><span>${esc(fmtDay(pts[0].k,{day:"numeric",month:"short"}))}</span><span dir="${LANG==="ar"?"rtl":"ltr"}">${mid}</span><span>${esc(fmtDay(pts[pts.length-1].k,{day:"numeric",month:"short"}))}</span></div></div>`;
 }
-const stepper = (act, val, extra="") => LANG==="ar"
-  ? `<span class="stepper"><button data-act="${act}" data-d="1" ${extra} aria-label="زيادة">+</button><span class="v">${val}</span><button data-act="${act}" data-d="-1" ${extra} aria-label="نقص">−</button></span>`
-  : `<span class="stepper"><button data-act="${act}" data-d="-1" ${extra} aria-label="Decrease">−</button><span class="v">${val}</span><button data-act="${act}" data-d="1" ${extra} aria-label="Increase">+</button></span>`;
+/* noVal: the value is already shown large next to the stepper, so the buttons stand alone (H-26) */
+const stepper = (act, val, extra="", noVal=false) => { const v = noVal ? "" : `<span class="v">${val}</span>`; return LANG==="ar"
+  ? `<span class="stepper"><button data-act="${act}" data-d="1" ${extra} aria-label="زيادة">+</button>${v}<button data-act="${act}" data-d="-1" ${extra} aria-label="نقص">−</button></span>`
+  : `<span class="stepper"><button data-act="${act}" data-d="-1" ${extra} aria-label="Decrease">−</button>${v}<button data-act="${act}" data-d="1" ${extra} aria-label="Increase">+</button></span>`; };
 const lastNDays = (n, end=todayKey()) => Array.from({length:n},(_,i)=>addDays(end,i-n+1));
 const disabledAttr = on => on ? `disabled style="opacity:.4"` : "";
 
