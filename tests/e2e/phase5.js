@@ -47,10 +47,13 @@ const { serve, launch, test, eq, ok, summary } = require('./lib');
     eq(r.o, [second, first]); eq(r.saved, [second, first]); eq(r.foc, first + ':cust-move'); ok(r.live.length > 5, 'announced');
     ok(await p.locator(`[data-act="cust-move"][data-id="${second}"][data-d="-1"]`).isDisabled(), 'first cannot move up');
     await p.evaluate(() => saveNow()); await p.reload(); await p.waitForTimeout(500); eq(await p.evaluate(() => todayOrder().slice(0, 2)), [second, first]); eq(p.errs, []); await p.ctx.close(); });
-  await test('Desktop layout uses two lanes and balances them; phone uses one column in the saved order', async () => {
-    const d = await mk({ viewport: { width: 1280, height: 800 } }); const r = await d.evaluate(() => { const l = [...document.querySelectorAll('.lane')].map(x => x.getBoundingClientRect().height); return { n: l.length, diff: Math.abs(l[0] - l[1]), hero: !!document.querySelector('.lane #hero') }; });
-    eq(r.n, 2); ok(r.hero); await d.evaluate(() => { saveSettings({ todayHidden: [] }); render(); }); const r2 = await d.evaluate(() => { const l = [...document.querySelectorAll('.lane')].map(x => x.getBoundingClientRect().height); return Math.abs(l[0] - l[1]) / Math.max(l[0], l[1]); }); ok(r2 < 0.45, 'balanced lanes with every card: ' + r2); await d.ctx.close();
-    const m = await mk(); eq(await m.locator('.lane').count(), 0); ok(await m.locator('.flow #hero').count() === 1); eq(m.errs, []); await m.ctx.close(); });
+  await test('Desktop layout: one balanced two-column flow in DOM order (no HTML-length guess); phone uses one column in the saved order', async () => {
+    const d = await mk({ viewport: { width: 1280, height: 800 } }); await d.evaluate(() => { saveSettings({ todayHidden: [] }); render(); });
+    const r = await d.evaluate(() => { const c = document.querySelector('.cols'), kids = [...c.children], xs = kids.map(k => Math.round(k.getBoundingClientRect().left));
+      const cols = [...new Set(xs)].sort((a, b) => a - b), bottom = x => Math.max(...kids.filter((k, i) => xs[i] === x).map(k => k.getBoundingClientRect().bottom));
+      return { n: cols.length, first: kids[0].id, diff: Math.abs(bottom(cols[0]) - bottom(cols[1])), h: Math.max(bottom(cols[0]), bottom(cols[1])) - c.getBoundingClientRect().top }; });
+    eq(r.n, 2); eq(r.first, 'hero'); ok(r.diff / r.h < 0.35, 'columns balanced from rendered heights: ' + JSON.stringify(r)); await d.ctx.close();
+    const m = await mk(); eq(await m.locator('.cols').count(), 0); ok(await m.locator('.flow #hero').count() === 1); eq(m.errs, []); await m.ctx.close(); });
   await test('English and Arabic both render the new Today with no errors, hero shows next prayer', async () => {
     const p = await mk(); for (const lang of ['en', 'ar']) { await p.evaluate(l => { LANG = l; applyLang(); render(); }, lang); await p.waitForTimeout(200); ok((await p.textContent('#hero')).length > 30); ok(await p.locator('#np-name').count() === 1, 'next prayer'); }
     eq(p.errs, []); await p.ctx.close(); });
