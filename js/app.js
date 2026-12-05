@@ -185,8 +185,17 @@ function put(path, data){
   pending.set(path, data);
   applyLocal(path, data);
   scheduleRender();
-  clearTimeout(flushTimer); flushTimer = setTimeout(flush, 500);
+  clearTimeout(flushTimer);
+  /* A hidden page can be discarded at any moment: write now instead of in 500 ms (also covers changes made by other
+     pagehide/visibilitychange handlers, which run after the listeners below) */
+  if (document.visibilityState === "hidden" && !flushing) flush(); else flushTimer = setTimeout(flush, 500);
 }
+/* A change made in the last half second before the tab was hidden or closed used to wait for the timer and be lost.
+   In local mode flush() reaches saveLocal(), a synchronous localStorage write, before its first await, so this call
+   completes before the page goes away. */
+function flushOnHide(){ if (!pending.size || flushing) return; clearTimeout(flushTimer); flush(); }
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flushOnHide(); });
+window.addEventListener("pagehide", flushOnHide);
 async function flush(){
   if (flushing){ clearTimeout(flushTimer); flushTimer = setTimeout(flush, 300); return; }
   flushing = true; let ok = true;
