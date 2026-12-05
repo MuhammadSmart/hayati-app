@@ -1,6 +1,6 @@
 {
   "id": "programming",
-  "version": "2026-12-05.2",
+  "version": "2026-12-05.3",
   "schemaVersion": 2,
   "title": {
     "ar": "برمجة وتقنية",
@@ -1062,7 +1062,11 @@
         "prog-c-ub"
       ],
       "offlineAvailable": true,
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "distinctFrom": [
+        "prog-c-signed-overflow",
+        "prog-fc-bit-shifts"
+      ]
     },
     {
       "id": "prog-c-strlen-sizeof",
@@ -1183,7 +1187,10 @@
         "prog-mem-free-null-tf"
       ],
       "offlineAvailable": true,
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "distinctFrom": [
+        "prog-mem-free-null-tf"
+      ]
     },
     {
       "id": "prog-ptr-func-ptr",
@@ -1538,7 +1545,10 @@
         "prog-se-debugging"
       ],
       "offlineAvailable": true,
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "distinctFrom": [
+        "prog-fc-git-terms"
+      ]
     },
     {
       "id": "prog-se-naming",
