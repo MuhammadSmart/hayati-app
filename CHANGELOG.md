@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-05.11 (fix on top of .10)
+- **A row's title and its small label no longer touch.** In the commitments and linked rows on a role page, the cadence or due-date label sat 3px from the title and its descenders ran into the Arabic title's letters; at 360 and 390 it read as text on text. The label is now an `inline-block` with a 6px inline-start gap (`.meta`), so the gap is 6-9.5px in Arabic and English at both widths, and the label drops to its own line when it doesn't fit instead of crowding the title.
+- **A done row's strike-through stops at the label.** The label is an atomic inline, so the row's `line-through` no longer crosses it: a finished commitment reads as "title struck out, cadence not", instead of the cadence looking crossed out too.
+- APP_VERSION 2026-12-05.11, cache v25.
+
+## 2026-12-05.10 (additions on top of 3.2)
+Built on the 3.2 that is already live; nothing from it was replaced.
+- **Weekly review, any week.** The review now has ‹ › arrows, a Saturday-to-Friday date range and a "this week" button, and a priority is saved against the week you were looking at, so last week's intention is still there when you look back. "Coming up" only appears for the current week: for a past week it would have listed things that are already done.
+- **Right-to-left inside English.** Task, goal, course, milestone, tracker and reflection lines in the review are wrapped in `<bdi>`, so an Arabic title inside an English sentence no longer scrambles the order of the text around it.
+- **Wording.** "1 lesson(s)" is now "1 lesson" / "2 lessons"; a goal check-in reads "(2 times)" instead of "(2×)"; the goal +/- buttons use the same Arabic-Indic digits as the rest of the app in Arabic.
+
 ## 2026-12-05.9 (Hayati 3.2, "Life Roles & Personalized Discovery")
 Roles you live by, and discovery that respects your interests and never repeats itself.
 - **My roles (`#roles`, js/roles.js).**
