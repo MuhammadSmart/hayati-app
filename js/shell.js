@@ -96,11 +96,14 @@ function updateBnav(view){
   const el = document.getElementById("bnav"); if (!el) return; const cur = BNAV_OF[view] || (view ? "more" : "today");
   el.innerHTML = BNAV.map(([id,a,e]) => `<button type="button" data-act="bnav" data-id="${id}" class="${id==="add"?"add":""}" ${id===cur?'aria-current="page"':""} aria-label="${L(a,e)}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[id]}</svg><span>${L(a,e)}</span></button>`).join("");
 }
+/* Sheet header: title plus a visible 44 px close button that stays in view while the sheet scrolls
+   (the full-width Close at the bottom fell below the fold on small phones and outranked Save). */
+function sheetHead(title){ return `<div class="sheet-head"><h2 id="sheet-t">${title}</h2><button type="button" class="sheet-x" data-act="sheet-close" aria-label="${L("إغلاق","Close")}"><span aria-hidden="true">✕</span></button></div>`; }
 function openSheet(kind){
   if (kind === "add") return openRecord();
   const bg = document.getElementById("sheet-bg"); sheetReturn = document.activeElement;
   const items = MORE_LINKS.map(([h,a,e]) => `<button type="button" data-act="sheet-go" data-h="#${h}" data-f="">${L(a,e)}</button>`);
-  bg.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t"><h2 id="sheet-t">${L("المزيد","More")}</h2><div class="opts">${items.join("")}</div><button type="button" class="close" data-act="sheet-close">${L("إغلاق","Close")}</button></div>`;
+  bg.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t">${sheetHead(L("المزيد","More"))}<div class="opts">${items.join("")}</div></div>`;
   bg.classList.add("open"); const first = bg.querySelector(".opts button"); if (first) first.focus();
 }
 function closeSheet(){ const bg = document.getElementById("sheet-bg"); if (!bg.classList.contains("open")) return; bg.classList.remove("open"); bg.innerHTML = ""; if (sheetReturn && document.contains(sheetReturn)) sheetReturn.focus(); sheetReturn = null; }

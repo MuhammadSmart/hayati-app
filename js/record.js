@@ -58,7 +58,7 @@ function recPaint(){
     ? `<div class="opts rec-types">${REC_TYPES.map(([id, a, e]) => `<button type="button" data-act="rec-type" data-t="${id}">${L(a, e)}</button>`).join("")}</div>`
     : `<form class="rec-form" data-form="rec-save" data-type="${type}" novalidate>${recForm(type)}
         <div class="row" style="gap:8px;justify-content:space-between"><button type="button" class="btn ghost" data-act="rec-back">${L("رجوع","Back")}</button><button class="btn primary" type="submit">${L("حفظ","Save")}</button></div></form>`;
-  bg.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t"><h2 id="sheet-t">${head ? L(head[1], head[2]) : L("تسجيل سريع","Quick record")}</h2>${recDayNote()}${body}<button type="button" class="close" data-act="sheet-close">${L("إغلاق","Close")}</button></div>`;
+  bg.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t">${sheetHead(head ? L(head[1], head[2]) : L("تسجيل سريع","Quick record"))}${recDayNote()}${body}</div>`;
   bg.classList.add("open");
   const f = bg.querySelector("#rec-first") || bg.querySelector("input:checked, select, .opts button, button"); if (f) f.focus();
 }

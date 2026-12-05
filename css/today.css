@@ -140,7 +140,6 @@ ol.tl-list .tl-it.next{color:var(--ink);font-weight:700}ol.tl-list .tl-it.next::
 .rec-note{margin:-6px 0 10px}
 .sheet .opts.rec-types{grid-template-columns:repeat(2,1fr)}
 .sheet .opts button{min-height:52px;font-size:16px}
-.sheet .close{margin-top:14px}
 
 /* the rest of Today stays calm */
 .setup{background:var(--gold-soft);border-color:transparent}
