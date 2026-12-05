@@ -142,9 +142,11 @@ const exLookup = id => CONTENT.byId[id] || FEATURED.byId[id] || ISL.byId[id] || 
 /* 3.2: one consumption history for every section. When an item is consumed (opened, started, read, finished, answered, or a
    whole-on-card item really seen) its record keeps c (when) and k (its knowledge keys), so the knowledge it carried is
    known even when its content is not loaded. */
-function exConsumeFields(id, rec){ const it = exLookup(id); return {c: Date.now(), k: HayatiExplore.knowledgeOf(it || {id}).slice(0, 12)}; }
+/* cv 2 marks a record written by 3.2 rules: c was set only for meaningful consumption (opening or starting is not enough, see
+   HayatiExplore.isConsumed). Older records keep their c field untouched but are judged again from st, p, w and a. */
+function exConsumeFields(id, rec){ const it = exLookup(id); return {c: Date.now(), cv: 2, k: HayatiExplore.knowledgeOf(it || {id}).slice(0, 12)}; }
 function libSet(id, patch){ const cur = libOf(id) || {f: Date.now(), v: 0}, next = Object.assign({}, cur, patch, {l: Date.now()});
-  if (!next.c && HayatiExplore.isConsumed(Object.assign({}, next, {st: next.st === "seen" ? "" : next.st}), null)) Object.assign(next, exConsumeFields(id, next));
+  if (!next.c && HayatiExplore.isConsumed(Object.assign({}, next, {st: next.st === "seen" ? "" : next.st}), exLookup(id))) Object.assign(next, exConsumeFields(id, next));
   put("library/" + id, next); }
 /* the knowledge keys of everything consumed so far, rebuilt only when the library changes */
 const EX_KNOWN = {lib: null, ver: -1, keys: new Set()};
@@ -152,11 +154,13 @@ function exKnown(){
   const lib = state.library || {}, ver = state.libVer || 0;
   if (EX_KNOWN.lib === lib && EX_KNOWN.ver === ver) return EX_KNOWN.keys;
   const keys = new Set();
+  /* only information that was really taken in is known: finished, answered or read items, never one that was just opened */
   for (const [id, r] of Object.entries(lib)){
-    if (!r || !r.st && r.a === undefined && !r.c) continue;
-    let it = null;
-    if (!r.c && !HayatiExplore.isConsumed(Object.assign({}, r, {st: r.st === "seen" ? "" : r.st}), null)){ if (r.st !== "seen") continue; it = exLookup(id); if (!HayatiExplore.wholeOnCard(it)) continue; }
-    (Array.isArray(r.k) && r.k.length ? r.k : HayatiExplore.knowledgeOf(it || exLookup(id) || {id})).forEach(k => keys.add(k));
+    if (!r || (!r.st && r.a === undefined && !r.c)) continue;
+    const it = exLookup(id), live = r.st === "seen" ? Object.assign({}, r, {st: ""}) : r;
+    const done = HayatiExplore.isConsumed(r.st === "seen" && r.c && !it ? r : live, it) || (!it && r.cv === 2 && !!r.c);
+    if (!done && !(r.st === "seen" && it && HayatiExplore.wholeOnCard(it))) continue;
+    HayatiExplore.knowledgeOf(it || {id}).concat(Array.isArray(r.k) ? r.k : []).forEach(k => keys.add(k));
   }
   Object.assign(EX_KNOWN, {lib, ver, keys}); return keys;
 }
@@ -287,19 +291,54 @@ function readerView(){
   const rel = (it.relatedItems || []).map(id => exGet(id, "discover")).filter(x => x && !HayatiExplore.blocked(x, rprof, rctx)).slice(0, 4);
   return `<article class="reader" id="reader" ${exDir(it)}><button type="button" class="btn ghost" data-act="ex-close">${L("‹ رجوع", "‹ Back")}</button>
     <div class="ex-kick"><span class="ex-cat k-${esc(it.category)}">${esc(exCatL(it.category))}</span><span>${L("مقال", "Article")}</span><span>${exDur(it.estimatedDuration)}</span></div>
-    <h1 class="ex-display">${esc(it.title)}</h1><p class="ex-sum">${esc(it.summary)}</p><div class="reader-body">${exText(it.body)}</div>
+    <h1 class="ex-display">${esc(it.title)}</h1><p class="ex-sum">${esc(it.summary)}</p>${lib.p >= 10 && lib.p < 95 && lib.st !== "done" ? `<p class="ex-resume small" role="status">${L(`كملنا من حيث وقفت (حوالي ${toArDigits(lib.p)}٪).`, `Picked up where you stopped (about ${lib.p}%).`)} <button type="button" class="ex-a" data-act="ex-top" data-id="${esc(it.id)}">${L("ابدأ من أول المقال", "Start from the top")}</button></p>` : ""}<div class="reader-body">${exText(it.body)}</div>
     <div class="ex-src small">${L("المصدر", "Source")}: ${esc(it.source)} · ${esc(it.license || "")}${it.verificationStatus === "editorial-unreviewed" ? ` · ${L("محتوى تحريري لم يُراجع بعد", "Editorial, not yet reviewed")}` : ""}</div>
     <div class="row" style="gap:8px;margin:14px 0">${lib.st === "done" ? `<span class="chip good">${L("خلصته ✓", "Finished ✓")}</span>` : `<button type="button" class="btn primary" data-act="ex-done" data-id="${esc(it.id)}">${L("خلصت المقال ✓", "I finished it ✓")}</button>`}
       <button type="button" class="btn" data-act="ex-save" data-id="${esc(it.id)}" aria-pressed="${!!lib.s}">${lib.s ? L("★ محفوظ", "★ Saved") : L("☆ احفظه", "☆ Save")}</button></div>
     <label class="stack" for="ex-note"><span class="lbl">${L("ملاحظتك (اختياري)", "Your note (optional)")}</span><textarea id="ex-note" data-change="ex-note" data-id="${esc(it.id)}" maxlength="2000">${esc(lib.n || "")}</textarea></label>
     ${rel.length ? `<h2 style="margin-top:18px">${L("مرتبط بيه", "Related")}</h2><div class="ex-list">${rel.map(x => exRow(x)).join("")}</div>` : ""}</article>`;
 }
-/* how far the article was read (kept on leaving it, never counted as "finished") */
+/* how far the article was read and for how long it was on screen (kept on leaving it). Reading to the end (85%) for at least 40%
+   of its estimated time counts as finished; opening it, or scrolling to the bottom in a second, does not. */
 let readMax = 0;
+const READ = {id: null, t0: 0, w: 0, resumed: false};
 window.addEventListener("scroll", () => { if (!state.exRead) return; const r = document.getElementById("reader"); if (!r) return; const b = r.getBoundingClientRect(); readMax = Math.max(readMax, Math.min(100, Math.round((innerHeight - b.top) / b.height * 100))); }, {passive: true});
-function closeReader(){ const id = state.exRead; if (!id) return; const lib = libOf(id) || {}; if (readMax > (lib.p || 0)) libSet(id, {p: readMax, st: lib.st === "done" ? "done" : readMax >= 25 ? "progress" : "opened"}); state.exRead = null; readMax = 0; }
+function readAccrue(){ if (READ.id && READ.t0){ READ.w += (Date.now() - READ.t0) / 1000; READ.t0 = document.hidden ? 0 : Date.now(); } }
+function readSave(id){
+  readAccrue(); const lib = libOf(id) || {}, it = exLookup(id), p = Math.max(lib.p || 0, readMax), w = Math.round((lib.w || 0) + READ.w); READ.w = 0;
+  if (p <= (lib.p || 0) && w <= (lib.w || 0)) return;
+  let st = lib.st === "done" ? "done" : p >= 25 ? "progress" : (lib.st || "opened");
+  if (st !== "done" && it && HayatiExplore.isConsumed({st: "progress", p, w}, it)) st = "done";
+  libSet(id, {p, w, st});
+}
+function closeReader(){ const id = state.exRead; if (!id) return; readSave(id); state.exRead = null; readMax = 0; READ.id = null; READ.w = 0; READ.t0 = 0; READ.resumed = false; }
+document.addEventListener("visibilitychange", () => { if (READ.id){ readAccrue(); READ.t0 = document.hidden ? 0 : Date.now(); } if (WATCH.id) watchAccrue(); });
+window.addEventListener("pagehide", () => { if (state.exRead) readSave(state.exRead); watchEnd(); });
+AFTER_RENDER.push(main => {
+  const id = state.exRead, el = document.getElementById("reader");
+  if (!id || !el){ if (!id) READ.id = null; return; }
+  if (READ.id !== id){ READ.id = id; READ.w = 0; READ.t0 = document.hidden ? 0 : Date.now(); READ.resumed = false; }
+  /* coming back to an unfinished article: continue from where the person stopped, never from the top by force */
+  const lib = libOf(id) || {};
+  if (!READ.resumed){ READ.resumed = true; if (lib.p >= 10 && lib.p < 95 && lib.st !== "done" && !state.exFromTop){ const b = el.getBoundingClientRect(); window.scrollTo(0, Math.max(0, window.scrollY + b.top + b.height * lib.p / 100 - innerHeight * 0.6)); } state.exFromTop = false; }
+});
+
+/* video: seconds the clip was on screen after Play (the player is a YouTube frame, so playback itself cannot be read: this is an
+   estimate, and "I finished it" is always there). 80% of the clip's length counts as watched. */
+const WATCH = {id: null, t0: 0, w: 0};
+function watchAccrue(){ if (WATCH.id && WATCH.t0){ WATCH.w += (Date.now() - WATCH.t0) / 1000; } if (WATCH.id) WATCH.t0 = document.hidden ? 0 : Date.now(); }
+function watchBegin(id){ watchEnd(); WATCH.id = id; WATCH.w = 0; WATCH.t0 = document.hidden ? 0 : Date.now(); }
+function watchEnd(){
+  if (!WATCH.id) return; watchAccrue(); const id = WATCH.id, add = Math.round(WATCH.w); WATCH.id = null; WATCH.t0 = 0; WATCH.w = 0; if (add <= 0) return;
+  const it = exLookup(id), cur = libOf(id) || {}, d = (it && it.estimatedDuration) || 0, w = Math.min((cur.w || 0) + add, d ? Math.round(d * 1.5) : 1e5), p = d ? Math.min(100, Math.round(w / d * 100)) : (cur.p || 0);
+  const st = cur.st === "done" || (it && HayatiExplore.isConsumed({st: "progress", w}, it)) ? "done" : "progress";
+  libSet(id, {w, p, st});
+}
+window.addEventListener("hashchange", () => { if (!/^#watch/.test(location.hash)) watchEnd(); });
 
 /* a compact row (library, search, continue) */
+/* in progress = opened or started and not yet taken in (3.2): a short fact that was read, or a question answered, is not "in progress" */
+const exGoing = (id, r) => ["opened", "started", "progress"].includes(r.st) && !HayatiExplore.isConsumed(r, exLookup(id));
 function exRow(it){
   const lib = libOf(it.id) || {}, st = lib.st === "done" ? L("خلصته", "Done") : lib.st === "progress" ? L(`قريت ${lib.p || 0}%`, `${lib.p || 0}% read`) : lib.st === "opened" ? L("فتحته", "Opened") : "";
   return `<button type="button" class="ex-row" data-act="ex-show" data-id="${esc(it.id)}"><span class="ex-cat k-${esc(it.category)}">${esc(exCatL(it.category))}</span><span class="ex-row-t" ${exDir(it)}>${esc(it.title)}</span><span class="small muted">${esc(L(EX_TYPE[it.type][0], EX_TYPE[it.type][1]))} · ${exDur(it.estimatedDuration || 60)}${st ? " · " + st : ""}${lib.s ? " · ★" : ""}</span></button>`;
@@ -320,8 +359,17 @@ function exEnd(){
     <p>${over ? L(`وصلت للوقت اللي حددته لنفسك (${minsAr(lim)}). القرار ليك: تقف هنا أو تكمّل.`, `You've reached the time you set for yourself (${lim} min). Your call: stop here or keep going.`) : L(`بقالك حوالي ${minsAr(mins)} هنا. تقدر تقف، أو تبدأ مجموعة جديدة بنفسك.`, `You've been here about ${mins} min. Stop here, or start a new set yourself.`)}</p>
     <div class="row" style="gap:8px;justify-content:center;flex-wrap:wrap"><button type="button" class="btn primary" data-act="ex-next">${L("مجموعة جديدة", "A new set")}</button><a class="btn" href="#learn">${L("كمّل مسار تعلّم", "Continue a learning path")}</a><a class="btn ghost" href="#today">${L("ارجع لليوم", "Back to Today")}</a></div></section>`;
 }
+/* unfinished articles and videos that still pass interests, filters and knowledge: opened or started, not finished (HayatiExplore.resumable) */
+function exResumeList(n){
+  const lib = state.library || {}, items = Object.keys(lib).filter(id => lib[id] && ["opened", "started", "progress"].includes(lib[id].st)).map(id => exGet(id)).filter(Boolean);
+  return HayatiExplore.resumable(items, exProfile(), exCtx({minutes: 0, intent: null, only: null, role: null, exclude: [], online: navigator.onLine})).slice(0, n);
+}
+function exResumeRow(it){
+  const lib = libOf(it.id) || {}, vid = it.type === "video", pct = lib.p ? (vid ? L(`شفت حوالي ${toArDigits(lib.p)}٪`, `About ${lib.p}% watched`) : L(`قريت ${toArDigits(lib.p)}٪`, `${lib.p}% read`)) : L("فتحته", "Opened");
+  return `<button type="button" class="ex-row" data-act="${vid ? "watch-open" : "ex-read"}" data-id="${esc(it.id)}"><span class="ex-cat k-${esc(it.category)}">${esc(exCatL(it.category))}</span><span class="ex-row-t" ${exDir(it)}>${esc(it.title)}</span><span class="small muted">${esc(L(EX_TYPE[it.type][0], EX_TYPE[it.type][1]))} · ${exDur(it.estimatedDuration || 60)} · ${pct}</span></button>`;
+}
 function exContinue(){
-  const lib = state.library || {}, rows = Object.entries(lib).filter(([id, r]) => (r.st === "opened" || r.st === "progress") && exGet(id) && exGet(id).type === "article").sort((a, b) => b[1].l - a[1].l).slice(0, 3).map(([id]) => exRow(exGet(id)));
+  const rows = exResumeList(3).map(exResumeRow);
   const pth = learnPaths().find(p => p.done > 0 && p.done < p.items.length), s = S();
   const tiles = [pth ? `<button type="button" class="ex-tile" data-act="ex-path" data-p="${esc(pth.id)}"><b>${esc(pth.title)}</b><span>${L(`الدرس ${pth.done + 1} من ${pth.items.length}`, `Lesson ${pth.done + 1} of ${pth.items.length}`)}</span></button>` : "",
     `<button type="button" class="ex-tile" data-act="q-go-page" data-p="${s.readingPage}"><b>${L("وردك من القرآن", "Your Quran reading")}</b><span>${L(`كمّل من صفحة ${s.readingPage}`, `Continue from page ${s.readingPage}`)}</span></button>`,
@@ -565,11 +613,11 @@ function viewLibrary(){
   if (state.exRead) return readerView();
   if (state.exShow) return `<button type="button" class="btn ghost" data-act="ex-unshow">${L("‹ رجوع", "‹ Back")}</button>` + (exGet(state.exShow) ? exCard(exGet(state.exShow)) : `<div class="empty">${L("العنصر ده مش متاح دلوقتي.", "This item isn't available right now.")}</div>`);
   const f = state.libTab || "saved", lib = Object.entries(state.library || {});
-  const sel = {saved: ([, r]) => r.s, going: ([, r]) => r.st === "opened" || r.st === "started" || r.st === "progress", reported: ([, r]) => r.x, done: ([, r]) => r.st === "done", notes: ([, r]) => r.n, history: ([, r]) => r.st && r.st !== "seen"}[f] || (() => true);
+  const sel = {saved: ([, r]) => r.s, going: ([id, r]) => exGoing(id, r), reported: ([, r]) => r.x, done: ([, r]) => r.st === "done", notes: ([, r]) => r.n, history: ([, r]) => r.st && r.st !== "seen"}[f] || (() => true);
   const rows = lib.filter(sel).sort((a, b) => (b[1].l || 0) - (a[1].l || 0)), shown = rows.map(([id]) => exGet(id)).filter(Boolean), missing = rows.length - shown.length;
   const tab = (k, a, e, n) => `<button type="button" class="ex-chip" data-act="lib-tab" data-k="${k}" aria-pressed="${f === k}">${L(a, e)}${n ? ` <span class="muted">${n}</span>` : ""}</button>`, cnt = fn => lib.filter(fn).length;
   return `<div class="daybar"><div><h1>${L("مكتبتي", "My library")}</h1><div class="sub">${L("اللي حفظته، واللي بتقرا فيه، واللي خلصته. محفوظ على جهازك وبيتنسخ مع النسخة الاحتياطية.", "What you saved, are reading and finished. Kept on your device and included in backups.")}</div></div><div class="nav"><a class="btn" href="#explore">${L("استكشف", "Explore")}</a><a class="btn" href="#learn">${L("تعلّم", "Learn")}</a></div></div>
-    <div class="ex-chips" style="margin-bottom:12px">${tab("saved", "محفوظ", "Saved", cnt(([, r]) => r.s))}${tab("going", "بقرا فيه", "In progress", cnt(([, r]) => r.st === "opened" || r.st === "started" || r.st === "progress"))}${tab("done", "خلصته", "Finished", cnt(([, r]) => r.st === "done"))}${tab("notes", "ملاحظاتي", "Notes", cnt(([, r]) => r.n))}${tab("history", "السجل", "History", 0)}${cnt(([, r]) => r.x) ? tab("reported", "بلّغت عنه", "Reported", cnt(([, r]) => r.x)) : ""}</div>
+    <div class="ex-chips" style="margin-bottom:12px">${tab("saved", "محفوظ", "Saved", cnt(([, r]) => r.s))}${tab("going", "بقرا فيه", "In progress", cnt(([id, r]) => exGoing(id, r)))}${tab("done", "خلصته", "Finished", cnt(([, r]) => r.st === "done"))}${tab("notes", "ملاحظاتي", "Notes", cnt(([, r]) => r.n))}${tab("history", "السجل", "History", 0)}${cnt(([, r]) => r.x) ? tab("reported", "بلّغت عنه", "Reported", cnt(([, r]) => r.x)) : ""}</div>
     ${f === "reported" && shown.length ? `<p class="small muted">${L("دي حاجات قلت إن فيها مشكلة. لو عايز تبلّغ صاحب المحتوى، افتح بلاغ على GitHub (فيه رقم العنصر ونسخة المحتوى بس).", "Items you reported. To tell the maintainer, open a GitHub issue (it carries only the item id and content version).")}</p>${shown.map(it => `<a class="btn sm" target="_blank" rel="noopener" href="https://github.com/MuhammadSmart/hayati-app/issues/new?title=${encodeURIComponent("Content issue: " + it.id)}&body=${encodeURIComponent("Item: " + it.id + " / content " + (CONTENT.version || "?") + " / what is wrong: ")}">${esc(it.id)} ↗</a>`).join(" ")}` : ""}
     ${shown.length ? `<div class="ex-list">${shown.map(exRow).join("")}</div>` : `<div class="empty">${f === "saved" ? L("لسه ما حفظتش حاجة. دوس ☆ على أي حاجة عجبتك في استكشف.", "Nothing saved yet. Tap ☆ on anything you like in Explore.") : L("مفيش حاجة هنا لسه.", "Nothing here yet.")}</div>`}
     ${missing > 0 ? `<p class="small muted">${L(`${missing} عنصر مش ظاهر لأن محتواه لسه بيتحمّل أو اتشال.`, `${missing} items aren't shown because their content is still loading or was removed.`)}</p>` : ""}
@@ -583,10 +631,10 @@ function todayPaths(){ return todayPool().paths.map(p => Object.assign({}, p, {d
 function discoverCard(){
   needFeatured();
   const go = (intent, ar, en, sub_ar, sub_en, extra) => `<button type="button" class="dc-go" data-act="ex-preset" data-intent="${intent}" data-only="${extra || ""}"><b>${L(ar, en)}</b><span>${L(sub_ar, sub_en)}</span></button>`;
-  const lastRead = Object.entries(state.library || {}).filter(([id, r]) => (r.st === "opened" || r.st === "progress") && r.t && !id.startsWith("vid-")).sort((a, b) => b[1].l - a[1].l)[0];
+  const lastRead = exResumeList(1).map(it => [it.id, {t: it.title}, it.type])[0];
   const pth = todayPaths().find(p => p.done > 0 && p.done < p.items.length);
   const cont = pth ? `<button type="button" class="dc-go dc-cont" data-act="ex-path" data-p="${esc(pth.id)}"><b>${L("كمّل اللي بدأته", "Continue")}</b><span>${esc(pth.title)} · ${pth.done}/${pth.items.length}</span></button>`
-    : lastRead ? `<button type="button" class="dc-go dc-cont" data-act="ex-read" data-id="${esc(lastRead[0])}"><b>${L("كمّل اللي بدأته", "Continue")}</b><span>${esc(lastRead[1].t)}</span></button>`
+    : lastRead ? `<button type="button" class="dc-go dc-cont" data-act="${lastRead[2] === "video" ? "watch-open" : "ex-read"}" data-id="${esc(lastRead[0])}"><b>${L("كمّل اللي بدأته", "Continue")}</b><span>${esc(lastRead[1].t)}</span></button>`
     : `<a class="dc-go dc-cont" href="#learn"><b>${L("ابدأ مسار تعلّم", "Start a learning path")}</b><span>${L("دروس قصيرة بالترتيب", "Short lessons in order")}</span></a>`;
   const game = typeof GAMES_LIST !== "undefined" && GAMES_LIST.length ? `<a class="dc-go dc-game" href="#games"><b>${L("العب حاجة مفيدة", "Play something worthwhile")}</b><span>${L("شطرنج، سودوكو، كلمات", "Chess, Sudoku, words")}</span></a>` : go("challenge", "حل تحدّي", "Take a challenge", "لغز أو سؤال", "A puzzle or a question");
   return `<section class="card c12 discover" id="discover"><h2>${L("معاك وقت؟ خلّيه مفيد", "Got some time? Make it count")}</h2>
@@ -661,6 +709,7 @@ function viewWatch(){
       <button type="button" class="btn" data-act="watch-step" data-d="1" ${i >= list.length - 1 ? "disabled" : ""} aria-label="${L("المقطع اللي بعده", "Next clip")}">${L("اللي بعده ›", "Next ›")}</button></div>
     <div class="watch-ctl small">
       <button type="button" class="ex-a" data-act="ex-save" data-id="${id}" aria-pressed="${!!lib.s}">${lib.s ? "★ " + L("محفوظ", "Saved") : "☆ " + L("احفظ", "Save")}</button>
+      ${lib.st === "done" ? `<span class="chip good">${L("شفته ✓", "Watched ✓")}</span>` : `<button type="button" class="ex-a" data-act="ex-done" data-id="${id}">${L("خلّصته ✓", "I finished it ✓")}</button>${lib.p > 0 ? `<span class="small muted">${L(`شفت حوالي ${toArDigits(lib.p)}٪ (تقدير)`, `About ${lib.p}% watched (estimate)`)}</span>` : ""}`}
       <button type="button" class="ex-a" data-act="watch-cc" aria-pressed="${!!state.watchCC}">${L("ترجمة مكتوبة", "Captions")}</button>
       <button type="button" class="ex-a" data-act="ex-fb" data-k="more" data-id="${id}">${L("زي ده أكتر", "More like this")}</button>
       <button type="button" class="ex-a" data-act="ex-fb" data-k="less" data-id="${id}">${L("أقل", "Less")}</button>
@@ -669,7 +718,7 @@ function viewWatch(){
     <p class="small muted watch-end">${i >= list.length - 1 ? L("ده آخر مقطع في القايمة. مفيش تشغيل تلقائي ولا قايمة لا نهائية.", "That's the last clip in the list. No autoplay, no endless list.") : ""}</p></section>`;
 }
 function watchStep(d){
-  if (!state.watch) return; const n = state.watch.ids.length, j = clamp((state.watch.i || 0) + d, 0, Math.max(0, n - 1));
+  watchEnd(); if (!state.watch) return; const n = state.watch.ids.length, j = clamp((state.watch.i || 0) + d, 0, Math.max(0, n - 1));
   if (j === state.watch.i) return; state.watch.i = j; state.watchPlay = null; render();
 }
 /* one player: pause it when the page is hidden (YouTube's iframe API command; the player keeps its position) */
@@ -684,7 +733,7 @@ document.addEventListener("keydown", e => { if (state.view !== "watch" || e.altK
   if (e.key === "ArrowDown" || e.key === "PageDown"){ e.preventDefault(); watchStep(1); } else if (e.key === "ArrowUp" || e.key === "PageUp"){ e.preventDefault(); watchStep(-1); } });
 
 /* leaving Explore, Learn or the Library: keep how far an article was read, close single-item views */
-function exLeave(){ closeReader(); state.exShow = null; state.exReview = null; state.exPickOpen = false; state.watchPlay = null; state.exPlay = null; }
+function exLeave(){ closeReader(); watchEnd(); state.exShow = null; state.exReview = null; state.exPickOpen = false; state.watchPlay = null; state.exPlay = null; }
 
 /* ---------- actions ---------- */
 function exAnswer(it, correct){
@@ -727,6 +776,7 @@ Object.assign(ACT, {
   "ex-pick-close": () => { state.exPick = null; state.exPickOpen = false; render(); },
   "ex-read": el => { state.exRead = el.dataset.id; readMax = 0; libTouch(el.dataset.id, "opened"); if (!["explore", "learn", "library"].includes(state.view)) location.hash = "#explore"; else render(); window.scrollTo(0, 0); },
   "ex-close": () => { closeReader(); render(); },
+  "ex-top": () => { state.exFromTop = true; window.scrollTo(0, 0); const lib = libOf(state.exRead); if (lib) libSet(state.exRead, {p: 0}); readMax = 0; render(); },
   "ex-done": el => { const id = el.dataset.id; libTouch(id, "done", {p: 100}); toast(L("ما شاء الله ✓", "Well done ✓")); render(); },
   "ex-show": el => { const it = exGet(el.dataset.id); if (!it) return; if (it.type === "article"){ state.exRead = it.id; readMax = 0; libTouch(it.id, "opened"); } else state.exShow = it.id; render(); window.scrollTo(0, 0); },
   "ex-unshow": () => { state.exShow = null; render(); },
@@ -755,9 +805,9 @@ Object.assign(ACT, {
     saveExPrefs({no: no.includes(id) ? no : no.concat([id]).slice(-500)}); state.exMenu = null; if (state.exSet) state.exSet.ids = state.exSet.ids.filter(x => x !== id);
     toast(L("اتسجّل عندك وهيختفي من الاقتراحات. تلاقيه في المكتبة › بلّغت عنه.", "Noted on this device and removed from suggestions. Find it under Library › Reported.")); render(); },
   "watch-open": el => { const ids = watchIds(), id = el.dataset.id; if (!ids.includes(id)) ids.unshift(id); state.watch = {ids, i: ids.indexOf(id)}; state.watchPlay = null; state.exPlay = null; location.hash = "#watch"; },
-  "watch-play": el => { if (!navigator.onLine) return; const id = el.dataset.id; state.watchPlay = id; state.exPlay = null; libTouch(id, "opened"); libTouch(id, "started");
+  "watch-play": el => { if (!navigator.onLine) return; const id = el.dataset.id; state.watchPlay = id; state.exPlay = null; libTouch(id, "opened"); libTouch(id, "started"); watchBegin(id);
     const v = id.slice(4), s = S(); if (!(s.vSeen || []).includes(v)) saveSettings({vSeen: (s.vSeen || []).concat([v]).slice(-400)}); render(); },
-  "watch-stop": () => { state.watchPlay = null; render(); },
+  "watch-stop": () => { watchEnd(); state.watchPlay = null; render(); },
   "watch-step": el => watchStep(+el.dataset.d || 0),
   "watch-cc": () => { state.watchCC = !state.watchCC; render(); },
   "watch-broken": el => { const id = el.dataset.id; libSet(id, {x: 1, st: (libOf(id) || {}).st || "seen", v: (libOf(id) || {}).v || 0}); const no = exPrefs().no || [];
