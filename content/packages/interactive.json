@@ -1,6 +1,6 @@
 {
   "id": "interactive",
-  "version": "2026-12-05.2",
+  "version": "2026-12-05.3",
   "schemaVersion": 2,
   "title": {
     "ar": "شروحات تفاعلية",
@@ -667,7 +667,10 @@
           }
         ]
       },
-      "verificationNote": "Code compiled with gcc -std=c17 -Wall -Wextra -Werror and run; every step checked against traced output; sort counts checked against a reference implementation (tests/e2e/widgets.js)."
+      "verificationNote": "Code compiled with gcc -std=c17 -Wall -Wextra -Werror and run; every step checked against traced output; sort counts checked against a reference implementation (tests/e2e/widgets.js).",
+      "distinctFrom": [
+        "prog-ptr-to-ptr"
+      ]
     },
     {
       "id": "prog-wg-ptr-array",
@@ -1723,7 +1726,7 @@
       "title": "البايت الواحد: ثنائي وعشري وست عشري",
       "summary": "اقلب ثمانية بتات بنفسك، وشاهد القيمة بلا إشارة والقيمة الست عشرية والقيمة بإشارة في صيغة المكمّل الثنائي.",
       "body": "كل بت في البايت له وزن: 128 و64 و32 و16 و8 و4 و2 و1. كل أربعة بتات تكوّن خانة ست عشرية واحدة. وفي صيغة المكمّل الثنائي يصبح وزن البت الأعلى `−128` بدل 128.",
-      "category": "tech",
+      "category": "programming",
       "tags": [
         "binary",
         "hex",
