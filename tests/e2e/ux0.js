@@ -80,6 +80,7 @@ const TODAY = '2026-12-05', NOON = new Date('2026-12-05T10:30:00Z');
     const page = await mk({}, populated(TODAY), '#today', new Date('2026-12-05T21:30:00Z'));
     const card = page.locator('.nt-card'); ok(await card.count() === 1, 'sleep card shown at 23:30');
     ok(!(await card.innerText()).includes('مقفول'), 'no lock claim while the lock is off');
+    const mh = await card.locator('[data-act="ex-night-on"]').evaluate(e => parseFloat(getComputedStyle(e).minHeight) || 0); ok(mh >= 44, 'lock button is at least 44 px tall even on one line: min-height ' + mh);
     await card.locator('[data-act="ex-night-on"]').click(); await page.waitForTimeout(300);
     eq(await page.evaluate(() => exPrefs().nightLock), true, 'setting on');
     ok((await page.locator('.nt-card').innerText()).includes('مقفول'), 'card says closed once the lock is on');

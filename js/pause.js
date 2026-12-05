@@ -386,7 +386,7 @@ function nightCard(){
     <div class="lbl" style="margin-bottom:4px">${L("أهم 3 حاجات بكرة","Tomorrow's top 3")}</div>
     <div class="stack" style="gap:6px;margin-bottom:10px">${t3.map((x,i)=>`<input type="text" id="nt-t${i}" data-change="top3-next" data-i="${i}" maxlength="150" aria-label="${L(`أولوية بكرة ${i+1}`, `Tomorrow's priority ${i+1}`)}" value="${esc(x.t||"")}" placeholder="${[L("أهم حاجة بكرة","The most important thing tomorrow"),L("التانية","The second"),L("التالتة","The third")][i]}">`).join("")}</div>
     <div class="row small"><label for="nt-sleep">${L("وضع النوم بيبدأ الساعة","Sleep mode starts at")}</label><select id="nt-sleep" data-change="sleep-at">${["21:00","21:30","22:00","22:30","23:00","23:30","00:00","00:30","01:00"].map(v => `<option value="${v}" ${v === sl ? "selected" : ""}>${fmtHM(v)}</option>`).join("")}</select></div>
-    ${locked ? "" : `<div class="row small" style="margin-top:10px"><button class="btn sm ghost" data-act="ex-night-on">${L("اقفل الاستكشاف والجولة الهادية من وقت النوم لحد الفجر","Close Explore and the calm round from bedtime until Fajr")}</button></div>`}</section>`;
+    ${locked ? "" : `<div class="row small" style="margin-top:10px"><button class="btn sm ghost nt-lock" data-act="ex-night-on">${L("اقفل الاستكشاف والجولة الهادية من وقت النوم لحد الفجر","Close Explore and the calm round from bedtime until Fajr")}</button></div>`}</section>`;
 }
 
 /* "I have N minutes": one thing that fits the time you have */

@@ -311,6 +311,7 @@ footer.foot{padding-block:10px 30px;color:var(--ink-3);font-size:13px;display:fl
 .tl-times>summary{cursor:pointer;list-style-position:inside}
 .nt-card{background:linear-gradient(180deg,var(--mosque-soft),var(--surface) 85%)}
 .nt-card h2 .right{color:var(--mosque)}
+.nt-card .nt-lock{min-height:44px;text-align:start;text-decoration:underline;text-underline-offset:3px}
 .qk-w.h{color:transparent;background:var(--surface-2);border-radius:6px}
 .qk-pick{justify-content:center}
 /* garden of the day, 7-day challenges, photo of the day, year heatmap */
