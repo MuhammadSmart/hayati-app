@@ -4,9 +4,10 @@
 /* ---------- cards you can show, hide and reorder (kept in settings, so they travel with backups) ---------- */
 const TODAY_CARDS = [
   ["now", "الآن", "Now", () => nowCard()],
+  ["pause", "وقفة", "Pause", () => pauseCard()],
   ["priorities", "أولويات اليوم", "Priorities", () => prioritiesCard(), true],
   ["timeline", "يومك بالترتيب", "Your day", () => timelineCard()],
-  ["quran", "القرآن", "Quran", () => quranCard()], ["pause", "وقفة", "Pause", () => pauseCard()],
+  ["quran", "القرآن", "Quran", () => quranCard()],
   ["plan", "الالتزام بالخطة", "Plan", () => scoreCard()], ["daily", "معلومة اليوم", "Daily fact", () => dailyCard()],
   ["garden", "الحديقة", "Garden", () => gardenCard()], ["deen", "الدين", "Deen", () => deenCard()], ["gym", "الجيم", "Gym", () => gymCard()],
   ["challenge", "التحدي", "Challenge", () => challengeCard()], ["work", "الشغل", "Work", () => workCard()], ["people", "الناس", "People", () => peopleCard()],
@@ -14,8 +15,8 @@ const TODAY_CARDS = [
   ["upcoming", "الجاي والتسبيح", "Upcoming and tasbih", () => { const up = upcomingCard(); return up + tasbihCard(!up, false); }],
   ["reflect", "تأمل اليوم", "Reflection", () => reflectCard()], ["body", "الجسم", "Body", () => bodyCard()]];
 const TODAY_PRESETS = {
-  focused: ["now", "priorities", "timeline", "quran", "pause"],
-  balanced: ["now", "priorities", "timeline", "quran", "pause", "plan", "deen", "gym", "work", "money", "upcoming", "reflect"],
+  focused: ["now", "pause", "priorities", "timeline", "quran"],
+  balanced: ["now", "pause", "priorities", "timeline", "quran", "plan", "deen", "gym", "work", "money", "upcoming", "reflect"],
   full: TODAY_CARDS.map(c => c[0])};
 const todayLocked = id => (TODAY_CARDS.find(c => c[0] === id) || [])[4] === true;
 /* No saved choice yet means the focused set. An older saved list of hidden cards still works: everything not in it is shown. */
@@ -92,7 +93,7 @@ function prioritiesCard(){
       <input type="text" id="today-task" name="title" maxlength="200" placeholder="${L("أضف أولوية", "Add a priority")}" aria-label="${L("مهمة جديدة لليوم", "New task for today")}" required><button class="btn primary sm">${L("إضافة", "Add")}</button></form>` : "";
   const foot = `<div class="pr-foot small muted">${done.length ? `<span>${L(`خلّصت ${done.length}`, `${done.length} done`)}</span>` : ""}${more > 0 ? `<a href="#work">${L(`${more} كمان في الشغل`, `${more} more in Work`)}</a>` : ""}
     ${isToday ? `<button class="btn sm ghost" data-act="day-off" aria-pressed="${!!day.off}">${day.off ? L("🌴 يوم إجازة · رجّع الشغل", "🌴 Day off · back to work") : L("مفيش شغل النهاردة", "No work today")}</button>` : ""}</div>`;
-  return `<section class="card prio" id="priorities"><h2>${L("أهم 3 حاجات", "Top three")}</h2>${body}${add}${foot}</section>`;
+  return `<section class="card prio" id="priorities"><h2>${L("أهم 3 حاجات", "Top three")}</h2>${isToday ? morningBits(k, day) : ""}${body}${add}${foot}</section>`;
 }
 
 /* ---------- one timeline: prayers, tasks, workouts and things due ---------- */
@@ -105,7 +106,7 @@ function dayTimeline(k){
   tasksArr().filter(x => x.status === "done" && x.doneAt === k).forEach(x => all.push({kind: "task", id: x.id, title: x.title, done: true, ord: 1}));
   if (live) upcomingItems().filter(x => x.k && x.k <= k && x.type !== "contact" && x.type !== "debt").forEach(x => all.push({kind: "due", item: x, title: x.title, over: x.k < k, ord: 0}));
   const w = d.workout; if (w && (w.ex || []).length) all.push({kind: "workout", title: wkLabel(w.name), meta: w.min ? L(`${w.min} دقيقة`, `${w.min} min`) : "", done: true, ord: 2}); else if (d.rest) all.push({kind: "rest", title: L("يوم راحة", "Rest day"), done: true, ord: 2});
-  const qn = quranOf(k).read, goal = quranGoalOn(k); if (qn || live) all.push({kind: "quran", title: L("القرآن", "Quran"), meta: L(`${qn} من ${goal} صفحة`, `${qn} of ${goal} pages`), done: qn >= goal, ord: 3});
+  const qn = quranOf(k).read, goal = quranGoalOn(k); if ((qn || live) && !todayShown().includes("quran")) all.push({kind: "quran", title: L("القرآن", "Quran"), meta: L(`${qn} من ${goal} صفحة`, `${qn} of ${goal} pages`), done: qn >= goal, ord: 3});
   all.sort((a, b) => a.ord - b.ord);
   let nxt = -1;
   const times = [["fajr", L("الفجر", "Fajr")], ["sunrise", L("الشروق", "Sunrise")], ["dhuhr", L("الظهر", "Dhuhr")], ["asr", L("العصر", "Asr")], ["maghrib", L("المغرب", "Maghrib")], ["isha", L("العشاء", "Isha")]];
@@ -125,10 +126,10 @@ function timelineCard(){
   /* Only real prayer times carry a clock time. Past ones fold away on a live day so the card opens on what is next; the full day is one tap away. */
   const pastT = timed.filter(x => x.past), nowT = timed.filter(x => !x.past);
   const pastBlock = pastT.length ? `<li class="tl-fold"><details><summary class="small muted">${L(`ما مضى من اليوم (${pastT.length})`, `Earlier today (${pastT.length})`)}</summary><ol class="tl-list">${pastT.map(row).join("")}</ol></details></li>` : "";
-  const timedRows = pastBlock + nowT.map(row).join("");
+  const timedRows = pastBlock + nowT.map(row).join(""), nxtT = timed.find(x => x.next);
   return `<section class="card tl2" id="timeline"><h2>${L("يومك بالترتيب", "Your day")}</h2>
     ${allRows ? `<div class="tl-group-h small muted">${L("بدون موعد محدد", "No set time")}</div><ul class="tl-list" aria-label="${L("خلال اليوم", "During the day")}">${allRows}</ul>` : ""}
-    <div class="tl-group-h small muted">${L("مواقيت الصلاة", "Prayer times")}</div><ol class="tl-list" aria-label="${L("مواقيت اليوم بالترتيب", "Today's times in order")}">${timedRows}</ol></section>`;
+    <details class="tl-times"${allRows ? "" : " open"}><summary class="tl-group-h small muted">${L("مواقيت الصلاة", "Prayer times")}${nxtT ? ` · ${L("الجاي", "Next")}: ${nxtT.title} ${esc(fmtTime(nxtT.at))}` : ""}</summary><ol class="tl-list" aria-label="${L("مواقيت اليوم بالترتيب", "Today's times in order")}">${timedRows}</ol></details></section>`;
 }
 
 /* ---------- first run ---------- */
@@ -180,9 +181,9 @@ function todayFlow(night){
   return items;
 }
 function viewToday(){
-  const f = weekFocus(), live = state.day === todayKey(), night = live && isNight(), morning = live && !night && isMorning();
+  const f = weekFocus(), live = state.day === todayKey(), night = live && isNight();
   const rec = `<button class="btn primary rec-btn" type="button" data-act="rec-open">+ ${L("تسجيل", "Record")}</button>`;
-  const top = night ? nightCard() + reflectCard() : morning ? morningCard() : "";
+  const top = night ? nightCard() + reflectCard() : "";
   /* setup sits under the prayer card, so the one strong object is still the next prayer */
   const hero = heroCard() + setupCard(), items = todayFlow(night);
   let body;

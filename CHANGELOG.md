@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-05.3
+Fixes: ticking a priority on a past day now changes that day (it changed today's list); the footer buttons are no longer hidden under the phone bottom bar; tomorrow's priority fields in the sleep card have spoken labels.
+Today without repeats: the separate morning card is gone (its adhkar button and top-3 list repeated the prayer card, Now and the priorities card); the intention and last night's plan now sit at the top of the priorities card. The timeline folds its prayer times (shown in the prayer card) into one line with the next prayer, and skips the Quran row while the Quran card is shown. The Pause entry moved up, right under Now, in the default card order (a saved custom order is kept). Cache v17.
+
+Tests: phase8 reads the current APP_VERSION and SHELL_CACHE from the repo instead of a fixed 2026-12-05.1 / v15, so it keeps passing after each release; the test server normalizes its root folder, so phase2 (and run) also pass on Windows. All suites pass, axe 0 critical/serious.
+
 ## 2026-12-05.2
 Fonts: the fonts/ folder (20 woff2 files: Amiri 400/700, Amiri Quran 400, IBM Plex Sans Arabic 400 to 700, OFL, from Google Fonts with the same names and unicode ranges as css/fonts.css) is now in the repo, so the live site stops getting 404s and shows the intended typefaces. Cache v16. No code or data changes.
 

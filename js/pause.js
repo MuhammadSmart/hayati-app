@@ -336,13 +336,13 @@ function sleepMins(){ const [h, m] = (S().sleepAt || "23:00").split(":").map(Num
 function isNight(now = new Date()){ const fajr = prayerTimes(todayKey()).fajr, mins = now.getHours() * 60 + now.getMinutes(), sl = sleepMins(); return sl < 12 * 60 ? (mins >= sl && now < fajr) : (mins >= sl || now < fajr); }
 const nightKey = () => new Date() < prayerTimes(todayKey()).fajr ? addDays(todayKey(), -1) : todayKey();
 const isMorning = (now = new Date()) => !isNight(now) && now >= prayerTimes(todayKey()).fajr && now.getHours() < 12;
-function morningCard(){
-  const k = todayKey(), d = state.days[k] || {}, t = (d.top3 || []).concat([{}, {}, {}]).slice(0, 3), plan = (state.days[addDays(k, -1)] || {}).tomorrow;
-  return `<section class="card c12 mn-card"><h2>${L("صباح الخير","Good morning")} <span class="right muted">${L("قبل ما تفتح أي حاجة تانية","before you open anything else")}</span></h2>
-    <div class="row" style="margin-bottom:10px"><button class="btn primary" data-act="open-adhkar" data-n="أذكار الصباح والمساء">${L("أذكار الصباح","Morning adhkar")}</button>${plan ? `<span class="small" style="flex:1 1 200px">${L("خطتك من امبارح بليل:","Your plan from last night:")} <b>${esc(plan)}</b></span>` : ""}</div>
-    <label class="stack" style="gap:4px;margin-bottom:10px" for="mn-niyya"><span class="lbl">${L("نية اليوم","Today's intention")}</span><input type="text" id="mn-niyya" data-change="day-field" data-f="niyya" maxlength="200" value="${esc(d.niyya || "")}" placeholder="${L("أرضي ربنا في شغلي وأبر والديّ","Please Allah in my work and honour my parents")}"></label>
-    <div class="lbl" style="margin-bottom:4px">${L("أهم 3 حاجات النهارده","Today's top 3")}</div>
-    <div class="stack" style="gap:6px">${t.map((x, i) => `<div class="row" style="gap:8px;flex-wrap:nowrap"><button class="tick ${x.done ? "on" : ""}" data-act="top3-done" data-i="${i}" aria-pressed="${!!x.done}" aria-label="${L("تم","Done")}">${x.done ? "✓" : ""}</button><input type="text" id="mn-t${i}" data-change="top3" data-i="${i}" maxlength="150" value="${esc(x.t || "")}" placeholder="${[L("أهم حاجة","The most important thing"), L("التانية","The second"), L("التالتة","The third")][i]}" style="flex:1;${x.done ? "text-decoration:line-through;color:var(--ink-3)" : ""}"></div>`).join("")}</div></section>`;
+/* morning: the intention and last night's plan sit at the top of the priorities card (adhkar are in the prayer card and Now) */
+function morningBits(k, day){
+  const morning = isMorning(), plan = (state.days[addDays(k, -1)] || {}).tomorrow;
+  if (!morning && !day.niyya) return "";
+  const niy = morning ? `<label class="stack pr-niyya" for="mn-niyya"><span class="lbl">${L("نية اليوم","Today's intention")}</span><input type="text" id="mn-niyya" data-change="day-field" data-f="niyya" maxlength="200" value="${esc(day.niyya || "")}" placeholder="${L("أرضي ربنا في شغلي وأبر والديّ","Please Allah in my work and honour my parents")}"></label>`
+    : `<p class="small muted pr-niyya">${L("نيتك النهارده:","Today's intention:")} <b>${esc(day.niyya)}</b></p>`;
+  return niy + (morning && plan ? `<p class="small pr-plan">${L("خطتك من امبارح بليل:","Your plan from last night:")} <b>${esc(plan)}</b></p>` : "");
 }
 function nightCard(){
   const k = nightKey(), d = state.days[k] || {}, fajr = prayerTimes(addDays(k, 1)).fajr, sl = S().sleepAt || "23:00";
@@ -352,7 +352,7 @@ function nightCard(){
     <div class="row" style="margin-bottom:10px"><button class="btn primary" data-act="open-adhkar" data-n="أذكار النوم">${L("أذكار النوم","Adhkar before sleep")}</button><span class="small">${L(`حط منبّه للفجر: ${fmtTime(fajr)}`, `Set an alarm for Fajr: ${fmtTime(fajr)}`)}</span></div>
     <label class="stack" style="gap:4px;margin-bottom:10px" for="nt-tom"><span class="lbl">${L("أهم حاجة هتعملها بكرة","The most important thing tomorrow")}</span><input type="text" id="nt-tom" data-change="day-field" data-k="${k}" data-f="tomorrow" maxlength="200" value="${esc(d.tomorrow || "")}" placeholder="${L("أصلي الفجر في المسجد وأخلص التقرير","Pray Fajr in the mosque and finish the report")}"></label>
     <div class="lbl" style="margin-bottom:4px">${L("أهم 3 حاجات بكرة","Tomorrow's top 3")}</div>
-    <div class="stack" style="gap:6px;margin-bottom:10px">${t3.map((x,i)=>`<input type="text" id="nt-t${i}" data-change="top3-next" data-i="${i}" maxlength="150" value="${esc(x.t||"")}" placeholder="${[L("أهم حاجة بكرة","The most important thing tomorrow"),L("التانية","The second"),L("التالتة","The third")][i]}">`).join("")}</div>
+    <div class="stack" style="gap:6px;margin-bottom:10px">${t3.map((x,i)=>`<input type="text" id="nt-t${i}" data-change="top3-next" data-i="${i}" maxlength="150" aria-label="${L(`أولوية بكرة ${i+1}`, `Tomorrow's priority ${i+1}`)}" value="${esc(x.t||"")}" placeholder="${[L("أهم حاجة بكرة","The most important thing tomorrow"),L("التانية","The second"),L("التالتة","The third")][i]}">`).join("")}</div>
     <div class="row small"><label for="nt-sleep">${L("وضع النوم بيبدأ الساعة","Sleep mode starts at")}</label><select id="nt-sleep" data-change="sleep-at">${["21:00","21:30","22:00","22:30","23:00","23:30","00:00","00:30","01:00"].map(v => `<option value="${v}" ${v === sl ? "selected" : ""}>${v}</option>`).join("")}</select></div></section>`;
 }
 

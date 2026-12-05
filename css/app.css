@@ -294,9 +294,9 @@ footer.foot{padding-block:10px 30px;color:var(--ink-3);font-size:13px;display:fl
 .badges{display:flex;flex-wrap:wrap;gap:6px}
 .badge{border-radius:99px;padding:5px 11px;font-size:13px;background:var(--gold-soft);color:var(--ink)}
 .badge.off{background:var(--surface-2);color:var(--ink-3)}
-.tick{flex:0 0 32px;width:32px;height:32px;border-radius:8px;border:1.5px solid var(--accent);background:transparent;color:var(--accent-ink);font-weight:700;padding:0;cursor:pointer}
-.tick.on{background:var(--accent)}
-.mn-card{background:linear-gradient(180deg,var(--gold-soft),var(--surface) 80%)}
+.pr-niyya{gap:4px;margin:0 0 10px}
+.pr-plan{margin:-4px 0 10px}
+.tl-times>summary{cursor:pointer;list-style-position:inside}
 .nt-card{background:linear-gradient(180deg,var(--mosque-soft),var(--surface) 85%)}
 .nt-card h2 .right{color:var(--mosque)}
 .qk-w.h{color:transparent;background:var(--surface-2);border-radius:6px}
@@ -373,6 +373,7 @@ form.item.tx-edit{flex-wrap:wrap;background:var(--surface-2);border-radius:10px;
   .bnav button.add{color:var(--accent-ink,#fff);background:var(--accent);max-width:60px;border-radius:16px;margin-inline:6px}
   .bnav button:focus-visible,.sheet button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   main#main{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+  footer.foot{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   .toast{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 }
 .sheet-bg{position:fixed;inset:0;z-index:40;background:rgba(19,32,26,.45);align-items:flex-end;justify-content:center}

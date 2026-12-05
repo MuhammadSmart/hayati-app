@@ -4,6 +4,7 @@ const { chromium } = require('playwright-core');
 const ROOT = path.resolve(__dirname, '../..');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.css': 'text/css', '.woff2': 'font/woff2', '.txt': 'text/plain', '.webmanifest': 'application/manifest+json' };
 function serve(port = 0, root = ROOT, failPaths = []) {
+  root = path.resolve(root); // on Windows, path.join turns "/tmp/old" into "\tmp\old", so compare normalized paths
   return new Promise(res => { const s = http.createServer((q, r) => {
     let p = decodeURIComponent(q.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html';
     if (failPaths.includes(p)) { r.writeHead(500); return r.end(); }

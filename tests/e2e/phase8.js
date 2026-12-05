@@ -1,5 +1,7 @@
 // Hayati 2.2: a phone that has the previous release (v14 worker, cached shell) opens the new release (v15). Data must survive and the new build must load.
 const http = require('http'), fs = require('fs'), path = require('path'), cp = require('child_process'), os = require('os');
+const _src = f => require('fs').readFileSync(require('path').resolve(__dirname, '../..', f), 'utf8');
+const CUR_VERSION = _src('js/app.js').match(/APP_VERSION = "([^"]+)"/)[1], CUR_SHELL = _src('sw.js').match(/SHELL_CACHE = "([^"]+)"/)[1];
 const { launch, test, eq, ok, summary } = require('./lib');
 const NEW = path.resolve(__dirname, '../..'), OLD = fs.mkdtempSync(path.join(os.tmpdir(), 'hayati-old-'));
 cp.execSync(`git archive 428201b | tar -x -C ${OLD}`, { cwd: NEW });
@@ -18,8 +20,8 @@ let root = OLD; const T = { '.html': 'text/html', '.js': 'text/javascript', '.js
     root = NEW; // the server now ships 2.2
     await p.reload(); await p.waitForTimeout(3500); await p.reload(); await p.waitForTimeout(2500);
     const r = await p.evaluate(async () => ({ v: APP_VERSION, scripts: [...document.scripts].map(s => s.src.split('/').pop()).filter(Boolean), tasks: Object.values(state.tasks).map(t => t.title), goal: state.settings.quranGoal, caches: await caches.keys(), now: !!document.getElementById('now'), main: document.getElementById('main').textContent.length }));
-    eq(r.v, '2026-12-05.1'); ok(r.scripts.includes('context-engine.js'), 'new script loaded: ' + r.scripts); ok(r.tasks.includes('Synthetic survive task')); eq(r.goal, 7); ok(r.main > 200, 'page not empty'); ok(r.now, 'Now card present');
-    ok(r.caches.includes('hayati-shell-v15') && !r.caches.includes('hayati-shell-v14'), 'old shell cache replaced: ' + r.caches); ok(!errs.length, errs.join('|'));
-    await ctx.setOffline(true); await p.reload(); await p.waitForTimeout(1500); ok((await p.evaluate(() => document.getElementById('main').textContent.length)) > 200, 'offline launch works on v15'); await ctx.close(); });
+    eq(r.v, CUR_VERSION); ok(r.scripts.includes('context-engine.js'), 'new script loaded: ' + r.scripts); ok(r.tasks.includes('Synthetic survive task')); eq(r.goal, 7); ok(r.main > 200, 'page not empty'); ok(r.now, 'Now card present');
+    ok(r.caches.includes(CUR_SHELL) && !r.caches.includes('hayati-shell-v14'), 'old shell cache replaced: ' + r.caches); ok(!errs.length, errs.join('|'));
+    await ctx.setOffline(true); await p.reload(); await p.waitForTimeout(1500); ok((await p.evaluate(() => document.getElementById('main').textContent.length)) > 200, 'offline launch works on the current build'); await ctx.close(); });
   await browser.close(); server.close(); const s = summary(); console.log(`\n${s.pass} passed, ${s.fail} failed`); process.exit(s.fail ? 1 : 0);
 })();
