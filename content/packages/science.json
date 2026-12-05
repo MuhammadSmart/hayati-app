@@ -1,6 +1,6 @@
 {
   "id": "science",
-  "version": "2026-12-05.2",
+  "version": "2026-12-05.3",
   "schemaVersion": 2,
   "title": {
     "ar": "علوم",
@@ -88,6 +88,9 @@
       "publicationStatus": "published",
       "knowledge": [
         "sci-planet-order"
+      ],
+      "distinctFrom": [
+        "sci-solar-hottest-planet-tf"
       ]
     },
     {
