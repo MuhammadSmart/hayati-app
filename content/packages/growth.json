@@ -1,6 +1,6 @@
 {
   "id": "growth",
-  "version": "2026-12-05.2",
+  "version": "2026-12-05.3",
   "schemaVersion": 2,
   "title": {
     "ar": "تطوير الذات",
@@ -604,7 +604,10 @@
         "pers-study-methods"
       ],
       "offlineAvailable": true,
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "learn-self-testing-beats-rereading"
+      ]
     },
     {
       "id": "pers-study-methods",
@@ -642,7 +645,11 @@
         "pers-spaced-repetition"
       ],
       "offlineAvailable": true,
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "learn-self-testing-beats-rereading",
+        "learn-dunlosky-ratings"
+      ]
     },
     {
       "id": "pers-feynman-technique",
