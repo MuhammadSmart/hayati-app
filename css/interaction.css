@@ -1,0 +1,27 @@
+/* Phase 1 — shared interaction styles. Touch targets first (H-09), then the fast-entry chip row.
+   Colours, radii and spacing come from the existing tokens; nothing here invents a new look. */
+.btn.sm, .seg button, .opts button, .rec-opt, .langbtn, .iconbtn, .iconbtn.sm, .chip, .sheet-x {
+  min-height: 44px;
+}
+.btn.sm, .seg button, .opts button { display: inline-flex; align-items: center; justify-content: center; }
+.iconbtn, .iconbtn.sm { min-width: 44px; }
+.rec-opt { display: inline-flex; align-items: center; }
+.rec-seg { gap: 6px; flex-wrap: wrap; }
+.langbtn { padding-block: 0; }
+.stepper button { min-width: 44px; min-height: 44px; }
+.dpick-in { min-height: 44px; }
+a.btn { min-height: 44px; display: inline-flex; align-items: center; }
+
+/* fast entry: the person's own last choices, one tap, never submitted by itself */
+.hui-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 10px; }
+.chip {
+  font: inherit; line-height: 1.2; padding: 6px 14px; border-radius: 999px;
+  border: 1px solid var(--line, #d9d4c8); background: var(--card, #fff); color: inherit;
+  cursor: pointer; display: inline-flex; align-items: center;
+}
+.chip:hover { border-color: var(--accent, #0E7563); }
+.chip:focus-visible { outline: 2px solid var(--accent, #0E7563); outline-offset: 2px; }
+.chip[aria-pressed="true"] { border-color: var(--accent, #0E7563); }
+
+/* a reopened form says where the text came from, so it is never mistaken for a saved record */
+.hui-draft { margin: 0 0 6px; }
