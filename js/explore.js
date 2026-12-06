@@ -677,12 +677,12 @@ function discoverCard(){
   const pth = todayPaths().find(p => p.done > 0 && p.done < p.items.length);
   const cont = pth ? tile(`data-act="ex-path" data-p="${esc(pth.id)}"`, "🔖", "cont", "كمّل اللي بدأته", "Continue", null, `${esc(pth.title)} · ${pth.done}/${pth.items.length}`).replace('class="dc-go', 'class="dc-go dc-cont')
     : lastRead ? tile(`data-act="${lastRead[2] === "video" ? "watch-open" : "ex-read"}" data-id="${esc(lastRead[0])}"`, "🔖", "cont", "كمّل اللي بدأته", "Continue", null, esc(lastRead[1].t)).replace('class="dc-go', 'class="dc-go dc-cont')
-    : tile('href="#learn"', "🧭", "cont", "ابدأ مسار تعلّم", "Start a learning path", "دروس قصيرة بالترتيب", "Short lessons in order", "a").replace('class="dc-go', 'class="dc-go dc-cont');
+    : tile('href="#learn"', "🧭", "cont", "ابدأ مسار تعلّم", "Start a path", "خطوة بخطوة", "Step by step", "a").replace('class="dc-go', 'class="dc-go dc-cont');
   const games = typeof GAMES_LIST !== "undefined" && GAMES_LIST.length, vids = hasVideos();
   const challenge = go("challenge", "🧩", "play", "حل تحدّي", "Take a challenge", "لغز أو سؤال", "A puzzle or a question");
-  const watch = vids ? tile('href="#watch"', "🎬", "watch", "اتفرج على مقطع", "Watch a clip", "مقاطع مفيدة معتمدة", "Approved, worthwhile clips", "a") : games ? challenge : "";
-  const game = games ? tile('href="#games"', "♟️", "play", "العب حاجة مفيدة", "Play something worthwhile", "شطرنج وسودوكو وكلمات", "Chess, Sudoku, words", "a").replace('class="dc-go', 'class="dc-go dc-game') : challenge;
-  return `<div class="discover" id="discover"><div class="dc-grid">${go("read", "📖", "read", "اقرأ حاجة حلوة", "Read something good", "معلومة أو مقال", "A fact or an article")}${watch}${go("learn", "💡", "learn", "اتعلم حاجة جديدة", "Learn something new", "من اهتماماتك", "From your interests")}${game}${cont}${go("surprise", "✨", "surprise", "فاجئني", "Surprise me", "تشكيلة متنوعة", "A varied mix")}</div></div>`;
+  const watch = vids ? tile('href="#watch"', "🎬", "watch", "اتفرج على مقطع", "Watch a clip", "مقاطع معتمدة", "Approved clips", "a") : games ? challenge : "";
+  const game = games ? tile('href="#games"', "♟️", "play", "العب حاجة مفيدة", "Play a good game", "شطرنج وسودوكو", "Chess, Sudoku", "a").replace('class="dc-go', 'class="dc-go dc-game') : challenge;
+  return `<div class="discover" id="discover"><div class="dc-grid">${go("read", "📖", "read", "اقرأ حاجة حلوة", "Read something", "معلومة أو مقال", "A fact or an article")}${watch}${go("learn", "💡", "learn", "اتعلم حاجة جديدة", "Learn something", "من اهتماماتك", "Your interests")}${game}${cont}${go("surprise", "✨", "surprise", "فاجئني", "Surprise me", "تشكيلة متنوعة", "A varied mix")}</div></div>`;
 }
 /* today's discoveries: its own card under Now, so the next action stays on the first screen. Compact previews: tap to open. */
 function picksCard(){
