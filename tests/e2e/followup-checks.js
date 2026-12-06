@@ -80,7 +80,7 @@ const V = require('../fixtures/videos');
     ok(!r.queue.includes(F.id), 'a family clip never reaches an islam-only person');
     ok(!r.queue.includes(M.id), 'a meaning-of-life clip either');
     ok(r.queue.includes(I.id), 'the islam clip is there');
-    ok(r.queue.includes(N.id), 'a clip with no subject is not guessed at');
+    ok(!r.queue.includes(N.id), 'a clip with no subject is never recommended');
     eq([r.family, r.meaning, r.subject], ['outside-subject', 'outside-subject', 'family'], 'the reason names the subject');
     eq(r.publishable, true, 'the clip itself is approved; only the interest filter keeps it out');
     eq(p.errs, []); await p.ctx.close();
@@ -141,6 +141,83 @@ const V = require('../fixtures/videos');
     eq(r.pendingFamilyClip, false, 'an unreviewed parenting clip never reaches discovery');
     eq(r.directFamilyArticle, true, 'an item the person saved still opens (mode direct)');
     eq([r.gated, r.reviewedClip], [true, true], 'a parenting clip is a specialist item, and its review counts');
+    eq(p.errs, []); await p.ctx.close();
+  });
+
+  await test('a clip nobody could place is never recommended, a hidden subject is respected, and the tab still lists it', async () => {
+    const I = V.approved(61, 'amjad-samir', { topics: ['islam'] });
+    const N = V.approved(62, 'yasser-alhazimi', { topics: ['islam'] }); N.video.topic = ''; N.video.topics = [];
+    const F = V.approved(63, 'fahem-podcast', { topics: ['family'] });
+    const p = await mk({ items: [I, N, F], interests: ['islam', 'family', 'video'] });
+    const r = await p.evaluate(ids => {
+      const prof = { interests: ['islam', 'family', 'video'], hidden: [], no: [] };
+      return {
+        queue: reelPool().map(x => x.id),
+        tab: exVideoPool(false, { recommend: false }).map(x => x.id),
+        recommendedPool: exVideoPool(false).map(x => x.id),
+        unknown: HayatiExplore.blocked(ids.N, prof, { online: true }),
+        unknownLax: HayatiExplore.blocked(ids.N, prof, { online: true, recommend: false }),
+        hidden: HayatiExplore.blocked(ids.I, { interests: prof.interests, hidden: ['islam'], no: [] }, { online: true }),
+        hiddenOther: HayatiExplore.blocked(ids.F, { interests: prof.interests, hidden: ['islam'], no: [] }, { online: true })
+      };
+    }, { N: N, I: I, F: F });
+    ok(!r.queue.includes(N.id), 'the unmapped clip never enters the queue');
+    ok(!r.recommendedPool.includes(N.id), 'nor any automatic pool');
+    ok(r.tab.includes(N.id), 'the manual Videos tab still lists it, so the catalogue is preserved');
+    ok(r.queue.includes(I.id) && r.queue.includes(F.id), 'mapped clips are untouched');
+    eq([r.unknown, r.unknownLax], ['unknown-subject', null], 'the reason names the missing subject, and the tab path is lax');
+    eq([r.hidden, r.hiddenOther], ['hidden-subject', null], 'a hidden subject is respected, and only for that subject');
+    eq(p.errs, []); await p.ctx.close();
+  });
+
+  await test('revalidation keeps the slides, the active clip, its metadata and the indices in step with the queue', async () => {
+    const A = V.approved(71, 'amjad-samir', { topics: ['islam'], title: 'مقطع أ' }); A.knowledge = ['ka'];
+    const B = V.approved(72, 'yasser-alhazimi', { topics: ['islam'], title: 'مقطع ب' }); B.knowledge = ['kb'];
+    const C = V.approved(73, 'fahem-podcast', { topics: ['islam'], title: 'مقطع ج' }); C.knowledge = ['kc'];
+    const p = await mk({ items: [A, B, C], interests: ['islam', 'video'] });
+    const snap = () => p.evaluate(() => {
+      const tr = document.getElementById('reels-track');
+      const slides = [...tr.querySelectorAll('.reel[data-i]:not(.reel-end)')];
+      const act = tr.querySelector('.reel.active');
+      return {
+        ids: (state.watch.ids || []).slice(), i: state.watch.i, reelId: REEL.id, reelI: REEL.i,
+        slides: slides.length,
+        pairs: slides.map(el => [Number(el.getAttribute('data-i')), el.getAttribute('data-id')]),
+        activeId: act && act.getAttribute('data-id'), activeIndex: act && Number(act.getAttribute('data-i')),
+        activeTitle: act && act.querySelector('.reel-title').textContent.trim(),
+        counter: (document.querySelector('.reels-count') || {}).textContent,
+        prevDisabled: document.querySelector('.reels-nav [data-act=reel-prev]').disabled
+      };
+    });
+    const before = await snap();
+    eq([before.ids.length, before.slides, before.i, before.reelI], [3, 3, 0, 0], 'three clips, three slides, first one active');
+    eq([before.activeId, before.reelId], [before.ids[0], before.ids[0]], 'the active slide and the player are the same clip');
+    eq(before.pairs, before.ids.map((id, k) => [k, id]), 'every slide index matches its queue position');
+    ok(/١ من ٣/.test(before.counter), 'counter before: ' + before.counter);
+    ok(before.activeTitle.length > 0, 'metadata is on the active slide');
+    /* finishing the clip in view teaches a key that makes the third clip redundant */
+    await p.evaluate(args => {
+      put('library/' + args.cur, { st: 'done', w: 400, c: Date.now(), cv: 2, k: ['ka', args.k3], l: Date.now() });
+      state.libVer = (state.libVer || 0) + 1;
+      reelQueue();
+    }, { cur: before.ids[0], k3: C.knowledge[0] });
+    await p.waitForTimeout(600);
+    const after = await snap();
+    eq([after.ids.length, after.slides], [2, 2], 'the redundant clip left the queue and its slide left the screen');
+    const dropped = before.ids.filter(id => !after.ids.includes(id));
+    eq(dropped.length, 1, 'exactly one clip left the queue');
+    ok(dropped[0] !== before.activeId, 'the clip in view is never dropped while it is on screen');
+    eq(after.ids, before.ids.filter(id => id !== dropped[0]), 'the queue is the old one minus that clip, in the same order');
+    eq([after.activeId, after.reelId], [before.activeId, before.activeId], 'the clip in view is still the same clip, in the same player');
+    eq([after.activeIndex, after.i, after.reelI], [0, 0, 0], 'the active index still points at it');
+    eq(after.pairs, after.ids.map((id, k) => [k, id]), 'every remaining slide was renumbered to its new position');
+    eq(after.activeTitle, before.activeTitle, 'its metadata is unchanged');
+    ok(/١ من ٢/.test(after.counter), 'counter after: ' + after.counter);
+    eq(after.prevDisabled, true, 'the back button follows the first slide');
+    await p.keyboard.press('ArrowDown'); await p.waitForTimeout(600);
+    const next = await snap();
+    eq([next.reelId, next.activeId, next.activeIndex], [next.ids[1], next.ids[1], 1], 'moving on lands on the right clip and slide');
+    ok(/٢ من ٢/.test(next.counter), 'counter after moving: ' + next.counter);
     eq(p.errs, []); await p.ctx.close();
   });
 
