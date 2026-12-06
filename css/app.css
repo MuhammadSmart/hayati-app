@@ -246,7 +246,6 @@ footer.foot{padding-block:10px 30px;color:var(--ink-3);font-size:13px;display:fl
 .catlist button:hover{border-color:var(--ink-3)}
 .catlist button span{direction:rtl}
 /* pause + healthy feed */
-.pz-entry{background:var(--accent-soft);border-color:transparent}
 .pz-card{grid-column:span 12;display:grid;justify-items:center;gap:12px;text-align:center;padding:26px 16px}
 .pz-circle{width:190px;height:190px;display:grid;place-items:center;position:relative}
 .pz-circle::before{content:"";position:absolute;inset:0;border-radius:50%;background:var(--accent);opacity:.2;animation:pz-breathe 10s ease-in-out infinite;animation-delay:var(--d,0s)}

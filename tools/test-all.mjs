@@ -26,13 +26,13 @@ const ALL = fs.readdirSync(E2E).filter(f => f.endsWith('.js') && f !== 'lib.js')
 // A file that matches nothing under js/, css/ or tests/ runs everything, so a new module is never skipped silently.
 const EVERYTHING = ['tests/e2e/lib.js', 'tests/fixtures/', 'index.html', 'js/boot.js', 'manifest.webmanifest'];
 const MAP = [
-  [/^js\/(explore|explore-engine)\.js$|^css\/explore\.css$/, ['explore', 'discovery', 'videos', 'reels', 'reels-player', 'followup-checks', 'phase10', 'phase11', 'content', 'live-fixes', 'ux0']],
-  [/^js\/content-store\.js$|^content\/|^tools\/content\//, ['content', 'explore', 'discovery', 'videos', 'widgets', 'phase10', 'phase11', 'ux0']],
+  [/^js\/(explore|explore-engine)\.js$|^css\/explore\.css$/, ['explore', 'discovery', 'videos', 'reels', 'reels-player', 'followup-checks', 'phase10', 'phase11', 'content', 'live-fixes', 'ux0', 'today-layout']],
+  [/^js\/content-store\.js$|^content\/|^tools\/content\//, ['content', 'explore', 'discovery', 'videos', 'widgets', 'phase10', 'phase11', 'ux0', 'today-layout']],
   [/^js\/context-engine\.js$/, ['discovery', 'phase5', 'phase6', 'phase10']],
-  [/^js\/pause\.js$/, ['videos', 'reels', 'reels-player', 'followup-checks', 'roles', 'phase10', 'phase3b', 'live-fixes']],
+  [/^js\/pause\.js$/, ['videos', 'reels', 'reels-player', 'followup-checks', 'roles', 'phase10', 'phase3b', 'live-fixes', 'today-layout']],
   [/^js\/shell\.js$/, ['live-fixes', 'keyboard', 'toast-scroll', 'phase1', 'phase3b', 'ux0', 'life-hub', 'reels', 'axe']],
   [/^js\/interaction\.js$|^css\/interaction\.css$/, ['phase1', 'toast-scroll', 'keyboard', 'live-fixes', 'phase9', 'life-hub']],
-  [/^js\/today\.js$|^css\/today\.css$/, ['phase4', 'phase5', 'phase6', 'phase7', 'ux0', 'axe']],
+  [/^js\/today\.js$|^css\/today\.css$/, ['phase4', 'phase5', 'phase6', 'phase7', 'ux0', 'axe', 'today-layout', 'explore']],
   [/^js\/record\.js$/, ['phase3', 'phase6', 'phase7', 'roles']],
   [/^js\/life\.js$|^css\/life\.css$/, ['life-hub', 'roles', 'ux0']],
   [/^js\/roles\.js$/, ['roles', 'discovery', 'phase10']],
@@ -47,7 +47,7 @@ const MAP = [
 // the slowest first; a suite missing here counts as 60 s. Refresh after a big change in a suite's length.
 const SECS = { widgets: 85, explore: 63, 'life-hub': 58, content: 52, games: 50, roles: 38, reels: 48, phase10: 44, axe: 43, phase5: 41,
   videos: 34, discovery: 33, ux0: 33, 'reels-player': 29, 'toast-scroll': 28, phase2: 25, phase6: 24, phase3b: 24, 'live-fixes': 20, run: 19,
-  phase1: 19, phase8: 17, 'followup-checks': 17, phase4: 15, phase11: 12, phase9: 12, phase3: 11, phase7: 9, fonts: 5, keyboard: 4 };
+  phase1: 19, phase8: 17, 'followup-checks': 17, 'today-layout': 30, phase4: 15, phase11: 12, phase9: 12, phase3: 11, phase7: 9, fonts: 5, keyboard: 4 };
 const ALWAYS = ['run']; // loads the app and checks that data survives: cheap, and the one thing that must never break
 
 const args = process.argv.slice(2);

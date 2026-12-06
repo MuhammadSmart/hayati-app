@@ -45,9 +45,9 @@ const ROOT = path.resolve(__dirname, '../..');
 
   await test('bored: Today offers worthwhile things first, and one tap reaches real content', async () => {
     const p = await mk({ explore: ready }); const order = await p.evaluate(() => [...document.querySelectorAll('#main section.card')].map(s => s.id).filter(Boolean));
-    eq(order.slice(0, 2), ['hero', 'context'], 'one contextual card right under the prayer card'); const ways = await p.locator('#discover .dc-go').count(), vids = await p.evaluate(() => hasVideos()); ok(ways >= (vids ? 6 : 5), 'six ways in (five while no clip is approved): ' + ways);
-    ok(await p.locator('#picks .dc-pick').count() >= 1, "today's discoveries are on Today itself"); ok(await p.evaluate(() => { const c = document.querySelector('#context'); if (!c) return false; const ids = [...c.querySelectorAll('.ctx-b')].map(x => x.id); return ids.includes('now') && ids.includes('discover') && ids.includes('picks') && ids.indexOf('now') < ids.indexOf('picks') && ids.indexOf('picks') < ids.indexOf('discover'); }), 'Now first, then the discoveries, then the ways in, inside the one card');
-    ok(await p.evaluate(() => { const n = document.querySelector('#now, .now'); return !!n && n.getBoundingClientRect().top < innerHeight - 60; }), 'the next action is on the first screen');
+    eq(order.slice(0, 3), ['hero', 'free', 'context'], 'the way into free time right under the prayer card, then the contextual card'); const ways = await p.locator('#free #discover .dc-go').count(), vids = await p.evaluate(() => hasVideos()); ok(ways >= (vids ? 6 : 5), 'six ways in (five while no clip is approved): ' + ways);
+    ok(await p.locator('#picks .dc-pick').count() >= 1, "today's discoveries are on Today itself"); ok(await p.evaluate(() => { const c = document.querySelector('#context'); if (!c) return false; const ids = [...c.querySelectorAll('.ctx-b')].map(x => x.id); return ids.includes('now') && ids.includes('picks') && ids.indexOf('now') < ids.indexOf('picks') && !c.querySelector('#discover'); }), 'Now first, then the discoveries, inside the one card; the ways in are not repeated there');
+    ok(await p.evaluate(() => [...document.querySelectorAll('#free .dc-go')].every(t => { const r = t.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight - 60; })), 'every way in is on the first screen');
     await p.click('#discover .dc-go >> nth=0'); await settle(p, 1500); eq(await p.evaluate(() => location.hash), '#explore');
     const n = await p.locator('.ex-set .ex-card').count(); ok(n >= 2, 'a set of real items after one tap: ' + n); eq(p.errs, []); await p.ctx.close(); });
 
@@ -63,12 +63,12 @@ const ROOT = path.resolve(__dirname, '../..');
     eq(await p.evaluate(() => !!document.querySelector('#context')), false, 'still off after a reload');
     eq(p.errs, []); await p.ctx.close(); });
 
-  await test('review 2: a saved list that hid one old block keeps that block out, and the other two still show', async () => {
+  await test('review 2: a saved list that hid one old block keeps that block out, and the others still show', async () => {
     const withNow = populated('2026-12-05'); withNow.settings.todayHidden = ['now'];
     const p = await mk({ data: withNow });
     const ids = await p.evaluate(() => [...document.querySelectorAll('#context .ctx-b')].map(x => x.id));
     eq(ids.includes('now'), false, 'the block that was hidden stays hidden');
-    ok(ids.includes('picks') && ids.includes('discover'), 'the other two are still there: ' + JSON.stringify(ids));
+    ok(ids.includes('picks'), 'the discoveries are still there: ' + JSON.stringify(ids)); ok(await p.evaluate(() => !!document.querySelector('#free #discover')), 'and the ways in, in their own card since .26');
     const allHidden = populated('2026-12-05'); allHidden.settings.todayHidden = ['discover', 'now', 'picks'];
     const all = await mk({ data: allHidden });
     eq(await all.evaluate(() => !!document.querySelector('#context')), false, 'hiding all three hides the merged card');
@@ -85,7 +85,7 @@ const ROOT = path.resolve(__dirname, '../..');
     await p.click('[data-act="cust-card"][data-id="context"]'); await settle(p, 400);
     await p.click('[data-act="cust-card"][data-id="context"]'); await settle(p, 400);
     const ids = await p.evaluate(() => [...document.querySelectorAll('#context .ctx-b')].map(x => x.id));
-    ok(ids.includes('now') && ids.includes('picks') && ids.includes('discover'), 'all three show after off and on: ' + JSON.stringify(ids));
+    ok(ids.includes('now') && ids.includes('picks'), 'both show after off and on: ' + JSON.stringify(ids)); ok(await p.evaluate(() => !!document.querySelector('#free #discover')), 'the ways in stay in their own card');
     eq(p.errs, []); await p.ctx.close(); });
 
   await test('review 10: the personalization link lands on the customizer, not at the top of the page', async () => {
@@ -108,7 +108,7 @@ const ROOT = path.resolve(__dirname, '../..');
     ok(ids.includes('context'), 'the merged card is drawn');
     eq(ids[ids.indexOf('priorities') + 1], 'context', 'it keeps the first position the old blocks had');
     eq(new Set(ids).size, ids.length, 'no card is drawn twice');
-    ok(await p.evaluate(() => !!document.querySelector('#context #discover .dc-go')), 'the ways in are inside it');
+    ok(await p.evaluate(() => !!document.querySelector('#free #discover .dc-go')), 'the ways in sit in their own card above it (.26)');
     eq(p.errs, []); await p.ctx.close(); });
 
   await test('first visit asks for interests (not everything on), then shows a finite set with a stopping point', async () => {

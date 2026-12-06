@@ -217,12 +217,13 @@ export function knowledgeAudit(items){
 /* the ROLE_TAGS list in the app must match the one here (the engine is plain JS, read as text) */
 export function engineRoleTags(){ const m = /const ROLE_TAGS = \[([^\]]*)\]/.exec(readFileSync(join(ROOT, "js/explore-engine.js"), "utf8")); return m ? m[1].split(",").map(x => x.trim().replace(/^"|"$/g, "")).filter(Boolean) : null; }
 
-/* a small, separately cached index for Today: short published items (no articles, no videos) and the path list, so Today never loads the library */
+/* a separately cached index for Today: the short published items (no articles, no videos) and the path list, so Today never loads the library */
 export function featuredFrom(items, paths){
   const pool = items.filter(it => it.publicationStatus === "published" && it.verificationStatus !== "needs-review" && !["article", "video"].includes(it.type) && it.estimatedDuration <= 120);
-  const pick = [], per = {};
-  /* two "do" items (question, puzzle, code) and two "read" items (fact, flashcard) per topic: enough for a daily pick by interest, about 50 KB */
-  for (const it of pool.sort((a, b) => a.id < b.id ? -1 : 1)){ const k = it.category + "|" + (["fact", "flashcard"].includes(it.type) ? "read" : "do"); if ((per[k] || 0) >= 2) continue; per[k] = (per[k] || 0) + 1; const { _pkg, ...clean } = it; pick.push(clean); }
+  /* every short published item (.26): Today's two daily discoveries never repeat an item, so a capped index (it was two
+     "do" and two "read" items per topic, 54 in all) ran out within a week. Cached with the app and fetched again only when
+     the content changes. */
+  const pick = pool.sort((a, b) => a.id < b.id ? -1 : 1).map(it => { const { _pkg, ...clean } = it; return clean; });
   const videos = items.filter(it => it.type === "video" && it.publicationStatus === "published" && it.video && it.video.reviewStatus === "approved").length;
   return { videos, items: pick, paths: paths.map(p => ({ id: p.id, title: p.title, summary: p.summary, category: p.category, level: p.level, items: p.items })) };
 }
