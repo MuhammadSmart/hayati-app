@@ -1,5 +1,40 @@
 # Changelog
 
+## 2026-12-07.27 (Phase 3A: a read-only data foundation and «وقفة النهارده», a one-minute reflection; branch feat/phase-3a-reflection, not deployed)
+Details, architecture, the three visual passes and the known limitations are in docs/phase-3a/README.md.
+- **«وقفة النهارده».** An optional pause of about a minute: welcome (first time only), how the day felt, its meaningful moments, one small intention for tomorrow, a review and a calm completion. Every question can be skipped, nothing advances by itself, and closing keeps the answers as a draft on the device.
+  - **Ways in.** It opens from «تأمل» in Quick record, from the evening «ختام اليوم» suggestion, and from a new row at the top of the Muhasabah card on Today. The row reads «ابدأ», «كمّل», or the saved feeling with «عدّل».
+  - **What stays the same.** There is no new Today card, the free card stays pinned under the prayer card, nothing is blocked, and there are no notifications.
+- **Six equal feelings and a response for each.** 😄 جميل, 😌 هادي, 😐 عادي, 😴 مرهق, 😟 صعب, 😊 متحمس, with nothing chosen by default.
+  - Choosing one shows that feeling's own card at once, with its colour and a small scene. The card acknowledges first, then encourages.
+  - There are 126 responses, 21 per feeling, in Arabic and English, in reflection.json.
+  - 25 carry a Quran verse or an authentic hadith. The text comes from the app's own quran.json and hadith.json; no quotation is typed by hand, and nothing is attributed in the response's own words.
+  - Responses rotate locally: every one is shown once before any repeats. The one you saw stays the same on Back, on reopening and when you edit.
+- **Adaptive questions.** The moment and intention questions follow the feeling. The options are ranked by what was really recorded that day (Quran, prayers, lessons, finished Explore items, tasks, workouts, check-ins), by roles and interests, and by earlier choices. Nothing is shown without data.
+  - Up to two factual lines come from the day's own records, e.g. «سجلت قراءة صفحتين من القرآن النهارده».
+  - The intention never creates a task, a goal or a reminder.
+- **Stored with the day, no migration.** `days/<k>.reflect` gains the optional `feel`, `moments`, `mq`, `next`, `nq`, `note`, `msg` and `at`. The older Muhasabah fields are kept, and nothing is saved when every question is skipped.
+  - Saving goes through `persistChange`. On a failure the answers stay on screen and the completion is not shown.
+  - The Muhasabah journal and the week's day rows show the pause.
+  - New settings: `reflectSeen` (which responses were shown) and `wakfaIntro`.
+- **Data foundation, js/projections.js (`HayatiData`).** Read-only, deterministic projections over the stored records, with no second store.
+  - One event per fact, each with a stable id, a source ref, a Cairo date, a unit, and a `recorded`, `planned`, `feeling` or `exposure` flag.
+  - Weeks run Saturday to Friday. Month and year ends, edits and deletions, incomplete ranges and old backups are handled.
+  - Explore records are read exactly like the engine's `isConsumed`.
+  - Ready for 3B and 3C; neither is implemented.
+- **Loads on demand.** js/projections.js, js/reflect.js, css/reflect.css and reflection.json load the first time the pause opens. They are about 40 KB gzipped together and are in the shell cache for offline use. If they can't load within 8 s, the short reflection form still records the day.
+- **Accessibility and motion.** Every target is at least 44 px. Focus moves to each question, steps and responses are announced, and Tab stays inside the dialog.
+  - Light and dark tokens; Arabic and English. Arrows follow the reading direction.
+  - Motion: press 100 ms, selection 180 ms, step 240 ms, completion 450 ms. All of it is off with reduced motion.
+- **Visual passes.** Three passes against the reference image (layout and palette only; the image is not embedded), the last over 20 size, language and theme combinations. The findings and deliberate differences are in docs/phase-3a/README.md.
+- **Tests.**
+  - New: tests/e2e/projections.js (15 node tests) and tests/e2e/reflect.js (21 browser tests).
+  - Updated: tests/e2e/phase5.js (Quick record «تأمل» now goes through the pause) and tests/e2e/phase6.js (the reflection's failed save is tested in reflect.js).
+  - The runner maps the new files.
+  - Fixed in passing, tests/e2e/phase8.js: its update test asserted that the Now card is always drawn. Since .26, Now stays away when there is nothing worth suggesting, so the test failed or passed depending on the hour it ran. It failed on main itself at 07:50 Cairo. It now checks that the card is drawn exactly when the engine has a suggestion.
+  - axe caught low contrast on the new Today entry row: its style lived in css/reflect.css, which is not loaded yet on Today. The row's style moved to css/today.css.
+  - Version 2026-12-07.27, cache hayati-shell-v41.
+
 ## 2026-12-06.26 (Today, the owner's four notes: a smaller prayer card, a calmer Today card, discoveries that never come back, and the way into free time first; branch fix/today-layout, not deployed)
 Measured on a phone (390x844) with the populated test profile at 16:20 Cairo time, before and after. No stored data shape changed and no route changed. The only new setting is `metaOpen`, which is screen state (whether the sunrise row is open) and is not saved.
 - **The prayer card is a quarter of the screen (368 px, now 200 px).** The prayer name is smaller (46 px, now 34 px) and the countdown sits on the same line. The five prayer tiles are slimmer. Sunrise and the calculation method, the adhkar and the sunnah prayers are three small buttons that open in place, so everything the card held is still one tap away.

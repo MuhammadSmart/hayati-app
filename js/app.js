@@ -1,7 +1,7 @@
 "use strict";
 /* the same file runs as the Claude page and as the offline app (the app sets window.HAYATI_APP first) */
 const APP_MODE = !!window.HAYATI_APP;
-const APP_VERSION = "2026-12-06.26";
+const APP_VERSION = "2026-12-07.27";
 window.__HAYATI_BUILD__ = APP_VERSION;
 try { sessionStorage.removeItem("hayati-recover"); } catch(e){}
 /* ---------- language: Arabic (right-to-left) or English; remembered on this device and in your saved settings ---------- */
@@ -61,6 +61,22 @@ const fastL = f => L(FASTS[f][0], FASTS[f][1]);
 const FRIDAY = [{k:"kahf",ar:"سورة الكهف",en:"Surat Al-Kahf",sa:"الكهف",se:"Kahf"},{k:"ghusl",ar:"الغُسل",en:"Ghusl",sa:"غسل",se:"Ghusl"},{k:"early",ar:"التبكير",en:"Went early",sa:"تبكير",se:"Early"},{k:"salawat",ar:"الصلاة على النبي ﷺ",en:"Salawat on the Prophet ﷺ",sa:"الصلاة على النبي",se:"Salawat"},{k:"dua",ar:"الدعاء في آخر ساعة",en:"Dua in the last hour",sa:"دعاء",se:"Dua"}];
 const MOODS_AR = ["سيئ جدًا","سيئ","عادي","جيد","ممتاز"], MOODS_EN = ["Very low","Low","Okay","Good","Great"];
 const moodL = i => L(MOODS_AR[i], MOODS_EN[i]);
+/* Phase 3A, «وقفة النهارده»: the feelings, so the card and the journal can name one before reflection.json has loaded. A feeling
+   is never a score: there is no order, average or chart over these. */
+const WK_MOODS = {joy: ["😄", "جميل", "Lovely"], calm: ["😌", "هادي", "Calm"], ordinary: ["😐", "عادي", "Ordinary"], tired: ["😴", "مرهق", "Tired"], hard: ["😟", "صعب", "Hard"], excited: ["😊", "متحمس", "Excited"]};
+const wkFeel = id => WK_MOODS[id] ? `${WK_MOODS[id][0]} ${L(WK_MOODS[id][1], WK_MOODS[id][2])}` : "";
+const wkAnswered = r => !!(r && (WK_MOODS[r.feel] || (Array.isArray(r.moments) && r.moments.length) || r.next || r.note));
+/* labels of moments and intentions come from reflection.json; until it arrives only the feeling is named */
+function wkParts(r){
+  const c = DATA.reflection, out = {feel: wkFeel(r.feel), moments: [], next: "", note: typeof r.note === "string" ? r.note : ""};
+  if (!c){ if ((Array.isArray(r.moments) && r.moments.length) || r.next) need("reflection"); return out; }
+  const lbl = o => o ? `${o.emoji ? o.emoji + " " : ""}${L(o.ar, o.en)}` : "";
+  const mo = [...(c.moment.options || []), c.moment.other].filter(Boolean), no = [...(c.next.options || []), c.next.undecided].filter(Boolean);
+  out.moments = (Array.isArray(r.moments) ? r.moments : []).filter(x => x !== "none").map(x => lbl(mo.find(o => o.id === x))).filter(Boolean);
+  out.next = lbl(no.find(o => o.id === r.next));
+  return out;
+}
+function wakfaDraftOn(k){ try { const o = JSON.parse(localStorage.getItem("hayati-wakfa-draft") || "null"), d = o && o.d && o.d[k]; return !!(d && d.a && Object.keys(d.a).length); } catch (e){ return false; } }
 const HIJRI_AR = ["محرم","صفر","ربيع الأول","ربيع الآخر","جمادى الأولى","جمادى الآخرة","رجب","شعبان","رمضان","شوال","ذو القعدة","ذو الحجة"];
 const HIJRI_EN = ["Muharram","Safar","Rabi al-Awwal","Rabi al-Thani","Jumada al-Ula","Jumada al-Akhirah","Rajab","Sha'ban","Ramadan","Shawwal","Dhul Qadah","Dhul Hijjah"];
 const hMonth = m => m ? L(HIJRI_AR[m-1], HIJRI_EN[m-1]) : "";
@@ -929,8 +945,14 @@ function reflectCard(){
   const k = state.day, r = (state.days[k]||{}).reflect||{}, isFri = dow(todayKey())===5, ws = weekStart(todayKey()), reviewed = !!state.reviews[ws];
   const scale = (f, label) => `<div class="row small"><span class="muted" style="min-width:48px">${label}</span><div class="seg">${MOODS_EN.map((m,i)=>`<button data-act="reflect-n" data-f="${f}" data-v="${i+1}" aria-pressed="${r[f]===i+1}" title="${moodL(i)}" aria-label="${i+1} – ${label}: ${moodL(i)}">${i+1}</button>`).join("")}</div><span class="muted">${r[f]?moodL(r[f]-1):""}</span></div>`;
   const ta = (f, label, ph) => `<label class="c4 stack" style="gap:4px" for="rf-${f}"><span class="lbl">${label}</span><textarea id="rf-${f}" data-change="reflect" data-f="${f}" placeholder="${ph}">${esc(r[f]||"")}</textarea></label>`;
+  const wk = wkAnswered(r) ? wkParts(r) : null, wkBits = wk ? [wk.feel, wk.moments.length ? wk.moments.join("، ") : "", wk.next ? L(`بكرة: ${wk.next}`, `Tomorrow: ${wk.next}`) : ""].filter(Boolean) : [];
+  const entry = k > todayKey() ? "" : wk
+    ? `<button type="button" class="wf-entry" data-act="wakfa-open" aria-label="${L("وقفة النهارده، اتسجلت. عدّلها", "Today's pause, saved. Edit it")}"><span><b>${L("وقفتك", "Your pause")}</b> · ${esc(wkBits.join(" · ") || L("فيها ملاحظة", "a note"))}</span><span class="go">${L("عدّل", "Edit")}</span></button>`
+    : wakfaDraftOn(k)
+    ? `<button type="button" class="wf-entry" data-act="wakfa-open"><span><b>${L("وقفتك لسه مكملتش", "Your pause isn't finished")}</b> · ${L("إجاباتك محفوظة على الجهاز", "your answers are kept on this device")}</span><span class="go">${L("كمّل", "Continue")}</span></button>`
+    : `<button type="button" class="wf-entry" data-act="wakfa-open"><span><b>${L("وقفة النهارده", "Today's pause")}</b> · ${L("دقيقة تراجع فيها يومك", "a minute to look back on your day")}</span><span class="go">${L("ابدأ", "Start")}</span></button>`;
   return `<section class="card c8"><h2>${L("المحاسبة","Muhasabah")} <span class="right muted">${L("سطرين قبل النوم","a few lines before you sleep")}</span></h2>
-    <div class="stack">
+    ${entry}<div class="stack">
       <div class="row" style="gap:16px">${scale("mood",L("المزاج","Mood"))}${scale("energy",L("الطاقة","Energy"))}</div>
       <div class="grid" style="gap:10px">
         ${ta("good", L("ما أحسنت فيه اليوم","What went well"), L("صليت الفجر في المسجد","Prayed Fajr in the mosque"))}
@@ -1316,6 +1338,7 @@ function daySummaryBits(k){
   if (d.fast) bits.push(L("صيام","Fast"));
   const sp = monthTx(monthKey(k)).filter(t => t.date === k && t.t !== "inc").reduce((a, t) => a + t.amt, 0); if (sp) bits.push(L(`صرف ${fmtMoney(sp)}`, `Spent ${fmtMoney(sp)}`));
   const r = d.reflect || {}; if (r.good || r.improve || r.grateful || r.mood || r.energy) bits.push(L("محاسبة ✓","Muhasabah ✓"));
+  if (wkAnswered(r)) bits.push(WK_MOODS[r.feel] ? wkFeel(r.feel) : L("وقفة ✓", "Pause ✓"));
   const u = urgeOf(k); if (u.ok) bits.push(L(`قاوم ${u.ok}`, `Resisted ${u.ok}`));
   if (!bits.length && Object.keys(d).some(x => x !== "date")) bits.push(L("تسجيلات تانية","Other entries"));
   return bits;
@@ -1335,7 +1358,7 @@ function viewReflect(){
   const ta = (f, label, ph) => `<label class="stack" style="gap:4px" for="rv-${f}"><span class="lbl">${label}</span><textarea id="rv-${f}" data-change="review" data-f="${f}" placeholder="${ph}">${esc(rv[f]||"")}</textarea></label>`;
   const days30 = lastNDays(30), moods = days30.map(k=>((state.days[k]||{}).reflect||{}).mood||0), energy = days30.map(k=>((state.days[k]||{}).reflect||{}).energy||0);
   const range30 = `${esc(fmtDay(days30[0],{day:"numeric",month:"short"}))} – ${esc(fmtDay(days30[29],{day:"numeric",month:"short"}))}`, rangeW = `${esc(fmtDay(ws,{day:"numeric",month:"short"}))} – ${esc(fmtDay(we,{day:"numeric",month:"short"}))}`;
-  const entries = Array.from({length:7},(_,i)=>addDays(ws,i)).filter(k=>{ const r = (state.days[k]||{}).reflect||{}; return r.good||r.improve||r.grateful; }).reverse();
+  const entries = Array.from({length:7},(_,i)=>addDays(ws,i)).filter(k=>{ const r = (state.days[k]||{}).reflect||{}; return r.good||r.improve||r.grateful||wkAnswered(r); }).reverse();
   const past = Object.entries(state.reviews).filter(([w])=>w!==ws).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,12);
   const avg = v => v==null ? "—" : `${v.toFixed(1)} <span class="muted" style="font-size:13px;font-weight:500">${moodL(Math.round(v)-1)}</span>`;
   const none = txt => `<span class="muted" style="font-size:15px;font-weight:600">${txt}</span>`;
@@ -1363,8 +1386,9 @@ function viewReflect(){
       ${sm.wins.length?`<h3 style="margin-top:14px">${L("إنجازات هذا الأسبوع","Wins this week")}</h3><div class="list">${sm.wins.map(w=>`<div class="item small"><div class="t">${esc(w.text)}</div></div>`).join("")}</div>`:""}</section>
     ${goalsSection()}
     <section class="card c7"><h2>${L("دفتر المحاسبة","Muhasabah journal")} <span class="right muted">${rangeW}</span></h2>
-      ${entries.length ? entries.map(k=>{ const r = state.days[k].reflect; return `<div class="entry"><div class="row small"><b>${esc(fmtDay(k,{weekday:"long",day:"numeric",month:"short"}))}</b>${r.mood?`<span class="chip accent">${L("المزاج","Mood")} ${r.mood}</span>`:""}${r.energy?`<span class="chip gold">${L("الطاقة","Energy")} ${r.energy}</span>`:""}</div>
-        ${r.good?`<p><span class="lbl">${L("أحسنت","Went well")} · </span>${esc(r.good)}</p>`:""}${r.improve?`<p><span class="lbl">${L("سأحسّن","Do better")} · </span>${esc(r.improve)}</p>`:""}${r.grateful?`<p><span class="lbl">${L("الحمد لله","Alhamdulillah")} · </span>${esc(r.grateful)}</p>`:""}</div>`; }).join("") : `<div class="empty">${L("مفيش محاسبة مكتوبة في الأسبوع ده. اكتب كل ليلة سطر أو اتنين في كارت المحاسبة في صفحة اليوم.","No muhasabah written this week. Each night, write a line or two in the Muhasabah card on Today.")}</div>`}</section>
+      ${entries.length ? entries.map(k=>{ const r = state.days[k].reflect, wk = wkAnswered(r) ? wkParts(r) : null; return `<div class="entry"><div class="row small"><b>${esc(fmtDay(k,{weekday:"long",day:"numeric",month:"short"}))}</b>${wk && wk.feel?`<span class="chip">${esc(wk.feel)}</span>`:""}${r.mood?`<span class="chip accent">${L("المزاج","Mood")} ${r.mood}</span>`:""}${r.energy?`<span class="chip gold">${L("الطاقة","Energy")} ${r.energy}</span>`:""}</div>
+        ${r.good?`<p><span class="lbl">${L("أحسنت","Went well")} · </span>${esc(r.good)}</p>`:""}${r.improve?`<p><span class="lbl">${L("سأحسّن","Do better")} · </span>${esc(r.improve)}</p>`:""}${r.grateful?`<p><span class="lbl">${L("الحمد لله","Alhamdulillah")} · </span>${esc(r.grateful)}</p>`:""}
+        ${wk && wk.moments.length?`<p><span class="lbl">${L("لحظات حلوة","Good moments")} · </span>${esc(wk.moments.join("، "))}</p>`:""}${wk && wk.next?`<p><span class="lbl">${L("نية بكرة","Tomorrow's intention")} · </span>${esc(wk.next)}</p>`:""}${wk && wk.note?`<p><span class="lbl">${L("ملاحظة","Note")} · </span>${esc(wk.note)}</p>`:""}</div>`; }).join("") : `<div class="empty">${L("مفيش محاسبة مكتوبة في الأسبوع ده. اكتب كل ليلة سطر أو اتنين في كارت المحاسبة في صفحة اليوم.","No muhasabah written this week. Each night, write a line or two in the Muhasabah card on Today.")}</div>`}</section>
     <section class="card c5"><h2>${L("المراجعة","Review")}</h2><div class="stack">
       <div class="row small"><span class="muted">${L("كيف كان أسبوعك؟","How was this week?")}</span><div class="seg">${MOODS_EN.map((x,i)=>`<button data-act="rv-rate" data-v="${i+1}" aria-pressed="${rv.rating===i+1}" title="${moodL(i)}" aria-label="${i+1} – ${moodL(i)}">${i+1}</button>`).join("")}</div><span class="muted">${rv.rating?moodL(rv.rating-1):""}</span></div>
       ${ta("good", L("ما أحسنت فيه هذا الأسبوع","What went well this week"), L("صليت الفجر في وقته كل يوم","Prayed every Fajr on time"))}

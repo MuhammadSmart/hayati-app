@@ -19,8 +19,10 @@ let root = OLD; const T = { '.html': 'text/html', '.js': 'text/javascript', '.js
     const keys0 = await p.evaluate(() => caches.keys()); ok(keys0.some(k => k === 'hayati-shell-v14'), 'v14 cache present: ' + keys0);
     root = NEW; // the server now ships 2.2
     await p.reload(); await p.waitForTimeout(3500); await p.reload(); await p.waitForTimeout(2500);
-    const r = await p.evaluate(async () => ({ v: APP_VERSION, scripts: [...document.scripts].map(s => s.src.split('/').pop()).filter(Boolean), tasks: Object.values(state.tasks).map(t => t.title), goal: state.settings.quranGoal, caches: await caches.keys(), now: !!document.getElementById('now'), main: document.getElementById('main').textContent.length }));
-    eq(r.v, CUR_VERSION); ok(r.scripts.includes('context-engine.js'), 'new script loaded: ' + r.scripts); ok(r.tasks.includes('Synthetic survive task')); eq(r.goal, 7); ok(r.main > 200, 'page not empty'); ok(r.now, 'Now card present');
+    const r = await p.evaluate(async () => ({ v: APP_VERSION, scripts: [...document.scripts].map(s => s.src.split('/').pop()).filter(Boolean), tasks: Object.values(state.tasks).map(t => t.title), goal: state.settings.quranGoal, caches: await caches.keys(), now: !!document.getElementById('now'), main: document.getElementById('main').textContent.length,
+      /* since .26 Now stays away when there is nothing worth suggesting, which depends on the hour the test runs at */
+      nowDue: (() => { const c = nowContext(), st = nowStore(); return st.enabled && HayatiContext.rank(c, st, nowSkipToday(c, st)).length > 0; })() }));
+    eq(r.v, CUR_VERSION); ok(r.scripts.includes('context-engine.js'), 'new script loaded: ' + r.scripts); ok(r.tasks.includes('Synthetic survive task')); eq(r.goal, 7); ok(r.main > 200, 'page not empty'); eq(r.now, r.nowDue, 'Now card drawn exactly when the engine has a suggestion');
     ok(r.caches.includes(CUR_SHELL) && !r.caches.includes('hayati-shell-v14'), 'old shell cache replaced: ' + r.caches); ok(!errs.length, errs.join('|'));
     await ctx.setOffline(true); await p.reload(); await p.waitForTimeout(1500); ok((await p.evaluate(() => document.getElementById('main').textContent.length)) > 200, 'offline launch works on the current build'); await ctx.close(); });
   await browser.close(); server.close(); const s = summary(); console.log(`\n${s.pass} passed, ${s.fail} failed`); process.exit(s.fail ? 1 : 0);
