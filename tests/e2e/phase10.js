@@ -140,8 +140,10 @@ const ROOT = path.resolve(__dirname, '../..');
     const p = await mk({ route: 'explore', wait: 2600 });
     const r = await S(p, () => {
       const pol = HayatiExplore.VIDEO_POLICY, checks = {}; pol.checks.forEach(k => { checks[k] = true; });
-      const it = (id, type) => ({ id, title: 't-' + id, type, category: 'islam', verificationStatus: 'editorial-unreviewed', publicationStatus: 'published', source: 'x', estimatedDuration: 120, tags: [],
-        ...(type === 'video' ? { video: Object.assign({ youtube: 'abcdefghijk', reviewStatus: 'approved', reviewedAt: '2026-12-01', reviewedBy: 'owner', speaker: 'mine', durationSeconds: 300, roleTags: [] }, checks) } : {}) });
+      /* a reviewed item, and a clip that carries its subject: without both, the publish and subject checks answer
+         "not-published" and "unknown-subject" before the consumption stage this test is about */
+      const it = (id, type) => ({ id, title: 't-' + id, type, category: 'islam', verificationStatus: 'editorial-checked', review: { by: 'test', date: '2026-12-01' }, publicationStatus: 'published', source: 'x', estimatedDuration: 120, tags: [],
+        ...(type === 'video' ? { video: Object.assign({ youtube: 'abcdefghijk', topic: 'islam', reviewStatus: 'approved', reviewedAt: '2026-12-01', reviewedBy: 'owner', speaker: 'mine', durationSeconds: 300, roleTags: [] }, checks) } : {}) });
       const art = it('art-1', 'article'), vid = it('vid-1', 'video');
       const hist = {}; hist[art.id] = { c: 1, st: 'done' }; hist[vid.id] = { c: 1, st: 'done' };
       const prof = { interests: ['islam'] }, base = { history: hist, known: new Set(), online: true };
