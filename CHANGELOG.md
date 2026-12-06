@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-06.18 (Reels: a first clip that was refused autoplay now says so)
+Live check of .17, cold profile, no prior interaction, direct load of #watch: Chrome refused unmuted autoplay, the player was ready but never reported a state, so the button read play, the label was empty and the tap overlay stayed hidden, leaving only YouTube's own play button. A player that is ready but silent for 2.2 s is now treated like one that never answered: the tap overlay appears and the label reads "اضغط للتشغيل". No other behaviour changed. Version 2026-12-06.18, cache hayati-shell-v32. Test: `tests/e2e/reels-player.js` gained a case that sends onReady and no playerState and expects the tap and the label.
+
 ## 2026-12-06.17 (Phase 1: interaction consistency and fast entry)
 The owner's 6:26am Phase 1 brief, the first phase of the roadmap's interaction work. Branch phase-1/interaction-fast-entry, PR #4. No stored data shape changed, no navigation change, no feature outside the brief, and the Reels viewer is untouched.
 - **One shared interaction layer.** Recording forms, sheets, dialogs, buttons and feedback now come from `js/interaction.js` instead of each module keeping its own pattern: one sheet lifecycle, one toast policy, one set of touch-target sizes, one localization helper. It wraps the existing screens and records; nothing new is stored and no data model changed.
