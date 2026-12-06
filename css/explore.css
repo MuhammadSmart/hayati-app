@@ -196,20 +196,50 @@ nav.tabs .tabgrp{display:none}
 .ex-vthumb img{width:100%;height:100%;object-fit:cover;display:block}
 .ex-vdur{position:absolute;inset-inline-end:6px;bottom:6px;background:rgba(0,0,0,.72);color:#fff;font-size:11.5px;padding:2px 6px;border-radius:6px}
 /* the vertical viewer */
-.watch{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
-.watch-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.watch-stage{position:relative;aspect-ratio:9/16;max-height:68vh;width:100%;margin:0 auto;border-radius:16px;overflow:hidden;background:#000}
-@supports not (aspect-ratio:1){.watch-stage{height:68vh}}
-.watch-stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.watch-poster{position:absolute;inset:0;border:0;padding:0;background:#000;cursor:pointer}
-.watch-poster img{width:100%;height:100%;object-fit:cover;opacity:.9}
-.watch-poster .fc-play{position:absolute;inset:0;margin:auto;width:72px;height:72px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:30px}
+/* Reels (3.3): one clip fills the frame, scroll-snap moves between them, and the info bar is a solid surface under the
+   video so the title and controls stay readable over any clip. The video itself keeps its own proportions (the YouTube
+   player letterboxes inside the stage), so a vertical and a horizontal clip both show without cropping. */
+.watch.reels{max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:6px}
+.reels-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.reels-back{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:22px;line-height:1}
+.reels-count{font-size:13px;color:var(--ink-2)}
+.reels-nav{display:flex;gap:6px}
+.reels-track{height:calc(100dvh - var(--hdr,60px) - 148px);min-height:360px;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;border-radius:18px;background:#08110E;scrollbar-width:none;scroll-behavior:smooth}
+.reels-track::-webkit-scrollbar{display:none}
+.reels-track:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.reel{height:100%;box-sizing:border-box;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;position:relative;background:#08110E;color:#fff}
+.reel-stage{position:relative;flex:1 1 auto;min-height:0;background:#000;overflow:hidden}
+.reel-poster{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:contain;opacity:.92}
+.reel-frame{position:absolute;inset:0;z-index:1;width:100%;height:100%;border:0;background:#000}
+.reel-tap{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;border:0;background:rgba(4,10,8,.42);color:#fff;font:inherit;font-size:15px;cursor:pointer}
+.reel-tap[hidden]{display:none}
+.reel-tap-i{width:64px;height:64px;display:grid;place-items:center;border-radius:50%;background:rgba(0,0,0,.62);font-size:26px}
+.reel-bad{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:22px;text-align:center;background:#08110E}
+.reel-bad[hidden]{display:none}
+.reel-bad p{margin:0;max-width:300px;font-size:14px;line-height:1.6}
+.reel-info{flex:none;background:#0B1714;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:6px}
+.reel-title{margin:0;font-size:15px;line-height:1.45;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.reel-sub{font-size:12.5px;color:#C3D0CA}
+.reel-src{font-size:11.5px;color:#93A69E}
+.reel-bar{height:3px;border-radius:2px;background:rgba(255,255,255,.18);overflow:hidden}
+.reel-bar i{display:block;height:100%;width:0;background:#E8C77E;transition:width .25s linear}
+.reel-row{display:flex;align-items:center;gap:4px}
+.reel-btn{flex:none;width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:50%;background:rgba(255,255,255,.1);color:#fff;font:inherit;font-size:15px;cursor:pointer}
+.reel-btn[aria-pressed="true"]{background:rgba(232,199,126,.3)}
+.reel-btn.play{width:46px;height:46px;background:#F4EEDD;color:#0B4437;font-size:15px;font-weight:700}
+.reel-btn[disabled]{opacity:.35;cursor:default}
+.reel-btn.sm{width:34px;height:34px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:10px}
+.reel-say{margin-inline-start:auto;color:#C3D0CA}
+.reel-end{align-items:center;justify-content:center;text-align:center;padding:28px 22px}
+.reel-endbox{max-width:340px}
+.reel-endt{font-size:18px;font-weight:700;margin-bottom:8px}
+.reel-end p{color:#C3D0CA;font-size:14px;line-height:1.7;margin:0 0 14px}
+.reel-end .btn{background:#F4EEDD;color:#0B4437;border-color:transparent}
+.reel-end .btn.ghost{background:transparent;color:#F4EEDD;border-color:currentColor}
 .watch-off{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;color:#fff}
-.watch-meta h1{margin:0 0 4px;font-size:18px;line-height:1.4}
-.watch-ctl{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
-.watch-ctl .btn[disabled]{opacity:.45}
-.watch-end{text-align:center;margin:0}
-@media (max-width:520px){.watch-stage{max-height:62vh}}
+@media (min-width:761px){.reels-track{height:min(74vh,720px)}}
+@media (max-width:420px){.reel-info{padding-inline:10px}.reel-btn{width:38px;height:38px}}
+@media (prefers-reduced-motion:reduce){.reel-bar i{transition:none}.reels-track{scroll-behavior:auto}}
 /* Learn: exposure, practice, understanding, completion */
 .ll{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 @media (max-width:420px){.ll{grid-template-columns:repeat(2,minmax(0,1fr))}}
