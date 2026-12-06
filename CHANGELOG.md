@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-05.14 (3.3: Reels viewer, Phase 0 closeout, review labels removed; local branch claude/ux-consolidation, not deployed)
+The owner's 3.3 brief. Branch rules kept: one branch (claude/ux-consolidation), one PR (#1), no merge, no deploy. No stored data shape changed.
+- **Videos are a Reels viewer.** One clip fills the frame; a swipe, a wheel turn, the arrow keys or the up/down buttons move to the next one; the clip in view is the only player and every other slide keeps its poster. The info bar under the clip holds the title, speaker, source, progress and the controls (play/pause, sound, save, share, less like this). The back button, the counter and the clip controls act on the live player, so nothing restarts when you use them.
+- **Autoplay and continuous scrolling, on this screen only.** The brief asks for the clip in view to start by itself. AGENTS.md rule 9 still forbids autoplay and endless feeds everywhere else; the viewer is the single named exception and the end of the queue is a real end card, not a loop. When the browser refuses autoplay with sound, the slide offers a tap-to-play button instead of a dead frame.
+- **Nothing is recycled.** The queue is the same eligible, varied, unseen list as before; the last slide says there is nothing new and offers a way back. An interest change rebuilds the queue at once, and without the clips interest the viewer says why instead of showing an empty screen.
+- **The review labels are gone (brief, section 7).** "اتراجع كامل" and "وافق عليه صاحب التطبيق" no longer appear anywhere: not in the viewer, not in the Videos tab, not on the clips card. How a clip was approved stays in the content and in the review tool; it is no longer shown to the person. The clips card now shows one line, how many clips are available.
+- **Missed prayers ask before they count as qada.** Recording a missed prayer opens a confirm step ("هل صليتها بعدين؟") so a missed prayer is not silently turned into a make-up; the answer decides whether it goes to qada or is dropped.
+- **Saved changes survive a closing tab.** Photo and IndexedDB writes wait for the transaction to complete and report a failure instead of pretending to save; a queued write is drained when the database opens.
+- **Specialist content needs guidance, not a guess.** Health, finance and family items carry specialist guidance and are only shown where that guidance is on screen (17 of 557 items: family 9, finance 6, health 2). Direct links still open.
+- **Service worker and version.** APP_VERSION 2026-12-05.14, cache hayati-shell-v28.
+- Tests: new `tests/e2e/reels.js` (15 tests). Updated `tests/e2e/videos.js`, `tests/e2e/ux0.js` (D-1 now asserts the labels are gone, H-18 the new count line) and `tests/e2e/explore.js` (the viewer plays the clip in view). reels 15/15, videos 10/10, ux0 15/15, explore 16/16, and the rest of the suite as listed in the PR.
+
 ## 2026-12-05.13 (UX consolidation, phase 0: local branch claude/ux-consolidation, not deployed)
 Fixes from the independent UI/UX audit (H-xx numbers); the plan and decisions are in the audit response. No stored data shape changed.
 - **Changes are saved when the page is hidden or closed (H-29).** A change made shortly before you switched apps or closed the tab could be lost if the browser discarded the page during the 500 ms save delay. Pending changes are now written as soon as the page is hidden, and changes made while it is hidden are written at once.
