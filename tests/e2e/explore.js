@@ -125,17 +125,22 @@ const ROOT = path.resolve(__dirname, '../..');
     const d2 = populated('2026-12-05'); d2.settings.explore = Object.assign({}, ready, { nightLock: true });
     p = await mk({ data: d2, route: 'feed', wait: 2200, time: '2026-12-05T21:30:00Z' }); ok((await p.locator('#main').innerText()).includes('الفيد نايم'), 'optional lock works'); await p.ctx.close(); });
 
-  await test('videos: real lengths, nothing loads before a tap, one player, varied channels, offline label', async () => {
+  await test('videos: real lengths, nothing loads in the grid, one player in the viewer, varied channels, offline label', async () => {
     /* the published catalog starts empty under video policy v2, so the viewer is exercised with synthetic approved clips */
     const clips = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(n => V.approved(n, ['amjad-samir', 'yasser-alhazimi', 'fahem-podcast'][n % 3]));
     const p = await mk({ route: 'explore', explore: Object.assign({}, ready, { interests: ready.interests.concat(['video']) }), wait: 2000, pre: async p => { await V.serveVideos(p, clips); await V.blockYouTube(p); } }); await p.click('[data-act=ex-tab][data-k=videos]'); await p.waitForTimeout(300);
-    ok(await p.locator('.ex-vtile').count() >= 6, 'a finite grid of clips'); eq(await p.locator('iframe').count(), 0, 'no player before a tap');
+    ok(await p.locator('.ex-vtile').count() >= 6, 'a finite grid of clips'); eq(await p.locator('iframe').count(), 0, 'no player in the grid');
     const lens = await p.evaluate(() => exAll().filter(x => x.type === 'video').map(x => x.estimatedDuration)); ok(lens.length === 12 && lens.every(d => d === null || d > 0), 'lengths measured or unknown, never made up');
-    await p.click('.ex-vtile >> nth=0'); await p.waitForTimeout(400); eq(await p.evaluate(() => location.hash), '#watch'); eq(await p.locator('iframe').count(), 0, 'viewer opens on a poster, no autoplay');
+    await p.click('.ex-vtile >> nth=0'); await p.waitForTimeout(600); eq(await p.evaluate(() => location.hash), '#watch');
+    /* 3.3: the viewer plays the clip in view. The owner's brief overrides the no-autoplay rule on this screen only. */
+    eq(await p.evaluate(() => [document.querySelectorAll('.reel iframe').length, document.querySelectorAll('.reel.active').length, REEL.i]), [1, 1, 0], 'the clip in view plays, one player');
     const chans = await p.evaluate(() => state.watch.ids.slice(0, 12).map(id => exGet(id).video.channel)); ok(chans.every((c, i) => !i || c !== chans[i - 1]), 'no two clips in a row from one channel');
-    await p.click('.watch [data-act=watch-play]'); await p.waitForTimeout(200); eq(await p.locator('iframe').count(), 1, 'one player after the tap');
-    ok(/youtube-nocookie.com/.test(await p.locator('iframe').getAttribute('src')), 'privacy-enhanced embed');
-    await p.click('.watch [data-act=watch-step][data-d="1"]'); await p.waitForTimeout(200); eq(await p.locator('iframe').count(), 0, 'moving on stops the player');
+    ok(/youtube-nocookie.com/.test(await p.locator('.reel.active iframe').getAttribute('src')), 'privacy-enhanced embed');
+    await p.evaluate(() => { document.querySelector('.reel.active iframe').dataset.mark = 'kept'; });
+    await p.locator('.reel.active [data-act=reel-mute]').click(); await p.waitForTimeout(200);
+    eq(await p.evaluate(() => document.querySelector('.reel.active iframe').dataset.mark), 'kept', 'a control acts on the live player, not a rebuild');
+    await p.locator('[data-act=reel-next]').click(); await p.waitForTimeout(800);
+    eq(await p.evaluate(() => [document.querySelectorAll('.reel iframe').length, document.querySelectorAll('.reel[data-i="0"] iframe').length, REEL.i]), [1, 0, 1], 'moving on keeps one player and releases the last');
     await p.goto(url + '#today'); await p.waitForTimeout(300); eq(await p.locator('iframe').count(), 0, 'leaving removes it');
     eq(E.collection([{ id: 'v-1', title: 'v', source: 's', publicationStatus: 'published', type: 'video', category: 'video', tags: [], difficulty: 1, estimatedDuration: 60 }], { interests: ['video'] }, { online: false }).length, 0, 'offline: no clips in sets');
     await p.ctx.setOffline(true); await p.goto(url + '#watch'); await p.waitForTimeout(800); ok(await p.locator('.watch-off').count() === 1, 'offline viewer says so'); await p.ctx.setOffline(false);
