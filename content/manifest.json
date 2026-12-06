@@ -1,8 +1,8 @@
 {
   "format": "hayati-content",
   "schemaVersion": 2,
-  "contentVersion": "2026-12-05.10",
-  "generatedAt": "2026-12-05T17:16:05Z",
+  "contentVersion": "2026-12-06.1",
+  "generatedAt": "2026-12-06T20:22:14Z",
   "items": 557,
   "published": 557,
   "packages": [
@@ -201,7 +201,7 @@
   ],
   "featured": {
     "file": "content/featured.json",
-    "sha256": "f21c2818e467bc29",
-    "count": 54
+    "sha256": "99946bd197167836",
+    "count": 286
   }
 }

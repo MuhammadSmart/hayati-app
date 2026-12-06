@@ -4,7 +4,7 @@
    item    = {id, type, category, tags[], roleTags[]?, knowledge[]?, difficulty 1-3, estimatedDuration s, verificationStatus}
    profile = {interests:[cat], cats:{cat:-3..3}, tags:{tag:-3..3}, hidden:[cat], no:[id], level:1-3}
    ctx     = {seed, minutes: 1|5|10|15|30|null, intent: learn|relax|interesting|read|watch|challenge|surprise|null,
-              calm: bool (evening), online: bool, history: {id: {st, l (last ms), v, c, k}}, known: Set of knowledge keys,
+              calm: bool (evening), online: bool, history: {id: {st, l (last ms), v, c, k, e}}, known: Set of knowledge keys,
               now: ms, only: cat|null, role: [roleTag]|null, exclude:[id], mode: "set"|"browse",
               roles: [{tag, w, name}] (active roles, for ranking), goalWords: [word] (active goals, for ranking)}
    Not optimised for clicks or time spent: relevance, novelty, variety, fit to the time the user has, and quality.
@@ -168,7 +168,7 @@
     const type = it && it.type;
     if (type && LONG_FORM.includes(type)) return finishedLongForm(rec, it);
     if (type && PRACTICE.includes(type)) return false;
-    if (rec.st === "seen") return type ? wholeOnCard(it) : !!rec.c;
+    if (rec.st === "seen") return rec.e ? false : type ? wholeOnCard(it) : !!rec.c; /* e: seen only as a preview (.26): exposure, not consumption */
     if (UNFINISHED.includes(rec.st)) return type ? true : rec.p >= READ_PCT;
     return false;
   }

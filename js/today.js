@@ -3,12 +3,14 @@
 
 /* ---------- cards you can show, hide and reorder (kept in settings, so they travel with backups) ---------- */
 const TODAY_CARDS = [
-  /* 2A (H-05, H-17): one contextual card holds what used to be three: the Now suggestion, today's
-     discoveries and the ways into free time. No intent toggle: the suggestion comes first, the
-     discoveries follow it, and the ways in sit at the end. */
+  /* .26: the way into free time, pinned right under the prayer card: picking up the phone should land on something
+     worthwhile, not on social media. It holds the six ways in (read, watch, learn, play, a path, surprise) and the calm
+     minute that used to be the separate pause card. Always shown and never moved (TODAY_PINNED); every other card stays
+     yours to show, hide and reorder. */
+  ["free", "عايز تمسك الموبايل؟", "Picking up your phone?", () => freeCard(), true],
+  /* 2A (H-05, H-17): one contextual card holds the Now suggestion and today's discoveries */
   ["context", "النهاردة", "Today's shortlist", () => contextCard()],
   ["play", "تسلية مفيدة", "Play & Discover", () => typeof gamesTodayTile === "function" ? gamesTodayTile() : ""],
-  ["pause", "وقفة", "Pause", () => pauseCard()],
   ["priorities", "أولويات اليوم", "Priorities", () => prioritiesCard(), true],
   ["roles", "أدواري", "My roles", () => typeof rolesTodayCard === "function" ? rolesTodayCard() : ""],
   ["timeline", "يومك بالترتيب", "Your day", () => timelineCard()],
@@ -20,11 +22,12 @@ const TODAY_CARDS = [
   ["upcoming", "الجاي والتسبيح", "Upcoming and tasbih", () => { const up = upcomingCard(); return up + tasbihCard(!up, false); }],
   ["reflect", "تأمل اليوم", "Reflection", () => reflectCard()], ["body", "الجسم", "Body", () => bodyCard()]];
 const TODAY_PRESETS = {
-  /* Hayati 3.0: the way into free time ("got time?") replaces the anti-scrolling pause card; Pause stays one tap away inside it */
-  focused: ["context", "priorities", "roles", "timeline", "quran"],
-  balanced: ["context", "priorities", "roles", "timeline", "quran", "play", "plan", "deen", "gym", "work", "money", "upcoming", "reflect"],
+  /* .26: the free-time card (with the calm minute inside it) is in every preset, first */
+  focused: ["free", "context", "priorities", "roles", "timeline", "quran"],
+  balanced: ["free", "context", "priorities", "roles", "timeline", "quran", "play", "plan", "deen", "gym", "work", "money", "upcoming", "reflect"],
   full: TODAY_CARDS.map(c => c[0])};
 const todayLocked = id => (TODAY_CARDS.find(c => c[0] === id) || [])[4] === true;
+const TODAY_PINNED = "free"; /* first card under the prayer card in every preset and every saved order */
 /* 2A: the three old blocks are one card now, so a saved list that names them is translated.
    The merged card is hidden only if all three were hidden. */
 const TODAY_LEGACY = {discover: "context", now: "context", picks: "context"};
@@ -48,6 +51,8 @@ function todayOrder(){
   const out = saved.concat(rest);
   /* the merged card belongs under the prayer card even for a saved order that predates it */
   if (rest.includes("context")){ out.splice(out.indexOf("context"), 1); out.unshift("context"); }
+  /* .26: and the free-time card above everything, whatever a saved order says */
+  out.splice(out.indexOf(TODAY_PINNED), 1); out.unshift(TODAY_PINNED);
   if (rest.includes("roles") && saved.includes("priorities")){ out.splice(out.indexOf("roles"), 1); out.splice(out.indexOf("priorities") + 1, 0, "roles"); } /* 3.2: next to the priorities */
   return out;
 }
@@ -58,7 +63,8 @@ function setTodayShown(ids, dropLegacy){
   const legacy = dropLegacy ? [] : h.filter(id => TODAY_LEGACY[id] === "context");
   saveSettings({todayHidden: TODAY_CARDS.map(c => c[0]).filter(id => !keep.has(id) && !todayLocked(id)).concat(legacy)}); render(); }
 function moveTodayCard(id, d){
-  const o = todayOrder(), i = o.indexOf(id), j = i + d; if (i < 0 || j < 0 || j >= o.length) return null;
+  /* the pinned card does not move, and nothing moves above it */
+  const o = todayOrder(), i = o.indexOf(id), j = i + d; if (id === TODAY_PINNED || i < 0 || j < 1 || j >= o.length) return null;
   o.splice(i, 1); o.splice(j, 0, id); saveSettings({todayOrder: o}); return {pos: j + 1, of: o.length};
 }
 
@@ -76,13 +82,15 @@ function heroCard(){
       ${Object.keys(PSTATUS).map(s => `<button class="btn sm ${p[openP.k] === s ? "primary" : ""}" data-act="prayer-set" data-p="${openP.k}" data-s="${s}">${psL(s)}</button>`).join("")}
       <button class="btn sm ghost" data-act="prayer-set" data-p="${openP.k}" data-s="">${L("مسح", "Clear")}</button></div>` : "";
   const head = np
-    ? `<div class="hero-next"><span class="hero-k">${L("الصلاة القادمة", "Next prayer")}</span><span class="hero-name ${LANG === "ar" ? "arf" : ""}" id="np-name">${pName(np.p)}</span>
-        <span class="hero-in" id="np-in">${L("بعد", "in")} ${untilText(np.at - new Date())} · ${fmtTime(np.at)}</span></div>`
+    ? `<div class="hero-next"><span class="hero-k">${L("الصلاة القادمة", "Next prayer")}</span><div class="hero-line"><span class="hero-name ${LANG === "ar" ? "arf" : ""}" id="np-name">${pName(np.p)}</span>
+        <span class="hero-in" id="np-in">${L("بعد", "in")} ${untilText(np.at - new Date())} · ${fmtTime(np.at)}</span></div></div>`
     : `<div class="hero-next"><span class="hero-k">${L("صلوات يوم", "Prayers on")}</span><span class="hero-name">${esc(fmtDay(k, {weekday: "long", day: "numeric", month: "long"}))}</span></div>`;
   const adhk = [ad.morning ? L("الصباح", "Morning") : "", ad.evening ? L("المساء", "Evening") : "", ad.sleep ? L("النوم", "Before sleep") : ""].filter(Boolean);
   const sunN = Object.keys(d.sunnah || {}).length;
+  /* .26: the card took half a phone screen. The name and the countdown share a line, and the sunrise line, the adhkar and
+     the sunnah are one row of small toggles that open below it (the owner: "too big, make it easy on the eye") */
   return `<section class="card hero" id="hero" aria-label="${L("الصلاة", "Salah")}">${head}<div class="prayers">${tiles}</div>${opts}
-    <p class="hero-meta small muted">${L("الشروق", "Sunrise")} ${fmtTime(t.sunrise)} · ${esc(L(method.ar || cityName(), method.en || cityName()))} · ${esc(cityName())}</p>
+    <div class="hero-mores">
     <details id="adh-details" class="hero-more" ${state.adhOpen ? "open" : ""}><summary>${L("الأذكار", "Adhkar")}${adhk.length ? ` <span class="muted small">· ${adhk.join(" · ")} ✓</span>` : ""}</summary>
     <div class="row" style="margin-top:8px">
       <button class="btn sm ${ad.morning ? "primary" : ""}" data-act="adhkar" data-k="morning">${L("الصباح", "Morning")}</button>
@@ -91,7 +99,9 @@ function heroCard(){
       <button class="btn sm" data-act="listen-adhkar" data-n="أذكار الصباح والمساء">${L("▶ استمع", "▶ Listen")}</button>
       <button class="btn sm ghost" data-act="open-adhkar" data-n="أذكار الصباح والمساء">${L("اقرأ الأذكار ↗", "Read the adhkar ↗")}</button></div></details>
     <details id="sun-details" class="hero-more" ${state.sunOpen ? "open" : ""}><summary>${L("السنن", "Sunnah prayers")}${sunN ? ` <span class="muted small">· ${sunN}/${SUNNAH.length} ✓</span>` : ""}</summary><div class="toggles" style="margin-top:8px">
-      ${SUNNAH.map(x => `<button class="btn sm ${(d.sunnah || {})[x.k] ? "on" : ""}" data-act="sunnah" data-k="${x.k}" aria-pressed="${!!(d.sunnah || {})[x.k]}">${L(x.ar, x.en)}</button>`).join("")}</div></details></section>`;
+      ${SUNNAH.map(x => `<button class="btn sm ${(d.sunnah || {})[x.k] ? "on" : ""}" data-act="sunnah" data-k="${x.k}" aria-pressed="${!!(d.sunnah || {})[x.k]}">${L(x.ar, x.en)}</button>`).join("")}</div></details>
+    <details id="meta-details" class="hero-more" ${state.metaOpen ? "open" : ""}><summary>${L("الشروق", "Sunrise")} ${fmtTime(t.sunrise)}</summary>
+    <p class="hero-meta small muted">${L("الشروق", "Sunrise")} ${fmtTime(t.sunrise)} · ${esc(L(method.ar || cityName(), method.en || cityName()))} · ${esc(cityName())}</p></details></div></section>`;
 }
 
 /* ---------- three priorities ---------- */
@@ -205,15 +215,14 @@ function setupCard(){
     <div class="row su-foot"><button class="btn primary" type="button" data-act="setup-done">${L("يلا نبدأ", "Let's start")}</button>${skip}${restore}</div></section>`;
 }
 
-/* 2A: the one contextual card. It draws the three blocks that used to be separate cards, in order:
-   the Now suggestion (only when suggestions are on and the day is live), then today's discoveries, then
-   the ways into free time. Their ids stay on the inner blocks so links, tests and habits keep working.
-   A saved hidden list that named one of the old blocks keeps that block out, and the card still shows
-   the other two: hiding one thing was never meant to bring the others back. */
+/* 2A: the one contextual card: the Now suggestion (only when suggestions are on and the day is live), then today's
+   discoveries. Their ids stay on the inner blocks so links, tests and habits keep working. A saved hidden list that named
+   one of the old blocks keeps that block out, and the card still shows the other: hiding one thing was never meant to
+   bring the others back. The ways into free time (#discover) moved to their own card at the top in .26 (freeCard). */
 function contextCard(){
   const h = Array.isArray(state.settings.todayHidden) ? state.settings.todayHidden : null;
   const on = id => !h || !h.includes(id);
-  const parts = [on("now") ? nowCard() : "", on("picks") ? picksCard() : "", on("discover") ? discoverCard() : ""].filter(Boolean);
+  const parts = [on("now") ? nowCard() : "", on("picks") ? picksCard() : ""].filter(Boolean);
   if (!parts.length) return "";
   return `<section class="card c12 ctx" id="context"><h2>${L("النهاردة", "Today's shortlist")}</h2>${parts.join("")}</section>`;
 }
@@ -222,11 +231,12 @@ function contextCard(){
 function todayCustomizer(){
   const on = new Set(todayShown()), open = !!state.custToday, order = todayOrder();
   const list = open ? order.map((id, i) => { const c = TODAY_CARDS.find(x => x[0] === id), nm = L(c[1], c[2]), lock = todayLocked(id);
+    if (id === TODAY_PINNED) return `<li class="cust-row"><label class="row" style="gap:8px"><input type="checkbox" data-act="cust-card" data-id="${id}" checked disabled> <span>${nm}</span></label><span class="small muted">${L("ثابت تحت الصلاة", "Fixed under the prayer card")}</span></li>`;
     return `<li class="cust-row"><label class="row" style="gap:8px"><input type="checkbox" data-act="cust-card" data-id="${id}" ${on.has(id) ? "checked" : ""} ${lock ? "disabled" : ""}> <span>${nm}</span></label>
-      <span class="cust-mv"><button class="iconbtn sm" type="button" data-act="cust-move" data-id="${id}" data-d="-1" ${i === 0 ? "disabled" : ""} aria-label="${L(`حرّك ${nm} لفوق`, `Move ${nm} up`)}">↑</button>
+      <span class="cust-mv"><button class="iconbtn sm" type="button" data-act="cust-move" data-id="${id}" data-d="-1" ${i <= 1 ? "disabled" : ""} aria-label="${L(`حرّك ${nm} لفوق`, `Move ${nm} up`)}">↑</button>
       <button class="iconbtn sm" type="button" data-act="cust-move" data-id="${id}" data-d="1" ${i === order.length - 1 ? "disabled" : ""} aria-label="${L(`حرّك ${nm} لتحت`, `Move ${nm} down`)}">↓</button></span></li>`; }).join("") : "";
   return `<section class="card cust" id="customize"><h2>${L("تخصيص اليوم", "Customize Today")} <span class="right"><button class="btn sm" type="button" data-act="cust-toggle" aria-expanded="${open}" aria-controls="cust-panel">${open ? L("إغلاق", "Close") : L("تعديل", "Edit")}</button></span></h2>
-    <div id="cust-panel" ${open ? "" : "hidden"}><p class="small muted" style="margin:0 0 10px">${L("الصلاة دايمًا فوق. اختار الكروت اللي تظهر ورتّبها بالأسهم. بتتحفظ مع النسخة الاحتياطية.", "The next prayer always stays on top. Choose which cards show and move them with the arrows. This is saved in your backup.")}</p>
+    <div id="cust-panel" ${open ? "" : "hidden"}><p class="small muted" style="margin:0 0 10px">${L("الصلاة دايمًا فوق، وتحتها «عايز تمسك الموبايل؟». اختار باقي الكروت اللي تظهر ورتّبها بالأسهم. بتتحفظ مع النسخة الاحتياطية.", "The next prayer always stays on top, with “Picking up your phone?” right under it. Choose which other cards show and move them with the arrows. This is saved in your backup.")}</p>
       <div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:10px">${[["focused", "مركّز", "Focused"], ["balanced", "متوازن", "Balanced"], ["full", "الكل", "Everything"]].map(x => `<button class="btn sm" type="button" data-act="cust-preset" data-p="${x[0]}">${L(x[1], x[2])}</button>`).join("")}</div>
       <div class="row small" style="gap:8px;margin-bottom:10px"><span>${L("توصيات «الآن»", "“Now” suggestions")}: <b>${state.settings.nowEnabled === false ? L("متوقفة", "off") : L("تعمل", "on")}</b></span>${state.settings.nowEnabled === false ? `<button class="btn sm" type="button" data-act="now-on">${L("تشغيل", "Turn on")}</button>` : `<button class="btn sm" type="button" data-act="now-off">${L("إيقاف", "Turn off")}</button>`}</div>
       <ol class="cust-list">${list}</ol></div></section>`;
@@ -282,7 +292,8 @@ Object.assign(ACT, {
     state.custToday = true;
     const land = () => { const el = document.getElementById("customize");
       if (!el) return; el.scrollIntoView({ block: "start" });
-      const first = el.querySelector('input[type="checkbox"]') || el.querySelector("input, select, button:not([data-act='cust-toggle'])"); if (first) first.focus(); };
+      /* the first switch you can use: the pinned card's switch is disabled (.26) */
+      const first = el.querySelector('input[type="checkbox"]:not(:disabled)') || el.querySelector("input:not(:disabled), select, button:not([data-act='cust-toggle'])"); if (first) first.focus(); };
     if (location.hash !== "#today"){ location.hash = "#today"; setTimeout(() => { render(); land(); }, 60); }
     else { render(); land(); }
   },
@@ -304,7 +315,8 @@ function nowFree(now, t, pr, q, k){
   if (typeof HayatiExplore === "undefined") return {};
   needFeatured(); const tp = todayPool(); if (!tp.items.length) return {};
   const np = nextPrayer(), left = Math.round((np.at - now) / 60000), minutes = left <= 6 ? 1 : left <= 12 ? 5 : left <= 20 ? 10 : left <= 35 ? 15 : 30;
-  const pool = tp.items.filter(it => exOk(it)), ctx = exCtx({seed: +k.replace(/-/g, "") + now.getHours(), minutes, intent: null, only: null, exclude: []});
+  /* never the same item as one of today's discoveries in the card right under it */
+  const pool = tp.items.filter(it => exOk(it)), ctx = exCtx({seed: +k.replace(/-/g, "") + now.getHours(), minutes, intent: null, only: null, exclude: todayDiscoveries().map(x => x.id)});
   const it = HayatiExplore.collection(pool, exProfile(), ctx, 1)[0]; if (!it) return {};
   const past = PRAYERS.filter(x => +t[x.k] <= +now), allDone = past.every(x => pr[x.k]) && q.read >= quranGoalOn(k) && !priorityItems(k).some(x => !x.done);
   const ty = EX_TYPE[it.type];
@@ -319,19 +331,21 @@ function nowContext(now = new Date()){
     quran: {read: q.read, goal: quranGoalOn(k)}, adhkar: d.adhkar || {}, reflected: !!(d.reflect && (d.reflect.mood || d.reflect.good)),
     openPriorities: priorityItems(k).filter(x => !x.done).map(x => ({t: x.t})), workHours: workHours() || [0, 0], ...nowFree(now, t, pr, q, k)};
 }
+/* .26: the prayer card right above already counts down to the next prayer and logs a prayer in one tap, so Now never
+   repeats it; and with nothing worth suggesting it stays away instead of drawing a "rest" filler */
+const nowSkipToday = (c, st) => nowSkip.concat(HayatiContext.rank(c, st, nowSkip).filter(r => /^prayer-/.test(r.id)).map(r => r.id));
 function nowCard(){
   const st = nowStore(); if (!st.enabled || state.day !== todayKey()) return "";
-  const c = nowContext(), rec = HayatiContext.pick(c, st, nowSkip); if (!rec) return "";
-  const tx = LANG === "en" ? rec.en : rec.ar, why = LANG === "en" ? rec.explain.en : rec.explain.ar, more = HayatiContext.rank(c, st, nowSkip).length > 1;
-  const act = rec.action && tx.cta ? `<button class="btn primary" type="button" data-act="now-go" data-id="${esc(rec.id)}">${esc(tx.cta)}</button>` : "";
-  const ctl = rec.id === "rest" ? `<button class="btn sm ghost" type="button" data-act="now-off">${L("إيقاف التوصيات", "Turn suggestions off")}</button>` :
-    `${more ? `<button class="btn sm ghost" type="button" data-act="now-next" data-id="${esc(rec.id)}">${L("اقتراح آخر", "Another")}</button>` : ""}
-     <button class="btn sm ghost" type="button" data-act="now-later" data-id="${esc(rec.id)}">${L("ليس الآن", "Not now")}</button>
-     <button class="btn sm ghost" type="button" data-act="now-dismiss" data-id="${esc(rec.id)}">${L("إخفاء", "Dismiss")}</button>`;
-  return `<section class="ctx-b now" id="now" aria-labelledby="now-h"><span class="hero-k" id="now-h">${L("الآن", "Now")}</span>
-    <p class="now-t">${esc(tx.title)}</p><p class="small muted now-why">${esc(tx.why)}</p>
-    <div class="row now-actions">${act}${ctl}</div>
-    <details class="now-expl"><summary class="small muted">${L("لماذا هذا؟", "Why this?")}</summary><p class="small muted" style="margin:6px 0 0">${esc(why)}${rec.id === "rest" ? "" : ` · <button type="button" class="linkbtn" data-act="now-off">${L("إيقاف التوصيات", "Turn suggestions off")}</button>`}</p></details></section>`;
+  const c = nowContext(), skip = nowSkipToday(c, st), list = HayatiContext.rank(c, st, skip), rec = list[0]; if (!rec) return "";
+  const tx = LANG === "en" ? rec.en : rec.ar, why = LANG === "en" ? rec.explain.en : rec.explain.ar, more = list.length > 1;
+  const act = rec.action && tx.cta ? `<button class="btn primary sm" type="button" data-act="now-go" data-id="${esc(rec.id)}">${esc(tx.cta)}</button>` : "";
+  /* one small row: the action, then the quiet controls as text buttons (no coloured bar, no second row of boxes).
+     Dismiss and turning suggestions off sit under «ليه ده؟» with the reason. */
+  const ctl = `${more ? `<button class="linkbtn" type="button" data-act="now-next" data-id="${esc(rec.id)}">${L("اقتراح آخر", "Another")}</button>` : ""}
+     <button class="linkbtn" type="button" data-act="now-later" data-id="${esc(rec.id)}">${L("ليس الآن", "Not now")}</button>`;
+  return `<section class="ctx-b now" id="now" aria-labelledby="now-h"><p class="now-t"><span class="now-k" id="now-h">${L("الآن", "Now")}</span> ${esc(tx.title)}</p><p class="small muted now-why">${esc(tx.why)}</p>
+    <div class="row now-actions">${act}<span class="now-ctl small">${ctl}</span>
+    <details class="now-expl"><summary class="small muted">${L("ليه ده؟", "Why this?")}</summary><p class="small muted" style="margin:0">${esc(why)} · <button type="button" class="linkbtn" data-act="now-dismiss" data-id="${esc(rec.id)}">${L("إخفاء الاقتراح ده", "Dismiss this")}</button> · <button type="button" class="linkbtn" data-act="now-off">${L("إيقاف التوصيات", "Turn suggestions off")}</button></p></details></div></section>`;
 }
 const nowSet = patch => { saveSettings(patch); render(); };
 const nowFocus = () => { const e = document.getElementById("now") || document.getElementById("hero"); const b = e && e.querySelector("button"); if (b) b.focus(); };

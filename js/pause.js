@@ -38,14 +38,7 @@ function shuffleR(r, arr){ const a = arr.slice(); for (let i = a.length - 1; i >
 const overdueContacts = () => contactsArr().map(c=>Object.assign({cd: contactDue(c)}, c)).filter(c=>c.cd.over).sort((a,b)=>(b.cd.days??9999)-(a.cd.days??9999));
 const sinceText = c => c.cd.days==null ? L("لسه ما سجلتش تواصل","No contact logged yet") : L(`بقالك ${daysWord(c.cd.days)} من آخر تواصل`, `${c.cd.days} days since you last talked`);
 
-/* Today: the way in */
-function pauseCard(){
-  const u = urgeOf(todayKey());
-  return `<section class="card c12 pz-entry"><div class="row"><div style="flex:1 1 220px"><b>${L("عايز تمسك الموبايل وتسكرول؟","Feel like picking up your phone to scroll?")}</b>
-    <div class="small muted">${u.ok ? L(`قاومت ${timesWord(u.ok)} النهارده`, `You turned it around ${timesWord(u.ok)} today`) : L("خد دقيقة هنا الأول، وبعدين قرّر","Take a minute here first, then decide")}</div></div>
-    <a class="btn primary" href="#pause">${L("دقيقة هدوء","One calm minute")}</a><a class="btn" href="#quick">${L("عندي 5 دقايق","I have 5 minutes")}</a>${isNight() ? "" : `<a class="btn" href="#feed">${L("الفيد الصحي","Healthy feed")}</a>`}</div>
-    ${cleanStreak() ? `<div class="small" style="margin-top:6px">${L(`اخترت تبعد عن السكرول ${daysWord(cleanStreak())} ورا بعض`, `You chose to step away from scrolling ${cleanStreak()} days in a row`)}</div>` : ""}</section>`;
-}
+/* Today's way in is freeCard() in explore.js (.26): the calm minute sits under the six ways into free time */
 
 /* the pause: breathe (or tasbih) for a minute, then pick one real thing */
 function newPause(){ state.pz = {step:"breathe", t0:Date.now(), mode:"breath", count:0}; }

@@ -6,7 +6,7 @@
      last-known-good manifest (localStorage "hayati-content-lkg"), which the service worker still holds in its
      "hayati-content" cache. If that is missing too, the rest of the library still loads and the failure is reported.
    - A manifest becomes last-known-good only when every package in it loaded and verified.
-   - Today never loads the library: it reads content/featured.json (a few dozen items), see needFeatured().
+   - Today never loads the library: it reads content/featured.json (every short published item, no articles or videos), see needFeatured().
    No user data is ever stored here; the library state (saves, history) lives in state.library as before. */
 
 const CONTENT_SCHEMA = 2;              // the newest content schema this build can read
@@ -83,7 +83,7 @@ function contentRetry(){
   needContent();
 }
 
-/* Today's small index: featured.json, listed in the manifest with its own hash */
+/* Today's index: featured.json, listed in the manifest with its own hash */
 function needFeatured(){
   if (FEATURED.status !== "idle") return;
   if (contentUsable()){ FEATURED.status = "ready"; return; }   // the full library is already here

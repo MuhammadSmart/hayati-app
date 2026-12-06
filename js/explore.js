@@ -145,6 +145,7 @@ const exLookup = id => CONTENT.byId[id] || FEATURED.byId[id] || ISL.byId[id] || 
    HayatiExplore.isConsumed). Older records keep their c field untouched but are judged again from st, p, w and a. */
 function exConsumeFields(id, rec){ const it = exLookup(id); return {c: Date.now(), cv: 2, k: HayatiExplore.knowledgeOf(it || {id}).slice(0, 12)}; }
 function libSet(id, patch){ const cur = libOf(id) || {f: Date.now(), v: 0}, next = Object.assign({}, cur, patch, {l: Date.now()});
+  if (next.st !== "seen") delete next.e; /* opened, answered or read: no longer only a preview sighting */
   if (!next.c && HayatiExplore.isConsumed(Object.assign({}, next, {st: next.st === "seen" ? "" : next.st}), exLookup(id))) Object.assign(next, exConsumeFields(id, next));
   put("library/" + id, next); }
 /* the knowledge keys of everything consumed so far, rebuilt only when the library changes */
@@ -158,7 +159,7 @@ function exKnown(){
     if (!r || (!r.st && r.a === undefined && !r.c)) continue;
     const it = exLookup(id), live = r.st === "seen" ? Object.assign({}, r, {st: ""}) : r;
     const done = HayatiExplore.isConsumed(r.st === "seen" && r.c && !it ? r : live, it) || (!it && r.cv === 2 && !!r.c);
-    if (!done && !(r.st === "seen" && it && HayatiExplore.wholeOnCard(it))) continue;
+    if (!done && !(r.st === "seen" && !r.e && it && HayatiExplore.wholeOnCard(it))) continue;
     HayatiExplore.knowledgeOf(it || {id}).concat(Array.isArray(r.k) ? r.k : []).forEach(k => keys.add(k));
   }
   Object.assign(EX_KNOWN, {lib, ver, keys}); return keys;
@@ -170,23 +171,32 @@ function exKnown(){
 const ST_RANK = {seen: 0, opened: 1, started: 2, progress: 2, done: 3};
 function libTouch(id, st, extra){ const cur = libOf(id) || {}; const keep = cur.st && ST_RANK[cur.st] >= ST_RANK[st] ? cur.st : st, it = exGet(id);
   libSet(id, Object.assign({st: keep, v: (cur.v || 0) + (st === "seen" || st === "started" ? 0 : 1)}, it && it.title ? {t: String(it.title).slice(0, 120)} : {}, extra || {})); }
-/* "seen" is written without a re-render: nothing on screen depends on it */
-function libSeenQuiet(ids){
+/* "seen" is written without a re-render: nothing on screen depends on it.
+   .26: exposure is kept apart from consumption. An id in `preview` was only seen as a preview (a Today discovery shows its
+   title and summary, never the whole item): its record gets e: 1 and no c/k, so it never counts as consumed or known. A
+   later sighting of the whole card (Explore) upgrades such a record; any other existing record is left alone. */
+function libSeenQuiet(ids, preview){
   const now = Date.now();
-  ids.forEach(id => { if (libOf(id)) return; const path = "library/" + id, rec = {st: "seen", v: 0, f: now, l: now}, it = exLookup(id);
-    if (HayatiExplore.wholeOnCard(it)) Object.assign(rec, {c: now, k: HayatiExplore.knowledgeOf(it).slice(0, 12)});
+  ids.forEach(id => { const old = libOf(id), pv = !!(preview && preview.has(id)); if (old && !(old.st === "seen" && old.e && !pv)) return;
+    const path = "library/" + id, rec = old ? Object.assign({}, old, {l: now}) : {st: "seen", v: 0, f: now, l: now}, it = exLookup(id);
+    if (pv) rec.e = 1; else { delete rec.e; if (HayatiExplore.wholeOnCard(it)) Object.assign(rec, {c: now, k: HayatiExplore.knowledgeOf(it).slice(0, 12)}); }
     pending.set(path, rec); applyLocal(path, rec); });
   clearTimeout(flushTimer); flushTimer = setTimeout(flush, 500);
 }
-const EX_SEEN = {obs: null, timers: new Map(), batch: new Set(), flushT: 0, session: {rendered: new Set(), seen: new Set()}};
-function exSeenFlush(){ const ids = [...EX_SEEN.batch]; EX_SEEN.batch.clear(); if (ids.length) libSeenQuiet(ids); }
+/* session.seenIn: id -> the page visit (state.visit) in which it was first seen, so Today can tell "still on screen in this
+   visit" from "seen on an earlier visit"; preview: ids seen only as a preview (data-seen-fast), recorded as exposure */
+const EX_SEEN = {obs: null, timers: new Map(), batch: new Set(), preview: new Set(), flushT: 0, session: {rendered: new Set(), seen: new Set(), seenIn: new Map()}};
+function exSeenFlush(){ const ids = [...EX_SEEN.batch], pv = new Set(EX_SEEN.preview); EX_SEEN.batch.clear(); EX_SEEN.preview.clear(); if (ids.length) libSeenQuiet(ids, pv); }
 AFTER_RENDER.push(main => {
   const T = EX_SEEN; T.timers.forEach(clearTimeout); T.timers.clear(); if (T.obs) T.obs.disconnect();
   const cards = main.querySelectorAll("[data-seen]"); cards.forEach(el => T.session.rendered.add(el.dataset.seen));
   if (!cards.length || !("IntersectionObserver" in window)) return;
   if (!T.obs) T.obs = new IntersectionObserver(es => es.forEach(e => {
-    const id = e.target.dataset.seen, enough = e.isIntersecting && (e.intersectionRatio >= 0.6 || e.intersectionRect.height >= innerHeight * 0.6);
-    if (enough && !T.timers.has(id)) T.timers.set(id, setTimeout(() => { T.timers.delete(id); T.session.seen.add(id); T.batch.add(id); clearTimeout(T.flushT); T.flushT = setTimeout(exSeenFlush, 400); }, 1200));
+    /* .26: a Today discovery is a short preview read at a glance (its summary often is the whole fact), so half of it on
+       screen for 0.3 s counts; a card in Explore keeps the longer look */
+    const id = e.target.dataset.seen, fast = e.target.hasAttribute("data-seen-fast"), enough = e.isIntersecting && (e.intersectionRatio >= (fast ? 0.5 : 0.6) || e.intersectionRect.height >= innerHeight * 0.6);
+    if (enough && !T.timers.has(id)) T.timers.set(id, setTimeout(() => { T.timers.delete(id); T.session.seen.add(id); if (!T.session.seenIn.has(id)) T.session.seenIn.set(id, state.visit || 0);
+      T.batch.add(id); if (fast) T.preview.add(id); else T.preview.delete(id); clearTimeout(T.flushT); T.flushT = setTimeout(exSeenFlush, 400); }, fast ? 300 : 1200));
     else if (!enough && T.timers.has(id)){ clearTimeout(T.timers.get(id)); T.timers.delete(id); }
   }), {threshold: [0, 0.25, 0.5, 0.6, 0.75, 1]});
   cards.forEach(el => T.obs.observe(el));
@@ -649,22 +659,38 @@ function viewLibrary(){
     ${f === "history" && rows.length ? `<button type="button" class="btn sm ${state.armed === "lib-clear" ? "danger" : "ghost"}" data-act="lib-clear">${state.armed === "lib-clear" ? L("متأكد؟ دوس تاني", "Sure? Tap again") : L("امسح السجل (المحفوظ والملاحظات بيفضلوا)", "Clear history (saves and notes stay)")}</button>` : ""}`;
 }
 
-/* ---------- Today: "got time? make it count" ----------
-   Today never loads the Explore library: it reads content/featured.json (about 46 items, ~19 KB gzipped) through
-   needFeatured(), and the library's own records (state.library keeps each title as t). */
+/* ---------- Today: "picking up your phone? make it count" ----------
+   Today never loads the Explore library: it reads content/featured.json (every short published item, ~100 KB gzipped,
+   cached with the app) through needFeatured(), and the library's own records (state.library keeps each title as t). */
 function todayPaths(){ return todayPool().paths.map(p => Object.assign({}, p, {done: p.items.filter(id => (libOf(id) || {}).st === "done").length})); }
+/* .26: Today's first card under the prayer card. Picking up the phone should land here instead of on social media: the six
+   ways into free time are all visible at once (two columns on a phone, nothing to swipe sideways), with the calm minute,
+   five minutes and the healthy feed (not at night) right under them. It replaces the separate pause card, which was off
+   by default since 3.0. */
+function freeCard(){
+  const u = urgeOf(todayKey()), streak = cleanStreak();
+  const sub = u.ok ? L(`قاومت ${timesWord(u.ok)} النهارده. كمّل كده`, `You turned it around ${timesWord(u.ok)} today. Keep going`) : L("بدل السكرول، اختار حاجة تفيدك", "Instead of scrolling, pick something worthwhile");
+  const keep = streak ? ` · ${L(`بعيد عن السكرول ${daysWord(streak)} ورا بعض`, `${streak} ${streak === 1 ? "day" : "days"} away from scrolling`)}` : "";
+  const ic = x => `<span aria-hidden="true">${x}</span>`;
+  return `<section class="card c12 free" id="free" aria-labelledby="free-h"><h2 id="free-h">${L("عايز تمسك الموبايل؟ خلّيه مفيد", "Picking up your phone? Make it count")}</h2>
+    <p class="small free-sub"><span class="muted">${sub}${keep}</span><a href="#explore">${L("كل الاستكشاف ›", "All of Explore ›")}</a></p>${discoverCard()}
+    <div class="free-quick"><a class="btn primary" href="#pause">${ic("🌿")} ${L("دقيقة هدوء", "A calm minute")}</a><a class="btn" href="#quick">${L("عندي 5 دقايق", "I have 5 minutes")}</a>${isNight() ? "" : `<a class="btn" href="#feed">${L("الفيد الصحي", "Healthy feed")}</a>`}</div></section>`;
+}
+/* the six ways in. The id, .dc-go and .dc-cont stay as they were, so links, tests and habits keep working. */
 function discoverCard(){
   needFeatured();
-  const go = (intent, ar, en, sub_ar, sub_en, extra) => `<button type="button" class="dc-go" data-act="ex-preset" data-intent="${intent}" data-only="${extra || ""}"><b>${L(ar, en)}</b><span>${L(sub_ar, sub_en)}</span></button>`;
+  const tile = (attrs, icon, tint, ar, en, sub_ar, sub_en, tag) => `<${tag || "button"} ${tag === "a" ? "" : 'type="button" '}class="dc-go t-${tint}" ${attrs}><span class="dc-ic" aria-hidden="true">${icon}</span><span class="dc-tx"><b>${L(ar, en)}</b><span>${sub_ar === null ? sub_en : L(sub_ar, sub_en)}</span></span></${tag || "button"}>`;
+  const go = (intent, icon, tint, ar, en, sub_ar, sub_en) => tile(`data-act="ex-preset" data-intent="${intent}" data-only=""`, icon, tint, ar, en, sub_ar, sub_en);
   const lastRead = exResumeList(1).map(it => [it.id, {t: it.title}, it.type])[0];
   const pth = todayPaths().find(p => p.done > 0 && p.done < p.items.length);
-  const cont = pth ? `<button type="button" class="dc-go dc-cont" data-act="ex-path" data-p="${esc(pth.id)}"><b>${L("كمّل اللي بدأته", "Continue")}</b><span>${esc(pth.title)} · ${pth.done}/${pth.items.length}</span></button>`
-    : lastRead ? `<button type="button" class="dc-go dc-cont" data-act="${lastRead[2] === "video" ? "watch-open" : "ex-read"}" data-id="${esc(lastRead[0])}"><b>${L("كمّل اللي بدأته", "Continue")}</b><span>${esc(lastRead[1].t)}</span></button>`
-    : `<a class="dc-go dc-cont" href="#learn"><b>${L("ابدأ مسار تعلّم", "Start a learning path")}</b><span>${L("دروس قصيرة بالترتيب", "Short lessons in order")}</span></a>`;
-  const game = typeof GAMES_LIST !== "undefined" && GAMES_LIST.length ? `<a class="dc-go dc-game" href="#games"><b>${L("العب حاجة مفيدة", "Play something worthwhile")}</b><span>${L("شطرنج، سودوكو، كلمات", "Chess, Sudoku, words")}</span></a>` : go("challenge", "حل تحدّي", "Take a challenge", "لغز أو سؤال", "A puzzle or a question");
-  return `<section class="ctx-b discover" id="discover"><h3 class="ctx-h">${L("معاك وقت؟ خلّيه مفيد", "Got some time? Make it count")}</h3>
-    <div class="dc-grid">${go("read", "اقرأ حاجة حلوة", "Read something good", "معلومة أو مقال", "A fact or an article")}${hasVideos() ? `<a class="dc-go" href="#watch"><b>${L("اتفرج على مقطع مفيد", "Watch a good clip")}</b><span>${L("مقاطع معتمدة، واحد واحد", "Approved clips, one at a time")}</span></a>` : ""}${go("learn", "اتعلم حاجة جديدة", "Learn something new", "من اهتماماتك", "From your interests")}${game}${cont}${go("surprise", "فاجئني", "Surprise me", "تشكيلة متنوعة", "A varied mix")}</div>
-    <div class="dc-foot small"><a href="#explore">${L("كل الاستكشاف ›", "All of Explore ›")}</a><a href="#pause">${L("أو دقيقة هدوء", "or a calm minute")}</a></div></section>`;
+  const cont = pth ? tile(`data-act="ex-path" data-p="${esc(pth.id)}"`, "🔖", "cont", "كمّل اللي بدأته", "Continue", null, `${esc(pth.title)} · ${pth.done}/${pth.items.length}`).replace('class="dc-go', 'class="dc-go dc-cont')
+    : lastRead ? tile(`data-act="${lastRead[2] === "video" ? "watch-open" : "ex-read"}" data-id="${esc(lastRead[0])}"`, "🔖", "cont", "كمّل اللي بدأته", "Continue", null, esc(lastRead[1].t)).replace('class="dc-go', 'class="dc-go dc-cont')
+    : tile('href="#learn"', "🧭", "cont", "ابدأ مسار تعلّم", "Start a path", "خطوة بخطوة", "Step by step", "a").replace('class="dc-go', 'class="dc-go dc-cont');
+  const games = typeof GAMES_LIST !== "undefined" && GAMES_LIST.length, vids = hasVideos();
+  const challenge = go("challenge", "🧩", "play", "حل تحدّي", "Take a challenge", "لغز أو سؤال", "A puzzle or a question");
+  const watch = vids ? tile('href="#watch"', "🎬", "watch", "اتفرج على مقطع", "Watch a clip", "مقاطع معتمدة", "Approved clips", "a") : games ? challenge : "";
+  const game = games ? tile('href="#games"', "♟️", "play", "العب حاجة مفيدة", "Play a good game", "شطرنج وسودوكو", "Chess, Sudoku", "a").replace('class="dc-go', 'class="dc-go dc-game') : challenge;
+  return `<div class="discover" id="discover"><div class="dc-grid">${go("read", "📖", "read", "اقرأ حاجة حلوة", "Read something", "معلومة أو مقال", "A fact or an article")}${watch}${go("learn", "💡", "learn", "اتعلم حاجة جديدة", "Learn something", "من اهتماماتك", "Your interests")}${game}${cont}${go("surprise", "✨", "surprise", "فاجئني", "Surprise me", "تشكيلة متنوعة", "A varied mix")}</div></div>`;
 }
 /* today's discoveries: its own card under Now, so the next action stays on the first screen. Compact previews: tap to open. */
 function picksCard(){
@@ -672,17 +698,33 @@ function picksCard(){
   if (!exProfile().interests.length) return `<section class="ctx-b picks" id="picks"><h3 class="ctx-h">${L("اكتشافات النهارده", "Today's discoveries")}</h3><p class="small muted" style="margin:0 0 8px">${L("بنقترح بس من المواضيع اللي إنت اخترتها. اختار اهتماماتك الأول.", "Suggestions come only from topics you chose. Pick your interests first.")}</p><a class="btn primary" href="#explore">${L("اختار اهتماماتك", "Pick your interests")}</a></section>`;
   const picks = todayDiscoveries(); if (!picks.length && !todayPool().items.length) return ""; /* the index is still loading */
   if (!picks.length) return `<section class="ctx-b picks" id="picks"><h3 class="ctx-h">${L("اكتشافات النهارده", "Today's discoveries")}</h3><p class="small muted" style="margin:0 0 8px">${L("شفت كل الاكتشافات الجديدة في اهتماماتك اللي على الجهاز، ومش هنكرر عليك حاجة. هيظهر الجديد أول ما ينزل، أو ضيف موضوع تاني.", "You've seen every new discovery in your interests on this device, and nothing is repeated. New ones show up when they arrive, or add another topic.")}</p><a class="btn" href="#explore">${L("استكشف أو ضيف اهتمامات", "Explore or add interests")}</a></section>`;
+  /* .26: nothing is shown twice. The two picks stay the same all day (exDaily). One seen in this visit to Today stays on
+     screen through redraws (a tap elsewhere on the page); one seen on an earlier visit (another page and back, or an
+     earlier load) is left out, and so is one with any library record. When both are out, one quiet line says so. */
+  const v = state.visit || 0, seenIn = EX_SEEN.session.seenIn;
+  const fresh = picks.filter(it => seenIn.has(it.id) ? seenIn.get(it.id) === v : !libOf(it.id));
+  if (!fresh.length) return `<section class="ctx-b picks picks-done" id="picks"><p class="small muted picks-line">${L("✓ شفت اكتشافات النهارده، وبكرة فيه اتنين جداد.", "✓ You've seen today's discoveries. Two new ones tomorrow.")} <a href="#explore">${L("عايز أكتر؟ استكشف ›", "Want more? Explore ›")}</a></p></section>`;
   const tile = it => { const t = EX_TYPE[it.type] || ["", ""];
-    return `<a class="dc-pick k-${esc(it.category)}" href="#item/${encodeURIComponent(it.id)}" data-seen="${esc(it.id)}"><span class="dc-pick-k"><span class="ex-cat k-${esc(it.category)}">${esc(exCatL(it.category))}</span> · ${L(t[0], t[1])} · ${exDur(it.estimatedDuration)}</span><b ${exDir(it)}>${esc(it.title)}</b>${it.summary ? `<span class="dc-pick-s" ${exDir(it)}>${esc(it.summary)}</span>` : ""}<span class="dc-pick-go">${["quiz", "truefalse", "code", "puzzle", "flashcard"].includes(it.type) ? L("جرّبه ›", "Try it ›") : L("اقرأه ›", "Read it ›")}</span></a>`; };
-  return `<section class="ctx-b picks" id="picks"><h3 class="ctx-h">${L("اكتشافات النهارده", "Today's discoveries")}</h3><div class="dc-picks">${picks.map(tile).join("")}</div></section>`;
+    return `<a class="dc-pick k-${esc(it.category)}" href="#item/${encodeURIComponent(it.id)}" data-seen="${esc(it.id)}" data-seen-fast><span class="dc-pick-k"><span><span class="ex-cat k-${esc(it.category)}">${esc(exCatL(it.category))}</span> · ${L(t[0], t[1])} · ${exDur(it.estimatedDuration)}</span><span class="dc-pick-go">${["quiz", "truefalse", "code", "puzzle", "flashcard"].includes(it.type) ? L("جرّبه ›", "Try it ›") : L("اقرأه ›", "Read it ›")}</span></span><b ${exDir(it)}>${esc(it.title)}</b>${it.summary ? `<span class="dc-pick-s" ${exDir(it)}>${esc(it.summary)}</span>` : ""}</a>`; };
+  return `<section class="ctx-b picks" id="picks"><h3 class="ctx-h">${L("اكتشافات النهارده", "Today's discoveries")}</h3><div class="dc-picks">${fresh.map(tile).join("")}</div></section>`;
 }
-/* two picks for the day, the same all day: one to interact with, one to read. From the featured index only. */
+/* two picks for the day, the same all day: one to interact with, one to read. From the featured index (every short published item), or the library when it is loaded. */
 function todayDiscoveries(){
   const pool0 = todayPool(); if (!pool0.items.length) return [];
   const ctx = exCtx({seed: +todayKey().replace(/-/g, ""), minutes: 5, intent: null, only: null, role: null, exclude: []}), prof = exProfile();
   const pool = pool0.items.filter(it => exOk(it) && it.type !== "article");
-  return exDaily("picks", pool, prof, ctx, ranked => { const a = ranked.find(it => ["quiz", "truefalse", "puzzle", "code"].includes(it.type)), b = ranked.find(it => ["fact", "flashcard"].includes(it.type) && (!a || it.category !== a.category) && (!a || !HayatiExplore.knowledgeOf(it).some(k => HayatiExplore.knowledgeOf(a).includes(k))));
+  return exDaily("picks", pool, prof, ctx, all => { const met = exExposedKeys(), ranked = all.filter(it => !HayatiExplore.knowledgeOf(it).some(k => met.has(k)));
+    const a = ranked.find(it => ["quiz", "truefalse", "puzzle", "code"].includes(it.type)), b = ranked.find(it => ["fact", "flashcard"].includes(it.type) && (!a || it.category !== a.category) && (!a || !HayatiExplore.knowledgeOf(it).some(k => HayatiExplore.knowledgeOf(a).includes(k))));
     return [a, b].filter(Boolean); });
+}
+/* .26: exposure, not consumption. The knowledge keys of everything in the history, including items only seen as a
+   preview. Used for one thing: Today never picks a discovery that shares a piece of knowledge with one the person has
+   already met in any form (a preview can give the answer away). It writes nothing and is not the known-information rule:
+   what counts as consumed or known (exKnown, isConsumed) is unchanged by it. */
+function exExposedKeys(){
+  const keys = new Set();
+  for (const [id, r] of Object.entries(state.library || {})){ if (!r) continue; HayatiExplore.knowledgeOf(exLookup(id) || {id}).concat(Array.isArray(r.k) ? r.k : []).forEach(k => keys.add(k)); }
+  return keys;
 }
 
 
