@@ -61,7 +61,7 @@ function route(){ let h = location.hash.slice(1), show = null; const prev = stat
   if (prev !== state.view && ["explore", "learn", "library", "watch"].includes(prev) && typeof exLeave === "function") exLeave();
   if (show){ state.exShow = show; state.exRead = null; }
   render(); if (state.view === "feed" && prev !== "feed") window.scrollTo(0, 0); }
-let toastTimer;
+let toastTimer = 0;
 function toast(msg){ const t = document.getElementById("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(()=>{ t.hidden = true; }, 3500); }
 function tick(){
   if (state.view !== "today" || state.day !== todayKey()) return;

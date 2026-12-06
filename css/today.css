@@ -226,8 +226,6 @@ main .card.pz-fold{padding:0;overflow:hidden}
 .pz-opt:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 /* tablet portrait: one column, held to a readable width instead of stretched edge to edge */
 @media (min-width:700px) and (max-width:899px){main .flow{max-width:720px;margin-inline:auto}}
-/* cards far down the page skip layout until they are near the view (same trick as the 2.0 build) */
-.flow>.card:nth-of-type(n+3){content-visibility:auto;contain-intrinsic-size:auto 240px}
 /* Now card */
 .now .hero-k{color:var(--gold);opacity:1;font-weight:600}
 .now-actions{align-items:center}

@@ -448,8 +448,6 @@ button,.btn{border-radius:var(--r-sm)}
 #timeline .tl li{flex:1 1 100%;padding:6px 4px}
 #timeline .tl{gap:0}
 @media (max-width:420px){.metrics>.metric:last-child:nth-child(odd){grid-column:1/-1}}
-/* Skip rendering work for cards that are far below the first screen */
-main .card:nth-child(n+6){content-visibility:auto;contain-intrinsic-size:auto 260px}
 
 /* My roles (Hayati 3.2): calm cards, no scores, no streaks */
 .roles-list{display:grid;gap:10px;margin-bottom:12px}
