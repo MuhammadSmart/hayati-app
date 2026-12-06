@@ -10,7 +10,7 @@ one owner and no accounts. All user data stays in the browser (localStorage `hay
 
 ## Before you change anything
 1. Read AGENTS.md (layout, load order, rules 1 to 9). Never break those rules to finish a task.
-2. Run the tests first, so you know what was already red: every file in `tests/e2e/` (see Commands).
+2. Know what was already red before you change anything: the latest `e2e` run on main in GitHub Actions, or `npm test` locally (see Commands).
 3. Pick the matching skill in `.agents/skills/` (list in AGENTS.md) and follow it.
 4. Re-read a file right before editing it. Other agents or the owner may have changed it.
 
@@ -18,8 +18,10 @@ one owner and no accounts. All user data stays in the browser (localStorage `hay
 ```sh
 python -m http.server 8790 --bind 127.0.0.1          # serve, then http://127.0.0.1:8790/
 npm install                                           # playwright-core, axe-core, lighthouse (dev only)
-CHROME_PATH="C:/Program Files/Google/Chrome/Application/chrome.exe" node tests/e2e/explore.js   # one suite
-for f in tests/e2e/*.js; do node "$f"; done           # all suites (lib.js is a helper, skip it)
+npm run test:changed                                  # edit loop: only the suites that cover the files changed vs origin/main, in parallel
+npm test                                              # every suite in parallel + content:validate (CI runs this on every push)
+node tools/test-all.mjs explore videos                # just these suites; --list shows the pick, -j N sets how many run at once
+CHROME_PATH="C:/Program Files/Google/Chrome/Application/chrome.exe" node tests/e2e/explore.js   # one suite on its own
 npm run content:validate                              # must print "content OK"
 npm run content:build                                 # bump package versions, write featured.json + manifest
 npm run content:report                                # inventory in Markdown

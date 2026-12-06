@@ -13,9 +13,12 @@ const ytId = u => { u = String(u || "").trim(); const m = u.match(/(?:youtu\.be\
 function videoPool(){
   const s = S(), card = it => ({v: it.video.youtube, t: it.title, ch: it.video.channel || ""}), seen = new Set(s.vSeen || []);
   const prof = typeof exProfile === "function" ? exProfile() : {interests: []}, ctx = typeof exCtx === "function" ? exCtx({mode: "browse", minutes: 0, intent: null, only: null, role: null, exclude: [], online: true}) : {};
-  const ok = it => !HayatiExplore.blocked(it, prof, ctx) && !seen.has(it.video.youtube);
+  const ok = (it, c = ctx) => !HayatiExplore.blocked(it, prof, c) && !seen.has(it.video.youtube);
   const lib = !s.videosOff && typeof CONTENT !== "undefined" ? CONTENT.items.filter(it => it.type === "video" && ok(it)) : [];
-  return {mine: ownVideoItems().filter(ok).map(card), base: lib.map(card)};
+  /* his own clips carry no subject, and a clip with no subject is never *recommended* (2660362). He added these to this
+     feed himself, so they are not a recommendation: they skip only that gate (recommend:false), every other check stays. */
+  const mineCtx = Object.assign({}, ctx, {recommend: false});
+  return {mine: ownVideoItems().filter(it => ok(it, mineCtx)).map(card), base: lib.map(card)};
 }
 const FEED_SIZE = 10, PZ_SECONDS = 60;
 /* Hayati 3.0: no daily cap by default. A round still ends (a natural stopping point) and the next one starts only when asked.
@@ -222,20 +225,10 @@ function feedEnd(){
     <div class="small" style="opacity:.75;max-width:400px">${L("المصادر: مصحف المدينة (tanzil.net)، التفسير الميسر (مجمع الملك فهد)، رياض الصالحين للنووي (sunnah.com)، حصن المسلم.","Sources: Madinah mushaf text (tanzil.net), al-Muyassar (King Fahd Complex), Riyad as-Salihin by al-Nawawi (sunnah.com), Hisn al-Muslim.")}</div>
 </section>`;
 }
-/* the review checklist for the owner's own clips: the same checks as the catalog (content/video-policy.json).
-   Four boxes cover the seven checks; every box is required, so a clip is approved only when all are ticked. */
-const VID_CHECKS = [
-  ["watched", ["fullClipWatched"], "شفت المقطع كله بالصوت، من أوله لآخره", "I watched all of it, with sound, start to end"],
-  ["music", ["musicFree"], "مفيهوش موسيقى خالص: لا في الخلفية ولا في البداية ولا النهاية", "No music at all: not in the background, intro or outro"],
-  ["women", ["noFemaleAppearance", "thumbnailChecked"], "مفيش ستات بيظهروا فيه، ولا في الصورة المصغرة", "No women appear in it, nor in the thumbnail"],
-  ["good", ["beneficial", "titleAccurate", "contextIntact"], "مفيد، وعنوانه مش مضلل، ومش مقطوع من سياقه", "Beneficial, honestly titled, not cut out of context"]];
-const vidChecklist = pre => `<fieldset class="vid-checks"><legend class="small">${L("قبل ما يظهر في التطبيق:", "Before it appears in the app:")}</legend>${VID_CHECKS.map(([k, , ar, en]) => `<label class="small"><input type="checkbox" name="${k}" required> ${L(ar, en)}</label>`).join("")}</fieldset>`;
-function vidReviewFrom(f){
-  if (!VID_CHECKS.every(([k]) => f[k] && f[k].checked)) return null;
-  const rv = {at: todayKey()}; VID_CHECKS.forEach(([, keys]) => keys.forEach(x => { rv[x] = true; })); return rv;
-}
+/* The owner's own clips: pasting a link adds the clip to the feed. Adding it is his approval (owner decision, 2026-12-05):
+   no checklist and no waiting list, so the app never asks him to approve a clip. */
 function videosSection(){
-  const s = S(), mine = s.videos || [], ok = mine.filter(x => x.rv), wait = mine.filter(x => !x.rv);
+  const s = S(), mine = s.videos || [];
   /* H-18: the catalogue loads on demand, so this page used to count before it was loaded and said 0. Load it here and
      count from the same publishable set Explore lists. */
   needContent();
@@ -250,10 +243,8 @@ function videosSection(){
     <div class="item"><div class="t"><b>${L("مقاطع من الشيخ أمجد سمير وياسر الحزيمي وبودكاست فاهم","Clips from Sheikh Amjad Samir, Yasser Al-Hazimi and Fahem Podcast")}</b><div class="small muted">${libNote}</div></div>
       <button class="btn sm ${s.videosOff ? "" : "primary"}" data-act="vid-base">${s.videosOff ? L("مقفولة، شغّلها","Off, turn on") : L("شغّالة ✓","On ✓")}</button></div>
     <form class="vid-add" data-form="vid-add" style="margin:10px 0"><div class="inline"><input type="url" id="vid-url" name="url" required dir="ltr" placeholder="https://youtube.com/shorts/…" aria-label="${L("لينك المقطع","Clip link")}" style="flex:2 1 220px"><input type="text" id="vid-title" name="t" maxlength="120" placeholder="${L("العنوان (اختياري)","Title (optional)")}" aria-label="${L("عنوان المقطع","Clip title")}" style="flex:1 1 140px"></div>
-      ${vidChecklist()}<button class="btn primary">${L("أضف مقطع","Add clip")}</button></form>
-    ${wait.length ? `<h3 class="small" style="margin:12px 0 4px">${L(`محتاج موافقتك (${toArDigits(wait.length)}) · مش بيظهر لحد ما توافق عليه`, `Needs your OK (${wait.length}) · hidden until you approve it`)}</h3>
-      <div class="list">${wait.map(x => `${row(x)}<details class="vid-rv"><summary class="small">${L("شوفه ووافق","Watch and approve")}</summary><form data-form="vid-approve" data-v="${esc(x.v)}">${vidChecklist()}<button class="btn sm primary">${L("موافق، اعرضه","Approve, show it")}</button></form></details>`).join("")}</div>` : ""}
-    <div class="list">${ok.slice().reverse().map(row).join("") || (wait.length ? "" : `<div class="empty">${L("الصق لينك مقطع من يوتيوب شفته كله وعايزه في الفيد.","Paste a link to a YouTube clip you watched in full and want in the feed.")}</div>`)}</div></section>`;
+      <button class="btn primary">${L("أضف مقطع","Add clip")}</button></form>
+    <div class="list">${mine.slice().reverse().map(row).join("") || `<div class="empty">${L("الصق لينك مقطع من يوتيوب عايزه في الفيد.","Paste a link to a YouTube clip you want in the feed.")}</div>`}</div></section>`;
 }
 function viewFeed(){
   need("quran"); need("adhkar"); need("hadith"); if (navigator.onLine && !S().videosOff) needContent();

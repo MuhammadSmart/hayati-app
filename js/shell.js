@@ -25,7 +25,8 @@ function render(){
   /* Keyboard focus survives a re-render: a button that acts on the view keeps focus on the same control (or its nearest match). */
   const keepAct = !keep && ae && ae.dataset && ae.dataset.act && main.contains(ae) && ae.tagName !== "BODY" ? {act: ae.dataset.act, id: ae.dataset.id, d: ae.dataset.d} : null;
   if (feedEl0()) feedStopHidden(feedEl0(), state.view !== "feed" || document.hidden);
-  const sy = window.scrollY, surahScroll = main.querySelector(".surahs")?.scrollTop, feedEl = main.querySelector("#feed"), feedKeep = feedEl ? {deck: feedEl.dataset.deck, top: feedEl.scrollTop} : null;
+  /* a page you switch to starts at the top (route sets toTop); a redraw of the same page keeps your place */
+  const sy = state.toTop ? 0 : window.scrollY, surahScroll = main.querySelector(".surahs")?.scrollTop, feedEl = main.querySelector("#feed"), feedKeep = feedEl ? {deck: feedEl.dataset.deck, top: feedEl.scrollTop} : null;
   if (state.view !== "feed" && state.feedDeck) state.feedDeck.cards.forEach(c => { c.play = false; });
   /* Reels (3.3): the viewer owns a live player and a scroll position, so a render triggered by a background write (a
      library record, a preference) must not rebuild it. Only an explicit change of the queue sets REEL.keep = false. */
@@ -60,7 +61,7 @@ function route(){ let h = location.hash.slice(1), show = null; const prev = stat
   if (state.view === "feed" && state.feedDeck && (state.feedDeck.logged || state.feedDeck.day !== todayKey())) state.feedDeck = null;
   if (prev !== state.view && ["explore", "learn", "library", "watch"].includes(prev) && typeof exLeave === "function") exLeave();
   if (show){ state.exShow = show; state.exRead = null; }
-  render(); if (state.view === "feed" && prev !== "feed") window.scrollTo(0, 0); }
+  state.toTop = prev !== state.view; render(); state.toTop = false; if (state.view === "feed" && prev !== "feed") window.scrollTo(0, 0); }
 let toastTimer = 0;
 function toast(msg){ const t = document.getElementById("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(()=>{ t.hidden = true; }, 3500); }
 function tick(){
@@ -368,10 +369,7 @@ const FORMS = {
     if (!s.screenStart || diffDays(start, t) < 7){ const vals = Object.values(state.days).map(d => d.screen).filter(v => v != null); saveSettings({screenStart: start, screenBase: Math.round(vals.reduce((a,b) => a+b, 0) / vals.length)}); }
     f.reset(); toast(L(`اتسجّل: ${fmtMins(mins)}`, `Logged: ${fmtMins(mins)}`)); },
   "vid-add": f => { const v = ytId(f.url.value), t = f.t.value.trim().slice(0,120); if (!v){ toast(L("ده مش لينك يوتيوب. انسخ لينك المقطع من زرار «مشاركة».","That isn't a YouTube link. Copy the clip's link from \"Share\".")); return; }
-    const rv = vidReviewFrom(f); if (!rv){ toast(L("علّم على كل المربعات الأول: المقطع بيظهر بس بعد ما تشوفه كله.","Tick every box first: a clip appears only after you have watched all of it.")); return; }
-    const mine = (S().videos || []).filter(x => x.v !== v); saveSettings({videos: mine.concat({v, t, rv}).slice(-300)}); f.reset(); toast(L("اتضاف للفيد ✓","Added to the feed ✓")); },
-  "vid-approve": f => { const v = f.dataset.v, rv = vidReviewFrom(f); if (!rv){ toast(L("علّم على كل المربعات الأول.","Tick every box first.")); return; }
-    saveSettings({videos: (S().videos || []).map(x => x.v === v ? Object.assign({}, x, {rv}) : x)}); toast(L("موافق ✓","Approved ✓")); },
+    const mine = (S().videos || []).filter(x => x.v !== v); saveSettings({videos: mine.concat({v, t, at: todayKey()}).slice(-300)}); f.reset(); toast(L("اتضاف للفيد ✓","Added to the feed ✓")); },
   "grat-add": f => { const t = f.t.value.trim().slice(0,300); if (!t) return; const k = todayKey(), day = getDay(k); day.grat = (day.grat||[]).concat(t).slice(-30); saveDay(k, day); f.reset(); toast(L("الحمد لله ✓","Alhamdulillah ✓")); },
   "task-today": f => { const title = f.title.value.trim(); if (!title) return; const t = {title:title.slice(0,200), status:"todo", prio:f.prio.value === "normal" ? "normal" : "high", due:todayKey(), created:Date.now()}, why = (f.why && f.why.value || "").trim(); if (why) t.why = why.slice(0,150); put("tasks/"+uid(), t); f.reset(); },
   "task-quick": f => { const title = f.title.value.trim(); if (!title) return; put("tasks/"+uid(), {title:title.slice(0,200), status:"todo", prio:"normal", created:Date.now()}); f.reset(); },

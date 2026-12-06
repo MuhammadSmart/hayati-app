@@ -127,24 +127,18 @@ const ROOT = path.resolve(__dirname, '../..');
     await p.goto(url + '#watch'); await p.waitForTimeout(400); eq(await p.evaluate(id => state.watch.ids.includes(id), OLD.id), false, 'not in the viewer');
     eq(p.errs, []); await p.ctx.close(); });
 
-  await test("the owner's own clips: unreviewed ones are hidden everywhere; adding needs every box; reviewing makes it playable", async () => {
-    const p = await mk({ route: 'deen-courses', settings: { videos: [{ v: 'OwnClip0001', t: 'مقطع قديم من غير مراجعة' }] } });
-    eq(await p.evaluate(() => exAll().filter(x => x.id === 'vid-OwnClip0001').length), 0, 'an old own clip without review is hidden');
-    eq(await p.evaluate(() => exGet('vid-OwnClip0001', 'direct')), null, 'not even from a link');
-    eq(await p.evaluate(() => videoPool().mine.length), 0, 'not in the calm round');
-    ok(await p.locator('form[data-form=vid-approve]').count() === 1, 'listed as waiting for review');
-    await p.fill('#vid-url', 'https://youtube.com/shorts/OwnClip0002'); await p.click('form[data-form=vid-add] button.primary'); await p.waitForTimeout(200);
-    eq(await p.evaluate(() => (S().videos || []).some(x => x.v === 'OwnClip0002')), false, 'not added without the checklist');
-    for (const k of ['watched', 'music', 'women', 'good']) await p.check(`form[data-form=vid-add] input[name=${k}]`);
-    await p.click('form[data-form=vid-add] button.primary'); await p.waitForTimeout(300);
-    const added = await p.evaluate(() => (S().videos || []).find(x => x.v === 'OwnClip0002')); ok(added && added.rv && V_CHECKS_OK(added.rv), 'added with the review record');
-    eq(await p.evaluate(() => !!exGet('vid-OwnClip0002')), true, 'the reviewed own clip plays');
-    await p.click('details.vid-rv summary'); await p.waitForTimeout(100);
-    for (const k of ['watched', 'music', 'women', 'good']) await p.check(`form[data-form=vid-approve] input[name=${k}]`);
-    await p.click('form[data-form=vid-approve] button'); await p.waitForTimeout(300);
-    eq(await p.evaluate(() => !!exGet('vid-OwnClip0001')), true, 'after the owner reviews it, the old clip plays');
-    eq(p.errs, []); await p.ctx.close();
-    function V_CHECKS_OK(rv){ return V.CHECKS.every(k => rv[k] === true); } });
+  await test("the owner's own clips: adding one approves it, older entries play too, and nothing asks him to approve a clip", async () => {
+    /* owner decision, 2026-12-05: he is never asked to approve clips one by one (no checklist, no waiting list) */
+    const p = await mk({ route: 'deen-courses', settings: { videos: [{ v: 'OwnClip0001', t: 'مقطع قديم' }, { v: 'OwnClip0003', t: 'مقطع بالقائمة القديمة', rv: { at: '2026-12-01' } }] } });
+    eq(await p.evaluate(() => ['vid-OwnClip0001', 'vid-OwnClip0003'].map(id => !!exGet(id, 'direct'))), [true, true], 'older own clips play, with or without the old checklist record');
+    eq(await p.evaluate(() => videoPool().mine.length), 2, 'both are in the calm round');
+    eq(await p.locator('form[data-form=vid-approve], .vid-rv, .vid-checks, form[data-form=vid-add] input[type=checkbox]').count(), 0, 'no checklist and no waiting list');
+    await p.fill('#vid-url', 'https://youtube.com/shorts/OwnClip0002'); await p.click('form[data-form=vid-add] button.primary'); await p.waitForTimeout(300);
+    const added = await p.evaluate(() => (S().videos || []).find(x => x.v === 'OwnClip0002')); ok(added && /^\d{4}-\d{2}-\d{2}$/.test(added.at), 'added at once, with the date');
+    eq(await p.evaluate(() => !!exGet('vid-OwnClip0002', 'direct')), true, 'and it plays');
+    const sec = await p.locator('form[data-form=vid-add]').locator('xpath=ancestor::section[1]').innerText();
+    ok(!/موافق|راجع|مراجع|approv|review/i.test(sec), 'the clips section asks for no approval: ' + sec.slice(0, 160));
+    eq(p.errs, []); await p.ctx.close(); });
 
   await test('validator: the published package passes; an approval with a missing check, an unknown source or an excerpt is refused', async () => {
     const lib = await import(pathToFileURL(path.join(ROOT, 'tools/content/lib.mjs')).href);

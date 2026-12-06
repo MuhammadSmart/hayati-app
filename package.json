@@ -4,6 +4,8 @@
   "description": "Hayati: local-first Islamic life dashboard (static files, GitHub Pages)",
   "scripts": {
     "serve": "python3 -m http.server 8790 --bind 127.0.0.1",
+    "test": "node tools/test-all.mjs",
+    "test:changed": "node tools/test-all.mjs --changed",
     "test:e2e": "node tests/e2e/run.js",
     "content:validate": "node tools/content/validate.mjs",
     "content:build": "node tools/content/build.mjs",
