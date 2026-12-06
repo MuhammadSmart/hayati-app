@@ -26,7 +26,9 @@ const it = (id, category, o = {}) => Object.assign({ id, type: 'fact', title: id
     eq(E.isConsumed({ st: 'opened' }, q), false, 'a quiz only opened'); eq(E.isConsumed({ a: 1 }, q), true, 'answered');
   });
   await test('unfinished articles and videos are resumable and are not recycled as new; finished ones never come back', async () => {
-    const art = it('art', 'family', { type: 'article', estimatedDuration: 300, body: 'x' }), done = it('done', 'family', { type: 'article', estimatedDuration: 300, body: 'x' }), fresh = it('fresh', 'family');
+    /* reviewed, so the specialist gate lets them through to the history stage this test is about */
+    const rev = { verificationStatus: 'editorial-checked', review: { by: 'test', date: '2026-12-01' } };
+    const art = it('art', 'family', Object.assign({ type: 'article', estimatedDuration: 300, body: 'x' }, rev)), done = it('done', 'family', Object.assign({ type: 'article', estimatedDuration: 300, body: 'x' }, rev)), fresh = it('fresh', 'family');
     const hist = { art: { st: 'progress', p: 40, w: 60 }, done: { st: 'done', p: 100, w: 300 } }, prof = { interests: ['family'] };
     eq(E.blocked(art, prof, { history: hist }), 'in-progress', 'not offered as new'); ok(E.blocked(art, prof, { history: hist, resume: true }) === null, 'but allowed when resuming');
     eq(E.blocked(done, prof, { history: hist, resume: true }), 'consumed', 'finished stays finished, even when resuming');
