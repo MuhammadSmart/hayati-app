@@ -907,7 +907,7 @@ function reelClock(){ if (!REEL.iframe) { clearInterval(REEL.tick); REEL.tick = 
   if (REEL.state !== 1 && REEL.poll % 2 === 0) reelListen();
   reelPaintBar(); }
 function reelRelease(){
-  clearTimeout(REEL.watchdog); clearInterval(REEL.tick); REEL.tick = 0; REEL.watchdog = 0;
+  clearTimeout(REEL.watchdog); clearTimeout(REEL.stateT); REEL.stateT = 0; clearInterval(REEL.tick); REEL.tick = 0; REEL.watchdog = 0;
   if (REEL.id && REEL.t > 2) REEL.pos[REEL.id] = Math.round(REEL.t);
   if (REEL.iframe){ try { REEL.iframe.remove(); } catch(e){} }
   if (REEL.i >= 0){ const el = document.querySelector(`.reel[data-i="${REEL.i}"]`); if (el) el.classList.remove("active"); }
@@ -955,6 +955,13 @@ function reelRetry(){ if (!REEL.iframe || !REEL.v) return; REEL.err = null; REEL
   REEL.iframe.src = watchSrc(REEL.v, false); reelMark(true); reelBad(false);
   clearTimeout(REEL.watchdog); REEL.watchdog = setTimeout(() => { if (REEL.iframe && !REEL.ready) reelTap(true); }, 2600); }
 /* autoplay was refused (no answer from the player): show the tap, which starts it with sound from a real tap */
+/* a ready player that never reports a state leaves the person with YouTube's own play button, no label and no tap overlay
+   (live check, 2026-12-06: a cold profile's first clip, unmuted autoplay refused, player ready, no playerState). Treat it
+   like "not ready": show the tap and say what is true. */
+function reelStateWatch(){
+  clearTimeout(REEL.stateT);
+  REEL.stateT = setTimeout(() => { if (REEL.iframe && REEL.state == null) reelTap(true); }, 2200);
+}
 function reelTap(show){
   const slide = document.querySelector(".reel.active"), t = slide && slide.querySelector(".reel-tap"); if (!t) return;
   /* showing the tap means nothing is playing; hiding it says nothing about the state (the player reports that) */
@@ -1020,11 +1027,12 @@ window.addEventListener("message", e => {
   if (!REEL.iframe || e.source !== REEL.iframe.contentWindow) return;
   let d = e.data; if (typeof d === "string"){ try { d = JSON.parse(d); } catch(err){ return; } }
   if (!d || typeof d !== "object" || !d.event) return;
-  if (d.event === "onReady"){ REEL.ready = true; reelTap(false); reelListen(); if (REEL.seek > 2) reelCommand("seekTo", [REEL.seek, true]); return; }
+  if (d.event === "onReady"){ REEL.ready = true; reelTap(false); reelListen(); reelStateWatch(); if (REEL.seek > 2) reelCommand("seekTo", [REEL.seek, true]); return; }
   if (d.event === "onError"){ REEL.ready = true; REEL.err = d.info; REEL.playing = false; watchPause(); reelTap(false); reelBad(true); reelMark(false); return; }
   if (d.event === "infoDelivery" && d.info && typeof d.info === "object"){
     const inf = d.info; REEL.ready = true; reelTap(false);
     if (typeof inf.playerState === "number"){
+      clearTimeout(REEL.stateT); REEL.stateT = 0;
       REEL.state = inf.playerState; const pl = inf.playerState === 1;
       if (pl !== REEL.playing){ REEL.playing = pl; reelMark(pl); }
       if (REEL.want === pl) REEL.want = null;
