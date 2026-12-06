@@ -103,17 +103,16 @@ function islamicItems(){
   }
   ISL = {key, items: out, byId: Object.fromEntries(out.map(x => [x.id, x]))}; return out;
 }
-/* The owner's own clips (settings.videos). The same video policy as the catalog (HayatiExplore.videoAllowed): a clip plays
-   only after the owner recorded, for that clip, that they watched all of it and that it has no music, no woman in it or
-   its thumbnail, and is beneficial and in context (x.rv). Older entries without that record stay pending and never play.
-   Their length was never measured, so it stays unknown (null). There is no built-in list any more: catalog clips come
-   only from the reviewed videos package. */
+/* The owner's own clips (settings.videos). Adding a clip is the owner's approval of it (owner decision, 2026-12-05: he is
+   never asked to approve clips one by one), so every own clip carries an approved record for HayatiExplore.videoAllowed;
+   older entries saved with the old checklist (x.rv) keep its date, older ones saved without it play too. Their length was
+   never measured, so it stays unknown (null). Catalog clips come only from the videos package. */
 function ownVideoItems(){
-  return (S().videos || []).filter(x => x && /^[\w-]{11}$/.test(x.v)).map(x => { const rv = x.rv && typeof x.rv === "object" ? x.rv : null;
+  return (S().videos || []).filter(x => x && /^[\w-]{11}$/.test(x.v)).map(x => { const at = (x.rv && typeof x.rv === "object" && x.rv.at) || x.at || "2026-12-05";
     return {id: `vid-${x.v}`, type: "video", category: "video", language: "ar", tags: ["mine"], difficulty: 1, estimatedDuration: null, verificationStatus: "curated", publicationStatus: "published",
       title: x.t || L("مقطع من مقاطعك", "One of your clips"), summary: "", offlineAvailable: false, relatedItems: [],
-      video: Object.assign({youtube: x.v, channel: L("من مقاطعك", "From your clips"), speaker: "mine", topic: "mine", reviewStatus: rv ? "approved" : "pending", reviewedAt: rv ? rv.at || null : null, reviewedBy: rv ? "owner" : null},
-        Object.fromEntries(HayatiExplore.VIDEO_POLICY.checks.map(k => [k, rv ? rv[k] === true : null])))}; });
+      video: Object.assign({youtube: x.v, channel: L("من مقاطعك", "From your clips"), speaker: "mine", topic: "mine", reviewStatus: "approved", reviewedAt: at, reviewedBy: "owner"},
+        Object.fromEntries(HayatiExplore.VIDEO_POLICY.checks.map(k => [k, true])))}; });
 }
 function videoItems(){
   const pkg = new Set(CONTENT.items.filter(it => it.type === "video").map(it => it.video && it.video.youtube));
@@ -454,6 +453,12 @@ function exEmpty(pool, opts = {}){
   const prof = exProfile(), ctx = exCtx(opts.ctx || {}), e = HayatiExplore.eligibility(pool, prof, ctx), n = k => e[k] || 0;
   if (!prof.interests.length) return exAskInterests();
   const filt = n("filter") + n("role-filter") + n("too-long") + n("unknown-duration") + n("not-a-video") + n("offline"), used = n("consumed") + n("already-seen") + n("known-information") + n("already-in-session");
+  /* nothing was seen and no filter is on: the interests themselves leave nothing here. Never say "you've seen everything". */
+  if (!filt && !used){
+    const gap = n("outside-subject") ? vidSubjectHelp() : "";
+    return `<section class="ex-end ex-empty"><div class="ex-end-t">${gap ? L("المقاطع محتاجة موضوع", "Clips need a topic") : L("مفيش حاجة هنا دلوقتي", "Nothing here right now")}</div>${gap ? `<div>${gap}</div>` : `<p>${L("مفيش حاجة في اهتماماتك هنا دلوقتي. ضيف اهتمامات أكتر عشان نقترح عليك.", "Nothing in your interests here right now. Add more interests to get suggestions.")}</p>`}
+      <div class="row" style="gap:8px;justify-content:center;flex-wrap:wrap"><button type="button" class="btn ${gap ? "" : "primary"}" data-act="ex-interests">${L("ضيف اهتمامات", "Add interests")}</button></div></section>`;
+  }
   const why = filt && (state.exOnly || state.exRole || ctx.minutes || ctx.intent) ? L("الفلاتر اللي اخترتها (الموضوع أو الدور أو الوقت أو المزاج) ضيّقت الاختيار. جرّب تشيل فلتر.", "Your filters (topic, role, time or mood) narrowed it down. Try removing one.")
     : L(`شفت كل الجديد في اهتماماتك هنا${used ? ` (${toArDigits(used)} حاجة شفتها أو معلومتها اتكررت قبل كده)` : ""}. مش هنكرر عليك حاجة لوحدنا.`, `You've seen everything new in your interests here${used ? ` (${used} items seen or repeating something you know)` : ""}. Nothing is repeated by itself.`);
   return `<section class="ex-end ex-empty"><div class="ex-end-t">${filt && (state.exOnly || state.exRole) ? L("مفيش حاجة بالفلاتر دي", "Nothing with these filters") : L("خلص الجديد هنا", "Nothing new left here")}</div><p>${why}</p>
@@ -493,7 +498,8 @@ function exVideosTab(){
   const spks = ["amjad-samir", "yasser-alhazimi", "fahem-podcast"].concat(all.some(v => vSpeaker(v) === "mine") ? ["mine"] : []);
   const cnt = k => all.filter(v => vSpeaker(v) === k).length;
   const chip = (k, label, c) => `<button type="button" class="ex-chip" data-act="ex-vid-spk" data-k="${esc(k)}" aria-pressed="${sp === k}">${esc(label)}${c != null ? ` <span class="muted">${toArDigits(c)}</span>` : ""}</button>`;
-  const empty = !all.length ? (watched ? L("لسه ما اتفرجتش على مقاطع.", "No watched clips yet.") : nWatched && exAll().some(it => it.type === "video") ? L("اتفرجت على كل المقاطع المتاحة. اللي شفته تحت «اتفرجت عليها»، والجديد هيظهر هنا أول ما ينزل.", "You've watched every clip available. The ones you saw are under “Watched”, and new ones appear here when they arrive.") : L("مفيش مقاطع جديدة هنا دلوقتي. المقاطع اللي شفتها تحت «اتفرجت عليها».", "No new clips here right now. The ones you watched are under “Watched”."))
+  const empty = !all.length ? (watched ? L("لسه ما اتفرجتش على مقاطع.", "No watched clips yet.") : nWatched && exAll().some(it => it.type === "video") ? L("اتفرجت على كل المقاطع المتاحة. اللي شفته تحت «اتفرجت عليها»، والجديد هيظهر هنا أول ما ينزل.", "You've watched every clip available. The ones you saw are under “Watched”, and new ones appear here when they arrive.") : vidSubjectGap() && vidSubjectHelp() ? vidSubjectHelp()
+      : L("مفيش مقاطع جديدة هنا دلوقتي.", "No new clips here right now.") + (nWatched ? " " + L("المقاطع اللي شفتها تحت «اتفرجت عليها».", "The ones you watched are under “Watched”.") : ""))
     : sp && !list.length ? L(`مفيش مقاطع جديدة من ${vidSpeakerL(sp)} دلوقتي.`, `No new clips from ${vidSpeakerL(sp)} right now.`) : L("مفيش مقاطع هنا دلوقتي.", "No clips here right now.");
   return `<section class="ex-sec">
     <div class="ex-chips" role="group" aria-label="${L("المتحدث", "Speaker")}" style="margin-bottom:8px">${chip("", L("الكل", "All"), null)}${spks.map(k => chip(k, vidSpeakerL(k), cnt(k))).join("")}${nWatched ? `<button type="button" class="ex-chip" data-act="ex-vid-watched" aria-pressed="${!!watched}">${L("اتفرجت عليها", "Watched")} <span class="muted">${toArDigits(nWatched)}</span></button>` : ""}</div>
@@ -686,7 +692,7 @@ function todayDiscoveries(){
    hidden, removed when leaving. Consecutive clips come from different channels where the list allows it. */
 const VID_TOPICS = {quran: ["قرآن", "Quran"], islam: ["دين", "Islam"], arabic: ["لغة عربية", "Arabic"], programming: ["برمجة", "Programming"], tech: ["تكنولوجيا", "Technology"], science: ["علوم", "Science"], history: ["تاريخ", "History"], practical: ["مهارات عملية", "Practical"], curiosity: ["معلومة", "Curiosity"], lecture: ["محاضرات", "Lectures"], mine: ["مقاطعي", "My clips"],
   self: ["تطوير الذات", "Personal growth"], family: ["الزواج والأسرة", "Marriage and family"], parenting: ["التربية", "Parenting"], communication: ["التواصل", "Communication"], emotions: ["النضج العاطفي", "Emotional maturity"], character: ["الأخلاق", "Character"], responsibility: ["المسؤولية", "Responsibility"], meaning: ["معنى الحياة", "Meaningful living"]};
-/* the approved sources (content/video-policy.json); "mine" is the owner's own reviewed clips */
+/* the approved sources (content/video-policy.json); "mine" is the owner's own clips */
 const VID_SPEAKERS = {"amjad-samir": ["الشيخ أمجد سمير", "Sheikh Amjad Samir"], "yasser-alhazimi": ["ياسر الحزيمي", "Yasser Al-Hazimi"], "fahem-podcast": ["بودكاست فاهم", "Fahem Podcast"], mine: ["مقاطعي", "My clips"]};
 const vSpeaker = it => (it.video && it.video.speaker) || "";
 const vidSpeakerL = k => VID_SPEAKERS[k] ? L(VID_SPEAKERS[k][0], VID_SPEAKERS[k][1]) : "";
@@ -799,6 +805,21 @@ function vidSubjectGap(){
   const subs = new Set(pool.map(it => HayatiExplore.videoSubject(it)).filter(Boolean));
   return subs.size > 0 && ![...subs].some(s => p.interests.includes(s));
 }
+/* the topics that hold clips and are not among the interests, with how many clips each: "add this topic" chips for the
+   empty states, so clips-as-an-interest never ends on a dead end or a wrong "you've seen everything" */
+function vidSubjects(){
+  const p = exProfile(), m = new Map();
+  if (contentUsable()) for (const it of CONTENT.items){
+    if (it.type !== "video" || !HayatiExplore.videoAllowed(it)) continue;
+    const k = HayatiExplore.videoSubject(it); if (k && !p.interests.includes(k) && EX_CATS.some(x => x[0] === k)) m.set(k, (m.get(k) || 0) + 1);
+  }
+  return [...m].sort((a, b) => b[1] - a[1]);
+}
+function vidSubjectHelp(){
+  const subs = vidSubjects(); if (!subs.length) return "";
+  return L("كل مقطع ليه موضوع، والمقاطع بتظهر جوه مواضيعك بس. ضيف موضوع من دول وهتظهرلك مقاطعه:", "Each clip has a subject, and clips appear only inside your topics. Add one of these to see its clips:")
+    + `<div class="ex-chips" style="justify-content:center;margin-top:10px">${subs.map(([k, n]) => `<button type="button" class="ex-chip" data-act="ex-add-interest" data-c="${esc(k)}">+ ${esc(exCatL(k))} <span class="muted">${toArDigits(n)}</span></button>`).join("")}</div>`;
+}
 function reelQueue(){
   const sig = reelQueueSig(), keepId = state.watch && state.watch.ids[state.watch.i];
   if (!state.watch || state.watch.sig !== sig || (!state.watch.ids.length && contentUsable())){
@@ -854,7 +875,7 @@ function viewWatch(){
   const list = reelPool(), n = list.length;
   const top = `<div class="reels-top"><a class="reels-back" href="#explore" aria-label="${L("رجوع", "Back")}"><span aria-hidden="true">‹</span></a>`;
   if (!n) return `<section class="watch reels" id="watch" aria-label="${L("مقاطع", "Clips")}"><h1 class="sr">${L("مقاطع", "Clips")}</h1>${top}<span></span></div>
-    <div class="empty">${!exProfile().interests.includes("video") ? L("المقاطع مش من اهتماماتك، فمش بنقترح منها.", "Clips aren't among your interests, so none are suggested.") + `<div class="row" style="justify-content:center;margin-top:10px"><button type="button" class="btn primary" data-act="ex-add-interest" data-c="video">${L("ضيف المقاطع لاهتماماتك", "Add clips to your interests")}</button></div>` : vidSubjectGap() ? L("المقاطع بتظهر جوه مواضيعك، مش لوحدها. المواضيع اللي فيها مقاطع دلوقتي: الدين، الأسرة، تطوير الذات. ضيف واحد منهم عشان تظهرلك.", "Clips appear inside your topics, not on their own. The topics with clips right now are Islam, family and personal growth. Add one of them to see clips.") : contentUsable() || CONTENT.status === "error" ? L("مفيش مقاطع جديدة عليك دلوقتي. اللي اتفرجت عليه في تبويب الفيديوهات تحت «اتفرجت عليها».", "No clips new to you right now. The ones you watched are in the Videos tab under “Watched”.") : L("بنحمّل…", "Loading…")}</div></section>`;
+    <div class="empty">${!exProfile().interests.includes("video") ? L("المقاطع مش من اهتماماتك، فمش بنقترح منها.", "Clips aren't among your interests, so none are suggested.") + `<div class="row" style="justify-content:center;margin-top:10px"><button type="button" class="btn primary" data-act="ex-add-interest" data-c="video">${L("ضيف المقاطع لاهتماماتك", "Add clips to your interests")}</button></div>` : vidSubjectGap() && vidSubjectHelp() ? vidSubjectHelp() : contentUsable() || CONTENT.status === "error" ? L("مفيش مقاطع جديدة عليك دلوقتي. اللي اتفرجت عليه في تبويب الفيديوهات تحت «اتفرجت عليها».", "No clips new to you right now. The ones you watched are in the Videos tab under “Watched”.") : L("بنحمّل…", "Loading…")}</div></section>`;
   /* a direct #watch link can render before the catalogue finishes loading (boot renders once, and the content-ready
      render is skipped until boot is done): ask for one more render when it arrives instead of leaving the viewer empty */
   if (!n && !contentUsable()){ clearTimeout(REEL.retryT); REEL.retryT = setTimeout(() => { if (state.view === "watch" && contentUsable()) render(); }, 300); }
@@ -1161,7 +1182,10 @@ Object.assign(ACT, {
   "ex-report": el => { const id = el.dataset.id; libSet(id, {x: 1, st: (libOf(id) || {}).st || "seen", v: (libOf(id) || {}).v || 0}); const no = exPrefs().no || [];
     saveExPrefs({no: no.includes(id) ? no : no.concat([id]).slice(-500)}); state.exMenu = null; if (state.exSet) state.exSet.ids = state.exSet.ids.filter(x => x !== id);
     toast(L("اتسجّل عندك وهيختفي من الاقتراحات. تلاقيه في المكتبة › بلّغت عنه.", "Noted on this device and removed from suggestions. Find it under Library › Reported.")); render(); },
-  "watch-open": el => { const ids = watchIds(), id = el.dataset.id; if (!ids.includes(id)) ids.unshift(id); state.watch = {ids, i: ids.indexOf(id), sig: reelQueueSig()}; state.exPlay = null; reelRelease(); location.hash = "#watch"; },
+  /* the tapped clip opens first and the queue goes on after it (ranked and varied by channel as before), so a tap on the
+     first tile never opens on "62 of 64" with two clips left ahead */
+  "watch-open": el => { const id = el.dataset.id, it = exGet(id), rest = watchIds().filter(x => x !== id).map(x => exGet(x)).filter(x => x && x.video);
+    const ids = it && it.video ? vidDiverse([it].concat(rest)).map(x => x.id) : [id].concat(rest.map(x => x.id)); state.watch = {ids, i: 0, sig: reelQueueSig()}; state.exPlay = null; reelRelease(); location.hash = "#watch"; },
   /* Reels (3.3): every control acts on the one live player. None of them re-renders the view, so the clip keeps playing. */
   "reel-toggle": () => reelToggle(),
   "reel-mute": () => reelMute(),

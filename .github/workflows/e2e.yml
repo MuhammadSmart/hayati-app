@@ -1,0 +1,37 @@
+# Every e2e suite plus the content validator, on every push to any branch (a pull request shows the result of its
+# branch's push). Locally the edit loop runs only the suites that cover the changed files (npm run test:changed);
+# this is the full net behind it. It reads the repo and runs Chrome against a local server with synthetic data only.
+# It publishes nothing, deploys nothing and needs no secrets.
+name: e2e
+on:
+  push:
+    paths-ignore: ["**.md", "docs/**"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  e2e:
+    # three machines at once, each with a third of the suites by measured time (tools/test-all.mjs --shard)
+    name: e2e (part ${{ matrix.shard }} of 3)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false # a red part must not hide what the other two found
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # phase2 and phase8 open older releases from git history
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install test tools (playwright-core, axe-core; there is no lockfile by design)
+        run: npm install --no-audit --no-fund
+      - name: This part's e2e suites in parallel, then content:validate
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+        run: node tools/test-all.mjs --shard ${{ matrix.shard }}/3 -j 3

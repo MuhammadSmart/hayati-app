@@ -124,13 +124,19 @@
   });
 
   /* ---------- 4. returning to a page puts you back where you were (H-08) ---------- */
+  /* Each page's position is recorded as you scroll it, not when you leave: by the time this hashchange listener runs,
+     route() has already drawn the next page from the top (shell.js), so window.scrollY no longer belongs to the page you
+     left. A page you open for the first time starts at the top; one you come back to returns to where you were. */
   const scrollMem = {};
-  let lastHash = location.hash || "#today";
+  let lastHash = location.hash || "#today", routing = 0, memRaf = 0;
+  window.addEventListener("scroll", () => {
+    if (routing || memRaf) return;
+    memRaf = requestAnimationFrame(() => { memRaf = 0; if (!routing) scrollMem[lastHash] = window.scrollY; });
+  }, { passive: true });
   window.addEventListener("hashchange", () => {
-    if (lastHash !== location.hash) scrollMem[lastHash] = window.scrollY;
-    lastHash = location.hash;
+    lastHash = location.hash; routing++;
     const y = scrollMem[lastHash];
-    if (typeof y === "number" && y > 0) requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo(0, y)));
+    requestAnimationFrame(() => requestAnimationFrame(() => { if (typeof y === "number" && y > 0) window.scrollTo(0, y); routing--; }));
   });
 
   /* ---------- 5. silent saves get a confirmation and an undo (H-13) ---------- */

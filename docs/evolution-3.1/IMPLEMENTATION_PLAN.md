@@ -34,3 +34,5 @@ games, interactive widgets, and video research. They were integrated and re-test
 - A new colour palette. The brief's hex values (Paper #F6F1E8, Emerald #0B4437, Brass #B8873A, Ink #1B2822) are not the
   tokens the app uses (green #0E7563, gold #85570C, background #F2F4F0). Changing the identity without the owner was out
   of scope, so the existing tokens were kept.
+
+> Screenshots: removed from the repo on 2026-12-06 to keep it small (200 images, 13 MB across 3.0 to 3.2). They are in git history: `git checkout 1c18890 -- docs/evolution-3.1/screenshots`.

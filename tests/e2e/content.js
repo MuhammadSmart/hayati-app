@@ -2,7 +2,7 @@
 // Eligibility on every path, direct links, time budgets, honest history, retry, manifest updates, invalid content,
 // rollback to the last good copy, saved content kept, offline, and upgrading from 3.0 storage.
 const path = require('path'), fs = require('fs');
-const { serve, launch, test, eq, ok, summary } = require('./lib');
+const { serve, launch, settle, test, eq, ok, summary } = require('./lib');
 const { populated } = require('../fixtures/populated');
 const ROOT = path.resolve(__dirname, '../..');
 const readJ = f => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8'));
@@ -20,7 +20,7 @@ const readJ = f => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8'));
     const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); p.ctx = ctx;
     p.on('console', m => { if (m.type() === 'error' && !/youtube|ytimg|ERR_|Failed to load resource/.test(m.text())) p.errs.push(m.text()); });
     if (opts.intercept) await opts.intercept(p);
-    await p.goto(url + '#' + (opts.route || 'explore')); await p.waitForTimeout(opts.wait || 1800); return p;
+    await p.goto(url + '#' + (opts.route || 'explore')); await settle(p, opts.wait || 1800); return p;
   };
   /* a package served with one item changed to the given status (the manifest hash is recomputed so it verifies) */
   const crypto = require('crypto'); const h16 = s => crypto.createHash('sha256').update(s).digest('hex').slice(0, 16);
@@ -39,9 +39,9 @@ const readJ = f => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8'));
       const p = await mk({ intercept: pp => serveVariant(pp, [v]), explore: { only: null } });
       const r = await p.evaluate(id => ({ loaded: CONTENT.items.length, inItems: CONTENT.items.some(x => x.id === id), get: !!exGet(id), all: exAll().some(x => x.id === id) }), target.id);
       ok(r.loaded > 200, 'library loaded: ' + r.loaded); eq([r.inItems, r.get, r.all], [false, false, false], status + ' hidden everywhere');
-      await p.fill('.ex-search input', target.title.split(' ').slice(0, 3).join(' ')); await p.press('.ex-search input', 'Enter'); await p.waitForTimeout(200);
+      await p.fill('.ex-search input', target.title.split(' ').slice(0, 3).join(' ')); await p.press('.ex-search input', 'Enter'); await settle(p, 200);
       eq(await p.locator(`.ex-row[data-id="${target.id}"]`).count(), 0, status + ' not in search');
-      await p.goto(url + '#item/' + encodeURIComponent(target.id)); await p.waitForTimeout(600);
+      await p.goto(url + '#item/' + encodeURIComponent(target.id)); await settle(p, 600);
       ok(/مش متاح|isn't available/.test(await p.locator('#main').innerText()), status + ': a direct link says it is not available'); eq(p.errs, []); await p.ctx.close();
     } });
 
@@ -51,13 +51,13 @@ const readJ = f => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8'));
     const d = populated('2026-12-05'); d.library = { [target.id]: { s: true, st: 'opened', f: 1, l: 2, v: 1, t: target.title } };
     const p = await mk({ data: d, intercept: pp => serveVariant(pp, [v]) });
     eq(await p.evaluate(id => [exAll().some(x => x.id === id), !!exGet(id)], target.id), [false, true]);
-    await p.goto(url + '#library'); await p.waitForTimeout(600); eq(await p.locator(`.ex-row[data-id="${target.id}"]`).count(), 1, 'the saved archived item is still in the library');
-    await p.goto(url + '#item/' + target.id); await p.waitForTimeout(600); eq(await p.locator(`#ex-${target.id}`).count(), 1, 'and opens from a link'); eq(p.errs, []); await p.ctx.close(); });
+    await p.goto(url + '#library'); await settle(p, 600); eq(await p.locator(`.ex-row[data-id="${target.id}"]`).count(), 1, 'the saved archived item is still in the library');
+    await p.goto(url + '#item/' + target.id); await settle(p, 600); eq(await p.locator(`#ex-${target.id}`).count(), 1, 'and opens from a link'); eq(p.errs, []); await p.ctx.close(); });
 
   await test('direct link #item/<id> opens a published item; copy link builds it', async () => {
     const id = readJ('content/packages/logic.json').items[0].id;
     const p = await mk({ route: 'item/' + id }); eq(await p.locator(`#ex-${id}`).count(), 1, 'item shown'); eq(await p.evaluate(() => state.view), 'explore');
-    eq(await p.evaluate(id => exLink(id).endsWith('#item/' + id), id), true); await p.click('[data-act=ex-unshow]'); await p.waitForTimeout(200);
+    eq(await p.evaluate(id => exLink(id).endsWith('#item/' + id), id), true); await p.click('[data-act=ex-unshow]'); await settle(p, 200);
     ok(await p.locator('.ex-tabs').count() === 1, 'back to Explore'); eq(p.errs, []); await p.ctx.close(); });
 
   await test('time budget is cumulative in the app: every choice fits its total, unknown lengths stay out', async () => {
@@ -70,7 +70,7 @@ const readJ = f => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8'));
     const p = await mk({ wait: 400 });
     const ids = await p.evaluate(() => state.exSet.ids); ok(ids.length >= 2);
     const early = await p.evaluate(ids => ids.filter(id => state.library[id]).length, ids); eq(early, 0, 'nothing recorded at render time');
-    await p.waitForTimeout(2400);
+    await settle(p, 2400);
     const after = await p.evaluate(ids => ids.map(id => { const el = document.querySelector(`[data-seen="${CSS.escape(id)}"]`), b = el && el.getBoundingClientRect(); return { id, st: (state.library[id] || {}).st || null, onScreen: !!b && b.top < innerHeight && b.bottom > 0 && Math.min(b.bottom, innerHeight) - Math.max(b.top, 0) >= Math.min(b.height * 0.6, innerHeight * 0.6) }; }), ids);
     ok(after.filter(x => x.onScreen).every(x => x.st === 'seen'), 'cards on screen became seen: ' + JSON.stringify(after));
     ok(after.filter(x => !x.onScreen).every(x => x.st === null), 'cards never scrolled to stay unrecorded: ' + JSON.stringify(after));
@@ -84,10 +84,10 @@ const readJ = f => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8'));
   await test('load failure: an error banner with a working retry; back online retries by itself', async () => {
     let fail = true; const p = await mk({ intercept: pp => pp.route('**/content/**', r => fail ? r.abort() : r.continue()), wait: 1500 });
     eq(await p.evaluate(() => CONTENT.status), 'error'); ok(await p.locator('.ex-retry [data-act=ex-retry]').count() === 1, 'retry offered');
-    fail = false; await p.click('.ex-retry [data-act=ex-retry]'); await p.waitForTimeout(1500);
+    fail = false; await p.click('.ex-retry [data-act=ex-retry]'); await settle(p, 1500);
     eq(await p.evaluate(() => [CONTENT.status, CONTENT.items.length > 200]), ['ready', true]); eq(await p.locator('.ex-retry').count(), 0, 'banner gone');
-    fail = true; await p.evaluate(() => contentRetry()); await p.waitForTimeout(800); eq(await p.evaluate(() => CONTENT.status), 'error');
-    fail = false; await p.evaluate(() => window.dispatchEvent(new Event('online'))); await p.waitForTimeout(1500); eq(await p.evaluate(() => CONTENT.status), 'ready', 'online event retried'); await p.ctx.close(); });
+    fail = true; await p.evaluate(() => contentRetry()); await settle(p, 800); eq(await p.evaluate(() => CONTENT.status), 'error');
+    fail = false; await p.evaluate(() => window.dispatchEvent(new Event('online'))); await settle(p, 1500); eq(await p.evaluate(() => CONTENT.status), 'ready', 'online event retried'); await p.ctx.close(); });
 
   await test('partial content: one broken package leaves the rest working and says so', async () => {
     const p = await mk({ intercept: pp => pp.route('**/content/packages/logic.json*', r => r.abort()) });
@@ -119,7 +119,7 @@ const readJ = f => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8'));
     const d = populated('2026-12-05'); d.library = { 'gone-forever-item': { s: true, n: 'synthetic note', st: 'done', f: 1, l: 2, v: 3, t: 'Old title' } };
     const p = await mk({ data: d }); await p.evaluate(async () => { await saveNow(); });
     eq(await p.evaluate(() => state.library['gone-forever-item']), { s: true, n: 'synthetic note', st: 'done', f: 1, l: 2, v: 3, t: 'Old title' }, 'record untouched');
-    await p.goto(url + '#library'); await p.waitForTimeout(600); ok(/1/.test(await p.locator('#main').innerText()), 'library still counts it'); eq(p.errs, []); await p.ctx.close(); });
+    await p.goto(url + '#library'); await settle(p, 600); ok(/1/.test(await p.locator('#main').innerText()), 'library still counts it'); eq(p.errs, []); await p.ctx.close(); });
 
   await test('Today reads the small featured index, never the whole library', async () => {
     const p = await mk({ route: 'today', wait: 1800 });
@@ -131,16 +131,16 @@ const readJ = f => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8'));
     const p = await mk(); const id = await p.evaluate(() => state.exSet.ids[0]);
     eq(await p.locator(`#ex-${CSS_ESC(id)} [data-act=ex-fb]`).count(), 0, 'no feedback buttons until ⋯');
     await p.click(`#ex-${CSS_ESC(id)} [data-act=ex-menu]`); ok(await p.locator(`#ex-${CSS_ESC(id)} .ex-menu [data-act=ex-report]`).count() === 1);
-    await p.click(`#ex-${CSS_ESC(id)} [data-act=ex-report]`); await p.waitForTimeout(200);
+    await p.click(`#ex-${CSS_ESC(id)} [data-act=ex-report]`); await settle(p, 200);
     eq(await p.evaluate(id => [state.library[id].x, state.exSet.ids.includes(id), state.settings.explore.no.includes(id)], id), [1, false, true]); eq(p.errs, []); await p.ctx.close(); });
 
   await test('offline with the service worker: content cached in its own cache survives an app (shell) update', async () => {
     const p = await mk({ sw: true, route: 'explore', wait: 2500 });
-    await p.evaluate(async () => { await navigator.serviceWorker.ready; }); await p.waitForTimeout(2500);
+    await p.evaluate(async () => { await navigator.serviceWorker.ready; }); await settle(p, 2500);
     const keys = await p.evaluate(async () => (await caches.keys()));
     ok(keys.includes('hayati-content'), 'content cache: ' + keys); ok(keys.some(k => k.startsWith('hayati-shell-')), 'shell cache');
     const n = await p.evaluate(async () => (await (await caches.open('hayati-content')).keys()).length); ok(n >= 10, 'packages cached: ' + n);
-    await p.ctx.setOffline(true); await p.reload(); await p.waitForTimeout(2500);
+    await p.ctx.setOffline(true); await p.reload(); await settle(p, 2500);
     eq(await p.evaluate(() => [CONTENT.status, CONTENT.items.length > 200]), ['ready', true], 'library works offline');
     await p.ctx.setOffline(false); await p.ctx.close(); });
 

@@ -71,3 +71,5 @@ The run before the approval (0 clips approved) had 140 passed and 1 failed. The 
 - Real devices (iOS Safari, Android Chrome). Every run is desktop Chrome with phone viewports.
 - Screen readers (TalkBack, VoiceOver).
 - In full-page screenshots the fixed bottom bar is drawn where the viewport ended. Poster images load lazily, so some clip posters are still black in the shots. Both are capture artifacts, not layout bugs.
+
+> Screenshots: removed from the repo on 2026-12-06 to keep it small (200 images, 13 MB across 3.0 to 3.2). They are in git history: `git checkout 1c18890 -- docs/evolution-3.1/screenshots`.

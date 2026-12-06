@@ -1,0 +1,161 @@
+#!/usr/bin/env node
+// Runs the e2e suites in parallel, then the content validator.
+//
+//   node tools/test-all.mjs                 every suite (what CI runs on each push and pull request)
+//   node tools/test-all.mjs --changed       only the suites that cover the files changed against origin/main
+//                                           (committed on this branch, staged, unstaged and untracked), plus run.js
+//   node tools/test-all.mjs --changed --base HEAD~1    compare against another ref
+//   node tools/test-all.mjs explore videos  just these suites
+//   node tools/test-all.mjs --shard 2/3     the second of three equal-time parts of the pick (CI runs the three at once)
+//   options: -j N (parallel suites, default half the CPUs, at most 6), --list (print the pick and stop), --no-retry
+//
+// A suite that fails is run once more on its own, so a timing flake under load is told apart from a real failure.
+// The report says "passed on retry" for those; it never hides them. Exit code 1 if anything is still red.
+// --changed is for the edit loop. It can miss an indirect effect, which is why CI always runs every suite.
+import { spawn, execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const E2E = path.join(ROOT, 'tests/e2e');
+const ALL = fs.readdirSync(E2E).filter(f => f.endsWith('.js') && f !== 'lib.js').map(f => f.slice(0, -3)).sort();
+
+// Which suites exercise which files. Built from what each suite opens and asserts (routes, data-act names, globals).
+// A file that matches nothing under js/, css/ or tests/ runs everything, so a new module is never skipped silently.
+const EVERYTHING = ['tests/e2e/lib.js', 'tests/fixtures/', 'index.html', 'js/boot.js', 'manifest.webmanifest'];
+const MAP = [
+  [/^js\/(explore|explore-engine)\.js$|^css\/explore\.css$/, ['explore', 'discovery', 'videos', 'reels', 'reels-player', 'followup-checks', 'phase10', 'phase11', 'content', 'live-fixes', 'ux0']],
+  [/^js\/content-store\.js$|^content\/|^tools\/content\//, ['content', 'explore', 'discovery', 'videos', 'widgets', 'phase10', 'phase11', 'ux0']],
+  [/^js\/context-engine\.js$/, ['discovery', 'phase5', 'phase6', 'phase10']],
+  [/^js\/pause\.js$/, ['videos', 'reels', 'reels-player', 'followup-checks', 'roles', 'phase10', 'phase3b', 'live-fixes']],
+  [/^js\/shell\.js$/, ['live-fixes', 'keyboard', 'toast-scroll', 'phase1', 'phase3b', 'ux0', 'life-hub', 'reels', 'axe']],
+  [/^js\/interaction\.js$|^css\/interaction\.css$/, ['phase1', 'toast-scroll', 'keyboard', 'live-fixes', 'phase9', 'life-hub']],
+  [/^js\/today\.js$|^css\/today\.css$/, ['phase4', 'phase5', 'phase6', 'phase7', 'ux0', 'axe']],
+  [/^js\/record\.js$/, ['phase3', 'phase6', 'phase7', 'roles']],
+  [/^js\/life\.js$|^css\/life\.css$/, ['life-hub', 'roles', 'ux0']],
+  [/^js\/roles\.js$/, ['roles', 'discovery', 'phase10']],
+  [/^js\/games\.js$|^css\/games\.css$|^tools\/games\//, ['games']],
+  [/^js\/widgets\.js$|^css\/widgets\.css$/, ['widgets']],
+  [/^js\/app\.js$/, ['phase2', 'phase6', 'phase8', 'phase9', 'ux0']],
+  [/^sw\.js$/, ['phase2', 'phase8', 'fonts']],
+  [/^css\/(app|fonts)\.css$|^fonts\//, ['axe', 'fonts', 'ux0']],
+  [/\.md$|^docs\/|^\.github\/|^LICENSE|^tools\/test-all\.mjs$|^package\.json$/, []], // package.json: a dependency bump runs everything, see pick()
+];
+// Seconds per suite from a full parallel run (2026-12-06, 6 at a time, after settle()). Only used to split work evenly (--shard) and to start
+// the slowest first; a suite missing here counts as 60 s. Refresh after a big change in a suite's length.
+const SECS = { widgets: 85, explore: 63, 'life-hub': 58, content: 52, games: 50, roles: 38, reels: 48, phase10: 44, axe: 43, phase5: 41,
+  videos: 34, discovery: 33, ux0: 33, 'reels-player': 29, 'toast-scroll': 28, phase2: 25, phase6: 24, phase3b: 24, 'live-fixes': 20, run: 19,
+  phase1: 19, phase8: 17, 'followup-checks': 17, phase4: 15, phase11: 12, phase9: 12, phase3: 11, phase7: 9, fonts: 5, keyboard: 4 };
+const ALWAYS = ['run']; // loads the app and checks that data survives: cheap, and the one thing that must never break
+
+const args = process.argv.slice(2);
+const flag = f => args.includes(f);
+const opt = (f, d) => { const i = args.indexOf(f); return i >= 0 && args[i + 1] ? args[i + 1] : d; };
+const jobs = Math.max(1, Number(opt('-j', Math.min(6, Math.max(2, Math.floor(os.cpus().length / 2))))));
+const named = args.filter((a, i) => !a.startsWith('-') && !['-j', '--base', '--shard'].includes(args[i - 1]));
+
+const git = (...a) => execFileSync('git', ['-c', 'core.safecrlf=false', ...a], { cwd: ROOT, encoding: 'utf8' }).split('\n').map(s => s.trim()).filter(Boolean);
+function baseRef(base) { if (base) return base; try { return git('merge-base', 'HEAD', 'origin/main')[0]; } catch { return 'HEAD'; } }
+function changedFiles(from) {
+  return [...new Set([...git('diff', '--name-only', from), ...git('ls-files', '--others', '--exclude-standard')])].map(f => f.replace(/\\/g, '/'));
+}
+function versionOnly(f, from) {
+  const lines = git('diff', '-U0', '--ignore-cr-at-eol', from, '--', f).filter(l => /^[+-]/.test(l) && !/^(\+\+\+|---) /.test(l));
+  return lines.length > 0 && lines.every(l => /APP_VERSION|SHELL_CACHE/.test(l));
+}
+function pick(files, from) {
+  const why = new Map(); const add = (s, f) => { if (!why.has(s)) why.set(s, new Set()); why.get(s).add(f); };
+  for (const f of files) {
+    const deps = f === 'package.json' && /^[+-]\s*"(playwright|axe|lighthouse)/m.test(git('diff', from, '--', f).join('\n'));
+    if (deps || EVERYTHING.some(e => f === e || (e.endsWith('/') && f.startsWith(e)))) { ALL.forEach(s => add(s, f)); continue; }
+    const m = f.match(/^tests\/e2e\/(.+)\.js$/); if (m && ALL.includes(m[1])) { add(m[1], f); continue; }
+    if ((f === 'js/app.js' || f === 'sw.js') && versionOnly(f, from)) continue; // every change bumps these two; that alone tests nothing new
+    const hit = MAP.find(([re]) => re.test(f));
+    if (hit) hit[1].forEach(s => add(s, f));
+    else if (/^(js|css|tests)\//.test(f)) ALL.forEach(s => add(s, f + ' (not mapped)'));
+  }
+  ALWAYS.forEach(s => add(s, 'always'));
+  return why;
+}
+
+let suites, why = new Map();
+if (named.length) { suites = named.map(s => s.replace(/\.js$/, '')); const bad = suites.filter(s => !ALL.includes(s)); if (bad.length) { console.error('unknown suite: ' + bad.join(', ')); process.exit(2); } }
+else if (flag('--changed')) { const from = baseRef(opt('--base')), files = changedFiles(from); why = pick(files, from); suites = ALL.filter(s => why.has(s)); console.log(`changed: ${files.length} file(s): ${files.slice(0, 12).join(', ') || '-'}${files.length > 12 ? `, and ${files.length - 12} more` : ''}`); }
+else suites = ALL;
+
+const shard = opt('--shard');
+if (shard) { // longest first, each to the part with the least time so far: every part gets about the same total
+  const [k, n] = shard.split('/').map(Number); if (!(n >= 1 && k >= 1 && k <= n)) { console.error('--shard k/n, e.g. 1/3'); process.exit(2); }
+  const parts = Array.from({ length: n }, () => ({ secs: 0, list: [] }));
+  for (const s of suites.slice().sort((a, b) => (SECS[b] ?? 60) - (SECS[a] ?? 60) || a.localeCompare(b))) {
+    const t = parts.reduce((m, p) => (p.secs < m.secs ? p : m)); t.list.push(s); t.secs += SECS[s] ?? 60; }
+  suites = parts[k - 1].list; console.log(`shard ${k}/${n}: about ${parts[k - 1].secs}s of suite time`);
+}
+const TIMES = path.join(os.tmpdir(), 'hayati-e2e-times.json'); let times = {}; try { times = JSON.parse(fs.readFileSync(TIMES, 'utf8')); } catch {}
+suites.sort((a, b) => (times[b] ?? SECS[b] ?? 60) - (times[a] ?? SECS[a] ?? 60)); // slowest first, so the run ends sooner
+console.log(`suites: ${suites.length} of ${ALL.length}, ${jobs} at a time`);
+for (const s of suites) if (why.has(s)) console.log(`  ${s.padEnd(16)} <- ${[...why.get(s)].slice(0, 4).join(', ')}${why.get(s).size > 4 ? ', ...' : ''}`);
+  else if (flag('--list')) console.log(`  ${s}`);
+if (flag('--list')) process.exit(0);
+
+const env = { ...process.env };
+if (!env.CHROME_PATH) {
+  const c = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome'].find(p => fs.existsSync(p));
+  if (c) env.CHROME_PATH = c;
+}
+const LOGS = fs.mkdtempSync(path.join(os.tmpdir(), 'hayati-e2e-'));
+const TIMEOUT = 15 * 60 * 1000;
+
+function runSuite(name, tag = '') {
+  return new Promise(res => {
+    const t0 = Date.now(), log = path.join(LOGS, name + tag + '.log'), out = fs.createWriteStream(log);
+    const p = spawn(process.execPath, [path.join(E2E, name + '.js')], { cwd: ROOT, env });
+    let text = ''; const keep = d => { text += d; out.write(d); };
+    p.stdout.on('data', keep); p.stderr.on('data', keep);
+    const kill = setTimeout(() => { keep(`\n[timed out after ${TIMEOUT / 60000} min]\n`); p.kill('SIGKILL'); }, TIMEOUT);
+    p.on('close', code => {
+      clearTimeout(kill); out.end();
+      const m = [...text.matchAll(/(\d+) pass(?:ed)?, (\d+) fail(?:ed)?/g)].pop();
+      const fails = text.split('\n').filter(l => l.startsWith('FAIL ')).map(l => l.slice(5, 200));
+      res({ name, code, secs: Math.round((Date.now() - t0) / 1000), counts: m ? `${m[1]} passed, ${m[2]} failed` : '', fails, log, text });
+    });
+  });
+}
+async function pool(list, n, fn) {
+  const out = [], q = list.slice();
+  await Promise.all(Array.from({ length: Math.min(n, q.length) }, async () => {
+    while (q.length) { const s = q.shift(); const r = await fn(s); out.push(r); console.log(`${r.code === 0 ? 'ok  ' : 'FAIL'} ${r.name.padEnd(16)} ${String(r.secs).padStart(4)}s  ${r.counts}`); }
+  }));
+  return out;
+}
+
+const t0 = Date.now();
+const results = await pool(suites, jobs, s => runSuite(s));
+for (const r of results) times[r.name] = r.secs; try { fs.writeFileSync(TIMES, JSON.stringify(times)); } catch {}
+const failed = results.filter(r => r.code !== 0);
+const retried = new Map();
+if (failed.length && !flag('--no-retry')) {
+  console.log(`\nre-running ${failed.length} failed suite(s) one at a time:`);
+  for (const r of failed) { const again = await runSuite(r.name, '.retry'); retried.set(r.name, again); console.log(`${again.code === 0 ? 'ok  ' : 'FAIL'} ${r.name.padEnd(16)} ${String(again.secs).padStart(4)}s  ${again.counts}`); }
+}
+
+console.log('\ncontent:validate');
+let validate = 0;
+try { process.stdout.write(execFileSync(process.execPath, [path.join(ROOT, 'tools/content/validate.mjs')], { cwd: ROOT, encoding: 'utf8' }).split('\n').slice(-3).join('\n')); }
+catch (e) { validate = 1; process.stdout.write(String(e.stdout || '') + String(e.stderr || '')); }
+
+const still = failed.filter(r => !retried.has(r.name) || retried.get(r.name).code !== 0);
+const flaky = failed.filter(r => retried.has(r.name) && retried.get(r.name).code === 0);
+console.log(`\n${'='.repeat(60)}\n${suites.length - failed.length}/${suites.length} suites green on the first run, ${Math.round((Date.now() - t0) / 1000)}s in all; content:validate ${validate ? 'FAILED' : 'ok'}`);
+for (const r of flaky) console.log(`passed on retry (first run failed under parallel load): ${r.name}: ${r.fails.join(' | ') || 'exit ' + r.code}`);
+for (const r of still) {
+  const last = retried.get(r.name) || r;
+  console.log(`\nFAILED ${r.name}: ${last.fails.join(' | ') || 'exit ' + last.code}  (log: ${last.log})`);
+  if (process.env.CI) console.log(last.text.split('\n').slice(-60).join('\n'));
+}
+const red = still.length || validate;
+if (red) console.log(`logs: ${LOGS}`); // kept to read the failure; a green run leaves nothing behind
+else { try { fs.rmSync(LOGS, { recursive: true, force: true }); } catch {} console.log('logs: removed (all green)'); }
+process.exit(red ? 1 : 0);
