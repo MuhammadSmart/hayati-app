@@ -206,8 +206,8 @@ function setupCard(){
 }
 
 /* 2A: the one contextual card. It draws the three blocks that used to be separate cards, in order:
-   the Now suggestion (only when suggestions are on and the day is live), the ways into free time, then
-   today's discoveries. Their ids stay on the inner blocks so links, tests and habits keep working.
+   the Now suggestion (only when suggestions are on and the day is live), then today's discoveries, then
+   the ways into free time. Their ids stay on the inner blocks so links, tests and habits keep working.
    A saved hidden list that named one of the old blocks keeps that block out, and the card still shows
    the other two: hiding one thing was never meant to bring the others back. */
 function contextCard(){
@@ -260,7 +260,7 @@ function viewToday(){
   const rec = `<button class="btn primary rec-btn" type="button" data-act="rec-open">+ ${L("تسجيل", "Record")}</button>`;
   const top = night ? nightCard() + reflectCard() : "";
   /* setup sits under the prayer card, so the one strong object is still the next prayer */
-  const hero = heroCard() + setupCard(), items = todayFlow(night);
+  const hero = heroCard() + setupCard() + (typeof introCard === "function" ? introCard() : ""), items = todayFlow(night);
   let body;
   if (todayWide()){
     /* one column-flow container: the browser balances the two columns from real rendered heights, and DOM order is the reading and Tab order */
