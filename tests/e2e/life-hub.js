@@ -169,6 +169,40 @@ const { populated } = require('../fixtures/populated');
     ok(Math.abs(await p.evaluate(() => scrollY) - y0) < 5, 'scroll did not jump');
     eq(p.errs, []); await p.ctx.close(); });
 
+  await test('scroll: an action that goes to the top is not pulled back by render()', async () => {
+    const p = await mk('adhkar');
+    await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight)); await p.waitForTimeout(300);
+    ok(await p.evaluate(() => scrollY) > 300, 'the page scrolled to the bottom');
+    await p.evaluate(() => document.querySelector('[data-act="dua-open"]').click()); await p.waitForTimeout(700);
+    eq(await p.evaluate(() => Math.round(scrollY)), 0, 'a dua category opens at the top');
+    await p.evaluate(() => { render(); window.scrollTo(0, 0); }); await p.waitForTimeout(400);
+    eq(await p.evaluate(() => Math.round(scrollY)), 0, 'and nothing pulls it back down afterwards');
+    eq(p.errs, []); await p.ctx.close(); });
+
+  await test('focus: a keyboard-only setup keeps focus in the intro and the last step lands in the prayer card', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'Africa/Cairo' });
+    await ctx.addInitScript(() => { if (!localStorage.getItem('hayati-v1')) localStorage.setItem('hayati-v1', JSON.stringify({ schemaVersion: 1, settings: { lang: 'ar' }, days: {}, tasks: {}, wins: {}, goals: {}, money: {}, reviews: {}, courses: {}, contacts: {}, events: {}, debts: {}, ygoals: {} })); });
+    const p = await ctx.newPage(); p.errs = []; p.ctx = ctx;
+    p.on('pageerror', e => p.errs.push(e.message));
+    await p.goto(url + '#today'); await p.waitForTimeout(1400);
+    ok(await p.evaluate(() => !!document.querySelector('[data-act="setup-skip"]')), 'the setup card is showing');
+    await p.focus('[data-act="setup-skip"]');
+    await p.keyboard.press('Enter'); await p.waitForTimeout(700);
+    eq(await p.evaluate(() => document.activeElement && document.activeElement.dataset.act), 'intro-next', 'after setup, Enter reaches the intro');
+    const seen = [];
+    for (let i = 0; i < 3; i++){ await p.keyboard.press('Enter'); await p.waitForTimeout(600); seen.push(await p.evaluate(() => { const c = document.querySelector('#welcome-card h2 span'); return c ? c.textContent.trim() : 'gone'; })); }
+    ok(/2/.test(seen[0]) && /3/.test(seen[1]), 'the card steps 1 to 2 to 3: ' + JSON.stringify(seen));
+    eq(seen[2], 'gone', 'and it is gone after the last Enter');
+    ok(await p.evaluate(() => !!document.activeElement.closest('#hero')), 'focus ends inside #hero');
+    eq(p.errs, []); await p.ctx.close(); });
+
+  await test('focus: Help replay puts focus on the intro Next', async () => {
+    const p = await mk('help');
+    await p.focus('[data-act="intro-replay"]');
+    await p.keyboard.press('Enter'); await p.waitForTimeout(900);
+    eq(await p.evaluate(() => document.activeElement && document.activeElement.dataset.act), 'intro-next', 'focus is on Next after the replay');
+    eq(p.errs, []); await p.ctx.close(); });
+
   await test('review 11 and minor 1: Settings only offers install when the browser offered it, and import is a real button', async () => {
     const p = await mk('settings');
     eq(await p.evaluate(() => document.querySelectorAll('[data-act="install"]').length), 0, 'no install row when there is no install prompt');
