@@ -29,17 +29,17 @@
   HUI.toastUndo = function (text, undo, ms) {
     const t = document.getElementById("toast"); if (!t) return;
     t.textContent = text; t.hidden = false;
-    if (typeof toastTimer !== "undefined") clearTimeout(toastTimer);
+    clearTimeout(toastTimer);
     if (undo) {
       undoAction = undo;
       const b = document.createElement("button");
       b.type = "button"; b.className = "toast-undo"; b.dataset.act = "hui-undo";
       b.textContent = L("تراجع", "Undo");
       t.append(" ", b);
-      if (typeof toastTimer !== "undefined") toastTimer = setTimeout(() => { t.hidden = true; undoAction = null; }, ms || 7000);
+      toastTimer = setTimeout(() => { t.hidden = true; undoAction = null; }, ms || 7000);
     } else {
       undoAction = null;
-      if (typeof toastTimer !== "undefined") toastTimer = setTimeout(() => { t.hidden = true; }, ms || 3500);
+      toastTimer = setTimeout(() => { t.hidden = true; }, ms || 3500);
     }
   };
   HUI.undoLast = async function () {
