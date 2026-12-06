@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-06.21 (revert of .20: the app is back to the .19 behaviour the owner approved)
+.20 (Phase 2, PR #8) was merged and then reviewed by the owner, who asked for changes rather than a merge. This release reverts that merge in full so the live app returns to the .19 behaviour: the bottom bar is اليوم · استكشف · تسجيل · العبادات · المزيد again, Today keeps its three content blocks, and the My Life hub, Settings, Help, Personalization and the introduction card are not in the app.
+- Nothing else changes. This is the .19 code plus a version bump, so browsers and the service worker pick it up and stop serving the .20 build.
+- The Phase 2 work is not abandoned: it continues on `phase-2/adaptive-experience`, where each of the review's findings is being fixed, and it will come back as its own reviewed change.
+- Version 2026-12-06.21, cache hayati-shell-v35 (v34 was the reverted .20).
+
 ## 2026-12-06.19 (Reels: -1 is not a state, so the silent-player timer survives it)
 Live check of .18: on a cold profile YouTube reports `playerState` -1 (unstarted, autoplay refused) inside the first second. The infoDelivery handler cleared the silent-player timer for any numeric state, and the timer's own guard only accepted `null`, so the one case the .18 fix exists for reached neither. Now -1 is treated as "no real state yet": the timer is cleared only for states >= 0, and it fires when the state is still null or negative. Version 2026-12-06.19, cache hayati-shell-v33. Test: `tests/e2e/reels-player.js` gained a case that feeds -1 and expects the tap and the label.
 
