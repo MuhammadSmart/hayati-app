@@ -16,7 +16,9 @@ a.btn { min-height: 44px; display: inline-flex; align-items: center; }
 .hui-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 10px; }
 .chip {
   font: inherit; line-height: 1.2; padding: 6px 14px; border-radius: 999px;
-  border: 1px solid var(--line, #d9d4c8); background: var(--card, #fff); color: inherit;
+  /* --card was never defined, so the fallback #fff always won and the chip stayed white in dark mode while its text
+     inherited the light dark-mode ink: 1.19:1. These are the same pill colours app.css gives .chip. */
+  border: 1px solid var(--line, #d9d4c8); background: var(--surface-2, #fff); color: var(--ink-2, inherit);
   cursor: pointer; display: inline-flex; align-items: center;
 }
 .chip:hover { border-color: var(--accent, #0E7563); }

@@ -65,7 +65,9 @@ const PKG = id => JSON.parse(fs.readFileSync(path.join(ROOT, 'content/packages',
     eq(E.isConsumed({ st: 'seen' }, it('a', 'family', { body: 'short' })), true, 'a one-paragraph fact seen whole: consumed');
     eq([E.isConsumed({ st: 'opened' }), E.isConsumed({ a: 0 }), E.isConsumed({ c: 5 }), E.isConsumed({ st: 'seen', c: 5 })], [false, true, false, true], 'opening is not consuming; answering is; a bare counter is not trusted, a seen item with it is');
     const prof = { interests: ['family'] };
-    const art = it('f-art', 'family', { type: 'article', body: 'x'.repeat(500) });
+    /* the specialist gate holds a family article back until a person has reviewed it, so the fixture is reviewed:
+       without that the gate answers "not-published" before the history stage this test is about */
+    const art = it('f-art', 'family', { type: 'article', body: 'x'.repeat(500), verificationStatus: 'editorial-checked', review: { by: 'test', date: '2026-12-01' } });
     eq(E.blocked(art, prof, { history: { 'f-art': { st: 'seen' } }, mode: 'set' }), 'already-seen', 'sets skip what was on screen');
     eq(E.blocked(art, prof, { history: { 'f-art': { st: 'seen' } }, mode: 'browse' }), null, 'browsing lists keep it until it is consumed');
     eq(E.blocked(POOL[4], prof, { history: { 'f-1': { st: 'seen' } }, mode: 'browse' }), 'consumed', 'a short fact seen whole is consumed even in browsing lists');
