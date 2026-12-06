@@ -45,11 +45,71 @@ const ROOT = path.resolve(__dirname, '../..');
 
   await test('bored: Today offers worthwhile things first, and one tap reaches real content', async () => {
     const p = await mk({ explore: ready }); const order = await p.evaluate(() => [...document.querySelectorAll('#main section.card')].map(s => s.id).filter(Boolean));
-    eq(order.slice(0, 3), ['hero', 'discover', 'now'], 'discover right under the prayer card'); const ways = await p.locator('#discover .dc-go').count(), vids = await p.evaluate(() => hasVideos()); ok(ways >= (vids ? 6 : 5), 'six ways in (five while no clip is approved): ' + ways);
-    ok(await p.locator('#picks .dc-pick').count() >= 1, "today's discoveries are on Today itself"); eq(order.indexOf('picks'), order.indexOf('now') + 1, 'discoveries right under Now');
+    eq(order.slice(0, 2), ['hero', 'context'], 'one contextual card right under the prayer card'); const ways = await p.locator('#discover .dc-go').count(), vids = await p.evaluate(() => hasVideos()); ok(ways >= (vids ? 6 : 5), 'six ways in (five while no clip is approved): ' + ways);
+    ok(await p.locator('#picks .dc-pick').count() >= 1, "today's discoveries are on Today itself"); ok(await p.evaluate(() => { const c = document.querySelector('#context'); if (!c) return false; const ids = [...c.querySelectorAll('.ctx-b')].map(x => x.id); return ids.includes('now') && ids.includes('discover') && ids.includes('picks') && ids.indexOf('now') < ids.indexOf('picks') && ids.indexOf('picks') < ids.indexOf('discover'); }), 'Now first, then the discoveries, then the ways in, inside the one card');
     ok(await p.evaluate(() => { const n = document.querySelector('#now, .now'); return !!n && n.getBoundingClientRect().top < innerHeight - 60; }), 'the next action is on the first screen');
     await p.click('#discover .dc-go >> nth=0'); await p.waitForTimeout(1500); eq(await p.evaluate(() => location.hash), '#explore');
     const n = await p.locator('.ex-set .ex-card').count(); ok(n >= 2, 'a set of real items after one tap: ' + n); eq(p.errs, []); await p.ctx.close(); });
+
+  await test('review 1: the merged card can be switched off from the customizer, and it stays off', async () => {
+    const p = await mk();
+    await p.evaluate(() => { state.custToday = true; render(); });
+    await p.waitForTimeout(300);
+    await p.click('[data-act="cust-card"][data-id="context"]');
+    await p.waitForTimeout(400);
+    eq(await p.evaluate(() => !!document.querySelector('#context')), false, 'unchecking it removes the card');
+    eq(await p.evaluate(() => (state.settings.todayHidden || []).includes('context')), true, 'and the choice is saved');
+    await p.goto(url + '#today'); await p.waitForTimeout(900);
+    eq(await p.evaluate(() => !!document.querySelector('#context')), false, 'still off after a reload');
+    eq(p.errs, []); await p.ctx.close(); });
+
+  await test('review 2: a saved list that hid one old block keeps that block out, and the other two still show', async () => {
+    const withNow = populated('2026-12-05'); withNow.settings.todayHidden = ['now'];
+    const p = await mk({ data: withNow });
+    const ids = await p.evaluate(() => [...document.querySelectorAll('#context .ctx-b')].map(x => x.id));
+    eq(ids.includes('now'), false, 'the block that was hidden stays hidden');
+    ok(ids.includes('picks') && ids.includes('discover'), 'the other two are still there: ' + JSON.stringify(ids));
+    const allHidden = populated('2026-12-05'); allHidden.settings.todayHidden = ['discover', 'now', 'picks'];
+    const all = await mk({ data: allHidden });
+    eq(await all.evaluate(() => !!document.querySelector('#context')), false, 'hiding all three hides the merged card');
+    eq(p.errs, []); await p.ctx.close(); await all.ctx.close(); });
+
+  await test('review: a legacy partial hide survives an unrelated customization, and the context card toggle brings the blocks back', async () => {
+    const d = populated('2026-12-05'); d.settings.todayHidden = ['now', 'gym'];
+    const p = await mk({ data: d });
+    ok(!(await p.evaluate(() => !!document.querySelector('#context #now'))), 'Now starts hidden');
+    await p.evaluate(() => { state.custToday = true; render(); }); await p.waitForTimeout(300);
+    await p.click('[data-act="cust-card"][data-id="quran"]'); await p.waitForTimeout(400);
+    ok(await p.evaluate(() => state.settings.todayHidden.includes('now')), '"now" is still saved');
+    ok(!(await p.evaluate(() => !!document.querySelector('#context #now'))), 'and Now stays hidden');
+    await p.click('[data-act="cust-card"][data-id="context"]'); await p.waitForTimeout(400);
+    await p.click('[data-act="cust-card"][data-id="context"]'); await p.waitForTimeout(400);
+    const ids = await p.evaluate(() => [...document.querySelectorAll('#context .ctx-b')].map(x => x.id));
+    ok(ids.includes('now') && ids.includes('picks') && ids.includes('discover'), 'all three show after off and on: ' + JSON.stringify(ids));
+    eq(p.errs, []); await p.ctx.close(); });
+
+  await test('review 10: the personalization link lands on the customizer, not at the top of the page', async () => {
+    const p = await mk({ route: 'personalize' });
+    await p.click('[data-act="cust-open"]');
+    await p.waitForTimeout(900);
+    const m = await p.evaluate(() => { const el = document.getElementById('customize');
+      return { there: !!el, top: el ? Math.round(el.getBoundingClientRect().top) : null,
+        focused: document.activeElement ? (document.activeElement.dataset.act || document.activeElement.tagName) : null }; });
+    ok(m.there, 'the customizer is on the screen');
+    ok(m.top !== null && m.top < 400, 'and it was scrolled to, not left 2000px down: ' + m.top);
+    eq(m.focused, 'cust-card', 'focus moved to its first control');
+    eq(p.errs, []); await p.ctx.close(); });
+
+  await test('2A: a saved Today order that names discover, now and picks migrates to the one contextual card', async () => {
+    const d = populated('2026-12-05');
+    d.settings = Object.assign({}, d.settings, { explore: ready, todayOrder: ['priorities', 'discover', 'now', 'picks', 'quran'], todayHidden: ['timeline'] });
+    const p = await mk({ data: d });
+    const ids = await p.evaluate(() => [...document.querySelectorAll('#main section.card')].map(s => s.id).filter(Boolean));
+    ok(ids.includes('context'), 'the merged card is drawn');
+    eq(ids[ids.indexOf('priorities') + 1], 'context', 'it keeps the first position the old blocks had');
+    eq(new Set(ids).size, ids.length, 'no card is drawn twice');
+    ok(await p.evaluate(() => !!document.querySelector('#context #discover .dc-go')), 'the ways in are inside it');
+    eq(p.errs, []); await p.ctx.close(); });
 
   await test('first visit asks for interests (not everything on), then shows a finite set with a stopping point', async () => {
     const p = await mk({ route: 'explore' }); ok(await p.locator('#ex-interests').isVisible(), 'interest picker first');

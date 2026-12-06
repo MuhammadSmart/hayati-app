@@ -88,14 +88,20 @@ const TODAY = '2026-12-05', NOON = new Date('2026-12-05T10:30:00Z');
     eq(page.errs, []); await page.ctx.close();
   });
   // ---- H-04 and H-27: the More tile names its page; the close control is visible on a small phone ----
-  await test('H-04, H-27: More sheet tile label and a visible close button at 360x800', async () => {
+  // 2A replaced the More sheet with the My Life hub (H-04). The close-button rule (H-27) still holds,
+  // so it is checked on the record sheet, which is what the bottom bar opens now.
+  await test('H-04, H-27: My Life replaces More at 360x800, and the record sheet keeps a visible 44 px close button', async () => {
     const page = await mk({ viewport: { width: 360, height: 800 } }, populated(TODAY));
-    await page.locator('.bnav [data-id="more"]').click(); await page.waitForTimeout(300);
-    const txt = await page.locator('#sheet-bg').innerText(); ok(txt.includes('عندي كام دقيقة؟') && !txt.includes('الأكثر استخدامًا'), 'tile label');
+    await page.locator('.bnav [data-id="life"]').click(); await page.waitForTimeout(400);
+    eq(await page.evaluate(() => location.hash), '#life');
+    eq(await page.locator('#main .life-group').count(), 5, 'five groups: the review added Worship, which holds the pages the More sheet used to');
+    ok(await page.locator('#main .life-row').count() >= 12, 'the destinations are here');
+    eq(await page.locator('.bnav [data-id="more"]').count(), 0, 'no More tab');
+    await page.locator('.bnav [data-id="add"]').click(); await page.waitForTimeout(400);
     const x = await page.locator('#sheet-bg .sheet-x').boundingBox(); ok(x && x.y >= 0 && x.y + x.height <= 800 && x.height >= 44 && x.width >= 44, 'close visible, 44 px');
-    await page.locator('#sheet-bg .sheet-x').click(); await page.waitForTimeout(200);
+    await page.locator('#sheet-bg .sheet-x').click(); await page.waitForTimeout(300);
     ok(!(await page.locator('#sheet-bg').getAttribute('class')).includes('open'), 'closed');
-    eq(await page.evaluate(() => document.activeElement && document.activeElement.dataset.id), 'more', 'focus back on the More button');
+    eq(await page.evaluate(() => document.activeElement && document.activeElement.dataset.id), 'add', 'focus back on the Add button');
     eq(page.errs, []); await page.ctx.close();
   });
   // ---- H-10, H-11: equal grid columns on a phone; one name for Worship ----

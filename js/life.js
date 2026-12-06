@@ -1,0 +1,163 @@
+/* Phase 2A — حياتي (My Life). The grouped home for everything that is not a daily action:
+   Plan, Track, Reflect and the app itself. It replaces the flat 19-item More sheet with four
+   groups of real destinations, and it is the app's one Settings destination.
+   It adds no data: every row opens a screen or runs an action that already existed. */
+(function(){
+  const rowLink = (href, ar, en) => `<a class="btn life-row" href="${href}">${L(ar,en)}</a>`;
+  const rowAct  = (act, ar, en) => `<button type="button" class="btn life-row" data-act="${act}">${L(ar,en)}</button>`;
+  const group = (id, ar, en, subAr, subEn, rows) => `<section class="card life-group" id="life-${id}">
+      <div class="life-head"><h2>${L(ar,en)}</h2><p class="muted">${L(subAr,subEn)}</p></div>
+      <div class="life-rows">${rows.join("")}</div>
+    </section>`;
+
+  function viewLife(){
+    const v = (typeof APP_VERSION !== "undefined") ? APP_VERSION : "";
+    return `<div class="daybar"><div><h1>${L("حياتي","My Life")}</h1><div class="sub">${L("خططك وتابعك ومراجعتك وإعدادات التطبيق في مكان واحد","Your plans, tracking, review and the app's settings in one place")}</div></div></div>
+    ${group("plan","خطط","Plan","أدواري وأهدافي وشغلي وناسي","Roles, goals, work and people",[
+      rowLink("#roles","أدواري","My roles"),
+      rowLink("#work","الشغل والمهام","Work and tasks"),
+      rowLink("#people","الناس والأهداف","People and goals"),
+      rowLink("#work-courses","دورات مجالي","Courses in my field")])}
+    ${group("track","تابع","Track","جسمي وفلوسي وذكرياتي","Health, money and memories",[
+      rowLink("#gym","الجيم والصحة","Gym and health"),
+      rowLink("#money","الفلوس","Money"),
+      rowLink("#album","الألبوم","Album"),
+      rowLink("#watch","مقاطع مفيدة","Worthwhile clips"),
+      rowLink("#quick","عندي كام دقيقة؟","How many minutes do I have?"),
+      rowLink("#library","مكتبتي","My library"),
+      rowLink("#games","الألعاب","Games"),
+      rowLink("#pause","وقفة","Pause")])}
+    ${group("worship","العبادات","Worship","القرآن والمصحف والأذكار ودورات العلم","Quran, mushaf, adhkar and deen courses",[
+      rowLink("#quran","القرآن","Quran"),
+      rowLink("#mushaf","المصحف","Mushaf"),
+      rowLink("#adhkar","الأذكار","Adhkar"),
+      rowLink("#deen-courses","دورات العلم الشرعي","Deen courses")])}
+    ${group("reflect","راجع","Reflect","أسبوعي وسنتي","Weekly and yearly",[
+      rowLink("#reflect","المراجعة والتقدم","Review and progress"),
+      rowLink("#feed","الجولة الهادية","The calm round")])}
+    ${group("app","التطبيق","App","الإعدادات والنسخ والمساعدة","Settings, backup and help",[
+      rowLink("#settings","الإعدادات","Settings"),
+      rowLink("#personalize","التخصيص","Personalization"),
+      rowAct("backup","تنزيل نسخة احتياطية","Download backup"),
+      rowAct("import-open","استيراد نسخة احتياطية","Import a backup"),
+      rowLink("#help","المساعدة","Help")])}
+    <input type="file" id="life-import" accept="application/json,.json" data-change="import-file" hidden>
+    <p class="muted life-ver" dir="ltr">v${v}</p>`;
+  }
+
+  function viewSettings(){
+    const lang = (typeof LANG !== "undefined" && LANG === "en") ? "العربية" : "English";
+    return `<div class="daybar"><div><h1>${L("الإعدادات","Settings")}</h1><div class="sub">${L("كل ما يخصّ التطبيق في مكان واحد","Everything about the app in one place")}</div></div></div>
+    ${group("s-lang","اللغة والمظهر","Language and look","","",[
+      `<button type="button" class="btn life-row" data-act="lang">${L("اللغة","Language")}: ${lang}</button>`])}
+    ${group("s-content","المحتوى والاهتمامات","Content and interests","ما يظهر لك في استكشف واليوم","What shows in Explore and Today",[
+      rowLink("#explore","اهتماماتي والمواضيع","My interests and topics"),
+      rowLink("#explore","إعدادات الاستكشاف (الوقت، القفل الليلي)","Explore settings (time, night lock)")])}
+    ${group("s-data","بياناتك","Your data","محفوظة على جهازك، وتقدر تنزّل نسخة","Stored on your device, and you can keep a copy",[
+      rowAct("backup","تنزيل نسخة احتياطية","Download backup"),
+      rowAct("import-open","استيراد نسخة احتياطية","Import a backup"),
+      /* review 11: the install row only exists when the browser actually offered an install prompt */
+      (typeof installPrompt !== "undefined" && installPrompt) ? rowAct("install","ثبّت التطبيق","Install the app") : ""])}
+    <input type="file" id="life-import" accept="application/json,.json" data-change="import-file" hidden>
+    ${group("s-about","عن التطبيق","About","","",[
+      rowLink("#personalize","التخصيص: المواضيع وكروت اليوم","Personalization: subjects and Today's cards"),
+      rowLink("#help","المساعدة والأسئلة","Help and common questions"),
+      `<p class="muted life-ver" dir="ltr">${L("إصدار","v")} ${typeof APP_VERSION !== "undefined" ? APP_VERSION : ""} · ${L("بيشتغل من غير نت","works offline")}</p>`])}`;
+  }
+
+  function viewHelp(){
+    const sec = (ar, en, bodyAr, bodyEn) => `<section class="card"><h2>${L(ar,en)}</h2><p>${L(bodyAr,bodyEn)}</p></section>`;
+    return `<div class="daybar"><div><h1>${L("المساعدة","Help")}</h1></div></div>
+    ${sec("بياناتك فين؟","Where is your data?","كل حاجة بتتحفظ على الجهاز ده، والتطبيق بيشتغل من غير نت. لو مسحت بيانات المتصفح تروح، عشان كده نزّل نسخة احتياطية من وقت للتاني.","Everything is stored on this device and the app works offline. Clearing your browser data removes it, so download a backup now and then.")}
+    ${sec("نسخة احتياطية","A backup","من الإعدادات: تنزيل نسخة احتياطية، وللرجوع استورد نفس الملف. الاستيراد بيسأل قبل ما يغيّر أي حاجة.","In Settings: download a backup, and import the same file to restore. Importing asks before it changes anything.")}
+    ${sec("اليوم واستكشف","Today and Explore","اليوم فيه اللي محتاج تعمله النهاردة، واستكشف فيه اللي تقدر تعمله في وقتك الفاضي. كل اللي بتحفظه في استكشف بيرجعلك في مكتبتك.","Today holds what needs doing today. Explore holds what you can do with free time, and anything you save comes back in your library.")}
+    <section class="card"><h2>${L("المقدمة","The introduction")}</h2><p>${L("تقدر تشوف مقدمة التطبيق تاني في أي وقت.","You can watch the app's introduction again at any time.")}</p><button class="btn" type="button" data-act="intro-replay">${L("شوف المقدمة تاني","Show the introduction again")}</button></section>
+    ${sec("مش لاقي حاجة؟","Can't find something?","اليوم واستكشف وتسجيل والعبادات في التابات اللي تحت. «تعلّم» و«مكتبتي» بتفتحهم من استكشف. وكل الباقي في «حياتي» تحت خمس مجموعات: خطط، تابع، العبادات، راجع، والتطبيق.","Today, Explore, Record and Worship are the tabs along the bottom. Learn and My library are reached from Explore. Everything else is in My Life under five groups: Plan, Track, Worship, Reflect and App.")}
+    <p><a class="btn" href="#life">${L("رجوع لحياتي","Back to My Life")}</a></p>`;
+  }
+
+  /* 2B: the personalization centre. It only gathers controls that already exist, and it says so
+     plainly when something is not chosen yet instead of guessing a subject from roles or formats. */
+  function viewPersonalize(){
+    /* review (minor 2): count the interests the app will actually use, not the raw preference list */
+    const picked = (typeof exInterests === "function") ? exInterests() : null;
+    const nInt = Array.isArray(picked) ? picked.length : 0;
+    /* the customizer counts cards that are switched on; a card that draws nothing on a given day is still on */
+    const cards = (typeof todayShown === "function") ? todayShown().length : 0;
+    /* review (minor 3): both screens name the language you would switch to, so the row means one thing */
+    const lang = (typeof LANG !== "undefined" && LANG === "en") ? "العربية" : "English";
+    const arN = (n, one, two, few, many) => n === 1 ? one : n === 2 ? two : n >= 3 && n <= 10 ? few.replace("%n", n) : many.replace("%n", n);
+    return `<div class="daybar"><div><h1>${L("التخصيص", "Personalization")}</h1><div class="sub">${L("اختار بنفسك إيه اللي يظهر لك. مفيش حاجة بتتخمّن عنك.", "Choose what you see yourself. Nothing is guessed for you.")}</div></div></div>
+    ${group("p-subjects", "المواضيع", "Subjects",
+      nInt ? arN(nInt, "موضوع واحد مختار", "موضوعين مختارين", "%n مواضيع مختارة", "%n موضوع مختار") : "ما اخترتش مواضيع بعد، وبنعرض بس اللي إنت تختاره",
+      nInt ? (nInt === 1 ? "1 subject chosen" : `${nInt} subjects chosen`) : "No subjects chosen yet, and only what you choose is shown", [
+      rowLink("#explore", "اختار مواضيعك واهتماماتك", "Pick your subjects and interests")])}
+    ${group("p-today", "كروت اليوم", "Today's cards",
+      arN(cards, "كارت واحد مفعّل", "كارتين مفعّلين", "%n كروت مفعّلة", "%n كارت مفعّل"),
+      (cards === 1 ? "1 card switched on" : `${cards} cards switched on`), [
+      `<button type="button" class="btn life-row" data-act="cust-open">${L("اختار كروت اليوم ورتّبها", "Choose and reorder Today's cards")}</button>`])}
+    ${group("p-roles", "أدواري", "Roles", "بتظهر في اليوم لما تضيفها", "They show on Today once you add them", [
+      rowLink("#roles", "أدواري", "My roles")])}
+    ${group("p-lang", "اللغة والمظهر", "Language and look", "المظهر بيتبع إعداد الجهاز", "The look follows your device", [
+      `<button type="button" class="btn life-row" data-act="lang">${L("اللغة", "Language")}: ${lang}</button>`])}
+    <p class="muted life-ver">${L("التذكيرات لسه مش موجودة في التطبيق، فمفيش حاجة تتظبط هنا.", "Reminders are not in the app yet, so there is nothing to set here.")}</p>`;
+  }
+
+  /* 2B: the short introduction. It is a card on Today, not a separate screen, so the day is never
+     replaced by it: it shows only for a profile with nothing in it, it is skippable, and Help can
+     replay it. Every destination it names is a real screen. */
+  /* review 5: the intro comes after the setup card, never on top of it, so a new profile is asked for a
+     city and prayer times first and is not shown two welcome cards at once.
+     review 12: while the app is still loading its data, settings are empty and anything saved now would be
+     built on that emptiness, so the intro cannot appear until the data is in.
+     review 6: Help's replay sets a flag that bypasses the "new profile" test; without it the button did
+     nothing for anyone who had set the app up. */
+  const introNew = () => state.introReplay === true || (state.mode !== "loading" && state.mode !== "private" &&
+    !!state.settings.setupDone && !Object.keys(state.days || {}).length);
+  function finishIntro(){ state.introFocusHero = 2; state.introStep = 0; state.introReplay = false; saveSettings({introSeen: true}); render(); }
+  function welcomeCard(){
+    if (!state.introReplay && state.settings.introSeen) return "";
+    if (!introNew()) return "";
+    const step = Math.min(state.introStep || 0, 2);
+    const steps = [
+      { t: ["حياتي", "Hayati"], b: ["يومك، عبادتك، وشغلك في مكان واحد. اللي محتاج تعمله النهاردة هنا في «اليوم»، واللي تقدر تعمله في وقتك الفاضي في «استكشف».", "Your day, your worship and your work in one place. What needs doing today is here in Today, and what you can do with free time is in Explore."] },
+      { t: ["اختار مواضيعك", "Pick your subjects"], b: ["إحنا بنعرض بس من المواضيع اللي إنت اختارتها، ومفيش حاجة بتتخمّن عنك. تقدر تختار دلوقتي أو تسيبها لوقت تاني.", "We only show what you choose, and nothing is guessed for you. Pick now, or leave it for later."] },
+      { t: ["خمس تابات", "Five tabs"], b: ["اليوم · استكشف · تسجيل · العبادات · حياتي. «تسجيل» بيسجّل صلاة أو مصروف أو تمرين في لمسة، و«حياتي» فيها خططك وتابعك ومراجعتك وإعدادات التطبيق.", "Today · Explore · Record · Worship · My life. Record logs a prayer, an expense or a workout in one tap, and My Life holds your plans, tracking, review and the app's settings."] },
+    ];
+    const s = steps[step];
+    return `<section class="card c12" id="welcome-card"><h2>${L("جولة سريعة في التطبيق", "A quick tour of the app")} <span class="muted small">${L(`${step + 1} من 3`, `${step + 1} of 3`)}</span></h2>
+      <p><b>${L(s.t[0], s.t[1])}</b> · ${L(s.b[0], s.b[1])}</p>
+      <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px">
+        ${step > 0 ? `<button class="btn" type="button" data-act="intro-back">${L("رجوع", "Back")}</button>` : ""}
+        <button class="btn primary" type="button" data-act="intro-next">${step >= 2 ? L("يلا نبدأ", "Let's start") : L("التالي", "Next")}</button>
+        <button class="btn ghost" type="button" data-act="intro-skip">${L("تخطّي", "Skip")}</button>
+      </div></section>`;
+  }
+  Object.assign(ACT, {
+    "intro-next": () => { state.introStep = (state.introStep || 0) + 1; if (state.introStep > 2) finishIntro(); else { state.introFocus = true; render(); } },
+    "intro-back": () => { state.introStep = Math.max(0, (state.introStep || 0) - 1); state.introFocus = true; render(); },
+    "intro-skip": finishIntro,
+    "intro-replay": () => { state.introFocus = true; state.introReplay = true; state.introStep = 0; saveSettings({introSeen: false});
+      if (location.hash !== "#today") location.hash = "#today"; else render(); },
+    "import-open": () => { const i = document.getElementById("life-import"); if (i) i.click(); },
+  });
+  /* the card is drawn by viewToday, right under the prayer and setup cards, so the next prayer is still the first
+     thing on the screen and render() can keep focus on a button inside it across its own extra render.
+     This hook only moves focus. */
+  window.introCard = welcomeCard;
+  AFTER_RENDER.push(main => {
+    if (typeof state === "undefined" || !state.settings || state.view !== "today") return;
+    const wantCard = state.introFocus === true, wantHero = state.introFocusHero > 0;
+    state.introFocus = false; state.introFocusHero = wantHero ? state.introFocusHero - 1 : 0; /* saveSettings queues one more render, so the flag outlives the first */
+    /* focus moves only after an intro action, never on load or when the app is revisited, and never scrolls the page */
+    if (wantCard){
+      const next = main.querySelector('#welcome-card [data-act="intro-next"]');
+      if (next) next.focus({preventScroll: true});
+    } else if (wantHero){
+      const hero = main.querySelector("#hero");
+      if (hero){ const target = hero.querySelector("h2, h1") || hero; if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1"); target.focus({preventScroll: true}); }
+    }
+  });
+
+  Object.assign(VIEWS, { life: () => viewLife(), settings: () => viewSettings(), help: () => viewHelp(), personalize: () => viewPersonalize() });
+})();
