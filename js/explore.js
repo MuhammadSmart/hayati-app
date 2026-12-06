@@ -664,9 +664,9 @@ function freeCard(){
   const sub = u.ok ? L(`قاومت ${timesWord(u.ok)} النهارده. كمّل كده`, `You turned it around ${timesWord(u.ok)} today. Keep going`) : L("بدل السكرول، اختار حاجة تفيدك", "Instead of scrolling, pick something worthwhile");
   const keep = streak ? ` · ${L(`بعيد عن السكرول ${daysWord(streak)} ورا بعض`, `${streak} ${streak === 1 ? "day" : "days"} away from scrolling`)}` : "";
   const ic = x => `<span aria-hidden="true">${x}</span>`;
-  return `<section class="card c12 free" id="free" aria-labelledby="free-h"><h2 id="free-h">${L("عايز تمسك الموبايل؟ خلّيه مفيد", "Picking up your phone? Make it count")} <span class="right"><a class="small" href="#explore">${L("كل الاستكشاف ›", "All of Explore ›")}</a></span></h2>
-    <p class="small muted free-sub">${sub}${keep}</p>${discoverCard()}
-    <div class="free-quick"><a class="btn primary" href="#pause">${ic("🌿")} ${L("دقيقة هدوء", "A calm minute")}</a><a class="btn" href="#quick">${ic("⏱️")} ${L("عندي 5 دقايق", "I have 5 minutes")}</a>${isNight() ? "" : `<a class="btn" href="#feed">${ic("🌱")} ${L("الفيد الصحي", "Healthy feed")}</a>`}</div></section>`;
+  return `<section class="card c12 free" id="free" aria-labelledby="free-h"><h2 id="free-h">${L("عايز تمسك الموبايل؟ خلّيه مفيد", "Picking up your phone? Make it count")}</h2>
+    <p class="small free-sub"><span class="muted">${sub}${keep}</span><a href="#explore">${L("كل الاستكشاف ›", "All of Explore ›")}</a></p>${discoverCard()}
+    <div class="free-quick"><a class="btn primary" href="#pause">${ic("🌿")} ${L("دقيقة هدوء", "A calm minute")}</a><a class="btn" href="#quick">${L("عندي 5 دقايق", "I have 5 minutes")}</a>${isNight() ? "" : `<a class="btn" href="#feed">${L("الفيد الصحي", "Healthy feed")}</a>`}</div></section>`;
 }
 /* the six ways in. The id, .dc-go and .dc-cont stay as they were, so links, tests and habits keep working. */
 function discoverCard(){
@@ -680,8 +680,8 @@ function discoverCard(){
     : tile('href="#learn"', "🧭", "cont", "ابدأ مسار تعلّم", "Start a learning path", "دروس قصيرة بالترتيب", "Short lessons in order", "a").replace('class="dc-go', 'class="dc-go dc-cont');
   const games = typeof GAMES_LIST !== "undefined" && GAMES_LIST.length, vids = hasVideos();
   const challenge = go("challenge", "🧩", "play", "حل تحدّي", "Take a challenge", "لغز أو سؤال", "A puzzle or a question");
-  const watch = vids ? tile('href="#watch"', "🎬", "watch", "اتفرج على مقطع مفيد", "Watch a good clip", "مقاطع معتمدة", "Approved clips", "a") : games ? challenge : "";
-  const game = games ? tile('href="#games"', "♟️", "play", "العب حاجة مفيدة", "Play something worthwhile", "شطرنج، سودوكو، كلمات", "Chess, Sudoku, words", "a").replace('class="dc-go', 'class="dc-go dc-game') : challenge;
+  const watch = vids ? tile('href="#watch"', "🎬", "watch", "اتفرج على مقطع", "Watch a clip", "مقاطع مفيدة معتمدة", "Approved, worthwhile clips", "a") : games ? challenge : "";
+  const game = games ? tile('href="#games"', "♟️", "play", "العب حاجة مفيدة", "Play something worthwhile", "شطرنج وسودوكو وكلمات", "Chess, Sudoku, words", "a").replace('class="dc-go', 'class="dc-go dc-game') : challenge;
   return `<div class="discover" id="discover"><div class="dc-grid">${go("read", "📖", "read", "اقرأ حاجة حلوة", "Read something good", "معلومة أو مقال", "A fact or an article")}${watch}${go("learn", "💡", "learn", "اتعلم حاجة جديدة", "Learn something new", "من اهتماماتك", "From your interests")}${game}${cont}${go("surprise", "✨", "surprise", "فاجئني", "Surprise me", "تشكيلة متنوعة", "A varied mix")}</div></div>`;
 }
 /* today's discoveries: its own card under Now, so the next action stays on the first screen. Compact previews: tap to open. */
