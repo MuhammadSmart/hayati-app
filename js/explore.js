@@ -960,7 +960,7 @@ function reelRetry(){ if (!REEL.iframe || !REEL.v) return; REEL.err = null; REEL
    like "not ready": show the tap and say what is true. */
 function reelStateWatch(){
   clearTimeout(REEL.stateT);
-  REEL.stateT = setTimeout(() => { if (REEL.iframe && REEL.state == null) reelTap(true); }, 2200);
+  REEL.stateT = setTimeout(() => { if (REEL.iframe && (REEL.state == null || REEL.state < 0)) reelTap(true); }, 2200);
 }
 function reelTap(show){
   const slide = document.querySelector(".reel.active"), t = slide && slide.querySelector(".reel-tap"); if (!t) return;
@@ -1032,7 +1032,10 @@ window.addEventListener("message", e => {
   if (d.event === "infoDelivery" && d.info && typeof d.info === "object"){
     const inf = d.info; REEL.ready = true; reelTap(false);
     if (typeof inf.playerState === "number"){
-      clearTimeout(REEL.stateT); REEL.stateT = 0;
+      /* -1 is "unstarted", which is what a refused autoplay reports: it is not a state, so it must not disarm the
+         silent-player timer (live check, 2026-12-06: on a cold profile YouTube sent -1 inside the first second and
+         the timer was cancelled before it could fire, leaving no tap and no label) */
+      if (inf.playerState >= 0){ clearTimeout(REEL.stateT); REEL.stateT = 0; }
       REEL.state = inf.playerState; const pl = inf.playerState === 1;
       if (pl !== REEL.playing){ REEL.playing = pl; reelMark(pl); }
       if (REEL.want === pl) REEL.want = null;
