@@ -1,7 +1,7 @@
 "use strict";
 /* the same file runs as the Claude page and as the offline app (the app sets window.HAYATI_APP first) */
 const APP_MODE = !!window.HAYATI_APP;
-const APP_VERSION = "2026-12-05.13";
+const APP_VERSION = "2026-12-05.14";
 window.__HAYATI_BUILD__ = APP_VERSION;
 try { sessionStorage.removeItem("hayati-recover"); } catch(e){}
 /* ---------- language: Arabic (right-to-left) or English; remembered on this device and in your saved settings ---------- */
@@ -413,6 +413,19 @@ async function boot(){
 
 /* ---------- domain helpers ---------- */
 function getDay(k){ return clone(state.days[k]) || {date:k}; }
+/* Qada (3.3 brief, section 5): recording a prayer as missed used to raise the "qada still owed" number at once, so the
+   app created a debt the person never confirmed. Now the list of owed prayers is explicit: `settings.qadaMissed`
+   ({"2026-12-05|fajr": 1}). Until the person confirms the first one, the list is derived from the history exactly as
+   before, so the number on screen does not change on upgrade and no stored record is rewritten. */
+function qadaSeed(){ const out = {}; for (const [dk, d] of Object.entries(state.days || {})){ const p = (d && d.prayers) || {};
+    for (const x of PRAYERS) if (p[x.k] === "missed") out[dk + "|" + x.k] = 1; } return out; }
+function qadaList(){ const q = S().qadaMissed; return q && typeof q === "object" ? q : qadaSeed(); }
+function qadaOwed(){ return Math.max(0, Object.keys(qadaList()).length - (S().qadaMadeUp || 0)); }
+function qadaAdd(k, p){ const q = Object.assign({}, qadaList()); q[k + "|" + p] = 1; saveSettings({qadaMissed: q}); }
+function qadaSkip(k, p){ const q = Object.assign({}, qadaList()); delete q[k + "|" + p]; saveSettings({qadaMissed: q}); }
+/* a prayer that is no longer missed cannot be owed any more (only the explicit list is touched) */
+function qadaDrop(k, p){ const cur = S().qadaMissed; if (!cur || typeof cur !== "object" || !(k + "|" + p in cur)) return;
+  const q = Object.assign({}, cur); delete q[k + "|" + p]; saveSettings({qadaMissed: q}); }
 function saveDay(k, day){ day.date = k; put("days/"+k, day); }
 /* [from, to] in whole hours, default 9 to 17; null when the person said they don't work */
 function workHours(){ const w = state.settings.workHours; if (w === false) return null; return Array.isArray(w) && w.length === 2 && w.every(Number.isFinite) && w[0] < w[1] ? w : [9, 17]; }
@@ -620,17 +633,38 @@ function challengeCard(){
 
 /* ---------- photo of the day: one photo a day, kept on this device in IndexedDB ---------- */
 const IDB = {db:null, cache:{}, opening:false};
+const IDBQ = [];   /* photo writes asked for before the database was open (they used to be dropped silently) */
 function idbOpen(){
   if (IDB.db || IDB.opening) return; IDB.opening = true;
   try { const rq = indexedDB.open("hayati-photos", 1);
     rq.onupgradeneeded = () => { rq.result.createObjectStore("photos"); };
-    rq.onsuccess = () => { IDB.db = rq.result; try { IDB.db.transaction("photos").objectStore("photos").getAllKeys().onsuccess = e => { (e.target.result||[]).forEach(loadPhoto); }; } catch(e){} };
-    rq.onerror = () => { IDB.opening = false; };
+    rq.onsuccess = () => { IDB.db = rq.result; IDB.opening = false;
+      try { IDB.db.transaction("photos").objectStore("photos").getAllKeys().onsuccess = e => { (e.target.result||[]).forEach(loadPhoto); }; } catch(e){}
+      while (IDBQ.length){ const [k, url, done] = IDBQ.shift(); idbWriteOne(k, url).then(done); } };
+    rq.onerror = () => { IDB.opening = false; while (IDBQ.length){ const [k, , done] = IDBQ.shift(); if (IDB.cache[k]){ delete IDB.cache[k]; scheduleRender(); } done(false); } };
   } catch(e){ IDB.opening = false; }
 }
+/* One photo, one transaction, and the promise settles on the transaction's own completion: a quota failure removes the
+   photo from the screen again instead of showing a picture that was never stored (3.3, H-29). */
+function idbWriteOne(k, url){
+  return new Promise(res => {
+    const db = IDB.db; if (!db) return res(false);
+    try { const tx = db.transaction("photos","readwrite"); tx.objectStore("photos").put(url, k);
+      tx.oncomplete = () => res(true);
+      tx.onerror = tx.onabort = () => res(false);
+    } catch(e){ res(false); }
+  });
+}
 function loadPhoto(k){ if (!IDB.db) return; try { IDB.db.transaction("photos").objectStore("photos").get(k).onsuccess = e => { const v = e.target.result; if (v){ IDB.cache[k] = v; scheduleRender(); } }; } catch(e){} }
-function idbPut(k, url){ IDB.cache[k] = url; if (IDB.db){ try { IDB.db.transaction("photos","readwrite").objectStore("photos").put(url, k); } catch(e){} } scheduleRender(); }
-function idbDel(k){ delete IDB.cache[k]; if (IDB.db){ try { IDB.db.transaction("photos","readwrite").objectStore("photos").delete(k); } catch(e){} } scheduleRender(); }
+function idbPut(k, url){
+  IDB.cache[k] = url; scheduleRender();
+  return new Promise(res => {
+    const fail = () => { if (IDB.cache[k] === url){ delete IDB.cache[k]; scheduleRender(); } res(false); };
+    if (!IDB.db){ IDBQ.push([k, url, r => r ? res(true) : fail()]); idbOpen(); return; }
+    idbWriteOne(k, url).then(ok => ok ? res(true) : fail());
+  });
+}
+function idbDel(k){ delete IDB.cache[k]; if (IDB.db){ try { const tx = IDB.db.transaction("photos","readwrite"); tx.objectStore("photos").delete(k); } catch(e){} } scheduleRender(); }
 function readPhoto(file, cb){
   let url; try { url = URL.createObjectURL(file); } catch(e){ return; }
   const img = new Image();
@@ -943,7 +977,7 @@ function viewPrayers(){
   for (const [dk,d] of Object.entries(state.days)){ const p = d.prayers||{};
     for (const x of PRAYERS){ const st = p[x.k]; if (!st) continue; if (st==="missed") missedAll++;
       if (diffDays(dk,k) < 30 && dk <= k){ logged++; per[x.k].logged++; if (st==="mosque"||st==="ontime"){ good++; per[x.k].good++; } if (st==="mosque") mosque++; } } }
-  const owed = Math.max(0, missedAll - (s.qadaMadeUp||0));
+  const owed = qadaOwed();
   const grid = `<div class="heat" tabindex="0" role="region" aria-label="${L("آخر 30 يومًا","Last 30 days")}"><table><thead><tr><th><span class="sr">${L("الصلاة","Prayer")}</span></th>${days.map((d,i)=>`<th class="num"><span class="${i%5===4||i===29?"":"sr"}">${parseKey(d).d}</span></th>`).join("")}</tr></thead><tbody>
     ${PRAYERS.map(x=>`<tr><th>${pName(x)}</th>${days.map(d=>{const st=((state.days[d]||{}).prayers||{})[x.k]; return `<td class="c ${st||""}" title="${esc(fmtDay(d,{day:"numeric",month:"short"}))} · ${pName(x)}: ${st?psL(st):L("لم تُسجَّل","not logged")}"></td>`;}).join("")}</tr>`).join("")}</tbody></table></div>`;
   const t = prayerTimes(k), tm = prayerTimes(addDays(k,1));
@@ -1838,8 +1872,7 @@ function revisionCard(){
   const G = p.groups.length, ti = ((epochDay(k) % G) + G) % G;
   const rows = p.groups.map((g, i) => { const off = (i - ti + G) % G, dk = addDays(k, off), done = !!(state.days[dk]||{}).hifzRev && off === 0;
     return `<div class="item"><span class="chip ${off===0?"accent":""}" style="min-width:74px;justify-content:center">${off===0?L("النهارده","Today"):esc(fmtDay(dk,{weekday:"short"}))}</span><div class="t small">${esc(g.map(unitLabel).join("، "))}</div>${off===0?`<button class="btn sm ${done?"primary":""}" data-act="hifz-rev" data-k="${k}">${done?L("راجعته ✓","Revised ✓"):L("راجعته","Mark revised")}</button>`:""}</div>`; }).join("");
-  let streak = 0, d = (state.days[k]||{}).hifzRev ? k : addDays(k, -1); while ((state.days[d]||{}).hifzRev && streak < 3000){ streak++; d = addDays(d, -1); }
-  return `<section class="card c6"><h2>${L("جدول مراجعة الحفظ","Hifz revision schedule")} <span class="right muted">${L(`كل محفوظك كل ${G} أيام`, `everything every ${G} days`)}</span></h2>
+  let streak = 0, d = (state.days[k]||{}).hifzRev ? k : addDays(k, -1); while ((state.days[d]||{}).hifzRev && streak < 3000){ streak++; d = addDays(d, -1); }  return `<section class="card c6"><h2>${L("جدول مراجعة الحفظ","Hifz revision schedule")} <span class="right muted">${L(`كل محفوظك كل ${G} أيام`, `everything every ${G} days`)}</span></h2>
     <div class="list">${rows}</div>
     <div class="row small" style="margin-top:10px"><label for="rev-days" class="muted">${L("أراجع كل محفوظي خلال","Revise everything within")}</label><input id="rev-days" type="number" min="2" max="30" style="width:70px" data-change="rev-days" value="${clamp(+s.revDays||7,2,30)}"><span class="muted">${L("أيام","days")}</span><span class="spacer"></span><span class="chip gold">${L(`أيام متتالية: ${streak}`, `${streak} days in a row`)}</span></div></section>`;
 }
