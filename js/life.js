@@ -30,6 +30,7 @@
       rowLink("#feed","الجولة الهادية","The calm round")])}
     ${group("app","التطبيق","App","الإعدادات والنسخ والمساعدة","Settings, backup and help",[
       rowLink("#settings","الإعدادات","Settings"),
+      rowLink("#personalize","التخصيص","Personalization"),
       rowAct("backup","تنزيل نسخة احتياطية","Download backup"),
       `<label class="btn life-row" for="import-file">${L("استيراد نسخة احتياطية","Import a backup")}</label>`,
       rowLink("#help","المساعدة","Help")])}
@@ -49,6 +50,7 @@
       `<label class="btn life-row" for="import-file">${L("استيراد نسخة احتياطية","Import a backup")}</label>`,
       rowAct("install","ثبّت التطبيق","Install the app")])}
     ${group("s-about","عن التطبيق","About","","",[
+      rowLink("#personalize","التخصيص: المواضيع وكروت اليوم","Personalization: subjects and Today's cards"),
       rowLink("#help","المساعدة والأسئلة","Help and common questions"),
       `<p class="muted life-ver" dir="ltr">${L("إصدار","v")} ${typeof APP_VERSION !== "undefined" ? APP_VERSION : ""} · ${L("بيشتغل من غير نت","works offline")}</p>`])}`;
   }
@@ -63,5 +65,24 @@
     <p><a class="btn" href="#life">${L("رجوع لحياتي","Back to My Life")}</a></p>`;
   }
 
-  Object.assign(VIEWS, { life: () => viewLife(), settings: () => viewSettings(), help: () => viewHelp() });
+  /* 2B: the personalization centre. It only gathers controls that already exist, and it says so
+     plainly when something is not chosen yet instead of guessing a subject from roles or formats. */
+  function viewPersonalize(){
+    const prefs = (typeof exPrefs === "function") ? exPrefs() : {};
+    const nInt = (prefs.interests || []).length;
+    const cards = (typeof todayShown === "function") ? todayShown().length : 0;
+    const lang = (typeof LANG !== "undefined" && LANG === "en") ? "English" : "العربية";
+    return `<div class="daybar"><div><h1>${L("التخصيص", "Personalization")}</h1><div class="sub">${L("اختار بنفسك إيه اللي يظهر لك. مفيش حاجة بتتخمّن عنك.", "Choose what you see yourself. Nothing is guessed for you.")}</div></div></div>
+    ${group("p-subjects", "المواضيع", "Subjects", nInt ? L(`${nInt} مواضيع مختارة`, `${nInt} subjects chosen`) : L("ما اخترتش مواضيع بعد، وبنعرض بس اللي إنت تختاره", "No subjects chosen yet, and only what you choose is shown"), "", [
+      rowLink("#explore", "اختار مواضيعك واهتماماتك", "Pick your subjects and interests")])}
+    ${group("p-today", "كروت اليوم", "Today's cards", L(`${cards} كروت ظاهرة`, `${cards} cards showing`), "", [
+      `<button type="button" class="btn life-row" data-act="cust-open">${L("اختار كروت اليوم ورتّبها", "Choose and reorder Today's cards")}</button>`])}
+    ${group("p-roles", "أدواري", "Roles", L("بتظهر في اليوم لما تضيفها", "They show on Today once you add them"), "", [
+      rowLink("#roles", "أدواري", "My roles")])}
+    ${group("p-lang", "اللغة والمظهر", "Language and look", L("المظهر بيتبع إعداد الجهاز", "The look follows your device"), "", [
+      `<button type="button" class="btn life-row" data-act="lang">${L("اللغة", "Language")}: ${lang}</button>`])}
+    <p class="muted life-ver">${L("التذكيرات لسه مش موجودة في التطبيق، فمفيش حاجة تتظبط هنا.", "Reminders are not in the app yet, so there is nothing to set here.")}</p>`;
+  }
+
+  Object.assign(VIEWS, { life: () => viewLife(), settings: () => viewSettings(), help: () => viewHelp(), personalize: () => viewPersonalize() });
 })();
