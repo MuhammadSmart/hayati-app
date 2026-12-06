@@ -3,10 +3,9 @@
 
 /* ---------- cards you can show, hide and reorder (kept in settings, so they travel with backups) ---------- */
 const TODAY_CARDS = [
-  /* 2A (H-05, H-17): one contextual card holds what used to be three: the Now suggestion, today's
-     discoveries and the ways into free time. No intent toggle: the suggestion comes first, the
-     discoveries follow it, and the ways in sit at the end. */
-  ["context", "النهاردة", "Today's shortlist", () => contextCard()],
+  ["discover", "معاك وقت؟", "Got time?", () => discoverCard()],
+  ["now", "الآن", "Now", () => nowCard()],
+  ["picks", "اكتشافات النهارده", "Today's discoveries", () => picksCard()],
   ["play", "تسلية مفيدة", "Play & Discover", () => typeof gamesTodayTile === "function" ? gamesTodayTile() : ""],
   ["pause", "وقفة", "Pause", () => pauseCard()],
   ["priorities", "أولويات اليوم", "Priorities", () => prioritiesCard(), true],
@@ -21,30 +20,21 @@ const TODAY_CARDS = [
   ["reflect", "تأمل اليوم", "Reflection", () => reflectCard()], ["body", "الجسم", "Body", () => bodyCard()]];
 const TODAY_PRESETS = {
   /* Hayati 3.0: the way into free time ("got time?") replaces the anti-scrolling pause card; Pause stays one tap away inside it */
-  focused: ["context", "priorities", "roles", "timeline", "quran"],
-  balanced: ["context", "priorities", "roles", "timeline", "quran", "play", "plan", "deen", "gym", "work", "money", "upcoming", "reflect"],
+  focused: ["discover", "now", "picks", "priorities", "roles", "timeline", "quran"],
+  balanced: ["discover", "now", "picks", "priorities", "roles", "timeline", "quran", "play", "plan", "deen", "gym", "work", "money", "upcoming", "reflect"],
   full: TODAY_CARDS.map(c => c[0])};
 const todayLocked = id => (TODAY_CARDS.find(c => c[0] === id) || [])[4] === true;
-/* 2A: the three old blocks are one card now, so a saved list that names them is translated.
-   The merged card is hidden only if all three were hidden. */
-const TODAY_LEGACY = {discover: "context", now: "context", picks: "context"};
 /* No saved choice yet means the focused set. An older saved list of hidden cards still works: everything not in it is shown. */
 function todayShown(){
   const h = state.settings.todayHidden, all = TODAY_CARDS.map(c => c[0]);
-  if (!Array.isArray(h)) return TODAY_PRESETS.focused;
-  const hidden = new Set(h.map(id => TODAY_LEGACY[id] || id));
-  if (!["discover", "now", "picks"].some(id => !h.includes(id))) hidden.add("context"); else hidden.delete("context");
-  return all.filter(id => todayLocked(id) || !hidden.has(id));
+  return Array.isArray(h) ? all.filter(id => todayLocked(id) || !h.includes(id)) : TODAY_PRESETS.focused;
 }
 function todayOrder(){
-  const all = TODAY_CARDS.map(c => c[0]);
-  /* a saved order that still names discover/now/picks keeps its first position, translated to the merged card */
-  const raw = Array.isArray(state.settings.todayOrder) ? state.settings.todayOrder : [];
-  const saved = raw.map(id => TODAY_LEGACY[id] || id).filter((id, i, a) => all.includes(id) && a.indexOf(id) === i);
-  const rest = all.filter(id => !saved.includes(id));
-  const out = saved.concat(rest);
-  /* the merged card belongs under the prayer card even for a saved order that predates it */
-  if (rest.includes("context")){ out.splice(out.indexOf("context"), 1); out.unshift("context"); }
+  const all = TODAY_CARDS.map(c => c[0]), saved = Array.isArray(state.settings.todayOrder) ? state.settings.todayOrder.filter((id, i, a) => all.includes(id) && a.indexOf(id) === i) : [];
+  const rest = all.filter(id => !saved.includes(id)); /* a card added later starts on top if it is "discover" or "now", "picks" goes right after Now, "roles" right after the priorities, anything else at the end */
+  const top = ["discover", "now"].filter(id => rest.includes(id));
+  const out = top.concat(saved, rest.filter(id => !top.includes(id)));
+  if (rest.includes("picks")){ out.splice(out.indexOf("picks"), 1); out.splice(out.indexOf("now") + 1, 0, "picks"); }
   if (rest.includes("roles") && saved.includes("priorities")){ out.splice(out.indexOf("roles"), 1); out.splice(out.indexOf("priorities") + 1, 0, "roles"); } /* 3.2: next to the priorities */
   return out;
 }
@@ -197,15 +187,6 @@ function setupCard(){
     <div class="row su-foot"><button class="btn primary" type="button" data-act="setup-done">${L("يلا نبدأ", "Let's start")}</button>${skip}${restore}</div></section>`;
 }
 
-/* 2A: the one contextual card. It draws the three blocks that used to be separate cards, in order:
-   the Now suggestion (only when suggestions are on and the day is live), today's discoveries, then the
-   ways into free time. Their ids stay on the inner blocks so links, tests and habits keep working. */
-function contextCard(){
-  const parts = [nowCard(), discoverCard(), picksCard()].filter(Boolean);
-  if (!parts.length) return "";
-  return `<section class="card c12 ctx" id="context"><h2>${L("النهاردة", "Today's shortlist")}</h2>${parts.join("")}</section>`;
-}
-
 /* ---------- customize: switch cards on and off, and move them up or down (works with the keyboard) ---------- */
 function todayCustomizer(){
   const on = new Set(todayShown()), open = !!state.custToday, order = todayOrder();
@@ -264,8 +245,6 @@ Object.assign(ACT, {
   "su-gym": el => { const v = +el.dataset.v; saveSettings(v ? {noGym: false, gymGoal: clamp(v, 1, 14)} : {noGym: true}); applySetupLayout(); },
   "su-layout": el => { saveSettings({setupLayout: TODAY_PRESETS[el.dataset.p] ? el.dataset.p : "focused"}); applySetupLayout(); },
   "cust-toggle": () => { state.custToday = !state.custToday; render(); },
-  /* 2B: the personalization centre opens the Today customizer directly */
-  "cust-open": () => { state.custToday = true; if (location.hash !== "#today") location.hash = "#today"; else render(); },
   "cust-preset": el => setTodayShown(TODAY_PRESETS[el.dataset.p] || TODAY_PRESETS.full),
   "cust-card": el => { const on = new Set(todayShown()); if (el.checked) on.add(el.dataset.id); else on.delete(el.dataset.id); setTodayShown([...on]); },
   "cust-move": el => {
@@ -308,7 +287,7 @@ function nowCard(){
     `${more ? `<button class="btn sm ghost" type="button" data-act="now-next" data-id="${esc(rec.id)}">${L("اقتراح آخر", "Another")}</button>` : ""}
      <button class="btn sm ghost" type="button" data-act="now-later" data-id="${esc(rec.id)}">${L("ليس الآن", "Not now")}</button>
      <button class="btn sm ghost" type="button" data-act="now-dismiss" data-id="${esc(rec.id)}">${L("إخفاء", "Dismiss")}</button>`;
-  return `<section class="ctx-b now" id="now" aria-labelledby="now-h"><span class="hero-k" id="now-h">${L("الآن", "Now")}</span>
+  return `<section class="card now" id="now" aria-labelledby="now-h"><span class="hero-k" id="now-h">${L("الآن", "Now")}</span>
     <p class="now-t">${esc(tx.title)}</p><p class="small muted now-why">${esc(tx.why)}</p>
     <div class="row now-actions">${act}${ctl}</div>
     <details class="now-expl"><summary class="small muted">${L("لماذا هذا؟", "Why this?")}</summary><p class="small muted" style="margin:6px 0 0">${esc(why)}${rec.id === "rest" ? "" : ` · <button type="button" class="linkbtn" data-act="now-off">${L("إيقاف التوصيات", "Turn suggestions off")}</button>`}</p></details></section>`;
