@@ -264,6 +264,8 @@ Object.assign(ACT, {
   "su-gym": el => { const v = +el.dataset.v; saveSettings(v ? {noGym: false, gymGoal: clamp(v, 1, 14)} : {noGym: true}); applySetupLayout(); },
   "su-layout": el => { saveSettings({setupLayout: TODAY_PRESETS[el.dataset.p] ? el.dataset.p : "focused"}); applySetupLayout(); },
   "cust-toggle": () => { state.custToday = !state.custToday; render(); },
+  /* 2B: the personalization centre opens the Today customizer directly */
+  "cust-open": () => { state.custToday = true; if (location.hash !== "#today") location.hash = "#today"; else render(); },
   "cust-preset": el => setTodayShown(TODAY_PRESETS[el.dataset.p] || TODAY_PRESETS.full),
   "cust-card": el => { const on = new Set(todayShown()); if (el.checked) on.add(el.dataset.id); else on.delete(el.dataset.id); setTodayShown([...on]); },
   "cust-move": el => {
