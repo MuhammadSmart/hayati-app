@@ -4,7 +4,7 @@
   --ink:#13201A; --ink-2:#47564F; --ink-3:#57655D;
   --accent:#0E7563; --accent-ink:#FFFFFF; --accent-soft:#DCEFE9;
   --gold:#85570C; --gold-soft:#F5EAD3;
-  --good:#2F7A34; --good-soft:#E2F0DF; --warn:#A86200; --warn-soft:#FAEDD6;
+  --good:#2F7A34; --good-soft:#E2F0DF; --warn:#945600; --warn-soft:#FAEDD6;
   --bad:#B0281F; --bad-soft:#F8E1DE; --mosque:#0A5A78; --mosque-soft:#D9ECF4;
   --ui:"IBM Plex Sans Arabic",system-ui,"Segoe UI",Tahoma,sans-serif;
   --ar:"Amiri","Traditional Arabic","Times New Roman",serif;
@@ -131,8 +131,12 @@ form.inline input[type=text]{flex:1 1 180px}
 @media (max-width:420px){.ptile .ar{font-size:18px}.ptile{padding:8px 2px}.ptile .tm{font-size:13px}.ptile .st{font-size:11px}}
 /* heat grid */
 .heat{overflow-x:auto}
-.heat table{border-collapse:separate;border-spacing:3px;font-size:12px}
-.heat td.c{width:18px;height:18px;border-radius:4px;background:var(--surface-2)}
+/* Fixed layout: 30 equal day columns at every width (auto layout made the labelled days 3x wider on phones).
+   Day numbers may spill out of their narrow header cell; max-width keeps the desktop cells near 18 px. */
+.heat table{border-collapse:separate;border-spacing:3px;font-size:12px;table-layout:fixed;width:100%;max-width:720px}
+.heat thead th:first-child{width:4.6em}
+.heat th.num{text-align:center;padding:0;overflow:visible}
+.heat td.c{height:18px;border-radius:4px;background:var(--surface-2)}
 .heat td.c.mosque{background:var(--mosque)} .heat td.c.ontime{background:var(--good)}
 .heat td.c.late{background:var(--warn)} .heat td.c.missed{background:var(--bad)}
 .heat th{font-weight:500;color:var(--ink-3);text-align:start;padding-inline-end:6px;white-space:nowrap}
@@ -158,7 +162,7 @@ form.inline input[type=text]{flex:1 1 180px}
 /* gym */
 .ex{border:1px solid var(--line);border-radius:12px;padding:12px}
 .sets{display:grid;gap:6px;margin:8px 0}
-.set{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(0,1fr) 32px;gap:6px;align-items:center}
+.set{display:grid;grid-template-columns:4.6em minmax(0,1fr) minmax(0,1fr) 32px;gap:6px;align-items:center}
 .set input{width:100%}
 .water{display:flex;gap:5px;flex-wrap:wrap}
 .water button{width:24px;height:30px;border-radius:6px 6px 9px 9px;border:1.5px solid var(--mosque);background:transparent;padding:0}
@@ -268,6 +272,9 @@ footer.foot{padding-block:10px 30px;color:var(--ink-3);font-size:13px;display:fl
 .fcard.fc-end{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .fcard.fc-end .btn{background:var(--surface);color:var(--ink);border-color:transparent}
 .fcard.fc-end .btn.ghost{background:transparent;color:var(--accent-ink);border-color:currentColor}
+/* Primary action on the accent card: the inverse pair. In dark mode it used to get the surface background plus the dark
+   primary text (1.03:1); :root raises it above the dark-mode .btn.primary rule in today.css. */
+:root .fcard.fc-end .btn.primary{background:var(--accent-ink);color:var(--accent);border-color:var(--accent-ink);font-weight:600}
 .fc-n{position:absolute;top:12px;inset-inline-end:16px;font-size:12px;color:var(--ink-3)}
 .fc-kind{font-size:13px;font-weight:600;color:var(--accent)}
 .fc-ar{font-family:var(--ar);font-size:25px;line-height:2;color:var(--ink)}
@@ -304,6 +311,7 @@ footer.foot{padding-block:10px 30px;color:var(--ink-3);font-size:13px;display:fl
 .tl-times>summary{cursor:pointer;list-style-position:inside}
 .nt-card{background:linear-gradient(180deg,var(--mosque-soft),var(--surface) 85%)}
 .nt-card h2 .right{color:var(--mosque)}
+.nt-card .nt-lock{min-height:44px;text-align:start;text-decoration:underline;text-underline-offset:3px}
 .qk-w.h{color:transparent;background:var(--surface-2);border-radius:6px}
 .qk-pick{justify-content:center}
 /* garden of the day, 7-day challenges, photo of the day, year heatmap */
@@ -385,12 +393,14 @@ form.item.tx-edit{flex-wrap:wrap;background:var(--surface-2);border-radius:10px;
 }
 .sheet-bg{position:fixed;inset:0;z-index:40;background:rgba(19,32,26,.45);align-items:flex-end;justify-content:center}
 .sheet-bg.open{display:flex}
-.sheet{background:var(--surface);color:var(--ink);width:min(520px,100%);max-height:80vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+.sheet{background:var(--surface);color:var(--ink);width:min(520px,100%);max-height:80vh;overflow:auto;border-radius:20px 20px 0 0;padding:0 16px calc(16px + env(safe-area-inset-bottom,0px))}
 @media (min-width:761px){.sheet-bg{align-items:center}.sheet{border-radius:16px}}
-.sheet h2{margin:0 0 12px;font-size:17px}
+.sheet-head{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 -16px 12px;padding:10px 16px 6px;padding-inline-end:8px;background:var(--surface)}
+.sheet h2{margin:0;font-size:17px}
+.sheet-x{flex:none;width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:12px;background:transparent;color:var(--ink-2);font:inherit;font-size:18px;cursor:pointer}
+.sheet-x:hover{background:var(--surface-2)}
 .sheet .opts{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 .sheet .opts button{min-height:48px;border:1px solid var(--line);background:var(--surface-2,var(--surface));color:var(--ink);border-radius:12px;padding:10px;font:inherit;font-weight:600;text-align:start;cursor:pointer}
-.sheet .close{margin-top:12px;width:100%;min-height:44px;border:1px solid var(--line);background:transparent;border-radius:12px;color:var(--ink-2);font:inherit;cursor:pointer}
 @media (prefers-reduced-motion:no-preference){.sheet-bg.open .sheet{animation:sheetin .2s ease-out}@keyframes sheetin{from{transform:translateY(16px);opacity:.6}to{transform:none;opacity:1}}}
 
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

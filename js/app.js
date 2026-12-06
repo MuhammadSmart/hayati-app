@@ -1,7 +1,7 @@
 "use strict";
 /* the same file runs as the Claude page and as the offline app (the app sets window.HAYATI_APP first) */
 const APP_MODE = !!window.HAYATI_APP;
-const APP_VERSION = "2026-12-05.12";
+const APP_VERSION = "2026-12-06.15";
 window.__HAYATI_BUILD__ = APP_VERSION;
 try { sessionStorage.removeItem("hayati-recover"); } catch(e){}
 /* ---------- language: Arabic (right-to-left) or English; remembered on this device and in your saved settings ---------- */
@@ -10,7 +10,7 @@ try { const l = localStorage.getItem("hayati-lang"); if (l === "en" || l === "ar
 const L = (ar, en) => LANG === "en" ? en : ar;
 const loc = () => LANG === "en" ? "en-GB" : "ar-EG-u-nu-latn";
 /* two groups on wide screens: daily life, then discovery (a separator and a group label in the sidebar) */
-const NAV = [["today","اليوم","Today"],["roles","أدواري","My roles"],["prayers","الدين","Deen"],["quran","القرآن","Quran"],["gym","الجيم","Gym"],["work","الشغل","Work"],["people","الناس","People"],["money","الفلوس","Money"],["reflect","المراجعة","Reflect"]];
+const NAV = [["today","اليوم","Today"],["roles","أدواري","My roles"],["prayers","العبادات","Worship"],["quran","القرآن","Quran"],["gym","الجيم","Gym"],["work","الشغل","Work"],["people","الناس","People"],["money","الفلوس","Money"],["reflect","المراجعة","Reflect"]];
 const NAV_DISCOVER = [["explore","استكشف","Explore"],["learn","تعلّم","Learn"],["library","مكتبتي","Library"],["pause","وقفة","Pause"]];
 function applyLang(){
   const r = document.documentElement; r.lang = LANG; r.dir = LANG === "ar" ? "rtl" : "ltr";
@@ -46,6 +46,8 @@ const EXERCISES_EN = ["Bench press","Incline dumbbell press","Chest fly","Overhe
 const EXERCISES_AR = ["بنش برس","بنش مائل دمبل","فلاي صدر","ضغط أكتاف","رفرفة جانبي","ترايسبس حبل","عقلة","سحب أمامي","تجديف بار","تجديف كابل","فيس بول","بايسبس بار","هامر","سكوات","ديدليفت","ديدليفت روماني","ليج برس","ليج كيرل","ليج إكستنشن","سمانة","هيب ثرست","بلانك","مشاية","عجلة"];
 const WORKOUTS = {"Push":"دفع","Pull":"سحب","Legs":"رجل","Upper":"جزء علوي","Lower":"جزء سفلي","Full body":"جسم كامل","Cardio":"كارديو"};
 const wkLabel = n => n ? (WORKOUTS[n] ? L(WORKOUTS[n], n) : n) : L("تمرين","Workout");
+/* A quick-logged workout stores its type key ("Push") as the first exercise name; show it localised (display only) */
+const exLabel = n => WORKOUTS[n] ? wkLabel(n) : n;
 const WIN_TAGS = {Project:["مشروع","Project"], Client:["عميل","Client"], Skill:["مهارة","Skill"], Milestone:["إنجاز كبير","Milestone"], Other:["أخرى","Other"]};
 const CAT_AR = {"Groceries":"بقالة وخضار","Eating out":"أكل بره","Transport":"مواصلات","Bills and rent":"فواتير وإيجار","Home":"البيت","Family":"العيلة","Health":"صحة","Gym":"جيم","Clothes":"لبس","Education":"تعليم","Work tools":"أدوات شغل","Charity":"صدقة","Gifts":"هدايا","Fun":"ترفيه","Other":"أخرى",
   "Salary":"مرتب","Clients":"عملاء","Business":"مشروع","Gift":"هدية","Other income":"دخل آخر"};
@@ -185,8 +187,17 @@ function put(path, data){
   pending.set(path, data);
   applyLocal(path, data);
   scheduleRender();
-  clearTimeout(flushTimer); flushTimer = setTimeout(flush, 500);
+  clearTimeout(flushTimer);
+  /* A hidden page can be discarded at any moment: write now instead of in 500 ms (also covers changes made by other
+     pagehide/visibilitychange handlers, which run after the listeners below) */
+  if (document.visibilityState === "hidden" && !flushing) flush(); else flushTimer = setTimeout(flush, 500);
 }
+/* A change made in the last half second before the tab was hidden or closed used to wait for the timer and be lost.
+   In local mode flush() reaches saveLocal(), a synchronous localStorage write, before its first await, so this call
+   completes before the page goes away. */
+function flushOnHide(){ if (!pending.size || flushing) return; clearTimeout(flushTimer); flush(); }
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flushOnHide(); });
+window.addEventListener("pagehide", flushOnHide);
 async function flush(){
   if (flushing){ clearTimeout(flushTimer); flushTimer = setTimeout(flush, 300); return; }
   flushing = true; let ok = true;
@@ -402,6 +413,19 @@ async function boot(){
 
 /* ---------- domain helpers ---------- */
 function getDay(k){ return clone(state.days[k]) || {date:k}; }
+/* Qada (3.3 brief, section 5): recording a prayer as missed used to raise the "qada still owed" number at once, so the
+   app created a debt the person never confirmed. Now the list of owed prayers is explicit: `settings.qadaMissed`
+   ({"2026-12-05|fajr": 1}). Until the person confirms the first one, the list is derived from the history exactly as
+   before, so the number on screen does not change on upgrade and no stored record is rewritten. */
+function qadaSeed(){ const out = {}; for (const [dk, d] of Object.entries(state.days || {})){ const p = (d && d.prayers) || {};
+    for (const x of PRAYERS) if (p[x.k] === "missed") out[dk + "|" + x.k] = 1; } return out; }
+function qadaList(){ const q = S().qadaMissed; return q && typeof q === "object" ? q : qadaSeed(); }
+function qadaOwed(){ return Math.max(0, Object.keys(qadaList()).length - (S().qadaMadeUp || 0)); }
+function qadaAdd(k, p){ const q = Object.assign({}, qadaList()); q[k + "|" + p] = 1; saveSettings({qadaMissed: q}); }
+function qadaSkip(k, p){ const q = Object.assign({}, qadaList()); delete q[k + "|" + p]; saveSettings({qadaMissed: q}); }
+/* a prayer that is no longer missed cannot be owed any more (only the explicit list is touched) */
+function qadaDrop(k, p){ const cur = S().qadaMissed; if (!cur || typeof cur !== "object" || !(k + "|" + p in cur)) return;
+  const q = Object.assign({}, cur); delete q[k + "|" + p]; saveSettings({qadaMissed: q}); }
 function saveDay(k, day){ day.date = k; put("days/"+k, day); }
 /* [from, to] in whole hours, default 9 to 17; null when the person said they don't work */
 function workHours(){ const w = state.settings.workHours; if (w === false) return null; return Array.isArray(w) && w.length === 2 && w.every(Number.isFinite) && w[0] < w[1] ? w : [9, 17]; }
@@ -487,9 +511,10 @@ function lineChart(pts, {h=120, unit=""}={}){
     <polygon points="${area}" fill="var(--accent-soft)"/><polyline points="${line}" fill="none" stroke="var(--accent)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
     <div class="axis"><span>${esc(fmtDay(pts[0].k,{day:"numeric",month:"short"}))}</span><span dir="${LANG==="ar"?"rtl":"ltr"}">${mid}</span><span>${esc(fmtDay(pts[pts.length-1].k,{day:"numeric",month:"short"}))}</span></div></div>`;
 }
-const stepper = (act, val, extra="") => LANG==="ar"
-  ? `<span class="stepper"><button data-act="${act}" data-d="1" ${extra} aria-label="زيادة">+</button><span class="v">${val}</span><button data-act="${act}" data-d="-1" ${extra} aria-label="نقص">−</button></span>`
-  : `<span class="stepper"><button data-act="${act}" data-d="-1" ${extra} aria-label="Decrease">−</button><span class="v">${val}</span><button data-act="${act}" data-d="1" ${extra} aria-label="Increase">+</button></span>`;
+/* noVal: the value is already shown large next to the stepper, so the buttons stand alone (H-26) */
+const stepper = (act, val, extra="", noVal=false) => { const v = noVal ? "" : `<span class="v">${val}</span>`; return LANG==="ar"
+  ? `<span class="stepper"><button data-act="${act}" data-d="1" ${extra} aria-label="زيادة">+</button>${v}<button data-act="${act}" data-d="-1" ${extra} aria-label="نقص">−</button></span>`
+  : `<span class="stepper"><button data-act="${act}" data-d="-1" ${extra} aria-label="Decrease">−</button>${v}<button data-act="${act}" data-d="1" ${extra} aria-label="Increase">+</button></span>`; };
 const lastNDays = (n, end=todayKey()) => Array.from({length:n},(_,i)=>addDays(end,i-n+1));
 const disabledAttr = on => on ? `disabled style="opacity:.4"` : "";
 
@@ -608,17 +633,38 @@ function challengeCard(){
 
 /* ---------- photo of the day: one photo a day, kept on this device in IndexedDB ---------- */
 const IDB = {db:null, cache:{}, opening:false};
+const IDBQ = [];   /* photo writes asked for before the database was open (they used to be dropped silently) */
 function idbOpen(){
   if (IDB.db || IDB.opening) return; IDB.opening = true;
   try { const rq = indexedDB.open("hayati-photos", 1);
     rq.onupgradeneeded = () => { rq.result.createObjectStore("photos"); };
-    rq.onsuccess = () => { IDB.db = rq.result; try { IDB.db.transaction("photos").objectStore("photos").getAllKeys().onsuccess = e => { (e.target.result||[]).forEach(loadPhoto); }; } catch(e){} };
-    rq.onerror = () => { IDB.opening = false; };
+    rq.onsuccess = () => { IDB.db = rq.result; IDB.opening = false;
+      try { IDB.db.transaction("photos").objectStore("photos").getAllKeys().onsuccess = e => { (e.target.result||[]).forEach(loadPhoto); }; } catch(e){}
+      while (IDBQ.length){ const [k, url, done] = IDBQ.shift(); idbWriteOne(k, url).then(done); } };
+    rq.onerror = () => { IDB.opening = false; while (IDBQ.length){ const [k, , done] = IDBQ.shift(); if (IDB.cache[k]){ delete IDB.cache[k]; scheduleRender(); } done(false); } };
   } catch(e){ IDB.opening = false; }
 }
+/* One photo, one transaction, and the promise settles on the transaction's own completion: a quota failure removes the
+   photo from the screen again instead of showing a picture that was never stored (3.3, H-29). */
+function idbWriteOne(k, url){
+  return new Promise(res => {
+    const db = IDB.db; if (!db) return res(false);
+    try { const tx = db.transaction("photos","readwrite"); tx.objectStore("photos").put(url, k);
+      tx.oncomplete = () => res(true);
+      tx.onerror = tx.onabort = () => res(false);
+    } catch(e){ res(false); }
+  });
+}
 function loadPhoto(k){ if (!IDB.db) return; try { IDB.db.transaction("photos").objectStore("photos").get(k).onsuccess = e => { const v = e.target.result; if (v){ IDB.cache[k] = v; scheduleRender(); } }; } catch(e){} }
-function idbPut(k, url){ IDB.cache[k] = url; if (IDB.db){ try { IDB.db.transaction("photos","readwrite").objectStore("photos").put(url, k); } catch(e){} } scheduleRender(); }
-function idbDel(k){ delete IDB.cache[k]; if (IDB.db){ try { IDB.db.transaction("photos","readwrite").objectStore("photos").delete(k); } catch(e){} } scheduleRender(); }
+function idbPut(k, url){
+  IDB.cache[k] = url; scheduleRender();
+  return new Promise(res => {
+    const fail = () => { if (IDB.cache[k] === url){ delete IDB.cache[k]; scheduleRender(); } res(false); };
+    if (!IDB.db){ IDBQ.push([k, url, r => r ? res(true) : fail()]); idbOpen(); return; }
+    idbWriteOne(k, url).then(ok => ok ? res(true) : fail());
+  });
+}
+function idbDel(k){ delete IDB.cache[k]; if (IDB.db){ try { const tx = IDB.db.transaction("photos","readwrite"); tx.objectStore("photos").delete(k); } catch(e){} } scheduleRender(); }
 function readPhoto(file, cb){
   let url; try { url = URL.createObjectURL(file); } catch(e){ return; }
   const img = new Image();
@@ -671,7 +717,7 @@ function gymCard(){
   if (w && (w.ex||[]).length){
     const sets = w.ex.reduce((a,e)=>a+(e.s||[]).length,0), vol = w.ex.reduce((a,e)=>a+(e.s||[]).reduce((b,x)=>b+(x[0]||0)*(x[1]||0),0),0);
     body = `<div class="row"><span class="chip accent">${esc(wkLabel(w.name))}</span><span class="muted small">${L(`تمارين: ${w.ex.length} · مجموعات: ${sets} · الحجم: ${nf(vol)} كجم${w.min?` · ${w.min} دقيقة`:""}`, `${w.ex.length} exercises · ${sets} sets · ${nf(vol)} kg volume${w.min?` · ${w.min} min`:""}`)}</span></div>
-      <div class="small muted" style="margin-top:6px">${w.ex.map(e=>esc(e.n)).join(L("، ",", "))}</div>`;
+      <div class="small muted" style="margin-top:6px">${w.ex.map(e=>esc(exLabel(e.n))).join(L("، ",", "))}</div>`;
   } else if (d.rest) body = `<div class="row"><span class="chip">${L("يوم راحة","Rest day")}</span></div>`;
   else body = `<div class="empty">${L("لا يوجد تمرين مسجل في هذا اليوم.","No workout logged for this day.")}</div>`;
   return `<section class="card c4 md6"><h2>${L("الجيم","Gym")} <span class="right muted">${L(`${n} من ${s.gymGoal} هذا الأسبوع`, `${n} of ${s.gymGoal} this week`)}</span></h2>
@@ -881,7 +927,7 @@ function bodyCard(){
 
 function reflectCard(){
   const k = state.day, r = (state.days[k]||{}).reflect||{}, isFri = dow(todayKey())===5, ws = weekStart(todayKey()), reviewed = !!state.reviews[ws];
-  const scale = (f, label) => `<div class="row small"><span class="muted" style="min-width:48px">${label}</span><div class="seg">${MOODS_EN.map((m,i)=>`<button data-act="reflect-n" data-f="${f}" data-v="${i+1}" aria-pressed="${r[f]===i+1}" title="${moodL(i)}" aria-label="${label}: ${moodL(i)}">${i+1}</button>`).join("")}</div><span class="muted">${r[f]?moodL(r[f]-1):""}</span></div>`;
+  const scale = (f, label) => `<div class="row small"><span class="muted" style="min-width:48px">${label}</span><div class="seg">${MOODS_EN.map((m,i)=>`<button data-act="reflect-n" data-f="${f}" data-v="${i+1}" aria-pressed="${r[f]===i+1}" title="${moodL(i)}" aria-label="${i+1} – ${label}: ${moodL(i)}">${i+1}</button>`).join("")}</div><span class="muted">${r[f]?moodL(r[f]-1):""}</span></div>`;
   const ta = (f, label, ph) => `<label class="c4 stack" style="gap:4px" for="rf-${f}"><span class="lbl">${label}</span><textarea id="rf-${f}" data-change="reflect" data-f="${f}" placeholder="${ph}">${esc(r[f]||"")}</textarea></label>`;
   return `<section class="card c8"><h2>${L("المحاسبة","Muhasabah")} <span class="right muted">${L("سطرين قبل النوم","a few lines before you sleep")}</span></h2>
     <div class="stack">
@@ -931,11 +977,11 @@ function viewPrayers(){
   for (const [dk,d] of Object.entries(state.days)){ const p = d.prayers||{};
     for (const x of PRAYERS){ const st = p[x.k]; if (!st) continue; if (st==="missed") missedAll++;
       if (diffDays(dk,k) < 30 && dk <= k){ logged++; per[x.k].logged++; if (st==="mosque"||st==="ontime"){ good++; per[x.k].good++; } if (st==="mosque") mosque++; } } }
-  const owed = Math.max(0, missedAll - (s.qadaMadeUp||0));
-  const grid = `<div class="heat" tabindex="0" role="region" aria-label="${L("آخر 30 يومًا","Last 30 days")}"><table><thead><tr><th></th>${days.map((d,i)=>`<th class="num" style="text-align:center">${i%5===4||i===29?parseKey(d).d:""}</th>`).join("")}</tr></thead><tbody>
+  const owed = qadaOwed();
+  const grid = `<div class="heat" tabindex="0" role="region" aria-label="${L("آخر 30 يومًا","Last 30 days")}"><table><thead><tr><th><span class="sr">${L("الصلاة","Prayer")}</span></th>${days.map((d,i)=>`<th class="num"><span class="${i%5===4||i===29?"":"sr"}">${parseKey(d).d}</span></th>`).join("")}</tr></thead><tbody>
     ${PRAYERS.map(x=>`<tr><th>${pName(x)}</th>${days.map(d=>{const st=((state.days[d]||{}).prayers||{})[x.k]; return `<td class="c ${st||""}" title="${esc(fmtDay(d,{day:"numeric",month:"short"}))} · ${pName(x)}: ${st?psL(st):L("لم تُسجَّل","not logged")}"></td>`;}).join("")}</tr>`).join("")}</tbody></table></div>`;
   const t = prayerTimes(k), tm = prayerTimes(addDays(k,1));
-  return `<div class="daybar"><div><h1>${L("الدين","Deen")}</h1><div class="sub">${L("الصلاة والسنن والصيام والجمعة · سجّلها من صفحة اليوم","Salah, sunnah, fasting and Jumu'ah · log them on Today")}</div></div></div>${deenNav()}
+  return `<div class="daybar"><div><h1>${L("العبادات","Worship")}</h1><div class="sub">${L("الصلاة والسنن والصيام والجمعة · سجّلها من صفحة اليوم","Salah, sunnah, fasting and Jumu'ah · log them on Today")}</div></div></div>${deenNav()}
   <div class="grid">
     <section class="card c12"><div class="metrics">
       <div class="metric"><span class="l">${L("أيام سجّلت فيها الخمس","Days with all five recorded")}</span><span class="big num">${lastNDays(30).filter(allFive).length}</span><span class="small muted">${L("من آخر 30 يومًا","of the last 30 days")}</span></div>
@@ -1068,7 +1114,7 @@ function viewGym(){
       <div class="row">${presetBtns("sm")}</div>
       <div class="row small"><label for="wk-custom" class="muted">${L("الاسم","Name")}</label><input id="wk-custom" type="text" data-change="wk-custom" value="${esc(w.name?wkLabel(w.name):"")}" placeholder="${L("دفع","Push")}" style="width:140px">
         <label for="wk-min" class="muted">${L("الدقائق","Minutes")}</label><input id="wk-min" type="number" min="0" max="600" data-change="wk-min" value="${w.min??""}" placeholder="60" style="width:80px"></div>
-      ${(w.ex||[]).map((e,i)=>`<div class="ex"><div class="row"><b>${esc(e.n)}</b><span class="spacer"></span><button class="btn sm ${state.armed===`ex/${i}`?"danger":"ghost"}" data-act="ex-del" data-i="${i}">${state.armed===`ex/${i}`?L("حذف؟","Remove?"):L("حذف","Remove")}</button></div>
+      ${(w.ex||[]).map((e,i)=>`<div class="ex"><div class="row"><b>${esc(exLabel(e.n))}</b><span class="spacer"></span><button class="btn sm ${state.armed===`ex/${i}`?"danger":"ghost"}" data-act="ex-del" data-i="${i}">${state.armed===`ex/${i}`?L("حذف؟","Remove?"):L("حذف","Remove")}</button></div>
         <div class="sets"><div class="set small muted"><span>${L("المجموعة","Set")}</span><span>${kg}</span><span>${L("العدات","Reps")}</span><span></span></div>
         ${(e.s||[]).map((x,j)=>`<div class="set"><span class="muted num">${j+1}</span><input type="number" step="0.5" min="0" id="kg-${i}-${j}" data-change="set" data-i="${i}" data-j="${j}" data-f="0" value="${x[0]??""}" aria-label="${L("الوزن، مجموعة","Weight, set")} ${j+1}"><input type="number" min="0" id="rp-${i}-${j}" data-change="set" data-i="${i}" data-j="${j}" data-f="1" value="${x[1]??""}" aria-label="${L("العدات، مجموعة","Reps, set")} ${j+1}"><button class="btn sm ghost" data-act="set-del" data-i="${i}" data-j="${j}" aria-label="${L("حذف المجموعة","Delete set")}">×</button></div>`).join("")}</div>
         <button class="btn sm" data-act="set-add" data-i="${i}">${L("إضافة مجموعة","Add set")}</button></div>`).join("")}
@@ -1093,7 +1139,7 @@ function viewGym(){
         <div class="row small" style="margin-top:8px"><label for="gym-goal" class="muted">${L("هدف الأسبوع","Weekly goal")}</label><input id="gym-goal" type="number" min="1" max="14" style="width:70px" data-change="gym-goal" value="${s.gymGoal}"><span class="muted">${L("تمارين","workouts")}</span></div></section>
       <section class="card"><h2>${L("آخر التمارين","Recent")}</h2><div class="list">${recent.length?recent.map(dk=>{const x=state.days[dk].workout;return `<div class="item"><div class="t"><b>${esc(wkLabel(x.name))}</b> <span class="muted small">${L(`تمارين: ${x.ex.length}`, `${x.ex.length} exercises`)}</span></div><button class="btn sm ghost" data-act="goto-day" data-k="${dk}">${esc(fmtDay(dk,{weekday:"short",day:"numeric",month:"short"}))}</button></div>`;}).join(""):`<div class="empty">${L("التمارين المسجلة ستظهر هنا.","Your logged workouts will show here.")}</div>`}</div></section>
     </div>
-    <section class="card c7"><h2>${L("تطور القوة","Strength progress")} <span class="right"><select id="prog-ex" data-change="prog-ex" aria-label="${L("التمرين","Exercise")}">${ex.map(e=>`<option ${e===prog?"selected":""}>${esc(e)}</option>`).join("")}</select></span></h2>
+    <section class="card c7"><h2>${L("تطور القوة","Strength progress")} <span class="right"><select id="prog-ex" data-change="prog-ex" aria-label="${L("التمرين","Exercise")}">${ex.map(e=>`<option value="${esc(e)}" ${e===prog?"selected":""}>${esc(exLabel(e))}</option>`).join("")}</select></span></h2>
       ${lineChart(hist,{unit:" "+kg})}<p class="small muted" style="margin:8px 0 0">${L("أقصى وزن تقديري لتكرار واحد من أفضل مجموعة في كل حصة: الوزن × (1 + العدات ÷ 30).","Estimated one-rep max from your best set each session: weight × (1 + reps ÷ 30).")}</p></section>
     <section class="card c5"><h2>${L("الأرقام القياسية","Personal records")}</h2><div class="list">${prs.length?prs.map(p=>`<div class="item"><div class="t">${esc(p.e)}</div><span class="num small">${L(`أعلى وزن ${p.top} كجم · تقديري ${round1(p.best)} كجم`, `${p.top} kg top · ${round1(p.best)} kg e1RM`)}</span></div>`).join(""):`<div class="empty">${L("ستظهر الأرقام بعد تسجيل المجموعات.","Records appear once you log sets.")}</div>`}</div></section>
     <section class="card c12"><h2>${L("الوزن","Body weight")} <span class="right muted">${L("سجّله من صفحة اليوم","log it on Today")}</span></h2>${lineChart(bw,{unit:" "+kg,h:100})}</section>
@@ -1280,7 +1326,7 @@ function weekDayRows(ws){
     const label = `<span class="d">${esc(fmtDay(k, {weekday:"short", day:"numeric", month:"short"}))}</span>`;
     if (k > t) return `<div class="wkday fut">${label}<span class="s">${L("لسه","Upcoming")}</span></div>`;
     const bits = daySummaryBits(k);
-    return `<button class="wkday" data-act="open-day" data-k="${k}" aria-label="${L("افتح يوم","Open")} ${esc(fmtDay(k, {weekday:"long", day:"numeric", month:"long"}))}">${label}<span class="s">${bits.length ? esc(bits.join(" · ")) : `<span class="muted">${L("مفيش تسجيلات","Nothing logged")}</span>`}</span><span class="go" aria-hidden="true">›</span></button>`;
+    return `<button class="wkday" data-act="open-day" data-k="${k}">${label}<span class="s">${bits.length ? esc(bits.join(" · ")) : `<span class="muted">${L("مفيش تسجيلات","Nothing logged")}</span>`}</span><span class="go" aria-hidden="true">›</span></button>`;
   }).join("")}</div>`;
 }
 function viewReflect(){
@@ -1320,7 +1366,7 @@ function viewReflect(){
       ${entries.length ? entries.map(k=>{ const r = state.days[k].reflect; return `<div class="entry"><div class="row small"><b>${esc(fmtDay(k,{weekday:"long",day:"numeric",month:"short"}))}</b>${r.mood?`<span class="chip accent">${L("المزاج","Mood")} ${r.mood}</span>`:""}${r.energy?`<span class="chip gold">${L("الطاقة","Energy")} ${r.energy}</span>`:""}</div>
         ${r.good?`<p><span class="lbl">${L("أحسنت","Went well")} · </span>${esc(r.good)}</p>`:""}${r.improve?`<p><span class="lbl">${L("سأحسّن","Do better")} · </span>${esc(r.improve)}</p>`:""}${r.grateful?`<p><span class="lbl">${L("الحمد لله","Alhamdulillah")} · </span>${esc(r.grateful)}</p>`:""}</div>`; }).join("") : `<div class="empty">${L("مفيش محاسبة مكتوبة في الأسبوع ده. اكتب كل ليلة سطر أو اتنين في كارت المحاسبة في صفحة اليوم.","No muhasabah written this week. Each night, write a line or two in the Muhasabah card on Today.")}</div>`}</section>
     <section class="card c5"><h2>${L("المراجعة","Review")}</h2><div class="stack">
-      <div class="row small"><span class="muted">${L("كيف كان أسبوعك؟","How was this week?")}</span><div class="seg">${MOODS_EN.map((x,i)=>`<button data-act="rv-rate" data-v="${i+1}" aria-pressed="${rv.rating===i+1}" title="${moodL(i)}" aria-label="${moodL(i)}">${i+1}</button>`).join("")}</div><span class="muted">${rv.rating?moodL(rv.rating-1):""}</span></div>
+      <div class="row small"><span class="muted">${L("كيف كان أسبوعك؟","How was this week?")}</span><div class="seg">${MOODS_EN.map((x,i)=>`<button data-act="rv-rate" data-v="${i+1}" aria-pressed="${rv.rating===i+1}" title="${moodL(i)}" aria-label="${i+1} – ${moodL(i)}">${i+1}</button>`).join("")}</div><span class="muted">${rv.rating?moodL(rv.rating-1):""}</span></div>
       ${ta("good", L("ما أحسنت فيه هذا الأسبوع","What went well this week"), L("صليت الفجر في وقته كل يوم","Prayed every Fajr on time"))}
       ${ta("bad", L("ما لم يمضِ جيدًا، ولماذا","What didn't go well, and why"), L("فوّت الجيم مرتين لأني سهرت","Skipped the gym twice because I slept late"))}
       ${(()=>{ const pw = addDays(ws,-7), pr = state.reviews[pw]||{}; if (!pr.focus) return "";

@@ -178,7 +178,7 @@ function setupCard(){
         `${L("الفجر بكرة", "Fajr tomorrow")}: <b>${esc(fmtTime(fajr))}</b>`, "p-city")}
       ${q(L("ورد القرآن (صفحات في اليوم)", "Quran goal (pages a day)"), `<select id="su-goal" data-change="su-goal">${[1, 2, 4, 5, 10, 20].map(n => `<option value="${n}" ${n === s.quranGoal ? "selected" : ""}>${n}</option>`).join("")}</select>`, "", "su-goal")}
       ${q(L("ميعاد النوم", "Bedtime"), `<select id="su-sleep" data-change="sleep-at">${SLEEP_TIMES.map(v => `<option value="${v}" ${v === sl ? "selected" : ""}>${fmtHM(v)}</option>`).join("")}</select>`,
-        L("وقتها يظهر كارت النوم ويتقفل الفيد لحد الفجر.", "Then the sleep card shows and the feed locks until Fajr."), "su-sleep")}
+        (exPrefs().nightLock ? L("وقتها يظهر كارت النوم ويتقفل الاستكشاف لحد الفجر.", "Then the sleep card shows and Explore closes until Fajr.") : L("وقتها يظهر كارت النوم والاختيارات تبقى أهدى لحد الفجر. قفل الاستكشاف بالليل اختياري من إعداداته.", "Then the sleep card shows and picks get calmer until Fajr. Closing Explore at night is optional, in its settings.")), "su-sleep")}
       ${q(L("مواعيد الشغل", "Work hours"), workHoursRow("su-work"), L("في المواعيد دي «الآن» يفكّرك بأولوياتك.", "During these hours, Now points you to your priorities."))}
       ${q(L("بتروح الجيم؟", "Do you go to the gym?"), `<div class="seg" role="group" aria-label="${L("مرات الجيم في الأسبوع", "Gym sessions a week")}">${[0, 2, 3, 4, 5].map(n => `<button type="button" data-act="su-gym" data-v="${n}" aria-pressed="${n === gym}">${n ? n : L("لا", "No")}</button>`).join("")}</div>`,
         L("كام مرة في الأسبوع. «لا» تشيل كارت الجيم من صفحة اليوم.", "Times a week. “No” removes the gym card from Today."))}
@@ -202,12 +202,14 @@ function todayCustomizer(){
 }
 
 /* ---------- Quran: today's reading first, revision and memorising folded under it ---------- */
+/* Arabic counted noun: صفحة واحدة، صفحتين، 3 إلى 10 صفحات، 11 وأكتر صفحة (H-26; a general plural helper is phase 1, H-14) */
+const qPagesAr = n => n === 1 ? "صفحة واحدة" : n === 2 ? "صفحتين" : n >= 3 && n <= 10 ? `${n} صفحات` : `${n} صفحة`;
 function quranCard(){
   const k = state.day, q = quranOf(k), s = S(), qg = quranGoalOn(k), cur = s.hifzCurrent, p = pct(q.read, qg);
   const curLine = cur ? `<div class="small muted">${L("أحفظ الآن سورة","Memorizing")} <b style="color:var(--ink);font-family:var(--ar);font-size:16px">${SURAH_AR[cur-1]}</b>${LANG==="en"?` (${SURAH_TR[cur-1]})`:""} · ${clamp(s.hifz[cur]||0,0,AYAHS[cur-1])}/${AYAHS[cur-1]} ${L("آية","ayahs")}</div>` : `<div class="small muted">${L("اختر سورة للحفظ من صفحة القرآن.","Pick a surah to memorize in the Quran tab.")}</div>`;
   const extra = q.rev || q.newA;
   return `<section class="card qr" id="quran-card"><h2>${L("القرآن","Quran")} <span class="right muted">${L("صفحة","Page")} ${s.readingPage} · ${L("الجزء","Juz")} ${juzOf(s.readingPage)}</span></h2>
-    <div class="qr-main"><div class="qr-n"><b class="num">${q.read}</b><span class="muted">${L(`من ${qg} صفحة`, `of ${qg} pages`)}</span></div><span class="spacer"></span>${stepper("q-read", q.read)}</div>
+    <div class="qr-main"><div class="qr-n"><b class="num">${q.read}</b><span class="muted">${L(`من ${qPagesAr(qg)}`, `of ${qg} ${qg === 1 ? "page" : "pages"}`)}</span></div><span class="spacer"></span>${stepper("q-read", q.read, "", true)}</div>
     <div class="bar gold" style="margin:10px 0 12px"><i style="width:${Math.min(100, p)}%"></i></div>
     <div class="row"><button class="btn sm" data-act="open-mushaf">${L(`افتح المصحف عند صفحة ${s.readingPage}`, `Open the mushaf at page ${s.readingPage}`)}</button></div>
     <details class="qr-more" ${extra ? "open" : ""}><summary>${L("المراجعة والحفظ", "Revision and memorising")}${extra ? ` <span class="muted small">· ${q.rev} / ${q.newA}</span>` : ""}</summary><div class="stack" style="margin-top:10px">

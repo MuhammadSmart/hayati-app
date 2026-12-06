@@ -8,7 +8,9 @@ const E = require('../../js/explore-engine.js');
 const ROOT = path.resolve(__dirname, '../..');
 (async () => {
   const browser = await launch(); const { server, url } = await serve();
-  const ready = { interests: ['islam', 'science', 'arabic', 'general', 'logic', 'programming', 'video'] }; // 3.2: clips are a topic like any other, so the strict interest filter needs "video"
+  /* 3.2: clips are a topic like any other, so the strict interest filter needs "video"; the follow-up brief also requires the
+     clip's own subject among the interests, and the fixtures use islam, family and personal-growth subjects */
+  const ready = { interests: ['islam', 'science', 'arabic', 'general', 'logic', 'programming', 'video', 'family', 'personal'] };
   const mk = async (opts = {}) => {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'Africa/Cairo', serviceWorkers: 'block' });
     await ctx.clock.setFixedTime(new Date('2026-12-05T13:10:00Z'));
@@ -38,7 +40,8 @@ const ROOT = path.resolve(__dirname, '../..');
     const shortC = V.approved(14); shortC.video.durationSeconds = 12; ok(!pass(shortC), 'under 30 s refused'); const longC = V.approved(15); longC.video.durationSeconds = 1200; ok(!pass(longC), 'over 15 min refused');
     const mine = V.approved(16); Object.assign(mine.video, { speaker: 'mine', channelId: undefined, reviewedBy: 'owner' }); ok(pass(mine), "the owner's own reviewed clip passes");
     const mine2 = V.approved(17); Object.assign(mine2.video, { speaker: 'mine', reviewedBy: 'someone else' }); ok(!pass(mine2), 'an own clip needs the owner as reviewer');
-    eq(E.collection(mix, { interests: ['video'] }, { minutes: 0, intent: 'watch', online: true, seed: 1 }).map(x => x.id).sort(), [A.id, Y.id, F.id].sort(), 'sets contain only the approved clips');
+    /* the follow-up brief also requires each clip's own subject among the interests, so the profile names the subjects the fixtures use */
+    eq(E.collection(mix, { interests: ['video', 'islam', 'family', 'personal'] }, { minutes: 0, intent: 'watch', online: true, seed: 1 }).map(x => x.id).sort(), [A.id, Y.id, F.id].sort(), 'sets contain only the approved clips');
     eq(E.collection(mix, {}, { minutes: 0, intent: 'watch', online: true, seed: 1 }).length, 0, '3.2: no interests chosen means no automatic clips at all'); });
 
   await test('every path: Videos tab, sets, search, direct link, viewer, Today, Now and the calm round show approved clips only', async () => {
@@ -57,7 +60,10 @@ const ROOT = path.resolve(__dirname, '../..');
     await p.evaluate(id => ACT['watch-open']({ dataset: { id } }), P.id); await p.waitForTimeout(400);
     eq(await p.evaluate(() => (state.watch.ids || []).map(id => exGet(id)).filter(Boolean).every(it => it.video.reviewStatus === 'approved')), true, 'opening the viewer on a pending id shows approved clips only');
     ok(!(await p.locator('.watch h1').innerText()).includes('ما اتراجعش'), 'the pending clip is not on screen');
-    eq((await p.evaluate(() => videoPool().base.map(x => x.v))).sort(), [A.video.youtube, Y.video.youtube, F.video.youtube].sort(), 'calm round pool: approved only');
+    /* 3.3: opening the viewer starts the clip in view, and a started clip leaves the calm round's pool, so the check is
+       that the pool holds approved clips only rather than an exact three */
+    const pool = await p.evaluate(() => videoPool().base.map(x => x.v));
+    ok(pool.every(v => [A.video.youtube, Y.video.youtube, F.video.youtube].includes(v)) && pool.length >= 2, 'calm round pool: approved only, ' + pool.join(','));
     const now = await p.evaluate(() => { const r = nowFree(); return r && r.item ? r.item.id : null; }).catch(() => null);
     ok(!now || ![P.id, R.id, OLD.id].includes(now), 'Now never suggests an unapproved clip');
     await p.goto(url + '#today'); await p.waitForTimeout(800); eq(await p.locator('#discover a[href="#watch"]').count(), 1, 'Today offers the viewer when approved clips exist');
@@ -66,7 +72,10 @@ const ROOT = path.resolve(__dirname, '../..');
   await test('with no approved clips: honest empty states, no viewer shortcut on Today, no clip in the calm round', async () => {
     const p = await mk({ items: [P, R, OLD] });
     await p.click('[data-act=ex-tab][data-k=videos]'); await p.waitForTimeout(300); eq(await p.locator('.ex-vtile').count(), 0);
-    ok(/مستنية المراجعة|waiting for review/.test(await p.locator('main').innerText()), 'says clips are waiting for review');
+    /* 3.3 (brief, section 7): the empty state no longer talks about review status */
+    const emptyTxt = await p.locator('main').innerText();
+    ok(/مفيش مقاطع جديدة هنا|No new clips here/.test(emptyTxt), 'honest empty state: ' + emptyTxt.slice(0, 80));
+    ok(!/مراجعة|review/.test(emptyTxt), 'no review wording in the empty state');
     await p.goto(url + '#watch'); await p.waitForTimeout(500); eq(await p.locator('.watch-poster, iframe').count(), 0, 'viewer has nothing to play');
     await p.goto(url + '#today'); await p.waitForTimeout(900); eq(await p.locator('#discover a[href="#watch"]').count(), 0, 'no viewer shortcut on Today');
     eq(await p.evaluate(() => videoPool().base.length + videoPool().mine.length), 0, 'calm round has no clip');

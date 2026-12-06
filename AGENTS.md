@@ -24,6 +24,7 @@ Calm Islamic life dashboard and, since 3.0, a meaningful place to spend free tim
 7. Bump `APP_VERSION` (js/app.js) and `SHELL_CACHE` (sw.js) together on every release.
 8. Editorial packages never contain Quran, hadith or sayings of the Prophet ﷺ or the Companions; Islamic items come only from the bundled datasets. Never rename a content id (saves, progress and reviews point at it). `editorial-checked` is set only by a human reader. Every way of showing an item goes through `HayatiExplore.isContentPublishable`. AI-written religious, medical, financial or educational content is never published without human review. Videos follow video policy v2 (content/video-policy.json): only the three approved sources, and only after a person watched the whole clip and recorded every check (no music, no women, also in the thumbnail); unknown is never approval, and no tool or agent may set those checks.
 9. Free time is finite and the person's own: no infinite feeds, autoplay, notifications, streak loss or guilt copy; limits are opt-in.
+   - One named exception (3.3, owner's brief): the clips viewer (#watch) plays the clip in view and moves between clips by swipe, wheel or arrow key. It is a finite queue that ends on an end card, it never loops or recycles a clip, and every other screen still loads nothing until the person taps. Any further autoplay or endless feed needs the owner's decision first.
 
 ## Skills (`.agents/skills/`)
 - `hayati-product-ux`: product design, IA, behavioral design, UX audit.

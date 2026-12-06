@@ -236,28 +236,35 @@ function vidReviewFrom(f){
 }
 function videosSection(){
   const s = S(), mine = s.videos || [], ok = mine.filter(x => x.rv), wait = mine.filter(x => !x.rv);
-  const lib = typeof CONTENT !== "undefined" ? CONTENT.items.filter(it => it.type === "video" && HayatiExplore.isContentPublishable(it, {mode: "discover"})).length : 0;
-  const row = x => { const armed = state.armed === "vid/" + x.v; return `<div class="item"><div class="t">${esc(x.t || L("مقطع","Clip"))} <a class="small muted" href="https://www.youtube.com/watch?v=${esc(x.v)}" target="_blank" rel="noopener" dir="ltr">${esc(x.v)}</a>${x.rv ? ` <span class="chip">${L("راجعته ✓","Reviewed ✓")}</span>` : ""}</div><button class="btn sm ${armed ? "danger" : "ghost"}" data-act="vid-del" data-v="${esc(x.v)}" aria-label="${L("حذف","Delete")}">${armed ? L("حذف؟","Delete?") : "×"}</button></div>`; };
+  /* H-18: the catalogue loads on demand, so this page used to count before it was loaded and said 0. Load it here and
+     count from the same publishable set Explore lists. */
+  needContent();
+  const lib = contentUsable() ? CONTENT.items.filter(it => it.type === "video" && HayatiExplore.isContentPublishable(it, {mode: "discover"})) : null;
+  /* 3.3 (brief, section 7): no review status, no review dates, no per-method breakdown in the interface. The count
+     still comes from the same publishable set Explore lists; how a clip was approved stays in the review tool. */
+  const libNote = !lib ? (CONTENT.status === "error" ? L("مش قادرين نحسب المقاطع دلوقتي.", "Couldn't count the clips right now.") : L("بنحسب المقاطع…", "Counting the clips…"))
+    : L(`${toArDigits(lib.length)} مقطع متاح دلوقتي`, `${lib.length} clips available now`);
+  const row = x => { const armed = state.armed === "vid/" + x.v; return `<div class="item"><div class="t">${esc(x.t || L("مقطع","Clip"))} <a class="small muted" href="https://www.youtube.com/watch?v=${esc(x.v)}" target="_blank" rel="noopener" dir="ltr">${esc(x.v)}</a></div><button class="btn sm ${armed ? "danger" : "ghost"}" data-act="vid-del" data-v="${esc(x.v)}" aria-label="${L("حذف","Delete")}">${armed ? L("حذف؟","Delete?") : "×"}</button></div>`; };
   return `<section class="card c12"><h2>${L("مقاطع الفيد الصحي","Clips in the healthy feed")} <span class="right muted">${L("مقطع واحد في كل جولة، ومحتاج نت","one clip per round, needs internet")}</span></h2>
-    <p class="small muted" style="margin:0 0 8px">${L("أي مقطع لازم يتشاف كله الأول: من غير موسيقى، ومن غير ستات حتى في الصورة المصغرة. المقطع اللي ما اتراجعش ما بيظهرش في أي حتة.", "Every clip has to be watched in full first: no music, no women, not even in the thumbnail. A clip that was not reviewed never appears anywhere.")}</p>
-    <div class="item"><div class="t"><b>${L("مقاطع متراجعة من الشيخ أمجد سمير وياسر الحزيمي وبودكاست فاهم","Reviewed clips from Sheikh Amjad Samir, Yasser Al-Hazimi and Fahem Podcast")}</b><div class="small muted">${L(`${toArDigits(lib)} مقطع متراجع دلوقتي`, `${lib} reviewed clips now`)}</div></div>
+    <p class="small muted" style="margin:0 0 8px">${L("المقاطع من غير موسيقى، ومن غير ستات حتى في الصورة المصغرة.", "Clips have no music and no women, not even in the thumbnail.")}</p>
+    <div class="item"><div class="t"><b>${L("مقاطع من الشيخ أمجد سمير وياسر الحزيمي وبودكاست فاهم","Clips from Sheikh Amjad Samir, Yasser Al-Hazimi and Fahem Podcast")}</b><div class="small muted">${libNote}</div></div>
       <button class="btn sm ${s.videosOff ? "" : "primary"}" data-act="vid-base">${s.videosOff ? L("مقفولة، شغّلها","Off, turn on") : L("شغّالة ✓","On ✓")}</button></div>
     <form class="vid-add" data-form="vid-add" style="margin:10px 0"><div class="inline"><input type="url" id="vid-url" name="url" required dir="ltr" placeholder="https://youtube.com/shorts/…" aria-label="${L("لينك المقطع","Clip link")}" style="flex:2 1 220px"><input type="text" id="vid-title" name="t" maxlength="120" placeholder="${L("العنوان (اختياري)","Title (optional)")}" aria-label="${L("عنوان المقطع","Clip title")}" style="flex:1 1 140px"></div>
       ${vidChecklist()}<button class="btn primary">${L("أضف مقطع","Add clip")}</button></form>
-    ${wait.length ? `<h3 class="small" style="margin:12px 0 4px">${L(`مستني مراجعتك (${toArDigits(wait.length)}) · مش بيظهر لحد ما تراجعه`, `Waiting for your review (${wait.length}) · hidden until you review it`)}</h3>
-      <div class="list">${wait.map(x => `${row(x)}<details class="vid-rv"><summary class="small">${L("راجعه","Review it")}</summary><form data-form="vid-approve" data-v="${esc(x.v)}">${vidChecklist()}<button class="btn sm primary">${L("راجعته، اعرضه","Reviewed, show it")}</button></form></details>`).join("")}</div>` : ""}
+    ${wait.length ? `<h3 class="small" style="margin:12px 0 4px">${L(`محتاج موافقتك (${toArDigits(wait.length)}) · مش بيظهر لحد ما توافق عليه`, `Needs your OK (${wait.length}) · hidden until you approve it`)}</h3>
+      <div class="list">${wait.map(x => `${row(x)}<details class="vid-rv"><summary class="small">${L("شوفه ووافق","Watch and approve")}</summary><form data-form="vid-approve" data-v="${esc(x.v)}">${vidChecklist()}<button class="btn sm primary">${L("موافق، اعرضه","Approve, show it")}</button></form></details>`).join("")}</div>` : ""}
     <div class="list">${ok.slice().reverse().map(row).join("") || (wait.length ? "" : `<div class="empty">${L("الصق لينك مقطع من يوتيوب شفته كله وعايزه في الفيد.","Paste a link to a YouTube clip you watched in full and want in the feed.")}</div>`)}</div></section>`;
 }
 function viewFeed(){
   need("quran"); need("adhkar"); need("hadith"); if (navigator.onLine && !S().videosOff) needContent();
   if (!DATA.quran || !DATA.adhkar || (!DATA.hadith && !DATA.err.hadith)){ const bad = DATA.err.quran ? "quran" : DATA.err.adhkar ? "adhkar" : null; return bad ? loadingCard(bad) : `<div class="card"><div class="empty">${L("بنجهّز الكروت…","Getting the cards ready…")}</div></div>`; }
   const fr = (state.days[todayKey()] || {}).feed || 0;
-  if (!state.feedDeck && isNight() && exPrefs().nightLock) return `<div class="feed"><section class="fcard fc-end"><div class="pz-big">${L("الفيد نايم","The feed is asleep")}</div>
+  if (!state.feedDeck && isNight() && exPrefs().nightLock) return `<h1 class="sr">${L("الجولة الهادية","Calm round")}</h1><div class="feed"><section class="fcard fc-end"><div class="pz-big">${L("الفيد نايم","The feed is asleep")}</div>
     <p style="margin:0;max-width:380px">${L("الفيد مقفول من وقت النوم لحد الفجر. اقرأ أذكار النوم وحط الموبايل بعيد.","The feed is closed from bedtime until Fajr. Read the adhkar before sleep and put the phone away.")}</p>
     <div class="fc-acts"><button class="btn" data-act="open-adhkar" data-n="أذكار النوم">${L("أذكار النوم","Adhkar before sleep")}</button><a class="btn ghost" href="#today">${L("ارجع لليوم","Back to today")}</a></div></section></div>`;
   if (!state.feedDeck) state.feedDeck = buildDeck();
   const d = state.feedDeck;
-  return `<div class="feed" id="feed" data-deck="${d.id}">${d.cards.map((c, i) => feedCard(c, i, d.cards.length)).join("")}${feedEnd()}</div>`;
+  return `<h1 class="sr">${L("الجولة الهادية","Calm round")}</h1><div class="feed" id="feed" data-deck="${d.id}">${d.cards.map((c, i) => feedCard(c, i, d.cards.length)).join("")}${feedEnd()}</div>`;
 }
 function feedScrolled(f){
   const d = state.feedDeck; if (!d || d.logged || f.dataset.deck !== String(d.id)) return;
@@ -371,13 +378,16 @@ function morningBits(k, day){
 function nightCard(){
   const k = nightKey(), d = state.days[k] || {}, fajr = prayerTimes(addDays(k, 1)).fajr, sl = S().sleepAt || "23:00";
   const t3 = ((state.days[addDays(k,1)]||{}).top3||[]).concat([{},{},{}]).slice(0,3);
-  return `<section class="card c12 nt-card"><h2>${L("وضع النوم","Sleep mode")} <span class="right">${L("الفيد مقفول لحد الفجر","the feed is closed until Fajr")}</span></h2>
+  /* H-03: the night lock is optional and off by default, so the card only says "closed" when it is on */
+  const locked = exPrefs().nightLock;
+  return `<section class="card c12 nt-card"><h2>${L("وضع النوم","Sleep mode")} <span class="right">${locked ? L("الاستكشاف مقفول لحد الفجر","Explore is closed until Fajr") : L("اختيارات أهدى لحد الفجر","Calmer picks until Fajr")}</span></h2>
     <p style="margin:0 0 10px">${L("حط الموبايل بعيد عن السرير. السكرول قبل النوم بيسرق نومك والفجر.","Put the phone away from your bed. Scrolling before sleep steals your sleep and Fajr.")}</p>
     <div class="row" style="margin-bottom:10px"><button class="btn primary" data-act="open-adhkar" data-n="أذكار النوم">${L("أذكار النوم","Adhkar before sleep")}</button><span class="small">${L(`حط منبّه للفجر: ${fmtTime(fajr)}`, `Set an alarm for Fajr: ${fmtTime(fajr)}`)}</span></div>
     <label class="stack" style="gap:4px;margin-bottom:10px" for="nt-tom"><span class="lbl">${L("أهم حاجة هتعملها بكرة","The most important thing tomorrow")}</span><input type="text" id="nt-tom" data-change="day-field" data-k="${k}" data-f="tomorrow" maxlength="200" value="${esc(d.tomorrow || "")}" placeholder="${L("أصلي الفجر في المسجد وأخلص التقرير","Pray Fajr in the mosque and finish the report")}"></label>
     <div class="lbl" style="margin-bottom:4px">${L("أهم 3 حاجات بكرة","Tomorrow's top 3")}</div>
     <div class="stack" style="gap:6px;margin-bottom:10px">${t3.map((x,i)=>`<input type="text" id="nt-t${i}" data-change="top3-next" data-i="${i}" maxlength="150" aria-label="${L(`أولوية بكرة ${i+1}`, `Tomorrow's priority ${i+1}`)}" value="${esc(x.t||"")}" placeholder="${[L("أهم حاجة بكرة","The most important thing tomorrow"),L("التانية","The second"),L("التالتة","The third")][i]}">`).join("")}</div>
-    <div class="row small"><label for="nt-sleep">${L("وضع النوم بيبدأ الساعة","Sleep mode starts at")}</label><select id="nt-sleep" data-change="sleep-at">${["21:00","21:30","22:00","22:30","23:00","23:30","00:00","00:30","01:00"].map(v => `<option value="${v}" ${v === sl ? "selected" : ""}>${fmtHM(v)}</option>`).join("")}</select></div></section>`;
+    <div class="row small"><label for="nt-sleep">${L("وضع النوم بيبدأ الساعة","Sleep mode starts at")}</label><select id="nt-sleep" data-change="sleep-at">${["21:00","21:30","22:00","22:30","23:00","23:30","00:00","00:30","01:00"].map(v => `<option value="${v}" ${v === sl ? "selected" : ""}>${fmtHM(v)}</option>`).join("")}</select></div>
+    ${locked ? "" : `<div class="row small" style="margin-top:10px"><button class="btn sm ghost nt-lock" data-act="ex-night-on">${L("اقفل الاستكشاف والجولة الهادية من وقت النوم لحد الفجر","Close Explore and the calm round from bedtime until Fajr")}</button></div>`}</section>`;
 }
 
 /* "I have N minutes": one thing that fits the time you have */

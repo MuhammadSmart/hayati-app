@@ -278,7 +278,7 @@ function exCard(it, opts = {}){
   else if (it.type === "interactive"){ cls = "ex-int"; body = needWidgets() && typeof widgetCard === "function" ? widgetCard(it) : title + `<p class="muted">${esc(it.summary || "")}</p>`; } /* js/widgets.js loads on demand (3.2) */
   else body = title + `<p class="muted">${esc(it.summary || "")}</p>`;
   const extra = (it.type === "quiz" || it.type === "code" || it.type === "truefalse") && state.exAns[it.id] !== undefined && it.body ? `<div class="ex-body" ${exDir(it)}>${exText(it.body)}</div>` : "";
-  const src = it.source && !["ayah", "hadith", "dhikr", "video"].includes(it.type) ? `<div class="ex-src small">${L("المصدر", "Source")}: ${esc(it.source)}${it.verificationStatus === "editorial-unreviewed" ? ` · ${L("محتوى تحريري لم يُراجع بعد", "Editorial, not yet reviewed")}` : ""}</div>` : "";
+  const src = it.source && !["ayah", "hadith", "dhikr", "video"].includes(it.type) ? `<div class="ex-src small">${L("المصدر", "Source")}: ${esc(it.source)}</div>` : "";
   const done = opts.lesson && ["fact", "article"].includes(it.type) && lib.st !== "done" ? `<button type="button" class="btn primary" data-act="ex-done" data-id="${esc(it.id)}">${L("خلصت الدرس ✓", "Lesson done ✓")}</button>` : "";
   return `<article class="ex-card ${cls}${opts.wide ? " wide" : ""} t-${it.type}" id="ex-${esc(it.id)}"${opts.noSeen ? "" : ` data-seen="${esc(it.id)}"`}>${kick}${body}${extra}${done}${src}${opts.noActs ? "" : exActs(it, opts)}</article>`;
 }
@@ -292,7 +292,7 @@ function readerView(){
   return `<article class="reader" id="reader" ${exDir(it)}><button type="button" class="btn ghost" data-act="ex-close">${L("‹ رجوع", "‹ Back")}</button>
     <div class="ex-kick"><span class="ex-cat k-${esc(it.category)}">${esc(exCatL(it.category))}</span><span>${L("مقال", "Article")}</span><span>${exDur(it.estimatedDuration)}</span></div>
     <h1 class="ex-display">${esc(it.title)}</h1><p class="ex-sum">${esc(it.summary)}</p>${lib.p >= 10 && lib.p < 95 && lib.st !== "done" ? `<p class="ex-resume small" role="status">${L(`كملنا من حيث وقفت (حوالي ${toArDigits(lib.p)}٪).`, `Picked up where you stopped (about ${lib.p}%).`)} <button type="button" class="ex-a" data-act="ex-top" data-id="${esc(it.id)}">${L("ابدأ من أول المقال", "Start from the top")}</button></p>` : ""}<div class="reader-body">${exText(it.body)}</div>
-    <div class="ex-src small">${L("المصدر", "Source")}: ${esc(it.source)} · ${esc(it.license || "")}${it.verificationStatus === "editorial-unreviewed" ? ` · ${L("محتوى تحريري لم يُراجع بعد", "Editorial, not yet reviewed")}` : ""}</div>
+    <div class="ex-src small">${L("المصدر", "Source")}: ${esc(it.source)} · ${esc(it.license || "")}</div>
     <div class="row" style="gap:8px;margin:14px 0">${lib.st === "done" ? `<span class="chip good">${L("خلصته ✓", "Finished ✓")}</span>` : `<button type="button" class="btn primary" data-act="ex-done" data-id="${esc(it.id)}">${L("خلصت المقال ✓", "I finished it ✓")}</button>`}
       <button type="button" class="btn" data-act="ex-save" data-id="${esc(it.id)}" aria-pressed="${!!lib.s}">${lib.s ? L("★ محفوظ", "★ Saved") : L("☆ احفظه", "☆ Save")}</button></div>
     <label class="stack" for="ex-note"><span class="lbl">${L("ملاحظتك (اختياري)", "Your note (optional)")}</span><textarea id="ex-note" data-change="ex-note" data-id="${esc(it.id)}" maxlength="2000">${esc(lib.n || "")}</textarea></label>
@@ -312,7 +312,7 @@ function readSave(id){
   libSet(id, {p, w, st});
 }
 function closeReader(){ const id = state.exRead; if (!id) return; readSave(id); state.exRead = null; readMax = 0; READ.id = null; READ.w = 0; READ.t0 = 0; READ.resumed = false; }
-document.addEventListener("visibilitychange", () => { if (READ.id){ readAccrue(); READ.t0 = document.hidden ? 0 : Date.now(); } if (WATCH.id) watchAccrue(); });
+document.addEventListener("visibilitychange", () => { if (READ.id){ readAccrue(); READ.t0 = document.hidden ? 0 : Date.now(); } if (WATCH.id) watchPause(); });
 window.addEventListener("pagehide", () => { if (state.exRead) readSave(state.exRead); watchEnd(); });
 AFTER_RENDER.push(main => {
   const id = state.exRead, el = document.getElementById("reader");
@@ -323,16 +323,33 @@ AFTER_RENDER.push(main => {
   if (!READ.resumed){ READ.resumed = true; if (lib.p >= 10 && lib.p < 95 && lib.st !== "done" && !state.exFromTop){ const b = el.getBoundingClientRect(); window.scrollTo(0, Math.max(0, window.scrollY + b.top + b.height * lib.p / 100 - innerHeight * 0.6)); } state.exFromTop = false; }
 });
 
-/* video: seconds the clip was on screen after Play (the player is a YouTube frame, so playback itself cannot be read: this is an
-   estimate, and "I finished it" is always there). 80% of the clip's length counts as watched. */
-const WATCH = {id: null, t0: 0, w: 0};
-function watchAccrue(){ if (WATCH.id && WATCH.t0){ WATCH.w += (Date.now() - WATCH.t0) / 1000; } if (WATCH.id) WATCH.t0 = document.hidden ? 0 : Date.now(); }
-function watchBegin(id){ watchEnd(); WATCH.id = id; WATCH.w = 0; WATCH.t0 = document.hidden ? 0 : Date.now(); }
+/* video: watched seconds come from the player itself (follow-up brief, section 1). The YouTube frame reports currentTime and
+   playerState through infoDelivery, and only the advance between two of those reports counts, and only while the player says
+   it is playing. A paused, buffering, failed or autoplay-blocked clip therefore adds nothing at all, and a seek forward is
+   ignored because the jump is larger than the time that actually passed. 80% of the clip's length counts as watched. */
+const WATCH = {id: null, w: 0, ct: null, at: 0, playing: false};
+function watchBegin(id){ watchEnd(); WATCH.id = id; WATCH.w = 0; WATCH.ct = null; WATCH.at = 0; WATCH.playing = false; }
+/* one player report: ct is currentTime in seconds, state is playerState (1 = playing) when the player sent one */
+function watchPlayed(ct, state){
+  if (!WATCH.id) return;
+  if (typeof state === "number") WATCH.playing = state === 1;
+  const now = Date.now();
+  if (typeof ct !== "number" || !isFinite(ct)) return;
+  if (WATCH.playing && WATCH.ct != null && ct > WATCH.ct){
+    const jump = ct - WATCH.ct, wall = WATCH.at ? (now - WATCH.at) / 1000 : 0;
+    /* playback advances about one second per second; a bigger jump is a seek or a gap, not watching */
+    if (jump <= Math.max(1.5, wall * 2 + 1.5)) WATCH.w += jump;
+  }
+  WATCH.ct = ct; WATCH.at = now;
+}
+/* the player stopped: paused, buffering, errored, or the page went away. Nothing counts until it plays again. */
+function watchPause(){ WATCH.playing = false; WATCH.ct = null; WATCH.at = 0; }
 function watchEnd(){
-  if (!WATCH.id) return; watchAccrue(); const id = WATCH.id, add = Math.round(WATCH.w); WATCH.id = null; WATCH.t0 = 0; WATCH.w = 0; if (add <= 0) return;
+  if (!WATCH.id) return; const id = WATCH.id, add = Math.floor(WATCH.w); WATCH.id = null; WATCH.w = 0; WATCH.ct = null; WATCH.at = 0; WATCH.playing = false; if (add <= 0) return;
   const it = exLookup(id), cur = libOf(id) || {}, d = (it && it.estimatedDuration) || 0, w = Math.min((cur.w || 0) + add, d ? Math.round(d * 1.5) : 1e5), p = d ? Math.min(100, Math.round(w / d * 100)) : (cur.p || 0);
   const st = cur.st === "done" || (it && HayatiExplore.isConsumed({st: "progress", w}, it)) ? "done" : "progress";
   libSet(id, {w, p, st});
+  if (state.watch) reelQueue();
 }
 window.addEventListener("hashchange", () => { if (!/^#watch/.test(location.hash)) watchEnd(); });
 
@@ -458,24 +475,26 @@ function exNewTab(){
 }
 /* the clips the Videos tab and the viewer may offer: policy, interests and history (browse mode: a clip whose tile was on
    screen stays, one that was played leaves). "Watched" lists the played ones on purpose (explicit replay). */
-function exVideoPool(watched){
+/* opts.recommend: false keeps the manual Videos tab complete (a clip with no subject can still be opened by hand there);
+   every automatic path leaves it on, so a clip nobody could place is never recommended */
+function exVideoPool(watched, opts){
   const vids = exAll().filter(it => it.type === "video");
   if (watched) return vids.filter(it => HayatiExplore.isConsumed(libOf(it.id), it));
-  const prof = exProfile(), ctx = exCtx({mode: "browse", minutes: 0, intent: null, only: null, role: null, exclude: [], online: true});
+  const prof = exProfile(), ctx = exCtx({mode: "browse", minutes: 0, intent: null, only: null, role: null, exclude: [], online: true, recommend: !(opts && opts.recommend === false)});
   return vids.filter(it => !HayatiExplore.blocked(it, prof, ctx));
 }
 function exVideosTab(){
   const prof = exProfile(); if (!prof.interests.length) return `<section class="ex-sec">${exAskInterests()}</section>`;
   if (!prof.interests.includes("video")) return `<section class="ex-sec"><div class="empty">${L("المقاطع مش من اهتماماتك، فمش بنقترح منها. تقدر تضيفها في أي وقت.", "Clips aren't among your interests, so none are suggested. You can add them any time.")}<div class="row" style="justify-content:center;margin-top:10px"><button type="button" class="btn primary" data-act="ex-add-interest" data-c="video">${L("ضيف المقاطع لاهتماماتك", "Add clips to your interests")}</button></div></div></section>`;
   const watched = state.exVidWatched, nWatched = exVideoPool(true).length;
-  const all = exVideoPool(watched), f = state.exVidTopic || "", sp = state.exVidSpk || "";
+  const all = exVideoPool(watched, { recommend: false }), f = state.exVidTopic || "", sp = state.exVidSpk || "";
   const bySpk = all.filter(v => !sp || vSpeaker(v) === sp), topics = [...new Set(bySpk.map(vTopic).filter(Boolean))];
   const list = bySpk.filter(v => !f || vTopic(v) === f), n = state.exVidN || EX_PAGE, shown = list.slice(0, n);
   const spks = ["amjad-samir", "yasser-alhazimi", "fahem-podcast"].concat(all.some(v => vSpeaker(v) === "mine") ? ["mine"] : []);
   const cnt = k => all.filter(v => vSpeaker(v) === k).length;
   const chip = (k, label, c) => `<button type="button" class="ex-chip" data-act="ex-vid-spk" data-k="${esc(k)}" aria-pressed="${sp === k}">${esc(label)}${c != null ? ` <span class="muted">${toArDigits(c)}</span>` : ""}</button>`;
-  const empty = !all.length ? (watched ? L("لسه ما اتفرجتش على مقاطع.", "No watched clips yet.") : nWatched && exAll().some(it => it.type === "video") ? L("اتفرجت على كل المقاطع المتاحة. هتظهر هنا مقاطع جديدة أول ما تتراجع وتنزل، واللي شفته تحت «اتفرجت عليها».", "You've watched every clip available. New ones appear here once they are reviewed; the ones you saw are under “Watched”.") : L("مفيش مقاطع متراجعة لسه. المقاطع الجديدة من الشيخ أمجد سمير وياسر الحزيمي وبودكاست فاهم مستنية المراجعة، ومش هتظهر غير لما تتشاف كلها.", "No reviewed clips yet. New clips from Sheikh Amjad Samir, Yasser Al-Hazimi and Fahem Podcast are waiting for review and will appear only after they have been watched in full."))
-    : sp && !list.length ? L(`مفيش مقاطع متراجعة من ${vidSpeakerL(sp)} لسه.`, `No reviewed clips from ${vidSpeakerL(sp)} yet.`) : L("مفيش مقاطع هنا دلوقتي.", "No clips here right now.");
+  const empty = !all.length ? (watched ? L("لسه ما اتفرجتش على مقاطع.", "No watched clips yet.") : nWatched && exAll().some(it => it.type === "video") ? L("اتفرجت على كل المقاطع المتاحة. اللي شفته تحت «اتفرجت عليها»، والجديد هيظهر هنا أول ما ينزل.", "You've watched every clip available. The ones you saw are under “Watched”, and new ones appear here when they arrive.") : L("مفيش مقاطع جديدة هنا دلوقتي. المقاطع اللي شفتها تحت «اتفرجت عليها».", "No new clips here right now. The ones you watched are under “Watched”."))
+    : sp && !list.length ? L(`مفيش مقاطع جديدة من ${vidSpeakerL(sp)} دلوقتي.`, `No new clips from ${vidSpeakerL(sp)} right now.`) : L("مفيش مقاطع هنا دلوقتي.", "No clips here right now.");
   return `<section class="ex-sec">
     <div class="ex-chips" role="group" aria-label="${L("المتحدث", "Speaker")}" style="margin-bottom:8px">${chip("", L("الكل", "All"), null)}${spks.map(k => chip(k, vidSpeakerL(k), cnt(k))).join("")}${nWatched ? `<button type="button" class="ex-chip" data-act="ex-vid-watched" aria-pressed="${!!watched}">${L("اتفرجت عليها", "Watched")} <span class="muted">${toArDigits(nWatched)}</span></button>` : ""}</div>
     ${topics.length > 1 ? `<div class="ex-chips" role="group" aria-label="${L("الموضوع", "Topic")}" style="margin-bottom:12px"><button type="button" class="ex-chip" data-act="ex-vid-topic" data-k="" aria-pressed="${!f}">${L("كل المواضيع", "All topics")}</button>${topics.map(t => `<button type="button" class="ex-chip" data-act="ex-vid-topic" data-k="${esc(t)}" aria-pressed="${f === t}">${esc(vidTopicL(t))}</button>`).join("")}</div>` : ""}
@@ -638,7 +657,7 @@ function discoverCard(){
     : `<a class="dc-go dc-cont" href="#learn"><b>${L("ابدأ مسار تعلّم", "Start a learning path")}</b><span>${L("دروس قصيرة بالترتيب", "Short lessons in order")}</span></a>`;
   const game = typeof GAMES_LIST !== "undefined" && GAMES_LIST.length ? `<a class="dc-go dc-game" href="#games"><b>${L("العب حاجة مفيدة", "Play something worthwhile")}</b><span>${L("شطرنج، سودوكو، كلمات", "Chess, Sudoku, words")}</span></a>` : go("challenge", "حل تحدّي", "Take a challenge", "لغز أو سؤال", "A puzzle or a question");
   return `<section class="card c12 discover" id="discover"><h2>${L("معاك وقت؟ خلّيه مفيد", "Got some time? Make it count")}</h2>
-    <div class="dc-grid">${go("read", "اقرأ حاجة حلوة", "Read something good", "معلومة أو مقال", "A fact or an article")}${hasVideos() ? `<a class="dc-go" href="#watch"><b>${L("اتفرج على مقطع مفيد", "Watch a good clip")}</b><span>${L("مقاطع متراجعة، واحد واحد", "Reviewed clips, one at a time")}</span></a>` : ""}${go("learn", "اتعلم حاجة جديدة", "Learn something new", "من اهتماماتك", "From your interests")}${game}${cont}${go("surprise", "فاجئني", "Surprise me", "تشكيلة متنوعة", "A varied mix")}</div>
+    <div class="dc-grid">${go("read", "اقرأ حاجة حلوة", "Read something good", "معلومة أو مقال", "A fact or an article")}${hasVideos() ? `<a class="dc-go" href="#watch"><b>${L("اتفرج على مقطع مفيد", "Watch a good clip")}</b><span>${L("مقاطع معتمدة، واحد واحد", "Approved clips, one at a time")}</span></a>` : ""}${go("learn", "اتعلم حاجة جديدة", "Learn something new", "من اهتماماتك", "From your interests")}${game}${cont}${go("surprise", "فاجئني", "Surprise me", "تشكيلة متنوعة", "A varied mix")}</div>
     <div class="dc-foot small"><a href="#explore">${L("كل الاستكشاف ›", "All of Explore ›")}</a><a href="#pause">${L("أو دقيقة هدوء", "or a calm minute")}</a></div></section>`;
 }
 /* today's discoveries: its own card under Now, so the next action stays on the first screen. Compact previews: tap to open. */
@@ -682,58 +701,318 @@ function vidDiverse(list){
   while (rest.length){ const last = out.length ? out[out.length - 1].video.channel : null; let k = rest.findIndex(x => x.video.channel !== last); if (k < 0) k = 0; out.push(rest.splice(k, 1)[0]); }
   return out;
 }
+/* one clip per piece of knowledge inside the queue itself (follow-up brief, section 3): two entries that teach the same
+   thing, or the same YouTube video reached twice, never both sit in the list */
+/* an item declares what it teaches (knowledge); with no declaration it is one piece of knowledge of its own */
+const declaresKnowledge = it => !!(it && Array.isArray(it.knowledge) && it.knowledge.length);
+function vidUnique(list){
+  const seenV = new Set(), seenK = new Set(), out = [];
+  for (const it of list){
+    const v = (it.video && it.video.youtube) || "", ks = HayatiExplore.knowledgeOf(it) || [];
+    if ((v && seenV.has(v)) || (declaresKnowledge(it) && it.knowledge.every(k => seenK.has(k)))) continue;
+    out.push(it); if (v) seenV.add(v); ks.forEach(k => seenK.add(k));
+  }
+  return out;
+}
 function watchIds(){
   const vids = exVideoPool(state.exVidWatched).filter(vidFilter);
-  if (state.exVidWatched) return vids.map(x => x.id);
+  if (state.exVidWatched) return vidUnique(vids).map(x => x.id);
   const ctx = exCtx({seed: +todayKey().replace(/-/g, ""), minutes: 0, intent: "watch", only: null, role: null, exclude: [], mode: "browse", online: true});
-  return vidDiverse(HayatiExplore.rank(vids, exProfile(), ctx).map(x => x.it)).map(x => x.id);
+  return vidDiverse(vidUnique(HayatiExplore.rank(vids, exProfile(), ctx).map(x => x.it))).map(x => x.id);
 }
-function watchSrc(v){ return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(v)}?autoplay=1&rel=0&playsinline=1&modestbranding=1&enablejsapi=1${state.watchCC ? "&cc_load_policy=1&cc_lang_pref=ar" : ""}`; }
+/* what is still ahead is revalidated against what the person knows now, not only when the queue was built: finishing a clip
+   can make the ones behind it redundant, and those leave the queue in the same session (follow-up brief, section 3) */
+function reelRevalidate(ids){
+  const known = exKnown(), cur = state.watch ? state.watch.ids[state.watch.i] : null, seenV = new Set(), seenK = new Set(), out = [];
+  for (const id of ids || []){
+    const it = exGet(id); if (!it) continue;
+    const v = (it.video && it.video.youtube) || "", ks = HayatiExplore.knowledgeOf(it) || [];
+    if (id !== cur){
+      if (v && seenV.has(v)) continue;
+      if (declaresKnowledge(it) && it.knowledge.every(k => seenK.has(k))) continue;
+      if (known && known.size && declaresKnowledge(it) && it.knowledge.every(k => known.has(k))) continue;
+    }
+    out.push(id); if (v) seenV.add(v); ks.forEach(k => seenK.add(k));
+  }
+  return out;
+}
+function watchSrc(v, muted){ const q = ["autoplay=1", "rel=0", "playsinline=1", "modestbranding=1", "enablejsapi=1", "origin=" + encodeURIComponent(location.origin), muted ? "mute=1" : "mute=0"];
+  if (state.watchCC) q.push("cc_load_policy=1", "cc_lang_pref=ar");
+  return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(v)}?${q.join("&")}`; }
+
+/* ---------- Reels: the clip viewer (#watch, 3.3) ----------
+   The owner's 3.3 brief (2026-12-05) asked for a viewer that feels like Reels: one clip fills the screen, a swipe, a
+   wheel turn or an arrow key moves to the next one, and the clip in view is the only player. This replaces the 3.1
+   tap-then-watch viewer for the same catalogue: the policy (HayatiExplore.videoAllowed), the interests, the history and
+   the knowledge rules are untouched, and watchIds() still returns the same eligible, varied, unseen list. Nothing is
+   recycled when it runs out: the last slide says so and offers a way back. */
+const REEL = {i: -1, retryT: 0, target: null, iframe: null, id: null, v: null, playing: false, muted: false, ready: false, err: null,
+  state: null, t: 0, dur: 0, tick: 0, watchdog: 0, pos: {}, seek: 0, keep: true, bound: false};
+/* how a clip was approved: internal only, for the clips page count. The review labels are gone from the interface (3.3 brief, section 7). */
+function vidApproval(it){ const v = (it && it.video) || {}; return v.reviewMethod === "review-page" && v.endedSeen === true ? "full" : v.reviewMethod === "owner-attested" ? "attested" : null; }
+function reelPool(){ return ((state.watch && state.watch.ids) || []).map(id => exGet(id)).filter(it => it && it.type === "video"); }
+/* the person's own position in a clip, kept for this session and restored on return (never via the embed URL: the policy
+   keeps whole videos, and a start parameter would be an excerpt) */
+function reelResume(it){ const id = it.id, lib = libOf(id) || {}, d = it.estimatedDuration || 0;
+  if (REEL.pos[id] != null) return REEL.pos[id];
+  return d && lib.p >= 5 && lib.p < 95 && lib.st !== "done" ? Math.round(d * lib.p / 100) : 0; }
+function reelSlide(it, i){
+  const v = it.video.youtube, id = esc(it.id), lib = libOf(it.id) || {}, spk = vidSpeakerL(vSpeaker(it)) || it.video.channel || "";
+  return `<article class="reel" data-i="${i}" data-id="${id}" aria-roledescription="${L("مقطع", "clip")}" aria-label="${esc(it.title)}">
+    <div class="reel-stage" data-stage="${i}">
+      <img class="reel-poster" src="https://i.ytimg.com/vi/${esc(v)}/hqdefault.jpg" alt="" loading="lazy" decoding="async">
+      <button type="button" class="reel-tap" data-act="reel-tap" data-i="${i}" hidden><span class="reel-tap-i" aria-hidden="true">▶</span><span>${L("اضغط للتشغيل", "Tap to play")}</span></button>
+      <div class="reel-bad" hidden><p>${L("المقطع مش متاح دلوقتي. يمكن اتحذف أو مش بيسمح بالتشغيل جوه تطبيق تاني.", "This clip isn't available right now. It may have been removed or not allowed to play inside another app.")}</p>
+        <button type="button" class="btn sm" data-act="watch-broken" data-id="${id}">${L("اتخطاه", "Skip it")}</button></div>
+    </div>
+    <div class="reel-info watch-meta">
+      <h2 class="reel-title" ${exDir(it)}>${esc(it.title)}</h2>
+      <div class="reel-sub">${esc(spk)}${exDur(it.estimatedDuration) ? " · " + exDur(it.estimatedDuration) : ""}${vTopic(it) ? " · " + esc(vidTopicL(vTopic(it))) : ""}</div>
+      <div class="reel-src small">${L("المصدر", "Source")}: ${vSpeaker(it) === "mine" ? L("مقطع ضفته بنفسك", "A clip you added") : `${L("يوتيوب", "YouTube")}, ${esc(it.video.channel || "")}${it.video.sourceChannel ? ` <span dir="ltr">(${esc(it.video.sourceChannel)})</span>` : ""}`}</div>
+      <div class="reel-bar" role="progressbar" aria-label="${L("التقدم في المقطع", "Clip progress")}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+      <div class="reel-row">
+        <button type="button" class="reel-btn play" data-act="reel-toggle" data-i="${i}" aria-label="${L("تشغيل أو إيقاف", "Play or pause")}" aria-pressed="false"><span aria-hidden="true">▶</span></button>
+        <button type="button" class="reel-btn" data-act="reel-mute" aria-label="${L("الصوت", "Sound")}" aria-pressed="false"><span aria-hidden="true">🔊</span></button>
+        <button type="button" class="reel-btn" data-act="ex-save" data-id="${id}" aria-pressed="${!!lib.s}" aria-label="${L("احفظ المقطع", "Save this clip")}"><span aria-hidden="true">${lib.s ? "★" : "☆"}</span></button>
+        <button type="button" class="reel-btn" data-act="reel-share" data-id="${id}" aria-label="${L("انسخ رابط المقطع", "Copy the clip link")}"><span aria-hidden="true">↗</span></button>
+        <button type="button" class="reel-btn" data-act="reel-less" data-id="${id}" aria-label="${L("أقل من النوع ده", "Less like this")}"><span aria-hidden="true">✕</span></button>
+        <span class="reel-say small" aria-live="polite"></span>
+      </div>
+    </div>
+  </article>`;
+}
+function reelEnd(){
+  return `<article class="reel reel-end" data-i="end"><div class="reel-endbox">
+    <div class="reel-endt">${L("خلصت المقاطع المتاحة", "That's every clip available")}</div>
+    <p>${L("مفيش مقاطع جديدة عليك دلوقتي. مش بنكرر اللي شفته، ومش بنحط مواضيع مش من اختيارك عشان نكمّل.", "No new clips for you right now. Nothing you watched is repeated, and nothing outside your topics is added to keep going.")}</p>
+    <div class="row" style="gap:8px;justify-content:center;flex-wrap:wrap"><a class="btn" href="#explore">${L("تبويب المقاطع", "The Videos tab")}</a><a class="btn ghost" href="#today">${L("ارجع لليوم", "Back to today")}</a></div>
+  </div></article>`;
+}
+/* the queue follows the person's current interests and history: an interest added or removed while the viewer is open
+   rebuilds it (3.3 brief, section 9: queued recommendations are revalidated after an interest change) */
+function reelQueueSig(){ const p = exProfile(); return [(p.interests || []).join(","), (p.hidden || []).join(","), (p.no || []).length, state.exVidWatched ? "w" : "", state.exVidSpk || "", state.exVidTopic || ""].join("|"); }
+/* the video format on its own is not a subject (follow-up brief, section 2): when the person turned clips on but none of their
+   topics holds any, the empty screen says that instead of claiming there is nothing new */
+function vidSubjectGap(){
+  const p = exProfile(); if (!p.interests.includes("video")) return false;
+  const pool = contentUsable() ? CONTENT.items.filter(it => it.type === "video" && HayatiExplore.videoAllowed(it)) : [];
+  const subs = new Set(pool.map(it => HayatiExplore.videoSubject(it)).filter(Boolean));
+  return subs.size > 0 && ![...subs].some(s => p.interests.includes(s));
+}
+function reelQueue(){
+  const sig = reelQueueSig(), keepId = state.watch && state.watch.ids[state.watch.i];
+  if (!state.watch || state.watch.sig !== sig || (!state.watch.ids.length && contentUsable())){
+    const ids = watchIds();
+    state.watch = {ids, i: Math.max(0, ids.indexOf(keepId)), sig};
+  } else if (state.watch.ids.length && contentUsable()){
+    const cur = state.watch.ids[state.watch.i], at = state.watch.i, next = reelRevalidate(state.watch.ids);
+    if (next.length !== state.watch.ids.length){
+      const keep = next.indexOf(cur);
+      state.watch.ids = next;
+      state.watch.i = keep >= 0 ? keep : clamp(at, 0, Math.max(0, next.length - 1));
+      state.watch.stale = true;   /* the slides on screen were built from the old list */
+    }
+  }
+  reelResync();
+  return state.watch;
+}
+/* the queue and the track on screen have to agree (Phase 0 acceptance check). When a revalidation removes a clip, its slide
+   leaves the track, every remaining slide is renumbered to its new position (the article, its stage and its own buttons), and
+   the counter, the back/next buttons and the live player stay pointed at the clip in view. The view is not re-rendered, so the
+   player keeps playing and nothing flickers. Deferred: reelQueue can run inside reelRelease. */
+function reelResync(){
+  if (!state.watch || !state.watch.stale) return;
+  state.watch.stale = false;
+  if (state.view !== "watch") return;
+  setTimeout(reelSyncDom, 0);
+}
+function reelSyncDom(){
+  const tr = document.getElementById("reels-track");
+  if (!tr || !state.watch) return;
+  const ids = state.watch.ids || [], live = new Set(ids);
+  for (const el of [...tr.querySelectorAll(".reel[data-i]:not(.reel-end)")]){
+    const id = el.getAttribute("data-id");
+    if (!live.has(id)){ el.remove(); continue; }              /* the slide of a clip that left the queue */
+    const k = String(ids.indexOf(id));
+    el.setAttribute("data-i", k);
+    const st = el.querySelector(".reel-stage"); if (st) st.setAttribute("data-stage", k);
+    for (const b of el.querySelectorAll("[data-i]")) b.setAttribute("data-i", k);
+  }
+  const end = tr.querySelector(".reel-end"); if (end) end.setAttribute("data-i", String(ids.length));
+  /* the player belongs to the clip in view: keep it when that clip is still queued, otherwise hand over to a normal activation */
+  if (REEL.id && !live.has(REEL.id)){ reelRelease(); }
+  const act = tr.querySelector(".reel.active");
+  if (act){
+    REEL.i = Number(act.getAttribute("data-i"));
+    state.watch.i = REEL.i;
+    tr.scrollTop = REEL.i * (tr.clientHeight || 1);
+  } else if (ids.length) reelActivate(clamp(state.watch.i || 0, 0, ids.length - 1));
+  reelCount();
+}
 function viewWatch(){
-  if (!state.watch) state.watch = {ids: watchIds(), i: 0};
-  const list = state.watch.ids.map(id => exGet(id)).filter(it => it && it.type === "video");
-  const top = `<div class="watch-top"><a class="btn ghost" href="#explore">${L("‹ رجوع", "‹ Back")}</a>`;
-  if (!list.length) return top + `</div><div class="empty">${!exProfile().interests.includes("video") ? L("المقاطع مش من اهتماماتك، فمش بنقترح منها.", "Clips aren't among your interests, so none are suggested.") + `<div class="row" style="justify-content:center;margin-top:10px"><button type="button" class="btn primary" data-act="ex-add-interest" data-c="video">${L("ضيف المقاطع لاهتماماتك", "Add clips to your interests")}</button></div>` : contentUsable() || CONTENT.status === "error" ? L("مفيش مقاطع جديدة عليك دلوقتي. اللي اتفرجت عليه في تبويب الفيديوهات تحت «اتفرجت عليها».", "No clips new to you right now. The ones you watched are in the Videos tab under “Watched”.") : L("بنحمّل…", "Loading…")}</div>`;
-  const i = clamp(state.watch.i || 0, 0, list.length - 1), it = list[i], v = it.video.youtube, play = state.watchPlay === it.id, lib = libOf(it.id) || {}, id = esc(it.id);
-  const stage = !navigator.onLine ? `<div class="watch-off">${L("المقاطع محتاجة نت. ارجع لها لما النت يرجع.", "Clips need internet. Come back when you're online.")}</div>`
-    : play ? `<iframe id="watch-frame" src="${watchSrc(v)}" title="${esc(it.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`
-    : `<button type="button" class="watch-poster" data-act="watch-play" data-id="${id}" aria-label="${L("شغّل", "Play")}: ${esc(it.title)}"><img src="https://i.ytimg.com/vi/${esc(v)}/hqdefault.jpg" alt="" loading="lazy"><span class="fc-play">▶</span></button>`;
-  return `<section class="watch" id="watch" aria-label="${L("مقاطع", "Clips")}">${top}<span class="small muted" aria-live="polite">${L(`${toArDigits(i + 1)} من ${toArDigits(list.length)}`, `${i + 1} of ${list.length}`)}</span></div>
-    <div class="watch-stage">${stage}</div>
-    <div class="watch-meta"><h1 ${exDir(it)}>${esc(it.title)}</h1>
-      <div class="small">${esc(vidSpeakerL(vSpeaker(it)) || it.video.channel || "")} · ${exDur(it.estimatedDuration)}${vTopic(it) ? " · " + esc(vidTopicL(vTopic(it))) : ""} · <span class="chip">${L("محتاج نت", "Online only")}</span></div>
-      <div class="small muted">${L("المصدر", "Source")}: ${vSpeaker(it) === "mine" ? L("مقطع ضفته وراجعته بنفسك", "A clip you added and reviewed yourself") : `${L("يوتيوب", "YouTube")}, ${esc(it.video.channel || "")}${it.video.sourceChannel ? ` <span dir="ltr">(${esc(it.video.sourceChannel)})</span>` : ""}${it.video.reviewedAt ? " · " + L(`اتراجع ${esc(it.video.reviewedAt)}`, `reviewed ${esc(it.video.reviewedAt)}`) : ""}`} · ${L("يوتيوب ممكن يعرض اقتراحاته جوه المشغّل", "YouTube may show its own suggestions inside the player")}</div></div>
-    <div class="watch-ctl">
-      <button type="button" class="btn" data-act="watch-step" data-d="-1" ${i === 0 ? "disabled" : ""} aria-label="${L("المقطع اللي قبله", "Previous clip")}">${L("‹ اللي قبله", "‹ Previous")}</button>
-      <button type="button" class="btn primary" data-act="${play ? "watch-stop" : "watch-play"}" data-id="${id}" ${navigator.onLine ? "" : "disabled"}>${play ? L("⏸ وقّف", "⏸ Stop") : L("▶ شغّل", "▶ Play")}</button>
-      <button type="button" class="btn" data-act="watch-step" data-d="1" ${i >= list.length - 1 ? "disabled" : ""} aria-label="${L("المقطع اللي بعده", "Next clip")}">${L("اللي بعده ›", "Next ›")}</button></div>
-    <div class="watch-ctl small">
-      <button type="button" class="ex-a" data-act="ex-save" data-id="${id}" aria-pressed="${!!lib.s}">${lib.s ? "★ " + L("محفوظ", "Saved") : "☆ " + L("احفظ", "Save")}</button>
-      ${lib.st === "done" ? `<span class="chip good">${L("شفته ✓", "Watched ✓")}</span>` : `<button type="button" class="ex-a" data-act="ex-done" data-id="${id}">${L("خلّصته ✓", "I finished it ✓")}</button>${lib.p > 0 ? `<span class="small muted">${L(`شفت حوالي ${toArDigits(lib.p)}٪ (تقدير)`, `About ${lib.p}% watched (estimate)`)}</span>` : ""}`}
-      <button type="button" class="ex-a" data-act="watch-cc" aria-pressed="${!!state.watchCC}">${L("ترجمة مكتوبة", "Captions")}</button>
-      <button type="button" class="ex-a" data-act="ex-fb" data-k="more" data-id="${id}">${L("زي ده أكتر", "More like this")}</button>
-      <button type="button" class="ex-a" data-act="ex-fb" data-k="less" data-id="${id}">${L("أقل", "Less")}</button>
-      <button type="button" class="ex-a" data-act="watch-broken" data-id="${id}">${L("مش شغّال؟ اتخطاه", "Not playing? Skip it")}</button></div>
-    ${state.watchCC ? `<p class="small muted">${L("الترجمة بتظهر لو صاحب المقطع رافعها. لو مش ظاهرة، المقطع مالوش ترجمة.", "Captions show when the uploader provided them. If none appear, the clip has none.")}</p>` : ""}
-    <p class="small muted watch-end">${i >= list.length - 1 ? L("ده آخر مقطع في القايمة. مفيش تشغيل تلقائي ولا قايمة لا نهائية.", "That's the last clip in the list. No autoplay, no endless list.") : ""}</p></section>`;
+  reelQueue();
+  const list = reelPool(), n = list.length;
+  const top = `<div class="reels-top"><a class="reels-back" href="#explore" aria-label="${L("رجوع", "Back")}"><span aria-hidden="true">‹</span></a>`;
+  if (!n) return `<section class="watch reels" id="watch" aria-label="${L("مقاطع", "Clips")}"><h1 class="sr">${L("مقاطع", "Clips")}</h1>${top}<span></span></div>
+    <div class="empty">${!exProfile().interests.includes("video") ? L("المقاطع مش من اهتماماتك، فمش بنقترح منها.", "Clips aren't among your interests, so none are suggested.") + `<div class="row" style="justify-content:center;margin-top:10px"><button type="button" class="btn primary" data-act="ex-add-interest" data-c="video">${L("ضيف المقاطع لاهتماماتك", "Add clips to your interests")}</button></div>` : vidSubjectGap() ? L("المقاطع بتظهر جوه مواضيعك، مش لوحدها. المواضيع اللي فيها مقاطع دلوقتي: الدين، الأسرة، تطوير الذات. ضيف واحد منهم عشان تظهرلك.", "Clips appear inside your topics, not on their own. The topics with clips right now are Islam, family and personal growth. Add one of them to see clips.") : contentUsable() || CONTENT.status === "error" ? L("مفيش مقاطع جديدة عليك دلوقتي. اللي اتفرجت عليه في تبويب الفيديوهات تحت «اتفرجت عليها».", "No clips new to you right now. The ones you watched are in the Videos tab under “Watched”.") : L("بنحمّل…", "Loading…")}</div></section>`;
+  /* a direct #watch link can render before the catalogue finishes loading (boot renders once, and the content-ready
+     render is skipped until boot is done): ask for one more render when it arrives instead of leaving the viewer empty */
+  if (!n && !contentUsable()){ clearTimeout(REEL.retryT); REEL.retryT = setTimeout(() => { if (state.view === "watch" && contentUsable()) render(); }, 300); }
+  if (!navigator.onLine) return `<section class="watch reels" id="watch" aria-label="${L("مقاطع", "Clips")}"><h1 class="sr">${L("مقاطع", "Clips")}</h1>${top}<span></span></div>
+    <div class="reels-track" style="position:relative"><div class="watch-off">${L("المقاطع محتاجة نت. ارجع لها لما النت يرجع.", "Clips need internet. Come back when you're online.")}</div></div></section>`;
+  const i = clamp(state.watch.i || 0, 0, n - 1); state.watch.i = i; REEL.keep = true;
+  return `<section class="watch reels" id="watch" aria-label="${L("مقاطع", "Clips")}">
+    <h1 class="sr">${L("مقاطع", "Clips")}</h1>
+    <div class="reels-top"><a class="reels-back" href="#explore" aria-label="${L("رجوع", "Back")}"><span aria-hidden="true">‹</span></a>
+      <span class="reels-count" aria-live="polite">${L(`${toArDigits(i + 1)} من ${toArDigits(n)}`, `${i + 1} of ${n}`)}</span>
+      <span class="reels-nav"><button type="button" class="reel-btn sm" data-act="reel-prev" aria-label="${L("المقطع اللي قبله", "Previous clip")}" ${i === 0 ? "disabled" : ""}><span aria-hidden="true">▲</span></button>
+      <button type="button" class="reel-btn sm" data-act="reel-next" aria-label="${L("المقطع اللي بعده", "Next clip")}"><span aria-hidden="true">▼</span></button></span></div>
+    <div class="reels-track" id="reels-track" tabindex="0" aria-label="${L("مقاطع، واحد تحت التاني", "Clips, one below the next")}">
+      ${list.map((it, k) => reelSlide(it, k)).join("")}${reelEnd()}
+    </div>
+    <p class="sr" id="reels-hint">${L("اسحب لفوق أو تحت، أو استخدم أسهم الكيبورد، للتنقل بين المقاطع.", "Swipe up or down, or use the arrow keys, to move between clips.")}</p>
+  </section>`;
 }
-function watchStep(d){
-  watchEnd(); if (!state.watch) return; const n = state.watch.ids.length, j = clamp((state.watch.i || 0) + d, 0, Math.max(0, n - 1));
-  if (j === state.watch.i) return; state.watch.i = j; state.watchPlay = null; render();
+/* one player: the slide in view owns the only iframe; every other slide keeps its poster */
+function reelActivate(i, opts){
+  const tr = document.getElementById("reels-track"); if (!tr) return;
+  const list = reelPool(), n = list.length;
+  if (!(i >= 0) || i >= n){ state.watch.i = n; reelRelease(); return; }
+  if (REEL.i === i && REEL.iframe && REEL.iframe.isConnected) return;
+  reelRelease();
+  const it = list[i]; if (!it) return;
+  const slide = tr.querySelector(`.reel[data-i="${i}"]`), stage = slide && slide.querySelector(".reel-stage"); if (!stage) return;
+  const id = it.id, v = it.video.youtube, start = reelResume(it);
+  const f = document.createElement("iframe");
+  f.className = "reel-frame"; f.id = "reel-frame"; f.title = it.title;
+  f.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture; fullscreen"); f.setAttribute("allowfullscreen", "");
+  f.src = watchSrc(v, false);
+  stage.appendChild(f); slide.classList.add("active");
+  Object.assign(REEL, {i, iframe: f, id, v, playing: true, muted: false, ready: false, err: null, state: null, t: start, seek: start, dur: it.estimatedDuration || 0, lastReport: 0});
+  state.watch.i = i; reelMark(true); reelPaintBar(); reelCount();
+  libTouch(id, "opened"); libTouch(id, "started"); watchBegin(id);
+  const s = S(); if (!(s.vSeen || []).includes(v)) saveSettings({vSeen: (s.vSeen || []).concat([v]).slice(-400)});
+  /* the player answers through the iframe API; if it has not by now, autoplay with sound was refused and the slide offers a tap */
+  clearTimeout(REEL.watchdog); REEL.watchdog = setTimeout(() => { if (REEL.iframe && !REEL.ready) reelTap(true); }, 2600);
+  setTimeout(() => { try { f.contentWindow.postMessage(JSON.stringify({event: "listening", id: "hayati-reels", channel: "hayati"}), "*"); } catch(e){} }, 700);
+  clearInterval(REEL.tick); REEL.tick = setInterval(reelClock, 500);
 }
-/* one player: pause it when the page is hidden (YouTube's iframe API command; the player keeps its position) */
-function watchPause(){ const f = document.getElementById("watch-frame"); if (f && f.contentWindow) try { f.contentWindow.postMessage(JSON.stringify({event: "command", func: "pauseVideo", args: []}), "https://www.youtube-nocookie.com"); } catch (e){} }
-document.addEventListener("visibilitychange", () => { if (document.hidden) watchPause(); });
-/* swipe up / down on the viewer (outside the player itself, which keeps its own touches) */
-let watchTouch = null;
-document.addEventListener("touchstart", e => { if (state.view !== "watch" || !e.target.closest(".watch") || e.target.closest("iframe")) return; watchTouch = {x: e.touches[0].clientX, y: e.touches[0].clientY}; }, {passive: true});
-document.addEventListener("touchend", e => { if (!watchTouch) return; const t = e.changedTouches[0], dy = t.clientY - watchTouch.y, dx = t.clientX - watchTouch.x; watchTouch = null;
-  if (Math.abs(dy) > 70 && Math.abs(dy) > Math.abs(dx) * 1.5) watchStep(dy < 0 ? 1 : -1); }, {passive: true});
+/* the bar follows the player's own currentTime; this tick only covers a gap when no report arrived, and it never counts as
+   watched time (watchPlayed does that) */
+function reelClock(){ if (!REEL.iframe) { clearInterval(REEL.tick); REEL.tick = 0; return; }
+  if (REEL.playing && !document.hidden && REEL.dur && Date.now() - (REEL.lastReport || 0) > 1200) REEL.t = Math.min(REEL.dur, REEL.t + 0.5);
+  reelPaintBar(); }
+function reelRelease(){
+  clearTimeout(REEL.watchdog); clearInterval(REEL.tick); REEL.tick = 0; REEL.watchdog = 0;
+  if (REEL.id && REEL.t > 2) REEL.pos[REEL.id] = Math.round(REEL.t);
+  if (REEL.iframe){ try { REEL.iframe.remove(); } catch(e){} }
+  if (REEL.i >= 0){ const el = document.querySelector(`.reel[data-i="${REEL.i}"]`); if (el) el.classList.remove("active"); }
+  const was = REEL.id;
+  Object.assign(REEL, {i: -1, iframe: null, id: null, v: null, playing: false, ready: false, state: null, t: 0, seek: 0});
+  watchEnd(); void was;
+}
+function reelCommand(func, args){ if (!REEL.iframe) return false; try { REEL.iframe.contentWindow.postMessage(JSON.stringify({event: "command", func, args: args || []}), "*"); return true; } catch(e){ return false; } }
+function reelToggle(){
+  if (!REEL.iframe) return;
+  if (REEL.err){ reelRetry(); return; }
+  if (REEL.playing){ REEL.playing = false; watchPause(); reelCommand("pauseVideo"); } else { REEL.playing = true; reelCommand("playVideo"); }
+  reelMark(REEL.playing); reelSay(REEL.playing ? L("شغّال", "Playing") : L("واقف", "Paused"));
+}
+function reelMute(){
+  REEL.muted = !REEL.muted; reelCommand(REEL.muted ? "mute" : "unMute");
+  const b = document.querySelector(".reel.active [data-act=reel-mute]");
+  if (b){ b.setAttribute("aria-pressed", String(REEL.muted)); const s = b.querySelector("span"); if (s) s.textContent = REEL.muted ? "🔇" : "🔊"; }
+  reelSay(REEL.muted ? L("الصوت مقفول", "Muted") : L("الصوت شغّال", "Sound on"));
+}
+function reelRetry(){ if (!REEL.iframe || !REEL.v) return; REEL.err = null; REEL.ready = false; REEL.playing = true;
+  REEL.iframe.src = watchSrc(REEL.v, false); reelMark(true); reelBad(false);
+  clearTimeout(REEL.watchdog); REEL.watchdog = setTimeout(() => { if (REEL.iframe && !REEL.ready) reelTap(true); }, 2600); }
+/* autoplay was refused (no answer from the player): show the tap, which starts it with sound from a real tap */
+function reelTap(show){
+  const slide = document.querySelector(".reel.active"), t = slide && slide.querySelector(".reel-tap"); if (!t) return;
+  t.hidden = !show; if (show){ REEL.playing = false; watchPause(); reelMark(false); } else REEL.playing = true;
+}
+function reelBad(show){ const slide = document.querySelector(".reel.active"), b = slide && slide.querySelector(".reel-bad"); if (b) b.hidden = !show; }
+function reelMark(playing){
+  const b = document.querySelector(".reel.active [data-act=reel-toggle]"); if (!b) return;
+  b.setAttribute("aria-pressed", String(!!playing)); const s = b.querySelector("span"); if (s) s.textContent = playing ? "❚❚" : "▶";
+}
+function reelSay(msg){ const s = document.querySelector(".reel.active .reel-say"); if (s) s.textContent = msg; }
+function reelPaintBar(){
+  const slide = document.querySelector(".reel.active .reel-bar"); if (!slide) return;
+  const pct = REEL.dur ? clamp(Math.round(REEL.t / REEL.dur * 100), 0, 100) : 0;
+  slide.setAttribute("aria-valuenow", String(pct)); const i = slide.querySelector("i"); if (i) i.style.width = pct + "%";
+}
+function reelCount(){ const el = document.querySelector(".reels-count"); const n = reelPool().length, i = clamp(state.watch.i || 0, 0, Math.max(0, n - 1));
+  /* the back button follows the clip in view: it is drawn disabled on the first slide, and the view is not re-rendered */
+  const prev = document.querySelector(".reels-nav [data-act=reel-prev]"); if (prev) prev.disabled = i === 0;
+  if (!el) return; el.textContent = L(`${toArDigits(i + 1)} من ${toArDigits(n)}`, `${i + 1} of ${n}`); }
+function reelScrollTo(i, smooth){
+  const tr = document.getElementById("reels-track"); if (!tr) return;
+  const h = tr.clientHeight || 1, top = clamp(i, 0, tr.children.length - 1) * h;
+  try { tr.scrollTo({top, behavior: smooth ? "smooth" : "auto"}); } catch(e){ tr.scrollTop = top; }
+}
+function reelGo(d){
+  const tr = document.getElementById("reels-track"); if (!tr) return;
+  const n = reelPool().length, j = clamp((state.watch.i || 0) + d, 0, n);
+  /* a smooth scroll passes every slide on the way; the target is set so the scroll handler does not activate the ones it
+     passes (that used to start a player, kill it and start it again) */
+  REEL.target = j; reelScrollTo(j, true);
+  if (j < n) reelActivate(j); else { state.watch.i = n; reelRelease(); }
+  reelCount();
+}
+let reelRAF = 0;
+function reelOnScroll(){
+  if (reelRAF) return;
+  reelRAF = requestAnimationFrame(() => { reelRAF = 0;
+    const tr = document.getElementById("reels-track"); if (!tr) return;
+    const h = tr.clientHeight || 1, n = reelPool().length, i = clamp(Math.round(tr.scrollTop / h), 0, n);
+    if (REEL.target != null){ if (i !== REEL.target && Math.abs(tr.scrollTop - REEL.target * h) > 2) return; REEL.target = null; }
+    if (i === REEL.i) return;
+    if (i >= n){ state.watch.i = n; reelRelease(); } else reelActivate(i);
+    reelCount();
+  });
+}
+/* the player talks back: onReady, onError (removed, embedding refused) and infoDelivery (state, position, duration) */
+window.addEventListener("message", e => {
+  if (!REEL.iframe || e.source !== REEL.iframe.contentWindow) return;
+  let d = e.data; if (typeof d === "string"){ try { d = JSON.parse(d); } catch(err){ return; } }
+  if (!d || typeof d !== "object" || !d.event) return;
+  if (d.event === "onReady"){ REEL.ready = true; reelTap(false); if (REEL.seek > 2) reelCommand("seekTo", [REEL.seek, true]); return; }
+  if (d.event === "onError"){ REEL.ready = true; REEL.err = d.info; REEL.playing = false; watchPause(); reelTap(false); reelBad(true); reelMark(false); return; }
+  if (d.event === "infoDelivery" && d.info && typeof d.info === "object"){
+    const inf = d.info; REEL.ready = true; reelTap(false);
+    if (typeof inf.playerState === "number"){ REEL.state = inf.playerState; const pl = inf.playerState === 1;
+      if (pl !== REEL.playing){ REEL.playing = pl; reelMark(pl); } }
+    if (typeof inf.currentTime === "number"){
+      REEL.lastReport = Date.now();
+      if (inf.currentTime > 0) REEL.t = inf.currentTime;
+      watchPlayed(inf.currentTime, typeof inf.playerState === "number" ? inf.playerState : undefined);
+    } else if (typeof inf.playerState === "number") watchPlayed(undefined, inf.playerState);
+    if (typeof inf.duration === "number" && inf.duration > 0) REEL.dur = inf.duration;
+    reelPaintBar(); return;
+  }
+});
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && REEL.iframe && REEL.playing){ reelCommand("pauseVideo"); REEL.playing = false; watchPause(); reelMark(false); REEL.pos[REEL.id] = Math.round(REEL.t); }
+});
 document.addEventListener("keydown", e => { if (state.view !== "watch" || e.altKey || e.ctrlKey || e.metaKey || /INPUT|TEXTAREA|SELECT/.test((e.target.tagName || ""))) return;
-  if (e.key === "ArrowDown" || e.key === "PageDown"){ e.preventDefault(); watchStep(1); } else if (e.key === "ArrowUp" || e.key === "PageUp"){ e.preventDefault(); watchStep(-1); } });
+  if (e.key === "ArrowDown" || e.key === "PageDown"){ e.preventDefault(); reelGo(1); }
+  else if (e.key === "ArrowUp" || e.key === "PageUp"){ e.preventDefault(); reelGo(-1); }
+  else if (e.key === " " || e.key === "k"){ e.preventDefault(); reelToggle(); }
+  else if (e.key === "m"){ e.preventDefault(); reelMute(); } });
+/* the track is rebuilt on every render of this view; keep the slide in view and its player alive */
+AFTER_RENDER.push(main => {
+  const tr = main.querySelector("#reels-track");
+  if (!tr){ if (REEL.iframe) reelRelease(); return; }
+  if (!REEL.bound){ REEL.bound = true; tr.addEventListener("scroll", reelOnScroll, {passive: true}); }
+  const n = reelPool().length, i = clamp(state.watch ? state.watch.i : 0, 0, n);
+  tr.scrollTop = i * (tr.clientHeight || 1);
+  if (i < n) reelActivate(i); else reelRelease();
+});
 
 /* leaving Explore, Learn or the Library: keep how far an article was read, close single-item views */
-function exLeave(){ closeReader(); watchEnd(); state.exShow = null; state.exReview = null; state.exPickOpen = false; state.watchPlay = null; state.exPlay = null; }
+function exLeave(){ closeReader(); reelRelease(); watchEnd(); state.exShow = null; state.exReview = null; state.exPickOpen = false; state.watchPlay = null; state.exPlay = null; }
 
 /* ---------- actions ---------- */
 function exAnswer(it, correct){
@@ -760,7 +1039,12 @@ Object.assign(ACT, {
   "ex-ans": el => { const id = el.dataset.id, it = exFind(id); state.exAns = state.exAns || {}; if (!it || state.exAns[id] !== undefined) return; const i = +el.dataset.i; state.exAns[id] = i;
     const o = it.type === "truefalse" ? {answer: it.tf.answer ? 0 : 1} : it.type === "code" ? it.code : it.quiz; exAnswer(it, i === o.answer); render(); },
   "ex-grade": el => { const id = el.dataset.id, it = exFind(id); if (!it) return; state.exAns = state.exAns || {}; state.exAns[id] = el.dataset.v === "1"; exAnswer(it, el.dataset.v === "1"); render(); },
-  "ex-save": el => { const id = el.dataset.id, cur = libOf(id) || {}; libSet(id, {s: !cur.s, st: cur.st || "seen", v: cur.v || 0}); toast(cur.s ? L("اتشال من المحفوظات", "Removed from saved") : L("اتحفظ في مكتبتك ★", "Saved to your library ★")); },
+  "ex-save": el => { const id = el.dataset.id, cur = libOf(id) || {}, on = !cur.s; libSet(id, {s: on, st: cur.st || "seen", v: cur.v || 0});
+    /* the viewer keeps its live player, so its own save control updates in place instead of waiting for a render */
+    document.querySelectorAll(`[data-act="ex-save"][data-id="${CSS.escape(id)}"]`).forEach(b => {
+      b.setAttribute("aria-pressed", String(on)); const sp = b.querySelector("span"); if (sp) sp.textContent = on ? "★" : "☆";
+      if (b.classList.contains("ex-a")) b.textContent = (on ? "★ " + L("محفوظ", "Saved") : "☆ " + L("احفظ", "Save")); });
+    toast(on ? L("اتحفظ في مكتبتك ★", "Saved to your library ★") : L("اتشال من المحفوظات", "Removed from saved")); },
   "ex-why": el => { state.exWhy = state.exWhy === el.dataset.id ? null : el.dataset.id; state.exMenu = null; render(); },
   "ex-menu": el => { state.exMenu = state.exMenu === el.dataset.id ? null : el.dataset.id; state.exWhy = null; render(); },
   "ex-fb": el => { const it = exFind(el.dataset.id); if (!it) return; const k = el.dataset.k, p = HayatiExplore.feedback(exPrefs(), it, k);
@@ -782,6 +1066,7 @@ Object.assign(ACT, {
   "ex-unshow": () => { state.exShow = null; render(); },
   "ex-q-clear": () => { state.exQ = ""; render(); },
   "ex-calm-off": () => { saveExPrefs({calm: "off"}); exNewSet(); render(); },
+  "ex-night-on": () => { state.exUnlocked = false; saveExPrefs({nightLock: true}); toast(L("اتقفل. الاستكشاف والجولة الهادية هيتقفلوا كل ليلة من وقت النوم لحد الفجر، وتقدر تلغي ده من إعدادات الاستكشاف.", "Done. Explore and the calm round now close every night from bedtime until Fajr; turn this off in Explore's settings.")); render(); },
   "ex-unlock": () => { state.exUnlocked = true; saveExPrefs({nightLock: false}); toast(L("الاستكشاف مفتوح. ترجّع القفل من الإعدادات.", "Explore is open. Turn the lock back on in settings.")); render(); },
   "ex-reset": () => { if (!arm("ex-reset")) return; saveExPrefs({cats: {}, tags: {}, no: [], hidden: []}); state.armed = null; exNewSet(); toast(L("الاقتراحات رجعت من الأول.", "Recommendations reset.")); render(); },
   "ex-path": el => { state.exPath = el.dataset.p || null; state.exLesson = null; state.exRead = null; if (state.view !== "learn") location.hash = "#learn"; else { render(); window.scrollTo(0, 0); } },
@@ -804,18 +1089,20 @@ Object.assign(ACT, {
   "ex-report": el => { const id = el.dataset.id; libSet(id, {x: 1, st: (libOf(id) || {}).st || "seen", v: (libOf(id) || {}).v || 0}); const no = exPrefs().no || [];
     saveExPrefs({no: no.includes(id) ? no : no.concat([id]).slice(-500)}); state.exMenu = null; if (state.exSet) state.exSet.ids = state.exSet.ids.filter(x => x !== id);
     toast(L("اتسجّل عندك وهيختفي من الاقتراحات. تلاقيه في المكتبة › بلّغت عنه.", "Noted on this device and removed from suggestions. Find it under Library › Reported.")); render(); },
-  "watch-open": el => { const ids = watchIds(), id = el.dataset.id; if (!ids.includes(id)) ids.unshift(id); state.watch = {ids, i: ids.indexOf(id)}; state.watchPlay = null; state.exPlay = null; location.hash = "#watch"; },
-  "watch-play": el => { if (!navigator.onLine) return; const id = el.dataset.id; state.watchPlay = id; state.exPlay = null; libTouch(id, "opened"); libTouch(id, "started"); watchBegin(id);
-    const v = id.slice(4), s = S(); if (!(s.vSeen || []).includes(v)) saveSettings({vSeen: (s.vSeen || []).concat([v]).slice(-400)}); render(); },
-  "watch-stop": () => { watchEnd(); state.watchPlay = null; render(); },
-  "watch-step": el => watchStep(+el.dataset.d || 0),
-  "watch-cc": () => { state.watchCC = !state.watchCC; render(); },
+  "watch-open": el => { const ids = watchIds(), id = el.dataset.id; if (!ids.includes(id)) ids.unshift(id); state.watch = {ids, i: ids.indexOf(id), sig: reelQueueSig()}; state.exPlay = null; reelRelease(); location.hash = "#watch"; },
+  /* Reels (3.3): every control acts on the one live player. None of them re-renders the view, so the clip keeps playing. */
+  "reel-toggle": () => reelToggle(),
+  "reel-mute": () => reelMute(),
+  "reel-prev": () => reelGo(-1),
+  "reel-next": () => reelGo(1),
+  "reel-tap": () => { if (!REEL.iframe) return; REEL.ready = false; REEL.err = null; reelTap(false); REEL.iframe.src = watchSrc(REEL.v, false);
+    REEL.playing = true; reelMark(true); clearTimeout(REEL.watchdog); REEL.watchdog = setTimeout(() => { if (REEL.iframe && !REEL.ready) reelTap(true); }, 2600); },
+  "reel-share": el => { ACT["ex-link"](el); },
+  "reel-less": el => { const id = el.dataset.id; ACT["ex-fb"]({dataset: {id, k: "less"}}); if (state.watch) state.watch.ids = state.watch.ids.filter(x => x !== id);
+    REEL.keep = false; reelRelease(); toast(L("أقل من النوع ده. مش هيتكرر عليك لوحده.", "Less like this. It won't come back by itself.")); render(); },
   "watch-broken": el => { const id = el.dataset.id; libSet(id, {x: 1, st: (libOf(id) || {}).st || "seen", v: (libOf(id) || {}).v || 0}); const no = exPrefs().no || [];
     saveExPrefs({no: no.includes(id) ? no : no.concat([id]).slice(-500)}); if (state.watch){ state.watch.ids = state.watch.ids.filter(x => x !== id); state.watch.i = Math.min(state.watch.i, Math.max(0, state.watch.ids.length - 1)); }
-    state.watchPlay = null; toast(L("اتخطّيناه ومش هيظهر تاني.", "Skipped. It won't show again.")); render(); },
-  "lib-clear": () => { if (!arm("lib-clear")) return; for (const [id, r] of Object.entries(state.library || {})){ if (r.s || r.n) put("library/" + id, {s: r.s, n: r.n, st: r.st === "done" ? "done" : "seen", f: r.f, l: r.l, v: 0}); else put("library/" + id, null); } state.armed = null; toast(L("السجل اتمسح.", "History cleared.")); },
-  "q-go-page": el => { goMushaf(+el.dataset.p || 1); },
-  "go": el => { location.hash = el.dataset.h; }
+    REEL.keep = false; reelRelease(); toast(L("اتخطّيناه ومش هيظهر تاني.", "Skipped. It won't show again.")); render(); }
 });
 Object.assign(CHANGE, {
   "ex-note": el => { const v = el.value.slice(0, 2000); libSet(el.dataset.id, {n: v || undefined}); },
