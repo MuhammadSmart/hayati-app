@@ -59,6 +59,16 @@ const { populated } = require('../fixtures/populated');
     ok(await p.evaluate(() => /2026-12-0/.test(document.querySelector('#life-s-about').textContent)), 'the version is shown');
     eq(p.errs, []); await p.ctx.close(); });
 
+  await test('2B: the personalization centre gathers subjects, Today cards, roles and language', async () => {
+    const p = await mk('personalize');
+    eq(await p.evaluate(() => [...document.querySelectorAll('.life-group')].map(g => g.id)), ['life-p-subjects', 'life-p-today', 'life-p-roles', 'life-p-lang']);
+    await p.click('#main [data-act="cust-open"]'); await p.waitForTimeout(700);
+    eq(await p.evaluate(() => location.hash), '#today');
+    ok(await p.evaluate(() => { const c = document.getElementById('cust-panel'); return !!c && !c.hasAttribute('hidden'); }), 'the Today customizer opens from here');
+    await p.goto(url + '#settings'); await p.waitForTimeout(700);
+    ok(await p.evaluate(() => !!document.querySelector('#main a[href="#personalize"]')), 'Settings links to the personalization centre');
+    eq(p.errs, []); await p.ctx.close(); });
+
   await test('Help answers the basics and links back', async () => {
     const p = await mk('help');
     ok(await p.evaluate(() => document.querySelectorAll('#main section.card').length) >= 4, 'four short answers');
