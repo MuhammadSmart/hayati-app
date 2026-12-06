@@ -901,6 +901,10 @@ function reelActivate(i, opts){
    watched time (watchPlayed does that) */
 function reelClock(){ if (!REEL.iframe) { clearInterval(REEL.tick); REEL.tick = 0; return; }
   if (REEL.playing && !document.hidden && REEL.dur && Date.now() - (REEL.lastReport || 0) > 1200) REEL.t = Math.min(REEL.dur, REEL.t + 0.5);
+  /* a player that is not playing is asked for its state every other tick: a tap on the video itself or the end of the clip
+     then still reaches the button and the label */
+  REEL.poll = (REEL.poll || 0) + 1;
+  if (REEL.state !== 1 && REEL.poll % 2 === 0) reelListen();
   reelPaintBar(); }
 function reelRelease(){
   clearTimeout(REEL.watchdog); clearInterval(REEL.tick); REEL.tick = 0; REEL.watchdog = 0;
@@ -912,11 +916,34 @@ function reelRelease(){
   watchEnd(); void was;
 }
 function reelCommand(func, args){ if (!REEL.iframe) return false; try { REEL.iframe.contentWindow.postMessage(JSON.stringify({event: "command", func, args: args || []}), "*"); return true; } catch(e){ return false; } }
+/* the player talks back about its own state; these two keep the iframe API listening to us */
+function reelListen(){
+  if (!REEL.iframe) return;
+  try { REEL.iframe.contentWindow.postMessage(JSON.stringify({ event: "listening", id: "hayati-reels", channel: "hayati" }), "*"); } catch(e){}
+}
+/* The button asks the player to play or pause and shows the answer, not its own guess. When the player ignores playVideo (it
+   does after a pause on some builds) the clip is rebuilt at the same second, which starts it again. */
 function reelToggle(){
   if (!REEL.iframe) return;
   if (REEL.err){ reelRetry(); return; }
-  if (REEL.playing){ REEL.playing = false; watchPause(); reelCommand("pauseVideo"); } else { REEL.playing = true; reelCommand("playVideo"); }
-  reelMark(REEL.playing); reelSay(REEL.playing ? L("شغّال", "Playing") : L("واقف", "Paused"));
+  const want = !REEL.playing;
+  REEL.want = want;
+  reelListen();                                    /* a reloaded player has forgotten us */
+  reelCommand(want ? "playVideo" : "pauseVideo");
+  if (!want){ REEL.playing = false; watchPause(); }
+  reelMark(want); reelSay(want ? L("شغّال", "Playing") : L("واقف", "Paused"));
+  clearTimeout(REEL.nudge);
+  if (want) REEL.nudge = setTimeout(() => { if (REEL.iframe && !REEL.playing && REEL.want) reelResumeAt(); }, 900);
+}
+/* the player did not start: rebuild it at the same second (the person just tapped, so it may play with sound) */
+function reelResumeAt(){
+  if (!REEL.iframe || !REEL.v) return;
+  const at = Math.round(REEL.t || 0);
+  if (REEL.id) REEL.pos[REEL.id] = at;
+  Object.assign(REEL, {seek: at, ready: false, err: null, playing: true, want: true});
+  REEL.iframe.src = watchSrc(REEL.v, false);
+  reelMark(true); reelSay(L("شغّال", "Playing"));
+  clearTimeout(REEL.watchdog); REEL.watchdog = setTimeout(() => { if (REEL.iframe && !REEL.ready) reelTap(true); }, 2600);
 }
 function reelMute(){
   REEL.muted = !REEL.muted; reelCommand(REEL.muted ? "mute" : "unMute");
@@ -930,7 +957,9 @@ function reelRetry(){ if (!REEL.iframe || !REEL.v) return; REEL.err = null; REEL
 /* autoplay was refused (no answer from the player): show the tap, which starts it with sound from a real tap */
 function reelTap(show){
   const slide = document.querySelector(".reel.active"), t = slide && slide.querySelector(".reel-tap"); if (!t) return;
-  t.hidden = !show; if (show){ REEL.playing = false; watchPause(); reelMark(false); } else REEL.playing = true;
+  /* showing the tap means nothing is playing; hiding it says nothing about the state (the player reports that) */
+  t.hidden = !show;
+  if (show){ REEL.playing = false; watchPause(); reelMark(false); reelSay(L("اضغط للتشغيل", "Tap to play")); }
 }
 function reelBad(show){ const slide = document.querySelector(".reel.active"), b = slide && slide.querySelector(".reel-bad"); if (b) b.hidden = !show; }
 function reelMark(playing){
@@ -967,23 +996,43 @@ function reelOnScroll(){
   reelRAF = requestAnimationFrame(() => { reelRAF = 0;
     const tr = document.getElementById("reels-track"); if (!tr) return;
     const h = tr.clientHeight || 1, n = reelPool().length, i = clamp(Math.round(tr.scrollTop / h), 0, n);
+    /* our own smooth scroll passes every slide on the way: ignore it until it arrives. A person who takes over mid-scroll
+       interrupts it, and the settled scroll (reelOnScrollEnd) then follows them. */
     if (REEL.target != null){ if (i !== REEL.target && Math.abs(tr.scrollTop - REEL.target * h) > 2) return; REEL.target = null; }
     if (i === REEL.i) return;
     if (i >= n){ state.watch.i = n; reelRelease(); } else reelActivate(i);
     reelCount();
   });
 }
+/* when the scroll settles, whatever is in view owns the player: the wheel, a drag, a trackpad flick and the swipe all end here */
+function reelOnScrollEnd(){
+  const tr = document.getElementById("reels-track"); if (!tr || !state.watch) return;
+  const h = tr.clientHeight || 1, n = reelPool().length, i = clamp(Math.round(tr.scrollTop / h), 0, n);
+  REEL.target = null;
+  if (i >= n){ if (REEL.i !== -1){ state.watch.i = n; reelRelease(); reelCount(); } return; }
+  if (i !== REEL.i) reelActivate(i);
+  reelCount();
+}
 /* the player talks back: onReady, onError (removed, embedding refused) and infoDelivery (state, position, duration) */
 window.addEventListener("message", e => {
   if (!REEL.iframe || e.source !== REEL.iframe.contentWindow) return;
   let d = e.data; if (typeof d === "string"){ try { d = JSON.parse(d); } catch(err){ return; } }
   if (!d || typeof d !== "object" || !d.event) return;
-  if (d.event === "onReady"){ REEL.ready = true; reelTap(false); if (REEL.seek > 2) reelCommand("seekTo", [REEL.seek, true]); return; }
+  if (d.event === "onReady"){ REEL.ready = true; reelTap(false); reelListen(); if (REEL.seek > 2) reelCommand("seekTo", [REEL.seek, true]); return; }
   if (d.event === "onError"){ REEL.ready = true; REEL.err = d.info; REEL.playing = false; watchPause(); reelTap(false); reelBad(true); reelMark(false); return; }
   if (d.event === "infoDelivery" && d.info && typeof d.info === "object"){
     const inf = d.info; REEL.ready = true; reelTap(false);
-    if (typeof inf.playerState === "number"){ REEL.state = inf.playerState; const pl = inf.playerState === 1;
-      if (pl !== REEL.playing){ REEL.playing = pl; reelMark(pl); } }
+    if (typeof inf.playerState === "number"){
+      REEL.state = inf.playerState; const pl = inf.playerState === 1;
+      if (pl !== REEL.playing){ REEL.playing = pl; reelMark(pl); }
+      if (REEL.want === pl) REEL.want = null;
+      clearTimeout(REEL.nudge);
+      /* the label follows the player too: autoplay, a tap on the video itself, the end of the clip */
+      if (inf.playerState === 0) reelSay(L("خلص المقطع", "Clip finished"));
+      else if (inf.playerState === 1) reelSay(L("شغّال", "Playing"));
+      else if (inf.playerState === 3) reelSay(L("بيحمّل", "Loading"));
+      else if (inf.playerState === 2) reelSay(L("واقف", "Paused"));
+    }
     if (typeof inf.currentTime === "number"){
       REEL.lastReport = Date.now();
       if (inf.currentTime > 0) REEL.t = inf.currentTime;
@@ -1005,7 +1054,9 @@ document.addEventListener("keydown", e => { if (state.view !== "watch" || e.altK
 AFTER_RENDER.push(main => {
   const tr = main.querySelector("#reels-track");
   if (!tr){ if (REEL.iframe) reelRelease(); return; }
-  if (!REEL.bound){ REEL.bound = true; tr.addEventListener("scroll", reelOnScroll, {passive: true}); }
+  /* bound per element: the flag used to live on REEL, so a re-rendered track never got the handler and scrolling moved the
+     cards without switching the player (live check, 2026-12-06) */
+  if (!tr.dataset.reelBound){ tr.dataset.reelBound = "1"; tr.addEventListener("scroll", reelOnScroll, { passive: true }); tr.addEventListener("scrollend", reelOnScrollEnd); }
   const n = reelPool().length, i = clamp(state.watch ? state.watch.i : 0, 0, n);
   tr.scrollTop = i * (tr.clientHeight || 1);
   if (i < n) reelActivate(i); else reelRelease();
