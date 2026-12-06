@@ -3,7 +3,7 @@ const http = require('http'), fs = require('fs'), path = require('path'), cp = r
 const _src = f => require('fs').readFileSync(require('path').resolve(__dirname, '../..', f), 'utf8');
 const CUR_VERSION = _src('js/app.js').match(/APP_VERSION = "([^"]+)"/)[1], CUR_SHELL = _src('sw.js').match(/SHELL_CACHE = "([^"]+)"/)[1];
 const { launch, test, eq, ok, summary } = require('./lib');
-const NEW = path.resolve(__dirname, '../..'), OLD = fs.mkdtempSync(path.join(os.tmpdir(), 'hayati-old-'));
+const NEW = path.resolve(__dirname, '../..'), OLD = require('./lib').tempDir('old');
 cp.execSync(`git archive 428201b | tar -x -C ${OLD}`, { cwd: NEW });
 let root = OLD; const T = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.css': 'text/css', '.webmanifest': 'application/manifest+json' };
 (async () => {

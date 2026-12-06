@@ -90,3 +90,5 @@ The 3.0 report's 6.8 (and the older 68.3/100 under the 2.x framework) is histori
 | Personalization and digital well-being | 10% | 7.0 | controls are good; inaccurate history skews freshness |
 | Performance, accessibility, reliability | 10% | 6.5 | axe clean; Today loads the whole library; no retry; Lighthouse Today 66 |
 | **Weighted total** | | **6.4 / 10** | 0.2×5.5 + 0.15×6.0 + 0.15×6.0 + 0.1×6.5 + 0.1×8.0 + 0.1×6.5 + 0.1×7.0 + 0.1×6.5 = 6.35 |
+
+> Screenshots: removed from the repo on 2026-12-06 to keep it small (200 images, 13 MB across 3.0 to 3.2). They are in git history: `git checkout 1c18890 -- docs/evolution-3.1/screenshots`.

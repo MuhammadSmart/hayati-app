@@ -55,3 +55,5 @@ Details are in IMPROVEMENT_PASSES.md.
 ## Open
 - No usability test with a person. The judgement above is from screenshots and walkthroughs.
 - Tabs are buttons with `aria-pressed`, not an ARIA tablist. This works with screen readers and keyboards, but is not the tablist pattern.
+
+> Screenshots: removed from the repo on 2026-12-06 to keep it small (200 images, 13 MB across 3.0 to 3.2). They are in git history: `git checkout 1c18890 -- docs/evolution-3.1/screenshots`.

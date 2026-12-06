@@ -157,7 +157,7 @@ const ROOT = path.resolve(__dirname, '../..');
 
   await test('owner review workflow: the review page exports decisions; the apply script publishes only full approvals, keeps rejections, and the result validates', async () => {
     /* runs on a temporary copy of content/ and tools/, never on the repository's own files */
-    const os = require('os'), { execFileSync } = require('child_process'), tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hayati-vr-'));
+    const os = require('os'), { execFileSync } = require('child_process'), tmp = require('./lib').tempDir('vr');
     for (const d of ['content', 'tools', 'js']) fs.cpSync(path.join(ROOT, d), path.join(tmp, d), { recursive: true });
     const q = [V.pending(30, 'amjad-samir'), V.pending(31, 'fahem-podcast'), V.pending(32, 'yasser-alhazimi')];
     q.forEach(it => { it.publicationStatus = 'review'; it.verificationStatus = 'needs-review'; it.video.suggested = true; });

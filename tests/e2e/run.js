@@ -81,14 +81,14 @@ const fs = require('fs');
 
   await test('UI: pick a backup file, see the preview, merge, and the safety file is downloaded', async () => {
     const p = await fresh(); const bk = { format: 'hayati-backup', schemaVersion: 2, exported: '2026-12-01T10:00:00Z', ...legacyV1, photos: { '2026-12-01': PNG } };
-    fs.writeFileSync('/tmp/ui-backup.json', JSON.stringify(bk));
-    await p.setInputFiles('#import-file', '/tmp/ui-backup.json'); await p.waitForSelector('#banner [data-act="import-merge"]');
+    const bkFile = require('path').join(require('os').tmpdir(), 'hayati-ui-backup.json'); fs.writeFileSync(bkFile, JSON.stringify(bk));
+    await p.setInputFiles('#import-file', bkFile); await p.waitForSelector('#banner [data-act="import-merge"]');
     const txt = await p.textContent('#banner'); ok(/1 photos|1 صورة/.test(txt) && /2 days|2 يوم/.test(txt), 'preview counts: ' + txt.slice(0, 160));
     const dl = p.waitForEvent('download'); await p.click('[data-act="import-merge"]'); const d = await dl; ok(/hayati-before-import/.test(d.suggestedFilename()));
     await p.waitForTimeout(500); eq(await p.evaluate(() => Object.keys(state.days)), Object.keys(legacyV1.days)); eq(Object.keys(await p.evaluate(() => idbAll())), ['2026-12-01']); await p.ctx.close(); });
 
   await test('UI: hostile file shows an error toast and changes nothing', async () => {
-    const p = await fresh(); fs.writeFileSync('/tmp/bad.json', '{"days": [1,2,3]}'); await p.setInputFiles('#import-file', '/tmp/bad.json'); await p.waitForTimeout(300);
+    const p = await fresh(); const badFile = require('path').join(require('os').tmpdir(), 'hayati-bad.json'); fs.writeFileSync(badFile, '{"days": [1,2,3]}'); await p.setInputFiles('#import-file', badFile); await p.waitForTimeout(300);
     ok(await p.evaluate(() => !state.importData), 'no pending import'); ok((await p.textContent('#toast')).length > 5, 'toast'); await p.ctx.close(); });
 
   await browser.close(); server.close();

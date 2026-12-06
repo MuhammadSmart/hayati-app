@@ -6,8 +6,9 @@ const { execSync } = require('child_process'); const fs = require('fs');
   const mk = async (u) => { const ctx = await browser.newContext(); const page = await ctx.newPage(); page.errs = []; page.on('pageerror', e => page.errs.push(e.message)); page.ctx = ctx; await page.goto(u + '#today'); await page.waitForTimeout(500); return page; };
 
   await test('prayer times with default settings are identical to the previous version (30 days, Giza/Egyptian/standard)', async () => {
-    fs.mkdirSync('/tmp/old', { recursive: true }); execSync('git show e661327:index.html > /tmp/old/index.html', { cwd: require('path').resolve(__dirname, '../..') });
-    const o = await serve(0, '/tmp/old'); const po = await mk(o.url), pn = await mk(url);
+    const OLD = require('./lib').tempDir('p2'); // the system temp folder, removed on exit (was /tmp/old, which is E:/tmp on Windows)
+    fs.writeFileSync(require('path').join(OLD, 'index.html'), execSync('git show e661327:index.html', { cwd: require('path').resolve(__dirname, '../..') }));
+    const o = await serve(0, OLD); const po = await mk(o.url), pn = await mk(url);
     const days = Array.from({ length: 60 }, (_, i) => { const d = new Date(Date.UTC(2026, 11, 1 + i)); return d.toISOString().slice(0, 10); });
     const f = (pg) => pg.evaluate((ds) => ds.map(k => { const t = prayerTimes(k); return Object.fromEntries(Object.entries(t).map(([a, b]) => [a, b.getTime()])); }), days);
     eq(await f(pn), await f(po)); await po.ctx.close(); await pn.ctx.close(); o.server.close(); });

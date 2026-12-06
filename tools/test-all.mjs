@@ -82,7 +82,7 @@ function pick(files, from) {
 
 let suites, why = new Map();
 if (named.length) { suites = named.map(s => s.replace(/\.js$/, '')); const bad = suites.filter(s => !ALL.includes(s)); if (bad.length) { console.error('unknown suite: ' + bad.join(', ')); process.exit(2); } }
-else if (flag('--changed')) { const from = baseRef(opt('--base')), files = changedFiles(from); why = pick(files, from); suites = ALL.filter(s => why.has(s)); console.log(`changed: ${files.length} file(s): ${files.join(', ') || '-'}`); }
+else if (flag('--changed')) { const from = baseRef(opt('--base')), files = changedFiles(from); why = pick(files, from); suites = ALL.filter(s => why.has(s)); console.log(`changed: ${files.length} file(s): ${files.slice(0, 12).join(', ') || '-'}${files.length > 12 ? `, and ${files.length - 12} more` : ''}`); }
 else suites = ALL;
 
 const shard = opt('--shard');
@@ -155,5 +155,7 @@ for (const r of still) {
   console.log(`\nFAILED ${r.name}: ${last.fails.join(' | ') || 'exit ' + last.code}  (log: ${last.log})`);
   if (process.env.CI) console.log(last.text.split('\n').slice(-60).join('\n'));
 }
-console.log(`logs: ${LOGS}`);
-process.exit(still.length || validate ? 1 : 0);
+const red = still.length || validate;
+if (red) console.log(`logs: ${LOGS}`); // kept to read the failure; a green run leaves nothing behind
+else { try { fs.rmSync(LOGS, { recursive: true, force: true }); } catch {} console.log('logs: removed (all green)'); }
+process.exit(red ? 1 : 0);

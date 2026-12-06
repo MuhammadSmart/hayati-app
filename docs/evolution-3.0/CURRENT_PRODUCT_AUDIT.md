@@ -33,3 +33,5 @@ Audited on the running app (local server, synthetic populated profile, 390x844, 
 | D evening | blocked | feed locked at night |
 | E all done | 2 | Now goes quiet; nothing new to discover |
 | F repeated opens | 2 | the same small pool repeats |
+
+> Screenshots: removed from the repo on 2026-12-06 to keep it small (200 images, 13 MB across 3.0 to 3.2). They are in git history: `git checkout 1c18890 -- docs/evolution-3.0/screenshots`.

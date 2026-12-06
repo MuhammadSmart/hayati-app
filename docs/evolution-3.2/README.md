@@ -124,6 +124,7 @@ Accessibility was 100 on every route. In this setup FCP is sometimes reported at
 The 29 ms with roles is loading js/roles.js after boot and drawing the roles card, which origin/main does not have. To keep every screen ranking with the roles, the first screen waits for the script; the screen drawn before the data stays hidden meanwhile, so there is no late jump.
 
 ## Screenshots (synthetic data, `screenshots/`)
+> Screenshots: removed from the repo on 2026-12-06 to keep it small (200 images, 13 MB across 3.0 to 3.2). They are in git history: `git checkout 1c18890 -- docs/evolution-3.2/screenshots`.
 - `roles-setup-390-ar.jpg`: the optional setup.
 - `roles-390-ar.jpg`, `roles-390-ar-dark.jpg` and `roles-1280-ar.jpg`: the roles list, with the weekly review in the light shots.
 - `role-detail-390-ar.jpg` and `role-detail-390-en.jpg`: a role with a goal, milestones, a commitment, a reflection and role content.

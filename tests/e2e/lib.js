@@ -36,6 +36,10 @@ const TRACKER = `(() => { if (window.__settle) return;
     n.__seen = 1; T.scripts++; const done = () => { T.scripts--; n.removeEventListener('load', done); n.removeEventListener('error', done); };
     n.addEventListener('load', done); n.addEventListener('error', done); } }).observe(document, { childList: true, subtree: true });
 })();`;
+/* tempDir(): a fresh folder in the system temp folder, deleted when the suite exits (pass or fail), so runs leave nothing
+   behind. phase8 unpacks a whole old release into one, so leftovers used to pile up at tens of MB per run. */
+const TEMPS = []; process.on('exit', () => { for (const d of TEMPS) try { fs.rmSync(d, { recursive: true, force: true }); } catch {} });
+function tempDir(name) { const d = fs.mkdtempSync(path.join(require('os').tmpdir(), `hayati-${name}-`)); TEMPS.push(d); return d; }
 const SETTLE = { n: 0, max: 0, took: 0, capped: 0 }; // SETTLE_STATS=1 prints how much time settle() saved, per suite
 if (process.env.SETTLE_STATS) process.on('exit', () => console.log(`settle: ${SETTLE.n} waits, ${(SETTLE.took / 1000).toFixed(1)}s spent of ${(SETTLE.max / 1000).toFixed(1)}s fixed, ${SETTLE.capped} hit the cap`));
 async function settle(page, max = 1500, quiet = 120) {
@@ -71,4 +75,4 @@ async function test(name, fn) { try { await fn(); pass++; results.push(['PASS', 
 function eq(a, b, msg) { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error((msg || 'not equal') + ': ' + JSON.stringify(a).slice(0, 200) + ' vs ' + JSON.stringify(b).slice(0, 200)); }
 function ok(v, msg) { if (!v) throw new Error(msg || 'assertion failed'); }
 const summary = () => ({ pass, fail, results });
-module.exports = { serve, launch, settle, test, eq, ok, summary };
+module.exports = { serve, launch, settle, tempDir, test, eq, ok, summary };
