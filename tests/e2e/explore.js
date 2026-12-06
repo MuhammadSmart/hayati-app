@@ -133,16 +133,20 @@ const ROOT = path.resolve(__dirname, '../..');
     const p = await mk({ route: 'explore', explore: Object.assign({}, ready, { interests: ready.interests.concat(['video', 'family', 'personal']) }), wait: 2000, pre: async p => { await V.serveVideos(p, clips); await V.blockYouTube(p); } }); await p.click('[data-act=ex-tab][data-k=videos]'); await p.waitForTimeout(300);
     ok(await p.locator('.ex-vtile').count() >= 6, 'a finite grid of clips'); eq(await p.locator('iframe').count(), 0, 'no player in the grid');
     const lens = await p.evaluate(() => exAll().filter(x => x.type === 'video').map(x => x.estimatedDuration)); ok(lens.length === 12 && lens.every(d => d === null || d > 0), 'lengths measured or unknown, never made up');
+    const firstId = await p.locator('.ex-vtile').first().getAttribute('data-id');
     await p.click('.ex-vtile >> nth=0'); await p.waitForTimeout(600); eq(await p.evaluate(() => location.hash), '#watch');
-    /* 3.3: the viewer plays the clip in view. The owner's brief overrides the no-autoplay rule on this screen only. */
-    eq(await p.evaluate(() => [document.querySelectorAll('.reel iframe').length, document.querySelectorAll('.reel.active').length, REEL.i]), [1, 1, 0], 'the clip in view plays, one player');
+    /* 3.3: the viewer plays the clip in view. The owner's brief overrides the no-autoplay rule on this screen only.
+       The clip in view is the one that was tapped, wherever it sits in the queue (grid-tap fix, 2026-12-06): this used
+       to assert REEL.i === 0, which was only true while the stray scroll reset the viewer to the first slide. */
+    eq(await p.evaluate(() => [document.querySelectorAll('.reel iframe').length, document.querySelectorAll('.reel.active').length, document.querySelector('.reel.active').getAttribute('data-id')]), [1, 1, firstId], 'the clip in view plays, one player');
     const chans = await p.evaluate(() => state.watch.ids.slice(0, 12).map(id => exGet(id).video.channel)); ok(chans.every((c, i) => !i || c !== chans[i - 1]), 'no two clips in a row from one channel');
     ok(/youtube-nocookie.com/.test(await p.locator('.reel.active iframe').getAttribute('src')), 'privacy-enhanced embed');
     await p.evaluate(() => { document.querySelector('.reel.active iframe').dataset.mark = 'kept'; });
     await p.locator('.reel.active [data-act=reel-mute]').click(); await p.waitForTimeout(200);
     eq(await p.evaluate(() => document.querySelector('.reel.active iframe').dataset.mark), 'kept', 'a control acts on the live player, not a rebuild');
+    const i0 = await p.evaluate(() => REEL.i);
     await p.locator('[data-act=reel-next]').click(); await p.waitForTimeout(800);
-    eq(await p.evaluate(() => [document.querySelectorAll('.reel iframe').length, document.querySelectorAll('.reel[data-i="0"] iframe').length, REEL.i]), [1, 0, 1], 'moving on keeps one player and releases the last');
+    eq(await p.evaluate(k => [document.querySelectorAll('.reel iframe').length, document.querySelectorAll(`.reel[data-i="${k}"] iframe`).length, REEL.i], i0), [1, 0, i0 + 1], 'moving on keeps one player and releases the last');
     await p.goto(url + '#today'); await p.waitForTimeout(300); eq(await p.locator('iframe').count(), 0, 'leaving removes it');
     eq(E.collection([{ id: 'v-1', title: 'v', source: 's', publicationStatus: 'published', type: 'video', category: 'video', tags: [], difficulty: 1, estimatedDuration: 60 }], { interests: ['video'] }, { online: false }).length, 0, 'offline: no clips in sets');
     await p.ctx.setOffline(true); await p.goto(url + '#watch'); await p.waitForTimeout(800); ok(await p.locator('.watch-off').count() === 1, 'offline viewer says so'); await p.ctx.setOffline(false);

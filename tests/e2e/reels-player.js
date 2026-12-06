@@ -20,7 +20,7 @@ const V = require('../fixtures/videos');
     await p.goto(url + '#watch'); await p.waitForTimeout(1200);
     /* the player answers through the iframe API; the tests send exactly what it sends */
     await p.evaluate(() => {
-      clearTimeout(REEL.watchdog); REEL.ready = true;
+      clearTimeout(REEL.watchdog); clearTimeout(REEL.stateT); REEL.stateT = 0; REEL.ready = true;
       window.__cmds = [];
       const orig = reelCommand; reelCommand = (f, a) => { window.__cmds.push(f); return orig(f, a); };
       window.__send = (info, event) => { const ev = new MessageEvent('message', { data: { event: event || 'infoDelivery', info } });
@@ -89,7 +89,7 @@ const V = require('../fixtures/videos');
     await p.evaluate(() => { location.hash = '#explore'; }); await p.waitForTimeout(700);
     await p.evaluate(() => { location.hash = '#watch'; }); await p.waitForTimeout(1400);
     await p.evaluate(() => {
-      clearTimeout(REEL.watchdog); REEL.ready = true;
+      clearTimeout(REEL.watchdog); clearTimeout(REEL.stateT); REEL.stateT = 0; REEL.ready = true;
       window.__send = (info, event) => { const ev = new MessageEvent('message', { data: { event: event || 'infoDelivery', info } });
         Object.defineProperty(ev, 'source', { value: REEL.iframe.contentWindow }); window.dispatchEvent(ev); };
     });
@@ -141,6 +141,36 @@ const V = require('../fixtures/videos');
     s = await ui(p);
     eq(s.activeId, wantId, 'coming back to the reels keeps the clip the person left');
     ok(s.i > 0, 'and it is not clip 1');
+    eq(p.errs, []); await p._ctx.close();
+  });
+
+  /* live check 2026-12-06 on .17, cold profile, direct load of #watch: Chrome refused unmuted autoplay, the player answered
+     onReady and then never reported a state. The button read play, the label was empty and the tap overlay stayed hidden,
+     so the only way in was YouTube's own play button. */
+  await test('a player that is ready but never reports a state shows the tap and says what is true', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'Africa/Cairo', locale: 'ar-EG', serviceWorkers: 'block' });
+    await ctx.clock.setFixedTime(new Date('2026-12-06T10:00:00Z'));
+    const d = populated('2026-12-06');
+    d.settings.explore = { interests: ['islam', 'science', 'video', 'family', 'personal'] };
+    await ctx.addInitScript(x => { if (!localStorage.getItem('hayati-v1')) localStorage.setItem('hayati-v1', x); }, JSON.stringify(d));
+    const p = await ctx.newPage(); p._ctx = ctx; p.errs = [];
+    p.on('pageerror', e => p.errs.push(e.message));
+    await V.blockYouTube(p); await V.serveVideos(p, [V.approved(201, 'amjad-samir', { topics: ['islam'] })]);
+    await p.goto(url + '#watch'); await p.waitForTimeout(1200);
+    await p.evaluate(() => {
+      clearTimeout(REEL.watchdog); REEL.ready = true;
+      window.__send = (info, event) => { const ev = new MessageEvent('message', { data: { event: event || 'infoDelivery', info } });
+        Object.defineProperty(ev, 'source', { value: REEL.iframe.contentWindow }); window.dispatchEvent(ev); };
+      window.__send({}, 'onReady');
+    });
+    let s = await ui(p);
+    eq(s.state, null, 'the player is ready and has said nothing about its state');
+    eq([s.pressed, s.say], ['true', ''], 'before the grace period the app still believes it is playing');
+    await p.waitForTimeout(2500);
+    s = await ui(p);
+    eq(await p.locator('.reel.active .reel-tap').isVisible(), true, 'the tap overlay appears when the player stays silent');
+    eq(s.say, 'اضغط للتشغيل', 'and the label says what is true');
+    eq(s.pressed, 'false', 'the button no longer claims it is playing');
     eq(p.errs, []); await p._ctx.close();
   });
 
