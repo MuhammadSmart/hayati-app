@@ -312,7 +312,7 @@ function readSave(id){
   libSet(id, {p, w, st});
 }
 function closeReader(){ const id = state.exRead; if (!id) return; readSave(id); state.exRead = null; readMax = 0; READ.id = null; READ.w = 0; READ.t0 = 0; READ.resumed = false; }
-document.addEventListener("visibilitychange", () => { if (READ.id){ readAccrue(); READ.t0 = document.hidden ? 0 : Date.now(); } if (WATCH.id) watchAccrue(); });
+document.addEventListener("visibilitychange", () => { if (READ.id){ readAccrue(); READ.t0 = document.hidden ? 0 : Date.now(); } if (WATCH.id) watchPause(); });
 window.addEventListener("pagehide", () => { if (state.exRead) readSave(state.exRead); watchEnd(); });
 AFTER_RENDER.push(main => {
   const id = state.exRead, el = document.getElementById("reader");
@@ -323,16 +323,33 @@ AFTER_RENDER.push(main => {
   if (!READ.resumed){ READ.resumed = true; if (lib.p >= 10 && lib.p < 95 && lib.st !== "done" && !state.exFromTop){ const b = el.getBoundingClientRect(); window.scrollTo(0, Math.max(0, window.scrollY + b.top + b.height * lib.p / 100 - innerHeight * 0.6)); } state.exFromTop = false; }
 });
 
-/* video: seconds the clip was on screen after Play (the player is a YouTube frame, so playback itself cannot be read: this is an
-   estimate, and "I finished it" is always there). 80% of the clip's length counts as watched. */
-const WATCH = {id: null, t0: 0, w: 0};
-function watchAccrue(){ if (WATCH.id && WATCH.t0){ WATCH.w += (Date.now() - WATCH.t0) / 1000; } if (WATCH.id) WATCH.t0 = document.hidden ? 0 : Date.now(); }
-function watchBegin(id){ watchEnd(); WATCH.id = id; WATCH.w = 0; WATCH.t0 = document.hidden ? 0 : Date.now(); }
+/* video: watched seconds come from the player itself (follow-up brief, section 1). The YouTube frame reports currentTime and
+   playerState through infoDelivery, and only the advance between two of those reports counts, and only while the player says
+   it is playing. A paused, buffering, failed or autoplay-blocked clip therefore adds nothing at all, and a seek forward is
+   ignored because the jump is larger than the time that actually passed. 80% of the clip's length counts as watched. */
+const WATCH = {id: null, w: 0, ct: null, at: 0, playing: false};
+function watchBegin(id){ watchEnd(); WATCH.id = id; WATCH.w = 0; WATCH.ct = null; WATCH.at = 0; WATCH.playing = false; }
+/* one player report: ct is currentTime in seconds, state is playerState (1 = playing) when the player sent one */
+function watchPlayed(ct, state){
+  if (!WATCH.id) return;
+  if (typeof state === "number") WATCH.playing = state === 1;
+  const now = Date.now();
+  if (typeof ct !== "number" || !isFinite(ct)) return;
+  if (WATCH.playing && WATCH.ct != null && ct > WATCH.ct){
+    const jump = ct - WATCH.ct, wall = WATCH.at ? (now - WATCH.at) / 1000 : 0;
+    /* playback advances about one second per second; a bigger jump is a seek or a gap, not watching */
+    if (jump <= Math.max(1.5, wall * 2 + 1.5)) WATCH.w += jump;
+  }
+  WATCH.ct = ct; WATCH.at = now;
+}
+/* the player stopped: paused, buffering, errored, or the page went away. Nothing counts until it plays again. */
+function watchPause(){ WATCH.playing = false; WATCH.ct = null; WATCH.at = 0; }
 function watchEnd(){
-  if (!WATCH.id) return; watchAccrue(); const id = WATCH.id, add = Math.round(WATCH.w); WATCH.id = null; WATCH.t0 = 0; WATCH.w = 0; if (add <= 0) return;
+  if (!WATCH.id) return; const id = WATCH.id, add = Math.floor(WATCH.w); WATCH.id = null; WATCH.w = 0; WATCH.ct = null; WATCH.at = 0; WATCH.playing = false; if (add <= 0) return;
   const it = exLookup(id), cur = libOf(id) || {}, d = (it && it.estimatedDuration) || 0, w = Math.min((cur.w || 0) + add, d ? Math.round(d * 1.5) : 1e5), p = d ? Math.min(100, Math.round(w / d * 100)) : (cur.p || 0);
   const st = cur.st === "done" || (it && HayatiExplore.isConsumed({st: "progress", w}, it)) ? "done" : "progress";
   libSet(id, {w, p, st});
+  if (state.watch) reelQueue();
 }
 window.addEventListener("hashchange", () => { if (!/^#watch/.test(location.hash)) watchEnd(); });
 
@@ -682,11 +699,40 @@ function vidDiverse(list){
   while (rest.length){ const last = out.length ? out[out.length - 1].video.channel : null; let k = rest.findIndex(x => x.video.channel !== last); if (k < 0) k = 0; out.push(rest.splice(k, 1)[0]); }
   return out;
 }
+/* one clip per piece of knowledge inside the queue itself (follow-up brief, section 3): two entries that teach the same
+   thing, or the same YouTube video reached twice, never both sit in the list */
+/* an item declares what it teaches (knowledge); with no declaration it is one piece of knowledge of its own */
+const declaresKnowledge = it => !!(it && Array.isArray(it.knowledge) && it.knowledge.length);
+function vidUnique(list){
+  const seenV = new Set(), seenK = new Set(), out = [];
+  for (const it of list){
+    const v = (it.video && it.video.youtube) || "", ks = HayatiExplore.knowledgeOf(it) || [];
+    if ((v && seenV.has(v)) || (declaresKnowledge(it) && it.knowledge.every(k => seenK.has(k)))) continue;
+    out.push(it); if (v) seenV.add(v); ks.forEach(k => seenK.add(k));
+  }
+  return out;
+}
 function watchIds(){
   const vids = exVideoPool(state.exVidWatched).filter(vidFilter);
-  if (state.exVidWatched) return vids.map(x => x.id);
+  if (state.exVidWatched) return vidUnique(vids).map(x => x.id);
   const ctx = exCtx({seed: +todayKey().replace(/-/g, ""), minutes: 0, intent: "watch", only: null, role: null, exclude: [], mode: "browse", online: true});
-  return vidDiverse(HayatiExplore.rank(vids, exProfile(), ctx).map(x => x.it)).map(x => x.id);
+  return vidDiverse(vidUnique(HayatiExplore.rank(vids, exProfile(), ctx).map(x => x.it))).map(x => x.id);
+}
+/* what is still ahead is revalidated against what the person knows now, not only when the queue was built: finishing a clip
+   can make the ones behind it redundant, and those leave the queue in the same session (follow-up brief, section 3) */
+function reelRevalidate(ids){
+  const known = exKnown(), cur = state.watch ? state.watch.ids[state.watch.i] : null, seenV = new Set(), seenK = new Set(), out = [];
+  for (const id of ids || []){
+    const it = exGet(id); if (!it) continue;
+    const v = (it.video && it.video.youtube) || "", ks = HayatiExplore.knowledgeOf(it) || [];
+    if (id !== cur){
+      if (v && seenV.has(v)) continue;
+      if (declaresKnowledge(it) && it.knowledge.every(k => seenK.has(k))) continue;
+      if (known && known.size && declaresKnowledge(it) && it.knowledge.every(k => known.has(k))) continue;
+    }
+    out.push(id); if (v) seenV.add(v); ks.forEach(k => seenK.add(k));
+  }
+  return out;
 }
 function watchSrc(v, muted){ const q = ["autoplay=1", "rel=0", "playsinline=1", "modestbranding=1", "enablejsapi=1", "origin=" + encodeURIComponent(location.origin), muted ? "mute=1" : "mute=0"];
   if (state.watchCC) q.push("cc_load_policy=1", "cc_lang_pref=ar");
@@ -743,11 +789,22 @@ function reelEnd(){
 /* the queue follows the person's current interests and history: an interest added or removed while the viewer is open
    rebuilds it (3.3 brief, section 9: queued recommendations are revalidated after an interest change) */
 function reelQueueSig(){ const p = exProfile(); return [(p.interests || []).join(","), (p.hidden || []).join(","), (p.no || []).length, state.exVidWatched ? "w" : "", state.exVidSpk || "", state.exVidTopic || ""].join("|"); }
+/* the video format on its own is not a subject (follow-up brief, section 2): when the person turned clips on but none of their
+   topics holds any, the empty screen says that instead of claiming there is nothing new */
+function vidSubjectGap(){
+  const p = exProfile(); if (!p.interests.includes("video")) return false;
+  const pool = contentUsable() ? CONTENT.items.filter(it => it.type === "video" && HayatiExplore.videoAllowed(it)) : [];
+  const subs = new Set(pool.map(it => HayatiExplore.videoSubject(it)).filter(Boolean));
+  return subs.size > 0 && ![...subs].some(s => p.interests.includes(s));
+}
 function reelQueue(){
   const sig = reelQueueSig(), keepId = state.watch && state.watch.ids[state.watch.i];
   if (!state.watch || state.watch.sig !== sig || (!state.watch.ids.length && contentUsable())){
     const ids = watchIds();
     state.watch = {ids, i: Math.max(0, ids.indexOf(keepId)), sig};
+  } else if (state.watch.ids.length && contentUsable()){
+    const cur = state.watch.ids[state.watch.i], next = reelRevalidate(state.watch.ids);
+    if (next.length !== state.watch.ids.length){ state.watch.ids = next; state.watch.i = Math.max(0, next.indexOf(cur)); }
   }
   return state.watch;
 }
@@ -756,7 +813,7 @@ function viewWatch(){
   const list = reelPool(), n = list.length;
   const top = `<div class="reels-top"><a class="reels-back" href="#explore" aria-label="${L("رجوع", "Back")}"><span aria-hidden="true">‹</span></a>`;
   if (!n) return `<section class="watch reels" id="watch" aria-label="${L("مقاطع", "Clips")}"><h1 class="sr">${L("مقاطع", "Clips")}</h1>${top}<span></span></div>
-    <div class="empty">${!exProfile().interests.includes("video") ? L("المقاطع مش من اهتماماتك، فمش بنقترح منها.", "Clips aren't among your interests, so none are suggested.") + `<div class="row" style="justify-content:center;margin-top:10px"><button type="button" class="btn primary" data-act="ex-add-interest" data-c="video">${L("ضيف المقاطع لاهتماماتك", "Add clips to your interests")}</button></div>` : contentUsable() || CONTENT.status === "error" ? L("مفيش مقاطع جديدة عليك دلوقتي. اللي اتفرجت عليه في تبويب الفيديوهات تحت «اتفرجت عليها».", "No clips new to you right now. The ones you watched are in the Videos tab under “Watched”.") : L("بنحمّل…", "Loading…")}</div></section>`;
+    <div class="empty">${!exProfile().interests.includes("video") ? L("المقاطع مش من اهتماماتك، فمش بنقترح منها.", "Clips aren't among your interests, so none are suggested.") + `<div class="row" style="justify-content:center;margin-top:10px"><button type="button" class="btn primary" data-act="ex-add-interest" data-c="video">${L("ضيف المقاطع لاهتماماتك", "Add clips to your interests")}</button></div>` : vidSubjectGap() ? L("المقاطع بتظهر جوه مواضيعك، مش لوحدها. المواضيع اللي فيها مقاطع دلوقتي: الدين، الأسرة، تطوير الذات. ضيف واحد منهم عشان تظهرلك.", "Clips appear inside your topics, not on their own. The topics with clips right now are Islam, family and personal growth. Add one of them to see clips.") : contentUsable() || CONTENT.status === "error" ? L("مفيش مقاطع جديدة عليك دلوقتي. اللي اتفرجت عليه في تبويب الفيديوهات تحت «اتفرجت عليها».", "No clips new to you right now. The ones you watched are in the Videos tab under “Watched”.") : L("بنحمّل…", "Loading…")}</div></section>`;
   /* a direct #watch link can render before the catalogue finishes loading (boot renders once, and the content-ready
      render is skipped until boot is done): ask for one more render when it arrives instead of leaving the viewer empty */
   if (!n && !contentUsable()){ clearTimeout(REEL.retryT); REEL.retryT = setTimeout(() => { if (state.view === "watch" && contentUsable()) render(); }, 300); }
@@ -790,7 +847,7 @@ function reelActivate(i, opts){
   f.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture; fullscreen"); f.setAttribute("allowfullscreen", "");
   f.src = watchSrc(v, false);
   stage.appendChild(f); slide.classList.add("active");
-  Object.assign(REEL, {i, iframe: f, id, v, playing: true, muted: false, ready: false, err: null, state: null, t: start, seek: start, dur: it.estimatedDuration || 0});
+  Object.assign(REEL, {i, iframe: f, id, v, playing: true, muted: false, ready: false, err: null, state: null, t: start, seek: start, dur: it.estimatedDuration || 0, lastReport: 0});
   state.watch.i = i; reelMark(true); reelPaintBar(); reelCount();
   libTouch(id, "opened"); libTouch(id, "started"); watchBegin(id);
   const s = S(); if (!(s.vSeen || []).includes(v)) saveSettings({vSeen: (s.vSeen || []).concat([v]).slice(-400)});
@@ -799,8 +856,11 @@ function reelActivate(i, opts){
   setTimeout(() => { try { f.contentWindow.postMessage(JSON.stringify({event: "listening", id: "hayati-reels", channel: "hayati"}), "*"); } catch(e){} }, 700);
   clearInterval(REEL.tick); REEL.tick = setInterval(reelClock, 500);
 }
+/* the bar follows the player's own currentTime; this tick only covers a gap when no report arrived, and it never counts as
+   watched time (watchPlayed does that) */
 function reelClock(){ if (!REEL.iframe) { clearInterval(REEL.tick); REEL.tick = 0; return; }
-  if (REEL.playing && !document.hidden && REEL.dur) REEL.t = Math.min(REEL.dur, REEL.t + 0.5); reelPaintBar(); }
+  if (REEL.playing && !document.hidden && REEL.dur && Date.now() - (REEL.lastReport || 0) > 1200) REEL.t = Math.min(REEL.dur, REEL.t + 0.5);
+  reelPaintBar(); }
 function reelRelease(){
   clearTimeout(REEL.watchdog); clearInterval(REEL.tick); REEL.tick = 0; REEL.watchdog = 0;
   if (REEL.id && REEL.t > 2) REEL.pos[REEL.id] = Math.round(REEL.t);
@@ -814,7 +874,7 @@ function reelCommand(func, args){ if (!REEL.iframe) return false; try { REEL.ifr
 function reelToggle(){
   if (!REEL.iframe) return;
   if (REEL.err){ reelRetry(); return; }
-  if (REEL.playing){ REEL.playing = false; reelCommand("pauseVideo"); } else { REEL.playing = true; reelCommand("playVideo"); }
+  if (REEL.playing){ REEL.playing = false; watchPause(); reelCommand("pauseVideo"); } else { REEL.playing = true; reelCommand("playVideo"); }
   reelMark(REEL.playing); reelSay(REEL.playing ? L("شغّال", "Playing") : L("واقف", "Paused"));
 }
 function reelMute(){
@@ -829,7 +889,7 @@ function reelRetry(){ if (!REEL.iframe || !REEL.v) return; REEL.err = null; REEL
 /* autoplay was refused (no answer from the player): show the tap, which starts it with sound from a real tap */
 function reelTap(show){
   const slide = document.querySelector(".reel.active"), t = slide && slide.querySelector(".reel-tap"); if (!t) return;
-  t.hidden = !show; if (show){ REEL.playing = false; reelMark(false); } else REEL.playing = true;
+  t.hidden = !show; if (show){ REEL.playing = false; watchPause(); reelMark(false); } else REEL.playing = true;
 }
 function reelBad(show){ const slide = document.querySelector(".reel.active"), b = slide && slide.querySelector(".reel-bad"); if (b) b.hidden = !show; }
 function reelMark(playing){
@@ -878,18 +938,22 @@ window.addEventListener("message", e => {
   let d = e.data; if (typeof d === "string"){ try { d = JSON.parse(d); } catch(err){ return; } }
   if (!d || typeof d !== "object" || !d.event) return;
   if (d.event === "onReady"){ REEL.ready = true; reelTap(false); if (REEL.seek > 2) reelCommand("seekTo", [REEL.seek, true]); return; }
-  if (d.event === "onError"){ REEL.ready = true; REEL.err = d.info; REEL.playing = false; reelTap(false); reelBad(true); reelMark(false); return; }
+  if (d.event === "onError"){ REEL.ready = true; REEL.err = d.info; REEL.playing = false; watchPause(); reelTap(false); reelBad(true); reelMark(false); return; }
   if (d.event === "infoDelivery" && d.info && typeof d.info === "object"){
     const inf = d.info; REEL.ready = true; reelTap(false);
     if (typeof inf.playerState === "number"){ REEL.state = inf.playerState; const pl = inf.playerState === 1;
       if (pl !== REEL.playing){ REEL.playing = pl; reelMark(pl); } }
-    if (typeof inf.currentTime === "number" && inf.currentTime > 0) REEL.t = inf.currentTime;
+    if (typeof inf.currentTime === "number"){
+      REEL.lastReport = Date.now();
+      if (inf.currentTime > 0) REEL.t = inf.currentTime;
+      watchPlayed(inf.currentTime, typeof inf.playerState === "number" ? inf.playerState : undefined);
+    } else if (typeof inf.playerState === "number") watchPlayed(undefined, inf.playerState);
     if (typeof inf.duration === "number" && inf.duration > 0) REEL.dur = inf.duration;
     reelPaintBar(); return;
   }
 });
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden && REEL.iframe && REEL.playing){ reelCommand("pauseVideo"); REEL.playing = false; reelMark(false); REEL.pos[REEL.id] = Math.round(REEL.t); }
+  if (document.hidden && REEL.iframe && REEL.playing){ reelCommand("pauseVideo"); REEL.playing = false; watchPause(); reelMark(false); REEL.pos[REEL.id] = Math.round(REEL.t); }
 });
 document.addEventListener("keydown", e => { if (state.view !== "watch" || e.altKey || e.ctrlKey || e.metaKey || /INPUT|TEXTAREA|SELECT/.test((e.target.tagName || ""))) return;
   if (e.key === "ArrowDown" || e.key === "PageDown"){ e.preventDefault(); reelGo(1); }
