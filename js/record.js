@@ -53,8 +53,12 @@ function recForm(type){
 }
 function recPaint(){
   const bg = document.getElementById("sheet-bg"), type = recState && recState.type;
-  const head = type ? REC_TYPES.find(x => x[0] === type) : null;
-  const body = !type
+  const head = type === "qada" ? ["qada", "قضاء", "Qada"] : type ? REC_TYPES.find(x => x[0] === type) : null;
+  const body = type === "qada"
+    ? `<p style="margin:0 0 10px">${L(`اتسجلت ${pName(PRAYERS.find(x => x.k === recState.p))} فائتة. تحب تضيفها للقضاء اللي عليك؟`, `${pName(PRAYERS.find(x => x.k === recState.p))} is recorded as missed. Add it to the qada you owe?`)}</p>
+      <p class="small muted" style="margin:0 0 12px">${L("مش بنحسبها قضاء لوحدنا. القضاء اللي عليك في صفحة العبادات هو اللي تختاره بنفسك.", "It isn't counted as qada by itself. What you owe is what you choose to add on the Worship page.")}</p>
+      <div class="row" style="gap:8px;justify-content:space-between"><button type="button" class="btn ghost" data-act="qada-no">${L("لا، مش محتاج", "No, not needed")}</button><button type="button" class="btn primary" data-act="qada-yes">${L("أيوه، ضيفها", "Yes, add it")}</button></div>`
+    : !type
     ? `<div class="opts rec-types">${REC_TYPES.map(([id, a, e]) => `<button type="button" data-act="rec-type" data-t="${id}">${L(a, e)}</button>`).join("")}</div>`
     : `<form class="rec-form" data-form="rec-save" data-type="${type}" novalidate>${recForm(type)}
         <div class="row" style="gap:8px;justify-content:space-between"><button type="button" class="btn ghost" data-act="rec-back">${L("رجوع","Back")}</button><button class="btn primary" type="submit">${L("حفظ","Save")}</button></div></form>`;
@@ -65,6 +69,12 @@ function recPaint(){
 function openRecord(type){
   const bg = document.getElementById("sheet-bg"); if (!bg.classList.contains("open")) sheetReturn = document.activeElement;
   recState = {type: type || null}; recPaint();
+}
+/* the qada question, asked once the prayer itself is stored (record sheet or the hero picker) */
+function askQada(k, p){
+  const bg = document.getElementById("sheet-bg"); if (!bg) return;
+  if (!bg.classList.contains("open")) sheetReturn = document.activeElement;
+  recState = {type: "qada", k, p}; recPaint();
 }
 function recHint(type){
   const id = (REC_TYPES.find(x => x[0] === type) || [])[3], names = {quran: L("القرآن","Quran"), money: L("الفلوس","Money"), gym: L("الجيم","Gym"), reflect: L("التأمل","Reflection")};
@@ -90,7 +100,11 @@ Object.assign(ACT, {
   "rec-undo": () => { recUndo(); },
   "rec-open": () => openRecord(),
   "rec-type": el => { recState = {type: el.dataset.t}; recPaint(); },
-  "rec-back": () => { recState = {type: null}; recPaint(); }
+  "rec-back": () => { recState = {type: null}; recPaint(); },
+  "qada-yes": () => { const st = recState; if (!st || st.type !== "qada") return; qadaAdd(st.k, st.p); recState = null; closeSheet();
+    toast(L("اتضافت للقضاء اللي عليك. تقدر تشوفه وتنقصه من صفحة العبادات.", "Added to the qada you owe. You can see it and reduce it on the Worship page.")); render(); },
+  "qada-no": () => { const st = recState; if (!st || st.type !== "qada") return; qadaSkip(st.k, st.p); recState = null; closeSheet();
+    toast(L("تمام، مش هتتحسب قضاء.", "Fine, it won't count as qada.")); render(); }
 });
 
 /* One lifecycle for every quick record: validate -> snapshot -> mutate -> persist and read back -> only then close and confirm.
@@ -116,6 +130,9 @@ async function recSave(f){
   if (type === "prayer"){
     const p = v("p"), s = v("s"), day = getDay(k); if (!PRAYERS.some(x => x.k === p) || !PSTATUS[s]) return recFail(f, L("اختار الصلاة والحالة.","Choose a prayer and how it went."));
     if (!(await persistChange(["days/" + k], () => { day.prayers = day.prayers || {}; day.prayers[p] = s; state.openPrayer = null; saveDay(k, day); }))) return recNotSaved(f);
+    /* 3.3: the prayer is saved; the qada debt is a separate record and needs the person's own yes */
+    if (s === "missed") return askQada(k, p);
+    qadaDrop(k, p);
     return recDone(type, `${pName(PRAYERS.find(x => x.k === p))} · ${psL(s)}`);
   }
   if (type === "quran"){
