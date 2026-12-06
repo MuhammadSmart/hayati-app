@@ -58,9 +58,23 @@
     return VIDEO_POLICY.speakers.includes(v.speaker) && VIDEO_POLICY.channels.includes(v.channelId)
       && typeof v.durationSeconds === "number" && v.durationSeconds >= VIDEO_POLICY.minSeconds && v.durationSeconds <= VIDEO_POLICY.maxSeconds;
   }
+  /* Sensitive specialist domains (3.3 brief, section 5): unreviewed medical, financial and parenting guidance must not
+     reach automatic discovery before a person reviewed it. Internal rule only: nothing about it is shown, and the check
+     applies to discovery, so an item the person already saved still opens (mode "direct"). Long-form guidance is the
+     gated shape: a fact or a quiz in the same domain states general knowledge and keeps flowing. */
+  const SPECIALIST = ["health", "finance", "family"];
+  const GUIDANCE_CATS = ["health", "finance"];
+  function specialistGuidance(it){
+    if (!it || !SPECIALIST.includes(it.category)) return false;
+    if (Array.isArray(it.tags) && it.tags.some(t => SPECIALIST_TAGS.has(String(t).toLowerCase()))) return true;
+    return it.type === "article" && GUIDANCE_CATS.includes(it.category);
+  }
+  const SPECIALIST_TAGS = new Set(["parenting", "discipline", "treatment", "diagnosis", "medication", "dosage", "symptoms", "investing", "investment", "debt", "loans", "insurance"]);
+  const humanReviewed = it => !!it && it.verificationStatus === "editorial-checked" && !!it.review && !!it.review.by && !!it.review.date;
   function isContentPublishable(it, ctx){
     if (!it || typeof it.id !== "string" || !it.id || typeof it.title !== "string" || !it.title || !it.type || !it.category) return false;
     if (it.type === "video" && !videoAllowed(it)) return false;
+    if (!(ctx && ctx.mode === "direct") && specialistGuidance(it) && !humanReviewed(it)) return false;
     const v = it.verificationStatus || "editorial-unreviewed";
     if (!SHOWABLE_VERIFY.includes(v)) return false;
     const generated = v === "dataset" || v === "curated";
@@ -271,7 +285,7 @@
   /* spaced repetition (Leitner): right answers move a card up a box, wrong answers back to box 1. Returns {box, due (days from now)}. */
   const BOX_DAYS = [1, 3, 7, 16, 35];
   function review(prev, correct){ const box = correct ? Math.min(BOX_DAYS.length, ((prev && prev.box) || 0) + 1) : 1; return {box, days: BOX_DAYS[box - 1]}; }
-  const api = {rank, collection, resumable, isResumable, specialized, UNFINISHED, READ_PCT, READ_DWELL, WATCH_FRAC, explain, feedback, review, blocked, eligibility, score, isContentPublishable, videoAllowed, VIDEO_POLICY, isVerified, setSeconds, BUDGET, SET_SIZE, INTENT, BOX_DAYS, ISLAMIC, hash01,
+  const api = {rank, collection, resumable, isResumable, specialized, specialistGuidance, humanReviewed, SPECIALIST, UNFINISHED, READ_PCT, READ_DWELL, WATCH_FRAC, explain, feedback, review, blocked, eligibility, score, isContentPublishable, videoAllowed, VIDEO_POLICY, isVerified, setSeconds, BUDGET, SET_SIZE, INTENT, BOX_DAYS, ISLAMIC, hash01,
     isConsumed, wholeOnCard, knowledgeOf, roleTagsOf, ROLE_TAGS, CAT_ROLES, wordsOf};
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.HayatiExplore = api;
 })(typeof window !== "undefined" ? window : globalThis);
