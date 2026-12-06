@@ -1872,7 +1872,8 @@ function revisionCard(){
   const G = p.groups.length, ti = ((epochDay(k) % G) + G) % G;
   const rows = p.groups.map((g, i) => { const off = (i - ti + G) % G, dk = addDays(k, off), done = !!(state.days[dk]||{}).hifzRev && off === 0;
     return `<div class="item"><span class="chip ${off===0?"accent":""}" style="min-width:74px;justify-content:center">${off===0?L("النهارده","Today"):esc(fmtDay(dk,{weekday:"short"}))}</span><div class="t small">${esc(g.map(unitLabel).join("، "))}</div>${off===0?`<button class="btn sm ${done?"primary":""}" data-act="hifz-rev" data-k="${k}">${done?L("راجعته ✓","Revised ✓"):L("راجعته","Mark revised")}</button>`:""}</div>`; }).join("");
-  let streak = 0, d = (state.days[k]||{}).hifzRev ? k : addDays(k, -1); while ((state.days[d]||{}).hifzRev && streak < 3000){ streak++; d = addDays(d, -1); }  return `<section class="card c6"><h2>${L("جدول مراجعة الحفظ","Hifz revision schedule")} <span class="right muted">${L(`كل محفوظك كل ${G} أيام`, `everything every ${G} days`)}</span></h2>
+  let streak = 0, d = (state.days[k]||{}).hifzRev ? k : addDays(k, -1); while ((state.days[d]||{}).hifzRev && streak < 3000){ streak++; d = addDays(d, -1); }
+  return `<section class="card c6"><h2>${L("جدول مراجعة الحفظ","Hifz revision schedule")} <span class="right muted">${L(`كل محفوظك كل ${G} أيام`, `everything every ${G} days`)}</span></h2>
     <div class="list">${rows}</div>
     <div class="row small" style="margin-top:10px"><label for="rev-days" class="muted">${L("أراجع كل محفوظي خلال","Revise everything within")}</label><input id="rev-days" type="number" min="2" max="30" style="width:70px" data-change="rev-days" value="${clamp(+s.revDays||7,2,30)}"><span class="muted">${L("أيام","days")}</span><span class="spacer"></span><span class="chip gold">${L(`أيام متتالية: ${streak}`, `${streak} days in a row`)}</span></div></section>`;
 }
