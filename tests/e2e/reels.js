@@ -14,7 +14,9 @@ const LABELS = ['اتراجع', 'لم يُراجع بعد', 'تمت مراجعت
     const ctx = await browser.newContext({ viewport: opts.viewport || { width: 390, height: 844 }, timezoneId: 'Africa/Cairo', locale: 'ar-EG', serviceWorkers: 'block', colorScheme: opts.scheme || 'light' });
     await ctx.clock.setFixedTime(new Date('2026-12-05T13:10:00Z'));
     const d = populated('2026-12-05');
-    d.settings.explore = { interests: opts.interests || ['islam', 'science', 'video'] };
+    /* the fixtures' clips carry subjects (islam, family, personal growth): since the follow-up brief a clip also needs its
+       own subject among the interests, not only the video format */
+    d.settings.explore = { interests: opts.interests || ['islam', 'science', 'video', 'family', 'personal'] };
     if (opts.lang) d.settings.lang = opts.lang; // the app takes its language from the saved settings, not only from localStorage
     await ctx.addInitScript(x => { if (x[1]) localStorage.setItem('hayati-lang', x[1]); if (!localStorage.getItem('hayati-v1')) localStorage.setItem('hayati-v1', x[0]); }, [JSON.stringify(d), opts.lang || 'ar']);
     const p = await ctx.newPage(); p.errs = []; p.ctx = ctx;
@@ -140,7 +142,7 @@ const LABELS = ['اتراجع', 'لم يُراجع بعد', 'تمت مراجعت
     await p.waitForTimeout(400);
     eq(await p.evaluate(() => reelPool().length), 0, 'no clips without the interest');
     ok(/المقاطع مش من اهتماماتك|aren't among your interests/.test(await p.locator('main').innerText()), 'the viewer says why');
-    await p.evaluate(() => { saveExPrefs({ interests: ['islam', 'science', 'video'] }); render(); });
+    await p.evaluate(() => { saveExPrefs({ interests: ['islam', 'science', 'video', 'family', 'personal'] }); render(); });
     await p.waitForTimeout(500);
     eq(await p.evaluate(() => reelPool().length), before, 'back when the interest is back');
     eq(p.errs, []); await p.ctx.close();
