@@ -25,11 +25,38 @@ const { populated } = require('../fixtures/populated');
 
   await test('My Life is four groups, and every row is a destination that exists', async () => {
     const p = await mk('life');
-    eq(await p.evaluate(() => [...document.querySelectorAll('.life-group')].map(g => g.id)), ['life-plan', 'life-track', 'life-reflect', 'life-app']);
+    eq(await p.evaluate(() => [...document.querySelectorAll('.life-group')].map(g => g.id)), ['life-plan', 'life-track', 'life-worship', 'life-reflect', 'life-app']);
     const bad = await p.evaluate(() => [...document.querySelectorAll('.life-group a.life-row')]
       .map(a => a.getAttribute('href').slice(1)).filter(h => !VIEWS[h]));
     eq(bad, [], 'every linked row points at a real view');
     ok(await p.evaluate(() => document.querySelectorAll('.life-group .life-row').length) >= 12, 'enough rows to cover the old sheet');
+    eq(p.errs, []); await p.ctx.close(); });
+
+  await test('review 3: My Life is reachable at desktop width, where the bottom bar is hidden', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 1024, height: 800 }, timezoneId: 'Africa/Cairo' });
+    const d = populated('2026-12-05');
+    await ctx.addInitScript(x => { if (!localStorage.getItem('hayati-v1')) localStorage.setItem('hayati-v1', x); }, JSON.stringify(d));
+    const p = await ctx.newPage(); p.errs = []; p.ctx = ctx;
+    p.on('pageerror', e => p.errs.push(e.message));
+    await p.goto(url + '#today'); await p.waitForTimeout(1200);
+    eq(await p.evaluate(() => getComputedStyle(document.querySelector('.bnav')).display), 'none', 'the bottom bar is hidden here, as before');
+    const tabs = await p.evaluate(() => [...document.querySelectorAll('#tabs a')].map(a => a.getAttribute('href')));
+    ok(tabs.includes('#life'), 'the sidebar links to My Life: ' + JSON.stringify(tabs));
+    await p.click('#tabs a[href="#life"]'); await p.waitForTimeout(600);
+    eq(await p.evaluate(() => location.hash), '#life', 'and it opens the hub');
+    eq(p.errs, []); await ctx.close(); });
+
+  await test('review 4: Quran, the mushaf, adhkar and deen courses are reachable on a phone', async () => {
+    const p = await mk('life');
+    const hrefs = await p.evaluate(() => [...document.querySelectorAll('.life-group a.life-row')].map(a => a.getAttribute('href')));
+    for (const h of ['#quran', '#mushaf', '#adhkar', '#deen-courses']) ok(hrefs.includes(h), 'My Life links ' + h);
+    await p.click('.life-group a.life-row[href="#mushaf"]'); await p.waitForTimeout(700);
+    eq(await p.evaluate(() => location.hash), '#mushaf', 'and the mushaf opens');
+    ok(await p.evaluate(() => !!document.querySelector('#main')), 'with a screen on it');
+    await p.goto(url + '#help'); await p.waitForTimeout(600);
+    const help = await p.evaluate(() => document.querySelector('#main').textContent);
+    ok(!/كل الصفحات موجودة في «حياتي»/.test(help), 'Help no longer claims every page is in My Life');
+    ok(/خمس مجموعات/.test(help), 'it names the five groups instead');
     eq(p.errs, []); await p.ctx.close(); });
 
   await test('every row opens its screen', async () => {
