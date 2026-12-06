@@ -24,7 +24,14 @@
       rowLink("#album","الألبوم","Album"),
       rowLink("#watch","مقاطع مفيدة","Worthwhile clips"),
       rowLink("#quick","عندي كام دقيقة؟","How many minutes do I have?"),
-      rowLink("#library","مكتبتي","My library")])}
+      rowLink("#library","مكتبتي","My library"),
+      rowLink("#games","الألعاب","Games"),
+      rowLink("#pause","وقفة","Pause")])}
+    ${group("worship","العبادات","Worship","القرآن والمصحف والأذكار ودورات العلم","Quran, mushaf, adhkar and deen courses",[
+      rowLink("#quran","القرآن","Quran"),
+      rowLink("#mushaf","المصحف","Mushaf"),
+      rowLink("#adhkar","الأذكار","Adhkar"),
+      rowLink("#deen-courses","دورات العلم الشرعي","Deen courses")])}
     ${group("reflect","راجع","Reflect","أسبوعي وسنتي","Weekly and yearly",[
       rowLink("#reflect","المراجعة والتقدم","Review and progress"),
       rowLink("#feed","الجولة الهادية","The calm round")])}
@@ -65,7 +72,7 @@
     ${sec("نسخة احتياطية","A backup","من الإعدادات: تنزيل نسخة احتياطية، وللرجوع استورد نفس الملف. الاستيراد بيسأل قبل ما يغيّر أي حاجة.","In Settings: download a backup, and import the same file to restore. Importing asks before it changes anything.")}
     ${sec("اليوم واستكشف","Today and Explore","اليوم فيه اللي محتاج تعمله النهاردة، واستكشف فيه اللي تقدر تعمله في وقتك الفاضي. كل اللي بتحفظه في استكشف بيرجعلك في مكتبتك.","Today holds what needs doing today. Explore holds what you can do with free time, and anything you save comes back in your library.")}
     <section class="card"><h2>${L("المقدمة","The introduction")}</h2><p>${L("تقدر تشوف مقدمة التطبيق تاني في أي وقت.","You can watch the app's introduction again at any time.")}</p><button class="btn" type="button" data-act="intro-replay">${L("شوف المقدمة تاني","Show the introduction again")}</button></section>
-    ${sec("مش لاقي حاجة؟","Can't find something?","كل الصفحات موجودة في «حياتي» تحت أربع مجموعات: خطط، تابع، راجع، والتطبيق.","Every page is in My Life under four groups: Plan, Track, Reflect and App.")}
+    ${sec("مش لاقي حاجة؟","Can't find something?","اليوم واستكشف وتسجيل والعبادات في التابات اللي تحت. وكل الباقي في «حياتي» تحت خمس مجموعات: خطط، تابع، العبادات، راجع، والتطبيق.","Today, Explore, Record and Worship are the tabs along the bottom. Everything else is in My Life under five groups: Plan, Track, Worship, Reflect and App.")}
     <p><a class="btn" href="#life">${L("رجوع لحياتي","Back to My Life")}</a></p>`;
   }
 
