@@ -32,8 +32,11 @@ const TODAY_LEGACY = {discover: "context", now: "context", picks: "context"};
 function todayShown(){
   const h = state.settings.todayHidden, all = TODAY_CARDS.map(c => c[0]);
   if (!Array.isArray(h)) return TODAY_PRESETS.focused;
-  const hidden = new Set(h.map(id => TODAY_LEGACY[id] || id));
-  if (!["discover", "now", "picks"].some(id => !h.includes(id))) hidden.add("context"); else hidden.delete("context");
+  const hidden = new Set(h.filter(id => TODAY_LEGACY[id] !== "context"));
+  /* the merged card is hidden when the saved list names it, or when it hid all three of the blocks it
+     replaced. A list that hid only one of them keeps that block out of the card, not the whole card. */
+  const hidAllThree = ["discover", "now", "picks"].every(id => h.includes(id));
+  if (h.includes("context") || hidAllThree) hidden.add("context");
   return all.filter(id => todayLocked(id) || !hidden.has(id));
 }
 function todayOrder(){
@@ -198,10 +201,14 @@ function setupCard(){
 }
 
 /* 2A: the one contextual card. It draws the three blocks that used to be separate cards, in order:
-   the Now suggestion (only when suggestions are on and the day is live), today's discoveries, then the
-   ways into free time. Their ids stay on the inner blocks so links, tests and habits keep working. */
+   the Now suggestion (only when suggestions are on and the day is live), the ways into free time, then
+   today's discoveries. Their ids stay on the inner blocks so links, tests and habits keep working.
+   A saved hidden list that named one of the old blocks keeps that block out, and the card still shows
+   the other two: hiding one thing was never meant to bring the others back. */
 function contextCard(){
-  const parts = [nowCard(), discoverCard(), picksCard()].filter(Boolean);
+  const h = Array.isArray(state.settings.todayHidden) ? state.settings.todayHidden : null;
+  const on = id => !h || !h.includes(id);
+  const parts = [on("now") ? nowCard() : "", on("picks") ? picksCard() : "", on("discover") ? discoverCard() : ""].filter(Boolean);
   if (!parts.length) return "";
   return `<section class="card c12 ctx" id="context"><h2>${L("النهاردة", "Today's shortlist")}</h2>${parts.join("")}</section>`;
 }
@@ -265,7 +272,15 @@ Object.assign(ACT, {
   "su-layout": el => { saveSettings({setupLayout: TODAY_PRESETS[el.dataset.p] ? el.dataset.p : "focused"}); applySetupLayout(); },
   "cust-toggle": () => { state.custToday = !state.custToday; render(); },
   /* 2B: the personalization centre opens the Today customizer directly */
-  "cust-open": () => { state.custToday = true; if (location.hash !== "#today") location.hash = "#today"; else render(); },
+  /* it has to land on the customizer, not at the top of a long page: scroll to it and focus its first control */
+  "cust-open": () => {
+    state.custToday = true;
+    const land = () => { const el = document.getElementById("customize");
+      if (!el) return; el.scrollIntoView({ block: "start" });
+      const first = el.querySelector('input[type="checkbox"]') || el.querySelector("input, select, button:not([data-act='cust-toggle'])"); if (first) first.focus(); };
+    if (location.hash !== "#today"){ location.hash = "#today"; setTimeout(() => { render(); land(); }, 60); }
+    else { render(); land(); }
+  },
   "cust-preset": el => setTodayShown(TODAY_PRESETS[el.dataset.p] || TODAY_PRESETS.full),
   "cust-card": el => { const on = new Set(todayShown()); if (el.checked) on.add(el.dataset.id); else on.delete(el.dataset.id); setTodayShown([...on]); },
   "cust-move": el => {
