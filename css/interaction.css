@@ -25,3 +25,11 @@ a.btn { min-height: 44px; display: inline-flex; align-items: center; }
 
 /* a reopened form says where the text came from, so it is never mistaken for a saved record */
 .hui-draft { margin: 0 0 6px; }
+
+/* The 44 px minimums above the fold (language button, date picker, day arrows) added about 20 px
+   to the Today header, which pushed the first real action below a 390x844 first screen.
+   Trim the whitespace around them, never the targets themselves, so the next action stays visible. */
+@media (max-width: 480px) {
+  main#main:has(.daybar) { padding-top: 8px; }
+  .daybar { margin-bottom: 10px; }
+}
