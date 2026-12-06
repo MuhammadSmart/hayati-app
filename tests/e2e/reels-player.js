@@ -174,6 +174,36 @@ const V = require('../fixtures/videos');
     eq(p.errs, []); await p._ctx.close();
   });
 
+  /* live check 2026-12-06 on .18: a cold profile's first clip reports playerState -1 (unstarted, autoplay refused) inside
+     the first second, which used to cancel the silent-player timer and slip past its guard, so no tap and no label. */
+  await test('playerState -1 still shows the tap and a true label', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'Africa/Cairo', locale: 'ar-EG', serviceWorkers: 'block' });
+    await ctx.clock.setFixedTime(new Date('2026-12-06T10:00:00Z'));
+    const d = populated('2026-12-06');
+    d.settings.explore = { interests: ['islam', 'science', 'video', 'family', 'personal'] };
+    await ctx.addInitScript(x => { if (!localStorage.getItem('hayati-v1')) localStorage.setItem('hayati-v1', x); }, JSON.stringify(d));
+    const p = await ctx.newPage(); p._ctx = ctx; p.errs = [];
+    p.on('pageerror', e => p.errs.push(e.message));
+    await V.blockYouTube(p); await V.serveVideos(p, [V.approved(301, 'amjad-samir', { topics: ['islam'] })]);
+    await p.goto(url + '#watch'); await p.waitForTimeout(1200);
+    await p.evaluate(() => {
+      clearTimeout(REEL.watchdog); REEL.ready = true;
+      window.__send = (info, event) => { const ev = new MessageEvent('message', { data: { event: event || 'infoDelivery', info } });
+        Object.defineProperty(ev, 'source', { value: REEL.iframe.contentWindow }); window.dispatchEvent(ev); };
+      window.__send({}, 'onReady');
+      window.__send({ playerState: -1, currentTime: 0.4, duration: 60 });
+    });
+    let s = await ui(p);
+    eq(s.state, -1, 'YouTube reports unstarted');
+    eq(s.say, '', 'nothing true has been said yet');
+    await p.waitForTimeout(2500);
+    s = await ui(p);
+    eq(await p.locator('.reel.active .reel-tap').isVisible(), true, 'the tap overlay appears even though the player reported -1');
+    eq(s.say, 'اضغط للتشغيل', 'and the label says what is true');
+    eq(s.pressed, 'false', 'the button does not claim it is playing');
+    eq(p.errs, []); await p._ctx.close();
+  });
+
   console.log(`\n${summary().pass} passed, ${summary().fail} failed`);
   server.close(); await browser.close(); process.exit(summary().fail ? 1 : 0);
 })();
