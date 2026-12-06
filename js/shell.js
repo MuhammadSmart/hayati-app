@@ -471,4 +471,4 @@ if (APP_MODE){
   }
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch(e){}
   if (window.caches) caches.open("hayati-mushaf").then(c => c.keys()).then(keys => { keys.forEach(k => { const m = /page(\d{3})\.png/.exec(k.url); if (m) MUSHAF.ready[+m[1] - 1] = true; }); scheduleRender(); }).catch(()=>{});
-     }
+}
