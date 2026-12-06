@@ -128,7 +128,9 @@ const ROOT = path.resolve(__dirname, '../..');
   await test('videos: real lengths, nothing loads in the grid, one player in the viewer, varied channels, offline label', async () => {
     /* the published catalog starts empty under video policy v2, so the viewer is exercised with synthetic approved clips */
     const clips = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(n => V.approved(n, ['amjad-samir', 'yasser-alhazimi', 'fahem-podcast'][n % 3]));
-    const p = await mk({ route: 'explore', explore: Object.assign({}, ready, { interests: ready.interests.concat(['video']) }), wait: 2000, pre: async p => { await V.serveVideos(p, clips); await V.blockYouTube(p); } }); await p.click('[data-act=ex-tab][data-k=videos]'); await p.waitForTimeout(300);
+    /* a clip needs its own subject as well as the video format (follow-up brief, section 2): the fixtures cover islam,
+       family and personal growth */
+    const p = await mk({ route: 'explore', explore: Object.assign({}, ready, { interests: ready.interests.concat(['video', 'family', 'personal']) }), wait: 2000, pre: async p => { await V.serveVideos(p, clips); await V.blockYouTube(p); } }); await p.click('[data-act=ex-tab][data-k=videos]'); await p.waitForTimeout(300);
     ok(await p.locator('.ex-vtile').count() >= 6, 'a finite grid of clips'); eq(await p.locator('iframe').count(), 0, 'no player in the grid');
     const lens = await p.evaluate(() => exAll().filter(x => x.type === 'video').map(x => x.estimatedDuration)); ok(lens.length === 12 && lens.every(d => d === null || d > 0), 'lengths measured or unknown, never made up');
     await p.click('.ex-vtile >> nth=0'); await p.waitForTimeout(600); eq(await p.evaluate(() => location.hash), '#watch');
