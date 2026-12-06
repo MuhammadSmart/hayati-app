@@ -69,13 +69,27 @@ const { populated } = require('../fixtures/populated');
     ok(await p.evaluate(() => !!document.querySelector('#main a[href="#personalize"]')), 'Settings links to the personalization centre');
     eq(p.errs, []); await p.ctx.close(); });
 
-  await test('2B: a new profile sees the introduction card on Today, can skip it, and existing users never do', async () => {
+  await test('review 5: the intro comes after setup, never on top of it, and never while data is loading', async () => {
+    const fresh = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'Africa/Cairo' });
+    const p = await fresh.newPage(); p.errs = []; p.ctx = fresh;
+    p.on('pageerror', err => p.errs.push(err.message));
+    await p.goto(url + '#today'); await p.waitForTimeout(1400);
+    eq(await p.evaluate(() => !!document.querySelector('#welcome-card')), false, 'a profile that has not been set up sees the setup card only');
+    ok(await p.evaluate(() => /أهلاً بيك في حياتي|Welcome to Hayati/.test(document.querySelector('#main').textContent)), 'the setup card is the one welcome on the screen');
+    await p.evaluate(() => { state.mode = 'loading'; render(); });
+    await p.waitForTimeout(300);
+    eq(await p.evaluate(() => !!document.querySelector('#welcome-card')), false, 'review 12: nothing is shown while the data is still loading');
+    eq(p.errs, []); await fresh.close(); });
+
+  await test('2B: after setup, a profile with nothing logged sees the intro, can skip it, and existing users never do', async () => {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'Africa/Cairo' });
+    await ctx.addInitScript(() => localStorage.setItem('hayati-v1', JSON.stringify({ schemaVersion: 1, settings: { lang: 'ar', setupDone: true }, days: {}, tasks: {}, wins: {}, goals: {}, money: {}, reviews: {}, courses: {}, contacts: {}, events: {}, debts: {}, ygoals: {} })));
     const p = await ctx.newPage(); p.errs = []; p.ctx = ctx;
     p.on('pageerror', err => p.errs.push(err.message));
     await p.goto(url + '#today'); await p.waitForTimeout(1400);
     ok(await p.evaluate(() => !!document.querySelector('#welcome-card')), 'the introduction is on Today');
     eq(await p.evaluate(() => location.hash), '#today', 'and Today is still the screen');
+    ok(await p.evaluate(() => /جولة سريعة|A quick tour/.test(document.querySelector('#welcome-card').textContent)), 'it has its own heading, not the setup card\'s');
     await p.click('[data-act="intro-next"]'); await p.waitForTimeout(300);
     await p.click('[data-act="intro-skip"]'); await p.waitForTimeout(600);
     eq(await p.evaluate(() => !!document.querySelector('#welcome-card')), false, 'skip removes it');
@@ -86,6 +100,50 @@ const { populated } = require('../fixtures/populated');
     const q = await mk('today');
     eq(await q.evaluate(() => !!document.querySelector('#welcome-card')), false, 'existing data never shows it');
     eq(q.errs, []); await q.ctx.close(); });
+
+  await test('review 6: Help replays the intro for someone who has data, and it goes away again', async () => {
+    const p = await mk('help');
+    ok(await p.evaluate(() => !!document.querySelector('[data-act="intro-replay"]')), 'the replay button is on Help');
+    await p.click('[data-act="intro-replay"]'); await p.waitForTimeout(1000);
+    eq(await p.evaluate(() => location.hash), '#today');
+    ok(await p.evaluate(() => !!document.querySelector('#welcome-card')), 'the intro is shown again even though the profile has data');
+    await p.click('[data-act="intro-skip"]'); await p.waitForTimeout(600);
+    eq(await p.evaluate(() => !!document.querySelector('#welcome-card')), false, 'and skipping puts it away for good');
+    eq(await p.evaluate(() => state.settings.introSeen), true);
+    eq(p.errs, []); await p.ctx.close(); });
+
+  await test('review 8: focus stays on the intro card between steps', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'Africa/Cairo' });
+    await ctx.addInitScript(() => localStorage.setItem('hayati-v1', JSON.stringify({ schemaVersion: 1, settings: { lang: 'ar', setupDone: true }, days: {}, tasks: {}, wins: {}, goals: {}, money: {}, reviews: {}, courses: {}, contacts: {}, events: {}, debts: {}, ygoals: {} })));
+    const p = await ctx.newPage(); p.errs = []; p.ctx = ctx;
+    p.on('pageerror', err => p.errs.push(err.message));
+    await p.goto(url + '#today'); await p.waitForTimeout(1400);
+    eq(await p.evaluate(() => document.activeElement && document.activeElement.dataset.act), 'intro-next', 'the card takes focus when nothing else has it');
+    await p.click('[data-act="intro-next"]'); await p.waitForTimeout(500);
+    eq(await p.evaluate(() => document.activeElement && document.activeElement.dataset.act), 'intro-next', 'still inside the card after the step, not on body');
+    ok(await p.evaluate(() => !!document.activeElement.closest('#welcome-card')), 'and inside the card itself');
+    eq(p.errs, []); await ctx.close(); });
+
+  await test('review 11 and minor 1: Settings only offers install when the browser offered it, and import is a real button', async () => {
+    const p = await mk('settings');
+    eq(await p.evaluate(() => document.querySelectorAll('[data-act="install"]').length), 0, 'no install row when there is no install prompt');
+    const imp = await p.evaluate(() => { const b = document.querySelector('[data-act="import-open"]'); return b ? b.tagName + '/' + b.getAttribute('tabindex') : null; });
+    eq(imp, 'BUTTON/null', 'import is a button, so Tab reaches it');
+    ok(await p.evaluate(() => !!document.getElementById('life-import')), 'and it has its own file input on the page');
+    eq(p.errs, []); await p.ctx.close(); });
+
+  await test('minor 2 and 3: the personalization counts read correctly in both languages, and the language row means one thing', async () => {
+    const p = await mk('personalize');
+    const ar = await p.evaluate(() => [...document.querySelectorAll('.life-head p')].map(x => x.textContent.trim()));
+    ok(ar.some(x => /ما اخترتش مواضيع/.test(x)), 'no subjects: it says so instead of counting zero');
+    ok(ar.some(x => /كارت/.test(x)) || ar.some(x => /كروت/.test(x)), 'the card count is there');
+    ok(!ar.some(x => /1 مواضيع|1 كروت/.test(x)), 'no fixed singular: ' + JSON.stringify(ar));
+    await p.goto(url + '#settings'); await p.waitForTimeout(800);
+    const langSettings = await p.evaluate(() => { const b = document.querySelector('#life-s-lang [data-act="lang"]'); return b ? b.textContent.trim() : null; });
+    await p.goto(url + '#personalize'); await p.waitForTimeout(800);
+    const langPers = await p.evaluate(() => { const b = document.querySelector('#life-p-lang [data-act="lang"]'); return b ? b.textContent.trim() : null; });
+    eq(langSettings, langPers, 'both screens name the same language');
+    eq(p.errs, []); await p.ctx.close(); });
 
   await test('Help answers the basics and links back', async () => {
     const p = await mk('help');
