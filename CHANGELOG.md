@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-06.20 (Phase 2A: حياتي replaces المزيد, one Settings destination, a help page)
+The roadmap's Phase 2A (H-04, H-05, H-17, H-21). Branch phase-2/adaptive-experience. No stored data shape changed and no route was removed.
+- **حياتي (My Life) is the fifth tab, and it is a page.** المزيد opened a sheet with one flat list of 19 links. The tab now opens four groups: خطط (roles, work and tasks, people and goals, courses in my field), تابع (gym and health, money, album, clips, free minutes, library), راجع (review and progress, the calm round) and التطبيق (settings, backup, import, help). The old `#more` link still lands on My Life, so bookmarks and links keep working.
+- **One Settings destination.** The app had no settings screen: language was a header toggle, backup and import sat in the footer, interests and the night lock lived inside Explore. `#settings` now gathers them, every control still works where it did, and it shows the version and an offline note. Two taps from Today, where it was previously impossible.
+- **A short help page (`#help`).** Where the data lives, how backups and import behave, Today vs Explore, and how to find any page.
+- **Version.** APP_VERSION 2026-12-06.20, cache hayati-shell-v34, and the two new files are precached.
+- Tests: new `tests/e2e/life-hub.js` (7 tests: the five-tab bar with no More, the four groups and that every row points at a real view, every row opens its screen, `#more` still lands on My Life, Settings is two taps away and keeps backup and the version, Help links back, and the screens the hub links to still render). Updated: ux0's H-04/H-27 test checks My Life in place of the More sheet and keeps the 44 px close-button rule on the record sheet; phase3b's reachability test now collects what each screen links instead of reading the More sheet, and its deep-link check expects حياتي. Regression: run 12/12, keyboard 2/2, ux0 15/15, phase3b 6/6, explore 16/16, phase1 6/6.
+- Limits: Today still carries three separate content blocks (discover, now, picks). Consolidating them, the first-run introduction and the personalization centre are the rest of Phase 2 and are not in this change.
+
 ## 2026-12-06.19 (Reels: -1 is not a state, so the silent-player timer survives it)
 Live check of .18: on a cold profile YouTube reports `playerState` -1 (unstarted, autoplay refused) inside the first second. The infoDelivery handler cleared the silent-player timer for any numeric state, and the timer's own guard only accepted `null`, so the one case the .18 fix exists for reached neither. Now -1 is treated as "no real state yet": the timer is cleared only for states >= 0, and it fires when the state is still null or negative. Version 2026-12-06.19, cache hayati-shell-v33. Test: `tests/e2e/reels-player.js` gained a case that feeds -1 and expects the tap and the label.
 
