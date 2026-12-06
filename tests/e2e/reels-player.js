@@ -112,6 +112,38 @@ const V = require('../fixtures/videos');
     eq(p.errs, []); await p._ctx.close();
   });
 
+  /* live check 2026-12-06: a clip tapped in the grid opened clip 1 of the queue, and coming back to the reels landed on
+     clip 1 too. The track scrolls smoothly, so the placement after a render animated from 0 and the first scroll events
+     activated slide 0 over the clip the person chose. */
+  await test('a clip chosen in the grid opens that clip, and coming back to the reels keeps it', async () => {
+    const items = [V.approved(101, 'amjad-samir', { topics: ['islam'] }), V.approved(102, 'yasser-alhazimi', { topics: ['islam'] }), V.approved(103, 'fahem-podcast', { topics: ['islam'] })];
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'Africa/Cairo', locale: 'ar-EG', serviceWorkers: 'block' });
+    await ctx.clock.setFixedTime(new Date('2026-12-06T10:00:00Z'));
+    const d = populated('2026-12-06');
+    d.settings.explore = { interests: ['islam', 'science', 'video', 'family', 'personal'] };
+    await ctx.addInitScript(x => { if (!localStorage.getItem('hayati-v1')) localStorage.setItem('hayati-v1', x); }, JSON.stringify(d));
+    const p = await ctx.newPage(); p._ctx = ctx; p.errs = [];
+    p.on('pageerror', e => p.errs.push(e.message));
+    await V.blockYouTube(p); await V.serveVideos(p, items);
+    await p.goto(url + '#explore'); await p.waitForTimeout(1600);
+    await p.click('[data-act=ex-tab][data-k=videos]'); await p.waitForTimeout(600);
+    const tiles = p.locator('.ex-vtile');
+    eq(await tiles.count(), 3, 'three clips in the grid');
+    const wantId = await tiles.nth(2).getAttribute('data-id');
+    await tiles.nth(2).click(); await p.waitForTimeout(1500);
+    let s = await ui(p);
+    ok(s.i > 0, 'the tapped clip is the active one, not clip 1');
+    eq(s.activeId, wantId, 'the active slide is the clip that was tapped');
+    const ar = await p.evaluate(n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]), s.i + 1);
+    ok(s.counter.includes(ar), `the counter shows the tapped clip (${s.counter})`);
+    await p.evaluate(() => { location.hash = '#explore'; }); await p.waitForTimeout(900);
+    await p.evaluate(() => { location.hash = '#watch'; }); await p.waitForTimeout(1600);
+    s = await ui(p);
+    eq(s.activeId, wantId, 'coming back to the reels keeps the clip the person left');
+    ok(s.i > 0, 'and it is not clip 1');
+    eq(p.errs, []); await p._ctx.close();
+  });
+
   console.log(`\n${summary().pass} passed, ${summary().fail} failed`);
   server.close(); await browser.close(); process.exit(summary().fail ? 1 : 0);
 })();

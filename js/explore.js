@@ -992,8 +992,9 @@ function reelGo(d){
 }
 let reelRAF = 0;
 function reelOnScroll(){
-  if (reelRAF) return;
+  if (REEL.sync || reelRAF) return;
   reelRAF = requestAnimationFrame(() => { reelRAF = 0;
+    if (REEL.sync) return;
     const tr = document.getElementById("reels-track"); if (!tr) return;
     const h = tr.clientHeight || 1, n = reelPool().length, i = clamp(Math.round(tr.scrollTop / h), 0, n);
     /* our own smooth scroll passes every slide on the way: ignore it until it arrives. A person who takes over mid-scroll
@@ -1006,6 +1007,7 @@ function reelOnScroll(){
 }
 /* when the scroll settles, whatever is in view owns the player: the wheel, a drag, a trackpad flick and the swipe all end here */
 function reelOnScrollEnd(){
+  if (REEL.sync) return;
   const tr = document.getElementById("reels-track"); if (!tr || !state.watch) return;
   const h = tr.clientHeight || 1, n = reelPool().length, i = clamp(Math.round(tr.scrollTop / h), 0, n);
   REEL.target = null;
@@ -1058,8 +1060,16 @@ AFTER_RENDER.push(main => {
      cards without switching the player (live check, 2026-12-06) */
   if (!tr.dataset.reelBound){ tr.dataset.reelBound = "1"; tr.addEventListener("scroll", reelOnScroll, { passive: true }); tr.addEventListener("scrollend", reelOnScrollEnd); }
   const n = reelPool().length, i = clamp(state.watch ? state.watch.i : 0, 0, n);
+  /* place the track at the clip the person opened, and place it instantly. The track scrolls smoothly, so assigning
+     scrollTop animated away from 0 and the first scroll events read slide 0 and activated it, overwriting the tapped clip
+     (live check, 2026-12-06: a grid tap on clip 15 opened clip 1). The handlers stay inert until the placement settles. */
+  REEL.sync = true;
+  const wasSmooth = tr.style.scrollBehavior;
+  tr.style.scrollBehavior = "auto";
   tr.scrollTop = i * (tr.clientHeight || 1);
+  tr.style.scrollBehavior = wasSmooth;
   if (i < n) reelActivate(i); else reelRelease();
+  clearTimeout(REEL.syncT); REEL.syncT = setTimeout(() => { REEL.sync = false; }, 300);
 });
 
 /* leaving Explore, Learn or the Library: keep how far an article was read, close single-item views */
