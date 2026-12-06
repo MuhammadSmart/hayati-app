@@ -1,0 +1,67 @@
+/* Phase 2A — حياتي (My Life). The grouped home for everything that is not a daily action:
+   Plan, Track, Reflect and the app itself. It replaces the flat 19-item More sheet with four
+   groups of real destinations, and it is the app's one Settings destination.
+   It adds no data: every row opens a screen or runs an action that already existed. */
+(function(){
+  const rowLink = (href, ar, en) => `<a class="btn life-row" href="${href}">${L(ar,en)}</a>`;
+  const rowAct  = (act, ar, en) => `<button type="button" class="btn life-row" data-act="${act}">${L(ar,en)}</button>`;
+  const group = (id, ar, en, subAr, subEn, rows) => `<section class="card life-group" id="life-${id}">
+      <div class="life-head"><h2>${L(ar,en)}</h2><p class="muted">${L(subAr,subEn)}</p></div>
+      <div class="life-rows">${rows.join("")}</div>
+    </section>`;
+
+  function viewLife(){
+    const v = (typeof APP_VERSION !== "undefined") ? APP_VERSION : "";
+    return `<div class="daybar"><div><h1>${L("حياتي","My Life")}</h1><div class="sub">${L("خططك وتابعك ومراجعتك وإعدادات التطبيق في مكان واحد","Your plans, tracking, review and the app's settings in one place")}</div></div></div>
+    ${group("plan","خطط","Plan","أدواري وأهدافي وشغلي وناسي","Roles, goals, work and people",[
+      rowLink("#roles","أدواري","My roles"),
+      rowLink("#work","الشغل والمهام","Work and tasks"),
+      rowLink("#people","الناس والأهداف","People and goals"),
+      rowLink("#work-courses","دورات مجالي","Courses in my field")])}
+    ${group("track","تابع","Track","جسمي وفلوسي وذكرياتي","Health, money and memories",[
+      rowLink("#gym","الجيم والصحة","Gym and health"),
+      rowLink("#money","الفلوس","Money"),
+      rowLink("#album","الألبوم","Album"),
+      rowLink("#watch","مقاطع مفيدة","Worthwhile clips"),
+      rowLink("#quick","عندي كام دقيقة؟","How many minutes do I have?"),
+      rowLink("#library","مكتبتي","My library")])}
+    ${group("reflect","راجع","Reflect","أسبوعي وسنتي","Weekly and yearly",[
+      rowLink("#reflect","المراجعة والتقدم","Review and progress"),
+      rowLink("#feed","الجولة الهادية","The calm round")])}
+    ${group("app","التطبيق","App","الإعدادات والنسخ والمساعدة","Settings, backup and help",[
+      rowLink("#settings","الإعدادات","Settings"),
+      rowAct("backup","تنزيل نسخة احتياطية","Download backup"),
+      `<label class="btn life-row" for="import-file">${L("استيراد نسخة احتياطية","Import a backup")}</label>`,
+      rowLink("#help","المساعدة","Help")])}
+    <p class="muted life-ver" dir="ltr">v${v}</p>`;
+  }
+
+  function viewSettings(){
+    const lang = (typeof LANG !== "undefined" && LANG === "en") ? "العربية" : "English";
+    return `<div class="daybar"><div><h1>${L("الإعدادات","Settings")}</h1><div class="sub">${L("كل ما يخصّ التطبيق في مكان واحد","Everything about the app in one place")}</div></div></div>
+    ${group("s-lang","اللغة والمظهر","Language and look","","",[
+      `<button type="button" class="btn life-row" data-act="lang">${L("اللغة","Language")}: ${lang}</button>`])}
+    ${group("s-content","المحتوى والاهتمامات","Content and interests","ما يظهر لك في استكشف واليوم","What shows in Explore and Today",[
+      rowLink("#explore","اهتماماتي والمواضيع","My interests and topics"),
+      rowLink("#explore","إعدادات الاستكشاف (الوقت، القفل الليلي)","Explore settings (time, night lock)")])}
+    ${group("s-data","بياناتك","Your data","محفوظة على جهازك، وتقدر تنزّل نسخة","Stored on your device, and you can keep a copy",[
+      rowAct("backup","تنزيل نسخة احتياطية","Download backup"),
+      `<label class="btn life-row" for="import-file">${L("استيراد نسخة احتياطية","Import a backup")}</label>`,
+      rowAct("install","ثبّت التطبيق","Install the app")])}
+    ${group("s-about","عن التطبيق","About","","",[
+      rowLink("#help","المساعدة والأسئلة","Help and common questions"),
+      `<p class="muted life-ver" dir="ltr">${L("إصدار","v")} ${typeof APP_VERSION !== "undefined" ? APP_VERSION : ""} · ${L("بيشتغل من غير نت","works offline")}</p>`])}`;
+  }
+
+  function viewHelp(){
+    const sec = (ar, en, bodyAr, bodyEn) => `<section class="card"><h2>${L(ar,en)}</h2><p>${L(bodyAr,bodyEn)}</p></section>`;
+    return `<div class="daybar"><div><h1>${L("المساعدة","Help")}</h1></div></div>
+    ${sec("بياناتك فين؟","Where is your data?","كل حاجة بتتحفظ على الجهاز ده، والتطبيق بيشتغل من غير نت. لو مسحت بيانات المتصفح تروح، عشان كده نزّل نسخة احتياطية من وقت للتاني.","Everything is stored on this device and the app works offline. Clearing your browser data removes it, so download a backup now and then.")}
+    ${sec("نسخة احتياطية","A backup","من الإعدادات: تنزيل نسخة احتياطية، وللرجوع استورد نفس الملف. الاستيراد بيسأل قبل ما يغيّر أي حاجة.","In Settings: download a backup, and import the same file to restore. Importing asks before it changes anything.")}
+    ${sec("اليوم واستكشف","Today and Explore","اليوم فيه اللي محتاج تعمله النهاردة، واستكشف فيه اللي تقدر تعمله في وقتك الفاضي. كل اللي بتحفظه في استكشف بيرجعلك في مكتبتك.","Today holds what needs doing today. Explore holds what you can do with free time, and anything you save comes back in your library.")}
+    ${sec("مش لاقي حاجة؟","Can't find something?","كل الصفحات موجودة في «حياتي» تحت أربع مجموعات: خطط، تابع، راجع، والتطبيق.","Every page is in My Life under four groups: Plan, Track, Reflect and App.")}
+    <p><a class="btn" href="#life">${L("رجوع لحياتي","Back to My Life")}</a></p>`;
+  }
+
+  Object.assign(VIEWS, { life: () => viewLife(), settings: () => viewSettings(), help: () => viewHelp() });
+})();
