@@ -6,6 +6,7 @@
 //                                           (committed on this branch, staged, unstaged and untracked), plus run.js
 //   node tools/test-all.mjs --changed --base HEAD~1    compare against another ref
 //   node tools/test-all.mjs explore videos  just these suites
+//   node tools/test-all.mjs --shard 2/3     the second of three equal-time parts of the pick (CI runs the three at once)
 //   options: -j N (parallel suites, default half the CPUs, at most 6), --list (print the pick and stop), --no-retry
 //
 // A suite that fails is run once more on its own, so a timing flake under load is told apart from a real failure.
@@ -42,13 +43,18 @@ const MAP = [
   [/^css\/(app|fonts)\.css$|^fonts\//, ['axe', 'fonts', 'ux0']],
   [/\.md$|^docs\/|^\.github\/|^LICENSE|^tools\/test-all\.mjs$|^package\.json$/, []], // package.json: a dependency bump runs everything, see pick()
 ];
+// Seconds per suite from a full parallel run (2026-12-06, 6 at a time, after settle()). Only used to split work evenly (--shard) and to start
+// the slowest first; a suite missing here counts as 60 s. Refresh after a big change in a suite's length.
+const SECS = { widgets: 85, explore: 63, 'life-hub': 58, content: 52, games: 50, roles: 38, reels: 48, phase10: 44, axe: 43, phase5: 41,
+  videos: 34, discovery: 33, ux0: 33, 'reels-player': 29, 'toast-scroll': 28, phase2: 25, phase6: 24, phase3b: 24, 'live-fixes': 20, run: 19,
+  phase1: 19, phase8: 17, 'followup-checks': 17, phase4: 15, phase11: 12, phase9: 12, phase3: 11, phase7: 9, fonts: 5, keyboard: 4 };
 const ALWAYS = ['run']; // loads the app and checks that data survives: cheap, and the one thing that must never break
 
 const args = process.argv.slice(2);
 const flag = f => args.includes(f);
 const opt = (f, d) => { const i = args.indexOf(f); return i >= 0 && args[i + 1] ? args[i + 1] : d; };
 const jobs = Math.max(1, Number(opt('-j', Math.min(6, Math.max(2, Math.floor(os.cpus().length / 2))))));
-const named = args.filter((a, i) => !a.startsWith('-') && !['-j', '--base'].includes(args[i - 1]));
+const named = args.filter((a, i) => !a.startsWith('-') && !['-j', '--base', '--shard'].includes(args[i - 1]));
 
 const git = (...a) => execFileSync('git', ['-c', 'core.safecrlf=false', ...a], { cwd: ROOT, encoding: 'utf8' }).split('\n').map(s => s.trim()).filter(Boolean);
 function baseRef(base) { if (base) return base; try { return git('merge-base', 'HEAD', 'origin/main')[0]; } catch { return 'HEAD'; } }
@@ -79,10 +85,19 @@ if (named.length) { suites = named.map(s => s.replace(/\.js$/, '')); const bad =
 else if (flag('--changed')) { const from = baseRef(opt('--base')), files = changedFiles(from); why = pick(files, from); suites = ALL.filter(s => why.has(s)); console.log(`changed: ${files.length} file(s): ${files.join(', ') || '-'}`); }
 else suites = ALL;
 
+const shard = opt('--shard');
+if (shard) { // longest first, each to the part with the least time so far: every part gets about the same total
+  const [k, n] = shard.split('/').map(Number); if (!(n >= 1 && k >= 1 && k <= n)) { console.error('--shard k/n, e.g. 1/3'); process.exit(2); }
+  const parts = Array.from({ length: n }, () => ({ secs: 0, list: [] }));
+  for (const s of suites.slice().sort((a, b) => (SECS[b] ?? 60) - (SECS[a] ?? 60) || a.localeCompare(b))) {
+    const t = parts.reduce((m, p) => (p.secs < m.secs ? p : m)); t.list.push(s); t.secs += SECS[s] ?? 60; }
+  suites = parts[k - 1].list; console.log(`shard ${k}/${n}: about ${parts[k - 1].secs}s of suite time`);
+}
 const TIMES = path.join(os.tmpdir(), 'hayati-e2e-times.json'); let times = {}; try { times = JSON.parse(fs.readFileSync(TIMES, 'utf8')); } catch {}
-suites.sort((a, b) => (times[b] ?? 999) - (times[a] ?? 999)); // slowest first (last run's seconds), so the run ends sooner
+suites.sort((a, b) => (times[b] ?? SECS[b] ?? 60) - (times[a] ?? SECS[a] ?? 60)); // slowest first, so the run ends sooner
 console.log(`suites: ${suites.length} of ${ALL.length}, ${jobs} at a time`);
 for (const s of suites) if (why.has(s)) console.log(`  ${s.padEnd(16)} <- ${[...why.get(s)].slice(0, 4).join(', ')}${why.get(s).size > 4 ? ', ...' : ''}`);
+  else if (flag('--list')) console.log(`  ${s}`);
 if (flag('--list')) process.exit(0);
 
 const env = { ...process.env };

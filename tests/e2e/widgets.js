@@ -1,7 +1,7 @@
 // Interactive knowledge widgets (js/widgets.js, css/widgets.css) with every interactive item: published (content/packages/interactive.json) and waiting for review (content/review/interactive.json). Synthetic data only.
 // js/widgets.js loads on demand (3.2); the tests inject it when it is not there yet and render every draft item into a test view.
 const path = require('path'), fs = require('fs');
-const { serve, launch, test, eq, ok, summary } = require('./lib');
+const { serve, launch, settle, test, eq, ok, summary } = require('./lib');
 const { populated } = require('../fixtures/populated');
 const ROOT = path.resolve(__dirname, '../..');
 const ITEMS = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/packages/interactive.json'), 'utf8')).items.concat(JSON.parse(fs.readFileSync(path.join(ROOT, 'content/review/interactive.json'), 'utf8')));
@@ -26,7 +26,7 @@ const signed8 = v => v & 0x80 ? v - 256 : v, hex8 = v => '0x' + v.toString(16).t
     const d = populated('2026-12-05'); if (opts.lang) d.settings.lang = opts.lang; await ctx.addInitScript(x => { if (!localStorage.getItem('hayati-v1')) localStorage.setItem('hayati-v1', x); }, JSON.stringify(d));
     if (opts.lang) await ctx.addInitScript(l => localStorage.setItem('hayati-lang', l), opts.lang);
     const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/youtube|ytimg|ERR_/.test(m.text())) p.errs.push(m.text()); }); p.ctx = ctx;
-    await p.goto(url + '#today'); await p.waitForTimeout(1200);
+    await p.goto(url + '#today'); await settle(p, 1200);
     if (!(await p.evaluate(() => typeof widgetCard === 'function'))){ await p.addStyleTag({ url: url + 'css/widgets.css' }); await p.addScriptTag({ url: url + 'js/widgets.js' }); }
     await p.evaluate(items => { VIEWS.wtest = () => `<section class="ex-set">${items.map(it => `<article class="ex-card" id="ex-${it.id}">${widgetCard(it)}</article>`).join('')}</section>`; state.view = 'wtest'; render(); }, ITEMS);
     return p;
@@ -194,6 +194,7 @@ const signed8 = v => v & 0x80 ? v - 256 : v, hex8 = v => '0x' + v.toString(16).t
   }
 
   await test('play: starts only on a tap, advances, pauses, stops by itself at the last step; reduced motion turns transitions off', async () => {
+    /* fixed waits on purpose: this test is about time passing (play steps on a setInterval), not about the page settling */
     const p = await mk({ lang: 'en' }); const id = byKind('sort')[0].id;
     const i = () => p.evaluate(id => (state.w && state.w[id] && state.w[id].i) || 0, id);
     await p.waitForTimeout(900); eq(await i(), 0, 'nothing moves before a tap');
@@ -227,12 +228,12 @@ const signed8 = v => v & 0x80 ? v - 256 : v, hex8 = v => '0x' + v.toString(16).t
     await ctx.clock.setFixedTime(new Date(T));
     const d = populated('2026-12-05'); d.settings.explore = { interests: ['programming'] }; await ctx.addInitScript(x => localStorage.setItem('hayati-v1', x), JSON.stringify(d));
     const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message)); let reqs = 0; p.on('request', r => { if (/\/js\/widgets\.js/.test(r.url())) reqs++; });
-    await p.goto(url + '#today'); await p.waitForTimeout(1200);
+    await p.goto(url + '#today'); await settle(p, 1200);
     eq([reqs, await p.evaluate(() => typeof widgetCard)], [0, 'undefined'], 'Today does not download or parse it');
-    await p.goto(url + '#item/prog-wg-ptr-basics'); await p.waitForTimeout(1500);
+    await p.goto(url + '#item/prog-wg-ptr-basics'); await settle(p, 1500);
     eq(reqs, 1, 'opening an explainer loads it once');
     ok(await p.locator('#w-prog-wg-ptr-basics[data-kind=pointer]').isVisible(), 'and the widget replaces the title-and-summary placeholder');
-    await p.click('#w-prog-wg-ptr-basics [data-act=w-next]'); await p.waitForTimeout(150);
+    await p.click('#w-prog-wg-ptr-basics [data-act=w-next]'); await settle(p, 150);
     ok(await p.locator('#w-prog-wg-ptr-basics .wg-ln.cur').count() === 1, 'its controls work'); eq(errs, []); await ctx.close(); });
 
   const s = summary(); console.log(`\n${s.pass} passed, ${s.fail} failed`); await browser.close(); server.close(); process.exit(s.fail ? 1 : 0);

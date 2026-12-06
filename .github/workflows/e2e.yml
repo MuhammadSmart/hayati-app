@@ -14,8 +14,14 @@ concurrency:
   cancel-in-progress: true
 jobs:
   e2e:
+    # three machines at once, each with a third of the suites by measured time (tools/test-all.mjs --shard)
+    name: e2e (part ${{ matrix.shard }} of 3)
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false # a red part must not hide what the other two found
+      matrix:
+        shard: [1, 2, 3]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -25,7 +31,7 @@ jobs:
           node-version: 20
       - name: Install test tools (playwright-core, axe-core; there is no lockfile by design)
         run: npm install --no-audit --no-fund
-      - name: All e2e suites in parallel, then content:validate
+      - name: This part's e2e suites in parallel, then content:validate
         env:
           CHROME_PATH: /usr/bin/google-chrome
-        run: node tools/test-all.mjs -j 3
+        run: node tools/test-all.mjs --shard ${{ matrix.shard }}/3 -j 3
