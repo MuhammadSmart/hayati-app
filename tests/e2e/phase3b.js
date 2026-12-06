@@ -9,15 +9,24 @@ const { serve, launch, test, eq, ok, summary } = require('./lib');
   await test('nav buttons route and mark the active destination; Back/Forward work', async () => {
     const p = await mk(); await p.click('#bnav [data-id=worship]'); await p.waitForTimeout(200); eq(await p.evaluate(() => location.hash), '#prayers'); eq(await p.locator('#bnav [aria-current=page]').getAttribute('data-id'), 'worship');
     await p.click('#bnav [data-id=explore]'); await p.waitForTimeout(200); eq(await p.evaluate(() => location.hash), '#explore'); eq(await p.locator('#bnav [aria-current=page]').getAttribute('data-id'), 'explore'); await p.goBack(); await p.waitForTimeout(200); eq(await p.evaluate(() => location.hash), '#prayers'); eq(await p.locator('#bnav [aria-current=page]').getAttribute('data-id'), 'worship');
-    await p.goto(url + '#gym'); await p.waitForTimeout(300); eq(await p.locator('#bnav [aria-current=page]').getAttribute('data-id'), 'more', 'deep link keeps working'); await p.ctx.close(); });
+    await p.goto(url + '#gym'); await p.waitForTimeout(300); eq(await p.locator('#bnav [aria-current=page]').getAttribute('data-id'), 'life', 'deep link keeps working'); await p.ctx.close(); });
   await test('Quick Add sheet: opens, traps focus, Esc closes and restores focus, opens a real form', async () => {
     const p = await mk(); await p.focus('#bnav [data-id=add]'); await p.click('#bnav [data-id=add]'); ok(await p.locator('#sheet-bg.open [role=dialog]').isVisible());
     eq(await p.evaluate(() => document.activeElement.closest('.sheet') !== null), true, 'focus inside'); for (let i = 0; i < 12; i++) await p.keyboard.press('Tab'); eq(await p.evaluate(() => document.activeElement.closest('.sheet') !== null), true, 'trap');
     await p.keyboard.press('Escape'); eq(await p.locator('#sheet-bg.open').count(), 0); eq(await p.evaluate(() => document.activeElement.dataset.id), 'add', 'focus restored');
     await p.click('#bnav [data-id=add]'); await p.click('.sheet [data-act=rec-type][data-t=task]'); eq(await p.evaluate(() => document.activeElement.id), 'rec-first', 'form focused'); eq(p.errs, []); await p.ctx.close(); });
   await test('More sheet reaches every route that is not a primary destination', async () => {
-    const p = await mk(); await p.click('#bnav [data-id=more]'); const hs = await p.locator('.sheet [data-act=sheet-go]').evaluateAll(b => b.map(x => x.dataset.h.slice(1)));
-    const routes = await p.evaluate(() => Object.keys(VIEWS)); const primary = ['today', 'prayers', 'explore']; const missing = routes.filter(r => !primary.includes(r) && !hs.includes(r)); eq(missing, []); await p.ctx.close(); });
+    // 2A: My Life replaced the flat More sheet, so reachability is checked across the real screens:
+    // every route must be linked from one of them, not only listed in a hub.
+    const p = await mk(); const seen = new Set();
+    for (const h of ['life', 'explore', 'prayers', 'today', 'library', 'learn', 'watch', 'games', 'quick', 'feed', 'pause', 'settings', 'help', 'roles', 'gym', 'money', 'album', 'reflect', 'work', 'people', 'work-courses', 'deen-courses', 'quran', 'mushaf', 'adhkar']) {
+      await p.evaluate(x => { location.hash = '#' + x; }, h); await p.waitForTimeout(220);
+      const links = await p.evaluate(() => [...document.querySelectorAll('#main a[href^="#"], #main [data-act="sheet-go"]')].map(e => (e.getAttribute('href') || e.dataset.h || '').slice(1)));
+      links.forEach(l => seen.add(l));
+    }
+    const routes = await p.evaluate(() => Object.keys(VIEWS));
+    const missing = routes.filter(r => !['today', 'prayers', 'explore', 'life'].includes(r) && !seen.has(r));
+    eq(missing, [], 'every route is reachable from a screen'); eq(p.errs, []); await p.ctx.close(); });
   await test('every route renders on phone without page errors or horizontal overflow', async () => {
     const p = await mk(); const bad = []; for (const r of await p.evaluate(() => Object.keys(VIEWS))) { await p.evaluate(h => { location.hash = '#' + h; }, r); await p.waitForTimeout(250); const o = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (o > 0) bad.push(r + ':' + o); } eq(p.errs, []); eq(bad, [], 'overflow routes'); await p.ctx.close(); });
   await browser.close(); server.close(); const s = summary(); console.log(`\n${s.pass} passed, ${s.fail} failed`); process.exit(s.fail ? 1 : 0);
