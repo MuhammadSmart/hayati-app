@@ -195,8 +195,13 @@
     /* 2. interests are a hard filter on the category; secondary tags never widen it */
     if (!Array.isArray(p.interests) || !p.interests.length) return "no-interests";
     if (!p.interests.includes(it.category)) return "outside-interests";
-    /* a clip carries its own subject: enabling the video format does not enable every subject the format can hold */
-    const vs = videoSubject(it); if (vs && !p.interests.includes(vs)) return "outside-subject";
+    /* a clip carries its own subject: enabling the video format does not enable every subject the format can hold, and a
+       clip nobody could place is never recommended automatically (Phase 0 acceptance check). The Videos tab passes
+       recommend:false so the catalogue still lists what the person can open by hand. */
+    const vs = videoSubject(it);
+    if (it.type === "video" && !vs && ctx.recommend !== false) return "unknown-subject";
+    if (vs && !p.interests.includes(vs)) return "outside-subject";
+    if (vs && (p.hidden || []).includes(vs)) return "hidden-subject";
     const sp = specialized(it); if (sp && !p.interests.includes(sp)) return "outside-interests";
     if ((p.hidden || []).includes(it.category) || (sp && (p.hidden || []).includes(sp))) return "hidden-topic";
     if ((p.no || []).includes(it.id)) return "not-interested";
