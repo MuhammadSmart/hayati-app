@@ -94,7 +94,7 @@ const TODAY = '2026-12-05', NOON = new Date('2026-12-05T10:30:00Z');
     const page = await mk({ viewport: { width: 360, height: 800 } }, populated(TODAY));
     await page.locator('.bnav [data-id="life"]').click(); await page.waitForTimeout(400);
     eq(await page.evaluate(() => location.hash), '#life');
-    eq(await page.locator('#main .life-group').count(), 4, 'four groups');
+    eq(await page.locator('#main .life-group').count(), 5, 'five groups: the review added Worship, which holds the pages the More sheet used to');
     ok(await page.locator('#main .life-row').count() >= 12, 'the destinations are here');
     eq(await page.locator('.bnav [data-id="more"]').count(), 0, 'no More tab');
     await page.locator('.bnav [data-id="add"]').click(); await page.waitForTimeout(400);
