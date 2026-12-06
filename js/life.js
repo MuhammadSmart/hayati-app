@@ -61,6 +61,7 @@
     ${sec("بياناتك فين؟","Where is your data?","كل حاجة بتتحفظ على الجهاز ده، والتطبيق بيشتغل من غير نت. لو مسحت بيانات المتصفح تروح، عشان كده نزّل نسخة احتياطية من وقت للتاني.","Everything is stored on this device and the app works offline. Clearing your browser data removes it, so download a backup now and then.")}
     ${sec("نسخة احتياطية","A backup","من الإعدادات: تنزيل نسخة احتياطية، وللرجوع استورد نفس الملف. الاستيراد بيسأل قبل ما يغيّر أي حاجة.","In Settings: download a backup, and import the same file to restore. Importing asks before it changes anything.")}
     ${sec("اليوم واستكشف","Today and Explore","اليوم فيه اللي محتاج تعمله النهاردة، واستكشف فيه اللي تقدر تعمله في وقتك الفاضي. كل اللي بتحفظه في استكشف بيرجعلك في مكتبتك.","Today holds what needs doing today. Explore holds what you can do with free time, and anything you save comes back in your library.")}
+    <section class="card"><h2>${L("المقدمة","The introduction")}</h2><p>${L("تقدر تشوف مقدمة التطبيق تاني في أي وقت.","You can watch the app's introduction again at any time.")}</p><button class="btn" type="button" data-act="intro-replay">${L("شوف المقدمة تاني","Show the introduction again")}</button></section>
     ${sec("مش لاقي حاجة؟","Can't find something?","كل الصفحات موجودة في «حياتي» تحت أربع مجموعات: خطط، تابع، راجع، والتطبيق.","Every page is in My Life under four groups: Plan, Track, Reflect and App.")}
     <p><a class="btn" href="#life">${L("رجوع لحياتي","Back to My Life")}</a></p>`;
   }
@@ -83,6 +84,43 @@
       `<button type="button" class="btn life-row" data-act="lang">${L("اللغة", "Language")}: ${lang}</button>`])}
     <p class="muted life-ver">${L("التذكيرات لسه مش موجودة في التطبيق، فمفيش حاجة تتظبط هنا.", "Reminders are not in the app yet, so there is nothing to set here.")}</p>`;
   }
+
+  /* 2B: the short introduction. It is a card on Today, not a separate screen, so the day is never
+     replaced by it: it shows only for a profile with nothing in it, it is skippable, and Help can
+     replay it. Every destination it names is a real screen. */
+  const introNew = () => !state.settings.setupDone && !Object.keys(state.days || {}).length && state.mode !== "private";
+  function finishIntro(){ saveSettings({introSeen: true}); state.introStep = 0; render(); }
+  function welcomeCard(){
+    if (state.settings.introSeen || !introNew()) return "";
+    const step = Math.min(state.introStep || 0, 2);
+    const steps = [
+      { t: ["حياتي", "Hayati"], b: ["يومك، عبادتك، وشغلك في مكان واحد. اللي محتاج تعمله النهاردة هنا في «اليوم»، واللي تقدر تعمله في وقتك الفاضي في «استكشف».", "Your day, your worship and your work in one place. What needs doing today is here in Today, and what you can do with free time is in Explore."] },
+      { t: ["اختار مواضيعك", "Pick your subjects"], b: ["إحنا بنعرض بس من المواضيع اللي إنت اختارتها، ومفيش حاجة بتتخمّن عنك. تقدر تختار دلوقتي أو تسيبها لوقت تاني.", "We only show what you choose, and nothing is guessed for you. Pick now, or leave it for later."] },
+      { t: ["خمس تابات", "Five tabs"], b: ["اليوم · استكشف · تسجيل · العبادات · حياتي. «تسجيل» بيسجّل صلاة أو مصروف أو تمرين في لمسة، و«حياتي» فيها خططك وتابعك ومراجعتك وإعدادات التطبيق.", "Today · Explore · Record · Worship · My life. Record logs a prayer, an expense or a workout in one tap, and My Life holds your plans, tracking, review and the app's settings."] },
+    ];
+    const s = steps[step];
+    return `<section class="card c12" id="welcome-card"><h2>${L("أهلاً بيك في حياتي", "Welcome to Hayati")} <span class="muted small">${L(`${step + 1} من 3`, `${step + 1} of 3`)}</span></h2>
+      <p><b>${L(s.t[0], s.t[1])}</b> · ${L(s.b[0], s.b[1])}</p>
+      <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px">
+        ${step > 0 ? `<button class="btn" type="button" data-act="intro-back">${L("رجوع", "Back")}</button>` : ""}
+        <button class="btn primary" type="button" data-act="intro-next">${step >= 2 ? L("يلا نبدأ", "Let's start") : L("التالي", "Next")}</button>
+        <button class="btn ghost" type="button" data-act="intro-skip">${L("تخطّي", "Skip")}</button>
+      </div></section>`;
+  }
+  Object.assign(ACT, {
+    "intro-next": () => { state.introStep = (state.introStep || 0) + 1; if (state.introStep > 2) finishIntro(); else render(); },
+    "intro-back": () => { state.introStep = Math.max(0, (state.introStep || 0) - 1); render(); },
+    "intro-skip": finishIntro,
+    "intro-replay": () => { saveSettings({introSeen: false}); state.introStep = 0; if (location.hash !== "#today") location.hash = "#today"; else render(); },
+  });
+  /* it sits under the prayer card, so the next prayer is still the first thing on the screen */
+  AFTER_RENDER.push(main => {
+    if (typeof state === "undefined" || !state.settings || state.view !== "today") return;
+    if (main.querySelector("#welcome-card")) return;
+    const html = welcomeCard(); if (!html) return;
+    const hero = main.querySelector("#hero");
+    if (hero) hero.insertAdjacentHTML("afterend", html);
+  });
 
   Object.assign(VIEWS, { life: () => viewLife(), settings: () => viewSettings(), help: () => viewHelp(), personalize: () => viewPersonalize() });
 })();
