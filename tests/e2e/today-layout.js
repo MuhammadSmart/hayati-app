@@ -59,15 +59,64 @@ const { populated } = require('../fixtures/populated');
     eq(await n.locator('#free a[href="#feed"]').count(), 0, 'no feed at night'); ok(await n.locator('#free a[href="#pause"]').count() === 1, 'the calm minute stays');
     eq(p.errs.concat(n.errs), []); await p.ctx.close(); await n.ctx.close(); });
 
-  await test('an older saved layout keeps the free-time card on top: a saved order or a hidden list that named the old pause card', async () => {
-    const p = await open(await ctxAt('2026-12-06T14:20:00Z', d => { d.settings.todayOrder = ['priorities', 'pause', 'context', 'quran']; d.settings.todayHidden = ['pause', 'gym']; }));
-    const order = await p.evaluate(() => [...document.querySelectorAll('#main section.card')].map(s => s.id).filter(Boolean));
-    eq(order.slice(0, 2), ['hero', 'free'], 'free first: ' + JSON.stringify(order));
-    /* moved down by hand, it stays where it was put */
+  const cardOrder = p => p.evaluate(() => [...document.querySelectorAll('#main section.card')].map(s => s.id).filter(Boolean));
+  await test('the free-time card is pinned under the prayer card: no preset, saved order or hidden list moves or hides it, and every other card stays customizable', async () => {
+    const p = await open(await ctxAt('2026-12-06T14:20:00Z', d => { d.settings.todayOrder = ['priorities', 'quran', 'free', 'context']; d.settings.todayHidden = ['free', 'pause', 'gym']; }));
+    eq((await cardOrder(p)).slice(0, 2), ['hero', 'free'], 'a saved order and a hidden list that name it do not move or hide it');
     await p.evaluate(() => { state.custToday = true; render(); }); await settle(p, 300);
-    await p.click('[data-act="cust-move"][data-id="free"][data-d="1"]'); await settle(p, 400); await p.reload(); await settle(p, 2000);
-    const after = await p.evaluate(() => [...document.querySelectorAll('#main section.card')].map(s => s.id).filter(Boolean));
-    ok(after.indexOf('free') > 1, 'a hand-made order wins: ' + JSON.stringify(after.slice(0, 4))); eq(p.errs, []); await p.ctx.close(); });
+    const row = await p.evaluate(() => { const box = document.querySelector('[data-act="cust-card"][data-id="free"]'), li = box.closest('li'), next = li.nextElementSibling;
+      return { checked: box.checked, disabled: box.disabled, moves: li.querySelectorAll('[data-act="cust-move"]').length, nextUp: next.querySelector('[data-act="cust-move"][data-d="-1"]').disabled }; });
+    eq(row, { checked: true, disabled: true, moves: 0, nextUp: true }, 'in the customizer it is shown as fixed: no switch, no arrows, and nothing can move above it');
+    eq(await p.evaluate(() => [moveTodayCard('free', 1), moveTodayCard(todayOrder()[1], -1)]), [null, null], 'moves that would displace it are refused');
+    for (const preset of ['full', 'balanced', 'focused']) {
+      await p.click(`[data-act="cust-preset"][data-p="${preset}"]`); await settle(p, 400);
+      eq((await cardOrder(p)).slice(0, 2), ['hero', 'free'], preset + ' keeps it first');
+    }
+    /* the other cards: hide one, move one, and it all survives a reload */
+    await p.click('[data-act="cust-card"][data-id="quran"]'); await settle(p, 400);
+    ok(!(await cardOrder(p)).includes('quran-card'), 'another card can still be hidden');
+    const before = await p.evaluate(() => todayOrder()); await p.click('[data-act="cust-move"][data-id="priorities"][data-d="1"]'); await settle(p, 400);
+    const after = await p.evaluate(() => todayOrder()); ok(after.indexOf('priorities') === before.indexOf('priorities') + 1, 'another card can still be moved: ' + JSON.stringify(after.slice(0, 4)));
+    await p.reload(); await settle(p, 2000);
+    const o = await cardOrder(p); eq(o.slice(0, 2), ['hero', 'free'], 'after a reload'); ok(!o.includes('quran-card'), 'the hidden card stays hidden');
+    ok(!(await p.evaluate(() => state.settings.todayHidden.includes('free'))), 'it is never saved as hidden'); eq(p.errs, []); await p.ctx.close(); });
+
+  await test('in-app navigation: a discovery seen on Today is not drawn again after another page and back, without a reload; a redraw in the same visit keeps it', async () => {
+    const p = await open(await ctxAt('2026-12-06T14:20:00Z'));
+    const drawn = () => p.evaluate(() => [...document.querySelectorAll('#picks [data-seen]')].map(a => a.dataset.seen));
+    const ids = await drawn(); ok(ids.length >= 1, 'discoveries on the first visit'); await p.evaluate(() => { window.__sameDocument = 1; });
+    await p.evaluate(() => document.querySelector('#picks').scrollIntoView({ block: 'center' })); await p.waitForTimeout(400); await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(1200);
+    await p.evaluate(() => render()); await settle(p, 300); eq(await drawn(), ids, 'a redraw in the same visit does not pull them from under you');
+    for (const route of ['explore', 'prayers', 'life']) {
+      await p.evaluate(r => { location.hash = '#' + r; }, route); await settle(p, 1500);
+      await p.evaluate(() => { location.hash = '#today'; }); await settle(p, 1500);
+      eq(await drawn(), [], `back from #${route}: nothing seen is drawn again`); ok(/شفت اكتشافات النهارده/.test(await p.locator('#picks').innerText()), 'the short line instead');
+    }
+    eq(await p.evaluate(() => window.__sameDocument), 1, 'all of it without a reload');
+    /* an item that was drawn but never on screen is not lost by leaving: it is still offered on the next visit */
+    const q = await open(await ctxAt('2026-12-06T14:20:00Z'));
+    const unseen = await q.evaluate(() => [...document.querySelectorAll('#picks [data-seen]')].map(a => a.dataset.seen));
+    await q.evaluate(() => { location.hash = '#explore'; }); await settle(q, 1500); await q.evaluate(() => { location.hash = '#today'; }); await settle(q, 1500);
+    eq(await q.evaluate(() => [...document.querySelectorAll('#picks [data-seen]')].map(a => a.dataset.seen)), unseen, 'never-seen picks come back until they are seen');
+    eq(p.errs.concat(q.errs), []); await p.ctx.close(); await q.ctx.close(); });
+
+  await test('exposure is not consumption: a Today glance is recorded as seen-as-preview, never as consumed or known; a full sighting in Explore still counts', async () => {
+    const p = await open(await ctxAt('2026-12-06T14:20:00Z'));
+    const ids = await p.evaluate(() => [...document.querySelectorAll('#picks [data-seen]')].map(a => a.dataset.seen));
+    await p.evaluate(() => document.querySelector('#picks').scrollIntoView({ block: 'center' })); await p.waitForTimeout(400); await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(1200);
+    const r = await p.evaluate(ids => ids.map(id => { const rec = state.library[id], it = exLookup(id);
+      return { st: rec && rec.st, e: rec && rec.e, c: !!(rec && rec.c), k: !!(rec && rec.k), consumed: HayatiExplore.isConsumed(rec, it), known: HayatiExplore.knowledgeOf(it).some(k => exKnown().has(k)) }; }), ids);
+    for (const x of r) eq(x, { st: 'seen', e: 1, c: false, k: false, consumed: false, known: false }, 'a preview sighting');
+    /* an item that fits whole on a card (synthetic, added to the in-page index): seen only as a preview it stays
+       unconsumed; seen whole, it is consumed and its knowledge known */
+    const up = await p.evaluate(() => { const it = { id: 'test-whole-hadith', type: 'hadith', title: 'synthetic', knowledge: ['test-k-whole'] }; FEATURED.byId[it.id] = it;
+      libSeenQuiet([it.id], new Set([it.id])); const a = Object.assign({}, state.library[it.id]), ca = HayatiExplore.isConsumed(a, it);
+      libSeenQuiet([it.id]); const b = Object.assign({}, state.library[it.id]);
+      return { a: { e: a.e, c: !!a.c, consumed: ca }, b: { e: b.e, c: !!b.c, consumed: HayatiExplore.isConsumed(b, it), known: HayatiExplore.knowledgeOf(it).every(k => exKnown().has(k)) } }; });
+    eq(up.a, { e: 1, c: false, consumed: false }, 'preview only'); eq(up.b, { e: undefined, c: true, consumed: true, known: true }, 'then seen whole');
+    /* opening a preview-only item moves it on: the preview mark goes */
+    eq(await p.evaluate(id => { libTouch(id, 'opened'); return state.library[id].e; }, ids[0]), undefined, 'opened is past a preview');
+    eq(p.errs, []); await p.ctx.close(); });
 
   await test("today's discoveries never come back: a glance counts, the same day shows a short line instead, and the next days bring new ones", async () => {
     const ctx = await ctxAt('2026-12-06T06:00:00Z'); const p = await open(ctx); const seen = new Set(), met = new Set();
@@ -83,7 +132,7 @@ const { populated } = require('../fixtures/populated');
         if (ids.length) {
           /* a glance: in view for 0.4 s, then away */
           await p.evaluate(() => document.querySelector('#picks').scrollIntoView({ block: 'center' })); await p.waitForTimeout(400); await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(1200);
-          const rec = await p.evaluate(ids => ids.map(id => !!(state.library || {})[id]), ids); eq(rec, ids.map(() => true), 'a glance was recorded');
+          const rec = await p.evaluate(ids => ids.map(id => ((state.library || {})[id] || {}).e === 1), ids); eq(rec, ids.map(() => true), 'a glance was recorded, as a preview sighting');
           ids.forEach(id => seen.add(id)); (await know(ids)).forEach(k => met.add(k));
         }
       }

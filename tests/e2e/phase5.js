@@ -41,12 +41,14 @@ const { serve, launch, test, eq, ok, summary } = require('./lib');
     const r = await p.evaluate(() => ({ tl: document.getElementById('timeline').textContent, pr: document.getElementById('priorities').textContent }));
     ok(r.tl.includes('Synthetic four') && r.tl.includes('Synthetic bill') && /30/.test(r.tl) && r.tl.includes('الفجر'), 'unified'); ok(r.pr.includes('Synthetic one') && !r.tl.includes('Synthetic one'), 'no repeats'); eq(p.errs, []); await p.ctx.close(); });
   await test('Reorder: keyboard arrows move a card, focus stays on the control, order saved in settings and survives reload; hidden cards keep their place', async () => {
-    const p = await mk(); await p.click('[data-act="cust-toggle"]'); const first = await p.evaluate(() => todayOrder()[0]); const second = await p.evaluate(() => todayOrder()[1]);
+    /* .26: the free-time card is pinned first and has no arrows, so this moves the first two cards that can move */
+    const p = await mk(); await p.click('[data-act="cust-toggle"]'); eq(await p.evaluate(() => todayOrder()[0]), 'free'); const first = await p.evaluate(() => todayOrder()[1]); const second = await p.evaluate(() => todayOrder()[2]);
     await p.focus(`[data-act="cust-move"][data-id="${first}"][data-d="1"]`); await p.keyboard.press('Enter'); await p.waitForTimeout(200);
     const r = await p.evaluate(([a, b]) => ({ o: todayOrder().slice(0, 2), saved: state.settings.todayOrder.slice(0, 2), foc: document.activeElement.dataset.id + ':' + document.activeElement.dataset.act, live: document.getElementById('live').textContent }), [first, second]);
-    eq(r.o, [second, first]); eq(r.saved, [second, first]); eq(r.foc, first + ':cust-move'); ok(r.live.length > 5, 'announced');
+    eq(r.o, ['free', second]); eq(r.saved, ['free', second]); eq(r.foc, first + ':cust-move'); ok(r.live.length > 5, 'announced');
+    eq(await p.evaluate(() => todayOrder().slice(1, 3)), [second, first], 'the two cards swapped under the pinned one');
     ok(await p.locator(`[data-act="cust-move"][data-id="${second}"][data-d="-1"]`).isDisabled(), 'first cannot move up');
-    await p.evaluate(() => saveNow()); await p.reload(); await p.waitForTimeout(500); eq(await p.evaluate(() => todayOrder().slice(0, 2)), [second, first]); eq(p.errs, []); await p.ctx.close(); });
+    await p.evaluate(() => saveNow()); await p.reload(); await p.waitForTimeout(500); eq(await p.evaluate(() => todayOrder().slice(0, 3)), ['free', second, first]); eq(p.errs, []); await p.ctx.close(); });
   await test('Desktop layout: one balanced two-column flow in DOM order (no HTML-length guess); phone uses one column in the saved order', async () => {
     const d = await mk({ viewport: { width: 1280, height: 800 } }); await d.evaluate(() => { saveSettings({ todayHidden: [] }); render(); });
     const r = await d.evaluate(() => { const c = document.querySelector('.cols'), kids = [...c.children], xs = kids.map(k => Math.round(k.getBoundingClientRect().left));

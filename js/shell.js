@@ -61,6 +61,8 @@ function route(){ let h = location.hash.slice(1), show = null; const prev = stat
   if (state.view === "feed" && state.feedDeck && (state.feedDeck.logged || state.feedDeck.day !== todayKey())) state.feedDeck = null;
   if (prev !== state.view && ["explore", "learn", "library", "watch"].includes(prev) && typeof exLeave === "function") exLeave();
   if (show){ state.exShow = show; state.exRead = null; }
+  /* .26: each arrival on a page is a new visit (Today uses it so a discovery seen on one visit is not drawn on the next) */
+  if (prev !== state.view) state.visit = (state.visit || 0) + 1;
   state.toTop = prev !== state.view; render(); state.toTop = false; if (state.view === "feed" && prev !== "feed") window.scrollTo(0, 0); }
 let toastTimer = 0;
 function toast(msg){ const t = document.getElementById("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(()=>{ t.hidden = true; }, 3500); }
