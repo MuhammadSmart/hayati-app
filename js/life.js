@@ -141,15 +141,14 @@
       if (location.hash !== "#today") location.hash = "#today"; else render(); },
     "import-open": () => { const i = document.getElementById("life-import"); if (i) i.click(); },
   });
-  /* it sits under the prayer card, so the next prayer is still the first thing on the screen */
+  /* the card is drawn by viewToday, right under the prayer and setup cards, so the next prayer is still the first
+     thing on the screen and render() can keep focus on a button inside it across its own extra render.
+     This hook only moves focus. */
+  window.introCard = welcomeCard;
   AFTER_RENDER.push(main => {
     if (typeof state === "undefined" || !state.settings || state.view !== "today") return;
     const wantCard = state.introFocus === true, wantHero = state.introFocusHero > 0;
     state.introFocus = false; state.introFocusHero = wantHero ? state.introFocusHero - 1 : 0; /* saveSettings queues one more render, so the flag outlives the first */
-    if (!main.querySelector("#welcome-card")){
-      const html = welcomeCard(), hero0 = main.querySelector("#hero");
-      if (html && hero0){ hero0.insertAdjacentHTML("afterend", html); }
-    }
     /* focus moves only after an intro action, never on load or when the app is revisited, and never scrolls the page */
     if (wantCard){
       const next = main.querySelector('#welcome-card [data-act="intro-next"]');
