@@ -118,19 +118,23 @@ const TODAY = '2026-12-05', NOON = new Date('2026-12-05T10:30:00Z');
     await page.goto(url + '#today'); await page.waitForTimeout(400); ok(!/\bPush\b/.test(await page.locator('#main').innerText()), 'Today');
     eq(page.errs, []); await page.ctx.close();
   });
-  // ---- D-1, H-18: approval labels say how a clip was approved; the count matches the published set ----
-  await test('D-1: approval label by method (owner-attested, review-page, pending)', async () => {
-    const page = await mk({}, populated(TODAY));
-    const r = await page.evaluate(() => [vidApprovalL({ video: { reviewMethod: 'owner-attested', attestedAt: '2026-12-05T19:15:28+02:00' } }),
-      vidApprovalL({ video: { reviewMethod: 'review-page', endedSeen: true, reviewedAt: '2026-12-05' } }), vidApprovalL({ video: { reviewMethod: 'review-page', endedSeen: false } }), vidApprovalL({ video: {} })]);
-    ok(r[0].startsWith('وافق عليه صاحب التطبيق') && r[0].includes('ديسمبر'), r[0]); ok(r[1].startsWith('اتراجع كامل'), r[1]); eq([r[2], r[3]], ['', '']);
+  // ---- D-1, H-18: the 3.3 brief (section 7) removed the review labels; the count still matches the published set ----
+  await test('D-1 (3.3): no review label is shown anywhere, and the approval record behind it stays in the content', async () => {
+    const page = await mk({}, populated(TODAY), '#deen-courses'); await page.waitForTimeout(1500);
+    eq(await page.evaluate(() => typeof vidApprovalL), 'undefined', 'the label helper is gone from the interface');
+    const LABELS = ['اتراجع', 'لم يُراجع بعد', 'تمت مراجعته بالكامل', 'معتمد من صاحب التطبيق', 'وافق عليه صاحب التطبيق', 'بانتظار المراجعة'];
+    const t = await page.evaluate(() => document.getElementById('main').innerText);
+    for (const l of LABELS) ok(!t.includes(l), 'no label on the clips card: ' + l);
+    const meta = await page.evaluate(() => { const v = CONTENT.items.filter(i => i.type === 'video');
+      return { n: v.length, methods: [...new Set(v.map(i => (i.video || {}).reviewMethod).filter(Boolean))] }; });
+    ok(meta.n > 0, 'clips in the catalogue'); ok(meta.methods.length > 0, 'how a clip was approved is still recorded: ' + JSON.stringify(meta.methods));
     eq(page.errs, []); await page.ctx.close();
   });
   await test('H-18: Deen courses counts the same published clips as Explore, after the catalogue loads', async () => {
     const page = await mk({}, populated(TODAY), '#deen-courses'); await page.waitForTimeout(1500);
-    const r = await page.evaluate(() => ({ n: CONTENT.items.filter(it => it.type === 'video' && HayatiExplore.isContentPublishable(it, { mode: 'discover' })).length,
-      t: [...document.querySelectorAll('.item')].map(e => e.innerText).find(t => t.includes('مقطع معتمد')) || '' }));
-    ok(r.n > 0, 'published clips exist'); ok(r.t.includes(r.n.toLocaleString('ar-EG', { useGrouping: false })), `count ${r.n} in: ${r.t}`);
+    const r = await page.evaluate(() => { const n = CONTENT.items.filter(it => it.type === 'video' && HayatiExplore.isContentPublishable(it, { mode: 'discover' })).length;
+      return { n, want: toArDigits(n), t: [...document.querySelectorAll('.item')].map(e => e.innerText).find(t => t.includes('مقطع متاح')) || '' }; });
+    ok(r.n > 0, 'published clips exist'); ok(r.t.includes(r.want), `count ${r.n} in: ${r.t}`);
     eq(page.errs, []); await page.ctx.close();
   });
   // ---- H-24: names include the visible digit; no serious axe findings on review and night screens ----
