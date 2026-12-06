@@ -475,17 +475,19 @@ function exNewTab(){
 }
 /* the clips the Videos tab and the viewer may offer: policy, interests and history (browse mode: a clip whose tile was on
    screen stays, one that was played leaves). "Watched" lists the played ones on purpose (explicit replay). */
-function exVideoPool(watched){
+/* opts.recommend: false keeps the manual Videos tab complete (a clip with no subject can still be opened by hand there);
+   every automatic path leaves it on, so a clip nobody could place is never recommended */
+function exVideoPool(watched, opts){
   const vids = exAll().filter(it => it.type === "video");
   if (watched) return vids.filter(it => HayatiExplore.isConsumed(libOf(it.id), it));
-  const prof = exProfile(), ctx = exCtx({mode: "browse", minutes: 0, intent: null, only: null, role: null, exclude: [], online: true});
+  const prof = exProfile(), ctx = exCtx({mode: "browse", minutes: 0, intent: null, only: null, role: null, exclude: [], online: true, recommend: !(opts && opts.recommend === false)});
   return vids.filter(it => !HayatiExplore.blocked(it, prof, ctx));
 }
 function exVideosTab(){
   const prof = exProfile(); if (!prof.interests.length) return `<section class="ex-sec">${exAskInterests()}</section>`;
   if (!prof.interests.includes("video")) return `<section class="ex-sec"><div class="empty">${L("المقاطع مش من اهتماماتك، فمش بنقترح منها. تقدر تضيفها في أي وقت.", "Clips aren't among your interests, so none are suggested. You can add them any time.")}<div class="row" style="justify-content:center;margin-top:10px"><button type="button" class="btn primary" data-act="ex-add-interest" data-c="video">${L("ضيف المقاطع لاهتماماتك", "Add clips to your interests")}</button></div></div></section>`;
   const watched = state.exVidWatched, nWatched = exVideoPool(true).length;
-  const all = exVideoPool(watched), f = state.exVidTopic || "", sp = state.exVidSpk || "";
+  const all = exVideoPool(watched, { recommend: false }), f = state.exVidTopic || "", sp = state.exVidSpk || "";
   const bySpk = all.filter(v => !sp || vSpeaker(v) === sp), topics = [...new Set(bySpk.map(vTopic).filter(Boolean))];
   const list = bySpk.filter(v => !f || vTopic(v) === f), n = state.exVidN || EX_PAGE, shown = list.slice(0, n);
   const spks = ["amjad-samir", "yasser-alhazimi", "fahem-podcast"].concat(all.some(v => vSpeaker(v) === "mine") ? ["mine"] : []);
@@ -803,10 +805,49 @@ function reelQueue(){
     const ids = watchIds();
     state.watch = {ids, i: Math.max(0, ids.indexOf(keepId)), sig};
   } else if (state.watch.ids.length && contentUsable()){
-    const cur = state.watch.ids[state.watch.i], next = reelRevalidate(state.watch.ids);
-    if (next.length !== state.watch.ids.length){ state.watch.ids = next; state.watch.i = Math.max(0, next.indexOf(cur)); }
+    const cur = state.watch.ids[state.watch.i], at = state.watch.i, next = reelRevalidate(state.watch.ids);
+    if (next.length !== state.watch.ids.length){
+      const keep = next.indexOf(cur);
+      state.watch.ids = next;
+      state.watch.i = keep >= 0 ? keep : clamp(at, 0, Math.max(0, next.length - 1));
+      state.watch.stale = true;   /* the slides on screen were built from the old list */
+    }
   }
+  reelResync();
   return state.watch;
+}
+/* the queue and the track on screen have to agree (Phase 0 acceptance check). When a revalidation removes a clip, its slide
+   leaves the track, every remaining slide is renumbered to its new position (the article, its stage and its own buttons), and
+   the counter, the back/next buttons and the live player stay pointed at the clip in view. The view is not re-rendered, so the
+   player keeps playing and nothing flickers. Deferred: reelQueue can run inside reelRelease. */
+function reelResync(){
+  if (!state.watch || !state.watch.stale) return;
+  state.watch.stale = false;
+  if (state.view !== "watch") return;
+  setTimeout(reelSyncDom, 0);
+}
+function reelSyncDom(){
+  const tr = document.getElementById("reels-track");
+  if (!tr || !state.watch) return;
+  const ids = state.watch.ids || [], live = new Set(ids);
+  for (const el of [...tr.querySelectorAll(".reel[data-i]:not(.reel-end)")]){
+    const id = el.getAttribute("data-id");
+    if (!live.has(id)){ el.remove(); continue; }              /* the slide of a clip that left the queue */
+    const k = String(ids.indexOf(id));
+    el.setAttribute("data-i", k);
+    const st = el.querySelector(".reel-stage"); if (st) st.setAttribute("data-stage", k);
+    for (const b of el.querySelectorAll("[data-i]")) b.setAttribute("data-i", k);
+  }
+  const end = tr.querySelector(".reel-end"); if (end) end.setAttribute("data-i", String(ids.length));
+  /* the player belongs to the clip in view: keep it when that clip is still queued, otherwise hand over to a normal activation */
+  if (REEL.id && !live.has(REEL.id)){ reelRelease(); }
+  const act = tr.querySelector(".reel.active");
+  if (act){
+    REEL.i = Number(act.getAttribute("data-i"));
+    state.watch.i = REEL.i;
+    tr.scrollTop = REEL.i * (tr.clientHeight || 1);
+  } else if (ids.length) reelActivate(clamp(state.watch.i || 0, 0, ids.length - 1));
+  reelCount();
 }
 function viewWatch(){
   reelQueue();
