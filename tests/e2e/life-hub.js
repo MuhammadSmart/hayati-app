@@ -69,6 +69,24 @@ const { populated } = require('../fixtures/populated');
     ok(await p.evaluate(() => !!document.querySelector('#main a[href="#personalize"]')), 'Settings links to the personalization centre');
     eq(p.errs, []); await p.ctx.close(); });
 
+  await test('2B: a new profile sees the introduction card on Today, can skip it, and existing users never do', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'Africa/Cairo' });
+    const p = await ctx.newPage(); p.errs = []; p.ctx = ctx;
+    p.on('pageerror', err => p.errs.push(err.message));
+    await p.goto(url + '#today'); await p.waitForTimeout(1400);
+    ok(await p.evaluate(() => !!document.querySelector('#welcome-card')), 'the introduction is on Today');
+    eq(await p.evaluate(() => location.hash), '#today', 'and Today is still the screen');
+    await p.click('[data-act="intro-next"]'); await p.waitForTimeout(300);
+    await p.click('[data-act="intro-skip"]'); await p.waitForTimeout(600);
+    eq(await p.evaluate(() => !!document.querySelector('#welcome-card')), false, 'skip removes it');
+    eq(await p.evaluate(() => state.settings.introSeen), true, 'and it does not come back');
+    await p.goto(url + '#today'); await p.waitForTimeout(900);
+    eq(await p.evaluate(() => !!document.querySelector('#welcome-card')), false, 'gone on the next visit');
+    eq(p.errs, []); await ctx.close();
+    const q = await mk('today');
+    eq(await q.evaluate(() => !!document.querySelector('#welcome-card')), false, 'existing data never shows it');
+    eq(q.errs, []); await q.ctx.close(); });
+
   await test('Help answers the basics and links back', async () => {
     const p = await mk('help');
     ok(await p.evaluate(() => document.querySelectorAll('#main section.card').length) >= 4, 'four short answers');
