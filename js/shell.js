@@ -27,7 +27,12 @@ function render(){
   if (feedEl0()) feedStopHidden(feedEl0(), state.view !== "feed" || document.hidden);
   const sy = window.scrollY, surahScroll = main.querySelector(".surahs")?.scrollTop, feedEl = main.querySelector("#feed"), feedKeep = feedEl ? {deck: feedEl.dataset.deck, top: feedEl.scrollTop} : null;
   if (state.view !== "feed" && state.feedDeck) state.feedDeck.cards.forEach(c => { c.play = false; });
-  main.innerHTML = VIEWS[state.view]();
+  /* Reels (3.3): the viewer owns a live player and a scroll position, so a render triggered by a background write (a
+     library record, a preference) must not rebuild it. Only an explicit change of the queue sets REEL.keep = false. */
+  const reelsLive = state.view === "watch" && typeof REEL !== "undefined" && REEL.keep
+    && typeof reelQueueSig === "function" && state.watch && reelQueueSig() === state.watch.sig && navigator.onLine && main.querySelector("#reels-track");
+  if (!reelsLive && state.view === "watch" && typeof REEL !== "undefined" && REEL.i >= 0) reelRelease();
+  if (!reelsLive) main.innerHTML = VIEWS[state.view]();
   if (keep){ const el = document.getElementById(keep.id); if (el){ el.value = keep.v; el.focus({preventScroll:true}); try { if (keep.s!=null) el.setSelectionRange(keep.s, keep.e); } catch(e){} } }
   if (keepAct){
     const q = a => `[data-act="${a.act}"]` + (a.id!=null ? `[data-id="${CSS.escape(a.id)}"]` : "") + (a.d!=null ? `[data-d="${CSS.escape(a.d)}"]` : "");
@@ -235,7 +240,11 @@ const ACT = {
   "day-today": () => { state.day = todayKey(); render(); },
   "goto-day": el => { state.day = el.dataset.k; render(); window.scrollTo(0,0); },
   "prayer-open": el => { state.openPrayer = state.openPrayer===el.dataset.p ? null : el.dataset.p; render(); },
-  "prayer-set": el => { const k = state.day, day = getDay(k); day.prayers = day.prayers||{}; if (el.dataset.s) day.prayers[el.dataset.p] = el.dataset.s; else delete day.prayers[el.dataset.p]; state.openPrayer = null; saveDay(k, day); },
+  "prayer-set": el => { const k = state.day, day = getDay(k), pk = el.dataset.p, st = el.dataset.s; day.prayers = day.prayers||{};
+    if (st) day.prayers[pk] = st; else delete day.prayers[pk]; state.openPrayer = null; saveDay(k, day);
+    /* 3.3: a missed prayer is not turned into a qada debt without an explicit answer; a prayer that is no longer missed
+       stops being owed */
+    if (st === "missed" && typeof askQada === "function") askQada(k, pk); else if (st !== "missed" && typeof qadaDrop === "function") qadaDrop(k, pk); },
   "adhkar": el => { const k = state.day, day = getDay(k); day.adhkar = day.adhkar||{}; day.adhkar[el.dataset.k] = !day.adhkar[el.dataset.k]; saveDay(k, day); },
   "day-off": el => { const k = state.day, day = getDay(k); if (day.off) delete day.off; else day.off = true; saveDay(k, day); },
   "sunnah": el => { const k = state.day, day = getDay(k); day.sunnah = day.sunnah||{}; day.sunnah[el.dataset.k] = !day.sunnah[el.dataset.k]; if (!day.sunnah[el.dataset.k]) delete day.sunnah[el.dataset.k]; saveDay(k, day); },
@@ -299,7 +308,8 @@ const CHANGE = {
   "day-field": el => { const f = el.dataset.f; if (f !== "niyya" && f !== "tomorrow") return; const k = el.dataset.k || todayKey(), day = getDay(k), v = el.value.trim().slice(0,200); if (v) day[f] = v; else delete day[f]; saveDay(k, day); },
   "top3": el => { const k = state.day, day = getDay(k), t = (day.top3 || []).concat([{}, {}, {}]).slice(0, 3), i = +el.dataset.i; t[i] = Object.assign({}, t[i], {t: el.value.trim().slice(0,150)}); day.top3 = t; saveDay(k, day); },
   "top3-next": el => { const k = addDays(nightKey(), 1), day = getDay(k), t = (day.top3 || []).concat([{}, {}, {}]).slice(0, 3), i = +el.dataset.i; t[i] = Object.assign({}, t[i], {t: el.value.trim().slice(0,150), done:false}); day.top3 = t; saveDay(k, day); },
-  "photo-add": el => { const f = el.files && el.files[0], k = state.day; el.value = ""; if (!f || !/^image\//.test(f.type)) return; readPhoto(f, url => { idbPut(k, url); toast(L("اتحفظت صورة اليوم ✓","Photo saved ✓")); }); },
+  "photo-add": el => { const f = el.files && el.files[0], k = state.day; el.value = ""; if (!f || !/^image\//.test(f.type)) return;
+    readPhoto(f, url => { idbPut(k, url).then(ok => toast(ok ? L("اتحفظت صورة اليوم ✓", "Photo saved ✓") : L("الصورة ما اتحفظتش. ممكن المساحة على الجهاز تكون مليانة.", "The photo wasn't saved. The device storage may be full."))); }); },
   "sleep-at": el => { if (/^\d{2}:\d{2}$/.test(el.value)) saveSettings({sleepAt: el.value}); },
   "screen-floor": el => { const v = parseInt(el.value, 10); if (v) saveSettings({screenFloor: clamp(v, 30, 600)}); },
   "weight": el => { const k = state.day, day = getDay(k), v = parseFloat(el.value); if (isNaN(v)) delete day.weight; else day.weight = round1(clamp(v,20,300)); saveDay(k, day); },
@@ -360,7 +370,7 @@ const FORMS = {
     const rv = vidReviewFrom(f); if (!rv){ toast(L("علّم على كل المربعات الأول: المقطع بيظهر بس بعد ما تشوفه كله.","Tick every box first: a clip appears only after you have watched all of it.")); return; }
     const mine = (S().videos || []).filter(x => x.v !== v); saveSettings({videos: mine.concat({v, t, rv}).slice(-300)}); f.reset(); toast(L("اتضاف للفيد ✓","Added to the feed ✓")); },
   "vid-approve": f => { const v = f.dataset.v, rv = vidReviewFrom(f); if (!rv){ toast(L("علّم على كل المربعات الأول.","Tick every box first.")); return; }
-    saveSettings({videos: (S().videos || []).map(x => x.v === v ? Object.assign({}, x, {rv}) : x)}); toast(L("اتراجع ✓","Reviewed ✓")); },
+    saveSettings({videos: (S().videos || []).map(x => x.v === v ? Object.assign({}, x, {rv}) : x)}); toast(L("موافق ✓","Approved ✓")); },
   "grat-add": f => { const t = f.t.value.trim().slice(0,300); if (!t) return; const k = todayKey(), day = getDay(k); day.grat = (day.grat||[]).concat(t).slice(-30); saveDay(k, day); f.reset(); toast(L("الحمد لله ✓","Alhamdulillah ✓")); },
   "task-today": f => { const title = f.title.value.trim(); if (!title) return; const t = {title:title.slice(0,200), status:"todo", prio:f.prio.value === "normal" ? "normal" : "high", due:todayKey(), created:Date.now()}, why = (f.why && f.why.value || "").trim(); if (why) t.why = why.slice(0,150); put("tasks/"+uid(), t); f.reset(); },
   "task-quick": f => { const title = f.title.value.trim(); if (!title) return; put("tasks/"+uid(), {title:title.slice(0,200), status:"todo", prio:"normal", created:Date.now()}); f.reset(); },
@@ -461,4 +471,4 @@ if (APP_MODE){
   }
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch(e){}
   if (window.caches) caches.open("hayati-mushaf").then(c => c.keys()).then(keys => { keys.forEach(k => { const m = /page(\d{3})\.png/.exec(k.url); if (m) MUSHAF.ready[+m[1] - 1] = true; }); scheduleRender(); }).catch(()=>{});
-}
+     }
