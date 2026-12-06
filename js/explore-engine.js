@@ -43,7 +43,9 @@
     channels: ["UC_FFy2YxiElNMba-t-6VwTA", "UCoFflcHXUS78RlNMQJDbNGw", "UC5Tdzct1NlgjX1CsmnGuWGg", "UCuIayeub56xP83u7u-_d-SQ", "UCHsCmuI9Tc3a5YDA1Zll74Q"],
     checks: ["musicFree", "noFemaleAppearance", "thumbnailChecked", "fullClipWatched", "beneficial", "titleAccurate", "contextIntact"],
     minSeconds: 30, maxSeconds: 900};
-  function videoAllowed(it){
+  /* the review record alone: a person watched this clip and recorded every check. Kept apart from the source and length
+     rules so the specialist gate (below) can count a reviewed clip as human-reviewed in every format. */
+  function clipReviewed(it){
     const v = it && it.video; if (!v || typeof v.youtube !== "string" || !/^[\w-]{11}$/.test(v.youtube)) return false;
     if (v.reviewStatus !== "approved" || !v.reviewedAt || !v.reviewedBy) return false;
     if (!VIDEO_POLICY.checks.every(k => v[k] === true)) return false;
@@ -54,23 +56,48 @@
     /* "owner-attested": the owner's own recorded statement that he watched the clip (attestedAt + attestedBasis). It exists only for the
        clips he re-confirmed on 2026-12-05; the review page and apply-video-review never produce it, so new clips still need a review-page review. */
     const attested = v.reviewMethod === "owner-attested" && v.reviewedBy === "owner" && !!v.attestedAt && !!v.attestedBasis;
-    if (!attested && (v.reviewMethod !== "review-page" || v.endedSeen !== true)) return false;
+    return attested || (v.reviewMethod === "review-page" && v.endedSeen === true);
+  }
+  function videoAllowed(it){
+    if (!clipReviewed(it)) return false;
+    const v = it.video;
+    if (v.speaker === "mine") return true; /* the owner's own clip: no channel in the approved list to match */
     return VIDEO_POLICY.speakers.includes(v.speaker) && VIDEO_POLICY.channels.includes(v.channelId)
       && typeof v.durationSeconds === "number" && v.durationSeconds >= VIDEO_POLICY.minSeconds && v.durationSeconds <= VIDEO_POLICY.maxSeconds;
   }
-  /* Sensitive specialist domains (3.3 brief, section 5): unreviewed medical, financial and parenting guidance must not
-     reach automatic discovery before a person reviewed it. Internal rule only: nothing about it is shown, and the check
-     applies to discovery, so an item the person already saved still opens (mode "direct"). Long-form guidance is the
-     gated shape: a fact or a quiz in the same domain states general knowledge and keeps flowing. */
+  /* Sensitive specialist domains (3.3 brief, section 5; follow-up brief, section 4): unreviewed medical, financial and
+     parenting guidance must not reach automatic discovery before a person reviewed it, whatever format it arrives in.
+     Internal rule only: nothing about it is shown, and the check applies to discovery, so an item the person already
+     saved still opens (mode "direct").
+     The domain comes from what the item is about, not from its format: an article in one of the three categories, a clip
+     whose subject is family, parenting, health or finance, or any item that declares a specialist tag is gated. A single
+     fact, quiz or flashcard in the same category states one piece of general knowledge and keeps flowing; gating those
+     would empty the family category, which nobody asked for. A reviewed clip counts as human-reviewed, so the approved
+     video catalogue is untouched. */
   const SPECIALIST = ["health", "finance", "family"];
-  const GUIDANCE_CATS = ["health", "finance"];
+  const GUIDANCE_CATS = ["health", "finance", "family"];
+  /* the subject of a clip, as an interest: a video item's category is "video", so what it is about lives in video.topic */
+  const SUBJECT_OF_TOPIC = {quran: "islam", islam: "islam", family: "family", parenting: "family",
+    self: "personal", emotions: "personal", character: "personal", responsibility: "personal", meaning: "personal", communication: "personal",
+    arabic: "arabic", programming: "programming", tech: "tech", science: "science", history: "history", practical: "career", curiosity: "general", lecture: "general"};
+  const SPECIALIST_TOPICS = {family: "family", parenting: "family", health: "health", finance: "finance"};
+  /* the interest a clip's subject belongs to, or null when it carries none (the owner's own clips, an untagged clip) */
+  function videoSubject(it){
+    if (!it || it.type !== "video") return null;
+    const t = String((it.video && it.video.topic) || it.topic || "").toLowerCase();
+    return SUBJECT_OF_TOPIC[t] || null;
+  }
   function specialistGuidance(it){
-    if (!it || !SPECIALIST.includes(it.category)) return false;
+    if (!it) return false;
+    const topic = it.type === "video" ? String((it.video && it.video.topic) || it.topic || "").toLowerCase() : "";
+    const domain = it.type === "video" ? SPECIALIST_TOPICS[topic] : SPECIALIST.includes(it.category) ? it.category : null;
+    if (!domain) return false;
+    if (it.type === "video") return true;
     if (Array.isArray(it.tags) && it.tags.some(t => SPECIALIST_TAGS.has(String(t).toLowerCase()))) return true;
-    return it.type === "article" && GUIDANCE_CATS.includes(it.category);
+    return it.type === "article" && GUIDANCE_CATS.includes(domain);
   }
   const SPECIALIST_TAGS = new Set(["parenting", "discipline", "treatment", "diagnosis", "medication", "dosage", "symptoms", "investing", "investment", "debt", "loans", "insurance"]);
-  const humanReviewed = it => !!it && it.verificationStatus === "editorial-checked" && !!it.review && !!it.review.by && !!it.review.date;
+  const humanReviewed = it => !!it && ((it.verificationStatus === "editorial-checked" && !!it.review && !!it.review.by && !!it.review.date) || (it.type === "video" && clipReviewed(it)));
   function isContentPublishable(it, ctx){
     if (!it || typeof it.id !== "string" || !it.id || typeof it.title !== "string" || !it.title || !it.type || !it.category) return false;
     if (it.type === "video" && !videoAllowed(it)) return false;
@@ -168,6 +195,8 @@
     /* 2. interests are a hard filter on the category; secondary tags never widen it */
     if (!Array.isArray(p.interests) || !p.interests.length) return "no-interests";
     if (!p.interests.includes(it.category)) return "outside-interests";
+    /* a clip carries its own subject: enabling the video format does not enable every subject the format can hold */
+    const vs = videoSubject(it); if (vs && !p.interests.includes(vs)) return "outside-subject";
     const sp = specialized(it); if (sp && !p.interests.includes(sp)) return "outside-interests";
     if ((p.hidden || []).includes(it.category) || (sp && (p.hidden || []).includes(sp))) return "hidden-topic";
     if ((p.no || []).includes(it.id)) return "not-interested";
@@ -285,7 +314,7 @@
   /* spaced repetition (Leitner): right answers move a card up a box, wrong answers back to box 1. Returns {box, due (days from now)}. */
   const BOX_DAYS = [1, 3, 7, 16, 35];
   function review(prev, correct){ const box = correct ? Math.min(BOX_DAYS.length, ((prev && prev.box) || 0) + 1) : 1; return {box, days: BOX_DAYS[box - 1]}; }
-  const api = {rank, collection, resumable, isResumable, specialized, specialistGuidance, humanReviewed, SPECIALIST, UNFINISHED, READ_PCT, READ_DWELL, WATCH_FRAC, explain, feedback, review, blocked, eligibility, score, isContentPublishable, videoAllowed, VIDEO_POLICY, isVerified, setSeconds, BUDGET, SET_SIZE, INTENT, BOX_DAYS, ISLAMIC, hash01,
+  const api = {rank, collection, resumable, isResumable, specialized, specialistGuidance, humanReviewed, SPECIALIST, videoSubject, clipReviewed, SUBJECT_OF_TOPIC, UNFINISHED, READ_PCT, READ_DWELL, WATCH_FRAC, explain, feedback, review, blocked, eligibility, score, isContentPublishable, videoAllowed, VIDEO_POLICY, isVerified, setSeconds, BUDGET, SET_SIZE, INTENT, BOX_DAYS, ISLAMIC, hash01,
     isConsumed, wholeOnCard, knowledgeOf, roleTagsOf, ROLE_TAGS, CAT_ROLES, wordsOf};
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.HayatiExplore = api;
 })(typeof window !== "undefined" ? window : globalThis);
