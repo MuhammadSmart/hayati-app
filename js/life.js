@@ -32,8 +32,9 @@
       rowLink("#settings","الإعدادات","Settings"),
       rowLink("#personalize","التخصيص","Personalization"),
       rowAct("backup","تنزيل نسخة احتياطية","Download backup"),
-      `<label class="btn life-row" for="import-file">${L("استيراد نسخة احتياطية","Import a backup")}</label>`,
+      rowAct("import-open","استيراد نسخة احتياطية","Import a backup"),
       rowLink("#help","المساعدة","Help")])}
+    <input type="file" id="life-import" accept="application/json,.json" data-change="import-file" hidden>
     <p class="muted life-ver" dir="ltr">v${v}</p>`;
   }
 
@@ -47,8 +48,10 @@
       rowLink("#explore","إعدادات الاستكشاف (الوقت، القفل الليلي)","Explore settings (time, night lock)")])}
     ${group("s-data","بياناتك","Your data","محفوظة على جهازك، وتقدر تنزّل نسخة","Stored on your device, and you can keep a copy",[
       rowAct("backup","تنزيل نسخة احتياطية","Download backup"),
-      `<label class="btn life-row" for="import-file">${L("استيراد نسخة احتياطية","Import a backup")}</label>`,
-      rowAct("install","ثبّت التطبيق","Install the app")])}
+      rowAct("import-open","استيراد نسخة احتياطية","Import a backup"),
+      /* review 11: the install row only exists when the browser actually offered an install prompt */
+      (typeof installPrompt !== "undefined" && installPrompt) ? rowAct("install","ثبّت التطبيق","Install the app") : ""])}
+    <input type="file" id="life-import" accept="application/json,.json" data-change="import-file" hidden>
     ${group("s-about","عن التطبيق","About","","",[
       rowLink("#personalize","التخصيص: المواضيع وكروت اليوم","Personalization: subjects and Today's cards"),
       rowLink("#help","المساعدة والأسئلة","Help and common questions"),
@@ -69,18 +72,26 @@
   /* 2B: the personalization centre. It only gathers controls that already exist, and it says so
      plainly when something is not chosen yet instead of guessing a subject from roles or formats. */
   function viewPersonalize(){
-    const prefs = (typeof exPrefs === "function") ? exPrefs() : {};
-    const nInt = (prefs.interests || []).length;
+    /* review (minor 2): count the interests the app will actually use, not the raw preference list */
+    const picked = (typeof exInterests === "function") ? exInterests() : null;
+    const nInt = Array.isArray(picked) ? picked.length : 0;
+    /* the customizer counts cards that are switched on; a card that draws nothing on a given day is still on */
     const cards = (typeof todayShown === "function") ? todayShown().length : 0;
-    const lang = (typeof LANG !== "undefined" && LANG === "en") ? "English" : "العربية";
+    /* review (minor 3): both screens name the language you would switch to, so the row means one thing */
+    const lang = (typeof LANG !== "undefined" && LANG === "en") ? "العربية" : "English";
+    const arN = (n, one, two, few, many) => n === 1 ? one : n === 2 ? two : n >= 3 && n <= 10 ? few.replace("%n", n) : many.replace("%n", n);
     return `<div class="daybar"><div><h1>${L("التخصيص", "Personalization")}</h1><div class="sub">${L("اختار بنفسك إيه اللي يظهر لك. مفيش حاجة بتتخمّن عنك.", "Choose what you see yourself. Nothing is guessed for you.")}</div></div></div>
-    ${group("p-subjects", "المواضيع", "Subjects", nInt ? L(`${nInt} مواضيع مختارة`, `${nInt} subjects chosen`) : L("ما اخترتش مواضيع بعد، وبنعرض بس اللي إنت تختاره", "No subjects chosen yet, and only what you choose is shown"), "", [
+    ${group("p-subjects", "المواضيع", "Subjects",
+      nInt ? arN(nInt, "موضوع واحد مختار", "موضوعين مختارين", "%n مواضيع مختارة", "%n موضوع مختار") : "ما اخترتش مواضيع بعد، وبنعرض بس اللي إنت تختاره",
+      nInt ? (nInt === 1 ? "1 subject chosen" : `${nInt} subjects chosen`) : "No subjects chosen yet, and only what you choose is shown", [
       rowLink("#explore", "اختار مواضيعك واهتماماتك", "Pick your subjects and interests")])}
-    ${group("p-today", "كروت اليوم", "Today's cards", L(`${cards} كروت ظاهرة`, `${cards} cards showing`), "", [
+    ${group("p-today", "كروت اليوم", "Today's cards",
+      arN(cards, "كارت واحد مفعّل", "كارتين مفعّلين", "%n كروت مفعّلة", "%n كارت مفعّل"),
+      (cards === 1 ? "1 card switched on" : `${cards} cards switched on`), [
       `<button type="button" class="btn life-row" data-act="cust-open">${L("اختار كروت اليوم ورتّبها", "Choose and reorder Today's cards")}</button>`])}
-    ${group("p-roles", "أدواري", "Roles", L("بتظهر في اليوم لما تضيفها", "They show on Today once you add them"), "", [
+    ${group("p-roles", "أدواري", "Roles", "بتظهر في اليوم لما تضيفها", "They show on Today once you add them", [
       rowLink("#roles", "أدواري", "My roles")])}
-    ${group("p-lang", "اللغة والمظهر", "Language and look", L("المظهر بيتبع إعداد الجهاز", "The look follows your device"), "", [
+    ${group("p-lang", "اللغة والمظهر", "Language and look", "المظهر بيتبع إعداد الجهاز", "The look follows your device", [
       `<button type="button" class="btn life-row" data-act="lang">${L("اللغة", "Language")}: ${lang}</button>`])}
     <p class="muted life-ver">${L("التذكيرات لسه مش موجودة في التطبيق، فمفيش حاجة تتظبط هنا.", "Reminders are not in the app yet, so there is nothing to set here.")}</p>`;
   }
@@ -88,10 +99,18 @@
   /* 2B: the short introduction. It is a card on Today, not a separate screen, so the day is never
      replaced by it: it shows only for a profile with nothing in it, it is skippable, and Help can
      replay it. Every destination it names is a real screen. */
-  const introNew = () => !state.settings.setupDone && !Object.keys(state.days || {}).length && state.mode !== "private";
-  function finishIntro(){ saveSettings({introSeen: true}); state.introStep = 0; render(); }
+  /* review 5: the intro comes after the setup card, never on top of it, so a new profile is asked for a
+     city and prayer times first and is not shown two welcome cards at once.
+     review 12: while the app is still loading its data, settings are empty and anything saved now would be
+     built on that emptiness, so the intro cannot appear until the data is in.
+     review 6: Help's replay sets a flag that bypasses the "new profile" test; without it the button did
+     nothing for anyone who had set the app up. */
+  const introNew = () => state.introReplay === true || (state.mode !== "loading" && state.mode !== "private" &&
+    !!state.settings.setupDone && !Object.keys(state.days || {}).length);
+  function finishIntro(){ saveSettings({introSeen: true}); state.introStep = 0; state.introReplay = false; render(); }
   function welcomeCard(){
-    if (state.settings.introSeen || !introNew()) return "";
+    if (!state.introReplay && state.settings.introSeen) return "";
+    if (!introNew()) return "";
     const step = Math.min(state.introStep || 0, 2);
     const steps = [
       { t: ["حياتي", "Hayati"], b: ["يومك، عبادتك، وشغلك في مكان واحد. اللي محتاج تعمله النهاردة هنا في «اليوم»، واللي تقدر تعمله في وقتك الفاضي في «استكشف».", "Your day, your worship and your work in one place. What needs doing today is here in Today, and what you can do with free time is in Explore."] },
@@ -99,7 +118,7 @@
       { t: ["خمس تابات", "Five tabs"], b: ["اليوم · استكشف · تسجيل · العبادات · حياتي. «تسجيل» بيسجّل صلاة أو مصروف أو تمرين في لمسة، و«حياتي» فيها خططك وتابعك ومراجعتك وإعدادات التطبيق.", "Today · Explore · Record · Worship · My life. Record logs a prayer, an expense or a workout in one tap, and My Life holds your plans, tracking, review and the app's settings."] },
     ];
     const s = steps[step];
-    return `<section class="card c12" id="welcome-card"><h2>${L("أهلاً بيك في حياتي", "Welcome to Hayati")} <span class="muted small">${L(`${step + 1} من 3`, `${step + 1} of 3`)}</span></h2>
+    return `<section class="card c12" id="welcome-card"><h2>${L("جولة سريعة في التطبيق", "A quick tour of the app")} <span class="muted small">${L(`${step + 1} من 3`, `${step + 1} of 3`)}</span></h2>
       <p><b>${L(s.t[0], s.t[1])}</b> · ${L(s.b[0], s.b[1])}</p>
       <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px">
         ${step > 0 ? `<button class="btn" type="button" data-act="intro-back">${L("رجوع", "Back")}</button>` : ""}
@@ -111,7 +130,9 @@
     "intro-next": () => { state.introStep = (state.introStep || 0) + 1; if (state.introStep > 2) finishIntro(); else render(); },
     "intro-back": () => { state.introStep = Math.max(0, (state.introStep || 0) - 1); render(); },
     "intro-skip": finishIntro,
-    "intro-replay": () => { saveSettings({introSeen: false}); state.introStep = 0; if (location.hash !== "#today") location.hash = "#today"; else render(); },
+    "intro-replay": () => { state.introReplay = true; state.introStep = 0; saveSettings({introSeen: false});
+      if (location.hash !== "#today") location.hash = "#today"; else render(); },
+    "import-open": () => { const i = document.getElementById("life-import"); if (i) i.click(); },
   });
   /* it sits under the prayer card, so the next prayer is still the first thing on the screen */
   AFTER_RENDER.push(main => {
@@ -119,7 +140,16 @@
     if (main.querySelector("#welcome-card")) return;
     const html = welcomeCard(); if (!html) return;
     const hero = main.querySelector("#hero");
-    if (hero) hero.insertAdjacentHTML("afterend", html);
+    if (!hero) return;
+    hero.insertAdjacentHTML("afterend", html);
+    /* review 8: focus fell to <body> on every step because the card arrives after render() restored it.
+       It only takes focus when nothing on the page has it, so it never steals focus from a control. */
+    const card = main.querySelector("#welcome-card");
+    const active = document.activeElement;
+    if (card && (!active || active === document.body || !main.contains(active))){
+      const next = card.querySelector('[data-act="intro-next"]');
+      if (next) next.focus();
+    }
   });
 
   Object.assign(VIEWS, { life: () => viewLife(), settings: () => viewSettings(), help: () => viewHelp(), personalize: () => viewPersonalize() });
