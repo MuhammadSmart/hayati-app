@@ -267,6 +267,25 @@ function allowed(id, m) {
     delete s.courses.a; delete s.courses.e; eq(LRN(s).goal, null, 'no active course with a target: no weekly goal');
   });
 
+  // ---------- follow-up review of PR #18: exact thresholds, the category group's key ----------
+  await test('Exact thresholds: a percentage of a target reads 100 only once it is reached (199 of 200, 999.99 of 1,000); ticks and fills follow the exact amounts', () => {
+    const s = cs({ a: course({ title: 'A', total: 200, done: 199 }), b: course({ title: 'B', total: 200, done: 200 }), c: course({ title: 'C', total: 200, done: 149 }),
+      d: course({ title: 'D', total: 200, done: 150 }), e: course({ title: 'E', total: 3, done: 2 }), f: course({ title: 'F', total: 200, done: 1 }) });
+    const lm = LRN(s), by = id => lm.courses.find(c => c.id === id);
+    eq(['a', 'b', 'c', 'd', 'e', 'f'].map(id => by(id).pct), [99, 100, 75, 75, 67, 1], 'rounded as before, but 100 only when every lesson is done');
+    eq(['a', 'b', 'c'].map(id => [by(id).done, by(id).total, by(id).next]), [[199, 200, 200], [200, 200, null], [149, 200, 150]], 'the counts are unchanged');
+    const goals = [{ id: 'x', name: 'Nearly', target: 1000, saved: 999.99 }, { id: 'y', name: 'There', target: 1000, saved: 1000 }, { id: 'z', name: 'Close', target: 1000, saved: 995 }];
+    const sv = FIN(ms([], { savings: goals })).savings;
+    eq(sv.map(g => [g.saved, g.target, g.remaining, g.pct, g.reached]), [[99999, 100000, 1, 99, false], [100000, 100000, 0, 100, true], [99500, 100000, 500, 99, false]]);
+    const one = K.insights(FIN(ms([{ id: 'e', t: 'exp', amt: 10, cat: 'Fun', date: '2026-12-06' }], { savings: [goals[0]] }), { kind: 'month' })).sections.savings;
+    ok(one && !/100\s?%/.test(one.en + one.ar), 'a goal short of its target is never "100%" in words: ' + (one && one.en));
+    const pb = (v, max) => C.progress({ label: 'x', value: v, max, text: 't', ticks: [25, 50, 75] }), on = h => (h.match(/ix-tk is-on/g) || []).length;
+    eq([pb(49, 200), pb(50, 200), pb(149, 200), pb(150, 200), pb(1499, 2000), pb(200, 200)].map(on), [0, 1, 2, 3, 2, 3], 'a tick is reached on the exact counts (1,499 of 2,000 is short of 75%)');
+    ok(/--v:99\.9%/.test(pb(1999, 2000)) && /--v:100%/.test(pb(2000, 2000)), 'a bar is drawn full only at its target');
+    const off = h => +(h.match(/--off:([\d.]+)/) || [])[1];
+    ok(off(C.ring({ value: 9999, max: 10000, text: '99%', label: 'x' })) > 0 && off(C.ring({ value: 1, max: 1, text: '100%', label: 'x' })) === 0, 'a ring closes only at its target');
+  });
+
   // ---------- the dashboards (browser) ----------
   const browser = await launch(); const srv = await serve();
   const mk = async (opts = {}, data = FULL(), hash = '#money', prefs = null) => {
@@ -315,7 +334,7 @@ function allowed(id, m) {
   await test('Spending categories: six colours at most, the rest grouped with every one still listed in its detail and the table; one category and zero expenses handled', async () => {
     const many = FULL('en'); many.money = { '2026-12': { month: '2026-12', tx: ['Groceries', 'Eating out', 'Transport', 'Bills and rent', 'Home', 'Family', 'Health', 'Clothes', 'Coffee'].map((c, i) => ({ id: 'm' + i, t: 'exp', amt: 900 - i * 80, cat: c, date: '2026-12-0' + (1 + i % 6) })) } };
     const p = await mk({}, many, '#money', INS('month')); await p.waitForSelector('.ix-spend');
-    eq(await p.$$eval('[data-chart="m-cat"] .ix-leg', l => l.length), 6); await click(p, '[data-chart="m-cat"] [data-d="__more"]');
+    eq(await p.$$eval('[data-chart="m-cat"] .ix-leg', l => l.length), 6); await click(p, '[data-chart="m-cat"] [data-d="g:more"]');
     const det = await txt(p, '#ixd-m-cat'); ['Health', 'Clothes', 'Coffee', 'Family'].forEach(c => ok(det.includes(c), c + ' in ' + det));
     eq(await p.$$eval('.ix-spend .ix-table tbody tr', r => r.length), 9, 'all nine in the table'); await p.ctx.close();
     const inc = FULL('en'); inc.money = { '2026-12': { month: '2026-12', tx: [{ id: 'i', t: 'inc', amt: 100, cat: 'Gift', date: '2026-12-06' }] } };
@@ -501,6 +520,34 @@ function allowed(id, m) {
     const lm = await model(l, 'learning'), taj = lm.courses.find(c => c.id === 'taj'); ok(new RegExp(`Now: ${taj.pct >= 75 ? 'Past three quarters' : taj.pct >= 50 ? 'Past halfway' : 'Past a quarter'}`).test(await txt(l, '.ix-courses')), 'the last quarter reached, said as now');
     ok(!(await l.$('.ix-lact .ix-ch-n')), 'the lesson count is said once (the spotlight)');
     eq(p.errs.concat(l.errs), []); await p.ctx.close(); await l.ctx.close(); });
+
+  await test('Exact thresholds on screen: 199 of 200 lessons reads 99% and "past three quarters", 149 of 200 "past halfway", a goal at 999.99 of 1,000 reads 99%', async () => {
+    const d = FULL('en'); d.courses = { a: course({ title: 'Almost', total: 200, done: 199, log: ['2026-12-06'] }), b: course({ title: 'Below', total: 200, done: 149, log: ['2026-12-05'] }),
+      c: course({ title: 'Whole', total: 200, done: 200, log: ['2026-12-04'] }) };
+    d.settings.savings = [{ id: 'x', name: 'Nearly', target: 1000, saved: 999.99 }];
+    const l = await mk({}, d, '#deen-courses', INS('month')); await l.waitForSelector('.ix-courses');
+    const card = t => l.$$eval('.ix-course', (x, t) => { const e = x.find(c => c.querySelector('.ix-prog-h span').textContent.trim() === t); return e ? { t: e.textContent.replace(/\s+/g, ' '), on: e.querySelectorAll('.ix-tk.is-on').length } : null; }, t);
+    const a = await card('Almost'), b = await card('Below'), c = await card('Whole');
+    ok(/199 \/ 200 · 99%/.test(a.t) && /Now: Past three quarters/.test(a.t) && !/All its lessons done|100%/.test(a.t), '199 of 200: ' + a.t);
+    ok(/149 \/ 200 · 75%/.test(b.t) && /Now: Past halfway/.test(b.t) && !/three quarters/.test(b.t) && b.on === 2, '149 of 200 has not passed three quarters: ' + b.t);
+    ok(/200 \/ 200 · 100%/.test(c.t) && /Now: All its lessons done/.test(c.t) && c.on === 3, 'every lesson done: ' + c.t);
+    eq(l.errs, []); await l.ctx.close();
+    const p = await mk({}, d, '#money', INS('month')); await p.waitForSelector('.ix-savings .ix-sv');
+    const sv = await txt(p, '.ix-savings .ix-sv'), lab = await p.$eval('.ix-savings .ix-sv [role="img"]', e => e.getAttribute('aria-label'));
+    ok(/99%/.test(sv) && !/100%|Reached/.test(sv) && !(await p.$('.ix-sv.is-done')), 'short of the target by a piastre: ' + sv); ok(/, 99%$/.test(lab), lab);
+    eq(p.errs, []); await p.ctx.close(); });
+
+  await test('A real category called "__more" or "g:more" keeps its own slice and detail: the group of the other categories has a key no category name can take', async () => {
+    const d = FULL('en'), names = ['__more', 'Groceries', 'g:more', 'Transport', 'c:Home', 'Health', 'Clothes', 'Coffee'];
+    d.money = { '2026-12': { month: '2026-12', tx: names.map((c, i) => ({ id: 'k' + i, t: 'exp', amt: 900 - i * 80, cat: c, date: '2026-12-0' + (1 + i % 6) })) } };
+    const p = await mk({}, d, '#money', INS('month')); await p.waitForSelector('.ix-spend');
+    const keys = await p.$$eval('[data-chart="m-cat"] [data-d]', x => x.map(e => e.getAttribute('data-d')));
+    eq(keys.length, 6, 'five categories and the group'); eq(new Set(keys).size, keys.length, 'every key once: ' + keys.join(' | '));
+    const pick = async (k) => { await click(p, `[data-chart="m-cat"] [data-d="${k}"]`); return { det: await txt(p, '#ixd-m-cat'), on: await p.$$eval('[data-chart="m-cat"] [aria-pressed="true"]', x => x.map(e => e.getAttribute('data-d'))) }; };
+    const real = await pick('c:__more'); ok(/^__more/.test(real.det) && /EGP 900/.test(real.det) && !/Health|More categories/.test(real.det), 'the real "__more": ' + real.det); eq(real.on, ['c:__more']);
+    const grp = await pick('g:more'); ok(/More categories/.test(grp.det) && ['Health', 'Clothes', 'Coffee'].every(c => grp.det.includes(c)) && !/__more|EGP 900/.test(grp.det), 'the group: ' + grp.det); eq(grp.on, ['g:more']);
+    const g2 = await pick('c:g:more'); ok(/^g:more/.test(g2.det) && /EGP 740/.test(g2.det), 'a category called "g:more": ' + g2.det); eq(g2.on, ['c:g:more']);
+    ok(/c:Home/.test(await txt(p, '[data-chart="m-cat"]')), 'names show as typed'); eq(p.errs, []); await p.ctx.close(); });
 
   await test('Worship and Fitness are unchanged by money and courses in the same data, and Today keeps its cards', async () => {
     const d = FULL(), p = await mk({}, d, '#prayers', { worship: { mode: 'insights' }, fitness: { mode: 'insights' } }); await p.waitForSelector('.ix-page[data-area="worship"]');

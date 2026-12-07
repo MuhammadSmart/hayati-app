@@ -611,16 +611,18 @@ function ixSpend(m, ins){
   const head = ixCardHead(IXI.pie, L("توزيع المصروف", "Where spending went"), `${L("المصروف المسجّل حسب الفئة", "Recorded expenses by category")} · ${ixT(HayatiInsights.when(m.period))}`);
   if (!cats.length) return `<section class="card ix-card ix-spend">${head}${C.empty({title: L("مفيش مصروف مسجّل في الفترة دي", "No expenses recorded in this period"),
     body: m.incCount ? L("الدخل المسجّل ظاهر في كارت الدخل والمصروف، ومش بيتحسب هنا.", "Recorded income shows in the income and expenses card; it isn't counted here.") : ""})}</section>`;
-  /* six colours at most: the five largest categories, then the others together (each still listed in its detail and the table) */
-  const MORE = "__more", many = cats.length > 6, top = many ? cats.slice(0, 5) : cats, rest = many ? cats.slice(5) : [];
+  /* six colours at most: the five largest categories, then the others together (each still listed in its detail and the table).
+     Category names are free text (typed or imported), so chart keys are namespaced: "c:" + the name for a category, "g:more" for
+     the group. No category name can take the group's key. */
+  const MORE = "g:more", ck = k => "c:" + k, many = cats.length > 6, top = many ? cats.slice(0, 5) : cats, rest = many ? cats.slice(5) : [];
   const restAmt = rest.reduce((a, c) => a + c.amount, 0), restPct = m.expense ? Math.round(restAmt * 100 / m.expense) : 0;
-  const parts = top.map(c => ({key: c.key, label: catLabel(c.key), value: c.amount, text: `${nf(c.amount / 100)} · ${ixPct(c.pct, c.amount)}`}))
+  const parts = top.map(c => ({key: ck(c.key), label: catLabel(c.key), value: c.amount, text: `${nf(c.amount / 100)} · ${ixPct(c.pct, c.amount)}`}))
     .concat(rest.length ? [{key: MORE, label: L(`فئات تانية (${rest.length})`, `${rest.length} more categories`), value: restAmt, text: `${nf(restAmt / 100)} · ${ixPct(restPct, restAmt)}`}] : []);
   const keys = parts.map(x => x.key), sel = ixSel("finance", id, keys, keys[0]);
   const cv = nf(m.expense / 100), chart = C.donut({id, label: L("المصروف حسب الفئة", "Expenses by category"), sel, parts, center: {value: cv, label: L("ج.م مصروف", "EGP spent"), cls: cv.length > 8 ? "is-xs" : cv.length > 5 ? "is-s" : ""}});
   IX.details[id] = key => {
     if (key === MORE) return `<span class="ix-dt">${esc(L("فئات تانية", "More categories"))}</span><ul class="ix-dl ix-dl-1">${rest.map(c => `<li><b>${esc(catLabel(c.key))}</b><span>${esc(ixEgp(c.amount))} · ${esc(ixPct(c.pct, c.amount))} · ${esc(ixN(c.count, "tx"))}</span></li>`).join("")}</ul>`;
-    const c = cats.find(x => x.key === key);
+    const c = cats.find(x => ck(x.key) === key);
     return `<span class="ix-dt">${esc(catLabel(c.key))}</span><span class="ix-dv"><b class="num">${esc(ixEgp(c.amount))}</b><span>${esc(L(`${ixPct(c.pct, c.amount)} من المصروف · ${ixN(c.count, "tx")}`, `${ixPct(c.pct, c.amount)} of expenses · ${ixN(c.count, "tx")}`))}</span></span>
       <details class="ix-txs"><summary>${esc(c.count > 5 ? L(`آخر 5 معاملات من ${c.count}`, `Latest 5 of ${c.count} transactions`) : L("المعاملات", "The transactions"))}</summary><ul class="ix-dl ix-dl-1">${c.tx.slice(0, 5).map(t => `<li><b>${esc(ixShort(t.date))}</b><span>${esc(ixEgp(t.amount))}${ixTxNote(t)}</span></li>`).join("")}</ul></details>`; };
   return `<section class="card ix-card ix-spend">${head}${chart}${C.detail(id, IX.details[id](sel))}
@@ -745,7 +747,7 @@ function ixCourses(m, ins){
     body: L("أضف دورة أو سلسلة دروس من صفحة الدورات، وهتظهر هنا.", "Add a course or a lesson series on a course page, and it shows here."), action: links})}</section>`;
   /* milestones of a course's current progress: a quarter, half, three quarters, all lessons (ticks on the bar, the last one reached in words) */
   const QS = [[100, L("خلصت كل دروسها", "All its lessons done")], [75, L("عدّيت تلات أرباعها", "Past three quarters")], [50, L("عدّيت نصها", "Past halfway")], [25, L("عدّيت ربعها", "Past a quarter")]];
-  const item = c => { const raw = Object.prototype.hasOwnProperty.call(state.courses, c.id) ? state.courses[c.id] || {} : {}, url = safeUrl(raw.url), q = c.total ? QS.find(([x]) => c.pct >= x) : null;
+  const item = c => { const raw = Object.prototype.hasOwnProperty.call(state.courses, c.id) ? state.courses[c.id] || {} : {}, url = safeUrl(raw.url), q = c.total ? QS.find(([x]) => Math.min(c.done, c.total) * 100 >= c.total * x) : null; /* exact counts, never the rounded pct */
     const prog = c.total ? C.progress({label: c.title, value: Math.min(c.done, c.total), max: c.total, text: `${c.done} / ${c.total} · ${c.pct}%`, ticks: [25, 50, 75]})
       : `<div class="ix-prog ix-prog-na"><div class="ix-prog-h"><span>${esc(c.title)}</span><span>${esc(ixN(c.done, "lesson"))}</span></div><p class="ix-note">${L("عدد دروسها الكلي مش متسجّل، فمفيش نسبة.", "Its total number of lessons isn't set, so there's no percentage.")}</p></div>`;
     const meta = [c.inPeriod ? L(`في الفترة دي: ${ixN(c.inPeriod, "lesson")}`, `This period: ${ixN(c.inPeriod, "lesson")}`) : L("مفيش دروس في الفترة دي", "No lessons in this period"),

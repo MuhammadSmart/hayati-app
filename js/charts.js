@@ -12,6 +12,8 @@
 (function(root){
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
   const clampPct = (v, max) => (max > 0 ? Math.max(0, Math.min(100, Math.round(v / max * 1000) / 10)) : 0);
+  /* the fill of a ring or a bar toward a target: never drawn full before the target is reached (9,999 of 10,000 is 99.9%) */
+  const fillPct = (v, max) => (+v < +max ? Math.min(99.9, clampPct(v, max)) : clampPct(v, max));
   /* a round top for an axis: 1, 2, 2.5, 5 × 10^n */
   function niceMax(v){ if (!(v > 0)) return 1; const p = Math.pow(10, Math.floor(Math.log10(v))), f = v / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p; }
   function niceStep(v){ if (!(v > 0)) return 1; const p = Math.pow(10, Math.floor(Math.log10(v))), f = v / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p; }
@@ -109,14 +111,15 @@
 
   /* progress toward a goal the person chose: {value, max, text, label, size} */
   function ring(o){
-    const C = 2 * Math.PI * 40, p = clampPct(o.value, o.max);
+    const C = 2 * Math.PI * 40, p = fillPct(o.value, o.max);
     return `<div class="ix-goalring" role="img" aria-label="${esc(o.label)}"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle r="40" cx="50" cy="50" class="ix-track"/>
       <circle r="40" cx="50" cy="50" class="ix-arc" transform="rotate(-90 50 50)" stroke-dasharray="${C.toFixed(2)}" style="--off:${(C * (1 - p / 100)).toFixed(2)};--c:${C.toFixed(2)}"/></svg>
       <div class="ix-gr-t"><b class="num">${esc(o.text)}</b>${o.sub ? `<span>${esc(o.sub)}</span>` : ""}</div></div>`;
   }
   /* a labelled bar: {label, value, max, text, ticks: [percent]} — ticks mark milestones along the bar (decorative; the text says it) */
   function progress(o){
-    const v = clampPct(o.value, o.max), tk = (o.ticks || []).map(t => `<span class="ix-tk${v >= t ? " is-on" : ""}" style="--at:${t}%"></span>`).join("");
+    /* a tick is reached on the exact quantities (149 of 200 has not reached 75%), never on a rounded percentage */
+    const v = fillPct(o.value, o.max), tk = (o.ticks || []).map(t => `<span class="ix-tk${+o.max > 0 && +o.value * 100 >= +o.max * t ? " is-on" : ""}" style="--at:${t}%"></span>`).join("");
     return `<div class="ix-prog"><div class="ix-prog-h"><span>${esc(o.label)}</span><span class="num">${esc(o.text)}</span></div>
       <div class="ix-pbar${tk ? " has-tk" : ""}" role="progressbar" aria-label="${esc(o.label)}" aria-valuemin="0" aria-valuemax="${esc(o.max)}" aria-valuenow="${esc(Math.min(o.value, o.max))}" aria-valuetext="${esc(o.text)}"><i style="--v:${v}%"></i>${tk ? `<span class="ix-tks" aria-hidden="true">${tk}</span>` : ""}</div></div>`;
   }

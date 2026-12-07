@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-07.34 (Phase 3B, batch 2, follow-up review; branch feat/phase-3b3-finance-learning, not deployed)
+Two edge cases from the follow-up review of PR #18 (docs/phase-3b/finance-learning.md, section 8).
+- **Exact thresholds.** Course milestones and bar ticks use the exact counts: 199 of 200 lessons is «عدّيت تلات أرباعها», not «خلصت كل دروسها», and 149 of 200 has not passed three quarters. A percentage of a target (courses, savings goals) reads 100 only once it is reached: 199 of 200 and 999.99 of 1,000 read 99%. Rings and bars are never drawn full before the target.
+- **The spending chart's group key.** Selection keys are namespaced (`c:` + category, `g:more`), so a real category called `__more` keeps its own slice and detail.
+- **Tests.** Three new tests in `tests/e2e/insights-fl.js` (42 in all), each failing on `f2dc7cd`.
+- Version 2026-12-07.34, cache hayati-shell-v48.
+
 ## 2026-12-07.33 (Phase 3B, batch 2, review round; branch feat/phase-3b3-finance-learning, not deployed)
 Fixes from the independent review of PR #18. Details are in docs/phase-3b/finance-learning.md, section 8.
 - **Budgets: nothing recorded is not zero.** A budgeted category with no expense in the month shows its budget over a dashed empty track, never "0 spent" or "the whole budget left". Months with income only, or with nothing recorded, say so. What is left is labelled as worked out from the recorded transactions, not money available.

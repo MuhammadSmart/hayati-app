@@ -1,6 +1,6 @@
 # Phase 3B, batch 2: «مالي» and «تعلّمي» (3B.3)
 
-Branch `feat/phase-3b3-finance-learning`, started from main after PR #17 (batch 1) was merged. Version 2026-12-07.33, cache `hayati-shell-v47`, after the review round of PR #18 (section 8). Not merged and not deployed.
+Branch `feat/phase-3b3-finance-learning`, started from main after PR #17 (batch 1) was merged. Version 2026-12-07.34, cache `hayati-shell-v48`, after the review round and the follow-up review of PR #18 (section 8). Not merged and not deployed.
 
 This batch adds the Finance and Learning dashboards on top of the batch 1 foundation (docs/phase-3b/README.md). It reuses:
 
@@ -73,7 +73,7 @@ No new storage, no new schema version and no change to Today. Nothing in this br
   - It shows the last lesson and the next lesson number.
   - The existing actions: «كمّل ↗» opens the course link (through the app's `safeUrl`), and «خلصت درس ✓» is the same action as on the course page.
   - A course with no total says it has no percentage.
-  - Ticks mark a quarter, half and three quarters on the bar. The last one reached is a short chip beside the buttons, with a flag: «عدّيت نصها», «خلصت كل دروسها». It is current progress, like the bar, and screen readers hear «دلوقتي:» before it.
+  - Ticks mark a quarter, half and three quarters on the bar. The last one reached, on the exact counts (149 of 200 has not passed three quarters), is a short chip beside the buttons, with a flag: «عدّيت نصها», «خلصت كل دروسها». It is current progress, like the bar, and screen readers hear «دلوقتي:» before it.
 - **«أهدافك».**
   - **One weekly target for all lessons.** The weekly lessons goal is the weekly goals of the courses in progress now, added up, as the course pages add them. Every lesson recorded counts toward it: in a course finished later, in a planned course, or in a course with no weekly goal. The card names what the target is made of («أحكام التجويد 3 + السيرة النبوية 1 + جافاسكريبت متقدم 3») and, in a week, how many of its lessons are in courses outside the target.
   - It has no history, so a past week is measured against «هدفك الأسبوعي الحالي», and no target is made up for a past week.
@@ -114,7 +114,7 @@ The batch 1 interaction model, unchanged:
   - Per category, `spent` is `null` when no expense of that category was recorded in the month; `remaining` is then `null` and `over` 0. A recorded transaction is never 0 (the data layer drops an amount of 0), so `null` is the only way to say "nothing recorded".
   - The model also returns how many expense and income transactions the month has (`expCount`, `incCount`), how many budgeted categories have records (`recorded`; the total `spent` is `null` when none has), and the spending in categories without a budget.
   - `remaining` is worked out from the records and is labelled so; it is never a balance.
-- **Savings.** `settings.savings` hold the amount saved now, with no dated history. They are returned apart from the period and labelled as today's in any period. Cash flow, lower spending and charity are never counted as savings.
+- **Savings.** `settings.savings` hold the amount saved now, with no dated history. `pct` is rounded like the Money page but reads 100 only once the goal is reached (999.99 of 1,000 is 99%). They are returned apart from the period and labelled as today's in any period. Cash flow, lower spending and charity are never counted as savings.
 - **The one comparison** is days with records, against the same calendar window of the previous period. It is valid only with records in both windows, and only an increase becomes a message. Amounts are never compared: spending less is not better by itself, and more income is not a merit.
 - **Insights are facts, not advice.** The net, the largest category, the transactions and days, a milestone (the 10th, 25th, 50th … transaction in the log), the savings state. There is no "you should", no budget warning tone and no judgment of amounts.
 
@@ -122,7 +122,7 @@ The batch 1 interaction model, unchanged:
 
 - **Lessons** are the dated entries of `courses/<id>.log`: one event each, so two lessons on one day are two (`lesson:<id>:<day>:1`, `…:2`). Lessons after today are not counted.
 - **The projection adds `meta.cat`** to lesson events: `deen`, `work` or `""`. This is additive and read-only, and no stored data changes (docs/phase-3a/README.md).
-- **Current progress against the period.** A course's `done` and `total` are its progress now. `done` can be edited by hand, so it never makes up a date. Period figures come from the log only, and the two are shown apart: «دلوقتي» for the course state and «في الفترة دي» for the period's lessons.
+- **Current progress against the period.** A course's `done` and `total` are its progress now; `pct` is rounded but reads 100 only when every lesson is done (199 of 200 is 99%). `done` can be edited by hand, so it never makes up a date. Period figures come from the log only, and the two are shown apart: «دلوقتي» for the course state and «في الفترة دي» for the period's lessons.
 - **The weekly goal** is one global target (`scope: "all-lessons"`): the sum of `weekly` over the courses whose status is `active` now (`from` lists them). `done` counts every lesson recorded in the week, whatever its course and that course's status now; `other` counts the lessons in courses outside `from`. It has no history, so past weeks are measured against the current goal and worded so, and no target is made up for a past week.
 - **Year goals** with the metric `lessons` come from `HayatiData.goalProgress(…, {to: today})`. Lessons are dated, so a past year's figure is that year's records.
 - **Areas.** `deen` and `work`, plus «أخرى» only if a course has no category. Each has the lessons, days and courses of the period and its courses in progress and finished now.
@@ -143,14 +143,14 @@ Explore reading, watching and saved items are Explore's own history (`HayatiData
 
 ### 3.5 Names from the data
 
-Category names and course ids are keys typed by a person or brought in by an import (a backup or older data). The models add them up in a `Map` or a null-prototype object and look them up with `hasOwnProperty`, so names such as `constructor`, `toString` or `__proto__` are ordinary names with exact totals. `catLabel()` translates only its own keys. `S()` copies the budgets with a spread instead of `Object.assign`, so a budget called `__proto__` stays a budget.
+Category names and course ids are keys typed by a person or brought in by an import (a backup or older data). The models add them up in a `Map` or a null-prototype object and look them up with `hasOwnProperty`, so names such as `constructor`, `toString` or `__proto__` are ordinary names with exact totals. `catLabel()` translates only its own keys. `S()` copies the budgets with a spread instead of `Object.assign`, so a budget called `__proto__` stays a budget. The spending chart's selection keys are namespaced: `c:` plus the name for a category, `g:more` for the group of the others, so a category called `__more` or `g:more` keeps its own slice and detail.
 
 ## 4. Engine and chart changes
 
 - `js/insights-engine.js` (api v3): `finance()`, `learning()`, `milestone()`, `weeksAt()`, `egp()`. It adds the count words `tx`, `lesson` and `course`, and the finance and learning facts and encouragement. Worship and fitness models are unchanged.
 - `js/charts.js` (api v3):
   - `pairs()`: grouped bars with two fills per bucket, null-aware, with the same keyboard, selection and scrubbing as `bars()`. `show: "a"` or `"b"` draws one series alone, on its own scale.
-  - `progress()` accepts `ticks`, marks at given percentages (decorative, hidden from screen readers).
+  - `progress()` accepts `ticks`, marks at given percentages (decorative, hidden from screen readers). A tick is reached on the exact amounts, and a bar or ring toward a target is never drawn full before the target (at most 99.9%).
   - The donut centre accepts a size class, so long amounts fit.
 - `js/insights.js`: `ixFinance()` and `ixLearning()` with their cards, dispatched through `IX_VIEWS`. `ixHeroFacts()` and `ixFresh()` keep a fact from being said twice on a page; `ixMilestone()` draws the milestone badge.
 - `css/insights.css`:
@@ -232,7 +232,7 @@ Numbers in the screenshots come from the synthetic fixture, not from a person's 
 
 ## 6. Tests
 
-`tests/e2e/insights-fl.js` has 39 tests: 20 engine tests and 19 browser tests.
+`tests/e2e/insights-fl.js` has 42 tests: 21 engine tests and 21 browser tests.
 
 - **Engine.**
   - Finance arithmetic in piastres and the per-day buckets, checked against an independent count.
@@ -273,6 +273,11 @@ Numbers in the screenshots come from the synthetic fixture, not from a person's 
       - savings rings and their labels;
       - the milestone badge;
       - course ticks and the milestone chip.
+- **Follow-up review (PR #18).** Three tests, each failing on `f2dc7cd`:
+  - **Engine.** Exact thresholds: 199 of 200 and 999.99 of 1,000 read 99%, counts unchanged; ticks at 49, 50, 149, 150 and 1,499 of 2,000; bar and ring fills just under and at the target.
+  - **Browser.**
+    - Exact thresholds on screen: course milestones at 199, 149 and 200 of 200, and a savings ring at 999.99 of 1,000.
+    - Real categories called `__more` and `g:more`, among the five largest with the group active: one key each, and each opens its own detail.
 - **Existing suites.**
   - `tests/e2e/insights.js`: its wording sample covers the new fields.
   - `tools/test-all.mjs` maps the changed files to the new suite.
@@ -283,6 +288,7 @@ Numbers in the screenshots come from the synthetic fixture, not from a person's 
 - **The weekly lessons goal has no history and one scope.** Past weeks are measured against the current goal and worded so. It is one target for all lessons: the courses in progress now set the target, and every recorded lesson counts toward it, including lessons in courses that are not part of the target now. The card says both.
 - **No learning minutes and no mastery.** The data has neither. Learning counts lessons, days and courses only. The roadmap's "recorded learning time" is not available.
 - **Finance compares only days with records.** It never compares amounts.
+- **Percentages are rounded.** As on the Money page, 149 of 200 reads 75%. Milestones, ticks and 100% use the exact amounts, so that course still says «عدّيت نصها».
 - **Long course logs are truncated.** Recording a lesson keeps the latest 1000 log entries of a course (existing behaviour in `js/shell.js`). Older entries are not counted.
 - **One Learning mode.** Both course pages share one remembered mode: switching on one switches the other.
 - **Category names are shown as stored.** Known keys are translated, and custom names show as typed.
@@ -298,6 +304,11 @@ The independent review of `a1c835d` (review 6225396284) asked for five changes. 
 | P2: reserved names | Categories, budgets and course ids are added up in a `Map` or a null-prototype object and looked up with `hasOwnProperty`. `S()` keeps a `__proto__` budget (section 3.5). |
 | P2: Learning first use | The weekly and year goals that are set show before the first lesson, each saying that nothing is recorded yet, with no empty bar. |
 | P3: visual refinement | Fewer repeated numbers and facts. A one-series view and a note when one income dwarfs the expenses, on a scale that still starts at zero. Savings rings, with a check when reached. Course quarter ticks with a milestone chip, and a milestone badge in the hero. Shorter pages at 390 px, Arabic, light (December): Finance 3380 → 3297 px, Learning 3211 → 3118 px. Screenshots 15–22. |
+
+**Follow-up review (6226607764 on `f2dc7cd`).** It accepted the round above and asked for two edge cases. Both are fixed, with no other change:
+
+- **Exact thresholds.** Course milestones and bar ticks compare the exact counts (`done × 100 ≥ total × threshold`). A percentage of a target (courses, savings goals) reads 100 only once the target is reached, and a bar or ring is never drawn full before it. Counts, amounts and goal semantics are unchanged.
+- **The group's key.** The spending chart's keys are namespaced (`c:` + name, `g:more`), so a real category called `__more` no longer shares the group's key.
 
 The review's scope limits hold: no new roadmap work, nothing in `infra/` or the deferred automation, no storage change, not merged and not deployed.
 

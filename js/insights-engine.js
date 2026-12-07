@@ -260,6 +260,8 @@
      Only what was recorded: a day without an expense record is unknown, never "spent nothing". */
   const FIN_KINDS = ["income", "expense"];
   const pia = v => Math.round(v * 100);
+  /* a share of a target as a whole percent, rounded, but 100 only once the target is reached: 199 of 200 reads 99, never 100 */
+  const pctTo = (n, t) => (n >= t ? 100 : Math.min(99, Math.round(n * 100 / t)));
   const catOf = e => (e.meta && typeof e.meta.cat === "string" && e.meta.cat ? e.meta.cat : "Other");
   /* opt = {kind, anchor, today} */
   function finance(snap, opt){
@@ -302,10 +304,11 @@
       recorded: recRows.length, spent: recRows.length ? recRows.reduce((a, r) => a + r.spent, 0) : null, unsetSpent: unset.reduce((a, r) => a + r.spent, 0),
       expCount: monthExp, incCount: monthInc};
     /* savings goals (settings.savings) hold the amount saved now, with no dated history: a snapshot of today, shown apart
-       from the period. Cash flow, lower spending or charity are never counted as savings. pct rounds like the Money page. */
+       from the period. Cash flow, lower spending or charity are never counted as savings. pct rounds like the Money page,
+       but reads 100 only once the goal is reached. */
     const savings = (Array.isArray(set.savings) ? set.savings : []).filter(g => isObj(g) && Number.isFinite(+g.target) && +g.target > 0).map(g => {
       const target = pia(+g.target), saved = Math.max(0, pia(Number.isFinite(+g.saved) ? +g.saved : 0));
-      return {id: String(g.id || ""), name: typeof g.name === "string" ? g.name.slice(0, 60) : "", saved, target, remaining: Math.max(0, target - saved), pct: Math.round(saved * 100 / target), reached: saved >= target}; });
+      return {id: String(g.id || ""), name: typeof g.name === "string" ? g.name.slice(0, 60) : "", saved, target, remaining: Math.max(0, target - saved), pct: pctTo(saved, target), reached: saved >= target}; });
     /* the only comparison: days with records, against the same window of the previous period (never amounts: spending less is
        not better by itself, and more income is not a merit) */
     const w = windows(p), dIn = win => (w ? new Set(all.filter(e => inWin(e, win)).map(e => e.date)).size : 0), dCur = dIn(w && w.cur), dPrev = dIn(w && w.prev);
@@ -340,7 +343,7 @@
       const total = Number.isFinite(+c.total) && +c.total > 0 ? Math.round(+c.total) : null, done = Number.isFinite(+c.done) && +c.done > 0 ? Math.round(+c.done) : 0;
       const status = COURSE_ST.includes(c.status) ? c.status : "active", mine = all.filter(e => cid(e) === id), inPer = mine.filter(e => e.date >= p.start && e.date <= p.end);
       return {id, title: typeof c.title === "string" ? c.title.slice(0, 150) : "", by: typeof c.by === "string" ? c.by.slice(0, 100) : "", cat: LCATS.includes(c.cat) ? c.cat : "other",
-        status, total, done, pct: total ? Math.round(Math.min(done, total) * 100 / total) : null, weekly: Number.isFinite(+c.weekly) && +c.weekly > 0 ? Math.min(50, Math.round(+c.weekly)) : 0,
+        status, total, done, pct: total ? pctTo(Math.min(done, total), total) : null, weekly: Number.isFinite(+c.weekly) && +c.weekly > 0 ? Math.min(50, Math.round(+c.weekly)) : 0,
         logged: mine.length, inPeriod: inPer.length, lastInPeriod: inPer.length ? inPer[inPer.length - 1].date : null, last: mine.length ? mine[mine.length - 1].date : null,
         next: status === "done" ? null : total ? (done < total ? done + 1 : null) : done + 1}; })
       .sort((a, b) => b.inPeriod - a.inPeriod || (a.status === "active" ? 0 : 1) - (b.status === "active" ? 0 : 1) || ((b.last || "") < (a.last || "") ? -1 : (b.last || "") > (a.last || "") ? 1 : 0) || (a.title < b.title ? -1 : a.title > b.title ? 1 : 0));
