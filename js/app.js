@@ -1,7 +1,7 @@
 "use strict";
 /* the same file runs as the Claude page and as the offline app (the app sets window.HAYATI_APP first) */
 const APP_MODE = !!window.HAYATI_APP;
-const APP_VERSION = "2026-12-08.40";
+const APP_VERSION = "2026-12-08.41";
 window.__HAYATI_BUILD__ = APP_VERSION;
 try { sessionStorage.removeItem("hayati-recover"); } catch(e){}
 /* ---------- language: Arabic (right-to-left) or English; remembered on this device and in your saved settings ---------- */
@@ -572,18 +572,26 @@ function quranPlanDelete(id){
 const quranPlanStatus = id => { const p = quranPlanGet(id); return p ? HayatiPlan.status(p, quranPlanCtx()) : null; };
 const quranPlanDay = d => HayatiPlan.day(quranPlanList(), quranPlanCtx(), d);
 const quranPlanLoad = days => HayatiPlan.load(quranPlanList(), quranPlanCtx(), {days});
-/* the plan's session for a day (today by default): the open one, or a new record with the next portion.
+/* remove the plan's empty sessions from today on that no longer hold what the plan gives their day (HayatiPlan.stale). They hold
+   nothing confirmed; the day's session is made again, under the same id, when it is started. */
+function quranPlanTidy(p){ HayatiPlan.stale(p, quranPlanCtx(), {any: true}).forEach(s => put("qsessions/" + s, null)); }
+/* the plan's session for a day (today by default): the open one, or a new record with the next portion. An empty session made
+   earlier is replanned when the portion moved, and empty sessions on later days that would repeat it are removed.
    opt: {day, amount (a lighter day), extra (another session after the day's is done), force (a day off)} */
 function quranPlanStart(id, opt){
   const p = quranPlanGet(id); if (!p) return null;
   const ctx = quranPlanCtx(), o = Object.assign({}, opt, {now: ctx.now}), rec = HayatiPlan.materialize(p, ctx, o.day || ctx.today, o);
-  if (!rec) return null;
-  return state.qsessions[rec.id] ? HayatiQuran.cleanSession(state.qsessions[rec.id], rec.id) : quranSessionSave(rec);
+  const cur = rec && state.qsessions[rec.id] ? HayatiQuran.cleanSession(state.qsessions[rec.id], rec.id) : null;
+  const out = !rec ? null : cur && JSON.stringify(cur) === JSON.stringify(rec) ? cur : quranSessionSave(rec);
+  quranPlanTidy(p);
+  return out;
 }
-/* confirm what was actually done: an explicit list, cut to the session's passages and added to what was already confirmed
-   (opt.replace sets it exactly, to correct a mistake). opt: {fb, by, marks, note, min, replace,
-   inventory: also add the confirmed passages of a new-memorization session to the inventory (through quranWrite),
-   consolidate: the id of a consolidation plan to queue them in}. A manzil cycle advances here when its material is covered. */
+/* confirm what was actually done: an explicit list, cut to the session's passages and added to what was already confirmed.
+   opt.replace sets it exactly: a correction. A correction that takes passages back from a session of a revision cycle already
+   counted as complete reopens that cycle when no other session of it still confirms them (HayatiPlan.afterCorrect); a correction
+   never changes the inventory (it has its own undo). opt: {fb, by, marks, note, min, replace,
+   inventory: also add the confirmed passages of a new-memorization session to the inventory (through quranWrite)}.
+   A manzil cycle advances here when its material is covered. Queueing for consolidation is a separate step: quranPlanQueue. */
 function quranPlanConfirm(sessionId, done, opt){
   const s = state.qsessions[sessionId] ? HayatiQuran.cleanSession(state.qsessions[sessionId], sessionId) : null; if (!s) return null;
   const o = opt || {}, extra = {};
@@ -591,17 +599,24 @@ function quranPlanConfirm(sessionId, done, opt){
   const rec = quranSessionSave(Object.assign({}, s, extra, {done: HayatiQuran.intersect(o.replace ? done : HayatiQuran.union(s.done, done), s.ranges)}));
   if (!rec) return null;
   const p = rec.plan ? quranPlanGet(rec.plan) : null;
-  if (p){ const ctx = quranPlanCtx(), up = HayatiPlan.afterConfirm(p, ctx, ctx.now); if (up) put("qplans/" + p.id, up); }
+  let plan = p;
+  if (p){
+    const ctx = quranPlanCtx(), back = HayatiQuran.subtract(s.done, rec.done);
+    const fixed = back.length ? HayatiPlan.afterCorrect(p, ctx, rec.cyc || 1, back, ctx.now) : null;
+    const up = HayatiPlan.afterConfirm(fixed || p, ctx, ctx.now) || fixed;
+    if (up){ put("qplans/" + p.id, up); plan = up; }
+  }
   if (o.inventory && rec.kind === "new" && rec.done.length) quranWrite(m => HayatiQuran.union(m, rec.done));
-  if (o.consolidate && rec.done.length) quranPlanQueue(o.consolidate, [{r: rec.done, since: rec.day}]);
+  if (plan) quranPlanTidy(plan);
   return rec;
 }
-/* add passages to a consolidation plan's queue: [{r, since?, g?}] */
+/* add passages to a consolidation plan's queue: [{r, since?, g?}]. Returns {ok, plan, added, waiting, full, pruned}: ok is false
+   when some did not fit (the queue is full of unfinished items); nothing waiting is ever removed to make room. */
 function quranPlanQueue(id, items){
   const q = quranPlanGet(id); if (!q || q.track !== "sabqi") return null;
-  const up = HayatiPlan.enqueue(q, items, quranPlanCtx());
-  if (up !== q) put("qplans/" + id, Object.assign({}, up, {l: Date.now()}));
-  return up;
+  const res = HayatiPlan.enqueue(q, items, quranPlanCtx());
+  if (res.plan !== q) put("qplans/" + id, Object.assign({}, res.plan, {l: Date.now()}));
+  return Object.assign({ok: !res.full.length}, res);
 }
 /* suggestions from self-reported feedback (never applied by themselves) */
 const quranPlanSuggest = () => HayatiPlan.suggest(quranPlanCtx(), quranPlanList().find(p => p.track === "sabqi" && p.state === "active") || null);

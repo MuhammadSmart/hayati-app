@@ -17,7 +17,7 @@
 
   const TRACKS = ["sabaq", "sabqi", "manzil"], KIND = {sabaq: "new", sabqi: "consolidate", manzil: "revise"};
   const UNITS = ["ayah", "page", "rub", "hizb", "juz", "surah", "cut"], STATES = ["active", "paused", "ended"];
-  const PID_RE = /^[A-Za-z0-9_-]{1,40}$/;
+  const PID_RE = /^[A-Za-z0-9_-]{1,40}$/, QUEUE_MAX = 500;
   const isObj = v => !!v && typeof v === "object" && !Array.isArray(v), isInt = Number.isInteger;
   const okG = g => isInt(g) && g >= 1 && g <= Q.TOTAL;
   const ms = v => (typeof v === "number" && Number.isFinite(v) && v >= 0 ? Math.round(v) : 0);
@@ -117,8 +117,12 @@
     const out = {v: 1, id: key, track, unit: r.unit, amount: r.amount, days, start: r.start, state: STATES.includes(r.state) ? r.state : "active"};
     if (track === "sabqi"){
       out.mem = []; out.gaps = cleanGaps(r.gaps); if (!out.gaps) return null;
-      out.queue = (Array.isArray(r.queue) ? r.queue.slice(0, 500) : []).filter(x => isObj(x) && okDay(x.since) && Q.normalize(x.r).length)
+      const raw = Array.isArray(r.queue) ? r.queue : [];
+      if (raw.length > QUEUE_MAX * 4) return null;
+      out.queue = raw.filter(x => isObj(x) && okDay(x.since) && Q.normalize(x.r).length)
         .map(x => Object.assign({r: Q.normalize(x.r), since: x.since}, cleanGaps(x.g) ? {g: cleanGaps(x.g)} : {}));
+      /* more valid items than a queue holds: the plan is refused (and counted on import), never cut short */
+      if (out.queue.length > QUEUE_MAX) return null;
     } else {
       out.mem = Q.normalize(r.mem); if (!out.mem.length) return null;
       if (track === "manzil"){ if (r.inv === true) out.inv = true; out.cycle = intIn(r.cycle, 1, 1e5) ? r.cycle : 1; if (r.repeat === false) out.repeat = false; }
@@ -149,12 +153,21 @@
     if (p.track === "sabqi") return Q.union(...p.queue.map(x => x.r));
     return p.track === "sabaq" ? Q.subtract(p.mem, inv) : p.inv ? Q.intersect(p.mem, inv) : p.mem;
   }
-  /* a consolidation item's reviews: a review is complete when the passages confirmed since the previous one cover the item */
+  /* a consolidation item's scheduled reviews. Review n is due gaps[n] days after the previous completed review (the first one after
+     `since`). It is complete when the passages confirmed on or after its due day cover the item, across one or several days.
+     Confirmations before the due day, the item's own day and further sessions on the day a review completed included, are extra
+     practice: counted in `extra`, never as a scheduled review, so the intervals always hold. */
   function itemState(p, it, list){
-    const gaps = it.g || p.gaps; let n = 0, last = null, acc = [];
-    for (const s of list){ if (s.day < it.since) continue; acc = Q.union(acc, Q.intersect(s.done, it.r)); if (Q.contains(acc, it.r)){ n++; last = s.day; acc = []; } }
+    const gaps = it.g || p.gaps; let n = 0, last = null, acc = [], extra = 0, due = addDays(it.since, gaps[0]);
+    for (const s of list){
+      if (n >= gaps.length) break;
+      const got = Q.intersect(s.done, it.r); if (!got.length || s.day < it.since) continue;
+      if (s.day < due){ extra++; continue; }
+      acc = Q.union(acc, got);
+      if (Q.contains(acc, it.r)){ n++; last = s.day; acc = []; due = n < gaps.length ? addDays(last, gaps[n]) : null; }
+    }
     const done = n >= gaps.length;
-    return {r: it.r, since: it.since, gaps, n, need: gaps.length, last, part: acc, open: Q.subtract(it.r, acc), done, due: done ? null : addDays(n ? last : it.since, gaps[n])};
+    return {r: it.r, since: it.since, gaps, n, need: gaps.length, last, part: acc, open: Q.subtract(it.r, acc), done, due: done ? null : due, extra};
   }
   /* progress from confirmed work only. ctx: {sessions, inv} */
   function progress(p, ctx){
@@ -171,40 +184,73 @@
   }
 
   /* ---------- the forecast: the sessions ahead, assuming each one is completed as planned ---------- */
-  /* opt: {from (default ctx.today), days (horizon, default 60, at most 3700), limit (sessions, default 2000), slots (default true:
-     a session record already made for a day takes that day's place and its passages are reserved)} */
+  /* One allocation rule, used by the forecast, by materialize and by stale: days are walked in order and each planned day takes
+     the next portion of the earliest unconfirmed material. Only sessions with confirmed passages hold their day and their passages.
+     An empty session is a proposal: it holds nothing, and it is shown in its day's place only while it still equals what the rule
+     gives that day (otherwise it is stale, and the app replans it).
+     opt: {from (default ctx.today), days (horizon, default 60, at most 3700), limit (sessions, default 2000), force (a day that is
+     planned for this call), amt ({day, n}: another amount that day), free (a day whose finished sessions do not hold it, for an
+     extra session), bare (never show an empty session in place of a proposal)} */
   function forecast(p, ctx, opt){
     const c = ctx || {}, o = opt || {}, from = o.from || c.today, days = Math.min(o.days || 60, 3700), limit = Math.min(o.limit || 2000, 5000);
     if (!okDay(from)) return [];
-    const st = progress(p, c), out = [], byDay = new Map();
-    if (o.slots !== false) st.sessions.filter(s => s.day >= from).forEach(s => { if (!byDay.has(s.day)) byDay.set(s.day, []); byDay.get(s.day).push(s); });
-    const recs = (d, extra) => byDay.get(d).map(s => Object.assign({id: s.id, day: d, ranges: s.ranges, done: s.done, open: Q.subtract(s.ranges, s.done), rec: true}, s.cyc ? {cyc: s.cyc} : {}, extra || {}));
+    const st = progress(p, c), out = [], byDay = new Map(), tent = new Map();
+    st.sessions.filter(s => s.day >= from).forEach(s => {
+      if (!s.done.length){ tent.set(s.id, s); return; }
+      if (o.free === s.day && s.status === "done") return;
+      if (!byDay.has(s.day)) byDay.set(s.day, []); byDay.get(s.day).push(s);
+    });
+    const ok = d => eligible(p, d) || (d === o.force && p.state === "active");
+    const amt = d => (o.amt && o.amt.day === d ? o.amt.n : amountOn(p, d));
+    const rec = (s, extra) => Object.assign({id: s.id, day: s.day, ranges: s.ranges, done: s.done, open: Q.subtract(s.ranges, s.done), rec: true}, s.cyc ? {cyc: s.cyc} : {}, extra || {});
+    const emit = v => { const e = !o.bare && tent.get(v.id); out.push(e && same(e, v, p) ? rec(e, v.items ? {items: v.items} : null) : v); };
     if (p.track === "sabqi"){
       const items = st.items.map(i => Object.assign({}, i));
       for (let k = 0, d = from; k < days && out.length < limit; k++, d = addDays(d, 1)){
-        if (byDay.has(d)){ const r = recs(d); out.push(...r); const got = Q.union(...r.map(s => s.ranges)); items.forEach(i => { if (!i.done && i.due <= d && Q.overlaps(i.open, got)) review(i, d); }); continue; }
-        if (!eligible(p, d)) continue;
+        /* a session with confirmed work counts for exactly what it holds, as if completed */
+        if (byDay.has(d)){ const r = byDay.get(d).map(s => rec(s)); out.push(...r); credit(items.filter(i => !i.done && i.due <= d), Q.union(...r.map(s => s.ranges)), d); continue; }
+        if (!ok(d)) continue;
         const due = items.filter(i => !i.done && i.due <= d).sort((a, b) => (a.due < b.due ? -1 : a.due > b.due ? 1 : a.since < b.since ? -1 : a.since > b.since ? 1 : a.r[0][0] - b.r[0][0]));
         if (!due.length) continue;
-        const cap = amountOn(p, d), pick = []; let set = [];
-        for (const i of due){ const next = Q.union(set, i.open); if (pick.length && units(next, p.unit, p.cuts) > cap) break; pick.push(i); set = next; }
-        out.push({id: sid(p.id, d), day: d, ranges: set, items: pick.map(i => ({r: i.r, n: i.n + 1, need: i.need})), over: units(set, p.unit, p.cuts) > cap, rec: false});
-        pick.forEach(i => review(i, d));
+        /* the open part of each due item in turn, at most the day's amount in the plan's unit: a large item is split over days */
+        let seq = [], seen = [];
+        for (const i of due){ const part = Q.subtract(i.open, seen); if (part.length){ seq = seq.concat(part); seen = Q.union(seen, part); } }
+        const {portion} = take(seq, p.unit, amt(d), p);
+        if (!portion.length) continue;
+        const got = due.filter(i => Q.overlaps(i.r, portion)).map(i => ({r: i.r, n: i.n + 1, need: i.need, part: !Q.contains(Q.union(i.part, Q.intersect(portion, i.r)), i.r)}));
+        emit({id: sid(p.id, d), day: d, ranges: portion, items: got, rec: false});
+        credit(due, portion, d);
       }
       return out;
     }
-    let rem = st.remaining, cyc = st.cycle;
-    byDay.forEach(list => list.forEach(s => { rem = Q.subtract(rem, s.ranges); }));
+    /* passages held by sessions with confirmed work, per cycle (a session of another cycle holds nothing in this one) */
+    const resv = new Map(), cy = s => (p.track === "manzil" ? s.cyc || 1 : 1);
+    byDay.forEach(list => list.forEach(s => resv.set(cy(s), Q.union(resv.get(cy(s)) || [], s.ranges))));
+    let cyc = st.cycle, rem = Q.subtract(st.remaining, resv.get(cyc) || []);
     for (let k = 0, d = from; k < days && out.length < limit; k++, d = addDays(d, 1)){
-      if (byDay.has(d)){ out.push(...recs(d)); continue; }
-      if (!eligible(p, d)) continue;
-      if (!rem.length){ if (p.track === "manzil" && p.repeat !== false && st.eff.length){ cyc++; rem = st.eff; } else break; }
-      const {portion} = take(sequence(rem, p.order), p.unit, amountOn(p, d), p);
+      if (byDay.has(d)){ out.push(...byDay.get(d).map(s => rec(s))); continue; }
+      if (!ok(d)) continue;
+      if (!rem.length){ if (p.track === "manzil" && p.repeat !== false && st.eff.length){ cyc++; rem = Q.subtract(st.eff, resv.get(cyc) || []); if (!rem.length) continue; } else break; }
+      const {portion} = take(sequence(rem, p.order), p.unit, amt(d), p);
       const s = {id: sid(p.id, d), day: d, ranges: portion, rec: false}; if (p.track === "manzil") s.cyc = cyc;
-      out.push(s); rem = Q.subtract(rem, portion);
+      emit(s); rem = Q.subtract(rem, portion);
     }
     return out;
-    function review(i, d){ i.n++; i.last = d; i.part = []; i.open = i.r; i.done = i.n >= i.need; i.due = i.done ? null : addDays(d, i.gaps[i.n]); }
+    /* passages done on day d count towards each due item's current review; a review completes only when the item is covered */
+    function credit(list, set, d){
+      list.forEach(i => { i.part = Q.union(i.part, Q.intersect(set, i.r)); i.open = Q.subtract(i.r, i.part);
+        if (!i.open.length){ i.n++; i.last = d; i.part = []; i.open = i.r; i.done = i.n >= i.need; i.due = i.done ? null : addDays(d, i.gaps[i.n]); } });
+    }
+  }
+  /* a session record holds what the rule gives (same passages, and for revision the same cycle) */
+  const same = (s, v, p) => Q.equals(s.ranges, v.ranges) && (p.track !== "manzil" || (s.cyc || 1) === (v.cyc || 1));
+  /* the portion a new session of the plan gets on day d, by the forecast's rule: {ranges, cyc?, ...} or null. A day before today is
+     simulated from that day, a later day from today. o: {force, amount, extra} */
+  function allocate(p, ctx, d, o){
+    const c = ctx || {}, opt = o || {}, today = okDay(c.today) ? c.today : d, from = d < today ? d : today;
+    const fc = forecast(p, c, {from, days: between(from, d) + 1, limit: 5000, bare: true, force: opt.force ? d : null,
+      amt: intIn(opt.amount, 1, Q.TOTAL) ? {day: d, n: opt.amount} : null, free: opt.extra ? d : null});
+    return fc.find(s => s.day === d && !s.rec && s.ranges.length) || null;
   }
 
   /* a summary for one plan: what is confirmed, what is left, the next session and the projected end of the current pass */
@@ -232,26 +278,55 @@
      (a day that is not a planned day), now (ms)} */
   function materialize(p, ctx, d, opt){
     const c = ctx || {}, o = opt || {}; if (!okDay(d) || p.state !== "active") return null;
-    const list = mine(p, c.sessions).filter(s => s.day === d), open = list.find(s => s.status !== "done");
-    if (open) return open;
-    if (list.length && !o.extra) return null;
-    if (!eligible(p, d) && !o.force) return null;
-    const q = Object.assign({}, p, {days: [0, 1, 2, 3, 4, 5, 6], off: undefined, start: d < p.start ? d : p.start,
-      lite: intIn(o.amount, 1, Q.TOTAL) ? {from: d, to: d, amount: o.amount} : p.lite});
-    /* the day's finished sessions count as confirmed work, not as the day's place, so an extra session takes the next portion */
-    const first = forecast(q, c, {from: d, days: 1, slots: false})[0];
-    if (!first || !first.ranges.length) return null;
+    const all = mine(p, c.sessions), list = all.filter(s => s.day === d), open = list.find(s => s.status !== "done");
+    if (open && open.done.length) return open; /* work in progress is never replanned */
+    if (!open && list.length && !o.extra) return null;
+    if (!open && !eligible(p, d) && !o.force) return null;
+    /* the day's finished sessions do not hold the day, so an extra session takes the next portion */
+    const a = allocate(p, Object.assign({}, c, {sessions: all.filter(s => s !== open)}), d,
+      {force: !!(o.force || open), amount: o.amount, extra: list.some(s => s.status === "done")});
+    if (!a) return null;
     const now = ms(o.now);
-    const rec = {v: 1, id: sid(p.id, d, list.length + 1), day: d, kind: KIND[p.track], ranges: first.ranges, done: [], status: "planned", plan: p.id, at: now, l: now};
-    if (p.track === "manzil") rec.cyc = first.cyc;
+    /* an empty session made earlier is a proposal: kept when it still holds the day's portion, otherwise replanned under its id */
+    if (open) return same(open, a, p) ? open : Object.assign({}, open, {ranges: a.ranges, l: now || open.l}, p.track === "manzil" ? {cyc: a.cyc} : {});
+    const rec = {v: 1, id: sid(p.id, d, list.length + 1), day: d, kind: KIND[p.track], ranges: a.ranges, done: [], status: "planned", plan: p.id, at: now, l: now};
+    if (p.track === "manzil") rec.cyc = a.cyc;
     return rec;
   }
+  /* the plan's empty sessions from today on that no longer hold what the rule gives their day (a confirmation, a correction or a
+     change moved the allocation), and second open sessions on a day. They hold nothing confirmed; the app removes them. o.any: a
+     session on a day that is not a planned day was made on purpose and is kept while its passages agree (otherwise only today's) */
+  function stale(p, ctx, o){
+    const c = ctx || {}, today = c.today, out = []; if (!okDay(today)) return out;
+    const all = mine(p, c.sessions);
+    all.forEach((e, k) => {
+      if (e.done.length || e.day < today) return;
+      if (p.state !== "active") return void out.push(e.id);
+      const day = all.filter(s => s.day === e.day && s !== e);
+      if (day.some(s => s.status !== "done" && all.indexOf(s) < k)) return void out.push(e.id);
+      const a = allocate(p, Object.assign({}, c, {sessions: all.filter(s => s !== e)}), e.day, {force: !!(o && o.any) || e.day === today, extra: day.some(s => s.status === "done")});
+      if (!a || !same(e, a, p)) out.push(e.id);
+    });
+    return out;
+  }
   /* after a session of the plan was confirmed: the plan to store, or null when nothing changes. A manzil cycle advances only
-     here, and only when the confirmed passages of the cycle cover the material. */
+     here, and only when the confirmed passages of the cycle cover the material; cycles already covered by their own sessions (after a
+     reopened cycle completes again) are counted on. */
   function afterConfirm(p, ctx, now){
     if (p.track !== "manzil" || p.repeat === false) return null;
-    const st = progress(p, ctx); if (!st.advance) return null;
-    return Object.assign({}, p, {cycle: p.cycle + 1, l: ms(now) || p.l});
+    let q = p;
+    for (let k = 0; k < 1000 && q.cycle < 1e5 && progress(q, ctx).advance; k++) q = Object.assign({}, q, {cycle: q.cycle + 1});
+    return q === p ? null : Object.assign(q, {l: ms(now) || p.l});
+  }
+  /* after a correction took confirmed passages back from a session of cycle `cyc` (the app's confirm with replace): a cycle that was
+     counted as complete reopens when the passages taken back are no longer confirmed by any other session of that cycle. Only a
+     correction does this. The inventory changing later never reopens a cycle, and no session is changed. ctx holds the corrected
+     session. Returns the plan to store, or null. */
+  function afterCorrect(p, ctx, cyc, removed, now){
+    if (p.track !== "manzil" || !(isInt(cyc) && cyc < p.cycle)) return null;
+    const back = Q.intersect(Q.normalize(removed), p.mem); if (!back.length) return null;
+    const still = Q.union(...mine(p, (ctx || {}).sessions).filter(s => (s.cyc || 1) === cyc).map(s => s.done));
+    return Q.contains(still, back) ? null : Object.assign({}, p, {cycle: cyc, l: ms(now) || p.l});
   }
 
   /* ---------- several plans ---------- */
@@ -305,11 +380,14 @@
     if (end < start) return {error: "end-before-start"};
     const p = {days, off: o.off}, n = planDays(p, start, end);
     if (!n) return {error: "no-planned-days"};
-    const total = units(s, unit, o.cuts); let lo = 1, hi = Math.max(1, total);
-    while (lo < hi){ const mid = (lo + hi) >> 1; if (sessionsFor(s, unit, mid, o) <= n) hi = mid; else lo = mid + 1; }
-    const sessions = sessionsFor(s, unit, lo, o); let last = start, k = 0;
-    for (let d = start; k < sessions; d = addDays(d, 1)) if (p.days.includes(weekday(d)) && !(p.off && p.off.includes(d))){ k++; last = d; }
-    return {amount: lo, unit, sessions, end: last, planned: n};
+    const total = Math.max(1, units(s, unit, o.cuts)), least = (cap, most) => { let lo = 1, hi = most; while (lo < hi){ const mid = (lo + hi) >> 1; if (sessionsFor(s, unit, mid, o) <= cap) hi = mid; else lo = mid + 1; } return lo; };
+    const nth = k => { let last = start, j = 0; for (let d = start, g = 0; j < k && g < 1e5; d = addDays(d, 1), g++) if (p.days.includes(weekday(d)) && !(p.off && p.off.includes(d))){ j++; last = d; } return last; };
+    /* some plans need a least number of sessions whatever the amount (with brk, one per surah): when that is more than the planned
+       days, the target cannot be met. Say so, with the earliest end and the amount that reaches it; never present it as a fit. */
+    const fewest = sessionsFor(s, unit, total, o);
+    if (fewest > n){ const amount = least(fewest, total); return {error: "does-not-fit", amount, unit, sessions: fewest, planned: n, end: nth(fewest)}; }
+    const amount = least(n, total), sessions = sessionsFor(s, unit, amount, o);
+    return {amount, unit, sessions, end: nth(sessions), planned: n};
   }
   /* what fits in `minutes` a session: an estimate, always labelled with its basis */
   function byTime(minutes, track, ctx, set){
@@ -346,13 +424,14 @@
     if (p.track === "sabaq" && Q.count(Q.intersect(p.mem, c.inv))) warnings.push({code: "held-excluded", n: Q.count(Q.intersect(p.mem, c.inv))});
     if (p.track === "manzil" && !p.inv){ const out = Q.count(Q.subtract(p.mem, c.inv)); if (out) warnings.push({code: "not-held", n: out}); }
     if (!errors.length && okDay(c.today)){
-      const fc = forecast(p, c, {days: 3700, limit: 5000}).filter(s => !s.rec), big = Math.max(0, ...fc.map(s => pages(s.ranges, c.len)));
+      const fc = forecast(p, c, {days: 3700, limit: 5000}), big = Math.max(0, ...fc.filter(s => !s.rec).map(s => pages(s.ranges, c.len)));
       if (p.track === "sabaq" && big > METHOD.sabaq.maxPages) warnings.push({code: "sabaq-over-max", n: big});
       if (p.track === "manzil" && big > METHOD.manzil.maxPages) warnings.push({code: "manzil-over-max", n: big});
-      const pass = p.track === "manzil" ? fc.filter(s => s.cyc === (fc[0] && fc[0].cyc)) : fc;
+      /* the current pass: sessions with work left (shown sessions included), of the current cycle */
+      const st = progress(p, c), pass = fc.filter(s => (!s.rec || s.open.length) && (p.track !== "manzil" || (s.cyc || 1) === st.cycle));
       if (p.end && pass.length && pass[pass.length - 1].day > p.end) warnings.push({code: "end-not-met", n: pass.length});
       /* not finished within the ten-year horizon of the forecast */
-      if (p.track !== "sabqi" && pass.length < sessionsFor(progress(p, c).remaining, p.unit, p.amount, p)) warnings.push({code: "very-long"});
+      if (p.track !== "sabqi" && Q.subtract(st.remaining, Q.union(...pass.map(s => (s.rec ? s.open : s.ranges)))).length) warnings.push({code: "very-long"});
     }
     (others || []).filter(o => o && o.id !== p.id).length && overlaps([p].concat(others.filter(o => o && o.id !== p.id)), c.inv).filter(x => x.a === p.id || x.b === p.id)
       .forEach(x => warnings.push({code: "overlap-" + x.kind, n: x.ayahs, with: x.a === p.id ? x.b : x.a}));
@@ -363,18 +442,16 @@
 
   /* ---------- replanning ---------- */
   /* what changes if `next` replaces `cur` (null for a new plan): history is never touched. keep: sessions with confirmed work or
-     on an earlier day; drop: today's and later sessions with nothing confirmed whose passages no longer match */
+     on an earlier day, and empty ones that still hold what the new plan gives their day; drop: today's and later sessions with
+     nothing confirmed that do not (stale under the new plan; only today's may stay on a day that is no longer planned) */
   function preview(cur, next, ctx, others){
-    const c = ctx || {}, chk = check(next, c, others), today = c.today;
-    const list = cur ? mine(cur, c.sessions) : [], empty = new Set(list.filter(s => !s.done.length && s.day >= today).map(s => s.id));
-    /* today's and later sessions with nothing confirmed are planned again under the new settings */
-    const c2 = Object.assign({}, c, {sessions: (Array.isArray(c.sessions) ? c.sessions : []).filter(s => !(s && empty.has(s.id)))});
-    const fcAfter = next && !chk.errors.length ? forecast(next, c2, {days: 3700, limit: 5000}) : [];
+    const c = ctx || {}, chk = check(next, c, others);
+    const list = cur ? mine(cur, c.sessions) : [], drop = new Set(cur && next ? stale(next, c) : []);
+    const fcAfter = next && !chk.errors.length ? forecast(next, c, {days: 3700, limit: 5000}) : [];
     const out = {errors: chk.errors, warnings: chk.warnings, keep: [], drop: [], after: summary(fcAfter, next)};
     if (!cur) return out;
     out.before = summary(forecast(cur, c, {days: 3700, limit: 5000}), cur);
-    const virt = new Map(fcAfter.filter(s => !s.rec).map(s => [s.day, s]));
-    list.forEach(s => { if (!empty.has(s.id)) return out.keep.push(s.id); const v = virt.get(s.day); (v && Q.equals(v.ranges, s.ranges) ? out.keep : out.drop).push(s.id); });
+    list.forEach(s => (drop.has(s.id) ? out.drop : out.keep).push(s.id));
     if (next && next.track !== "sabqi"){ const conf = Q.union(...list.map(s => s.done)); out.outside = Q.count(Q.subtract(conf, material(next, c.inv))); }
     if (next && cur.track === "manzil"){ const a = progress(cur, c), b = progress(next, c); out.cycle = {from: a.cycle, to: b.cycle, completes: !!b.advance && !a.advance}; }
     return out;
@@ -399,14 +476,28 @@
   }
 
   /* ---------- consolidation queue and feedback ---------- */
-  /* add passages to a consolidation plan's queue (pure). A passage already waiting with an unfinished schedule is not added twice. */
+  /* add passages to a consolidation plan's queue (pure): {plan, added, waiting, full, pruned}. A passage already waiting with an
+     unfinished schedule is not added twice (waiting). The queue holds at most QUEUE_MAX items: graduated items, the oldest first,
+     make room (pruned; their sessions stay). Unfinished items are never removed. What still does not fit is not added and is
+     returned in `full`, so the caller can tell the person. plan is the same object when nothing changed. */
   function enqueue(p, items, ctx){
-    if (!p || p.track !== "sabqi") return p;
-    const st = progress(p, ctx), q = p.queue.slice(), open = st.items.filter(i => !i.done);
+    const res = {plan: p, added: 0, waiting: 0, full: [], pruned: 0};
+    if (!p || p.track !== "sabqi") return res;
+    const st = progress(p, ctx), open = st.items.filter(i => !i.done), add = [];
     (Array.isArray(items) ? items : []).forEach(x => { const r = Q.normalize(x && x.r), since = x && okDay(x.since) ? x.since : ctx && ctx.today; if (!r.length || !okDay(since)) return;
-      if (open.some(i => Q.contains(i.r, r)) || q.some(i => Q.equals(i.r, r) && i.since === since)) return;
-      q.push(Object.assign({r, since}, cleanGaps(x.g) ? {g: cleanGaps(x.g)} : {})); });
-    return q.length === p.queue.length ? p : Object.assign({}, p, {queue: q.slice(-500)});
+      const twin = i => Q.equals(i.r, r) && i.since === since;
+      if (open.some(i => Q.contains(i.r, r)) || p.queue.some(twin) || add.some(twin)){ res.waiting++; return; }
+      add.push(Object.assign({r, since}, cleanGaps(x.g) ? {g: cleanGaps(x.g)} : {})); });
+    if (!add.length) return res;
+    let q = p.queue;
+    if (q.length + add.length > QUEUE_MAX){
+      const gone = new Set(st.items.map((i, k) => (i.done ? k : -1)).filter(k => k >= 0).slice(0, q.length + add.length - QUEUE_MAX));
+      q = q.filter((_, k) => !gone.has(k)); res.pruned = gone.size;
+    }
+    const fit = Math.max(0, QUEUE_MAX - q.length);
+    res.full = add.slice(fit); res.added = Math.min(fit, add.length);
+    if (res.added) res.plan = Object.assign({}, p, {queue: q.concat(add.slice(0, fit))}); else res.pruned = 0;
+    return res;
   }
   /* suggestions from the person's own feedback in the last `days` days (default 14): never applied by themselves, never a score.
      "يحتاج تثبيت" -> a short extra round (METHOD.firmUpGaps); "أحتاج مراجعته مرة أخرى" -> the consolidation plan's full schedule;
@@ -424,9 +515,9 @@
     return out;
   }
 
-  const api = {TRACKS, KIND, UNITS, STATES, METHOD, WEEKLY, QASIM_RATE,
+  const api = {TRACKS, KIND, UNITS, STATES, METHOD, WEEKLY, QASIM_RATE, QUEUE_MAX,
     okDay, addDays, weekday, between, sid, sequence, take, units, pages, sessionsFor,
-    cleanPlan, material, progress, forecast, status, materialize, afterConfirm, overlaps, load, day, rate,
+    cleanPlan, material, progress, forecast, allocate, status, materialize, stale, afterConfirm, afterCorrect, overlaps, load, day, rate,
     byDuration, byTime, qasimJuzPerDay, qasimManzil, weeklyCuts, gaps, check, preview, recover, enqueue, suggest};
   [TRACKS, UNITS, STATES, WEEKLY, QASIM_RATE, METHOD.firmUpGaps, METHOD.sabaq.days, METHOD.sabaq.src, METHOD.sabqi.gaps, METHOD.sabqi.src, METHOD.manzil.src].forEach(Object.freeze);
   QASIM_RATE.forEach(Object.freeze); Object.freeze(KIND); Object.freeze(api);

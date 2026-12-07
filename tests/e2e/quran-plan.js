@@ -166,8 +166,9 @@ const wd = d => new Date(Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8
     eq(sg.map(s => [label(s.r), s.reason, s.g]), [['67:1-67:30', 'again', [1, 1, 1]], ['78:1-78:10', 'firm-up', [1, 2, 4]], ['79:5-79:5', 'forgot', [1, 2, 4]]]);
     ok(sg.every(s => Object.keys(s).sort().join() === 'day,g,r,reason,session'), 'only the passage, the reason and a schedule');
     eq(P.suggest(cx({ today: '2027-01-30', sessions: ss }), q), [], 'only recent feedback');
-    const up = P.enqueue(q, sg.map(s => ({ r: s.r, since: s.day, g: s.g })), cx({ sessions: ss }));
-    eq(up.queue.length, 4); eq(P.enqueue(up, [{ r: Q.surah(67), since: D0 }], cx()).queue.length, 4, 'already waiting: not added again');
+    const res = P.enqueue(q, sg.map(s => ({ r: s.r, since: s.day, g: s.g })), cx({ sessions: ss })), up = res.plan;
+    eq([res.added, up.queue.length], [3, 4]); const again = P.enqueue(up, [{ r: Q.surah(67), since: D0 }], cx());
+    eq([again.plan === up, again.waiting], [true, 1], 'already waiting: not added again');
     eq(q.queue.length, 1, 'enqueue returns a new plan');
   });
 
@@ -230,6 +231,91 @@ const wd = d => new Date(Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8
     eq(P.recover(late, c, 'lighten', { days: 3 }).lite, { from: '2026-12-14', to: '2026-12-16', amount: 10 }); eq(P.recover(late, c, 'pause').state, 'paused');
     eq(P.recover(late, c, 'reschedule', { start: '2026-12-20' }).end, '2026-12-27', 'the end moves with the start');
     eq(P.recover(mk({ end: '2027-03-01' }), c, 'redistribute').amount, 20, 'enough time: the amount stays');
+  });
+
+  /* ---------- review of 085fbe8 (PR #23): the reported cases ---------- */
+  await test('One allocation rule: an empty future session never takes today\'s passages; it is replanned; the next day resumes; cycle tags agree', () => {
+    const p = mk({}), d1 = '2026-12-08';
+    const fut = conf({ id: 'qp-t-20261208', day: d1, ranges: Q.range(2, 1, 2, 20), plan: 'qp-t', cyc: 1 }, []);
+    const m = P.materialize(p, cx({ sessions: [fut] }), D0);
+    eq([label(fc(p, cx({ sessions: [fut] }), { days: 1 })[0].ranges), label(m.ranges)], ['2:1-2:20', '2:1-2:20'], 'the forecast and the session made agree: the first unfinished ayah');
+    eq(P.stale(p, cx({ sessions: [fut, m] }), { any: true }), ['qp-t-20261208'], 'the future session that would repeat today\'s passage is replanned');
+    const t = P.materialize(p, cx({ sessions: [m] }), d1);
+    eq([t.id, label(t.ranges), label(fc(p, cx({ sessions: [m] }), { days: 2 })[1].ranges)], ['qp-t-20261208', '2:21-2:40', '2:21-2:40'], 'a session made ahead is the forecast\'s');
+    eq(P.stale(p, cx({ sessions: [m, t] }), { any: true }), [], 'sessions that agree are kept');
+    const part = conf(m, Q.range(2, 1, 2, 12)), c2 = cx({ today: d1, sessions: [part, t] });
+    eq(label(fc(p, c2, { days: 1 })[0].ranges), '2:13-2:32', 'the next day resumes at the first unfinished ayah');
+    const t2 = P.materialize(p, c2, d1); eq([t2.id, label(t2.ranges), t2.at], [t.id, '2:13-2:32', t.at], 'the session made ahead is replanned on its day, same id');
+    const mz = mk({ mem: Q.union(Q.surah(113), Q.surah(114)), unit: 'surah', amount: 1, repeat: true }, 'mz');
+    const futA = conf({ id: 'mz-20261208', day: d1, ranges: Q.surah(113), plan: 'mz', cyc: 1 }, []);
+    const a = P.materialize(mz, cx({ sessions: [futA] }), D0); eq([label(a.ranges), a.cyc], ['113:1-113:5', 1]);
+    eq(P.stale(mz, cx({ sessions: [futA, a] }), { any: true }), ['mz-20261208']);
+    const aDone = conf(a, a.ranges), b = P.materialize(mz, cx({ sessions: [aDone] }), d1); eq([label(b.ranges), b.cyc], ['114:1-114:6', 1]);
+    const both = [aDone, conf(b, b.ranges)], up = P.afterConfirm(mz, cx({ today: d1, sessions: both }));
+    const n = P.materialize(up, cx({ today: d1, sessions: both }), '2026-12-09'); eq([up.cycle, label(n.ranges), n.cyc], [2, '113:1-113:5', 2]);
+    eq(fc(up, cx({ today: d1, sessions: both }), { days: 3 }).filter(s => !s.rec).map(s => [s.day, s.cyc]), [['2026-12-09', 2], ['2026-12-10', 2]], 'the forecast tags the same cycle');
+  });
+
+  await test('The consolidation queue never drops unfinished items: a full queue refuses explicitly; graduated items make room; an import is never cut short', () => {
+    const items = Array.from({ length: 500 }, (_, k) => ({ r: [[k + 1, k + 1]], since: D0 }));
+    const q = P.cleanPlan({ track: 'sabqi', unit: 'ayah', amount: 5, days: ALL, start: D0, gaps: [1], queue: items }, 'qs');
+    const res = P.enqueue(q, [{ r: [[600, 600]], since: D0 }], cx());
+    eq([res.added, res.full.length, res.plan.queue.length, res.plan.queue[0].r, res.plan === q], [0, 1, 500, [[1, 1]], true], 'the 501st is refused and returned; the first pending item stays');
+    const done = conf({ id: 'qs-x', day: '2026-12-08', ranges: [[1, 3]], plan: 'qs', kind: 'consolidate' }, [[1, 3]]);
+    const r2 = P.enqueue(q, [{ r: [[600, 600]], since: D0 }, { r: [[601, 601]], since: D0 }], cx({ today: '2026-12-08', sessions: [done] }));
+    eq([r2.added, r2.pruned, r2.full.length, r2.plan.queue.length, r2.plan.queue[0].r, r2.plan.queue[499].r], [2, 2, 0, 500, [[3, 3]], [[601, 601]]], 'two graduated items, the oldest, make room');
+    eq(P.cleanPlan(Object.assign({}, q, { queue: items.concat([{ r: [[700, 700]], since: D0 }]) }), 'qs'), null, '501 valid items: the plan is refused (counted on import), never cut to 500');
+    eq(P.enqueue(q, [{ r: [[5, 5]], since: D0 }], cx()).waiting, 1, 'already waiting');
+  });
+
+  await test('Consolidation keeps to its amount and intervals: a large item is split over days; a partial review resumes within the amount; early and same-day practice is not a review', () => {
+    const q = P.cleanPlan({ track: 'sabqi', unit: 'ayah', amount: 5, days: ALL, start: D0, gaps: [1, 2, 4], queue: [{ r: Q.range(2, 1, 2, 20), since: D0 }] }, 'qs');
+    const f = fc(q, cx(), { days: 12 });
+    eq(f.slice(0, 5).map(s => [s.day, label(s.ranges)]), [['2026-12-08', '2:1-2:5'], ['2026-12-09', '2:6-2:10'], ['2026-12-10', '2:11-2:15'], ['2026-12-11', '2:16-2:20'], ['2026-12-13', '2:1-2:5']],
+      'five ayahs a day; the review completes on the fourth day; the next one is due two days later');
+    ok(f.every(s => Q.count(s.ranges) <= 5), 'never more than the amount');
+    eq(label(P.materialize(q, cx({ today: '2026-12-08' }), '2026-12-08').ranges), '2:1-2:5', 'the session made agrees');
+    const part = conf({ id: 'qs-20261208', day: '2026-12-08', ranges: Q.range(2, 1, 2, 20), plan: 'qs', kind: 'consolidate' }, Q.range(2, 1, 2, 5));
+    eq([label(P.materialize(q, cx({ today: '2026-12-09', sessions: [part] }), '2026-12-09').ranges), P.progress(q, cx({ sessions: [part] })).items[0].n], ['2:6-2:10', 0], 'five confirmed of twenty: the next five, not fifteen');
+    const small = conf({ id: 'qs-20261208', day: '2026-12-08', ranges: Q.range(2, 1, 2, 3), plan: 'qs', kind: 'consolidate' }, Q.range(2, 1, 2, 1));
+    eq(fc(q, cx({ today: '2026-12-08', sessions: [small] }), { days: 3 }).map(s => [s.day, label(s.ranges)]), [['2026-12-08', '2:1-2:3'], ['2026-12-09', '2:4-2:8'], ['2026-12-10', '2:9-2:13']],
+      'an existing session counts for what it holds, not for the whole item');
+    const q2 = P.cleanPlan({ track: 'sabqi', unit: 'page', amount: 5, days: ALL, start: D0, gaps: [1, 2, 4], queue: [{ r: Q.surah(103), since: D0 }] }, 'q2');
+    const ses = (id, day) => conf({ id, day, ranges: Q.surah(103), plan: 'q2', kind: 'consolidate' }, Q.surah(103));
+    const st = P.progress(q2, cx({ sessions: [ses('a', D0), ses('b', '2026-12-08'), ses('c', '2026-12-08')] })).items[0];
+    eq([st.n, st.due, st.extra], [1, '2026-12-10', 2], 'the day it was queued and a second session that day are practice, not scheduled reviews');
+    const spaced = P.progress(q2, cx({ sessions: [ses('a', '2026-12-08'), ses('b', '2026-12-09'), ses('c', '2026-12-10'), ses('d', '2026-12-14')] })).items[0];
+    eq([spaced.n, spaced.done, spaced.extra], [3, true, 1], 'the review on Dec 9 was early; Dec 10 and Dec 14 keep the 2 and 4 day gaps');
+    eq(fc(q, cx({ today: '2026-12-20' }), { days: 3 }).map(s => label(s.ranges)), ['2:1-2:5', '2:6-2:10', '2:11-2:15'], 'missed days: still five a day');
+  });
+
+  await test('Planning by duration: a target that no amount can meet is reported as not fitting, with the earliest end; normal targets unchanged', () => {
+    const two = Q.union(Q.surah(113), Q.surah(114));
+    eq(P.byDuration(two, { unit: 'ayah', start: '2026-12-08', end: '2026-12-08', brk: true }), { error: 'does-not-fit', amount: 6, unit: 'ayah', sessions: 2, planned: 1, end: '2026-12-09' },
+      'one planned day, one session per surah: it does not fit');
+    eq(P.byDuration(two, { unit: 'ayah', start: '2026-12-08', end: '2026-12-09', brk: true }), { amount: 6, unit: 'ayah', sessions: 2, end: '2026-12-09', planned: 2 });
+    eq(P.byDuration(two, { unit: 'ayah', start: '2026-12-08', end: '2026-12-08' }), { amount: 11, unit: 'ayah', sessions: 1, end: '2026-12-08', planned: 1 }, 'without brk one session fits');
+    const late = mk({ mem: two, brk: true, amount: 1, end: '2026-12-08' });
+    eq(P.recover(late, cx({ today: '2026-12-08' }), 'redistribute').amount, 1, 'redistribution keeps the amount when nothing fits');
+  });
+
+  await test('A correction takes back cycle credit: a completed cycle reopens when a confirmed passage is taken back; inventory changes never reopen it; history stays', () => {
+    const p = mk({ mem: Q.union(Q.surah(113), Q.surah(114)), unit: 'surah', amount: 1, repeat: true }), d1 = '2026-12-08';
+    const a = conf({ id: 'qp-t-20261207', day: D0, ranges: Q.surah(113), plan: 'qp-t', cyc: 1 }, Q.surah(113));
+    const b = conf({ id: 'qp-t-20261208', day: d1, ranges: Q.surah(114), plan: 'qp-t', cyc: 1 }, Q.surah(114));
+    const up = P.afterConfirm(p, cx({ today: d1, sessions: [a, b] })); eq(up.cycle, 2);
+    const b2 = conf(b, Q.range(114, 1, 114, 3)), c2 = cx({ today: d1, sessions: [a, b2] });
+    const back = P.afterCorrect(up, c2, 1, Q.range(114, 4, 114, 6), 7);
+    eq([back.cycle, back.l, label(P.progress(back, c2).remaining)], [1, 7, '114:4-114:6'], 'cycle 1 is open again for exactly what was taken back');
+    eq(label(P.materialize(back, cx({ today: '2026-12-09', sessions: [a, b2] }), '2026-12-09').ranges), '114:4-114:6');
+    const twice = conf({ id: 'qp-t-20261208-2', day: d1, ranges: Q.surah(114), plan: 'qp-t', cyc: 1 }, Q.surah(114));
+    eq(P.afterCorrect(up, cx({ today: d1, sessions: [a, b2, twice] }), 1, Q.range(114, 4, 114, 6)), null, 'still confirmed by another session of the cycle: nothing reopens');
+    eq(P.afterCorrect(up, c2, 2, Q.range(114, 4, 114, 6)), null, 'a correction in the current cycle: progress is derived, nothing stored changes');
+    const pi = mk({ mem: Q.union(Q.surah(113), Q.surah(114)), inv: true, unit: 'surah', amount: 1, repeat: true });
+    const ui = P.afterConfirm(pi, cx({ today: d1, sessions: [a, b], inv: pi.mem }));
+    eq([ui.cycle, P.progress(ui, cx({ sessions: [a, b], inv: Q.surah(113) })).cycle], [2, 2], 'an inventory change later never reopens a cycle');
+    const fix = conf({ id: 'qp-t-20261209', day: '2026-12-09', ranges: Q.range(114, 4, 114, 6), plan: 'qp-t', cyc: 1 }, Q.range(114, 4, 114, 6));
+    eq(P.afterConfirm(back, cx({ today: '2026-12-09', sessions: [a, b2, fix] })).cycle, 2, 'confirmed again: the cycle completes again');
   });
 
   const r = summary(); console.log(`\n${r.pass} passed, ${r.fail} failed`); process.exit(r.fail ? 1 : 0);

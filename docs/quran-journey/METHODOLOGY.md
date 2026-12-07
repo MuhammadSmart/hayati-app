@@ -8,6 +8,11 @@ This file keeps two things apart:
 - **what the app decided**, labelled "product decision".
 
 No schedule here is presented as universally right. Every default can be changed by the person and their teacher.
+The defaults taken from a source are optional starting points, not requirements, and C presents them that way.
+
+The page references come from a local text extraction of the PDF (section 1). The independent review of B did not
+authenticate those excerpts separately. Check them against the printed book before any screen quotes or attributes
+them.
 
 ## 1. Sources read
 

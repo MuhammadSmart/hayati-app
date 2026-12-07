@@ -1,5 +1,43 @@
 # Changelog
 
+## 2026-12-08.41 (Quran Journey B, review round; branch feat/quran-journey-b, not deployed)
+Four planner fixes and one invariant from the independent review of `085fbe8` (PR #23), in `js/quran-plan.js` and its
+integration in `js/app.js`:
+- **One allocation rule.** The forecast, the session made for a day and the stale check now agree.
+  - Before, the forecast reserved the passages of an empty future session while the session made today ignored them.
+    Al-Baqarah with an empty Dec 9 session holding 2:1–20 showed 2:21–40 for today but made 2:1–20, and Dec 9 then
+    repeated it.
+  - Now only sessions with confirmed work hold passages. Empty sessions are proposals, kept only while they match.
+  - Stale ones are replanned under the same id, or removed after starting and confirming (`HayatiPlan.stale`,
+    `quranPlanTidy`). The next day resumes at the first unfinished ayah, and cycle tags agree.
+- **The consolidation queue never drops unfinished items.** Before, a 501st item silently removed the first pending
+  one.
+  - Now graduated items make room first.
+  - What still does not fit is refused and returned (`enqueue` → `{plan, added, waiting, full, pruned}`;
+    `quranPlanQueue` adds `ok`).
+  - An imported plan with more than 500 valid items is refused and counted (`skipped-plans`), never cut short.
+  - Queueing after a confirmation is now its own explicit step. `quranPlanConfirm` no longer takes `consolidate`.
+- **Consolidation keeps its amount and intervals.** Before, a 20-ayah item at 5 a day was assigned whole, and early or
+  same-day sessions counted as scheduled reviews.
+  - Now a large item is split over days, a partial review resumes within the amount, and an existing session counts
+    only for what it holds.
+  - A review counts only confirmations on or after its due day. Earlier ones are `extra` practice.
+- **Impossible targets are reported.** `byDuration` returns `does-not-fit`, with the earliest end and its amount, when
+  no amount meets the target (for example, one session per surah with `brk`). Before, it returned a result that looked
+  like a fit.
+- **A correction takes back cycle credit.** A correction (`replace`) that takes passages back from a completed cycle
+  reopens it when no other session of that cycle confirms them (`HayatiPlan.afterCorrect`). Inventory changes never
+  reopen a cycle, and no other session changes.
+- `check` counts the current pass with its existing sessions, so "very-long" and "end-not-met" no longer miss a
+  session already made.
+- **Docs.** The B-SPEC invariants, forecast rule, consolidation, transitions and API are updated. The B-SPEC now
+  explains the older-open-tab risk from A in detail. METHODOLOGY.md labels the source defaults as optional and says
+  their page references need checking against the printed book.
+- **Tests.** Five new node tests reproduce the reported cases; all five failed on `085fbe8`. There is a new browser
+  test for the allocation through the app, and the browser tests now also cover the correction and a queue over the
+  limit on import.
+- Version 2026-12-08.41, cache hayati-shell-v55.
+
 ## 2026-12-08.40 (Quran Journey B: planner; branch feat/quran-journey-b, not deployed)
 The second batch of «رحلتي مع القرآن». It adds a planning engine and its storage, and no screen: every existing Quran
 screen, including the revision card, works as before. Spec: docs/quran-journey/B-SPEC.md. Sources:

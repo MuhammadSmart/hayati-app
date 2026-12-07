@@ -57,21 +57,46 @@ const Q = require('../../js/quran-core.js');
       const Q = HayatiQuran, all = [0, 1, 2, 3, 4, 5, 6], t = todayKey();
       const sq = quranPlanSave({ track: 'sabqi', unit: 'page', amount: 2, days: all, start: t, gaps: HayatiPlan.METHOD.sabqi.gaps }).plan;
       const sb = quranPlanSave({ track: 'sabaq', mem: Q.select([{ t: 'surah', n: 112 }, { t: 'surah', n: 113 }, { t: 'surah', n: 114 }]), unit: 'surah', amount: 1, days: all, start: t, order: 'reverse', link: sq.id }).plan;
-      const s1 = quranPlanStart(sb.id), c1 = quranPlanConfirm(s1.id, s1.ranges, { inventory: true, consolidate: sq.id, fb: 'firm-up' });
-      const inv1 = clone(state.settings.quran.mem), undo = state.settings.quran.undo.length, queue = quranPlanGet(sq.id).queue;
+      const s1 = quranPlanStart(sb.id), c1 = quranPlanConfirm(s1.id, s1.ranges, { inventory: true, fb: 'firm-up' });
+      const inv1 = clone(state.settings.quran.mem), undo = state.settings.quran.undo.length, qd = quranPlanQueue(sq.id, [{ r: c1.done, since: c1.day }]), queue = quranPlanGet(sq.id).queue;
       const s2 = quranPlanStart(sb.id, { extra: true }), c2 = quranPlanConfirm(s2.id, s2.ranges), inv2 = clone(state.settings.quran.mem);
       const mz = quranPlanSave({ track: 'manzil', mem: Q.select([{ t: 'surah', n: 113 }, { t: 'surah', n: 114 }]), unit: 'surah', amount: 1, days: all, start: t, repeat: true }).plan;
       const m1 = quranPlanStart(mz.id); quranPlanConfirm(m1.id, m1.ranges); const cyc1 = quranPlanGet(mz.id).cycle;
       const m2 = quranPlanStart(mz.id, { extra: true }); quranPlanConfirm(m2.id, m2.ranges); const cyc2 = quranPlanGet(mz.id).cycle;
       const m3 = quranPlanStart(mz.id, { extra: true });
-      return { s1: [s1.ranges, c1.status, c1.fb], inv1, undo, queue, s2: s2.ranges, inv2, cyc: [cyc1, cyc2, m1.cyc, m2.cyc, m3.cyc, m3.ranges], sug: quranPlanSuggest(), day: quranPlanDay().map(x => x.track) };
+      /* a correction: the second surah was not really done. Cycle 1 reopens; the empty cycle-2 session goes; history stays */
+      const m1Before = JSON.stringify(state.qsessions[m1.id]);
+      const fix = quranPlanConfirm(m2.id, [], { replace: true }), cycFix = quranPlanGet(mz.id).cycle, again = quranPlanStart(mz.id);
+      const corr = { status: fix.status, cyc: cycFix, m3: !!state.qsessions[m3.id], m1: JSON.stringify(state.qsessions[m1.id]) === m1Before, again: [again.id, again.cyc] };
+      quranPlanConfirm(m2.id, m2.ranges); corr.re = quranPlanGet(mz.id).cycle;
+      return { s1: [s1.ranges, c1.status, c1.fb], inv1, undo, qd: [qd.ok, qd.added, qd.full], queue, s2: s2.ranges, inv2, cyc: [cyc1, cyc2, m1.cyc, m2.cyc, m3.cyc, m3.ranges], corr, ids: [m2.id, m3.id], sug: quranPlanSuggest(), day: quranPlanDay().map(x => x.track) };
     });
     eq([r.s1, r.inv1, r.undo], [[Q.surah(114), 'done', 'firm-up'], Q.surah(114), 1], 'an-Nas first; asked: added to the inventory, with an undo step');
-    eq(r.queue.map(i => i.r), [Q.surah(114)], 'and queued for consolidation');
+    eq([r.qd, r.queue.map(i => i.r)], [[true, 1, []], [Q.surah(114)]], 'queued for consolidation as a separate, explicit step');
     eq([r.s2, r.inv2], [Q.surah(113), Q.surah(114)], 'not asked: the inventory stays as it was');
     eq(r.cyc, [1, 2, 1, 1, 2, Q.surah(113)], 'cycle 2 only after both surahs were confirmed; its first session is tagged 2');
+    eq(r.corr, { status: 'planned', cyc: 1, m3: false, m1: true, again: [r.ids[0], 1], re: 2 }, 'a correction reopens cycle 1 and resumes it; confirming again completes it');
     eq(r.sug, [], 'feedback already queued is not suggested again');
     eq(await p.evaluate(() => { quranUndo(); return state.settings.quran.mem; }), [], 'undo of the inventory works as before');
+    eq(p.errs, []); await p.ctx.close(); });
+
+  await test('One allocation rule through the app: a stale empty session on a later day is removed when today starts; a session made ahead is the forecast\'s; it survives a reload', async () => {
+    const p = await open(null);
+    const r = await p.evaluate(async () => {
+      const Q = HayatiQuran, t = todayKey(), t1 = HayatiPlan.addDays(t, 1), t2 = HayatiPlan.addDays(t, 2);
+      const plan = quranPlanSave({ track: 'manzil', mem: Q.surah(2), unit: 'ayah', amount: 20, days: [0, 1, 2, 3, 4, 5, 6], start: t, repeat: false }).plan;
+      const sid = d => plan.id + '-' + d.replace(/-/g, '');
+      /* a later day's session that holds today's passage (as the review found it) */
+      quranSessionSave({ v: 1, id: sid(t1), day: t1, kind: 'revise', ranges: Q.range(2, 1, 2, 20), done: [], status: 'planned', plan: plan.id, cyc: 1, at: 1, l: 1 });
+      const fcBefore = quranPlanDay().map(x => x.ranges), s = quranPlanStart(plan.id), gone = !state.qsessions[sid(t1)];
+      const ahead = quranPlanStart(plan.id, { day: t2 }), tomorrow = quranPlanDay(t1).map(x => x.ranges);
+      quranPlanConfirm(s.id, Q.range(2, 1, 2, 12)); await saveNow();
+      return { fcBefore, s: s.ranges, gone, ahead: [ahead.id, ahead.ranges], tomorrow, kept: !!state.qsessions[ahead.id] };
+    });
+    eq([r.fcBefore, r.s, r.gone], [[Q.range(2, 1, 2, 20)], Q.range(2, 1, 2, 20), true], 'today gets the first unfinished ayahs; the later session that repeated them is removed');
+    eq([r.ahead[1], r.tomorrow, r.kept], [Q.range(2, 41, 2, 60), [Q.range(2, 21, 2, 40)], true], 'a session made two days ahead holds what the forecast gives that day');
+    await p.reload(); await ready(p);
+    eq(await p.evaluate(id => !!state.qsessions[id] && quranPlanList().length, r.ahead[0]), 1, 'after a reload');
     eq(p.errs, []); await p.ctx.close(); });
 
   await test('Replanning keeps history: confirmed sessions stay byte for byte; today\'s empty session is planned again; the revision is counted', async () => {
@@ -132,6 +157,12 @@ const Q = require('../../js/quran-core.js');
       return { ok: v.ok, w: v.warnings, ids: Object.keys(v.clean.qplans), extra: v.clean.qplans.ok.extra, polluted: ({}).track };
     });
     eq([rh.ok, rh.w, rh.ids, rh.extra, rh.polluted], [true, ['skipped-plans:3'], ['ok'], undefined, undefined]);
+    const big = await b.evaluate(() => {
+      const item = k => ({ r: [[k + 1, k + 1]], since: '2026-12-07' }), plan = n => ({ track: 'sabqi', unit: 'ayah', amount: 5, days: [1], start: '2026-12-07', gaps: [1], queue: Array.from({ length: n }, (_, k) => item(k)) });
+      const v = validateBackup({ schemaVersion: 4, settings: {}, qplans: { full: plan(500), over: plan(501) } });
+      return { w: v.warnings, ids: Object.keys(v.clean.qplans), n: v.clean.qplans.full.queue.length };
+    });
+    eq(big, { w: ['skipped-plans:1'], ids: ['full'], n: 500 }, 'a queue over the limit is refused and counted, never cut short');
     eq([a.errs, b.errs], [[], []]); await a.ctx.close(); await b.ctx.close(); });
 
   await test('Offline: with the service worker, an offline reload keeps the plans and the planner keeps working', async () => {
@@ -139,7 +170,7 @@ const Q = require('../../js/quran-core.js');
     await p.evaluate(async () => { await navigator.serviceWorker.ready; }); await settle(p, 2500);
     const id = await p.evaluate(async () => { const r = quranPlanSave({ track: 'manzil', mem: HayatiQuran.juz(30), unit: 'page', amount: 2, days: [0, 1, 2, 3, 4, 5, 6], start: todayKey(), repeat: true }); quranPlanStart(r.plan.id); await saveNow(); return r.plan.id; });
     const cached = await p.evaluate(async () => { const k = (await caches.keys()).find(n => n.startsWith('hayati-shell-')); return [k, !!(await (await caches.open(k)).match('js/quran-plan.js'))]; });
-    eq(cached, ['hayati-shell-v54', true], 'the planner is in the shell cache');
+    eq(cached, ['hayati-shell-v55', true], 'the planner is in the shell cache');
     await p.ctx.setOffline(true); await p.reload(); await ready(p); await settle(p, 500);
     const r = await p.evaluate(id => ({ plan: typeof HayatiPlan, n: quranPlanList().length, day: quranPlanDay().map(x => [x.plan, x.rec]), st: quranPlanStatus(id).remaining }), id);
     eq([r.plan, r.n, r.day, r.st], ['object', 1, [[id, true]], 564], 'offline: the plan, today\'s session and its status');
