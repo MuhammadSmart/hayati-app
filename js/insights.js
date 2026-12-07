@@ -265,12 +265,16 @@ function ixNowCard(m){
     ${goals.length ? `<div class="ix-nowg"><h3>${L(`أهداف ${m.goalsYear}، لحد النهارده`, `${m.goalsYear} goals, up to today`)}</h3>${goals.map(g => C.progress({label: g.title || L("هدف السنة", "Year goal"), value: g.value, max: g.target, text: `${nf(g.value)} / ${nf(g.target)}`})).join("")}</div>` : ""}
     ${past ? `<p class="ix-note">${L("ده وضعك النهارده، مش جزء من أرقام الفترة اللي بتشوفها.", "This is where you are today, not part of the period you're viewing.")}</p>` : ""}</section>`;
 }
-/* a past year: that year's goals as they ended (a figure of that year, from its records) */
+/* a past year: that year's goals as they ended (a figure of that year, from its records). A hifz goal has no year-end
+   figure, since the app keeps only the current total: it says so, with no bar and no number of today. */
 function ixYearGoals(m){
   if (String(m.goalsYear) === todayKey().slice(0, 4)) return "";
-  const goals = m.goals.filter(g => g.target > 0 && g.value !== null); if (!goals.length) return "";
+  const goals = m.goals.filter(g => g.target > 0 && (g.value !== null || g.unavailable)); if (!goals.length) return "";
+  const title = g => g.title || L("هدف السنة", "Year goal");
+  const na = g => `<div class="ix-prog ix-prog-na"><div class="ix-prog-h"><span>${esc(title(g))}</span><span>${L("مش متاح", "Not available")}</span></div>
+    <p class="ix-note">${esc(L(`الهدف ${nf(g.target)}. التطبيق بيحفظ حفظك الحالي بس، فمش معروف كان وصل لفين في آخر ${m.goalsYear}.`, `Target ${nf(g.target)}. The app keeps only your current hifz total, so where it stood at the end of ${m.goalsYear} isn't known.`))}</p></div>`;
   return `<section class="card ix-card ix-ygoals">${ixCardHead(IXI.target, L(`أهداف ${m.goalsYear}`, `${m.goalsYear} goals`), L("السنة كلها", "The whole year"))}
-    <div class="ix-nowg is-flat">${goals.map(g => HayatiCharts.progress({label: g.title || L("هدف السنة", "Year goal"), value: g.value, max: g.target, text: `${nf(g.value)} / ${nf(g.target)}`})).join("")}</div></section>`;
+    <div class="ix-nowg is-flat">${goals.map(g => (g.unavailable ? na(g) : HayatiCharts.progress({label: title(g), value: g.value, max: g.target, text: `${nf(g.value)} / ${nf(g.target)}`}))).join("")}</div></section>`;
 }
 function ixAdhkar(m, ins){
   const p = m.period, a = m.adhkar, C = HayatiCharts, id = "w-ad", today = todayKey();

@@ -231,6 +231,39 @@ function allowed(id, m) {
     ok(/function ixNowCard/.test(src) && quranCard.length > 200 && !/khatma|goalProgress|m\.goals\b/.test(quranCard), 'the Quran card holds no mushaf place and no year goals');
     ok(!/quranGoal: S\(\)\.quranGoal/.test(src), 'the dashboard passes no current goal to the engine');
   });
+  /* Regression (final review of PR #17): the hifz figure is today's settings.hifz, and the app keeps no history of it, so a past
+     year's hifz goal must not show it as that year's result. Goal figures shown "up to today" must leave out records dated
+     after today, while the Goals card keeps counting every record of the year. */
+  await test('Year goals stay historical: a past year\'s hifz goal is unavailable, never today\'s total; "up to today" leaves out records dated after today', () => {
+    const AYAHS = JSON.parse(read('js/app.js').match(/const AYAHS = (\[[\d,]+\]);/)[1]);
+    const s = F.rich(TODAY), sum = (y, to) => Object.keys(s.days).filter(k => k.startsWith(y) && (!to || k <= to)).reduce((a, k) => a + ((s.days[k].quran || {}).read || 0), 0);
+    Object.assign(s.ygoals, { p25: { id: 'p25', title: 'A synthetic 2025 reading goal', metric: 'pages', target: 100, year: 2025, steps: [] },
+      h25: { id: 'h25', title: 'A synthetic 2025 hifz goal', metric: 'hifz', target: 50, year: 2025, steps: [] },
+      k26: { id: 'k26', title: 'A synthetic khatma goal', metric: 'khatma', target: 2, year: 2026, steps: [] } });
+    s.days['2025-06-10'] = { date: '2025-06-10', quran: { read: 7, newA: 5 } }; s.days['2025-12-31'] = { date: '2025-12-31', quran: { read: 3 } };
+    const hifzNow = D.goalProgress(s, 2026, { ayahs: AYAHS }).find(g => g.metric === 'hifz').value; eq(hifzNow, 74, 'today\'s total: 30 + 40 + 4 ayahs');
+    /* a past year: its reading goal from its own records; its hifz goal has no year-end figure */
+    const y25 = W(s, { kind: 'year', anchor: '2025-06-01', ayahs: AYAHS }), g25 = Object.fromEntries(y25.goals.map(g => [g.metric, g]));
+    eq([g25.hifz.value, g25.hifz.unavailable, g25.hifz.target], [null, 'no-history', 50], 'a past year: hifz is marked unavailable, not given today\'s 74');
+    eq([g25.pages.value, g25.pages.unavailable], [sum('2025'), undefined], 'a past year: pages from that year\'s records'); eq(sum('2025'), 10);
+    eq(W(s, { kind: 'month', anchor: '2025-12-01', ayahs: AYAHS }).goals.find(g => g.metric === 'hifz').value, null, 'the same for a month of that year');
+    /* this year: hifz is today's total, which is what "up to today" means */
+    const cur = W(s, { ayahs: AYAHS }); eq(cur.goals.find(g => g.metric === 'hifz').value, 74); ok(!cur.goals.some(g => g.unavailable), 'nothing unavailable this year');
+    /* records dated after today: kept out of "up to today", still counted by the Goals card */
+    const pagesToday = sum('2026', TODAY); ok(pagesToday > 0 && (s.days[TODAY].quran || {}).read > 0, 'today has a reading, and it counts');
+    s.days['2026-12-20'] = { date: '2026-12-20', quran: { read: 600 } }; s.days['2026-12-31'] = { date: '2026-12-31', quran: { read: 10 }, fast: true };
+    const after = Object.fromEntries(W(s, { ayahs: AYAHS }).goals.map(g => [g.metric, g.value]));
+    eq([after.pages, after.khatma, after.hifz], [pagesToday, Math.floor(pagesToday / 604), 74], 'the dashboard: up to today');
+    eq(W(s, { anchor: '2026-11-28', ayahs: AYAHS }).goals.find(g => g.metric === 'pages').value, pagesToday, 'a past week of this year shows the same "up to today" figure');
+    const all = Object.fromEntries(D.goalProgress(s, 2026, { ayahs: AYAHS }).map(g => [g.metric, g.value]));
+    eq([all.pages, all.khatma], [pagesToday + 610, Math.floor((pagesToday + 610) / 604)], 'without "to", every record of the year counts, as on the Goals card');
+    /* "to" applies to every dated metric and to nothing else */
+    s.courses = { c1: { log: ['2026-12-01', TODAY, '2026-12-25'] } }; s.days[TODAY].fast = true;
+    Object.assign(s.ygoals, { l26: { year: 2026, metric: 'lessons', target: 9 }, f26: { year: 2026, metric: 'fasts', target: 9 }, m26: { year: 2026, metric: 'manual', target: 9, val: 4 } });
+    const cut = Object.fromEntries(D.goalProgress(s, 2026, { ayahs: AYAHS, to: TODAY }).map(g => [g.metric, g.value])), full = Object.fromEntries(D.goalProgress(s, 2026, { ayahs: AYAHS }).map(g => [g.metric, g.value]));
+    eq([cut.lessons, full.lessons, cut.fasts - full.fasts, cut.manual, cut.hifz], [2, 3, -1, 4, 74], 'lessons and fasts up to today; the manual figure and hifz untouched');
+    eq(D.goalProgress(s, 2026, { ayahs: AYAHS, to: 'not a day' }).find(g => g.metric === 'pages').value, all.pages, 'a malformed "to" is ignored, never a wrong cut');
+  });
   await test('New bests: higher than every earlier session as it stood that day, the first session excluded, an equal value is not a best', () => {
     const sq = (kg, r = 5) => ({ workout: { name: 'Legs', ex: [{ n: 'Squat', s: [[kg, r]] }] } });
     const s = snap({ '2026-11-01': sq(80), '2026-11-08': sq(90), '2026-11-15': sq(85), '2026-12-01': sq(95, 3), '2026-12-05': sq(95, 3), '2026-11-02': { workout: { name: 'Pull', ex: [{ n: 'Pull-up', s: [[0, 8]] }] } }, '2026-11-20': { workout: { name: 'Pull', ex: [{ n: 'Pull-up', s: [[0, 10], [0, 6]] }] } }, '2026-11-27': { workout: { name: 'Pull', ex: [{ n: 'Pull-up', s: [[0, 5]] }] } } }); // 27 Nov: no gap before December, so the month reads as a best, not a return
@@ -445,6 +478,28 @@ function allowed(id, m) {
     await p.goto(srv.url + '#gym'); await p.waitForSelector('.ix-page[data-area="fitness"]'); await click(p, '[data-act="ins-kind"][data-d="week"]'); await click(p, '[data-act="ins-step"][data-d="-1"]');
     const hero = await txt(p, '.ix-hero'); ok(!/weekly goal/.test(hero) || /current goal/.test(hero), 'a past week is measured against "your current goal": ' + hero);
     eq(p.errs, []); await p.ctx.close(); });
+
+  await test('Past-year goals on screen: the reading goal shows that year\'s figure, the hifz goal says it is not available, and "up to today" leaves out later records', async () => {
+    const d = F.rich(TODAY, 'en');
+    Object.assign(d.ygoals, { p25: { id: 'p25', title: 'A synthetic 2025 reading goal', metric: 'pages', target: 100, year: 2025, steps: [] },
+      h25: { id: 'h25', title: 'A synthetic 2025 hifz goal', metric: 'hifz', target: 50, year: 2025, steps: [] } });
+    d.days['2025-06-10'] = { date: '2025-06-10', quran: { read: 7 } }; d.days['2025-12-31'] = { date: '2025-12-31', quran: { read: 3 } };
+    const upToToday = Object.keys(d.days).filter(k => k.startsWith('2026') && k <= TODAY).reduce((a, k) => a + ((d.days[k].quran || {}).read || 0), 0);
+    d.days['2026-12-20'] = { date: '2026-12-20', quran: { read: 600 } };
+    const p = await mk({}, d, '#prayers', INS); await p.waitForSelector('.ix-nowcard');
+    const now = await txt(p, '.ix-nowcard');
+    ok(/2026 goals, up to today/.test(now) && now.includes(`${upToToday.toLocaleString('en')} / 1,500`) && now.includes('74 / 300'), 'this year: pages up to today, hifz today: ' + now);
+    await click(p, '[data-act="ins-kind"][data-d="year"]'); await click(p, '[data-act="ins-step"][data-d="-1"]'); await p.waitForSelector('.ix-ygoals');
+    const card = await txt(p, '.ix-ygoals');
+    ok(/2025 goals/.test(card) && /The whole year/.test(card) && /A synthetic 2025 reading goal ?10 \/ 100/.test(card), 'the reading goal: 10 of 100 in 2025: ' + card);
+    ok(/A synthetic 2025 hifz goal ?Not available/.test(card) && /Target 50\. .*where it stood at the end of 2025 isn't known/.test(card), 'the hifz goal says it is not available: ' + card);
+    ok(!/74/.test(card), 'today\'s hifz total never appears as a 2025 figure');
+    eq(await p.$$eval('.ix-ygoals [role="progressbar"]', b => b.map(x => x.getAttribute('aria-label'))), ['A synthetic 2025 reading goal'], 'a bar for the reading goal only');
+    ok(!/2026 goals|74 \/ 300/.test(await txt(p, '.ix-nowcard')), 'the "now" card shows no year goals while 2025 is viewed');
+    const ar = F.rich(TODAY); Object.assign(ar.ygoals, { h25: { id: 'h25', title: 'هدف حفظ تجريبي', metric: 'hifz', target: 50, year: 2025, steps: [] } }); ar.days['2025-06-10'] = { date: '2025-06-10', quran: { read: 7 } };
+    const q = await mk({}, ar, '#prayers', INS); await q.waitForSelector('.ix-nowcard'); await click(q, '[data-act="ins-kind"][data-d="year"]'); await click(q, '[data-act="ins-step"][data-d="-1"]'); await q.waitForSelector('.ix-ygoals');
+    const arCard = await txt(q, '.ix-ygoals'); ok(/مش متاح/.test(arCard) && /آخر 2025/.test(arCard) && !(await q.$('.ix-ygoals [role="progressbar"]')), 'Arabic: مش متاح, no bar: ' + arCard);
+    eq(p.errs, []); eq(q.errs, []); await p.ctx.close(); await q.ctx.close(); });
 
   await test('One session, one point: the progress chart draws a single marked point with its value and date, no line and no fake trend', async () => {
     const one = F.empty(); one.settings.lang = 'en'; one.days['2026-12-05'] = { date: '2026-12-05', workout: { name: 'Legs', min: 40, ex: [{ n: 'Squat', s: [[60, 5], [60, 5]] }] } };

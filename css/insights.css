@@ -390,6 +390,9 @@ main .card.ix-hero-fitness{border-color:color-mix(in srgb,var(--brass) 30%,var(-
 .ix-prog-h{display:flex;justify-content:space-between;gap:10px;margin-bottom:6px;font-size:13px;color:var(--ink-2)}
 .ix-prog-h span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ix-pbar{height:8px;overflow:hidden;border-radius:999px;background:var(--surface-2)}
+.ix-prog-na .ix-prog-h{margin-bottom:2px}
+.ix-prog-na .ix-prog-h span:last-child{flex:none;font-weight:600;color:var(--ink-3)}
+.ix-prog-na .ix-note{margin:0}
 .ix-pbar > i{display:block;width:var(--v);height:100%;border-radius:inherit;background:var(--ix-bar)}
 .ix-pbar > i.ix-from{width:var(--v0);transition:none}
 @media (prefers-reduced-motion:no-preference){

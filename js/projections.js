@@ -188,10 +188,13 @@
                 counts comes from opt.ayahs or the app's AYAHS; without it the number is unknown (null), never a wrong total
        lessons  course lessons logged in the year (courses/<id>.log)             fasts   days of the year with a fast
        manual   the number the person keeps on the goal (val); also any metric this build does not know
-     auto: true when the number is measured from the records rather than typed on the goal. */
+     auto: true when the number is measured from the records rather than typed on the goal.
+     opt = {ayahs, to}: to (a day key) leaves out records dated after it (days and course lessons), for a figure "up to
+     today"; without it every record of the year counts, exactly like the Goals card. settings.hifz carries no dates: it is
+     always the current total, whatever `to` says. */
   const AUTO = ["pages", "khatma", "hifz", "lessons", "fasts"];
-  function goalValue(snap, g, ayahs){
-    const y = String(g.year), inY = k => typeof k === "string" && k.slice(0, 4) === y;
+  function goalValue(snap, g, ayahs, to){
+    const y = String(g.year), inY = k => typeof k === "string" && k.slice(0, 4) === y && !(to && k > to);
     const days = isObj(snap.days) ? snap.days : {};
     if (g.metric === "hifz"){
       if (!Array.isArray(ayahs)) return null;
@@ -209,10 +212,11 @@
   function goalProgress(snap, year, opt){
     const s = isObj(snap) ? snap : {}, yg = isObj(s.ygoals) ? s.ygoals : {}, o = isObj(opt) ? opt : {};
     const ayahs = Array.isArray(o.ayahs) ? o.ayahs : (typeof AYAHS !== "undefined" && Array.isArray(AYAHS) ? AYAHS : null); // eslint-disable-line no-undef
+    const to = typeof o.to === "string" && DAY_RE.test(o.to) ? o.to : null;
     return Object.keys(yg).map(id => ({id, g: yg[id]})).filter(x => isObj(x.g) && +x.g.year === +year).map(({id, g}) => {
       const steps = Array.isArray(g.steps) ? g.steps.filter(isObj) : [];
       return {id, ref: "ygoals/" + id, title: typeof g.title === "string" ? g.title.slice(0, 150) : "", metric: g.metric || "manual", auto: AUTO.includes(g.metric),
-        target: num(g.target), value: goalValue(s, g, ayahs), stepsDone: steps.filter(x => x.done).length, steps: steps.length};
+        target: num(g.target), value: goalValue(s, g, ayahs, to), stepsDone: steps.filter(x => x.done).length, steps: steps.length};
     });
   }
   /* Exercise sets (Phase 3B), for like-for-like progression: one session per exercise name per day; two entries of the same

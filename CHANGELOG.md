@@ -15,8 +15,9 @@ Fixes and refinements from the independent review of PR #17. Details are in docs
   - Repeated figures, notes and extra rows were removed.
   - The rest colour is darker in light mode, for contrast.
 - **Encouragement.** 79 wordings in 20 groups, up from 21: first record, return, limited history, a small step, a goal, a best, steady recording, rest and general, per area, in Arabic and English.
+- **Historical year goals.** A past year's hifz goal says «مش متاح» / "Not available": the app keeps only the current hifz total, so its year-end figure is not known and today's number is never shown in its place. Year goals "up to today" leave out records dated after today (`goalProgress(…, {to})`); the Goals card is unchanged.
 - **Layout before the web font loads.** The rows of «مكانك دلوقتي» wrap, so nothing runs past a 320 px screen while the page still shows the fallback font (found by CI on Linux).
-- **Tests.** `tests/e2e/insights.js` has 49 tests, up from 35. The new ones cover goal history, prayer words, annual states, now against the period, bests, the spotlight, every encouragement situation, the chart additions, rest-day contrast and layout in a wide fallback font.
+- **Tests.** `tests/e2e/insights.js` has 51 tests, up from 35. The new ones cover goal history, prayer words, annual states, now against the period, bests, the spotlight, every encouragement situation, the chart additions, rest-day contrast, layout in a wide fallback font and historical year goals.
 - Version 2026-12-07.31, cache hayati-shell-v45.
 
 ## 2026-12-07.30 (Phase 3B, batch 1: analytics foundation, «عباداتي» and «رياضتي»; branch feat/phase-3b-dashboards, not deployed)

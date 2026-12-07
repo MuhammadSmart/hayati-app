@@ -147,7 +147,12 @@
         return {key: b.key, start: b.start, end: b.end, morning: l.filter(d => d.morning).length, evening: l.filter(d => d.evening).length, any: l.filter(d => d.state === "rec").length, state: b.start > today ? "future" : (!since || b.end < since) ? "before" : "past"}; }) : null};
     const extra = {sunnah: inP.filter(e => e.kind === "sunnah").length, fasts: inP.filter(e => e.kind === "fast").length};
     const year = +(p.kind === "year" ? p.start : (p.last || p.start)).slice(0, 4);
-    const goals = D.goalProgress(s, year, {ayahs: o.ayahs}).filter(g => ["pages", "khatma", "hifz"].includes(g.metric));
+    /* Year goals count records up to today only, like every other figure here: a reading typed on a later date is not
+       "up to today". settings.hifz is the current total and the app keeps no history of it, so a past year's hifz goal
+       has no year-end figure: it is marked unavailable (value null), never shown with today's total. */
+    const pastYear = String(year) < today.slice(0, 4);
+    const goals = D.goalProgress(s, year, {ayahs: o.ayahs, to: today}).filter(g => ["pages", "khatma", "hifz"].includes(g.metric))
+      .map(g => (pastYear && g.metric === "hifz" ? Object.assign({}, g, {value: null, unavailable: "no-history"}) : g));
     const recDays = new Set(inP.filter(e => e.recorded).map(e => e.date));
     /* goals and the place in the mushaf are a snapshot of now (goals: the goal year up to today), not statistics of the
        period, and are labelled so on screen */

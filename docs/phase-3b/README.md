@@ -215,7 +215,7 @@ Screenshots (synthetic data) are in [`screens/`](screens/). They were regenerate
 
 ## 4. Tests
 
-- **`tests/e2e/insights.js`** (new). The first version had 35 tests: 22 in node, 13 in the browser. It now has 49; section 7.4 lists the 14 added in the review round.
+- **`tests/e2e/insights.js`** (new). The first version had 35 tests: 22 in node, 13 in the browser. It now has 51; sections 7.4 and 7.6 list the 16 added in the review round.
   - Engine:
     - **Periods:** Saturday-to-Friday weeks, leap February, a week that crosses the year, steps that never reach the future or go before the first record.
     - **Comparison windows**, including the 31st against February.
@@ -256,7 +256,7 @@ Results: see section 6.
 - **Mixed directions in Arabic.** Time series run left to right while calendars run right to left. This follows the existing chart convention, but it is a choice the owner may want to revisit.
 - **Thin month bars.** On a phone, a month of daily bars is narrow. Choosing one relies on finger scrubbing, the keyboard and the table, and the Quran axis labels every fifth day.
 - **Dense year lines.** With many sessions in a year, points on the progression line can overlap. The table lists every session.
-- **Memorisation** is shown only as the ayahs recorded in the period (`newA`). Hifz goal progress comes from the existing goals calculation.
+- **Memorisation** is shown only as the ayahs recorded in the period (`newA`). Hifz goal progress comes from the existing goals calculation. That calculation reads the current `settings.hifz`, which has no history, so a past year's hifz goal says it is not available (section 7.6).
 - **Duration** is only what was typed. Many quick-logged workouts have none, so time views say how many workouts they cover.
 - **Exercise names are matched exactly.** "Bench press" and "bench press" are two series. This is deliberate (nothing is merged by guess), but a typo splits a series.
 - **No configurable visibility per chart yet.** The whole dashboard is optional (Track is the default). Hiding single cards is not built.
@@ -276,7 +276,7 @@ Local runs on Windows 11 with Chrome.
 - CI passed on all three shards for `1f053cb`.
 
 **Review round (.31):**
-- `tests/e2e/insights.js`: 49 of 49 passed after the last code change (the layout fix below).
+- `tests/e2e/insights.js`: 51 of 51 passed after the last code change (section 7.6). After the layout fix below it was 49 of 49.
 - **Full run 1** (`node tools/test-all.mjs`, after the engine and test changes, before the trims):
   - 33 of 34 suites were green.
   - `fonts` failed on the first run and on its retry: see below.
@@ -286,7 +286,8 @@ Local runs on Windows 11 with Chrome.
 - **CI on `b2db807`**, the first push of this round ([run 47822770043](https://github.com/MuhammadSmart/hayati-app/actions/runs/47822770043)): parts 2 and 3 passed. Part 1 failed in `insights`, "Accessibility and layout…", with "320 ar dark worship week overflow": rows of the "Where you are now" card were wider than a 320 px screen.
   - **Cause.** `js/boot.js` adds the web font (`css/fonts.css`) 1.5 s after the page loads, so the test measured the page in the system fallback font. The Linux runner's fallback font (usually DejaVu Sans) is wider than the Windows one, and the card's label and value rows did not wrap. Locally on Windows the test passed.
   - **Fix.** Those rows now wrap (`.ix-nowl` in `css/insights.css`). A new test, "Layout before the web font arrives", blocks `css/fonts.css`, forces a wide fallback font (Verdana, Tahoma, DejaVu Sans) and checks every Arabic and English view of both areas, week, month and year, at 320 px. It fails on the old CSS and passes on the fix.
-- **CI on the fix:** see the PR.
+- **CI on `0f8f93a`**, the layout fix ([run 47826978034](https://github.com/MuhammadSmart/hayati-app/actions/runs/47826978034)): all three parts passed.
+- **CI on the historical-goals fix (section 7.6):** see the PR.
 
 **Windows-only failures, kept apart from this PR's results.** Neither test opens Insights or loads a dashboard file.
 - `today-layout`, "today's discoveries never come back… a glance was recorded, as a preview sighting", at its 8 December step:
@@ -297,6 +298,10 @@ Local runs on Windows 11 with Chrome.
   - Run six times in a row on an untouched checkout of main (`bbb13e3`) with the same Chrome, it passed 3 times.
   - Run six times on this branch, it passed 5 times.
   - It is intermittent on this machine and predates the branch. It passed in full run 2.
+- `reels-player`, in the final round: one of two tests failed per run, "playerState -1 still shows the tap…" or "a player that is ready but never reports a state…".
+  - Both wait fixed times (1.2 s after load, then 2.5 s) against the player's 2.6 s timer, so they depend on machine load. Neither opens Insights, and the dashboard files never load on `#watch`.
+  - In one stretch, 12 runs on branch commits failed: the final tree 5, `0f8f93a` 3, `b2db807` 2, `1f053cb` 2. Three runs on main in the middle of that stretch passed.
+  - Run alternately afterwards, main and `1f053cb` each passed 3 of 3, then the final tree passed 3 of 3. The same commit both fails and passes, so this is timing, not a change in this PR. CI passed it on every push.
 
 ## 7. Review round (PR #17)
 
@@ -333,7 +338,7 @@ This round is version 2026-12-07.31, cache `hayati-shell-v45`. The architecture 
 4. **Now and the period.**
    - The place in the mushaf, the khatmas, the daily portion and this year's goals left the period cards. They now sit in one card, «مكانك دلوقتي» / "Where you are now", with a chip "Today · 7 Dec".
    - In a past period the card adds: "This is where you are today, not part of the period you're viewing."
-   - A past year shows that year's goals, as they stood on 31 December, under "The whole year".
+   - A past year shows that year's goals, as they stood on 31 December, under "The whole year". A hifz goal is the exception, since the app keeps no history of it: see section 7.6.
    - The app keeps no history for the weekly training goal. So any week but the current one is measured against "your current goal", and labelled that way.
 
 ### 7.2 Visual pass
@@ -392,7 +397,7 @@ This round is version 2026-12-07.31, cache `hayati-shell-v45`. The architecture 
 
 ### 7.4 Tests added
 
-`tests/e2e/insights.js` now has 49 tests: 30 in node and 19 in the browser. 14 are new in this round.
+`tests/e2e/insights.js` now has 51 tests: 31 in node and 20 in the browser. 16 are new in this round; the last two are in section 7.6.
 
 - **Node:**
   - goal history: each day against its own goal, the fallbacks, the months of a year, the varied fact;
@@ -433,3 +438,31 @@ This round is version 2026-12-07.31, cache `hayati-shell-v45`. The architecture 
   The first sweep found one issue, the rest-day contrast in section 7.2. After the fix the sweep was clean. It was run again with the web font loaded after the layout fix: 90 views checked, no finding.
 - **Reduced motion and offline** are covered by the suite's Motion and Offline tests, which pass. The suite's own axe test still covers 24 combinations.
 - **Data accuracy** is checked by the node tests, which compare against an independent recount and against `quranGoalOn()` on every day.
+
+### 7.6 Historical year goals (final review)
+
+The final review found that a past year's goals card showed today's hifz total as that year's result.
+
+- **Hifz has no history.**
+  - The hifz goal is measured by `goalValue()` from `settings.hifz`, which holds the current total only.
+  - The app keeps no dated snapshot of it. `days/<k>.quran.newA` records only ayahs added with the daily counter. The surah list (+5, whole surah, reset) and the mushaf's "Memorized up to here" set the total directly and leave no dated record. So a year-end figure cannot be rebuilt from the records.
+  - **A past year:** the hifz goal now says «مش متاح» / "Not available", with its target and one line saying why. It has no bar and no number. In the engine it is `value: null, unavailable: "no-history"`.
+  - **This year:** the hifz goal is unchanged. It is today's total, in the "Where you are now" card under "up to today", which is what it is.
+- **"Up to today" now stops at today.**
+  - The year goals in the "Where you are now" card counted every record of the year, so a reading saved on a later date was included.
+  - The dashboard now passes `to: today` to `HayatiData.goalProgress()`. Records dated after it (days and course lessons) are left out.
+  - Without `to`, `goalProgress()` still counts every record of the year, exactly like the Goals card. The Goals card, Roles and the weekly review are unchanged.
+  - The period figures already stopped at today (`events(…, {to: today})`).
+- **Unchanged:** storage, goal semantics, the Goals card and the layout. The only new UI is the "Not available" line.
+- **Tests:** 2 new, so `tests/e2e/insights.js` now has 51.
+  - **Node:**
+    - a past year's hifz goal is unavailable, not today's 74;
+    - that year's pages come from its own records;
+    - this year's hifz is today's total;
+    - readings dated after today are left out of "up to today" but still count on the Goals card;
+    - `to` applies to lessons and fasts, never to manual goals or hifz, and a malformed `to` is ignored.
+  - **Browser:**
+    - the 2025 card shows the reading goal at 10 / 100 and the hifz goal as not available, in English and Arabic, with no bar and no "74";
+    - the "Where you are now" card leaves out a reading dated 20 December.
+  - Both fail on the code before this fix. The 2025 hifz goal showed 74, and "up to today" showed 997 / 1,500, the later reading included, instead of 397 / 1,500.
+- **Results:** `insights` 51 of 51, `projections` 18 of 18, `reflect` 33 of 33. All 34 suites (`node tools/test-all.mjs --changed`): 31 green on the first run; `fonts` passed on its retry; `today-layout` failed at its known Windows-only step; `reels-player` failed one timing test on both tries and then passed 3 of 3 (section 6). `content:validate` OK.
