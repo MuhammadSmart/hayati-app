@@ -7,6 +7,7 @@ Calm Islamic life dashboard and, since 3.0, a meaningful place to spend free tim
 - Editorial content (3.1): `content/packages/*.json`, `content/paths/*.json`, generated `content/featured.json` and `content/manifest.json`; drafts and review files in `content/drafts/`, `content/review/` never ship. `npm run content:build` writes the manifest; content updates never need a SHELL_CACHE bump (docs/evolution-3.1/CONTENT_ARCHITECTURE.md, CONTENT_UPDATE_GUIDE.md). Game data: `content/games/`.
 - `tests/e2e/*.js`: Playwright (playwright-core, system Chrome) tests with synthetic fixtures in `tests/fixtures/`.
 - `docs/`: audits, plans, design system. `.agents/skills/`: project skills (below).
+- `.github/workflows/ai-review-loop.yml` and `tools/ai-loop/`: the opt-in AI review loop (docs/ai-review-loop.md). Off unless the owner enables it. Its automated rounds can never change these files, the other workflows, the agent guides or the dependencies; changes to them are made by hand and reviewed by the owner.
 
 ## Commands
 - Serve: `python3 -m http.server 8790 --bind 127.0.0.1` then open http://127.0.0.1:8790/

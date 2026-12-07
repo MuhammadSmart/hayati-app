@@ -41,13 +41,14 @@ const MAP = [
   [/^js\/app\.js$/, ['phase2', 'phase6', 'phase8', 'phase9', 'ux0']],
   [/^sw\.js$/, ['phase2', 'phase8', 'fonts']],
   [/^css\/(app|fonts)\.css$|^fonts\//, ['axe', 'fonts', 'ux0']],
+  [/^tools\/ai-loop\/|^\.github\/workflows\/ai-review-loop\.yml$/, ['ai-loop']], // the AI review loop (docs/ai-review-loop.md); before the docs line, which would match first
   [/\.md$|^docs\/|^\.github\/|^LICENSE|^tools\/test-all\.mjs$|^package\.json$/, []], // package.json: a dependency bump runs everything, see pick()
 ];
 // Seconds per suite from a full parallel run (2026-12-06, 6 at a time, after settle()). Only used to split work evenly (--shard) and to start
 // the slowest first; a suite missing here counts as 60 s. Refresh after a big change in a suite's length.
 const SECS = { widgets: 85, explore: 63, 'life-hub': 58, content: 52, games: 50, roles: 38, reels: 48, phase10: 44, axe: 43, phase5: 41,
   videos: 34, discovery: 33, ux0: 33, 'reels-player': 29, 'toast-scroll': 28, phase2: 25, phase6: 24, phase3b: 24, 'live-fixes': 20, run: 19,
-  phase1: 19, phase8: 17, 'followup-checks': 17, 'today-layout': 30, phase4: 15, phase11: 12, phase9: 12, phase3: 11, phase7: 9, fonts: 5, keyboard: 4 };
+  phase1: 19, phase8: 17, 'followup-checks': 17, 'today-layout': 30, phase4: 15, phase11: 12, phase9: 12, phase3: 11, phase7: 9, fonts: 5, keyboard: 4, 'ai-loop': 26 };
 const ALWAYS = ['run']; // loads the app and checks that data survives: cheap, and the one thing that must never break
 
 const args = process.argv.slice(2);

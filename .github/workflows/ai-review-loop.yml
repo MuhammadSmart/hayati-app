@@ -1,0 +1,280 @@
+# The AI review loop (docs/ai-review-loop.md). OFF until the owner sets the repository variable AI_LOOP_ENABLED to "true".
+# On a pull request the owner opted in (label ai-loop), a review by a trusted reviewer on the head commit starts one repair
+# round: Claude edits files in a job that can only read the repository; a separate job, on a fresh machine, checks the
+# patch and pushes it to the pull request branch; the full e2e workflow then runs on that exact commit. At most three
+# rounds per pull request. Nothing here merges, deploys or pushes to the default branch.
+# Rules for this file (tests/e2e/ai-loop.js checks them): no pull_request_target or workflow_run; every action pinned to a
+# commit; every job has its own permissions and a time limit; the Claude secret appears in one step only; every ${{ }}
+# value reaches a script through env, never inside the script text.
+name: ai-review-loop
+on:
+  pull_request_review:
+    types: [submitted]
+  pull_request:
+    types: [unlabeled, synchronize]
+permissions: {}
+concurrency:
+  # One run at a time per pull request; removing the ai-loop label cancels it. Pull request events that are not about the
+  # loop get a group of their own, so they never cancel a waiting round.
+  group: ai-review-loop-${{ github.event.pull_request.number }}${{ (github.event_name == 'pull_request' && !(github.event.action == 'unlabeled' && github.event.label.name == 'ai-loop')) && format('-x{0}', github.run_id) || '' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action == 'unlabeled' && github.event.label.name == 'ai-loop' }}
+
+jobs:
+  gate:
+    # Cheap filters first (the kill switch, same-repository heads only, opted-in pull requests). The gate then reads
+    # everything again from the API and decides: tools/ai-loop/loop.js decide().
+    if: >-
+      vars.AI_LOOP_ENABLED == 'true' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      ((github.event_name == 'pull_request_review' && contains(github.event.pull_request.labels.*.name, 'ai-loop')) ||
+       (github.event.action == 'unlabeled' && github.event.label.name == 'ai-loop') ||
+       (github.event.action == 'synchronize' && contains(github.event.pull_request.labels.*.name, 'ai-ready')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      action: ${{ steps.decide.outputs.action }}
+      round: ${{ steps.decide.outputs.round }}
+      max_rounds: ${{ steps.decide.outputs.max_rounds }}
+      max_turns: ${{ steps.decide.outputs.max_turns }}
+      pr: ${{ steps.decide.outputs.pr }}
+      head_sha: ${{ steps.decide.outputs.head_sha }}
+      head_ref: ${{ steps.decide.outputs.head_ref }}
+      review_id: ${{ steps.decide.outputs.review_id }}
+      reviewer: ${{ steps.decide.outputs.reviewer }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: tools/ai-loop
+      - name: Decide
+        id: decide
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          AI_LOOP_ENABLED: ${{ vars.AI_LOOP_ENABLED }}
+          AI_LOOP_REVIEWERS: ${{ vars.AI_LOOP_REVIEWERS }}
+          AI_LOOP_REVIEW_MARKER: ${{ vars.AI_LOOP_REVIEW_MARKER }}
+          AI_LOOP_APPROVE_MARKER: ${{ vars.AI_LOOP_APPROVE_MARKER }}
+          AI_LOOP_REPAIR_STATES: ${{ vars.AI_LOOP_REPAIR_STATES }}
+          AI_LOOP_MAX_ROUNDS: ${{ vars.AI_LOOP_MAX_ROUNDS }}
+          AI_LOOP_MAX_TURNS: ${{ vars.AI_LOOP_MAX_TURNS }}
+        run: node tools/ai-loop/loop.js gate
+
+  notify:
+    # the label was removed (stop), the rounds are used up (cap), or new commits arrived after the ready mark (unready)
+    needs: gate
+    if: needs.gate.outputs.action == 'stop' || needs.gate.outputs.action == 'cap' || needs.gate.outputs.action == 'unready'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: tools/ai-loop
+      - name: Comment and label
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          ACTION: ${{ needs.gate.outputs.action }}
+          PR: ${{ needs.gate.outputs.pr }}
+          REVIEW_ID: ${{ needs.gate.outputs.review_id }}
+          MAX_ROUNDS: ${{ needs.gate.outputs.max_rounds }}
+        run: node tools/ai-loop/loop.js notify
+
+  repair:
+    # Claude edits a checkout of the reviewed commit. This job can only read the repository; its one secret is Claude's login.
+    needs: gate
+    if: needs.gate.outputs.action == 'repair'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      status: ${{ steps.collect.outputs.status }}
+      patch: ${{ steps.collect.outputs.patch }}
+      files: ${{ steps.collect.outputs.files }}
+      bad: ${{ steps.collect.outputs.bad }}
+      summary: ${{ steps.collect.outputs.summary }}
+      stats: ${{ steps.collect.outputs.stats }}
+    steps:
+      - name: Check out the reviewed commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.gate.outputs.head_sha }}
+          persist-credentials: false
+      - name: Prepare (no project agent configuration; the loop's own files copied away from the tree Claude edits)
+        env:
+          HEAD_SHA: ${{ needs.gate.outputs.head_sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$HEAD_SHA"
+          if [ -e .claude ] || [ -e .mcp.json ]; then
+            echo "::error::.claude/ or .mcp.json exists in this commit: the loop does not run Claude with project configuration"; exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/ai-loop" "$RUNNER_TEMP/claude-home"
+          cp tools/ai-loop/loop.js tools/ai-loop/rules.md tools/ai-loop/run-claude.sh "$RUNNER_TEMP/ai-loop/"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Install Claude Code (pinned version)
+        working-directory: ${{ runner.temp }}
+        run: npm install -g --no-audit --no-fund @anthropic-ai/claude-code@2.1.337
+      - name: Build the task from the review
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PR: ${{ needs.gate.outputs.pr }}
+          REVIEW_ID: ${{ needs.gate.outputs.review_id }}
+          REVIEWER: ${{ needs.gate.outputs.reviewer }}
+          HEAD_SHA: ${{ needs.gate.outputs.head_sha }}
+          HEAD_REF: ${{ needs.gate.outputs.head_ref }}
+          ROUND: ${{ needs.gate.outputs.round }}
+          MAX_ROUNDS: ${{ needs.gate.outputs.max_rounds }}
+        run: node "$RUNNER_TEMP/ai-loop/loop.js" task > "$RUNNER_TEMP/task.md"
+      - name: Claude (file tools only, no shell, no network tools, no GitHub token)
+        id: claude
+        continue-on-error: true
+        timeout-minutes: 15
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          MAX_TURNS: ${{ needs.gate.outputs.max_turns }}
+          HOME: ${{ runner.temp }}/claude-home
+          DISABLE_AUTOUPDATER: "1"
+          DISABLE_TELEMETRY: "1"
+          DISABLE_ERROR_REPORTING: "1"
+          CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1"
+        run: bash "$RUNNER_TEMP/ai-loop/run-claude.sh"
+      - name: Collect and check the changes
+        id: collect
+        if: ${{ !cancelled() }}
+        env:
+          CLAUDE_OUTCOME: ${{ steps.claude.outcome }}
+          CLAUDE_JSON: ${{ runner.temp }}/claude.json
+        run: node "$RUNNER_TEMP/ai-loop/loop.js" collect
+
+  publish:
+    # A fresh machine and a fresh checkout of the reviewed commit: the head, the label and the patch are checked again, then
+    # one commit is pushed to the pull request branch (never the default branch) and the full e2e workflow is started for it.
+    needs: [gate, repair]
+    if: needs.repair.result == 'success' && needs.repair.outputs.status == 'changed'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: write
+      issues: write
+      pull-requests: write
+    outputs:
+      new_sha: ${{ steps.publish.outputs.new_sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.gate.outputs.head_sha }}
+          persist-credentials: false
+      - name: Check, commit, push, start e2e
+        id: publish
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PR: ${{ needs.gate.outputs.pr }}
+          HEAD_SHA: ${{ needs.gate.outputs.head_sha }}
+          HEAD_REF: ${{ needs.gate.outputs.head_ref }}
+          ROUND: ${{ needs.gate.outputs.round }}
+          REVIEW_ID: ${{ needs.gate.outputs.review_id }}
+          REVIEWER: ${{ needs.gate.outputs.reviewer }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          PATCH: ${{ needs.repair.outputs.patch }}
+        run: node tools/ai-loop/loop.js publish
+
+  verify:
+    # the e2e run must exist for exactly the pushed commit, and finish
+    needs: [gate, publish]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      ci: ${{ steps.verify.outputs.ci }}
+      ci_url: ${{ steps.verify.outputs.ci_url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: tools/ai-loop
+      - name: Wait for the full e2e run on the new commit
+        id: verify
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          NEW_SHA: ${{ needs.publish.outputs.new_sha }}
+          HEAD_REF: ${{ needs.gate.outputs.head_ref }}
+        run: node tools/ai-loop/loop.js verify
+
+  finish:
+    # one comment per round, whatever happened; any failure adds the ai-needs-owner label, which stops the loop
+    needs: [gate, repair, publish, verify]
+    if: ${{ !cancelled() && needs.gate.outputs.action == 'repair' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: tools/ai-loop
+      - name: Report the round on the pull request
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PR: ${{ needs.gate.outputs.pr }}
+          ROUND: ${{ needs.gate.outputs.round }}
+          MAX_ROUNDS: ${{ needs.gate.outputs.max_rounds }}
+          REVIEW_ID: ${{ needs.gate.outputs.review_id }}
+          HEAD_SHA: ${{ needs.gate.outputs.head_sha }}
+          HEAD_REF: ${{ needs.gate.outputs.head_ref }}
+          REPAIR_RESULT: ${{ needs.repair.result }}
+          REPAIR_STATUS: ${{ needs.repair.outputs.status }}
+          FILES: ${{ needs.repair.outputs.files }}
+          BAD: ${{ needs.repair.outputs.bad }}
+          SUMMARY: ${{ needs.repair.outputs.summary }}
+          STATS: ${{ needs.repair.outputs.stats }}
+          PUBLISH_RESULT: ${{ needs.publish.result }}
+          NEW_SHA: ${{ needs.publish.outputs.new_sha }}
+          VERIFY_RESULT: ${{ needs.verify.result }}
+          CI: ${{ needs.verify.outputs.ci }}
+          CI_URL: ${{ needs.verify.outputs.ci_url }}
+          REREVIEW_COMMENT: ${{ vars.AI_LOOP_REREVIEW_COMMENT }}
+        run: node tools/ai-loop/loop.js finish
+
+  ready:
+    # an approval by a trusted reviewer on the head commit: every check on that commit must be green, the full e2e included
+    needs: gate
+    if: needs.gate.outputs.action == 'ready'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      actions: write
+      checks: read
+      contents: read
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: tools/ai-loop
+      - name: Check CI on the approved commit and mark the pull request ready for the owner
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PR: ${{ needs.gate.outputs.pr }}
+          HEAD_SHA: ${{ needs.gate.outputs.head_sha }}
+          HEAD_REF: ${{ needs.gate.outputs.head_ref }}
+          REVIEW_ID: ${{ needs.gate.outputs.review_id }}
+          REVIEWER: ${{ needs.gate.outputs.reviewer }}
+        run: node tools/ai-loop/loop.js ready
