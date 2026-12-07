@@ -22,7 +22,7 @@
 | 1 | Interaction consistency and low-friction entry | Baseline check | Next proposed implementation |
 | 2 | Adaptive experience, navigation and onboarding | 1 | Planned |
 | 3A | Shared personal data projections and interactive reflection | 1–2 | Merged according to the owner (docs/phase-3a/README.md) |
-| 3B | Category progress dashboards | 3A | Batch 1 (shared analytics foundation, Worship, Fitness) implemented on branch feat/phase-3b-dashboards, in review; not merged or deployed (docs/phase-3b/README.md). Finance, Learning and the rest planned |
+| 3B | Category progress dashboards | 3A | Batch 1 (shared analytics foundation, Worship, Fitness) merged in PR #17 (docs/phase-3b/README.md). Batch 2 (3B.3 Finance and Learning) implemented on branch feat/phase-3b3-finance-learning, in review; not merged or deployed (docs/phase-3b/finance-learning.md). The remaining categories planned |
 | 3C | Weekly Story and archive | 3A; dashboard metrics reused where relevant | Planned |
 | 4A | In-app notification center and local event engine | 2–3 | Planned |
 | 4B | Smart reminders and background delivery feasibility | 4A | Planned, platform constraints apply |
@@ -113,7 +113,14 @@ Status (2026-12-07): batch 1 (3B.1 shared analytics foundation, 3B.2 Worship and
 - `js/charts.js` (`HayatiCharts`) holds the dependency-free SVG/CSS chart primitives. `js/insights.js` draws the dashboards «عباداتي» and «رياضتي» behind a Track / Insights switch; Track stays the default.
 - Recorded, zero, unrecorded, future and before-the-first-record are kept apart. Comparisons are calendar-aligned and only valid with records in both windows, and a decrease is never a message.
 - Exit tests are in `tests/e2e/insights.js`.
-- Not started: Finance, Learning and the remaining categories, and configurable visibility of single cards.
+- Merged in PR #17.
+
+Status (2026-12-07): batch 2 (3B.3 Finance and Learning) implemented for review on `feat/phase-3b3-finance-learning`.
+- «مالي» on `#money` and «تعلّمي» on `#deen-courses` and `#work-courses`, behind the same Track / Insights switch; Track stays the default and the existing workflows are unchanged.
+- `HayatiInsights.finance()` adds money up in integer piastres; budgets and savings goals are today's snapshot, labelled so, and never scaled or inferred from cash flow. `HayatiInsights.learning()` counts lessons from the course logs; a course's done/total is its current progress, shown apart from the period. Explore history is never counted as lessons.
+- `HayatiCharts.pairs()` (grouped income/expense bars) was added; 30 encouragement wordings per area.
+- Exit tests are in `tests/e2e/insights-fl.js`. Details, screenshots and known limitations: docs/phase-3b/finance-learning.md.
+- Not started: 3B.4 (the remaining categories), configurable visibility of single cards, and 3C.
 
 ### 3C — “حكاية أسبوعك” (IDEA-007–009, 019)
 - Generate a personalized narrative for Saturday–Friday from actual records, with a unique factual title, chronology, meaningful moments, learning, worship, chosen roles and optional reflection. No generic motivational boilerplate or invented feelings/events. Omit unused modules and describe gaps as missing records.

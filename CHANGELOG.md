@@ -1,5 +1,31 @@
 # Changelog
 
+## 2026-12-07.32 (Phase 3B, batch 2: «مالي» and «تعلّمي»; branch feat/phase-3b3-finance-learning, not deployed)
+Details, the navigation decision, the visual passes and known limitations are in docs/phase-3b/finance-learning.md.
+- **Where they live.** Money (`#money`) and both course pages (`#deen-courses`, `#work-courses`) get the Track / Insights switch.
+  - Track is the default and is the page as it was. Today is unchanged.
+  - Both course pages open one Learning dashboard with one remembered mode.
+  - Deep links: `#money/insights`, `#work-courses/track` and so on.
+- **«مالي».** The hero «شوف صورة أوضح لفلوسك», then:
+  - recorded income and expenses as grouped bars, where a side with no record is «مش مسجّل», never zero;
+  - the net of what was recorded;
+  - spending by category as a donut, with «فئات تانية» whose categories all stay listed;
+  - this month's budgets (a snapshot, never scaled);
+  - savings goals as of today (never inferred from cash flow).
+
+  Amounts are added in integer piastres and shown in EGP / ج.م. Insights are facts, never advice.
+- **«تعلّمي».** The hero «كل درس بيضيف لحكايتك», then:
+  - lessons from the course logs (several on one day stay several) as bars or a compact calendar, with no streaks;
+  - each course's current progress beside the period's lessons, with «كمّل ↗» and «خلصت درس ✓»;
+  - the weekly lessons goal (current) and year goals in lessons;
+  - religious lessons and courses in the field side by side.
+
+  Explore reading and watching are not counted as lessons.
+- **Encouragement.** 30 wordings per area in 10 situations, in Arabic and English, kept apart from the facts. Deterministic. No guilt or judgment.
+- **Engine and charts.** `HayatiInsights.finance()` and `learning()` (api v3). `HayatiCharts.pairs()`. Lesson events carry `meta.cat`. No new storage and no schema change.
+- **Tests.** `tests/e2e/insights-fl.js` (31 tests). The insights wording sample covers the new fields.
+- Version 2026-12-07.32, cache hayati-shell-v46.
+
 ## 2026-12-07.31 (Phase 3B, batch 1, review round; branch feat/phase-3b-dashboards, not deployed)
 Fixes and refinements from the independent review of PR #17. Details are in docs/phase-3b/README.md, section 7.
 - **Quran goals follow their history.** Each day is measured against the goal that applied that day (`quranGoalHistory`, the same rule as `quranGoalOn()`), never today's. A period where the goal changed draws a tick at each day's own portion and says how it changed; its fact names no single goal.

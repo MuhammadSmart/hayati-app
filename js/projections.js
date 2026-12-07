@@ -113,11 +113,13 @@
     const goals = isObj(s.goals) ? s.goals : {};
     Object.keys(goals).forEach(id => { const g = goals[id]; if (!isObj(g) || !Array.isArray(g.checkins)) return;
       [...new Set(g.checkins.filter(c => typeof c === "string" && DAY_RE.test(c)))].forEach(c => out.push(ev({id: `checkin:${id}:${c}`, kind: g.circle === "self" ? "commitment" : "relationship", area: g.circle === "self" ? "roles" : "relationships", src: "goals", ref: "goals/" + id, date: c, value: 1, unit: "check-in", recorded: true, meta: {circle: g.circle || ""}}))); });
+    /* course lessons: one event per log entry, so two lessons on one day are two events (…:1, …:2). meta.cat is the course's
+       category ("deen" religious, "work" in the field, "" when unknown), added in Phase 3B for the Learning dashboard. */
     const courses = isObj(s.courses) ? s.courses : {};
     Object.keys(courses).forEach(id => { const c = courses[id]; if (!isObj(c) || !Array.isArray(c.log)) return;
-      const per = {};
+      const per = {}, cat = c.cat === "deen" || c.cat === "work" ? c.cat : "";
       c.log.forEach(dk => { if (typeof dk !== "string" || !DAY_RE.test(dk)) return; per[dk] = (per[dk] || 0) + 1;
-        out.push(ev({id: `lesson:${id}:${dk}:${per[dk]}`, kind: "lesson", area: "learning", src: "courses", ref: "courses/" + id, date: dk, value: 1, unit: "lesson", recorded: true, meta: {kind: c.kind || ""}})); });
+        out.push(ev({id: `lesson:${id}:${dk}:${per[dk]}`, kind: "lesson", area: "learning", src: "courses", ref: "courses/" + id, date: dk, value: 1, unit: "lesson", recorded: true, meta: {kind: c.kind || "", cat}})); });
     });
     /* Explore history, read by the one shared rule (HayatiExplore.libraryState in js/explore-engine.js, the rule Explore itself
        uses for what is known and what is in progress), with the item when the caller can look it up (o.items = id => item; the

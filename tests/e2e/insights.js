@@ -182,7 +182,7 @@ function allowed(id, m) {
   });
   await test('Wording: no guilt, streaks, scores, health or faith claims, no comparison with other people, in any message', () => {
     const BAD = /streak|lost|fail|should|must|behind|lazy|guilt|score|percent|health|burn|calorie|faith|reward|other people|سلسلة|خسرت|فشل|لازم|قصّرت|كسل|إيمان|أجر|ثواب|صحت|جسمك|حرق|غيرك|الناس|نسبة/i;
-    const t2 = { ar: 'س', en: 's' }, sample = { pages: t2, when: t2, num: '3', diff: t2, prev: t2, goal: t2, days: t2, day: t2, n: t2, prayer: t2, set: t2, ex: 'X', from: t2, to: t2, min: t2, of: t2, v: t2, type: t2 };
+    const t2 = { ar: 'س', en: 's' }, sample = { pages: t2, when: t2, num: '3', diff: t2, prev: t2, goal: t2, days: t2, day: t2, n: t2, prayer: t2, set: t2, ex: 'X', from: t2, to: t2, min: t2, of: t2, v: t2, type: t2, inc: t2, exp: t2, net: t2, amt: t2, tot: t2, cat: t2, pct: '3', name: 'X', left: t2, saved: t2, target: t2, title: 'X', c: t2 };
     let n = 0; for (const [k, list] of Object.entries(K.LIB)) list.forEach((x, i) => { n++; const t = typeof x === 'function' ? x(sample) : x; ok(!BAD.test(t.ar + ' ' + t.en), `${k}[${i}]: ${t.ar} / ${t.en}`); });
     ok(n > 40, 'messages checked: ' + n);
   });

@@ -30,25 +30,25 @@ const MAP = [
   [/^js\/content-store\.js$|^content\/|^tools\/content\//, ['content', 'explore', 'discovery', 'videos', 'widgets', 'phase10', 'phase11', 'ux0', 'today-layout']],
   [/^js\/context-engine\.js$/, ['discovery', 'phase5', 'phase6', 'phase10']],
   [/^js\/pause\.js$/, ['videos', 'reels', 'reels-player', 'followup-checks', 'roles', 'phase10', 'phase3b', 'live-fixes', 'today-layout']],
-  [/^js\/shell\.js$/, ['live-fixes', 'keyboard', 'toast-scroll', 'phase1', 'phase3b', 'ux0', 'life-hub', 'reels', 'axe', 'insights']],
+  [/^js\/shell\.js$/, ['live-fixes', 'keyboard', 'toast-scroll', 'phase1', 'phase3b', 'ux0', 'life-hub', 'reels', 'axe', 'insights', 'insights-fl']],
   [/^js\/interaction\.js$|^css\/interaction\.css$/, ['phase1', 'toast-scroll', 'keyboard', 'live-fixes', 'phase9', 'life-hub']],
-  [/^js\/today\.js$|^css\/today\.css$/, ['phase4', 'phase5', 'phase6', 'phase7', 'ux0', 'axe', 'today-layout', 'explore', 'reflect', 'insights']],
-  [/^js\/record\.js$/, ['phase3', 'phase5', 'phase6', 'phase7', 'roles', 'reflect']],
+  [/^js\/today\.js$|^css\/today\.css$/, ['phase4', 'phase5', 'phase6', 'phase7', 'ux0', 'axe', 'today-layout', 'explore', 'reflect', 'insights', 'insights-fl']],
+  [/^js\/record\.js$/, ['phase3', 'phase5', 'phase6', 'phase7', 'roles', 'reflect', 'insights-fl']],
   [/^js\/reflect\.js$|^css\/reflect\.css$|^reflection\.json$/, ['reflect', 'phase5']],
-  [/^js\/projections\.js$/, ['projections', 'reflect', 'insights']],
-  [/^js\/(insights|insights-engine|charts)\.js$|^css\/insights\.css$/, ['insights']],
+  [/^js\/projections\.js$/, ['projections', 'reflect', 'insights', 'insights-fl']],
+  [/^js\/(insights|insights-engine|charts)\.js$|^css\/insights\.css$/, ['insights', 'insights-fl']],
   [/^js\/life\.js$|^css\/life\.css$/, ['life-hub', 'roles', 'ux0']],
   [/^js\/roles\.js$/, ['roles', 'discovery', 'phase10']],
   [/^js\/games\.js$|^css\/games\.css$|^tools\/games\//, ['games']],
   [/^js\/widgets\.js$|^css\/widgets\.css$/, ['widgets']],
-  [/^js\/app\.js$/, ['phase2', 'phase6', 'phase8', 'phase9', 'ux0', 'reflect', 'insights']],
-  [/^sw\.js$/, ['phase2', 'phase8', 'fonts', 'reflect', 'insights']],
+  [/^js\/app\.js$/, ['phase2', 'phase6', 'phase8', 'phase9', 'ux0', 'reflect', 'insights', 'insights-fl']],
+  [/^sw\.js$/, ['phase2', 'phase8', 'fonts', 'reflect', 'insights', 'insights-fl']],
   [/^css\/(app|fonts)\.css$|^fonts\//, ['axe', 'fonts', 'ux0']],
   [/\.md$|^docs\/|^\.github\/|^LICENSE|^tools\/test-all\.mjs$|^package\.json$/, []], // package.json: a dependency bump runs everything, see pick()
 ];
 // Seconds per suite from a full parallel run (2026-12-06, 6 at a time, after settle()). Only used to split work evenly (--shard) and to start
 // the slowest first; a suite missing here counts as 60 s. Refresh after a big change in a suite's length.
-const SECS = { insights: 115, widgets: 85, explore: 63, 'life-hub': 58, content: 52, games: 50, roles: 38, reels: 48, phase10: 44, axe: 43, phase5: 41,
+const SECS = { insights: 115, 'insights-fl': 58, widgets: 85, explore: 63, 'life-hub': 58, content: 52, games: 50, roles: 38, reels: 48, phase10: 44, axe: 43, phase5: 41,
   videos: 34, discovery: 33, ux0: 33, 'reels-player': 29, 'toast-scroll': 28, phase2: 25, phase6: 24, phase3b: 24, 'live-fixes': 20, run: 19,
   phase1: 19, phase8: 17, reflect: 75, projections: 2, 'followup-checks': 17, 'today-layout': 30, phase4: 15, phase11: 12, phase9: 12, phase3: 11, phase7: 9, fonts: 5, keyboard: 4 };
 const ALWAYS = ['run']; // loads the app and checks that data survives: cheap, and the one thing that must never break

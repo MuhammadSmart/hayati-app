@@ -6,6 +6,7 @@
    name, so a point can be chosen by touch, mouse or keyboard (arrow keys move inside a chart: js/insights.js). A chart's
    detail panel (detail()) says what the chosen point holds, and table() gives the same numbers as a table.
    Point states, drawn differently everywhere: rec, zero, none (no record: unknown), future, before (no history yet).
+   Version 3 (Phase 3B.3) adds pairs(): two amounts per point, for income beside expenses.
    Loaded on demand with the dashboards; loadable in node for tests. */
 (function(root){
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
@@ -43,6 +44,22 @@
       <div class="ix-bx" aria-hidden="true">${axis}</div></div>`;
   }
 
+  /* two amounts side by side over time (income and expenses): {id, label, items: [{key, x, a: n|null, b: n|null, state, aria}], sel, every, scale: v => text}
+     Both share one axis. null is "not recorded" and has no fill, which is not a recorded zero; a point that is not "rec" draws
+     its state once (none, future, before), like bars(). scale writes the axis top, so the heights can be read. */
+  function pairs(o){
+    const items = o.items || [], vals = items.flatMap(i => [i.a, i.b]).filter(v => typeof v === "number");
+    const max = niceMax(Math.max(0, ...vals)), every = o.every || 1, n = items.length;
+    const fill = (v, cls) => `<span class="ix-bf ${cls}${typeof v === "number" ? "" : " is-nil"}" style="--v:${typeof v === "number" ? clampPct(v, max) : 0}%"></span>`;
+    const cols = items.map((it, i) => `<button type="button" class="ix-bar ix-pair is-${esc(it.state)}" data-act="ins-sel" data-id="${esc(o.id)}" data-d="${esc(it.key)}" aria-pressed="${pressed(o.sel, it.key)}" tabindex="${tab(o.sel, it.key, i)}" aria-label="${esc(it.aria)}">
+        ${it.state === "rec" ? fill(it.a, "is-a") + fill(it.b, "is-b") : `<span class="ix-bf"></span>`}</button>`).join("");
+    const axis = items.map((it, i) => `<span${i % every ? ` class="sr"` : ""}>${esc(it.x)}</span>`).join("");
+    const top = o.scale && vals.length ? `<span class="ix-ys" aria-hidden="true">${esc(o.scale(max))}</span>` : "";
+    return `<div class="ix-chart ix-barchart ix-pairs${n > 12 ? " is-dense" : ""}" style="--n:${n}"><div class="ix-plot"><div class="ix-grid" aria-hidden="true"><i></i><i></i><i></i></div>${top}
+      <div class="ix-bars" role="group" aria-label="${esc(o.label)}" data-chart="${esc(o.id)}">${cols}</div></div>
+      <div class="ix-bx" aria-hidden="true">${axis}</div></div>`;
+  }
+
   /* recorded values over time, each point where it really is in time (no point is made up for a day without a record):
      {id, label, points: [{key, t: 0..1 along the period, y, aria, mark: "pb"}], ticks: [{t, text}], unit, sel} */
   function line(o){
@@ -74,7 +91,7 @@
       <div class="ix-lx" aria-hidden="true">${(o.ticks || []).map(t => `<span style="left:${(X(t.t) / 300 * 100).toFixed(2)}%">${esc(t.text)}</span>`).join("")}</div></div>`;
   }
 
-  /* parts of a whole: {id, label, parts: [{key, label, value, text}], center: {value, label}, sel} — a ring with a legend of buttons */
+  /* parts of a whole: {id, label, parts: [{key, label, value, text}], center: {value, label, cls}, sel} — a ring with a legend of buttons; cls sizes a long centre value */
   function donut(o){
     const parts = (o.parts || []).filter(p => p.value > 0), total = parts.reduce((a, p) => a + p.value, 0), C = 2 * Math.PI * 42;
     let at = 0;
@@ -83,7 +100,7 @@
     const legend = parts.map((p, i) => `<button type="button" class="ix-leg" data-act="ins-sel" data-id="${esc(o.id)}" data-d="${esc(p.key)}" aria-pressed="${pressed(o.sel, p.key)}" tabindex="${tab(o.sel, p.key, i)}">
       <i class="pc${i % 6 + 1}" aria-hidden="true"></i><span class="ix-legl">${esc(p.label)}</span><span class="ix-legv num">${esc(p.text)}</span></button>`).join("");
     return `<div class="ix-chart ix-donut"><div class="ix-ring-w"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle r="42" cx="50" cy="50" class="ix-track"/><g transform="rotate(-90 50 50)">${segs}</g></svg>
-      <div class="ix-dc"><b class="num">${esc(o.center.value)}</b><span>${esc(o.center.label)}</span></div></div>
+      <div class="ix-dc${o.center.cls ? " " + esc(o.center.cls) : ""}"><b class="num">${esc(o.center.value)}</b><span>${esc(o.center.label)}</span></div></div>
       <div class="ix-legend" role="group" aria-label="${esc(o.label)}" data-chart="${esc(o.id)}">${legend}</div></div>`;
   }
 
@@ -173,6 +190,6 @@
   /* parts of a whole as one bar: {parts: [{cls, value}]} */
   function stack(o){ const parts = (o.parts || []).filter(p => p.value > 0); return parts.length ? `<div class="ix-stack" aria-hidden="true">${parts.map(p => `<i class="${esc(p.cls)}" style="flex:${p.value} 1 0"></i>`).join("")}</div>` : ""; }
 
-  const api = {version: 2, esc, niceMax, metric, bars, line, donut, ring, progress, heat, calendar, timeline, periodBar, insight, empty, detail, table, spotlight, dots, minibars, spark, stack};
+  const api = {version: 3, esc, niceMax, metric, bars, pairs, line, donut, ring, progress, heat, calendar, timeline, periodBar, insight, empty, detail, table, spotlight, dots, minibars, spark, stack};
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.HayatiCharts = api;
 })(typeof window !== "undefined" ? window : globalThis);

@@ -46,8 +46,66 @@ function rich(today, lang = 'ar') {
   o.settings.quranGoalHistory = [{ from: '0000-01-01', goal: 2 }, { from: add(today, -21), goal: 3 }, { from: add(today, -6), goal: 4 }];
   return o;
 }
+/* Phase 3B.3: ~100 days of money ending on `today`, as js/app.js stores it (money/<YYYY-MM> {month, tx: [{id, t, amt, cat, date, note}]}),
+   with what the Finance dashboard must keep apart: a salary and client income, several expenses on one day, amounts with
+   piastres, a custom category the app no longer offers ("Coffee"), days and a whole week without records, one transaction
+   dated after today, and an id repeated in another month's document (one record, counted once). Budgets and savings goals
+   are today's settings. */
+function money(today, lang = 'ar') {
+  const r = rng(11), docs = {}, en = lang === 'en';
+  const put = (date, t, amt, cat, note) => { const m = date.slice(0, 7), doc = docs[m] || (docs[m] = { month: m, tx: [] }); const tx = { id: `t${date.replace(/-/g, '')}${doc.tx.length}`, t, amt, cat, date }; if (note) tx.note = note; doc.tx.push(tx); return tx; };
+  for (let i = 100; i >= 0; i--) {
+    const k = add(today, -i), dd = +k.slice(8), dow = new Date(k + 'T12:00:00Z').getUTCDay();
+    if (i >= 20 && i <= 26) continue; // a week with nothing recorded
+    if (dd === 1) put(k, 'inc', 15000, 'Salary', en ? 'Monthly salary' : 'المرتب');
+    if (dd === 18) put(k, 'inc', 2500 + Math.floor(r() * 8) * 250, 'Clients', en ? 'Design job' : 'شغل تصميم');
+    if (dd === 5) put(k, 'exp', 4200, 'Bills and rent', en ? 'Rent' : 'الإيجار');
+    if ([6, 2, 4].includes(dow) && r() < 0.85) put(k, 'exp', Math.round((180 + r() * 420) * 2) / 2, 'Groceries');
+    if (dow !== 5 && r() < 0.5) put(k, 'exp', [15, 22.5, 30, 45][Math.floor(r() * 4)], 'Transport');
+    if (dow === 4 && r() < 0.8) put(k, 'exp', 150 + Math.floor(r() * 10) * 25, 'Eating out');
+    if (dow === 5 && r() < 0.7) put(k, 'exp', 100, 'Charity');
+    if (r() < 0.12) put(k, 'exp', 35, 'Coffee');
+  }
+  put(add(today, -2), 'exp', 320, 'Eating out', en ? 'Family dinner' : 'عشا مع العيلة');
+  put(add(today, -2), 'exp', 0.15, 'Transport');
+  put(add(today, 9), 'exp', 999, 'Fun'); // after today: never counted
+  const m0 = add(today, -40).slice(0, 7), m1 = today.slice(0, 7);
+  if (docs[m0] && docs[m1]) docs[m1].tx.push(Object.assign({}, docs[m0].tx[0])); // the same record in two month documents
+  return { money: docs, budgets: { Groceries: 3000, Transport: 600, 'Eating out': 500, 'Bills and rent': 4500 },
+    savings: [{ id: 'sv1', name: en ? 'Umrah' : 'عمرة', target: 40000, saved: 18500 }, { id: 'sv2', name: en ? 'Emergency fund' : 'صندوق طوارئ', target: 20000, saved: 20000 }] };
+}
+/* Phase 3B.3: courses as js/app.js stores them (courses/<id>: {cat, title, by, url, total, done, weekly, status, log}), with
+   two lessons on one day, a course with no total, a finished course whose lessons are older, a planned one with no lessons,
+   a course whose done count is above its log (lessons from before the log), and a lesson dated after today. */
+function courses(today, lang = 'ar') {
+  const r = rng(23), en = lang === 'en', logs = { taj: [], sir: [], js: [], des: [] };
+  for (let i = 100; i >= 0; i--) {
+    const k = add(today, -i), dow = new Date(k + 'T12:00:00Z').getUTCDay();
+    if (i >= 30 && i <= 36) continue; // a week without lessons
+    if ([6, 1, 3].includes(dow) && r() < 0.8) { logs.taj.push(k); if (r() < 0.25) logs.taj.push(k); }
+    if (dow === 5 && r() < 0.7) logs.sir.push(k);
+    if (i <= 60 && [0, 2, 4].includes(dow) && r() < 0.75) { logs.js.push(k); if (r() < 0.3) logs.js.push(k); }
+    if (i > 70 && dow === 2) logs.des.push(k);
+  }
+  logs.taj.push(add(today, 4)); // after today
+  const c = (cat, title, by, total, done, weekly, status, log, url) => ({ cat, title, by, url: url || '', total, done, weekly, status, log, notes: '', created: 1 });
+  return {
+    taj: c('deen', en ? 'Tajweed rules' : 'أحكام التجويد', en ? 'Neighbourhood masjid' : 'مسجد الحي', 60, logs.taj.length + 3, 3, 'active', logs.taj, 'https://example.com/tajweed'),
+    sir: c('deen', en ? 'The Seerah' : 'السيرة النبوية', '', 0, logs.sir.length, 1, 'active', logs.sir),
+    js: c('work', en ? 'Advanced JavaScript' : 'جافاسكريبت متقدم', en ? 'An online course' : 'كورس أونلاين', 48, logs.js.length, 3, 'active', logs.js, 'https://example.com/js'),
+    des: c('work', en ? 'Design basics' : 'أساسيات التصميم', '', logs.des.length, logs.des.length, 0, 'done', logs.des),
+    pm: c('work', en ? 'Project management' : 'إدارة المشاريع', '', 20, 0, 0, 'plan', [])
+  };
+}
+/* worship and training (rich) plus money and courses, with a lessons goal for the year */
+function full(today, lang = 'ar') {
+  const o = rich(today, lang), m = money(today, lang);
+  o.money = m.money; o.settings.budgets = m.budgets; o.settings.savings = m.savings; o.courses = courses(today, lang);
+  o.ygoals.yg3 = { id: 'yg3', title: lang === 'en' ? 'Lessons this year' : 'دروس السنة', metric: 'lessons', target: 150, year: +today.slice(0, 4), steps: [] };
+  return o;
+}
 /* nothing recorded yet */
 const empty = () => base({});
 /* the very first record, today */
 function firstDay(today) { return base({ [today]: { date: today, prayers: { fajr: 'ontime' }, quran: { read: 2 }, workout: { name: 'Push', min: 35, ex: [{ n: 'Bench press', s: [[40, 10]] }] } } }); }
-module.exports = { rich, empty, firstDay, add };
+module.exports = { rich, empty, firstDay, money, courses, full, add };
