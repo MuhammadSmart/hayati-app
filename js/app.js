@@ -1,7 +1,7 @@
 "use strict";
 /* the same file runs as the Claude page and as the offline app (the app sets window.HAYATI_APP first) */
 const APP_MODE = !!window.HAYATI_APP;
-const APP_VERSION = "2026-12-07.32";
+const APP_VERSION = "2026-12-07.33";
 window.__HAYATI_BUILD__ = APP_VERSION;
 try { sessionStorage.removeItem("hayati-recover"); } catch(e){}
 /* ---------- language: Arabic (right-to-left) or English; remembered on this device and in your saved settings ---------- */
@@ -51,7 +51,8 @@ const exLabel = n => WORKOUTS[n] ? wkLabel(n) : n;
 const WIN_TAGS = {Project:["مشروع","Project"], Client:["عميل","Client"], Skill:["مهارة","Skill"], Milestone:["إنجاز كبير","Milestone"], Other:["أخرى","Other"]};
 const CAT_AR = {"Groceries":"بقالة وخضار","Eating out":"أكل بره","Transport":"مواصلات","Bills and rent":"فواتير وإيجار","Home":"البيت","Family":"العيلة","Health":"صحة","Gym":"جيم","Clothes":"لبس","Education":"تعليم","Work tools":"أدوات شغل","Charity":"صدقة","Gifts":"هدايا","Fun":"ترفيه","Other":"أخرى",
   "Salary":"مرتب","Clients":"عملاء","Business":"مشروع","Gift":"هدية","Other income":"دخل آخر"};
-const catLabel = c => L(CAT_AR[c] || c, c);
+/* own keys only: a stored or imported category such as "constructor" must never pick up an Object.prototype member */
+const catLabel = c => L(Object.prototype.hasOwnProperty.call(CAT_AR, c) ? CAT_AR[c] : c, c);
 const EXP_CATS = ["Groceries","Eating out","Transport","Bills and rent","Home","Family","Health","Gym","Clothes","Education","Work tools","Charity","Gifts","Fun","Other"];
 const INC_CATS = ["Salary","Clients","Business","Gift","Other income"];
 const SUNNAH = [{k:"fajr",ar:"سنة الفجر",en:"Fajr 2"},{k:"dhuhrB",ar:"قبلية الظهر",en:"Dhuhr 4 before"},{k:"dhuhrA",ar:"بعدية الظهر",en:"Dhuhr 2 after"},{k:"maghrib",ar:"سنة المغرب",en:"Maghrib 2"},{k:"isha",ar:"سنة العشاء",en:"Isha 2"},{k:"witr",ar:"الوتر",en:"Witr"},{k:"duha",ar:"الضحى",en:"Duha"},{k:"qiyam",ar:"قيام الليل",en:"Qiyam"}];
@@ -193,7 +194,8 @@ let db = null, downloads = null;
 const pending = new Map();
 let flushTimer = null, flushing = false;
 
-function S(){ return Object.assign({}, DEFAULTS, state.settings, {hifz:Object.assign({}, state.settings.hifz||{}), budgets:Object.assign({}, state.settings.budgets||{}), savings:clone(state.settings.savings||[])}); }
+/* budgets are keyed by stored category names: copied with spread (own keys kept as keys, "__proto__" included), never Object.assign */
+function S(){ return Object.assign({}, DEFAULTS, state.settings, {hifz:Object.assign({}, state.settings.hifz||{}), budgets:{...(state.settings.budgets||{})}, savings:clone(state.settings.savings||[])}); }
 function applyLocal(path, data){
   const [col,id] = path.split("/");
   if (col === "life") state.settings = data || {};
@@ -969,7 +971,7 @@ const addMonths = (m,n) => { const [y,mo] = m.split("-").map(Number); return new
 const monthTx = m => ((state.money[m]||{}).tx||[]);
 const monthName = m => new Date(m+"-15T12:00:00Z").toLocaleDateString(loc(),{month:"long",year:"numeric",timeZone:"UTC"});
 function monthStats(m){
-  const tx = monthTx(m); let inc=0, exp=0; const byCat = {};
+  const tx = monthTx(m); let inc=0, exp=0; const byCat = Object.create(null); /* keyed by stored category names, so no prototype */
   for (const t of tx){ if (t.t==="inc") inc += t.amt; else { exp += t.amt; byCat[t.cat] = (byCat[t.cat]||0)+t.amt; } }
   return {tx, inc, exp, net:inc-exp, byCat};
 }

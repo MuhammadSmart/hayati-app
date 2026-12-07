@@ -349,6 +349,9 @@ main .card.ix-hero-learning{border-color:color-mix(in srgb,var(--ix-lrn) 26%,var
 .ix-pair .ix-bf.is-a{background:var(--ix-inc)}
 .ix-pair .ix-bf.is-b{background:var(--ix-exp)}
 .ix-pair .ix-bf.is-nil{height:0}
+/* a recorded amount always shows (2 px at least) even beside one very large amount; the scale still starts at zero */
+.ix-pair.is-rec .ix-bf:not(.is-nil){min-height:2px}
+.ix-pairs.is-one .ix-pair .ix-bf{max-width:22px}
 .ix-pair[aria-pressed="true"] .ix-bf.is-a{background:color-mix(in srgb,var(--ix-inc) 70%,var(--ink))}
 .ix-pair[aria-pressed="true"] .ix-bf.is-b{background:color-mix(in srgb,var(--ix-exp) 70%,var(--ink))}
 .ix-bar.ix-pair:hover:not([aria-pressed="true"]) .ix-bf.is-a{background:color-mix(in srgb,var(--ix-inc) 82%,var(--ink))}
@@ -648,8 +651,23 @@ main .card.ix-hero-learning{border-color:color-mix(in srgb,var(--ix-lrn) 26%,var
 .ix-bud.is-over .ix-bud-s{color:var(--ix-pb);font-weight:600}
 .ix-budget.is-then{border-style:dashed}
 .ix-savings{border-style:dashed;border-color:color-mix(in srgb,var(--gold) 45%,var(--line))}
-.ix-sv.is-done .ix-pbar > i{background:var(--ix-inc)}
-.ix-sv.is-done .ix-bud-s{color:var(--ix-inc);font-weight:600}
+/* savings: a ring per goal, two to a row; reached goals turn emerald with a check */
+.ix-sv-l{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin:0;padding:0;list-style:none}
+.ix-sv{display:flex;align-items:center;gap:10px;min-width:0;padding:10px;border-radius:15px;background:var(--surface-2)}
+.ix-sv .ix-goalring{flex:none}
+.ix-sv .ix-goalring svg{width:62px;height:62px}
+.ix-sv .ix-gr-t b{font-size:15px}
+.ix-savings .ix-arc{stroke:var(--brass)}
+.ix-sv.is-done .ix-arc{stroke:var(--ix-inc)}
+.ix-sv-t{display:flex;flex-direction:column;min-width:0;line-height:1.35}
+.ix-sv-t > b{font-size:14px;overflow-wrap:anywhere}
+.ix-sv-a{font-size:12.5px;color:var(--ink-2)}
+.ix-sv-s{display:flex;align-items:center;gap:4px;margin-top:2px;font-size:12px;color:var(--ink-3)}
+.ix-sv.is-done .ix-sv-s{color:var(--ix-inc);font-weight:600}
+.ix-sv-s i{display:inline-flex}
+/* a budget with no expense record in the month: a dashed empty track and the words, never a bar at zero */
+.ix-pbar.is-nil{background:transparent;border:1.5px dashed var(--ix-dash);box-sizing:border-box}
+.ix-bud.is-nil .ix-prog-h span:last-child{color:var(--ink-3)}
 .ix-savings .ix-prog-h span:first-child,.ix-budget .ix-prog-h span:first-child{white-space:normal;overflow-wrap:anywhere}
 
 /* ---------- learning: courses, goals, areas ---------- */
@@ -679,6 +697,28 @@ main .card.ix-hero-learning{border-color:color-mix(in srgb,var(--ix-lrn) 26%,var
 .ix-lgoals .ix-pbar > i{background:var(--ix-lrn)}
 .ix-note-first{margin-top:0}
 .ix-goalnow{margin:0;padding:10px 12px;border-radius:14px;background:var(--surface-2);font-size:14px;font-weight:600;line-height:1.5}
+.ix-goalnow span{display:block;font-size:12.5px;font-weight:400;color:var(--ink-3)}
+/* a course: the last milestone reached and the actions share one row */
+.ix-course-f{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}
+.ix-course-f .ix-course-a{margin:0;margin-inline-start:auto}
+.ix-cms{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;background:color-mix(in srgb,var(--ix-lrn) 13%,var(--surface));color:color-mix(in srgb,var(--ix-lrn) 62%,var(--ink));font-size:12px;font-weight:700;line-height:1.6}
+.ix-cms i{display:inline-flex}.ix-cms svg{width:13px;height:13px}
+/* milestone ticks on a progress bar (a quarter, half, three quarters) */
+.ix-pbar.has-tk{position:relative}
+.ix-tks{position:absolute;inset:0;pointer-events:none}
+.ix-tk{position:absolute;top:0;bottom:0;inset-inline-start:var(--at);width:2px;margin-inline-start:-1px;background:color-mix(in srgb,var(--ink) 16%,transparent)}
+.ix-tk.is-on{background:var(--surface)}
+/* a milestone crossed in the period: a badge in the hero */
+.ix-msb{display:flex;align-items:center;gap:11px;margin-top:10px;padding:9px 12px;border-radius:15px;background:var(--ix-tile);border:1px solid var(--ix-tile-line)}
+.ix-msb-i{flex:none;display:inline-flex;width:34px;height:34px;align-items:center;justify-content:center;border-radius:11px;background:var(--gold-soft);color:var(--gold)}
+.ix-msb-i svg{width:19px;height:19px}
+.ix-msb-t{display:flex;flex-direction:column;flex:1;min-width:0;line-height:1.35}
+.ix-msb-t b{font-size:14px}
+.ix-msb-t span{font-size:12px;color:var(--ink-3)}
+.ix-msb-n{flex:none;font-size:24px;font-weight:800;line-height:1;color:var(--gold)}
+/* finance hero: two chips to a row; a third one takes the whole row */
+.ix-hero-finance .ix-chips{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ix-hero-finance .ix-chips > :nth-child(3):last-child{grid-column:1/-1}
 .ix-area-l{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin:0;padding:0;list-style:none}
 .ix-area{display:flex;align-items:center;gap:11px;min-height:64px;height:100%;padding:10px 12px;border-radius:15px;background:var(--surface-2);color:inherit;text-decoration:none}
 a.ix-area:hover{background:color-mix(in srgb,var(--surface-2) 70%,var(--accent-soft))}
@@ -701,6 +741,9 @@ a.ix-area:hover{background:color-mix(in srgb,var(--surface-2) 70%,var(--accent-s
   .ix-bf,.ix-cell,.ix-day,.ix-marks i,.ix-key i,.ix-sw,.ix-dots i,.ix-mbars i,.ix-stack i,.ix-gt,.ix-flow i{forced-color-adjust:none}
   .ix-pair .ix-bf.is-b,.ix-key .is-exp,.ix-sw.is-exp,.ix-flow i.is-exp{background:repeating-linear-gradient(135deg,var(--ix-exp) 0 3px,Canvas 3px 5px)}
   a.ix-area{border:1px solid CanvasText}
+  .ix-tk,.ix-pbar.is-nil{forced-color-adjust:none}
+  .ix-tk{background:CanvasText}.ix-tk.is-on{background:Canvas}
+  .ix-msb,.ix-sv,.ix-cms{border:1px solid CanvasText}
   .ix-hero::before{display:none}
   .ix-bar[aria-pressed="true"],.ix-cell[aria-pressed="true"],.ix-day[aria-pressed="true"],.ix-pt[aria-pressed="true"],.ix-leg[aria-pressed="true"]{outline:3px solid Highlight;outline-offset:1px}
 }

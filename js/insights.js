@@ -60,6 +60,8 @@ const IXI = {
   gauge: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17a8 8 0 1116 0"/><path d="M12 17l4-5"/><circle cx="12" cy="17" r="1.2" fill="currentColor"/></svg>',
   layers: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l8.5 4.5L12 13 3.5 8.5z"/><path d="M3.5 12.5L12 17l8.5-4.5M3.5 16.5L12 21l8.5-4.5"/></svg>',
   laptop: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="5.5" width="15" height="10" rx="1.6"/><path d="M2.5 18.5h19"/></svg>',
+  flag: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>',
+  check: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
   grid: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg>',
   spark: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c.6 4.2 2.8 6.4 7 7-4.2.6-6.4 2.8-7 7-.6-4.2-2.8-6.4-7-7 4.2-.6 6.4-2.8 7-7z"/></svg>'
 };
@@ -135,12 +137,12 @@ const IX_TABLE = () => L("اعرضها كجدول", "Show as a table");
 function ixSel(area, id, keys, def){ const st = ixState(area), k = st.sel[id]; return keys.includes(k) ? k : def; }
 const IX_KICK = () => L("الأبرز في تسجيلاتك", "Standing out in your records");
 /* shown: the ids of facts whose number is already on the hero (the spotlight or a chip); those facts are not repeated */
-function ixHero(area, spot, chips, ins, shown){
+function ixHero(area, spot, chips, ins, shown, extra){
   const t = {worship: L("شوف أثر خطواتك", "Your steps, added up"), fitness: L("شوف أثر تمرينك", "Your training, added up"), finance: L("شوف صورة أوضح لفلوسك", "A clearer picture of your money"), learning: L("كل درس بيضيف لحكايتك", "Every lesson adds to your story")}[area];
   const s = {finance: L("من تسجيلاتك، من غير حكم على الأرقام", "From your records, with no judgment of the numbers"), learning: L("من تسجيلاتك: المعرفة بتتراكم خطوة بخطوة", "From your records: knowledge adds up, step by step")}[area] || L("من تسجيلاتك، من غير تقييم ولا مقارنة", "From your records: no scores, no comparisons");
   return `<section class="card ix-hero ix-hero-${area}"><div class="ix-hero-top"><div class="ix-hero-tx"><h2 class="ix-hero-t">${t}</h2>
       <p class="ix-hero-s">${s}</p></div><div class="ix-hero-art" aria-hidden="true">${IXART[area]}</div></div>
-    <div class="ix-hero-grid${spot ? "" : " no-spot"}">${spot}<div class="ix-chips">${chips}</div></div>
+    <div class="ix-hero-grid${spot ? "" : " no-spot"}">${spot}<div class="ix-chips">${chips}</div></div>${extra || ""}
     ${HayatiCharts.insight({facts: ins.hero.filter(h => !(shown || []).includes(h.id)).map(ixT), encourage: ixT(ins.encourage), icon: IXI.spark})}</section>`;
 }
 /* enc: the category's own words for an empty period (Finance and Learning), else the shared line */
@@ -515,7 +517,17 @@ function ixTimeline(m){
 const ixEgp = pi => fmtMoney(pi / 100);
 const ixEgpS = pi => (pi < 0 ? "−" : "") + fmtMoney(Math.abs(pi) / 100);
 const ixPct = (pct, amount) => (!pct && amount > 0 ? "<1%" : `${pct}%`);
-const ixCatT = k => ({ar: CAT_AR[k] || k, en: k});
+const ixCatT = k => ({ar: Object.prototype.hasOwnProperty.call(CAT_AR, k) ? CAT_AR[k] : k, en: k});
+/* a card's fact only when the hero doesn't already say the same words (IX.heroT: the hero's facts on screen) */
+const ixFresh = t => (t && !(IX.heroT && IX.heroT.has(t)) ? t : "");
+const ixHeroFacts = (ins, shown) => { IX.heroT = new Set(ins.hero.filter(h => !shown.includes(h.id)).map(ixT)); return shown; };
+/* a milestone crossed in the period (the 10th, 25th, 50th … record in the log), as a badge of its own instead of a line of text */
+function ixMilestone(m, unit){
+  const ms = m.milestone; if (!ms) return "";
+  const what = unit === "tx" ? L(`المعاملة رقم ${ms.n} في سجلك`, `Transaction no. ${ms.n} in your log`) : L(`الدرس رقم ${ms.n} في سجلك`, `Lesson no. ${ms.n} in your log`);
+  const when = unit === "tx" ? L(`اتسجّلت ${ixLong(ms.date)}`, `recorded on ${ixLong(ms.date)}`) : L(`اتسجّل ${ixLong(ms.date)}`, `recorded on ${ixLong(ms.date)}`);
+  return `<div class="ix-msb"><span class="ix-msb-i" aria-hidden="true">${IXI.flag}</span><span class="ix-msb-t"><b>${esc(what)}</b><span>${esc(when)}</span></span><b class="ix-msb-n num" aria-hidden="true">${ms.n}</b></div>`;
+}
 const IX_NOREC = () => L("مفيش تسجيل", "Nothing recorded");
 const IX_CUR = () => L("ج.م", "EGP");
 /* an axis top, short: 12,500 → 12.5 ألف / 12.5k */
@@ -527,23 +539,23 @@ function ixTxNote(t){ const [mk, tid] = String(t.ref || "").slice(6).split("#"),
 function ixFinance(){
   const st = ixState("finance"), today = todayKey();
   const m = HayatiInsights.finance(ixSnap(), {kind: st.kind, anchor: st.anchor, today});
-  IX.details = {};
+  IX.details = {}; IX.heroT = null;
   const page = body => `<div class="ix-page" data-area="finance">${ixHead("finance", m)}<div class="ix-body">${body}</div></div>`;
-  /* nothing recorded yet: the savings goals (today's amounts) still show; budgets wait for the first expense, since "0 spent" would be a guess */
-  if (!m.since) return page(ixFirstUse("finance") + (m.savings.length ? `<div class="ix-lanes">${ixSavings(m, null)}</div>` : ""));
+  /* nothing recorded yet: the budgets and savings goals that are set still show, each saying that no transaction is recorded */
+  const snaps = (m.budgets.rows.length ? ixBudget(m) : "") + (m.savings.length ? ixSavings(m, null) : "");
+  if (!m.since) return page(ixFirstUse("finance") + (snaps ? `<div class="ix-lanes">${snaps}</div>` : ""));
   if (m.empty) return page(ixEmptyPeriod("finance", m, HayatiInsights.insights(m).encourage) + `<div class="ix-lanes">${ixBudget(m)}${ixSavings(m, null)}</div>`);
-  const ins = HayatiInsights.insights(m, {catLabel: ixCatT}), C = HayatiCharts, sp = ins.spotlight, spId = sp ? sp.id : "";
-  const sv = m.savings, svSaved = sv.reduce((a, g) => a + g.saved, 0), svTarget = sv.reduce((a, g) => a + g.target, 0), two = m.incCount > 0 && m.expCount > 0;
-  /* a side with no record is a dash, never "0" */
+  const ins = HayatiInsights.insights(m, {catLabel: ixCatT}), C = HayatiCharts, sp = ins.spotlight, spId = sp ? sp.id : "", two = m.incCount > 0 && m.expCount > 0;
+  /* a side with no record is a dash, never "0". Each side's chip already counts its transactions, so with the net in the
+     spotlight there is no separate transactions chip; the savings goals have their own card (today's amounts). */
   const chips = [C.metric({value: m.incCount ? nf(m.income / 100) : IX_DASH, unit: m.incCount ? IX_CUR() : "", label: L("الدخل المسجّل", "Recorded income"), icon: IXI.inc, tone: "inc", sub: m.incCount ? ixN(m.incCount, "tx") : IX_NOREC()}),
     C.metric({value: m.expCount ? nf(m.expense / 100) : IX_DASH, unit: m.expCount ? IX_CUR() : "", label: L("المصروف المسجّل", "Recorded expenses"), icon: IXI.out, tone: "exp", sub: m.expCount ? ixN(m.expCount, "tx") : IX_NOREC()}),
     /* the net needs both sides: with one of them unrecorded it would only repeat the other with a sign */
     spId !== "net" ? C.metric({value: two ? (m.net < 0 ? "−" : "") + nf(Math.abs(m.net) / 100) : IX_DASH, unit: two ? IX_CUR() : "", label: L("صافي المسجّل", "Net recorded"), icon: IXI.scale,
-      sub: two ? L("الدخل − المصروف", "income − expenses") : L("محتاج دخل ومصروف مسجّلين", "needs both income and expenses")}) : "",
-    spId !== "tx" ? C.metric({value: String(m.txCount), label: L("معاملات مسجّلة", "Transactions recorded"), icon: IXI.receipt, sub: L(`في ${ixN(m.recordedDays, "day")}`, `on ${ixN(m.recordedDays, "day")}`)}) : "",
-    sv.length ? C.metric({value: `${Math.round(svSaved * 100 / svTarget)}%`, label: L("أهداف الادخار، النهارده", "Savings goals, today"), icon: IXI.target, tone: "now", sub: `${ixEgp(svSaved)} ${L("من", "of")} ${ixEgp(svTarget)}`}) : ""].join("");
+      sub: two ? L("الدخل − المصروف", "income − expenses") : L("محتاج دخل ومصروف مسجّلين", "needs both income and expenses")}) : ""].join("");
+  const shown = ixHeroFacts(ins, ["tx", "net", m.milestone ? "milestone" : ""]);
   const body = ixFlow(m, ins) + ixSpend(m, ins) + ixBudget(m) + ixSavings(m, ins);
-  return page(`${ixHero("finance", ixFinanceSpot(m, sp), chips, ins, ["tx", "net"])}<div class="ix-lanes">${body}</div>`);
+  return page(`${ixHero("finance", ixFinanceSpot(m, sp), chips, ins, shown, ixMilestone(m, "tx"))}<div class="ix-lanes">${body}</div>`);
 }
 function ixFinanceSpot(m, sp){
   if (!sp) return "";
@@ -563,7 +575,15 @@ function ixFlow(m, ins){
     : `${L("دخل", "income")} ${b.inc === null ? L("مش مسجّل", "not recorded") : ixEgp(b.inc)}${L("، مصروف", ", expenses")} ${b.exp === null ? L("مش مسجّل", "not recorded") : ixEgp(b.exp)}`);
   const keys = m.buckets.map(b => b.key), nowKey = year ? today.slice(0, 7) : today, lastRec = [...m.buckets].reverse().find(b => b.state === "rec");
   const sel = ixSel("finance", id, keys, keys.includes(nowKey) && m.buckets.find(b => b.key === nowKey).state === "rec" ? nowKey : lastRec ? lastRec.key : keys[keys.length - 1]);
-  const chart = C.pairs({id, label: L("الدخل والمصروف المسجّلين", "Recorded income and expenses"), sel, every: p.kind === "month" ? 5 : 1, scale: ixCompact,
+  /* Both / Income / Expenses: one series on its own scale (from zero, so still truthful) when one large amount flattens the rest */
+  const st = ixState("finance"), two = m.incCount > 0 && m.expCount > 0, show = two && (st.flow === "inc" || st.flow === "exp") ? st.flow : "";
+  const toggle = two ? `<div class="ix-tools"><div class="ix-kinds is-small" role="group" aria-label="${L("اعرض في الرسم", "Show in the chart")}">${[["", L("الاتنين", "Both")], ["inc", L("الدخل", "Income")], ["exp", L("المصروف", "Expenses")]]
+    .map(([k, t]) => `<button type="button" data-act="ins-flow" data-d="${k}" aria-pressed="${show === k}">${t}</button>`).join("")}</div></div>` : "";
+  /* one side mostly flattened: its typical (median) recorded amount is under a twelfth of the other side's largest */
+  const vals = k => m.buckets.map(b => b[k]).filter(v => v !== null).sort((a, b) => a - b), mid = v => (v.length ? v[Math.floor((v.length - 1) / 2)] : 0);
+  const hiI = Math.max(0, ...vals("inc")), hiE = Math.max(0, ...vals("exp"));
+  const dwarf = !two || show ? "" : mid(vals("exp")) * 12 <= hiI ? "exp" : mid(vals("inc")) * 12 <= hiE ? "inc" : "";
+  const chart = C.pairs({id, label: L("الدخل والمصروف المسجّلين", "Recorded income and expenses"), sel, every: p.kind === "month" ? 5 : 1, scale: ixCompact, show: show === "inc" ? "a" : show === "exp" ? "b" : "",
     items: m.buckets.map(b => ({key: b.key, x: year ? ixMon(b.key) : p.kind === "week" ? ixWd(b.key) : String(parseKey(b.key).d), a: b.inc, b: b.exp, state: b.state, aria: `${lbl(b)}: ${say(b)}`}))});
   IX.details[id] = key => { const b = m.buckets.find(x => x.key === key);
     if (b.state !== "rec") return `<span class="ix-dt">${esc(lbl(b))}</span><span class="ix-dv">${esc(ixCap(say(b)))}</span>`;
@@ -571,13 +591,17 @@ function ixFlow(m, ins){
       <li><i class="ix-sw is-exp" aria-hidden="true"></i><b>${L("المصروف", "Expenses")}</b><span>${esc(one(b.exp, b.nExp))}</span></li>
       ${b.inc !== null && b.exp !== null ? `<li><b>${L("صافي المسجّل", "Net recorded")}</b><span>${esc(ixEgpS(b.inc - b.exp))}</span></li>` : ""}</ul>`; };
   const states = [...new Set(m.buckets.map(b => b.state))].filter(s => s !== "rec");
-  const legend = ixLegend([["is-inc", L("الدخل", "Income")], ["is-exp", L("المصروف", "Expenses")]].concat(states.map(s => [IX_BK[s], {none: IX_NOREC(), future: IX_STILL(), before: IX_PST("before")}[s]])));
+  const legend = ixLegend([["is-inc", L("الدخل", "Income")], ["is-exp", L("المصروف", "Expenses")]].filter(([k]) => !show || k === "is-" + show).concat(states.map(s => [IX_BK[s], {none: IX_NOREC(), future: IX_STILL(), before: IX_PST("before")}[s]])));
+  const dwarfNote = dwarf ? `<p class="ix-note">${dwarf === "exp" ? L("الرسم من الصفر وبمقياس واحد، فأغلب المصروف جنب الدخل الكبير بيبان صغير. اختار «المصروف» عشان تشوفه بمقياسه.", "The chart starts at zero on one scale, so most expenses look small beside the large income. Choose Expenses to see them on their own scale.")
+    : L("الرسم من الصفر وبمقياس واحد، فأغلب الدخل جنب المصروف الكبير بيبان صغير. اختار «الدخل» عشان تشوفه بمقياسه.", "The chart starts at zero on one scale, so most income looks small beside the large expenses. Choose Income to see it on its own scale.")}</p>` : "";
+  /* with the net as the spotlight, the flow card doesn't say the same sum again */
+  const flowFact = ins.spotlight && ins.spotlight.id === "net" && ins.sections.flow && ins.sections.flow.id === "net-flow" ? "" : ixFresh(ixT(ins.sections.flow));
   const src = m.sources.length ? `<details class="ix-more-d"><summary>${L("الدخل حسب المصدر", "Income by source")}</summary><ul class="ix-dl ix-dl-1">${m.sources.map(c => `<li><b>${esc(catLabel(c.key))}</b><span>${esc(ixEgp(c.amount))} · ${esc(ixN(c.count, "tx"))}</span></li>`).join("")}</ul></details>` : "";
   const cell = (v, b) => (b.state !== "rec" ? IX_DASH : v === null ? L("مش مسجّل", "Not recorded") : ixEgp(v));
   const rows = m.buckets.map(b => [lbl(b), b.state === "rec" ? cell(b.inc, b) : ixCap(say(b)), cell(b.exp, b), b.state === "rec" && b.inc !== null && b.exp !== null ? ixEgpS(b.inc - b.exp) : IX_DASH]);
   return `<section class="card ix-card ix-flowc">${ixCardHead(IXI.wallet, L("الدخل والمصروف", "Income and expenses"), `${L("المسجّل", "Recorded")} · ${ixT(HayatiInsights.when(p))}`)}
-    ${chart}${legend}${C.detail(id, IX.details[id](sel))}
-    ${C.insight({facts: [ixT(ins.sections.flow)], compact: true})}
+    ${toggle}${chart}${legend}${dwarfNote}${C.detail(id, IX.details[id](sel))}
+    ${C.insight({facts: [flowFact], compact: true})}
     <p class="ix-note">${L("اليوم اللي مفيهوش تسجيل مش معناه إنك ما صرفتش أو ما كسبتش.", "A day without records doesn't mean nothing was spent or earned.")}</p>${src}
     ${C.table({summary: IX_TABLE(), caption: L("الدخل والمصروف المسجّلين", "Recorded income and expenses"), head: [year ? L("الشهر", "Month") : L("اليوم", "Day"), L("الدخل", "Income"), L("المصروف", "Expenses"), L("صافي المسجّل", "Net recorded")], rows})}</section>`;
 }
@@ -600,11 +624,13 @@ function ixSpend(m, ins){
     return `<span class="ix-dt">${esc(catLabel(c.key))}</span><span class="ix-dv"><b class="num">${esc(ixEgp(c.amount))}</b><span>${esc(L(`${ixPct(c.pct, c.amount)} من المصروف · ${ixN(c.count, "tx")}`, `${ixPct(c.pct, c.amount)} of expenses · ${ixN(c.count, "tx")}`))}</span></span>
       <details class="ix-txs"><summary>${esc(c.count > 5 ? L(`آخر 5 معاملات من ${c.count}`, `Latest 5 of ${c.count} transactions`) : L("المعاملات", "The transactions"))}</summary><ul class="ix-dl ix-dl-1">${c.tx.slice(0, 5).map(t => `<li><b>${esc(ixShort(t.date))}</b><span>${esc(ixEgp(t.amount))}${ixTxNote(t)}</span></li>`).join("")}</ul></details>`; };
   return `<section class="card ix-card ix-spend">${head}${chart}${C.detail(id, IX.details[id](sel))}
-    ${C.insight({facts: [ixT(ins.sections.dist)], compact: true})}
+    ${C.insight({facts: [ixFresh(ixT(ins.sections.dist))], compact: true})}
     ${C.table({summary: IX_TABLE(), caption: L("المصروف حسب الفئة", "Expenses by category"), head: [L("الفئة", "Category"), L("المبلغ", "Amount"), L("من المصروف", "Of expenses"), L("معاملات", "Transactions")],
       rows: cats.map(c => [catLabel(c.key), ixEgp(c.amount), ixPct(c.pct, c.amount), String(c.count)])})}</section>`;
 }
-/* budgets: today's monthly amounts against one month's spending (never scaled to a week or a year) */
+/* budgets: today's monthly amounts against one month's recorded spending (never scaled to a week or a year). A category with
+   no expense record in the month says so: it has no "spent 0" and no full budget left. What is left is worked out from the
+   recorded transactions only, and the card says it isn't money the person actually has. */
 function ixBudget(m){
   const b = m.budgets, C = HayatiCharts, mon = fmtDay(b.from, {month: "long", year: "numeric"});
   const sub = b.current ? L(`${mon} · لحد النهارده`, `${mon} · up to today`) : L(`${mon} · مقارنة بميزانيتك الحالية`, `${mon} · against your current budgets`);
@@ -612,26 +638,37 @@ function ixBudget(m){
   const open = `<button type="button" class="btn sm" data-act="ins-mode" data-id="finance" data-d="track">${L("افتح صفحة الفلوس", "Open the Money page")}</button>`;
   if (!b.rows.length) return `<section class="card ix-card ix-budget">${head}${C.empty({title: L("مفيش ميزانية محددة", "No budgets set"),
     body: L("لو حابب، حدد ميزانية شهرية لأي فئة من صفحة الفلوس، وهتشوف المصروف جنبها هنا.", "If you like, set a monthly budget for any category on the Money page, and its spending shows beside it here."), action: open})}</section>`;
-  const row = r => `<div class="ix-bud${r.over ? " is-over" : ""}">${C.progress({label: catLabel(r.cat), value: r.spent, max: r.budget, text: `${nf(r.spent / 100)} / ${nf(r.budget / 100)}`})}
-    <p class="ix-bud-s">${esc(r.over ? L(`${ixEgp(r.over)} فوق الميزانية`, `${ixEgp(r.over)} above the budget`) : L(`فاضل ${ixEgp(r.remaining)}`, `${ixEgp(r.remaining)} left`))}</p></div>`;
+  const row = r => r.spent === null
+    ? `<div class="ix-bud is-nil"><div class="ix-prog ix-prog-nil"><div class="ix-prog-h"><span>${esc(catLabel(r.cat))}</span><span>${esc(L(`الميزانية ${nf(r.budget / 100)}`, `Budget ${nf(r.budget / 100)}`))}</span></div><div class="ix-pbar is-nil" aria-hidden="true"></div></div>
+      ${b.expCount ? `<p class="ix-bud-s">${esc(L("مفيش مصروف مسجّل في الفئة دي", "No expenses recorded in this category"))}</p>` : ""}</div>` /* with no expense in the month, the total line says it once */
+    : `<div class="ix-bud${r.over ? " is-over" : ""}">${C.progress({label: catLabel(r.cat), value: r.spent, max: r.budget, text: `${nf(r.spent / 100)} / ${nf(r.budget / 100)}`})}
+      <p class="ix-bud-s">${esc(r.over ? L(`${ixEgp(r.over)} فوق الميزانية، حسب المسجّل`, `${ixEgp(r.over)} above the budget, by your records`) : L(`فاضل ${ixEgp(r.remaining)} حسب المسجّل`, `${ixEgp(r.remaining)} left, by your records`))}</p></div>`;
+  const tot = b.recorded ? L(`المسجّل في الفئات اللي ليها ميزانية: ${ixEgp(b.spent)} من ${ixEgp(b.total)}`, `Recorded in budgeted categories: ${ixEgp(b.spent)} of ${ixEgp(b.total)}`)
+    : !b.expCount && b.incCount ? L(`مفيش مصروف مسجّل في ${mon}؛ المسجّل دخل بس.`, `No expenses recorded in ${mon}; only income was recorded.`)
+    : !b.expCount ? L(`مفيش معاملات مسجّلة في ${mon}.`, `No transactions recorded in ${mon}.`)
+    : L(`مفيش مصروف مسجّل في الفئات اللي ليها ميزانية في ${mon}.`, `No expenses recorded in budgeted categories in ${mon}.`);
   const unset = b.unset.length ? `<details class="ix-more-d"><summary>${esc(L(`مصروف في فئات من غير ميزانية: ${ixEgp(b.unsetSpent)}`, `Spending in categories without a budget: ${ixEgp(b.unsetSpent)}`))}</summary><ul class="ix-dl ix-dl-1">${b.unset.map(u => `<li><b>${esc(catLabel(u.cat))}</b><span>${esc(ixEgp(u.spent))}</span></li>`).join("")}</ul></details>` : "";
-  const note = m.period.kind !== "month" ? L("الميزانية شهرية، فهنا الشهر الحالي لحد النهارده، مش الفترة اللي بتشوفها.", "Budgets are monthly, so this is the current month up to today, not the period on screen.")
-    : !b.current ? L("الميزانيات مش محفوظ لها تاريخ، فالشهر ده بيتقارن بالمبالغ المحددة النهارده.", "Budgets keep no history, so this month is compared with the amounts set today.") : "";
+  const notes = [b.recorded ? L("المتبقي محسوب من المعاملات اللي سجّلتها بس، مش فلوس متاحة فعلًا.", "What's left is worked out from your recorded transactions only; it isn't money you actually have.") : "",
+    m.period.kind !== "month" ? L("الميزانية شهرية، فهنا الشهر الحالي لحد النهارده، مش الفترة اللي بتشوفها.", "Budgets are monthly, so this is the current month up to today, not the period on screen.")
+    : !b.current ? L("الميزانيات مش محفوظ لها تاريخ، فالشهر ده بيتقارن بالمبالغ المحددة النهارده.", "Budgets keep no history, so this month is compared with the amounts set today.") : ""].filter(Boolean);
   return `<section class="card ix-card ix-budget${b.current ? "" : " is-then"}">${head}
-    <p class="ix-bud-tot">${esc(L(`المسجّل في الفئات اللي ليها ميزانية: ${ixEgp(b.spent)} من ${ixEgp(b.total)}`, `Recorded in budgeted categories: ${ixEgp(b.spent)} of ${ixEgp(b.total)}`))}</p>
-    <div class="ix-nowg is-flat">${b.rows.map(row).join("")}</div>${unset}${note ? `<p class="ix-note">${note}</p>` : ""}</section>`;
+    <p class="ix-bud-tot">${esc(tot)}</p>
+    <div class="ix-nowg is-flat">${b.rows.map(row).join("")}</div>${unset}${notes.map(n => `<p class="ix-note">${n}</p>`).join("")}</section>`;
 }
-/* savings goals: the amounts saved now (no dated history), set apart from the period */
+/* savings goals: the amounts saved now (no dated history), set apart from the period; a ring per goal */
 function ixSavings(m, ins){
   const sv = m.savings, C = HayatiCharts;
   const head = ixCardHead(IXI.target, L("أهداف الادخار", "Savings goals"), L("وضعها النهارده، مش جزء من الفترة", "Where they stand today, not part of the period"), ixAsOf());
   if (!sv.length) return `<section class="card ix-card ix-savings">${head}${C.empty({title: L("مفيش أهداف ادخار", "No savings goals"),
     body: L("هدف زي عمرة أو صندوق طوارئ ممكن تضيفه من صفحة الفلوس، لو حابب.", "A goal such as Umrah or an emergency fund can be added on the Money page, if you like."),
     action: `<button type="button" class="btn sm" data-act="ins-mode" data-id="finance" data-d="track">${L("افتح صفحة الفلوس", "Open the Money page")}</button>`})}</section>`;
-  const row = g => `<div class="ix-sv${g.reached ? " is-done" : ""}">${C.progress({label: g.name || L("هدف", "Goal"), value: g.saved, max: g.target, text: `${nf(g.saved / 100)} / ${nf(g.target / 100)} · ${g.pct}%`})}
-    <p class="ix-bud-s">${esc(g.reached ? L("وصلت للمبلغ اللي حددته", "Reached the amount you set") : L(`فاضل ${ixEgp(g.remaining)}`, `${ixEgp(g.remaining)} to go`))}</p></div>`;
-  return `<section class="card ix-card ix-savings">${head}<div class="ix-nowg is-flat">${sv.map(row).join("")}</div>
-    ${ins ? C.insight({facts: [ixT(ins.sections.savings)], encourage: ixT(ins.sections.savingsEnc), compact: true}) : ""}
+  const tile = g => { const name = g.name || L("هدف", "Goal");
+    return `<li class="ix-sv${g.reached ? " is-done" : ""}">${C.ring({value: g.saved, max: g.target, text: `${g.pct}%`, label: L(`${name}: ${ixEgp(g.saved)} من ${ixEgp(g.target)}، ${g.pct}%`, `${name}: ${ixEgp(g.saved)} of ${ixEgp(g.target)}, ${g.pct}%`)})}
+      <div class="ix-sv-t"><b>${esc(name)}</b><span class="ix-sv-a"><span class="num">${esc(`${nf(g.saved / 100)} / ${nf(g.target / 100)}`)}</span> ${esc(IX_CUR())}</span>
+      <span class="ix-sv-s">${g.reached ? `<i aria-hidden="true">${IXI.check}</i>${esc(L("وصلت للمبلغ اللي حددته", "Reached the amount you set"))}` : esc(L(`فاضل ${ixEgp(g.remaining)}`, `${ixEgp(g.remaining)} to go`))}</span></div></li>`; };
+  /* each tile already says where the goal stands, so only the encouragement follows */
+  return `<section class="card ix-card ix-savings">${head}<ul class="ix-sv-l">${sv.map(tile).join("")}</ul>
+    ${ins ? C.insight({facts: [], encourage: ixT(ins.sections.savingsEnc), compact: true}) : ""}
     <p class="ix-note">${L("دي المبالغ اللي سجّلتها في كل هدف. الفرق بين الدخل والمصروف مش بيتحسب ادخار.", "These are the amounts you put in each goal. The difference between income and expenses isn't counted as savings.")}</p></section>`;
 }
 
@@ -645,27 +682,28 @@ const IX_LICON = k => (k === "deen" ? IXI.dome : k === "work" ? IXI.laptop : IXI
 function ixLearning(){
   const st = ixState("learning"), today = todayKey();
   const m = HayatiInsights.learning(ixSnap(), {kind: st.kind, anchor: st.anchor, today});
-  IX.details = {}; IX.lc = {}; m.courses.forEach(c => { IX.lc[c.id] = c; });
+  IX.details = {}; IX.heroT = null; IX.lc = new Map(m.courses.map(c => [c.id, c])); /* course ids are stored keys: a Map, never a plain object */
   const page = body => `<div class="ix-page" data-area="learning">${ixHead("learning", m)}<div class="ix-body">${body}</div></div>`;
-  if (!m.since) return page(ixFirstUse("learning") + (m.courses.length ? `<div class="ix-lanes">${ixCourses(m, null)}${ixAreas(m)}</div>` : ""));
+  /* nothing recorded yet: the courses and the goals that are set still show, each saying that no lesson is recorded yet */
+  const hasGoals = !!m.goal || m.goals.some(x => x.target > 0 && x.value !== null);
+  if (!m.since) return page(ixFirstUse("learning") + (m.courses.length || hasGoals ? `<div class="ix-lanes">${m.courses.length ? ixCourses(m, null) : ""}${hasGoals ? ixLGoals(m, null) : ""}${m.courses.length ? ixAreas(m) : ""}</div>` : ""));
   if (m.empty) return page(ixEmptyPeriod("learning", m, HayatiInsights.insights(m).encourage) + `<div class="ix-lanes">${ixCourses(m, null)}${ixLGoals(m, null)}${ixAreas(m)}</div>`);
   const ins = HayatiInsights.insights(m), C = HayatiCharts, sp = ins.spotlight, spId = sp ? sp.id : "", g = m.goal, curWeek = m.period.kind === "week" && m.period.status === "incomplete";
-  const yg = String(m.goalsYear) === today.slice(0, 4) ? m.goals.filter(x => x.target > 0 && x.value !== null)[0] : null;
+  /* the lessons are the spotlight and the goals have their own card, so the chips add what neither says */
   const chips = [C.metric({value: String(m.recordedDays), label: L("أيام فيها دروس", "Days with lessons"), icon: IXI.cal}),
     C.metric({value: String(m.courseCount), label: L("دورات سجّلت فيها دروس", "Courses with lessons"), icon: IXI.layers}),
-    spId !== "lessons" && !(spId === "goal" && g.done === m.lessons) ? C.metric({value: String(m.lessons), label: L("دروس سجّلتها", "Lessons recorded"), icon: IXI.book}) : "",
     g && g.done !== null && spId !== "goal" ? C.ring({value: g.done, max: g.perWeek, text: `${g.done}/${g.perWeek}`, sub: curWeek ? L("هدف الأسبوع", "weekly goal") : L("هدفك الحالي", "current goal"),
-      label: curWeek ? L(`${g.done} من هدفك الأسبوعي ${g.perWeek} دروس`, `${g.done} of your weekly goal of ${g.perWeek} lessons`) : L(`${g.done} دروس في الأسبوع ده، وهدفك الأسبوعي الحالي ${g.perWeek}`, `${g.done} lessons that week; your current weekly goal is ${g.perWeek}`)}) : "",
-    yg ? C.metric({value: nf(yg.value), unit: `/ ${nf(yg.target)}`, label: L("هدف دروس السنة", "Year lessons goal"), sub: L("لحد النهارده", "up to today"), icon: IXI.target, tone: "now"}) : ""].join("");
+      label: curWeek ? L(`${g.done} من هدفك الأسبوعي ${g.perWeek} دروس (كل الدروس)`, `${g.done} of your weekly goal of ${g.perWeek} lessons (all lessons)`) : L(`${g.done} دروس في الأسبوع ده، وهدفك الأسبوعي الحالي ${g.perWeek}`, `${g.done} lessons that week; your current weekly goal is ${g.perWeek}`)}) : ""].join("");
+  const shown = ixHeroFacts(ins, ["lessons", "days", m.milestone ? "milestone" : ""]);
   const body = ixLActivity(m, ins) + ixCourses(m, ins) + ixLGoals(m, ins) + ixAreas(m);
-  return page(`${ixHero("learning", ixLearningSpot(m, sp), chips, ins, ["lessons", "days"])}<div class="ix-lanes">${body}</div>`);
+  return page(`${ixHero("learning", ixLearningSpot(m, sp), chips, ins, shown, ixMilestone(m, "lesson"))}<div class="ix-lanes">${body}</div>`);
 }
 function ixLearningSpot(m, sp){
   if (!sp) return "";
   const C = HayatiCharts, p = m.period, wh = ixCap(ixT(HayatiInsights.when(p)));
   const viz = p.kind === "year" ? C.minibars({items: m.buckets.map(b => ({v: b.n, state: b.state}))}) : C.dots({big: p.kind === "week", items: m.buckets.map(b => (b.state === "rec" ? "on" : b.state))});
   if (sp.id === "goal") return C.spotlight({kicker: IX_KICK(), value: String(m.goal.done), unit: `/ ${m.goal.perWeek}`, label: ixT(sp.label), sub: wh, viz});
-  return C.spotlight({kicker: IX_KICK(), value: String(m.lessons), unit: ixU(m.lessons, "lesson"), label: ixT(sp.label), sub: `${wh} · ${L(`في ${ixN(m.courseCount, "course")}`, `in ${ixN(m.courseCount, "course")}`)}`, viz});
+  return C.spotlight({kicker: IX_KICK(), value: String(m.lessons), unit: ixU(m.lessons, "lesson"), label: ixT(sp.label), sub: wh, viz});
 }
 /* lessons over time: bars by day (a week) or by month (a year); a month is a calendar, with the chosen day's courses */
 function ixLActivity(m, ins){
@@ -673,8 +711,8 @@ function ixLActivity(m, ins){
   const lbl = b => (year ? ixMonLong(b.key) : ixLong(b.key));
   const say = b => (b.state === "future" ? IX_STILL() : b.state === "before" ? IX_PST("before") : b.state === "none" ? L("مفيش دروس مسجّلة", "No lessons recorded")
     : ixN(b.n, "lesson") + (year ? L(` في ${ixN(b.days, "day")}`, ` on ${ixN(b.days, "day")}`) : ""));
-  const title = x => { const c = IX.lc[x.id]; return c && c.title ? c.title : L("دورة", "A course"); };
-  const list = b => b.courses.map(x => { const c = IX.lc[x.id]; return `<li><i class="ix-sw is-${c ? c.cat : "other"}" aria-hidden="true"></i><b>${esc(title(x))}</b><span>${esc(ixN(x.n, "lesson"))}</span></li>`; }).join("");
+  const title = x => { const c = IX.lc.get(x.id); return c && c.title ? c.title : L("دورة", "A course"); };
+  const list = b => b.courses.map(x => { const c = IX.lc.get(x.id); return `<li><i class="ix-sw is-${c ? c.cat : "other"}" aria-hidden="true"></i><b>${esc(title(x))}</b><span>${esc(ixN(x.n, "lesson"))}</span></li>`; }).join("");
   const keys = m.buckets.map(b => b.key), nowKey = year ? today.slice(0, 7) : today, lastRec = [...m.buckets].reverse().find(b => b.state === "rec");
   const sel = ixSel("learning", id, keys, keys.includes(nowKey) && m.buckets.find(b => b.key === nowKey).state === "rec" ? nowKey : lastRec ? lastRec.key : keys.includes(nowKey) ? nowKey : keys[keys.length - 1]);
   let chart, legend;
@@ -692,9 +730,9 @@ function ixLActivity(m, ins){
   IX.details[id] = key => { const b = m.buckets.find(x => x.key === key);
     return `<span class="ix-dt">${esc(lbl(b))}</span><span class="ix-dv"><b>${esc(ixCap(say(b)))}</b></span>${b.state === "rec" ? `<ul class="ix-dl ix-dl-1">${list(b)}</ul>` : ""}`; };
   const rows = m.buckets.map(b => [lbl(b), b.state === "rec" ? String(b.n) : ixCap(say(b)), b.state === "rec" ? b.courses.map(x => `${title(x)} (${x.n})`).join(L("، ", ", ")) : IX_DASH]);
-  return `<section class="card ix-card ix-lact">${ixCardHead(IXI.trend, L("نشاط التعلّم", "Learning activity"), `${L("الدروس المسجّلة", "Recorded lessons")} · ${ixT(HayatiInsights.when(p))}`, `<b class="ix-ch-n num">${m.lessons}</b>`)}
+  return `<section class="card ix-card ix-lact">${ixCardHead(IXI.trend, L("نشاط التعلّم", "Learning activity"), `${L("الدروس المسجّلة", "Recorded lessons")} · ${ixT(HayatiInsights.when(p))}`)}
     ${chart}${legend}${C.detail(id, IX.details[id](sel))}
-    ${C.insight({facts: [ixT(ins.sections.activity)], compact: true})}
+    ${C.insight({facts: [ixFresh(ixT(ins.sections.activity))], compact: true})}
     <p class="ix-note">${L("اليوم اللي مفيهوش درس مسجّل مش معناه إنك ما اتعلمتش.", "A day without a recorded lesson doesn't mean you didn't learn.")}</p>
     ${C.table({summary: IX_TABLE(), caption: L("الدروس المسجّلة", "Recorded lessons"), head: [year ? L("الشهر", "Month") : L("اليوم", "Day"), L("دروس", "Lessons"), L("الدورات", "Courses")], rows})}</section>`;
 }
@@ -705,35 +743,52 @@ function ixCourses(m, ins){
   const links = `<div class="row"><a class="btn sm" href="#deen-courses/track">${L("الدروس الدينية", "Religious lessons")}</a><a class="btn sm" href="#work-courses/track">${L("دورات المجال", "Courses in my field")}</a></div>`;
   if (!list.length) return `<section class="card ix-card ix-courses">${head}${C.empty({title: L("مفيش دورات شغال فيها دلوقتي", "No courses in progress now"),
     body: L("أضف دورة أو سلسلة دروس من صفحة الدورات، وهتظهر هنا.", "Add a course or a lesson series on a course page, and it shows here."), action: links})}</section>`;
-  const item = c => { const raw = state.courses[c.id] || {}, url = safeUrl(raw.url);
-    const prog = c.total ? C.progress({label: c.title, value: Math.min(c.done, c.total), max: c.total, text: `${c.done} / ${c.total} · ${c.pct}%`})
+  /* milestones of a course's current progress: a quarter, half, three quarters, all lessons (ticks on the bar, the last one reached in words) */
+  const QS = [[100, L("خلصت كل دروسها", "All its lessons done")], [75, L("عدّيت تلات أرباعها", "Past three quarters")], [50, L("عدّيت نصها", "Past halfway")], [25, L("عدّيت ربعها", "Past a quarter")]];
+  const item = c => { const raw = Object.prototype.hasOwnProperty.call(state.courses, c.id) ? state.courses[c.id] || {} : {}, url = safeUrl(raw.url), q = c.total ? QS.find(([x]) => c.pct >= x) : null;
+    const prog = c.total ? C.progress({label: c.title, value: Math.min(c.done, c.total), max: c.total, text: `${c.done} / ${c.total} · ${c.pct}%`, ticks: [25, 50, 75]})
       : `<div class="ix-prog ix-prog-na"><div class="ix-prog-h"><span>${esc(c.title)}</span><span>${esc(ixN(c.done, "lesson"))}</span></div><p class="ix-note">${L("عدد دروسها الكلي مش متسجّل، فمفيش نسبة.", "Its total number of lessons isn't set, so there's no percentage.")}</p></div>`;
     const meta = [c.inPeriod ? L(`في الفترة دي: ${ixN(c.inPeriod, "lesson")}`, `This period: ${ixN(c.inPeriod, "lesson")}`) : L("مفيش دروس في الفترة دي", "No lessons in this period"),
-      c.last ? L(`آخر درس ${ixShort(c.last)}`, `last lesson ${ixShort(c.last)}`) : null, c.next ? L(`الدرس الجاي ${c.next}`, `next lesson ${c.next}`) : null].filter(Boolean).join(" · ");
+      c.last ? L(`آخرها ${ixShort(c.last)}`, `last ${ixShort(c.last)}`) : null, c.next ? L(`الجاي رقم ${c.next}`, `next: no. ${c.next}`) : null].filter(Boolean).join(" · ");
+    /* the card says "progress now" and the status chip says "now", so the milestone shows short; screen readers still hear "now" */
+    const ms = q ? `<span class="ix-cms"><i aria-hidden="true">${IXI.flag}</i><span class="sr">${L("دلوقتي: ", "Now: ")}</span>${esc(q[1])}</span>` : "";
+    const acts = c.status !== "done" ? `<span class="row ix-course-a">${url ? `<a class="btn sm" href="${esc(url)}" target="_blank" rel="noopener">${L("كمّل ↗", "Continue ↗")}</a>` : ""}<button type="button" class="btn sm" data-act="course-lesson" data-id="${esc(c.id)}">${L("خلصت درس ✓", "Lesson done ✓")}</button></span>` : "";
     return `<li class="ix-course"><div class="ix-course-h"><span class="ix-cico is-${c.cat}" aria-hidden="true">${IX_LICON(c.cat)}</span><span class="ix-course-c">${esc(IX_LCAT(c.cat))}${c.by ? ` · ${esc(c.by)}` : ""}</span><span class="ix-cst is-${c.status}">${esc(L(`دلوقتي: ${IX_CST(c.status)}`, `Now: ${IX_CST(c.status)}`))}</span></div>
-      ${prog}<p class="ix-course-m">${esc(meta)}</p>
-      ${c.status !== "done" ? `<div class="row ix-course-a">${url ? `<a class="btn sm" href="${esc(url)}" target="_blank" rel="noopener">${L("كمّل ↗", "Continue ↗")}</a>` : ""}<button type="button" class="btn sm" data-act="course-lesson" data-id="${esc(c.id)}">${L("خلصت درس ✓", "Lesson done ✓")}</button></div>` : ""}</li>`; };
+      ${prog}<p class="ix-course-m">${esc(meta)}</p>${ms || acts ? `<div class="ix-course-f">${ms}${acts}</div>` : ""}</li>`; };
   const shown = list.slice(0, 3), more = list.slice(3);
   return `<section class="card ix-card ix-courses">${head}<ul class="ix-course-l">${shown.map(item).join("")}</ul>
     ${more.length ? `<details class="ix-more-d"><summary>${esc(L(`${ixN(more.length, "course")} كمان`, `${more.length} more ${ixU(more.length, "course")}`))}</summary><ul class="ix-course-l">${more.map(item).join("")}</ul></details>` : ""}
-    ${ins ? C.insight({facts: [ixT(ins.sections.courses)], encourage: ixT(ins.sections.coursesEnc), compact: true}) : ""}
+    ${ins ? C.insight({facts: [ixFresh(ixT(ins.sections.courses))], encourage: ixT(ins.sections.coursesEnc), compact: true}) : ""}
     ${past ? `<p class="ix-note">${L("التقدم والحالة زي ما هم النهارده؛ دروس الفترة بس هي اللي من الفترة دي.", "Progress and status are as they stand today; only the period's lessons are from this period.")}</p>` : ""}</section>`;
 }
-/* the weekly goal (the courses in progress now, added up; no history) and the year's lesson goals */
+/* The weekly goal is one target for every lesson recorded: the weekly goals of the courses in progress now, added up (as the
+   course pages add them). It keeps no history, so a past week is measured against "your current weekly goal". A goal with
+   nothing recorded against it says so instead of drawing an empty bar: missing history is not progress. */
 function ixLGoals(m, ins){
-  const C = HayatiCharts, g = m.goal, p = m.period, curYear = String(m.goalsYear) === todayKey().slice(0, 4), curWeek = p.kind === "week" && p.status === "incomplete";
+  const C = HayatiCharts, g = m.goal, p = m.period, curYear = String(m.goalsYear) === todayKey().slice(0, 4), curWeek = p.kind === "week" && p.status === "incomplete", none = !m.since;
   const yg = m.goals.filter(x => x.target > 0 && x.value !== null), parts = [];
-  if (g){
-    if (p.kind === "week") parts.push(C.progress({label: curWeek ? L("هدف الدروس الأسبوعي", "Weekly lessons goal") : L("الأسبوع ده، بهدفك الأسبوعي الحالي", "That week, by your current weekly goal"), value: g.done, max: g.perWeek, text: `${g.done} / ${g.perWeek}`}));
-    else if (g.weeksReached > 0) parts.push(`<div class="ix-goalweeks"><b class="num">${g.weeksReached}</b><span>${esc(L(`أسابيع فيها ${ixN(g.perWeek, "lesson")} أو أكتر${g.weeksWhole ? ` (من ${ixN(g.weeksWhole, "week")})` : ""}، بهدفك الأسبوعي الحالي`, `weeks with ${ixN(g.perWeek, "lesson")} or more${g.weeksWhole ? ` (of ${ixN(g.weeksWhole, "week")})` : ""}, by your current weekly goal`))}</span></div>`);
-  }
-  /* no week at the goal yet: the goal itself, calmly, instead of a big zero */
-  if (g && p.kind !== "week" && !g.weeksReached) parts.push(`<p class="ix-goalnow">${esc(L(`هدفك الأسبوعي الحالي: ${ixN(g.perWeek, "lesson")}`, `Your current weekly goal: ${ixN(g.perWeek, "lesson")}`))}</p>`);
   const head = ixCardHead(IXI.target, L("أهدافك", "Your goals"), curYear ? L("زي ما هي النهارده", "As they stand today") : L(`أهداف ${m.goalsYear}: السنة كلها`, `${m.goalsYear} goals: the whole year`));
-  if (!parts.length && !yg.length) return `<section class="card ix-card ix-lgoals">${head}<p class="ix-note ix-note-first">${L("مفيش أهداف دروس دلوقتي. لو حابب، حط هدف أسبوعي لدورة من صفحتها، أو هدف سنوي للدروس في «أهداف السنة».", "No lesson goals right now. If you like, set a weekly goal on a course page, or a yearly lessons goal in Year goals.")}</p></section>`;
-  const yh = yg.length ? `<h3>${esc(curYear ? L(`أهداف ${m.goalsYear}، لحد النهارده`, `${m.goalsYear} goals, up to today`) : L(`أهداف ${m.goalsYear}، من تسجيلاتها`, `${m.goalsYear} goals, from that year's records`))}</h3>${yg.map(x => C.progress({label: x.title || L("هدف السنة", "Year goal"), value: x.value, max: x.target, text: `${nf(x.value)} / ${nf(x.target)}`})).join("")}` : "";
+  if (!g && !yg.length) return `<section class="card ix-card ix-lgoals">${head}<p class="ix-note ix-note-first">${L("مفيش أهداف دروس دلوقتي. لو حابب، حط هدف أسبوعي لدورة من صفحتها، أو هدف سنوي للدروس في «أهداف السنة».", "No lesson goals right now. If you like, set a weekly goal on a course page, or a yearly lessons goal in Year goals.")}</p></section>`;
+  if (g){
+    const nowLine = extra => `<p class="ix-goalnow">${esc(L(`هدفك الأسبوعي الحالي: ${ixN(g.perWeek, "lesson")}`, `Your current weekly goal: ${ixN(g.perWeek, "lesson")}`))}${extra ? `<span>${esc(extra)}</span>` : ""}</p>`;
+    if (none) parts.push(nowLine(L("لسه مفيش دروس مسجّلة، فمفيش تقدم يتحسب.", "No lessons recorded yet, so there is no progress to count.")));
+    else if (p.kind === "week" && g.done > 0) parts.push(C.progress({label: curWeek ? L("هدف الدروس الأسبوعي", "Weekly lessons goal") : L("الأسبوع ده، بهدفك الأسبوعي الحالي", "That week, by your current weekly goal"), value: g.done, max: g.perWeek, text: `${g.done} / ${g.perWeek}`}));
+    else if (p.kind === "week") parts.push(nowLine(curWeek ? L("لسه مفيش دروس مسجّلة الأسبوع ده.", "No lessons recorded this week yet.") : L("مفيش دروس مسجّلة في الأسبوع ده.", "No lessons recorded that week.")));
+    else if (g.weeksReached > 0) parts.push(`<div class="ix-goalweeks"><b class="num">${g.weeksReached}</b><span>${esc(L(`أسابيع فيها ${ixN(g.perWeek, "lesson")} أو أكتر${g.weeksWhole ? ` (من ${ixN(g.weeksWhole, "week")})` : ""}، بهدفك الأسبوعي الحالي`, `weeks with ${ixN(g.perWeek, "lesson")} or more${g.weeksWhole ? ` (of ${ixN(g.weeksWhole, "week")})` : ""}, by your current weekly goal`))}</span></div>`);
+    /* no week at the goal yet: the goal itself, calmly, instead of a big zero */
+    else parts.push(nowLine(""));
+  }
+  /* a year goal with no lesson recorded in its year: the target and that fact, no empty bar */
+  const yrow = x => (x.value > 0 ? C.progress({label: x.title || L("هدف السنة", "Year goal"), value: x.value, max: x.target, text: `${nf(x.value)} / ${nf(x.target)}`})
+    : `<div class="ix-prog ix-prog-na"><div class="ix-prog-h"><span>${esc(x.title || L("هدف السنة", "Year goal"))}</span><span>${esc(L(`الهدف ${nf(x.target)}`, `Target ${nf(x.target)}`))}</span></div><p class="ix-note">${esc(curYear ? L("لسه مفيش دروس مسجّلة السنة دي.", "No lessons recorded this year yet.") : L(`مفيش دروس مسجّلة في ${m.goalsYear}.`, `No lessons recorded in ${m.goalsYear}.`))}</p></div>`);
+  const yh = yg.length ? `<h3>${esc(curYear ? L(`أهداف ${m.goalsYear}، لحد النهارده`, `${m.goalsYear} goals, up to today`) : L(`أهداف ${m.goalsYear}، من تسجيلاتها`, `${m.goalsYear} goals, from that year's records`))}</h3>${yg.map(yrow).join("")}` : "";
+  /* what the weekly goal is made of, and what counts toward it */
+  const from = g ? g.from.map(c => `${c.title || L("دورة", "A course")} ${c.weekly}`).join(" + ") : "";
+  const scope = g ? L(`هدفك الأسبوعي مجموع أهداف دوراتك الحالية (${from}). كل درس بتسجله بيتحسب، حتى في دورة خلصتها أو مالهاش هدف. ومالوش تاريخ محفوظ.`,
+    `Your weekly goal adds up your current courses' goals (${from}). Every lesson you record counts, even in a finished course or one without a goal. It keeps no history.`) : "";
+  const other = g && p.kind === "week" && g.other > 0 ? L(`منهم ${ixN(g.other, "lesson")} في دورات مش داخلة في الهدف دلوقتي.`, `Of these, ${ixN(g.other, "lesson")} ${g.other === 1 ? "is" : "are"} in courses that aren't part of the goal now.`) : "";
   return `<section class="card ix-card ix-lgoals">${head}<div class="ix-nowg is-flat">${parts.join("")}${yh}</div>
-    ${g ? `<p class="ix-note">${L("الهدف الأسبوعي هو مجموع أهداف الدورات اللي شغال فيها دلوقتي، ومش محفوظ له تاريخ.", "The weekly goal is the weekly goals of the courses in progress now, added up; it keeps no history.")}</p>` : ""}</section>`;
+    ${scope ? `<p class="ix-note">${esc(scope)}${other ? ` ${esc(other)}` : ""}</p>` : ""}</section>`;
 }
 /* religious lessons and courses in the field, each opening its own page */
 function ixAreas(m){
@@ -764,6 +819,9 @@ Object.assign(ACT, {
     const card = el.closest(".ix-card"); if (card) card.querySelectorAll(".ix-seg[data-k]").forEach(c => c.classList.toggle("is-sel", c.dataset.k === key));
     ixState(page.dataset.area).sel[id] = key; const d = document.getElementById("ixd-" + id), f = IX.details[id]; if (d && f){ d.innerHTML = f(key); d.classList.remove("ix-flash"); void d.offsetWidth; d.classList.add("ix-flash"); } },
   "ins-metric": el => { const st = ixState("fitness"); st.metric = el.dataset.d; delete st.sel["f-prog"]; setInsPref("fitness", {metric: st.metric}); render(); },
+  /* Finance chart: both series, or one on its own scale; kept for this visit only */
+  "ins-flow": el => { const st = ixState("finance"), v = el.dataset.d === "inc" || el.dataset.d === "exp" ? el.dataset.d : ""; if ((st.flow || "") === v) return; st.flow = v; render();
+    const b = document.querySelector(`[data-act="ins-flow"][data-d="${v}"]`); if (b) b.focus(); ixSay(b ? b.textContent : ""); },
   "ins-dist": el => { const st = ixState("fitness"); st.dist = el.dataset.d === "min" ? "min" : "count"; delete st.sel["f-dist"]; setInsPref("fitness", {dist: st.dist}); render(); },
   "ins-record": el => openRecord(el.dataset.d)
 });

@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-12-07.33 (Phase 3B, batch 2, review round; branch feat/phase-3b3-finance-learning, not deployed)
+Fixes from the independent review of PR #18. Details are in docs/phase-3b/finance-learning.md, section 8.
+- **Budgets: nothing recorded is not zero.** A budgeted category with no expense in the month shows its budget over a dashed empty track, never "0 spent" or "the whole budget left". Months with income only, or with nothing recorded, say so. What is left is labelled as worked out from the recorded transactions, not money available.
+- **One weekly lessons goal for all lessons.** It is defined and labelled as the weekly goals of the courses in progress now, added up. Every recorded lesson counts toward it, including lessons in courses finished later. Past weeks use the current goal, worded so, and no past target is made up.
+- **Reserved names.** Categories, budgets and course ids are added up in a `Map` or a null-prototype object, so `constructor`, `toString` and `__proto__` are ordinary names. A `__proto__` budget is kept when the settings are copied.
+- **Learning first use.** The weekly and year goals show before the first lesson, saying that nothing is recorded yet, with no empty bar.
+- **Visual pass.**
+  - Fewer repeated numbers and facts.
+  - A Both / Income / Expenses switch and a note when one income dwarfs the expenses. The scale still starts at zero.
+  - Savings rings, with a check when reached.
+  - Course quarter ticks and a milestone chip, and a milestone badge in the heroes.
+  - New screenshots of populated past periods and first use, in Arabic, light and dark.
+- **Tests.** `tests/e2e/insights-fl.js` has 39 tests. All eight new ones fail on `a1c835d`.
+- Version 2026-12-07.33, cache hayati-shell-v47.
+
 ## 2026-12-07.32 (Phase 3B, batch 2: «مالي» and «تعلّمي»; branch feat/phase-3b3-finance-learning, not deployed)
 Details, the navigation decision, the visual passes and known limitations are in docs/phase-3b/finance-learning.md.
 - **Where they live.** Money (`#money`) and both course pages (`#deen-courses`, `#work-courses`) get the Track / Insights switch.

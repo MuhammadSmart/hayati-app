@@ -4,7 +4,7 @@
    is fetched and cached the next time it is requested. The page is network-first (newest version when online, saved copy offline).
    Mushaf pages and fonts are cached the first time they load, then served from the device.
    User data is never stored in these caches, so deleting or replacing a cache never touches user records. */
-const SHELL_CACHE = "hayati-shell-v46";
+const SHELL_CACHE = "hayati-shell-v47";
 const MUSHAF_CACHE = "hayati-mushaf";
 const FONT_CACHE = "hayati-fonts";
 /* Explore content (3.1) has its own cache, kept across app updates: publishing content never needs a new SHELL_CACHE.

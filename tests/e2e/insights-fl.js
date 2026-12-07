@@ -206,11 +206,72 @@ function allowed(id, m) {
     ok(+(sw.match(/SHELL_CACHE = "hayati-shell-v(\d+)"/) || [])[1] >= 46, 'cache v46 or later'); ok(((app.match(/APP_VERSION = "([^"]+)"/) || [])[1] || '') >= '2026-12-07.32', 'version .32 or later');
   });
 
+
+  // ---------- review of PR #18: missing budgets, reserved names, the weekly goal's scope ----------
+  await test('Budgets with nothing recorded: no "spent 0" and no full budget left; income-only and empty months say so; remaining is from the records', () => {
+    const budgets = { Groceries: 3000, Transport: 600, Home: 800 };
+    const mixed = FIN(ms([{ id: 'a', t: 'exp', amt: 450, cat: 'Groceries', date: '2026-12-02' }, { id: 'b', t: 'exp', amt: 50, cat: 'Fun', date: '2026-12-03' }, { id: 'c', t: 'inc', amt: 9000, cat: 'Salary', date: '2026-12-01' }], { budgets }), { kind: 'month' }).budgets;
+    const by = (b, c) => b.rows.find(r => r.cat === c);
+    eq([by(mixed, 'Groceries').spent, by(mixed, 'Groceries').remaining, by(mixed, 'Groceries').count], [45000, 255000, 1], 'a recorded category: its sum, and what is left by the records');
+    eq([by(mixed, 'Transport').spent, by(mixed, 'Transport').remaining, by(mixed, 'Transport').over, by(mixed, 'Transport').count], [null, null, 0, 0], 'a category without an expense record is unknown, not zero');
+    eq([mixed.recorded, mixed.spent, mixed.total, mixed.unset.map(u => [u.cat, u.spent])], [1, 45000, 440000, [['Fun', 5000]]]);
+    eq(mixed.rows.map(r => r.cat), ['Groceries', 'Home', 'Transport'], 'recorded first, then the larger budgets');
+    const inc = FIN(ms([{ id: 'c', t: 'inc', amt: 9000, cat: 'Salary', date: '2026-12-01' }], { budgets }), { kind: 'month' }).budgets;
+    eq([inc.recorded, inc.spent, inc.expCount, inc.incCount], [0, null, 0, 1], 'an income-only month'); ok(inc.rows.every(r => r.spent === null && r.remaining === null), 'every budget unknown');
+    /* a past month after the first record with no transaction at all, against today's budgets */
+    const s = ms([{ id: 'o', t: 'exp', amt: 20, cat: 'Groceries', date: '2026-10-05' }, { id: 'n', t: 'exp', amt: 30, cat: 'Groceries', date: '2026-12-01' }], { budgets });
+    const nov = FIN(s, { kind: 'month', anchor: '2026-11-10' }).budgets;
+    eq([nov.month, nov.current, nov.recorded, nov.spent, nov.expCount, nov.incCount], ['2026-11', false, 0, null, 0, 0], 'an empty historical month');
+    ok(nov.rows.every(r => r.spent === null), 'nothing spent is made up for November');
+    const none = FIN(ms([], { budgets }), { kind: 'month' }); eq([none.since, none.budgets.recorded, none.budgets.rows.length], [null, 0, 3], 'no record at all: the budgets are still there, all unknown');
+  });
+  await test('Reserved names: categories and course ids such as constructor, toString and __proto__ are added up exactly (imported and legacy data)', () => {
+    /* JSON, as a backup or a legacy save gives it: "__proto__" here is an own key, not the prototype */
+    const s = JSON.parse(`{"schemaVersion":2,"days":{},"settings":{"budgets":{"constructor":200,"__proto__":50,"toString":40,"valueOf":10}},"money":{"2026-12":{"month":"2026-12","tx":[
+      {"id":"1","t":"exp","amt":120,"cat":"constructor","date":"2026-12-01"},{"id":"2","t":"exp","amt":30,"cat":"constructor","date":"2026-12-02"},
+      {"id":"3","t":"exp","amt":70,"cat":"__proto__","date":"2026-12-02"},{"id":"4","t":"exp","amt":45,"cat":"toString","date":"2026-12-03"},
+      {"id":"5","t":"exp","amt":15,"cat":"hasOwnProperty","date":"2026-12-03"},{"id":"6","t":"inc","amt":500,"cat":"valueOf","date":"2026-12-01"}]}},
+      "courses":{"constructor":{"cat":"deen","title":"A","total":10,"done":3,"weekly":2,"status":"active","log":["2026-12-06","2026-12-06","2026-12-07"]},
+        "__proto__":{"cat":"work","title":"B","total":0,"done":1,"weekly":1,"status":"active","log":["2026-12-06"]},
+        "toString":{"cat":"work","title":"C","total":0,"done":1,"weekly":0,"status":"done","log":["2026-12-07"]}}}`);
+    ok(Object.prototype.hasOwnProperty.call(s.settings.budgets, '__proto__') && Object.getPrototypeOf(s.settings.budgets) === Object.prototype, 'the fixture really holds an own "__proto__" key');
+    const m = FIN(s, { kind: 'month' }), want = new Map();
+    s.money['2026-12'].tx.filter(t => t.t === 'exp').forEach(t => want.set(t.cat, (want.get(t.cat) || 0) + pia(t.amt)));
+    eq(m.cats.map(c => [c.key, c.amount]).sort(), [...want].sort(), 'every category, exact');
+    eq([m.expense, m.income, m.sources.map(c => [c.key, c.amount])], [28000, 50000, [['valueOf', 50000]]]);
+    const b = m.budgets, r = c => b.rows.find(x => x.cat === c);
+    eq([r('constructor').spent, r('constructor').remaining, r('__proto__').spent, r('__proto__').over, r('toString').spent, r('toString').over, r('valueOf').spent],
+      [15000, 5000, 7000, 2000, 4500, 500, null], 'budgets by reserved names: spent, left and over');
+    eq(b.unset.map(u => [u.cat, u.spent]), [['hasOwnProperty', 1500]]); eq([b.total, b.spent, b.recorded], [30000, 26500, 3]);
+    ok(!JSON.stringify(m).includes('function') && !/NaN/.test(JSON.stringify(m)), 'no prototype member ever leaks into a figure');
+    const l = LRN(s); eq([l.lessons, l.courseCount], [5, 3]);
+    eq(l.buckets.find(x => x.key === '2026-12-06').courses, [{ id: 'constructor', n: 2 }, { id: '__proto__', n: 1 }]);
+    eq(l.buckets.find(x => x.key === '2026-12-07').courses.map(c => c.id).sort(), ['constructor', 'toString']);
+    eq([l.goal.perWeek, l.goal.done, l.goal.other], [3, 5, 1], 'the weekly goal: constructor 2 + __proto__ 1; toString (finished) still counts');
+  });
+  await test('The weekly goal is one target for all lessons: active courses make the target, every lesson counts (finished, planned, no target); no past target is made up', () => {
+    const s = cs({
+      a: course({ title: 'Active 3', weekly: 3, log: ['2026-12-05', '2026-12-06'] }),
+      b: course({ title: 'Active, no target', weekly: 0, log: ['2026-12-06'] }),
+      c: course({ title: 'Finished', weekly: 4, status: 'done', log: ['2026-11-29', '2026-11-30', '2026-12-01', '2026-12-05', '2026-12-07'] }),
+      d: course({ title: 'Planned', weekly: 2, status: 'plan' }),
+      e: course({ title: 'Active 2', weekly: 2 }) });
+    const w = LRN(s).goal;
+    eq([w.perWeek, w.scope, w.from.map(c => [c.id, c.weekly]).sort(), w.done, w.other], [5, 'all-lessons', [['a', 3], ['e', 2]], 5, 3], 'this week: target 3 + 2, all five lessons, three outside the target courses');
+    const prev = LRN(s, { anchor: '2026-11-30' }).goal;
+    eq([prev.perWeek, prev.done, prev.other], [5, 3, 3], 'last week: lessons of the course finished since are kept, against the current target only');
+    eq(LRN(s, { anchor: '2026-11-30' }).period.status, 'complete');
+    s.courses.c.status = 'active'; eq(LRN(s).goal.perWeek, 9, 'the target follows today\'s settings'); s.courses.c.status = 'done';
+    const month = LRN(s, { kind: 'month' }).goal; eq([month.done, month.other], [null, null], 'a month has no single week to count');
+    const i = K.insights(LRN(s)); eq(i.spotlight.id, 'goal', 'five lessons against a target of five'); ok(/5/.test(i.spotlight.label.en) || i.spotlight.value === 5);
+    delete s.courses.a; delete s.courses.e; eq(LRN(s).goal, null, 'no active course with a target: no weekly goal');
+  });
+
   // ---------- the dashboards (browser) ----------
   const browser = await launch(); const srv = await serve();
   const mk = async (opts = {}, data = FULL(), hash = '#money', prefs = null) => {
     const ctx = await browser.newContext(Object.assign({ viewport: { width: 390, height: 844 }, timezoneId: 'Africa/Cairo', reducedMotion: 'reduce' }, opts)); await ctx.clock.setFixedTime(NOW);
-    if (data) await ctx.addInitScript(([d, pr]) => { if (!localStorage.getItem('hayati-v1')) { localStorage.setItem('hayati-v1', JSON.stringify(d)); if (pr) localStorage.setItem('hayati-insights', JSON.stringify(pr)); } }, [data, prefs]);
+    if (data) await ctx.addInitScript(([d, pr]) => { if (!localStorage.getItem('hayati-v1')) { localStorage.setItem('hayati-v1', typeof d === 'string' ? d : JSON.stringify(d)); if (pr) localStorage.setItem('hayati-insights', JSON.stringify(pr)); } }, [data, prefs]);
     const p = await ctx.newPage(); p.errs = []; p.reqs = []; p.on('pageerror', e => p.errs.push(e.message)); p.on('request', r => p.reqs.push(new URL(r.url()).pathname)); p.ctx = ctx;
     await p.goto(srv.url + hash); await settle(p, 1500); return p; };
   const INS = (kind) => ({ finance: Object.assign({ mode: 'insights' }, kind ? { kind } : {}), learning: Object.assign({ mode: 'insights' }, kind ? { kind } : {}) });
@@ -266,9 +327,9 @@ function allowed(id, m) {
     const p = await mk({}, FULL('en'), '#money', INS('month')); await p.waitForSelector('.ix-budget');
     ok(/Today/.test(await txt(p, '.ix-budget .ix-asof')) && /Today/.test(await txt(p, '.ix-savings .ix-asof')), 'marked as today');
     ok(/above the budget/.test(await txt(p, '.ix-budget')) && await p.$('.ix-bud.is-over'), 'over a budget, said in words');
-    const sv1 = await txt(p, '.ix-savings .ix-nowg'); await click(p, '[data-act="ins-step"][data-d="-1"]');
+    const sv1 = await txt(p, '.ix-savings .ix-sv-l'); await click(p, '[data-act="ins-step"][data-d="-1"]');
     ok(/against your current budgets/.test(await txt(p, '.ix-budget')) && await p.$('.ix-budget.is-then'), 'November against today\'s budgets');
-    eq(await txt(p, '.ix-savings .ix-nowg'), sv1, 'savings do not change with the period'); await click(p, '[data-act="ins-kind"][data-d="year"]');
+    eq(await txt(p, '.ix-savings .ix-sv-l'), sv1, 'savings do not change with the period'); await click(p, '[data-act="ins-kind"][data-d="year"]');
     ok(/current month up to today/.test(await txt(p, '.ix-budget')), 'a year view says the budgets are this month\'s'); eq(p.errs, []); await p.ctx.close(); });
 
   await test('Learning on screen: a month calendar marks each lesson of a day, the day\'s detail lists its courses, unknown totals have no percentage, "Lesson done" records one', async () => {
@@ -280,7 +341,7 @@ function allowed(id, m) {
     ok(await p.$('.ix-courses a[href="https://example.com/tajweed"][target="_blank"][rel="noopener"]'), 'Continue opens the course link');
     const before = m.lessons; await click(p, '.ix-courses [data-act="course-lesson"][data-id="taj"]');
     eq(await p.evaluate(() => state.courses.taj.log.filter(k => k === todayKey()).length), d.courses.taj.log.filter(k => k === TODAY).length + 1, 'saved where it always was');
-    eq((await model(p, 'learning')).lessons, before + 1); await p.waitForSelector('.ix-page[data-area="learning"]'); ok((await txt(p, '.ix-lact .ix-ch-n')) === String(before + 1), 'and shown');
+    eq((await model(p, 'learning')).lessons, before + 1); await p.waitForSelector('.ix-page[data-area="learning"]'); ok((await txt(p, '.ix-hero .ix-spot-n b')) === String(before + 1), 'and shown');
     eq(p.errs, []); await p.ctx.close(); });
 
   await test('Choosing a point: touch or click updates the detail in place, arrow keys follow each chart (bars run left to right, the Arabic calendar right to left), Home and End jump', async () => {
@@ -302,7 +363,9 @@ function allowed(id, m) {
 
   await test('First use and empty periods: no money yet offers the first expense; no lessons yet leads to both course pages; an empty period says so in its own words', async () => {
     const f = FULL(); f.money = {}; const p = await mk({}, f, '#money', INS()); await p.waitForSelector('.ix-first');
-    ok(!(await p.$('.ix-hero')) && !(await p.$('.ix-period')), 'no hero of zeros, nothing to walk'); ok(await p.$('.ix-savings') && !(await p.$('.ix-budget')), 'savings goals still show; budgets wait for the first expense');
+    ok(!(await p.$('.ix-hero')) && !(await p.$('.ix-period')), 'no hero of zeros, nothing to walk'); ok(await p.$('.ix-savings'), 'savings goals still show');
+    const bud = await txt(p, '.ix-budget'); eq(await p.$$eval('.ix-budget .ix-bud', x => x.length), await p.$$eval('.ix-budget .ix-bud.is-nil', x => x.length), 'every budget says nothing is recorded');
+    ok(/مفيش معاملات مسجّلة/.test(bud) && !/فاضل/.test(bud) && !(await p.$('.ix-budget [role="progressbar"]')), 'no "left", no bar at zero: ' + bud);
     await click(p, '[data-act="ins-record"][data-d="expense"]'); ok(await p.$('.sheet-bg.open'), 'the expense sheet opens'); await p.ctx.close();
     const l = FULL(); l.courses = {}; const q = await mk({}, l, '#work-courses', INS()); await q.waitForSelector('.ix-first');
     ok(await q.$('.ix-first a[href="#deen-courses/track"]') && await q.$('.ix-first a[href="#work-courses/track"]')); await q.ctx.close();
@@ -357,6 +420,87 @@ function allowed(id, m) {
     eq(JSON.parse(await p.evaluate(async () => (await buildBackup()).prefs['hayati-insights'])), { finance: { mode: 'insights', kind: 'week' }, learning: { mode: 'insights', kind: 'year' } });
     const v = await p.evaluate(() => validateBackup({ format: 'hayati-backup', schemaVersion: 2, days: {}, settings: {}, prefs: { 'hayati-insights': JSON.stringify({ finance: { mode: 'insights', kind: 'decade', ex: 'x', sel: { a: 1 } }, learning: { mode: 'nope', kind: 'month', metric: 'top' } }) } }).clean.prefs['hayati-insights']);
     eq(JSON.parse(v), { finance: { mode: 'insights' }, learning: { kind: 'month' } }); eq(p.errs, []); await p.ctx.close(); });
+
+  await test('Budgets on screen: a category without records says so, an income-only month says so, "left" is said to come from the records', async () => {
+    const d = FULL('en'); d.money['2026-12'] = { month: '2026-12', tx: [{ id: 'sal', t: 'inc', amt: 15000, cat: 'Salary', date: '2026-12-01' }] };
+    const p = await mk({}, d, '#money', INS('month')); await p.waitForSelector('.ix-budget');
+    const t = await txt(p, '.ix-budget');
+    ok(/No expenses recorded in December 2026; only income was recorded/.test(t), t); ok(!/ left|EGP 0\b/.test(t), 'no "left" and no 0 spent: ' + t);
+    ok(!/No expenses recorded in this category/.test(t), 'with no expense in the month, the total line says it once, not every row');
+    eq(await p.$$eval('.ix-budget .ix-bud.is-nil', x => x.length), Object.keys(d.settings.budgets).length); ok(!(await p.$('.ix-budget [role="progressbar"]')), 'no bar at zero');
+    await click(p, '[data-act="ins-step"][data-d="-1"]'); const nov = await txt(p, '.ix-budget');
+    ok(/left, by your records/.test(nov) && /isn't money you actually have/.test(nov), 'November: remaining from the records: ' + nov);
+    const m = await p.evaluate(() => HayatiInsights.finance({ days: state.days, money: state.money, courses: state.courses, settings: S(), ygoals: state.ygoals }, { kind: 'month', anchor: '2026-11-15', today: todayKey() }).budgets);
+    eq(await p.$$eval('.ix-budget .ix-bud.is-nil', x => x.length), m.rows.filter(r => r.spent === null).length, 'one "nothing recorded" row per category without records');
+    eq(p.errs, []); await p.ctx.close();
+    /* a month with expenses, one budgeted category without any: that row says so itself */
+    const q = await mk({}, FULL('en'), '#money', INS('month')); await q.waitForSelector('.ix-budget');
+    const dm = await q.evaluate(() => HayatiInsights.finance({ days: state.days, money: state.money, courses: state.courses, settings: S(), ygoals: state.ygoals }, { kind: 'month', anchor: todayKey(), today: todayKey() }).budgets);
+    ok(dm.expCount > 0 && dm.rows.some(r => r.spent === null), 'the fixture has a budgeted category without expenses this month');
+    eq(await q.$$eval('.ix-budget .ix-bud.is-nil .ix-bud-s', x => x.map(e => e.textContent.trim())), dm.rows.filter(r => r.spent === null).map(() => 'No expenses recorded in this category'));
+    eq(q.errs, []); await q.ctx.close(); });
+
+  await test('Reserved names on screen: categories called constructor, toString or __proto__ show as typed, with exact amounts, on the dashboard and the Money page', async () => {
+    const raw = JSON.stringify(Object.assign(FULL('en'), { money: {} })).replace('"money":{}', `"money":{"2026-12":{"month":"2026-12","tx":[{"id":"1","t":"exp","amt":120,"cat":"constructor","date":"2026-12-01"},{"id":"2","t":"exp","amt":70,"cat":"__proto__","date":"2026-12-02"},{"id":"3","t":"exp","amt":45,"cat":"toString","date":"2026-12-03"},{"id":"4","t":"inc","amt":500,"cat":"valueOf","date":"2026-12-01"}]}}`)
+      .replace(/"budgets":\{[^}]*\}/, '"budgets":{"constructor":200,"__proto__":50,"valueOf":10}');
+    ok(raw.includes('"__proto__":50') && raw.includes('"cat":"__proto__"'), 'the stored text holds the reserved names');
+    const p = await mk({}, raw, '#money', INS('month')); await p.waitForSelector('.ix-spend');
+    eq(await p.evaluate(() => [catLabel('constructor'), catLabel('__proto__'), catLabel('toString'), catLabel('Groceries')]), ['constructor', '__proto__', 'toString', 'Groceries']);
+    const page = await txt(p, '.ix-page'); ok(!/function|native code|NaN|\[object/.test(page), 'no prototype member on screen');
+    const m = await model(p, 'finance'); eq(m.cats.map(c => [c.key, c.amount]), [['constructor', 12000], ['__proto__', 7000], ['toString', 4500]]);
+    const rows = await p.$$eval('.ix-spend .ix-table tbody tr', r => r.map(x => [...x.children].map(c => c.textContent.trim())));
+    eq(rows.map(r => r[0]), ['constructor', '__proto__', 'toString']); ok(rows[0][1].includes('120') && rows[1][1].includes('70'), JSON.stringify(rows));
+    const bud = await txt(p, '.ix-budget'); ok(/constructor/.test(bud) && /__proto__/.test(bud) && /valueOf/.test(bud), bud);
+    eq(m.budgets.rows.map(r => [r.cat, r.spent]), [['constructor', 12000], ['__proto__', 7000], ['valueOf', null]], 'the stored budgets, own keys only');
+    await click(p, '.ins-switch [data-id="finance"][data-d="track"]'); await p.waitForSelector('[data-form="tx-add"]');
+    const track = await txt(p, '#main'); ok(!/function|native code|NaN/.test(track), 'the Money page too: ' + track.slice(0, 160)); ok(/constructor/.test(track) && /__proto__/.test(track), 'the categories as typed');
+    eq(p.errs, []); await p.ctx.close(); });
+
+  await test('Learning goals on first use: a weekly and a yearly goal show before any lesson, saying nothing is recorded yet (no empty bars)', async () => {
+    const d = FULL('en'); Object.values(d.courses).forEach(c => { c.log = []; });
+    const p = await mk({}, d, '#deen-courses', INS('month')); await p.waitForSelector('.ix-first');
+    ok(await p.$('.ix-lgoals'), 'the goals card is there'); const g = await txt(p, '.ix-lgoals');
+    const per = Object.values(d.courses).filter(c => c.status === 'active').reduce((a, c) => a + (+c.weekly || 0), 0);
+    ok(g.includes(`Your current weekly goal: ${per} lessons`) && /No lessons recorded yet, so there is no progress to count/.test(g), g);
+    ok(/No lessons recorded this year yet/.test(g) && /Target 150/.test(g), 'the year goal and its target'); ok(!(await p.$('.ix-lgoals [role="progressbar"]')), 'no progress bar without a lesson');
+    ok(/Every lesson you record counts, even in a finished course/.test(g), 'what counts toward the goal');
+    const n = FULL('en'); Object.values(n.courses).forEach(c => { c.log = []; c.weekly = 0; }); n.ygoals = {};
+    const q = await mk({}, n, '#deen-courses', INS('month')); await q.waitForSelector('.ix-first'); ok(!(await q.$('.ix-lgoals')), 'no goal set: no goals card on first use');
+    eq(p.errs.concat(q.errs), []); await p.ctx.close(); await q.ctx.close(); });
+
+  await test('The weekly goal on screen names what it is made of and what counts, and a week with lessons outside it says how many', async () => {
+    const p = await mk({}, FULL('en'), '#deen-courses', INS('week')); await p.waitForSelector('.ix-lgoals');
+    const g = await txt(p, '.ix-lgoals'), m = await model(p, 'learning', 'week');
+    ok(g.includes(`(${m.goal.from.map(c => `${c.title} ${c.weekly}`).join(' + ')})`), 'the courses that make the target: ' + g);
+    ok(/even in a finished course/.test(g), 'finished courses still count');
+    if (m.goal.other) ok(new RegExp(`Of these, ${m.goal.other} lessons? (is|are) in courses that aren't part of the goal now`).test(g), g);
+    eq(p.errs, []); await p.ctx.close(); });
+
+  await test('Less repetition, clearer pictures: no fact twice on a page, one-series view for a dominant amount, savings rings, course milestones, a milestone badge', async () => {
+    for (const [hash, area, kinds] of [['#money', 'finance', ['week', 'month', 'year']], ['#deen-courses', 'learning', ['week', 'month', 'year']]]) for (const kind of kinds) for (const lang of ['ar', 'en']) {
+      const p = await mk({}, FULL(lang), hash, INS(kind)); await p.waitForSelector(`.ix-page[data-area="${area}"]`);
+      const facts = await p.$$eval('.ix-page .ix-fact', x => x.map(e => e.textContent.trim()));
+      eq(facts.length, new Set(facts).size, `${area} ${kind} ${lang}: no fact repeated: ${facts.join(' | ')}`);
+      ok(!(await p.$('.ix-hero .ix-metric.is-now')), 'no snapshot chip in the hero (the snapshots have their own cards)'); await p.ctx.close(); }
+    const p = await mk({}, FULL('en'), '#money', INS('month')); await p.waitForSelector('[data-chart="m-flow"]');
+    ok(/most expenses look small beside the large income\. Choose Expenses to see them on their own scale/.test(await txt(p, '.ix-flowc')), 'a dominant income is pointed out');
+    const expV = () => p.$$eval('[data-chart="m-flow"] .ix-bf.is-b:not(.is-nil)', x => Math.max(...x.map(e => parseFloat(e.style.getPropertyValue('--v')))));
+    const top0 = await txt(p, '.ix-flowc .ix-ys'), v0 = await expV(); await click(p, '[data-act="ins-flow"][data-d="exp"]');
+    eq(await p.evaluate(() => [document.activeElement.dataset.act, document.activeElement.dataset.d, document.activeElement.getAttribute('aria-pressed')]), ['ins-flow', 'exp', 'true'], 'focus stays on the choice');
+    eq(await p.$$eval('[data-chart="m-flow"] .ix-bf.is-a', x => x.length), 0, 'expenses only'); ok((await p.$$eval('[data-chart="m-flow"] .ix-bf.is-b:not(.is-nil)', x => x.length)) > 0);
+    const top1 = await txt(p, '.ix-flowc .ix-ys'); ok(top1 !== top0, `its own scale: ${top0} → ${top1}`); ok(!/Choose Expenses/.test(await txt(p, '.ix-flowc')));
+    const v1 = await expV(); ok(v1 >= 2 * v0 && v1 >= 40 && v1 <= 100, `the largest expense, beside the income ${v0}% of the plot, on its own scale ${v1}%`);
+    const stub = await p.evaluate(() => { const c = [...document.querySelectorAll('[data-chart="m-flow"] .ix-bf.is-b:not(.is-nil)')]; return Math.min(...c.map(e => e.getBoundingClientRect().height)); }); ok(stub >= 2, 'a recorded amount is never invisible: ' + stub);
+    ok((await p.$$eval('.ix-savings .ix-sv [role="img"]', x => x.map(e => e.getAttribute('aria-label')))).every(l => /: EGP [\d,]+ of EGP [\d,]+, \d+%$/.test(l)), 'each goal ring says its amounts');
+    ok(await p.$('.ix-sv.is-done .ix-sv-s svg') && /Reached the amount you set/.test(await txt(p, '.ix-sv.is-done')), 'a reached goal: emerald, with a check');
+    await click(p, '[data-act="ins-kind"][data-d="year"]'); const y = await model(p, 'finance', 'year');
+    if (y.milestone){ ok(new RegExp(`Transaction no. ${y.milestone.n} in your log`).test(await txt(p, '.ix-hero .ix-msb')), 'the milestone badge'); ok(!/Transaction number/.test(await txt(p, '.ix-hero .ix-insight')), 'and not said twice'); }
+    else ok(!(await p.$('.ix-msb')), 'no milestone: no badge');
+    const l = await mk({}, FULL('en'), '#deen-courses', INS('month')); await l.waitForSelector('.ix-courses');
+    ok((await l.$$eval('.ix-courses .ix-pbar.has-tk .ix-tk', x => x.length)) >= 3, 'quarter ticks on course bars');
+    const lm = await model(l, 'learning'), taj = lm.courses.find(c => c.id === 'taj'); ok(new RegExp(`Now: ${taj.pct >= 75 ? 'Past three quarters' : taj.pct >= 50 ? 'Past halfway' : 'Past a quarter'}`).test(await txt(l, '.ix-courses')), 'the last quarter reached, said as now');
+    ok(!(await l.$('.ix-lact .ix-ch-n')), 'the lesson count is said once (the spotlight)');
+    eq(p.errs.concat(l.errs), []); await p.ctx.close(); await l.ctx.close(); });
 
   await test('Worship and Fitness are unchanged by money and courses in the same data, and Today keeps its cards', async () => {
     const d = FULL(), p = await mk({}, d, '#prayers', { worship: { mode: 'insights' }, fitness: { mode: 'insights' } }); await p.waitForSelector('.ix-page[data-area="worship"]');

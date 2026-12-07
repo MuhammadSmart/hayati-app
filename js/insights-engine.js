@@ -283,13 +283,24 @@
        period's month when the period is a month (a past month against today's budgets, and labelled so), otherwise the
        current month up to today. They are never divided into weeks or multiplied into years. */
     const bm = p.kind === "month" ? p.start.slice(0, 7) : today.slice(0, 7), b0 = `${bm}-01`, b1 = D.monthRange(b0).end, bEnd = b1 < today ? b1 : today;
-    const bset = isObj(set.budgets) ? set.budgets : {}, spent = {};
-    all.forEach(e => { if (isExp(e) && e.date >= b0 && e.date <= bEnd){ const k = catOf(e); spent[k] = (spent[k] || 0) + pia(e.value); } });
-    const rows = Object.keys(bset).filter(c => Number.isFinite(+bset[c]) && +bset[c] > 0).map(c => { const bud = pia(+bset[c]), sp = spent[c] || 0; return {cat: c, budget: bud, spent: sp, remaining: Math.max(0, bud - sp), over: Math.max(0, sp - bud)}; })
-      .sort((a, b) => b.spent - a.spent || b.budget - a.budget || (a.cat < b.cat ? -1 : a.cat > b.cat ? 1 : 0));
-    const unset = Object.keys(spent).filter(c => !rows.some(r => r.cat === c)).map(c => ({cat: c, spent: spent[c]})).sort((a, b) => b.spent - a.spent || (a.cat < b.cat ? -1 : 1));
+    /* Category names are stored text (custom, legacy and imported names included, such as "constructor" or "__proto__"), so they
+       are only ever Map keys here, never properties of a plain object. A category with no expense record in the month has no
+       spending to report: spent and remaining are null ("nothing recorded"), never 0 and a full budget left. Recorded amounts are
+       always above zero (HayatiData drops a transaction of 0), so a recorded category always has spent > 0. remaining and over
+       are worked out from the recorded transactions only; they are not money the person actually has. */
+    const bset = isObj(set.budgets) ? set.budgets : {}, spent = new Map();
+    let monthExp = 0, monthInc = 0;
+    all.forEach(e => { if (e.date < b0 || e.date > bEnd) return; if (isInc(e)){ monthInc++; return; }
+      if (isExp(e)){ monthExp++; const k = catOf(e), c = spent.get(k) || {amount: 0, count: 0}; c.amount += pia(e.value); c.count++; spent.set(k, c); } });
+    const rows = Object.entries(bset).filter(([, v]) => Number.isFinite(+v) && +v > 0).map(([c, v]) => { const bud = pia(+v), r = spent.get(c), sp = r ? r.amount : null;
+      return {cat: c, budget: bud, spent: sp, count: r ? r.count : 0, remaining: sp === null ? null : Math.max(0, bud - sp), over: sp === null ? 0 : Math.max(0, sp - bud)}; })
+      .sort((a, b) => (b.spent || 0) - (a.spent || 0) || b.budget - a.budget || (a.cat < b.cat ? -1 : a.cat > b.cat ? 1 : 0));
+    const unset = [...spent.keys()].filter(c => !rows.some(r => r.cat === c)).map(c => ({cat: c, spent: spent.get(c).amount, count: spent.get(c).count})).sort((a, b) => b.spent - a.spent || (a.cat < b.cat ? -1 : 1));
+    const recRows = rows.filter(r => r.spent !== null);
+    /* recorded: how many budgeted categories have expense records in the month; spent is null when none has */
     const budgets = {month: bm, current: bm === today.slice(0, 7), from: b0, to: bEnd, rows, unset, total: rows.reduce((a, r) => a + r.budget, 0),
-      spent: rows.reduce((a, r) => a + r.spent, 0), unsetSpent: unset.reduce((a, r) => a + r.spent, 0)};
+      recorded: recRows.length, spent: recRows.length ? recRows.reduce((a, r) => a + r.spent, 0) : null, unsetSpent: unset.reduce((a, r) => a + r.spent, 0),
+      expCount: monthExp, incCount: monthInc};
     /* savings goals (settings.savings) hold the amount saved now, with no dated history: a snapshot of today, shown apart
        from the period. Cash flow, lower spending or charity are never counted as savings. pct rounds like the Money page. */
     const savings = (Array.isArray(set.savings) ? set.savings : []).filter(g => isObj(g) && Number.isFinite(+g.target) && +g.target > 0).map(g => {
@@ -318,10 +329,11 @@
     const all = D.events(s, {to: today}).filter(e => e.kind === "lesson" && e.src === "courses");
     const since = firstDate(all, ["lesson"]), hist = recordDays(all, ["lesson"]);
     const inP = all.filter(e => e.date >= p.start && e.date <= p.end), cid = e => e.ref.slice(8), catL = e => (e.meta && LCATS.includes(e.meta.cat) ? e.meta.cat : "other");
-    const buckets = p.buckets.map(b => { const l = inP.filter(e => e.date >= b.start && e.date <= b.end), by = {};
-      l.forEach(e => { by[cid(e)] = (by[cid(e)] || 0) + 1; });
+    /* course ids are stored keys (imported data included), so they are Map keys, never plain-object properties */
+    const buckets = p.buckets.map(b => { const l = inP.filter(e => e.date >= b.start && e.date <= b.end), by = new Map();
+      l.forEach(e => { by.set(cid(e), (by.get(cid(e)) || 0) + 1); });
       return {key: b.key, start: b.start, end: b.end, n: l.length, days: new Set(l.map(e => e.date)).size,
-        courses: Object.keys(by).map(id => ({id, n: by[id]})).sort((a, b) => b.n - a.n || (a.id < b.id ? -1 : 1)),
+        courses: [...by].map(([id, n]) => ({id, n})).sort((a, b) => b.n - a.n || (a.id < b.id ? -1 : 1)),
         state: b.start > today ? "future" : l.length ? "rec" : (!since || b.end < since) ? "before" : "none"}; });
     /* each course as it stands now (title, status, done of total), with its lessons in the period beside it */
     const courses = Object.keys(cs).filter(id => isObj(cs[id])).map(id => { const c = cs[id];
@@ -334,21 +346,26 @@
       .sort((a, b) => b.inPeriod - a.inPeriod || (a.status === "active" ? 0 : 1) - (b.status === "active" ? 0 : 1) || ((b.last || "") < (a.last || "") ? -1 : (b.last || "") > (a.last || "") ? 1 : 0) || (a.title < b.title ? -1 : a.title > b.title ? 1 : 0));
     const areas = LCATS.concat(courses.some(c => c.cat === "other") ? ["other"] : []).map(k => { const l = inP.filter(e => catL(e) === k), mine = courses.filter(c => c.cat === k);
       return {key: k, lessons: l.length, courses: new Set(l.map(cid)).size, days: new Set(l.map(e => e.date)).size, active: mine.filter(c => c.status === "active").length, finished: mine.filter(c => c.status === "done").length, all: mine.length}; });
-    /* the weekly goal: the weekly targets of the courses in progress now, added up (as each course page adds its own). It has
-       no history, so a past week is measured against "your current weekly goal". */
-    const perWeek = courses.filter(c => c.status === "active").reduce((a, c) => a + c.weekly, 0), perDay = {};
+    /* The weekly goal is one target for all lessons: the weekly targets of the courses in progress now, added up (exactly as
+       each course page adds its own), against every lesson recorded, whatever its course. So a lesson stays counted after its
+       course is finished, and lessons in a course without a weekly target count too. The target has no history: a past week
+       is measured against "your current weekly goal", and no past target is made up. `from` lists the courses that make up
+       the target now; `other` is the week's lessons in any other course (finished, planned or without a target). */
+    const goalFrom = courses.filter(c => c.status === "active" && c.weekly > 0), perWeek = goalFrom.reduce((a, c) => a + c.weekly, 0), perDay = Object.create(null);
     all.forEach(e => { perDay[e.date] = (perDay[e.date] || 0) + 1; });
+    const inGoal = new Set(goalFrom.map(c => c.id));
     const wk = weeksAt(p, today, since, perWeek, perDay);
     const year = +(p.kind === "year" ? p.start : (p.last || p.start)).slice(0, 4);
     /* year goals measured in lessons: lessons have dates, so a past year's figure comes from that year's records */
     const goals = D.goalProgress(s, year, {to: today}).filter(g => g.metric === "lessons");
-    const dayN = {}; inP.forEach(e => { dayN[e.date] = (dayN[e.date] || 0) + 1; });
+    const dayN = Object.create(null); inP.forEach(e => { dayN[e.date] = (dayN[e.date] || 0) + 1; });
     const bestDay = Object.keys(dayN).sort().reduce((b, k) => (dayN[k] > (b ? b.n : 0) ? {date: k, n: dayN[k]} : b), null);
     const w = windows(p), nIn = win => (w ? all.filter(e => inWin(e, win)).length : 0), nCur = nIn(w && w.cur), nPrev = nIn(w && w.prev);
     const recDays = new Set(inP.map(e => e.date));
     return {area: "learning", period: p, since, historyDays: hist.length, recordedDays: recDays.size, pastDays: p.last ? span(p.start, p.last).length : 0, empty: !inP.length,
       lessons: inP.length, courseCount: new Set(inP.map(cid)).size, buckets, courses, areas,
-      goal: perWeek ? {perWeek, done: p.kind === "week" ? inP.length : null, weeksReached: wk.reached, weeksWhole: wk.whole} : null,
+      goal: perWeek ? {perWeek, scope: "all-lessons", from: goalFrom.map(c => ({id: c.id, title: c.title, weekly: c.weekly})), done: p.kind === "week" ? inP.length : null,
+        other: p.kind === "week" ? inP.filter(e => !inGoal.has(cid(e))).length : null, weeksReached: wk.reached, weeksWhole: wk.whole} : null,
       goals, goalsYear: year, goalsAsOf: String(year) === today.slice(0, 4) ? today : `${year}-12-31`, best: bestDay,
       milestone: milestone(all, p), compare: w ? compare(nCur, nPrev, nCur > 0 && nPrev > 0 && !!since && since <= w.prev.start) : {valid: false}, window: w,
       returning: returning(hist, p), first: !!since && since >= p.start && since <= p.end && hist.length <= 2};
