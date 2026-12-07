@@ -154,15 +154,22 @@ memoised on the stored objects. For legacy data the counts are the old ones, cla
   at: <created ms>, l: <last change ms> }
 ```
 
-`cleanSession` keeps a record consistent:
+`cleanSession` keeps a record consistent. It reads stored and imported records, so it never trusts the stored status:
 
-- `done` is cut to `ranges`.
-- Status `done` sets `done` to all of `ranges`.
-- `partial` with nothing confirmed is `planned`, and `partial` covering everything is `done`.
-- `planned` with confirmed passages is `partial` (or `done` when they cover everything).
-- Status `skipped` has no confirmed passages.
+- `done` is cut to `ranges`. A missing or broken `done` confirms nothing, the same as an explicit `[]`.
+- The status is derived from `done`: `done` when it covers all of `ranges`, `partial` when it covers some, `planned`
+  when it is empty.
+- A stored status never confirms a passage. A record that says `done` with 5 of 20 ayahs confirmed is `partial` with
+  those 5.
+- `skipped` is kept only while nothing is confirmed. A `skipped` record with confirmed passages is `partial` (or
+  `done`), and the passages are kept.
 
-The id never changes. A record with an unknown kind, a bad day or no passage is dropped.
+The shorthand "status `done` with no `done` list means every passage was confirmed" exists only at the trusted write,
+`quranSessionSave` in js/app.js. An explicit `done: []` is not covered by it.
+
+The id never changes. A record is dropped when its kind is unknown, it has no passage, or its day is not a real
+calendar day (`2026-02-31` is dropped; leap days follow the Gregorian rule, so `2028-02-29` is kept and `2100-02-29`
+is not).
 
 Sessions are independent of the inventory. Completing a `new` session does not add to `settings.quran.mem`, and
 revising a passage ten times adds nothing to coverage. B decides how a confirmed new passage is offered to the
@@ -222,7 +229,8 @@ Why this is safe:
 2. It normalizes the result and does nothing if it is unchanged.
 3. It pushes the previous inventory onto `undo` (ten at most) and saves.
 
-`quranUndo()` restores the newest undo entry.
+`quranUndo()` restores the newest undo entry. It reads the list through `cleanQuran`, which keeps only whole snapshots
+(section 9), so it never restores a broken one.
 
 The existing controls now call it:
 
@@ -255,8 +263,11 @@ before. The schedule itself (whole-surah units, calendar rotation, the `hifzRev`
 
 - **Backups** carry `settings.quran` and `qsessions` with everything else. `qsessions` is in `COLS`.
 - **`validateBackup`** cleans untrusted input:
-  - `settings.quran` through `cleanQuran`: bad pairs are dropped and counted (warning `skipped-ranges:N`), undo
-    entries are cleaned, and an unusable value is removed (warning `skipped-quran`);
+  - `settings.quran` through `cleanQuran`: bad pairs are dropped and counted (warning `skipped-ranges:N`), and an
+    unusable value is removed (warning `skipped-quran`);
+  - an undo snapshot is kept only when it is whole: an array of valid pairs. An explicit `[]` is a real earlier
+    state and is kept. A snapshot that is not an array, or has any bad pair, is dropped and counts once in
+    `skipped-ranges:N`, because undoing to it would replace the inventory with less than was stored;
   - every `qsessions` record through `cleanSession` (warning `skipped-sessions:N`).
 - **Merge** keeps a session the device already has (same id). **Replace** takes the backup's.
 - **Undo import** restores the earlier inventory and sessions with the rest of the snapshot.
@@ -307,10 +318,10 @@ before. The schedule itself (whole-surah units, calendar rotation, the `hifzRev`
   - coverage states;
   - legacy conversion (no loss, no inflation, odd values);
   - the surah-level controls;
-  - session cleaning;
+  - session cleaning, including a stored `done` with only some passages confirmed, and days that are not calendar days;
   - settings migration idempotence;
   - per-surah merge;
-  - import validation of hostile shapes.
+  - import validation of hostile shapes, including undo snapshots that are not whole.
 - **`tests/e2e/quran-journey.js`** (browser, new). It covers:
   - a legacy v2 store loading as v3 with `settings.hifz` untouched;
   - the same total on the Quran page, Today and the Goals card (the roles card reads the same `hifzTotal(S().hifz)`);
@@ -319,6 +330,8 @@ before. The schedule itself (whole-surah units, calendar rotation, the `hifzRev`
   - the existing controls writing only `settings.quran`, with undo;
   - non-ayah-1 passages in Pause, Explore and the revision labels;
   - backup round trip with sessions and ranges, merge and replace imports, old backups, hostile imports;
+  - a broken undo snapshot never replacing memorization, on import and in a stored inventory; contradictory and
+    calendar-invalid sessions on import, in stored records and in the projection;
   - day totals, `hifzRev`, reading position, khatmas and favourites unchanged.
 - **Existing suites updated where the schema number is asserted**: `run.js` (2 → 3).
 - **Fixture**: `tests/fixtures/quran-legacy.js` (synthetic legacy v2 store).

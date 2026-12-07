@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-12-07.39 (Quran Journey A, review round; branch feat/quran-journey-a, not deployed)
+Three data-integrity fixes from the independent review of `8b4a16d`, in `js/quran-core.js`:
+- **Undo can no longer erase memorization.** An undo snapshot is kept only when it is whole: an array of valid pairs. Before, a backup with `undo: [{mem: "broken"}]` became an empty snapshot, and undo then replaced a valid inventory with nothing.
+  - A snapshot that is not an array, or has any bad pair, is dropped and counted in `skipped-ranges:N`.
+  - An explicit `[]` is a real earlier state and is kept.
+- **A stored status no longer confirms passages.** `cleanSession` derives the status from the confirmed passages. Before, a record with 20 ayahs assigned, 5 confirmed and status `done` came out with all 20 confirmed.
+  - That record is now `partial` with 5.
+  - `skipped` stays only while nothing is confirmed.
+  - The shorthand "done with no list = all confirmed" exists only at the app's write, `quranSessionSave`.
+- **Session days must be real calendar days.** `2026-02-31`, `2026-04-31` and `2100-02-29` are dropped on import and in projections. `2028-02-29` and `2000-02-29` are kept.
+- **Tests.**
+  - New: three node tests in `tests/e2e/quran-core.js`, and one browser test in `tests/e2e/quran-journey.js` covering import, stored records, the projection and `quranUndo`. All of them failed on `8b4a16d`.
+  - Updated: the `tests/e2e/quran-core.js` expectations that encoded the old behaviour, and the spec (docs/quran-journey/A-SPEC.md).
+- Version 2026-12-07.39, cache hayati-shell-v53.
+
 ## 2026-12-07.38 (Quran Journey A: data foundation; branch feat/quran-journey-a, not deployed)
 The first batch of «رحلتي مع القرآن» (docs/quran-journey/ROADMAP.md). It adds no new screen: it replaces how memorization is stored, and every existing workflow keeps working. Spec: docs/quran-journey/A-SPEC.md.
 - **Passage model** (`js/quran-core.js`, new and pure). Ayahs are global numbers 1..6236, and passages are canonical `[from, to]` ranges. Its operations:

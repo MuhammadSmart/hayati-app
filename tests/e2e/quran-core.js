@@ -155,10 +155,18 @@ const oldTotal = h => Object.entries(h).reduce((a, [n, v]) => a + Math.min(Math.
     const c = Q.cleanQuran({ v: 1, mem: [[1, 5], [0, 3], [5, 2], 'x', [6, 99999], [10, 12.5], [4, 8]], at: 'a'.repeat(100), extra: '<script>', legacy: { from: 'settings.hifz', at: 1 },
       undo: [{ at: 'u', mem: [[1, 2], [3]] }, 7, { mem: null }, ...Array.from({ length: 20 }, () => ({ mem: [] }))] });
     eq(c.q.mem, [[1, 8]]); eq(c.q.at.length, 40); eq(c.q.extra, undefined); eq(c.q.legacy, { from: 'settings.hifz', precision: 'surah-prefix-count', at: null });
-    eq(c.q.undo.length, 9, 'at most 10 undo entries are read, broken ones are dropped'); eq(c.q.undo[0], { at: 'u', mem: [[1, 2]] }); eq(c.bad, 5 + 1 + 1, 'bad pairs and entries are counted: five in mem, one in an undo entry, one undo entry that is not an object');
+    eq(c.q.undo.length, 7, 'at most 10 undo entries are read, broken ones are dropped'); eq(c.q.undo[0], { at: null, mem: [] }); eq(c.bad, 5 + 3, 'five bad pairs in mem, and three undo entries that are not whole snapshots, one each');
     eq([Q.cleanQuran('x'), Q.cleanQuran({ v: 2, mem: [] }), Q.cleanQuran({ v: 1 }), Q.cleanQuran(null)], [null, null, null, null]);
     const long = Array.from({ length: 20005 }, (_, i) => [1 + (i % 6000), 1 + (i % 6000)]); eq(Q.validate(long).bad, 5, 'an endless list is cut');
     eq(Q.validate('x'), { set: [], bad: 1 }); eq(Q.validate(undefined), { set: [], bad: 0 });
+  });
+
+  await test('Import validation: an undo snapshot that is not whole is dropped and counted, so undo never replaces a valid inventory with it', () => {
+    const inv = Q.union(Q.juz(26), Q.juz(27), Q.juz(28), Q.juz(29), Q.juz(30)); eq(Q.count(inv), 1726);
+    const broken = [{ mem: 'broken' }, { mem: [[1, 5], [0, 3]] }, { mem: [[1, 5], 'x'] }, { mem: null }, { mem: {} }, { at: 'no mem' }, [], 'x', 7];
+    broken.forEach(u => { const c = Q.cleanQuran({ v: 1, mem: inv, undo: [u] }); eq([c.q.mem, c.q.undo, c.bad], [inv, [], 1], JSON.stringify(u)); });
+    const keep = Q.cleanQuran({ v: 1, mem: inv, undo: [{ at: 'e', mem: [] }, { mem: 'broken' }, { at: 'p', mem: [[1, 7]] }] });
+    eq([keep.q.undo, keep.bad], [[{ at: 'e', mem: [] }, { at: 'p', mem: [[1, 7]] }], 1], 'an explicitly empty snapshot is a real earlier state: kept, in order');
   });
 
   await test('Merge import: per surah, this device wins; a surah it lacks comes from the backup; two legacy stores merge as before', () => {
@@ -177,7 +185,7 @@ const oldTotal = h => Object.entries(h).reduce((a, [n, v]) => a + Math.min(Math.
     eq(s({ status: 'partial', done: [] }).status, 'planned', 'partial with nothing confirmed is planned');
     eq(s({ status: 'partial', done: Q.range(2, 1, 2, 30) }).status, 'done', 'all confirmed is done, and done stays inside the passage');
     eq(s({ status: 'partial', done: Q.range(2, 1, 2, 30) }).done, Q.range(2, 1, 2, 20));
-    eq(s({ status: 'done', done: [] }).done, Q.range(2, 1, 2, 20)); eq(s({ status: 'skipped', done: Q.range(2, 1, 2, 5) }).done, []);
+    eq(s({ status: 'done', done: [] }).done, []); eq(s({ status: 'skipped', done: Q.range(2, 1, 2, 5) }).done, Q.range(2, 1, 2, 5));
     eq(s({ status: 'planned', done: Q.range(2, 3, 2, 4) }).status, 'partial'); eq(s({ status: 'weird' }).status, 'planned');
     const full = s({ status: 'done', fb: 'firm-up', by: 'teacher', note: 'n'.repeat(700), plan: 'p1', min: 12.345, l: 9,
       marks: [{ r: Q.range(2, 5), tag: 'similar', t: 't'.repeat(400) }, { r: [], tag: 'forgot' }, { r: Q.range(2, 6), tag: 'praise' }, ...Array.from({ length: 60 }, () => ({ r: Q.range(2, 7), tag: 'link' }))] });
@@ -186,6 +194,24 @@ const oldTotal = h => Object.entries(h).reduce((a, [n, v]) => a + Math.min(Math.
     eq(s({ fb: 'great', by: 'ai', plan: '../x', min: 9999 }).fb, undefined); eq(Object.keys(s({ fb: 'great', by: 'ai', plan: '../x', min: 9999 })).sort(), ['at', 'day', 'done', 'id', 'kind', 'l', 'ranges', 'status', 'v']);
     eq(Q.cleanSession(Object.assign({ id: 'other' }, base), 'qs-key').id, 'qs-key', 'the key is the id');
     eq([s({ kind: 'mastery' }), s({ day: '2026-13' }), s({ ranges: [[0, 5]] }), Q.cleanSession(base, 'bad id'), Q.cleanSession(base), Q.cleanSession('x', 'a')], [null, null, null, null, null, null]);
+  });
+
+  await test('Session records: the status comes from the confirmed passages; a stored "done" never confirms passages that were not confirmed', () => {
+    const base = { day: '2026-12-07', kind: 'revise', ranges: Q.range(2, 1, 2, 20), at: 5 };
+    const s = r => Q.cleanSession(Object.assign({}, base, r), 'qs-1');
+    const five = s({ status: 'done', done: Q.range(2, 1, 2, 5) });
+    eq([five.status, five.done, Q.count(five.done)], ['partial', Q.range(2, 1, 2, 5), 5], '20 assigned, 5 confirmed, stored as done: still 5 confirmed');
+    eq([s({ status: 'done', done: [] }).status, s({ status: 'done' }).status, s({ status: 'done', done: 'x' }).status], ['planned', 'planned', 'planned'], 'an empty, missing or broken list confirms nothing');
+    eq(s({ status: 'done', done: Q.range(2, 1, 2, 20) }).status, 'done');
+    eq([s({ status: 'skipped' }).status, s({ status: 'skipped', done: [] }).status, s({ status: 'skipped', done: Q.range(2, 1, 2, 5) }).status], ['skipped', 'skipped', 'partial'], 'skipped only while nothing is confirmed; confirmed passages are kept');
+    eq(s(five), five, 'a cleaned record cleans to itself');
+  });
+
+  await test('Session records: the day must be a real calendar day, leap years included', () => {
+    const base = { kind: 'new', ranges: [[1, 7]] }, day = d => Q.cleanSession(Object.assign({ day: d }, base), 'q');
+    const bad = ['2026-02-31', '2026-02-30', '2026-02-29', '2100-02-29', '1900-02-29', '2026-04-31', '2026-06-31', '2026-09-31', '2026-11-31', '2026-13-01', '2026-00-10', '2026-01-00', '2026-01-32'];
+    const good = ['2028-02-29', '2024-02-29', '2000-02-29', '2026-02-28', '2026-01-31', '2026-03-31', '2026-04-30', '2026-12-31'];
+    eq(bad.map(day), bad.map(() => null)); eq(good.map(d => day(d).day), good);
   });
 
   await test('Projections: the year goal counts a stored inventory exactly; legacy snapshots unchanged; sessions are validated and ordered', () => {
@@ -199,6 +225,9 @@ const oldTotal = h => Object.entries(h).reduce((a, [n, v]) => a + Math.min(Math.
       c: { day: '2026-12-02', kind: 'revise', ranges: Q.range(2, 1, 2, 9), at: 1 }, bad: { day: 'x', kind: 'new', ranges: [[1, 1]] } };
     eq(D.quranSessions({ qsessions }).map(r => r.id), ['a', 'c', 'b']); eq(D.quranSessions({ qsessions }, { kind: 'revise', from: '2026-12-02' }).map(r => r.id), ['c']);
     eq(D.quranSessions({}), []); ok(!D.events({ qsessions, days: {} }).length, 'sessions are not events yet (Quran Journey D)');
+    const odd = { feb: { day: '2026-02-31', kind: 'new', ranges: [[1, 1]] }, leap: { day: '2100-02-29', kind: 'new', ranges: [[1, 1]] }, apr: { day: '2026-04-31', kind: 'new', ranges: [[1, 1]] },
+      ok: { day: '2028-02-29', kind: 'new', ranges: [[1, 1]] }, five: { day: '2026-12-03', kind: 'revise', ranges: Q.range(2, 1, 2, 20), done: Q.range(2, 1, 2, 5), status: 'done' } };
+    eq(D.quranSessions({ qsessions: odd }).map(r => [r.id, r.status, Q.count(r.done)]), [['five', 'partial', 5], ['ok', 'planned', 0]], 'impossible days are dropped; a contradictory record is not counted as complete');
   });
 
   const s = summary(); console.log(`\n${s.pass} passed, ${s.fail} failed`); process.exit(s.fail ? 1 : 0);

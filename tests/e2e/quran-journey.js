@@ -156,5 +156,36 @@ const Q = require('../../js/quran-core.js');
     eq([rh.w, rh.wq], [['skipped-quran'], Q.range(2, 1, 2, 5)], 'an unusable inventory is dropped and the legacy record converted instead');
     eq([a.errs, b.errs, c.errs], [[], [], []]); await a.ctx.close(); await b.ctx.close(); await c.ctx.close(); });
 
+  await test('Data integrity: a broken undo snapshot never replaces memorization; a stored "done" never confirms unconfirmed passages; impossible days are dropped', async () => {
+    const p = await open(null); await p.addScriptTag({ url: url + 'js/projections.js' });   // loaded on demand in the app
+    const r = await p.evaluate(async () => {
+      const Q = HayatiQuran, inv = Q.union(Q.juz(26), Q.juz(27), Q.juz(28), Q.juz(29), Q.juz(30));
+      const ses = (day, extra) => Object.assign({ day, kind: 'revise', ranges: Q.range(2, 1, 2, 20) }, extra);
+      const imp = async bk => { const v = validateBackup(bk); state.importData = v; await applyImport('replace'); return v.warnings; };
+      /* a corrupt undo snapshot: on import, and in a stored inventory */
+      const w1 = await imp({ schemaVersion: 3, settings: { quran: { v: 1, mem: inv, undo: [{ mem: 'broken' }] } } });
+      const u1 = quranUndo(), m1 = clone(state.settings.quran.mem);
+      state.settings.quran = { v: 1, mem: inv, at: null, undo: [{ mem: [[1, 5], [0, 3]] }] }; const u2 = quranUndo(), m2 = clone(state.settings.quran.mem);
+      const w3 = await imp({ schemaVersion: 3, settings: { quran: { v: 1, mem: inv, undo: [{ mem: [[1, 5], 'x'] }, { at: 't', mem: [] }, { mem: null }] } } });
+      const kept = clone(state.settings.quran.undo), u3 = quranUndo(), m3 = clone(state.settings.quran.mem);
+      /* contradictory and impossible sessions: on import, in stored records, and in the projection */
+      const w4 = await imp({ schemaVersion: 3, settings: {}, qsessions: { five: ses('2026-12-03', { done: Q.range(2, 1, 2, 5), status: 'done' }), none: ses('2026-12-04', { done: [], status: 'done' }),
+        feb: ses('2026-02-31'), c100: ses('2100-02-29'), apr: ses('2026-04-31'), m13: ses('2026-13-01'), leap: ses('2028-02-29') } });
+      const imported = quranSessionList().map(s => [s.id, s.status, Q.count(s.done)]);
+      state.qsessions.raw = ses('2026-12-05', { done: Q.range(2, 1, 2, 5), status: 'done' }); state.qsessions.rawfeb = ses('2026-02-30', { status: 'done' });
+      const listed = quranSessionList().filter(s => s.id.startsWith('raw')).map(s => [s.id, s.status, Q.count(s.done)]);
+      const projected = HayatiData.quranSessions({ qsessions: state.qsessions }).filter(s => s.id.startsWith('raw')).map(s => [s.id, s.status, Q.count(s.done)]);
+      /* the trusted write: status "done" without a list confirms the whole session; an explicit empty list does not */
+      const all = quranSessionSave(ses('2026-12-06', { status: 'done' })), empty = quranSessionSave(ses('2026-12-06', { status: 'done', done: [] }));
+      return { w1, u1, m1, u2, m2, w3, kept, u3, m3, inv, w4, imported, listed, projected, all: [all.status, Q.count(all.done)], empty: [empty.status, Q.count(empty.done)] };
+    });
+    eq([r.w1, r.u1, r.m1], [['skipped-ranges:1'], false, r.inv], 'imported: the broken snapshot is dropped and counted; undo has nothing to restore; the 1726 ayahs stay');
+    eq([r.u2, r.m2], [false, r.inv], 'stored: undo refuses a snapshot that is not whole');
+    eq([r.w3, r.kept, r.u3, r.m3], [['skipped-ranges:2'], [{ at: 't', mem: [] }], true, []], 'an explicitly empty snapshot is a real earlier state and can be restored');
+    eq(r.w4, ['skipped-sessions:4']); eq(r.imported, [['five', 'partial', 5], ['none', 'planned', 0], ['leap', 'planned', 0]], 'imported sessions keep only what was confirmed');
+    eq([r.listed, r.projected], [[['raw', 'partial', 5]], [['raw', 'partial', 5]]], 'stored records are read the same way, in the app and in the projection');
+    eq([r.all, r.empty], [['done', 20], ['planned', 0]]);
+    eq(p.errs, []); await p.ctx.close(); });
+
   await browser.close(); server.close(); const s = summary(); console.log(`\n${s.pass} passed, ${s.fail} failed`); process.exit(s.fail ? 1 : 0);
 })();

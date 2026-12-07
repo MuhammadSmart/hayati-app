@@ -146,12 +146,18 @@
     const mem = fromLegacy(st.hifz); if (!mem.length) return st;
     return Object.assign({}, st, {quran: {v: 1, mem, at: str(when), legacy: legacyMeta(str(when)), undo: []}});
   }
-  /* an imported settings.quran: {q, bad} with only known fields and valid pairs, or null when it is not one */
+  /* an imported settings.quran: {q, bad} with only known fields and valid pairs, or null when it is not one. An undo snapshot is
+     kept only when it is whole (an array of valid pairs; an explicitly empty array is a real earlier state): undoing to a broken
+     or partly broken one would replace the inventory with less than was stored. Each dropped snapshot counts once in bad. */
   function cleanQuran(q){
     if (!isQuran(q)) return null;
     const m = validate(q.mem), out = {v: 1, mem: m.set, at: str(q.at), undo: []}; let bad = m.bad;
     if (isObj(q.legacy) && q.legacy.from === "settings.hifz") out.legacy = legacyMeta(str(q.legacy.at));
-    if (Array.isArray(q.undo)) q.undo.slice(0, 10).forEach(u => { if (!isObj(u)){ bad++; return; } const v = validate(u.mem); bad += v.bad; out.undo.push({at: str(u.at), mem: v.set}); });
+    if (Array.isArray(q.undo)) q.undo.slice(0, 10).forEach(u => {
+      const v = isObj(u) && Array.isArray(u.mem) ? validate(u.mem) : null;
+      if (!v || v.bad){ bad++; return; }
+      out.undo.push({at: str(u.at), mem: v.set});
+    });
     return {q: out, bad};
   }
   /* merge import: a surah this device already has keeps this device's passages, a surah it lacks comes from the backup (the
@@ -171,17 +177,24 @@
   const FEEDBACK = ["solid", "firm-up", "again"], BY = ["self", "teacher"], MARK_TAGS = ["forgot", "similar", "link", "teacher"];
   const ID_RE = /^[A-Za-z0-9_-]{1,64}$/, DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
   const ms = v => (typeof v === "number" && Number.isFinite(v) && v >= 0 ? Math.round(v) : 0);
-  /* a consistent record, or null. id: the record's key (the key wins over a stored id). done is always inside ranges; "done" means
-     every passage was confirmed, "partial" some, "planned" none, "skipped" none on purpose. */
+  /* YYYY-MM-DD that names a real calendar day (Gregorian leap years) */
+  function isDay(d){
+    if (typeof d !== "string" || !DAY_RE.test(d)) return false;
+    const y = +d.slice(0, 4), m = +d.slice(5, 7), n = +d.slice(8, 10);
+    const len = m === 2 ? (y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0) ? 29 : 28) : m === 4 || m === 6 || m === 9 || m === 11 ? 30 : 31;
+    return m >= 1 && m <= 12 && n >= 1 && n <= len;
+  }
+  /* a consistent record, or null. id: the record's key (the key wins over a stored id). done is always inside ranges, and the status
+     is derived from it, never the other way round: "done" when every passage was confirmed, "partial" some, "planned" none,
+     "skipped" none on purpose. A stored status never confirms a passage (a record that says "done" with 5 of 20 ayahs confirmed is
+     partial with those 5). The shorthand "done with no list = all confirmed" exists only at the app's write (quranSessionSave). */
   function cleanSession(r, id){
     if (!isObj(r)) return null;
     const key = id === undefined ? r.id : id;
-    if (typeof key !== "string" || !ID_RE.test(key) || typeof r.day !== "string" || !DAY_RE.test(r.day) || !KINDS.includes(r.kind)) return null;
+    if (typeof key !== "string" || !ID_RE.test(key) || !isDay(r.day) || !KINDS.includes(r.kind)) return null;
     const ranges = normalize(r.ranges); if (!ranges.length) return null;
-    let done = intersect(r.done, ranges), status = STATUS.includes(r.status) ? r.status : "planned";
-    if (status === "done") done = ranges;
-    else if (status === "skipped") done = [];
-    else status = !done.length ? "planned" : equals(done, ranges) ? "done" : "partial";
+    const done = intersect(r.done, ranges);
+    const status = !done.length ? (r.status === "skipped" ? "skipped" : "planned") : equals(done, ranges) ? "done" : "partial";
     const out = {v: 1, id: key, day: r.day, kind: r.kind, ranges, done, status};
     if (FEEDBACK.includes(r.fb)) out.fb = r.fb;
     if (BY.includes(r.by)) out.by = r.by;

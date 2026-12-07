@@ -1,7 +1,7 @@
 "use strict";
 /* the same file runs as the Claude page and as the offline app (the app sets window.HAYATI_APP first) */
 const APP_MODE = !!window.HAYATI_APP;
-const APP_VERSION = "2026-12-07.38";
+const APP_VERSION = "2026-12-07.39";
 window.__HAYATI_BUILD__ = APP_VERSION;
 try { sessionStorage.removeItem("hayati-recover"); } catch(e){}
 /* ---------- language: Arabic (right-to-left) or English; remembered on this device and in your saved settings ---------- */
@@ -502,10 +502,13 @@ const quranNext = s => HayatiQuran.nextAyah(quranMem(), s);
 /* qsessions/<id>: dated sessions with the exact passages (no screen writes them yet; Quran Journey B and C will) */
 const quranSessionList = () => Object.entries(state.qsessions || {}).map(([k, r]) => HayatiQuran.cleanSession(r, k)).filter(Boolean).sort((a, b) => a.day < b.day ? -1 : a.day > b.day ? 1 : a.at - b.at);
 const quranSessionsOn = day => quranSessionList().filter(r => r.day === day);
+/* The trusted write. Shorthand: status "done" with no done list means every passage was confirmed. Only here: stored and imported
+   records are read by cleanSession, where the status follows the confirmed passages. */
 function quranSessionSave(rec){
   if (!isObj(rec)) return null;
   const now = Date.now(), id = typeof rec.id === "string" && rec.id ? rec.id : `qs-${now.toString(36)}-${Math.random().toString(36).slice(2, 7)}`, prev = state.qsessions[id];
-  const r = HayatiQuran.cleanSession(Object.assign({}, rec, {at: prev && prev.at || rec.at || now, l: now}), id);
+  const all = rec.status === "done" && rec.done === undefined ? {done: rec.ranges} : {};
+  const r = HayatiQuran.cleanSession(Object.assign({}, rec, all, {at: prev && prev.at || rec.at || now, l: now}), id);
   if (r) put("qsessions/" + id, r); return r;
 }
 function quranSessionDelete(id){ if (state.qsessions[id]) put("qsessions/" + id, null); }
