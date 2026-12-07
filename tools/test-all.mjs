@@ -29,7 +29,8 @@ const MAP = [
   [/^js\/(explore|explore-engine)\.js$|^css\/explore\.css$/, ['explore', 'discovery', 'videos', 'reels', 'reels-player', 'followup-checks', 'phase10', 'phase11', 'content', 'live-fixes', 'ux0', 'today-layout', 'quran-journey']],
   [/^js\/content-store\.js$|^content\/|^tools\/content\//, ['content', 'explore', 'discovery', 'videos', 'widgets', 'phase10', 'phase11', 'ux0', 'today-layout']],
   [/^js\/context-engine\.js$/, ['discovery', 'phase5', 'phase6', 'phase10']],
-  [/^js\/quran-core\.js$|^quran\.json$|^tools\/quran\//, ['quran-core', 'quran-journey', 'projections', 'phase2', 'insights', 'reflect']],
+  [/^js\/quran-core\.js$|^quran\.json$|^tools\/quran\//, ['quran-core', 'quran-journey', 'quran-plan', 'quran-planner', 'projections', 'phase2', 'insights', 'reflect']],
+  [/^js\/quran-plan\.js$/, ['quran-plan', 'quran-planner', 'quran-journey', 'phase2']],
   [/^js\/pause\.js$/, ['videos', 'reels', 'reels-player', 'followup-checks', 'roles', 'phase10', 'phase3b', 'live-fixes', 'today-layout', 'quran-journey']],
   [/^js\/shell\.js$/, ['live-fixes', 'keyboard', 'toast-scroll', 'phase1', 'phase3b', 'ux0', 'life-hub', 'reels', 'axe', 'insights', 'insights-fl', 'quran-journey']],
   [/^js\/interaction\.js$|^css\/interaction\.css$/, ['phase1', 'toast-scroll', 'keyboard', 'live-fixes', 'phase9', 'life-hub']],
@@ -42,7 +43,7 @@ const MAP = [
   [/^js\/roles\.js$/, ['roles', 'discovery', 'phase10']],
   [/^js\/games\.js$|^css\/games\.css$|^tools\/games\//, ['games']],
   [/^js\/widgets\.js$|^css\/widgets\.css$/, ['widgets']],
-  [/^js\/app\.js$/, ['phase2', 'phase6', 'phase8', 'phase9', 'ux0', 'reflect', 'insights', 'insights-fl', 'quran-journey']],
+  [/^js\/app\.js$/, ['phase2', 'phase6', 'phase8', 'phase9', 'ux0', 'reflect', 'insights', 'insights-fl', 'quran-journey', 'quran-planner']],
   [/^sw\.js$/, ['phase2', 'phase8', 'fonts', 'reflect', 'insights', 'insights-fl']],
   [/^css\/(app|fonts)\.css$|^fonts\//, ['axe', 'fonts', 'ux0']],
   [/\.md$|^docs\/|^\.github\/|^LICENSE|^tools\/test-all\.mjs$|^package\.json$/, []], // package.json: a dependency bump runs everything, see pick()

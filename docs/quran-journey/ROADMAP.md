@@ -67,14 +67,10 @@ The inspiration is the classical three-track practice and the Takrar programme's
 - **Sabqi** (ربط المحفوظ الحديث): consolidation of recently memorized passages.
 - **Manzil** (مراجعة المحفوظ القديم): systematic revision of older memorization.
 
-**Status: research not done yet.** No source has been read or cited for this initiative so far. Before B finalizes
-any default (daily amounts, consolidation window, repetition counts, revision cycle length), B must do three things:
-
-1. Research credible Quran teaching sources: established memorization programmes and their published method, and
-   writing by qualified teachers.
-2. Record each source in `docs/quran-journey/METHODOLOGY.md` with its exact reference.
-3. Mark each default either "source-supported" (with its source) or "product decision". Until then, every default is a
-   product decision and is labelled as one.
+**Status: research done in B.** The sources, their exact references and the basis of every default are in
+[METHODOLOGY.md](METHODOLOGY.md). Each default there is marked as following a source (with its page) or as a product
+decision. Sources that could not be read are listed as unread, and nothing rests on them. A later batch can add
+sources the same way.
 
 No schedule is presented as universally optimal. The person, and their teacher, can change:
 
@@ -387,7 +383,7 @@ documented.
 - A planning engine independent of rendering: daily quantity and duration planning, weekly schedules, revision cycles,
   partial completion, missed-day recovery, replanning with a preview, and the consolidation queue.
 - Plans are stored records. Sessions are generated with stable ids.
-- The methodology research comes first (see above), together with `METHODOLOGY.md`.
+- The methodology research comes first (see above), together with `METHODOLOGY.md`. Spec: [B-SPEC.md](B-SPEC.md).
 
 ### C: visual experience
 

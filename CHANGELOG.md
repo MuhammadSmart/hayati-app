@@ -1,5 +1,39 @@
 # Changelog
 
+## 2026-12-08.40 (Quran Journey B: planner; branch feat/quran-journey-b, not deployed)
+The second batch of «رحلتي مع القرآن». It adds a planning engine and its storage, and no screen: every existing Quran
+screen, including the revision card, works as before. Spec: docs/quran-journey/B-SPEC.md. Sources:
+docs/quran-journey/METHODOLOGY.md.
+- **Planner** (`js/quran-plan.js`, new and pure; no clock, no randomness). Three independent tracks: new memorization,
+  consolidation of recent memorization, and revision of older memorization.
+  - Material by surah, juz, hizb, rub, page, ayah range or any mix.
+  - Planning by daily amount, by end date, or by available time. Time is always a labelled estimate, personal only
+    after 5 timed sessions.
+  - Weekdays, rest days and days off.
+  - Exact portions with the last partial one kept: al-Baqarah at 20 ayahs gives 15 sessions, the last 2:281–286.
+- **Progress comes only from confirmed passages.** A missed day moves nothing, and missed sessions never pile up into
+  one day. Revision cycles advance only when the cycle's confirmed passages cover the material.
+- **Partial completion, resuming, pausing, lighter days, extra sessions and recovery.** The recovery modes are
+  continue, redistribute (capped at 1.5×), lighten, reschedule and pause. Each is previewed before it is saved.
+- **Replanning keeps history.** Sessions with confirmed work, or on earlier days, are never touched. A preview shows
+  what is kept, what is replanned, and the before and after.
+- **Several plans** with overlap detection (redundant, intended or mixed) and the combined daily load. Redundant overlap
+  is saved only when accepted. New memorization can be paused while consolidation and revision go on.
+- **Consolidation queue** with configurable intervals. Self-reported feedback and marks only suggest extra
+  consolidation; there is no score.
+- **Educational defaults** follow al-Qasim, *The Easiest Way to Memorize the Noble Qur'an*, with page references:
+  1 page a day (2 at most), An-Nas first, a five-day review, revision while memorizing by how far memorization
+  reaches, 5 juz a day after completion, and the weekly seven portions. The other defaults are marked as product
+  decisions.
+- **Schema 4.** The new collection `qplans`, with an identity migration: no plan or session is invented from old data.
+  Session records keep a new optional `cyc`, the revision cycle. Plans are cleaned on import (`skipped-plans:N`),
+  backed up, merged and restored like other records. A plan's sessions with confirmed work survive deleting it.
+- **Tests.**
+  - New: `tests/e2e/quran-plan.js` (node, 14) and `tests/e2e/quran-planner.js` (browser, 7), with the schema-3
+    fixture `tests/fixtures/quran-v3.js`.
+  - Updated: `tests/e2e/quran-journey.js` and `tests/e2e/run.js` expect schema 4.
+- Version 2026-12-08.40, cache hayati-shell-v54.
+
 ## 2026-12-07.39 (Quran Journey A, review round; branch feat/quran-journey-a, not deployed)
 Three data-integrity fixes from the independent review of `8b4a16d`, in `js/quran-core.js`:
 - **Undo can no longer erase memorization.** An undo snapshot is kept only when it is whole: an array of valid pairs. Before, a backup with `undo: [{mem: "broken"}]` became an empty snapshot, and undo then replaced a valid inventory with nothing.

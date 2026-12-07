@@ -1,0 +1,236 @@
+// Quran Journey B (js/quran-plan.js): the planner. Pure node tests, no browser. Synthetic data only.
+// Covers exact coverage, large surahs, complete cycles, non-contiguous memorization, overlaps, partial completion, missed and
+// rest days, confirmation-only advance, replanning without touching history, consolidation, feedback, planning by duration
+// and time, impossible constraints, record cleaning and date boundaries.
+const { test, eq, ok, summary } = require('./lib');
+const Q = require('../../js/quran-core.js');
+const P = require('../../js/quran-plan.js');
+
+const D0 = '2026-12-07', ALL = [0, 1, 2, 3, 4, 5, 6];
+const mk = (o, id = 'qp-t') => P.cleanPlan(Object.assign({ track: 'manzil', mem: Q.surah(2), unit: 'ayah', amount: 20, days: ALL, start: D0, repeat: false, at: 1 }, o), id);
+const cx = o => Object.assign({ today: D0, sessions: [], inv: [] }, o);
+/* a session record as the app would store it after confirming `done` */
+const conf = (s, done, extra) => Q.cleanSession(Object.assign({ v: 1, kind: 'revise', status: 'planned', at: 1 }, s, { done }, extra || {}), s.id);
+const fc = (p, c, o) => P.forecast(p, c || cx(), Object.assign({ days: 3700, limit: 5000 }, o));
+const sa = g => Q.sa(g).join(':');
+const label = set => set.map(([a, b]) => sa(a) + '-' + sa(b)).join(',');
+/* the portions cover the set exactly, each ayah once */
+const covers = (portions, set) => Q.equals(Q.union(...portions), set) && portions.reduce((n, r) => n + Q.count(r), 0) === Q.count(set);
+const freeze = o => { if (o && typeof o === 'object' && !Object.isFrozen(o)) { Object.freeze(o); Object.values(o).forEach(freeze); } return o; };
+const wd = d => new Date(Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10))).getUTCDay();
+
+(async () => {
+  await test('Large surahs: al-Baqarah at 20 ayahs a session gives 15 sessions, the last one 2:281-286; stable ids; deterministic; inputs never changed', () => {
+    const p = freeze(mk({})), c = freeze(cx()), out = fc(p, c);
+    eq(out.length, 15); ok(out.slice(0, 14).every(s => Q.count(s.ranges) === 20), 'sessions 1 to 14 hold 20 ayahs each');
+    eq(label(out[14].ranges), '2:281-2:286'); eq(label(out[0].ranges), '2:1-2:20'); ok(covers(out.map(s => s.ranges), Q.surah(2)), 'every ayah once');
+    eq(out.map(s => s.id).slice(0, 2), ['qp-t-20261207', 'qp-t-20261208']); eq(out[14].day, '2026-12-21');
+    eq(JSON.stringify(fc(p, c)), JSON.stringify(out), 'the same input gives the same plan');
+    const two = mk({ mem: Q.union(Q.surah(2), Q.range(3, 1, 3, 10)) });
+    eq(label(fc(two)[14].ranges), '2:281-3:10', 'without a surah break the 15th session runs on into Al Imran');
+    const brk = fc(mk({ mem: Q.union(Q.surah(2), Q.range(3, 1, 3, 10)), brk: true }));
+    eq([brk.length, label(brk[14].ranges), label(brk[15].ranges)], [16, '2:281-2:286', '3:1-3:10'], 'with brk a portion ends with its surah');
+    eq([P.sessionsFor(Q.surah(18), 'ayah', 5), P.sessionsFor(Q.surah(2), 'ayah', 20)], [22, 15], 'al-Kahf at 5 a day: 22 sessions');
+  });
+
+  await test('Exact coverage: every unit and both orders cover a mixed selection exactly, in whole units', () => {
+    const sel = Q.select([{ t: 'juz', n: 30 }, { t: 'surah', n: 18 }, { t: 'pages', from: 1, to: 3 }, { t: 'hizb', n: 5 }, { t: 'rub', n: 100 }, { t: 'ayahs', s: 2, a: 255, a2: 257 }]);
+    const cases = [['ayah', 7], ['page', 2], ['rub', 1], ['hizb', 1], ['juz', 1], ['surah', 1], ['cut', 1]];
+    for (const order of ['forward', 'reverse']) for (const [unit, amount] of cases) {
+      const out = fc(mk({ mem: sel, unit, amount, order, cuts: unit === 'cut' ? P.weeklyCuts() : undefined }));
+      ok(covers(out.map(s => s.ranges), sel), `${unit} ${order}: covered exactly`);
+      if (unit !== 'ayah') ok(out.every((s, i) => P.units(s.ranges, unit, P.weeklyCuts()) === amount || i === out.length - 1 || order === 'reverse'), `${unit} ${order}: whole units`);
+    }
+    const pg = fc(mk({ mem: sel, unit: 'page', amount: 2 }));
+    ok(pg.slice(0, -1).every(s => P.units(s.ranges, 'page') === 2), 'two distinct pages a session, the last may hold fewer');
+    eq(label(fc(mk({ mem: Q.juz(30), unit: 'surah', amount: 1, order: 'reverse' }))[0].ranges), '114:1-114:6', 'reverse starts at an-Nas');
+  });
+
+  await test('Complete Quran cycles: 30 juz sessions then the next cycle; the seven weekly portions; 5 juz a day finishes in 6 days', () => {
+    const out = fc(mk({ mem: Q.all(), unit: 'juz', amount: 1, repeat: true }), cx(), { days: 61 });
+    for (let k = 0; k < 30; k++) { eq(out[k].ranges, Q.juz(k + 1), 'juz ' + (k + 1)); eq(out[k].cyc, 1); }
+    eq([out[30].ranges, out[30].cyc, out[60].cyc], [Q.juz(1), 2, 3]); ok(covers(out.slice(0, 30).map(s => s.ranges), Q.all()), 'cycle 1 is the whole Quran once');
+    const wk = fc(mk({ mem: Q.all(), unit: 'cut', cuts: P.weeklyCuts(), amount: 1 }));
+    eq(wk.map(s => label(s.ranges)), ['1:1-4:176', '5:1-9:129', '10:1-16:128', '17:1-25:77', '26:1-36:83', '37:1-49:18', '50:1-114:6'], 'fami bi-shawq');
+    eq(fc(mk({ mem: Q.all(), unit: 'juz', amount: 5 })).length, 6, 'al-Qasim\'s perfecting phase: the Quran every six days');
+    eq(P.qasimManzil(Q.select([{ t: 'juz', n: 30 }])), { unit: 'hizb', amount: 1, juz: 0.5 }, 'juz 30 held: half a juz a day');
+    eq(P.qasimManzil(Q.range(29, 1, 114, 6)).juz, 1); eq(P.qasimManzil(Q.range(18, 1, 114, 6)).juz, 1.5); eq(P.qasimManzil(Q.range(9, 1, 114, 6)).juz, 2);
+    eq(P.qasimManzil(Q.range(5, 1, 114, 6)).juz, 2.5); eq(P.qasimManzil(Q.all()).juz, 3); eq(P.qasimManzil(Q.surah(2)), null, 'not counted backwards from an-Nas');
+    eq(P.qasimManzil(Q.range(28, 5, 114, 6)).juz, 1, 'a surah only partly held does not count as reached');
+  });
+
+  await test('Non-contiguous memorization: revision covers only the passages held; new memorization skips them', () => {
+    const inv = Q.union(Q.range(2, 1, 2, 20), Q.range(2, 255, 2, 257), Q.surah(67), Q.range(78, 1, 80, 42));
+    const m = mk({ mem: Q.all(), inv: true, unit: 'ayah', amount: 10 }), out = fc(m, cx({ inv }));
+    ok(covers(out.map(s => s.ranges), inv), 'exactly the inventory'); eq(label(out[0].ranges), '2:1-2:10'); eq(label(out[2].ranges), '2:255-2:257,67:1-67:7', 'gaps are skipped, nothing unheld');
+    const s = mk({ track: 'sabaq', mem: Q.surah(2), amount: 10 }), so = fc(s, cx({ inv }));
+    ok(covers(so.map(x => x.ranges), Q.subtract(Q.surah(2), inv)), 'new memorization: the surah minus what is held');
+    eq(P.check(s, cx({ inv })).warnings.find(w => w.code === 'held-excluded').n, 23);
+    eq(P.check(mk({ mem: Q.juz(30) }), cx({ inv })).warnings.find(w => w.code === 'not-held').n, 564 - (40 + 46 + 42), 'revising passages not declared is flagged, not blocked');
+  });
+
+  await test('Several plans: overlaps are found and classed; the combined load adds up each day', () => {
+    const a = mk({ track: 'sabaq', mem: Q.juz(30), unit: 'page', amount: 1 }, 'a'), b = mk({ mem: Q.juz(30), unit: 'page', amount: 4, repeat: true }, 'b');
+    const c = mk({ mem: Q.union(Q.juz(29), Q.juz(30)), unit: 'juz', amount: 1, repeat: true }, 'c');
+    const d = P.cleanPlan({ track: 'sabqi', unit: 'page', amount: 2, days: ALL, start: D0, gaps: [1, 1], queue: [{ r: Q.surah(78), since: D0 }] }, 'd');
+    const ov = P.overlaps([a, b, c, d], []), kind = (x, y) => ov.find(o => [o.a, o.b].sort().join() === [x, y].sort().join());
+    eq([kind('b', 'c').kind, kind('b', 'c').ayahs], ['same', Q.count(Q.juz(30))]); eq(kind('b', 'd').kind, 'intended'); eq(kind('a', 'b').kind, 'mixed');
+    eq(P.overlaps([a, mk({ mem: Q.juz(1) }, 'e')], []), [], 'no overlap, nothing reported');
+    const ld = P.load([a, b, d], cx(), { days: 3 });
+    for (const e of ld) eq(e.ayahs, e.plans.reduce((n, x) => n + x.ayahs, 0), e.day + ': the sum of its sessions');
+    eq(ld[0].plans.map(x => x.id).sort(), ['a', 'b']); eq(ld[1].plans.map(x => x.id).sort(), ['a', 'b', 'd'], 'the consolidation item is due the next day');
+    ok(P.check(c, cx(), [a, b, d]).warnings.some(w => w.code === 'overlap-same' && w.with === 'b'), 'the same track twice is a warning the app makes the person accept');
+  });
+
+  await test('Partial completion: only confirmed ayahs count; the day continues where it stopped; the next day resumes the first unfinished ayah', () => {
+    const p = mk({}), s0 = P.materialize(p, cx(), D0, { now: 5 });
+    eq([s0.id, label(s0.ranges), s0.status, s0.plan, s0.kind, s0.cyc], ['qp-t-20261207', '2:1-2:20', 'planned', 'qp-t', 'revise', 1]);
+    const part = conf(s0, Q.range(2, 1, 2, 12)); eq(part.status, 'partial');
+    eq(P.materialize(p, cx({ sessions: [part] }), D0).id, s0.id, 'the open session is resumed, not doubled');
+    eq(label(fc(p, cx({ sessions: [part] }))[1].ranges), '2:21-2:40', 'today: the rest of today\'s session is still today\'s');
+    const next = fc(p, cx({ today: '2026-12-08', sessions: [part] }));
+    eq(label(next[0].ranges), '2:13-2:32', 'the next day: from the first unfinished ayah, same amount');
+    eq(P.status(p, cx({ today: '2026-12-08', sessions: [part] })).covered, 12);
+  });
+
+  await test('Missed and rest days: nothing moves without confirmation, nothing piles up; weekdays and days off are respected', () => {
+    const p = mk({ days: [6, 0, 1, 2, 3], off: ['2026-12-23'] }), today = '2026-12-21';
+    const out = fc(p, cx({ today }), { days: 14 });
+    eq(label(out[0].ranges), '2:1-2:20', 'two weeks missed: still the first portion'); ok(out.every(s => Q.count(s.ranges) <= 20), 'never more than one portion a day');
+    ok(out.every(s => [6, 0, 1, 2, 3].includes(wd(s.day))), 'only the chosen weekdays'); ok(!out.some(s => s.day === '2026-12-23'), 'the day off is skipped');
+    let exp = 0; for (let d = D0; d < today; d = P.addDays(d, 1)) if ([6, 0, 1, 2, 3].includes(wd(d)) && d !== '2026-12-23') exp++;
+    eq(P.status(p, cx({ today })).missed, exp, 'planned days without a confirmed passage, as a fact');
+    eq([P.addDays('2026-12-31', 1), P.addDays('2028-02-28', 1), P.addDays('2100-02-28', 1), P.addDays('2027-01-01', -1), P.between('2028-02-01', '2028-03-01')],
+      ['2027-01-01', '2028-02-29', '2100-03-01', '2026-12-31', 29]);
+    ['2026-12-31', '2027-01-01', '2028-02-29', '2100-03-01', '2024-12-31'].forEach(d => eq(P.weekday(d), wd(d), d));
+    eq(fc(mk({ start: '2026-12-30' }), cx({ today: '2026-12-30' }), { days: 3 }).map(s => s.day), ['2026-12-30', '2026-12-31', '2027-01-01'], 'across the year end');
+    eq(fc(mk({ start: '2028-02-28' }), cx({ today: '2028-02-28' }), { days: 3 }).map(s => s.day), ['2028-02-28', '2028-02-29', '2028-03-01'], 'a leap day');
+    eq(fc(mk({ start: '2026-12-10' }), cx(), { days: 5 })[0].day, '2026-12-10', 'nothing before the start date');
+  });
+
+  await test('Cycles advance only on confirmed completion, never with elapsed days; a completed cycle stays completed', () => {
+    const p = mk({ mem: Q.select([{ t: 'surah', n: 112 }, { t: 'surah', n: 113 }, { t: 'surah', n: 114 }]), unit: 'surah', amount: 1, repeat: true });
+    eq([P.status(p, cx({ today: '2027-03-01' })).cycle, P.status(p, cx({ today: '2027-03-01' })).remaining], [1, 15], 'months without a confirmed session: still cycle 1');
+    const [x, y, z] = fc(p, cx()).map(s => Object.assign({ plan: p.id }, s)), done = [conf(x, x.ranges), conf(y, y.ranges)];
+    eq(done.map(s => s.cyc), [1, 1]); eq(P.afterConfirm(p, cx({ sessions: done })), null, 'two of three: no advance');
+    const all = done.concat([conf(z, z.ranges)]), up = P.afterConfirm(p, cx({ sessions: all }), 9);
+    eq([up.cycle, up.l], [2, 9]); eq(P.progress(up, cx({ sessions: all })).covered, [], 'cycle 2 starts empty: cycle 1 sessions stay cycle 1');
+    const grown = Object.assign({}, up, { mem: Q.union(up.mem, Q.surah(111)) });
+    eq(P.progress(grown, cx({ sessions: all })).cycle, 2, 'adding material later does not reopen the completed cycle');
+    eq(P.afterConfirm(mk({ mem: Q.surah(114), unit: 'surah', amount: 1 }), cx()), null, 'a single pass (repeat false) never counts cycles');
+  });
+
+  await test('Replanning: confirmed and past sessions are kept as they are; today\'s empty session is planned again; the preview says what changes', () => {
+    const p = mk({ end: '2027-01-31' }), d1 = '2026-12-08', d2 = '2026-12-09';
+    const s0 = conf({ id: 'qp-t-20261207', day: D0, ranges: Q.range(2, 1, 2, 20), plan: 'qp-t', cyc: 1 }, Q.range(2, 1, 2, 20));
+    const s1 = conf({ id: 'qp-t-20261208', day: d1, ranges: Q.range(2, 21, 2, 40), plan: 'qp-t', cyc: 1 }, Q.range(2, 21, 2, 30));
+    const s2 = conf({ id: 'qp-t-20261209', day: d2, ranges: Q.range(2, 31, 2, 50), plan: 'qp-t', cyc: 1 }, []);
+    const sessions = freeze([s0, s1, s2]), before = JSON.stringify(sessions), c = cx({ today: d2, sessions });
+    const pv = P.preview(p, Object.assign({}, p, { amount: 10 }), c);
+    eq([pv.keep, pv.drop], [['qp-t-20261207', 'qp-t-20261208'], ['qp-t-20261209']]); eq(JSON.stringify(sessions), before, 'history untouched');
+    eq([pv.before.sessions, pv.after.sessions, label(pv.after.first.ranges)], [13, 26, '2:31-2:40']); eq(pv.outside, 0);
+    eq(P.preview(p, Object.assign({}, p, { mem: Q.range(2, 50, 2, 286) }), c).outside, 30, 'confirmed work outside the new material is reported (and kept)');
+    eq(P.preview(p, Object.assign({}, p, { amount: 20 }), c).drop, [], 'the same portion: the session stays');
+    eq(P.preview(p, Object.assign({}, p, { state: 'paused' }), c).drop, ['qp-t-20261209'], 'pausing removes only today\'s empty session');
+    eq(P.preview(null, p, cx()).keep, [], 'a new plan has no history');
+  });
+
+  await test('Consolidation: each passage is reviewed on its schedule from its last confirmed review; missed days never pile up; partial reviews resume; it then graduates', () => {
+    const q = P.cleanPlan({ track: 'sabqi', unit: 'ayah', amount: 10, days: ALL, start: D0, gaps: P.METHOD.sabqi.gaps,
+      queue: [{ r: Q.range(2, 1, 2, 10), since: D0 }, { r: Q.range(2, 11, 2, 20), since: '2026-12-08' }] }, 'qs');
+    eq(P.METHOD.sabqi.gaps, [1, 1, 1, 1, 1]); eq(P.gaps({ days: 30, every: 3 }), [3, 3, 3, 3, 3, 3, 3, 3, 3, 3]); eq(P.gaps({ days: 5 }), [1, 1, 1, 1, 1]);
+    const out = fc(q, cx(), { days: 20 });
+    eq(out.map(s => [s.day, label(s.ranges)]).slice(0, 3), [['2026-12-08', '2:1-2:10'], ['2026-12-09', '2:1-2:10'], ['2026-12-10', '2:11-2:20']],
+      'the cap is 10 ayahs: one item a day, the one waiting longest first');
+    eq(out.reduce((n, s) => n + s.items.length, 0), 10, 'five reviews each, then nothing more');
+    const late = fc(q, cx({ today: '2026-12-20' }), { days: 3 });
+    ok(late.every(s => Q.count(s.ranges) <= 10), 'ten days missed: still one item a day'); eq(late[0].items[0].n, 1, 'and still the first review');
+    const h = { id: 'qs-20261208', day: '2026-12-08', ranges: Q.range(2, 1, 2, 10), plan: 'qs', kind: 'consolidate' };
+    const half = conf(h, Q.range(2, 1, 2, 5)), st = P.progress(q, cx({ today: '2026-12-09', sessions: [half] })).items[0];
+    eq([st.n, label(st.open)], [0, '2:6-2:10'], 'half a review is not a review; the rest is what is open');
+    const rest = conf({ id: 'qs-20261209', day: '2026-12-09', ranges: Q.range(2, 6, 2, 10), plan: 'qs', kind: 'consolidate' }, Q.range(2, 6, 2, 10));
+    const st2 = P.progress(q, cx({ today: '2026-12-10', sessions: [half, rest] })).items[0]; eq([st2.n, st2.last, st2.due], [1, '2026-12-09', '2026-12-10']);
+    const five = Array.from({ length: 5 }, (_, k) => conf({ id: 'qs-' + k, day: P.addDays(D0, k + 1), ranges: Q.range(2, 1, 2, 10), plan: 'qs', kind: 'consolidate' }, Q.range(2, 1, 2, 10)));
+    const fin = P.progress(q, cx({ today: '2026-12-13', sessions: five })).items[0]; eq([fin.n, fin.done, fin.due], [5, true, null]);
+    eq(P.status(q, cx({ today: '2026-12-13', sessions: five })).open, 1, 'one item left in consolidation');
+    const own = P.cleanPlan(Object.assign({}, q, { queue: [{ r: Q.surah(103), since: D0, g: [2, 5] }] }), 'qs'); eq(P.progress(own, cx()).items[0].due, '2026-12-09', 'an item can carry its own gaps');
+  });
+
+  await test('Feedback suggests extra consolidation only: no score, nothing applied by itself, nothing suggested twice', () => {
+    const q = P.cleanPlan({ track: 'sabqi', unit: 'page', amount: 2, days: ALL, start: D0, gaps: [1, 1, 1], queue: [{ r: Q.surah(112), since: D0 }] }, 'qs');
+    const ss = [conf({ id: 'a', day: D0, ranges: Q.surah(67), kind: 'new' }, Q.surah(67), { fb: 'again' }),
+      conf({ id: 'b', day: D0, ranges: Q.surah(78), kind: 'revise' }, Q.range(78, 1, 78, 10), { fb: 'firm-up' }),
+      conf({ id: 'c', day: D0, ranges: Q.surah(79), kind: 'revise' }, Q.surah(79), { fb: 'solid', marks: [{ r: Q.range(79, 5), tag: 'forgot' }, { r: Q.range(79, 6), tag: 'link' }] }),
+      conf({ id: 'd', day: D0, ranges: Q.surah(112), kind: 'revise' }, Q.surah(112), { fb: 'again' })];
+    const sg = P.suggest(cx({ sessions: ss }), q);
+    eq(sg.map(s => [label(s.r), s.reason, s.g]), [['67:1-67:30', 'again', [1, 1, 1]], ['78:1-78:10', 'firm-up', [1, 2, 4]], ['79:5-79:5', 'forgot', [1, 2, 4]]]);
+    ok(sg.every(s => Object.keys(s).sort().join() === 'day,g,r,reason,session'), 'only the passage, the reason and a schedule');
+    eq(P.suggest(cx({ today: '2027-01-30', sessions: ss }), q), [], 'only recent feedback');
+    const up = P.enqueue(q, sg.map(s => ({ r: s.r, since: s.day, g: s.g })), cx({ sessions: ss }));
+    eq(up.queue.length, 4); eq(P.enqueue(up, [{ r: Q.surah(67), since: D0 }], cx()).queue.length, 4, 'already waiting: not added again');
+    eq(q.queue.length, 1, 'enqueue returns a new plan');
+  });
+
+  await test('Planning by duration and by time: the smallest daily amount that fits; estimates are labelled; impossible and unrealistic plans are caught', () => {
+    eq(P.byDuration(Q.surah(2), { unit: 'ayah', start: D0, end: '2026-12-21' }), { amount: 20, unit: 'ayah', sessions: 15, end: '2026-12-21', planned: 15 });
+    const wk = P.byDuration(Q.juz(30), { unit: 'page', start: D0, end: '2027-01-03', days: [6, 0, 1, 2, 3] });
+    ok(wk.sessions <= wk.planned && wk.amount === Math.ceil(P.units(Q.juz(30), 'page') / wk.planned), 'five days a week: ' + JSON.stringify(wk));
+    eq([P.byDuration(Q.surah(2), { start: D0, end: '2026-12-01' }).error, P.byDuration(Q.surah(2), { start: D0, end: '2026-12-08', days: [5], off: [] }).error, P.byDuration([], { start: D0, end: D0 }).error],
+      ['end-before-start', 'no-planned-days', 'no-material']);
+    const r0 = P.byTime(30, 'manzil', cx(), Q.juz(30)); eq([r0.unit, r0.amount, r0.rate.basis, r0.rate.estimate], ['page', 10, 'default', true]);
+    const timed = Array.from({ length: 5 }, (_, k) => conf({ id: 't' + k, day: D0, ranges: Q.page(600 - k), kind: 'revise' }, Q.page(600 - k), { min: 6 }));
+    const r1 = P.byTime(30, 'manzil', cx({ sessions: timed })); eq([r1.rate.basis, r1.rate.min, r1.rate.n, r1.amount], ['personal', 6, 5, 5]);
+    eq(P.byTime(30, 'manzil', cx({ sessions: timed.slice(0, 4) })).rate.basis, 'default', 'four timed sessions are not enough');
+    const small = P.byTime(10, 'sabaq', cx(), Q.surah(2)); eq([small.unit, small.rate.basis], ['ayah', 'default']); ok(small.amount >= 1);
+    const len = Array.from({ length: Q.TOTAL }, (_, i) => (i + 1 === Q.PAGE_START[1] ? 1000 : 10));
+    ok(P.pages([[Q.PAGE_START[1], Q.PAGE_START[1]]], len) > P.pages([[Q.PAGE_START[1], Q.PAGE_START[1]]]), 'with ayah lengths a long ayah weighs more than its count');
+    const codes = r => r.warnings.map(w => w.code);
+    ok(codes(P.check(mk({ track: 'sabaq', mem: Q.juz(29), unit: 'page', amount: 3 }), cx())).includes('sabaq-over-max'), 'more than two new pages a day');
+    ok(codes(P.check(mk({ mem: Q.all(), unit: 'juz', amount: 6 }), cx())).includes('manzil-over-max'), 'more than five juz of revision a day');
+    ok(codes(P.check(mk({ mem: Q.all(), unit: 'juz', amount: 6 }), cx())).includes('heavy-day'), 'a heavy combined day');
+    ok(codes(P.check(mk({ amount: 1, end: '2026-12-20' }), cx())).includes('end-not-met'), 'one ayah a day cannot finish al-Baqarah in two weeks');
+    eq(P.check(mk({ track: 'sabaq', mem: Q.surah(1) }), cx({ inv: Q.surah(1) })).errors, [{ code: 'all-held' }]);
+    eq(P.check(mk({ inv: true }), cx()).errors, [{ code: 'none-held' }]);
+    eq(P.check(mk({ end: '2026-12-01', start: '2026-11-01' }), cx()).errors.map(e => e.code), ['end-passed']);
+    eq(P.check(mk({ days: [5], end: '2026-12-10' }), cx()).errors.map(e => e.code), ['no-planned-days']);
+    ok(codes(P.check(mk({ track: 'sabaq', mem: Q.all(), amount: 1 }), cx())).includes('very-long'), 'one ayah a day for the whole Quran');
+  });
+
+  await test('Plan records: hostile or broken input is cleaned or dropped; cleaning is stable', () => {
+    const good = { track: 'manzil', mem: [[1, 7]], unit: 'page', amount: 1, days: [1, 1, 9, 3], start: D0 };
+    const bad = [null, 'x', [], Object.assign({}, good, { track: 'x' }), Object.assign({}, good, { start: '2026-02-30' }), Object.assign({}, good, { start: '1800-01-01' }),
+      Object.assign({}, good, { unit: 'line' }), Object.assign({}, good, { amount: 0 }), Object.assign({}, good, { amount: 1.5 }), Object.assign({}, good, { days: [7] }),
+      Object.assign({}, good, { mem: [[0, 3]] }), Object.assign({}, good, { unit: 'cut' }), { track: 'sabqi', unit: 'page', amount: 1, days: [1], start: D0 }];
+    eq(bad.map(r => P.cleanPlan(r, 'qp')), bad.map(() => null)); eq(P.cleanPlan(good, '../x'), null); eq(P.cleanPlan(good, 'a'.repeat(41)), null);
+    const r = P.cleanPlan(Object.assign({}, good, { title: ' t '.repeat(60), off: Array.from({ length: 500 }, (_, i) => P.addDays(D0, i)).concat(['2026-02-31']), end: '2026-11-01',
+      lite: { from: D0, to: '2026-12-01', amount: 1 }, extra: '<script>', __proto__: { polluted: 1 }, cycle: -1, repeat: 'no', inv: 1, rev: 0, min: 9999 }), 'qp');
+    eq([r.days, r.title.length, r.off.length, r.end, r.lite, r.extra, r.cycle, r.repeat, r.inv, r.rev, r.min], [[1, 3], 79, 400, undefined, undefined, undefined, 1, undefined, undefined, 1, undefined], 'cut to 80, then trimmed');
+    eq(P.cleanPlan(r, 'qp'), r, 'a cleaned plan cleans to itself'); eq(({}).polluted, undefined);
+    const q = P.cleanPlan({ track: 'sabqi', unit: 'ayah', amount: 5, days: [0], start: D0, gaps: [1, 0, 400, 2], queue: [{ r: [[1, 3]], since: D0, g: ['x'] }, { r: [], since: D0 }, { r: [[4, 5]], since: 'x' }, 7] }, 'q');
+    eq([q.gaps, q.queue, q.mem], [[1, 2], [{ r: [[1, 3]], since: D0 }], []]);
+    eq(Q.cleanSession({ day: D0, kind: 'revise', ranges: [[1, 2]], cyc: 3 }, 's').cyc, 3); eq(Q.cleanSession({ day: D0, kind: 'revise', ranges: [[1, 2]], cyc: 0 }, 's').cyc, undefined);
+  });
+
+  await test('Pausing, lighter days, extra sessions and recovery: today\'s work across plans, revision first', () => {
+    const s = mk({ track: 'sabaq', mem: Q.juz(30), unit: 'page', amount: 1, order: 'reverse' }, 'sb'), m = mk({ mem: Q.juz(29), unit: 'page', amount: 2, repeat: true }, 'mz');
+    const q = P.cleanPlan({ track: 'sabqi', unit: 'page', amount: 2, days: ALL, start: D0, gaps: [1], queue: [{ r: Q.surah(103), since: '2026-12-06' }] }, 'qs');
+    eq(P.day([s, m, q], cx()).map(x => x.track), ['sabqi', 'manzil', 'sabaq'], 'consolidation and revision before new memorization');
+    const paused = Object.assign({}, s, { state: 'paused' });
+    eq(P.day([paused, m, q], cx()).map(x => x.track), ['sabqi', 'manzil'], 'new memorization paused, the rest goes on');
+    eq([fc(paused).length, P.materialize(paused, cx(), D0)], [0, null]);
+    eq(P.day([m], cx(), '2026-12-09')[0].ranges, fc(m, cx(), { days: 3 })[2].ranges, 'a later day is simulated from today');
+    const lite = P.materialize(m, cx(), D0, { amount: 1 }); eq(P.units(lite.ranges, 'page'), 1, 'a lighter day');
+    const fin = conf(P.materialize(m, cx(), D0), P.materialize(m, cx(), D0).ranges);
+    eq(P.materialize(m, cx({ sessions: [fin] }), D0), null, 'the day is done');
+    const ex = P.materialize(m, cx({ sessions: [fin] }), D0, { extra: true }); eq([ex.id, Q.overlaps(ex.ranges, fin.ranges)], ['mz-20261207-2', false], 'an extra session takes the next portion');
+    const wkend = mk({ days: [1, 2, 3, 4, 5] }), sun = '2026-12-13';
+    eq([P.materialize(wkend, cx({ today: sun }), sun), label(P.materialize(wkend, cx({ today: sun }), sun, { force: true }).ranges)], [null, '2:1-2:20'], 'a day off only when asked');
+    const late = mk({ end: '2026-12-21' }), c = cx({ today: '2026-12-14' });
+    eq(P.recover(late, c, 'continue'), late); eq(P.recover(late, c, 'redistribute').amount, 30, 'never more than 1.5 times the amount');
+    eq(P.recover(late, c, 'lighten', { days: 3 }).lite, { from: '2026-12-14', to: '2026-12-16', amount: 10 }); eq(P.recover(late, c, 'pause').state, 'paused');
+    eq(P.recover(late, c, 'reschedule', { start: '2026-12-20' }).end, '2026-12-27', 'the end moves with the start');
+    eq(P.recover(mk({ end: '2027-03-01' }), c, 'redistribute').amount, 20, 'enough time: the amount stays');
+  });
+
+  const r = summary(); console.log(`\n${r.pass} passed, ${r.fail} failed`); process.exit(r.fail ? 1 : 0);
+})();

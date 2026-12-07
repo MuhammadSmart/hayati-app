@@ -203,6 +203,8 @@
       if (m.length) out.marks = m; }
     if (typeof r.note === "string" && r.note.trim()) out.note = r.note.slice(0, 600);
     if (typeof r.plan === "string" && ID_RE.test(r.plan)) out.plan = r.plan;
+    /* Quran Journey B: the revision cycle of the plan the session was made in (js/quran-plan.js) */
+    if (Number.isInteger(r.cyc) && r.cyc >= 1 && r.cyc <= 100000) out.cyc = r.cyc;
     if (typeof r.min === "number" && Number.isFinite(r.min) && r.min >= 0 && r.min <= 600) out.min = Math.round(r.min * 10) / 10;
     out.at = ms(r.at); out.l = ms(r.l) || out.at;
     return out;
@@ -211,7 +213,7 @@
   const api = {TOTAL, AYAHS, SURAH_START, PAGE_START, RUB_START, HIZB_START, JUZ_START, PRECISION, KINDS, STATUS, FEEDBACK, BY, MARK_TAGS,
     gid, sa, unitOf, validate, normalize, count, union, subtract, intersect, overlaps, equals, contains, has,
     all, surah, page, pages, juz, hizb, rub, range, select, coverage, perSurah, surahParts, surahAyahs, nextAyah,
-    addNext, removeLast, setPrefix, fromLegacy, inventory, migrateSettings, cleanQuran, mergeQuran, cleanSession};
+    addNext, removeLast, setPrefix, fromLegacy, inventory, migrateSettings, cleanQuran, mergeQuran, isDay, cleanSession};
   [AYAHS, SURAH_START, PAGE_START, RUB_START, HIZB_START, JUZ_START, KINDS, STATUS, FEEDBACK, BY, MARK_TAGS].forEach(Object.freeze); Object.freeze(PRECISION); Object.freeze(api);
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.HayatiQuran = api;
 })(typeof window !== "undefined" ? window : this);

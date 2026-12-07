@@ -1,0 +1,465 @@
+# Quran Journey B: planner (specification)
+
+Part of [the Quran Journey roadmap](ROADMAP.md). It builds on [A](A-SPEC.md): canonical passages, the inventory and
+session records. Sources and the basis of every default: [METHODOLOGY.md](METHODOLOGY.md).
+
+B adds a planning engine and its storage. It adds **no screen**. The existing Quran screens, including the revision
+card (whole-surah rotation with the daily `hifzRev` flag), are unchanged; C moves the screens onto this engine.
+
+## 1. Scope
+
+In B:
+
+- a pure, deterministic planner for the three tracks:
+  - sabaq (الحفظ الجديد), new memorization;
+  - sabqi (ربط المحفوظ الحديث), consolidation of recent memorization;
+  - manzil (مراجعة المحفوظ القديم), revision of older memorization;
+- material by surah, juz, hizb, rub, page, arbitrary ayah ranges, or any mix;
+- planning by daily quantity, by target end date, and by available time (labelled estimates);
+- weekdays, rest days and days off;
+- several plans at once, with overlap detection and the combined daily load;
+- partial completion, resuming, pausing, lighter days, extra sessions, and recovery after missed days;
+- replanning with a preview, never rewriting history;
+- a consolidation queue with configurable intervals, and suggestions from self-reported feedback;
+- plans stored as records, backed up, imported, migrated and kept offline like every other collection.
+
+Not in B: screens (C), the 30-juz map (C), reminders and Zād al-Hāfiz (D), any change to Reels or to the AI
+automation.
+
+## 2. Architecture
+
+```
+js/quran-core.js   (A, pure)  passages, units, set algebra, cleanSession
+        │
+js/quran-plan.js   (B, pure)  HayatiPlan: plans, forecast, checks, preview, recovery, consolidation
+        │
+js/app.js          (writers)  quranPlan*: the only code that writes qplans, and plan sessions via quranSessionSave
+        │
+state.qplans, state.qsessions, settings.quran.mem   (storage, backup, sync)
+```
+
+- **`js/quran-plan.js`** (`window.HayatiPlan` in the browser, `module.exports` in node).
+  - No DOM, no storage, no clock, no randomness.
+  - Every function receives the day as `"YYYY-MM-DD"` and the records it needs in a context
+    `ctx = {today, sessions, inv, now, len}`, and never changes its arguments.
+  - The same inputs always give the same output. The exported API and its default tables are frozen.
+- **`js/app.js`** builds the context from the stored data (`quranPlanCtx`) and writes the results:
+  - plans through `put("qplans/<id>")`;
+  - plan sessions through `quranSessionSave` (A's session writer);
+  - the inventory only through `quranWrite` (A's single writer, with undo).
+- **Load order.** context-engine, explore-engine, quran-core, **quran-plan**, app, … (index.html, sw.js CRITICAL,
+  AGENTS.md).
+
+## 3. Records
+
+### `qplans/<id>`: a plan (new collection, schema 4)
+
+```
+{ v: 1, id,                       // the record's key: [A-Za-z0-9_-]{1,40}; the key wins over a stored id
+  track: "sabaq" | "sabqi" | "manzil",
+  unit: "ayah" | "page" | "rub" | "hizb" | "juz" | "surah" | "cut",
+  amount: 1..6236,                // units per session
+  days: [0..6],                   // planned weekdays, 0 = Sunday; not empty
+  start: "YYYY-MM-DD",
+  state: "active" | "paused" | "ended",
+  mem: [[from, to], ...],         // the material (sabaq, manzil); [] for sabqi
+  order: "forward" | "reverse",   // reverse: surah by surah from An-Nas, each surah in ayah order
+  brk?: true,                     // ayah unit: a session never runs past the end of a surah
+  cuts?: [g, ...],                // unit "cut": the global ayah numbers where portions start
+  off?: ["YYYY-MM-DD", ...],      // days off (at most 400, the latest kept)
+  end?: "YYYY-MM-DD",             // target end date (on or after start)
+  lite?: { from, to, amount },    // a lighter (or heavier) amount for a span of days
+  min?: 1..600,                   // minutes the person has per session (information for the plan builder)
+  title?: "<= 80 chars",
+  // sabaq
+  reps?: 1..100, link?: "<plan id>",
+  // sabqi
+  gaps: [1..365, ...],            // 1 to 60 intervals in days
+  queue: [{ r: [[from, to]], since: "YYYY-MM-DD", g?: [gaps] }],   // at most 500
+  // manzil
+  inv?: true,                     // revise only what the inventory holds now
+  cycle: 1..100000,               // the current cycle
+  repeat?: false,                 // a single pass instead of repeated cycles
+  rev: 1..,                       // revision counter, +1 on every saved change
+  at: <created ms>, l: <last change ms> }
+```
+
+`HayatiPlan.cleanPlan(record, key)` returns a consistent record with only known fields, or `null`:
+
+- **Dropped (null):** no valid id, track, start, unit or amount; no planned weekday; sabaq or manzil without
+  material; sabqi without valid intervals; unit `cut` without cut points.
+- **Cleaned:** unknown fields go, ranges are normalized, invalid days, cuts and queue items are dropped, and the title
+  is trimmed. Cleaning a clean record gives the same record (tested).
+
+It runs on every read (`quranPlanList`, `quranPlanGet`) and on every import (`validateBackup`). A plan that cannot be
+cleaned is skipped on import and counted in the warning `skipped-plans:N`.
+
+### Sessions (`qsessions`, from A)
+
+Plan sessions are ordinary A session records. B uses these fields:
+
+- `plan`: the plan id;
+- `kind`: `new` (sabaq), `consolidate` (sabqi) or `revise` (manzil);
+- **`cyc` (new, optional):** the manzil cycle the session belongs to, an integer 1..100000. `cleanSession` now keeps
+  it. It is additive: a record without it belongs to cycle 1.
+
+### What is stored and what is derived
+
+| Fact | Where it lives |
+| --- | --- |
+| What a plan covers and how | the plan record (configuration) |
+| What was confirmed, when | the session records (`done`) |
+| What is memorized | the inventory, `settings.quran.mem` (A) |
+| The current manzil cycle | the plan (`cycle`), advanced only on confirmation |
+| The consolidation queue | the plan (`queue`): which passages, since when |
+| Progress, remaining material, the next portion, the end date, an item's due day | **derived** on every read, never stored |
+
+There is one writable source for each fact.
+
+### Schema 4
+
+- `SCHEMA_VERSION` 3 → 4. `MIGRATIONS[3]` is the identity: a schema-3 store simply has no plans. No plan and no
+  session is invented from old data:
+  - `hifzRev` flags stay day flags;
+  - day totals stay day totals;
+  - existing sessions keep their ids, passages and statuses.
+- The bump exists so that an older build refuses a store that has plans, instead of loading it, dropping `qplans`
+  (which it does not know) and saving over it.
+- Fixture: `tests/fixtures/quran-v3.js` (synthetic). It holds a schema-3 store with an inventory, its legacy record,
+  undo, a partial session, a session tied to a plan id that does not exist, and day flags.
+
+## 4. Invariants
+
+1. **Exact coverage.** A plan's sessions, walked to the end, cover its material exactly: no ayah missing, none twice.
+   The last partial portion is never dropped.
+2. **Confirmation only.** Progress is the union of the passages confirmed in the plan's sessions. Elapsed days,
+   planned sessions and statuses never count as work.
+3. **A missed day moves nothing.** The next portion is always the first unconfirmed material. Missed days never add up
+   into a larger day: each planned day gets at most one portion of the plan's amount.
+4. **History is kept.** A session with confirmed passages, or on a day before today, is never changed or removed by
+   saving, replanning, pausing, ending or deleting a plan. Only today's and later sessions with nothing confirmed are
+   ever replanned.
+5. **Stable identities.**
+   - A plan id never changes.
+   - A session id is `<plan id>-<YYYYMMDD>`, with `-2`, `-3` … for further sessions that day. The same plan, day and
+     position always give the same id.
+6. **Determinism.** The engine has no clock and no randomness. The app's only random value is a new plan's id.
+7. **One writer per fact.** Plans are written only through `quranPlan*`, sessions only through `quranSessionSave`, and
+   the inventory only through `quranWrite`.
+8. **The inventory changes only when asked.** Confirming a new-memorization session adds to the inventory only with
+   `inventory: true`.
+9. **Nothing hidden.** Checks return errors and warnings. Redundant overlap is refused unless the person accepts it.
+   Estimates carry `estimate: true` and their basis.
+
+## 5. The tracks
+
+### Material in effect
+
+| Track | Material in effect | Done when |
+| --- | --- | --- |
+| sabaq | `mem` minus the inventory: passages already declared memorized are skipped | every ayah in effect is confirmed |
+| manzil | `mem`, or with `inv` only `mem ∩ inventory` | the cycle's confirmed passages cover it; the next cycle starts (unless `repeat: false`) |
+| sabqi | the union of the queue's passages | each item graduates after its schedule |
+
+`progress(plan, ctx)` returns:
+
+- `eff`, `covered`, `remaining`, `cycle`, `complete`, and the plan's sessions;
+- for sabqi, the state of each item;
+- for sabaq, `held`: material already in the inventory.
+
+### Manzil cycles
+
+- The cycle counter is stored on the plan, and each session carries its cycle in `cyc`.
+- Coverage counts only sessions of the current cycle.
+- `afterConfirm` advances the counter. The app calls it after each confirmation, and the counter moves only when the
+  cycle's confirmed passages cover the material. A completed cycle stays completed; the record of each past cycle is
+  in its sessions.
+- Cycle completion (the counter) is tracked apart from cumulative revision activity (all confirmed sessions).
+
+### Consolidation items
+
+- An item is a passage and its `since` day, with the plan's intervals or its own `g`.
+- A review counts when the passages confirmed since the previous review cover the item. A partial review is kept and
+  resumed.
+- The next review is due `gaps[n]` days after the last completed review, or after `since` for the first one.
+- After `gaps.length` reviews the item graduates.
+- Each planned day takes the due items, oldest due first, up to the day's amount in the plan's unit. The rest wait for
+  the next planned day, so overdue items never pile up into one day.
+
+## 6. Portions
+
+- **Order.** `forward` walks the material in mushaf order. `reverse` walks surah by surah from An-Nas towards
+  Al-Baqarah, each surah from its first ayah.
+- **Units.**
+  - `ayah`: that many ayahs. With `brk`, a portion never runs past the end of the surah it starts in.
+  - `page`, `rub`, `hizb`, `juz`, `surah`: the ayahs of that many distinct units, using A's start tables (an ayah
+    belongs to the page where it starts).
+  - `cut`: portions between given start points, for example the seven weekly portions.
+- **Effort.** `pages(set, len)` measures a set in pages. A partial page counts for its share: by text length when the
+  lengths are known (the app passes them once quran.json is loaded), otherwise by ayah count. Effort is never "one ayah
+  equals one ayah".
+
+Example (tested): al-Baqarah, 286 ayahs, 20 ayahs a session, every day from 2026-12-08:
+
+```
+p-20261208  2:1-20
+p-20261209  2:21-40
+…
+p-20261221  2:261-280
+p-20261222  2:281-286     ← session 15, the last partial portion
+```
+
+Al-Kahf at 5 ayahs a session gives 22 sessions.
+
+**Reverse order and shared pages.** In reverse order, a page shared by two surahs is split at the surah boundary. For
+example, page 583 holds 78:31–40 and 79:1–15, and An-Naba (78) comes after An-Nazi'at (79). So one page a day over
+juz 30 in reverse order takes 35 sessions for its 23 pages. Every session stays within one page.
+
+## 7. The forecast
+
+`forecast(plan, ctx, {from, days, limit, slots})` lists the sessions ahead, assuming each one is completed as planned:
+
+- **Eligible day:** the plan is active, the day is on or after `start`, its weekday is planned, and it is not a day off.
+- **One portion a day.** The portion is the next `amount` units of the remaining material (or `lite.amount` inside a
+  lighter span).
+- **Existing records.** A session record already made for a day takes that day's place. Its passages are reserved, so
+  the forecast never plans them twice.
+- **Unfinished sessions.** The unconfirmed part of an earlier session is still remaining material. The next portion
+  starts there and keeps the plan's amount.
+- **Next cycle.** When a repeating manzil pass ends, the next day starts the next cycle.
+- **Limits.** The horizon is at most 3,700 days (ten years) and 5,000 sessions.
+
+Example of a missed day, computed with the engine. The plan is al-Baqarah at 20 a day:
+
+- 2026-12-08: the session is 2:1–20, and 2:1–12 is confirmed;
+- 2026-12-09: nothing is done;
+- on 2026-12-10, the forecast gives 2:13–32, then 2:33–52, and so on, one portion per day;
+- `status` reports `missed: 1` as a fact, never as a penalty.
+
+`status(plan, ctx)` summarizes one plan:
+
+- `next`, `covered`, `remaining`, `left` (sessions in the current pass) and `end` (its projected last day);
+- `late` when there is a target end date and the projected end is after it;
+- `missed`: planned days in the last 30 with nothing confirmed;
+- for sabqi, `items`, `open` and `overdue`.
+
+`materialize(plan, ctx, day, {amount, extra, force})` makes the session record for a day:
+
+- If an open session exists for that day, it is returned.
+- Otherwise it makes the day's portion. With `extra`, it makes a further session after the day's sessions are done;
+  that takes the next portion. With `force`, it works on a day that is not a planned day. With `amount`, the day is
+  lighter (or heavier).
+- It returns `null` for a paused or ended plan, and when nothing is left.
+
+## 8. State transitions
+
+```
+plan:     active ⇄ paused        active | paused → ended        any → deleted
+session:  planned → partial → done   (derived from done, A)      planned may be dropped (only today and later)
+cycle:    n → n+1                     (only in afterConfirm, only when the cycle's confirmed passages cover the material)
+item:     waiting → due → reviewed n times → graduated   (derived; reviews counted from confirmed passages)
+```
+
+| Transition | Effect |
+| --- | --- |
+| Save (new or changed) | `quranPlanSave` refuses on errors, or on same-track overlap without `{overlap: true}`. It drops today's and later empty sessions that no longer match, and stores the plan with `rev + 1`. |
+| Pause or end | `quranPlanState` is always allowed. It drops today's and later empty sessions. Confirmed sessions stay. |
+| Resume | Planning continues from the first unconfirmed material. Nothing moved while the plan was paused. |
+| Delete | `quranPlanDelete` removes the plan and drops its today's and later empty sessions. Sessions with confirmed passages stay as history. |
+| Pause new memorization | `quranPlansPauseNew` pauses every active sabaq plan and returns their ids. Consolidation and revision go on. |
+| Confirm | `quranPlanConfirm` adds the confirmed passages to the session, cut to its passages (`replace` sets them exactly, to correct a mistake). It then runs `afterConfirm`, adds to the inventory only with `inventory: true` on a new-memorization session, and queues for consolidation only with `consolidate: <plan id>`. |
+
+## 9. Several plans
+
+- **`overlaps(plans, inv)`** finds pairs of plans, not ended, whose material in effect overlaps:
+  - `same`: the same track twice. Redundant; saved only when the person accepts it.
+  - `intended`: consolidation and revision of the same passage. Explained and allowed.
+  - `mixed`: new memorization of a passage that is also revised or consolidated. Most likely a mistake; a warning.
+- **`load(plans, ctx, {days})`** gives the combined daily load: ayahs, pages (effort), estimated minutes, and the
+  plans behind each day.
+- **`day(plans, ctx, d)`** lists the day's sessions in this order: consolidation, revision, then new memorization. The
+  source gives revision precedence when time is short (METHODOLOGY.md). A later day is simulated from today, so it
+  shows the portion it will really have.
+
+## 10. Planning helpers
+
+- **`byDuration(set, {unit, start, end, days, off, …})`** finds the smallest daily amount that finishes by `end`. It
+  returns `{amount, sessions, end, planned}`, or an error: `no-material`, `bad-dates`, `end-before-start` or
+  `no-planned-days`.
+  Example: juz 30 (23 pages), Sunday to Thursday, from 2026-12-08 to 2027-01-31 gives 1 page a session, 23 sessions,
+  ending 2027-01-07.
+- **`byTime(minutes, track, ctx, set)`** says what fits in the time. It returns pages, or ayahs below one page, always
+  with `rate: {min, basis, n, estimate: true}`. The basis is `default` (the labelled product estimate) until the person
+  has 5 timed sessions of that kind; then it is `personal`, their median.
+- **`qasimManzil(inventory)`** gives the source's daily revision while memorizing from An-Nas (½ to 3 juz, as hizb).
+  It is offered, never applied by itself.
+- **`weeklyCuts()`** gives the seven weekly portions as cut points.
+- **`gaps({days, every})`** builds consolidation intervals: `gaps({days: 5})` is daily for 5 days;
+  `gaps({days: 30, every: 3})` is every third day for 30 days.
+
+## 11. Checks
+
+`check(plan, ctx, others)` returns `{errors, warnings}`. The app runs it before every save, inside `preview`.
+
+| Code | Kind | Meaning |
+| --- | --- | --- |
+| `invalid` | error | the record could not be cleaned |
+| `all-held` | error | sabaq: everything in the material is already memorized |
+| `none-held` | error | manzil with `inv`: nothing in the material is memorized |
+| `end-passed` | error | the target end date is before today |
+| `no-planned-days` | error | no planned day between the start (or today) and the end date |
+| `empty-queue` | warning | sabqi with nothing queued yet |
+| `held-excluded` | warning | sabaq: `n` ayahs already memorized are skipped |
+| `not-held` | warning | manzil: `n` ayahs in the material are not in the inventory |
+| `sabaq-over-max` | warning | a session above 2 pages of new memorization (source maximum) |
+| `manzil-over-max` | warning | a session above 100 pages (5 juz) of revision |
+| `end-not-met` | warning | at this amount, the pass ends after the target date |
+| `very-long` | warning | the pass does not finish within the ten-year horizon |
+| `overlap-same`, `overlap-intended`, `overlap-mixed` | warning | overlap with another plan: `n` ayahs, `with` the other plan |
+| `heavy-day` | warning | `n` days in the next 14 above 102 pages across all plans |
+
+## 12. Replanning
+
+`preview(current, next, ctx, others)` writes nothing and returns:
+
+- `errors` and `warnings` (section 11);
+- `keep`: the session ids that stay. These are sessions with confirmed passages, sessions on earlier days, and empty
+  ones whose passages still match the new forecast;
+- `drop`: today's and later sessions with nothing confirmed whose passages change;
+- `before` and `after`: the number of sessions left in the pass, the projected end, and the first session;
+- `outside`: confirmed ayahs that fall outside the new material. They are kept as history and no longer count for the
+  plan;
+- `cycle {from, to, completes}` for manzil.
+
+`quranPlanPreview(rec)` shows this for a draft; `quranPlanSave(rec)` applies it. A dropped session's id is free again,
+so a session made again for the same day and position gets the same id (tested).
+
+## 13. Missed days and recovery
+
+`recover(plan, ctx, mode, opt)` returns a candidate plan. The app returns it with its preview
+(`quranPlanRecover`), and nothing is saved until `quranPlanSave`.
+
+| Mode | Effect |
+| --- | --- |
+| `continue` (default) | Unchanged: the first unfinished portion on the next planned day. |
+| `redistribute` | Keeps the end date and raises the amount to what fits, never above 1.5 times the plan's amount. With an amount of 1 unit the cap stays at 1; the preview then shows `end-not-met`, and the person can reschedule or change the amount themselves. |
+| `lighten` | A lighter amount for some days (default 7 days at half the amount, rounded up). |
+| `reschedule` | A later start. The end date moves by the same number of days. |
+| `pause` | The plan pauses. |
+
+## 14. Consolidation and feedback
+
+- **`enqueue(sabqiPlan, [{r, since?, g?}], ctx)`** adds passages to the queue. It is pure, and a passage already
+  waiting with an unfinished schedule is not added twice. `quranPlanConfirm(..., {consolidate})` uses it, so confirmed
+  new memorization can be queued.
+- **`suggest(ctx, sabqiPlan, {days: 14})`** reads the person's own feedback from the last 14 days:
+  - `fb: "firm-up"` (يحتاج تثبيت) suggests a short extra round, 1, 2 and 4 days;
+  - `fb: "again"` (أحتاج مراجعته مرة أخرى) suggests the consolidation plan's full schedule;
+  - marks `forgot` (نسيان) and `similar` (تشابه آيات) suggest that exact passage, short round;
+  - `solid` suggests nothing.
+  Suggestions are `{r, reason, session, day, g}` only. They are never applied by themselves and never become a score.
+  Passages already waiting are left out.
+
+## 15. Educational defaults
+
+Full table, with sources: [METHODOLOGY.md](METHODOLOGY.md), section 3. In short:
+
+- **From the source** (al-Qasim, *The Easiest Way to Memorize the Noble Qur'an*):
+  - 1 page of new memorization a day, warning above 2 (p.38);
+  - An-Nas towards Al-Baqarah, every day (p.37);
+  - 20 repetitions a verse (pp.39–42);
+  - review of the last five days, as five daily reviews of each new passage (p.43, interpreted);
+  - revision while memorizing by how far memorization reaches (pp.44–45);
+  - 5 juz a day after completion (p.49);
+  - the seven weekly portions (pp.50–51);
+  - revision before new memorization (p.37).
+- **Product decisions:**
+  - the 5-page consolidation cap;
+  - the 1, 2, 4 day firm-up round;
+  - the 1.5× redistribution cap;
+  - the 102-page heavy day;
+  - the minutes-per-page estimates (new 60, consolidation 4, revision 3);
+  - personal estimates after 5 timed sessions.
+
+They live in `HayatiPlan.METHOD`, and each carries its basis in `src`.
+
+## 16. App API (js/app.js)
+
+| Function | Does |
+| --- | --- |
+| `quranPlanCtx()` | today, the cleaned sessions, the inventory, now, and ayah lengths once quran.json is loaded |
+| `quranPlanList()`, `quranPlanGet(id)` | cleaned plans |
+| `quranPlanDraft(rec)` | the stored plan with `rec` over it; a new id when there is none |
+| `quranPlanPreview(rec)` | the preview (section 12); writes nothing |
+| `quranPlanSave(rec, {overlap})` | saves after the preview (section 8) |
+| `quranPlanState(id, state)`, `quranPlansPauseNew()`, `quranPlanDelete(id)` | section 8 |
+| `quranPlanStatus(id)`, `quranPlanDay(day)`, `quranPlanLoad(days)` | sections 7 and 9 |
+| `quranPlanStart(id, {day, amount, extra, force})` | the day's session record, made through `quranSessionSave` |
+| `quranPlanConfirm(sessionId, done, {fb, by, marks, note, min, replace, inventory, consolidate})` | section 8 |
+| `quranPlanQueue(id, items)`, `quranPlanSuggest()`, `quranPlanRecover(id, mode, opt)` | sections 13 and 14 |
+
+No screen calls them in B.
+
+## 17. Decisions
+
+1. **Progress is derived, never stored.** A stored cursor would be a second source of truth and could move without
+   confirmation. The plan stores only what a person decides (configuration, the cycle counter, the queue).
+2. **The manzil cycle counter is the one stored progress fact.** Without it, "cycle 2" could not be told apart from
+   "cycle 1 again" after replanning. It moves only on confirmation, so it cannot drift with the calendar.
+3. **Session ids from plan and day.** They are stable across reloads and devices, and a merge cannot create two
+   sessions for the same plan and day under different ids.
+4. **The existing revision card is unchanged in B.** Replacing it is a screen change (C). The planner and the old
+   rotation run side by side without sharing data.
+5. **Plan sessions are A session records**, not a new collection. They are backed up, imported and cleaned by the same
+   code.
+6. **Schema 4 for a new collection.** It costs one identity migration and protects plans from older builds
+   (section 3).
+7. **The inventory is never changed by planning.** Only an explicit `inventory: true` on confirming new memorization
+   adds to it, through its single writer, with undo.
+8. **Defaults follow one published method** (section 15) rather than a blend of unread or partially read sources.
+
+## 18. Limitations
+
+- **No screens.** Plans can be made only through the API until C.
+- **Plan sessions only.** Old `hifzRev` flags and day totals do not count as plan progress. Passage-level history
+  before B does not exist and is not invented.
+- **Reverse order splits shared pages** (section 6). Every session stays within its amount, but a page plan in reverse
+  order can have more sessions than pages.
+- **Effort without quran.json** is by ayah count. The app passes text lengths once quran.json is loaded.
+- **Time estimates** are product estimates until the person has 5 timed sessions. They are labelled and never presented
+  as facts.
+- **Repetitions** (`reps`) are stored for C's session screen. The engine does not count repetitions.
+- **A merge import** brings plans this device does not have, and this device's plan wins on the same id. An imported
+  plan can overlap a plan already here; `overlaps()` reports it, and C shows it. Nothing is lost.
+- **Older open tabs.** As with any schema change, a tab still running an older build refuses the schema-4 data on its
+  next load. It can save once over it before that, and its own records win (the existing cross-tab rule).
+- **The ten-year horizon.** A plan that would take longer is flagged (`very-long`) and its end is not projected beyond
+  it.
+
+## 19. Tests
+
+- **`tests/e2e/quran-plan.js`** (node, new, 14 tests). It covers:
+  - large surahs: al-Baqarah 15 sessions ending 2:281–286, `brk`, al-Kahf 22 sessions;
+  - exact coverage for every unit and both orders over a mixed selection;
+  - complete Quran cycles: 30 juz then cycle 2, the seven weekly portions, 5 juz a day in 6 days, the source's
+    revision table;
+  - non-contiguous memorization;
+  - overlapping plans and the combined load;
+  - partial completion and resuming;
+  - missed and rest days, days off, and date boundaries (year end, 2028-02-29, 2100-03-01);
+  - cycles advancing only on confirmation;
+  - replanning: keep, drop and outside;
+  - consolidation schedules, the daily cap, partial reviews and graduation;
+  - feedback suggestions;
+  - planning by duration and by time, and impossible or unrealistic constraints;
+  - hostile plan records and stable cleaning;
+  - pausing, lighter days, extra sessions and recovery modes.
+- **`tests/e2e/quran-planner.js`** (browser, new, 7 tests). It covers:
+  - schema 3 → 4 with nothing invented, idempotent, and a newer store refused;
+  - preview writing nothing, refusals, stable ids, and partial work across a reload;
+  - confirming into the inventory and the queue, and a cycle advancing;
+  - replanning that keeps history byte for byte;
+  - pausing new memorization, and deleting a plan without losing history;
+  - backup and restore, merge, hostile plans and undo import;
+  - offline reload with the service worker.
+- **Updated:** `tests/e2e/quran-journey.js` and `tests/e2e/run.js` expect schema 4.

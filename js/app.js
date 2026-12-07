@@ -1,7 +1,7 @@
 "use strict";
 /* the same file runs as the Claude page and as the offline app (the app sets window.HAYATI_APP first) */
 const APP_MODE = !!window.HAYATI_APP;
-const APP_VERSION = "2026-12-07.39";
+const APP_VERSION = "2026-12-08.40";
 window.__HAYATI_BUILD__ = APP_VERSION;
 try { sessionStorage.removeItem("hayati-recover"); } catch(e){}
 /* ---------- language: Arabic (right-to-left) or English; remembered on this device and in your saved settings ---------- */
@@ -181,15 +181,17 @@ const pct = (a,b) => b ? Math.round(a/b*100) : 0;
 const nf = v => (Math.round(v*100)/100).toLocaleString("en-US",{maximumFractionDigits:2});
 
 /* ---------- state + storage ---------- */
-const state = {days:{}, tasks:{}, wins:{}, goals:{}, money:{}, reviews:{}, courses:{}, contacts:{}, events:{}, debts:{}, ygoals:{}, library:{}, games:{}, roles:{}, qsessions:{}, settings:{}, goalYear:null, mode:"loading", reviewWeek:null,
+const state = {days:{}, tasks:{}, wins:{}, goals:{}, money:{}, reviews:{}, courses:{}, contacts:{}, events:{}, debts:{}, ygoals:{}, library:{}, games:{}, roles:{}, qsessions:{}, qplans:{}, settings:{}, goalYear:null, mode:"loading", reviewWeek:null,
   view:"today", day:todayKey(), openPrayer:null, openSurah:null, hifzFilter:"all", hifzSearch:"",
   progEx:null, armed:null, stale:false, moneyMonth:todayKey().slice(0,7), txType:"exp", budgetsOpen:false, adhOpen:false, sunOpen:false, metaOpen:false, fastOpen:false, albumMonth:null,
   juzDl:null, allDl:null, importData:null, mushafPage:null, mushafMode:(()=>{ try { return localStorage.getItem("hayati-mmode") === "text" ? "text" : "page"; } catch(e){ return "page"; } })(), selAya:null, hitAya:null, qSearch:"", qSearchRes:null, duaCat:null, duaCatName:null, duaSearch:""};
 /* library (Hayati 3.0): saved, read and answered content. games (3.1): saved game progress and results.
    roles (3.2): life roles with vision, links to existing goals, commitments, tasks and courses, and reflections.
    qsessions (Quran Journey A): dated Quran sessions with their exact passages (docs/quran-journey/A-SPEC.md).
-   All additive: older data and backups simply have none, so no schema bump is needed for them. */
-const COLS = ["days","tasks","wins","goals","money","reviews","courses","contacts","events","debts","ygoals","library","games","roles","qsessions"];
+   qplans (Quran Journey B): memorization, consolidation and revision plans (docs/quran-journey/B-SPEC.md).
+   All additive: older data and backups simply have none. qplans came with schema 4, so that an older build refuses the data
+   instead of saving over it without the plans. */
+const COLS = ["days","tasks","wins","goals","money","reviews","courses","contacts","events","debts","ygoals","library","games","roles","qsessions","qplans"];
 const LS_KEY = "hayati-v1";
 let db = null, downloads = null;
 const pending = new Map();
@@ -237,7 +239,7 @@ async function flush(){
 }
 async function saveNow(){ clearTimeout(flushTimer); while (flushing) await new Promise(r => setTimeout(r, 50)); return flush(); }
 /* ---------- Phase 1: data protection (schema version, backup with photos, safe import) ---------- */
-const SCHEMA_VERSION = 3;
+const SCHEMA_VERSION = 4;
 const SNAP_KEY = "hayati-v1.pre-import", PREV_KEY = "hayati-v1.pre-v2", BAD_PREFIX = "hayati-v1.corrupt-";
 const PREF_KEYS = ["hayati-lang","hayati-mmode","hayati-qsize","hayati-reciter","hayati-insights"];
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/, DHIKR_RE = /^hayati-dhikr-\d{4}-\d{2}-\d{2}$/;
@@ -248,7 +250,10 @@ const stripBad = v => Array.isArray(v) ? v.map(stripBad) : isObj(v) ? Object.fro
 const MIGRATIONS = { 1: o => o /* v1 -> v2: data shape is unchanged, the file only gains a schemaVersion field */,
   /* v2 -> v3 (Quran Journey A): settings.hifz {surah: N} becomes the canonical ayah ranges settings.quran.mem (N = ayahs 1..N).
      settings.hifz is kept as it was, so a save that never lands loses nothing and the next load converts it again to the same ranges. */
-  2: o => { if (isObj(o.settings)) o.settings = HayatiQuran.migrateSettings(o.settings, new Date().toISOString()); return o; } };
+  2: o => { if (isObj(o.settings)) o.settings = HayatiQuran.migrateSettings(o.settings, new Date().toISOString()); return o; },
+  /* v3 -> v4 (Quran Journey B): the new collection qplans. Nothing is converted: a store from schema 3 simply has no plans, and
+     no plan or session is made from old records. The bump only stops an older build from saving over the plans. */
+  3: o => o };
 function migrateData(raw){
   let v = Number.isInteger(raw.schemaVersion) ? raw.schemaVersion : 1;
   if (v > SCHEMA_VERSION) return null;
@@ -343,6 +348,9 @@ function validateBackup(d){
   clean.settings = HayatiQuran.migrateSettings(clean.settings, new Date().toISOString());
   let badSess = 0; for (const [k, r] of Object.entries(clean.qsessions)){ const c = HayatiQuran.cleanSession(r, k); if (c) clean.qsessions[k] = c; else { delete clean.qsessions[k]; badSess++; } }
   if (badSess) warnings.push("skipped-sessions:"+badSess);
+  /* Quran Journey B: plans are checked field by field (HayatiPlan.cleanPlan) */
+  let badPlans = 0; for (const [k, r] of Object.entries(clean.qplans)){ const c = HayatiPlan.cleanPlan(r, k); if (c) clean.qplans[k] = c; else { delete clean.qplans[k]; badPlans++; } }
+  if (badPlans) warnings.push("skipped-plans:"+badPlans);
   clean.photos = {}; let badPhotos = 0;
   if (isObj(d.photos)) for (const [k,val] of Object.entries(d.photos)){ if (DAY_RE.test(k) && typeof val === "string" && val.length <= MAX_PHOTO_CHARS && PHOTO_RE.test(val)) clean.photos[k] = val; else badPhotos++; }
   if (badPhotos) warnings.push("skipped-photos:"+badPhotos);
@@ -512,6 +520,97 @@ function quranSessionSave(rec){
   if (r) put("qsessions/" + id, r); return r;
 }
 function quranSessionDelete(id){ if (state.qsessions[id]) put("qsessions/" + id, null); }
+
+/* ---------- Quran Journey B: plans (qplans/<id>), docs/quran-journey/B-SPEC.md ----------
+   The engine is js/quran-plan.js (pure). These functions are its only writers: a plan is written here, a plan session through
+   quranSessionSave, and the inventory only through quranWrite. Progress is never stored; it is read from the confirmed sessions.
+   No screen calls them yet (Quran Journey C). */
+let quranLen = null; /* characters per ayah, for effort estimates by length; only once quran.json is loaded */
+const quranPlanCtx = () => ({today: todayKey(), sessions: quranSessionList(), inv: quranMem(), now: Date.now(),
+  len: quranLen || (DATA.quran ? (quranLen = DATA.quran.s.flatMap(s => s.a.map(t => t.length))) : null)});
+const quranPlanList = () => Object.entries(state.qplans || {}).map(([k, r]) => HayatiPlan.cleanPlan(r, k)).filter(Boolean).sort((a, b) => a.at - b.at || (a.id < b.id ? -1 : 1));
+const quranPlanGet = id => (typeof id === "string" && state.qplans[id] ? HayatiPlan.cleanPlan(state.qplans[id], id) : null);
+/* a new plan (no id, or an unknown one) or a change to a stored one: the stored plan with rec over it, the revision counted */
+function quranPlanDraft(rec){
+  if (!isObj(rec)) return null;
+  const cur = quranPlanGet(rec.id), now = Date.now();
+  const id = cur ? cur.id : typeof rec.id === "string" && /^[A-Za-z0-9_-]{1,40}$/.test(rec.id) ? rec.id : `qp-${now.toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+  return {cur, next: HayatiPlan.cleanPlan(Object.assign({}, cur || {}, rec, {id, rev: cur ? cur.rev + 1 : 1, at: cur ? cur.at : now, l: now}), id)};
+}
+/* what saving rec would do, with nothing written: errors, warnings (overlaps, combined load, unrealistic amounts), the sessions
+   kept and dropped, before and after */
+function quranPlanPreview(rec){
+  const d = quranPlanDraft(rec); if (!d || !d.next) return {errors: [{code: "invalid"}], warnings: [], keep: [], drop: [], plan: null};
+  return Object.assign(HayatiPlan.preview(d.cur, d.next, quranPlanCtx(), quranPlanList()), {plan: d.next});
+}
+/* save after the preview. Refused while it has errors, or when it would run the same track twice over the same passages and
+   opt.overlap does not accept that. Sessions with confirmed work are never touched; today's and later empty ones are replanned. */
+function quranPlanSave(rec, opt){
+  const pv = quranPlanPreview(rec);
+  if (!pv.plan || pv.errors.length) return {ok: false, errors: pv.errors, preview: pv};
+  if (pv.warnings.some(w => w.code === "overlap-same") && !(opt && opt.overlap)) return {ok: false, errors: [{code: "overlap-not-accepted"}], preview: pv};
+  pv.drop.forEach(id => put("qsessions/" + id, null));
+  put("qplans/" + pv.plan.id, pv.plan);
+  return {ok: true, plan: pv.plan, preview: pv};
+}
+/* pause, resume or end; always allowed. Pausing or ending removes today's and later sessions that have nothing confirmed. */
+function quranPlanState(id, st){
+  const cur = quranPlanGet(id); if (!cur || !HayatiPlan.STATES.includes(st)) return null; if (cur.state === st) return cur;
+  const next = Object.assign({}, cur, {state: st, rev: cur.rev + 1, l: Date.now()});
+  if (st !== "active") HayatiPlan.preview(cur, next, quranPlanCtx(), []).drop.forEach(s => put("qsessions/" + s, null));
+  put("qplans/" + id, next); return next;
+}
+/* pause new memorization while consolidation and revision go on: the ids it paused, so they can be resumed together */
+const quranPlansPauseNew = () => quranPlanList().filter(p => p.track === "sabaq" && p.state === "active").map(p => { quranPlanState(p.id, "paused"); return p.id; });
+/* a deleted plan's sessions with confirmed work stay: they are history. Today's and later ones with nothing confirmed go, as when
+   a plan ends. */
+function quranPlanDelete(id){
+  const cur = quranPlanGet(id);
+  if (cur) HayatiPlan.preview(cur, Object.assign({}, cur, {state: "ended"}), quranPlanCtx(), []).drop.forEach(s => put("qsessions/" + s, null));
+  if (state.qplans[id]) put("qplans/" + id, null);
+}
+const quranPlanStatus = id => { const p = quranPlanGet(id); return p ? HayatiPlan.status(p, quranPlanCtx()) : null; };
+const quranPlanDay = d => HayatiPlan.day(quranPlanList(), quranPlanCtx(), d);
+const quranPlanLoad = days => HayatiPlan.load(quranPlanList(), quranPlanCtx(), {days});
+/* the plan's session for a day (today by default): the open one, or a new record with the next portion.
+   opt: {day, amount (a lighter day), extra (another session after the day's is done), force (a day off)} */
+function quranPlanStart(id, opt){
+  const p = quranPlanGet(id); if (!p) return null;
+  const ctx = quranPlanCtx(), o = Object.assign({}, opt, {now: ctx.now}), rec = HayatiPlan.materialize(p, ctx, o.day || ctx.today, o);
+  if (!rec) return null;
+  return state.qsessions[rec.id] ? HayatiQuran.cleanSession(state.qsessions[rec.id], rec.id) : quranSessionSave(rec);
+}
+/* confirm what was actually done: an explicit list, cut to the session's passages and added to what was already confirmed
+   (opt.replace sets it exactly, to correct a mistake). opt: {fb, by, marks, note, min, replace,
+   inventory: also add the confirmed passages of a new-memorization session to the inventory (through quranWrite),
+   consolidate: the id of a consolidation plan to queue them in}. A manzil cycle advances here when its material is covered. */
+function quranPlanConfirm(sessionId, done, opt){
+  const s = state.qsessions[sessionId] ? HayatiQuran.cleanSession(state.qsessions[sessionId], sessionId) : null; if (!s) return null;
+  const o = opt || {}, extra = {};
+  ["fb", "by", "marks", "note", "min"].forEach(k => { if (o[k] !== undefined) extra[k] = o[k]; });
+  const rec = quranSessionSave(Object.assign({}, s, extra, {done: HayatiQuran.intersect(o.replace ? done : HayatiQuran.union(s.done, done), s.ranges)}));
+  if (!rec) return null;
+  const p = rec.plan ? quranPlanGet(rec.plan) : null;
+  if (p){ const ctx = quranPlanCtx(), up = HayatiPlan.afterConfirm(p, ctx, ctx.now); if (up) put("qplans/" + p.id, up); }
+  if (o.inventory && rec.kind === "new" && rec.done.length) quranWrite(m => HayatiQuran.union(m, rec.done));
+  if (o.consolidate && rec.done.length) quranPlanQueue(o.consolidate, [{r: rec.done, since: rec.day}]);
+  return rec;
+}
+/* add passages to a consolidation plan's queue: [{r, since?, g?}] */
+function quranPlanQueue(id, items){
+  const q = quranPlanGet(id); if (!q || q.track !== "sabqi") return null;
+  const up = HayatiPlan.enqueue(q, items, quranPlanCtx());
+  if (up !== q) put("qplans/" + id, Object.assign({}, up, {l: Date.now()}));
+  return up;
+}
+/* suggestions from self-reported feedback (never applied by themselves) */
+const quranPlanSuggest = () => HayatiPlan.suggest(quranPlanCtx(), quranPlanList().find(p => p.track === "sabqi" && p.state === "active") || null);
+/* after missed days: the candidate plan and its preview; quranPlanSave(candidate) applies it */
+function quranPlanRecover(id, mode, opt){
+  const p = quranPlanGet(id); if (!p) return null;
+  const ctx = quranPlanCtx(), cand = HayatiPlan.recover(p, ctx, mode, opt);
+  return {plan: cand, preview: HayatiPlan.preview(p, cand, ctx, quranPlanList())};
+}
 
 /* The daily Quran goal that applied on day k. Changing the goal never rewrites past days: the old value is kept as the goal before the change date. */
 function quranGoalOn(k){
