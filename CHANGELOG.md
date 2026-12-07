@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-07.37 (Mushaf: downloaded pages failed to show; branch fix/mushaf-offline-pages, not deployed)
+A downloaded page could show «تعذّر التحميل. اضغط للمحاولة مرة أخرى». Downloading saves pages straight into the device cache ("hayati-mushaf"), but showing a page relied on the service worker to read that cache. With no worker in charge of the page (an in-app browser without service workers, a hard reload, a worker being replaced), the image went to the network and failed offline or on a weak connection.
+- A page is now read from the device cache directly when no worker is in charge.
+- A page that fails from the network is tried once from the cache before the error shows.
+- A page that was never downloaded still shows the retry button offline.
+- **Test.** One new test in `tests/e2e/phase2.js`, failing on `2def5de`.
+- Version 2026-12-07.37, cache hayati-shell-v51.
+
 ## 2026-12-07.36 (Issue #19, review round; branch fix/issue-19-repeated-interactive, not deployed)
 The one finding of the review of PR #20.
 - **The retained Explore set.** The set is kept across visits and was shown again without a check. Now each new visit to Explore checks its items once against the history, the known knowledge and the interests:

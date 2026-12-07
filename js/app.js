@@ -1,7 +1,7 @@
 "use strict";
 /* the same file runs as the Claude page and as the offline app (the app sets window.HAYATI_APP first) */
 const APP_MODE = !!window.HAYATI_APP;
-const APP_VERSION = "2026-12-07.36";
+const APP_VERSION = "2026-12-07.37";
 window.__HAYATI_BUILD__ = APP_VERSION;
 try { sessionStorage.removeItem("hayati-recover"); } catch(e){}
 /* ---------- language: Arabic (right-to-left) or English; remembered on this device and in your saved settings ---------- */
@@ -1751,8 +1751,16 @@ async function fetchWithRetry(url, asJson){
 }
 function mushafBundle(b){ return MUSHAF.bundles[b] || (MUSHAF.bundles[b] = fetchPack(b).then(j => { MUSHAF.ready[b] = true; return j; }).catch(e => { delete MUSHAF.bundles[b]; throw e; })); }
 function juzBundles(j){ const a = JUZ_START[j-1], z = (JUZ_START[j] || 605) - 1, set = new Set(); for (let p = a; p <= z; p++) set.add(Math.floor((p-1) / MUSHAF.per)); return [...set]; }
+/* app mode: a downloaded page sits in the "hayati-mushaf" cache and the service worker serves it from there (sw.js). When no
+   worker is in charge of the page (an in-app browser without service workers, a hard reload, a worker being replaced), the
+   image would go to the network and fail offline although the page was downloaded, so it is read from the cache directly. */
+async function cachedPageUrl(p){
+  if (!window.caches) return null;
+  try { const r = await (await caches.open("hayati-mushaf")).match(new URL(pageUrl(p), location.href).href); return r ? MUSHAF.urls[p] = URL.createObjectURL(await r.blob()) : null; }
+  catch(e){ return null; }
+}
 async function mushafUrl(p){
-  if (APP_MODE) return pageUrl(p);
+  if (APP_MODE) return MUSHAF.urls[p] || (!(navigator.serviceWorker && navigator.serviceWorker.controller) && await cachedPageUrl(p)) || pageUrl(p);
   if (MUSHAF.urls[p]) return MUSHAF.urls[p];
   const b = Math.floor((p-1) / MUSHAF.per), j = await mushafBundle(b), bin = atob(j.p[p - j.first]);
   const bytes = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
@@ -1762,8 +1770,9 @@ function hydrateMushaf(){
   document.querySelectorAll(".mp-frame img[data-pg]").forEach(img => {
     const frame = img.parentElement;
     if (img.getAttribute("src")){ if (img.complete && img.naturalWidth) frame.classList.add("ok"); else img.onload = () => frame.classList.add("ok"); return; }
-    frame.classList.remove("err");
-    mushafUrl(+img.dataset.pg).then(u => { if (!img.isConnected) return; img.onload = () => frame.classList.add("ok"); img.onerror = () => { frame.classList.remove("ok"); frame.classList.add("err"); }; img.src = u; })
+    frame.classList.remove("err"); const pg = +img.dataset.pg, fail = () => { frame.classList.remove("ok"); frame.classList.add("err"); };
+    /* a page that failed from the network is tried once from the device cache before the error shows (it may have been downloaded) */
+    mushafUrl(pg).then(u => { if (!img.isConnected) return; img.onload = () => frame.classList.add("ok"); img.onerror = () => APP_MODE && !MUSHAF.urls[pg] ? cachedPageUrl(pg).then(c => { if (img.isConnected){ if (c) img.src = c; else fail(); } }) : fail(); img.src = u; })
       .catch(() => { if (img.isConnected) frame.classList.add("err"); });
   });
 }
