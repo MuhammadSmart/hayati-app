@@ -188,10 +188,13 @@
                 counts comes from opt.ayahs or the app's AYAHS; without it the number is unknown (null), never a wrong total
        lessons  course lessons logged in the year (courses/<id>.log)             fasts   days of the year with a fast
        manual   the number the person keeps on the goal (val); also any metric this build does not know
-     auto: true when the number is measured from the records rather than typed on the goal. */
+     auto: true when the number is measured from the records rather than typed on the goal.
+     opt = {ayahs, to}: to (a day key) leaves out records dated after it (days and course lessons), for a figure "up to
+     today"; without it every record of the year counts, exactly like the Goals card. settings.hifz carries no dates: it is
+     always the current total, whatever `to` says. */
   const AUTO = ["pages", "khatma", "hifz", "lessons", "fasts"];
-  function goalValue(snap, g, ayahs){
-    const y = String(g.year), inY = k => typeof k === "string" && k.slice(0, 4) === y;
+  function goalValue(snap, g, ayahs, to){
+    const y = String(g.year), inY = k => typeof k === "string" && k.slice(0, 4) === y && !(to && k > to);
     const days = isObj(snap.days) ? snap.days : {};
     if (g.metric === "hifz"){
       if (!Array.isArray(ayahs)) return null;
@@ -209,12 +212,37 @@
   function goalProgress(snap, year, opt){
     const s = isObj(snap) ? snap : {}, yg = isObj(s.ygoals) ? s.ygoals : {}, o = isObj(opt) ? opt : {};
     const ayahs = Array.isArray(o.ayahs) ? o.ayahs : (typeof AYAHS !== "undefined" && Array.isArray(AYAHS) ? AYAHS : null); // eslint-disable-line no-undef
+    const to = typeof o.to === "string" && DAY_RE.test(o.to) ? o.to : null;
     return Object.keys(yg).map(id => ({id, g: yg[id]})).filter(x => isObj(x.g) && +x.g.year === +year).map(({id, g}) => {
       const steps = Array.isArray(g.steps) ? g.steps.filter(isObj) : [];
       return {id, ref: "ygoals/" + id, title: typeof g.title === "string" ? g.title.slice(0, 150) : "", metric: g.metric || "manual", auto: AUTO.includes(g.metric),
-        target: num(g.target), value: goalValue(s, g, ayahs), stepsDone: steps.filter(x => x.done).length, steps: steps.length};
+        target: num(g.target), value: goalValue(s, g, ayahs, to), stepsDone: steps.filter(x => x.done).length, steps: steps.length};
     });
   }
-  const api = {version: 2, TZ, dayKeyOf, addDays, weekStart, weekRange, monthRange, yearRange, rangeStatus, events, summarize, dayFacts, goalProgress};
+  /* Exercise sets (Phase 3B), for like-for-like progression: one session per exercise name per day; two entries of the same
+     exercise on one day are one session with all their sets. The name is matched exactly as it was stored, so two
+     different exercises are never merged. A set is {kg, reps}: kg is the app's only weight unit (0 when no weight was
+     typed, e.g. a bodyweight exercise), reps a whole count (0 when not typed); a set with neither is dropped, and an
+     exercise without a set (a quick-logged workout stores only its type) gives no session. Sorted like events().
+     opt = {from, to} */
+  function exerciseSessions(snap, opt){
+    const s = isObj(snap) ? snap : {}, o = isObj(opt) ? opt : {}, from = o.from || "0000-01-01", to = o.to || "9999-12-31", out = [];
+    const days = isObj(s.days) ? s.days : {};
+    Object.keys(days).filter(k => DAY_RE.test(k) && k >= from && k <= to).sort().forEach(k => {
+      const w = isObj(days[k]) && isObj(days[k].workout) ? days[k].workout : null; if (!w || !Array.isArray(w.ex)) return;
+      const per = new Map();
+      w.ex.forEach(e => {
+        if (!isObj(e) || typeof e.n !== "string" || !e.n.trim() || !Array.isArray(e.s)) return;
+        const sets = e.s.filter(Array.isArray).map(x => { const kg = Number(x[0]), reps = Number(x[1]);
+          return {kg: Number.isFinite(kg) && kg > 0 ? Math.round(kg * 100) / 100 : 0, reps: Number.isFinite(reps) && reps > 0 ? Math.round(reps) : 0}; })
+          .filter(x => x.kg > 0 || x.reps > 0);
+        if (!sets.length) return;
+        const name = e.n.trim().slice(0, 60); per.set(name, (per.get(name) || []).concat(sets));
+      });
+      [...per.keys()].sort().forEach(name => out.push({id: `exercise:${k}:${name}`, kind: "exercise-session", area: "fitness", src: "days", ref: `days/${k}#workout`, date: k, name, unit: "kg", recorded: true, sets: per.get(name)}));
+    });
+    return out;
+  }
+  const api = {version: 3, TZ, dayKeyOf, addDays, weekStart, weekRange, monthRange, yearRange, rangeStatus, events, summarize, dayFacts, goalProgress, exerciseSessions};
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.HayatiData = api;
 })(typeof window !== "undefined" ? window : globalThis);

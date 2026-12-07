@@ -4,7 +4,7 @@
    is fetched and cached the next time it is requested. The page is network-first (newest version when online, saved copy offline).
    Mushaf pages and fonts are cached the first time they load, then served from the device.
    User data is never stored in these caches, so deleting or replacing a cache never touches user records. */
-const SHELL_CACHE = "hayati-shell-v43";
+const SHELL_CACHE = "hayati-shell-v45";
 const MUSHAF_CACHE = "hayati-mushaf";
 const FONT_CACHE = "hayati-fonts";
 /* Explore content (3.1) has its own cache, kept across app updates: publishing content never needs a new SHELL_CACHE.
@@ -14,7 +14,7 @@ const FONT_CACHE = "hayati-fonts";
 const CONTENT_CACHE = "hayati-content";
 const contentEntries = m => [].concat(m && m.packages || [], m && m.paths || [], m && m.featured ? [m.featured] : []).filter(p => p && /^content\/[\w\/-]+\.json$/.test(p.file));
 const contentUrl = p => new URL(p.file + (p.sha256 ? "?v=" + p.sha256 : ""), self.registration.scope).href;
-const CRITICAL = ["./", "index.html", "manifest.webmanifest", "css/fonts.css", "css/app.css", "css/today.css", "css/explore.css", "css/widgets.css", "css/games.css", "css/interaction.css", "css/life.css", "css/reflect.css", "js/context-engine.js", "js/explore-engine.js", "js/app.js", "js/pause.js", "js/shell.js", "js/record.js", "js/today.js", "js/content-store.js", "js/explore.js", "js/roles.js", "js/games.js", "js/widgets.js", "js/interaction.js", "js/life.js", "js/boot.js", "js/projections.js", "js/reflect.js", "reflection.json", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
+const CRITICAL = ["./", "index.html", "manifest.webmanifest", "css/fonts.css", "css/app.css", "css/today.css", "css/explore.css", "css/widgets.css", "css/games.css", "css/interaction.css", "css/life.css", "css/reflect.css", "css/insights.css", "js/context-engine.js", "js/explore-engine.js", "js/app.js", "js/pause.js", "js/shell.js", "js/record.js", "js/today.js", "js/content-store.js", "js/explore.js", "js/roles.js", "js/games.js", "js/widgets.js", "js/interaction.js", "js/life.js", "js/boot.js", "js/projections.js", "js/insights-engine.js", "js/charts.js", "js/insights.js", "js/reflect.js", "reflection.json", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
 const OPTIONAL = ["content/games/arabic-words.json", "quran.json", "adhkar.json", "hadith.json", "tafsir.json", "fonts/Amiri-400-arabic.woff2", "fonts/Amiri-400-latin-ext.woff2", "fonts/Amiri-400-latin.woff2", "fonts/Amiri-700-arabic.woff2", "fonts/Amiri-700-latin-ext.woff2", "fonts/Amiri-700-latin.woff2", "fonts/AmiriQuran-400-arabic.woff2", "fonts/AmiriQuran-400-latin.woff2", "fonts/IBMPlexSansArabic-400-arabic.woff2", "fonts/IBMPlexSansArabic-400-latin-ext.woff2", "fonts/IBMPlexSansArabic-400-latin.woff2", "fonts/IBMPlexSansArabic-500-arabic.woff2", "fonts/IBMPlexSansArabic-500-latin-ext.woff2", "fonts/IBMPlexSansArabic-500-latin.woff2", "fonts/IBMPlexSansArabic-600-arabic.woff2", "fonts/IBMPlexSansArabic-600-latin-ext.woff2", "fonts/IBMPlexSansArabic-600-latin.woff2", "fonts/IBMPlexSansArabic-700-arabic.woff2", "fonts/IBMPlexSansArabic-700-latin-ext.woff2", "fonts/IBMPlexSansArabic-700-latin.woff2"];
 
 /* Install is the critical path (3.2): only the app shell is awaited, so a slow or failing download of the big data files can never delay

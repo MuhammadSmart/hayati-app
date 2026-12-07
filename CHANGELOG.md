@@ -1,5 +1,54 @@
 # Changelog
 
+## 2026-12-07.31 (Phase 3B, batch 1, review round; branch feat/phase-3b-dashboards, not deployed)
+Fixes and refinements from the independent review of PR #17. Details are in docs/phase-3b/README.md, section 7.
+- **Quran goals follow their history.** Each day is measured against the goal that applied that day (`quranGoalHistory`, the same rule as `quranGoalOn()`), never today's. A period where the goal changed draws a tick at each day's own portion and says how it changed; its fact names no single goal.
+- **Prayer words.** Figures of performed prayers say «سجّلت إنك صليتها» / "recorded as prayed". All statuses together are "All prayer records". A recorded "missed" is never counted or worded as a prayer.
+- **Years and tables.** A month with only "missed" records is a recorded zero, and a month with only rest is drawn as rest. Every year table lists all twelve months, each saying what it is (before the first record, nothing recorded, the counts, still to come). Week and month tables list every day.
+- **Now and the period.** The place in the mushaf, khatmas, the daily portion and this year's goals sit in their own card, «مكانك دلوقتي» / "Where you are now", dated today. A past year shows that year's goals. Past weeks are measured against "your current goal".
+- **Visual pass.**
+  - Each hero has its own title, illustration and gradient.
+  - A spotlight leads with the most meaningful recorded accomplishment.
+  - A card of new personal bests.
+  - Keys carry counts.
+  - A one-point chart has its own design.
+  - Repeated figures, notes and extra rows were removed.
+  - The rest colour is darker in light mode, for contrast.
+- **Encouragement.** 79 wordings in 20 groups, up from 21: first record, return, limited history, a small step, a goal, a best, steady recording, rest and general, per area, in Arabic and English.
+- **Historical year goals.** A past year's hifz goal says «مش متاح» / "Not available": the app keeps only the current hifz total, so its year-end figure is not known and today's number is never shown in its place. Year goals "up to today" leave out records dated after today (`goalProgress(…, {to})`); the Goals card is unchanged.
+- **Layout before the web font loads.** The rows of «مكانك دلوقتي» wrap, so nothing runs past a 320 px screen while the page still shows the fallback font (found by CI on Linux).
+- **Tests.** `tests/e2e/insights.js` has 51 tests, up from 35. The new ones cover goal history, prayer words, annual states, now against the period, bests, the spotlight, every encouragement situation, the chart additions, rest-day contrast, layout in a wide fallback font and historical year goals.
+- Version 2026-12-07.31, cache hayati-shell-v45.
+
+## 2026-12-07.30 (Phase 3B, batch 1: analytics foundation, «عباداتي» and «رياضتي»; branch feat/phase-3b-dashboards, not deployed)
+Details, the visual passes and known limitations are in docs/phase-3b/README.md.
+- **Track and Insights.** Worship (`#prayers`) and Fitness (`#gym`) get a switch under the title: «التسجيل والمتابعة» / «الإحصائيات والتحليلات».
+  - Track is the default and is the page as it was. Today is unchanged.
+  - The mode, the period kind, the exercise, the measure and the breakdown are remembered in the pref `hayati-insights`. It travels in backups and is cleaned on restore.
+  - Deep links: `#prayers/insights`, `#gym/track` and so on.
+- **«عباداتي».** The hero «شوف أثر خطواتك», then:
+  - the five prayers as a week grid, a month calendar or yearly bars;
+  - Quran pages against the daily portion, with goals and the place in the mushaf;
+  - morning and evening adhkar;
+  - more detail.
+
+  There is no score, percentage or streak. An unrecorded prayer is never treated as missed.
+- **«رياضتي».**
+  - Workouts, typed minutes only, rest days and the weekly goal.
+  - The activity and recovery calendar, where rest is a normal state.
+  - Exercise progress compared like for like, with personal bests.
+  - The activity breakdown and the latest workouts.
+- **Shared foundation.**
+  - `js/insights-engine.js` (`HayatiInsights`): periods, the five states, calendar-aligned comparisons, models, and a local insight engine with facts separate from encouragement, in Arabic and English.
+  - `js/charts.js` (`HayatiCharts`): dependency-free SVG/CSS charts with keyboard selection and table alternatives.
+  - `HayatiData.exerciseSessions()` in `js/projections.js` (API version 3).
+- **Loading.** The dashboard files load on demand the first time Insights opens, and they are in the shell cache for offline use. No stored record shape changed, so no migration is needed.
+- **Tests.**
+  - `tests/e2e/insights.js` is new, with 35 tests.
+  - The version check in `tests/e2e/reflect.js` now accepts later versions.
+  - `tools/test-all.mjs` maps the new files to the new suite.
+- Version 2026-12-07.30, cache hayati-shell-v44.
+
 ## 2026-12-07.29 (Phase 3A: bookmarks are not sightings; branch feat/phase-3a-reflection, not deployed)
 One data-integrity fix before merging PR #15. Details and the before/after evidence are in docs/phase-3a/README.md section 7.
 - **The problem.** The ☆ button wrote `st: "seen"` with every save. A hadith, dhikr or ayah saved before it was on screen therefore counted as read and its knowledge as known; any other saved item counted as seen, so it was never recommended again. A later sighting could not correct it, because the sighting check left existing records alone.
