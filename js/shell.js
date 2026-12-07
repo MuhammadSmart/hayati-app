@@ -54,6 +54,8 @@ function render(){
 function route(){ let h = location.hash.slice(1), show = null; const prev = state.view;
   if (h === "more") h = "life"; /* 2A: the old More hub is now My Life; the link keeps working */
   if (h.startsWith("item/")){ try { show = decodeURIComponent(h.slice(5)).slice(0, 120); } catch (e){} h = "explore"; }
+  /* 3B: #prayers/insights, #gym/track: open the page in that mode (remembered like a tap on the switch) */
+  const im = h.match(/^(prayers|gym)\/(insights|track)$/); if (im){ h = im[1]; setInsPref(INS_ROUTES[im[1]], {mode: im[2]}); try { history.replaceState(null, "", "#" + h); } catch (e){} }
   state.view = VIEWS[h] ? h : "today"; state.openPrayer = null; state.armed = null;
   if (state.view === "pause" && prev !== "pause") newPause();
   if (state.view === "quick" && prev !== "quick") state.quick = null;
@@ -121,6 +123,10 @@ document.addEventListener("keydown", e => { const bg = document.getElementById("
   if (e.key === "Escape"){ e.preventDefault(); closeSheet(); return; }
   if (e.key === "Tab"){ const f = [...bg.querySelectorAll("button,input,select,textarea")].filter(x => !x.disabled); if (!f.length) return; const i = f.indexOf(document.activeElement); if (e.shiftKey && i <= 0){ e.preventDefault(); f[f.length-1].focus(); } else if (!e.shiftKey && i === f.length-1){ e.preventDefault(); f[0].focus(); } } });
 const ACT = {
+  /* 3B: Track / Insights on Worship and Fitness; the rest of the dashboards' actions are added by js/insights.js */
+  "ins-mode": el => { const area = el.dataset.id, v = el.dataset.d; if (insMode(area) === v) return; setInsPref(area, {mode: v}); render();
+    const live = document.getElementById("live"); if (live) live.textContent = v === "insights" ? L("الإحصائيات والتحليلات", "Insights") : L("التسجيل والمتابعة", "Track"); },
+  "ins-retry": () => { INS_LOAD = 0; render(); },
   "bnav": el => { const id = el.dataset.id; if (id === "add") openSheet(id); else location.hash = id === "worship" ? "#prayers" : id === "explore" ? "#explore" : id === "life" ? "#life" : "#today"; },
   "sheet-close": () => closeSheet(),
   "sheet-go": el => { const h = el.dataset.h; closeSheet(); if (location.hash !== h) location.hash = h; else render(); },

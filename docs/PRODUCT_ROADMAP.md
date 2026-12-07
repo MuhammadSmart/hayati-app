@@ -21,8 +21,8 @@
 | 0 | Critical fixes and Reels | — | Merged, reported; device/deployment verification pending |
 | 1 | Interaction consistency and low-friction entry | Baseline check | Next proposed implementation |
 | 2 | Adaptive experience, navigation and onboarding | 1 | Planned |
-| 3A | Shared personal data projections and interactive reflection | 1–2 | Implemented on branch feat/phase-3a-reflection, in review; not merged or deployed (docs/phase-3a/README.md) |
-| 3B | Category progress dashboards | 3A | Planned |
+| 3A | Shared personal data projections and interactive reflection | 1–2 | Merged according to the owner (docs/phase-3a/README.md) |
+| 3B | Category progress dashboards | 3A | Batch 1 (shared analytics foundation, Worship, Fitness) implemented on branch feat/phase-3b-dashboards, in review; not merged or deployed (docs/phase-3b/README.md). Finance, Learning and the rest planned |
 | 3C | Weekly Story and archive | 3A; dashboard metrics reused where relevant | Planned |
 | 4A | In-app notification center and local event engine | 2–3 | Planned |
 | 4B | Smart reminders and background delivery feasibility | 4A | Planned, platform constraints apply |
@@ -87,7 +87,7 @@ Status (2026-12-07): implemented for review on `feat/phase-3a-reflection`.
 - `js/projections.js` (`HayatiData`) is the read-only foundation.
 - «وقفة النهارده» (`js/reflect.js`, `reflection.json`) reuses `days/<k>.reflect` with additive fields.
 - The exit tests are in `tests/e2e/projections.js` and `tests/e2e/reflect.js`.
-- 3B, 3C and notifications are not started.
+- Merged according to the owner. 3B batch 1 builds on it (below); 3C and notifications are not started.
 
 ### 3B — Category-specific visual dashboards (IDEA-020–026)
 Build reusable accessible local chart primitives, not a separate chart engine per screen. Provide a category overview, 2–4 meaningful charts by default, optional detail, factual insight and time-period control (week/month/year when supported). Preserve operational actions as easy to reach; dashboards complement logging rather than replacing it.
@@ -107,6 +107,13 @@ Build reusable accessible local chart primitives, not a separate chart engine pe
 Start with Worship, Fitness, Finance and Learning. Expand to remaining enabled sections after validating the first set. Use accurate denominators, accessible table/text alternatives, reduced motion, RTL and themes, configurable visibility, responsive layout and offline support. No invented steps, sleep-quality scores, learning minutes or data integrations. No comparative ranking of users or faith.
 
 Exit: chart values match source records; empty states, filters, selected data points, calendar aggregation and period comparisons tested; visual hierarchy and performance verified on mobile/desktop. Charts remain optional and do not add clutter to Today.
+
+Status (2026-12-07): batch 1 (3B.1 shared analytics foundation, 3B.2 Worship and Fitness) implemented for review on `feat/phase-3b-dashboards`.
+- `js/insights-engine.js` (`HayatiInsights`) is the one aggregation layer and the local insight engine. It reads the 3A projections, and `HayatiData.exerciseSessions()` was added for like-for-like progression.
+- `js/charts.js` (`HayatiCharts`) holds the dependency-free SVG/CSS chart primitives. `js/insights.js` draws the dashboards «عباداتي» and «رياضتي» behind a Track / Insights switch; Track stays the default.
+- Recorded, zero, unrecorded, future and before-the-first-record are kept apart. Comparisons are calendar-aligned and only valid with records in both windows, and a decrease is never a message.
+- Exit tests are in `tests/e2e/insights.js`.
+- Not started: Finance, Learning and the remaining categories, and configurable visibility of single cards.
 
 ### 3C — “حكاية أسبوعك” (IDEA-007–009, 019)
 - Generate a personalized narrative for Saturday–Friday from actual records, with a unique factual title, chronology, meaningful moments, learning, worship, chosen roles and optional reflection. No generic motivational boilerplate or invented feelings/events. Omit unused modules and describe gaps as missing records.

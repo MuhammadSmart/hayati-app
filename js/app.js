@@ -1,7 +1,7 @@
 "use strict";
 /* the same file runs as the Claude page and as the offline app (the app sets window.HAYATI_APP first) */
 const APP_MODE = !!window.HAYATI_APP;
-const APP_VERSION = "2026-12-07.29";
+const APP_VERSION = "2026-12-07.30";
 window.__HAYATI_BUILD__ = APP_VERSION;
 try { sessionStorage.removeItem("hayati-recover"); } catch(e){}
 /* ---------- language: Arabic (right-to-left) or English; remembered on this device and in your saved settings ---------- */
@@ -235,7 +235,7 @@ async function saveNow(){ clearTimeout(flushTimer); while (flushing) await new P
 /* ---------- Phase 1: data protection (schema version, backup with photos, safe import) ---------- */
 const SCHEMA_VERSION = 2;
 const SNAP_KEY = "hayati-v1.pre-import", PREV_KEY = "hayati-v1.pre-v2", BAD_PREFIX = "hayati-v1.corrupt-";
-const PREF_KEYS = ["hayati-lang","hayati-mmode","hayati-qsize","hayati-reciter"];
+const PREF_KEYS = ["hayati-lang","hayati-mmode","hayati-qsize","hayati-reciter","hayati-insights"];
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/, DHIKR_RE = /^hayati-dhikr-\d{4}-\d{2}-\d{2}$/;
 const PHOTO_RE = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/, MAX_IMPORT_BYTES = 200*1024*1024, MAX_PHOTO_CHARS = 4*1024*1024;
 const isObj = v => v && typeof v === "object" && !Array.isArray(v);
@@ -336,7 +336,8 @@ function validateBackup(d){
     if (p["hayati-lang"] === "ar" || p["hayati-lang"] === "en") clean.prefs["hayati-lang"] = p["hayati-lang"];
     if (p["hayati-mmode"] === "page" || p["hayati-mmode"] === "text") clean.prefs["hayati-mmode"] = p["hayati-mmode"];
     if (Number.isFinite(+p["hayati-qsize"])) clean.prefs["hayati-qsize"] = String(Math.min(40, Math.max(18, +p["hayati-qsize"])));
-    if (typeof p["hayati-reciter"] === "string" && /^[\w.-]{1,60}$/.test(p["hayati-reciter"])) clean.prefs["hayati-reciter"] = p["hayati-reciter"]; }
+    if (typeof p["hayati-reciter"] === "string" && /^[\w.-]{1,60}$/.test(p["hayati-reciter"])) clean.prefs["hayati-reciter"] = p["hayati-reciter"];
+    if (typeof p["hayati-insights"] === "string"){ const v = insCleanPrefs(p["hayati-insights"]); if (v) clean.prefs["hayati-insights"] = v; } }
   const summary = {}; for (const c of COLS) summary[c] = Object.keys(clean[c]).length;
   summary.photos = Object.keys(clean.photos).length; summary.dhikr = Object.keys(clean.dhikr).length;
   return {ok: !errors.length, errors, warnings, clean, summary};
@@ -1003,7 +1004,7 @@ function viewPrayers(){
   const grid = `<div class="heat" tabindex="0" role="region" aria-label="${L("آخر 30 يومًا","Last 30 days")}"><table><thead><tr><th><span class="sr">${L("الصلاة","Prayer")}</span></th>${days.map((d,i)=>`<th class="num"><span class="${i%5===4||i===29?"":"sr"}">${parseKey(d).d}</span></th>`).join("")}</tr></thead><tbody>
     ${PRAYERS.map(x=>`<tr><th>${pName(x)}</th>${days.map(d=>{const st=((state.days[d]||{}).prayers||{})[x.k]; return `<td class="c ${st||""}" title="${esc(fmtDay(d,{day:"numeric",month:"short"}))} · ${pName(x)}: ${st?psL(st):L("لم تُسجَّل","not logged")}"></td>`;}).join("")}</tr>`).join("")}</tbody></table></div>`;
   const t = prayerTimes(k), tm = prayerTimes(addDays(k,1));
-  return `<div class="daybar"><div><h1>${L("العبادات","Worship")}</h1><div class="sub">${L("الصلاة والسنن والصيام والجمعة · سجّلها من صفحة اليوم","Salah, sunnah, fasting and Jumu'ah · log them on Today")}</div></div></div>${deenNav()}
+  return `<div class="daybar"><div><h1>${L("العبادات","Worship")}</h1><div class="sub">${L("الصلاة والسنن والصيام والجمعة · سجّلها من صفحة اليوم","Salah, sunnah, fasting and Jumu'ah · log them on Today")}</div></div></div>${insSwitch("worship")}${deenNav()}
   <div class="grid">
     <section class="card c12"><div class="metrics">
       <div class="metric"><span class="l">${L("أيام سجّلت فيها الخمس","Days with all five recorded")}</span><span class="big num">${lastNDays(30).filter(allFive).length}</span><span class="small muted">${L("من آخر 30 يومًا","of the last 30 days")}</span></div>
@@ -1152,7 +1153,7 @@ function viewGym(){
   const prs = ex.map(e=>{ const h = exerciseHistory(e); if (!h.length) return null; return {e, top:Math.max(...h.map(x=>x.top)), best:Math.max(...h.map(x=>x.y)), n:h.length}; }).filter(Boolean).sort((a,b)=>b.n-a.n).slice(0,8);
   const bw = Object.keys(state.days).sort().filter(dk=>state.days[dk].weight).slice(-90).map(dk=>({k:dk,y:+state.days[dk].weight}));
   const recent = Object.keys(state.days).filter(dk=>(state.days[dk].workout?.ex||[]).length).sort().reverse().slice(0,8);
-  return dayBar(`${L("الجيم","Gym")} · ${fmtDay(k,{weekday:"long",day:"numeric",month:"short"})}`) + `<div class="grid">
+  return dayBar(`${L("الجيم","Gym")} · ${fmtDay(k,{weekday:"long",day:"numeric",month:"short"})}`) + insSwitch("fitness") + `<div class="grid">
     <section class="card c7"><h2>${L("التمرين","Workout")}</h2>${editor}</section>
     <div class="c5 stack" style="align-content:start">
       <section class="card"><h2>${L("الالتزام","Consistency")} <span class="right muted">${L("الأسبوع يبدأ السبت","weeks start Saturday")}</span></h2>
@@ -2061,6 +2062,65 @@ function goalsSection(){
         <form class="inline" data-form="ygoal-step-add" data-id="${g.id}" style="margin-top:6px"><input type="text" id="ys-${g.id}" name="t" required placeholder="${L("خطوة: سورة الملك في يناير","Step: Al-Mulk in January")}" aria-label="${L("خطوة جديدة","New step")}"><button class="btn sm">${L("إضافة خطوة","Add step")}</button></form></div>`; }).join("") || `<div class="c12 empty">${L("3 لـ 5 أهداف كبيرة للسنة. اختار «آيات محفوظة» أو «صفحات قرآن» أو «دروس» والتقدم هيتحسب لوحده من باقي الصفحة.","3 to 5 big goals for the year. Pick \"Ayahs memorized\", \"Quran pages\" or \"Lessons\" and progress is measured automatically from the rest of Hayati.")}</div>`}</div></section>`;
 }
 
+/* ---------- category dashboards (Phase 3B) ---------- */
+/* Worship (#prayers) and Fitness (#gym) each have two modes: «التسجيل والمتابعة» (track: the page as it always was, with its
+   fast recording) and «الإحصائيات والتحليلات» (insights: js/insights.js, drawn from the records by js/insights-engine.js).
+   The mode, the period kind and the chosen exercise are remembered on this device in "hayati-insights" (a pref, so it
+   travels with backups); the period itself always starts at today. Deep links: #prayers/insights, #gym/track, … */
+const INS_KEY = "hayati-insights", INS_ROUTES = {prayers: "worship", gym: "fitness"};
+function insPrefs(){ try { const o = JSON.parse(localStorage.getItem(INS_KEY) || "{}"); return isObj(o) ? o : {}; } catch (e){ return {}; } }
+const insPref = area => { const o = insPrefs()[area]; return isObj(o) ? o : {}; };
+function setInsPref(area, patch){
+  if (!["worship", "fitness"].includes(area)) return;
+  const all = insPrefs(); all[area] = Object.assign({}, isObj(all[area]) ? all[area] : {}, patch);
+  const v = insCleanPrefs(JSON.stringify(all)); try { if (v) localStorage.setItem(INS_KEY, v); } catch (e){}
+}
+/* only known fields and values are kept (a backup is untrusted input) */
+function insCleanPrefs(text){
+  let o = null; try { o = JSON.parse(text); } catch (e){ return null; }
+  if (!isObj(o)) return null; const out = {};
+  for (const a of ["worship", "fitness"]){ const x = o[a]; if (!isObj(x)) continue; const y = {};
+    if (x.mode === "track" || x.mode === "insights") y.mode = x.mode;
+    if (["week", "month", "year"].includes(x.kind)) y.kind = x.kind;
+    if (a === "fitness"){ if (typeof x.ex === "string" && x.ex.trim() && x.ex.length <= 60) y.ex = x.ex; if (["top", "volume", "reps", "sets"].includes(x.metric)) y.metric = x.metric; if (x.dist === "count" || x.dist === "min") y.dist = x.dist; }
+    if (Object.keys(y).length) out[a] = y; }
+  return JSON.stringify(out);
+}
+const insMode = area => (insPref(area).mode === "insights" ? "insights" : "track");
+/* the switch between the two modes, the same on both, right under the page title */
+function insSwitch(area){
+  const m = insMode(area), b = (v, ic, ar, en) => `<button type="button" data-act="ins-mode" data-id="${area}" data-d="${v}" aria-pressed="${m === v}">${ic}<span>${L(ar, en)}</span></button>`;
+  return `<div class="ins-switch" role="group" aria-label="${L("طريقة العرض", "View")}">
+    ${b("track", `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h9"/></svg>`, "التسجيل والمتابعة", "Track")}
+    ${b("insights", `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V11M10 20V5M16 20v-6M21 20H3"/></svg>`, "الإحصائيات والتحليلات", "Insights")}</div>`;
+}
+/* the dashboards' files load on demand, all at once and in order (async = false), the first time Insights opens; they are in
+   the shell cache (sw.js CRITICAL), so they open offline too. Until they are there, the page shows its frame. */
+const INS_FILES = [["js/projections.js", () => typeof HayatiData === "object"], ["js/insights-engine.js", () => typeof HayatiInsights === "object"], ["js/charts.js", () => typeof HayatiCharts === "object"], ["js/insights.js", () => typeof insightsView === "function"]];
+let INS_LOAD = 0; /* 0 not asked, 1 loading, 2 failed */
+function needInsights(){
+  const ready = () => INS_FILES.every(f => f[1]()) && !!document.querySelector('link[data-ins-css]:not([data-loading])');
+  if (ready()) return true;
+  if (INS_LOAD === 2) return false;
+  if (!INS_LOAD){ INS_LOAD = 1;
+    document.querySelectorAll("link[data-ins-css][data-loading]").forEach(l => l.remove()); /* a stylesheet that failed before */
+    const fail = () => { if (INS_LOAD === 1){ INS_LOAD = 2; render(); } }, done = () => { if (ready()) render(); };
+    if (!document.querySelector("link[data-ins-css]")){ const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "css/insights.css"; l.dataset.insCss = "1"; l.dataset.loading = "1";
+      l.onload = () => { delete l.dataset.loading; done(); }; l.onerror = fail; document.body.appendChild(l); }
+    INS_FILES.forEach(([src, ok]) => { if (ok()) return; const s = document.createElement("script"); s.src = src; s.async = false; s.onload = done; s.onerror = fail; document.head.appendChild(s); });
+    setTimeout(() => { if (INS_LOAD === 1 && !ready()) fail(); }, 8000); }
+  return false;
+}
+function insightsPage(area){
+  if (needInsights()) return insightsView(area);
+  const title = area === "worship" ? L("عباداتي", "My worship") : L("رياضتي", "My fitness");
+  const body = INS_LOAD === 2
+    ? `<section class="card"><p style="margin:0 0 10px">${L("الإحصائيات ما اتحمّلتش دلوقتي. بياناتك محفوظة زي ما هي، والتسجيل شغال عادي.", "Insights didn't load right now. Your data is safe and recording works as usual.")}</p>
+       <div class="row"><button type="button" class="btn" data-act="ins-retry">${L("جرّب تاني", "Try again")}</button><button type="button" class="btn ghost" data-act="ins-mode" data-id="${area}" data-d="track">${L("ارجع للتسجيل", "Back to tracking")}</button></div></section>`
+    : `<section class="card ins-wait" aria-busy="true"><p class="muted" role="status" style="margin:0">${L("لحظة…", "One moment…")}</p></section>`;
+  return `<div class="daybar"><div><h1>${title}</h1></div></div>${insSwitch(area)}${body}`;
+}
+
 /* ---------- render ---------- */
 /* 3.2: scripts that most screens don't need load on demand, after boot, instead of with the shell scripts, so they add
    nothing to startup. They stay in the shell cache (sw.js CRITICAL), so they work offline. needScript returns true once the
@@ -2082,6 +2142,6 @@ const needRoles = () => needScript("js/roles.js", () => typeof viewRoles === "fu
 const needWidgets = () => needScript("js/widgets.js", () => typeof widgetCard === "function");
 /* stored roles: start the download now, in parallel with the shell scripts (preload only; it runs from needRoles, after them) */
 try { const t = localStorage.getItem(LS_KEY); if (t && t.includes('"roles":{"')){ const l = document.createElement("link"); l.rel = "preload"; l.as = "script"; l.href = "js/roles.js"; document.head.appendChild(l); } } catch(e){}
-const VIEWS = {roles:()=>`<div class="daybar"><div><h1>${L("أدواري","My roles")}</h1></div></div><section class="card"><p style="margin:0 0 10px">${L("صفحة الأدوار ما اتحمّلتش. بياناتك محفوظة زي ما هي.","The roles page didn't load. Your data is safe.")}</p><button type="button" class="btn" data-act="roles-retry">${L("جرّب تاني","Try again")}</button></section>`, today:()=>viewToday(), prayers:viewPrayers, quran:viewQuran, gym:viewGym, work:viewWork, people:viewPeople, money:viewMoney, reflect:viewReflect, mushaf:viewMushaf, adhkar:viewAdhkar, "deen-courses":()=>viewCourses("deen"), "work-courses":()=>viewCourses("work"), pause:()=>viewPause(), feed:()=>viewFeed(), quick:()=>viewQuick(), album:viewAlbum};
+const VIEWS = {roles:()=>`<div class="daybar"><div><h1>${L("أدواري","My roles")}</h1></div></div><section class="card"><p style="margin:0 0 10px">${L("صفحة الأدوار ما اتحمّلتش. بياناتك محفوظة زي ما هي.","The roles page didn't load. Your data is safe.")}</p><button type="button" class="btn" data-act="roles-retry">${L("جرّب تاني","Try again")}</button></section>`, today:()=>viewToday(), prayers:()=>insMode("worship")==="insights"?insightsPage("worship"):viewPrayers(), quran:viewQuran, gym:()=>insMode("fitness")==="insights"?insightsPage("fitness"):viewGym(), work:viewWork, people:viewPeople, money:viewMoney, reflect:viewReflect, mushaf:viewMushaf, adhkar:viewAdhkar, "deen-courses":()=>viewCourses("deen"), "work-courses":()=>viewCourses("work"), pause:()=>viewPause(), feed:()=>viewFeed(), quick:()=>viewQuick(), album:viewAlbum};
 const PARENT = {pause:"pause", feed:"explore", watch:"explore", games:"explore", quick:"today", mushaf:"quran", adhkar:"prayers", "deen-courses":"prayers", "work-courses":"work", album:"today"};
 let renderQueued = false;

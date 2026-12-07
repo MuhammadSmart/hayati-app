@@ -1,5 +1,34 @@
 # Changelog
 
+## 2026-12-07.30 (Phase 3B, batch 1: analytics foundation, «عباداتي» and «رياضتي»; branch feat/phase-3b-dashboards, not deployed)
+Details, the visual passes and known limitations are in docs/phase-3b/README.md.
+- **Track and Insights.** Worship (`#prayers`) and Fitness (`#gym`) get a switch under the title: «التسجيل والمتابعة» / «الإحصائيات والتحليلات».
+  - Track is the default and is the page as it was. Today is unchanged.
+  - The mode, the period kind, the exercise, the measure and the breakdown are remembered in the pref `hayati-insights`. It travels in backups and is cleaned on restore.
+  - Deep links: `#prayers/insights`, `#gym/track` and so on.
+- **«عباداتي».** The hero «شوف أثر خطواتك», then:
+  - the five prayers as a week grid, a month calendar or yearly bars;
+  - Quran pages against the daily portion, with goals and the place in the mushaf;
+  - morning and evening adhkar;
+  - more detail.
+
+  There is no score, percentage or streak. An unrecorded prayer is never treated as missed.
+- **«رياضتي».**
+  - Workouts, typed minutes only, rest days and the weekly goal.
+  - The activity and recovery calendar, where rest is a normal state.
+  - Exercise progress compared like for like, with personal bests.
+  - The activity breakdown and the latest workouts.
+- **Shared foundation.**
+  - `js/insights-engine.js` (`HayatiInsights`): periods, the five states, calendar-aligned comparisons, models, and a local insight engine with facts separate from encouragement, in Arabic and English.
+  - `js/charts.js` (`HayatiCharts`): dependency-free SVG/CSS charts with keyboard selection and table alternatives.
+  - `HayatiData.exerciseSessions()` in `js/projections.js` (API version 3).
+- **Loading.** The dashboard files load on demand the first time Insights opens, and they are in the shell cache for offline use. No stored record shape changed, so no migration is needed.
+- **Tests.**
+  - `tests/e2e/insights.js` is new, with 35 tests.
+  - The version check in `tests/e2e/reflect.js` now accepts later versions.
+  - `tools/test-all.mjs` maps the new files to the new suite.
+- Version 2026-12-07.30, cache hayati-shell-v44.
+
 ## 2026-12-07.29 (Phase 3A: bookmarks are not sightings; branch feat/phase-3a-reflection, not deployed)
 One data-integrity fix before merging PR #15. Details and the before/after evidence are in docs/phase-3a/README.md section 7.
 - **The problem.** The ☆ button wrote `st: "seen"` with every save. A hadith, dhikr or ayah saved before it was on screen therefore counted as read and its knowledge as known; any other saved item counted as seen, so it was never recommended again. A later sighting could not correct it, because the sighting check left existing records alone.
