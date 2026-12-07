@@ -21,7 +21,7 @@
 | 0 | Critical fixes and Reels | — | Merged, reported; device/deployment verification pending |
 | 1 | Interaction consistency and low-friction entry | Baseline check | Next proposed implementation |
 | 2 | Adaptive experience, navigation and onboarding | 1 | Planned |
-| 3A | Shared personal data projections and interactive reflection | 1–2 | Planned |
+| 3A | Shared personal data projections and interactive reflection | 1–2 | Implemented on branch feat/phase-3a-reflection, in review; not merged or deployed (docs/phase-3a/README.md) |
 | 3B | Category progress dashboards | 3A | Planned |
 | 3C | Weekly Story and archive | 3A; dashboard metrics reused where relevant | Planned |
 | 4A | In-app notification center and local event engine | 2–3 | Planned |
@@ -82,6 +82,12 @@ Exit: new and existing user journeys tested; navigation paths shorter or no wors
 - Keep one record model for reflection and weekly insights. Missing days remain unknown. No cloud AI or voice input.
 
 Exit: test projections against real record fixtures, duplicate links, missing values, edits, time boundaries and old backups; no additional logging required to generate insights.
+
+Status (2026-12-07): implemented for review on `feat/phase-3a-reflection`.
+- `js/projections.js` (`HayatiData`) is the read-only foundation.
+- «وقفة النهارده» (`js/reflect.js`, `reflection.json`) reuses `days/<k>.reflect` with additive fields.
+- The exit tests are in `tests/e2e/projections.js` and `tests/e2e/reflect.js`.
+- 3B, 3C and notifications are not started.
 
 ### 3B — Category-specific visual dashboards (IDEA-020–026)
 Build reusable accessible local chart primitives, not a separate chart engine per screen. Provide a category overview, 2–4 meaningful charts by default, optional detail, factual insight and time-period control (week/month/year when supported). Preserve operational actions as easy to reach; dashboards complement logging rather than replacing it.
