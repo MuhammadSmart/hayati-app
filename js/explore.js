@@ -156,10 +156,8 @@ function exKnown(){
   const keys = new Set();
   /* only information that was really taken in is known: finished, answered or read items, never one that was just opened */
   for (const [id, r] of Object.entries(lib)){
-    if (!r || (!r.st && r.a === undefined && !r.c)) continue;
-    const it = exLookup(id), live = r.st === "seen" ? Object.assign({}, r, {st: ""}) : r;
-    const done = HayatiExplore.isConsumed(r.st === "seen" && r.c && !it ? r : live, it) || (!it && r.cv === 2 && !!r.c);
-    if (!done && !(r.st === "seen" && !r.e && it && HayatiExplore.wholeOnCard(it))) continue;
+    const it = exLookup(id);
+    if (HayatiExplore.libraryState(r, it) !== "consumed") continue; /* the one shared reading of a record (js/explore-engine.js) */
     HayatiExplore.knowledgeOf(it || {id}).concat(Array.isArray(r.k) ? r.k : []).forEach(k => keys.add(k));
   }
   Object.assign(EX_KNOWN, {lib, ver, keys}); return keys;
@@ -364,7 +362,7 @@ window.addEventListener("hashchange", () => { if (!/^#watch/.test(location.hash)
 
 /* a compact row (library, search, continue) */
 /* in progress = opened or started and not yet taken in (3.2): a short fact that was read, or a question answered, is not "in progress" */
-const exGoing = (id, r) => ["opened", "started", "progress"].includes(r.st) && !HayatiExplore.isConsumed(r, exLookup(id));
+const exGoing = (id, r) => HayatiExplore.libraryState(r, exLookup(id)) === "started";
 function exRow(it){
   const lib = libOf(it.id) || {}, st = lib.st === "done" ? L("خلصته", "Done") : lib.st === "progress" ? L(`قريت ${lib.p || 0}%`, `${lib.p || 0}% read`) : lib.st === "opened" ? L("فتحته", "Opened") : "";
   return `<button type="button" class="ex-row" data-act="ex-show" data-id="${esc(it.id)}"><span class="ex-cat k-${esc(it.category)}">${esc(exCatL(it.category))}</span><span class="ex-row-t" ${exDir(it)}>${esc(it.title)}</span><span class="small muted">${esc(L(EX_TYPE[it.type][0], EX_TYPE[it.type][1]))} · ${exDur(it.estimatedDuration || 60)}${st ? " · " + st : ""}${lib.s ? " · ★" : ""}</span></button>`;

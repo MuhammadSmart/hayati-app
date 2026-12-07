@@ -172,6 +172,17 @@
     if (UNFINISHED.includes(rec.st)) return type ? true : rec.p >= READ_PCT;
     return false;
   }
+  /* What a stored library record means, for every reader of the history (Explore's known set and its "In progress" list, the
+     Phase 3A projections): "consumed", "started" (opened or begun, not finished), "exposure" (seen, or seen only as a preview)
+     or null (only saved or noted: nothing was seen yet). it = the item when its content is loaded, else null; then the record's
+     own fields decide: a c written by 3.2 rules (cv 2) is trusted, an older c is trusted only for a card seen whole. */
+  function libraryState(rec, it){
+    if (!rec || typeof rec !== "object") return null;
+    if (!rec.st && rec.a === undefined && !rec.c) return null;
+    const item = it || null, live = rec.st === "seen" ? Object.assign({}, rec, {st: ""}) : rec;
+    if (isConsumed(rec.st === "seen" && rec.c && !item ? rec : live, item) || (!item && rec.cv === 2 && !!rec.c) || (rec.st === "seen" && !rec.e && !!item && wholeOnCard(item))) return "consumed";
+    return UNFINISHED.includes(rec.st) ? "started" : "exposure";
+  }
   /* an article or video that was opened or started and not finished: it can be picked up again */
   function isResumable(rec, it){ return !!rec && !!it && LONG_FORM.includes(it.type) && UNFINISHED.includes(rec.st) && !isConsumed(rec, it); }
   /* stable knowledge identifiers: items that teach the same thing share a key; a deeper item adds a key of its own, so it
@@ -320,6 +331,6 @@
   const BOX_DAYS = [1, 3, 7, 16, 35];
   function review(prev, correct){ const box = correct ? Math.min(BOX_DAYS.length, ((prev && prev.box) || 0) + 1) : 1; return {box, days: BOX_DAYS[box - 1]}; }
   const api = {rank, collection, resumable, isResumable, specialized, specialistGuidance, humanReviewed, SPECIALIST, videoSubject, clipReviewed, SUBJECT_OF_TOPIC, UNFINISHED, READ_PCT, READ_DWELL, WATCH_FRAC, explain, feedback, review, blocked, eligibility, score, isContentPublishable, videoAllowed, VIDEO_POLICY, isVerified, setSeconds, BUDGET, SET_SIZE, INTENT, BOX_DAYS, ISLAMIC, hash01,
-    isConsumed, wholeOnCard, knowledgeOf, roleTagsOf, ROLE_TAGS, CAT_ROLES, wordsOf};
+    isConsumed, libraryState, wholeOnCard, knowledgeOf, roleTagsOf, ROLE_TAGS, CAT_ROLES, wordsOf};
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.HayatiExplore = api;
 })(typeof window !== "undefined" ? window : globalThis);

@@ -41,9 +41,27 @@ const MOODS = ['joy', 'calm', 'ordinary', 'tired', 'hard', 'excited'];
     all.forEach(o => ok(o.ar && o.en, 'labels ' + o.id)); [...C.moment.options, ...C.next.options].forEach(o => ok(o.emoji, 'emoji ' + o.id));
     eq(C.moment.none.ar, 'مش فاكر حاجة معينة'); eq(C.next.undecided.ar, 'لسه مش محدد');
   });
+  // Regression (review of PR #15): hard and tired days had two moment questions and one or two intention questions.
+  await test('Content: enough questions for every mood, hard and tired included; cues and needs use known names', () => {
+    const CUES = ['worship', 'learning', 'work', 'people', 'health', 'did', 'moments'], ids = new Set();
+    for (const m of MOODS) {
+      const mq = C.moment.questions.filter(q => q.moods.includes(m)), nq = C.next.questions.filter(q => q.moods.includes(m)), plain = l => l.filter(q => !(q.needs || []).length).length;
+      ok(mq.length >= 5, `${m}: ${mq.length} moment questions`); ok(nq.length >= 4, `${m}: ${nq.length} intention questions`);
+      ok(plain(mq) >= 3 && plain(nq) >= 3, `${m}: at least three of each need no record`);
+    }
+    for (const q of [...C.moment.questions, ...C.next.questions]) {
+      ok(!ids.has(q.id), 'duplicate ' + q.id); ids.add(q.id); ok(q.moods.every(m => m === '' || MOODS.includes(m)), q.id + ' moods');
+      (q.cues || []).concat(q.needs || []).forEach(c => ok(CUES.includes(c), q.id + ' cue ' + c)); ok(/[؟]$/.test(q.ar) && /\?$/.test(q.en), q.id + ' is a question');
+    }
+  });
+  await test('Content: a short original closing line for every theme, in both languages, never a quotation', () => {
+    const ATTR = /قال (الله|تعالى|رسول|النبي)|يقول (الله|النبي|رسول)|ﷺ|صلى الله عليه|رضي الله|عليه السلام|[«»﴿﴾"]|\bAllah (says|said)\b|\bthe Prophet\b|\bhadith\b/i;
+    for (const t of C.themes) { const x = (C.taglines || {})[t]; ok(x && x.ar && x.en && x.ar.length <= 40 && x.en.length <= 48, 'closing line for ' + t); if (x) ['ar', 'en'].forEach(l => ok(!ATTR.test(x[l]), `${t}.${l} quotes or attributes`)); }
+    eq(Object.keys(C.taglines || {}).sort(), C.themes.slice().sort(), 'one per theme, no others');
+  });
   await test('Offline: the four new files are in the shell cache and the version and cache moved together', () => {
     const sw = read('sw.js'), app = read('js/app.js'); ['css/reflect.css', 'js/projections.js', 'js/reflect.js', 'reflection.json'].forEach(f => ok(sw.includes(`"${f}"`), f + ' in CRITICAL'));
-    ok(/SHELL_CACHE = "hayati-shell-v41"/.test(sw), 'cache v41'); ok(/APP_VERSION = "2026-12-07\.27"/.test(app), 'version .27');
+    ok(/SHELL_CACHE = "hayati-shell-v42"/.test(sw), 'cache v42'); ok(/APP_VERSION = "2026-12-07\.28"/.test(app), 'version .28');
   });
 
   // ---------- the flow (browser) ----------
@@ -227,6 +245,183 @@ const MOODS = ['joy', 'calm', 'ordinary', 'tired', 'hard', 'excited'];
     const p = await mk(); await open(p);
     const r = await p.evaluate(() => { const k = todayKey(), f = HayatiData.dayFacts(wfSnapshot(), k); return { q: [f.quranPages, quranOf(k).read], pr: [f.prayers.recorded, PRAYERS.filter(x => (state.days[k].prayers || {})[x.k]).length], pri: f.prioritiesDone }; });
     eq(r.q[0], r.q[1]); eq(r.pr[0], r.pr[1]); eq(r.pri, 1); eq(p.errs, []); await p.ctx.close(); });
+
+  // ---------- regressions from the review of PR #15 ----------
+  await test('Year goals: the projection gives every goal the number the Goals card shows (goalValue), on the populated fixture', async () => {
+    const data = populated(TODAY);
+    Object.keys(data.days).forEach((k, i) => { if (i % 6 === 0) data.days[k].fast = 'monday'; });
+    data.courses = { c1: { title: 'Synthetic course', kind: 'course', log: [TODAY, TODAY, '2026-03-02', '2025-12-30'] } };
+    data.settings.hifz = { 1: 7, 67: 30, 78: 12, 2: 300 };
+    data.ygoals = { g1: { id: 'g1', title: 'Pages', year: 2026, metric: 'pages', target: 600, created: 1 }, g2: { id: 'g2', title: 'Khatma', year: 2026, metric: 'khatma', target: 1, created: 2 },
+      g3: { id: 'g3', title: 'Hifz', year: 2026, metric: 'hifz', target: 600, created: 3 }, g4: { id: 'g4', title: 'Lessons', year: 2026, metric: 'lessons', target: 20, created: 4 },
+      g5: { id: 'g5', title: 'Fasts', year: 2026, metric: 'fasts', target: 10, created: 5 }, g6: { id: 'g6', title: 'Manual', year: 2026, metric: 'manual', target: 10, val: 4, created: 6 } };
+    const p = await mk({}, data); await open(p);
+    const r = await p.evaluate(() => { const got = HayatiData.goalProgress(wfSnapshot(), 2026); return ygoalsArr().map(g => ({ id: g.id, metric: g.metric, app: goalValue(g), proj: (got.find(x => x.id === g.id) || {}).value })); });
+    eq(r.length, 6); r.forEach(g => eq(g.proj, g.app, `${g.metric}: projection ${g.proj}, Goals card ${g.app}`));
+    ok(r.find(g => g.metric === 'hifz').app > 0 && r.find(g => g.metric === 'fasts').app > 0 && r.find(g => g.metric === 'lessons').app === 3, 'the fixture exercises every metric');
+    eq(p.errs, []); await p.ctx.close(); });
+
+  await test('Explore consumption in the app: the pause, Explore\'s known set and its in-progress list read real items and real records the same way', async () => {
+    const p = await mk(); await p.evaluate(() => { needContent(); need('hadith'); });
+    await p.waitForFunction(() => contentUsable() && !!DATA.hadith, null, { timeout: 20000 }); await open(p);
+    const r = await p.evaluate(() => {
+      const all = Object.values(CONTENT.byId), short = it => String(it.body || '').split(/\n\n+/).length <= 1 && String(it.body || '').length <= 420;
+      const arts = all.filter(it => it.type === 'article' && it.estimatedDuration > 60), vids = all.filter(it => it.type === 'video' && it.estimatedDuration > 10);
+      const fShort = all.find(it => it.type === 'fact' && short(it)), fLong = all.find(it => it.type === 'fact' && !short(it)), quiz = all.find(it => it.type === 'quiz');
+      const h = DATA.hadith.h.find(x => x[2].length <= 420), hid = 'isl-hadith-' + h[0], now = Date.now(), want = {};
+      /* the app's own writers, as the screens call them */
+      libTouch(arts[0].id, 'opened'); readMax = 92; READ.w = 2; readSave(arts[0].id); want[arts[0].id] = 'explore-started';           // scrolled to the end in two seconds
+      libTouch(arts[1].id, 'opened'); readMax = 95; READ.w = Math.ceil(arts[1].estimatedDuration * 0.5); readSave(arts[1].id); want[arts[1].id] = 'explore-consumed';
+      libTouch(vids[0].id, 'opened'); libTouch(vids[0].id, 'started'); want[vids[0].id] = 'explore-started';
+      put('library/' + vids[1].id, { st: 'progress', w: Math.ceil(vids[1].estimatedDuration * 0.9), p: 90, f: now, l: now, v: 1 }); want[vids[1].id] = 'explore-consumed'; // watched, from a build before "done" was set
+      libTouch(quiz.id, 'opened'); want[quiz.id] = 'explore-started';
+      libSeenQuiet([fShort.id], new Set()); want[fShort.id] = 'explore-consumed';                    // the whole card was on screen
+      libSeenQuiet([fLong.id], new Set([fLong.id])); want[fLong.id] = 'explore-exposure';            // a Today preview
+      libSeenQuiet([hid], new Set()); want[hid] = 'explore-consumed';
+      put('library/' + arts[2].id, { st: 'opened', c: now, f: now, l: now, v: 1 }); want[arts[2].id] = 'explore-started';  // legacy: c written on opening
+      put('library/gone-item-1', { st: 'opened', c: now, cv: 2, f: now, l: now, v: 1 }); want['gone-item-1'] = 'explore-consumed';
+      put('library/gone-item-2', { st: 'opened', c: now, f: now, l: now, v: 1 }); want['gone-item-2'] = 'explore-started';
+      const lib = state.library, ev = HayatiData.events(wfSnapshot(), { items: exLookup }).filter(e => e.src === 'library'), kinds = Object.fromEntries(ev.map(e => [e.ref.slice(8), e.kind]));
+      const known = exKnown(), state3 = id => HayatiExplore.libraryState(lib[id], exLookup(id));
+      return { want, kinds, going: Object.keys(lib).filter(id => exGoing(id, lib[id])).sort(), started: Object.keys(kinds).filter(id => kinds[id] === 'explore-started').sort(),
+        engine: Object.keys(want).filter(id => ({ consumed: 'explore-consumed', started: 'explore-started', exposure: 'explore-exposure' })[state3(id)] !== kinds[id]),
+        knownOk: Object.keys(want).filter(id => kinds[id] === 'explore-consumed' && exLookup(id)).every(id => HayatiExplore.knowledgeOf(exLookup(id)).every(k => known.has(k))),
+        facts: wfCtx().facts, consumed: Object.values(kinds).filter(x => x === 'explore-consumed').length, startedN: Object.values(kinds).filter(x => x === 'explore-started').length };
+    });
+    Object.keys(r.want).forEach(id => eq(r.kinds[id], r.want[id], id));
+    eq(r.engine, [], 'the projection and Explore give the same answer for every record'); eq(r.going, r.started, '"In progress" in the library = started in the projection');
+    ok(r.knownOk, 'everything consumed is known to Explore'); eq([r.facts.exploreConsumed, r.facts.exploreStarted], [r.consumed, r.startedN], 'the pause uses the same reading');
+    eq(p.errs, []); await p.ctx.close(); });
+
+  await test('Mood response: its id is stored at once, so an immediate reload shows the same mood and the very same response', async () => {
+    const p = await mk(); await open(p); await act(p, 'wf-start'); await p.click('.wf-mood[data-v="tired"]');
+    const shown = await msg(p); ok(shown && shown.startsWith('tired-'), 'a response is shown');
+    const d = await p.evaluate(() => JSON.parse(localStorage.getItem('hayati-wakfa-draft') || 'null'));
+    const dd = d && d.d[TODAY]; eq(dd && dd.a.feel, 'tired', 'the mood is in the draft'); eq(dd && dd.msgs.tired, shown, 'the response id is in the draft as soon as it is shown');
+    await p.reload(); await settle(p, 1500); await open(p); eq(await step(p), 'mood');
+    eq(await p.$$eval('.wf-mood[aria-pressed="true"]', b => b.map(x => x.dataset.v)), ['tired']); eq(await msg(p), shown, 'the same response after the reload');
+    eq(await p.evaluate(() => S().reflectSeen.tired.ids.length), 1, 'the reload did not use up a second response');
+    eq(p.errs, []); await p.ctx.close(); });
+
+  await test('Moments: answers chosen earlier stay visible and selected when the ranking has changed since', async () => {
+    const p = await mk(); await p.evaluate(k => { saveSettings({ wakfaIntro: 1 }); localStorage.setItem('hayati-wakfa-draft', JSON.stringify({ v: 1, d: { [k]: { a: { feel: 'calm', moments: ['friends', 'health'] }, msgs: { calm: 'calm-02' }, step: 'moment', edit: false, at: 1 } } })); }, TODAY);
+    await open(p); eq(await step(p), 'moment');
+    const r = await p.evaluate(() => ({ shown: [...document.querySelectorAll('[data-act="wf-moment"]')].map(b => b.dataset.v), on: [...document.querySelectorAll('[data-act="wf-moment"][aria-pressed="true"]')].map(b => b.dataset.v),
+      top: HayatiReflect.questions(DATA.reflection, Object.assign(wfCtx(), { moments: [] })).moment.options.map(o => o.id) }));
+    ok(!r.top.includes('friends') && !r.top.includes('health'), 'precondition: both are outside today\'s top choices'); eq(r.on.sort(), ['friends', 'health'], 'both still shown and selected');
+    await act(p, 'wf-moment', 'friends'); eq(await p.$$eval('[data-act="wf-moment"][data-v="friends"]', b => b.length), 1, 'unselecting keeps it on screen until the step is drawn again');
+    eq(p.errs, []); await p.ctx.close(); });
+
+  await test('Saved pause: every saved answer is shown in the review and opens where it was given, under the question it answered', async () => {
+    const data = populated(TODAY); data.settings.wakfaIntro = 1;
+    data.days[TODAY].reflect = { feel: 'joy', moments: ['friends', 'prayer'], note: 'Synthetic saved note', next: 'connect', msg: 'joy-04', mq: 'm-thankful', nq: 'n-care', at: 1 };
+    const p = await mk({}, data); await open(p); eq(await step(p), 'review');
+    const C2 = C, lbl = (list, id) => list.find(o => o.id === id).ar, rows = await p.$$eval('.wf-row', x => x.map(e => e.textContent));
+    eq(rows.length, 4, 'feeling, moments, note, intention'); ok(rows[0].includes('جميل') && rows[1].includes(lbl(C2.moment.options, 'friends')) && rows[1].includes(lbl(C2.moment.options, 'prayer')) && rows[2].includes('Synthetic saved note') && rows[3].includes(lbl(C2.next.options, 'connect')), rows.join(' | '));
+    const free = await p.evaluate(() => { const c = wfCtx(); delete c.keep; return HayatiReflect.questions(DATA.reflection, c); });
+    ok(free.moment.q.id !== 'm-thankful' || free.next.q.id !== 'n-care', 'precondition: today the engine alone would ask something else');
+    await p.click('.wf-edit[data-s="moment"]'); await settle(p, 500); eq(await p.textContent('#wf-h'), lbl(C2.moment.questions, 'm-thankful'), 'the question the moments answered');
+    eq((await p.$$eval('[data-act="wf-moment"][aria-pressed="true"]', b => b.map(x => x.dataset.v))).sort(), ['friends', 'prayer']);
+    await act(p, 'wf-next-step'); eq(await p.textContent('#wf-h'), lbl(C2.next.questions, 'n-care')); eq(await p.$$eval('[data-act="wf-next"][aria-pressed="true"]', b => b.map(x => x.dataset.v)), ['connect']);
+    await act(p, 'wf-next-step'); await p.click('.wf-edit[data-s="note"]'); await settle(p, 500); eq(await p.inputValue('#wf-note'), 'Synthetic saved note');
+    await act(p, 'wf-next-step'); await act(p, 'wf-next-step'); await p.click('.wf-edit[data-s="mood"]'); await settle(p, 500); eq(await msg(p), 'joy-04');
+    eq(await p.$$eval('.wf-mood[aria-pressed="true"]', b => b.map(x => x.dataset.v)), ['joy']);
+    await act(p, 'wf-next-step'); await act(p, 'wf-next-step'); await act(p, 'wf-next-step'); await act(p, 'wf-save'); eq(await step(p), 'done');
+    const s = await saved(p); eq([s.feel, s.moments.slice().sort(), s.note, s.next, s.msg, s.mq, s.nq], ['joy', ['friends', 'prayer'], 'Synthetic saved note', 'connect', 'joy-04', 'm-thankful', 'n-care'], 'saving again loses nothing');
+    eq(p.errs, []); await p.ctx.close(); });
+
+  await test('Adaptive questions: recorded activities and interests choose the question itself; tomorrow\'s question and choices follow the chosen moments', async () => {
+    const p = await mk(); await open(p);
+    const r = await p.evaluate(() => {
+      const c = DATA.reflection, Q = ctx => HayatiReflect.questions(c, ctx), MOODS = HayatiReflect.MOODS, out = { miss: [], needs: [], next: [], used: {} };
+      const tags = q => (q.cues || []).concat(q.needs || []), dates = Array.from({ length: 10 }, (_, i) => HayatiData.addDays('2026-12-01', i));
+      const FACTS = { worship: { quranPages: 4, prayers: { recorded: 5, missed: 0 } }, learning: { lessons: 2, exploreConsumed: 1 }, work: { tasksDone: 3 }, people: { checkins: 1 }, health: { workout: { minutes: 30, name: '' } } };
+      for (const feel of MOODS) for (const [cue, facts] of Object.entries(FACTS)) {
+        if (!c.moment.questions.some(q => q.moods.includes(feel) && tags(q).includes(cue))) continue;
+        for (const date of dates) { const q = Q({ date, feel, facts, roles: [], interests: [], history: [] }).moment.q; if (!tags(q).includes(cue)) out.miss.push(`${feel}/${cue}/${date}: ${q.id}`); out.used[q.id] = 1; }
+      }
+      /* interests alone (no record that day) */
+      for (const feel of MOODS) { if (!c.moment.questions.some(q => q.moods.includes(feel) && tags(q).includes('worship'))) continue;
+        for (const date of dates) { const q = Q({ date, feel, facts: {}, interests: ['islam'], roles: [], history: [] }).moment.q; if (!tags(q).includes('worship')) out.miss.push(`${feel}/interest islam/${date}: ${q.id}`); } }
+      /* a question that needs a record never appears without it */
+      for (const feel of MOODS.concat([''])) for (const date of dates) { const x = Q({ date, feel, facts: {}, roles: [], interests: [], history: [], moments: ['none'] });
+        if ((x.moment.q.needs || []).length) out.needs.push('moment ' + x.moment.q.id); if ((x.next.q.needs || []).length) out.needs.push('next ' + x.next.q.id); }
+      /* tomorrow follows today's moments */
+      const MAP = { family: 'family', learned: 'learn', friends: 'connect', helped: 'connect', prayer: 'quran', quran: 'quran', health: 'health', rest: 'rest' };
+      for (const feel of MOODS) for (const [m, n] of Object.entries(MAP)) for (const date of dates.slice(0, 3)) {
+        const x = Q({ date, feel, facts: {}, roles: [], interests: [], history: [], moments: [m] });
+        if (x.next.options[0].id !== n) out.next.push(`${feel}/${m}: first ${x.next.options[0].id}`);
+        if (c.next.questions.some(q => q.moods.includes(feel) && tags(q).includes('moments')) && !tags(x.next.q).includes('moments')) out.next.push(`${feel}/${m}/${date}: question ${x.next.q.id}`);
+      }
+      const a = Q({ date: '2026-12-07', feel: 'joy', facts: {}, moments: ['family'] }), b = Q({ date: '2026-12-07', feel: 'joy', facts: {}, moments: ['family'] });
+      return Object.assign(out, { same: JSON.stringify(a) === JSON.stringify(b) });
+    });
+    eq(r.miss, [], 'a recorded activity (or a matching interest) picks a question about it'); eq(r.needs, [], 'no question assumes a record that is not there');
+    eq(r.next, [], 'tomorrow\'s question and first choice follow the chosen moment'); ok(r.same, 'deterministic'); ok(Object.keys(r.used).length >= 6, 'many different questions in use: ' + Object.keys(r.used).length);
+    eq(p.errs, []); await p.ctx.close(); });
+
+  await test('Questions: no repeat on the next two days and real variety, for hard and tired days too, with or without records', async () => {
+    const p = await mk(); await open(p);
+    const r = await p.evaluate(() => {
+      const c = DATA.reflection, out = {};
+      for (const feel of HayatiReflect.MOODS) for (const facts of [{}, { quranPages: 3, prayers: { recorded: 5, missed: 0 } }]) {
+        const run = () => { const hist = [], seq = [];
+          for (let i = 0; i < 21; i++) { const date = HayatiData.addDays('2026-11-01', i), x = HayatiReflect.questions(c, { date, feel, facts, roles: [], interests: [], history: hist.slice(), moments: i % 2 ? ['family'] : [] });
+            seq.push([x.moment.q.id, x.next.q.id]); hist.unshift({ date, feel, mq: x.moment.q.id, nq: x.next.q.id, moments: i % 2 ? ['family'] : [] }); }
+          return seq; };
+        const s = run(), key = feel + (facts.quranPages ? '+records' : '');
+        out[key] = { m: new Set(s.map(x => x[0])).size, n: new Set(s.map(x => x[1])).size, repeat: s.filter((x, i) => i && (x[0] === s[i - 1][0] || (i > 1 && x[0] === s[i - 2][0]))).length,
+          nrepeat: s.filter((x, i) => i && x[1] === s[i - 1][1]).length, stable: JSON.stringify(run()) === JSON.stringify(s) };
+      }
+      return out;
+    });
+    Object.entries(r).forEach(([k, v]) => { ok(v.m >= 3 && v.n >= 3, `${k}: ${v.m} moment and ${v.n} intention questions over three weeks`); eq(v.repeat, 0, k + ': moment question repeated within two days'); eq(v.nrepeat, 0, k + ': intention question repeated the next day'); ok(v.stable, k + ' deterministic'); });
+    eq(p.errs, []); await p.ctx.close(); });
+
+  // Regressions (review of PR #15, visual pass): a small side-aligned response card, empty gaps on welcome/review/done.
+  await test('Response card: a centred scene leads, then a large title and readable words, closed by a short line or the reference', async () => {
+    const p = await mk(); await open(p); await act(p, 'wf-start');
+    for (const mood of MOODS) {
+      await act(p, 'wf-mood', mood);
+      const r = await p.evaluate(() => { const c = document.querySelector('.wf-resp'), cs = e => getComputedStyle(e), h = c.querySelector('h3'), b = c.querySelector('h3 + p'), a = c.querySelector('.wf-art').getBoundingClientRect(), cr = c.getBoundingClientRect();
+        return { title: parseFloat(cs(h).fontSize), weight: +cs(h).fontWeight, body: parseFloat(cs(b).fontSize), lh: parseFloat(cs(b).lineHeight) / parseFloat(cs(b).fontSize), align: [cs(h).textAlign, cs(b).textAlign],
+          artW: a.width, artMid: Math.abs((a.left + a.right) / 2 - (cr.left + cr.right) / 2), artTop: a.top - cr.top, titleBelowArt: h.getBoundingClientRect().top >= a.bottom - 1, close: !!c.querySelector('.wf-tag, .wf-ref') }; });
+      ok(r.title >= 22 && r.weight >= 700, `${mood}: title ${r.title}px / ${r.weight}`); ok(r.body >= 16 && r.lh >= 1.8, `${mood}: words ${r.body}px, line height ${r.lh.toFixed(2)}`);
+      eq(r.align, ['center', 'center'], mood + ': centred'); ok(r.artW >= 120 && r.artMid < 2 && r.artTop < 30 && r.titleBelowArt, `${mood}: a ${r.artW}px picture centred above the title`); ok(r.close, mood + ': a closing line or the reference');
+    }
+    eq(p.errs, []); await p.ctx.close(); });
+
+  await test('Welcome, review and done use the screen: no empty gap above the buttons on tall phones or on desktop; done is centred and recalls the answers', async () => {
+    for (const vp of [{ width: 390, height: 844 }, { width: 412, height: 915 }, { width: 1280, height: 800 }]) {
+      const p = await mk({ viewport: vp }); await open(p); const tag = `${vp.width}x${vp.height}`;
+      const gap = () => p.evaluate(() => { const sc = document.querySelector('.wf-scroll'), last = [...sc.querySelector('.wf-body').children].pop(), s = sc.getBoundingClientRect();
+        return Math.round(s.bottom - parseFloat(getComputedStyle(sc).paddingBottom) - last.getBoundingClientRect().bottom); });
+      const g1 = await gap();
+      await act(p, 'wf-start'); await act(p, 'wf-mood', 'calm'); await act(p, 'wf-next-step'); await act(p, 'wf-moment', 'family'); await act(p, 'wf-next-step'); await act(p, 'wf-next', 'rest'); await act(p, 'wf-next-step');
+      const g2 = await gap(); await act(p, 'wf-save'); eq(await step(p), 'done');
+      const d = await p.evaluate(() => { const sc = document.querySelector('.wf-scroll').getBoundingClientRect(), k = [...document.querySelector('.wf-done').children];
+        return { above: Math.round(k[0].getBoundingClientRect().top - sc.top), below: Math.round(sc.bottom - k[k.length - 1].getBoundingClientRect().bottom), kept: [...document.querySelectorAll('.wf-kept li')].map(li => li.lastElementChild.textContent.trim()) }; });
+      ok(g1 <= 24, `${tag} welcome: ${g1}px empty above the buttons`); ok(g2 <= 24, `${tag} review: ${g2}px empty above the buttons`);
+      ok(Math.abs(d.above - d.below) <= 48, `${tag} done centred: ${d.above}px above, ${d.below}px below`); eq(d.kept, ['إحساس اليوم: هادي', 'خطوتك لبكرة: أرتاح شوية'], tag + ' done recalls the feeling and tomorrow\'s step');
+      eq(p.errs, []); await p.ctx.close();
+    }
+  });
+
+  await test('Small phones (320 x 568, 360 x 640): every step keeps its buttons on screen, the response comes into view, nothing is wider than the screen', async () => {
+    for (const vp of [{ width: 320, height: 568 }, { width: 360, height: 640 }]) {
+      const p = await mk({ viewport: vp }); await open(p); const tag = `${vp.width}x${vp.height}`;
+      const check = async name => { await p.evaluate(() => Promise.all(document.getAnimations().filter(a => a.effect && a.effect.getTiming().iterations !== Infinity).map(a => a.finished.catch(() => 0))));
+        const r = await p.evaluate(() => { const vh = innerHeight, vw = innerWidth, f = [...document.querySelectorAll('.wf-foot .wf-btn')].map(b => b.getBoundingClientRect());
+          const wide = [...document.querySelectorAll('.sheet.wf *')].filter(e => (!e.closest('svg') || e.tagName === 'svg')).filter(e => { const b = e.getBoundingClientRect(); return b.width && (b.right > vw + 1 || b.left < -1); }).map(e => e.tagName + '.' + (e.getAttribute('class') || ''));
+          return { foot: f.length > 0 && f.every(b => b.bottom <= vh + 0.5 && b.top >= 0 && b.height >= 44), wide: wide.slice(0, 3) }; });
+        ok(r.foot, `${tag} ${name}: the buttons are on screen`); eq(r.wide, [], `${tag} ${name}: nothing wider than the screen`); };
+      await check('welcome'); await act(p, 'wf-start'); await check('mood');
+      await act(p, 'wf-mood', 'hard'); await settle(p, 400);
+      ok(await p.evaluate(() => { const sc = document.querySelector('.wf-scroll').getBoundingClientRect(), h = document.querySelector('.wf-resp h3').getBoundingClientRect(); return h.top >= sc.top - 1 && h.bottom <= sc.bottom + 1; }), tag + ': the response title is in view after choosing');
+      await check('response'); await act(p, 'wf-next-step'); await check('moment'); await act(p, 'wf-next-step'); await check('intention'); await act(p, 'wf-next-step'); await check('review'); await act(p, 'wf-save'); await check('done');
+      eq(p.errs, []); await p.ctx.close();
+    }
+  });
 
   await browser.close(); srv.server.close(); bad.server.close(); const s = summary(); console.log(`\n${s.pass} passed, ${s.fail} failed`); process.exit(s.fail ? 1 : 0);
 })();

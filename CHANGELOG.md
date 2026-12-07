@@ -1,5 +1,29 @@
 # Changelog
 
+## 2026-12-07.28 (Phase 3A, second round after the review of PR #15; branch feat/phase-3a-reflection, not deployed)
+Every finding got a test first; the table in docs/phase-3a/README.md section 6 lists each test and what it showed before the fix. No stored shape changed.
+- **Year goals.** `HayatiData.goalProgress()` returned the goal's own number for every goal. It now gives exactly what the Goals card shows: Quran pages in the goal's year, khatmas (pages / 604), memorised ayahs (each surah capped at its length; unknown without the ayah table, never a wrong total), course lessons in the year, fasting days, and the typed number for manual goals.
+- **One consumption rule.** `HayatiExplore.libraryState(rec, item)` in js/explore-engine.js now decides what a library record means: consumed, started, exposure or nothing yet. Explore's known set and its «in progress» list use it, and so do the projection and the pause, with the item when it is loaded.
+  - Item types now count in the projection: an article scrolled through in seconds is started, not consumed; a video watched to the end, a short fact seen whole and an opened long fact are consumed; a legacy `c` on a long fact is not trusted.
+  - Tests use real content items and the records the app's own writers produce, legacy records included.
+- **Reliability of the pause.**
+  - The response's id is written to the draft together with the mood, so an immediate reload shows the same mood and the same response.
+  - A moment chosen earlier stays in the list when the ranking changes.
+  - Editing a saved pause shows each answer under the question it answered.
+- **Adaptive questions.**
+  - Recorded activities and interests now choose the question itself, through `cues` and `needs` on each question. A question that assumes something (a record that day, a chosen moment) is never asked without it.
+  - Tomorrow's question and the order of its choices follow the moments chosen just before.
+  - 11 moment and 8 intention questions added; hard and tired days now have 7 moment questions each. No moment question repeats within two days, and no intention question the next day. It is still deterministic.
+- **Visual polish.** Following the owner's mock-up:
+  - The response card is centred. It has a 150 px scene on a soft disc with sparkles, a 23 px title and 16.5 px words, and ends with the verified reference or a short line for its theme after a divider. There is one line per theme in reflection.json (`taglines`), and none quotes anyone. All twelve scenes were redrawn.
+  - Welcome and review give their free height to the picture, so the 136 px gap above the buttons is gone.
+  - Done is centred and recalls today's feeling and tomorrow's step.
+  - Mood tiles are slimmer on short screens.
+- **Tests.**
+  - tests/e2e/projections.js: 18 tests (was 15).
+  - tests/e2e/reflect.js: 33 tests (was 21).
+  - Version 2026-12-07.28, cache hayati-shell-v42.
+
 ## 2026-12-07.27 (Phase 3A: a read-only data foundation and «وقفة النهارده», a one-minute reflection; branch feat/phase-3a-reflection, not deployed)
 Details, architecture, the three visual passes and the known limitations are in docs/phase-3a/README.md.
 - **«وقفة النهارده».** An optional pause of about a minute: welcome (first time only), how the day felt, its meaningful moments, one small intention for tomorrow, a review and a calm completion. Every question can be skipped, nothing advances by itself, and closing keeps the answers as a draft on the device.

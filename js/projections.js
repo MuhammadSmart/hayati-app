@@ -85,8 +85,13 @@
       if (typeof r.next === "string" && r.next) out.push(ev({id: `intention:${k}`, kind: "intention", area: "reflection", src: "days", ref: `${ref}#reflect.next`, date: addDays(k, 1), value: r.next, unit: "choice", planned: true, meta: {chosenOn: k}}));
     }
   }
-  function collect(snap){
-    const s = isObj(snap) ? snap : {}, out = [];
+  /* the Explore engine: a global in the app (loaded at boot, before this file), a module in node */
+  function explore(){
+    if (root.HayatiExplore) return root.HayatiExplore;
+    try { return typeof require === "function" ? require("./explore-engine.js") : null; } catch (e){ return null; }
+  }
+  function collect(snap, opt){
+    const s = isObj(snap) ? snap : {}, o = isObj(opt) ? opt : {}, out = [];
     const days = isObj(s.days) ? s.days : {};
     Object.keys(days).filter(k => DAY_RE.test(k)).forEach(k => dayEvents(k, days[k], out));
     const tasks = isObj(s.tasks) ? s.tasks : {};
@@ -114,19 +119,19 @@
       c.log.forEach(dk => { if (typeof dk !== "string" || !DAY_RE.test(dk)) return; per[dk] = (per[dk] || 0) + 1;
         out.push(ev({id: `lesson:${id}:${dk}:${per[dk]}`, kind: "lesson", area: "learning", src: "courses", ref: "courses/" + id, date: dk, value: 1, unit: "lesson", recorded: true, meta: {kind: c.kind || ""}})); });
     });
-    /* Explore history, read exactly the way the engine reads a record when the item itself is not loaded
-       (HayatiExplore.isConsumed(rec) in js/explore-engine.js): finished, answered, a card seen whole (seen with c, never a
-       preview sighting e:1) or read to 85%. The stored c alone is not trusted: older builds wrote it on opening. Opened or
-       half-read is started, not consumed. Seen only is an exposure. Each library record gives at most one event. */
-    const lib = isObj(s.library) ? s.library : {}, UNFINISHED = ["opened", "started", "progress"];
-    const consumed = r => r.st === "done" || r.a !== undefined || (r.st === "seen" ? !r.e && !!r.c : UNFINISHED.includes(r.st) && num(r.p) >= 85);
-    Object.keys(lib).forEach(id => { const r = lib[id]; if (!isObj(r)) return;
-      const base = {area: "learning", src: "library", ref: "library/" + id, value: 1, unit: "item"};
-      if (consumed(r)){
-        const dk = dayKeyOf(num(r.c) || num(r.l) || num(r.f)); if (dk) out.push(ev(Object.assign({id: `explore:${id}`, kind: "explore-consumed", date: dk, recorded: true, meta: {st: r.st || ""}}, base)));
-      } else if (UNFINISHED.includes(r.st)){
-        const dk = dayKeyOf(num(r.l) || num(r.f)); if (dk) out.push(ev(Object.assign({id: `explore:${id}`, kind: "explore-started", date: dk, recorded: true, meta: {st: r.st}}, base)));
-      } else {
+    /* Explore history, read by the one shared rule (HayatiExplore.libraryState in js/explore-engine.js, the rule Explore itself
+       uses for what is known and what is in progress), with the item when the caller can look it up (o.items = id => item; the
+       app passes Explore's own exLookup). Consumed: finished, answered, read to the end for long enough, watched to the end, or a
+       card seen whole; started: opened or begun, not finished; exposure: seen, or seen only as a preview. One event per record. */
+    const lib = isObj(s.library) ? s.library : {}, EX = explore(), look = typeof o.items === "function" ? o.items : () => null;
+    Object.keys(lib).forEach(id => { const r = lib[id]; if (!isObj(r) || !EX) return;
+      let it = null; try { it = look(id) || null; } catch (e){ it = null; }
+      const st = EX.libraryState(r, it), base = {area: "learning", src: "library", ref: "library/" + id, value: 1, unit: "item"};
+      if (st === "consumed"){
+        const dk = dayKeyOf(num(r.c) || num(r.l) || num(r.f)); if (dk) out.push(ev(Object.assign({id: `explore:${id}`, kind: "explore-consumed", date: dk, recorded: true, meta: {st: r.st || "", type: it && it.type || null}}, base)));
+      } else if (st === "started"){
+        const dk = dayKeyOf(num(r.l) || num(r.f)); if (dk) out.push(ev(Object.assign({id: `explore:${id}`, kind: "explore-started", date: dk, recorded: true, meta: {st: r.st, type: it && it.type || null}}, base)));
+      } else if (st === "exposure"){
         const dk = dayKeyOf(num(r.f) || num(r.l)); if (dk) out.push(ev(Object.assign({id: `exposure:${id}`, kind: "explore-exposure", date: dk, exposure: true, meta: {preview: !!r.e}}, base)));
       }
     });
@@ -138,10 +143,11 @@
     Object.keys(reviews).filter(k => DAY_RE.test(k)).forEach(ws => { const r = reviews[ws]; if (isObj(r) && Object.keys(r).length) out.push(ev({id: `review:${ws}`, kind: "weekly-review", area: "reflection", src: "reviews", ref: "reviews/" + ws, date: ws, value: 1, unit: "review", recorded: true})); });
     return out;
   }
-  /* events in [from, to] (Cairo day keys), oldest first; ids are unique, a repeated id keeps the first */
+  /* events in [from, to] (Cairo day keys), oldest first; ids are unique, a repeated id keeps the first.
+     opt = {from, to, items: id => Explore item or null} */
   function events(snap, opt){
     const o = opt || {}, from = o.from || "0000-01-01", to = o.to || "9999-12-31", seen = new Set();
-    return collect(snap).filter(e => { if (e.date < from || e.date > to || seen.has(e.id)) return false; seen.add(e.id); return true; })
+    return collect(snap, o).filter(e => { if (e.date < from || e.date > to || seen.has(e.id)) return false; seen.add(e.id); return true; })
       .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   }
   /* totals per kind over recorded events only (plans, feelings and exposures are counted on their own lines) */
@@ -160,8 +166,8 @@
     return out;
   }
   /* What is known about one day, for factual sentences. null = nothing recorded (unknown), 0 = recorded as zero. */
-  function dayFacts(snap, k){
-    const list = events(snap, {from: k, to: k}), by = kind => list.filter(e => e.kind === kind);
+  function dayFacts(snap, k, opt){
+    const list = events(snap, Object.assign({}, opt || {}, {from: k, to: k})), by = kind => list.filter(e => e.kind === kind);
     const qr = by("quran-read")[0], pr = by("prayer");
     const cnt = kind => { const n = by(kind).length; return n ? n : null; };
     const w = by("workout")[0];
@@ -175,14 +181,39 @@
       checkins: cnt("relationship"), commitments: cnt("commitment"), expenses: cnt("expense"),
       feeling: (by("feeling")[0] || {}).value || null};
   }
-  /* a year goal's progress comes from its own record (val, target, steps), with no dated events to sum */
-  function goalProgress(snap, year){
-    const yg = isObj(snap && snap.ygoals) ? snap.ygoals : {};
+  /* A year goal's progress, with exactly the numbers the Goals card shows (goalValue in js/app.js):
+       pages    Quran pages read in the goal's year (days/<k>.quran.read)       khatma  those pages / 604, rounded down
+       hifz     ayahs memorised in all (settings.hifz {surah: ayahs}), each surah capped at its length: the table of ayah
+                counts comes from opt.ayahs or the app's AYAHS; without it the number is unknown (null), never a wrong total
+       lessons  course lessons logged in the year (courses/<id>.log)             fasts   days of the year with a fast
+       manual   the number the person keeps on the goal (val); also any metric this build does not know
+     auto: true when the number is measured from the records rather than typed on the goal. */
+  const AUTO = ["pages", "khatma", "hifz", "lessons", "fasts"];
+  function goalValue(snap, g, ayahs){
+    const y = String(g.year), inY = k => typeof k === "string" && k.slice(0, 4) === y;
+    const days = isObj(snap.days) ? snap.days : {};
+    if (g.metric === "hifz"){
+      if (!Array.isArray(ayahs)) return null;
+      const h = isObj(snap.settings) && isObj(snap.settings.hifz) ? snap.settings.hifz : {};
+      return Object.keys(h).reduce((a, n) => a + Math.max(0, Math.min(+h[n] || 0, ayahs[n - 1] || 0)), 0);
+    }
+    if (g.metric === "pages" || g.metric === "khatma"){
+      const pages = Object.keys(days).filter(inY).reduce((a, k) => { const q = isObj(days[k]) && isObj(days[k].quran) ? num(days[k].quran.read) : null; return a + (q || 0); }, 0);
+      return g.metric === "pages" ? pages : Math.floor(pages / 604);
+    }
+    if (g.metric === "lessons"){ const cs = isObj(snap.courses) ? snap.courses : {}; return Object.keys(cs).reduce((a, id) => a + (isObj(cs[id]) && Array.isArray(cs[id].log) ? cs[id].log.filter(inY).length : 0), 0); }
+    if (g.metric === "fasts") return Object.keys(days).filter(k => inY(k) && isObj(days[k]) && days[k].fast).length;
+    return +g.val || 0;
+  }
+  function goalProgress(snap, year, opt){
+    const s = isObj(snap) ? snap : {}, yg = isObj(s.ygoals) ? s.ygoals : {}, o = isObj(opt) ? opt : {};
+    const ayahs = Array.isArray(o.ayahs) ? o.ayahs : (typeof AYAHS !== "undefined" && Array.isArray(AYAHS) ? AYAHS : null); // eslint-disable-line no-undef
     return Object.keys(yg).map(id => ({id, g: yg[id]})).filter(x => isObj(x.g) && +x.g.year === +year).map(({id, g}) => {
       const steps = Array.isArray(g.steps) ? g.steps.filter(isObj) : [];
-      return {id, ref: "ygoals/" + id, title: typeof g.title === "string" ? g.title.slice(0, 150) : "", metric: g.metric || "manual", target: num(g.target), value: num(g.val), stepsDone: steps.filter(x => x.done).length, steps: steps.length};
+      return {id, ref: "ygoals/" + id, title: typeof g.title === "string" ? g.title.slice(0, 150) : "", metric: g.metric || "manual", auto: AUTO.includes(g.metric),
+        target: num(g.target), value: goalValue(s, g, ayahs), stepsDone: steps.filter(x => x.done).length, steps: steps.length};
     });
   }
-  const api = {version: 1, TZ, dayKeyOf, addDays, weekStart, weekRange, monthRange, yearRange, rangeStatus, events, summarize, dayFacts, goalProgress};
+  const api = {version: 2, TZ, dayKeyOf, addDays, weekStart, weekRange, monthRange, yearRange, rangeStatus, events, summarize, dayFacts, goalProgress};
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.HayatiData = api;
 })(typeof window !== "undefined" ? window : globalThis);

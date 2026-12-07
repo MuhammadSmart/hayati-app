@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "about": "Content of the daily reflection «وقفة النهارده» (Phase 3A). Original supportive wording written for Hayati, not quotations. A reference (ref) only points at a record in the bundled datasets: quran.json (surah s, ayahs a[0] to a[1]) or hadith.json (Riyad as-Salihin number n). Its text, source and grading are always read from that dataset and never typed here. Checked by tests/e2e/reflect.js.",
+  "about": "Content of the daily reflection «وقفة النهارده» (Phase 3A). Original supportive wording written for Hayati, not quotations. A reference (ref) only points at a record in the bundled datasets: quran.json (surah s, ayahs a[0] to a[1]) or hadith.json (Riyad as-Salihin number n). Its text, source and grading are always read from that dataset and never typed here. taglines: one short original line per theme, shown under a response that has no reference; never a quotation. Checked by tests/e2e/reflect.js.",
   "moods": [
     {"id": "joy", "emoji": "😄", "ar": "جميل", "en": "Lovely", "visual": "sun"},
     {"id": "calm", "emoji": "😌", "ar": "هادي", "en": "Calm", "visual": "leaves"},
@@ -10,6 +10,17 @@
     {"id": "excited", "emoji": "😊", "ar": "متحمس", "en": "Excited", "visual": "sunrise"}
   ],
   "themes": ["gratitude", "patience", "hope", "tranquility", "trust", "rest", "self-compassion", "perspective", "small-steps"],
+  "taglines": {
+    "gratitude": {"ar": "النعم الصغيرة بتفرق 🤍", "en": "Small blessings matter 🤍"},
+    "patience": {"ar": "خطوة خطوة، وهتعدّي 🌱", "en": "Step by step, you'll get through 🌱"},
+    "hope": {"ar": "بكرة فيه فرصة جديدة 🌅", "en": "Tomorrow brings a new chance 🌅"},
+    "tranquility": {"ar": "الهدوء نعمة 🕊️", "en": "Calm is a blessing 🕊️"},
+    "trust": {"ar": "توكّل، وخُد نفسك 🤲", "en": "Trust, and take a breath 🤲"},
+    "rest": {"ar": "الراحة جزء من الطريق 🌿", "en": "Rest is part of the way 🌿"},
+    "self-compassion": {"ar": "اتعامل مع نفسك بلطف 💛", "en": "Be gentle with yourself 💛"},
+    "perspective": {"ar": "يوم واحد مش كل الحكاية 🌤️", "en": "One day isn't the whole story 🌤️"},
+    "small-steps": {"ar": "خطوة صغيرة كل يوم 👣", "en": "A small step every day 👣"}
+  },
   "messages": [
     {"id": "joy-01", "mood": "joy", "theme": "gratitude", "illus": "sun", "title": {"ar": "الحمد لله على يوم حلو", "en": "Grateful for a lovely day"}, "body": {"ar": "الحمد لله على اللحظات الجميلة. استمتع باللحظة، وافتكر إن التفاصيل الصغيرة ممكن تكون من أجمل نعم يومك.", "en": "Alhamdulillah for the beautiful moments. Enjoy this one, and remember that small details can be among the best blessings of your day."}},
     {"id": "joy-02", "mood": "joy", "theme": "gratitude", "illus": "blossom", "title": {"ar": "احكي عن النعمة", "en": "Speak of the blessing"}, "body": {"ar": "يومك كان حلو، وده يستاهل تقف عنده. ممكن تحكيه لحد بتحبه، أو تقول الحمد لله من قلبك.", "en": "Your day was good, and that deserves a pause. You could tell someone you love about it, or simply say alhamdulillah from the heart."}, "ref": {"t": "quran", "s": 93, "a": [11, 11]}},
@@ -152,7 +163,18 @@
       {"id": "m-spark", "cat": "growth", "moods": ["excited"], "ar": "إيه اللي حمّسك النهارده؟", "en": "What got you excited today?"},
       {"id": "m-helped", "cat": "general", "moods": ["hard", "tired"], "ar": "إيه اللي ساعدك تعدّي يومك؟", "en": "What helped you get through your day?"},
       {"id": "m-eased", "cat": "rest", "moods": ["hard", "tired"], "ar": "إيه حاجة خففت عنك شوية؟", "en": "What eased things for you a little?"},
-      {"id": "m-thankful", "cat": "gratitude", "moods": ["", "joy", "calm", "ordinary"], "ar": "إيه حاجة حابب تحمد ربنا عليها النهارده؟", "en": "What would you like to thank Allah for today?"}
+      {"id": "m-thankful", "cat": "gratitude", "moods": ["", "joy", "calm", "ordinary"], "ar": "إيه حاجة حابب تحمد ربنا عليها النهارده؟", "en": "What would you like to thank Allah for today?"},
+      {"id": "m-did", "cat": "general", "moods": ["", "joy", "calm", "ordinary", "excited"], "needs": ["did"], "ar": "من اللي عملته النهارده، إيه أكتر حاجة حسيت إنها فرقت معاك؟", "en": "Of what you did today, what felt like it mattered most?"},
+      {"id": "m-proud", "cat": "growth", "moods": ["joy", "excited", "ordinary", "calm"], "cues": ["work", "learning"], "needs": ["did"], "ar": "إيه حاجة عملتها النهارده وحاسس إنك راضي عنها؟", "en": "What did you do today that you feel good about?"},
+      {"id": "m-peace", "cat": "tranquility", "moods": ["", "joy", "calm", "ordinary"], "cues": ["worship"], "ar": "إمتى حسيت بطمأنينة النهارده؟", "en": "When did you feel at peace today?"},
+      {"id": "m-benefit", "cat": "learning", "moods": ["", "joy", "calm", "ordinary", "excited"], "cues": ["learning"], "ar": "إيه أكتر حاجة استفدت منها النهارده؟", "en": "What did you get the most out of today?"},
+      {"id": "m-time", "cat": "relationships", "moods": ["joy", "calm", "ordinary", "excited"], "cues": ["people"], "ar": "إيه أحلى وقت قضيته النهارده؟", "en": "What was the best time you spent today?"},
+      {"id": "m-self", "cat": "health", "moods": ["joy", "calm", "ordinary", "tired"], "cues": ["health"], "ar": "إيه حاجة عملتها لنفسك النهارده؟", "en": "What did you do for yourself today?"},
+      {"id": "m-small-good", "cat": "perspective", "moods": ["hard", "tired"], "ar": "حتى لو اليوم كان تقيل، إيه حاجة صغيرة كانت كويسة فيه؟", "en": "Even if the day was heavy, what small thing was good in it?"},
+      {"id": "m-kept", "cat": "patience", "moods": ["hard", "tired"], "needs": ["did"], "ar": "حتى في يوم زي ده، إيه اللي قدرت تعمله؟", "en": "Even on a day like this, what did you manage to do?"},
+      {"id": "m-breath", "cat": "rest", "moods": ["tired", "hard"], "ar": "إيه لحظة قدرت تاخد فيها نفسك النهارده؟", "en": "What moment let you catch your breath today?"},
+      {"id": "m-stillness", "cat": "tranquility", "moods": ["hard", "tired"], "cues": ["worship"], "ar": "فين لقيت شوية سكينة وسط اليوم؟", "en": "Where did you find a little calm in the middle of the day?"},
+      {"id": "m-support", "cat": "relationships", "moods": ["hard"], "cues": ["people"], "ar": "إيه اللي كان سند ليك النهارده؟", "en": "What was a support for you today?"}
     ],
     "options": [
       {"id": "quran", "emoji": "📖", "cat": "worship", "ar": "قراءة القرآن", "en": "Reading Quran"},
@@ -174,7 +196,15 @@
       {"id": "n-start", "cat": "growth", "moods": ["joy", "excited", "ordinary"], "ar": "إيه حاجة صغيرة تحب تبدأ بيها بكرة؟", "en": "What small thing would you like to start tomorrow with?"},
       {"id": "n-care", "cat": "general", "moods": ["", "calm", "ordinary"], "ar": "حابب تهتم بإيه بكرة؟", "en": "What would you like to care for tomorrow?"},
       {"id": "n-ease", "cat": "rest", "moods": ["tired"], "ar": "إيه اللي ممكن يريحك بكرة؟", "en": "What might bring you some ease tomorrow?"},
-      {"id": "n-gentle", "cat": "rest", "moods": ["hard", "tired"], "ar": "إيه خطوة صغيرة ممكن تخفف عنك بكرة؟", "en": "What small step might lighten tomorrow for you?"}
+      {"id": "n-gentle", "cat": "rest", "moods": ["hard", "tired"], "ar": "إيه خطوة صغيرة ممكن تخفف عنك بكرة؟", "en": "What small step might lighten tomorrow for you?"},
+      {"id": "n-continue", "cat": "small-steps", "moods": ["", "joy", "calm", "ordinary", "excited"], "needs": ["moments"], "ar": "إيه حاجة من النهارده حابب تكمّلها بكرة؟", "en": "What from today would you like to carry into tomorrow?"},
+      {"id": "n-again", "cat": "gratitude", "moods": ["joy", "excited", "calm"], "needs": ["moments"], "ar": "إيه اللي فرّحك النهارده وتحب تديله وقت بكرة كمان؟", "en": "What made today good that you'd like to make time for again tomorrow?"},
+      {"id": "n-more", "cat": "growth", "moods": ["ordinary", "excited", "joy"], "cues": ["moments"], "ar": "إيه حاجة حابب يكون ليها مكان أكبر في بكرة؟", "en": "What would you like to make more room for tomorrow?"},
+      {"id": "n-try", "cat": "growth", "moods": ["excited", "joy"], "ar": "إيه حاجة جديدة حابب تجربها بكرة؟", "en": "What new thing would you like to try tomorrow?"},
+      {"id": "n-kind", "cat": "self-compassion", "moods": ["", "hard", "tired", "calm"], "ar": "إيه حاجة لطيفة تحب تعملها لنفسك بكرة؟", "en": "What kind thing would you like to do for yourself tomorrow?"},
+      {"id": "n-one", "cat": "small-steps", "moods": ["", "tired", "hard", "ordinary"], "ar": "لو هتعمل حاجة واحدة بس بكرة، تحب تكون إيه؟", "en": "If you did just one thing tomorrow, what would you like it to be?"},
+      {"id": "n-light", "cat": "rest", "moods": ["tired", "calm"], "ar": "إيه حاجة خفيفة تحب تبدأ بيها يومك بكرة؟", "en": "What light thing would you like to start tomorrow with?"},
+      {"id": "n-lean", "cat": "trust", "moods": ["hard", "tired"], "cues": ["moments"], "ar": "إيه اللي ممكن يسندك بكرة؟", "en": "What could support you tomorrow?"}
     ],
     "options": [
       {"id": "quran", "emoji": "📖", "cat": "worship", "ar": "ورد قرآن", "en": "Some Quran"},
