@@ -56,6 +56,21 @@ const { execSync } = require('child_process'); const fs = require('fs');
     const ks = await p.evaluate(() => caches.keys()); ok(!ks.includes('hayati-shell-v1') && ks.includes('hayati-mushaf') && ks.some(k => k.startsWith('hayati-shell-') && k !== 'hayati-shell-v1'), ks.join());
     ok(await p.evaluate(() => !!localStorage.getItem('hayati-v1'))); await p.ctx.close(); });
 
+  await test('downloaded mushaf pages show offline even when no service worker is in charge of the page; a page never downloaded still says so', async () => {
+    const ctx = await browser.newContext({ serviceWorkers: 'block' }), p = await ctx.newPage(), errs = []; p.on('pageerror', e => errs.push(e.message));
+    await p.goto(url + '#today'); await p.waitForTimeout(500); await p.evaluate(() => { state.mushafPage = 1; location.hash = '#mushaf'; }); await p.waitForTimeout(800);
+    eq(await p.evaluate(() => !!navigator.serviceWorker.controller), false, 'no worker controls the page');
+    await p.click('[data-act=m-dl-juz]'); await p.waitForFunction(() => state.juzDl && (state.juzDl.err || state.juzDl.done >= state.juzDl.total), null, { timeout: 60000 });
+    eq(await p.evaluate(() => [state.juzDl.err, state.juzDl.done]), [false, 21], 'juz 1 downloaded into the device cache');
+    await ctx.setOffline(true);
+    const frame = pg => p.evaluate(async pg => { state.mushafPage = pg; render(); const f = () => document.querySelector('.mp-frame'); for (let i = 0; i < 60 && !/\b(ok|err)\b/.test(f().className); i++) await new Promise(r => setTimeout(r, 100)); return f().className; }, pg);
+    ok(/\bok\b/.test(await frame(5)), 'page 5 shows from the cache, offline');
+    /* a worker that is in charge but does not deliver the image: the failed load falls back to the cache once */
+    await p.evaluate(() => Object.defineProperty(navigator.serviceWorker, 'controller', { get: () => ({}) }));
+    ok(/\bok\b/.test(await frame(7)), 'page 7: the failed network load is retried from the cache');
+    ok(/\berr\b/.test(await frame(30)), 'page 30 was never downloaded: the retry button shows');
+    eq(errs, []); await ctx.close(); });
+
   await test('hostile text in every stored field is never executed on any page', async () => {
     const p = await mk(url);
     const r = await p.evaluate(async () => {

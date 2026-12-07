@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-07.37 (Mushaf: downloaded pages failed to show; branch fix/mushaf-offline-pages, not deployed)
+A downloaded page could show «تعذّر التحميل. اضغط للمحاولة مرة أخرى». Downloading saves pages straight into the device cache ("hayati-mushaf"), but showing a page relied on the service worker to read that cache. With no worker in charge of the page (an in-app browser without service workers, a hard reload, a worker being replaced), the image went to the network and failed offline or on a weak connection.
+- A page is now read from the device cache directly when no worker is in charge.
+- A page that fails from the network is tried once from the cache before the error shows.
+- A page that was never downloaded still shows the retry button offline.
+- **Test.** One new test in `tests/e2e/phase2.js`, failing on `2def5de`.
+- Version 2026-12-07.37, cache hayati-shell-v51. The numbers are above those used by the open PR #20 (.36, v50), so the two never share a cache name.
+
 ## 2026-12-07.34 (Phase 3B, batch 2, follow-up review; branch feat/phase-3b3-finance-learning, not deployed)
 Two edge cases from the follow-up review of PR #18 (docs/phase-3b/finance-learning.md, section 8).
 - **Exact thresholds.** Course milestones and bar ticks use the exact counts: 199 of 200 lessons is «عدّيت تلات أرباعها», not «خلصت كل دروسها», and 149 of 200 has not passed three quarters. A percentage of a target (courses, savings goals) reads 100 only once it is reached: 199 of 200 and 999.99 of 1,000 read 99%. Rings and bars are never drawn full before the target.
