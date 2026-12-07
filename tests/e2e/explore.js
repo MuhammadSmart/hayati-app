@@ -5,6 +5,7 @@ const { populated } = require('../fixtures/populated');
 const { legacyV1 } = require('../fixtures/synthetic');
 const V = require('../fixtures/videos');
 const E = require('../../js/explore-engine.js');
+const PJ = require('../../js/projections.js');
 const ROOT = path.resolve(__dirname, '../..');
 (async () => {
   const browser = await launch(); const { server, url } = await serve();
@@ -148,6 +149,97 @@ const ROOT = path.resolve(__dirname, '../..');
     for (let k = 0; k < 3; k++){ await p.evaluate(() => { exNewSet(); render(); }); ok(await p.evaluate(c => state.exSet.ids.every(id => exGet(id).category !== c), cat), 'hidden topic stays hidden'); }
     await p.click('.ex-settings summary'); await p.click('[data-act=ex-reset]'); await p.click('[data-act=ex-reset]'); await settle(p, 200);
     eq(await p.evaluate(() => [state.settings.explore.hidden.length, state.settings.explore.no.length]), [0, 0]); eq(p.errs, []); await p.ctx.close(); });
+
+  /* .29: a bookmark is not a sighting. Before .29 the ☆ button also wrote st "seen", so a saved short fact counted as read and
+     its knowledge as known before it was ever on screen, and a saved item could never come back as a recommendation. Every
+     save below goes through the real button. */
+  await test('bookmarks (.29): the save button writes only the bookmark (no status, no exposure, nothing known); seeing the item later upgrades the same record', async () => {
+    const p = await mk({ route: 'explore', explore: ready });
+    /* how the app reads one record: the shared rule, Explore's known and met sets, its in-progress list, the pipeline compared
+       with the same history without this record, and the save buttons on screen */
+    await p.evaluate(() => { window.__bm = id => { const E = HayatiExplore, it = exLookup(id), r = state.library[id], prof = exProfile(), c = exCtx({ exclude: [], minutes: 0 });
+      const h = Object.assign({}, c.history); delete h[id]; const c0 = Object.assign({}, c, { history: h }), keys = E.knowledgeOf(it);
+      return { rec: r ? JSON.parse(JSON.stringify(r)) : null, it: JSON.parse(JSON.stringify(it)), whole: E.wholeOnCard(it), state: E.libraryState(r, it), known: keys.some(k => exKnown().has(k)), met: keys.some(k => exExposedKeys().has(k)), going: exGoing(id, r || {}),
+        pipeline: [E.blocked(it, prof, c) === E.blocked(it, prof, c0), E.score(it, prof, c) === E.score(it, prof, c0), JSON.stringify(E.explain(it, prof, c)) === JSON.stringify(E.explain(it, prof, c0))],
+        pressed: [...document.querySelectorAll(`[data-act="ex-save"][data-id="${CSS.escape(id)}"]`)].map(b => b.getAttribute('aria-pressed')) }; }; });
+    const look = id => p.evaluate(x => __bm(x), id), seen = (id, f = 'st') => p.waitForFunction(([x, k]) => !!(state.library[x] || {})[k], [id, f], { timeout: 6000 })
+      .catch(async () => { throw new Error(`no sighting of ${id} (${f}): ` + JSON.stringify(await p.evaluate(x => [location.hash, state.library[x] || null, !!document.querySelector(`[data-seen="${x}"]`)], id))); });
+    const save = async id => { await p.click(`[id="ex-${id}"] [data-act=ex-save]`); return look(id); };   // read at once: the 1.2 s sighting has not run yet
+    const proj = s => PJ.events({ library: { [s.it.id]: s.rec } }, { items: () => s.it }).filter(e => e.src === 'library').map(e => e.kind);
+    const onlySaved = (s, what) => {
+      eq(['st', 'e', 'c', 'k', 'sn'].filter(k => k in s.rec), [], what + ': the save wrote the bookmark and nothing else ' + JSON.stringify(s.rec)); eq(s.rec.s, true, what + ': saved');
+      eq(s.state, null, what + ': not exposure, not started, not consumed'); eq([s.known, s.met, s.going], [false, false, false], what + ': its knowledge is neither known nor met, and it is not in progress');
+      eq(s.pipeline, [true, true, true], what + ': recommendations, ranking and "why this?" treat it as never seen'); eq(proj(s), [], what + ': no event in the pause\'s projection'); };
+    const ids = await p.evaluate(() => state.exSet.ids.slice()), near = ids[0], far = ids[ids.length - 1];
+    await seen(near); eq(await p.evaluate(id => state.library[id] || null, far), null, 'the last card of the set has not been on screen');
+
+    /* 1. a card saved before it was seen, then left on screen */
+    let s = await save(far); onlySaved(s, 'saved before it was seen'); eq(s.pressed, ['true'], 'the button shows it is saved');
+    const f0 = s.rec.f; await seen(far); s = await look(far);
+    eq([s.rec.st, typeof s.rec.sn, s.rec.s, s.rec.f], ['seen', 'number', true, f0], 'once the card was on screen the same record is upgraded: seen, with the time of the sighting');
+    eq(s.state, s.whole ? 'consumed' : 'exposure', 'and it now counts like any sighting'); eq(proj(s), [s.whole ? 'explore-consumed' : 'explore-exposure']);
+    s = await save(far); eq([s.rec.s, s.rec.st, s.state], [false, 'seen', s.whole ? 'consumed' : 'exposure'], 'unsaving keeps the sighting');
+
+    /* 2. a card seen first, then saved: the save never hides the sighting */
+    const before = await look(near); ok(before.rec.st === 'seen' && !('s' in before.rec), 'seen and not saved: ' + JSON.stringify(before.rec));
+    s = await save(near); eq([s.rec.s, s.rec.st, s.rec.sn, s.state], [true, 'seen', before.rec.f, before.state], 'saving an item that was seen keeps it seen (sn = when it was seen)');
+
+    /* 3. a hadith, which shows whole on its card (the case that counted as read and known), opened by its direct link */
+    const facts = await p.evaluate(() => { const prof = exProfile(), c = exCtx({ exclude: [], minutes: 0, history: {}, known: null });
+      return Object.values(ISL.byId).filter(it => it.type === 'hadith' && HayatiExplore.wholeOnCard(it) && !state.library[it.id] && !HayatiExplore.blocked(it, prof, c)).slice(0, 2).map(it => it.id); });
+    eq(facts.length, 2, 'two hadith that show whole on their card and could be recommended');
+    await p.evaluate(id => { location.hash = 'item/' + id; }, facts[0]); await p.waitForSelector(`[id="ex-${facts[0]}"] [data-act=ex-save]`);
+    s = await save(facts[0]); onlySaved(s, 'a hadith saved before it was read');
+    await seen(facts[0]); s = await look(facts[0]);
+    eq([s.rec.s, typeof s.rec.sn, typeof s.rec.c, s.state, s.known], [true, 'number', 'number', 'consumed', true], 'read on screen afterwards: consumed and known');
+
+    /* 4. a bookmark written by an older build (st "seen" came with the save) reads as only saved, and a sighting upgrades it */
+    s = await p.evaluate(id => { const now = Date.now(); put('library/' + id, { s: true, st: 'seen', v: 0, f: now, l: now }); return __bm(id); }, facts[1]);
+    eq([s.state, s.known, s.met], [null, false, false], 'an older bookmark is not read or known'); eq(s.pipeline, [true, true, true], 'and it can be recommended');
+    eq(await p.evaluate(id => { const keep = state.library; state.library = { [id]: keep[id] }; state.libVer = (state.libVer || 0) + 1; const html = learnLevels(learnPaths()); state.library = keep; state.libVer++; return html; }, facts[1]), '', 'Learn does not count it as seen');
+    await p.evaluate(id => { location.hash = 'item/' + id; }, facts[1]); await seen(facts[1], 'sn'); s = await look(facts[1]);
+    eq([s.rec.s, s.rec.st, typeof s.rec.c, s.state, s.known], [true, 'seen', 'number', 'consumed', true], 'seeing it upgrades the old record');
+    eq(await p.evaluate(async id => typeof validateBackup(JSON.parse(JSON.stringify(await buildBackup()))).clean.library[id].sn, facts[1]), 'number', 'the sighting time is kept in backups');
+
+    /* 5. one of Today's discoveries, saved from its link and not looked at: Today still shows it, and its preview is an exposure */
+    const pick = await p.evaluate(() => (todayDiscoveries().find(it => !state.library[it.id]) || {}).id || null); ok(pick, 'a discovery that was never seen');
+    await p.evaluate(id => { location.hash = 'item/' + id; }, pick); await p.waitForSelector(`[id="ex-${pick}"] [data-act=ex-save]`);
+    s = await save(pick); onlySaved(s, 'a discovery saved from its link'); await p.evaluate(() => { location.hash = 'today'; });
+    await p.waitForSelector('#picks'); eq(await p.locator(`#picks [data-seen="${pick}"]`).count(), 1, 'Today does not treat a saved discovery as seen');
+    await p.locator(`#picks [data-seen="${pick}"]`).scrollIntoViewIfNeeded(); await seen(pick); s = await look(pick); eq([s.rec.s, s.rec.e, typeof s.rec.sn, s.state], [true, 1, 'number', 'exposure'], 'its preview counts as an exposure, never as read');
+    eq(p.errs, []); await p.ctx.close(); });
+
+  await test('bookmarks (.29), engine: a record that is only a bookmark (from this build or an older one) is never exposure, consumption or knowledge; evidence of a sighting is kept', () => {
+    const base = { source: 'synthetic', publicationStatus: 'published', category: 'science', tags: [], difficulty: 2, estimatedDuration: 30 };
+    const fact = Object.assign({ id: 'b-fact', title: 'F', type: 'fact', body: 'One short line.', knowledge: ['k-b'] }, base), art = Object.assign({}, base, { id: 'b-art', title: 'A', type: 'article', estimatedDuration: 300 });
+    ok(E.wholeOnCard(fact) && !E.wholeOnCard(art), 'the fixture fact shows whole on its card, the article does not');
+    const T = Date.UTC(2026, 11, 1, 10), T2 = T + 2 * 864e5, prof = { interests: ['science'] }, day = ms => new Date(ms + 2 * 3600e3).toISOString().slice(0, 10);
+    const rows = [   // record, reading with the fact, reading with the article, what it is
+      [{ s: true, f: T, l: T, v: 0 }, null, null, 'saved (.29)'],
+      [{ s: false, f: T, l: T2, v: 0 }, null, null, 'saved and unsaved (.29)'],
+      [{ s: true, st: 'seen', v: 0, f: T, l: T }, null, null, 'saved by an older build'],
+      [{ s: false, st: 'seen', v: 0, f: T, l: T2 }, null, null, 'saved and unsaved by an older build'],
+      [{ s: true, st: 'seen', v: 0, f: T, l: T2, sn: T2, c: T2, k: ['k-b'] }, 'consumed', 'exposure', 'saved, then seen (.29)'],
+      [{ s: true, st: 'seen', v: 0, f: T, l: T2, sn: T2, e: 1 }, 'exposure', 'exposure', 'saved, then seen as a Today preview (.29)'],
+      [{ s: true, st: 'seen', v: 0, f: T, l: T2, sn: T }, 'consumed', 'exposure', 'seen, then saved (.29)'],
+      [{ s: true, st: 'seen', v: 0, f: T, l: T2, c: T, k: ['k-b'] }, 'consumed', 'exposure', 'seen whole, then saved by an older build'],
+      [{ s: true, st: 'seen', v: 0, f: T, l: T2, e: 1 }, 'exposure', 'exposure', 'seen as a preview, then saved by an older build'],
+      [{ s: true, st: 'seen', v: 0, f: T, l: T2, x: 1 }, 'consumed', 'exposure', 'saved and reported (a report is made while looking at it)'],
+      [{ s: true, st: 'opened', v: 1, f: T, l: T2 }, 'consumed', 'started', 'saved and opened (an opened fact is read)'],
+      [{ s: true, st: 'done', a: 1, v: 1, f: T, l: T2 }, 'consumed', 'consumed', 'saved and answered'],
+      [{ st: 'seen', v: 0, f: T, l: T }, 'consumed', 'exposure', 'seen, never saved (unchanged)'] ];
+    for (const [r, wf, wa, what] of rows){
+      eq([E.libraryState(r, fact), E.libraryState(r, art)], [wf, wa], what); eq(E.bookmarkOnly(r), wf === null, what + ': only a bookmark');
+      if (wf !== null) continue;
+      eq([E.isConsumed(r, fact), E.isConsumed(r, art), E.libraryState(r, null)], [false, false, null], what + ': not consumed, with or without the item');
+      for (const it of [fact, art]){ const c = { mode: 'set', seed: 3, history: { [it.id]: r } }, c0 = { mode: 'set', seed: 3, history: {} };
+        eq([E.blocked(it, prof, c), E.score(it, prof, c), E.explain(it, prof, c)], [E.blocked(it, prof, c0), E.score(it, prof, c0), E.explain(it, prof, c0)], what + ': the pipeline treats ' + it.type + ' as never seen'); }
+      eq(PJ.events({ library: { [fact.id]: r } }, { items: () => fact }).length, 0, what + ': no event in the projection'); }
+    /* the projection dates a sighting when it happened, not when the item was saved */
+    const ev = (r, it) => PJ.events({ library: { [it.id]: r } }, { items: () => it }).map(e => [e.kind, e.date]);
+    eq(ev(rows[4][0], art), [['explore-exposure', day(T2)]], 'saved on one day, seen two days later: the exposure is on the day it was seen');
+    eq(ev(rows[4][0], fact), [['explore-consumed', day(T2)]], 'and the fact was read that day too');
+  });
 
   await test('topic filter and interests change what is shown', async () => {
     const p = await mk({ route: 'explore', explore: ready }); await p.click('#ex-filters summary'); await p.click('[data-act=ex-only][data-c=logic]'); await settle(p, 250);

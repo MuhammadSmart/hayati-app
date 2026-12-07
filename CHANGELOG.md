@@ -1,5 +1,77 @@
 # Changelog
 
+## 2026-12-07.29 (Phase 3A: bookmarks are not sightings; branch feat/phase-3a-reflection, not deployed)
+One data-integrity fix before merging PR #15. Details and the before/after evidence are in docs/phase-3a/README.md section 7.
+- **The problem.** The ☆ button wrote `st: "seen"` with every save. A hadith, dhikr or ayah saved before it was on screen therefore counted as read and its knowledge as known; any other saved item counted as seen, so it was never recommended again. A later sighting could not correct it, because the sighting check left existing records alone.
+- **Saving.** The save now writes the bookmark (`s`) and nothing else. Saving an item that was really seen adds `sn` (when it was seen), so the bookmark does not hide the sighting.
+- **Seeing a saved item.** Its card on screen upgrades the same record: `st: "seen"`, `sn` set to the time of the sighting, and for a card that shows the whole item `c` and `k` as before. A Today preview gives `e: 1` (exposure only). `f` keeps the time of the save. Opening, answering and reading work as before.
+- **One reading.** `HayatiExplore.bookmarkOnly(rec)` in js/explore-engine.js says when a record is only a bookmark. `libraryState` then returns nothing, `isConsumed` is false, and recommendations, ranking and "why this?" treat the item as never seen. Explore's known and met sets, Learn's «شفته» count, Today's discoveries and the pause's projection follow it. The projection dates an exposure at `sn` when it has one.
+- **Older records.** Bookmarks stay bookmarks, and nothing is rewritten. An old saved record with `st: "seen"` counts as a sighting only with evidence of one: `e`, `c`, `x`, a stronger status or an answer. Without evidence it reads as only saved. Its next sighting records it properly.
+- **Storage.** `sn` is a new optional field on library records. It is additive, kept in backups, and needs no migration.
+- **Tests.** tests/e2e/explore.js now has 23 tests (was 21).
+  - A browser test goes through the real save button: on a card not yet seen, on one seen first, on a hadith opened by its direct link, on an older bookmark, and on one of Today's discoveries.
+  - A node test covers 13 kinds of record, the pipeline and the projection.
+- Version 2026-12-07.29, cache hayati-shell-v43.
+
+## 2026-12-07.28 (Phase 3A, second round after the review of PR #15; branch feat/phase-3a-reflection, not deployed)
+Every finding got a test first; the table in docs/phase-3a/README.md section 6 lists each test and what it showed before the fix. No stored shape changed.
+- **Year goals.** `HayatiData.goalProgress()` returned the goal's own number for every goal. It now gives exactly what the Goals card shows: Quran pages in the goal's year, khatmas (pages / 604), memorised ayahs (each surah capped at its length; unknown without the ayah table, never a wrong total), course lessons in the year, fasting days, and the typed number for manual goals.
+- **One consumption rule.** `HayatiExplore.libraryState(rec, item)` in js/explore-engine.js now decides what a library record means: consumed, started, exposure or nothing yet. Explore's known set and its «in progress» list use it, and so do the projection and the pause, with the item when it is loaded.
+  - Item types now count in the projection: an article scrolled through in seconds is started, not consumed; a video watched to the end, a short fact seen whole and an opened long fact are consumed; a legacy `c` on a long fact is not trusted.
+  - Tests use real content items and the records the app's own writers produce, legacy records included.
+- **Reliability of the pause.**
+  - The response's id is written to the draft together with the mood, so an immediate reload shows the same mood and the same response.
+  - A moment chosen earlier stays in the list when the ranking changes.
+  - Editing a saved pause shows each answer under the question it answered.
+- **Adaptive questions.**
+  - Recorded activities and interests now choose the question itself, through `cues` and `needs` on each question. A question that assumes something (a record that day, a chosen moment) is never asked without it.
+  - Tomorrow's question and the order of its choices follow the moments chosen just before.
+  - 11 moment and 8 intention questions added; hard and tired days now have 7 moment questions each. No moment question repeats within two days, and no intention question the next day. It is still deterministic.
+- **Visual polish.** Following the owner's mock-up:
+  - The response card is centred. It has a 150 px scene on a soft disc with sparkles, a 23 px title and 16.5 px words, and ends with the verified reference or a short line for its theme after a divider. There is one line per theme in reflection.json (`taglines`), and none quotes anyone. All twelve scenes were redrawn.
+  - Welcome and review give their free height to the picture, so the 136 px gap above the buttons is gone.
+  - Done is centred and recalls today's feeling and tomorrow's step.
+  - Mood tiles are slimmer on short screens.
+- **Tests.**
+  - tests/e2e/projections.js: 18 tests (was 15).
+  - tests/e2e/reflect.js: 33 tests (was 21).
+  - Version 2026-12-07.28, cache hayati-shell-v42.
+
+## 2026-12-07.27 (Phase 3A: a read-only data foundation and «وقفة النهارده», a one-minute reflection; branch feat/phase-3a-reflection, not deployed)
+Details, architecture, the three visual passes and the known limitations are in docs/phase-3a/README.md.
+- **«وقفة النهارده».** An optional pause of about a minute: welcome (first time only), how the day felt, its meaningful moments, one small intention for tomorrow, a review and a calm completion. Every question can be skipped, nothing advances by itself, and closing keeps the answers as a draft on the device.
+  - **Ways in.** It opens from «تأمل» in Quick record, from the evening «ختام اليوم» suggestion, and from a new row at the top of the Muhasabah card on Today. The row reads «ابدأ», «كمّل», or the saved feeling with «عدّل».
+  - **What stays the same.** There is no new Today card, the free card stays pinned under the prayer card, nothing is blocked, and there are no notifications.
+- **Six equal feelings and a response for each.** 😄 جميل, 😌 هادي, 😐 عادي, 😴 مرهق, 😟 صعب, 😊 متحمس, with nothing chosen by default.
+  - Choosing one shows that feeling's own card at once, with its colour and a small scene. The card acknowledges first, then encourages.
+  - There are 126 responses, 21 per feeling, in Arabic and English, in reflection.json.
+  - 25 carry a Quran verse or an authentic hadith. The text comes from the app's own quran.json and hadith.json; no quotation is typed by hand, and nothing is attributed in the response's own words.
+  - Responses rotate locally: every one is shown once before any repeats. The one you saw stays the same on Back, on reopening and when you edit.
+- **Adaptive questions.** The moment and intention questions follow the feeling. The options are ranked by what was really recorded that day (Quran, prayers, lessons, finished Explore items, tasks, workouts, check-ins), by roles and interests, and by earlier choices. Nothing is shown without data.
+  - Up to two factual lines come from the day's own records, e.g. «سجلت قراءة صفحتين من القرآن النهارده».
+  - The intention never creates a task, a goal or a reminder.
+- **Stored with the day, no migration.** `days/<k>.reflect` gains the optional `feel`, `moments`, `mq`, `next`, `nq`, `note`, `msg` and `at`. The older Muhasabah fields are kept, and nothing is saved when every question is skipped.
+  - Saving goes through `persistChange`. On a failure the answers stay on screen and the completion is not shown.
+  - The Muhasabah journal and the week's day rows show the pause.
+  - New settings: `reflectSeen` (which responses were shown) and `wakfaIntro`.
+- **Data foundation, js/projections.js (`HayatiData`).** Read-only, deterministic projections over the stored records, with no second store.
+  - One event per fact, each with a stable id, a source ref, a Cairo date, a unit, and a `recorded`, `planned`, `feeling` or `exposure` flag.
+  - Weeks run Saturday to Friday. Month and year ends, edits and deletions, incomplete ranges and old backups are handled.
+  - Explore records are read exactly like the engine's `isConsumed`.
+  - Ready for 3B and 3C; neither is implemented.
+- **Loads on demand.** js/projections.js, js/reflect.js, css/reflect.css and reflection.json load the first time the pause opens. They are about 40 KB gzipped together and are in the shell cache for offline use. If they can't load within 8 s, the short reflection form still records the day.
+- **Accessibility and motion.** Every target is at least 44 px. Focus moves to each question, steps and responses are announced, and Tab stays inside the dialog.
+  - Light and dark tokens; Arabic and English. Arrows follow the reading direction.
+  - Motion: press 100 ms, selection 180 ms, step 240 ms, completion 450 ms. All of it is off with reduced motion.
+- **Visual passes.** Three passes against the reference image (layout and palette only; the image is not embedded), the last over 20 size, language and theme combinations. The findings and deliberate differences are in docs/phase-3a/README.md.
+- **Tests.**
+  - New: tests/e2e/projections.js (15 node tests) and tests/e2e/reflect.js (21 browser tests).
+  - Updated: tests/e2e/phase5.js (Quick record «تأمل» now goes through the pause) and tests/e2e/phase6.js (the reflection's failed save is tested in reflect.js).
+  - The runner maps the new files.
+  - Fixed in passing, tests/e2e/phase8.js: its update test asserted that the Now card is always drawn. Since .26, Now stays away when there is nothing worth suggesting, so the test failed or passed depending on the hour it ran. It failed on main itself at 07:50 Cairo. It now checks that the card is drawn exactly when the engine has a suggestion.
+  - axe caught low contrast on the new Today entry row: its style lived in css/reflect.css, which is not loaded yet on Today. The row's style moved to css/today.css.
+  - Version 2026-12-07.27, cache hayati-shell-v41.
+
 ## 2026-12-06.26 (Today, the owner's four notes: a smaller prayer card, a calmer Today card, discoveries that never come back, and the way into free time first; branch fix/today-layout, not deployed)
 Measured on a phone (390x844) with the populated test profile at 16:20 Cairo time, before and after. No stored data shape changed and no route changed. The only new setting is `metaOpen`, which is screen state (whether the sunrise row is open) and is not saved.
 - **The prayer card is a quarter of the screen (368 px, now 200 px).** The prayer name is smaller (46 px, now 34 px) and the countdown sits on the same line. The five prayer tiles are slimmer. Sunrise and the calculation method, the adhkar and the sunnah prayers are three small buttons that open in place, so everything the card held is still one tap away.

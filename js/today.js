@@ -328,7 +328,7 @@ function nowContext(now = new Date()){
   const sl = typeof sleepMins === "function" ? sleepMins() : 22 * 60;
   return {now: +now, live: state.day === k, off: !!d.off, hour, sleepHour: Math.floor(sl / 60) >= 12 ? Math.max(20, Math.floor(sl / 60) - 1) : 22,
     prayers: PRAYERS.map(x => ({k: x.k, at: +t[x.k], status: pr[x.k] || null})), next: {k: np.p.k, at: +np.at},
-    quran: {read: q.read, goal: quranGoalOn(k)}, adhkar: d.adhkar || {}, reflected: !!(d.reflect && (d.reflect.mood || d.reflect.good)),
+    quran: {read: q.read, goal: quranGoalOn(k)}, adhkar: d.adhkar || {}, reflected: !!(d.reflect && (d.reflect.mood || d.reflect.good || wkAnswered(d.reflect))),
     openPriorities: priorityItems(k).filter(x => !x.done).map(x => ({t: x.t})), workHours: workHours() || [0, 0], ...nowFree(now, t, pr, q, k)};
 }
 /* .26: the prayer card right above already counts down to the next prayer and logs a prayer in one tap, so Now never
