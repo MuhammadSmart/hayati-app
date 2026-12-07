@@ -7,8 +7,8 @@ The one finding of the review of PR #20.
   - an unfinished item leaves too, and waits under "pick up where you left off";
   - an item whose knowledge is now fully known leaves;
   - an item that is no longer allowed leaves.
-  Nothing is added and the set is not rebuilt. Seen items stay. The set's own items do not count as already shown. Within a visit nothing moves.
-- **Tests.** Three new tests in `tests/e2e/interactive-progress.js` (13 in all), each failing on `7b6c3f9`: a widget finished in the set, a widget half done in the set, and an item made redundant by a widget finished elsewhere.
+  Nothing is added and the set is not rebuilt. Seen items stay, unless everything they teach is known by now. The set's own items do not count as already shown. Within a visit nothing moves.
+- **Tests.** Three new tests in `tests/e2e/interactive-progress.js`, each failing on `7b6c3f9`: a widget finished in the set, a widget half done in the set, and an item made redundant by a widget finished elsewhere. A fourth test (follow-up review) covers a seen item whose knowledge became fully known; it fails on `330543a`. 14 tests in all.
 - Version 2026-12-07.36, cache hayati-shell-v50.
 
 ## 2026-12-07.35 (Issue #19: repeated interactive knowledge; branch fix/issue-19-repeated-interactive, not deployed)

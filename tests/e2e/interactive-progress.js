@@ -215,5 +215,15 @@ const DONE = { st: 'done', f: 1796000000000, l: 1796000000000, v: 1, c: 17960000
     eq(await inSet(p, ids), [0, 0, 1, 1], 'items that teach only known keys leave; c-ptr-address and the unrelated item stay');
     eq(p.errs, []); await p.ctx.close(); });
 
+  await test('retained set: a seen item whose knowledge is now fully known leaves on the next visit; a seen item that is still new stays', async () => {
+    const p = await mk({ route: 'explore' }); const { x } = await setUp(p);
+    const ids = ['prog-ptr-to-ptr-check', 'prog-wg-ptr-basics', x]; await setTo(p, ids); await settle(p, 600);
+    await p.evaluate(ids => libSeenQuiet(ids), ['prog-ptr-to-ptr-check', x]);
+    eq(await p.evaluate(ids => ids.map(id => (state.library[id] || {}).st), ['prog-ptr-to-ptr-check', x]), ['seen', 'seen'], 'both were seen (exposure)');
+    await go(p, '#item/' + ID); await next(p, 5); eq((await rec(p)).st, 'done'); await p.click('[data-act=ex-unshow]'); await settle(p, 400);
+    await go(p, '#today'); await go(p, '#explore');
+    eq(await inSet(p, ids), [0, 1, 1], 'seen and fully known: gone; the deeper item and the seen but still new item stay');
+    eq(p.errs, []); await p.ctx.close(); });
+
   const s = summary(); console.log(`\ninteractive-progress: ${s.pass} pass, ${s.fail} fail`); await browser.close(); server.close(); process.exit(s.fail ? 1 : 0);
 })();

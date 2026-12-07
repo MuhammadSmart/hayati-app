@@ -238,12 +238,14 @@ function exDaily(slot, pool, prof, ctx, pick, live){
 /* ---------- one finite collection ---------- */
 /* The set is kept across visits of Explore, so each new visit checks its items again (Issue #19): one that was finished, is
    under way (it waits in "pick up where you left off"), is fully known by now or is no longer allowed leaves; nothing is added
-   and the set is not rebuilt. Seen items stay (exposure is not consumption). The set's own items do not count as already shown,
+   and the set is not rebuilt. Seen items stay (exposure is not consumption) unless everything they teach is known by now
+   (blocked() reports "already-seen" before it looks at knowledge, so that is checked here). The set's own items do not count as already shown,
    and the time, topic, intent and role filters it was built with are not applied again. Within a visit nothing moves. */
 function exRecheckSet(){
   const prof = exProfile(), ctx = exCtx({exclude: [], minutes: 0, intent: null, only: null, role: null, online: true});
   state.exSet.visit = state.visit;
-  state.exSet.ids = state.exSet.ids.filter(id => { const it = exGet(id), why = it ? HayatiExplore.blocked(it, prof, ctx) : null; return !why || why === "already-seen"; });
+  const known = ctx.known, redundant = it => !!known && known.size > 0 && HayatiExplore.knowledgeOf(it).every(k => known.has(k));
+  state.exSet.ids = state.exSet.ids.filter(id => { const it = exGet(id), why = it ? HayatiExplore.blocked(it, prof, ctx) : null; return !why || (why === "already-seen" && !redundant(it)); });
 }
 function exNewSet(){
   if (!state.exSession) state.exSession = {start: Date.now(), ids: [], sets: 0};
