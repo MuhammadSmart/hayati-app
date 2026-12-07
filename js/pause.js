@@ -128,7 +128,7 @@ function buildDeck(){
   const k = todayKey(), id = Date.now(), r = rng(id), s = S(), used = new Set();
   const ayah = () => { const fav = s.favAyahs || [];
     for (let i = 0; i < 30; i++){ const ref = fav.length && r() < .3 ? pickR(r, fav) : pickR(r, FEED_AYAHS), key = ref[0]+":"+ref[1]; if (used.has(key)) continue; used.add(key); return {type:"ayah", s:ref[0], a:ref[1], b:ref[2] || ref[1]}; } return null; };
-  const hifz = () => { const list = Object.entries(s.hifz || {}).filter(([n,v]) => +v > 0); if (!list.length) return null; const [n, v] = pickR(r, list); return {type:"hifz", s:+n, a:1 + Math.floor(r() * Math.min(+v, AYAHS[n-1]))}; };
+  const hifz = () => { const list = Object.entries(s.hifz || {}).filter(([n,v]) => +v > 0); if (!list.length) return null; const [n] = pickR(r, list), held = quranAyahs(+n); return {type:"hifz", s:+n, a:held[Math.floor(r() * held.length)]}; };
   const pool = DATA.adhkar.cats.filter(c => FEED_DHIKR_CATS.includes(c.c)).flatMap(c => c.i.filter(it => it.t.length <= 300).map(it => ({c:c.c, t:it.t})));
   const hpool = DATA.hadith ? DATA.hadith.h.filter(x => x[2].length <= 300) : [];
   const hadith = () => { for (let i = 0; i < 30 && hpool.length; i++){ const x = pickR(r, hpool); if (used.has("h" + x[0])) continue; used.add("h" + x[0]); return {type:"hadith", n:x[0], c:x[1], t:x[2], ref:x[3]}; } return null; };
@@ -388,7 +388,7 @@ function startQuick(m){
   const s = S(), list = quickTasks(m), r = rng(Date.now());
   const hz = Object.entries(s.hifz || {}).filter(([n, v]) => +v > 0), rv = hz.length ? pickR(r, hz) : null;
   state.quick = {m, list: shuffleR(r, list), i: 0, lvl: 0, cnt: 0, shown: false,
-    rev: rv ? {s: +rv[0], a: 1 + Math.floor(r() * Math.min(+rv[1], AYAHS[rv[0]-1]))} : null, dua: (s.myDuas || []).filter(d => !d.ans).length ? pickR(r, (s.myDuas || []).filter(d => !d.ans)) : null};
+    rev: rv ? (held => ({s: +rv[0], a: held[Math.floor(r() * held.length)]}))(quranAyahs(+rv[0])) : null, dua: (s.myDuas || []).filter(d => !d.ans).length ? pickR(r, (s.myDuas || []).filter(d => !d.ans)) : null};
 }
 function quickBody(q){
   const s = S(), task = q.list[q.i % q.list.length], Q = DATA.quran && DATA.quran.s;
@@ -396,7 +396,7 @@ function quickBody(q){
   switch (task){
     case "review": { if (!Q) return need_q(); const {s: sn, a} = q.rev;
       return `<div class="fc-kind">${L("راجع آية من حفظك","Revise an ayah you know")}</div><div class="fc-big">${L(`سورة ${SURAH_AR[sn-1]}، الآية ${toArDigits(a)}`, `${SURAH_TR[sn-1]}, ayah ${a}`)}</div><div class="fc-ar ${q.shown ? "" : "fc-hide"}" dir="rtl">${esc(Q[sn-1].a[a-1])} <span class="aya-n">﴿${toArDigits(a)}﴾</span></div>${q.shown ? "" : `<button class="btn primary" data-act="quick-reveal">${L("اكشف","Reveal")}</button>`}`; }
-    case "hifzNew": { if (!Q) return need_q(); const cur = s.hifzCurrent, a = (+(s.hifz || {})[cur] || 0) + 1, words = Q[cur-1].a[a-1].split(/\s+/);
+    case "hifzNew": { if (!Q) return need_q(); const cur = s.hifzCurrent, a = quranNext(+cur) || AYAHS[cur-1], words = Q[cur-1].a[a-1].split(/\s+/);
       const shown = words.map((w, i) => q.lvl >= 3 || (q.lvl > 0 && (i % 3) < q.lvl) ? `<span class="qk-w h">${esc(w)}</span>` : `<span class="qk-w">${esc(w)}</span>`).join(" ");
       return `<div class="fc-kind">${L("احفظ آية جديدة","Memorize a new ayah")}</div><div class="fc-big">${L(`سورة ${SURAH_AR[cur-1]}، الآية ${toArDigits(a)} من ${toArDigits(AYAHS[cur-1])}`, `${SURAH_TR[cur-1]}, ayah ${a} of ${AYAHS[cur-1]}`)}</div>
         <div class="fc-ar" dir="rtl">${shown} <span class="aya-n">﴿${toArDigits(a)}﴾</span></div><div class="small muted">${L("اقراها كذا مرة، وبعدين اخفي كلمات وسمّع لحد ما تخفيها كلها.","Read it a few times, then hide words and recite until they're all hidden.")}</div>

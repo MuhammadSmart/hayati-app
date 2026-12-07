@@ -26,3 +26,12 @@ New stored data: `library/<itemId>` records `{s saved, st seen|opened|progress|d
 - Library records gain `c` (first consumed, ms) and `k` (knowledge keys at that time). An old record without them is read through `isConsumed` from its status.
 - Settings keys: `rolesToday` (ids, or unset = first three active), `rolesWeekly`, `rolesSkip`, `dailyPick` ({d, section: index}) and `dailySeen` ({section: [indexes]}).
 - Known pre-existing risk, not changed in 3.2: `put()` saves after a 500 ms debounce and there is no flush on `pagehide`. A change made less than half a second before the tab closes can be lost.
+
+## Quran Journey A: memorization ranges and Quran sessions (schema 3)
+- `settings.quran = {v: 1, mem, at, legacy?, undo}` is the only source of truth for declared memorization. `mem` is a canonical set of global ayah numbers (`[[from, to], ...]`, js/quran-core.js); `quranWrite()` in js/app.js is its only writer, and keeps a 10-step `undo`.
+- `settings.hifz` (`{surah: N}`, ayahs 1..N) is the legacy record. It is kept verbatim, never written, and read only while `settings.quran` does not exist. `S().hifz` is the per-surah count derived from `mem`.
+- `MIGRATIONS[2]` and `validateBackup` convert it with `HayatiQuran.migrateSettings`. The conversion is idempotent and runs only when `settings.quran` is absent. A merge import goes per surah, and existing wins (`mergeQuran`).
+- `qsessions/<id>` is an additive collection of dated sessions with exact passages, cleaned by `HayatiQuran.cleanSession`.
+- `days/<k>.hifzRev` and `days/<k>.quran` are untouched legacy records. They are never converted into sessions.
+- Structural metadata is generated from quran.json (`node tools/quran/build-meta.mjs`, `--check`); never type boundaries by hand.
+- Details: docs/quran-journey/A-SPEC.md. Tests: tests/e2e/quran-core.js, tests/e2e/quran-journey.js.

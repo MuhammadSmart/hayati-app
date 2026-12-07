@@ -122,6 +122,8 @@ Status (2026-12-07): batch 2 (3B.3 Finance and Learning) implemented for review 
 - Exit tests are in `tests/e2e/insights-fl.js`. Details, screenshots and known limitations: docs/phase-3b/finance-learning.md.
 - Not started: 3B.4 (the remaining categories), configurable visibility of single cards, and 3C.
 
+Priority (owner's brief, 2026-12-07): the Quran Journey «رحلتي مع القرآن» comes before 3B.4, in four batches A to D, each merged before the next starts. Roadmap: docs/quran-journey/ROADMAP.md. Batch A (data foundation): docs/quran-journey/A-SPEC.md.
+
 ### 3C — “حكاية أسبوعك” (IDEA-007–009, 019)
 - Generate a personalized narrative for Saturday–Friday from actual records, with a unique factual title, chronology, meaningful moments, learning, worship, chosen roles and optional reflection. No generic motivational boilerplate or invented feelings/events. Omit unused modules and describe gaps as missing records.
 - Prefer a local deterministic narrative system with varied Arabic templates and fact-grounded sentences; no mandatory AI service. Support a readable long-form report and optional calm chapter/story presentation without forced auto-advance.

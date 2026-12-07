@@ -82,9 +82,11 @@ function setQuran(f, delta){
   if (f==="read" && real){ const s = S(); let page = s.readingPage + real, kh = s.khatmas;
     while (page > 604){ page -= 604; kh++; } if (page < 1){ if (kh>0 && real<0){ page += 604; kh--; } else page = 1; }
     saveSettings({readingPage:page, khatmas:kh}); }
-  if (f==="newA" && real){ const s = S(); if (s.hifzCurrent){ const n = s.hifzCurrent, h = Object.assign({}, s.hifz); h[n] = clamp((h[n]||0)+real,0,AYAHS[n-1]); saveSettings({hifz:h}); } }
+  /* new ayahs of the day also go into the current surah's memorization (Quran Journey A: the next ayahs not yet held, or the last ones held) */
+  if (f==="newA" && real){ const s = S(); if (s.hifzCurrent) quranStep(+s.hifzCurrent, real); }
 }
-function setHifz(n, v){ const s = S(), h = Object.assign({}, s.hifz); h[n] = clamp(v,0,AYAHS[n-1]); if (!h[n]) delete h[n]; saveSettings({hifz:h}); }
+/* surah n becomes exactly ayahs 1..v (v = 0 removes it): "Memorized up to here", "Whole surah", "Reset" */
+function setHifz(n, v){ quranWrite(m => HayatiQuran.setPrefix(m, n, Math.round(+v || 0))); }
 function editWorkout(fn){ const k = state.day, day = getDay(k); day.workout = day.workout || {name:"", ex:[]}; fn(day.workout, day); saveDay(k, day); }
 function arm(key){ if (state.armed === key) return true; state.armed = key; render(); setTimeout(()=>{ if (state.armed===key){ state.armed=null; render(); } }, 3500); return false; }
 
@@ -285,8 +287,8 @@ const ACT = {
   "rest": () => { const k = state.day, day = getDay(k); day.rest = !day.rest; saveDay(k, day); },
   "qada": el => { const s = S(); saveSettings({qadaMadeUp: Math.max(0,(s.qadaMadeUp||0)+ +el.dataset.d)}); },
   "surah-open": el => { const n = +el.dataset.n; state.openSurah = state.openSurah===n ? null : n; render(); },
-  "hifz": el => { const n = +el.dataset.n; setHifz(n, (S().hifz[n]||0) + +el.dataset.d); },
-  "hifz-add": el => { const n = +el.dataset.n; setHifz(n, (S().hifz[n]||0) + +el.dataset.d); },
+  "hifz": el => quranStep(+el.dataset.n, +el.dataset.d),
+  "hifz-add": el => quranStep(+el.dataset.n, +el.dataset.d),
   "hifz-set": el => setHifz(+el.dataset.n, +el.dataset.v),
   "hifz-current": el => { const n = +el.dataset.n; saveSettings({hifzCurrent: S().hifzCurrent===n ? null : n}); },
   "hifz-filter": el => { state.hifzFilter = el.dataset.f; render(); },

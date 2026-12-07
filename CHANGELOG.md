@@ -1,5 +1,24 @@
 # Changelog
 
+## 2026-12-07.38 (Quran Journey A: data foundation; branch feat/quran-journey-a, not deployed)
+The first batch of «رحلتي مع القرآن» (docs/quran-journey/ROADMAP.md). It adds no new screen: it replaces how memorization is stored, and every existing workflow keeps working. Spec: docs/quran-journey/A-SPEC.md.
+- **Passage model** (`js/quran-core.js`, new and pure). Ayahs are global numbers 1..6236, and passages are canonical `[from, to]` ranges. Its operations:
+  - union, subtraction, intersection, overlap, unique counts;
+  - selection by juz, hizb, rub, surah, page or ayah range;
+  - exact complete and partial coverage of juz and surahs.
+- **Structural tables** come from quran.json (`tools/quran/build-meta.mjs`) and are checked against it ayah by ayah. The Quran text is untouched.
+- **Schema 3.**
+  - `settings.quran.mem` is the only source of truth for memorization, with a single writer and a 10-step undo.
+  - `settings.hifz` is converted once (N = ayahs 1..N, no loss, no inflation) and then kept verbatim as the legacy record, labelled with its precision.
+  - The conversion is idempotent on load, in another tab, on import and after an interrupted save.
+- **Sessions.** `qsessions/<id>` holds dated Quran sessions with their exact passages, completion, feedback and notes. Nothing creates them yet. Old `hifzRev` flags and day totals stay as they are and are never turned into sessions.
+- **Existing controls** keep their meaning for existing data: the surah stepper, +5, whole surah, reset, "Memorized up to here", and Today's and Quick Add's new ayahs.
+- **Readers** now pick only ayahs actually held: Pause, Quick Add and Explore's hifz revision. The revision schedule names a partial surah by its real ayahs.
+- **Backup and import** carry ranges and sessions. Untrusted ranges and sessions are cleaned. Old backups are converted, and a merge goes per surah with existing data winning.
+- **Year goals** read the stored ranges exactly (`HayatiData.goalProgress`). New projections are `HayatiData.memorized` and `HayatiData.quranSessions`.
+- **Tests.** New suites `tests/e2e/quran-core.js` (node) and `tests/e2e/quran-journey.js` (browser), and the fixture `tests/fixtures/quran-legacy.js`. `tests/e2e/run.js` now expects schema 3.
+- Version 2026-12-07.38, cache hayati-shell-v52.
+
 ## 2026-12-07.37 (Mushaf: downloaded pages failed to show; branch fix/mushaf-offline-pages, not deployed)
 A downloaded page could show «تعذّر التحميل. اضغط للمحاولة مرة أخرى». Downloading saves pages straight into the device cache ("hayati-mushaf"), but showing a page relied on the service worker to read that cache. With no worker in charge of the page (an in-app browser without service workers, a hard reload, a worker being replaced), the image went to the network and failed offline or on a weak connection.
 - A page is now read from the device cache directly when no worker is in charge.
