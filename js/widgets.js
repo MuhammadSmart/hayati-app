@@ -1,10 +1,11 @@
 /* Interactive knowledge widgets (type "interactive", item.widget = {kind, ...data}). Loaded on demand by needWidgets() in js/app.js when an interactive item is drawn (3.2); shares the global scope.
-   widgetCard(item) is a pure function of (item, state.w[item.id]): it only reads. Clicks go through ACT ("w-*"), which write
-   state.w[id] (session only, never persisted) and call render(). Kinds: pointer, stack, sort, binary, irab, timeline.
+   widgetCard(item) is a pure function of (item, state.w[item.id], the item's saved progress): it only reads. Clicks go through
+   ACT ("w-*"), which write state.w[id], keep the progress in the item's library record (wTrack, below) and call render().
+   Kinds: pointer, stack, sort, binary, irab, timeline.
    Nothing starts by itself: the sort "play" runs only after a tap, stops at the last step and is slower under reduced motion. */
 
 const WIDGET_KINDS = ["pointer", "stack", "sort", "binary", "irab", "timeline"];
-const W_TIMER = {}, W_SCROLL = {}, W_SORT_MEMO = new Map();
+const W_TIMER = {}, W_SCROLL = {}, W_SORT_MEMO = new Map(), W_ITEM = {};
 const wT = o => o == null ? "" : typeof o === "string" ? o : L(o.ar || o.en || "", o.en || o.ar || "");
 const wDir = it => it && it.language === "en" ? 'lang="en" dir="ltr"' : 'lang="ar" dir="rtl"';
 const wClamp = (i, n) => Math.max(0, Math.min(Math.max(0, n - 1), Number.isInteger(i) ? i : 0));
@@ -198,16 +199,56 @@ function wCount(w, s){
   return Array.isArray(w.steps) ? w.steps.length : 0;
 }
 function widgetCard(item){
-  const w = item && item.widget, id = String(item && item.id || "w"), s = (state.w && state.w[id]) || {};
+  const w = item && item.widget, id = String(item && item.id || "w"), s = (state.w && state.w[id]) || wSaved(id) || {};
   const fallback = msg => `<div class="wg wg-unknown" role="note">${item && item.title ? `<h3 class="wg-t" ${wDir(item)}>${esc(item.title)}</h3>` : ""}<p class="muted">${esc(msg)}</p></div>`;
   if (!w || !WIDGET_KINDS.includes(w.kind)) return fallback(L("هذا التمرين التفاعلي غير متاح في هذا الإصدار من التطبيق.", "This interactive exercise isn't available in this version of the app."));
+  W_ITEM[id] = w; /* the data wTrack needs to tell when the widget is finished */
   try {
     return `<div class="wg wg-${w.kind}" id="w-${esc(id)}" data-kind="${w.kind}" data-n="${wCount(w, s)}">${wHead(item, w)}${W_RENDER[w.kind](item, w, s, id)}</div>`;
   } catch (e){ return fallback(L("تعذّر عرض هذا التمرين.", "Couldn't show this exercise.")); }
 }
 
+/* ---------- progress in the library history (Issue #19) ----------
+   Progress is kept in the item's library record as wg, through libTouch, so it survives a reload and the item can be picked up
+   again (HayatiExplore.isResumable). Reaching the end records "done", which libSet turns into consumption with the item's
+   knowledge keys (c, cv 2, k). The end, per kind:
+     pointer, stack: the last step was reached;  sort: the last frame of one algorithm, stepped through or played;
+     timeline: every event was shown;  irab: every word of every sentence was tapped;
+     binary: a negative value was made (top bit set), and "flip all bits" and "+1" were each used.
+   Drawing, opening, saving or a single tap never finishes a widget. A finished item opens from the start and replaying it
+   leaves its record as it is. Saved progress is read back field by field (it may come from an imported backup). */
+const W_KEEP = ["i", "m", "si", "bits"];
+function wSaved(id){
+  const r = typeof libOf === "function" ? libOf(id) : null, g = r && r.st !== "done" && r.wg;
+  if (!g || typeof g !== "object") return null;
+  const o = {}; W_KEEP.forEach(k => { if (Number.isInteger(g[k]) && g[k] >= 0) o[k] = g[k]; });
+  if (g.algo === "insertion" || g.algo === "bubble") o.algo = g.algo;
+  if (Array.isArray(g.seen)) o.seen = g.seen.filter(x => typeof x === "string" && x.length <= 12).slice(0, 300);
+  return o;
+}
+function wDone(w, s, n){
+  const seen = new Set(s.seen || []);
+  if (w.kind === "timeline"){ for (let k = 0; k < n; k++) if (!seen.has(String(k))) return false; return n > 1; }
+  if (w.kind === "irab"){ const S = Array.isArray(w.sentences) ? w.sentences : []; return S.length > 0 && S.every((x, si) => (x.words || []).length > 0 && x.words.every((_, wi) => seen.has(si + "." + wi))); }
+  if (w.kind === "binary") return ["neg", "inv", "inc"].every(k => seen.has(k));
+  return n > 1 && (s.m || 0) >= n - 1;
+}
+/* after every change: note what was reached, then save the position (started) or the completion (done). from = the step shown before the change */
+function wTrack(id, from){
+  const s = state.w && state.w[id], w = W_ITEM[id]; if (!s || !w || typeof libTouch !== "function" || typeof libOf !== "function") return;
+  const n = wCount(w, s), seen = new Set(s.seen || []);
+  if (w.kind === "timeline"){ if (from != null) seen.add(String(wClamp(from, n))); seen.add(String(wClamp(s.i, n))); }
+  else if (w.kind === "irab"){ if (Number.isInteger(s.wi)) seen.add((s.si || 0) + "." + s.wi); }
+  else if (w.kind === "binary"){ if (((s.bits || 0) & 255) >= 128) seen.add("neg"); if (s.last === "inv" || s.last === "inc") seen.add(s.last); }
+  else s.m = Math.max(s.m || 0, wClamp(s.i, n));
+  s.seen = [...seen];
+  const rec = libOf(id); if (rec && rec.st === "done") return;
+  const wg = {}; W_KEEP.forEach(k => { if (Number.isInteger(s[k])) wg[k] = s[k]; }); if (s.algo) wg.algo = s.algo; if (s.seen.length) wg.seen = s.seen.slice(0, 300);
+  libTouch(id, wDone(w, s, n) ? "done" : "started", {wg});
+}
+
 /* ---------- actions (write state.w, then render) ---------- */
-function wSt(id){ state.w = state.w || {}; return state.w[id] || (state.w[id] = {}); }
+function wSt(id){ state.w = state.w || {}; return state.w[id] || (state.w[id] = Object.assign({}, wSaved(id))); }
 function wStop(id){ if (W_TIMER[id]){ clearInterval(W_TIMER[id]); delete W_TIMER[id]; } const s = state.w && state.w[id]; if (s) s.play = false; }
 function wReveal(id){
   const r = wRoot(id), c = r && r.querySelector(".wg-ev.cur"), box = r && r.querySelector(".wg-tl-scroll"); if (!c || !box) return;
@@ -219,8 +260,8 @@ function wReveal(id){
 function wGo(el, to){
   const id = el.dataset.id, r = wRoot(id); if (!id || !r) return;
   const n = +r.dataset.n || 0, s = wSt(id), was = !!s.play; wStop(id);
-  const i = wClamp(typeof to === "function" ? to(s.i || 0) : to, n); if (i === (s.i || 0) && !was) return;
-  s.i = i; render(); if (r.dataset.kind === "timeline") wReveal(id);
+  const from = s.i || 0, i = wClamp(typeof to === "function" ? to(from) : to, n); if (i === from && !was) return;
+  s.i = i; wTrack(id, from); render(); if (r.dataset.kind === "timeline") wReveal(id);
 }
 function wSetBits(el, f){ const id = el.dataset.id, r = wRoot(id), cur = +(r && r.querySelector(".wg-bits") || {dataset: {}}).dataset.bits || 0, s = wSt(id); const v = f(cur); s.bits = ((v % 256) + 256) % 256; return s; }
 if (typeof ACT === "object") Object.assign(ACT, {
@@ -237,17 +278,17 @@ if (typeof ACT === "object") Object.assign(ACT, {
       const st = state.w && state.w[id], root = wRoot(id);
       if (!st || !st.play || !root){ wStop(id); return; }
       if (document.hidden) return;
-      const n = +root.dataset.n || 1; st.i = Math.min(n - 1, (st.i || 0) + 1); if (st.i >= n - 1) wStop(id); render();
+      const n = +root.dataset.n || 1, from = st.i || 0; st.i = Math.min(n - 1, from + 1); if (st.i >= n - 1) wStop(id); wTrack(id, from); render();
     }, wReduced() ? 1600 : 700);
     render();
   },
-  "w-algo": el => { const id = el.dataset.id, s = wSt(id); wStop(id); s.algo = el.dataset.d === "insertion" ? "insertion" : "bubble"; s.i = 0; render(); },
-  "w-bit": el => { const k = +el.dataset.d; if (!(k >= 0 && k <= 7)) return; const s = wSetBits(el, v => v ^ (1 << k)); s.last = "bit"; render(); },
-  "w-binv": el => { const s = wSetBits(el, v => ~v & 255); s.last = "inv"; render(); },
-  "w-binc": el => { const s = wSetBits(el, v => v + 1); s.last = "inc"; render(); },
-  "w-bset": el => { const s = wSetBits(el, () => +el.dataset.d || 0); s.last = "set"; render(); },
-  "w-sent": el => { const s = wSt(el.dataset.id); s.si = +el.dataset.d || 0; s.wi = null; render(); },
-  "w-word": el => { const s = wSt(el.dataset.id), k = +el.dataset.d || 0; s.wi = s.wi === k ? null : k; render(); },
+  "w-algo": el => { const id = el.dataset.id, s = wSt(id); wStop(id); s.algo = el.dataset.d === "insertion" ? "insertion" : "bubble"; s.i = 0; s.m = 0; wTrack(id); render(); }, /* each algorithm is followed to its own end */
+  "w-bit": el => { const k = +el.dataset.d; if (!(k >= 0 && k <= 7)) return; const s = wSetBits(el, v => v ^ (1 << k)); s.last = "bit"; wTrack(el.dataset.id); render(); },
+  "w-binv": el => { const s = wSetBits(el, v => ~v & 255); s.last = "inv"; wTrack(el.dataset.id); render(); },
+  "w-binc": el => { const s = wSetBits(el, v => v + 1); s.last = "inc"; wTrack(el.dataset.id); render(); },
+  "w-bset": el => { const s = wSetBits(el, () => +el.dataset.d || 0); s.last = "set"; wTrack(el.dataset.id); render(); },
+  "w-sent": el => { const s = wSt(el.dataset.id); s.si = +el.dataset.d || 0; s.wi = null; wTrack(el.dataset.id); render(); },
+  "w-word": el => { const s = wSt(el.dataset.id), k = +el.dataset.d || 0; s.wi = s.wi === k ? null : k; wTrack(el.dataset.id); render(); },
 });
 /* a re-render rebuilds the timeline strip; keep its sideways scroll position */
 document.addEventListener("scroll", e => { const t = e.target; if (t && t.classList && t.classList.contains("wg-tl-scroll")) W_SCROLL[t.dataset.id] = t.scrollLeft; }, {capture: true, passive: true});

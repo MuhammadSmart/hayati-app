@@ -14,7 +14,7 @@
      1. publication and content policy (isContentPublishable, video policy v2)
      2. selected interests (a hard filter on the category: no interests = nothing), hidden topics, "not interested"
      3. the person's own filters (topic, role, time, mood, tab, online)
-     4. consumption history and knowledge (3.2: opening is not consuming; an unfinished article or video is resumable, not recycled): never an item already seen or consumed, nor one whose every piece of knowledge
+     4. consumption history and knowledge (3.2: opening is not consuming; an unfinished article, video or interactive widget is resumable, not recycled): never an item already seen or consumed, nor one whose every piece of knowledge
         (knowledge keys) is already known from another item. "browse" lists (the Videos tab, New) drop consumed items only.
      5. role and goal relevance, 6. context, novelty and variety.
    Search, the library, history, saved items, direct links, learning paths and reviews are explicit and skip 2 to 4. */
@@ -153,9 +153,9 @@
        video    consumed when marked finished, or watched for 80%+ of its length (seconds of the clip on screen);
        question, card, puzzle, exercise: only an answer, a reveal or "done" counts, never opening or a hint;
        short fact, hadith, dhikr, ayah: reading it counts (a card that was really on screen counts when it shows the whole item).
-     Unfinished articles and videos stay resumable and add nothing to the knowledge that is already known. The stored c and k
+     Unfinished articles, videos and interactive widgets stay resumable and add nothing to the knowledge that is already known. The stored c and k
      fields are never trusted alone (older builds wrote them on opening): consumption is re-derived from the record. */
-  const UNFINISHED = ["opened", "started", "progress"], LONG_FORM = ["article", "video"], PRACTICE = ["quiz", "truefalse", "puzzle", "code", "flashcard", "interactive", "qquiz"];
+  const UNFINISHED = ["opened", "started", "progress"], LONG_FORM = ["article", "video"], RESUMABLE = LONG_FORM.concat(["interactive"]), PRACTICE = ["quiz", "truefalse", "puzzle", "code", "flashcard", "interactive", "qquiz"];
   const READ_PCT = 85, READ_DWELL = 0.4, WATCH_FRAC = 0.8;
   function finishedLongForm(rec, it){
     if (it.type === "video"){ const d = it.estimatedDuration || (it.video && it.video.durationSeconds) || 0; return d > 0 && rec.w >= d * WATCH_FRAC; }
@@ -192,8 +192,9 @@
     if (isConsumed(rec.st === "seen" && rec.c && !item ? rec : live, item) || (!item && rec.cv === 2 && !!rec.c) || (rec.st === "seen" && !rec.e && !!item && wholeOnCard(item))) return "consumed";
     return UNFINISHED.includes(rec.st) ? "started" : "exposure";
   }
-  /* an article or video that was opened or started and not finished: it can be picked up again */
-  function isResumable(rec, it){ return !!rec && !!it && LONG_FORM.includes(it.type) && UNFINISHED.includes(rec.st) && !isConsumed(rec, it); }
+  /* an article, video or interactive widget that was opened or started and not finished: it can be picked up again (an
+     interactive item is finished only when its widget reached its end, js/widgets.js) */
+  function isResumable(rec, it){ return !!rec && !!it && RESUMABLE.includes(it.type) && UNFINISHED.includes(rec.st) && !isConsumed(rec, it); }
   /* stable knowledge identifiers: items that teach the same thing share a key; a deeper item adds a key of its own, so it
      stays eligible while it still has something new. Without declared keys an item is its own piece of knowledge. */
   const knowledgeOf = it => it && Array.isArray(it.knowledge) && it.knowledge.length ? it.knowledge : it ? [it.id] : [];
