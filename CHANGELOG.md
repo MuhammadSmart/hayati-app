@@ -6,7 +6,33 @@ A downloaded page could show «تعذّر التحميل. اضغط للمحاو�
 - A page that fails from the network is tried once from the cache before the error shows.
 - A page that was never downloaded still shows the retry button offline.
 - **Test.** One new test in `tests/e2e/phase2.js`, failing on `2def5de`.
-- Version 2026-12-07.37, cache hayati-shell-v51. The numbers are above those used by the open PR #20 (.36, v50), so the two never share a cache name.
+- Version 2026-12-07.37, cache hayati-shell-v51.
+
+## 2026-12-07.36 (Issue #19, review round; branch fix/issue-19-repeated-interactive, not deployed)
+The one finding of the review of PR #20.
+- **The retained Explore set.** The set is kept across visits and was shown again without a check. Now each new visit to Explore checks its items once against the history, the known knowledge and the interests:
+  - a finished item leaves the set;
+  - an unfinished item leaves too, and waits under "pick up where you left off";
+  - an item whose knowledge is now fully known leaves;
+  - an item that is no longer allowed leaves.
+  Nothing is added and the set is not rebuilt. Seen items stay, unless everything they teach is known by now. The set's own items do not count as already shown. Within a visit nothing moves.
+- **Tests.** Three new tests in `tests/e2e/interactive-progress.js`, each failing on `7b6c3f9`: a widget finished in the set, a widget half done in the set, and an item made redundant by a widget finished elsewhere. A fourth test (follow-up review) covers a seen item whose knowledge became fully known; it fails on `330543a`. 14 tests in all.
+- Version 2026-12-07.36, cache hayati-shell-v50.
+
+## 2026-12-07.35 (Issue #19: repeated interactive knowledge; branch fix/issue-19-repeated-interactive, not deployed)
+`prog-wg-ptr-to-ptr` kept coming back because interactive widgets never wrote to the library history.
+- **Widget progress is history.** Each step is kept in the item's library record (`wg`), so it survives a reload. Reaching the widget's end records "done" through the existing consumption model, with the item's knowledge keys (`c`, `cv: 2`, `k`). The end, per kind:
+  - pointer and stack: the last step;
+  - sort: the last frame of one algorithm, stepped through or played;
+  - timeline: every event;
+  - i'rab: every word of every sentence;
+  - binary: a negative value, "flip all bits" and "+1".
+  Drawing, opening, saving or one tap is never completion. Older records are not changed.
+- **Unfinished is resumable, not new.** An unfinished interactive item is "in progress" (js/explore-engine.js). It is never a fresh pick. It waits under "pick up where you left off" and in Today's Continue tile, and both reopen it at the step where it stopped.
+- **The pick of the day.** The cached pick is also checked against the history and known knowledge. A finished, unfinished or already-known pick leaves on the next visit and is not replaced that day. During the visit it was shown in, it stays.
+- Replay, search, saved items, learning paths and direct links are unchanged. A finished item opens from step 1 and replaying it leaves its record alone.
+- **Tests.** New `tests/e2e/interactive-progress.js` (10 tests). Nine fail on `2def5de`; the replay test passes there too and guards that behaviour.
+- Version 2026-12-07.35, cache hayati-shell-v49.
 
 ## 2026-12-07.34 (Phase 3B, batch 2, follow-up review; branch feat/phase-3b3-finance-learning, not deployed)
 Two edge cases from the follow-up review of PR #18 (docs/phase-3b/finance-learning.md, section 8).

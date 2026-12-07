@@ -3,7 +3,8 @@
    verified Quran, tafsir, hadith and adhkar files. Ranking is in js/explore-engine.js (pure). The person decides when to start
    and stop: every collection is finite, a new one starts only when they ask, nothing loads or plays by itself.
    Storage: state.library[itemId] = {s: saved, st: seen|opened|progress|done, f/l: first/last ms, v: visits, p: % read, a: last answer right,
-   box/due: spaced-repetition box and next review day, n: note, sn: when a saved item was really seen (.29)}. Preferences: settings.explore. */
+   box/due: spaced-repetition box and next review day, n: note, sn: when a saved item was really seen (.29), wg: an interactive widget's
+   progress (js/widgets.js)}. Preferences: settings.explore. */
 
 const EX_CATS = [["islam","إسلاميات","Islam"],["programming","برمجة","Programming"],["tech","تكنولوجيا","Technology"],["arabic","اللغة العربية","Arabic"],["science","علوم","Science"],
   ["health","صحة","Health"],["history","تاريخ","History"],["geography","جغرافيا","Geography"],["general","معلومات عامة","General knowledge"],["personal","تطوير الذات","Personal growth"],
@@ -212,25 +213,46 @@ function exCtx(extra){ const p = exPrefs(); return Object.assign({seed: state.ex
 function exRoleFilter(){ if (!state.exRole || typeof roleById !== "function") return null; const r = roleById(state.exRole); return r && r.status === "active" ? roleTagsFor(r) : null; }
 /* items picked for today (the pick of the day, Today's two discoveries) stay the same all day, even after they were seen.
    They are re-checked against stages 1 to 3 on every use, so removing an interest or a policy change takes effect at once.
-   Kept in localStorage only (hayati-daily): it is a cache, not data, and is never backed up. */
-function exDaily(slot, pool, prof, ctx, pick){
+   Kept in localStorage only (hayati-daily): it is a cache, not data, and is never backed up.
+   live (the pick of the day): a kept pick is also checked against the history and the known knowledge. One that was finished,
+   is under way (it waits in "pick up where you left off") or teaches only what is already known leaves and is not replaced
+   that day; during the visit in which it was shown it stays, so a card never disappears under the person. */
+const EX_DAILY_GONE = ["consumed", "in-progress", "known-information"], EX_DAILY_SHOWN = {};
+function exDaily(slot, pool, prof, ctx, pick, live){
   const day = todayKey(); let mem = {}; try { mem = JSON.parse(localStorage.getItem("hayati-daily") || "{}") || {}; } catch (e){}
   const free = Object.assign({}, ctx, {history: {}, known: null, exclude: []}), byId = new Map(pool.map(it => [it.id, it]));
   const sig = (prof.interests || []).slice().sort().join(",");
   const kept = mem.d === day && mem.sig === sig && Array.isArray((mem.s || {})[slot]) ? mem.s[slot].map(id => byId.get(id)).filter(it => it && !HayatiExplore.blocked(it, prof, free)) : null;
-  if (kept && kept.length === mem.s[slot].length && kept.length) return kept;
+  const v = state.visit || 0, held = EX_DAILY_SHOWN[slot], hold = it => !!held && held.v === v && held.ids.includes(it.id);
+  if (kept && kept.length === mem.s[slot].length && kept.length){
+    if (!live) return kept;
+    const out = kept.filter(it => hold(it) || !EX_DAILY_GONE.includes(HayatiExplore.blocked(it, prof, ctx)));
+    EX_DAILY_SHOWN[slot] = {v, ids: out.map(x => x.id)}; return out;
+  }
   const out = pick(HayatiExplore.rank(pool, prof, ctx).map(x => x.it));
   if (out.length){ const next = mem.d === day && mem.sig === sig ? mem : {d: day, sig, s: {}}; next.s = Object.assign({}, next.s, {[slot]: out.map(x => x.id)}); try { localStorage.setItem("hayati-daily", JSON.stringify(next)); } catch (e){} }
+  if (live) EX_DAILY_SHOWN[slot] = {v, ids: out.map(x => x.id)};
   return out;
 }
 
 /* ---------- one finite collection ---------- */
+/* The set is kept across visits of Explore, so each new visit checks its items again (Issue #19): one that was finished, is
+   under way (it waits in "pick up where you left off"), is fully known by now or is no longer allowed leaves; nothing is added
+   and the set is not rebuilt. Seen items stay (exposure is not consumption) unless everything they teach is known by now
+   (blocked() reports "already-seen" before it looks at knowledge, so that is checked here). The set's own items do not count as already shown,
+   and the time, topic, intent and role filters it was built with are not applied again. Within a visit nothing moves. */
+function exRecheckSet(){
+  const prof = exProfile(), ctx = exCtx({exclude: [], minutes: 0, intent: null, only: null, role: null, online: true});
+  state.exSet.visit = state.visit;
+  const known = ctx.known, redundant = it => !!known && known.size > 0 && HayatiExplore.knowledgeOf(it).every(k => known.has(k));
+  state.exSet.ids = state.exSet.ids.filter(id => { const it = exGet(id), why = it ? HayatiExplore.blocked(it, prof, ctx) : null; return !why || (why === "already-seen" && !redundant(it)); });
+}
 function exNewSet(){
   if (!state.exSession) state.exSession = {start: Date.now(), ids: [], sets: 0};
   state.exSeed = (state.exSeed || Date.now() % 100000) + 7919;
   const tab = ["knowledge", "islam"].includes(state.exTab) ? state.exTab : "for", pool = exTabPool(tab), feat = tab === "for" ? exFeatured() : null;
   const items = HayatiExplore.collection(pool, exProfile(), exCtx(feat ? {exclude: ((state.exSession && state.exSession.ids) || []).concat([feat.id])} : {}));
-  state.exSet = {ids: items.map(x => x.id), at: Date.now(), tab, pool: pool.length, lib: contentUsable()}; state.exSession.sets++; state.exSession.ids.push(...state.exSet.ids);
+  state.exSet = {ids: items.map(x => x.id), at: Date.now(), tab, pool: pool.length, lib: contentUsable(), visit: state.visit}; state.exSession.sets++; state.exSession.ids.push(...state.exSet.ids);
   state.exAns = {}; state.exOpen = new Set(); state.exWhy = null; state.exMenu = null;
   /* what was only recommended is not history: a card counts as seen when it was actually on screen (AFTER_RENDER above) */
 }
@@ -388,14 +410,16 @@ function exEnd(){
     <p>${over ? L(`وصلت للوقت اللي حددته لنفسك (${minsAr(lim)}). القرار ليك: تقف هنا أو تكمّل.`, `You've reached the time you set for yourself (${lim} min). Your call: stop here or keep going.`) : L(`بقالك حوالي ${minsAr(mins)} هنا. تقدر تقف، أو تبدأ مجموعة جديدة بنفسك.`, `You've been here about ${mins} min. Stop here, or start a new set yourself.`)}</p>
     <div class="row" style="gap:8px;justify-content:center;flex-wrap:wrap"><button type="button" class="btn primary" data-act="ex-next">${L("مجموعة جديدة", "A new set")}</button><a class="btn" href="#learn">${L("كمّل مسار تعلّم", "Continue a learning path")}</a><a class="btn ghost" href="#today">${L("ارجع لليوم", "Back to Today")}</a></div></section>`;
 }
-/* unfinished articles and videos that still pass interests, filters and knowledge: opened or started, not finished (HayatiExplore.resumable) */
+/* unfinished articles, videos and interactive widgets that still pass interests, filters and knowledge: opened or started, not finished (HayatiExplore.resumable) */
 function exResumeList(n){
   const lib = state.library || {}, items = Object.keys(lib).filter(id => lib[id] && ["opened", "started", "progress"].includes(lib[id].st)).map(id => exGet(id)).filter(Boolean);
   return HayatiExplore.resumable(items, exProfile(), exCtx({minutes: 0, intent: null, only: null, role: null, exclude: [], online: navigator.onLine})).slice(0, n);
 }
 function exResumeRow(it){
-  const lib = libOf(it.id) || {}, vid = it.type === "video", pct = lib.p ? (vid ? L(`شفت حوالي ${toArDigits(lib.p)}٪`, `About ${lib.p}% watched`) : L(`قريت ${toArDigits(lib.p)}٪`, `${lib.p}% read`)) : L("فتحته", "Opened");
-  return `<button type="button" class="ex-row" data-act="${vid ? "watch-open" : "ex-read"}" data-id="${esc(it.id)}"><span class="ex-cat k-${esc(it.category)}">${esc(exCatL(it.category))}</span><span class="ex-row-t" ${exDir(it)}>${esc(it.title)}</span><span class="small muted">${esc(L(EX_TYPE[it.type][0], EX_TYPE[it.type][1]))} · ${exDur(it.estimatedDuration || 60)} · ${pct}</span></button>`;
+  const lib = libOf(it.id) || {}, vid = it.type === "video", wg = it.type === "interactive" && lib.wg, steps = it.widget && Array.isArray(it.widget.steps) ? it.widget.steps.length : 0;
+  const pct = wg && Number.isInteger(wg.i) && steps ? L(`وقفت عند خطوة ${toArDigits(Math.min(wg.i, steps - 1) + 1)} من ${toArDigits(steps)}`, `Stopped at step ${Math.min(wg.i, steps - 1) + 1} of ${steps}`) : wg ? L("بدأته", "Started")
+    : lib.p ? (vid ? L(`شفت حوالي ${toArDigits(lib.p)}٪`, `About ${lib.p}% watched`) : L(`قريت ${toArDigits(lib.p)}٪`, `${lib.p}% read`)) : L("فتحته", "Opened");
+  return `<button type="button" class="ex-row" data-act="${vid ? "watch-open" : it.type === "interactive" ? "ex-show" : "ex-read"}" data-id="${esc(it.id)}"><span class="ex-cat k-${esc(it.category)}">${esc(exCatL(it.category))}</span><span class="ex-row-t" ${exDir(it)}>${esc(it.title)}</span><span class="small muted">${esc(L(EX_TYPE[it.type][0], EX_TYPE[it.type][1]))} · ${exDur(it.estimatedDuration || 60)} · ${pct}</span></button>`;
 }
 function exContinue(){
   const rows = exResumeList(3).map(exResumeRow);
@@ -449,7 +473,7 @@ function exHeader(){
 function exFeatured(){
   const pool = exAll().filter(it => ["article", "interactive"].includes(it.type)); if (!pool.length) return null;
   const ctx = exCtx({seed: +todayKey().replace(/-/g, "") + 3, minutes: 0, intent: null, only: null, role: null, exclude: []});
-  return exDaily("feat", pool, exProfile(), ctx, r => r.slice(0, 1))[0] || null;
+  return exDaily("feat", pool, exProfile(), ctx, r => r.slice(0, 1), true)[0] || null;
 }
 function exFeaturedCard(it){
   const t = EX_TYPE[it.type] || ["", ""], id = esc(it.id);
@@ -567,6 +591,7 @@ function viewExplore(){
   const untouched = !Object.keys(state.exAns).length && !state.exOpen.size;
   const stale = state.exSet && ((!state.exSet.ids.length && exTabPool(tab).length > (state.exSet.pool || 0)) || (!state.exSet.lib && contentUsable()));
   if (!state.exSet || state.exSet.tab !== tab || (untouched && stale)){ if (state.exSet && state.exSession && state.exSet.tab === tab){ state.exSession.ids = state.exSession.ids.filter(id => !state.exSet.ids.includes(id)); state.exSession.sets--; } exNewSet(); }
+  if (state.exSet.visit !== state.visit && contentUsable()) exRecheckSet();
   const feat = tab === "for" ? exFeatured() : null, items = state.exSet.ids.map(id => exGet(id)).filter(Boolean).filter(it => !feat || it.id !== feat.id), calm = exCalm();
   const calmNote = calm ? `<p class="small ex-calm-note">${L("🌙 وضع المساء: اختيارات أهدى.", "🌙 Evening mode: calmer picks.")} <button type="button" class="btn sm ghost" data-act="ex-calm-off">${L("اقفله", "Turn off")}</button></p>` : "";
   return head + (feat ? exFeaturedCard(feat) : "") + calmNote + exSetHtml(items) + (tab === "for" ? exContinue() : "") + exSettingsCard();
@@ -687,6 +712,7 @@ function discoverCard(){
   const lastRead = exResumeList(1).map(it => [it.id, {t: it.title}, it.type])[0];
   const pth = todayPaths().find(p => p.done > 0 && p.done < p.items.length);
   const cont = pth ? tile(`data-act="ex-path" data-p="${esc(pth.id)}"`, "🔖", "cont", "كمّل اللي بدأته", "Continue", null, `${esc(pth.title)} · ${pth.done}/${pth.items.length}`).replace('class="dc-go', 'class="dc-go dc-cont')
+    : lastRead && lastRead[2] === "interactive" ? tile(`href="#item/${esc(encodeURIComponent(lastRead[0]))}"`, "🔖", "cont", "كمّل اللي بدأته", "Continue", null, esc(lastRead[1].t), "a").replace('class="dc-go', 'class="dc-go dc-cont') /* the widget opens where it stopped */
     : lastRead ? tile(`data-act="${lastRead[2] === "video" ? "watch-open" : "ex-read"}" data-id="${esc(lastRead[0])}"`, "🔖", "cont", "كمّل اللي بدأته", "Continue", null, esc(lastRead[1].t)).replace('class="dc-go', 'class="dc-go dc-cont')
     : tile('href="#learn"', "🧭", "cont", "ابدأ مسار تعلّم", "Start a path", "خطوة بخطوة", "Step by step", "a").replace('class="dc-go', 'class="dc-go dc-cont');
   const games = typeof GAMES_LIST !== "undefined" && GAMES_LIST.length, vids = hasVideos();
