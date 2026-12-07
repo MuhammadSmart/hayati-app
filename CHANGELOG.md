@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-07.36 (Issue #19, review round; branch fix/issue-19-repeated-interactive, not deployed)
+The one finding of the review of PR #20.
+- **The retained Explore set.** The set is kept across visits and was shown again without a check. Now each new visit to Explore checks its items once against the history, the known knowledge and the interests:
+  - a finished item leaves the set;
+  - an unfinished item leaves too, and waits under "pick up where you left off";
+  - an item whose knowledge is now fully known leaves;
+  - an item that is no longer allowed leaves.
+  Nothing is added and the set is not rebuilt. Seen items stay. The set's own items do not count as already shown. Within a visit nothing moves.
+- **Tests.** Three new tests in `tests/e2e/interactive-progress.js` (13 in all), each failing on `7b6c3f9`: a widget finished in the set, a widget half done in the set, and an item made redundant by a widget finished elsewhere.
+- Version 2026-12-07.36, cache hayati-shell-v50.
+
 ## 2026-12-07.35 (Issue #19: repeated interactive knowledge; branch fix/issue-19-repeated-interactive, not deployed)
 `prog-wg-ptr-to-ptr` kept coming back because interactive widgets never wrote to the library history.
 - **Widget progress is history.** Each step is kept in the item's library record (`wg`), so it survives a reload. Reaching the widget's end records "done" through the existing consumption model, with the item's knowledge keys (`c`, `cv: 2`, `k`). The end, per kind:

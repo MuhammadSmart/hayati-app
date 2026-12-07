@@ -236,12 +236,21 @@ function exDaily(slot, pool, prof, ctx, pick, live){
 }
 
 /* ---------- one finite collection ---------- */
+/* The set is kept across visits of Explore, so each new visit checks its items again (Issue #19): one that was finished, is
+   under way (it waits in "pick up where you left off"), is fully known by now or is no longer allowed leaves; nothing is added
+   and the set is not rebuilt. Seen items stay (exposure is not consumption). The set's own items do not count as already shown,
+   and the time, topic, intent and role filters it was built with are not applied again. Within a visit nothing moves. */
+function exRecheckSet(){
+  const prof = exProfile(), ctx = exCtx({exclude: [], minutes: 0, intent: null, only: null, role: null, online: true});
+  state.exSet.visit = state.visit;
+  state.exSet.ids = state.exSet.ids.filter(id => { const it = exGet(id), why = it ? HayatiExplore.blocked(it, prof, ctx) : null; return !why || why === "already-seen"; });
+}
 function exNewSet(){
   if (!state.exSession) state.exSession = {start: Date.now(), ids: [], sets: 0};
   state.exSeed = (state.exSeed || Date.now() % 100000) + 7919;
   const tab = ["knowledge", "islam"].includes(state.exTab) ? state.exTab : "for", pool = exTabPool(tab), feat = tab === "for" ? exFeatured() : null;
   const items = HayatiExplore.collection(pool, exProfile(), exCtx(feat ? {exclude: ((state.exSession && state.exSession.ids) || []).concat([feat.id])} : {}));
-  state.exSet = {ids: items.map(x => x.id), at: Date.now(), tab, pool: pool.length, lib: contentUsable()}; state.exSession.sets++; state.exSession.ids.push(...state.exSet.ids);
+  state.exSet = {ids: items.map(x => x.id), at: Date.now(), tab, pool: pool.length, lib: contentUsable(), visit: state.visit}; state.exSession.sets++; state.exSession.ids.push(...state.exSet.ids);
   state.exAns = {}; state.exOpen = new Set(); state.exWhy = null; state.exMenu = null;
   /* what was only recommended is not history: a card counts as seen when it was actually on screen (AFTER_RENDER above) */
 }
@@ -580,6 +589,7 @@ function viewExplore(){
   const untouched = !Object.keys(state.exAns).length && !state.exOpen.size;
   const stale = state.exSet && ((!state.exSet.ids.length && exTabPool(tab).length > (state.exSet.pool || 0)) || (!state.exSet.lib && contentUsable()));
   if (!state.exSet || state.exSet.tab !== tab || (untouched && stale)){ if (state.exSet && state.exSession && state.exSet.tab === tab){ state.exSession.ids = state.exSession.ids.filter(id => !state.exSet.ids.includes(id)); state.exSession.sets--; } exNewSet(); }
+  if (state.exSet.visit !== state.visit && contentUsable()) exRecheckSet();
   const feat = tab === "for" ? exFeatured() : null, items = state.exSet.ids.map(id => exGet(id)).filter(Boolean).filter(it => !feat || it.id !== feat.id), calm = exCalm();
   const calmNote = calm ? `<p class="small ex-calm-note">${L("🌙 وضع المساء: اختيارات أهدى.", "🌙 Evening mode: calmer picks.")} <button type="button" class="btn sm ghost" data-act="ex-calm-off">${L("اقفله", "Turn off")}</button></p>` : "";
   return head + (feat ? exFeaturedCard(feat) : "") + calmNote + exSetHtml(items) + (tab === "for" ? exContinue() : "") + exSettingsCard();

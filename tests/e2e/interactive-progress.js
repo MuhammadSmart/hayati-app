@@ -165,5 +165,55 @@ const DONE = { st: 'done', f: 1796000000000, l: 1796000000000, v: 1, c: 17960000
     await next(p); r = await rec(p); eq([r.st, !!r.s], ['started', true], 'progress keeps the bookmark');
     eq(p.errs, []); await p.ctx.close(); });
 
+  /* the regular Explore set is kept across visits (review of PR #20): a new visit re-checks it, a visit in progress never moves it */
+  const setUp = async p => {
+    const pick = await p.evaluate(() => {
+      const prof = exProfile(), free = Object.assign(exCtx({}), { history: {}, known: null, exclude: [] }), ok = x => !HayatiExplore.blocked(x, prof, free);
+      const art = exAll().find(x => x.type === 'article' && ok(x)); /* today's pick, so the widget is not hidden as the featured item */
+      const other = exAll().filter(x => ['quiz', 'code', 'puzzle'].includes(x.type) && !(x.knowledge || []).some(k => /^c-ptr/.test(k)) && ok(x)).slice(0, 2).map(x => x.id);
+      localStorage.setItem('hayati-daily', JSON.stringify({ d: todayKey(), sig: 'programming', s: { feat: [art.id] } }));
+      return { art: art.id, x: other[0], y: other[1] };
+    });
+    ok(pick.art && pick.x && pick.y, 'synthetic set members found: ' + JSON.stringify(pick)); return pick;
+  };
+  /* the set as exNewSet leaves it (its ids are also in this session's shown list), with chosen members */
+  const setTo = (p, ids) => p.evaluate(ids => { state.exTab = 'for'; exNewSet(); state.exSet.ids = ids.slice(); state.exSession.ids.push(...ids); render(); }, ids);
+  const inSet = (p, ids) => p.evaluate(ids => ids.map(id => document.querySelectorAll(`.ex-set #ex-${CSS.escape(id)}`).length), ids);
+
+  await test('retained set: a widget finished in the set stays for the visit; next visit it and what it made redundant leave, the rest stays', async () => {
+    const p = await mk({ route: 'explore' }); const { x, y } = await setUp(p);
+    const ids = [ID, 'prog-ptr-to-ptr-check', 'prog-wg-ptr-basics', x, y]; await setTo(p, ids); await settle(p, 900);
+    eq(await inSet(p, ids), [1, 1, 1, 1, 1], 'the widget is in the regular set, not the featured card');
+    await p.evaluate(y => libSeenQuiet([y]), y);
+    for (let k = 0; k < 5; k++){ await p.click(`.ex-set ${W()} [data-act=w-next]`); await settle(p, 120); }
+    eq((await rec(p)).st, 'done');
+    eq(await inSet(p, ids), [1, 1, 1, 1, 1], 'during the visit nothing moves');
+    const at0 = await p.evaluate(() => state.exSet.at);
+    await go(p, '#today'); await go(p, '#explore');
+    eq(await inSet(p, ids), [0, 0, 1, 1, 1], 'next visit: the finished widget and the item teaching only c-ptr-to-ptr are gone; the deeper, the fresh and the seen item stay');
+    eq(await p.evaluate(() => [state.exSet.ids, state.exSet.at]), [['prog-wg-ptr-basics', x, y], at0], 'the same finite set, trimmed, not rebuilt');
+    eq(p.errs, []); await p.ctx.close(); });
+
+  await test('retained set: a widget half done in the set leaves it next visit and waits under "pick up where you left off"', async () => {
+    const p = await mk({ route: 'explore' }); const { x } = await setUp(p);
+    await setTo(p, [ID, x]); await settle(p, 900); eq(await inSet(p, [ID, x]), [1, 1]);
+    for (let k = 0; k < 2; k++){ await p.click(`.ex-set ${W()} [data-act=w-next]`); await settle(p, 120); }
+    eq((await rec(p)).st, 'started'); eq(await inSet(p, [ID]), [1], 'still in the set during the visit');
+    await go(p, '#today'); await go(p, '#explore');
+    eq(await inSet(p, [ID, x]), [0, 1], 'not a recommendation any more; the other item stays');
+    const row = p.locator(`.ex-sec .ex-row[data-id="${ID}"]`); eq(await row.count(), 1, 'offered to resume');
+    await row.click(); await settle(p, 900); eq(await at(p), 2, 'and resumes at step 3');
+    eq(p.errs, []); await p.ctx.close(); });
+
+  await test('retained set: an item made fully redundant by a widget finished elsewhere leaves on the next visit', async () => {
+    const p = await mk({ route: 'explore' }); const { x } = await setUp(p);
+    const ids = ['prog-ptr-to-ptr-check', 'prog-ptr-deref-check', 'prog-wg-ptr-basics', x]; await setTo(p, ids); await settle(p, 600);
+    eq(await inSet(p, ids), [1, 1, 1, 1]);
+    await go(p, '#item/' + ID); await next(p, 5); eq((await rec(p)).st, 'done');
+    await p.click('[data-act=ex-unshow]'); await settle(p, 500); eq(await inSet(p, ids), [1, 1, 1, 1], 'same visit: unchanged');
+    await go(p, '#today'); await go(p, '#explore');
+    eq(await inSet(p, ids), [0, 0, 1, 1], 'items that teach only known keys leave; c-ptr-address and the unrelated item stay');
+    eq(p.errs, []); await p.ctx.close(); });
+
   const s = summary(); console.log(`\ninteractive-progress: ${s.pass} pass, ${s.fail} fail`); await browser.close(); server.close(); process.exit(s.fail ? 1 : 0);
 })();
