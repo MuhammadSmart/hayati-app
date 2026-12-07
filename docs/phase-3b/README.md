@@ -7,7 +7,7 @@ This batch covers roadmap items 3B.1 and 3B.2:
 - a shared analytics foundation: one aggregation layer, chart primitives and a local insight engine;
 - the first two category dashboards, Worship and Fitness.
 
-Finance, Learning and the other categories are not part of it. Neither is the deferred AI review automation: nothing in this branch touches PR #16 or `infra/`.
+Finance, Learning and the other categories are not part of it. Batch 2 (3B.3, Finance and Learning) is described in [finance-learning.md](finance-learning.md). Neither is the deferred AI review automation: nothing in this branch touches PR #16 or `infra/`.
 
 ## 1. What the person sees
 

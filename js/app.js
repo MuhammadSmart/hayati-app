@@ -1,7 +1,7 @@
 "use strict";
 /* the same file runs as the Claude page and as the offline app (the app sets window.HAYATI_APP first) */
 const APP_MODE = !!window.HAYATI_APP;
-const APP_VERSION = "2026-12-07.31";
+const APP_VERSION = "2026-12-07.34";
 window.__HAYATI_BUILD__ = APP_VERSION;
 try { sessionStorage.removeItem("hayati-recover"); } catch(e){}
 /* ---------- language: Arabic (right-to-left) or English; remembered on this device and in your saved settings ---------- */
@@ -51,7 +51,8 @@ const exLabel = n => WORKOUTS[n] ? wkLabel(n) : n;
 const WIN_TAGS = {Project:["مشروع","Project"], Client:["عميل","Client"], Skill:["مهارة","Skill"], Milestone:["إنجاز كبير","Milestone"], Other:["أخرى","Other"]};
 const CAT_AR = {"Groceries":"بقالة وخضار","Eating out":"أكل بره","Transport":"مواصلات","Bills and rent":"فواتير وإيجار","Home":"البيت","Family":"العيلة","Health":"صحة","Gym":"جيم","Clothes":"لبس","Education":"تعليم","Work tools":"أدوات شغل","Charity":"صدقة","Gifts":"هدايا","Fun":"ترفيه","Other":"أخرى",
   "Salary":"مرتب","Clients":"عملاء","Business":"مشروع","Gift":"هدية","Other income":"دخل آخر"};
-const catLabel = c => L(CAT_AR[c] || c, c);
+/* own keys only: a stored or imported category such as "constructor" must never pick up an Object.prototype member */
+const catLabel = c => L(Object.prototype.hasOwnProperty.call(CAT_AR, c) ? CAT_AR[c] : c, c);
 const EXP_CATS = ["Groceries","Eating out","Transport","Bills and rent","Home","Family","Health","Gym","Clothes","Education","Work tools","Charity","Gifts","Fun","Other"];
 const INC_CATS = ["Salary","Clients","Business","Gift","Other income"];
 const SUNNAH = [{k:"fajr",ar:"سنة الفجر",en:"Fajr 2"},{k:"dhuhrB",ar:"قبلية الظهر",en:"Dhuhr 4 before"},{k:"dhuhrA",ar:"بعدية الظهر",en:"Dhuhr 2 after"},{k:"maghrib",ar:"سنة المغرب",en:"Maghrib 2"},{k:"isha",ar:"سنة العشاء",en:"Isha 2"},{k:"witr",ar:"الوتر",en:"Witr"},{k:"duha",ar:"الضحى",en:"Duha"},{k:"qiyam",ar:"قيام الليل",en:"Qiyam"}];
@@ -193,7 +194,8 @@ let db = null, downloads = null;
 const pending = new Map();
 let flushTimer = null, flushing = false;
 
-function S(){ return Object.assign({}, DEFAULTS, state.settings, {hifz:Object.assign({}, state.settings.hifz||{}), budgets:Object.assign({}, state.settings.budgets||{}), savings:clone(state.settings.savings||[])}); }
+/* budgets are keyed by stored category names: copied with spread (own keys kept as keys, "__proto__" included), never Object.assign */
+function S(){ return Object.assign({}, DEFAULTS, state.settings, {hifz:Object.assign({}, state.settings.hifz||{}), budgets:{...(state.settings.budgets||{})}, savings:clone(state.settings.savings||[])}); }
 function applyLocal(path, data){
   const [col,id] = path.split("/");
   if (col === "life") state.settings = data || {};
@@ -969,7 +971,7 @@ const addMonths = (m,n) => { const [y,mo] = m.split("-").map(Number); return new
 const monthTx = m => ((state.money[m]||{}).tx||[]);
 const monthName = m => new Date(m+"-15T12:00:00Z").toLocaleDateString(loc(),{month:"long",year:"numeric",timeZone:"UTC"});
 function monthStats(m){
-  const tx = monthTx(m); let inc=0, exp=0; const byCat = {};
+  const tx = monthTx(m); let inc=0, exp=0; const byCat = Object.create(null); /* keyed by stored category names, so no prototype */
   for (const t of tx){ if (t.t==="inc") inc += t.amt; else { exp += t.amt; byCat[t.cat] = (byCat[t.cat]||0)+t.amt; } }
   return {tx, inc, exp, net:inc-exp, byCat};
 }
@@ -1283,7 +1285,7 @@ function viewMoney(){
       <button class="btn sm ${armed?"danger":"ghost"}" data-act="sv-del" data-id="${g.id}" aria-label="${L("حذف الهدف","Delete goal")}">${armed?L("حذف؟","Delete?"):"×"}</button></div>`; }).join("");
   return `<div class="daybar"><div><h1>${L("الفلوس","Money")}</h1><div class="sub">${esc(monthName(m))} · ${L("المبالغ بالجنيه المصري","amounts in Egyptian pounds")}</div></div>
     <div class="nav"><button class="iconbtn" data-act="mon" data-d="-1" aria-label="${L("الشهر السابق","Previous month")}">${prevArrow()}</button>${isCur?"":`<button class="iconbtn" data-act="mon-now">${L("هذا الشهر","This month")}</button>`}
-      <button class="iconbtn" data-act="mon" data-d="1" aria-label="${L("الشهر التالي","Next month")}" ${disabledAttr(isCur)}>${nextArrow()}</button></div></div>
+      <button class="iconbtn" data-act="mon" data-d="1" aria-label="${L("الشهر التالي","Next month")}" ${disabledAttr(isCur)}>${nextArrow()}</button></div></div>${insSwitch("finance")}
   <div class="grid">
     <section class="card c12"><div class="metrics">
       <div class="metric"><span class="l">${L("الدخل","Income")}</span><span class="big num" style="font-size:24px">${fmtMoney(st.inc)}</span></div>
@@ -1816,8 +1818,8 @@ function viewCourses(cat){
   const weekN = all.reduce((a,c)=>a+(c.log||[]).filter(d=>d>=ws).length,0);
   const weekGoal = by("active").reduce((a,c)=>a+(+c.weekly||0),0);
   const head = isDeen
-    ? `<div class="daybar"><div><h1>${L("الدروس والدورات","Lessons and courses")}</h1><div class="sub">${L("الدروس الدينية اللي بتسمعها: شروح، تفسير، سيرة…","The religious lessons you listen to: explanations, tafsir, seerah…")}</div></div></div>${deenNav()}`
-    : `<div class="daybar"><div><h1>${L("دورات المجال","Courses in my field")}</h1><div class="sub">${L("مونتاج، تصوير، صناعة محتوى، وأي حاجة تطوّر شغلك","Editing, filming, content creation, and anything that grows your work")}</div></div></div>${workNav()}`;
+    ? `<div class="daybar"><div><h1>${L("الدروس والدورات","Lessons and courses")}</h1><div class="sub">${L("الدروس الدينية اللي بتسمعها: شروح، تفسير، سيرة…","The religious lessons you listen to: explanations, tafsir, seerah…")}</div></div></div>${insSwitch("learning")}${deenNav()}`
+    : `<div class="daybar"><div><h1>${L("دورات المجال","Courses in my field")}</h1><div class="sub">${L("مونتاج، تصوير، صناعة محتوى، وأي حاجة تطوّر شغلك","Editing, filming, content creation, and anything that grows your work")}</div></div></div>${insSwitch("learning")}${workNav()}`;
   const section = (st, title, empty) => { const list = by(st); return `<section class="card c12"><h2>${title} <span class="right muted">${list.length}</span></h2><div class="list">${list.map(courseRow).join("") || `<div class="empty">${empty}</div>`}</div></section>`; };
   return head + `<div class="grid">
     <section class="card c12"><div class="metrics">
@@ -2063,15 +2065,19 @@ function goalsSection(){
 }
 
 /* ---------- category dashboards (Phase 3B) ---------- */
-/* Worship (#prayers) and Fitness (#gym) each have two modes: «التسجيل والمتابعة» (track: the page as it always was, with its
+/* Worship (#prayers), Fitness (#gym), Money (#money) and the two course pages (#deen-courses, #work-courses) each have two modes: «التسجيل والمتابعة» (track: the page as it always was, with its
    fast recording) and «الإحصائيات والتحليلات» (insights: js/insights.js, drawn from the records by js/insights-engine.js).
+   Both course pages open one Learning dashboard (area "learning", one remembered mode): it covers religious lessons and
+   courses in the field together, and links back to each page (Phase 3B.3, docs/phase-3b/finance-learning.md).
    The mode, the period kind and the chosen exercise are remembered on this device in "hayati-insights" (a pref, so it
-   travels with backups); the period itself always starts at today. Deep links: #prayers/insights, #gym/track, … */
-const INS_KEY = "hayati-insights", INS_ROUTES = {prayers: "worship", gym: "fitness"};
+   travels with backups); the period itself always starts at today. Deep links: #prayers/insights, #gym/track, #money/insights,
+   #work-courses/track, … */
+const INS_KEY = "hayati-insights", INS_ROUTES = {prayers: "worship", gym: "fitness", money: "finance", "deen-courses": "learning", "work-courses": "learning"};
+const INS_AREAS = ["worship", "fitness", "finance", "learning"];
 function insPrefs(){ try { const o = JSON.parse(localStorage.getItem(INS_KEY) || "{}"); return isObj(o) ? o : {}; } catch (e){ return {}; } }
 const insPref = area => { const o = insPrefs()[area]; return isObj(o) ? o : {}; };
 function setInsPref(area, patch){
-  if (!["worship", "fitness"].includes(area)) return;
+  if (!INS_AREAS.includes(area)) return;
   const all = insPrefs(); all[area] = Object.assign({}, isObj(all[area]) ? all[area] : {}, patch);
   const v = insCleanPrefs(JSON.stringify(all)); try { if (v) localStorage.setItem(INS_KEY, v); } catch (e){}
 }
@@ -2079,7 +2085,7 @@ function setInsPref(area, patch){
 function insCleanPrefs(text){
   let o = null; try { o = JSON.parse(text); } catch (e){ return null; }
   if (!isObj(o)) return null; const out = {};
-  for (const a of ["worship", "fitness"]){ const x = o[a]; if (!isObj(x)) continue; const y = {};
+  for (const a of INS_AREAS){ const x = o[a]; if (!isObj(x)) continue; const y = {};
     if (x.mode === "track" || x.mode === "insights") y.mode = x.mode;
     if (["week", "month", "year"].includes(x.kind)) y.kind = x.kind;
     if (a === "fitness"){ if (typeof x.ex === "string" && x.ex.trim() && x.ex.length <= 60) y.ex = x.ex; if (["top", "volume", "reps", "sets"].includes(x.metric)) y.metric = x.metric; if (x.dist === "count" || x.dist === "min") y.dist = x.dist; }
@@ -2111,9 +2117,11 @@ function needInsights(){
     setTimeout(() => { if (INS_LOAD === 1 && !ready()) fail(); }, 8000); }
   return false;
 }
+/* the dashboards' titles, also used while their files load */
+const insTitle = area => ({worship: L("عباداتي", "My worship"), fitness: L("رياضتي", "My fitness"), finance: L("مالي", "My money"), learning: L("تعلّمي", "My learning")}[area] || "");
 function insightsPage(area){
   if (needInsights()) return insightsView(area);
-  const title = area === "worship" ? L("عباداتي", "My worship") : L("رياضتي", "My fitness");
+  const title = insTitle(area);
   const body = INS_LOAD === 2
     ? `<section class="card"><p style="margin:0 0 10px">${L("الإحصائيات ما اتحمّلتش دلوقتي. بياناتك محفوظة زي ما هي، والتسجيل شغال عادي.", "Insights didn't load right now. Your data is safe and recording works as usual.")}</p>
        <div class="row"><button type="button" class="btn" data-act="ins-retry">${L("جرّب تاني", "Try again")}</button><button type="button" class="btn ghost" data-act="ins-mode" data-id="${area}" data-d="track">${L("ارجع للتسجيل", "Back to tracking")}</button></div></section>`
@@ -2142,6 +2150,6 @@ const needRoles = () => needScript("js/roles.js", () => typeof viewRoles === "fu
 const needWidgets = () => needScript("js/widgets.js", () => typeof widgetCard === "function");
 /* stored roles: start the download now, in parallel with the shell scripts (preload only; it runs from needRoles, after them) */
 try { const t = localStorage.getItem(LS_KEY); if (t && t.includes('"roles":{"')){ const l = document.createElement("link"); l.rel = "preload"; l.as = "script"; l.href = "js/roles.js"; document.head.appendChild(l); } } catch(e){}
-const VIEWS = {roles:()=>`<div class="daybar"><div><h1>${L("أدواري","My roles")}</h1></div></div><section class="card"><p style="margin:0 0 10px">${L("صفحة الأدوار ما اتحمّلتش. بياناتك محفوظة زي ما هي.","The roles page didn't load. Your data is safe.")}</p><button type="button" class="btn" data-act="roles-retry">${L("جرّب تاني","Try again")}</button></section>`, today:()=>viewToday(), prayers:()=>insMode("worship")==="insights"?insightsPage("worship"):viewPrayers(), quran:viewQuran, gym:()=>insMode("fitness")==="insights"?insightsPage("fitness"):viewGym(), work:viewWork, people:viewPeople, money:viewMoney, reflect:viewReflect, mushaf:viewMushaf, adhkar:viewAdhkar, "deen-courses":()=>viewCourses("deen"), "work-courses":()=>viewCourses("work"), pause:()=>viewPause(), feed:()=>viewFeed(), quick:()=>viewQuick(), album:viewAlbum};
+const VIEWS = {roles:()=>`<div class="daybar"><div><h1>${L("أدواري","My roles")}</h1></div></div><section class="card"><p style="margin:0 0 10px">${L("صفحة الأدوار ما اتحمّلتش. بياناتك محفوظة زي ما هي.","The roles page didn't load. Your data is safe.")}</p><button type="button" class="btn" data-act="roles-retry">${L("جرّب تاني","Try again")}</button></section>`, today:()=>viewToday(), prayers:()=>insMode("worship")==="insights"?insightsPage("worship"):viewPrayers(), quran:viewQuran, gym:()=>insMode("fitness")==="insights"?insightsPage("fitness"):viewGym(), work:viewWork, people:viewPeople, money:()=>insMode("finance")==="insights"?insightsPage("finance"):viewMoney(), reflect:viewReflect, mushaf:viewMushaf, adhkar:viewAdhkar, "deen-courses":()=>insMode("learning")==="insights"?insightsPage("learning"):viewCourses("deen"), "work-courses":()=>insMode("learning")==="insights"?insightsPage("learning"):viewCourses("work"), pause:()=>viewPause(), feed:()=>viewFeed(), quick:()=>viewQuick(), album:viewAlbum};
 const PARENT = {pause:"pause", feed:"explore", watch:"explore", games:"explore", quick:"today", mushaf:"quran", adhkar:"prayers", "deen-courses":"prayers", "work-courses":"work", album:"today"};
 let renderQueued = false;

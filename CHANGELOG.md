@@ -1,5 +1,53 @@
 # Changelog
 
+## 2026-12-07.34 (Phase 3B, batch 2, follow-up review; branch feat/phase-3b3-finance-learning, not deployed)
+Two edge cases from the follow-up review of PR #18 (docs/phase-3b/finance-learning.md, section 8).
+- **Exact thresholds.** Course milestones and bar ticks use the exact counts: 199 of 200 lessons is «عدّيت تلات أرباعها», not «خلصت كل دروسها», and 149 of 200 has not passed three quarters. A percentage of a target (courses, savings goals) reads 100 only once it is reached: 199 of 200 and 999.99 of 1,000 read 99%. Rings and bars are never drawn full before the target.
+- **The spending chart's group key.** Selection keys are namespaced (`c:` + category, `g:more`), so a real category called `__more` keeps its own slice and detail.
+- **Tests.** Three new tests in `tests/e2e/insights-fl.js` (42 in all), each failing on `f2dc7cd`.
+- Version 2026-12-07.34, cache hayati-shell-v48.
+
+## 2026-12-07.33 (Phase 3B, batch 2, review round; branch feat/phase-3b3-finance-learning, not deployed)
+Fixes from the independent review of PR #18. Details are in docs/phase-3b/finance-learning.md, section 8.
+- **Budgets: nothing recorded is not zero.** A budgeted category with no expense in the month shows its budget over a dashed empty track, never "0 spent" or "the whole budget left". Months with income only, or with nothing recorded, say so. What is left is labelled as worked out from the recorded transactions, not money available.
+- **One weekly lessons goal for all lessons.** It is defined and labelled as the weekly goals of the courses in progress now, added up. Every recorded lesson counts toward it, including lessons in courses finished later. Past weeks use the current goal, worded so, and no past target is made up.
+- **Reserved names.** Categories, budgets and course ids are added up in a `Map` or a null-prototype object, so `constructor`, `toString` and `__proto__` are ordinary names. A `__proto__` budget is kept when the settings are copied.
+- **Learning first use.** The weekly and year goals show before the first lesson, saying that nothing is recorded yet, with no empty bar.
+- **Visual pass.**
+  - Fewer repeated numbers and facts.
+  - A Both / Income / Expenses switch and a note when one income dwarfs the expenses. The scale still starts at zero.
+  - Savings rings, with a check when reached.
+  - Course quarter ticks and a milestone chip, and a milestone badge in the heroes.
+  - New screenshots of populated past periods and first use, in Arabic, light and dark.
+- **Tests.** `tests/e2e/insights-fl.js` has 39 tests. All eight new ones fail on `a1c835d`.
+- Version 2026-12-07.33, cache hayati-shell-v47.
+
+## 2026-12-07.32 (Phase 3B, batch 2: «مالي» and «تعلّمي»; branch feat/phase-3b3-finance-learning, not deployed)
+Details, the navigation decision, the visual passes and known limitations are in docs/phase-3b/finance-learning.md.
+- **Where they live.** Money (`#money`) and both course pages (`#deen-courses`, `#work-courses`) get the Track / Insights switch.
+  - Track is the default and is the page as it was. Today is unchanged.
+  - Both course pages open one Learning dashboard with one remembered mode.
+  - Deep links: `#money/insights`, `#work-courses/track` and so on.
+- **«مالي».** The hero «شوف صورة أوضح لفلوسك», then:
+  - recorded income and expenses as grouped bars, where a side with no record is «مش مسجّل», never zero;
+  - the net of what was recorded;
+  - spending by category as a donut, with «فئات تانية» whose categories all stay listed;
+  - this month's budgets (a snapshot, never scaled);
+  - savings goals as of today (never inferred from cash flow).
+
+  Amounts are added in integer piastres and shown in EGP / ج.م. Insights are facts, never advice.
+- **«تعلّمي».** The hero «كل درس بيضيف لحكايتك», then:
+  - lessons from the course logs (several on one day stay several) as bars or a compact calendar, with no streaks;
+  - each course's current progress beside the period's lessons, with «كمّل ↗» and «خلصت درس ✓»;
+  - the weekly lessons goal (current) and year goals in lessons;
+  - religious lessons and courses in the field side by side.
+
+  Explore reading and watching are not counted as lessons.
+- **Encouragement.** 30 wordings per area in 10 situations, in Arabic and English, kept apart from the facts. Deterministic. No guilt or judgment.
+- **Engine and charts.** `HayatiInsights.finance()` and `learning()` (api v3). `HayatiCharts.pairs()`. Lesson events carry `meta.cat`. No new storage and no schema change.
+- **Tests.** `tests/e2e/insights-fl.js` (31 tests). The insights wording sample covers the new fields.
+- Version 2026-12-07.32, cache hayati-shell-v46.
+
 ## 2026-12-07.31 (Phase 3B, batch 1, review round; branch feat/phase-3b-dashboards, not deployed)
 Fixes and refinements from the independent review of PR #17. Details are in docs/phase-3b/README.md, section 7.
 - **Quran goals follow their history.** Each day is measured against the goal that applied that day (`quranGoalHistory`, the same rule as `quranGoalOn()`), never today's. A period where the goal changed draws a tick at each day's own portion and says how it changed; its fact names no single goal.

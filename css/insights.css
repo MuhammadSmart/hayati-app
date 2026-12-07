@@ -1,4 +1,4 @@
-/* Phase 3B: the Insights mode of «عباداتي» and «رياضتي» (js/insights.js, js/charts.js). Loaded on demand with the dashboards.
+/* Phase 3B: the Insights mode of «عباداتي», «رياضتي», «مالي» and «تعلّمي» (js/insights.js, js/charts.js). Loaded on demand with the dashboards.
    Uses the identity tokens of css/today.css; the new colours below are tokens with a dark value each (DESIGN_SYSTEM.md).
    Every state a chart draws is told apart by more than colour: recorded fills, zero is a flat line, no record is a dashed
    outline, still to come is faint, days before the first record are hatched, recorded rest is a leaf-green outline. Time
@@ -24,6 +24,13 @@
   --ix-art-soft:#1C3B32; --ix-art-panel:#18261F; --ix-art-warm:#3A2F1C; --ix-ins:#18241F; --ix-ins-line:#26362F;
   --ix-c1:#46C3A6; --ix-c2:#6EC1E4; --ix-c3:#D8A857; --ix-c4:#8FBF9C; --ix-c5:#B79BD0; --ix-c6:#E39B78}}
 :root[data-theme="dark"]{--ix-bar:#46C3A6;--ix-bar-2:#2F8F78;--ix-sel:#8FE3CC;--ix-dash:#66736C;--ix-future:#1B2420;--ix-hatch:#2A3631;--ix-mosque:#6EC1E4;--ix-ontime:#4FC2A0;--ix-late:#E5AE52;--ix-missed:#E48A7C;--ix-missed-soft:#3A221F;--ix-rest:#9BCB8F;--ix-rest-soft:#1F3324;--ix-sun:#E8B656;--ix-moon:#A4AEDB;--ix-pb:#E8BC66;--ix-hero-a:#12332A;--ix-hero-f:#2E2618;--ix-hero-b:#151D1A;--ix-tile:rgba(21,29,26,.78);--ix-tile-line:rgba(236,235,227,.09);--ix-art-soft:#1C3B32;--ix-art-panel:#18261F;--ix-art-warm:#3A2F1C;--ix-ins:#18241F;--ix-ins-line:#26362F;--ix-c1:#46C3A6;--ix-c2:#6EC1E4;--ix-c3:#D8A857;--ix-c4:#8FBF9C;--ix-c5:#B79BD0;--ix-c6:#E39B78}
+/* Phase 3B.3: income and expenses (emerald beside brass, told apart by place in each pair too), the learning blue, the two
+   new heroes and their patterns: small coins for money, notebook lines for learning */
+:root{--ix-inc:#0F6552;--ix-exp:#A8741F;--ix-lrn:#2A7FA0;--ix-hero-m:#F4E4C4;--ix-hero-l:#DCEAF1;--ix-art-blue:#D3E5EE;
+  --ix-pat-m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Ccircle cx='15' cy='15' r='4.5' fill='none' stroke='black' stroke-width='1.3'/%3E%3C/svg%3E");
+  --ix-pat-l:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Cpath d='M0 13h26' stroke='black' stroke-width='1.1'/%3E%3C/svg%3E")}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ix-inc:#46C3A6;--ix-exp:#E0B060;--ix-lrn:#6EC1E4;--ix-hero-m:#2F2617;--ix-hero-l:#132A33;--ix-art-blue:#173040}}
+:root[data-theme="dark"]{--ix-inc:#46C3A6;--ix-exp:#E0B060;--ix-lrn:#6EC1E4;--ix-hero-m:#2F2617;--ix-hero-l:#132A33;--ix-art-blue:#173040}
 
 /* ---------- page frame ---------- */
 .ix-page{--ix-gap:14px}
@@ -65,6 +72,10 @@ main .card.ix-hero-fitness{border-color:color-mix(in srgb,var(--brass) 30%,var(-
 /* a quiet pattern: an eight-pointed star for worship, fine diagonals for training */
 .ix-hero::before{content:"";position:absolute;inset:0 0 auto 0;height:190px;pointer-events:none;background:var(--accent);opacity:.07;
   -webkit-mask:var(--ix-pat) 0 0/44px 44px repeat;mask:var(--ix-pat) 0 0/44px 44px repeat}
+main .card.ix-hero-finance{border-color:color-mix(in srgb,var(--brass) 34%,var(--line));background:radial-gradient(125% 95% at 100% 0%,var(--ix-hero-m),var(--ix-hero-b) 68%)}
+main .card.ix-hero-learning{border-color:color-mix(in srgb,var(--ix-lrn) 26%,var(--line));background:radial-gradient(125% 95% at 100% 0%,var(--ix-hero-l),var(--ix-hero-b) 68%)}
+.ix-hero-finance::before{background:var(--brass);opacity:.1;-webkit-mask-image:var(--ix-pat-m);mask-image:var(--ix-pat-m);-webkit-mask-size:30px 30px;mask-size:30px 30px}
+.ix-hero-learning::before{background:var(--ix-lrn);opacity:.09;-webkit-mask-image:var(--ix-pat-l);mask-image:var(--ix-pat-l);-webkit-mask-size:26px 26px;mask-size:26px 26px}
 .ix-hero-fitness::before{background:var(--brass);opacity:.09;-webkit-mask-image:var(--ix-pat-f);mask-image:var(--ix-pat-f);-webkit-mask-size:22px 22px;mask-size:22px 22px}
 .ix-hero > *{position:relative}
 .ix-hero-top{display:flex;align-items:flex-start;justify-content:space-between;gap:6px;min-height:104px}
@@ -82,6 +93,8 @@ main .card.ix-hero-fitness{border-color:color-mix(in srgb,var(--brass) 30%,var(-
   .ix-hero-grid{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:stretch}
   .ix-hero-grid.no-spot{grid-template-columns:minmax(0,1fr)}
   .ix-hero-grid .ix-chips{align-content:start}
+  /* the wallet and the books stand on the hero's text line, never on the figures below them */
+  .ix-hero-finance .ix-hero-art,.ix-hero-learning .ix-hero-art{margin-block:-12px -6px}
 }
 @media (max-width:380px){.card h2.ix-hero-t{font-size:20.5px}.ix-hero-art{width:116px;height:108px;margin-inline-end:-10px}.ix-hero-top{min-height:90px}}
 
@@ -90,7 +103,8 @@ main .card.ix-hero-fitness{border-color:color-mix(in srgb,var(--brass) 30%,var(-
   box-shadow:0 1px 2px rgba(27,40,34,.05),0 8px 24px -14px rgba(27,40,34,.25)}
 .ix-spot-k{display:inline-flex;align-items:center;gap:6px;margin:0 0 4px;font-size:12px;font-weight:700;color:var(--accent)}
 .ix-spot-k::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
-.ix-hero-fitness .ix-spot-k{color:var(--ix-pb)}
+.ix-hero-fitness .ix-spot-k,.ix-hero-finance .ix-spot-k{color:var(--ix-pb)}
+.ix-hero-learning .ix-spot-k{color:var(--ix-lrn)}
 .ix-spot-n{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px;margin:0}
 .ix-spot-n b{font-size:56px;line-height:1.02;font-weight:800;color:var(--ink);letter-spacing:-.01em}
 .ix-spot-u{font-size:18px;font-weight:700;color:var(--ink-2)}
@@ -105,6 +119,14 @@ main .card.ix-hero-fitness{border-color:color-mix(in srgb,var(--brass) 30%,var(-
 .ix-dots.is-big{gap:7px}.ix-dots.is-big i{width:24px;height:24px;border-radius:8px}
 .ix-dots .is-on{background:var(--ix-ontime)}
 .ix-hero-fitness .ix-dots .is-on{background:var(--ix-bar)}
+.ix-hero-finance .ix-dots .is-on{background:var(--brass)}.ix-hero-finance .ix-mbars .is-rec{background:var(--brass)}
+.ix-hero-learning .ix-dots .is-on,.ix-hero-learning .ix-mbars .is-rec{background:var(--ix-lrn)}
+/* the net, as two lengths: income and expenses of the records */
+.ix-flow{display:grid;gap:6px;direction:inherit}
+[dir="rtl"] .ix-flow{direction:rtl}
+.ix-flow div{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;gap:8px;font-size:12px;color:var(--ink-3)}
+.ix-flow i{display:block;width:var(--v);height:10px;border-radius:999px}
+.ix-flow i.is-inc{background:var(--ix-inc)}.ix-flow i.is-exp{background:var(--ix-exp)}
 .ix-dots .is-part{background:color-mix(in srgb,var(--ix-ontime) 38%,var(--surface))}
 .ix-dots .is-rec{background:var(--ix-missed-soft);box-shadow:inset 0 0 0 1.5px var(--ix-missed)}
 .ix-dots .is-rest{background:var(--ix-rest-soft);box-shadow:inset 0 0 0 1.5px var(--ix-rest)}
@@ -136,7 +158,14 @@ main .card.ix-hero-fitness{border-color:color-mix(in srgb,var(--brass) 30%,var(-
 .ix-metric,.ix-hero .ix-goalring{display:grid;min-width:0;padding:8px 10px;border:1px solid var(--ix-tile-line);border-radius:15px;background:var(--ix-tile)}
 .ix-metric{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"i v" "l l" "s s";align-items:center;gap:3px 7px;align-content:start}
 .ix-mi{grid-area:i;display:inline-flex;width:26px;height:26px;align-items:center;justify-content:center;border-radius:8px;background:var(--accent-soft);color:var(--accent)}
-.ix-hero-fitness .ix-mi{background:color-mix(in srgb,var(--brass) 16%,var(--surface));color:var(--ix-pb)}
+.ix-hero-fitness .ix-mi,.ix-hero-finance .ix-mi{background:color-mix(in srgb,var(--brass) 16%,var(--surface));color:var(--ix-pb)}
+.ix-hero-learning .ix-mi{background:color-mix(in srgb,var(--ix-lrn) 15%,var(--surface));color:var(--ix-lrn)}
+.ix-hero .ix-metric.is-inc .ix-mi{background:color-mix(in srgb,var(--ix-inc) 14%,var(--surface));color:var(--ix-inc)}
+/* a figure of today, not of the period: dashed, like the other snapshots */
+.ix-metric.is-now{border-style:dashed;border-color:color-mix(in srgb,var(--gold) 45%,var(--line))}
+/* money can be long: the unit may drop under the amount instead of overflowing */
+.ix-hero-finance .ix-mv,.ix-hero-learning .ix-mv{flex-wrap:wrap;gap:0 4px;min-width:0}
+.ix-hero-finance .ix-mv b{font-size:20px;overflow-wrap:anywhere}
 .ix-mi svg{width:16px;height:16px}
 .ix-ml{grid-area:l}.ix-ms{grid-area:s}
 .ix-mv{grid-area:v;display:flex;align-items:baseline;gap:4px}
@@ -151,7 +180,16 @@ main .card.ix-hero-fitness{border-color:color-mix(in srgb,var(--brass) 30%,var(-
 
 /* the hero pictures */
 .a-soft{fill:var(--ix-art-soft)}
-.ix-hero-fitness .a-soft{fill:var(--ix-art-warm)}
+.ix-hero-fitness .a-soft,.ix-hero-finance .a-soft,[data-area="finance"] .ix-empty-art .a-soft{fill:var(--ix-art-warm)}
+.ix-hero-learning .a-soft,[data-area="learning"] .ix-empty-art .a-soft{fill:var(--ix-art-blue)}
+.a-card{fill:color-mix(in srgb,var(--accent) 14%,var(--surface));stroke:var(--accent);stroke-width:1.8;stroke-linejoin:round}
+.a-wallet{fill:color-mix(in srgb,var(--accent) 22%,var(--surface))}
+.a-clasp{fill:color-mix(in srgb,var(--brass) 30%,var(--surface));stroke:var(--brass);stroke-width:1.8;stroke-linejoin:round}
+.a-coin{fill:color-mix(in srgb,var(--brass) 55%,var(--surface));stroke:var(--brass);stroke-width:1.4}
+.a-bk1{fill:color-mix(in srgb,var(--accent) 22%,var(--surface));stroke:var(--accent);stroke-width:1.6}
+.a-bk2{fill:color-mix(in srgb,var(--ix-lrn) 22%,var(--surface));stroke:var(--ix-lrn);stroke-width:1.6}
+.a-page{fill:var(--surface)}
+.a-note{fill:color-mix(in srgb,var(--brass) 24%,var(--surface));stroke:var(--brass);stroke-width:1.5}
 .a-panel{fill:var(--ix-art-panel)}
 .a-line{fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .a-thin{stroke-width:1.4;opacity:.7}
@@ -172,7 +210,8 @@ main .card.ix-hero-fitness{border-color:color-mix(in srgb,var(--brass) 30%,var(-
 .a-water{fill:color-mix(in srgb,var(--ix-mosque) 22%,transparent)}
 .a-plate{fill:var(--brass)}
 .a-sway{transform-box:fill-box;transform-origin:50% 0}
-.ix-hero-fitness .a-sway,.ix-empty-art .a-sway{transform-origin:0 100%}
+.ix-hero-fitness .a-sway,.ix-hero-finance .a-sway,.ix-empty-art .a-sway{transform-origin:0 100%}
+.ix-hero-learning .a-sway{transform-origin:50% 100%}
 @media (prefers-reduced-motion:no-preference){
   .a-sway{animation:ix-sway 7s ease-in-out infinite}
   .a-halo{animation:ix-glow 5s ease-in-out infinite}
@@ -192,6 +231,8 @@ main .card.ix-hero-fitness{border-color:color-mix(in srgb,var(--brass) 30%,var(-
 .ix-prayers .ix-ci,.ix-progc .ix-ci{background:var(--mosque-soft);color:var(--mosque)}
 .ix-adhkar .ix-ci,.ix-dist .ix-ci,.ix-more .ix-ci,.ix-nowcard .ix-ci,.ix-ygoals .ix-ci,.ix-bests .ix-ci{background:var(--gold-soft);color:var(--gold)}
 .ix-fcal .ix-ci{background:var(--ix-rest-soft);color:var(--ix-rest)}
+.ix-flowc .ix-ci,.ix-budget .ix-ci,.ix-savings .ix-ci,.ix-spend .ix-ci{background:color-mix(in srgb,var(--brass) 16%,var(--surface));color:var(--ix-pb)}
+.ix-lact .ix-ci,.ix-courses .ix-ci,.ix-lgoals .ix-ci,.ix-areas .ix-ci{background:color-mix(in srgb,var(--ix-lrn) 14%,var(--surface));color:var(--ix-lrn)}
 .ix-ct{min-width:0;flex:1}
 .card .ix-ct h2{margin:0;font-size:17px;line-height:1.35;font-weight:700;color:var(--ink);letter-spacing:0;display:block}
 .card .ix-ct h2::before{display:none}
@@ -286,7 +327,7 @@ main .card.ix-hero-fitness{border-color:color-mix(in srgb,var(--brass) 30%,var(-
 .ix-bar[aria-pressed="true"] .ix-bv{position:relative;z-index:2;background:var(--ink);color:var(--surface)}
 .ix-bar[aria-pressed="true"]::after{content:"";position:absolute;bottom:-9px;left:50%;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--ink)}
 .ix-bar:hover:not([aria-pressed="true"]) .ix-bf{background:color-mix(in srgb,var(--ix-bar-2) 80%,var(--ink))}
-.ix-bar.ix-from .ix-bf{height:var(--v0);transition:none}
+.ix-bar.ix-from .ix-bf,.ix-pair .ix-bf.ix-from{height:var(--v0);transition:none}
 .ix-bar.is-zero .ix-bf{height:3px;border-radius:2px;background:var(--ink-3)}
 .ix-bar.is-rest .ix-bf{height:12px;border-radius:4px;background:var(--ix-rest-soft);box-shadow:inset 0 0 0 1.5px var(--ix-rest)}
 .ix-bar.is-none .ix-bf{height:12px;border:1.5px dashed var(--ix-dash);border-radius:4px;background:transparent}
@@ -301,6 +342,32 @@ main .card.ix-hero-fitness{border-color:color-mix(in srgb,var(--brass) 30%,var(-
 .ix-barchart.is-dense .ix-gt{left:-1px;right:-1px;border-top-width:2px}
 .ix-barchart[style*="--n:28"] .ix-bars,.ix-barchart[style*="--n:29"] .ix-bars,.ix-barchart[style*="--n:30"] .ix-bars,.ix-barchart[style*="--n:31"] .ix-bars{gap:2px}
 .ix-barchart.is-dense .ix-bf{border-radius:3px 3px 1px 1px}
+/* two amounts per point (income, expenses): side by side on one axis, income first in both languages */
+.ix-pair{flex-direction:row;justify-content:center;align-items:flex-end;gap:2px}
+.ix-pair .ix-bf{flex:1 1 0;width:auto;min-width:0;max-width:15px}
+.ix-pair:not(.is-rec) .ix-bf{max-width:24px}
+.ix-pair .ix-bf.is-a{background:var(--ix-inc)}
+.ix-pair .ix-bf.is-b{background:var(--ix-exp)}
+.ix-pair .ix-bf.is-nil{height:0}
+/* a recorded amount always shows (2 px at least) even beside one very large amount; the scale still starts at zero */
+.ix-pair.is-rec .ix-bf:not(.is-nil){min-height:2px}
+.ix-pairs.is-one .ix-pair .ix-bf{max-width:22px}
+.ix-pair[aria-pressed="true"] .ix-bf.is-a{background:color-mix(in srgb,var(--ix-inc) 70%,var(--ink))}
+.ix-pair[aria-pressed="true"] .ix-bf.is-b{background:color-mix(in srgb,var(--ix-exp) 70%,var(--ink))}
+.ix-bar.ix-pair:hover:not([aria-pressed="true"]) .ix-bf.is-a{background:color-mix(in srgb,var(--ix-inc) 82%,var(--ink))}
+.ix-bar.ix-pair:hover:not([aria-pressed="true"]) .ix-bf.is-b{background:color-mix(in srgb,var(--ix-exp) 82%,var(--ink))}
+.ix-pairs.is-dense .ix-pair{gap:1px}
+.ix-pairs.is-dense .ix-bf{border-radius:2px 2px 1px 1px}
+.ix-ys{position:absolute;bottom:100%;left:0;padding-bottom:4px;font-size:11px;line-height:1;color:var(--ink-3);white-space:nowrap}
+/* learning: bars in the learning blue */
+[data-area="learning"] .ix-bar .ix-bf,[data-area="learning"] .ix-key .b-rec{background:var(--ix-lrn)}
+[data-area="learning"] .ix-bar[aria-pressed="true"] .ix-bf{background:color-mix(in srgb,var(--ix-lrn) 66%,var(--ink))}
+[data-area="learning"] .ix-bar.is-none .ix-bf,[data-area="learning"] .ix-bar.is-before .ix-bf{background:transparent}
+[data-area="learning"] .ix-bar.is-before .ix-bf{background:repeating-linear-gradient(135deg,transparent 0 3px,var(--ix-hatch) 3px 5px)}
+[data-area="learning"] .ix-bar.is-future .ix-bf{background:var(--ix-future)}
+[data-area="learning"] .ix-detail{border-inline-start-color:var(--ix-lrn)}
+[data-area="learning"] .ix-arc{stroke:var(--ix-lrn)}
+[data-area="finance"] .ix-detail{border-inline-start-color:var(--brass)}
 .ix-bx{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:2px;margin-top:13px;font-size:12px;line-height:1.3;color:var(--ink-3);text-align:center}
 .ix-bx span{white-space:nowrap;overflow:visible;min-width:0}
 .ix-bx .sr{position:static;width:auto;height:auto;clip:auto;visibility:hidden}
@@ -367,6 +434,9 @@ main .card.ix-hero-fitness{border-color:color-mix(in srgb,var(--brass) 30%,var(-
 .ix-dc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.2}
 .ix-dc b{font-size:30px;font-weight:800}
 .ix-dc span{font-size:12px;color:var(--ink-3)}
+.ix-dc.is-s b{font-size:22px}.ix-dc.is-xs b{font-size:17px}
+/* spending: the amount under the category name, so a long name keeps the width it needs */
+@media (min-width:381px){.ix-spend .ix-leg{grid-template-columns:12px minmax(0,1fr);row-gap:0}.ix-spend .ix-legv{grid-column:2}}
 .ix-legend{display:grid;gap:4px}
 .ix-leg{display:grid;grid-template-columns:12px minmax(0,1fr) auto;align-items:center;gap:8px;width:100%;min-height:44px;padding:6px 10px;border:1px solid transparent;border-radius:12px;background:none;text-align:start}
 .ix-leg i{width:12px;height:12px;border-radius:4px}
@@ -387,6 +457,7 @@ main .card.ix-hero-fitness{border-color:color-mix(in srgb,var(--brass) 30%,var(-
 .ix-gr-t{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;text-align:center}
 .ix-gr-t b{font-size:19px;font-weight:800}
 .ix-gr-t span{max-width:66px;font-size:10.5px;color:var(--ink-3)}
+.ix-hero .ix-gr-t span{max-width:48px;font-size:9.5px;line-height:1.1}
 .ix-prog-h{display:flex;justify-content:space-between;gap:10px;margin-bottom:6px;font-size:13px;color:var(--ink-2)}
 .ix-prog-h span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ix-pbar{height:8px;overflow:hidden;border-radius:999px;background:var(--surface-2)}
@@ -442,6 +513,10 @@ main .card.ix-hero-fitness{border-color:color-mix(in srgb,var(--brass) 30%,var(-
 .ix-sw{display:inline-block;width:12px;height:12px;border-radius:3px;flex:none;vertical-align:-1px}
 /* keys for bars, calendar days and dots, drawn as the charts draw them */
 .ix-key .b-rec{background:var(--ix-bar-2)}
+.ix-key .is-inc,.ix-sw.is-inc{background:var(--ix-inc)}
+.ix-key .is-exp,.ix-sw.is-exp{background:var(--ix-exp)}
+.ix-sw.is-deen{background:var(--accent)}.ix-sw.is-work{background:var(--ix-lrn)}.ix-sw.is-other{background:var(--ink-3)}
+.ix-key .l-on{width:5px;height:13px;border-radius:2px;background:var(--ix-lrn)}
 .ix-key .b-zero{height:3px;border-radius:2px;background:var(--ink-3)}
 .ix-key .b-rest{background:var(--ix-rest-soft);box-shadow:inset 0 0 0 1.5px var(--ix-rest)}
 .ix-key .b-none{background:transparent;border:1.5px dashed var(--ix-dash)}
@@ -481,6 +556,11 @@ main .card.ix-hero-fitness{border-color:color-mix(in srgb,var(--brass) 30%,var(-
 .ix-day.is-none .ix-dn{color:var(--ink-2);font-weight:500}
 .ix-marks .wk,.ix-marks .rs{width:15px;height:15px;border-radius:0;background:currentColor;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
 .ix-marks .wk{--m:var(--ix-m-wk)}.ix-marks .rs{--m:var(--ix-m-rs)}
+/* learning: a day with lessons, one small spine per lesson (four at most; the rest in the day's detail) */
+.ix-day.is-rec{background:color-mix(in srgb,var(--ix-lrn) 13%,var(--surface));color:var(--ix-lrn)}
+.ix-day.is-rec .ix-dn{color:var(--ink)}
+.ix-marks .l-on{width:4px;height:11px;border-radius:2px;background:var(--ix-lrn)}
+.ix-marks .l-more{width:6px;height:6px;align-self:center;border-radius:50%;background:transparent;box-shadow:inset 0 0 0 1.5px var(--ix-lrn)}
 @media (prefers-reduced-motion:no-preference){.ix-day{transition:transform .12s,border-color .15s}.ix-day:active{transform:scale(.94)}}
 /* one week as a strip: taller days */
 .ix-strip .ix-day{min-height:66px;padding-block:8px}
@@ -499,6 +579,10 @@ main .card.ix-hero-fitness{border-color:color-mix(in srgb,var(--brass) 30%,var(-
 .ix-dl li{display:flex;align-items:center;gap:6px;min-width:0;font-size:13px}
 .ix-dl li b{font-weight:600}
 .ix-dl li span{margin-inline-start:auto;color:var(--ink-2);white-space:nowrap}
+.ix-dl-1,.ix-money{grid-template-columns:minmax(0,1fr)}
+.ix-dl-1 li span,.ix-money li span{white-space:normal;text-align:end;overflow-wrap:anywhere}
+.ix-txs{flex-basis:100%;margin-top:4px}
+.ix-txs > summary{display:inline-flex;align-items:center;min-height:40px;font-size:13px;font-weight:600;color:var(--ink-2);cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
 .ix-dsets{flex-basis:100%;font-size:13px;color:var(--ink-2);unicode-bidi:isolate}
 .ix-dm{flex-basis:100%;font-size:12.5px;color:var(--ink-3)}
 @media (prefers-reduced-motion:no-preference){.ix-detail.ix-flash{animation:ix-flash .5s ease-out}@keyframes ix-flash{from{background:var(--accent-soft)}to{background:var(--surface-2)}}}
@@ -553,6 +637,99 @@ main .card.ix-hero-fitness{border-color:color-mix(in srgb,var(--brass) 30%,var(-
 .ix-tw tbody th{font-weight:500;color:var(--ink-2)}
 .ix-tw tr:last-child > *{border-bottom:0}
 
+/* ---------- money: budgets, savings goals, more in a disclosure ---------- */
+.ix-more-d{margin-top:10px}
+.ix-more-d > summary{display:inline-flex;align-items:center;min-height:44px;font-size:13px;font-weight:600;color:var(--ink-2);cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
+.ix-more-d > summary:hover,.ix-txs > summary:hover{color:var(--ink)}
+.ix-more-d > .ix-dl{margin-top:4px}
+.ix-bud-tot{margin:0 0 12px;font-size:13.5px;font-weight:600;line-height:1.5;color:var(--ink-2)}
+.ix-bud-s{margin:3px 0 0;font-size:12px;line-height:1.4;color:var(--ink-3)}
+.ix-budget .ix-pbar > i,.ix-savings .ix-pbar > i{background:var(--brass)}
+/* over a budget: the bar is full and outlined, the words say by how much; no red, no alarm */
+.ix-bud.is-over .ix-pbar{box-shadow:inset 0 0 0 1.5px var(--ix-pb)}
+.ix-bud.is-over .ix-pbar > i{background:var(--ix-pb)}
+.ix-bud.is-over .ix-bud-s{color:var(--ix-pb);font-weight:600}
+.ix-budget.is-then{border-style:dashed}
+.ix-savings{border-style:dashed;border-color:color-mix(in srgb,var(--gold) 45%,var(--line))}
+/* savings: a ring per goal, two to a row; reached goals turn emerald with a check */
+.ix-sv-l{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin:0;padding:0;list-style:none}
+.ix-sv{display:flex;align-items:center;gap:10px;min-width:0;padding:10px;border-radius:15px;background:var(--surface-2)}
+.ix-sv .ix-goalring{flex:none}
+.ix-sv .ix-goalring svg{width:62px;height:62px}
+.ix-sv .ix-gr-t b{font-size:15px}
+.ix-savings .ix-arc{stroke:var(--brass)}
+.ix-sv.is-done .ix-arc{stroke:var(--ix-inc)}
+.ix-sv-t{display:flex;flex-direction:column;min-width:0;line-height:1.35}
+.ix-sv-t > b{font-size:14px;overflow-wrap:anywhere}
+.ix-sv-a{font-size:12.5px;color:var(--ink-2)}
+.ix-sv-s{display:flex;align-items:center;gap:4px;margin-top:2px;font-size:12px;color:var(--ink-3)}
+.ix-sv.is-done .ix-sv-s{color:var(--ix-inc);font-weight:600}
+.ix-sv-s i{display:inline-flex}
+/* a budget with no expense record in the month: a dashed empty track and the words, never a bar at zero */
+.ix-pbar.is-nil{background:transparent;border:1.5px dashed var(--ix-dash);box-sizing:border-box}
+.ix-bud.is-nil .ix-prog-h span:last-child{color:var(--ink-3)}
+.ix-savings .ix-prog-h span:first-child,.ix-budget .ix-prog-h span:first-child{white-space:normal;overflow-wrap:anywhere}
+
+/* ---------- learning: courses, goals, areas ---------- */
+.ix-course-l{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.ix-more-d > .ix-course-l{margin-top:6px}
+.ix-course{padding:11px 12px 12px;border-radius:15px;background:var(--surface-2);border-inline-start:3px solid var(--ix-lrn)}
+.ix-course-h{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-bottom:7px}
+.ix-cico{flex:none;display:inline-flex;width:28px;height:28px;align-items:center;justify-content:center;border-radius:9px}
+.ix-cico svg{width:17px;height:17px}
+.ix-cico.is-deen{background:var(--accent-soft);color:var(--accent)}
+.ix-cico.is-work{background:color-mix(in srgb,var(--ix-lrn) 15%,var(--surface));color:var(--ix-lrn)}
+.ix-cico.is-other{background:var(--surface);color:var(--ink-3)}
+.ix-course-c{flex:1;min-width:0;font-size:12px;line-height:1.4;color:var(--ink-3);overflow-wrap:anywhere}
+.ix-cst{flex:none;padding:1px 9px;border-radius:999px;background:var(--gold-soft);color:var(--gold);font-size:11.5px;font-weight:700;line-height:1.7}
+.ix-cst.is-done{background:var(--accent-soft);color:var(--accent)}
+.ix-cst.is-plan{background:var(--surface);color:var(--ink-3);box-shadow:inset 0 0 0 1px var(--line)}
+.ix-course .ix-prog-h{font-size:13px}
+.ix-course .ix-prog-h span:first-child{white-space:normal;overflow-wrap:anywhere;font-size:14.5px;font-weight:700;color:var(--ink)}
+.ix-course .ix-pbar{background:var(--surface)}
+.ix-course .ix-pbar > i{background:var(--ix-lrn)}
+.ix-course-m{margin:7px 0 0;font-size:12.5px;line-height:1.5;color:var(--ink-3)}
+.ix-course-a{gap:8px;margin-top:9px}
+.ix-course-a .btn{min-height:44px}
+.ix-goalweeks{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:var(--surface-2)}
+.ix-goalweeks b{flex:none;font-size:30px;line-height:1;font-weight:800;color:var(--ix-lrn)}
+.ix-goalweeks span{font-size:13px;line-height:1.45;color:var(--ink-2)}
+.ix-lgoals .ix-pbar > i{background:var(--ix-lrn)}
+.ix-note-first{margin-top:0}
+.ix-goalnow{margin:0;padding:10px 12px;border-radius:14px;background:var(--surface-2);font-size:14px;font-weight:600;line-height:1.5}
+.ix-goalnow span{display:block;font-size:12.5px;font-weight:400;color:var(--ink-3)}
+/* a course: the last milestone reached and the actions share one row */
+.ix-course-f{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}
+.ix-course-f .ix-course-a{margin:0;margin-inline-start:auto}
+.ix-cms{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;background:color-mix(in srgb,var(--ix-lrn) 13%,var(--surface));color:color-mix(in srgb,var(--ix-lrn) 62%,var(--ink));font-size:12px;font-weight:700;line-height:1.6}
+.ix-cms i{display:inline-flex}.ix-cms svg{width:13px;height:13px}
+/* milestone ticks on a progress bar (a quarter, half, three quarters) */
+.ix-pbar.has-tk{position:relative}
+.ix-tks{position:absolute;inset:0;pointer-events:none}
+.ix-tk{position:absolute;top:0;bottom:0;inset-inline-start:var(--at);width:2px;margin-inline-start:-1px;background:color-mix(in srgb,var(--ink) 16%,transparent)}
+.ix-tk.is-on{background:var(--surface)}
+/* a milestone crossed in the period: a badge in the hero */
+.ix-msb{display:flex;align-items:center;gap:11px;margin-top:10px;padding:9px 12px;border-radius:15px;background:var(--ix-tile);border:1px solid var(--ix-tile-line)}
+.ix-msb-i{flex:none;display:inline-flex;width:34px;height:34px;align-items:center;justify-content:center;border-radius:11px;background:var(--gold-soft);color:var(--gold)}
+.ix-msb-i svg{width:19px;height:19px}
+.ix-msb-t{display:flex;flex-direction:column;flex:1;min-width:0;line-height:1.35}
+.ix-msb-t b{font-size:14px}
+.ix-msb-t span{font-size:12px;color:var(--ink-3)}
+.ix-msb-n{flex:none;font-size:24px;font-weight:800;line-height:1;color:var(--gold)}
+/* finance hero: two chips to a row; a third one takes the whole row */
+.ix-hero-finance .ix-chips{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ix-hero-finance .ix-chips > :nth-child(3):last-child{grid-column:1/-1}
+.ix-area-l{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin:0;padding:0;list-style:none}
+.ix-area{display:flex;align-items:center;gap:11px;min-height:64px;height:100%;padding:10px 12px;border-radius:15px;background:var(--surface-2);color:inherit;text-decoration:none}
+a.ix-area:hover{background:color-mix(in srgb,var(--surface-2) 70%,var(--accent-soft))}
+.ix-area-t{display:flex;flex-direction:column;flex:1;min-width:0;line-height:1.4}
+.ix-area-t > b{font-size:14.5px}
+.ix-area-n{font-size:13px;color:var(--ink-2)}
+.ix-area-n b{font-size:17px;font-weight:800;color:var(--ink)}
+.ix-area-s{font-size:12px;color:var(--ink-3)}
+.ix-area-go{flex:none;font-size:20px;line-height:1;color:var(--ink-3)}
+.ix-areas .ix-note a{color:var(--accent);font-weight:600}
+
 /* ---------- period change: cards settle in; nothing moves with reduced motion ---------- */
 @media (prefers-reduced-motion:no-preference){
   .ix-enter .ix-hero,.ix-enter .ix-card{animation:ix-up .32s ease-out both}
@@ -561,7 +738,12 @@ main .card.ix-hero-fitness{border-color:color-mix(in srgb,var(--brass) 30%,var(-
   .ix-kinds button,.ix-leg{transition:background-color .2s,color .2s,box-shadow .2s}
 }
 @media (forced-colors:active){
-  .ix-bf,.ix-cell,.ix-day,.ix-marks i,.ix-key i,.ix-sw,.ix-dots i,.ix-mbars i,.ix-stack i,.ix-gt{forced-color-adjust:none}
+  .ix-bf,.ix-cell,.ix-day,.ix-marks i,.ix-key i,.ix-sw,.ix-dots i,.ix-mbars i,.ix-stack i,.ix-gt,.ix-flow i{forced-color-adjust:none}
+  .ix-pair .ix-bf.is-b,.ix-key .is-exp,.ix-sw.is-exp,.ix-flow i.is-exp{background:repeating-linear-gradient(135deg,var(--ix-exp) 0 3px,Canvas 3px 5px)}
+  a.ix-area{border:1px solid CanvasText}
+  .ix-tk,.ix-pbar.is-nil{forced-color-adjust:none}
+  .ix-tk{background:CanvasText}.ix-tk.is-on{background:Canvas}
+  .ix-msb,.ix-sv,.ix-cms{border:1px solid CanvasText}
   .ix-hero::before{display:none}
   .ix-bar[aria-pressed="true"],.ix-cell[aria-pressed="true"],.ix-day[aria-pressed="true"],.ix-pt[aria-pressed="true"],.ix-leg[aria-pressed="true"]{outline:3px solid Highlight;outline-offset:1px}
 }

@@ -6,10 +6,14 @@
    name, so a point can be chosen by touch, mouse or keyboard (arrow keys move inside a chart: js/insights.js). A chart's
    detail panel (detail()) says what the chosen point holds, and table() gives the same numbers as a table.
    Point states, drawn differently everywhere: rec, zero, none (no record: unknown), future, before (no history yet).
+   Version 3 (Phase 3B.3) adds pairs(), two amounts per point for income beside expenses (with a one-series view), and
+   milestone ticks on progress().
    Loaded on demand with the dashboards; loadable in node for tests. */
 (function(root){
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
   const clampPct = (v, max) => (max > 0 ? Math.max(0, Math.min(100, Math.round(v / max * 1000) / 10)) : 0);
+  /* the fill of a ring or a bar toward a target: never drawn full before the target is reached (9,999 of 10,000 is 99.9%) */
+  const fillPct = (v, max) => (+v < +max ? Math.min(99.9, clampPct(v, max)) : clampPct(v, max));
   /* a round top for an axis: 1, 2, 2.5, 5 × 10^n */
   function niceMax(v){ if (!(v > 0)) return 1; const p = Math.pow(10, Math.floor(Math.log10(v))), f = v / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p; }
   function niceStep(v){ if (!(v > 0)) return 1; const p = Math.pow(10, Math.floor(Math.log10(v))), f = v / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p; }
@@ -39,6 +43,24 @@
     }).join("");
     const axis = items.map((it, i) => `<span${i % every ? ` class="sr"` : ""}>${esc(it.x)}</span>`).join("");
     return `<div class="ix-chart ix-barchart${n > 12 ? " is-dense" : ""}" style="--n:${n}"><div class="ix-plot"><div class="ix-grid" aria-hidden="true"><i></i><i></i><i></i></div>${goal}
+      <div class="ix-bars" role="group" aria-label="${esc(o.label)}" data-chart="${esc(o.id)}">${cols}</div></div>
+      <div class="ix-bx" aria-hidden="true">${axis}</div></div>`;
+  }
+
+  /* two amounts side by side over time (income and expenses): {id, label, items: [{key, x, a: n|null, b: n|null, state, aria}], sel, every, scale: v => text}
+     Both share one axis. null is "not recorded" and has no fill, which is not a recorded zero; a point that is not "rec" draws
+     its state once (none, future, before), like bars(). scale writes the axis top, so the heights can be read. */
+  function pairs(o){
+    /* show: "a" or "b" draws one series on its own scale (still from zero, so still truthful), e.g. expenses beside one large income */
+    const items = o.items || [], show = o.show === "a" || o.show === "b" ? o.show : "", ks = show ? [show] : ["a", "b"];
+    const vals = items.flatMap(i => ks.map(k => i[k])).filter(v => typeof v === "number");
+    const max = niceMax(Math.max(0, ...vals)), every = o.every || 1, n = items.length;
+    const fill = (v, cls) => `<span class="ix-bf ${cls}${typeof v === "number" ? "" : " is-nil"}" style="--v:${typeof v === "number" ? clampPct(v, max) : 0}%"></span>`;
+    const cols = items.map((it, i) => `<button type="button" class="ix-bar ix-pair is-${esc(it.state)}" data-act="ins-sel" data-id="${esc(o.id)}" data-d="${esc(it.key)}" aria-pressed="${pressed(o.sel, it.key)}" tabindex="${tab(o.sel, it.key, i)}" aria-label="${esc(it.aria)}">
+        ${it.state === "rec" ? ks.map(k => fill(it[k], "is-" + k)).join("") : `<span class="ix-bf"></span>`}</button>`).join("");
+    const axis = items.map((it, i) => `<span${i % every ? ` class="sr"` : ""}>${esc(it.x)}</span>`).join("");
+    const top = o.scale && vals.length ? `<span class="ix-ys" aria-hidden="true">${esc(o.scale(max))}</span>` : "";
+    return `<div class="ix-chart ix-barchart ix-pairs${show ? " is-one" : ""}${n > 12 ? " is-dense" : ""}" style="--n:${n}"><div class="ix-plot"><div class="ix-grid" aria-hidden="true"><i></i><i></i><i></i></div>${top}
       <div class="ix-bars" role="group" aria-label="${esc(o.label)}" data-chart="${esc(o.id)}">${cols}</div></div>
       <div class="ix-bx" aria-hidden="true">${axis}</div></div>`;
   }
@@ -74,7 +96,7 @@
       <div class="ix-lx" aria-hidden="true">${(o.ticks || []).map(t => `<span style="left:${(X(t.t) / 300 * 100).toFixed(2)}%">${esc(t.text)}</span>`).join("")}</div></div>`;
   }
 
-  /* parts of a whole: {id, label, parts: [{key, label, value, text}], center: {value, label}, sel} — a ring with a legend of buttons */
+  /* parts of a whole: {id, label, parts: [{key, label, value, text}], center: {value, label, cls}, sel} — a ring with a legend of buttons; cls sizes a long centre value */
   function donut(o){
     const parts = (o.parts || []).filter(p => p.value > 0), total = parts.reduce((a, p) => a + p.value, 0), C = 2 * Math.PI * 42;
     let at = 0;
@@ -83,21 +105,23 @@
     const legend = parts.map((p, i) => `<button type="button" class="ix-leg" data-act="ins-sel" data-id="${esc(o.id)}" data-d="${esc(p.key)}" aria-pressed="${pressed(o.sel, p.key)}" tabindex="${tab(o.sel, p.key, i)}">
       <i class="pc${i % 6 + 1}" aria-hidden="true"></i><span class="ix-legl">${esc(p.label)}</span><span class="ix-legv num">${esc(p.text)}</span></button>`).join("");
     return `<div class="ix-chart ix-donut"><div class="ix-ring-w"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle r="42" cx="50" cy="50" class="ix-track"/><g transform="rotate(-90 50 50)">${segs}</g></svg>
-      <div class="ix-dc"><b class="num">${esc(o.center.value)}</b><span>${esc(o.center.label)}</span></div></div>
+      <div class="ix-dc${o.center.cls ? " " + esc(o.center.cls) : ""}"><b class="num">${esc(o.center.value)}</b><span>${esc(o.center.label)}</span></div></div>
       <div class="ix-legend" role="group" aria-label="${esc(o.label)}" data-chart="${esc(o.id)}">${legend}</div></div>`;
   }
 
   /* progress toward a goal the person chose: {value, max, text, label, size} */
   function ring(o){
-    const C = 2 * Math.PI * 40, p = clampPct(o.value, o.max);
+    const C = 2 * Math.PI * 40, p = fillPct(o.value, o.max);
     return `<div class="ix-goalring" role="img" aria-label="${esc(o.label)}"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle r="40" cx="50" cy="50" class="ix-track"/>
       <circle r="40" cx="50" cy="50" class="ix-arc" transform="rotate(-90 50 50)" stroke-dasharray="${C.toFixed(2)}" style="--off:${(C * (1 - p / 100)).toFixed(2)};--c:${C.toFixed(2)}"/></svg>
       <div class="ix-gr-t"><b class="num">${esc(o.text)}</b>${o.sub ? `<span>${esc(o.sub)}</span>` : ""}</div></div>`;
   }
-  /* a labelled bar: {label, value, max, text} */
+  /* a labelled bar: {label, value, max, text, ticks: [percent]} — ticks mark milestones along the bar (decorative; the text says it) */
   function progress(o){
+    /* a tick is reached on the exact quantities (149 of 200 has not reached 75%), never on a rounded percentage */
+    const v = fillPct(o.value, o.max), tk = (o.ticks || []).map(t => `<span class="ix-tk${+o.max > 0 && +o.value * 100 >= +o.max * t ? " is-on" : ""}" style="--at:${t}%"></span>`).join("");
     return `<div class="ix-prog"><div class="ix-prog-h"><span>${esc(o.label)}</span><span class="num">${esc(o.text)}</span></div>
-      <div class="ix-pbar" role="progressbar" aria-label="${esc(o.label)}" aria-valuemin="0" aria-valuemax="${esc(o.max)}" aria-valuenow="${esc(Math.min(o.value, o.max))}" aria-valuetext="${esc(o.text)}"><i style="--v:${clampPct(o.value, o.max)}%"></i></div></div>`;
+      <div class="ix-pbar${tk ? " has-tk" : ""}" role="progressbar" aria-label="${esc(o.label)}" aria-valuemin="0" aria-valuemax="${esc(o.max)}" aria-valuenow="${esc(Math.min(o.value, o.max))}" aria-valuetext="${esc(o.text)}"><i style="--v:${v}%"></i>${tk ? `<span class="ix-tks" aria-hidden="true">${tk}</span>` : ""}</div></div>`;
   }
 
   /* rows × columns of cells (a prayer per row, a day per column): {id, label, cols: [{key, label, sub}], rows: [{key, label, cells: [{key, state, aria}]}], sel} */
@@ -173,6 +197,6 @@
   /* parts of a whole as one bar: {parts: [{cls, value}]} */
   function stack(o){ const parts = (o.parts || []).filter(p => p.value > 0); return parts.length ? `<div class="ix-stack" aria-hidden="true">${parts.map(p => `<i class="${esc(p.cls)}" style="flex:${p.value} 1 0"></i>`).join("")}</div>` : ""; }
 
-  const api = {version: 2, esc, niceMax, metric, bars, line, donut, ring, progress, heat, calendar, timeline, periodBar, insight, empty, detail, table, spotlight, dots, minibars, spark, stack};
+  const api = {version: 3, esc, niceMax, metric, bars, pairs, line, donut, ring, progress, heat, calendar, timeline, periodBar, insight, empty, detail, table, spotlight, dots, minibars, spark, stack};
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.HayatiCharts = api;
 })(typeof window !== "undefined" ? window : globalThis);
