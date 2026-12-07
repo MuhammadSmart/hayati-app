@@ -68,7 +68,39 @@ function recPaint(){
 }
 function openRecord(type){
   const bg = document.getElementById("sheet-bg"); if (!bg.classList.contains("open")) sheetReturn = document.activeElement;
+  if (type === "reflect" && wakfaStart()) return;
   recState = {type: type || null}; recPaint();
+}
+/* Phase 3A: «وقفة النهارده» (js/reflect.js) takes the place of the reflection form. Its files load the first time it opens; they are in
+   the shell cache (sw.js CRITICAL), so it opens offline too. If they can't load within 8 s, the short form above still records the day. */
+const WAKFA_REQ = {};
+let wakfaNext = null, wakfaTok = 0;
+function wakfaReq(tag, url){
+  if (!WAKFA_REQ[url]) WAKFA_REQ[url] = new Promise((res, rej) => {
+    const el = document.createElement(tag); if (tag === "link"){ el.rel = "stylesheet"; el.href = url; } else el.src = url;
+    el.onload = () => res(); el.onerror = () => { el.remove(); delete WAKFA_REQ[url]; rej(new Error(url)); };
+    (tag === "link" ? document.body : document.head).appendChild(el); }); /* the stylesheet goes after the page's own, so it wins ties */
+  return WAKFA_REQ[url];
+}
+function wakfaLoad(){
+  const files = Promise.all([wakfaReq("link", "css/reflect.css"),
+    (typeof HayatiData === "object" ? Promise.resolve() : wakfaReq("script", "js/projections.js")).then(() => typeof wakfaOpen === "function" || wakfaReq("script", "js/reflect.js"))]);
+  return Promise.race([files.then(() => typeof wakfaOpen === "function"), new Promise(res => setTimeout(() => res(false), 8000))]).catch(() => false);
+}
+function wakfaStart(opt){
+  const bg = document.getElementById("sheet-bg"); if (!bg) return false;
+  if (!bg.classList.contains("open")) sheetReturn = document.activeElement;
+  const o = opt || wakfaNext || {}, tok = ++wakfaTok; wakfaNext = null; recState = {type: "wakfa"};
+  bg.innerHTML = `<div class="sheet wf-wait" role="dialog" aria-modal="true" aria-labelledby="sheet-t" aria-busy="true">${sheetHead(L("وقفة النهارده", "Today's pause"))}<p class="muted" role="status">${L("لحظة…", "One moment…")}</p></div>`;
+  bg.classList.add("open"); const x = bg.querySelector(".sheet-x"); if (x) x.focus();
+  const live = () => tok === wakfaTok && bg.classList.contains("open") && recState && recState.type === "wakfa";
+  wakfaLoad().then(async ok => {
+    if (!live()) return;
+    let shown = false; if (ok){ try { shown = await wakfaOpen(o); } catch (e){ shown = false; } }
+    if (shown || !live()) return;
+    recState = {type: "reflect", fallback: true}; recPaint();
+  });
+  return true;
 }
 /* the qada question, asked once the prayer itself is stored (record sheet or the hero picker) */
 function askQada(k, p){
@@ -99,7 +131,8 @@ async function recUndo(){
 Object.assign(ACT, {
   "rec-undo": () => { recUndo(); },
   "rec-open": () => openRecord(),
-  "rec-type": el => { recState = {type: el.dataset.t}; recPaint(); },
+  "rec-type": el => { if (el.dataset.t === "reflect" && wakfaStart()) return; recState = {type: el.dataset.t}; recPaint(); },
+  "wakfa-open": el => { wakfaNext = {step: el.dataset.s || ""}; openRecord("reflect"); },
   "rec-back": () => { recState = {type: null}; recPaint(); },
   "qada-yes": () => { const st = recState; if (!st || st.type !== "qada") return; qadaAdd(st.k, st.p); recState = null; closeSheet();
     toast(L("اتضافت للقضاء اللي عليك. تقدر تشوفه وتنقصه من صفحة العبادات.", "Added to the qada you owe. You can see it and reduce it on the Worship page.")); render(); },

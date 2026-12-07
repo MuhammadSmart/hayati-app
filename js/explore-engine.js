@@ -4,7 +4,7 @@
    item    = {id, type, category, tags[], roleTags[]?, knowledge[]?, difficulty 1-3, estimatedDuration s, verificationStatus}
    profile = {interests:[cat], cats:{cat:-3..3}, tags:{tag:-3..3}, hidden:[cat], no:[id], level:1-3}
    ctx     = {seed, minutes: 1|5|10|15|30|null, intent: learn|relax|interesting|read|watch|challenge|surprise|null,
-              calm: bool (evening), online: bool, history: {id: {st, l (last ms), v, c, k, e}}, known: Set of knowledge keys,
+              calm: bool (evening), online: bool, history: {id: {st, l (last ms), v, c, k, e, s, sn}}, known: Set of knowledge keys,
               now: ms, only: cat|null, role: [roleTag]|null, exclude:[id], mode: "set"|"browse",
               roles: [{tag, w, name}] (active roles, for ranking), goalWords: [word] (active goals, for ranking)}
    Not optimised for clicks or time spent: relevance, novelty, variety, fit to the time the user has, and quality.
@@ -162,8 +162,17 @@
     const est = it.estimatedDuration || 60;
     return rec.p >= READ_PCT && (rec.w === undefined || rec.w >= est * READ_DWELL);
   }
+  /* .29: a record that is only a bookmark (saved, or saved and unsaved again) says nothing about what was seen. Saving writes s
+     alone; builds before .29 also wrote st "seen" with every save, so a saved "seen" record counts as a sighting only with
+     evidence of one: e (seen as a preview), c (a card seen whole), x (reported), sn (a sighting recorded since .29, before or
+     after the save), a stronger status or an answer. Without evidence it is only a bookmark: not exposure, not consumption,
+     nothing known, and the item can be recommended. Readers of the history ask historyOf() instead of reading ctx.history. */
+  function bookmarkOnly(rec){
+    return !!rec && typeof rec === "object" && "s" in rec && rec.a === undefined && !rec.c && !rec.sn && !rec.x && (!rec.st || (rec.st === "seen" && !rec.e));
+  }
+  const historyOf = (ctx, id) => { const r = ((ctx && ctx.history) || {})[id]; return r && !bookmarkOnly(r) ? r : null; };
   function isConsumed(rec, it){
-    if (!rec) return false;
+    if (!rec || bookmarkOnly(rec)) return false;
     if (rec.st === "done" || rec.a !== undefined) return true;
     const type = it && it.type;
     if (type && LONG_FORM.includes(type)) return finishedLongForm(rec, it);
@@ -171,6 +180,17 @@
     if (rec.st === "seen") return rec.e ? false : type ? wholeOnCard(it) : !!rec.c; /* e: seen only as a preview (.26): exposure, not consumption */
     if (UNFINISHED.includes(rec.st)) return type ? true : rec.p >= READ_PCT;
     return false;
+  }
+  /* What a stored library record means, for every reader of the history (Explore's known set and its "In progress" list, the
+     Phase 3A projections): "consumed", "started" (opened or begun, not finished), "exposure" (seen, or seen only as a preview)
+     or null (only saved or noted: nothing was seen yet; bookmarkOnly above). it = the item when its content is loaded, else null; then the record's
+     own fields decide: a c written by 3.2 rules (cv 2) is trusted, an older c is trusted only for a card seen whole. */
+  function libraryState(rec, it){
+    if (!rec || typeof rec !== "object") return null;
+    if ((!rec.st && rec.a === undefined && !rec.c) || bookmarkOnly(rec)) return null;
+    const item = it || null, live = rec.st === "seen" ? Object.assign({}, rec, {st: ""}) : rec;
+    if (isConsumed(rec.st === "seen" && rec.c && !item ? rec : live, item) || (!item && rec.cv === 2 && !!rec.c) || (rec.st === "seen" && !rec.e && !!item && wholeOnCard(item))) return "consumed";
+    return UNFINISHED.includes(rec.st) ? "started" : "exposure";
   }
   /* an article or video that was opened or started and not finished: it can be picked up again */
   function isResumable(rec, it){ return !!rec && !!it && LONG_FORM.includes(it.type) && UNFINISHED.includes(rec.st) && !isConsumed(rec, it); }
@@ -213,7 +233,7 @@
     if (ctx.intent === "watch" && it.type !== "video") return "not-a-video";
     /* 4. consumption history and knowledge */
     if ((ctx.exclude || []).includes(it.id)) return "already-in-session";
-    const rec = (ctx.history || {})[it.id];
+    const rec = historyOf(ctx, it.id);
     if (rec){
       if (isConsumed(rec, it)) return "consumed";
       /* unfinished long-form items come back only through the resume path (and in browse lists); other unfinished items may be offered again */
@@ -250,7 +270,7 @@
     if (ctx.intent && INTENT[ctx.intent]) s *= INTENT[ctx.intent][it.type] ?? 0.5;
     s -= Math.abs((it.difficulty || 1) - (p.level || 2)) * 0.3;
     /* only "browse" lists can hold an item that was on screen before (never one that was consumed): it goes lower */
-    const h = (ctx.history || {})[it.id];
+    const h = historyOf(ctx, it.id);
     if (!h) s += 0.6; else s -= 0.5;
     if (ctx.calm){ if (["ayah", "dhikr", "hadith", "fact"].includes(it.type)) s += 0.4; if (it.difficulty === 3 || it.type === "code") s -= 0.6; }
     if (isVerified(it)) s += 0.15;
@@ -293,7 +313,7 @@
   const setSeconds = items => items.reduce((a, it) => a + (dur(it) || 0), 0);
   /* plain reasons the person can read ("why this?") */
   function explain(it, profile, ctx){
-    const p = profile || {}, c = ctx || {}, r = [], h = (c.history || {})[it.id];
+    const p = profile || {}, c = ctx || {}, r = [], h = historyOf(c, it.id);
     if ((p.interests || []).includes(it.category)) r.push({ar: "من اهتماماتك", en: "One of your interests"});
     const rt = roleTagsOf(it).tags, roles = (c.roles || []).filter(x => rt.includes(x.tag) && x.name);
     if (roles.length && c.intent !== "relax") r.push({ar: `مناسب لدورك: ${roles.slice(0, 2).map(x => x.name).join("، ")}`, en: `Fits your role: ${roles.slice(0, 2).map(x => x.name).join(", ")}`});
@@ -319,7 +339,7 @@
   /* spaced repetition (Leitner): right answers move a card up a box, wrong answers back to box 1. Returns {box, due (days from now)}. */
   const BOX_DAYS = [1, 3, 7, 16, 35];
   function review(prev, correct){ const box = correct ? Math.min(BOX_DAYS.length, ((prev && prev.box) || 0) + 1) : 1; return {box, days: BOX_DAYS[box - 1]}; }
-  const api = {rank, collection, resumable, isResumable, specialized, specialistGuidance, humanReviewed, SPECIALIST, videoSubject, clipReviewed, SUBJECT_OF_TOPIC, UNFINISHED, READ_PCT, READ_DWELL, WATCH_FRAC, explain, feedback, review, blocked, eligibility, score, isContentPublishable, videoAllowed, VIDEO_POLICY, isVerified, setSeconds, BUDGET, SET_SIZE, INTENT, BOX_DAYS, ISLAMIC, hash01,
-    isConsumed, wholeOnCard, knowledgeOf, roleTagsOf, ROLE_TAGS, CAT_ROLES, wordsOf};
+  const api = {rank, collection, resumable, isResumable, bookmarkOnly, specialized, specialistGuidance, humanReviewed, SPECIALIST, videoSubject, clipReviewed, SUBJECT_OF_TOPIC, UNFINISHED, READ_PCT, READ_DWELL, WATCH_FRAC, explain, feedback, review, blocked, eligibility, score, isContentPublishable, videoAllowed, VIDEO_POLICY, isVerified, setSeconds, BUDGET, SET_SIZE, INTENT, BOX_DAYS, ISLAMIC, hash01,
+    isConsumed, libraryState, wholeOnCard, knowledgeOf, roleTagsOf, ROLE_TAGS, CAT_ROLES, wordsOf};
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.HayatiExplore = api;
 })(typeof window !== "undefined" ? window : globalThis);
