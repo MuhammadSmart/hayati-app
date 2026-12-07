@@ -1,6 +1,6 @@
 # Phase 3B, batch 1: analytics foundation, «عباداتي» and «رياضتي»
 
-Branch `feat/phase-3b-dashboards` (from main after Phase 3A was merged), version 2026-12-07.30, cache `hayati-shell-v44`. Not merged and not deployed.
+Branch `feat/phase-3b-dashboards` (from main after Phase 3A was merged), version 2026-12-07.31, cache `hayati-shell-v45`. Not merged and not deployed. Sections 1–6 describe the first version (.30, cache v44). Section 7 covers the review round in PR #17 and what it changed.
 
 This batch covers roadmap items 3B.1 and 3B.2:
 
@@ -186,7 +186,7 @@ Three refinement passes used real screenshots from headless Chrome. The data was
   - In English at 390 px, the hero title ran under the illustration in the corner. The pass-2 title fix (`margin: 0 0 2px`) had also reset the side margin that keeps the title clear of the art, and the app's `.card h2` rule outranked the plain `.ix-hero-t` one. The title now sets only its vertical margin, and the side margins use the same selector as the title.
   - The first desktop shots showed the side menu above the page. That came from the screenshot script, which made the header static for full-page shots; the app was not affected.
 
-Screenshots (synthetic data) are in [`screens/`](screens/):
+Screenshots (synthetic data) are in [`screens/`](screens/). They were regenerated with version .31; the before-and-after set of the review round is in [`screens/review/`](screens/review/) (section 7.5).
 
 | File | What it shows |
 |---|---|
@@ -215,7 +215,7 @@ Screenshots (synthetic data) are in [`screens/`](screens/):
 
 ## 4. Tests
 
-- **`tests/e2e/insights.js`** (new, 35 tests: 22 in node, 13 in the browser).
+- **`tests/e2e/insights.js`** (new). The first version had 35 tests: 22 in node, 13 in the browser. It now has 48; section 7.4 lists the 13 added in the review round.
   - Engine:
     - **Periods:** Saturday-to-Friday weeks, leap February, a week that crosses the year, steps that never reach the future or go before the first record.
     - **Comparison windows**, including the 31st against February.
@@ -250,6 +250,9 @@ Results: see section 6.
 ## 5. Known limitations
 
 - **Not tried on a real phone.** All screenshots and tests are headless Chrome.
+- **The weekly training goal has no history.** The app stores only the current goal, so a past week is measured against it and says "your current goal". Quran goals do have a history, and each day uses its own (section 7.1).
+- **Pages are 4–11 % longer than the first version.** The spotlight, the "Where you are now" card and the bests card account for it (section 7.2).
+- **Goal ticks** appear in week and month views. A year shows, for each month, the days that reached that day's portion, and a note when the portion changed.
 - **Mixed directions in Arabic.** Time series run left to right while calendars run right to left. This follows the existing chart convention, but it is a choice the owner may want to revisit.
 - **Thin month bars.** On a phone, a month of daily bars is narrow. Choosing one relies on finger scrubbing, the keyboard and the table, and the Quran axis labels every fifth day.
 - **Dense year lines.** With many sessions in a year, points on the progression line can overlap. The table lists every session.
@@ -262,12 +265,165 @@ Results: see section 6.
 
 ## 6. Results
 
-Local runs on Windows 11 with Chrome, after the last code change unless noted:
+Local runs on Windows 11 with Chrome.
 
-- **`tests/e2e/insights.js`:** 35 passed, 0 failed. It was run again after the final hero-title CSS fix.
-- **Full run** (`node tools/test-all.mjs`, all 34 suites, before the hero-title fix, which touches only `css/insights.css`):
-  - 32 of 34 suites were green on the first run.
-  - `reels-player` failed under parallel load and passed on its retry (6 of 6).
-  - `today-layout` failed 1 of 7 both times: "today's discoveries never come back… a glance was recorded, as a preview sighting", at its 8 December morning step. The same test fails the same way on an untouched checkout of main (`bbb13e3`) on this machine, so it was not caused by this branch. Main's CI run for `bbb13e3` (Linux) passed.
-  - `content:validate` was OK, with one existing draft warning.
+**First version (.30):**
+- `tests/e2e/insights.js`: 35 of 35 passed.
+- Full run: 32 of 34 suites were green on the first run.
+  - `reels-player` failed under load and passed on its retry.
+  - `today-layout` failed 1 of 7: see below.
+- `content:validate` was OK.
+- CI passed on all three shards for `1f053cb`.
+
+**Review round (.31):**
+- `tests/e2e/insights.js`: 48 of 48 passed after the last code change.
+- **Full run 1** (`node tools/test-all.mjs`, after the engine and test changes, before the trims):
+  - 33 of 34 suites were green.
+  - `fonts` failed on the first run and on its retry: see below.
+  - `content:validate` was OK.
+- **Full run 2** (after the trims and the contrast fix): 34 of 34 suites green on the first run, `insights` 48 of 48, `content:validate` OK.
+  - Only the hero illustration size and the English hero titles changed after it. Those touch only `js/insights.js` and `css/insights.css`, whose suite is `insights`, and it passed again.
 - **CI** on the branch: see the PR.
+
+**Windows-only failures, kept apart from this PR's results.** Neither test opens Insights or loads a dashboard file.
+- `today-layout`, "today's discoveries never come back… a glance was recorded, as a preview sighting", at its 8 December step:
+  - It failed 1 of 7 in the first version's runs.
+  - It fails the same way on an untouched checkout of main (`bbb13e3`) on this machine, and main's Linux CI passed.
+  - In both review-round full runs it passed 7 of 7.
+- `fonts`, "fonts load locally and no third-party host is contacted on Today and Prayers", failing at "woff2 requested":
+  - Run six times in a row on an untouched checkout of main (`bbb13e3`) with the same Chrome, it passed 3 times.
+  - Run six times on this branch, it passed 5 times.
+  - It is intermittent on this machine and predates the branch. It passed in full run 2.
+
+## 7. Review round (PR #17)
+
+An independent review approved the architecture. It asked for four data fixes, a stronger visual pass, a larger encouragement library and wider verification.
+
+This round is version 2026-12-07.31, cache `hayati-shell-v45`. The architecture and scope are unchanged: the same files, the same engine and chart layers, and still only Worship and Fitness.
+
+### 7.1 Data correctness
+
+1. **Quran goals follow their history.**
+   - The engine looks up each day's goal with the same rule as `quranGoalOn(k)` in `js/app.js`: the last `quranGoalHistory` entry that started on or before that day, otherwise the current setting, otherwise 1. Broken entries are skipped.
+   - Each day carries its own `goal` and `met`. Goal days, each month of a year and the facts all count against that day's goal, never today's. The dashboard no longer passes today's goal to the engine.
+   - **One goal in the period:** the chart keeps the single goal line.
+   - **The goal changed in the period:**
+     - each past day gets a tick at its own goal;
+     - a dated note says how it changed, for example "Your portion changed in this period: 3 pages (28–30 Nov), 4 pages (1–4 Dec). Each day counts against its own.";
+     - the fact `quran-goal-varied` names no single goal;
+     - a selected day shows "that day's portion".
+   - The synthetic profile now changes its goal twice: 2 pages at first, 3 from 16 November, 4 from 1 December. So a week, a month and the year each cross a change.
+2. **Prayer words.**
+   - The model keeps three counts apart, for the period, for each prayer and for each month:
+     - `recorded`: any status;
+     - `performed`: mosque, on time or late;
+     - `missed`: recorded as missed.
+   - Every figure of performed prayers now says so: «صلوات سجّلت إنك صليتها» / "Prayers recorded as prayed". The facts say «سجّلت إنك صليت…» / "recorded … as prayed".
+   - The total of every status is labelled "All prayer records".
+   - A week with only "missed" records gets no prayer fact and no prayer spotlight.
+3. **Years and tables.**
+   - In the year bars, a month with only "missed" prayers is a recorded zero, keyed "Only “missed” recorded". A month with only rest is drawn as rest, keyed "Rest only".
+   - Every year table lists all twelve months. Each month says what it is: before the first record, nothing recorded, its counts, or still to come.
+   - Week and month tables list every day.
+   - The prayer year table has these columns: Month, Recorded as prayed, Recorded missed, Not recorded, then the five prayers.
+   - The prayer status bar counts only from the first record on. Prayers before it are not a status; the chart shows them as such.
+4. **Now and the period.**
+   - The place in the mushaf, the khatmas, the daily portion and this year's goals left the period cards. They now sit in one card, «مكانك دلوقتي» / "Where you are now", with a chip "Today · 7 Dec".
+   - In a past period the card adds: "This is where you are today, not part of the period you're viewing."
+   - A past year shows that year's goals, as they stood on 31 December, under "The whole year".
+   - The app keeps no history for the weekly training goal. So any week but the current one is measured against "your current goal", and labelled that way.
+
+### 7.2 Visual pass
+
+- **Heroes.** Each area has its own title, gradient, pattern and a larger illustration: a lit niche with a lantern and a mushaf for Worship; a kettlebell, plates and a water bottle for Fitness. The titles are «شوف أثر خطواتك» / "Your steps, added up" and «شوف أثر تمرينك» / "Your training, added up". The Arabic title fits on one line from 360 px up.
+- **One spotlight.** The hero leads with the period's most meaningful recorded accomplishment: a large number (56 px, 64 px from 700 px) with a small picture drawn from the same records. It is chosen in this order:
+  - **Worship:** days with all five prayers recorded as prayed (when there are two or more), then prayers recorded as prayed, Quran pages, adhkar days.
+  - **Fitness:** a new personal best, then the weekly goal reached, weeks at the goal, workouts, rest days.
+
+  The other figures sit beside it as smaller chips.
+- **Personal bests** have their own card. Each exercise gets one line: its newest best, the value before it, and how many times it moved up. The card is skipped when it would only repeat the spotlight. There are no badges, points or streaks.
+- **Less repetition and less length.**
+  - The hero no longer repeats in words the figures its chips and spotlight show. It keeps only facts that add something, such as a comparison or a gain.
+  - The Quran total moved into the card head.
+  - The prayer card shows one status bar whose key carries the counts. The adhkar key carries the morning and evening counts, in place of two tiles.
+  - Detail lists use two columns, also at 360 px.
+  - The latest workouts list is cut to three.
+  - Notes were removed where the chart already says it, including the note about a missing comparison.
+- **Charts.**
+  - A selected value sits in a pill on its bar, and detail panels are callouts.
+  - Keys carry counts.
+  - Line points have a 44 px target. The selected point shows its value in a pill, and the best point is marked "Best". A finger can scrub along line charts as well as bars.
+  - A one-session progress chart draws one marked point and a dashed "next" mark, with a note on what it means. There is no line and no trend. The detail below it gives the value, the date and the sets.
+- **Contrast.** In light mode, the day number on a rest day was 3.9:1 on its tint. The rest colour is now #3E6A3B (5.3:1), and a test checks all three themes.
+- **Page length.** The first draft of this pass made pages 12–19 % longer. After the trims they are 4–11 % longer than before the round. The remaining height is the new content the review asked for: the spotlight, the separate "Where you are now" card and the bests card. Measured from the full-page screenshots:
+
+  | View | Before (1f053cb) | After |
+  |---|---|---|
+  | Worship, November, 390 px, Arabic light | 3727 px | 4019 px (+7.8 %) |
+  | Worship, the week before, 390 px, Arabic dark | 3369 px | 3586 px (+6.4 %) |
+  | Worship, 2026, 360 px, Arabic light | 3630 px | 4018 px (+10.7 %) |
+  | Worship, November, 390 px, English | 3853 px | 4147 px (+7.6 %) |
+  | Worship, November, 820 px, English | 3378 px | 3542 px (+4.9 %) |
+  | Fitness, November, 390 px, Arabic light | 3562 px | 3800 px (+6.7 %) |
+  | Fitness, the week before, 360 px, Arabic dark | 3666 px | 4004 px (+9.2 %) |
+  | Fitness, 2026, 390 px, English | 3590 px | 3741 px (+4.2 %) |
+  | Fitness, November, 1280 px, Arabic | 2274 px | 2395 px (+5.3 %) |
+
+### 7.3 Encouragement
+
+- The encouragement library grew from 21 wordings in 8 groups to 79 wordings in 20 groups, each in Arabic and English. Every situation has its own words in each area:
+  - **Worship:** first record, back after a gap, limited history, a small step, a portion reached, steady recording, general. The Quran card has its own lines for a small step, a portion reached and general.
+  - **Fitness:** first record, back after a gap, limited history, one workout, the weekly goal, a personal best, steady training, a rest week, general.
+  - An empty period keeps its one plain line.
+- New facts: a Quran goal that changed, a new best (weight or reps), and goals met in a past week.
+- Situations come from the records only:
+  - A best must beat every earlier session as it stood that day. The first session of an exercise is never a best, and an equal value is not a new one.
+  - "Steady" needs at least three past days, with records on 70 % of them.
+- Every wording was re-read against the rule that triggers it. Eight claimed more than the records show and were reworded:
+  - "days add up" could appear for a single day;
+  - "Today's reading" could appear while a past week is shown;
+  - "the weights are climbing" could appear for a reps-only best.
+- The wording scan still rejects guilt, streaks, scores, faith or health claims, and comparisons with other people.
+
+### 7.4 Tests added
+
+`tests/e2e/insights.js` now has 48 tests: 30 in node and 18 in the browser. 13 are new in this round.
+
+- **Node:**
+  - goal history: each day against its own goal, the fallbacks, the months of a year, the varied fact;
+  - prayer words;
+  - annual states;
+  - now against the period;
+  - new bests;
+  - the spotlight value is always a number of the model;
+  - every encouragement situation, with at least three distinct wordings per group and at least 60 in all;
+  - the chart additions: goal ticks, dense bars, one point, small pictures;
+  - rest-day contrast in light and both dark themes.
+- **Browser:**
+  - On screen, a changed goal shows its ticks, the dated note and "that day's portion". `quranGoalOn()` and the engine agree on every day of the year.
+  - Prayer words in week, month and year.
+  - Year tables with all twelve months: before the first record, nothing, only "missed", only rest, and still to come.
+  - The Now card in the current period and in a past one.
+  - The one-point chart.
+
+### 7.5 Verification
+
+- **Screenshots** are in [`screens/review/`](screens/review/), built from synthetic data at 17:30 Cairo on 7 December 2026:
+
+  | File | What it shows |
+  |---|---|
+  | `01`–`09` | before (commit 1f053cb) and after, side by side, full pages, mostly historical periods: November, the week before, 2026 |
+  | `10`, `11` | after: Arabic at 360 and 390 px, light and dark, November (Worship, Fitness) |
+  | `12` | a goal change in English and Arabic, "Where you are now" in a past week, the 2026 prayer card |
+  | `13` | the one-point chart (English, Arabic dark), new bests in November, a selected session |
+  | `14` | the current week, both areas |
+
+  The 14 screenshots in [`screens/`](screens/) were regenerated with this version. That covers English, 820 px tablet and 1280 px desktop, light and dark.
+- **Accessibility sweep:** axe-core (WCAG 2.0/2.1/2.2 A and AA, plus best practice), horizontal overflow and page errors, over 90 views:
+  - 8 combinations of width, language and theme (360 px Arabic light and dark, 390 px Arabic light and dark, 390 px English, 820 px English dark, 1280 px English light, 1280 px Arabic dark);
+  - × both areas × week, month and year × the current and the previous period (views with no earlier period are skipped);
+  - plus 10 small-data views (empty, first record, a stale week, back after a gap, rest only).
+
+  The first sweep found one issue, the rest-day contrast in section 7.2. After the fix the sweep was clean.
+- **Reduced motion and offline** are covered by the suite's Motion and Offline tests, which pass. The suite's own axe test still covers 24 combinations.
+- **Data accuracy** is checked by the node tests, which compare against an independent recount and against `quranGoalOn()` on every day.

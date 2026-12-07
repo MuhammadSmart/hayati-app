@@ -41,6 +41,9 @@ function rich(today, lang = 'ar') {
   const o = base(days); o.settings.lang = lang;
   o.ygoals = { yg1: { id: 'yg1', title: 'A synthetic reading goal', metric: 'pages', target: 1500, year: +today.slice(0, 4), steps: [] }, yg2: { id: 'yg2', title: 'A synthetic hifz goal', metric: 'hifz', target: 300, year: +today.slice(0, 4), steps: [] } };
   o.settings.hifz = { 67: 30, 78: 40, 112: 4 };
+  /* the daily Quran goal changed twice, as setQuranGoal() in js/app.js records it: 2 pages at first, 3 from three weeks ago,
+     4 (the current setting) from six days ago, so a month and a week each hold more than one goal */
+  o.settings.quranGoalHistory = [{ from: '0000-01-01', goal: 2 }, { from: add(today, -21), goal: 3 }, { from: add(today, -6), goal: 4 }];
   return o;
 }
 /* nothing recorded yet */

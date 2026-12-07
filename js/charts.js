@@ -24,19 +24,21 @@
       <span class="ix-ml">${esc(o.label)}</span>${o.sub ? `<span class="ix-ms">${esc(o.sub)}</span>` : ""}</div>`;
   }
 
-  /* bars over time: {id, label, items: [{key, x, value|null, state, aria, text}], goal: {value, label}, sel, every}
-     x is the axis label (every `every`-th one shown), text the value written above the bar (omitted on long charts) */
+  /* bars over time: {id, label, items: [{key, x, value|null, state, aria, text, goal}], goal: {value, label}, goalTicks, sel, every}
+     x is the axis label (every `every`-th one shown), text the value written above the bar (on a long chart only the chosen
+     bar's). One goal for the whole chart is a line; goals that changed inside the period (goalTicks) are a tick on each bar,
+     at the goal of that bar's own day. States: rec, zero, rest, none, future, before. */
   function bars(o){
-    const items = o.items || [], vals = items.map(i => (typeof i.value === "number" ? i.value : 0));
-    const max = niceMax(Math.max(o.goal ? o.goal.value : 0, ...vals, 0)), every = o.every || 1, n = items.length;
+    const items = o.items || [], vals = items.map(i => (typeof i.value === "number" ? i.value : 0)), goals = items.map(i => (o.goalTicks && typeof i.goal === "number" ? i.goal : 0));
+    const max = niceMax(Math.max(o.goal ? o.goal.value : 0, ...goals, ...vals, 0)), every = o.every || 1, n = items.length;
     const goal = o.goal && o.goal.value > 0 ? `<div class="ix-goal" style="bottom:${clampPct(o.goal.value, max)}%" aria-hidden="true"><span>${esc(o.goal.label)}</span></div>` : "";
     const cols = items.map((it, i) => {
-      const v = typeof it.value === "number" ? clampPct(it.value, max) : 0;
+      const v = typeof it.value === "number" ? clampPct(it.value, max) : 0, g = goals[i] > 0 ? `<span class="ix-gt" style="bottom:${clampPct(goals[i], max)}%" aria-hidden="true"></span>` : "";
       return `<button type="button" class="ix-bar is-${esc(it.state)}" data-act="ins-sel" data-id="${esc(o.id)}" data-d="${esc(it.key)}" aria-pressed="${pressed(o.sel, it.key)}" tabindex="${tab(o.sel, it.key, i)}" aria-label="${esc(it.aria)}" style="--v:${v}%">
-        ${it.text != null && n <= 12 ? `<span class="ix-bv num" aria-hidden="true">${esc(it.text)}</span>` : ""}<span class="ix-bf"></span></button>`;
+        ${it.text ? `<span class="ix-bv num" aria-hidden="true">${esc(it.text)}</span>` : ""}<span class="ix-bf"></span>${g}</button>`;
     }).join("");
     const axis = items.map((it, i) => `<span${i % every ? ` class="sr"` : ""}>${esc(it.x)}</span>`).join("");
-    return `<div class="ix-chart ix-barchart" style="--n:${n}"><div class="ix-plot"><div class="ix-grid" aria-hidden="true"><i></i><i></i><i></i></div>${goal}
+    return `<div class="ix-chart ix-barchart${n > 12 ? " is-dense" : ""}" style="--n:${n}"><div class="ix-plot"><div class="ix-grid" aria-hidden="true"><i></i><i></i><i></i></div>${goal}
       <div class="ix-bars" role="group" aria-label="${esc(o.label)}" data-chart="${esc(o.id)}">${cols}</div></div>
       <div class="ix-bx" aria-hidden="true">${axis}</div></div>`;
   }
@@ -46,6 +48,11 @@
   function line(o){
     const pts = o.points || [], ys = pts.map(p => p.y);
     if (!pts.length) return "";
+    /* one session: no line to draw, so no made-up trend; the point, what it holds, and where the next one will go */
+    if (pts.length === 1){ const p = pts[0], s = o.single || {};
+      return `<div class="ix-chart ix-single"><div class="ix-single-plot"><span class="ix-single-next" aria-hidden="true"></span>
+        <div class="ix-pts" role="group" aria-label="${esc(o.label)}" data-chart="${esc(o.id)}"><button type="button" class="ix-pt is-one${p.mark ? " is-" + esc(p.mark) : ""}" data-act="ins-sel" data-id="${esc(o.id)}" data-d="${esc(p.key)}" aria-pressed="true" tabindex="0" aria-label="${esc(p.aria)}"><span></span></button></div></div>
+        <div class="ix-single-t">${s.value ? `<b class="num">${esc(s.value)}</b>` : ""}${s.date ? `<span>${esc(s.date)}</span>` : ""}${s.note ? `<p>${esc(s.note)}</p>` : ""}</div></div>`; }
     /* a round scale: three labels (bottom, middle, top) on multiples of 1, 2, 2.5 or 5 × 10^n, with the points inside */
     const min = Math.min(...ys), max = Math.max(...ys);
     let step = niceStep(max === min ? Math.max(1, max * 0.1) : (max - min) / 2), lo = Math.floor(min / step) * step, hi = Math.ceil(max / step) * step;
@@ -57,7 +64,7 @@
     const area = pts.length > 1 ? `${path} L${X(pts[pts.length - 1].t).toFixed(1)},112 L${X(pts[0].t).toFixed(1)},112 Z` : "";
     const mid = (lo + hi) / 2, fmt = v => (Math.round(v * 100) / 100).toLocaleString("en-US");
     const dots = pts.map((p, i) => `<button type="button" class="ix-pt${p.mark ? " is-" + esc(p.mark) : ""}" data-act="ins-sel" data-id="${esc(o.id)}" data-d="${esc(p.key)}" aria-pressed="${pressed(o.sel, p.key)}" tabindex="${tab(o.sel, p.key, i)}" aria-label="${esc(p.aria)}"
-      style="left:${(X(p.t) / 300 * 100).toFixed(2)}%;top:${(Y(p.y) / 112 * 100).toFixed(2)}%"><span></span></button>`).join("");
+      style="left:${(X(p.t) / 300 * 100).toFixed(2)}%;top:${(Y(p.y) / 112 * 100).toFixed(2)}%"><span></span>${p.text ? `<em class="ix-pv num" aria-hidden="true">${esc(p.text)}</em>` : ""}${p.markLabel ? `<em class="ix-pm" aria-hidden="true">${esc(p.markLabel)}</em>` : ""}</button>`).join("");
     return `<div class="ix-chart ix-linechart"><div class="ix-lplot">
       <div class="ix-yl num" aria-hidden="true"><span>${fmt(hi)}</span><span>${fmt(mid)}</span><span>${fmt(lo)}</span></div>
       <div class="ix-lwrap"><svg viewBox="0 0 300 112" preserveAspectRatio="none" aria-hidden="true" focusable="false">
@@ -97,9 +104,10 @@
   function heat(o){
     const cols = o.cols || [];
     let i = 0;
-    const head = `<div class="ix-hh" aria-hidden="true"></div>${cols.map(c => `<div class="ix-hh${c.now ? " is-now" : ""}" aria-hidden="true"><span>${esc(c.label)}</span>${c.sub ? `<b class="num">${esc(c.sub)}</b>` : ""}</div>`).join("")}`;
-    const rows = (o.rows || []).map(r => `<div class="ix-hr" aria-hidden="true">${esc(r.label)}</div>${r.cells.map(c => `<button type="button" class="ix-cell is-${esc(c.state)}${c.cls ? " " + esc(c.cls) : ""}" data-act="ins-sel" data-id="${esc(o.id)}" data-d="${esc(c.key)}" aria-pressed="${pressed(o.sel, c.key)}" tabindex="${tab(o.sel, c.key, i++)}" aria-label="${esc(c.aria)}"><span></span></button>`).join("")}`).join("");
-    return `<div class="ix-chart ix-heat" role="group" aria-label="${esc(o.label)}" data-chart="${esc(o.id)}" data-cols="${cols.length}" style="--cols:${cols.length}">${head}${rows}</div>`;
+    const end = !!o.endHead;
+    const head = `<div class="ix-hh" aria-hidden="true"></div>${cols.map(c => `<div class="ix-hh${c.now ? " is-now" : ""}" aria-hidden="true"><span>${esc(c.label)}</span>${c.sub ? `<b class="num">${esc(c.sub)}</b>` : ""}</div>`).join("")}${end ? `<div class="ix-hh is-end" aria-hidden="true"><span>${esc(o.endHead)}</span></div>` : ""}`;
+    const rows = (o.rows || []).map(r => `<div class="ix-hr" aria-hidden="true">${esc(r.label)}</div>${r.cells.map(c => `<button type="button" class="ix-cell is-${esc(c.state)}${c.cls ? " " + esc(c.cls) : ""}" data-act="ins-sel" data-id="${esc(o.id)}" data-d="${esc(c.key)}" aria-pressed="${pressed(o.sel, c.key)}" tabindex="${tab(o.sel, c.key, i++)}" aria-label="${esc(c.aria)}"><span></span></button>`).join("")}${end ? `<div class="ix-he"><b class="num" aria-hidden="true">${esc(r.end)}</b><span class="sr">${esc(r.endSay)}</span></div>` : ""}`).join("");
+    return `<div class="ix-chart ix-heat${end ? " has-end" : ""}" role="group" aria-label="${esc(o.label)}" data-chart="${esc(o.id)}" data-cols="${cols.length}" style="--cols:${cols.length}">${head}${rows}</div>`;
   }
   /* a month as a calendar: {id, label, weekdays: [7 labels], cells: [{key, day, state, aria, marks: [class…]} | null], sel} */
   function calendar(o){
@@ -140,6 +148,31 @@
       <thead><tr>${o.head.map(h => `<th scope="col">${esc(h)}</th>`).join("")}</tr></thead>
       <tbody>${o.rows.map(r => `<tr><th scope="row">${esc(r[0])}</th>${r.slice(1).map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></details>`;
   }
-  const api = {version: 1, esc, niceMax, metric, bars, line, donut, ring, progress, heat, calendar, timeline, periodBar, insight, empty, detail, table};
+  /* ---- the hero's spotlight and its small pictures. The pictures repeat what the spotlight's words already say, from the
+     same records, so they are hidden from screen readers. ---- */
+  /* {kicker, value, unit, label, sub, viz: html} */
+  function spotlight(o){
+    return `<div class="ix-spot"><p class="ix-spot-k">${esc(o.kicker)}</p><p class="ix-spot-n"><b class="num">${esc(o.value)}</b>${o.unit ? `<span class="ix-spot-u">${esc(o.unit)}</span>` : ""}</p>
+      <p class="ix-spot-l">${esc(o.label)}</p>${o.sub ? `<p class="ix-spot-s">${esc(o.sub)}</p>` : ""}${o.viz ? `<div class="ix-spot-viz">${o.viz}</div>` : ""}</div>`;
+  }
+  /* one dot per day: {items: [state], big} — on, part, rest, rec, none, future, before */
+  function dots(o){ return `<div class="ix-dots${o.big ? " is-big" : ""}" aria-hidden="true">${(o.items || []).map(s => `<i class="is-${esc(s)}"></i>`).join("")}</div>`; }
+  /* small bars without axis: {items: [{v, state}]} */
+  function minibars(o){
+    const it = o.items || [], max = Math.max(1, ...it.map(i => (typeof i.v === "number" ? i.v : 0)));
+    return `<div class="ix-mbars" aria-hidden="true" style="--n:${it.length}">${it.map(i => `<i class="is-${esc(i.state)}" style="--v:${clampPct(typeof i.v === "number" ? i.v : 0, max)}%"></i>`).join("")}</div>`;
+  }
+  /* the sessions that led to a value, the last one marked: {values: [n]} */
+  function spark(o){
+    const v = (o.values || []).filter(x => typeof x === "number"); if (!v.length) return "";
+    const lo = Math.min(...v), hi = Math.max(...v), n = v.length, X = i => (n === 1 ? 50 : 4 + i * 92 / (n - 1)), Y = y => (hi === lo ? 50 : 88 - (y - lo) / (hi - lo) * 76);
+    const d = v.map((y, i) => `${i ? "L" : "M"}${X(i).toFixed(1)},${Y(y).toFixed(1)}`).join(" ");
+    return `<div class="ix-spark" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false">${n > 1 ? `<path class="ix-spark-a" d="${d} L${X(n - 1).toFixed(1)},100 L${X(0).toFixed(1)},100 Z"/><path class="ix-spark-l" d="${d}"/>` : ""}</svg>
+      ${v.map((y, i) => `<i class="${i === n - 1 ? "is-last" : "is-prev"}" style="left:${X(i).toFixed(1)}%;top:${Y(y).toFixed(1)}%"></i>`).join("")}</div>`;
+  }
+  /* parts of a whole as one bar: {parts: [{cls, value}]} */
+  function stack(o){ const parts = (o.parts || []).filter(p => p.value > 0); return parts.length ? `<div class="ix-stack" aria-hidden="true">${parts.map(p => `<i class="${esc(p.cls)}" style="flex:${p.value} 1 0"></i>`).join("")}</div>` : ""; }
+
+  const api = {version: 2, esc, niceMax, metric, bars, line, donut, ring, progress, heat, calendar, timeline, periodBar, insight, empty, detail, table, spotlight, dots, minibars, spark, stack};
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.HayatiCharts = api;
 })(typeof window !== "undefined" ? window : globalThis);

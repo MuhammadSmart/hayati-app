@@ -22,12 +22,13 @@ function allowed(id, m) {
   const dayN = k => +k.slice(8);
   ({
     'prayers': () => out.push(pr.performed), 'prayers-five': () => out.push(pr.allFive), 'prayers-one': () => out.push(...Object.values(pr.by).map(x => x.performed)),
-    'quran-small': () => out.push(q.today), 'quran-up': () => out.push(q.compare.diff), 'quran-total': () => out.push(q.total), 'quran-goal': () => out.push(q.goal, q.goalDays),
+    'quran-small': () => out.push(q.today), 'quran-up': () => out.push(q.compare.diff), 'quran-total': () => out.push(q.total), 'quran-goal': () => out.push(q.goal, q.goalDays), 'quran-goal-varied': () => out.push(q.goalDays),
     'quran-best': () => out.push(q.best.pages, dayN(q.best.date)), 'adhkar': () => out.push(m.adhkar.anyDays), 'adhkar-both': () => out.push(m.adhkar.bothDays),
     'adhkar-one': () => out.push(m.adhkar.morningDays, m.adhkar.eveningDays),
     'gain': () => out.push(m.gain.diff, m.gain.from, m.gain.to), 'gain-ex': () => out.push(m.progression.delta.diff, m.progression.delta.from, m.progression.delta.to),
-    'workouts-up': () => out.push(m.compare.diff), 'goal': () => out.push(m.goal.done), 'workouts': () => out.push(m.workouts), 'rest': () => out.push(m.rest), 'rest-cal': () => out.push(m.rest),
-    'weeks': () => out.push(m.goal.weeksReached), 'minutes': () => out.push(m.minutes.total, m.minutes.known), 'pb': () => out.push(m.progression.pb.top.value, dayN(m.progression.pb.top.date)),
+    'workouts-up': () => out.push(m.compare.diff), 'goal': () => out.push(m.goal.done, m.goal.perWeek), 'workouts': () => out.push(m.workouts), 'rest': () => out.push(m.rest), 'rest-cal': () => out.push(m.rest),
+    'weeks': () => out.push(m.goal.weeksReached, m.goal.perWeek), 'minutes': () => out.push(m.minutes.total, m.minutes.known), 'pb': () => out.push(m.progression.pb.top.value, dayN(m.progression.pb.top.date)),
+    'pb-new': () => out.push(m.pbs[0].value, dayN(m.pbs[0].date)),
     'type': () => out.push(m.types[0].count, m.workouts)
   }[id] || (() => { throw new Error('unknown fact ' + id); }))();
   return out;
@@ -65,8 +66,8 @@ function allowed(id, m) {
     eq(m.prayers.days[0].cells, ['mosque', 'ontime', 'late', 'missed', 'none'], 'Saturday: Isha not recorded is unknown, not missed');
     eq(m.prayers.days[2].cells, ['ontime', 'none', 'none', 'none', 'future'], 'Monday 17:30: Isha has not started');
     eq(m.prayers.days[3].cells, Array(5).fill('future'));
-    eq([m.prayers.performed, m.prayers.missed, m.prayers.mosque, m.prayers.allFive, m.prayers.none], [9, 1, 1, 1, 4]);
-    eq(m.prayers.by.maghrib, { performed: 1, missed: 1, none: 1 });
+    eq([m.prayers.recorded, m.prayers.performed, m.prayers.missed, m.prayers.mosque, m.prayers.allFive, m.prayers.none], [10, 9, 1, 1, 1, 4], 'recorded = prayed + recorded missed');
+    eq(m.prayers.by.maghrib, { recorded: 2, performed: 1, mosque: 0, ontime: 1, late: 0, missed: 1, none: 1, future: 4 });
     ok(W(s, { anchor: '2026-11-30' }).prayers.days.every(d => d.cells.every(c => c === 'before')), 'the week before the first record');
     ok(!keysOf(m).some(k => /percent|score|^rate|streak/i.test(k)), 'no score, rate or percentage in the model');
   });
@@ -146,7 +147,7 @@ function allowed(id, m) {
     const f = Fi(snap({ '2026-12-04': wk(), '2026-12-05': { rest: true }, [TODAY]: { rest: true } }));
     eq(f.days.slice(0, 3).map(d => d.state), ['rest', 'none', 'rest']); eq([f.workouts, f.rest], [0, 2]);
     const ins = K.insights(f); ok(ins.sections.calendar && ins.sections.calendar.id === 'rest-cal' && /\b2 rest days\b/.test(ins.sections.calendar.en), JSON.stringify(ins.sections.calendar));
-    eq(ins.encourage.id, 'rest-enc', 'a week of rest gets the rest encouragement');
+    eq(ins.encourage.id, 'enc-rest', 'a week of rest gets the rest encouragement');
     const d = Fi(snap({ '2026-11-28': wk(), '2026-11-29': wk(), '2026-12-05': wk() })); eq(d.compare.dir, 'down'); ok(!K.insights(d).hero.some(h => h.id === 'workouts-up'), 'fewer workouts: nothing said');
   });
 
@@ -161,7 +162,7 @@ function allowed(id, m) {
         for (const x of facts) { n++; ids.add(x.id); ok(x.ar && x.en, 'both languages: ' + x.id);
           const want = allowed(x.id, m), got = (x.en.match(/\d+(?:[.,]\d+)*/g) || []).map(t => +t.replace(/,/g, ''));
           ok(got.every(v => want.includes(v)), `${m.area} ${kind} ${anchor} ${x.id}: "${x.en}", allowed ${want}`); }
-        [ins.encourage, ins.sections.quranEnc, ins.sections.restEnc].filter(Boolean).forEach(e => { eq(e.type, 'encourage'); ok(!/\d/.test(e.en + e.ar), 'encouragement carries no numbers: ' + e.en); });
+        [ins.encourage, ins.sections.quranEnc, ins.sections.restEnc, ins.sections.progressEnc].filter(Boolean).forEach(e => { eq(e.type, 'encourage'); ok(!/\d/.test(e.en + e.ar), 'encouragement carries no numbers: ' + e.en); });
       }
     }
     ok(n > 60 && ids.size >= 10, `facts checked: ${n}, kinds: ${[...ids].join(',')}`);
@@ -172,18 +173,99 @@ function allowed(id, m) {
     ok(seen.size >= 2, 'more than one wording across 14 weeks: ' + [...seen].join(' | '));
   });
   await test('Insights: a first record, a return after a gap, limited history and an empty period each get their own words', () => {
-    eq(K.insights(W(F.firstDay(TODAY))).encourage.id, 'first'); eq(K.insights(Fi(F.firstDay(TODAY))).encourage.id, 'first');
+    eq(K.insights(W(F.firstDay(TODAY))).encourage.id, 'enc-first'); eq(K.insights(Fi(F.firstDay(TODAY))).encourage.id, 'enc-first');
     const back = F.rich(TODAY); for (let i = 1; i <= 9; i++) delete back.days[add(TODAY, -i)]; back.days[TODAY].workout = { name: 'Push', ex: [{ n: 'Push' }] };
-    const wb = W(back); eq([wb.returning && wb.returning.gap, K.insights(wb).encourage.id, K.insights(Fi(back)).encourage.id], [9, 'back', 'back']);
+    const wb = W(back); eq([wb.returning && wb.returning.gap, K.insights(wb).encourage.id, K.insights(Fi(back)).encourage.id], [9, 'enc-back', 'enc-back']);
     const stale = F.rich(TODAY); for (let i = 0; i <= 9; i++) delete stale.days[add(TODAY, -i)];
     const ws = W(stale); ok(ws.empty); eq([K.insights(ws).encourage.id, K.insights(ws).hero], ['empty', []]);
-    eq(K.insights(W(snap({ '2026-11-25': { quran: { read: 3 } }, '2026-12-01': { quran: { read: 1 } } }), { anchor: '2026-12-01' })).encourage.id, 'limited');
+    eq(K.insights(W(snap({ '2026-11-25': { quran: { read: 3 } }, '2026-12-01': { quran: { read: 1 } } }), { anchor: '2026-12-01' })).encourage.id, 'enc-limited');
   });
   await test('Wording: no guilt, streaks, scores, health or faith claims, no comparison with other people, in any message', () => {
     const BAD = /streak|lost|fail|should|must|behind|lazy|guilt|score|percent|health|burn|calorie|faith|reward|other people|سلسلة|خسرت|فشل|لازم|قصّرت|كسل|إيمان|أجر|ثواب|صحت|جسمك|حرق|غيرك|الناس|نسبة/i;
     const t2 = { ar: 'س', en: 's' }, sample = { pages: t2, when: t2, num: '3', diff: t2, prev: t2, goal: t2, days: t2, day: t2, n: t2, prayer: t2, set: t2, ex: 'X', from: t2, to: t2, min: t2, of: t2, v: t2, type: t2 };
     let n = 0; for (const [k, list] of Object.entries(K.LIB)) list.forEach((x, i) => { n++; const t = typeof x === 'function' ? x(sample) : x; ok(!BAD.test(t.ar + ' ' + t.en), `${k}[${i}]: ${t.ar} / ${t.en}`); });
     ok(n > 40, 'messages checked: ' + n);
+  });
+
+  // ---------- review findings (PR #17): goal history, prayer words, annual states, now vs period, bests, encouragement ----------
+  const GH = { quranGoal: 6, quranGoalHistory: [{ from: '0000-01-01', goal: 2 }, { from: '2026-12-02', goal: 4 }, { from: '2026-12-06', goal: 6 }] };
+  const GD = { '2026-11-29': { quran: { read: 3 } }, '2026-12-01': { quran: { read: 2 } }, '2026-12-03': { quran: { read: 3 } }, '2026-12-05': { quran: { read: 5 } }, '2026-12-06': { quran: { read: 5 } }, [TODAY]: { quran: { read: 6 } } };
+  await test('Quran goal history: each day is measured against the goal that applied that day, never against today\'s goal', () => {
+    const s = snap(GD, GH), w = W(s).quran;
+    eq(w.days.slice(0, 3).map(d => [d.goal, d.met]), [[4, true], [6, false], [6, true]], 'Saturday under 4, Sunday and Monday under 6');
+    eq([w.goal, w.goalSteps, w.goalNow, w.goalDays], [null, [{ from: '2026-12-05', to: '2026-12-05', goal: 4 }, { from: '2026-12-06', to: TODAY, goal: 6 }], 6, 2]);
+    const l = W(s, { anchor: '2026-11-28' }).quran;
+    eq(l.days.filter(d => d.pages !== null).map(d => [d.date, d.goal, d.met]), [['2026-11-29', 2, true], ['2026-12-01', 2, true], ['2026-12-03', 4, false]], 'last week: 2 pages until Tuesday, 4 from Wednesday');
+    eq([l.goalSteps.map(x => x.goal), l.goalDays], [[2, 4], 2]);
+    eq(l.days.filter(d => d.pages !== null && d.pages >= GH.quranGoal).length, 0, 'today\'s goal of 6 would have counted none of them');
+    eq(W(snap(GD, { quranGoal: 3 })).quran.days[0].goal, 3, 'no history: the current setting');
+    eq(W(snap(GD, { quranGoal: 5, quranGoalHistory: [{ from: '2026-12-06', goal: 1 }, { from: 'bad' }, null] })).quran.days.slice(0, 2).map(d => d.goal), [5, 1], 'before the first entry: the setting, as quranGoalOn(); broken entries ignored');
+    const y = W(s, { kind: 'year' }).quran; eq([y.months[10].goalDays, y.months[11].goalDays, y.goalDays], [1, 3, 4], 'months add their own days');
+    const ins = K.insights(W(s)); eq(ins.sections.quran.id, 'quran-goal-varied'); ok(/\b2 days\b/.test(ins.sections.quran.en) && !/\(\d+ pages?\)/.test(ins.sections.quran.en), 'no single goal named when it changed: ' + ins.sections.quran.en);
+    const one = K.insights(W(snap(GD, GH), { anchor: '2026-11-22' })); ok(!one.sections.quran || one.sections.quran.id !== 'quran-goal-varied', 'one goal all week: the goal is named');
+    const rich = W(F.rich(TODAY), { kind: 'month', anchor: '2026-11-15' }).quran; eq(rich.goalSteps.map(x => [x.from, x.goal]), [['2026-11-01', 2], ['2026-11-16', 3]], 'the synthetic data changes goal mid-November');
+  });
+  await test('Prayer words: "recorded as prayed" is only mosque, on time and late; a recorded "missed" is a record, never a prayer', () => {
+    const s = snap({ '2026-12-05': { prayers: { fajr: 'missed', dhuhr: 'missed' } }, '2026-12-06': { prayers: { fajr: 'missed' } }, '2026-12-01': { prayers: { fajr: 'ontime' } }, '2026-12-03': { prayers: { fajr: 'ontime' } } });
+    const m = W(s); eq([m.prayers.recorded, m.prayers.performed, m.prayers.missed], [3, 0, 3]);
+    const ins = K.insights(m); ok(!ins.hero.some(h => h.id === 'prayers') && ins.sections.prayers === null && (!ins.spotlight || ins.spotlight.id !== 'prayed'), 'nothing claims a prayer: ' + JSON.stringify(ins.spotlight));
+    const r = K.insights(W(F.rich(TODAY), { kind: 'month', anchor: '2026-11-15' })), all = [...r.hero, r.sections.prayers].filter(x => x && /prayer|Fajr|Dhuhr|Asr|Maghrib|Isha/i.test(x.en));
+    ok(all.length > 0 && all.every(x => /as prayed/.test(x.en) && /صلي/.test(x.ar)), all.map(x => x.en).join(' | '));
+    const t = { ar: 'س', en: 's' }; ['prayers', 'allFive', 'onePrayer'].forEach(k => K.LIB[k].forEach(f => ok(/as prayed/.test(f({ n: t, num: '1', when: t, days: t, prayer: t }).en), k)));
+    const sp = K.insights(W(F.rich(TODAY))).spotlight; ok(/as prayed/.test(sp.label.en), sp.label.en);
+  });
+  await test('Annual states: a missed-only month is a recorded zero, a rest-only month is recorded rest, and months to come or before the first record stay apart', () => {
+    const d = { '2026-02-10': { prayers: { fajr: 'ontime' }, workout: { name: 'Push', ex: [{ n: 'Push' }] } }, '2026-03-05': { prayers: { fajr: 'missed' }, quran: { read: 0 }, rest: true }, '2026-03-12': { rest: true }, '2026-06-01': { prayers: { fajr: 'ontime' } } };
+    const s = snap(d), o = { kind: 'year', today: '2026-06-15', passedToday: K.PRAYERS }, w = K.worship(s, o), f = K.fitness(s, o);
+    eq(w.prayers.months.map(x => x.state), ['before', 'past', 'past', 'past', 'past', 'past', 'future', 'future', 'future', 'future', 'future', 'future']);
+    eq([w.prayers.months[2].recorded, w.prayers.months[2].performed, w.prayers.months[2].missed, w.prayers.months[3].recorded], [1, 0, 1, 0], 'March: one record, no prayer; April: nothing');
+    eq([w.quran.months[2].state, w.quran.months[2].pages, w.quran.months[3].state, w.quran.months[0].state, w.quran.months[8].state], ['rec', 0, 'none', 'before', 'future']);
+    eq([f.months[2].workouts, f.months[2].rest, f.months[3].workouts, f.months[3].rest, f.months[7].state], [0, 2, 0, 0, 'future']);
+  });
+  await test('Now and the period: goals and the mushaf are a snapshot of today, marked with the day they stand at; past years keep their own goals', () => {
+    const s = F.rich(TODAY), past = W(s, { anchor: '2026-11-28' }), cur = W(s);
+    eq([past.goalsYear, past.goalsAsOf, past.khatma], [2026, TODAY, cur.khatma], 'a past week of this year: the same snapshot, as of today');
+    eq(past.goals, cur.goals); eq(past.quran.goalNow, 4, 'the current daily portion');
+    const y25 = W(s, { kind: 'year', anchor: '2025-06-01' }); eq([y25.goalsYear, y25.goalsAsOf], [2025, '2025-12-31']);
+    const src = read('js/insights.js'), qi = src.indexOf('function ixQuran('), quranCard = src.slice(qi, Math.min(...['\nfunction ', '\n/*'].map(x => src.indexOf(x, qi + 1)).filter(x => x > 0)));
+    ok(/function ixNowCard/.test(src) && quranCard.length > 200 && !/khatma|goalProgress|m\.goals\b/.test(quranCard), 'the Quran card holds no mushaf place and no year goals');
+    ok(!/quranGoal: S\(\)\.quranGoal/.test(src), 'the dashboard passes no current goal to the engine');
+  });
+  await test('New bests: higher than every earlier session as it stood that day, the first session excluded, an equal value is not a best', () => {
+    const sq = (kg, r = 5) => ({ workout: { name: 'Legs', ex: [{ n: 'Squat', s: [[kg, r]] }] } });
+    const s = snap({ '2026-11-01': sq(80), '2026-11-08': sq(90), '2026-11-15': sq(85), '2026-12-01': sq(95, 3), '2026-12-05': sq(95, 3), '2026-11-02': { workout: { name: 'Pull', ex: [{ n: 'Pull-up', s: [[0, 8]] }] } }, '2026-11-20': { workout: { name: 'Pull', ex: [{ n: 'Pull-up', s: [[0, 10], [0, 6]] }] } }, '2026-11-27': { workout: { name: 'Pull', ex: [{ n: 'Pull-up', s: [[0, 5]] }] } } }); // 27 Nov: no gap before December, so the month reads as a best, not a return
+    const nov = Fi(s, { kind: 'month', anchor: '2026-11-15' }).pbs, dec = Fi(s, { kind: 'month' }).pbs;
+    eq(nov, [{ name: 'Pull-up', metric: 'reps', value: 10, prev: 8, date: '2026-11-20', trail: [8, 10] }, { name: 'Squat', metric: 'top', value: 90, prev: 80, date: '2026-11-08', trail: [80, 90] }]);
+    eq(dec, [{ name: 'Squat', metric: 'top', value: 95, prev: 90, date: '2026-12-01', trail: [80, 90, 85, 95] }], '85 was never a best, the second 95 is not a new one');
+    const ins = K.insights(Fi(s, { kind: 'month' })); eq([ins.spotlight.id, ins.spotlight.value, ins.hero[0].id, ins.situation], ['pb', 95, 'pb-new', 'pb']);
+    ok(/95 kg/.test(ins.hero[0].en) && /(higher than any session before it|up to then)/.test(ins.hero[0].en), ins.hero[0].en);
+    eq(Fi(snap({ '2026-12-05': sq(60) })).pbs, [], 'a first session is a first record, not a best');
+  });
+  await test('Spotlight: the most meaningful recorded accomplishment, always a number of the model', () => {
+    const s = F.rich(TODAY);
+    for (const kind of ['week', 'month', 'year']) for (let i = 0; i < 4; i++) { const anchor = K.shift(kind, TODAY, -i);
+      const w = W(s, { kind, anchor }), f = Fi(s, { kind, anchor }), a = K.insights(w).spotlight, b = K.insights(f).spotlight;
+      if (a) eq(a.value, { 'all-five': w.prayers.allFive, prayed: w.prayers.performed, pages: w.quran.total, adhkar: w.adhkar.anyDays }[a.id], `worship ${kind} ${anchor} ${a.id}`);
+      if (b) eq(b.value, { pb: f.pbs.length && f.pbs[0].value, goal: f.goal && f.goal.done, weeks: f.goal && f.goal.weeksReached, workouts: f.workouts, rest: f.rest }[b.id], `fitness ${kind} ${anchor} ${b.id}`); }
+    const one = W(snap({ '2026-12-05': { prayers: { fajr: 'ontime', dhuhr: 'ontime', asr: 'ontime', maghrib: 'ontime', isha: 'ontime' } } })); eq(K.insights(one).spotlight.id, 'prayed', 'a single all-five day is not singled out over the prayers themselves');
+  });
+  await test('Encouragement: its own words for a first record, a return, an empty period, limited history, a goal, a best, rest, steady recording, a small step and the rest', () => {
+    const P1 = { prayers: { fajr: 'ontime' } }, wk2 = (n = 'Push') => ({ workout: { name: n, ex: [{ n }] } }), sit = m => K.insights(m).situation;
+    const hist = { '2026-12-02': P1, '2026-12-03': P1, '2026-12-04': P1 };
+    eq(sit(W(snap(Object.assign({}, hist, { '2026-11-30': P1, '2026-12-05': { quran: { read: 5 } } })))), 'goal', 'worship: a portion reached');
+    eq(sit(W(snap(Object.assign({}, hist, { '2026-12-05': P1, '2026-12-06': P1, [TODAY]: P1 })))), 'steady', 'worship: every day so far');
+    eq(sit(W(snap(Object.assign({}, hist, { '2026-12-06': P1 })))), 'small', 'worship: one small step');
+    eq(sit(W(snap(Object.assign({}, hist, { '2026-12-06': P1 })), { kind: 'month' })), 'general', 'worship: a month with gaps');
+    const fh = { '2026-12-01': wk2(), '2026-12-03': wk2() };
+    eq(sit(Fi(snap(Object.assign({}, fh, { '2026-12-05': wk2(), '2026-12-06': wk2('Legs'), [TODAY]: wk2() })))), 'goal', 'fitness: the weekly goal of 3');
+    eq(sit(Fi(snap(Object.assign({}, fh, { '2026-12-06': wk2() })))), 'small', 'fitness: one workout');
+    eq(sit(Fi(snap(Object.assign({}, fh, { '2026-12-05': wk2(), '2026-12-06': { rest: true }, [TODAY]: wk2() })))), 'steady', 'fitness: training and rest every day');
+    eq(sit(Fi(snap(Object.assign({}, fh, { '2026-12-06': wk2() })), { kind: 'month' })), 'general', 'fitness: a month with gaps');
+    const LIBS = { first: ['wFirst', 'fFirst'], back: ['wBack', 'fBack'], limited: ['wLimited', 'fLimited'], goal: ['wGoal', 'fGoal'], steady: ['wSteady', 'fSteady'], small: ['wSmall', 'fSmall'], general: ['wGeneral', 'fGeneral'], pb: ['fPb'], rest: ['fRest'] };
+    let n = 0; for (const [k, ls] of Object.entries(LIBS)) for (const l of ls) { const list = K.LIB[l]; ok(list.length >= 3, `${l}: ${list.length} wordings`); eq(new Set(list.map(x => x.en)).size, list.length, l + ' wordings differ'); eq(new Set(list.map(x => x.ar)).size, list.length, l + ' Arabic wordings differ'); n += list.length; }
+    ok(n >= 60, 'encouragement wordings: ' + n);
+    const s = F.rich(TODAY); for (const kind of ['week', 'month']) for (let i = 0; i < 8; i++) { const m = Fi(s, { kind, anchor: K.shift(kind, TODAY, -i) }), e = K.insights(m), lib = { worship: 'w', fitness: 'f' }[m.area];
+      if (e.situation !== 'empty') ok(K.LIB[{ first: 'First', back: 'Back', limited: 'Limited', goal: 'Goal', steady: 'Steady', small: 'Small', general: 'General', pb: 'Pb', rest: 'Rest' }[e.situation] ? lib + { first: 'First', back: 'Back', limited: 'Limited', goal: 'Goal', steady: 'Steady', small: 'Small', general: 'General', pb: 'Pb', rest: 'Rest' }[e.situation] : 'emptyPeriod'].some(x => x.en === e.encourage.en), `${kind} ${i}: ${e.situation} -> ${e.encourage.en}`); }
   });
 
   // ---------- chart builders ----------
@@ -203,6 +285,19 @@ function allowed(id, m) {
     const t = C.table({ summary: 's', caption: evil, head: ['a', 'b'], rows: [['r', '1']] }); ok(!t.includes('<img') && /<th scope="row">r<\/th><td>1<\/td>/.test(t));
     ok(/role="progressbar"[^>]*aria-valuenow="5"/.test(C.progress({ label: 'p', value: 9, max: 5, text: '9/5' })), 'progress is capped at its maximum');
     eq([C.niceMax(7), C.niceMax(0), C.niceMax(23)], [10, 1, 25]);
+    const g = C.bars({ id: 'g', label: 'x', goalTicks: true, items: [{ key: 'a', x: 'a', value: 3, state: 'rec', aria: 'a', text: '3', goal: 2 }, { key: 'b', x: 'b', value: 1, state: 'rec', aria: 'b', text: '1', goal: 4 }] });
+    ok((g.match(/class="ix-gt"/g) || []).length === 2 && !/ix-goal"/.test(g) && /bottom:40%/.test(g) && /bottom:80%/.test(g), 'a tick at each bar\'s own goal on a 0–5 axis');
+    ok(/is-dense/.test(C.bars({ id: 'd', label: 'x', items: Array.from({ length: 13 }, (_, i) => ({ key: 'k' + i, x: '', value: i, state: 'rec', aria: 'a', text: String(i) })) })), 'a long chart is dense');
+    const one = C.line({ id: 'o', label: 'x', points: [{ key: 'd1', t: 0.5, y: 60, aria: 'a' }], single: { value: '60 kg', date: 'Mon', note: 'first' } });
+    ok(/ix-single/.test(one) && (one.match(/class="ix-pt[ "]/g) || []).length === 1 && !/ix-line/.test(one) && /aria-pressed="true" tabindex="0"/.test(one), 'one session: one point, no line');
+    ok(/<i class="is-last"/.test(C.spark({ values: [80, 90] })) && C.spark({ values: [] }) === '' && C.stack({ parts: [{ cls: 'a', value: 0 }] }) === '', 'small pictures draw only what they get');
+  });
+  await test('Contrast: a rest day\'s number on its tint is readable (4.5:1) in light and in both dark themes', () => {
+    const lum = h => { const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+    const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+    const pairs = [...read('css/insights.css').matchAll(/--ix-rest:(#[0-9A-Fa-f]{6}); *--ix-rest-soft:(#[0-9A-Fa-f]{6})/g)].map(m => [m[1], m[2]]);
+    eq(pairs.length, 3, 'light, dark by system, dark by choice');
+    pairs.forEach(([fg, bg]) => ok(ratio(fg, bg) >= 4.5, `${fg} on ${bg}: ${ratio(fg, bg).toFixed(2)}`));
   });
   await test('The engine and the charts are pure: no storage, network, DOM, timers or randomness, and the records are never changed', () => {
     const src = read('js/insights-engine.js') + read('js/charts.js'); ok(!/localStorage|fetch\(|XMLHttpRequest|document\.|setTimeout|Math\.random/.test(src));
@@ -212,13 +307,14 @@ function allowed(id, m) {
     const sw = read('sw.js'), app = read('js/app.js'), idx = read('index.html');
     ['css/insights.css', 'js/insights-engine.js', 'js/charts.js', 'js/insights.js', 'js/projections.js'].forEach(f => ok(sw.includes(`"${f}"`), f + ' in CRITICAL'));
     ok(!/insights|charts\.js/.test(idx), 'nothing of the dashboards in index.html');
-    ok(+(sw.match(/SHELL_CACHE = "hayati-shell-v(\d+)"/) || [])[1] >= 44, 'cache v44 or later'); ok(((app.match(/APP_VERSION = "([^"]+)"/) || [])[1] || '') >= '2026-12-07.30', 'version .30 or later');
+    ok(+(sw.match(/SHELL_CACHE = "hayati-shell-v(\d+)"/) || [])[1] >= 45, 'cache v45 or later'); ok(((app.match(/APP_VERSION = "([^"]+)"/) || [])[1] || '') >= '2026-12-07.31', 'version .31 or later');
   });
 
   // ---------- the dashboards (browser) ----------
   const browser = await launch(); const srv = await serve(); const bad = await serve(0, undefined, ['/js/insights.js']);
   const mk = async (opts = {}, data = F.rich(TODAY), hash = '#prayers', prefs = null, base = srv.url) => {
-    const ctx = await browser.newContext(Object.assign({ viewport: { width: 390, height: 844 }, timezoneId: 'Africa/Cairo', reducedMotion: 'reduce' }, opts)); await ctx.clock.setFixedTime(NOW);
+    const { now, ...o } = opts; // now: another fixed clock for this page
+    const ctx = await browser.newContext(Object.assign({ viewport: { width: 390, height: 844 }, timezoneId: 'Africa/Cairo', reducedMotion: 'reduce' }, o)); await ctx.clock.setFixedTime(now || NOW);
     if (data) await ctx.addInitScript(([d, pr]) => { if (!localStorage.getItem('hayati-v1')) { localStorage.setItem('hayati-v1', JSON.stringify(d)); if (pr) localStorage.setItem('hayati-insights', JSON.stringify(pr)); } }, [data, prefs]);
     const p = await ctx.newPage(); p.errs = []; p.reqs = []; p.on('pageerror', e => p.errs.push(e.message)); p.on('request', r => p.reqs.push(new URL(r.url()).pathname)); p.ctx = ctx;
     await p.goto(base + hash); await settle(p, 1500); return p; };
@@ -227,6 +323,7 @@ function allowed(id, m) {
   const prefs = p => p.evaluate(() => JSON.parse(localStorage.getItem('hayati-insights') || 'null'));
   const txt = (p, sel) => p.$eval(sel, e => e.textContent.replace(/\s+/g, ' ').trim());
   const click = async (p, sel) => { await p.click(sel); await settle(p, 700); };
+  const keys = (p, card) => p.$$eval(card + ' .ix-key', k => k.map(x => x.textContent.replace(/\s+/g, ' ').trim()).join(' | '));
   const dashFiles = p => p.reqs.filter(u => /\/(js\/(insights|insights-engine|charts)\.js|css\/insights\.css)$/.test(u));
 
   await test('Track stays the default: the tracking pages show the switch and load no dashboard file; Today is untouched', async () => {
@@ -290,6 +387,73 @@ function allowed(id, m) {
     await p.selectOption('#ix-ex', 'Pull-up'); await settle(p, 700);
     eq(await p.$$eval('[data-act="ins-metric"]', bs => bs.map(b => b.dataset.d)), ['reps', 'sets']);
     const pt = await p.$$eval('[data-chart="f-prog"] .ix-pt', bs => bs.length); ok(pt >= 1, 'points: ' + pt);
+    eq(p.errs, []); await p.ctx.close(); });
+
+  // ---------- review findings (PR #17), on screen ----------
+  await test('Quran goal history on screen: one goal line when it held all period; a tick at each day\'s own goal, a dated note and that day\'s portion when it changed', async () => {
+    const p = await mk({}, F.rich(TODAY, 'en'), '#prayers', INS); await p.waitForSelector('.ix-quran');
+    eq(await p.evaluate(() => { const m = HayatiInsights.worship({ days: state.days, settings: S() }, { kind: 'year', today: todayKey() });
+      return m.quran.days.filter(d => d.state !== 'future' && d.state !== 'before').filter(d => d.goal !== quranGoalOn(d.date)).map(d => d.date); }), [], 'every day of the year has the goal quranGoalOn() gives it');
+    ok(await p.$('.ix-quran .ix-goal') && !(await p.$('[data-chart="w-qr"] .ix-gt')) && !(await p.$('.ix-goalchg')), 'this week: one goal of 4, one line');
+    await click(p, '[data-act="ins-step"][data-d="-1"]');
+    eq([await p.$$eval('[data-chart="w-qr"] .ix-gt', x => x.length), !!(await p.$('.ix-quran .ix-goal'))], [7, false], 'last week: a tick on each past day, no single line');
+    const note = await txt(p, '.ix-goalchg'); ok(note.includes('3 pages (28–30 Nov)') && note.includes('4 pages (1–4 Dec)'), note);
+    await click(p, '[data-chart="w-qr"] [data-d="2026-11-29"]'); ok(/that day's portion: 3 pages/.test(await txt(p, '#ixd-w-qr')), await txt(p, '#ixd-w-qr'));
+    await click(p, '[data-chart="w-qr"] [data-d="2026-12-04"]'); const d4 = await txt(p, '#ixd-w-qr'); ok(/that day's portion: 4 pages/.test(d4) && !/reached/i.test(d4.replace(/not reached/i, '')), '3 pages under a portion of 4 is not reached: ' + d4);
+    ok(!/\(\d+\)/.test(await txt(p, '.ix-quran .ix-stats')), 'no single goal named in the counts: ' + await txt(p, '.ix-quran .ix-stats'));
+    eq(p.errs, []); await p.ctx.close(); });
+
+  await test('Prayer words on screen: "recorded as prayed" for prayers, "records" for every status, never "Prayers recorded" for performed ones', async () => {
+    for (const kind of ['week', 'month', 'year']) {
+      const p = await mk({}, F.rich(TODAY, 'en'), '#prayers', ins(kind)); await p.waitForSelector('.ix-prayers');
+      const all = await txt(p, '#main'), m = await p.evaluate(k => HayatiInsights.worship({ days: state.days, settings: S() }, { kind: k, today: todayKey() }).prayers, kind);
+      ok(!/Prayers recorded(?! as prayed)/.test(all), kind + ': a bare "Prayers recorded"');
+      ok(all.includes('recorded as prayed') || all.includes('Recorded as prayed'), kind);
+      if (kind === 'year') { ok((await keys(p, '.ix-prayers')).includes('Recorded as prayed'), 'the year key');
+        eq(await p.$$eval('.ix-prayers details.ix-table thead th', t => t.slice(0, 4).map(x => x.textContent.trim())), ['Month', 'Recorded as prayed', 'Recorded missed', 'Not recorded']); }
+      ok(m.recorded === m.performed + m.missed, kind + ': records are prayers plus "missed"');
+      eq(p.errs, [], kind); await p.ctx.close(); }
+  });
+
+  await test('Annual tables on screen: months before the first record, with nothing, with only "missed" or only rest, and months still to come each say what they are', async () => {
+    const s = F.empty(); s.settings.lang = 'en';
+    Object.assign(s.days, { '2026-02-10': { date: '2026-02-10', prayers: { fajr: 'ontime' }, quran: { read: 3 }, workout: { name: 'Push', ex: [{ n: 'Push-up', s: [[0, 10]] }] } },
+      '2026-03-05': { date: '2026-03-05', prayers: { fajr: 'missed', dhuhr: 'missed' }, quran: { read: 0 }, rest: true }, '2026-03-12': { date: '2026-03-12', rest: true },
+      '2026-06-14': { date: '2026-06-14', prayers: { fajr: 'ontime' } } });
+    const p = await mk({ now: new Date('2026-06-15T09:00:00Z') }, s, '#prayers', ins('year')); await p.waitForSelector('.ix-prayers');
+    await p.evaluate(() => document.querySelectorAll('details.ix-table').forEach(d => { d.open = true; }));
+    const rows = sel => p.$$eval(sel + ' details.ix-table tbody tr', r => r.map(x => [...x.children].map(c => c.textContent.replace(/\s+/g, ' ').trim())));
+    const pr = await rows('.ix-prayers'); eq(pr.length, 12, 'all twelve months');
+    eq([pr[0][1], pr[1][1], pr[2].slice(1, 3), pr[3][1], pr[6][1]], ['Before you started recording', '1', ['0', '2'], 'Nothing recorded', 'Still to come'], JSON.stringify(pr.slice(0, 7)));
+    const qr = await rows('.ix-quran'); eq([qr.length, qr[0][1], qr[1][1], qr[2][1], qr[3][1], qr[11][1]].map(String), ['12', 'Before you started recording', '3', '0', 'No reading recorded', 'Still to come'].map(String), JSON.stringify(qr.slice(0, 4)));
+    const key = await keys(p, '.ix-prayers'); ok(key.includes('Only “missed” recorded') && key.includes('Still to come') && key.includes('Before you started recording'), key);
+    eq(await p.$$eval('[data-chart="w-pr"] .ix-bar', b => b.map(x => (x.className.match(/is-(rec|zero|none|future|before)/) || [])[1])), ['before', 'rec', 'zero', 'none', 'none', 'rec', 'future', 'future', 'future', 'future', 'future', 'future']);
+    await p.goto(srv.url + '#gym'); await p.waitForSelector('.ix-fcal'); await p.evaluate(() => document.querySelectorAll('details.ix-table').forEach(d => { d.open = true; }));
+    const fc = await rows('.ix-fcal'); eq([fc[1].slice(1, 3), fc[2].slice(1, 3), fc[3][1], fc[8][1]], [['1', '0'], ['0', '2'], 'Nothing recorded', 'Still to come'], JSON.stringify(fc.slice(0, 4)));
+    ok((await txt(p, '.ix-fcal')).includes('Rest only'), 'a rest-only month has its own key');
+    eq(p.errs, []); await p.ctx.close(); });
+
+  await test('Now and the period on screen: the mushaf, the daily portion and the year goals sit in a card marked "today", apart from the period\'s figures', async () => {
+    const p = await mk({}, F.rich(TODAY, 'en'), '#prayers', INS); await p.waitForSelector('.ix-nowcard');
+    const now = await txt(p, '.ix-nowcard'); ok(/Where you are now/.test(now) && /Today · 7 Dec/.test(now) && /page 212/.test(now) && /4 pages/.test(now) && /2026 goals, up to today/.test(now), now);
+    ok(!/not part of the period/.test(now), 'no note while viewing this week');
+    await click(p, '[data-act="ins-step"][data-d="-1"]');
+    ok(!(await p.$('.ix-quran .ix-prog')) && !/page 212|mushaf/i.test(await txt(p, '.ix-quran')), 'the period\'s Quran card holds no place in the mushaf');
+    ok(/This is where you are today, not part of the period you're viewing/.test(await txt(p, '.ix-nowcard')), 'a past period says the card is today');
+    ok(!(await p.$('.ix-ygoals')), 'no "whole year" card for this year');
+    await click(p, '[data-act="ins-kind"][data-d="year"]'); ok(!(await p.$('.ix-ygoals')), 'this year: the goals are in the "now" card only');
+    await p.goto(srv.url + '#gym'); await p.waitForSelector('.ix-page[data-area="fitness"]'); await click(p, '[data-act="ins-kind"][data-d="week"]'); await click(p, '[data-act="ins-step"][data-d="-1"]');
+    const hero = await txt(p, '.ix-hero'); ok(!/weekly goal/.test(hero) || /current goal/.test(hero), 'a past week is measured against "your current goal": ' + hero);
+    eq(p.errs, []); await p.ctx.close(); });
+
+  await test('One session, one point: the progress chart draws a single marked point with its value and date, no line and no fake trend', async () => {
+    const one = F.empty(); one.settings.lang = 'en'; one.days['2026-12-05'] = { date: '2026-12-05', workout: { name: 'Legs', min: 40, ex: [{ n: 'Squat', s: [[60, 5], [60, 5]] }] } };
+    one.days['2026-12-01'] = { date: '2026-12-01', prayers: { fajr: 'ontime' } }; one.days['2026-11-20'] = { date: '2026-11-20', rest: true };
+    const p = await mk({}, one, '#gym', INS); await p.waitForSelector('.ix-progc');
+    ok(await p.$('.ix-progc .ix-single'), 'the one-point design'); eq(await p.$$eval('.ix-progc .ix-pt', x => x.length), 1);
+    ok(!(await p.$('.ix-progc .ix-line, .ix-progc polyline, .ix-progc path.ix-ln')), 'no line through one point');
+    const t = await txt(p, '.ix-progc'); ok(/60 kg/.test(t) && /5 Dec/.test(t), t);
+    ok(!/(up|down|more|less) than/i.test(await txt(p, '.ix-progc .ix-single')), 'nothing compared with nothing');
     eq(p.errs, []); await p.ctx.close(); });
 
   await test('Empty states: nothing recorded yet offers the first record; an empty period says so once and leads to the period before', async () => {

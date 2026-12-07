@@ -1,5 +1,23 @@
 # Changelog
 
+## 2026-12-07.31 (Phase 3B, batch 1, review round; branch feat/phase-3b-dashboards, not deployed)
+Fixes and refinements from the independent review of PR #17. Details are in docs/phase-3b/README.md, section 7.
+- **Quran goals follow their history.** Each day is measured against the goal that applied that day (`quranGoalHistory`, the same rule as `quranGoalOn()`), never today's. A period where the goal changed draws a tick at each day's own portion and says how it changed; its fact names no single goal.
+- **Prayer words.** Figures of performed prayers say «سجّلت إنك صليتها» / "recorded as prayed". All statuses together are "All prayer records". A recorded "missed" is never counted or worded as a prayer.
+- **Years and tables.** A month with only "missed" records is a recorded zero, and a month with only rest is drawn as rest. Every year table lists all twelve months, each saying what it is (before the first record, nothing recorded, the counts, still to come). Week and month tables list every day.
+- **Now and the period.** The place in the mushaf, khatmas, the daily portion and this year's goals sit in their own card, «مكانك دلوقتي» / "Where you are now", dated today. A past year shows that year's goals. Past weeks are measured against "your current goal".
+- **Visual pass.**
+  - Each hero has its own title, illustration and gradient.
+  - A spotlight leads with the most meaningful recorded accomplishment.
+  - A card of new personal bests.
+  - Keys carry counts.
+  - A one-point chart has its own design.
+  - Repeated figures, notes and extra rows were removed.
+  - The rest colour is darker in light mode, for contrast.
+- **Encouragement.** 79 wordings in 20 groups, up from 21: first record, return, limited history, a small step, a goal, a best, steady recording, rest and general, per area, in Arabic and English.
+- **Tests.** `tests/e2e/insights.js` has 48 tests, up from 35. The new ones cover goal history, prayer words, annual states, now against the period, bests, the spotlight, every encouragement situation, the chart additions and rest-day contrast.
+- Version 2026-12-07.31, cache hayati-shell-v45.
+
 ## 2026-12-07.30 (Phase 3B, batch 1: analytics foundation, «عباداتي» and «رياضتي»; branch feat/phase-3b-dashboards, not deployed)
 Details, the visual passes and known limitations are in docs/phase-3b/README.md.
 - **Track and Insights.** Worship (`#prayers`) and Fitness (`#gym`) get a switch under the title: «التسجيل والمتابعة» / «الإحصائيات والتحليلات».
