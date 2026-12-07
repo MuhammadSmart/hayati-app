@@ -251,10 +251,10 @@ main .card.ix-hero-fitness{border-color:color-mix(in srgb,var(--brass) 30%,var(-
 .ix-nowcard .ix-arc{stroke:var(--gold)}
 .ix-nowcard .ix-gr-t b{font-size:19px}
 .ix-nowl{display:grid;gap:6px;margin:0}
-.ix-nowl > div{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding-bottom:6px;border-bottom:1px dashed var(--line)}
+.ix-nowl > div{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 10px;min-width:0;padding-bottom:6px;border-bottom:1px dashed var(--line)}
 .ix-nowl > div:last-child{border-bottom:0;padding-bottom:0}
 .ix-nowl dt{font-size:12.5px;color:var(--ink-3)}
-.ix-nowl dd{margin:0;font-size:15px;font-weight:700;white-space:nowrap}
+.ix-nowl dd{margin:0;margin-inline-start:auto;font-size:15px;font-weight:700;overflow-wrap:anywhere}
 .ix-nowg{display:grid;gap:9px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
 .ix-nowg.is-flat{margin-top:0;padding-top:0;border-top:0}
 .card .ix-nowg h3{margin:0;font-size:13px;font-weight:600;color:var(--ink-2)}

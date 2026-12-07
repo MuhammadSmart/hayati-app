@@ -215,7 +215,7 @@ Screenshots (synthetic data) are in [`screens/`](screens/). They were regenerate
 
 ## 4. Tests
 
-- **`tests/e2e/insights.js`** (new). The first version had 35 tests: 22 in node, 13 in the browser. It now has 48; section 7.4 lists the 13 added in the review round.
+- **`tests/e2e/insights.js`** (new). The first version had 35 tests: 22 in node, 13 in the browser. It now has 49; section 7.4 lists the 14 added in the review round.
   - Engine:
     - **Periods:** Saturday-to-Friday weeks, leap February, a week that crosses the year, steps that never reach the future or go before the first record.
     - **Comparison windows**, including the 31st against February.
@@ -276,14 +276,17 @@ Local runs on Windows 11 with Chrome.
 - CI passed on all three shards for `1f053cb`.
 
 **Review round (.31):**
-- `tests/e2e/insights.js`: 48 of 48 passed after the last code change.
+- `tests/e2e/insights.js`: 49 of 49 passed after the last code change (the layout fix below).
 - **Full run 1** (`node tools/test-all.mjs`, after the engine and test changes, before the trims):
   - 33 of 34 suites were green.
   - `fonts` failed on the first run and on its retry: see below.
   - `content:validate` was OK.
-- **Full run 2** (after the trims and the contrast fix): 34 of 34 suites green on the first run, `insights` 48 of 48, `content:validate` OK.
+- **Full run 2** (after the trims and the contrast fix): 34 of 34 suites green on the first run, `insights` 48 of 48 (it had 48 tests then), `content:validate` OK.
   - Only the hero illustration size and the English hero titles changed after it. Those touch only `js/insights.js` and `css/insights.css`, whose suite is `insights`, and it passed again.
-- **CI** on the branch: see the PR.
+- **CI on `b2db807`**, the first push of this round ([run 47822770043](https://github.com/MuhammadSmart/hayati-app/actions/runs/47822770043)): parts 2 and 3 passed. Part 1 failed in `insights`, "Accessibility and layout…", with "320 ar dark worship week overflow": rows of the "Where you are now" card were wider than a 320 px screen.
+  - **Cause.** `js/boot.js` adds the web font (`css/fonts.css`) 1.5 s after the page loads, so the test measured the page in the system fallback font. The Linux runner's fallback font (usually DejaVu Sans) is wider than the Windows one, and the card's label and value rows did not wrap. Locally on Windows the test passed.
+  - **Fix.** Those rows now wrap (`.ix-nowl` in `css/insights.css`). A new test, "Layout before the web font arrives", blocks `css/fonts.css`, forces a wide fallback font (Verdana, Tahoma, DejaVu Sans) and checks every Arabic and English view of both areas, week, month and year, at 320 px. It fails on the old CSS and passes on the fix.
+- **CI on the fix:** see the PR.
 
 **Windows-only failures, kept apart from this PR's results.** Neither test opens Insights or loads a dashboard file.
 - `today-layout`, "today's discoveries never come back… a glance was recorded, as a preview sighting", at its 8 December step:
@@ -355,19 +358,21 @@ This round is version 2026-12-07.31, cache `hayati-shell-v45`. The architecture 
   - Line points have a 44 px target. The selected point shows its value in a pill, and the best point is marked "Best". A finger can scrub along line charts as well as bars.
   - A one-session progress chart draws one marked point and a dashed "next" mark, with a note on what it means. There is no line and no trend. The detail below it gives the value, the date and the sets.
 - **Contrast.** In light mode, the day number on a rest day was 3.9:1 on its tint. The rest colour is now #3E6A3B (5.3:1), and a test checks all three themes.
-- **Page length.** The first draft of this pass made pages 12–19 % longer. After the trims they are 4–11 % longer than before the round. The remaining height is the new content the review asked for: the spotlight, the separate "Where you are now" card and the bests card. Measured from the full-page screenshots:
+- **Page length.** After the trims, pages are 4–11 % longer than before the round. The remaining height is the new content the review asked for: the spotlight, the separate "Where you are now" card and the bests card. Measured from full-page screenshots of both versions, the same synthetic data, each taken after the web font had loaded:
 
   | View | Before (1f053cb) | After |
   |---|---|---|
-  | Worship, November, 390 px, Arabic light | 3727 px | 4019 px (+7.8 %) |
-  | Worship, the week before, 390 px, Arabic dark | 3369 px | 3586 px (+6.4 %) |
-  | Worship, 2026, 360 px, Arabic light | 3630 px | 4018 px (+10.7 %) |
-  | Worship, November, 390 px, English | 3853 px | 4147 px (+7.6 %) |
-  | Worship, November, 820 px, English | 3378 px | 3542 px (+4.9 %) |
-  | Fitness, November, 390 px, Arabic light | 3562 px | 3800 px (+6.7 %) |
-  | Fitness, the week before, 360 px, Arabic dark | 3666 px | 4004 px (+9.2 %) |
-  | Fitness, 2026, 390 px, English | 3590 px | 3741 px (+4.2 %) |
-  | Fitness, November, 1280 px, Arabic | 2274 px | 2395 px (+5.3 %) |
+  | Worship, November, 390 px, Arabic light | 3672 px | 3951 px (+7.6 %) |
+  | Worship, the week before, 390 px, Arabic dark | 3313 px | 3518 px (+6.2 %) |
+  | Worship, 2026, 360 px, Arabic light | 3573 px | 3937 px (+10.2 %) |
+  | Worship, November, 390 px, English | 3870 px | 4181 px (+8.0 %) |
+  | Worship, November, 820 px, English | 3378 px | 3541 px (+4.8 %) |
+  | Fitness, November, 390 px, Arabic light | 3501 px | 3800 px (+8.5 %) |
+  | Fitness, the week before, 360 px, Arabic dark | 3626 px | 4001 px (+10.3 %) |
+  | Fitness, 2026, 390 px, English | 3590 px | 3751 px (+4.5 %) |
+  | Fitness, November, 1280 px, Arabic | 2274 px | 2393 px (+5.2 %) |
+
+  An earlier version of this table, and the 12–19 % of the first draft, were measured before the web font loaded, in the fallback font. Those numbers are not comparable to these.
 
 ### 7.3 Encouragement
 
@@ -387,7 +392,7 @@ This round is version 2026-12-07.31, cache `hayati-shell-v45`. The architecture 
 
 ### 7.4 Tests added
 
-`tests/e2e/insights.js` now has 48 tests: 30 in node and 18 in the browser. 13 are new in this round.
+`tests/e2e/insights.js` now has 49 tests: 30 in node and 19 in the browser. 14 are new in this round.
 
 - **Node:**
   - goal history: each day against its own goal, the fallbacks, the months of a year, the varied fact;
@@ -405,10 +410,11 @@ This round is version 2026-12-07.31, cache `hayati-shell-v45`. The architecture 
   - Year tables with all twelve months: before the first record, nothing, only "missed", only rest, and still to come.
   - The Now card in the current period and in a past one.
   - The one-point chart.
+  - Layout before the web font arrives: at 320 px, with `css/fonts.css` blocked and a wide fallback font, no element of any view is wider than the screen. Added after CI caught the overflow described in section 6.
 
 ### 7.5 Verification
 
-- **Screenshots** are in [`screens/review/`](screens/review/), built from synthetic data at 17:30 Cairo on 7 December 2026:
+- **Screenshots** are in [`screens/review/`](screens/review/), built from synthetic data at 17:30 Cairo on 7 December 2026. Every screenshot, before and after, was taken once the web font had loaded: the scripts wait for `css/fonts.css` and a loaded IBM Plex Sans Arabic face. The before shots were served from a clean checkout of `1f053cb` with the same data.
 
   | File | What it shows |
   |---|---|
@@ -424,6 +430,6 @@ This round is version 2026-12-07.31, cache `hayati-shell-v45`. The architecture 
   - × both areas × week, month and year × the current and the previous period (views with no earlier period are skipped);
   - plus 10 small-data views (empty, first record, a stale week, back after a gap, rest only).
 
-  The first sweep found one issue, the rest-day contrast in section 7.2. After the fix the sweep was clean.
+  The first sweep found one issue, the rest-day contrast in section 7.2. After the fix the sweep was clean. It was run again with the web font loaded after the layout fix: 90 views checked, no finding.
 - **Reduced motion and offline** are covered by the suite's Motion and Offline tests, which pass. The suite's own axe test still covers 24 combinations.
 - **Data accuracy** is checked by the node tests, which compare against an independent recount and against `quranGoalOn()` on every day.

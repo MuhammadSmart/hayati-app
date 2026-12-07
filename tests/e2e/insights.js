@@ -499,6 +499,19 @@ function allowed(id, m) {
       eq(p.errs, [], tag); await p.ctx.close(); }
   });
 
+  await test('Layout before the web font arrives: with a wide fallback font (css/fonts.css loads 1.5 s after the page), nothing is wider than a 320 px screen', async () => {
+    /* found by CI: Linux's fallback font is wider than Windows', and a row that does not wrap ran past the screen */
+    for (const lang of ['ar', 'en']) for (const area of ['worship', 'fitness']) for (const kind of ['week', 'month', 'year']) {
+      const ctx = await browser.newContext({ viewport: { width: 320, height: 900 }, timezoneId: 'Africa/Cairo', reducedMotion: 'reduce' }); await ctx.clock.setFixedTime(NOW);
+      await ctx.route('**/css/fonts.css', r => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
+      await ctx.addInitScript(([d, k]) => { if (!localStorage.getItem('hayati-v1')) { localStorage.setItem('hayati-v1', JSON.stringify(d)); localStorage.setItem('hayati-insights', JSON.stringify({ worship: { mode: 'insights', kind: k }, fitness: { mode: 'insights', kind: k } })); }
+        document.addEventListener('DOMContentLoaded', () => { const st = document.createElement('style'); st.textContent = 'html body, html body * { font-family: Verdana, Tahoma, "DejaVu Sans", sans-serif !important }'; document.head.appendChild(st); }); }, [F.rich(TODAY, lang), kind]);
+      const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
+      await p.goto(srv.url + (area === 'worship' ? '#prayers' : '#gym')); await p.waitForSelector('.ix-page'); await settle(p, 1000);
+      const wide = await p.evaluate(() => [...document.querySelectorAll('#main *')].filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.right > innerWidth + 1 || r.left < -1) && !e.closest('.ix-tw'); }).slice(0, 3).map(e => e.tagName + '.' + (e.className.baseVal ?? e.className) + ' in .' + (e.parentElement.className.baseVal ?? e.parentElement.className)));
+      eq(wide, [], `${lang} ${area} ${kind}`); eq(errs, []); await ctx.close(); }
+  });
+
   await test('Motion: period changes and bars animate when motion is welcome; with reduced motion nothing moves', async () => {
     const m = await mk({ reducedMotion: 'no-preference' }, F.rich(TODAY), '#gym', INS); await m.waitForSelector('.ix-page');
     await m.click('[data-act="ins-kind"][data-d="month"]'); await m.waitForSelector('.ix-page.ix-enter');
