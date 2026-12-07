@@ -3,7 +3,7 @@
    verified Quran, tafsir, hadith and adhkar files. Ranking is in js/explore-engine.js (pure). The person decides when to start
    and stop: every collection is finite, a new one starts only when they ask, nothing loads or plays by itself.
    Storage: state.library[itemId] = {s: saved, st: seen|opened|progress|done, f/l: first/last ms, v: visits, p: % read, a: last answer right,
-   box/due: spaced-repetition box and next review day, n: note}. Preferences: settings.explore. */
+   box/due: spaced-repetition box and next review day, n: note, sn: when a saved item was really seen (.29)}. Preferences: settings.explore. */
 
 const EX_CATS = [["islam","إسلاميات","Islam"],["programming","برمجة","Programming"],["tech","تكنولوجيا","Technology"],["arabic","اللغة العربية","Arabic"],["science","علوم","Science"],
   ["health","صحة","Health"],["history","تاريخ","History"],["geography","جغرافيا","Geography"],["general","معلومات عامة","General knowledge"],["personal","تطوير الذات","Personal growth"],
@@ -136,6 +136,8 @@ function saveExPrefs(patch){ saveSettings({explore: Object.assign({}, S().explor
 const exInterests = () => { const i = exPrefs().interests; return Array.isArray(i) ? i.filter(c => EX_CATS.some(x => x[0] === c)) : null; };
 const exProfile = () => Object.assign({}, exPrefs(), {interests: exInterests() || []});
 const libOf = id => (state.library || {})[id] || null;
+/* .29: no history for this item: no record, or only a bookmark (HayatiExplore.bookmarkOnly). Saving is not seeing. */
+const exNoHistory = id => { const r = libOf(id); return !r || HayatiExplore.bookmarkOnly(r); };
 /* any item by id, without the publication check (only to read its type and knowledge keys for the history) */
 const exLookup = id => CONTENT.byId[id] || FEATURED.byId[id] || ISL.byId[id] || (String(id).startsWith("isl-") ? islamicById(id) : null) || (String(id).startsWith("vid-") ? videoItems().find(x => x.id === id) : null) || null;
 /* 3.2: one consumption history for every section. When an item is consumed (opened, started, read, finished, answered, or a
@@ -172,11 +174,14 @@ function libTouch(id, st, extra){ const cur = libOf(id) || {}; const keep = cur.
 /* "seen" is written without a re-render: nothing on screen depends on it.
    .26: exposure is kept apart from consumption. An id in `preview` was only seen as a preview (a Today discovery shows its
    title and summary, never the whole item): its record gets e: 1 and no c/k, so it never counts as consumed or known. A
-   later sighting of the whole card (Explore) upgrades such a record; any other existing record is left alone. */
+   later sighting of the whole card (Explore) upgrades such a record. .29: so does any sighting of an item that was only
+   saved: the bookmark stays and the record becomes "seen", with sn = when it was seen (f stays the time of the save). Any
+   other existing record is left alone. */
 function libSeenQuiet(ids, preview){
   const now = Date.now();
-  ids.forEach(id => { const old = libOf(id), pv = !!(preview && preview.has(id)); if (old && !(old.st === "seen" && old.e && !pv)) return;
-    const path = "library/" + id, rec = old ? Object.assign({}, old, {l: now}) : {st: "seen", v: 0, f: now, l: now}, it = exLookup(id);
+  ids.forEach(id => { const old = libOf(id), pv = !!(preview && preview.has(id)), saved = HayatiExplore.bookmarkOnly(old);
+    if (old && !saved && !(old.st === "seen" && old.e && !pv)) return;
+    const path = "library/" + id, rec = old ? Object.assign({}, old, {l: now}, saved ? {st: "seen", sn: now} : {}) : {st: "seen", v: 0, f: now, l: now}, it = exLookup(id);
     if (pv) rec.e = 1; else { delete rec.e; if (HayatiExplore.wholeOnCard(it)) Object.assign(rec, {c: now, k: HayatiExplore.knowledgeOf(it).slice(0, 12)}); }
     pending.set(path, rec); applyLocal(path, rec); });
   clearTimeout(flushTimer); flushTimer = setTimeout(flush, 500);
@@ -596,7 +601,7 @@ const exPathCard = p => `<button type="button" class="path-card k-${esc(p.catego
 /* four levels, never mixed up (3.1): exposure = seen; practice = answered or worked through; understanding = answered right
    again after a spaced gap (review box 2+); completion = every item of a path done */
 function learnLevels(paths){
-  const lib = Object.values(state.library || {}), seen = lib.filter(r => r.st).length, practised = lib.filter(r => r.a !== undefined || r.st === "done").length;
+  const lib = Object.values(state.library || {}), seen = lib.filter(r => r.st && !HayatiExplore.bookmarkOnly(r)).length, practised = lib.filter(r => r.a !== undefined || r.st === "done").length;
   const understood = lib.filter(r => (r.box || 0) >= 2).length, completed = paths.filter(p => p.items.length && p.done === p.items.length).length;
   if (!seen) return "";
   const cell = (n, ar, en, sar, sen) => `<div class="ll-c"><b>${n}</b><span>${L(ar, en)}</span><small>${L(sar, sen)}</small></div>`;
@@ -698,9 +703,10 @@ function picksCard(){
   if (!picks.length) return `<section class="ctx-b picks" id="picks"><h3 class="ctx-h">${L("اكتشافات النهارده", "Today's discoveries")}</h3><p class="small muted" style="margin:0 0 8px">${L("شفت كل الاكتشافات الجديدة في اهتماماتك اللي على الجهاز، ومش هنكرر عليك حاجة. هيظهر الجديد أول ما ينزل، أو ضيف موضوع تاني.", "You've seen every new discovery in your interests on this device, and nothing is repeated. New ones show up when they arrive, or add another topic.")}</p><a class="btn" href="#explore">${L("استكشف أو ضيف اهتمامات", "Explore or add interests")}</a></section>`;
   /* .26: nothing is shown twice. The two picks stay the same all day (exDaily). One seen in this visit to Today stays on
      screen through redraws (a tap elsewhere on the page); one seen on an earlier visit (another page and back, or an
-     earlier load) is left out, and so is one with any library record. When both are out, one quiet line says so. */
+     earlier load) is left out, and so is one with any history (.29: a bookmark alone is not history). When both are out,
+     one quiet line says so. */
   const v = state.visit || 0, seenIn = EX_SEEN.session.seenIn;
-  const fresh = picks.filter(it => seenIn.has(it.id) ? seenIn.get(it.id) === v : !libOf(it.id));
+  const fresh = picks.filter(it => seenIn.has(it.id) ? seenIn.get(it.id) === v : exNoHistory(it.id));
   if (!fresh.length) return `<section class="ctx-b picks picks-done" id="picks"><p class="small muted picks-line">${L("✓ شفت اكتشافات النهارده، وبكرة فيه اتنين جداد.", "✓ You've seen today's discoveries. Two new ones tomorrow.")} <a href="#explore">${L("عايز أكتر؟ استكشف ›", "Want more? Explore ›")}</a></p></section>`;
   const tile = it => { const t = EX_TYPE[it.type] || ["", ""];
     return `<a class="dc-pick k-${esc(it.category)}" href="#item/${encodeURIComponent(it.id)}" data-seen="${esc(it.id)}" data-seen-fast><span class="dc-pick-k"><span><span class="ex-cat k-${esc(it.category)}">${esc(exCatL(it.category))}</span> · ${L(t[0], t[1])} · ${exDur(it.estimatedDuration)}</span><span class="dc-pick-go">${["quiz", "truefalse", "code", "puzzle", "flashcard"].includes(it.type) ? L("جرّبه ›", "Try it ›") : L("اقرأه ›", "Read it ›")}</span></span><b ${exDir(it)}>${esc(it.title)}</b>${it.summary ? `<span class="dc-pick-s" ${exDir(it)}>${esc(it.summary)}</span>` : ""}</a>`; };
@@ -721,7 +727,7 @@ function todayDiscoveries(){
    what counts as consumed or known (exKnown, isConsumed) is unchanged by it. */
 function exExposedKeys(){
   const keys = new Set();
-  for (const [id, r] of Object.entries(state.library || {})){ if (!r) continue; HayatiExplore.knowledgeOf(exLookup(id) || {id}).concat(Array.isArray(r.k) ? r.k : []).forEach(k => keys.add(k)); }
+  for (const [id, r] of Object.entries(state.library || {})){ if (!r || HayatiExplore.bookmarkOnly(r)) continue; HayatiExplore.knowledgeOf(exLookup(id) || {id}).concat(Array.isArray(r.k) ? r.k : []).forEach(k => keys.add(k)); }
   return keys;
 }
 
@@ -1172,7 +1178,12 @@ Object.assign(ACT, {
   "ex-ans": el => { const id = el.dataset.id, it = exFind(id); state.exAns = state.exAns || {}; if (!it || state.exAns[id] !== undefined) return; const i = +el.dataset.i; state.exAns[id] = i;
     const o = it.type === "truefalse" ? {answer: it.tf.answer ? 0 : 1} : it.type === "code" ? it.code : it.quiz; exAnswer(it, i === o.answer); render(); },
   "ex-grade": el => { const id = el.dataset.id, it = exFind(id); if (!it) return; state.exAns = state.exAns || {}; state.exAns[id] = el.dataset.v === "1"; exAnswer(it, el.dataset.v === "1"); render(); },
-  "ex-save": el => { const id = el.dataset.id, cur = libOf(id) || {}, on = !cur.s; libSet(id, {s: on, st: cur.st || "seen", v: cur.v || 0});
+  /* .29: saving is not seeing. The save writes the bookmark alone (before .29 it also wrote st "seen", so a saved short fact
+     counted as read and known before it was ever on screen); the card's own sighting records what was seen. A record that
+     was really seen keeps that: sn = when it was seen, so the added s does not make it read as only a bookmark. */
+  "ex-save": el => { const id = el.dataset.id, cur = libOf(id) || {}, on = !cur.s, patch = {s: on};
+    if (cur.st && !HayatiExplore.bookmarkOnly(cur) && HayatiExplore.bookmarkOnly(Object.assign({}, cur, patch))) patch.sn = cur.f || cur.l || Date.now();
+    libSet(id, patch);
     /* the viewer keeps its live player, so its own save control updates in place instead of waiting for a render */
     document.querySelectorAll(`[data-act="ex-save"][data-id="${CSS.escape(id)}"]`).forEach(b => {
       b.setAttribute("aria-pressed", String(on)); const sp = b.querySelector("span"); if (sp) sp.textContent = on ? "★" : "☆";

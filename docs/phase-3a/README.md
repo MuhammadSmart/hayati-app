@@ -1,6 +1,6 @@
 # Phase 3A: data foundation and «وقفة النهارده»
 
-Branch `feat/phase-3a-reflection`, version 2026-12-07.28, cache `hayati-shell-v42`. Not merged and not deployed. Version .28 is the second round after the review of PR #15; what it changed is in section 6.
+Branch `feat/phase-3a-reflection`, version 2026-12-07.29, cache `hayati-shell-v43`. Not merged and not deployed. Version .28 is the second round after the review of PR #15; what it changed is in section 6. Version .29 stops a bookmark from counting as a sighting (section 7).
 
 This phase adds two things:
 
@@ -230,3 +230,46 @@ Each finding got a test first. The data and reflection tests were run on the old
 **Fourth visual pass.** Screenshots at 360/390/412/820/1280 in Arabic and English, light and dark, after these changes, with the same automatic checks (page errors, horizontal overflow, targets under 44 px, clipped labels), plus a sheet of all twelve response scenes in both themes. The images in `screens/` were taken again.
 
 Not changed in this round: the architecture, the stored shape (the fields are the same; `settings.reflectSeen` and the draft are unchanged), Phase 3B and 3C, notifications.
+
+## 7. Bookmarks are not sightings (version .29)
+
+Asked for before merging: saving an item without reading it must not count as exposure, consumption or known knowledge, and seeing a saved item later must upgrade its history.
+
+**What was wrong.** Since 3.0 the ☆ handler (`ex-save`) wrote `st: cur.st || "seen"`. The sighting check (`libSeenQuiet`) left every existing record alone except a preview. Measured on 86131e6 through the real button, at 390×844 with the populated fixture:
+
+- A short fact opened by its direct link and saved at once was stored as `{f, v: 0, s: true, st: "seen", l}`. `libraryState` called it «consumed» and its knowledge was in `exKnown()`. The same happens to every hadith, dhikr and ayah, since each shows whole on its card.
+- The last card of an Explore set, a quiz that had never been on screen, got the same record. That made it an «exposure», and the pipeline answered `already-seen`, so the item would never be recommended.
+- Once the card was on screen the record did not change, because it already existed.
+- The new browser test failed on the old code at its first check (`["st"] vs []`). The engine test stopped at the missing `bookmarkOnly`.
+
+**The fix.**
+
+| Where | Before | Now |
+|---|---|---|
+| `ex-save` (js/explore.js) | `{s, st: cur.st \|\| "seen", v}` | `{s}` only. Saving a record that was really seen adds `sn` (= its `f`), so the bookmark does not hide the sighting |
+| `libSeenQuiet` | an existing record was left alone, except a preview upgraded to a full sighting | a record that is only a bookmark is upgraded: `st: "seen"`, `sn` = now, then `e: 1` for a Today preview, or `c`/`k` for a card that shows the whole item. `s` and `f` (the time of the save) stay |
+| `HayatiExplore.bookmarkOnly` (new, js/explore-engine.js) | none | a record with `s`, no answer, no `c`, `sn` or `x`, and no status or only a `"seen"` without `e` |
+| `libraryState`, `isConsumed` | read the save's `"seen"` as a sighting | a bookmark-only record gives null and false |
+| `blocked`, `score`, `explain` | read `ctx.history` directly | read it through `historyOf`, so a bookmark-only item is new: no `already-seen`, no `consumed`, the novelty bonus, «جديد عليك» |
+| Explore's met set (`exExposedKeys`), Learn's «شفته» count, Today's discoveries | any record counted | a bookmark alone does not count; a saved discovery still shows on Today |
+| projection (js/projections.js) | exposure dated at `f` | dated at `sn` when present, so an item saved Monday and seen Wednesday is an exposure on Wednesday |
+
+**Older records.** Nothing is rewritten, and every bookmark stays in «محفوظ». An old saved record with `st: "seen"` counts as a sighting only with evidence of one: `e`, `c`, `x`, a stronger status or an answer. Its next sighting upgrades it like any other bookmark.
+
+The cost is one ambiguous case. An item seen and then saved before .29, whose card had not recorded `c`, now reads as only saved. That means any item that does not show whole on its card (an article, a quiz, a video, a long fact), and a hadith, dhikr or ayah seen before 3.2 (41ec161), which is when sightings started writing `c`. Such an item can be recommended again, and it no longer adds an exposure to the projection.
+
+Time stamps could have told the two cases apart: the old save wrote `f` and `l` in the same moment, so a later `l` suggests a sighting came first. That was not used, because unsaving and saving again also moves `l`, so it cannot tell a sighting from a second tap. When in doubt, the rule claims less than it knows rather than more.
+
+**Storage.** `sn` is an additive optional field on `library/<id>`. It survives backups (checked in the test), and no migration is needed.
+
+**Tests.** tests/e2e/explore.js has two new tests.
+
+- **Browser, through the real ☆ button:**
+  1. A card not yet seen: right after the save the record holds only the bookmark. It is not exposure, started or consumed; its knowledge is neither known nor met; the pipeline, ranking and «ليه ده؟» are the same as with no record; there is no projection event. Once the card stays on screen the same record becomes «seen» with `sn` and `f` unchanged. Unsaving keeps the sighting.
+  2. A card seen first, then saved: `sn` equals the sighting's `f`, and the reading is unchanged.
+  3. A hadith opened by its direct link and saved at once: only the bookmark. Once it is on screen it is consumed and known.
+  4. A bookmark written by an older build: read as only saved, not counted by Learn, upgraded by a sighting, and `sn` kept in a backup.
+  5. One of Today's discoveries, saved from its link: Today still shows it, and its preview counts as an exposure, never as read.
+- **Node:** 13 kinds of record, with a short fact and an article. They cover bookmarks from this build and older ones, saved then seen, seen then saved, a preview, a report, opened and answered. For each the test checks the shared reading, the pipeline with and without the record, the projection, and the date of a sighting after the save.
+
+**Mutation check.** Each of eight parts of the fix was undone in turn, and the new tests were run against the result. Each one failed: the save writing `"seen"` again; the sighting not upgrading a bookmark; Today hiding any record; the met set counting bookmarks; Learn counting them; the exposure dated by the save; ranking reading raw history; no `sn` when a seen item is saved.

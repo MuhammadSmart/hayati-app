@@ -132,7 +132,8 @@
       } else if (st === "started"){
         const dk = dayKeyOf(num(r.l) || num(r.f)); if (dk) out.push(ev(Object.assign({id: `explore:${id}`, kind: "explore-started", date: dk, recorded: true, meta: {st: r.st, type: it && it.type || null}}, base)));
       } else if (st === "exposure"){
-        const dk = dayKeyOf(num(r.f) || num(r.l)); if (dk) out.push(ev(Object.assign({id: `exposure:${id}`, kind: "explore-exposure", date: dk, exposure: true, meta: {preview: !!r.e}}, base)));
+        /* sn (.29): when an item that was saved first was actually seen; f is then the time of the save */
+        const dk = dayKeyOf(num(r.sn) || num(r.f) || num(r.l)); if (dk) out.push(ev(Object.assign({id: `exposure:${id}`, kind: "explore-exposure", date: dk, exposure: true, meta: {preview: !!r.e}}, base)));
       }
     });
     const roles = isObj(s.roles) ? s.roles : {};

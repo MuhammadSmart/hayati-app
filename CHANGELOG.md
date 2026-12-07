@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-07.29 (Phase 3A: bookmarks are not sightings; branch feat/phase-3a-reflection, not deployed)
+One data-integrity fix before merging PR #15. Details and the before/after evidence are in docs/phase-3a/README.md section 7.
+- **The problem.** The ☆ button wrote `st: "seen"` with every save. A hadith, dhikr or ayah saved before it was on screen therefore counted as read and its knowledge as known; any other saved item counted as seen, so it was never recommended again. A later sighting could not correct it, because the sighting check left existing records alone.
+- **Saving.** The save now writes the bookmark (`s`) and nothing else. Saving an item that was really seen adds `sn` (when it was seen), so the bookmark does not hide the sighting.
+- **Seeing a saved item.** Its card on screen upgrades the same record: `st: "seen"`, `sn` set to the time of the sighting, and for a card that shows the whole item `c` and `k` as before. A Today preview gives `e: 1` (exposure only). `f` keeps the time of the save. Opening, answering and reading work as before.
+- **One reading.** `HayatiExplore.bookmarkOnly(rec)` in js/explore-engine.js says when a record is only a bookmark. `libraryState` then returns nothing, `isConsumed` is false, and recommendations, ranking and "why this?" treat the item as never seen. Explore's known and met sets, Learn's «شفته» count, Today's discoveries and the pause's projection follow it. The projection dates an exposure at `sn` when it has one.
+- **Older records.** Bookmarks stay bookmarks, and nothing is rewritten. An old saved record with `st: "seen"` counts as a sighting only with evidence of one: `e`, `c`, `x`, a stronger status or an answer. Without evidence it reads as only saved. Its next sighting records it properly.
+- **Storage.** `sn` is a new optional field on library records. It is additive, kept in backups, and needs no migration.
+- **Tests.** tests/e2e/explore.js now has 23 tests (was 21).
+  - A browser test goes through the real save button: on a card not yet seen, on one seen first, on a hadith opened by its direct link, on an older bookmark, and on one of Today's discoveries.
+  - A node test covers 13 kinds of record, the pipeline and the projection.
+- Version 2026-12-07.29, cache hayati-shell-v43.
+
 ## 2026-12-07.28 (Phase 3A, second round after the review of PR #15; branch feat/phase-3a-reflection, not deployed)
 Every finding got a test first; the table in docs/phase-3a/README.md section 6 lists each test and what it showed before the fix. No stored shape changed.
 - **Year goals.** `HayatiData.goalProgress()` returned the goal's own number for every goal. It now gives exactly what the Goals card shows: Quran pages in the goal's year, khatmas (pages / 604), memorised ayahs (each surah capped at its length; unknown without the ayah table, never a wrong total), course lessons in the year, fasting days, and the typed number for manual goals.

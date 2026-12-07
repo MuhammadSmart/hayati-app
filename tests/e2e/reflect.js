@@ -61,7 +61,7 @@ const MOODS = ['joy', 'calm', 'ordinary', 'tired', 'hard', 'excited'];
   });
   await test('Offline: the four new files are in the shell cache and the version and cache moved together', () => {
     const sw = read('sw.js'), app = read('js/app.js'); ['css/reflect.css', 'js/projections.js', 'js/reflect.js', 'reflection.json'].forEach(f => ok(sw.includes(`"${f}"`), f + ' in CRITICAL'));
-    ok(/SHELL_CACHE = "hayati-shell-v42"/.test(sw), 'cache v42'); ok(/APP_VERSION = "2026-12-07\.28"/.test(app), 'version .28');
+    ok(/SHELL_CACHE = "hayati-shell-v43"/.test(sw), 'cache v43'); ok(/APP_VERSION = "2026-12-07\.29"/.test(app), 'version .29');
   });
 
   // ---------- the flow (browser) ----------
