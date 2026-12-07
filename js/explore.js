@@ -664,7 +664,7 @@ function learnPathSections(rest){
 function hifzSet(){
   if (!DATA.quran) return [];
   const r = rng(Date.now() % 1e9), h = Object.entries(S().hifz || {}).filter(([n, v]) => +v > 0), out = [];
-  for (let g = 0; g < 40 && out.length < 5 && h.length; g++){ const [n, v] = pickR(r, h), s = +n, a = 1 + Math.floor(r() * Math.min(+v, AYAHS[s-1]));
+  for (let g = 0; g < 40 && out.length < 5 && h.length; g++){ const [n] = pickR(r, h), s = +n, held = quranAyahs(s), a = held[Math.floor(r() * held.length)];
     if (out.some(x => x.a === a && x.s === s)) continue; const it = islComplete(s, a); if (it) out.push(it); }
   return out;
 }

@@ -1,7 +1,7 @@
 "use strict";
 /* the same file runs as the Claude page and as the offline app (the app sets window.HAYATI_APP first) */
 const APP_MODE = !!window.HAYATI_APP;
-const APP_VERSION = "2026-12-07.37";
+const APP_VERSION = "2026-12-07.39";
 window.__HAYATI_BUILD__ = APP_VERSION;
 try { sessionStorage.removeItem("hayati-recover"); } catch(e){}
 /* ---------- language: Arabic (right-to-left) or English; remembered on this device and in your saved settings ---------- */
@@ -181,21 +181,23 @@ const pct = (a,b) => b ? Math.round(a/b*100) : 0;
 const nf = v => (Math.round(v*100)/100).toLocaleString("en-US",{maximumFractionDigits:2});
 
 /* ---------- state + storage ---------- */
-const state = {days:{}, tasks:{}, wins:{}, goals:{}, money:{}, reviews:{}, courses:{}, contacts:{}, events:{}, debts:{}, ygoals:{}, library:{}, games:{}, roles:{}, settings:{}, goalYear:null, mode:"loading", reviewWeek:null,
+const state = {days:{}, tasks:{}, wins:{}, goals:{}, money:{}, reviews:{}, courses:{}, contacts:{}, events:{}, debts:{}, ygoals:{}, library:{}, games:{}, roles:{}, qsessions:{}, settings:{}, goalYear:null, mode:"loading", reviewWeek:null,
   view:"today", day:todayKey(), openPrayer:null, openSurah:null, hifzFilter:"all", hifzSearch:"",
   progEx:null, armed:null, stale:false, moneyMonth:todayKey().slice(0,7), txType:"exp", budgetsOpen:false, adhOpen:false, sunOpen:false, metaOpen:false, fastOpen:false, albumMonth:null,
   juzDl:null, allDl:null, importData:null, mushafPage:null, mushafMode:(()=>{ try { return localStorage.getItem("hayati-mmode") === "text" ? "text" : "page"; } catch(e){ return "page"; } })(), selAya:null, hitAya:null, qSearch:"", qSearchRes:null, duaCat:null, duaCatName:null, duaSearch:""};
 /* library (Hayati 3.0): saved, read and answered content. games (3.1): saved game progress and results.
    roles (3.2): life roles with vision, links to existing goals, commitments, tasks and courses, and reflections.
-   All additive: older data and backups simply have none, so no schema bump is needed. */
-const COLS = ["days","tasks","wins","goals","money","reviews","courses","contacts","events","debts","ygoals","library","games","roles"];
+   qsessions (Quran Journey A): dated Quran sessions with their exact passages (docs/quran-journey/A-SPEC.md).
+   All additive: older data and backups simply have none, so no schema bump is needed for them. */
+const COLS = ["days","tasks","wins","goals","money","reviews","courses","contacts","events","debts","ygoals","library","games","roles","qsessions"];
 const LS_KEY = "hayati-v1";
 let db = null, downloads = null;
 const pending = new Map();
 let flushTimer = null, flushing = false;
 
 /* budgets are keyed by stored category names: copied with spread (own keys kept as keys, "__proto__" included), never Object.assign */
-function S(){ return Object.assign({}, DEFAULTS, state.settings, {hifz:Object.assign({}, state.settings.hifz||{}), budgets:{...(state.settings.budgets||{})}, savings:clone(state.settings.savings||[])}); }
+/* hifz is the per-surah count of declared memorization, derived from settings.quran (Quran Journey A); settings.hifz is the frozen legacy record */
+function S(){ return Object.assign({}, DEFAULTS, state.settings, {hifz:Object.assign({}, quranCounts()), budgets:{...(state.settings.budgets||{})}, savings:clone(state.settings.savings||[])}); }
 function applyLocal(path, data){
   const [col,id] = path.split("/");
   if (col === "life") state.settings = data || {};
@@ -235,7 +237,7 @@ async function flush(){
 }
 async function saveNow(){ clearTimeout(flushTimer); while (flushing) await new Promise(r => setTimeout(r, 50)); return flush(); }
 /* ---------- Phase 1: data protection (schema version, backup with photos, safe import) ---------- */
-const SCHEMA_VERSION = 2;
+const SCHEMA_VERSION = 3;
 const SNAP_KEY = "hayati-v1.pre-import", PREV_KEY = "hayati-v1.pre-v2", BAD_PREFIX = "hayati-v1.corrupt-";
 const PREF_KEYS = ["hayati-lang","hayati-mmode","hayati-qsize","hayati-reciter","hayati-insights"];
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/, DHIKR_RE = /^hayati-dhikr-\d{4}-\d{2}-\d{2}$/;
@@ -243,7 +245,10 @@ const PHOTO_RE = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/, MAX_IM
 const isObj = v => v && typeof v === "object" && !Array.isArray(v);
 const BAD_KEYS = new Set(["__proto__","constructor","prototype"]);
 const stripBad = v => Array.isArray(v) ? v.map(stripBad) : isObj(v) ? Object.fromEntries(Object.entries(v).filter(([k]) => !BAD_KEYS.has(k)).map(([k,x]) => [k, stripBad(x)])) : v;
-const MIGRATIONS = { 1: o => o /* v1 -> v2: data shape is unchanged, the file only gains a schemaVersion field */ };
+const MIGRATIONS = { 1: o => o /* v1 -> v2: data shape is unchanged, the file only gains a schemaVersion field */,
+  /* v2 -> v3 (Quran Journey A): settings.hifz {surah: N} becomes the canonical ayah ranges settings.quran.mem (N = ayahs 1..N).
+     settings.hifz is kept as it was, so a save that never lands loses nothing and the next load converts it again to the same ranges. */
+  2: o => { if (isObj(o.settings)) o.settings = HayatiQuran.migrateSettings(o.settings, new Date().toISOString()); return o; } };
 function migrateData(raw){
   let v = Number.isInteger(raw.schemaVersion) ? raw.schemaVersion : 1;
   if (v > SCHEMA_VERSION) return null;
@@ -330,6 +335,14 @@ function validateBackup(d){
   if (d.settings === undefined || d.settings === null) clean.settings = {}; else if (isObj(d.settings)) clean.settings = stripBad(d.settings); else errors.push("bad-settings");
   if (errors.length) return {ok:false, errors, warnings};
   for (const k of Object.keys(clean.days || {})) if (!DAY_RE.test(k)){ delete clean.days[k]; warnings.push("skipped-day"); }
+  /* Quran Journey A: memorization ranges and session records are checked pair by pair, and an older backup's settings.hifz is
+     converted on the way in (the same conversion as MIGRATIONS[2]) */
+  if (clean.settings.quran === null) delete clean.settings.quran;
+  else if (clean.settings.quran !== undefined){ const q = HayatiQuran.cleanQuran(clean.settings.quran);
+    if (q){ clean.settings.quran = q.q; if (q.bad) warnings.push("skipped-ranges:"+q.bad); } else { delete clean.settings.quran; warnings.push("skipped-quran"); } }
+  clean.settings = HayatiQuran.migrateSettings(clean.settings, new Date().toISOString());
+  let badSess = 0; for (const [k, r] of Object.entries(clean.qsessions)){ const c = HayatiQuran.cleanSession(r, k); if (c) clean.qsessions[k] = c; else { delete clean.qsessions[k]; badSess++; } }
+  if (badSess) warnings.push("skipped-sessions:"+badSess);
   clean.photos = {}; let badPhotos = 0;
   if (isObj(d.photos)) for (const [k,val] of Object.entries(d.photos)){ if (DAY_RE.test(k) && typeof val === "string" && val.length <= MAX_PHOTO_CHARS && PHOTO_RE.test(val)) clean.photos[k] = val; else badPhotos++; }
   if (badPhotos) warnings.push("skipped-photos:"+badPhotos);
@@ -366,7 +379,9 @@ async function applyImport(mode){
   const before = {settings:state.settings, cols:Object.fromEntries(COLS.map(c => [c, state[c]]))};
   const oldPhotos = await idbAll();
   if (mode === "replace"){ COLS.forEach(c => { state[c] = d[c]; }); state.settings = d.settings; }
-  else { COLS.forEach(c => { state[c] = c === "days" ? fillMissing(state[c], d[c]) : Object.assign({}, d[c], state[c]); }); state.settings = fillMissing(state.settings, d.settings); }
+  else { COLS.forEach(c => { state[c] = c === "days" ? fillMissing(state[c], d[c]) : Object.assign({}, d[c], state[c]); }); state.settings = fillMissing(state.settings, d.settings);
+    /* memorization merges per surah: a surah this device has keeps its passages, a surah it lacks comes from the backup */
+    const q = HayatiQuran.mergeQuran(before.settings, d.settings, new Date().toISOString()); if (q) state.settings = Object.assign({}, state.settings, {quran: q}); }
   if (!saveLocal()){ COLS.forEach(c => { state[c] = before.cols[c]; }); state.settings = before.settings; saveLocal(); toast(L("الاستيراد فشل وبياناتك رجعت زي ما كانت.","Import failed and your data was restored to how it was.")); render(); return; }
   const toWrite = mode === "replace" ? d.photos : Object.fromEntries(Object.entries(d.photos).filter(([k]) => !(k in oldPhotos)));
   await idbWrite(toWrite);
@@ -458,6 +473,45 @@ const peopleGoalsArr = () => goalsArr().filter(g => g.circle !== "self");
 const juzOf = page => { let j = 1; for (let i=0;i<30;i++) if (JUZ_START[i] <= page) j = i+1; return j; };
 const hifzTotal = h => Object.entries(h).reduce((a,[n,v])=>a+clamp(v,0,AYAHS[n-1]||0),0);
 const e1rm = (kg,reps) => kg*(1+reps/30);
+
+/* ---------- Quran Journey A: declared memorization and Quran sessions (docs/quran-journey/A-SPEC.md) ----------
+   settings.quran.mem, canonical ayah ranges (js/quran-core.js), is the only source of truth for memorization, and quranWrite() is its only
+   writer. Until it exists, the inventory is derived from the legacy settings.hifz, which nothing writes any more. Sessions are separate
+   records: nothing here derives one from the other, or from the day totals. */
+let quranMemo = {q: null, h: null, mem: [], counts: {}};
+/* the current inventory (canonical set; never mutate it) */
+function quranMem(){ const st = state.settings || {};
+  if (quranMemo.q !== st.quran || quranMemo.h !== st.hifz){ const mem = HayatiQuran.inventory(st); quranMemo = {q: st.quran, h: st.hifz, mem, counts: HayatiQuran.perSurah(mem)}; }
+  return quranMemo.mem; }
+function quranCounts(){ quranMem(); return quranMemo.counts; }
+/* fn(current set) -> next set. An unchanged set writes nothing; otherwise the previous set goes first on a list of 10 for quranUndo() */
+function quranWrite(fn){
+  const cur = quranMem(), next = HayatiQuran.normalize(fn(cur));
+  if (HayatiQuran.equals(cur, next)) return false;
+  const st = state.settings, at = new Date().toISOString(), c = HayatiQuran.cleanQuran(st.quran);
+  const base = c ? c.q : HayatiQuran.migrateSettings(Object.assign({}, st, {quran: undefined}), at).quran || {v: 1, mem: [], at, undo: []};
+  saveSettings({quran: Object.assign({}, base, {mem: next, at, undo: [{at, mem: cur}].concat(base.undo || []).slice(0, 10)})});
+  return true;
+}
+function quranUndo(){ const c = HayatiQuran.cleanQuran(state.settings.quran); if (!c || !c.q.undo.length) return false;
+  const [u, ...rest] = c.q.undo; saveSettings({quran: Object.assign({}, c.q, {mem: u.mem, at: new Date().toISOString(), undo: rest})}); return true; }
+/* the surah-level controls: +d adds the first d ayahs of surah s not yet held, -d removes the last d held (for ayahs 1..N: N+d and N-d) */
+const quranStep = (s, d) => quranWrite(m => d > 0 ? HayatiQuran.addNext(m, s, d) : HayatiQuran.removeLast(m, s, -d));
+const quranAyahs = s => HayatiQuran.surahAyahs(quranMem(), s);
+const quranNext = s => HayatiQuran.nextAyah(quranMem(), s);
+/* qsessions/<id>: dated sessions with the exact passages (no screen writes them yet; Quran Journey B and C will) */
+const quranSessionList = () => Object.entries(state.qsessions || {}).map(([k, r]) => HayatiQuran.cleanSession(r, k)).filter(Boolean).sort((a, b) => a.day < b.day ? -1 : a.day > b.day ? 1 : a.at - b.at);
+const quranSessionsOn = day => quranSessionList().filter(r => r.day === day);
+/* The trusted write. Shorthand: status "done" with no done list means every passage was confirmed. Only here: stored and imported
+   records are read by cleanSession, where the status follows the confirmed passages. */
+function quranSessionSave(rec){
+  if (!isObj(rec)) return null;
+  const now = Date.now(), id = typeof rec.id === "string" && rec.id ? rec.id : `qs-${now.toString(36)}-${Math.random().toString(36).slice(2, 7)}`, prev = state.qsessions[id];
+  const all = rec.status === "done" && rec.done === undefined ? {done: rec.ranges} : {};
+  const r = HayatiQuran.cleanSession(Object.assign({}, rec, all, {at: prev && prev.at || rec.at || now, l: now}), id);
+  if (r) put("qsessions/" + id, r); return r;
+}
+function quranSessionDelete(id){ if (state.qsessions[id]) put("qsessions/" + id, null); }
 
 /* The daily Quran goal that applied on day k. Changing the goal never rewrites past days: the old value is kept as the goal before the change date. */
 function quranGoalOn(k){
@@ -1877,14 +1931,16 @@ const ymd = (y, m, d) => `${y}-${String(m).padStart(2,"0")}-${String(Math.min(d,
 /* --- hifz revision: memorized surahs split, in mushaf order, into N daily portions that repeat --- */
 function revisionPlan(){
   const s = S(), units = [];
-  for (let n = 1; n <= 114; n++){ const m = clamp(s.hifz[n]||0, 0, AYAHS[n-1]); if (m) units.push({n, m, full: m >= AYAHS[n-1]}); }
+  for (let n = 1; n <= 114; n++){ const m = clamp(s.hifz[n]||0, 0, AYAHS[n-1]); if (m) units.push({n, m, full: m >= AYAHS[n-1], parts: HayatiQuran.surahParts(quranMem(), n)}); }
   const W = units.reduce((a,u)=>a+u.m, 0), N = Math.max(1, Math.min(clamp(+s.revDays || 7, 2, 30), units.length));
   const groups = Array.from({length:N}, () => []); let acc = 0;
   for (const u of units){ groups[Math.min(N-1, Math.floor(acc / W * N))].push(u); acc += u.m; }
   return {N, groups: groups.filter(g => g.length), W};
 }
 function revisionFor(k){ const p = revisionPlan(); if (!p.W) return null; const i = ((epochDay(k) % p.groups.length) + p.groups.length) % p.groups.length; return {i, units: p.groups[i], plan: p}; }
-const unitLabel = u => u.full ? (LANG==="en" ? SURAH_TR[u.n-1] : SURAH_AR[u.n-1]) : L(`${SURAH_AR[u.n-1]} (1–${u.m})`, `${SURAH_TR[u.n-1]} (1–${u.m})`);
+/* a partial surah is labelled by the ayahs actually held: "(1–20)" as before, or "(1–20، 255–257)" for passages that do not start at ayah 1 */
+const unitLabel = u => { if (u.full) return LANG==="en" ? SURAH_TR[u.n-1] : SURAH_AR[u.n-1]; const p = (u.parts && u.parts.length ? u.parts : [[1, u.m]]).map(([a, b]) => `${a}–${b}`);
+  return L(`${SURAH_AR[u.n-1]} (${p.join("، ")})`, `${SURAH_TR[u.n-1]} (${p.join(", ")})`); };
 function khatmaPlan(){
   const s = S(); if (!s.khatmaTarget) return null;
   const left = 604 - s.readingPage + 1, days = diffDays(todayKey(), s.khatmaTarget) + 1;
