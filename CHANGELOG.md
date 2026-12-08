@@ -1,3 +1,14 @@
+## 2026-12-08.70 (A long press on the leaf belongs to the reader)
+The owner's second recording shows the browser's own image menu over the page twice (Copy Image, Download image,
+Share image, Open in Brave browser), and the ayah panel does not open in those two moments: a long press on a leaf was
+the browser's press, not the reader's. Nothing in the app ever refused it. The leaf carried no -webkit-touch-callout,
+no contextmenu listener existed anywhere in the repo, and every gesture listener in the reader is registered passive, so
+no code path could call preventDefault on the press. Every leaf image now sets -webkit-touch-callout:none and takes no
+pointer events of its own, so a press hit-tests the frame instead of an image the browser can offer to save, and a
+context menu inside the book is refused. The panel's own text keeps its menu and its selection, a tap still opens the
+ayah, and a drag still turns the page. The change is CSS plus one listener: the gesture code that tells a tap from a
+drag is untouched, and it was never the cause, because a held press reached the browser the same way before .69.
+
 # Changelog
 
 ## 2026-12-08.69 (A tap is a tap, the leaf turns the way a leaf turns, and the answer belongs to the page it landed on)

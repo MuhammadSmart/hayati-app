@@ -219,7 +219,8 @@ footer.foot{padding-block:10px 30px;color:var(--ink-3);font-size:13px;display:fl
 .mp{margin:0;background:var(--paper);border:1px solid var(--paper-edge);border-radius:6px;padding:10px 12px 6px;display:flex;flex-direction:column;align-items:center;width:100%;max-width:640px;box-shadow:0 2px 10px rgba(60,40,10,.12)}
 .mp-head{width:100%;display:flex;justify-content:space-between;gap:8px;font-family:var(--ar);font-size:15px;line-height:1.5;color:var(--paper-ink);padding:0 6px 6px}
 .mp-frame{border:5px double var(--frame);border-radius:3px;padding:12px 14px;background:var(--paper);width:100%;display:flex;justify-content:center}
-.mp-frame img{display:block;width:100%;height:auto;max-width:100%}
+.mp-frame img{display:block;width:100%;height:auto;max-width:100%;-webkit-touch-callout:none;pointer-events:none}   /* a leaf is read, not saved: no image callout on a long press, and the
+   press hit-tests the frame instead of the image, so the browser has nothing to offer to copy, share or download */
 .mp-frame{position:relative}
 .mp-load,.mp-retry{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);font-size:14px;color:var(--paper-ink);text-align:center;white-space:nowrap}
 .mp-retry{display:none;z-index:3;background:var(--paper);border-color:var(--frame);color:var(--paper-ink)}
