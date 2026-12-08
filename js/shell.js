@@ -70,6 +70,28 @@ function route(){ let h = location.hash.slice(1), show = null; const prev = stat
   /* .26: each arrival on a page is a new visit (Today uses it so a discovery seen on one visit is not drawn on the next) */
   if (prev !== state.view) state.visit = (state.visit || 0) + 1;
   state.toTop = prev !== state.view; render(); state.toTop = false; if (state.view === "feed" && prev !== "feed") window.scrollTo(0, 0); }
+/* Tapping the destination you are already on brings the page back to the top. The hash does not change, so no hashchange
+   fires and route() never runs: nothing is re-rendered, no filter or typed value is lost, no history entry is added. */
+function toViewTop(){
+  const reduce = (() => { try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } })();
+  const behavior = reduce ? "auto" : "smooth";
+  try { window.scrollTo({ top: 0, behavior }); } catch (e) { window.scrollTo(0, 0); }
+  /* the calm round scrolls its own pane, not the page */
+  const feed = state.view === "feed" ? document.querySelector("#feed") : null;
+  if (feed){ try { feed.scrollTo({ top: 0, behavior }); } catch (e) { feed.scrollTop = 0; } }
+}
+/* one place follows a route link: the destination you are already on is a reselect, anything else navigates */
+function goHref(h){
+  if (!h || h[0] !== "#") return;
+  if (h === (location.hash || "#" + state.view)) toViewTop(); else location.hash = h;
+}
+/* the top tabs and a page's own sub tabs are route links too, and a link to the hash you are on does nothing by itself */
+document.addEventListener("click", e => {
+  const a = e.target.closest && e.target.closest("#tabs a, .subnav a"); if (!a) return;
+  const h = a.getAttribute("href") || "";
+  if (h !== (location.hash || "#" + state.view)) return;   /* a real move: let the link navigate */
+  e.preventDefault(); toViewTop();
+});
 let toastTimer = 0;
 function toast(msg){ const t = document.getElementById("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(()=>{ t.hidden = true; }, 3500); }
 function tick(){
@@ -295,7 +317,7 @@ const ACT = {
   "ins-mode": el => { const area = el.dataset.id, v = el.dataset.d; if (insMode(area) === v) return; setInsPref(area, {mode: v}); render();
     const live = document.getElementById("live"); if (live) live.textContent = v === "insights" ? L("الإحصائيات والتحليلات", "Insights") : L("التسجيل والمتابعة", "Track"); },
   "ins-retry": () => { INS_LOAD = 0; render(); },
-  "bnav": el => { const id = el.dataset.id; if (id === "add") openSheet(id); else location.hash = id === "worship" ? "#prayers" : id === "explore" ? "#explore" : id === "life" ? "#life" : "#today"; },
+  "bnav": el => { const id = el.dataset.id; if (id === "add") openSheet(id); else goHref(id === "worship" ? "#prayers" : id === "explore" ? "#explore" : id === "life" ? "#life" : "#today"); },
   "sheet-close": () => closeSheet(),
   "m-tools": () => openMushafTools(),
   "m-jump": () => { openMushafTools(); const i = document.getElementById("m-page"); if (i) { try { i.focus({ preventScroll: true }); } catch (e) {} } },

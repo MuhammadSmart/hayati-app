@@ -1,24 +1,36 @@
 # Changelog
 
-## 2026-12-08.69 (A tap answers for the page it landed on)
-The review of the tap fix found one hole. The .68 note said the page pixel was taken when the finger lands, but it was
-measured at pointerup, after the touch had already brought the bars back: bringing them back moves the leaf by up to
-41px, so a tap held on the bare page could open the ayah that slid under the finger instead of the one it landed on,
-and the reduced-motion path, where the padding snaps back with no transition, was the worst case. The pixel is now
-measured at pointerdown, in the layout the finger touched, before anything moves. A small drift is added back in the
-leaf's own pixels, using the scale taken with the box, and the bars still come back on every touch. Two tests hold the
-tap across the shift, one with the padding transition and one with reduced motion, and each names the exact ayah.
-APP_VERSION .69, SHELL_CACHE v83.
-
-## 2026-12-08.68 (A tap is a tap, and the leaf turns the way a leaf turns)
+## 2026-12-08.69 (A tap is a tap, the leaf turns the way a leaf turns, and the answer belongs to the page it landed on)
 Three things the owner asked for after using the reader. The panel's backdrop no longer dims the leaf: it stays on screen
 as the tap target that closes the panel, but in the reader it paints nothing, so the page keeps its own paper colour and
 its 19:1 contrast instead of falling to 6:1 under a 45% dark-green veil. A tap that drifts a few pixels is no longer
 thrown away: the allowance is 11px of total travel, a vertical-dominant move no longer cancels the gesture, and a tap
-that brings the bars back also opens the ayah under the finger, with the page pixel taken when the finger lands so that
-the 41px the leaf shifts under the bars cannot land it on a different ayah. And the drag now runs the way a mushaf
-runs: left to right goes forward, the next leaf waits on the left and comes in from the side the finger drags toward,
-in both interface languages, with the arrow keys left as they were. APP_VERSION .68, SHELL_CACHE v82.
+that brings the bars back also opens the ayah under the finger. And the drag now runs the way a mushaf runs: left to
+right goes forward, the next leaf waits on the left and comes in from the side the finger drags toward, in both
+interface languages, with the arrow keys left as they were.
+
+The review of that tap fix found one hole, and it was real: the page pixel was measured at pointerup, after the touch had
+already brought the bars back. Bringing them back moves the leaf by up to 41px, so a tap held on the bare page could open
+the ayah that slid under the finger, and the reduced-motion path, where the padding snaps back with no transition, was
+the worst case. The pixel is measured at pointerdown now, in the layout the finger touched, before anything moves; a small
+drift is added back in the leaf's own pixels, using the scale taken with the box; and the bars still come back on every
+touch. Two tests hold the tap across the shift, one with the padding transition and one with reduced motion, and each
+names the exact ayah. APP_VERSION .69, SHELL_CACHE v83.
+
+## 2026-12-08.68 (The tab you are already on returns you to the top)
+Scrolling down a page and tapping its own navigation item again left the page where it was. The bottom bar wrote the
+hash it already had, so no hashchange fired and the router never ran; the top tabs and a page's own sub tabs are links
+to the hash they are on, which a browser ignores. Route links now go through one place, `goHref`, which reads the
+destination you are already on as a reselect: that page's own scroll container goes back to the top, smoothly, and
+instantly when reduced motion is asked for. Nothing is re-rendered, no filter or typed value is lost and no history
+entry is added, so a task half typed on Today is still there after the jump. A different destination still navigates
+and opens at the top as before, Add stays an action rather than a tab, and a grouped destination still returns to its
+root. The calm round scrolls a pane of its own, so a reselect scrolls that pane.
+
+`tests/e2e/nav-reselect.js` covers the reselect on the bottom bar and on the wide-screen sidebar, a typed value kept
+across the jump, a different tab still opening at the top, reduced motion, Add opening the record sheet without moving
+the page, a page sub tab, and a grouped destination returning to its root; five of its seven tests fail on the old code.
+APP_VERSION .68, SHELL_CACHE v82.
 
 ## 2026-12-08.67 (A tap answers only when it points at one ayah)
 Two defects from the independent review are fixed. The first is the tap rule. The rectangles that carry the ayah
