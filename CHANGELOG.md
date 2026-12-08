@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-12-08.68 (The tab you are already on returns you to the top)
+Scrolling down a page and tapping its own navigation item again left the page where it was. The bottom bar wrote the
+hash it already had, so no hashchange fired and the router never ran; the top tabs and a page's own sub tabs are links
+to the hash they are on, which a browser ignores. Route links now go through one place, `goHref`, which reads the
+destination you are already on as a reselect: that page's own scroll container goes back to the top, smoothly, and
+instantly when reduced motion is asked for. Nothing is re-rendered, no filter or typed value is lost and no history
+entry is added, so a task half typed on Today is still there after the jump. A different destination still navigates
+and opens at the top as before, Add stays an action rather than a tab, and a grouped destination still returns to its
+root. The calm round scrolls a pane of its own, so a reselect scrolls that pane.
+
+`tests/e2e/nav-reselect.js` covers the reselect on the bottom bar and on the wide-screen sidebar, a typed value kept
+across the jump, a different tab still opening at the top, reduced motion, Add opening the record sheet without moving
+the page, a page sub tab, and a grouped destination returning to its root; five of its seven tests fail on the old code.
+APP_VERSION .68, SHELL_CACHE v82.
+
 ## 2026-12-08.67 (A tap answers only when it points at one ayah)
 Two defects from the independent review are fixed. The first is the tap rule. The rectangles that carry the ayah
 geometry overlap each other in thin edges along a shared line, 4,725 pairs between different ayat across 602 pages, and
