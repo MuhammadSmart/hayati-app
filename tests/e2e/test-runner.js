@@ -32,9 +32,17 @@ for (const args of invalid) {
 }
 
 const partitions = ['1/3', '2/3', '3/3'];
+const suitesOf = result => result.stdout.split('\n')
+  .filter(line => line.startsWith('  '))
+  .map(line => line.trim());
+const partitioned = [];
 for (const partition of partitions) {
   const result = listSuites('--shard', partition);
   assert.equal(result.status, 0, result.stderr);
   assert.ok(result.stdout.startsWith(`shard ${partition}:`));
+  partitioned.push(...suitesOf(result));
 }
-console.log(`${invalid.length + partitions.length} passed, 0 failed`);
+const unsharded = listSuites();
+assert.equal(unsharded.status, 0, unsharded.stderr);
+assert.deepEqual(partitioned.sort(), suitesOf(unsharded).sort());
+console.log(`${invalid.length + partitions.length + 1} passed, 0 failed`);
