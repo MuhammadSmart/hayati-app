@@ -300,7 +300,9 @@ function ixNowCard(m){
   const C = HayatiCharts, k = m.khatma, t = todayKey(), curYear = String(m.goalsYear) === t.slice(0, 4), past = m.period.status === "complete";
   const goals = curYear ? m.goals.filter(g => g.target > 0 && g.value !== null) : [];
   const ring = C.ring({value: k.page - 1, max: 604, text: String(k.page), sub: L("من 604", "of 604"), label: L(`علامتك في المصحف: صفحة ${k.page} من 604`, `Your place in the mushaf: page ${k.page} of 604`)});
-  const list = [[L("علامتك في المصحف", "Place in the mushaf"), L(`صفحة ${k.page} من 604`, `page ${k.page} of 604`)], k.khatmas ? [L("ختمات مكتملة", "Khatmas completed"), String(k.khatmas)] : null, [L("وردك اليومي", "Daily portion"), ixN(m.quran.goalNow, "page")]].filter(Boolean);
+  /* the ring above already prints the page and "of 604", and the daily portion is the Quran card's own setting: this list
+     keeps only what the rest of the screen does not say */
+  const list = [k.khatmas ? [L("ختمات مكتملة", "Khatmas completed"), String(k.khatmas)] : null].filter(Boolean);
   return `<section class="card ix-card ix-nowcard">${ixCardHead(IXI.bookmark, L("مكانك دلوقتي", "Where you are now"), "", `<span class="ix-asof">${L("النهارده", "Today")} · ${esc(ixShort(t))}</span>`)}
     <div class="ix-now-row">${ring}<dl class="ix-nowl">${list.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join("")}</dl></div>
     ${goals.length ? `<div class="ix-nowg"><h3>${L(`أهداف ${m.goalsYear}، لحد النهارده`, `${m.goalsYear} goals, up to today`)}</h3>${goals.map(g => C.progress({label: g.title || L("هدف السنة", "Year goal"), value: g.value, max: g.target, text: `${nf(g.value)} / ${nf(g.target)}`})).join("")}</div>` : ""}
