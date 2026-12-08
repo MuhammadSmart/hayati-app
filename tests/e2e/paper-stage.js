@@ -120,7 +120,7 @@ const { serve, launch, settle, test, eq, ok, summary } = require('./lib');
     eq(page.errs, []); await page.ctx.close();
   });
 
-  await test('A loaded page shows no retry button and no loading text, and the bar buttons are real targets', async () => {
+  await test('A loaded page shows no retry button and no loading text, and the bar buttons are 44px targets', async () => {
     const page = await mk();
     const r = await page.evaluate(() => {
       const frame = document.querySelector('.mpaper .mp-frame');
@@ -131,7 +131,7 @@ const { serve, launch, settle, test, eq, ok, summary } = require('./lib');
     eq(r.ok, true, 'the frame reports a loaded page');
     eq(r.retry, 'none', 'the retry button is not painted over a loaded page');
     eq(r.load, 'none', 'the loading text is not painted over a loaded page');
-    ok(r.w >= 40 && r.h >= 40, `the settings button is ${Math.round(r.w)}x${Math.round(r.h)}, expected at least 40x40`);
+    ok(r.w >= 44 && r.h >= 44, `the settings button is ${Math.round(r.w)}x${Math.round(r.h)}, expected at least 44x44`);
     eq(page.errs, []); await page.ctx.close();
   });
 

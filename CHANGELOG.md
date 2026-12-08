@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-08.57 (Reader bar targets back to 44)
+The full-screen bar buttons had shrunk to 40px and the panel's close and arrow buttons to 38px, with the paper-stage test
+relaxed to match. Both are back to 44x44 and the test asserts 44 again. Measured at 320, 360 and 390 wide: six bar items,
+no overflow, every target 44x44. APP_VERSION .57, SHELL_CACHE v71.
+
 ## 2026-12-08.56 (The highlight stops at the end of its own ayah)
 Selecting an ayah painted into the next one. The cut between two ayat on a line came from counting characters, and an
 ayah marker adds characters without adding width, so the cut sat a word or two inside the following ayah. The cut is
