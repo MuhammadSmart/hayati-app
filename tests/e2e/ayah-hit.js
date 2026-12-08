@@ -83,7 +83,8 @@ function samplePages() {
     for (const [s, a] of ayat) {
       const rects = await painted(page, s, a);
       const mine = [];
-      lines.forEach((runs, i) => { for (const r of runs) if (r[0] === s && r[1] === a) mine.push({ line: i + 1, right: Math.round(1024 * r[2] / 100), left: Math.round(1024 * (r[2] + r[3]) / 100) }); });
+      /* only a verified run is painted: a line the scan does not fix gets no highlight, so it owns no box */
+      lines.forEach((runs, i) => { for (const r of runs) if (r[0] === s && r[1] === a && r[4] === 1) mine.push({ line: i + 1, right: Math.round(1024 * r[2] / 100), left: Math.round(1024 * (r[2] + r[3]) / 100) }); });
       eq(rects.length, mine.length, `${say} ${s}:${a} paints one box per line it owns`);
       for (const m of mine) {
         const hit = rects.find(x => Math.abs(x.right - m.right) <= 3 && Math.abs(x.left - m.left) <= 3);

@@ -590,7 +590,3 @@ body.m-full.m-chrome-off #sheet-bg{padding-bottom:0}
 .asheet-pl{font-size:13px;color:var(--ink)}
 .asheet-pm{font-size:11px;color:var(--ink-2)}
 @media (max-width:360px){.asheet-chip{padding:6px 10px;font-size:12px}.asheet-aya{font-size:15px}.asheet{max-height:78vh}}
-/* the two candidates when a finger lands on the cut between two ayat */
-.aych{display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%;margin:0 0 8px;text-align:start}
-.aych-t{font-size:12px;color:var(--ink-2)}
-.aych-x{font-family:var(--ar);font-size:15px;line-height:1.9;color:var(--ink);display:block;max-height:3.8em;overflow:hidden}

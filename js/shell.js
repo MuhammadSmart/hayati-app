@@ -289,7 +289,6 @@ const ACT = {
   "m-mark-go": () => goMushaf(S().readingPage),
   "m-text-here": el => { const p = +el.dataset.p || state.mushafPage; closeSheet(); state.mushafMode = "text"; state.mushafPage = p; render(); },
   "m-search": () => { location.hash = "#quran"; setTimeout(() => { const i = document.getElementById("q-search"); if (i) { try { i.focus({ preventScroll: true }); } catch (e) {} } }, 160); },
-  "aya-pick": el => openAyaSheet(+el.dataset.s, +el.dataset.a, "tafsir", "pick"),
   "aya-tab": el => ayaTab(el.dataset.t),
   "aya-close": () => closeSheet(),
   "aya-prev": () => ayaStep(-1),

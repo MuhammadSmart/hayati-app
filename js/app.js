@@ -1,7 +1,7 @@
 "use strict";
 /* the same file runs as the Claude page and as the offline app (the app sets window.HAYATI_APP first) */
 const APP_MODE = !!window.HAYATI_APP;
-const APP_VERSION = "2026-12-08.58";
+const APP_VERSION = "2026-12-08.59";
 window.__HAYATI_BUILD__ = APP_VERSION;
 try { sessionStorage.removeItem("hayati-recover"); } catch(e){}
 /* ---------- language: Arabic (right-to-left) or English; remembered on this device and in your saved settings ---------- */
@@ -2460,18 +2460,10 @@ function ayaAtPoint(x, y){
     /* runs carry their own span: [s, a, right%, width%, verified]. Only a verified span may be picked: an unverified
        line is a guess, so the tap finds nothing and the reader offers the text instead. A finger that lands on the cut
        between two ayat covers both words, so it is answered with both of them and never with a guess. */
-    const BAND = 30 / G.w;                     /* 30 of the page's 1024 columns either side of the cut */
-    for (let k = 0; k < runs.length; k++){
-      const run = runs[k]; if (run[4] !== 1) continue;
+    for (const run of runs){
+      if (run[4] !== 1) continue;
       const r0 = run[2] / 100, r1 = (run[2] + run[3]) / 100;
-      if (fromRight < r0 - 1e-6 || fromRight > r1 + 1e-6) continue;
-      for (const other of runs){
-        if (other === run || other[4] !== 1) continue;
-        const cut = (Math.abs(r0 - (other[2] / 100 + other[3] / 100)) < 1e-6) ? r0 : ((Math.abs(r1 - other[2] / 100) < 1e-6) ? r1 : null);
-        if (cut != null && Math.abs(fromRight - cut) <= BAND)
-          return { ambiguous: true, page: pg, line, cands: [run, other].sort((a, b) => a[1] - b[1]) };
-      }
-      return { s: run[0], a: run[1], page: pg, line };
+      if (fromRight >= r0 - 1e-6 && fromRight <= r1 + 1e-6) return { s: run[0], a: run[1], page: pg, line };
     }
     return null;
   }
@@ -2488,7 +2480,6 @@ window.MUSHAF_TAP = (x, y, chromeWas, tries) => {
   }
   const hit = ayaAtPoint(x, y);
   if (!hit){ if (onLeaf(x, y)) { openTapFallback(); return true; } return false; }
-  if (hit.ambiguous){ openAyaChoice(hit.cands); return true; }
   openAyaSheet(hit.s, hit.a, "tafsir", "page");
   return true;
 };
@@ -2500,33 +2491,6 @@ function onLeaf(x, y){
     if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return true;
   }
   return false;
-}
-/* the finger landed on the cut between two ayat: say so and let the reader pick, by the text of each */
-function openAyaChoice(cands){
-  /* the ayah text is loaded on first use: until it lands the rows show the reference only, then fill in */
-  if (!DATA.quran && !DATA.err.quran){
-    need("quran");
-    const t = setInterval(() => {
-      if (DATA.quran || DATA.err.quran){
-        clearInterval(t);
-        const bg = document.getElementById("sheet-bg");
-        if (DATA.quran && bg && bg.classList.contains("open")) openAyaChoice(cands);
-      }
-    }, 120);
-  }
-  const row = ([s, a]) => {
-    const txt = panelAya(s, a) || "…";
-    return `<button class="btn sm aych" data-act="aya-pick" data-s="${s}" data-a="${a}">
-      <span class="aych-t">${L("سورة " + SURAH_AR[s-1] + " · الآية " + a, SURAH_TR[s-1] + " " + s + ":" + a)}</span>
-      <span class="aych-x" dir="rtl" lang="ar">${esc(txt)}</span></button>`;
-  };
-  const html = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="aych-h">
-    <div class="sheet-head"><h2 id="aych-h">${L("فين بالظبط؟","Which one?")}</h2>
-      <button class="sheet-x" data-act="sheet-close" aria-label="${L("إغلاق","Close")}">${MICO.close}</button></div>
-    <p>${L("إصبعك وقع على الحد بين آيتين، ومش هنخمّن. اختار الآية من نصها.","Your finger landed on the line between two ayat, and nothing is guessed here. Pick the ayah by its text.")}</p>
-    ${cands.map(row).join("")}
-  </div>`;
-  if (window.OPEN_SHEET_HTML) window.OPEN_SHEET_HTML(html, '[data-act="aya-pick"]');
 }
 function openTapFallback(){
   const pg = state.mushafPage;

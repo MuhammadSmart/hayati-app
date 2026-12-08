@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-08.59 (A tap on the cut takes the side your finger is on)
+The chooser sheet from .58 is gone: the owner rejected it. A tap on the line between two ayat now opens the verified
+ayah under the finger straight away, with no question, and the panel's own prev/next ayah arrows move to the other side
+(both 44x44; pressing next from 11:104 shows 11:105 on page 233). An unverified line still draws no highlight and offers
+the text. Adds tests/e2e/mushaf-race.js: two quick turns count twice and never a third time, a jump during the animation
+lands on the jump target and stays, a swipe still in flight does not land after the reader has moved, and the arrow keys
+leave an editable field alone. APP_VERSION .59, SHELL_CACHE v73.
 ## 2026-12-08.58 (A tap on the line between two ayat asks which one)
 The line map now says, per run, whether the scan itself fixes that word: a run is verified only when its ink segments
 line up one for one with its words, every gap between them is at least 2px, and the line is not a decorated opening, a
