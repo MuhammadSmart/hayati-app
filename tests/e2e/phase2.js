@@ -60,6 +60,7 @@ const { execSync } = require('child_process'); const fs = require('fs');
     const ctx = await browser.newContext({ serviceWorkers: 'block' }), p = await ctx.newPage(), errs = []; p.on('pageerror', e => errs.push(e.message));
     await p.goto(url + '#today'); await p.waitForTimeout(500); await p.evaluate(() => { state.mushafPage = 1; location.hash = '#mushaf'; }); await p.waitForTimeout(800);
     eq(await p.evaluate(() => !!navigator.serviceWorker.controller), false, 'no worker controls the page');
+    await p.click('[data-act=m-tools]'); await p.waitForTimeout(250);
     await p.click('[data-act=m-dl-juz]'); await p.waitForFunction(() => state.juzDl && (state.juzDl.err || state.juzDl.done >= state.juzDl.total), null, { timeout: 60000 });
     eq(await p.evaluate(() => [state.juzDl.err, state.juzDl.done]), [false, 21], 'juz 1 downloaded into the device cache');
     await ctx.setOffline(true);

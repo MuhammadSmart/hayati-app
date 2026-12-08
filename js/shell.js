@@ -57,6 +57,10 @@ function route(){ let h = location.hash.slice(1), show = null; const prev = stat
   /* 3B: #prayers/insights, #gym/track, #money/insights, #deen-courses/track…: open the page in that mode (remembered like a tap on the switch) */
   const im = h.match(/^(prayers|gym|money|deen-courses|work-courses)\/(insights|track)$/); if (im){ h = im[1]; setInsPref(INS_ROUTES[im[1]], {mode: im[2]}); try { history.replaceState(null, "", "#" + h); } catch (e){} }
   state.view = VIEWS[h] ? h : "today"; state.openPrayer = null; state.armed = null;
+  /* leaving the mushaf drops focus mode, so Back or a hash change cannot leave another page with its chrome hidden */
+  if (state.view !== "mushaf" && state.mFocus){ state.mFocus = false; try { document.body.classList.remove("m-focus"); } catch (e){} }
+  /* the tools sheet is the mushaf's: leaving the reader closes it rather than leaving it over another page */
+  if (state.view !== "mushaf"){ const bg = document.getElementById("sheet-bg"); if (bg && bg.classList.contains("open") && bg.querySelector(".msheet")) closeSheet(); }
   if (state.view === "pause" && prev !== "pause") newPause();
   if (state.view === "quick" && prev !== "quick") state.quick = null;
   if (prev === "roles" && state.view !== "roles"){ state.roleOpen = null; state.roleRecs = null; } /* 3.2: leaving the Roles page closes an open role */
@@ -104,7 +108,7 @@ const ICONS = {today:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>', wors
 const BNAV = [["today","اليوم","Today"],["explore","استكشف","Explore"],["add","تسجيل","Add"],["worship","العبادات","Worship"],["life","حياتي","My life"]];
 const BNAV_OF = {today:"today", prayers:"worship", quran:"worship", mushaf:"worship", adhkar:"worship", "deen-courses":"worship", explore:"explore", learn:"explore", library:"explore", watch:"explore", games:"explore", feed:"explore"};
 const MORE_LINKS = [["roles","أدواري","My roles"],["learn","تعلّم","Learn"],["library","مكتبتي","My library"],["games","تسلية مفيدة","Play & Discover"],["watch","مقاطع مفيدة","Worthwhile clips"],["reflect","المراجعة والتقدم","Review and progress"],["quran","القرآن","Quran"],["mushaf","المصحف","Mushaf"],["adhkar","الأذكار","Adhkar"],["gym","الجيم","Gym"],["work","الشغل","Work"],["people","الناس","People"],["money","الفلوس","Money"],["pause","وقفة","Pause"],["album","الألبوم","Album"],["deen-courses","دورات الدين","Deen courses"],["work-courses","دورات الشغل","Work courses"],["quick","عندي كام دقيقة؟","How many minutes do I have?"],["feed","الجولة الهادية","The calm round"]];
-let sheetReturn = null;
+let sheetReturn = null, sheetReturnAct = null;
 function updateBnav(view){
   const el = document.getElementById("bnav"); if (!el) return; const cur = BNAV_OF[view] || (view ? "life" : "today");
   el.innerHTML = BNAV.map(([id,a,e]) => `<button type="button" data-act="bnav" data-id="${id}" class="${id==="add"?"add":""}" ${id===cur?'aria-current="page"':""} aria-label="${L(a,e)}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[id]}</svg><span>${L(a,e)}</span></button>`).join("");
@@ -114,16 +118,169 @@ function updateBnav(view){
 function sheetHead(title){ return `<div class="sheet-head"><h2 id="sheet-t">${title}</h2><button type="button" class="sheet-x" data-act="sheet-close" aria-label="${L("إغلاق","Close")}"><span aria-hidden="true">✕</span></button></div>`; }
 function openSheet(kind){
   if (kind === "add") return openRecord();
-  const bg = document.getElementById("sheet-bg"); sheetReturn = document.activeElement;
+  const bg = document.getElementById("sheet-bg"); sheetReturn = document.activeElement; sheetReturnAct = (sheetReturn && sheetReturn.dataset && sheetReturn.dataset.act) || null;
   const items = MORE_LINKS.map(([h,a,e]) => `<button type="button" data-act="sheet-go" data-h="#${h}" data-f="">${L(a,e)}</button>`);
   bg.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t">${sheetHead(L("المزيد","More"))}<div class="opts">${items.join("")}</div></div>`;
   bg.classList.add("open"); const first = bg.querySelector(".opts button"); if (first) first.focus();
 }
-function closeSheet(){ const bg = document.getElementById("sheet-bg"); if (!bg.classList.contains("open")) return; bg.classList.remove("open"); bg.innerHTML = ""; if (sheetReturn && document.contains(sheetReturn)) sheetReturn.focus(); sheetReturn = null; }
+/* the tools sheet belongs to the page it was opened on: after a render it is rebuilt from the new state instead of
+   leaving stale controls (text-size in text mode, the right juz, a finished download), and keyboard focus stays on the
+   same control when it still exists */
+function syncMushafSheet(){
+  const bg = document.getElementById("sheet-bg"); if (!bg || !bg.classList.contains("open")) return;
+  const box = bg.querySelector(".msheet"); if (!box || !window.MUSHAF_TOOLS) return;
+  if (box.innerHTML === window.MUSHAF_TOOLS) return;
+  const ae = document.activeElement, key = ae && bg.contains(ae) ? (ae.id || ae.dataset.act || ae.dataset.change || "") : "";
+  box.innerHTML = window.MUSHAF_TOOLS;
+  if (key){ const again = bg.querySelector("#" + key) ||
+    [...bg.querySelectorAll("[data-act],[data-change]")].find(e => (e.dataset.act || e.dataset.change) === key);
+    if (again) { try { again.focus({ preventScroll: true }); } catch (e){} } }
+}
+AFTER_RENDER.push(main => { if (window.MNAV_CANCEL) window.MNAV_CANCEL(); if (state.view === "mushaf") syncMushafSheet(); });
+window.MNAV_CANCEL = () => { try { MNav.cancel(); } catch (e) {} };
+/* the reader owns the screen while it is open: no app header, no tabs, no day bar under it */
+AFTER_RENDER.push(() => {
+  const full = state.view === "mushaf" && state.mushafMode === "page";
+  document.body.classList.toggle("m-full", full);
+  if (full){
+    if (typeof setMChrome === "function") setMChrome(state.mChrome !== false);
+    if (typeof panelNeed === "function") panelNeed("boxes");  /* the word rectangles are what a tap reads */
+    if (window.AYA_HIT_PAINT) window.AYA_HIT_PAINT();
+    if (window.AYA_SHEET_SYNC) window.AYA_SHEET_SYNC();
+  } else {
+    const bg = document.getElementById("sheet-bg");
+    if (bg && bg.querySelector(".asheet")){ state.ayaPanel = null; closeSheet(); }
+  }
+});
+/* a sheet another module fills: the panel keeps closeSheet's focus restore, Escape and the outside tap */
+window.OPEN_SHEET_HTML = (html, sel) => { const bg = document.getElementById("sheet-bg"); if (!bg) return;
+  sheetReturn = document.activeElement; sheetReturnAct = (sheetReturn && sheetReturn.dataset && sheetReturn.dataset.act) || null;
+  bg.innerHTML = html; bg.classList.add("open");
+  const f = sel ? bg.querySelector(sel) : null; if (f) { try { f.focus({ preventScroll: true }); } catch (e) {} } };
+function closeSheet(){ const bg = document.getElementById("sheet-bg"); if (!bg.classList.contains("open")) return;
+  const wasAya = !!bg.querySelector(".asheet");
+  bg.classList.remove("open"); bg.innerHTML = ""; /* a re-render replaces the trigger element, so fall back to the control that does the same thing */
+  const back = (sheetReturn && document.contains(sheetReturn)) ? sheetReturn : (sheetReturnAct ? document.querySelector('[data-act="' + sheetReturnAct + '"]') : null);
+  if (back) { try { back.focus({ preventScroll: true }); } catch (e) {} }
+  else if (wasAya) { const bk = document.querySelector("#mpaper .book"); if (bk) { bk.setAttribute("tabindex", "-1"); try { bk.focus({ preventScroll: true }); } catch (e) {} } }
+  sheetReturn = null; sheetReturnAct = null;
+  if (wasAya){ state.ayaPanel = null; document.querySelectorAll("#mpaper .mhit").forEach(n => n.remove());
+    const mp = document.getElementById("mpaper"), bk = mp && mp.querySelector(".book");
+    if (mp) mp.style.setProperty("--msheet-h", "0px"); if (bk) bk.scrollTop = 0;
+    if (typeof setMChrome === "function") setMChrome(true); } }
+/* the mushaf keeps every secondary control here, so the page itself only carries reading chrome */
+function openMushafTools(){ const bg = document.getElementById("sheet-bg"); if (!bg || !window.MUSHAF_TOOLS) return;
+  sheetReturn = document.activeElement; sheetReturnAct = (sheetReturn && sheetReturn.dataset && sheetReturn.dataset.act) || "m-tools";
+  bg.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t">${sheetHead(L("أدوات الصفحة","Page tools"))}<div class="msheet">${window.MUSHAF_TOOLS}</div><button class="btn primary" data-act="sheet-close">${L("تم","Done")}</button></div>`;
+  bg.classList.add("open"); const f = bg.querySelector("button,select,input"); if (f) f.focus(); }
 document.getElementById("sheet-bg").addEventListener("click", e => { if (e.target.id === "sheet-bg") closeSheet(); });
-document.addEventListener("keydown", e => { const bg = document.getElementById("sheet-bg"); if (!bg.classList.contains("open")) return;
+/* Focus mode can be on with no sheet open, so its Escape has to run before the sheet guard.
+   An open sheet still wins Escape and Tab, which keeps dialog keyboard priority. */
+function setFocusMode(on){ state.mFocus = !!on; try { document.body.classList.toggle("m-focus", state.mFocus); } catch(err){} render();
+  const b = document.querySelector('[data-act="m-focus"]'); if (b && !state.mFocus) b.focus({preventScroll:true}); }
+document.addEventListener("keydown", e => { const bg = document.getElementById("sheet-bg"); const sheet = bg.classList.contains("open");
+  if (e.key === "Escape" && !sheet && state.mFocus){ e.preventDefault(); setFocusMode(false); return; }
+  /* the mushaf turns by keyboard too: left goes forward, because the pages run right to left */
+  if (!sheet && state.view === "mushaf" && (e.key === "ArrowLeft" || e.key === "ArrowRight")
+      && e.target.closest && e.target.closest("input,textarea,select,[contenteditable]")) return;   /* typing wins over turning */
+  if (!sheet && state.view === "mushaf" && (e.key === "ArrowLeft" || e.key === "ArrowRight")){
+    e.preventDefault(); MNav.go(e.key === MNav.nextKey() ? 1 : -1); return; }
+  if (!sheet) return;
   if (e.key === "Escape"){ e.preventDefault(); closeSheet(); return; }
   if (e.key === "Tab"){ const f = [...bg.querySelectorAll("button,input,select,textarea")].filter(x => !x.disabled); if (!f.length) return; const i = f.indexOf(document.activeElement); if (e.shiftKey && i <= 0){ e.preventDefault(); f[f.length-1].focus(); } else if (!e.shiftKey && i === f.length-1){ e.preventDefault(); f[0].focus(); } } });
+/* ---------- one page navigation controller ----------
+   The keyboard, the page jump and the finger all turn the page through this one place, so a single gesture can only
+   ever turn one page. Content follows the finger: in Arabic the following page waits on the right edge (drag left to
+   bring it in), in English on the left edge (drag right). A vertical drag, a pinch and a tap keep their own meaning. */
+const MNav = (() => {
+  const book = () => document.querySelector("#mpaper .book");
+  const signOf = () => { const b = book(); return b && b.dataset.navdir === "ltr" ? -1 : 1; };
+  const stepOf = () => { const b = book(); return b ? (+b.dataset.step || 1) : 1; };
+  const reduce = () => { try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } };
+  const openSheet = () => { const bg = document.getElementById("sheet-bg"); return !!bg && bg.classList.contains("open"); };
+  const urls = () => (window.MUSHAF && window.MUSHAF.urls) || {};
+  let gen = 0, landTimer = null, settling = false;
+  const cancel = () => { gen++; settling = false; if (landTimer){ clearTimeout(landTimer); landTimer = null; } };
+  const go = dir => { if (!dir) return; cancel(); goMushaf((state.mushafPage || 1) + dir * stepOf()); };
+  const nextKey = () => signOf() < 0 ? "ArrowRight" : "ArrowLeft";
+
+  function ghostWrap(){
+    const b = book(); if (!b || !window.MUSHAF_LEAF) return null;
+    let g = b.querySelector(".mp-ghost-wrap"); if (g) return g;
+    const imgs = [...b.querySelectorAll(":scope > .mp .mp-frame img[data-pg]")];
+    if (!imgs.length) return null;
+    const st = +b.dataset.step || 1, first = +imgs[0].dataset.pg, last = +imgs[imgs.length - 1].dataset.pg;
+    const side = (list, cls) => { const pages = list.filter(p => p >= 1 && p <= 604);
+      return pages.length ? `<div class="mp-ghost" data-side="${cls}">${pages.map(p => window.MUSHAF_LEAF(p, "")).join("")}</div>` : ""; };
+    const nx = [], pv = []; for (let i = 1; i <= st; i++){ nx.push(last + i); pv.push(first - i); }
+    g = document.createElement("div"); g.className = "mp-ghost-wrap";
+    g.innerHTML = side(nx, "next") + side(pv, "prev");
+    b.appendChild(g);
+    g.querySelectorAll("img[data-pg]").forEach(img => { const p = +img.dataset.pg;
+      if (urls()[p]) img.src = urls()[p];
+      else if (window.MUSHAF_URL) window.MUSHAF_URL(p).then(u => { img.src = u; }).catch(() => {}); });
+    return g;
+  }
+  function parts(){ const b = book(); if (!b) return null; const g = b.querySelector(".mp-ghost-wrap");
+    return { b, W: b.clientWidth, s: signOf(), cur: [...b.querySelectorAll(":scope > .mp")],
+      next: g ? g.querySelector('[data-side="next"]') : null, prev: g ? g.querySelector('[data-side="prev"]') : null }; }
+  const setX = (el, x) => { if (el) el.style.transform = x ? `translate3d(${x}px,0,0)` : ""; };
+  function paint(dx){ const p = parts(); if (!p) return;
+    const x = ((dx < 0 && !p.next) || (dx > 0 && !p.prev)) ? dx * 0.32 : dx;
+    p.cur.forEach(c => setX(c, x)); setX(p.next, p.s * p.W + x); setX(p.prev, -p.s * p.W + x); }
+  function rest(animate){ const p = parts(); if (!p) return;
+    if (animate && !reduce()) p.b.classList.add("mp-anim");
+    p.cur.forEach(c => setX(c, 0)); setX(p.next, p.s * p.W); setX(p.prev, -p.s * p.W);
+    if (animate) setTimeout(() => { const b = book(); if (b) b.classList.remove("mp-anim"); }, 240); }
+  /* one transition at a time: the generation says which one is still allowed to commit, and a second gesture, a jump,
+     a route change or a re-render during the animation cancels the pending one instead of letting it land on new state */
+  function land(dir){ const p = parts(); if (!p || settling) return; const ms = reduce() ? 0 : 190;
+    const mine = ++gen; settling = true;
+    if (ms) p.b.classList.add("mp-anim");
+    p.cur.forEach(c => setX(c, -dir * p.s * p.W));
+    if (dir > 0){ setX(p.next, 0); setX(p.prev, -2 * p.s * p.W); } else { setX(p.prev, 0); setX(p.next, 2 * p.s * p.W); }
+    landTimer = setTimeout(() => { landTimer = null;
+      if (mine !== gen) return;                       /* something else moved the reader: drop this landing */
+      const b = book(); if (!b){ settling = false; return; }
+      b.classList.remove("mp-anim"); settling = false; go(dir); }, ms); }
+
+  let g = null; const ptrs = new Set();
+  document.addEventListener("pointerdown", e => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    if (state.view !== "mushaf" || openSheet() || settling || !e.target.closest("#mpaper .book")) return;
+    if (e.target.closest("button,a,input,select,textarea")) return;
+    const chromeWas = !!state.mChrome;                    /* read before the touch brings the bars back */
+    if (window.MUSHAF_TOUCH) window.MUSHAF_TOUCH();
+    ptrs.add(e.pointerId);
+    if (ptrs.size > 1){ g = null; rest(true); return; }   /* two fingers are a pinch, not a page turn */
+    ghostWrap(); g = { x: e.clientX, y: e.clientY, lx: e.clientX, lt: performance.now(), dx: 0, vx: 0, axis: 0, chromeWas };
+  }, { passive: true });
+  document.addEventListener("pointermove", e => {
+    if (!g || !ptrs.has(e.pointerId)) return;
+    const dx = e.clientX - g.x, dy = e.clientY - g.y;
+    if (!g.axis){ if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+      g.axis = Math.abs(dx) > Math.abs(dy) * 1.15 ? 1 : -1;
+      if (g.axis > 0 && window.MUSHAF_TAP_CANCEL) window.MUSHAF_TAP_CANCEL();   /* a page turn drops a tap still waiting */
+      if (g.axis < 0){ g = null; rest(true); return; } }        /* a vertical drag belongs to the scroller */
+    const now = performance.now(), dt = Math.max(1, now - g.lt);
+    g.vx = (e.clientX - g.lx) / dt; g.lx = e.clientX; g.lt = now; g.dx = dx; paint(dx);
+  }, { passive: true });
+  document.addEventListener("pointerup", e => {
+    if (!ptrs.delete(e.pointerId)) return;
+    const d = g; g = null;
+    if (!d || ptrs.size){ rest(true); return; }
+    /* a tap that never moved is not a page turn: it brings the bars back, or opens the ayah under the finger */
+    if (!d.axis && Math.abs(d.dx) < 8 && window.MUSHAF_TAP && window.MUSHAF_TAP(e.clientX, e.clientY, d.chromeWas)) return;
+    const p = parts(); if (!p) return;
+    const far = Math.abs(d.dx) > Math.min(90, Math.max(44, p.W * 0.18));
+    const flick = Math.abs(d.vx) > 0.4 && Math.abs(d.dx) > 24;
+    const dir = d.dx * p.s < 0 ? 1 : -1;                        /* the next page waits on the +s side */
+    const can = dir > 0 ? !!p.next : !!p.prev;
+    if ((far || flick) && can) land(dir); else rest(true);
+  }, { passive: true });
+  document.addEventListener("pointercancel", e => { ptrs.delete(e.pointerId); g = null; if (window.MUSHAF_TAP_CANCEL) window.MUSHAF_TAP_CANCEL(); rest(true); }, { passive: true });
+  return { go, nextKey, cancel, stop: () => { cancel(); g = null; ptrs.clear(); if (window.MUSHAF_TAP_CANCEL) window.MUSHAF_TAP_CANCEL(); rest(false); } };
+})();
 const ACT = {
   /* 3B: Track / Insights on Worship, Fitness, Money and the course pages; the rest of the dashboards' actions are added by js/insights.js */
   "ins-mode": el => { const area = el.dataset.id, v = el.dataset.d; if (insMode(area) === v) return; setInsPref(area, {mode: v}); render();
@@ -131,6 +288,17 @@ const ACT = {
   "ins-retry": () => { INS_LOAD = 0; render(); },
   "bnav": el => { const id = el.dataset.id; if (id === "add") openSheet(id); else location.hash = id === "worship" ? "#prayers" : id === "explore" ? "#explore" : id === "life" ? "#life" : "#today"; },
   "sheet-close": () => closeSheet(),
+  "m-tools": () => openMushafTools(),
+  "m-jump": () => { openMushafTools(); const i = document.getElementById("m-page"); if (i) { try { i.focus({ preventScroll: true }); } catch (e) {} } },
+  "m-night": () => { const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; saveSettings({ theme: next }); applyTheme(next); render(); },
+  "m-mark-go": () => goMushaf(S().readingPage),
+  "m-search": () => { location.hash = "#quran"; setTimeout(() => { const i = document.getElementById("q-search"); if (i) { try { i.focus({ preventScroll: true }); } catch (e) {} } }, 160); },
+  "aya-tab": el => ayaTab(el.dataset.t),
+  "aya-close": () => closeSheet(),
+  "aya-prev": () => ayaStep(-1),
+  "aya-next": () => ayaStep(1),
+  "aya-play": () => ayaPlay(),
+  "m-back": () => { location.hash = "#quran"; },
   "sheet-go": el => { const h = el.dataset.h; closeSheet(); if (location.hash !== h) location.hash = h; else render(); },
   "open-day": el => { const k = el.dataset.k; if (!k || k > todayKey()) return; state.day = k; state.openPrayer = null; location.hash = "#today"; window.scrollTo(0,0); },
   "tx-edit-open": el => { state.txEdit = el.dataset.id; state.armed = null; render(); },
@@ -224,6 +392,12 @@ const ACT = {
   "m-mark-go": () => { goMushaf(S().readingPage || 1); },
   "m-mark": () => { saveSettings({readingPage: clamp(state.mushafPage||1,1,604)}); toast(L("تم نقل علامة الختمة","Bookmark moved")); },
   "m-read": el => { markPagesRead(clamp(+el.dataset.p || state.mushafPage || 1, 1, 604), +el.dataset.n || 1); },
+  /* the hint is worth showing once, not on every visit: it covers the page strip while it is up */
+  "m-focus": () => { const on = !state.mFocus; setFocusMode(on); if (!on) return;
+    let seen = false; try { seen = sessionStorage.getItem("hayati-focus-hint") === "1"; } catch (e) {}
+    if (seen) return;
+    try { sessionStorage.setItem("hayati-focus-hint", "1"); } catch (e) {}
+    toast(L("وضع التركيز: اضغط Esc للخروج", "Focus mode: press Esc to leave")); },
   "m-mode": el => { state.mushafMode = el.dataset.v; try { localStorage.setItem("hayati-mmode", state.mushafMode); } catch(e){} render(); },
   "q-search-clear": () => { state.qSearchRes = null; state.qSearchPending = false; state.qSearch = ""; render(); },
   "q-go": el => { const s = +el.dataset.s, a = +el.dataset.a; goMushaf(DATA.quran.s[s-1].p[a-1], [s,a]); window.scrollTo(0,0); },
@@ -342,6 +516,7 @@ const CHANGE = {
   "m-surah": el => { const n = +el.value; if (SURAH_START[n]) goMushaf(SURAH_START[n]); },
   "m-juz": el => { const p = +el.value; if (p) goMushaf(p); },
   "m-page": el => { const p = parseInt(el.value,10); if (p >= 1 && p <= 604) goMushaf(p); },
+  "m-range": el => { const p = parseInt(el.value, 10); if (p >= 1 && p <= 604 && p !== state.mushafPage) goMushaf(p); },
   "reflect": el => { const k = state.day, day = getDay(k), f = el.dataset.f, v = el.value.trim().slice(0,2000); day.reflect = day.reflect||{}; if (v) day.reflect[f] = v; else delete day.reflect[f]; saveDay(k, day); },
   "review": el => { const ws = state.reviewWeek || weekStart(todayKey()), r = clone(state.reviews[ws]) || {week:ws}, f = el.dataset.f, v = el.value.trim().slice(0,3000); if (v) r[f] = v; else delete r[f]; put("reviews/"+ws, r); },
   "course-field": el => { const c = clone(state.courses[el.dataset.id]); if (!c) return; const f = el.dataset.f; let v = el.value;
@@ -422,14 +597,9 @@ const FORMS = {
 document.addEventListener("click", e => { const el = e.target.closest("[data-act]"); if (!el || el.disabled) return; const fn = ACT[el.dataset.act]; if (fn){ e.preventDefault(); fn(el, e); } });
 document.addEventListener("keydown", e => {
   if ((e.key==="Enter"||e.key===" ") && e.target.matches("[role=button][data-act]")){ e.preventDefault(); ACT[e.target.dataset.act]?.(e.target, e); return; }
-  if (state.view === "mushaf" && DATA.quran && !e.target.closest("input,select,textarea") && (e.key==="ArrowLeft"||e.key==="ArrowRight")){ e.preventDefault(); turnPage(e.key==="ArrowLeft"?1:-1); }
 });
-/* page turning: arrows, keyboard, and swipe on phones (swipe right = next page, as in a right-to-left book) */
-const mushafStep = () => state.mushafMode === "page" && window.innerWidth >= 900 ? 2 : 1;
-function turnPage(dir){ goMushaf((state.mushafPage||1) + dir * mushafStep()); }
-let touchX = null, touchY = null;
-document.addEventListener("touchstart", e => { if (state.view === "mushaf" && e.target.closest("#book") && e.touches.length === 1){ touchX = e.touches[0].clientX; touchY = e.touches[0].clientY; } else touchX = null; }, {passive:true});
-document.addEventListener("touchend", e => { if (touchX == null) return; const t = e.changedTouches[0], dx = t.clientX - touchX, dy = t.clientY - touchY; touchX = null; if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) turnPage(dx > 0 ? 1 : -1); }, {passive:true});
+/* the one entry point the rest of the app uses for a page turn */
+function turnPage(dir){ MNav.go(dir); }
 let lastSpread = window.innerWidth >= 900;
 window.addEventListener("resize", () => { const sp = window.innerWidth >= 900; if (sp !== lastSpread){ lastSpread = sp; if (state.view === "mushaf") render(); } });
 document.addEventListener("change", e => { const el = e.target.closest("[data-change]"); if (el && CHANGE[el.dataset.change]) CHANGE[el.dataset.change](el, e); });

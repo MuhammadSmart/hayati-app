@@ -5,6 +5,9 @@
 // offline use with the service worker. Synthetic data only.
 const { serve, launch, settle, test, eq, ok, summary } = require('./lib');
 const { quranV3 } = require('../fixtures/quran-v3');
+const fs = require('fs'), path = require('path');
+// the cache name comes from the service worker itself, so a version bump does not break this suite
+const SHELL_CACHE = (fs.readFileSync(path.join(__dirname, '..', '..', 'sw.js'), 'utf8').match(/SHELL_CACHE\s*=\s*['"]([^'"]+)['"]/) || [])[1];
 const Q = require('../../js/quran-core.js');
 (async () => {
   const { server, url } = await serve(); const browser = await launch();
@@ -231,7 +234,7 @@ const Q = require('../../js/quran-core.js');
     await p.evaluate(async () => { await navigator.serviceWorker.ready; }); await settle(p, 2500);
     const id = await p.evaluate(async () => { const r = quranPlanSave({ track: 'manzil', mem: HayatiQuran.juz(30), unit: 'page', amount: 2, days: [0, 1, 2, 3, 4, 5, 6], start: todayKey(), repeat: true }); quranPlanStart(r.plan.id); await saveNow(); return r.plan.id; });
     const cached = await p.evaluate(async () => { const k = (await caches.keys()).find(n => n.startsWith('hayati-shell-')); return [k, !!(await (await caches.open(k)).match('js/quran-plan.js'))]; });
-    eq(cached, ['hayati-shell-v57', true], 'the planner is in the shell cache');
+    eq(cached, [SHELL_CACHE, true], 'the planner is in the shell cache');
     await p.ctx.setOffline(true); await p.reload(); await ready(p); await settle(p, 500);
     const r = await p.evaluate(id => ({ plan: typeof HayatiPlan, n: quranPlanList().length, day: quranPlanDay().map(x => [x.plan, x.rec]), st: quranPlanStatus(id).remaining }), id);
     eq([r.plan, r.n, r.day, r.st], ['object', 1, [[id, true]], 564], 'offline: the plan, today\'s session and its status');

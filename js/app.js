@@ -1,7 +1,7 @@
 "use strict";
 /* the same file runs as the Claude page and as the offline app (the app sets window.HAYATI_APP first) */
 const APP_MODE = !!window.HAYATI_APP;
-const APP_VERSION = "2026-12-08.43";
+const APP_VERSION = "2026-12-08.67";
 window.__HAYATI_BUILD__ = APP_VERSION;
 try { sessionStorage.removeItem("hayati-recover"); } catch(e){}
 /* ---------- language: Arabic (right-to-left) or English; remembered on this device and in your saved settings ---------- */
@@ -184,7 +184,7 @@ const nf = v => (Math.round(v*100)/100).toLocaleString("en-US",{maximumFractionD
 const state = {days:{}, tasks:{}, wins:{}, goals:{}, money:{}, reviews:{}, courses:{}, contacts:{}, events:{}, debts:{}, ygoals:{}, library:{}, games:{}, roles:{}, qsessions:{}, qplans:{}, settings:{}, goalYear:null, mode:"loading", reviewWeek:null,
   view:"today", day:todayKey(), openPrayer:null, openSurah:null, hifzFilter:"all", hifzSearch:"",
   progEx:null, armed:null, stale:false, moneyMonth:todayKey().slice(0,7), txType:"exp", budgetsOpen:false, adhOpen:false, sunOpen:false, metaOpen:false, fastOpen:false, albumMonth:null,
-  juzDl:null, allDl:null, importData:null, mushafPage:null, mushafMode:(()=>{ try { return localStorage.getItem("hayati-mmode") === "text" ? "text" : "page"; } catch(e){ return "page"; } })(), selAya:null, hitAya:null, qSearch:"", qSearchRes:null, duaCat:null, duaCatName:null, duaSearch:""};
+  juzDl:null, allDl:null, importData:null, mushafPage:null, mFocus:false, mushafMode:(()=>{ try { return localStorage.getItem("hayati-mmode") === "text" ? "text" : "page"; } catch(e){ return "page"; } })(), selAya:null, hitAya:null, qSearch:"", qSearchRes:null, duaCat:null, duaCatName:null, duaSearch:""};
 /* library (Hayati 3.0): saved, read and answered content. games (3.1): saved game progress and results.
    roles (3.2): life roles with vision, links to existing goals, commitments, tasks and courses, and reflections.
    qsessions (Quran Journey A): dated Quran sessions with their exact passages (docs/quran-journey/A-SPEC.md).
@@ -478,6 +478,11 @@ const winsArr = () => Object.entries(state.wins).map(([id,t])=>Object.assign({id
 const goalsArr = () => Object.entries(state.goals).map(([id,t])=>Object.assign({id},t));
 /* recurring commitments of non-family roles (3.2) use circle "self": they belong to the Roles page, not to "Family and friends" */
 const peopleGoalsArr = () => goalsArr().filter(g => g.circle !== "self");
+/* the juz is written out in words, the way the print names it: الجزء الأول ... الجزء الثلاثون */
+const JUZ_WORDS_AR = ["الأول","الثاني","الثالث","الرابع","الخامس","السادس","السابع","الثامن","التاسع","العاشر",
+  "الحادي عشر","الثاني عشر","الثالث عشر","الرابع عشر","الخامس عشر","السادس عشر","السابع عشر","الثامن عشر","التاسع عشر","العشرون",
+  "الحادي والعشرون","الثاني والعشرون","الثالث والعشرون","الرابع والعشرون","الخامس والعشرون","السادس والعشرون","السابع والعشرون","الثامن والعشرون","التاسع والعشرون","الثلاثون"];
+const juzWords = n => L("الجزء " + (JUZ_WORDS_AR[n-1] || n), "Juz " + n);
 const juzOf = page => { let j = 1; for (let i=0;i<30;i++) if (JUZ_START[i] <= page) j = i+1; return j; };
 const hifzTotal = h => Object.entries(h).reduce((a,[n,v])=>a+clamp(v,0,AYAHS[n-1]||0),0);
 const e1rm = (kg,reps) => kg*(1+reps/30);
@@ -1675,7 +1680,7 @@ function qrecBar(pgs){
   const opts = QR_RECITERS.map(r => `<option value="${r[0]}" ${r[0]===QR_ID?"selected":""}>${LANG==="en"?r[2]:r[1]}</option>`).join("");
   const playLbl = QR.wait && on ? L("… جارٍ التحميل","… Loading") : on && QR.playing ? L("⏸ إيقاف مؤقت","⏸ Pause") : L("▶ استمع للصفحة","▶ Listen to this page");
   const dlLbl = dl && dl.busy ? L(`جارٍ التحميل ${dl.done}/${dl.total}`, `Saving ${dl.done}/${dl.total}`) : null;
-  return `<div class="row" style="margin:12px 0;gap:8px;flex-wrap:wrap"><b>${L("🎧 التلاوة","🎧 Recitation")}</b>
+  return `<div class="row qrec" style="margin:12px 0;gap:8px;flex-wrap:wrap"><b>${L("🎧 التلاوة","🎧 Recitation")}</b>
     <select data-change="qr-reciter" aria-label="${L("القارئ","Reciter")}">${opts}</select>
     <button class="btn sm primary" data-act="qr-play" data-pgs="${pgs.join(",")}">${playLbl}</button>
     ${QR.sig ? `<button class="btn sm ghost" data-act="qr-stop">${L("⏹ إنهاء","⏹ Stop")}</button>` : ""}
@@ -1718,39 +1723,69 @@ function viewMushaf(){
   const spread = mode === "page" && window.innerWidth >= 900;
   const pgs = spread ? [p % 2 ? p : p - 1].flatMap(a => [a, a + 1].filter(x => x <= 604)) : [p];
   const step = spread ? 2 : 1;
+  /* a spread can hold two surahs and two juz, so label it from both leaves, never from one */
+  const spreadNames = [...new Set(pgs.flatMap(pg => PAGE_META[pg-1][1]))].map(n => SURAH_AR[n-1]).join(" · ");
+  const spreadJuz = [...new Set(pgs.map(pg => PAGE_META[pg-1][0]))];
+  const juzLabel = spreadJuz.length > 1 ? `${L("الجزءان","Juz")} ${spreadJuz[0]}-${spreadJuz[1]}` : juzWords(spreadJuz[0]);
   const isMark = pgs.includes(s.readingPage);
   const pageHead = pg => { const m = PAGE_META[pg-1]; return `<div class="mp-head"><span>${esc(m[1].map(n=>SURAH_AR[n-1]).join(" · "))}</span><span>${L("الجزء","Juz")} ${toArDigits(m[0])}</span></div>`; };
   if (mode === "page") setTimeout(() => { for (const n of [pgs[pgs.length-1]+1, pgs[pgs.length-1]+2, pgs[0]-1]) if (n >= 1 && n <= 604) mushafUrl(n).catch(()=>{}); }, 400);
-  const book = `<div class="book ${spread?"spread":""}" id="book" dir="rtl">${pgs.map(pg=>`<figure class="mp ${spread?(pg%2?"right":"left"):""}">${pageHead(pg)}<div class="mp-frame"><img data-pg="${pg}" ${MUSHAF.urls[pg]?`src="${MUSHAF.urls[pg]}"`:""} alt="${L("صفحة","Page")} ${pg}" width="1024" height="1656" decoding="async"><span class="mp-load">${L("جارٍ تحميل الصفحة…","Loading the page…")}</span><button class="mp-retry btn sm" data-act="m-retry">${L("تعذّر التحميل. اضغط للمحاولة مرة أخرى","Couldn't load. Tap to try again")}</button></div><figcaption>${toArDigits(pg)}</figcaption></figure>`).join("")}
-      <button class="edge edge-next" data-act="mp" data-d="${step}" aria-label="${L("الصفحة التالية","Next page")}" ${pgs[pgs.length-1]>=604?"disabled":""}>‹</button>
-      <button class="edge edge-prev" data-act="mp" data-d="-${step}" aria-label="${L("الصفحة السابقة","Previous page")}" ${pgs[0]<=1?"disabled":""}>›</button></div>
-    <div class="mfoot"><span class="small muted">${isMark?L("علامة الختمة هنا.","Your khatma bookmark is here."):`<button class="btn sm ghost" data-act="m-mark">${L("اجعل علامتي هنا","Move my bookmark here")}</button>`}</span>
-      <button class="btn primary" data-act="m-read" data-p="${pgs[0]}" data-n="${pgs.length}">${pgs.length>1?L("قرأت الصفحتين ✓","I read both pages ✓"):L("قرأت هذه الصفحة ✓","I read this page ✓")}</button></div>`;
+  /* focus mode is a page-mode state: in text mode there is no stage and no visible toggle, so it ends here */
+  if (mode !== "page" && state.mFocus){ state.mFocus = false; try { document.body.classList.remove("m-focus"); } catch (e){} }
+  const focus = !!state.mFocus;
+  /* one leaf template, so the drag track can build the neighbouring page with exactly the same markup */
+  window.MUSHAF_LEAF = (pg, extra) => { panelNeed("boxes"); return `<figure class="mp ${extra||""}"><div class="mp-frame"><img data-pg="${pg}" ${MUSHAF.urls[pg]?`src="${MUSHAF.urls[pg]}"`:""} alt="${L("صفحة","Page")} ${pg}" width="1024" height="1656" decoding="async" draggable="false"><span class="mp-load">${L("جارٍ تحميل الصفحة…","Loading the page…")}</span><button class="mp-retry btn sm" data-act="m-retry">${L("تعذّر التحميل. اضغط للمحاولة مرة أخرى","Couldn't load. Tap to try again")}</button></div><figcaption>${toArDigits(pg)}</figcaption></figure>`; };
+  window.MUSHAF_URL = mushafUrl;
+  /* the reader is the screen now: a 44px bar at the top, a 48px bar at the bottom, and the leaf between them */
+  const night = document.documentElement.dataset.theme === "dark";
+  const playOn = QR.sig === QR_ID + ":" + pgs.join(",");
+  const playLabel = QR.wait && playOn ? L("… جارٍ التحميل","… Loading") : playOn && QR.playing ? L("إيقاف مؤقت","Pause") : L("استمع للصفحة","Listen to the page");
+  const readBtn = `<button class="btn sm primary" data-act="m-read" data-p="${pgs[0]}" data-n="${pgs.length}">${pgs.length>1?L("قرأت الصفحتين ✓","I read both pages ✓"):L("قرأت هذه الصفحة ✓","I read this page ✓")}</button>`;
+  const book = `<div class="mpaper${state.mChrome?"":" mchrome-off"}" id="mpaper">
+    <div class="mpaper-top" role="toolbar" aria-label="${L("شريط القارئ","Reader bar")}">
+      <button class="mpaper-ibtn" data-act="m-back" aria-label="${L("إغلاق المصحف والرجوع للقرآن","Close the mushaf and go to the Quran")}" title="${L("إغلاق","Close")}">${MICO.close}</button>
+      <span class="mpaper-names">${esc(spreadNames)}</span>
+      <span class="mpaper-juz">${juzLabel}<span class="mpaper-pg"> · <bdi dir="ltr">${pgs.length>1?`${pgs[0]}-${pgs[1]}`:p}</bdi></span></span>
+      <button class="mpaper-ibtn" data-act="m-night" aria-pressed="${night}" aria-label="${L("الوضع الليلي","Night mode")}" title="${L("الوضع الليلي","Night mode")}">${MICO.moon}</button>
+      <button class="mpaper-ibtn" data-act="m-mark-go" aria-label="${L(`علامتي: صفحة ${s.readingPage}`, `My bookmark: page ${s.readingPage}`)}" title="${L("علامتي","My bookmark")}">${MICO.mark}</button>
+      <button class="mpaper-ibtn" data-act="m-tools" aria-haspopup="dialog" aria-label="${L("الإعدادات","Settings")}" title="${L("الإعدادات","Settings")}">${MICO.gear}</button>
+    </div>
+    <div class="book ${spread?"spread":""}" id="book" dir="rtl" data-navdir="${LANG==="en"?"ltr":"rtl"}" data-step="${step}">${pgs.map(pg=>window.MUSHAF_LEAF(pg, spread?(pg%2?"right":"left"):"")).join("")}
+      </div>
+    <div class="mpaper-nav" role="toolbar" aria-label="${L("شريط التنقل","Navigation bar")}">
+      <button class="mpaper-ibtn" data-act="qr-play" data-pgs="${pgs.join(",")}" aria-label="${playLabel}" title="${playLabel}">${playOn && QR.playing ? MICO.pause : MICO.play}</button>
+      <input class="mrange" type="range" min="1" max="604" step="1" value="${p}" data-change="m-range" aria-label="${L("التقدّم في المصحف","Mushaf progress")}">
+      <button class="mpaper-ibtn pnav-jump" data-act="m-jump" aria-haspopup="dialog" aria-label="${L("اذهب لصفحة","Go to page")}"><bdi dir="ltr">${pgs.length>1?`${pgs[0]}-${pgs[1]}`:p}/604</bdi></button>
+      <button class="mpaper-ibtn" data-act="m-mark" aria-pressed="${isMark}" aria-label="${L("اجعل علامتي هنا","Move my bookmark here")}" title="${L("علامتي هنا","Bookmark here")}">${MICO.markHere}</button>
+      <button class="mpaper-ibtn" data-act="m-jump" aria-haspopup="dialog" aria-label="${L("اذهب لصفحة","Go to page")}" title="${L("اذهب لصفحة","Go to page")}">${MICO.jump}</button>
+      <button class="mpaper-ibtn" data-act="m-search" aria-label="${L("بحث في القرآن","Search the Quran")}" title="${L("بحث","Search")}">${MICO.search}</button>
+    </div>
+  </div>`;
   const juzOpts = JUZ_START.map((pg,i)=>`<option value="${pg}" ${juzOf(p)===i+1?"selected":""}>${L("الجزء","Juz")} ${i+1}</option>`).join("");
   const surOpts = SURAH_AR.map((n,i)=>`<option value="${i+1}" ${fs===i+1?"selected":""}>${i+1}. ${LANG==="en"?SURAH_TR[i]:n}</option>`).join("");
+  /* every secondary control lives in one labelled sheet now, so the page keeps the screen */
+  const dlJuz = mode === "page" ? (() => { const j = juzOf(p), bs = juzBundles(j), allReady = bs.every(b=>MUSHAF.ready[b]), d = state.juzDl && state.juzDl.j === j ? state.juzDl : null;
+      const label = allReady ? L(`الجزء ${j} محمّل ✓`, `Juz ${j} downloaded ✓`) : d && d.err ? L("تعذّر التحميل، حاول تاني","Download failed, try again") : d ? L(`جارٍ تحميل الجزء ${j}… ${d.done}/${d.total}`, `Downloading juz ${j}… ${d.done}/${d.total}`) : L(`حمّل الجزء ${j} كله`, `Download all of juz ${j}`);
+      const allDone = APP_MODE && Array.from({length:604},(_,i)=>i).every(b=>MUSHAF.ready[b]), ad = state.allDl;
+      const allBtn = !APP_MODE ? "" : `<button class="btn sm" data-act="m-dl-all" ${allDone?"disabled":""}>${allDone?L("المصحف كله محمّل ✓","Whole mushaf downloaded ✓"):ad&&ad.err?L("تعذّر التحميل، حاول تاني","Download failed, try again"):ad&&ad.done<ad.total?L(`جارٍ تحميل المصحف… ${ad.done}/604`, `Downloading the mushaf… ${ad.done}/604`):L("حمّل المصحف كله (57 ميجا)","Download the whole mushaf (57 MB)")}</button>`;
+      return `<div class="msheet-row"><span class="msheet-k">${L("التحميل للعمل بدون نت","Offline")}</span><div class="msheet-btns">${allBtn}<button class="btn sm ${allReady?"":"primary"}" data-act="m-dl-juz" ${allReady?"disabled":""}>${label}</button></div></div>`; })() : "";
+  window.MUSHAF_TOOLS = `
+    <div class="msheet-row"><span class="msheet-k">${L("العرض","View")}</span><div class="seg"><button data-act="m-mode" data-v="page" aria-pressed="${mode==="page"}">${L("صفحة المصحف","Mushaf page")}</button><button data-act="m-mode" data-v="text" aria-pressed="${mode==="text"}">${L("النص","Text")}</button></div></div>
+    <div class="msheet-row"><span class="msheet-k">${L("السورة","Surah")}</span><select id="m-surah" data-change="m-surah" aria-label="${L("السورة","Surah")}">${surOpts}</select></div>
+    <div class="msheet-row"><span class="msheet-k">${L("الجزء","Juz")}</span><select id="m-juz" data-change="m-juz" aria-label="${L("الجزء","Juz")}">${juzOpts}</select></div>
+    <div class="msheet-row"><span class="msheet-k">${L("اذهب لصفحة","Go to page")}</span><input id="m-page" type="number" min="1" max="604" inputmode="numeric" placeholder="${L("صفحة","Page")}" data-change="m-page" aria-label="${L("اذهب لصفحة","Go to page")}"></div>
+    ${dlJuz}
+    ${mode==="text"?`<div class="msheet-row"><span class="msheet-k">${L("حجم الخط","Text size")}</span><div class="msheet-btns"><button class="btn sm" data-act="qsize" data-d="-2" aria-label="${L("تصغير الخط","Smaller text")}">A−</button><button class="btn sm" data-act="qsize" data-d="2" aria-label="${L("تكبير الخط","Larger text")}">A+</button></div></div>`:""}
+    <div class="msheet-row"><span class="msheet-k">${L("وردك","Your reading")}</span><div class="msheet-btns">${readBtn}</div></div>
+    ${isMark?"":`<div class="msheet-row"><button class="btn sm" data-act="m-mark-go">${L(`علامتي: صفحة ${s.readingPage}`, `My bookmark: page ${s.readingPage}`)}</button></div>`}
+    <p class="small muted" style="margin:6px 0 0">${L("الإعراب وأسباب النزول والوقفات التدبرية: Quranpedia.net · التفسير الميسر: مجمع الملك فهد عن tanzil.net","I'rab, occasions of revelation and reflections: Quranpedia.net · Tafsir al-Muyassar: King Fahd Complex via tanzil.net")}</p>
+  `;
   const res = state.qSearchRes;
   const results = state.qSearchPending ? `<div class="card" style="margin-top:14px"><div class="empty">${DATA.err.quran?L("تعذّر تحميل نص القرآن للبحث.","Couldn't load the Quran text for search.")+` <button class="btn sm" data-act="retry" data-k="quran">${L("حاول مرة أخرى","Try again")}</button>`:L("جارٍ تحميل نص القرآن للبحث…","Loading the Quran text for search…")}</div></div>` : res ? `<div class="card" style="margin-top:14px"><h2>${L("نتائج البحث","Search results")} <span class="right muted">${res.length>=50?L("أول 50 نتيجة","first 50 results"):res.length}</span>
       <button class="btn sm ghost" data-act="q-search-clear">${L("إغلاق","Close")}</button></h2>
       ${res.length ? res.map(([sn,an])=>`<div class="qres" data-act="q-go" data-s="${sn}" data-a="${an}" role="button" tabindex="0"><div class="small muted">${L(`سورة ${SURAH_AR[sn-1]}، الآية ${an}`, `${SURAH_TR[sn-1]} ${sn}:${an}`)} · ${L("صفحة","page")} ${Q[sn-1].p[an-1]}</div><div class="tx">${esc(Q[sn-1].a[an-1])}</div></div>`).join("") : `<div class="empty">${L("لا توجد نتائج. جرّب كلمة أقصر أو بدون همزات.","No results. Try a shorter word.")}</div>`}</div>` : "";
   return head + `<div class="card">
-    <div class="mtools">
-      <button class="iconbtn" data-act="mp" data-d="-${step}" aria-label="${L("الصفحة السابقة","Previous page")}">${prevArrow()}</button>
-      <span class="num"><b>${pgs.join("–")}</b> <span class="muted">/ 604</span></span>
-      <button class="iconbtn" data-act="mp" data-d="${step}" aria-label="${L("الصفحة التالية","Next page")}">${nextArrow()}</button>
-      <select id="m-surah" data-change="m-surah" aria-label="${L("السورة","Surah")}">${surOpts}</select>
-      <select id="m-juz" data-change="m-juz" aria-label="${L("الجزء","Juz")}">${juzOpts}</select>
-      <input id="m-page" type="number" min="1" max="604" placeholder="${L("صفحة","Page")}" data-change="m-page" style="width:80px" aria-label="${L("اذهب لصفحة","Go to page")}">
-      <span class="spacer"></span>
-      <div class="seg"><button data-act="m-mode" data-v="page" aria-pressed="${mode==="page"}">${L("صفحة المصحف","Mushaf page")}</button><button data-act="m-mode" data-v="text" aria-pressed="${mode==="text"}">${L("النص","Text")}</button></div>
-      ${mode==="page"?(()=>{ const j = juzOf(p), bs = juzBundles(j), allReady = bs.every(b=>MUSHAF.ready[b]), d = state.juzDl && state.juzDl.j === j ? state.juzDl : null;
-        const label = allReady ? L(`الجزء ${j} محمّل ✓`, `Juz ${j} downloaded ✓`) : d && d.err ? L("تعذّر التحميل، حاول تاني","Download failed, try again") : d ? L(`جارٍ تحميل الجزء ${j}… ${d.done}/${d.total}`, `Downloading juz ${j}… ${d.done}/${d.total}`) : L(`حمّل الجزء ${j} كله`, `Download all of juz ${j}`);
-        const allDone = APP_MODE && Array.from({length:604},(_,i)=>i).every(b=>MUSHAF.ready[b]), ad = state.allDl;
-        const allBtn = !APP_MODE ? "" : `<button class="btn sm" data-act="m-dl-all" ${allDone?"disabled":""}>${allDone?L("المصحف كله محمّل ✓","Whole mushaf downloaded ✓"):ad&&ad.err?L("تعذّر التحميل، حاول تاني","Download failed, try again"):ad&&ad.done<ad.total?L(`جارٍ تحميل المصحف… ${ad.done}/604`, `Downloading the mushaf… ${ad.done}/604`):L("حمّل المصحف كله (57 ميجا)","Download the whole mushaf (57 MB)")}</button>`;
-        return allBtn + `<button class="btn sm ${allReady?"":"primary"}" data-act="m-dl-juz" ${allReady?"disabled":""} title="${L("يحمّل صفحات الجزء كلها مرة واحدة، فتكمّل القراءة لو النت ضعف أو فصل طول ما الصفحة مفتوحة","Loads every page of this juz at once, so you can keep reading if the connection drops while the page stays open")}">${label}</button>`; })():""}
-      ${mode==="text"?`<button class="btn sm" data-act="qsize" data-d="-2" aria-label="${L("تصغير الخط","Smaller text")}">A−</button><button class="btn sm" data-act="qsize" data-d="2" aria-label="${L("تكبير الخط","Larger text")}">A+</button>`:""}
-      ${isMark?"":`<button class="btn sm" data-act="m-mark-go">${L(`علامتي: صفحة ${s.readingPage}`, `My bookmark: page ${s.readingPage}`)}</button>`}
-    </div>
-    ${qrecBar(pgs)}
+    ${mode==="page" ? "" : qrecBar(pgs)}
     ${mode==="page" ? book : `<div class="mhead" style="margin-top:12px"><span>${esc(names)}</span><span>${L("الجزء","Juz")} ${toArDigits(juz)} · ${L("الحزب","Hizb")} ${toArDigits(Math.ceil(hq/4))}</span></div>
     <div class="mpage" dir="rtl" lang="ar" style="--qsize:${QSIZE}px">${body}</div>
     ${bar}
@@ -1759,10 +1794,10 @@ function viewMushaf(){
   </div>
   <div class="card" style="margin-top:14px"><form class="inline" data-form="q-search"><input type="search" id="q-search" name="q" placeholder="${L("ابحث في القرآن: الصبر","Search the Quran in Arabic: الصبر")}" value="${esc(state.qSearch||"")}" aria-label="${L("ابحث في القرآن","Search the Quran")}" required><button class="btn">${L("بحث","Search")}</button></form>
     <p class="small muted" style="margin:8px 0 0">${mode==="page"
-      ? L("قلّب الصفحات باللمس أو الضغط على طرف الصفحة (الطرف الشمال للصفحة التالية، واليمين للسابقة)، أو اسحب بإصبعك، أو بأسهم الكيبورد. «حمّل الجزء كله» يحمّل صفحات الجزء مرة واحدة فتكمّل القراءة لو النت ضعف. «قرأت» تضيف الصفحات لوردك اليوم وتحرّك علامة الختمة. لتحديد آية ونسخها أو تسجيل حفظك حتى آية معيّنة، افتح «النص».","Turn pages by tapping or clicking the edge of the page (left edge for the next page, right edge for the previous), by swiping, or with the keyboard arrows. \"Download all of juz\" loads the whole juz at once so you can keep reading on a weak connection. \"I read\" adds the pages to today's reading and moves your khatma bookmark. To select an ayah, copy it or log your hifz up to it, switch to Text.")
+      ? L("قلّب الصفحات بالسحب يمينًا ويسارًا على الصفحة، أو بأسهم الكيبورد. «حمّل الجزء كله» يحمّل صفحات الجزء مرة واحدة فتكمّل القراءة لو النت ضعف. «قرأت» تضيف الصفحات لوردك اليوم وتحرّك علامة الختمة. لتحديد آية ونسخها أو تسجيل حفظك حتى آية معيّنة، افتح «النص».","Turn the pages by dragging the page right or left, or with the keyboard arrows. \"Download all of juz\" loads the whole juz at once so you can keep reading on a weak connection. \"I read\" adds the pages to today's reading and moves your khatma bookmark. To select an ayah, copy it or log your hifz up to it, switch to Text.")
       : L("اضغط على أي آية لتحديدها: سجّل حفظك حتى هنا، انسخها، أو استمع وافتح التفسير. «قرأت هذه الصفحة» تضيف صفحة لوردك اليوم وتحرّك علامة الختمة.","Tap any ayah to select it: log your hifz up to there, copy it, or listen and open the tafsir. \"I read this page\" adds a page to today's reading and moves your khatma bookmark.")}</p></div>
   ${results}
-  <p class="small muted" style="margin:12px 0 0">${L("صفحات المصحف: مصحف المدينة النبوية (مجمع الملك فهد) من مشروع Quran for Android. نص المصحف للبحث والنسخ من مشروع تنزيل","Mushaf pages: the Madinah Mushaf (King Fahd Complex) from the Quran for Android project. Text for search and copy from the Tanzil project")} (<a href="https://tanzil.net" target="_blank" rel="noopener">tanzil.net</a>)، ${L("منقول كما هو دون تعديل.","copied verbatim.")}</p>`;
+`;
 }
 
 const ADHKAR_QUICK = ["أذكار الصباح والمساء","الأذكار بعد السلام من الصلاة","أذكار النوم","أذكار الاستيقاظ من النوم","الذكر عند الخروج من المنزل","الذكر عند دخول المنزل","دعاء دخول المسجد","دعاء الهم والحزن","الاستغفار و التوبة","دعاء السفر","الدعاء قبل الطعام","دعاء قنوت الوتر"];
@@ -1937,7 +1972,20 @@ async function mushafUrl(p){
   const bytes = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
   return MUSHAF.urls[p] = URL.createObjectURL(new Blob([bytes], {type:"image/png"}));
 }
+/* the stage takes exactly the room left between its own top and the app tab bar, so the page
+   position in the footer can never be pushed below the fold on a short or narrow phone */
+function sizeMushafStage(){ const st = document.querySelector("#mpaper"); if (!st) return;
+  const bn = document.querySelector(".bnav"), bh = bn ? bn.getBoundingClientRect().height : 0;
+  const nav = st.querySelector(".mpaper-nav"), nh = nav ? nav.getBoundingClientRect().height : 0;
+  const focus = document.body.classList.contains("m-focus");
+  const top = focus ? 0 : st.getBoundingClientRect().top;
+  const floor = window.innerHeight < 560 ? 180 : 260;
+  /* in focus mode the stage owns the whole viewport, so its own page-position row has to come out of the sum */
+  const h = focus ? window.innerHeight - nh - 6 : window.innerHeight - top - bh - 10;
+  st.style.setProperty("--mstage-h", Math.max(floor, Math.round(h)) + "px"); }
+window.addEventListener("resize", () => { if (state.view === "mushaf") sizeMushafStage(); });
 function hydrateMushaf(){
+  sizeMushafStage();
   document.querySelectorAll(".mp-frame img[data-pg]").forEach(img => {
     const frame = img.parentElement;
     if (img.getAttribute("src")){ if (img.complete && img.naturalWidth) frame.classList.add("ok"); else img.onload = () => frame.classList.add("ok"); return; }
@@ -2335,3 +2383,286 @@ try { const t = localStorage.getItem(LS_KEY); if (t && t.includes('"roles":{"'))
 const VIEWS = {roles:()=>`<div class="daybar"><div><h1>${L("أدواري","My roles")}</h1></div></div><section class="card"><p style="margin:0 0 10px">${L("صفحة الأدوار ما اتحمّلتش. بياناتك محفوظة زي ما هي.","The roles page didn't load. Your data is safe.")}</p><button type="button" class="btn" data-act="roles-retry">${L("جرّب تاني","Try again")}</button></section>`, today:()=>viewToday(), prayers:()=>insMode("worship")==="insights"?insightsPage("worship"):viewPrayers(), quran:viewQuran, gym:()=>insMode("fitness")==="insights"?insightsPage("fitness"):viewGym(), work:viewWork, people:viewPeople, money:()=>insMode("finance")==="insights"?insightsPage("finance"):viewMoney(), reflect:viewReflect, mushaf:viewMushaf, adhkar:viewAdhkar, "deen-courses":()=>insMode("learning")==="insights"?insightsPage("learning"):viewCourses("deen"), "work-courses":()=>insMode("learning")==="insights"?insightsPage("learning"):viewCourses("work"), pause:()=>viewPause(), feed:()=>viewFeed(), quick:()=>viewQuick(), album:viewAlbum};
 const PARENT = {pause:"pause", feed:"explore", watch:"explore", games:"explore", quick:"today", mushaf:"quran", adhkar:"prayers", "deen-courses":"prayers", "work-courses":"work", album:"today"};
 let renderQueued = false;
+
+
+/* ================= full-screen reader: the two bars, the tap on a line, and the ayah panel ================= */
+if (state.mChrome !== false) state.mChrome = true;
+const MICO = {
+  close: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  moon: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 019.5 4 7 7 0 1020 14.5z"/></svg>',
+  mark: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v16l-5-4-5 4z"/></svg>',
+  markHere: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v16l-5-4-5 4z"/><path d="M12 8v5M9.5 10.5h5"/></svg>',
+  gear: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.4"/><path d="M12 3.4v2.2M12 18.4v2.2M3.4 12h2.2M18.4 12h2.2M6 6l1.6 1.6M16.4 16.4L18 18M18 6l-1.6 1.6M7.6 16.4L6 18"/></svg>',
+  play: '<svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>',
+  pause: '<svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><rect x="7" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',
+  jump: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 9v6M9 12h6"/></svg>',
+  search: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.2-4.2"/></svg>',
+};
+let mChromeTimer = null;
+function setMChrome(on){
+  state.mChrome = !!on;
+  const st = document.getElementById("mpaper");
+  if (st) st.classList.toggle("mchrome-off", !state.mChrome);
+  try { document.body.classList.toggle("m-chrome-off", !state.mChrome); } catch (e){}
+  clearTimeout(mChromeTimer);
+  if (state.mChrome && state.view === "mushaf" && state.mushafMode === "page")
+    mChromeTimer = setTimeout(() => {
+      if (state.view !== "mushaf" || state.mushafMode !== "page") return;
+      const bg = document.getElementById("sheet-bg");
+      if (bg && bg.classList.contains("open")) return;
+      setMChrome(false);
+    }, 4500);
+}
+/* a touch, a key or a scroll brings the bars back and restarts their timer; the tap that does it does nothing else */
+window.MUSHAF_TOUCH = () => { if (state.view === "mushaf" && state.mushafMode === "page") setMChrome(true); };
+function applyTheme(t){ try { if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; else document.documentElement.removeAttribute("data-theme"); } catch (e){} }
+applyTheme((state.settings || {}).theme);
+
+/* ---------- panel data: line maps, i'rab and reflections per juz, asbab as one file ---------- */
+const PANEL_TABS = [["tafsir","تفسير","Tafsir"],["irab","إعراب","I'rab"],["asbab","سبب النزول","Occasion"],["tadabbur","تدبّر","Reflection"],["play","استماع","Listen"]];
+const PANEL = {lines:null, irab:{}, tada:{}, asbab:null, err:{}, loading:{}};
+const panelGet = url => fetch(url).then(r => { if (!r.ok) throw new Error("http " + r.status); return r.json(); });
+function panelJuz(s, a){ return DATA.quran && DATA.quran.s[s-1] ? DATA.quran.s[s-1].j[a-1] : 0; }
+function panelNeed(kind, juz){
+  if (kind === "boxes"){
+    if (PANEL.boxes || PANEL.loading.boxes) return;
+    PANEL.loading.boxes = true;
+    panelGet("quran/ayah-boxes.json").then(j => {
+      if (!j || j.v !== 1 || j.w !== 1024 || !Array.isArray(j.pages)) { PANEL.err.boxes = true; return; }  /* another shape is not read */
+      PANEL.boxes = j; }).catch(() => { PANEL.err.boxes = true; })
+      .finally(() => { PANEL.loading.boxes = false; refreshAyaSheet(); });
+    return;
+  }
+  if (kind === "asbab"){
+    if (PANEL.asbab || PANEL.loading.asbab) return;
+    PANEL.loading.asbab = true;
+    panelGet("quran/asbab.json").then(j => { PANEL.asbab = j; }).catch(() => { PANEL.err.asbab = true; })
+      .finally(() => { PANEL.loading.asbab = false; refreshAyaSheet(); });
+    return;
+  }
+  if (!juz) return;
+  const box = kind === "irab" ? PANEL.irab : PANEL.tada, key = kind + juz;
+  if (box[juz] || PANEL.loading[key]) return;
+  PANEL.loading[key] = true;
+  panelGet("quran/" + kind + "/" + String(juz).padStart(2, "0") + ".json")
+    .then(j => { box[juz] = j; }).catch(() => { PANEL.err[key] = true; })
+    .finally(() => { PANEL.loading[key] = false; refreshAyaSheet(); });
+}
+/* which ayat sit under a point on a leaf: the point is scaled into the page's own pixels and every rectangle that
+   contains it answers. The rectangles come from the source word map, so nothing is measured here and nothing is
+   guessed; a point that lands outside every rectangle answers nothing. */
+function ayaHitsAt(pg, px, py){
+  const page = PANEL.boxes && PANEL.boxes.pages[pg-1], out = [];
+  for (const entry of (page && page.ayat) || []){
+    for (const b of entry[2]) if (px >= b[0] && px <= b[2] && py >= b[1] && py <= b[3]){
+      if (!out.some(e => e[0] === entry[0] && e[1] === entry[1])) out.push(entry);
+      break; }
+  }
+  return out;
+}
+window.AYA_HITS = ayaHitsAt;
+/* The rule for a tap, set by the owner: a point inside exactly one ayah's rectangles opens that ayah. A point inside
+   more than one ayah's rectangles opens nothing at all, and the reader taps another part of the ayah. There is no
+   chooser, no nearest match, no first match in file order and no smallest-area winner: each of those would answer
+   with an ayah the reader did not point at. The rectangles do overlap, in thin edges along a shared line, so the
+   question is real and not theoretical. */
+function ayaAtPoint(x, y){
+  const st = document.querySelector("#mpaper .book"); if (!st || !PANEL.boxes) return null;
+  for (const mp of st.querySelectorAll(":scope > .mp")){
+    const img = mp.querySelector(".mp-frame img[data-pg]");
+    if (!img || !img.complete || !img.naturalWidth) continue;
+    const r = img.getBoundingClientRect();
+    if (x < r.left || x > r.right || y < r.top || y > r.bottom) continue;
+    const pg = +img.dataset.pg, W = PANEL.boxes.w, H = PANEL.boxes.h;
+    const px = (x - r.left) * (W / r.width), py = (y - r.top) * (H / r.height);
+    const hits = ayaHitsAt(pg, px, py);
+    return hits.length === 1 ? { s: hits[0][0], a: hits[0][1], page: pg } : null;
+  }
+  return null;
+}
+let TAPG = 0;   /* which tap is current: a delayed retry must not act for a tap the reader has moved past */
+const TAP_WAIT = 8, TAP_EVERY = 90;   /* a cold open can take a few hundred milliseconds to fetch the map */
+window.MUSHAF_TAP_CANCEL = () => { TAPG++; };   /* a page turn, a drag or leaving the reader drops a waiting tap */
+window.MUSHAF_TAP = (x, y, chromeWas, tries, pg0, gen0) => {
+  if (state.view !== "mushaf" || state.mushafMode !== "page") return false;
+  if (!chromeWas){ setMChrome(true); return true; }   /* the tap that brings the bars back does only that */
+  tries = tries | 0;   /* the first call comes from the pointer handler with no counter at all */
+  if (!tries){ pg0 = state.mushafPage; gen0 = ++TAPG; }   /* the first call opens this tap's own generation */
+  if (gen0 !== TAPG || pg0 !== state.mushafPage) return false;      /* the reader moved on: this tap is stale */
+  if (document.getElementById("sheet-bg") && document.getElementById("sheet-bg").classList.contains("open")) return false;
+  /* the line map may still be in flight on a cold open: wait for it rather than answer "can't be placed" */
+  if (!PANEL.boxes && !PANEL.err.boxes && tries < TAP_WAIT){
+    panelNeed("boxes");
+    setTimeout(() => MUSHAF_TAP(x, y, chromeWas, tries + 1, pg0, gen0), TAP_EVERY);
+    return true;
+  }
+  const hit = ayaAtPoint(x, y);
+  if (!hit) return false;                 /* nothing under the finger: nothing opens, nothing is asked */
+  openAyaSheet(hit.s, hit.a, "tafsir", "page");
+  return true;
+};
+function openAyaSheet(s, a, tab, from){
+  state.ayaPanel = {s: s, a: a, tab: tab || "tafsir", from: from || "page"};
+  need("quran"); need("tafsir");
+  panelNeed("boxes"); panelNeed("asbab");
+  const j = panelJuz(s, a);
+  panelNeed("irab", j); panelNeed("tadabbur", j);
+  const bk = document.querySelector("#mpaper .book");
+  if (bk){ bk.setAttribute("tabindex", "-1"); try { bk.focus({preventScroll: true}); } catch (e){} }
+  if (window.OPEN_SHEET_HTML) window.OPEN_SHEET_HTML(ayaSheetHtml(), '.asheet-chip[aria-selected="true"]');
+  paintAyaHit(); revealHit();
+}
+const panelAya = (s, a) => (DATA.quran && DATA.quran.s[s-1]) ? DATA.quran.s[s-1].a[a-1] : "";
+const panelPage = (s, a) => (DATA.quran && DATA.quran.s[s-1]) ? DATA.quran.s[s-1].p[a-1] : "";
+function ayaSrc(kind, s, a){
+  const j = panelJuz(s, a);
+  if (kind === "tafsir") return DATA.tafsir ? L("التفسير الميسر · مجمع الملك فهد لطباعة المصحف الشريف، عن tanzil.net", "Tafsir al-Muyassar · King Fahd Complex via tanzil.net") : "";
+  if (kind === "irab"){
+    const f = PANEL.irab[j]; if (!f) return "";
+    const b = f.book || {}, bits = [L("إعراب القرآن", "I'rab al-Quran"), b.author, b.nasher, b.edition, b.publish_year].filter(Boolean);
+    return esc(bits.join(" · ")) + " · " + esc("Quranpedia.net " + (f.ver || ""));
+  }
+  if (kind === "asbab"){
+    const f = PANEL.asbab; if (!f) return "";
+    const b = f.book || {};
+    return esc([b.name || L("أسباب النزول","Occasions of revelation"), b.author].filter(Boolean).join(" · ")) + " · " + esc("Quranpedia.net " + (f.ver || ""));
+  }
+  if (kind === "tadabbur"){
+    const f = PANEL.tada[j]; if (!f) return "";
+    return esc("Quranpedia.net " + (f.ver || ""));
+  }
+  return "";
+}
+function ayaBody(s, a, tab){
+  const j = panelJuz(s, a);
+  if (tab === "tafsir"){
+    if (!DATA.quran || !DATA.tafsir) return `<div class="asheet-wait">${L("جارٍ تحميل التفسير…","Loading the tafsir…")}</div>`;
+    const t = DATA.tafsir.t[s-1] ? DATA.tafsir.t[s-1][a-1] : "";
+    return `<p>${esc(t || "")}</p><div class="asheet-src">${ayaSrc("tafsir", s, a)}</div>`;
+  }
+  if (tab === "irab"){
+    const f = PANEL.irab[j];
+    if (!f) return `<div class="asheet-wait">${L("جارٍ تحميل الإعراب…","Loading the i'rab…")}</div>`;
+    const t = f.a[s + ":" + a];
+    return t ? `<p>${esc(t).replace(/\n/g, "<br>")}</p><div class="asheet-src">${ayaSrc("irab", s, a)}</div>`
+             : `<div class="asheet-empty">${L("الكتاب مش بيذكر إعراب للآية دي.","This book has no i'rab for this ayah.")}</div><div class="asheet-src">${ayaSrc("irab", s, a)}</div>`;
+  }
+  if (tab === "asbab"){
+    if (!PANEL.asbab) return `<div class="asheet-wait">${L("جارٍ تحميل أسباب النزول…","Loading the occasions of revelation…")}</div>`;
+    const t = PANEL.asbab.a[s + ":" + a];
+    return t ? `<p>${esc(t).replace(/\n/g, "<br>")}</p><div class="asheet-src">${ayaSrc("asbab", s, a)}</div>`
+             : `<div class="asheet-empty">${L("مفيش سبب نزول مرويّ للآية دي.","No reported occasion of revelation for this ayah.")}</div><div class="asheet-src">${ayaSrc("asbab", s, a)}</div>`;
+  }
+  if (tab === "tadabbur"){
+    const f = PANEL.tada[j];
+    if (!f) return `<div class="asheet-wait">${L("جارٍ تحميل الوقفات…","Loading the reflections…")}</div>`;
+    const list = f.a[s + ":" + a];
+    if (!list) return `<div class="asheet-empty">${L("مفيش وقفة تدبرية على الآية دي.","No reflection on this ayah.")}</div><div class="asheet-src">${ayaSrc("tadabbur", s, a)}</div>`;
+    return list.map(n => `<p>${esc(n.t)}</p><div class="asheet-src">${esc(n.by ? L("بقلم " + n.by, "By " + n.by) : "")} · ${ayaSrc("tadabbur", s, a)}</div>`).join("");
+  }
+  const on = QR.sig === "aya-" + s + "-" + a;
+  const saved = QR.have.has(qrKey(s, a));
+  const lbl = QR.wait && on ? L("… جارٍ التحميل","… Loading") : on && QR.playing ? L("⏸ إيقاف مؤقت","⏸ Pause") : L("▶ استمع للآية","▶ Listen to this ayah");
+  return `<div class="asheet-play"><button class="asheet-pbtn" data-act="aya-play" aria-label="${lbl}" title="${lbl}">${on && QR.playing ? MICO.pause : MICO.play}</button>
+    <div><div class="asheet-pl">${lbl}</div><div class="asheet-pm">${esc(QR_RECITERS.find(r => r[0] === QR_ID) ? (LANG === "en" ? QR_RECITERS.find(r => r[0] === QR_ID)[2] : QR_RECITERS.find(r => r[0] === QR_ID)[1]) : "")} · ${saved ? L("محفوظة على الجهاز","Saved on this device") : L("تتحفظ أول مرة تسمعها","Saved the first time it plays")}</div></div></div>
+    <div class="asheet-src">${L("ملف لكل آية من everyayah.com، ويتخزن على الجهاز فيشتغل أوفلاين","One file per ayah from everyayah.com, kept on the device so it plays offline")}</div>`;
+}
+function ayaSheetHtml(){
+  const P = state.ayaPanel; if (!P) return "";
+  const {s, a, tab} = P;
+  const txt = panelAya(s, a), pg = panelPage(s, a);
+  const chips = PANEL_TABS.map(([k, ar, en]) => `<button class="asheet-chip" role="tab" data-act="aya-tab" data-t="${k}" aria-selected="${k === tab}">${L(ar, en)}</button>`).join("");
+  return `<div class="sheet asheet" role="dialog" aria-modal="true" aria-labelledby="asheet-t">
+    <div class="asheet-h">
+      <span class="asheet-title" id="asheet-t">${L("سورة " + SURAH_AR[s-1] + " · الآية " + a, SURAH_TR[s-1] + " " + s + ":" + a)}${pg ? `<span class="asheet-pg"> · ${L("صفحة", "page")} <bdi dir="ltr">${pg}</bdi></span>` : ""}</span>
+      <button class="asheet-x" data-act="aya-prev" aria-label="${L("الآية السابقة","Previous ayah")}" title="${L("السابقة","Previous")}">‹</button>
+      <button class="asheet-x" data-act="aya-next" aria-label="${L("الآية التالية","Next ayah")}" title="${L("التالية","Next")}">›</button>
+      <button class="asheet-x" data-act="aya-close" aria-label="${L("إغلاق الشرح","Close the panel")}" title="${L("إغلاق","Close")}">${MICO.close}</button>
+    </div>
+    <div class="asheet-aya" dir="rtl" lang="ar">${txt ? esc(txt) : "…"}</div>
+    <div class="asheet-tabs" role="tablist">${chips}</div>
+    <div class="asheet-body">${ayaBody(s, a, tab)}</div>
+  </div>`;
+}
+/* data that arrives after the panel opened rebuilds it without moving the keyboard off the tab */
+function refreshAyaSheet(){
+  const bg = document.getElementById("sheet-bg");
+  if (!bg || !bg.classList.contains("open") || !state.ayaPanel) return;
+  const box = bg.querySelector(".asheet"); if (!box) return;
+  const P = state.ayaPanel, j = panelJuz(P.s, P.a);
+  if (j){ panelNeed("irab", j); panelNeed("tadabbur", j); }   /* the quran index may have arrived after the first tap */
+  const key = (document.activeElement && bg.contains(document.activeElement) && document.activeElement.dataset.act) || "";
+  box.outerHTML = ayaSheetHtml();
+  if (key){ const again = bg.querySelector('[data-act="' + key + '"]'); if (again) { try { again.focus({preventScroll: true}); } catch (e){} } }
+  if (window.AYA_HIT_REVEAL) window.AYA_HIT_REVEAL();
+}
+window.AYA_SHEET_SYNC = refreshAyaSheet;
+function ayaTab(t){ if (!state.ayaPanel) return; state.ayaPanel.tab = t; refreshAyaSheet();
+  const chip = document.querySelector('.asheet-chip[data-t="' + t + '"]'); if (chip) { try { chip.focus({preventScroll: true}); } catch (e){} } }
+function ayaStep(d){
+  const P = state.ayaPanel; if (!P || !DATA.quran) return;
+  let s = P.s, a = P.a + d;
+  if (a < 1){ s = s - 1; if (s < 1) return; a = DATA.quran.s[s-1].a.length; }
+  if (a > DATA.quran.s[s-1].a.length){ s = s + 1; if (s > 114) return; a = 1; }
+  const pg = DATA.quran.s[s-1].p[a-1];
+  if (pg !== state.mushafPage) goMushaf(pg);
+  state.ayaPanel = {s: s, a: a, tab: P.tab};
+  panelNeed("irab", panelJuz(s, a)); panelNeed("tadabbur", panelJuz(s, a));
+  refreshAyaSheet(); paintAyaHit(); revealHit();
+}
+async function ayaPlay(){
+  const P = state.ayaPanel; if (!P) return;
+  if (!await qrEnsure()) return;
+  const sig = "aya-" + P.s + "-" + P.a;
+  if (QR.sig === sig && QR.playing){ qrStop(); refreshAyaSheet(); return; }
+  QR.sig = sig; QR.list = [[P.s, P.a]]; QR.i = 0;
+  refreshAyaSheet();
+  qrPlayAt(sig, [[P.s, P.a]], 0);
+}
+/* the highlight over the leaf: the ayah being read in the panel, or the one playing */
+function paintAyaHit(){
+  document.querySelectorAll("#mpaper .mhit").forEach(n => n.remove());
+  if (state.view !== "mushaf" || state.mushafMode !== "page" || !PANEL.boxes) return;
+  const P = state.ayaPanel || (state.hitAya ? {s: state.hitAya[0], a: state.hitAya[1]} : null);
+  if (!P) return;
+  const pg = panelPage(P.s, P.a) || state.mushafPage;
+  const img = document.querySelector('#mpaper .mp img[data-pg="' + pg + '"]');
+  const frame = img && img.closest(".mp-frame"); if (!frame) return;
+  const W = PANEL.boxes.w, H = PANEL.boxes.h, page = PANEL.boxes.pages[pg-1];
+  const entry = ((page && page.ayat) || []).find(e => e[0] === P.s && e[1] === P.a);
+  if (!entry) return;
+  const box = document.createElement("div"); box.className = "mhit"; box.setAttribute("aria-hidden", "true");
+  entry[2].forEach(b => {
+    const d = document.createElement("i");
+    d.style.left = (b[0] / W * 100) + "%"; d.style.top = (b[1] / H * 100) + "%";
+    d.style.width = ((b[2] - b[0]) / W * 100) + "%"; d.style.height = ((b[3] - b[1]) / H * 100) + "%";
+    box.appendChild(d);
+  });
+  if (box.children.length) frame.appendChild(box);
+}
+window.AYA_HIT_PAINT = paintAyaHit;
+/* keep the tapped ayah on screen with its panel: the leaf scrolls up under the sheet instead of being covered by it */
+function revealHit(){
+  const mp = document.getElementById("mpaper"), bk = mp && mp.querySelector(".book");
+  if (!bk || !state.ayaPanel) return;
+  const sheet = document.querySelector("#sheet-bg.open .asheet");
+  const sheetH = sheet ? Math.round(sheet.getBoundingClientRect().height) : 0;
+  mp.style.setProperty("--msheet-h", sheetH + "px");      /* the book pads by the sheet, so it has room to scroll */
+  /* the padding eases in, so the room to scroll only exists once it has landed: measure again after it does */
+  const place = () => {
+    const hit = bk.querySelector(".mhit"); if (!hit) return;
+    let top = null, bottom = null;
+    for (const c of hit.children){ const r = c.getBoundingClientRect();
+      top = top === null ? r.top : Math.min(top, r.top); bottom = bottom === null ? r.bottom : Math.max(bottom, r.bottom); }
+    if (top === null) return;
+    const br = bk.getBoundingClientRect();
+    const sheetTop = sheet ? sheet.getBoundingClientRect().top : br.bottom;
+    const visTop = br.top + 4, visBottom = sheetTop - 6;
+    if (bottom - top > visBottom - visTop) bk.scrollTop += Math.ceil(top - visTop);
+    else if (bottom > visBottom) bk.scrollTop += Math.ceil(bottom - visBottom);
+    else if (top < visTop) bk.scrollTop -= Math.ceil(visTop - top);
+  };
+  place();
+  clearTimeout(revealHit.t); revealHit.t = setTimeout(place, 260);
+}
+window.AYA_HIT_REVEAL = revealHit;

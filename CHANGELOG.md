@@ -1,5 +1,294 @@
 # Changelog
 
+## 2026-12-08.67 (A tap answers only when it points at one ayah)
+Two defects from the independent review are fixed. The first is the tap rule. The rectangles that carry the ayah
+geometry overlap each other in thin edges along a shared line, 4,725 pairs between different ayat across 602 pages, and
+the reader used to answer with the first rectangle it met in file order, which is an ayah the finger did not point at.
+The rule now, at the owner's direction, is that a point inside exactly one ayah's rectangles opens that ayah, and a
+point inside more than one opens nothing at all, so the reader taps another part of the ayah: no chooser, no nearest
+match, no first match, no smallest-area winner. `tests/fixtures/ayah-rects.json` holds the geometry of pages 1, 2, 233,
+454 and 604 read straight from the source database by `tools/quran-panel/make-fixture.py`, with 82 labelled points:
+the overlap the review cited on p454, the illuminated openings, ayat that run over several lines, single-rectangle
+points and bare paper. The tests check every labelled point against the rule and tap the representative ones.
+
+The second defect was the cold-open retry: the pointer handler called the tap with no attempt counter, so the wait for
+the word map never started and a tap landing while the map was still loading did nothing. The counter is initialised,
+the waiting tap is tied to the reader page and to that tap's own generation, and a page turn, a drag or leaving the
+reader drops it. Three tests cover a tap that lands while the map is loading, a map that fails, and a waiting tap
+dropped by a page turn.
+
+The build command in `tools/quran-panel/README.md` is corrected: it is `python3`, and `--out` is the directory the
+script writes `quran/` into, which is the repository root for the run that produced the file that ships.
+APP_VERSION .67, SHELL_CACHE v81.
+
+## 2026-12-08.66 (The provenance lives in one file)
+NOTICE.md at the repository root is now the single record of what the mushaf artwork, the ayah geometry and the panel's
+data are, where they came from, and what is and is not settled about using them. The Quran screen no longer carries a
+credit paragraph under the page: the app shows no provenance line in the reader and none on the page. The one place a
+source is still named in the app is the panel itself, under each tab, where the i'rab, the occasion of revelation, the
+reflection and the tafsir each print the book, author and edition they came from; that is per-item attribution for the
+text, not a provenance line, and it stays. tools/quran-panel/README.md keeps its build commands and points at
+NOTICE.md for everything else. APP_VERSION .66, SHELL_CACHE v80.
+## 2026-12-08.65 (The leaf stays whole)
+The text-frame crop from .64 is out at the owner's call: the page keeps its own paper margin and the paper below the
+text, and nothing is cut, zoomed or panned. The measured trade-off stands and is recorded here so it is not re-litigated
+by accident: the print's ink covers a 991x1626 rectangle of the 1024x1656 page (aspect 0.6095 against the page's
+0.6183), so cropping to it gains 1.4% of text size at 390, while filling the 752px box between the bars would need a
+458-wide page and cut 34px per side, which removes ink on 602 of the 604 pages.
+
+Everything else from .64 stays: the book scrolls the tapped ayah above the open sheet, the sheet title drops its page
+number instead of ellipsising, and the reader bar names the juz in words opposite the surah name. APP_VERSION .65,
+SHELL_CACHE v79.
+## 2026-12-08.64 (The tapped ayah stays in sight, the header stops cutting words, and the leaf is read to its text frame)
+Three fixes on the reader. The panel no longer covers the ayah it was opened for: the book pads itself by the sheet's
+own height, so on a short screen it can scroll the leaf up, and the tapped ayah is placed just above the sheet. At 320
+the tapped line used to sit at 305px behind a sheet starting at 232; it now sits at 171-225 with the sheet at 232, and
+the same holds at 360.
+
+The sheet header no longer clips. It read "سورة هود · الآية 105 · صفح…" at 320 because the whole line was ellipsised; the
+page number is now its own span that drops below 380px, and the title is not ellipsised at all. The reader bar carries
+the juz in words, the way the print names it (الجزء الأول … الجزء الثلاثون), opposite the surah name, and keeps it in the
+bar as well; both shrink to 11.5px below 360 so neither is clipped.
+
+The leaf is now read to its own text frame. Measured across all 604 pages, the ink spans x 19..1009 and y 6..1631, a
+991x1626 rectangle inside the 1024x1656 page: the print's margins are 19px left, 14px right, 6px top and 24px bottom at
+their widest, and 602 of the 604 pages carry no printed border at all (only the two illuminated openings and the last
+page do). The frame shows that rectangle, so the text starts at the top bar instead of 17px of blank leaf below it. This
+is a display crop: the stored page keeps every pixel, the crop is four numbers in CSS, and the tap map and the highlight
+both read through it. The gain is small and honest: at 390 the leaf goes from 390x631 to 390x640, +1.4% of text size.
+APP_VERSION .64, SHELL_CACHE v78.
+## 2026-12-08.63 (The page starts under the top bar, not in the middle of the stage)
+The full-screen reader centred the leaf in the book box, so on a 390x844 phone the paper began 106px down with 104px
+of empty paper above the first line, and the same gap sat under the page. The leaf now starts at the top of the box,
+2px under the top bar, and the box is the height it has always been. Measured after the change: the leaf's top edge is
+at 46px at 390 and at 320, sheet open and closed.
+
+At 390 a 1024x1656 page is 390 wide and 631 tall inside a 752px box, so the page cannot use the last 121px without
+cropping its sides or hiding text; that air now sits below the page instead of above it, and the sheet covers it while
+the panel is open. At 320 the page is exactly the box height, so there is no air at either end.
+
+The ayah highlight now sits clear of the sheet at 390: the tapped line is at 389-456px with the sheet starting at 518px,
+where before it was at the sheet's own edge. APP_VERSION .63, SHELL_CACHE v77.
+## 2026-12-08.62 (The tap now asks the print itself where each ayah sits)
+The line map is gone. It asked the reader to find a line, then a share of that line, and it could only say where an
+ayah was when the leaf's ink happened to agree with it: 2,277 of 13,818 runs, 0 of 604 pages. Every tap now asks a real
+coordinate map instead. `quran/ayah-boxes.json` carries 87,932 rectangles over 6,236 ayat on all 604 pages, taken from
+the King Fahd Complex print's own geometry database (`ayahinfo_1024.db`, md5 062a7b52fc8d66db4115c9e8c5fc45b6,
+distributed through the Quran for Android project). A tap is scaled into the print's pixel space and the ayah whose
+rectangle contains the point opens. Two taps on one line, one at each end, open two different ayat: page 233 line 10
+gives 11:104 on the right and 11:105 on the left, and the words the old ink pass missed are covered.
+
+A tap on bare paper opens nothing: no sheet, no fallback text. The converter is `tools/quran-panel/build-boxes.py`; it
+swapped 2,190 rectangles whose `max_x` sat below `min_x`, dropped 314 zero-area ones, and clamped every corner into the
+1024x1656 print. The database's `position` column is not a word index, so the map claims ayah identity only, never a
+word. Credits on the mushaf screen now name the Complex for the artwork and the project for the geometry.
+
+`quran/lines.json` and the ink pass in the builder are deleted; `tests/e2e/ayah-hit.js` is replaced by
+`tests/e2e/ayah-boxes.js` (rectangles inside the page and inside 1024x1656, a tap resolves the rectangle's own ayah,
+the two taps resolve to different ayat, bare paper opens nothing). APP_VERSION .62, SHELL_CACHE v76.
+## 2026-12-08.61 (The verified map now has to earn every line, and the numbers say so)
+The line map claimed more than it had checked. A line carrying a single ayah was marked verified without comparing
+anything: the ink was found, so the span was trusted, and a line where no ink was found at all passed on the truthiness
+of an empty array. Now a line is verified only when the leaf's ink segments equal the words of its runs one for one,
+every gap between two ayat is at least 2px, the line is not a decorated opening, heading or basmala, and at least one
+ink segment exists. The measured cost, which is the honest number: 2,277 of 13,818 runs verified, 1,610 of 8,820 lines,
+0 of 604 complete pages. Page 233 line 10 (11:104 and 11:105) survives; line 9, which the old rule waved through as a
+single 11:103 span, now falls back. Every unverified line draws no highlight and offers the exact text instead, and
+nothing auto-plays from an unverified span.
+
+The line map is now v3, so a cached copy of the old v2 shape is refused by the reader rather than read with the new
+rules. The delayed tap retry carries the same generation guard as the page turn: it captures the page it started on and
+the current tap number, and drops itself if the reader has moved, turned a page, or opened a sheet in the meantime.
+APP_VERSION .61, SHELL_CACHE v75.
+## 2026-12-08.60 (The ayah arrows read the way they move)
+The panel's pair is mirrored: left to right it is now close, then ‹ for the previous ayah, then › for the next one, so
+the glyph matches the press. Both stay 44x44. The keyboard guard is narrowed to the arrow keys, so Escape and Tab keep
+working whatever has focus, and the ayah-panel test taps a verified line (11:104 on page 233) instead of an unverified
+one, which by the fail-closed rule opens nothing. APP_VERSION .60, SHELL_CACHE v74.
+## 2026-12-08.59 (A tap on the cut takes the side your finger is on)
+The chooser sheet from .58 is gone: the owner rejected it. A tap on the line between two ayat now opens the verified
+ayah under the finger straight away, with no question, and the panel's own prev/next ayah arrows move to the other side
+(both 44x44; pressing next from 11:104 shows 11:105 on page 233). An unverified line still draws no highlight and offers
+the text. Adds tests/e2e/mushaf-race.js: two quick turns count twice and never a third time, a jump during the animation
+lands on the jump target and stays, a swipe still in flight does not land after the reader has moved, and the arrow keys
+leave an editable field alone. APP_VERSION .59, SHELL_CACHE v73.
+## 2026-12-08.58 (A tap on the line between two ayat asks which one)
+The line map now says, per run, whether the scan itself fixes that word: a run is verified only when its ink segments
+line up one for one with its words, every gap between them is at least 2px, and the line is not a decorated opening, a
+surah heading or a basmala. On page 233 that is 11:104 and 11:105 on line 10. Where the map is verified, a tap opens the
+ayah at once. Where a finger lands within ~30 page columns of the cut between two ayat, nothing is guessed: the sheet
+says it cannot pin the ayah from the image and offers both candidates by their text, and picking one opens it. Where the
+line is not verified, no highlight is drawn and the tap offers the text instead. The reader also no longer lands a
+pending page turn after the view has moved: the transition carries a generation, and a second gesture, a jump, a route
+change or a re-render cancels it. The line map is prefetched with the page and the ayah text is loaded before the
+candidate rows fill in. Verified so far: 5,809 of 13,818 runs (5,142 of 8,820 lines, 3 of 604 pages fully verified);
+everything else falls back to the text. APP_VERSION .58, SHELL_CACHE v72.
+## 2026-12-08.57 (Reader bar targets back to 44)
+The full-screen bar buttons had shrunk to 40px and the panel's close and arrow buttons to 38px, with the paper-stage test
+relaxed to match. Both are back to 44x44 and the test asserts 44 again. Measured at 320, 360 and 390 wide: six bar items,
+no overflow, every target 44x44. APP_VERSION .57, SHELL_CACHE v71.
+
+## 2026-12-08.56 (The highlight stops at the end of its own ayah)
+Selecting an ayah painted into the next one. The cut between two ayat on a line came from counting characters, and an
+ayah marker adds characters without adding width, so the cut sat a word or two inside the following ayah. The cut is
+now measured from the leaf itself: the words are found as ink and the cut goes in the whitespace between them, and each
+run carries its own right offset and width instead of a share of the line. `quran/lines.json` is v2; the builder reads
+`mushaf/` for the leaves. New suite `tests/e2e/ayah-hit.js` walks every ayah on page 233 and on sampled pages where two
+ayat share a line, and checks that the painted box ends in a real gap and never crosses into the next ayah.
+APP_VERSION .56, SHELL_CACHE v70.
+
+## 2026-12-08.55 (A settings glyph that reads as one icon)
+The settings button drew a three-row slider, and at 19px on a 1x screen its rows and knobs merged into what looked like
+two icons stacked on the reader bar. It is now a single ring with eight ticks, which stays one shape at any density.
+APP_VERSION .55, SHELL_CACHE v69.
+
+## 2026-12-08.54 (The ayah panel's strip stays whole)
+The ayah line above the tabs sat on a line box too tight for Amiri's marks, so its diacritics were clipped and ran into
+the tab strip, and on a tall sheet the strip could be squeezed by the text below it. The ayah line is now one clamped
+line with room for its marks, the header, the ayah line and the strip no longer shrink, and only the text under them
+scrolls, at 390 and at 320. APP_VERSION .54, SHELL_CACHE v68.
+
+## 2026-12-08.53 (The reader takes the whole screen, and every ayah opens its panel)
+- **Full-screen reader.** Page mode draws the leaf edge to edge with a 44px bar above it and a 48px bar below it, and no
+  app header, tabs or day bar. The bars fade after 4.5 s of stillness; a tap brings them back and does only that, and the
+  next tap on a line opens its ayah.
+- **Ayah panel.** A tap on a line opens that ayah with five tabs, all offline from the first open: tafsir (Muyassar),
+  i'rab (النحاس, d. 338 AH, with its edition line on screen), the occasion of revelation (الواحدي, d. 468 AH), tadabbur
+  (cited and attributed, with the author's name attached to the text and no other notice), and per-ayah play, which
+  chains into the same highlight.
+- **Data.** `quran/lines.json` (604 pages x 15 lines: each line's visual right-to-left runs with the ayah each run belongs
+  to and that ayah's share of the line) from Quran.com's QDC word line numbers; per-juz i'rab and tadabbur plus the
+  asbab file from the Quranpedia dumps, credited in the files and in the app's credits as their licence asks. 10.4 MB
+  gzipped, precached with the shell. Rebuild with `tools/quran-panel/build.mjs`. APP_VERSION .53, SHELL_CACHE v67.
+
+## 2026-12-08.52 (Paper Mushaf: the focus hint shows once)
+The focus hint used to appear on every entry into focus mode, and at the top of the screen it covers the surah and juz
+strip while it is up. It now shows once per session and the "chrome is back" toast on leaving is gone, so nothing covers
+the strip on later visits. APP_VERSION .52, SHELL_CACHE v66.
+
+## 2026-12-08.51 (Paper Mushaf: one close in the strip, and the focus hint off the page)
+- **One ✕ in the reader.** In focus mode the strip showed two identical ✕: the close and the focus toggle's exit glyph.
+  The focus toggle no longer draws a glyph at all; it reads "خروج" / "Exit" with an accessible name of
+  "خروج من وضع التركيز" / "Leave focus mode", and that label stays visible on narrow phones where labels are otherwise
+  hidden. The one ✕ left is the reader close.
+- **The focus hint no longer sits over the scripture.** The toast is pinned to the top of the viewport in focus mode
+  (measured: 8-48px, the leaf starts at 86px), instead of the bottom where it covered the page.
+- A bookmark test: set the bookmark on page 5, turn a page, the sheet offers page 5 and takes the reader back. APP_VERSION
+  .51, SHELL_CACHE v65.
+
+## 2026-12-08.50 (Paper Mushaf: the tools sheet and focus mode follow the reader)
+- **The tools sheet belongs to the page it is open on.** It is rebuilt from the new state after every render, so
+  switching to Text no longer leaves the page-only controls in it: the text-size row appears and the download row stops
+  showing a stale state. Keyboard focus stays on the same control when it survives the rebuild.
+- **Focus mode ends when the page stage goes.** Switching to Text while in focus mode used to leave the chrome hidden
+  with no visible way back; text mode now ends focus mode itself.
+- **Leaving the reader closes the sheet** instead of leaving it floating over the next page.
+- **Focus returns to the control that opened the sheet** even after a render replaced that element, by falling back to
+  the control with the same action.
+- APP_VERSION .50, SHELL_CACHE v64.
+
+## 2026-12-08.49 (Quran Journey C, Paper Mushaf, design pass: one gesture controller and a real page track)
+The reader no longer turns a page on pointerup. The page follows the finger.
+- **One controller.** Two pointer paths (new pointer events and the old touch handlers, with opposite directions) and
+  two keydown listeners could each turn a page, so a real gesture could turn twice or undo itself. All page turns now
+  go through one place: the keyboard, the page jump and the finger. The touch handlers and the duplicate keydown branch
+  are gone.
+- **The neighbouring leaf is real.** On pointerdown the track builds the previous and next leaves with the same leaf
+  template, loads their images, and parks them just off the edge. Dragging moves the current leaf and the neighbour
+  together, so the next page is visible while the finger is still down; releasing past the threshold (or a flick)
+  animates it into place and turns exactly one page. Below the threshold it snaps back.
+- **Direction, stated once:** content follows the finger, so left = next in Arabic RTL (the next leaf waits on the right
+  edge) and right = next in English LTR (it waits on the left). The book carries `data-navdir`; one sign flips the whole
+  gesture, and a test is named after the convention.
+- Pages 1 and 604 are hard walls, with resistance instead of a turn. Reduced motion skips the animation. A vertical
+  drag still belongs to the scroller, two fingers are still a pinch, and taps on buttons are not drags.
+- `paper-stage` is 19 checks: the direction convention in both languages, the neighbour visible mid-drag with its image
+  loaded, one page per gesture, both boundaries, reduced motion, and a failed page whose retry loads it. APP_VERSION
+  .49, SHELL_CACHE v63.
+
+## 2026-12-08.48 (Quran Journey C, Paper Mushaf, design pass stage 2; same branch, not deployed)
+Two real defects found by measuring the app in a real browser at five viewport sizes, and the leaf sizing decision.
+- **Focus mode's page position sat below the fold at every size** (863 in an 844 px viewport, 951 in 932). The focus
+  stage was pinned to 100dvh while its own footer still took 53 px. It now uses the same measured height as the rest
+  of the app, with the footer subtracted in focus mode.
+- **A short landscape viewport drew no leaf at all.** At 932x430 the leaf's `max-height` was a subtraction that went
+  negative, so the image measured 0x0. The phone stage rules now apply by viewport height as well as width, so short
+  landscape gets the same flex stage and scrolling book.
+- **Leaf sizing:** fit-width on phones (the text stays readable, the page scrolls inside its box), fit-page in focus
+  mode (the whole page on screen). Measured: at 390x844 the leaf is 326x527 in a 316 px box in normal mode, and
+  360x582 inside 661 px in focus mode.
+- `paper-stage` is 14 checks, including the focus footer at 320/390/430/844x390 and the landscape leaf. APP_VERSION
+  .48, SHELL_CACHE v62.
+
+## 2026-12-08.47 (Quran Journey C, Paper Mushaf, design pass stage 1, follow-up; same branch, not deployed)
+Three fixes from a review of the stage-1 screenshots.
+- **The page position could fall below the fold.** The stage height was a fixed subtraction, so on a 320 px phone
+  with the recitation bar wrapped the footer ended at 884 px in an 844 px viewport. The stage now measures the room
+  left between its own top and the tab bar, and re-measures on resize. A test checks the footer is fully inside the
+  viewport at 320, 390 and 430 px and that the readout reads "1 / 604".
+- **The top-left control read as a page arrow.** It is now a labelled close (✕, "إغلاق المصحف والرجوع للقرآن"),
+  which leaves the mushaf for the Quran page and is not page navigation.
+- **A pinch is not a page turn.** Two pointers on the leaf drop the drag gesture instead of guessing; a test fires a
+  two-finger sequence and checks the page did not move. A drag in focus mode still turns the page, also tested.
+- `paper-stage` is 12 checks. APP_VERSION .47, SHELL_CACHE v61.
+
+## 2026-12-08.46 (Quran Journey C, Paper Mushaf, design pass stage 1; same branch, not deployed)
+Page mode now leads with the page itself.
+- **The page keeps the screen.** The strip of tool buttons is gone from the page; the view switch, surah and juz
+  pickers, jump-to-page, offline downloads, text size and the bookmark button all live in one labelled
+  "أدوات الصفحة" sheet with 44 px controls. A slim top strip carries back, the surah and juz, the tools button and
+  the focus toggle.
+- **No page arrows.** The two edge arrows on the leaf and the previous/next buttons in the footer are removed. The
+  footer is now the page position only ("1 / 604"), which opens the same tools sheet, and the numbers are bidi
+  isolated so Arabic reads "1 / 604", not "604 / 1".
+- **Pages turn by dragging them.** A horizontal drag of 45 px or more turns the page (left brings the next page,
+  because the mushaf runs right to left); a drag that is more vertical than horizontal is left to the scroller, and
+  so is a pinch. Arrow keys are the secondary route, with no visible arrow UI. One drag moves a whole spread on a
+  wide screen. Leaf images no longer start a native image drag, which used to swallow the gesture.
+- **A spread is labelled from both leaves.** When the two pages hold different surahs or juz, the top strip names
+  both instead of labelling the spread from one page.
+- `tests/e2e/paper-stage.js` now has 10 checks, including: no page arrows anywhere, the keyboard turning pages and
+  stopping at page 1, a horizontal drag turning the page while a vertical drag does not, and one turn moving a whole
+  spread. `phase2` opens the tools sheet before downloading a juz.
+- APP_VERSION .46, SHELL_CACHE v60.
+
+## 2026-12-08.45 (Quran Journey C, Paper Mushaf, independent review round 1; same branch, not deployed)
+Six findings from the review of `ac83d51`, all repaired on the same branch.
+- **P1 Escape did nothing in focus mode.** The keydown handler returned before the focus check whenever no sheet was
+  open, which is the normal reader. The focus check now runs first, an open sheet still wins Escape and Tab, and
+  closing focus mode returns keyboard focus to its toggle.
+- **P1 focus mode leaked to other pages.** `route()` never cleared it, so Back or a hash change could leave another
+  page with no top bar, tabs or bottom nav and no visible way out. Leaving the mushaf now drops it.
+- **P2 the app theme choice was ignored.** The dimming keyed only off prefers-color-scheme; it now follows the same
+  `:root[data-theme]` override the rest of the app uses, in both directions.
+- **P2 the focus toggle was 36x34.** Now 44x44.
+- **P2 no regression tests for the new behaviour.** New `tests/e2e/paper-stage.js`, 7 checks: focus toggle, Escape
+  with no sheet open, route cleanup on the way out and back, the theme override both ways, the footer nav at the
+  first and last page, a loaded page with no retry or loading text, the 44 px target, and the wide-screen nav
+  inside the viewport.
+- Screenshots for the reviewer are committed under `docs/quran-journey/c-design/evidence/`.
+- APP_VERSION .45, SHELL_CACHE v59.
+
+## 2026-12-08.44 (Quran Journey C, Paper Mushaf; branch design/paper-mushaf-prototype, not deployed)
+Three visual refinement rounds on page mode, driven by screenshots at 390 and 1280 in light and dark.
+- **The leaf has a paper stage of its own.** Before: the page floated loose in the card, its surah/juz heading
+  repeated once per leaf, and the page numbers sat under the book where they scrolled out of sight. Now one top
+  strip carries the surah name, the juz and the focus toggle, and a paper footer nav carries previous / page
+  numbers / next. The book, leaf, frame and edge buttons are the same elements with the same `data-act` names.
+- **The retry button no longer sits on a page that loaded.** A later `.btn` rule outranked `.mp-retry`, so
+  "إعادة المحاولة" was painted over every page; the stage now scopes it to failed pages only.
+- **One strip of tools on a phone.** Before: the page/text switch, the surah and juz pickers and the download
+  buttons wrapped into four rows and pushed the leaf below the fold. Now they scroll in a single strip with the
+  page/text switch first, the route's subtitle line is dropped, and the leaf gets the screen.
+- **The page scrolls inside the stage, not the document.** Before: the whole app scrolled, so the page nav and
+  the tab bar drifted apart. Now the stage is viewport-sized, the leaf scrolls inside it, and the nav stays put.
+- **Focus mode.** A new `m-focus` action, also reached by Escape, hides the chrome and gives the leaf the
+  viewport. Escape leaves focus mode first, then the route.
+- **Dark theme.** The scan is dimmed instead of a white page on a black ground.
+- `--paper-ink` is defined twice (warm brown in app.css, cream in today.css); the stage sets its own ink so its
+  text does not vanish when today.css wins.
+- APP_VERSION .44, SHELL_CACHE v58.
+
 ## 2026-12-08.43 (Quran Journey B, third review round; branch feat/quran-journey-b, not deployed)
 One finding from the independent review of `5c587a8` (PR #23), and the axe failure in its CI run.
 - **An open extra session is in the forecast.**

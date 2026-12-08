@@ -463,3 +463,132 @@ button,.btn{border-radius:var(--r-sm)}
 .role-week textarea,.card textarea[data-change="role-vision"]{width:100%}
 .roles-today .role-row .t b{margin-inline-end:6px}
 .role-dot{width:10px;height:10px;border-radius:50%;background:var(--line);flex:none;margin:0 7px}
+
+/* ---- Quran Journey C: the paper mushaf stage (owner brief 2026-12-08) ---- */
+.mpaper{color:#3A2A0C;display:flex;flex-direction:column;gap:4px;margin-top:10px;padding:8px 8px 4px;border-radius:14px;background:var(--paper);border:1px solid var(--paper-edge);box-shadow:0 1px 2px rgba(60,40,10,.10),0 14px 30px -22px rgba(60,40,10,.55)}
+.mpaper-top{display:flex;align-items:center;gap:8px;font-family:var(--ar);font-size:15px;line-height:1.35;color:#4A3510;background:rgba(122,90,30,.05);border-radius:8px 8px 0 0;padding:4px 6px 6px;border-bottom:1px solid var(--paper-edge)}
+.mpaper-names{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.mpaper-juz{white-space:nowrap;font-size:13px;opacity:.8}
+.mpaper-fbtn{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:0 10px;border-radius:8px;border:1px solid var(--paper-edge);background:rgba(255,255,255,.55);color:#4A3510;font-family:var(--ar);font-size:13px;line-height:1;cursor:pointer}
+.mpaper-fbtn[aria-pressed="true"]{background:var(--gold-soft)}
+/* the only ✕ in the reader is the close; in focus mode the hint sits above the leaf, never over the scripture */
+body.m-focus .toast{top:8px;bottom:auto;z-index:60}
+.mpaper .book{margin-top:2px}
+/* the page follows the finger: the neighbouring leaf waits just off the edge and slides in as you drag */
+.mpaper .book{overflow-x:clip}
+.mpaper .book .mp-ghost-wrap{position:absolute;inset:0;pointer-events:none}
+.mpaper .book .mp-ghost{position:absolute;top:0;bottom:0;left:0;right:0;display:flex;justify-content:center;align-items:flex-start;will-change:transform}
+.mpaper .book .mp-ghost .mp{align-self:stretch}
+.mpaper .book.mp-anim .mp,.mpaper .book.mp-anim .mp-ghost{transition:transform .2s cubic-bezier(.22,.61,.36,1)}
+@media (prefers-reduced-motion:reduce){.mpaper .book.mp-anim .mp,.mpaper .book.mp-anim .mp-ghost{transition:none}}
+.mpaper .mp{background:transparent;border:0;box-shadow:none;padding:0;max-width:100%}
+.mpaper .mp-frame{border:0;background:transparent;padding:0;box-shadow:none}
+.mpaper .book .mp-frame img{-webkit-user-drag:none;user-select:none;box-shadow:0 1px 2px rgba(60,40,10,.16);max-height:calc(100vh - 445px);width:auto;max-width:100%}
+.mpaper .mp figcaption{font-size:14px;opacity:.72;padding-top:6px}
+/* the retry button used to stay visible over a page that had loaded: a later .btn rule outranked it */
+.mpaper .mp-frame .mp-retry{display:none}
+.mpaper .mp-frame.err .mp-retry{display:inline-flex}
+.mpaper .mp-frame.ok .mp-load,.mpaper .mp-frame.err .mp-load{display:none}
+.mpaper-ibtn{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;border:1px solid var(--paper-edge);background:rgba(255,255,255,.55);color:#4A3510;font-size:17px;line-height:1;cursor:pointer}
+.pnav-jump{min-width:120px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--paper-edge);background:rgba(255,255,255,.55);color:#3A2A0C;font-family:var(--ar);font-size:14px;font-variant-numeric:tabular-nums;cursor:pointer}
+.msheet{display:flex;flex-direction:column;gap:10px;padding:6px 0 12px}
+.msheet-row{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
+.msheet-k{font-family:var(--ar);font-size:14px;color:var(--ink-2);white-space:nowrap}
+.msheet select,.msheet input{min-height:44px;flex:1 1 150px;max-width:100%}
+.msheet-btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+@media (max-width:399px){ .mpaper-fbtn span{display:none} .mpaper-fbtn[aria-pressed="true"] span{display:inline} .mpaper-fbtn{padding:0 8px} .pnav{padding:0 8px;font-size:13px} }
+@media (max-width:379px){ .mpaper-pg{display:none} }
+@media (max-width:359px){ .mpaper-names,.mpaper-juz{font-size:11.5px} .mpaper-juz{letter-spacing:0} }
+.mpaper-nav{display:flex;align-items:center;justify-content:center;gap:8px;padding:6px 2px 2px;margin-top:4px;border-top:1px solid var(--paper-edge)}
+.pnav{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--paper-edge);background:var(--surface);color:var(--ink);font-size:14px}
+.pnav:disabled{opacity:.4}
+.pnav-mid{font-size:14px;color:#3A2A0C;opacity:.8;letter-spacing:.02em}
+.pnav-total{opacity:.6}
+@media (max-width:899px),(max-height:560px){
+  .wrap:has(#mpaper) .daybar{padding:2px 0 6px}
+  .wrap:has(#mpaper) .daybar .sub{display:none}
+  .wrap:has(#mpaper) .daybar h1{font-size:24px}
+  .mtools{flex-wrap:nowrap;overflow-x:auto;gap:6px;padding-bottom:2px;scrollbar-width:none}
+  .mtools::-webkit-scrollbar{display:none}
+  .mtools>*{flex:0 0 auto}
+  .mtools .seg{order:-2}
+  .mtools .num{order:-1}
+  .qrec{flex-wrap:wrap!important;gap:6px;margin:8px 0!important}
+  .qrec::-webkit-scrollbar{display:none}
+  .qrec>*{flex:0 0 auto}
+  .mpaper{height:var(--mstage-h,calc(100dvh - 350px));min-height:260px;padding:6px 6px 0}
+  .mpaper .book{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;align-items:flex-start}
+  .mpaper .book .mp-frame img{max-height:none;width:100%}
+  .mtools input{min-width:64px}
+  .mpaper-nav{margin-top:0;padding:4px 2px}
+}
+/* short viewports (phones in landscape, small tablets on their side): the leaf fits the box instead of
+   running to full width and scrolling a thousand pixels past the fold */
+@media (max-height:560px){
+  .mpaper{min-height:180px}
+  .mpaper .book{align-items:center;justify-content:center}
+}
+/* the app picks its theme from prefers-color-scheme unless :root[data-theme] overrides it, in both directions */
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .mpaper{background:color-mix(in srgb,var(--paper) 88%,#000);border-color:color-mix(in srgb,var(--paper-edge) 70%,#000)}
+  :root:not([data-theme="light"]) .mpaper .mp-frame img{filter:brightness(.87) contrast(.98)}
+}
+:root[data-theme="dark"] .mpaper{background:color-mix(in srgb,var(--paper) 88%,#000);border-color:color-mix(in srgb,var(--paper-edge) 70%,#000)}
+:root[data-theme="dark"] .mpaper .mp-frame img{filter:brightness(.87) contrast(.98)}
+body.m-focus .top,body.m-focus .tabs,body.m-focus .bnav,body.m-focus .daybar,body.m-focus .mtools,body.m-focus .qrec,body.m-focus .mfoot,body.m-focus .subnav{display:none!important}
+body.m-focus .wrap{padding-left:0;padding-right:0}
+body.m-focus .mpaper{margin:0;border:0;border-radius:0;box-shadow:none;height:var(--mstage-h,100dvh);padding:6px 6px 0}
+body.m-focus .mpaper .book{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+body.m-focus .mpaper .mp-frame img{max-height:calc(100dvh - 178px)}
+
+/* ---------- full-screen reader: the page is the screen, two thin bars, and the ayah panel ---------- */
+body.m-full{overflow:hidden}
+body.m-full header.top,body.m-full nav.tabs,body.m-full .daybar,body.m-full .subnav,body.m-full #foot,body.m-full .bnav{display:none!important}
+body.m-full .wrap{padding:0!important;margin:0!important;max-width:none!important;width:100%!important}
+body.m-full .card:has(#mpaper){margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+body.m-full #mpaper{--mbart:44px;--mbarb:48px;position:fixed;inset:0;z-index:40;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;background:var(--paper);height:100dvh;display:flex;flex-direction:column;color:#3A2A0C;gap:0}
+body.m-full #mpaper.mchrome-off{--mbart:0px;--mbarb:0px}
+body.m-full #mpaper .book{flex:1;min-height:0;overflow-y:auto;overflow-x:clip;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;align-items:flex-start;justify-content:center;padding-top:calc(var(--mbart) + env(safe-area-inset-top,0px));padding-bottom:calc(var(--mbarb) + env(safe-area-inset-bottom,0px) + var(--msheet-h,0px));transition:padding .2s ease}
+body.m-full #mpaper .book .mp{padding:0;background:transparent;border:0;box-shadow:none;width:auto;max-width:100%}
+body.m-full #mpaper .book .mp-frame{border:0;padding:0;background:transparent;box-shadow:none}
+body.m-full #mpaper .book .mp-frame img{width:auto;max-width:100%;height:auto;max-height:calc(100dvh - var(--mbart) - var(--mbarb) - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));box-shadow:none}
+body.m-full #mpaper .mp figcaption{display:none}
+body.m-full #mpaper .mpaper-top,body.m-full #mpaper .mpaper-nav{position:absolute;left:0;right:0;display:flex;align-items:center;gap:2px;background:color-mix(in srgb,var(--paper) 96%,transparent);z-index:2;transition:transform .2s ease,opacity .2s ease}
+body.m-full #mpaper .mpaper-top{top:0;height:calc(var(--mbart) + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 4px 0;border-bottom:1px solid var(--paper-edge);border-radius:0}
+body.m-full #mpaper .mpaper-nav{bottom:0;height:calc(var(--mbarb) + env(safe-area-inset-bottom,0px));padding:0 4px env(safe-area-inset-bottom,0px);border-top:1px solid var(--paper-edge);margin:0}
+body.m-full #mpaper.mchrome-off .mpaper-top{transform:translateY(-101%);opacity:0;pointer-events:none}
+body.m-full #mpaper.mchrome-off .mpaper-nav{transform:translateY(101%);opacity:0;pointer-events:none}
+body.m-full #mpaper .mpaper-names{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--ar);font-size:14px;font-weight:500}
+body.m-full #mpaper .mpaper-juz{white-space:nowrap;font-size:12px;opacity:.8;font-family:var(--ar)}
+body.m-full #mpaper .mpaper-ibtn{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent;color:inherit;border-radius:10px;cursor:pointer;font:inherit}
+body.m-full #mpaper .mpaper-ibtn[aria-pressed="true"]{background:var(--gold-soft)}
+body.m-full #mpaper .mrange{flex:1 1 auto;min-width:52px;accent-color:var(--accent)}
+body.m-full #mpaper .pnav-jump{font-size:12px;font-variant-numeric:tabular-nums;min-width:62px;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){body.m-full #mpaper .book,body.m-full #mpaper .mpaper-top,body.m-full #mpaper .mpaper-nav{transition:none}}
+/* the tint over the ayah the panel is about */
+.mhit{position:absolute;inset:0;pointer-events:none;z-index:1}
+.mhit i{position:absolute;background:rgba(31,107,79,.16);box-shadow:inset 0 0 0 1px rgba(31,107,79,.3);border-radius:4px}
+/* the panel sits above the bottom bar, not over it */
+body.m-full #sheet-bg{padding-bottom:calc(48px + env(safe-area-inset-bottom,0px))}
+body.m-full.m-chrome-off #sheet-bg{padding-bottom:0}
+/* the ayah panel */
+.asheet{width:min(560px,100%);max-height:min(74vh,640px);display:flex;flex-direction:column;gap:8px;padding-top:10px;min-height:0}
+.asheet-h,.asheet-aya,.asheet-tabs{flex:0 0 auto}
+.asheet-aya{flex:0 0 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.asheet-h{display:flex;align-items:center;gap:4px}
+.asheet-title{flex:1 1 auto;min-width:0;font-family:var(--ar);font-size:13px;color:var(--ink-2);white-space:nowrap}
+@media (max-width:379px){.asheet-pg{display:none}.asheet-title{font-size:12px}}
+.asheet-x{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;font-size:18px;line-height:1;cursor:pointer;font-family:var(--ar)}
+.asheet-aya{font-family:var(--ar);font-size:16px;line-height:2.8;background:var(--surface-2,var(--surface));border:1px solid var(--line);border-radius:12px;padding:8px 10px;color:var(--ink)}
+.asheet-tabs{display:flex;align-items:center;gap:6px;min-height:36px;overflow-x:auto;overflow-y:visible;scrollbar-width:none;padding:1px 0 3px}
+.asheet-chip{flex:0 0 auto;white-space:nowrap;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:99px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer}
+.asheet-chip[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.asheet-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;font-size:14px;line-height:1.85;color:var(--ink)}
+.asheet-body p{margin:0 0 6px}
+.asheet-src{font-size:11px;line-height:1.5;color:var(--ink-2);opacity:.85;margin-top:6px;padding-top:5px;border-top:1px dashed var(--line)}
+.asheet-empty,.asheet-wait{color:var(--ink-2);font-size:13px}
+.asheet-play{display:flex;align-items:center;gap:10px}
+.asheet-pbtn{width:44px;height:44px;border-radius:50%;border:0;background:var(--accent);color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:0 0 auto}
+.asheet-pl{font-size:13px;color:var(--ink)}
+.asheet-pm{font-size:11px;color:var(--ink-2)}
+@media (max-width:360px){.asheet-chip{padding:6px 10px;font-size:12px}.asheet-aya{font-size:15px}.asheet{max-height:78vh}}
