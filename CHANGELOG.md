@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-08.52 (Paper Mushaf: the focus hint shows once)
+The focus hint used to appear on every entry into focus mode, and at the top of the screen it covers the surah and juz
+strip while it is up. It now shows once per session and the "chrome is back" toast on leaving is gone, so nothing covers
+the strip on later visits. APP_VERSION .52, SHELL_CACHE v66.
+
 ## 2026-12-08.51 (Paper Mushaf: one close in the strip, and the focus hint off the page)
 - **One ✕ in the reader.** In focus mode the strip showed two identical ✕: the close and the focus toggle's exit glyph.
   The focus toggle no longer draws a glyph at all; it reads "خروج" / "Exit" with an accessible name of

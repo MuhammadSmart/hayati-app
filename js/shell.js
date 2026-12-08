@@ -340,7 +340,12 @@ const ACT = {
   "m-mark-go": () => { goMushaf(S().readingPage || 1); },
   "m-mark": () => { saveSettings({readingPage: clamp(state.mushafPage||1,1,604)}); toast(L("تم نقل علامة الختمة","Bookmark moved")); },
   "m-read": el => { markPagesRead(clamp(+el.dataset.p || state.mushafPage || 1, 1, 604), +el.dataset.n || 1); },
-  "m-focus": () => { setFocusMode(!state.mFocus); toast(state.mFocus ? L("وضع التركيز: اضغط Esc للخروج","Focus mode: press Esc to leave") : L("رجعت الواجهة","Chrome is back")); },
+  /* the hint is worth showing once, not on every visit: it covers the page strip while it is up */
+  "m-focus": () => { const on = !state.mFocus; setFocusMode(on); if (!on) return;
+    let seen = false; try { seen = sessionStorage.getItem("hayati-focus-hint") === "1"; } catch (e) {}
+    if (seen) return;
+    try { sessionStorage.setItem("hayati-focus-hint", "1"); } catch (e) {}
+    toast(L("وضع التركيز: اضغط Esc للخروج", "Focus mode: press Esc to leave")); },
   "m-mode": el => { state.mushafMode = el.dataset.v; try { localStorage.setItem("hayati-mmode", state.mushafMode); } catch(e){} render(); },
   "q-search-clear": () => { state.qSearchRes = null; state.qSearchPending = false; state.qSearch = ""; render(); },
   "q-go": el => { const s = +el.dataset.s, a = +el.dataset.a; goMushaf(DATA.quran.s[s-1].p[a-1], [s,a]); window.scrollTo(0,0); },
