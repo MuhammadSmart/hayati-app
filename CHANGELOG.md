@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-08.48 (Quran Journey C, Paper Mushaf, design pass stage 2; same branch, not deployed)
+Two real defects found by measuring the app in a real browser at five viewport sizes, and the leaf sizing decision.
+- **Focus mode's page position sat below the fold at every size** (863 in an 844 px viewport, 951 in 932). The focus
+  stage was pinned to 100dvh while its own footer still took 53 px. It now uses the same measured height as the rest
+  of the app, with the footer subtracted in focus mode.
+- **A short landscape viewport drew no leaf at all.** At 932x430 the leaf's `max-height` was a subtraction that went
+  negative, so the image measured 0x0. The phone stage rules now apply by viewport height as well as width, so short
+  landscape gets the same flex stage and scrolling book.
+- **Leaf sizing:** fit-width on phones (the text stays readable, the page scrolls inside its box), fit-page in focus
+  mode (the whole page on screen). Measured: at 390x844 the leaf is 326x527 in a 316 px box in normal mode, and
+  360x582 inside 661 px in focus mode.
+- `paper-stage` is 14 checks, including the focus footer at 320/390/430/844x390 and the landscape leaf. APP_VERSION
+  .48, SHELL_CACHE v62.
+
 ## 2026-12-08.47 (Quran Journey C, Paper Mushaf, design pass stage 1, follow-up; same branch, not deployed)
 Three fixes from a review of the stage-1 screenshots.
 - **The page position could fall below the fold.** The stage height was a fixed subtraction, so on a 320 px phone

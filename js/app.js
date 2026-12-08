@@ -1,7 +1,7 @@
 "use strict";
 /* the same file runs as the Claude page and as the offline app (the app sets window.HAYATI_APP first) */
 const APP_MODE = !!window.HAYATI_APP;
-const APP_VERSION = "2026-12-08.47";
+const APP_VERSION = "2026-12-08.48";
 window.__HAYATI_BUILD__ = APP_VERSION;
 try { sessionStorage.removeItem("hayati-recover"); } catch(e){}
 /* ---------- language: Arabic (right-to-left) or English; remembered on this device and in your saved settings ---------- */
@@ -1955,8 +1955,13 @@ async function mushafUrl(p){
    position in the footer can never be pushed below the fold on a short or narrow phone */
 function sizeMushafStage(){ const st = document.querySelector("#mpaper"); if (!st) return;
   const bn = document.querySelector(".bnav"), bh = bn ? bn.getBoundingClientRect().height : 0;
-  const top = st.getBoundingClientRect().top;
-  st.style.setProperty("--mstage-h", Math.max(260, Math.round(window.innerHeight - top - bh - 10)) + "px"); }
+  const nav = st.querySelector(".mpaper-nav"), nh = nav ? nav.getBoundingClientRect().height : 0;
+  const focus = document.body.classList.contains("m-focus");
+  const top = focus ? 0 : st.getBoundingClientRect().top;
+  const floor = window.innerHeight < 560 ? 180 : 260;
+  /* in focus mode the stage owns the whole viewport, so its own page-position row has to come out of the sum */
+  const h = focus ? window.innerHeight - nh - 6 : window.innerHeight - top - bh - 10;
+  st.style.setProperty("--mstage-h", Math.max(floor, Math.round(h)) + "px"); }
 window.addEventListener("resize", () => { if (state.view === "mushaf") sizeMushafStage(); });
 function hydrateMushaf(){
   sizeMushafStage();

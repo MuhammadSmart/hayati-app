@@ -494,7 +494,7 @@ button,.btn{border-radius:var(--r-sm)}
 .pnav:disabled{opacity:.4}
 .pnav-mid{font-size:14px;color:#3A2A0C;opacity:.8;letter-spacing:.02em}
 .pnav-total{opacity:.6}
-@media (max-width:899px){
+@media (max-width:899px),(max-height:560px){
   .wrap:has(#mpaper) .daybar{padding:2px 0 6px}
   .wrap:has(#mpaper) .daybar .sub{display:none}
   .wrap:has(#mpaper) .daybar h1{font-size:24px}
@@ -512,6 +512,12 @@ button,.btn{border-radius:var(--r-sm)}
   .mtools input{min-width:64px}
   .mpaper-nav{margin-top:0;padding:4px 2px}
 }
+/* short viewports (phones in landscape, small tablets on their side): the leaf fits the box instead of
+   running to full width and scrolling a thousand pixels past the fold */
+@media (max-height:560px){
+  .mpaper{min-height:180px}
+  .mpaper .book{align-items:center;justify-content:center}
+}
 /* the app picks its theme from prefers-color-scheme unless :root[data-theme] overrides it, in both directions */
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]) .mpaper{background:color-mix(in srgb,var(--paper) 88%,#000);border-color:color-mix(in srgb,var(--paper-edge) 70%,#000)}
@@ -521,6 +527,6 @@ button,.btn{border-radius:var(--r-sm)}
 :root[data-theme="dark"] .mpaper .mp-frame img{filter:brightness(.87) contrast(.98)}
 body.m-focus .top,body.m-focus .tabs,body.m-focus .bnav,body.m-focus .daybar,body.m-focus .mtools,body.m-focus .qrec,body.m-focus .mfoot,body.m-focus .subnav{display:none!important}
 body.m-focus .wrap{padding-left:0;padding-right:0}
-body.m-focus .mpaper{margin:0;border:0;border-radius:0;box-shadow:none;height:100dvh;padding:6px 6px 0}
+body.m-focus .mpaper{margin:0;border:0;border-radius:0;box-shadow:none;height:var(--mstage-h,100dvh);padding:6px 6px 0}
 body.m-focus .mpaper .book{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
 body.m-focus .mpaper .mp-frame img{max-height:calc(100dvh - 178px)}

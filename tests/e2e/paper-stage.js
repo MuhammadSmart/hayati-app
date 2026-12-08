@@ -189,5 +189,26 @@ const { serve, launch, settle, test, eq, ok, summary } = require('./lib');
     eq(page.errs, []); await page.ctx.close();
   });
 
+  await test('Focus mode keeps the page position inside the viewport, portrait and landscape', async () => {
+    for (const [w, h] of [[320, 568], [390, 844], [430, 932], [844, 390]]) {
+      const page = await mk({ viewport: { width: w, height: h } });
+      await page.click('[data-act="m-focus"]'); await settle(page);
+      const r = await page.evaluate(() => {
+        const nav = document.querySelector('.mpaper-nav'); const b = nav.getBoundingClientRect();
+        return { bottom: Math.round(b.bottom), vh: window.innerHeight, txt: nav.textContent };
+      });
+      ok(r.bottom <= r.vh, `at ${w}x${h} the page position ends at ${r.bottom} in a ${r.vh}px viewport`);
+      ok(/604/.test(r.txt), `at ${w}x${h} the page position reads ${r.txt.trim()}`);
+      eq(page.errs, []); await page.ctx.close();
+    }
+  });
+
+  await test('A short landscape viewport still draws the leaf at a real size', async () => {
+    const page = await mk({ viewport: { width: 932, height: 430 } });
+    const r = await page.evaluate(() => { const img = document.querySelector('.mp-frame img'); const b = img.getBoundingClientRect(); return { w: Math.round(b.width), h: Math.round(b.height) }; });
+    ok(r.w > 40 && r.h > 40, `the leaf should be drawn at a usable size, got ${r.w}x${r.h}`);
+    eq(page.errs, []); await page.ctx.close();
+  });
+
   await browser.close(); server.close(); const s = summary(); console.log(`\n${s.pass} passed, ${s.fail} failed`); process.exit(s.fail ? 1 : 0);
 })();
