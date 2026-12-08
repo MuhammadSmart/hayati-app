@@ -1,7 +1,7 @@
 "use strict";
 /* the same file runs as the Claude page and as the offline app (the app sets window.HAYATI_APP first) */
 const APP_MODE = !!window.HAYATI_APP;
-const APP_VERSION = "2026-12-08.60";
+const APP_VERSION = "2026-12-08.61";
 window.__HAYATI_BUILD__ = APP_VERSION;
 try { sessionStorage.removeItem("hayati-recover"); } catch(e){}
 /* ---------- language: Arabic (right-to-left) or English; remembered on this device and in your saved settings ---------- */
@@ -2423,7 +2423,7 @@ function panelNeed(kind, juz){
     if (PANEL.lines || PANEL.loading.lines) return;
     PANEL.loading.lines = true;
     panelGet("quran/lines.json").then(j => {
-      if (!j || j.v !== 2 || !j.grid || !Array.isArray(j.pages)) { PANEL.err.lines = true; return; }   /* an old cached shape is not read */
+      if (!j || j.v !== 3 || !j.grid || !Array.isArray(j.pages)) { PANEL.err.lines = true; return; }   /* an old cached shape is not read */
       PANEL.lines = j; }).catch(() => { PANEL.err.lines = true; })
       .finally(() => { PANEL.loading.lines = false; refreshAyaSheet(); });
     return;
@@ -2469,13 +2469,17 @@ function ayaAtPoint(x, y){
   }
   return null;
 }
-window.MUSHAF_TAP = (x, y, chromeWas, tries) => {
+let TAPG = 0;   /* which tap is current: a delayed retry must not act for a tap the reader has moved past */
+window.MUSHAF_TAP = (x, y, chromeWas, tries, pg0, gen0) => {
   if (state.view !== "mushaf" || state.mushafMode !== "page") return false;
   if (!chromeWas){ setMChrome(true); return true; }   /* the tap that brings the bars back does only that */
+  if (!tries){ pg0 = state.mushafPage; gen0 = ++TAPG; }
+  if (gen0 !== TAPG || pg0 !== state.mushafPage) return false;      /* the reader moved on: this tap is stale */
+  if (document.getElementById("sheet-bg") && document.getElementById("sheet-bg").classList.contains("open")) return false;
   /* the line map may still be in flight on a cold open: wait for it rather than answer "can't be placed" */
-  if (!PANEL.lines && !PANEL.err.lines && (tries || 0) < 8){
+  if (!PANEL.lines && !PANEL.err.lines && tries < 8){
     panelNeed("lines");
-    setTimeout(() => MUSHAF_TAP(x, y, chromeWas, (tries || 0) + 1), 90);
+    setTimeout(() => MUSHAF_TAP(x, y, chromeWas, tries + 1, pg0, gen0), 90);
     return true;
   }
   const hit = ayaAtPoint(x, y);

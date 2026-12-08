@@ -100,12 +100,18 @@ function placeRuns(runs, leaf, ln, badLine){
   const words = runs.reduce((n, r) => n + r[3], 0), chars = runs.reduce((n, r) => n + r[2], 0);
   let cuts = [], exact = false, gapsOk = true, cum = 0;
   for (let k = 0; k < runs.length - 1; k++) { cum += runs[k][2]; cuts.push(W * (1 - cum / chars)); }
-  if (segs && runs.length > 1 && segs.length === words) {
-    exact = true; cuts = []; let wi = 0;
-    for (let k = 0; k < runs.length - 1; k++) { wi += runs[k][3];
-      const hi = segs.length - wi, lo = hi - 1;         /* the gap between word wi and wi+1, counted from the right */
-      if (segs[hi][0] - segs[lo][1] < 2) gapsOk = false;
-      cuts.push((segs[lo][1] + segs[hi][0]) / 2); }
+  /* exact means the leaf's own ink agrees with the text: one segment per word on that line, no more and no fewer.
+     A line that carries a single ayah has to pass the same test, so it earns verification instead of being given it,
+     and a line where no ink was found fails closed rather than passing on the truthiness of an empty array. */
+  if (segs && segs.length && segs.length === words) {
+    exact = true;
+    if (runs.length > 1){
+      cuts = []; let wi = 0;
+      for (let k = 0; k < runs.length - 1; k++) { wi += runs[k][3];
+        const hi = segs.length - wi, lo = hi - 1;       /* the gap between word wi and wi+1, counted from the right */
+        if (segs[hi][0] - segs[lo][1] < 2) gapsOk = false;
+        cuts.push((segs[lo][1] + segs[hi][0]) / 2); }
+    }
   } else if (segs && runs.length > 1 && segs.length > 1) {
     /* a word that renders as two segments throws the count off: aim by word count and snap to the nearest real gap.
        This is a guess, so the line is not verified. */
@@ -117,7 +123,7 @@ function placeRuns(runs, leaf, ln, badLine){
       cuts.push(best); }
   }
   const right = segs && segs.length ? segs[segs.length - 1][1] : W, left = segs && segs.length ? segs[0][0] : 0;
-  const ok = (segs && !badLine && (runs.length === 1 || (exact && gapsOk))) ? 1 : 0;
+  const ok = (segs && segs.length && !badLine && exact && gapsOk) ? 1 : 0;
   const edges = [right, ...cuts, left], out = [];
   for (let k = 0; k < runs.length; k++) {
     const r = edges[k], l = Math.min(edges[k + 1], r - 1);
@@ -171,7 +177,7 @@ async function main() {
     for (const ln of pg) { if (!ln.length) continue; const ok = ln.every(r => r[4] === 1);
       aLines++; if (ok) { vLines++; vRuns += ln.length; aRuns += ln.length; } else { aRuns += ln.length; pageOk = false; } }
     if (pageOk) vPages++; }
-  const linesFile = { v: 2, src: 'Line numbers per word: Quran.com QDC API, /api/qdc/verses/by_page/{page}?words=true&word_fields=line_number. Each run\'s right offset and width are measured from the bundled leaf: the cut between two ayat sits in the whitespace between their words. The 15-line page grid (y0 67, pitch 107, image 1024x1656) was measured from the same leaves. verified=1 means the leaf fixes the span exactly; verified=0 means the reader must not draw it.', verified: { runs: vRuns, runsTotal: aRuns, lines: vLines, linesTotal: aLines, pages: vPages, pagesTotal: 604 }, grid: { y0: 67, pitch: 107, lines: 15, w: 1024, h: 1656 }, pages };
+  const linesFile = { v: 3, src: 'Line numbers per word: Quran.com QDC API, /api/qdc/verses/by_page/{page}?words=true&word_fields=line_number. Each run\'s right offset and width are measured from the bundled leaf: the cut between two ayat sits in the whitespace between their words. The 15-line page grid (y0 67, pitch 107, image 1024x1656) was measured from the same leaves. verified=1 means the leaf fixes the span exactly: the ink segments on that line equal the words of its runs one for one, every gap between two ayat is at least 2px, and the line is not a decorated opening, heading or basmala. verified=0 means the reader must not draw it and must offer the text instead.', verified: { runs: vRuns, runsTotal: aRuns, lines: vLines, linesTotal: aLines, pages: vPages, pagesTotal: 604 }, grid: { y0: 67, pitch: 107, lines: 15, w: 1024, h: 1656 }, pages };
   console.log('quran/lines.json', MB(writeJson(path.join(ROOT, 'quran/lines.json'), linesFile)));
 
   /* 2. i'rab and tadabbur per juz, asbab as one file */

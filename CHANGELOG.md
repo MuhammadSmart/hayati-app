@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-08.61 (The verified map now has to earn every line, and the numbers say so)
+The line map claimed more than it had checked. A line carrying a single ayah was marked verified without comparing
+anything: the ink was found, so the span was trusted, and a line where no ink was found at all passed on the truthiness
+of an empty array. Now a line is verified only when the leaf's ink segments equal the words of its runs one for one,
+every gap between two ayat is at least 2px, the line is not a decorated opening, heading or basmala, and at least one
+ink segment exists. The measured cost, which is the honest number: 2,277 of 13,818 runs verified, 1,610 of 8,820 lines,
+0 of 604 complete pages. Page 233 line 10 (11:104 and 11:105) survives; line 9, which the old rule waved through as a
+single 11:103 span, now falls back. Every unverified line draws no highlight and offers the exact text instead, and
+nothing auto-plays from an unverified span.
+
+The line map is now v3, so a cached copy of the old v2 shape is refused by the reader rather than read with the new
+rules. The delayed tap retry carries the same generation guard as the page turn: it captures the page it started on and
+the current tap number, and drops itself if the reader has moved, turned a page, or opened a sheet in the meantime.
+APP_VERSION .61, SHELL_CACHE v75.
 ## 2026-12-08.60 (The ayah arrows read the way they move)
 The panel's pair is mirrored: left to right it is now close, then ‹ for the previous ayah, then › for the next one, so
 the glyph matches the press. Both stay 44x44. The keyboard guard is narrowed to the arrow keys, so Escape and Tab keep
