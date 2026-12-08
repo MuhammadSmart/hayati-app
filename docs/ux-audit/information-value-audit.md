@@ -47,6 +47,19 @@ Missing records are never treated as failure, and the clarification lines that s
 | M1 | Hero insight | «فواتير وإيجار كانت أكبر فئة الشهر ده: 4,200 ج.م من 4,905.15 ج.م.» | The «توزيع المصروف» card prints فواتير وإيجار 4,200 · 86% and then «4,200 ج.م / 86% من المصروف · معاملة واحدة» | `js/insights-engine.js:518–519` (`finTopCat`) | MERGE (keep the distribution card, drop the hero fact) | Same category, amount and share, twice on one screen | P1 |
 | M2 | Encouragement under the hero | «الانتظام ده بيخلي الأرقام تحكي بوضوح.» | Nothing | `js/insights-engine.js:546` | REMOVE | Generic filler | P3 |
 
+### Second pass: Today and the Worship track (`#today`, `#prayers`), populated fixture, 390x844, Arabic, light
+
+These four were read off the rendered screens in the same way; the exact source line is pinned during implementation.
+
+| # | Screen and component | What is shown | Where the same information already appears | Action | Rationale | Priority |
+| --- | --- | --- | --- | --- | --- | --- |
+| T1 | Today, the timeline row | «مواقيت الصلاة · الجاي: العشاء 6:17 م» | The hero says «الصلاة القادمة العشاء · بعد 48 د · 6:17 م» and the five tiles print العشاء 6:17 م | MERGE (the timeline row keeps the times it is alone in showing, and drops the "next" repeat that the hero already owns) | The next prayer and its time appear three times above the fold and just below it | P1 |
+| T2 | Today, the work line | «خلّصت 2 · 1 كمان في الشغل · مفيش شغل النهاردة» | The same block prints both a remaining-work count and "no work today" | VERIFY, then remove the line that does not apply to the current day | Two opposite statements in one block; at most one can be true | P1 |
+| P1 | Worship track, prayer times card | The six times are listed (الفجر 5:05 ص … العشاء 6:17 م) and then printed again in the adjustable table (الفجر (دقيقة) 5:05 ص، الشروق 6:37 ص، الظهر 11:47 ص …) | The two blocks are in the same card and carry the same six times | MERGE (one block that both shows and adjusts the time) | The same six values twice in one card | P1 |
+| P2 | Worship track, fasting card | «أيام قضاء متبقية 0» with «فاتني يوم · تراجع» | The same card's table already prints «قضاء 0» | MERGE | Same count twice in one card | P2 |
+
+Hypotheses from this pass, not findings: the rawātib aggregate («السنن الرواتب (12 ركعة) 0% · 0 من 150») against the individual sunnah rows below it; and «77% · 68 من 88 مسجلة», where the percentage and the fraction are the same fact in two forms (the fraction is what makes the percentage checkable, so it is probably right to keep both).
+
 ## Deliberately preserved (looked like candidates, and are not)
 
 - «الصلاة اللي مش مسجّلة مش معناها إنها فاتت.» — stops a wrong reading of an empty cell. Kept.
