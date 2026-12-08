@@ -1,7 +1,7 @@
 "use strict";
 /* the same file runs as the Claude page and as the offline app (the app sets window.HAYATI_APP first) */
 const APP_MODE = !!window.HAYATI_APP;
-const APP_VERSION = "2026-12-08.57";
+const APP_VERSION = "2026-12-08.58";
 window.__HAYATI_BUILD__ = APP_VERSION;
 try { sessionStorage.removeItem("hayati-recover"); } catch(e){}
 /* ---------- language: Arabic (right-to-left) or English; remembered on this device and in your saved settings ---------- */
@@ -1729,7 +1729,7 @@ function viewMushaf(){
   if (mode !== "page" && state.mFocus){ state.mFocus = false; try { document.body.classList.remove("m-focus"); } catch (e){} }
   const focus = !!state.mFocus;
   /* one leaf template, so the drag track can build the neighbouring page with exactly the same markup */
-  window.MUSHAF_LEAF = (pg, extra) => `<figure class="mp ${extra||""}"><div class="mp-frame"><img data-pg="${pg}" ${MUSHAF.urls[pg]?`src="${MUSHAF.urls[pg]}"`:""} alt="${L("صفحة","Page")} ${pg}" width="1024" height="1656" decoding="async" draggable="false"><span class="mp-load">${L("جارٍ تحميل الصفحة…","Loading the page…")}</span><button class="mp-retry btn sm" data-act="m-retry">${L("تعذّر التحميل. اضغط للمحاولة مرة أخرى","Couldn't load. Tap to try again")}</button></div><figcaption>${toArDigits(pg)}</figcaption></figure>`;
+  window.MUSHAF_LEAF = (pg, extra) => { panelNeed("lines"); return `<figure class="mp ${extra||""}"><div class="mp-frame"><img data-pg="${pg}" ${MUSHAF.urls[pg]?`src="${MUSHAF.urls[pg]}"`:""} alt="${L("صفحة","Page")} ${pg}" width="1024" height="1656" decoding="async" draggable="false"><span class="mp-load">${L("جارٍ تحميل الصفحة…","Loading the page…")}</span><button class="mp-retry btn sm" data-act="m-retry">${L("تعذّر التحميل. اضغط للمحاولة مرة أخرى","Couldn't load. Tap to try again")}</button></div><figcaption>${toArDigits(pg)}</figcaption></figure>`; };
   window.MUSHAF_URL = mushafUrl;
   /* the reader is the screen now: a 44px bar at the top, a 48px bar at the bottom, and the leaf between them */
   const night = document.documentElement.dataset.theme === "dark";
@@ -2422,7 +2422,9 @@ function panelNeed(kind, juz){
   if (kind === "lines"){
     if (PANEL.lines || PANEL.loading.lines) return;
     PANEL.loading.lines = true;
-    panelGet("quran/lines.json").then(j => { PANEL.lines = j; }).catch(() => { PANEL.err.lines = true; })
+    panelGet("quran/lines.json").then(j => {
+      if (!j || j.v !== 2 || !j.grid || !Array.isArray(j.pages)) { PANEL.err.lines = true; return; }   /* an old cached shape is not read */
+      PANEL.lines = j; }).catch(() => { PANEL.err.lines = true; })
       .finally(() => { PANEL.loading.lines = false; refreshAyaSheet(); });
     return;
   }
@@ -2455,28 +2457,89 @@ function ayaAtPoint(x, y){
     const runs = (PANEL.lines.pages[pg-1] || [])[line-1] || [];
     if (!runs.length) return null;
     const fromRight = 1 - (x - r.left) / r.width;
-    let pick = null, near = 1e9;   /* runs carry their own span: [s, a, right%, width%] measured from the leaf */
-    for (const run of runs){
+    /* runs carry their own span: [s, a, right%, width%, verified]. Only a verified span may be picked: an unverified
+       line is a guess, so the tap finds nothing and the reader offers the text instead. A finger that lands on the cut
+       between two ayat covers both words, so it is answered with both of them and never with a guess. */
+    const BAND = 30 / G.w;                     /* 30 of the page's 1024 columns either side of the cut */
+    for (let k = 0; k < runs.length; k++){
+      const run = runs[k]; if (run[4] !== 1) continue;
       const r0 = run[2] / 100, r1 = (run[2] + run[3]) / 100;
-      if (fromRight >= r0 - 1e-6 && fromRight <= r1 + 1e-6){ pick = run; break; }
-      const d = fromRight < r0 ? r0 - fromRight : fromRight - r1;
-      if (d < near){ near = d; pick = run; }
+      if (fromRight < r0 - 1e-6 || fromRight > r1 + 1e-6) continue;
+      for (const other of runs){
+        if (other === run || other[4] !== 1) continue;
+        const cut = (Math.abs(r0 - (other[2] / 100 + other[3] / 100)) < 1e-6) ? r0 : ((Math.abs(r1 - other[2] / 100) < 1e-6) ? r1 : null);
+        if (cut != null && Math.abs(fromRight - cut) <= BAND)
+          return { ambiguous: true, page: pg, line, cands: [run, other].sort((a, b) => a[1] - b[1]) };
+      }
+      return { s: run[0], a: run[1], page: pg, line };
     }
-    if (!pick) return null;
-    return { s: pick[0], a: pick[1], page: pg, line };
+    return null;
   }
   return null;
 }
-window.MUSHAF_TAP = (x, y, chromeWas) => {
+window.MUSHAF_TAP = (x, y, chromeWas, tries) => {
   if (state.view !== "mushaf" || state.mushafMode !== "page") return false;
   if (!chromeWas){ setMChrome(true); return true; }   /* the tap that brings the bars back does only that */
+  /* the line map may still be in flight on a cold open: wait for it rather than answer "can't be placed" */
+  if (!PANEL.lines && !PANEL.err.lines && (tries || 0) < 8){
+    panelNeed("lines");
+    setTimeout(() => MUSHAF_TAP(x, y, chromeWas, (tries || 0) + 1), 90);
+    return true;
+  }
   const hit = ayaAtPoint(x, y);
-  if (!hit) return false;
-  openAyaSheet(hit.s, hit.a);
+  if (!hit){ if (onLeaf(x, y)) { openTapFallback(); return true; } return false; }
+  if (hit.ambiguous){ openAyaChoice(hit.cands); return true; }
+  openAyaSheet(hit.s, hit.a, "tafsir", "page");
   return true;
 };
-function openAyaSheet(s, a, tab){
-  state.ayaPanel = {s: s, a: a, tab: tab || "tafsir"};
+/* the tap landed on a leaf but the line under it is not verified: say so and offer the exact text */
+function onLeaf(x, y){
+  const st = document.querySelector("#mpaper .book"); if (!st) return false;
+  for (const img of st.querySelectorAll(".mp-frame img[data-pg]")){
+    const r = img.getBoundingClientRect();
+    if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return true;
+  }
+  return false;
+}
+/* the finger landed on the cut between two ayat: say so and let the reader pick, by the text of each */
+function openAyaChoice(cands){
+  /* the ayah text is loaded on first use: until it lands the rows show the reference only, then fill in */
+  if (!DATA.quran && !DATA.err.quran){
+    need("quran");
+    const t = setInterval(() => {
+      if (DATA.quran || DATA.err.quran){
+        clearInterval(t);
+        const bg = document.getElementById("sheet-bg");
+        if (DATA.quran && bg && bg.classList.contains("open")) openAyaChoice(cands);
+      }
+    }, 120);
+  }
+  const row = ([s, a]) => {
+    const txt = panelAya(s, a) || "…";
+    return `<button class="btn sm aych" data-act="aya-pick" data-s="${s}" data-a="${a}">
+      <span class="aych-t">${L("سورة " + SURAH_AR[s-1] + " · الآية " + a, SURAH_TR[s-1] + " " + s + ":" + a)}</span>
+      <span class="aych-x" dir="rtl" lang="ar">${esc(txt)}</span></button>`;
+  };
+  const html = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="aych-h">
+    <div class="sheet-head"><h2 id="aych-h">${L("فين بالظبط؟","Which one?")}</h2>
+      <button class="sheet-x" data-act="sheet-close" aria-label="${L("إغلاق","Close")}">${MICO.close}</button></div>
+    <p>${L("إصبعك وقع على الحد بين آيتين، ومش هنخمّن. اختار الآية من نصها.","Your finger landed on the line between two ayat, and nothing is guessed here. Pick the ayah by its text.")}</p>
+    ${cands.map(row).join("")}
+  </div>`;
+  if (window.OPEN_SHEET_HTML) window.OPEN_SHEET_HTML(html, '[data-act="aya-pick"]');
+}
+function openTapFallback(){
+  const pg = state.mushafPage;
+  const html = `<div class="sheet" role="dialog" aria-modal="true">
+    <div class="sheet-head"><h2>${L("الآية مش محددة على الصفحة دي","This page can't be placed")}</h2>
+      <button class="sheet-x" data-act="sheet-close" aria-label="${L("إغلاق","Close")}">${MICO.close}</button></div>
+    <p>${L("حدود الآيات على الصفحة دي مش متأكدة من الصورة نفسها، فمفيش تلوين ولا شرح بالتقريب. اقرأها في وضع النص، وهناك كل آية محددة بالظبط.","The ayah boundaries on this page are not verified from the scan, so nothing is highlighted and nothing opens by guesswork. Read it in text mode, where every ayah is exact.")}</p>
+    <button class="btn sm primary" data-act="m-text-here" data-p="${pg}">${L("اقرأها في النص","Read it in text")}</button>
+  </div>`;
+  if (window.OPEN_SHEET_HTML) window.OPEN_SHEET_HTML(html, '[data-act="m-text-here"]');
+}
+function openAyaSheet(s, a, tab, from){
+  state.ayaPanel = {s: s, a: a, tab: tab || "tafsir", from: from || "page"};
   need("quran"); need("tafsir");
   panelNeed("lines"); panelNeed("asbab");
   const j = panelJuz(s, a);
@@ -2604,7 +2667,8 @@ function paintAyaHit(){
   const lines = PANEL.lines.pages[pg-1] || [];
   const box = document.createElement("div"); box.className = "mhit"; box.setAttribute("aria-hidden", "true");
   lines.forEach((runs, i) => {
-    const run = runs.find(r => r[0] === P.s && r[1] === P.a); if (!run) return;
+    const run = runs.find(r => r[0] === P.s && r[1] === P.a);
+    if (!run || run[4] !== 1) return;                 /* an unverified span is never drawn */
     const d = document.createElement("i");
     d.style.top = ((G.y0 + i * G.pitch - G.pitch * 0.44) / G.h * 100) + "%";
     d.style.height = ((G.pitch * 0.88) / G.h * 100) + "%";

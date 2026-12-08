@@ -40,7 +40,8 @@ column says which batch retires it.
   many times never increases memorization coverage.
 - **Passages need not start at ayah 1.**
 - **Scripture comes only from project data.** Quran text and page images are never generated, retyped or replaced.
-  No approximate ayah overlays on page images unless accurate coordinates exist.
+  No approximate or unverified ayah overlays on page images: a highlight is drawn only where the scan itself fixes the
+  words, and a line whose boundaries are not verified shows no highlight and offers the text instead.
 - **Independent records.** These are kept apart and never derived from each other:
   - declared memorization (the inventory);
   - reading (`readingPage`, khatmas, `days/<k>.quran.read`);
@@ -298,7 +299,8 @@ There are three placements only:
 - a brief completion message;
 - the optional library.
 
-There are no popups or overlays during reading or memorization, and no engagement loops.
+Nothing interrupts reading or memorization: no automatic popups, no unsolicited overlays, no engagement loops. A panel
+the reader asks for - the ayah detail opened by tapping a verified line, or from the text - is not an interruption.
 
 ## Reminders (D)
 

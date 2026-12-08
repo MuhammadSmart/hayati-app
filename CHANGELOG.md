@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-08.58 (A tap on the line between two ayat asks which one)
+The line map now says, per run, whether the scan itself fixes that word: a run is verified only when its ink segments
+line up one for one with its words, every gap between them is at least 2px, and the line is not a decorated opening, a
+surah heading or a basmala. On page 233 that is 11:104 and 11:105 on line 10. Where the map is verified, a tap opens the
+ayah at once. Where a finger lands within ~30 page columns of the cut between two ayat, nothing is guessed: the sheet
+says it cannot pin the ayah from the image and offers both candidates by their text, and picking one opens it. Where the
+line is not verified, no highlight is drawn and the tap offers the text instead. The reader also no longer lands a
+pending page turn after the view has moved: the transition carries a generation, and a second gesture, a jump, a route
+change or a re-render cancels it. The line map is prefetched with the page and the ayah text is loaded before the
+candidate rows fill in. Verified so far: 5,809 of 13,818 runs (5,142 of 8,820 lines, 3 of 604 pages fully verified);
+everything else falls back to the text. APP_VERSION .58, SHELL_CACHE v72.
 ## 2026-12-08.57 (Reader bar targets back to 44)
 The full-screen bar buttons had shrunk to 40px and the panel's close and arrow buttons to 38px, with the paper-stage test
 relaxed to match. Both are back to 44x44 and the test asserts 44 again. Measured at 320, 360 and 390 wide: six bar items,

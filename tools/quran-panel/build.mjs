@@ -90,33 +90,38 @@ function inkSegments(img, ln){
     if (last && g[0] - last[1] <= 5) last[1] = g[1]; else merged.push([g[0], g[1]]); }
   return merged;
 }
-/* runs: [surah, ayah, chars, words] in reading order (right to left). Out: [surah, ayah, right%, width%] */
-function placeRuns(runs, leaf, ln){
+/* runs: [surah, ayah, chars, words, heading] in reading order (right to left).
+   Out: [surah, ayah, right%, width%, verified]. verified is 1 only when the leaf itself fixes the span: the words were
+   found as ink, the segments line up one for one with the words, and every cut sits in a real gap. Anything else is 0,
+   and the reader draws nothing there and offers the text instead. */
+function placeRuns(runs, leaf, ln, badLine){
   const W = 1024; if (!runs.length) return [];
   const segs = leaf ? inkSegments(leaf, ln) : null;
   const words = runs.reduce((n, r) => n + r[3], 0), chars = runs.reduce((n, r) => n + r[2], 0);
-  let cuts = []; let cum = 0;
+  let cuts = [], exact = false, gapsOk = true, cum = 0;
   for (let k = 0; k < runs.length - 1; k++) { cum += runs[k][2]; cuts.push(W * (1 - cum / chars)); }
   if (segs && runs.length > 1 && segs.length === words) {
-    cuts = []; let wi = 0;                       /* segments come left to right, the ayat run right to left */
+    exact = true; cuts = []; let wi = 0;
     for (let k = 0; k < runs.length - 1; k++) { wi += runs[k][3];
-      const hi = segs.length - wi, lo = hi - 1;   /* the gap between word wi and word wi+1, counted from the right */
+      const hi = segs.length - wi, lo = hi - 1;         /* the gap between word wi and wi+1, counted from the right */
+      if (segs[hi][0] - segs[lo][1] < 2) gapsOk = false;
       cuts.push((segs[lo][1] + segs[hi][0]) / 2); }
   } else if (segs && runs.length > 1 && segs.length > 1) {
-    /* a word that renders as two segments throws the count off: aim by word count (words are more even than
-       characters) and put the cut in the nearest real gap */
+    /* a word that renders as two segments throws the count off: aim by word count and snap to the nearest real gap.
+       This is a guess, so the line is not verified. */
     const gaps = []; for (let k = 1; k < segs.length; k++) gaps.push((segs[k - 1][1] + segs[k][0]) / 2);
     let wcum = 0; cuts = [];
     for (let k = 0; k < runs.length - 1; k++) { wcum += runs[k][3];
       const t = W * (1 - wcum / words); let best = gaps[0], bd = Infinity;
-      for (const g of gaps) { const d2 = Math.abs(g - t); if (d2 < bd) { bd = d2; best = g; } }   /* always land in a gap */
+      for (const g of gaps) { const d2 = Math.abs(g - t); if (d2 < bd) { bd = d2; best = g; } }
       cuts.push(best); }
   }
   const right = segs && segs.length ? segs[segs.length - 1][1] : W, left = segs && segs.length ? segs[0][0] : 0;
+  const ok = (segs && !badLine && (runs.length === 1 || (exact && gapsOk))) ? 1 : 0;
   const edges = [right, ...cuts, left], out = [];
   for (let k = 0; k < runs.length; k++) {
     const r = edges[k], l = Math.min(edges[k + 1], r - 1);
-    out.push([runs[k][0], runs[k][1], +((W - r) / W * 100).toFixed(2), +((r - l) / W * 100).toFixed(2)]);
+    out.push([runs[k][0], runs[k][1], +((W - r) / W * 100).toFixed(2), +((r - l) / W * 100).toFixed(2), ok]);
   }
   return out;
 }
@@ -147,15 +152,26 @@ async function main() {
         const t = String(w.text || '').replace(/[\u0640\u06DD\u06DE\u06E9]/g, '');
         if (!per.has(ln)) per.set(ln, []);
         const runs = per.get(ln), last = runs[runs.length - 1];
-        if (last && last[1] === a) { last[2] += t.length; last[3] += 1; } else runs.push([s, a, t.length, 1]);
+        const head = /bismillah|surah_name|sajda/.test(String(w.char_type_name || ''));
+        if (last && last[1] === a && !head && !last[4]) { last[2] += t.length; last[3] += 1; }
+        else runs.push([s, a, t.length, 1, head ? 1 : 0]);
       }
     }
     const leaf = leafOf(p);
     const lines = [];
-    for (let ln = 1; ln <= 15; ln++) lines.push(placeRuns(per.get(ln) || [], leaf, ln));
+    for (let ln = 1; ln <= 15; ln++) {
+      const runs = per.get(ln) || [];
+      const bad = p <= 2 || runs.some(r => r[4]);      /* decorated opening pages, surah headings and basmala */
+      lines.push(placeRuns(runs, leaf, ln, bad));
+    }
     pages.push(lines);
   }
-  const linesFile = { v: 2, src: 'Line numbers per word: Quran.com QDC API, /api/qdc/verses/by_page/{page}?words=true&word_fields=line_number. Each run\'s right offset and width are measured from the bundled leaf: the cut between two ayat sits in the whitespace between their words. The 15-line page grid (y0 67, pitch 107, image 1024x1656) was measured from the same leaves.', grid: { y0: 67, pitch: 107, lines: 15, w: 1024, h: 1656 }, pages };
+  let vRuns = 0, aRuns = 0, vLines = 0, aLines = 0, vPages = 0;
+  for (const pg of pages) { let pageOk = true;
+    for (const ln of pg) { if (!ln.length) continue; const ok = ln.every(r => r[4] === 1);
+      aLines++; if (ok) { vLines++; vRuns += ln.length; aRuns += ln.length; } else { aRuns += ln.length; pageOk = false; } }
+    if (pageOk) vPages++; }
+  const linesFile = { v: 2, src: 'Line numbers per word: Quran.com QDC API, /api/qdc/verses/by_page/{page}?words=true&word_fields=line_number. Each run\'s right offset and width are measured from the bundled leaf: the cut between two ayat sits in the whitespace between their words. The 15-line page grid (y0 67, pitch 107, image 1024x1656) was measured from the same leaves. verified=1 means the leaf fixes the span exactly; verified=0 means the reader must not draw it.', verified: { runs: vRuns, runsTotal: aRuns, lines: vLines, linesTotal: aLines, pages: vPages, pagesTotal: 604 }, grid: { y0: 67, pitch: 107, lines: 15, w: 1024, h: 1656 }, pages };
   console.log('quran/lines.json', MB(writeJson(path.join(ROOT, 'quran/lines.json'), linesFile)));
 
   /* 2. i'rab and tadabbur per juz, asbab as one file */

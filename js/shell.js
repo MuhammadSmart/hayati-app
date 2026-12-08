@@ -136,7 +136,8 @@ function syncMushafSheet(){
     [...bg.querySelectorAll("[data-act],[data-change]")].find(e => (e.dataset.act || e.dataset.change) === key);
     if (again) { try { again.focus({ preventScroll: true }); } catch (e){} } }
 }
-AFTER_RENDER.push(main => { if (state.view === "mushaf") syncMushafSheet(); });
+AFTER_RENDER.push(main => { if (window.MNAV_CANCEL) window.MNAV_CANCEL(); if (state.view === "mushaf") syncMushafSheet(); });
+window.MNAV_CANCEL = () => { try { MNav.cancel(); } catch (e) {} };
 /* the reader owns the screen while it is open: no app header, no tabs, no day bar under it */
 AFTER_RENDER.push(() => {
   const full = state.view === "mushaf" && state.mushafMode === "page";
@@ -177,6 +178,7 @@ function setFocusMode(on){ state.mFocus = !!on; try { document.body.classList.to
 document.addEventListener("keydown", e => { const bg = document.getElementById("sheet-bg"); const sheet = bg.classList.contains("open");
   if (e.key === "Escape" && !sheet && state.mFocus){ e.preventDefault(); setFocusMode(false); return; }
   /* the mushaf turns by keyboard too: left goes forward, because the pages run right to left */
+  if (!sheet && e.target.closest && e.target.closest("input,textarea,select,[contenteditable]")) return;
   if (!sheet && state.view === "mushaf" && (e.key === "ArrowLeft" || e.key === "ArrowRight")){
     e.preventDefault(); MNav.go(e.key === MNav.nextKey() ? 1 : -1); return; }
   if (!sheet) return;
@@ -193,7 +195,9 @@ const MNav = (() => {
   const reduce = () => { try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } };
   const openSheet = () => { const bg = document.getElementById("sheet-bg"); return !!bg && bg.classList.contains("open"); };
   const urls = () => (window.MUSHAF && window.MUSHAF.urls) || {};
-  const go = dir => { if (dir) goMushaf((state.mushafPage || 1) + dir * stepOf()); };
+  let gen = 0, landTimer = null, settling = false;
+  const cancel = () => { gen++; settling = false; if (landTimer){ clearTimeout(landTimer); landTimer = null; } };
+  const go = dir => { if (!dir) return; cancel(); goMushaf((state.mushafPage || 1) + dir * stepOf()); };
   const nextKey = () => signOf() < 0 ? "ArrowRight" : "ArrowLeft";
 
   function ghostWrap(){
@@ -224,16 +228,22 @@ const MNav = (() => {
     if (animate && !reduce()) p.b.classList.add("mp-anim");
     p.cur.forEach(c => setX(c, 0)); setX(p.next, p.s * p.W); setX(p.prev, -p.s * p.W);
     if (animate) setTimeout(() => { const b = book(); if (b) b.classList.remove("mp-anim"); }, 240); }
-  function land(dir){ const p = parts(); if (!p) return; const ms = reduce() ? 0 : 190;
+  /* one transition at a time: the generation says which one is still allowed to commit, and a second gesture, a jump,
+     a route change or a re-render during the animation cancels the pending one instead of letting it land on new state */
+  function land(dir){ const p = parts(); if (!p || settling) return; const ms = reduce() ? 0 : 190;
+    const mine = ++gen; settling = true;
     if (ms) p.b.classList.add("mp-anim");
     p.cur.forEach(c => setX(c, -dir * p.s * p.W));
     if (dir > 0){ setX(p.next, 0); setX(p.prev, -2 * p.s * p.W); } else { setX(p.prev, 0); setX(p.next, 2 * p.s * p.W); }
-    setTimeout(() => { const b = book(); if (b) b.classList.remove("mp-anim"); go(dir); }, ms); }
+    landTimer = setTimeout(() => { landTimer = null;
+      if (mine !== gen) return;                       /* something else moved the reader: drop this landing */
+      const b = book(); if (!b){ settling = false; return; }
+      b.classList.remove("mp-anim"); settling = false; go(dir); }, ms); }
 
   let g = null; const ptrs = new Set();
   document.addEventListener("pointerdown", e => {
     if (e.pointerType === "mouse" && e.button !== 0) return;
-    if (state.view !== "mushaf" || openSheet() || !e.target.closest("#mpaper .book")) return;
+    if (state.view !== "mushaf" || openSheet() || settling || !e.target.closest("#mpaper .book")) return;
     if (e.target.closest("button,a,input,select,textarea")) return;
     const chromeWas = !!state.mChrome;                    /* read before the touch brings the bars back */
     if (window.MUSHAF_TOUCH) window.MUSHAF_TOUCH();
@@ -264,7 +274,7 @@ const MNav = (() => {
     if ((far || flick) && can) land(dir); else rest(true);
   }, { passive: true });
   document.addEventListener("pointercancel", e => { ptrs.delete(e.pointerId); g = null; rest(true); }, { passive: true });
-  return { go, nextKey, stop: () => { g = null; ptrs.clear(); rest(false); } };
+  return { go, nextKey, cancel, stop: () => { cancel(); g = null; ptrs.clear(); rest(false); } };
 })();
 const ACT = {
   /* 3B: Track / Insights on Worship, Fitness, Money and the course pages; the rest of the dashboards' actions are added by js/insights.js */
@@ -277,7 +287,9 @@ const ACT = {
   "m-jump": () => { openMushafTools(); const i = document.getElementById("m-page"); if (i) { try { i.focus({ preventScroll: true }); } catch (e) {} } },
   "m-night": () => { const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; saveSettings({ theme: next }); applyTheme(next); render(); },
   "m-mark-go": () => goMushaf(S().readingPage),
+  "m-text-here": el => { const p = +el.dataset.p || state.mushafPage; closeSheet(); state.mushafMode = "text"; state.mushafPage = p; render(); },
   "m-search": () => { location.hash = "#quran"; setTimeout(() => { const i = document.getElementById("q-search"); if (i) { try { i.focus({ preventScroll: true }); } catch (e) {} } }, 160); },
+  "aya-pick": el => openAyaSheet(+el.dataset.s, +el.dataset.a, "tafsir", "pick"),
   "aya-tab": el => ayaTab(el.dataset.t),
   "aya-close": () => closeSheet(),
   "aya-prev": () => ayaStep(-1),
