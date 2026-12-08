@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-08.53 (The reader takes the whole screen, and every ayah opens its panel)
+- **Full-screen reader.** Page mode draws the leaf edge to edge with a 44px bar above it and a 48px bar below it, and no
+  app header, tabs or day bar. The bars fade after 4.5 s of stillness; a tap brings them back and does only that, and the
+  next tap on a line opens its ayah.
+- **Ayah panel.** A tap on a line opens that ayah with five tabs, all offline from the first open: tafsir (Muyassar),
+  i'rab (النحاس, d. 338 AH, with its edition line on screen), the occasion of revelation (الواحدي, d. 468 AH), tadabbur
+  (cited and attributed, with the author's name attached to the text and no other notice), and per-ayah play, which
+  chains into the same highlight.
+- **Data.** `quran/lines.json` (604 pages x 15 lines: each line's visual right-to-left runs with the ayah each run belongs
+  to and that ayah's share of the line) from Quran.com's QDC word line numbers; per-juz i'rab and tadabbur plus the
+  asbab file from the Quranpedia dumps, credited in the files and in the app's credits as their licence asks. 10.4 MB
+  gzipped, precached with the shell. Rebuild with `tools/quran-panel/build.mjs`. APP_VERSION .53, SHELL_CACHE v67.
+
 ## 2026-12-08.52 (Paper Mushaf: the focus hint shows once)
 The focus hint used to appear on every entry into focus mode, and at the top of the screen it covers the surah and juz
 strip while it is up. It now shows once per session and the "chrome is back" toast on leaving is gone, so nothing covers

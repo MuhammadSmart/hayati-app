@@ -137,9 +137,33 @@ function syncMushafSheet(){
     if (again) { try { again.focus({ preventScroll: true }); } catch (e){} } }
 }
 AFTER_RENDER.push(main => { if (state.view === "mushaf") syncMushafSheet(); });
-function closeSheet(){ const bg = document.getElementById("sheet-bg"); if (!bg.classList.contains("open")) return; bg.classList.remove("open"); bg.innerHTML = ""; /* a re-render replaces the trigger element, so fall back to the control that does the same thing */
+/* the reader owns the screen while it is open: no app header, no tabs, no day bar under it */
+AFTER_RENDER.push(() => {
+  const full = state.view === "mushaf" && state.mushafMode === "page";
+  document.body.classList.toggle("m-full", full);
+  if (full){
+    if (typeof setMChrome === "function") setMChrome(state.mChrome !== false);
+    if (typeof panelNeed === "function") panelNeed("lines");   /* the line map is what a tap reads */
+    if (window.AYA_HIT_PAINT) window.AYA_HIT_PAINT();
+    if (window.AYA_SHEET_SYNC) window.AYA_SHEET_SYNC();
+  } else {
+    const bg = document.getElementById("sheet-bg");
+    if (bg && bg.querySelector(".asheet")){ state.ayaPanel = null; closeSheet(); }
+  }
+});
+/* a sheet another module fills: the panel keeps closeSheet's focus restore, Escape and the outside tap */
+window.OPEN_SHEET_HTML = (html, sel) => { const bg = document.getElementById("sheet-bg"); if (!bg) return;
+  sheetReturn = document.activeElement; sheetReturnAct = (sheetReturn && sheetReturn.dataset && sheetReturn.dataset.act) || null;
+  bg.innerHTML = html; bg.classList.add("open");
+  const f = sel ? bg.querySelector(sel) : null; if (f) { try { f.focus({ preventScroll: true }); } catch (e) {} } };
+function closeSheet(){ const bg = document.getElementById("sheet-bg"); if (!bg.classList.contains("open")) return;
+  const wasAya = !!bg.querySelector(".asheet");
+  bg.classList.remove("open"); bg.innerHTML = ""; /* a re-render replaces the trigger element, so fall back to the control that does the same thing */
   const back = (sheetReturn && document.contains(sheetReturn)) ? sheetReturn : (sheetReturnAct ? document.querySelector('[data-act="' + sheetReturnAct + '"]') : null);
-  if (back) { try { back.focus({ preventScroll: true }); } catch (e) {} } sheetReturn = null; sheetReturnAct = null; }
+  if (back) { try { back.focus({ preventScroll: true }); } catch (e) {} }
+  else if (wasAya) { const bk = document.querySelector("#mpaper .book"); if (bk) { bk.setAttribute("tabindex", "-1"); try { bk.focus({ preventScroll: true }); } catch (e) {} } }
+  sheetReturn = null; sheetReturnAct = null;
+  if (wasAya){ state.ayaPanel = null; document.querySelectorAll("#mpaper .mhit").forEach(n => n.remove()); if (typeof setMChrome === "function") setMChrome(true); } }
 /* the mushaf keeps every secondary control here, so the page itself only carries reading chrome */
 function openMushafTools(){ const bg = document.getElementById("sheet-bg"); if (!bg || !window.MUSHAF_TOOLS) return;
   sheetReturn = document.activeElement; sheetReturnAct = (sheetReturn && sheetReturn.dataset && sheetReturn.dataset.act) || "m-tools";
@@ -211,9 +235,11 @@ const MNav = (() => {
     if (e.pointerType === "mouse" && e.button !== 0) return;
     if (state.view !== "mushaf" || openSheet() || !e.target.closest("#mpaper .book")) return;
     if (e.target.closest("button,a,input,select,textarea")) return;
+    const chromeWas = !!state.mChrome;                    /* read before the touch brings the bars back */
+    if (window.MUSHAF_TOUCH) window.MUSHAF_TOUCH();
     ptrs.add(e.pointerId);
     if (ptrs.size > 1){ g = null; rest(true); return; }   /* two fingers are a pinch, not a page turn */
-    ghostWrap(); g = { x: e.clientX, y: e.clientY, lx: e.clientX, lt: performance.now(), dx: 0, vx: 0, axis: 0 };
+    ghostWrap(); g = { x: e.clientX, y: e.clientY, lx: e.clientX, lt: performance.now(), dx: 0, vx: 0, axis: 0, chromeWas };
   }, { passive: true });
   document.addEventListener("pointermove", e => {
     if (!g || !ptrs.has(e.pointerId)) return;
@@ -228,6 +254,8 @@ const MNav = (() => {
     if (!ptrs.delete(e.pointerId)) return;
     const d = g; g = null;
     if (!d || ptrs.size){ rest(true); return; }
+    /* a tap that never moved is not a page turn: it brings the bars back, or opens the ayah under the finger */
+    if (!d.axis && Math.abs(d.dx) < 8 && window.MUSHAF_TAP && window.MUSHAF_TAP(e.clientX, e.clientY, d.chromeWas)) return;
     const p = parts(); if (!p) return;
     const far = Math.abs(d.dx) > Math.min(90, Math.max(44, p.W * 0.18));
     const flick = Math.abs(d.vx) > 0.4 && Math.abs(d.dx) > 24;
@@ -246,6 +274,15 @@ const ACT = {
   "bnav": el => { const id = el.dataset.id; if (id === "add") openSheet(id); else location.hash = id === "worship" ? "#prayers" : id === "explore" ? "#explore" : id === "life" ? "#life" : "#today"; },
   "sheet-close": () => closeSheet(),
   "m-tools": () => openMushafTools(),
+  "m-jump": () => { openMushafTools(); const i = document.getElementById("m-page"); if (i) { try { i.focus({ preventScroll: true }); } catch (e) {} } },
+  "m-night": () => { const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; saveSettings({ theme: next }); applyTheme(next); render(); },
+  "m-mark-go": () => goMushaf(S().readingPage),
+  "m-search": () => { location.hash = "#quran"; setTimeout(() => { const i = document.getElementById("q-search"); if (i) { try { i.focus({ preventScroll: true }); } catch (e) {} } }, 160); },
+  "aya-tab": el => ayaTab(el.dataset.t),
+  "aya-close": () => closeSheet(),
+  "aya-prev": () => ayaStep(-1),
+  "aya-next": () => ayaStep(1),
+  "aya-play": () => ayaPlay(),
   "m-back": () => { location.hash = "#quran"; },
   "sheet-go": el => { const h = el.dataset.h; closeSheet(); if (location.hash !== h) location.hash = h; else render(); },
   "open-day": el => { const k = el.dataset.k; if (!k || k > todayKey()) return; state.day = k; state.openPrayer = null; location.hash = "#today"; window.scrollTo(0,0); },
@@ -464,6 +501,7 @@ const CHANGE = {
   "m-surah": el => { const n = +el.value; if (SURAH_START[n]) goMushaf(SURAH_START[n]); },
   "m-juz": el => { const p = +el.value; if (p) goMushaf(p); },
   "m-page": el => { const p = parseInt(el.value,10); if (p >= 1 && p <= 604) goMushaf(p); },
+  "m-range": el => { const p = parseInt(el.value, 10); if (p >= 1 && p <= 604 && p !== state.mushafPage) goMushaf(p); },
   "reflect": el => { const k = state.day, day = getDay(k), f = el.dataset.f, v = el.value.trim().slice(0,2000); day.reflect = day.reflect||{}; if (v) day.reflect[f] = v; else delete day.reflect[f]; saveDay(k, day); },
   "review": el => { const ws = state.reviewWeek || weekStart(todayKey()), r = clone(state.reviews[ws]) || {week:ws}, f = el.dataset.f, v = el.value.trim().slice(0,3000); if (v) r[f] = v; else delete r[f]; put("reviews/"+ws, r); },
   "course-field": el => { const c = clone(state.courses[el.dataset.id]); if (!c) return; const f = el.dataset.f; let v = el.value;

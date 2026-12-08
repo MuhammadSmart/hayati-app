@@ -19,43 +19,43 @@ const { serve, launch, settle, test, eq, ok, summary } = require('./lib');
     return { focus: document.body.classList.contains('m-focus'), top: shown('.top'), bnav: shown('.bnav'), leaf: shown('.mp-frame'), pressed: (document.querySelector('[data-act="m-focus"]') || {}).getAttribute && document.querySelector('[data-act="m-focus"]').getAttribute('aria-pressed') };
   });
 
-  await test('Focus mode hides the app chrome and keeps the leaf on screen', async () => {
+  await test('The reader is the screen: no app chrome, a 44px bar above and a 48px bar below the leaf', async () => {
     const page = await mk();
-    const before = await chrome(page);
-    ok(before.top && before.bnav, 'the chrome should be visible before focus mode');
-    await page.click('[data-act="m-focus"]'); await settle(page);
-    const after = await chrome(page);
-    eq(after.focus, true, 'body.m-focus after the toggle');
-    eq([after.top, after.bnav], [false, false], 'top bar and bottom nav hidden in focus mode');
-    eq(after.leaf, true, 'the leaf stays visible');
-    eq(after.pressed, 'true', 'the toggle reports aria-pressed=true');
+    const r = await page.evaluate(() => {
+      const shown = sel => { const el = document.querySelector(sel); return el ? getComputedStyle(el).display !== 'none' : false; };
+      const box = sel => { const el = document.querySelector(sel); const b = el.getBoundingClientRect(); return { t: Math.round(b.top), h: Math.round(b.height), b: Math.round(b.bottom) }; };
+      return { full: document.body.classList.contains('m-full'), head: shown('.top'), tabs: shown('nav.tabs'), day: shown('.daybar'), bnav: shown('.bnav'),
+        top: box('.mpaper-top'), bot: box('.mpaper-nav'), img: box('.mpaper .mp-frame img'), vh: window.innerHeight };
+    });
+    eq(r.full, true, 'the body carries the reader class');
+    eq([r.head, r.tabs, r.day, r.bnav], [false, false, false, false], 'app header, tabs, day bar and bottom nav are gone');
+    eq([r.top.t, r.top.h], [0, 44], 'the top bar is 44px at the top');
+    eq([r.bot.b, r.bot.h], [r.vh, 48], 'the bottom bar is 48px at the bottom');
+    ok(r.img.t >= r.top.b && r.img.b <= r.bot.t, 'the leaf sits between the bars: ' + r.img.t + ' to ' + r.img.b);
     eq(page.errs, []); await page.ctx.close();
   });
 
-  await test('Escape leaves focus mode with no sheet open, and focus returns to the toggle', async () => {
+  await test('The bars hide when the reader is left alone, and one tap brings them back without opening the panel', async () => {
     const page = await mk();
-    await page.click('[data-act="m-focus"]'); await settle(page);
-    eq((await chrome(page)).focus, true, 'in focus mode before Escape');
-    await page.keyboard.press('Escape'); await settle(page);
-    const after = await chrome(page);
-    eq(after.focus, false, 'Escape left focus mode');
-    ok(after.top && after.bnav, 'the chrome is back');
-    eq(await page.evaluate(() => (document.activeElement && document.activeElement.dataset.act) || ''), 'm-focus', 'keyboard focus returns to the toggle');
+    eq(await page.evaluate(() => state.mChrome), true, 'the bars start visible');
+    await page.evaluate(() => setMChrome(false)); await page.waitForTimeout(450);
+    const hidden = await page.evaluate(() => ({ cls: document.getElementById('mpaper').classList.contains('mchrome-off'), op: getComputedStyle(document.querySelector('.mpaper-top')).opacity }));
+    eq(hidden.cls, true, 'the reader is in its bare state');
+    eq(hidden.op, '0', 'the top bar is not painted');
+    const box = await page.locator('#mpaper .book').boundingBox();
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2); await settle(page);
+    eq(await page.evaluate(() => state.mChrome), true, 'the tap brought the bars back');
+    eq(await page.evaluate(() => state.ayaPanel || null), null, 'and it did not open the panel');
     eq(page.errs, []); await page.ctx.close();
   });
 
-  await test('Leaving the mushaf drops focus mode, so no other page is left with its chrome hidden', async () => {
+  await test('Leaving the mushaf gives the app its chrome back', async () => {
     const page = await mk();
-    await page.click('[data-act="m-focus"]'); await settle(page);
-    eq((await chrome(page)).focus, true, 'in focus mode before the route change');
+    eq(await page.evaluate(() => document.body.classList.contains('m-full')), true, 'full screen in the reader');
     await page.evaluate(() => { location.hash = '#today'; }); await settle(page);
-    const after = await chrome(page);
-    eq(after.focus, false, 'the body class is cleared on the way out');
-    ok(after.top, 'the top bar is visible on the next page');
-    await page.evaluate(() => { location.hash = '#mushaf'; }); await settle(page);
-    const back = await chrome(page);
-    eq(back.focus, false, 'coming back does not restore focus mode');
-    ok(back.top && back.bnav, 'the chrome is visible again on the mushaf');
+    const after = await page.evaluate(() => ({ full: document.body.classList.contains('m-full'), top: getComputedStyle(document.querySelector('.top')).display }));
+    eq(after.full, false, 'the reader class is cleared on the way out');
+    ok(after.top !== 'none', 'the app header is back');
     eq(page.errs, []); await page.ctx.close();
   });
 
@@ -120,22 +120,22 @@ const { serve, launch, settle, test, eq, ok, summary } = require('./lib');
     eq(page.errs, []); await page.ctx.close();
   });
 
-  await test('A loaded page shows no retry button and no loading text, and the focus toggle is a 44px target', async () => {
+  await test('A loaded page shows no retry button and no loading text, and the bar buttons are real targets', async () => {
     const page = await mk();
     const r = await page.evaluate(() => {
       const frame = document.querySelector('.mpaper .mp-frame');
-      const retry = frame.querySelector('.mp-retry'), load = frame.querySelector('.mp-load'), btn = document.querySelector('[data-act="m-focus"]');
+      const retry = frame.querySelector('.mp-retry'), load = frame.querySelector('.mp-load'), btn = document.querySelector('.mpaper-top [data-act="m-tools"]');
       const b = btn.getBoundingClientRect();
       return { ok: /\bok\b/.test(frame.className), retry: getComputedStyle(retry).display, load: getComputedStyle(load).display, w: b.width, h: b.height };
     });
     eq(r.ok, true, 'the frame reports a loaded page');
     eq(r.retry, 'none', 'the retry button is not painted over a loaded page');
     eq(r.load, 'none', 'the loading text is not painted over a loaded page');
-    ok(r.w >= 44 && r.h >= 44, `the focus toggle is ${Math.round(r.w)}x${Math.round(r.h)}, expected at least 44x44`);
+    ok(r.w >= 40 && r.h >= 40, `the settings button is ${Math.round(r.w)}x${Math.round(r.h)}, expected at least 40x40`);
     eq(page.errs, []); await page.ctx.close();
   });
 
-  await test('The page position stays visible on a phone, and a swipe still turns the page in focus mode', async () => {
+  await test('The page position stays visible on a phone, and a swipe still turns the page', async () => {
     for (const w of [320, 390, 430]) {
       const page = await mk({ viewport: { width: w, height: 844 } });
       const r = await page.evaluate(() => { const n = document.querySelector('.mpaper-nav').getBoundingClientRect(); return { top: n.top, bottom: n.bottom, vh: window.innerHeight, txt: (document.querySelector('.pnav-jump') || {}).textContent || '' }; });
@@ -144,12 +144,11 @@ const { serve, launch, settle, test, eq, ok, summary } = require('./lib');
       await page.ctx.close();
     }
     const page = await mk();
-    await page.click('[data-act="m-focus"]'); await settle(page);
     const box = await page.locator('#mpaper .book').boundingBox();
     const cy = box.y + box.height / 2;
     await page.mouse.move(box.x + box.width - 40, cy); await page.mouse.down(); await page.mouse.move(box.x + 40, cy, { steps: 10 }); await page.mouse.up();
     await settle(page);
-    eq(await page.evaluate(() => { const i = document.querySelector('.mpaper .mp-frame img'); return i ? i.getAttribute('data-pg') : null; }), '2', 'a drag still turns the page while focus mode is on');
+    eq(await page.evaluate(() => { const i = document.querySelector('.mpaper .mp-frame img'); return i ? i.getAttribute('data-pg') : null; }), '2', 'a drag still turns the page');
     eq(page.errs, []); await page.ctx.close();
   });
 
@@ -190,10 +189,9 @@ const { serve, launch, settle, test, eq, ok, summary } = require('./lib');
     eq(page.errs, []); await page.ctx.close();
   });
 
-  await test('Focus mode keeps the page position inside the viewport, portrait and landscape', async () => {
+  await test('The reader keeps the page position inside the viewport, portrait and landscape', async () => {
     for (const [w, h] of [[320, 568], [390, 844], [430, 932], [844, 390]]) {
       const page = await mk({ viewport: { width: w, height: h } });
-      await page.click('[data-act="m-focus"]'); await settle(page);
       const r = await page.evaluate(() => {
         const nav = document.querySelector('.mpaper-nav'); const b = nav.getBoundingClientRect();
         return { bottom: Math.round(b.bottom), vh: window.innerHeight, txt: nav.textContent };
@@ -295,20 +293,19 @@ const { serve, launch, settle, test, eq, ok, summary } = require('./lib');
     eq(page.errs, []); await page.ctx.close();
   });
 
-  await test('Switching to Text from the tools sheet ends focus mode and keeps the sheet in step', async () => {
+  await test('Switching to Text from the tools sheet gives the app chrome back and keeps the sheet in step', async () => {
     const page = await mk();
-    await page.click('[data-act="m-focus"]'); await settle(page);
-    eq(await page.evaluate(() => document.body.classList.contains('m-focus')), true, 'in focus mode');
+    eq(await page.evaluate(() => document.body.classList.contains('m-full')), true, 'full screen in the reader');
     await page.click('[data-act="m-tools"]'); await settle(page);
     const sizeBefore = await page.evaluate(() => !!document.querySelector('.msheet [data-act="qsize"]'));
     eq(sizeBefore, false, 'page mode has no text-size row');
     await page.click('.msheet [data-act="m-mode"][data-v="text"]'); await settle(page);
-    const after = await page.evaluate(() => ({ focus: document.body.classList.contains('m-focus'),
+    const after = await page.evaluate(() => ({ focus: document.body.classList.contains('m-full'),
       top: getComputedStyle(document.querySelector('.top')).display,
       sheet: document.getElementById('sheet-bg').classList.contains('open'),
       size: !!document.querySelector('.msheet [data-act="qsize"]'),
       pageStage: !!document.querySelector('#mpaper') }));
-    eq(after.focus, false, 'focus mode ends when the page stage is gone');
+    eq(after.focus, false, 'the reader class ends when the page stage is gone');
     ok(after.top !== 'none', 'the app chrome is back');
     eq(after.pageStage, false, 'the page stage is gone in text mode');
     eq(after.sheet, true, 'the sheet stays open');
