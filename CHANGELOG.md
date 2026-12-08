@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-08.63 (The page starts under the top bar, not in the middle of the stage)
+The full-screen reader centred the leaf in the book box, so on a 390x844 phone the paper began 106px down with 104px
+of empty paper above the first line, and the same gap sat under the page. The leaf now starts at the top of the box,
+2px under the top bar, and the box is the height it has always been. Measured after the change: the leaf's top edge is
+at 46px at 390 and at 320, sheet open and closed.
+
+At 390 a 1024x1656 page is 390 wide and 631 tall inside a 752px box, so the page cannot use the last 121px without
+cropping its sides or hiding text; that air now sits below the page instead of above it, and the sheet covers it while
+the panel is open. At 320 the page is exactly the box height, so there is no air at either end.
+
+The ayah highlight now sits clear of the sheet at 390: the tapped line is at 389-456px with the sheet starting at 518px,
+where before it was at the sheet's own edge. APP_VERSION .63, SHELL_CACHE v77.
 ## 2026-12-08.62 (The tap now asks the print itself where each ayah sits)
 The line map is gone. It asked the reader to find a line, then a share of that line, and it could only say where an
 ayah was when the leaf's ink happened to agree with it: 2,277 of 13,818 runs, 0 of 604 pages. Every tap now asks a real

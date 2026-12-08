@@ -70,7 +70,9 @@ const DATA = require('../../quran/ayah-boxes.json');
 
   await test('A tap on bare paper opens nothing', async () => {
     const page = await mk();
-    await page.mouse.click(195, 110); await settle(page);   // the margin above the first line
+    const corner = await page.evaluate(() => { const r = document.querySelector('.mpaper .mp-frame img[data-pg="233"]').getBoundingClientRect();
+      return { x: r.left + 4, y: r.top + 4 }; });           // the printed margin inside the leaf, above the first line
+    await page.mouse.click(corner.x, corner.y); await settle(page);
     eq(await panel(page), null, 'no sheet from empty paper');
     eq(page.errs, []); await page.ctx.close();
   });
