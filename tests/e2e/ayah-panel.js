@@ -356,33 +356,116 @@ const { serve, launch, settle, test, eq, ok, summary } = require('./lib');
     eq(page.errs, []); await page.ctx.close();
   });
 
-  /* the tint: one band per run of the ayah's own words on a line, and never a band carried across a word that belongs
-     to another ayah. The tap rule is untouched: it still reads the word rectangles, not these bands. */
+  /* A gesture that was cut short schedules its cleanup; a drag that starts inside that window owns a new layer, and the
+     old cleanup must not take it away. */
+  await test('A cancelled swipe followed at once by a drag keeps its own ghost layer', async () => {
+    const page = await mk();
+    const box = await page.locator('#mpaper .book').boundingBox();
+    const cy = box.y + box.height / 2, cx = box.x + box.width / 2;
+    await page.mouse.move(cx, cy); await page.mouse.down();
+    await page.mouse.move(cx + 15, cy, { steps: 3 }); await page.mouse.up();   /* too short to turn: it schedules a cleanup */
+    await page.waitForTimeout(60);
+    await page.mouse.move(cx - 45, cy); await page.mouse.down();               /* a real drag inside that window */
+    await page.mouse.move(cx + 45, cy, { steps: 6 });
+    await page.waitForTimeout(260);                                            /* the first gesture's cleanup fires here */
+    const mid = await page.evaluate(() => {
+      const bk = document.querySelector('#mpaper .book'), g = document.querySelector('.mp-ghost-wrap');
+      const nx = g && g.querySelector('[data-side="next"]');
+      const m = nx && /translate3d\((-?[\d.]+)px/.exec(nx.style.transform);
+      return { layers: document.querySelectorAll('.mp-ghost-wrap').length, W: bk.clientWidth, nextX: m ? +m[1] : null };
+    });
+    eq(mid.layers, 1, 'the drag still owns a layer (' + JSON.stringify(mid) + ')');
+    ok(mid.nextX !== null && Math.abs(mid.nextX + mid.W) > 5, 'the neighbour follows the finger rather than sitting parked (' + JSON.stringify(mid) + ')');
+    await page.mouse.up(); await settle(page);
+    eq(await pgNow(page), 234, 'the drag still turned one page');
+    eq(await page.evaluate(() => document.querySelectorAll('.mp-ghost-wrap').length), 0, 'and left no layer behind');
+    eq(page.errs, []); await page.ctx.close();
+  });
+
+  /* A landing is a turn in flight: the app going to the background cancels it and puts the leaf back, instead of leaving
+     a half-landed page and a stale layer. */
+  await test('The app going to the background during a landing cancels it and restores the leaf', async () => {
+    const page = await mk();
+    const before = await pgNow(page);
+    const box = await page.locator('#mpaper .book').boundingBox();
+    const cy = box.y + box.height / 2, cx = box.x + box.width / 2;
+    await page.mouse.move(cx - 80, cy); await page.mouse.down();
+    await page.mouse.move(cx + 80, cy, { steps: 8 }); await page.mouse.up();    /* the turn is settling now */
+    await page.waitForTimeout(40);
+    await page.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange')); });
+    await page.waitForTimeout(320);
+    const st = await page.evaluate(() => ({ pg: state.mushafPage, layers: document.querySelectorAll('.mp-ghost-wrap').length,
+      transforms: [...document.querySelectorAll('#mpaper .book > .mp')].map(m => m.style.transform || '') }));
+    eq(st.pg, before, 'the settling turn was cancelled instead of landing');
+    eq(st.layers, 0, 'no layer left behind');
+    eq(st.transforms.filter(Boolean), [], 'the leaf is back in its place');
+    eq(page.errs, []); await page.ctx.close();
+  });
+
+  /* the tint: one band per run of the ayah's own words on a line, and a band may never cover a word of another ayah
+     beyond what this ayah's own rectangles already cover. The tap rule is untouched: a tap reads the word rectangles,
+     never these bands. */
+  const tintState = (page, pg, s, a) => page.evaluate(([pg, s, a]) => {
+    const area = (c, o) => Math.max(0, Math.min(c.r, o[2]) - Math.max(c.l, o[0])) * Math.max(0, Math.min(c.b, o[3]) - Math.max(c.t, o[1]));
+    const hit = document.querySelector('#mpaper .mhit'), kids = hit ? [...hit.children] : [];
+    const W = PANEL.boxes.w, H = PANEL.boxes.h, pgd = PANEL.boxes.pages[pg - 1];
+    const entry = pgd.ayat.find(x => x[0] === s && x[1] === a);
+    const others = []; pgd.ayat.forEach(e => { if (!(e[0] === s && e[1] === a)) for (const b of e[2]) others.push(b); });
+    const bands = kids.map(k => { const l = parseFloat(k.style.left) * W / 100, t = parseFloat(k.style.top) * H / 100;
+      return { l, t, r: l + parseFloat(k.style.width) * W / 100, b: t + parseFloat(k.style.height) * H / 100 }; });
+    /* how much of another ayah's rectangle each band covers that this ayah's own rectangles do not already cover */
+    const covered = others.map(o => entry[2].reduce((t, m) => t + area({ l: m[0], t: m[1], r: m[2], b: m[3] }, o), 0));
+    const added = bands.map(bd => others.reduce((acc, o, i) => { const got = area(bd, o); return got ? acc + Math.max(0, got - covered[i]) : acc; }, 0));
+    const byTop = bands.slice().sort((x, y) => x.t - y.t);
+    const sharedLine = byTop.some((bd, i) => i && bd.t < byTop[i - 1].b - 1);
+    return { words: entry[2].length, bands: bands.length, worst: Math.max(0, ...added), added, sharedLine, panel: !!state.ayaPanel };
+  }, [pg, s, a]);
+
   await test('The tint is one band per run of the ayah\'s own words, not one box per word', async () => {
     const page = await mk();
     const pg = await openAyah(page, 2, 33);
-    const r = await page.evaluate(pg => {
-      const hit = document.querySelector('#mpaper .mhit'), kids = hit ? [...hit.children] : [];
-      const W = PANEL.boxes.w, H = PANEL.boxes.h, entry = PANEL.boxes.pages[pg - 1].ayat.find(x => x[0] === 2 && x[1] === 33);
-      const others = []; PANEL.boxes.pages[pg - 1].ayat.forEach(e => { if (!(e[0] === 2 && e[1] === 33)) for (const b of e[2]) others.push(b); });
-      const runs = [];
-      entry[2].slice().sort((x, y) => x[0] - y[0]).forEach(b => {
-        const cy = (b[1] + b[3]) / 2, run = runs.find(l => cy >= l.t && cy <= l.b && b[0] >= l.r - 1);
-        const blocked = run && others.some(o => { const oy = (o[1] + o[3]) / 2; return oy >= run.t && oy <= run.b && o[0] < b[0] && o[2] > run.r; });
-        if (run && !blocked) { run.t = Math.min(run.t, b[1]); run.b = Math.max(run.b, b[3]); run.l = Math.min(run.l, b[0]); run.r = Math.max(run.r, b[2]); }
-        else runs.push({ t: b[1], b: b[3], l: b[0], r: b[2] });
-      });
-      const bands = kids.map(k => { const l = parseFloat(k.style.left) * W / 100, t = parseFloat(k.style.top) * H / 100;
-        return { l, t, r: l + parseFloat(k.style.width) * W / 100, b: t + parseFloat(k.style.height) * H / 100 }; });
-      const near = (x, y) => Math.abs(x - y) <= 1;
-      return { words: entry[2].length, bands: bands.length, expected: runs.length,
-        sameEdges: bands.length === runs.length && bands.every((bd, i) => near(bd.l, runs[i].l) && near(bd.r, runs[i].r) && near(bd.t, runs[i].t) && near(bd.b, runs[i].b)) };
-    }, pg);
+    const r = await tintState(page, pg, 2, 33);
+    ok(r.panel, 'the panel opened on 2:33');
     ok(r.bands < r.words, 'not one box per word: ' + r.bands + ' bands for ' + r.words + ' words');
-    eq(r.bands, r.expected, 'one band per run of this ayah\'s words on a line');
-    ok(r.sameEdges, 'each band is exactly the run it stands for, so no word outside the ayah is covered');
+    ok(r.worst < 1, 'no band covers another ayah\'s word beyond the ayah\'s own rectangles (worst ' + r.worst + ' source px², read back from the painted percentages)');
+    ok(r.added.every(a => a < 1), 'every band stays inside this ayah\'s own coverage');
     eq(page.errs, []); await page.ctx.close();
   });
+
+  /* the review's exact case: page 330, 21:92, where a merge used to add 910 square source pixels over 21:93 */
+  await test('A band never adds coverage of another ayah: page 330, 21:92', async () => {
+    const page = await mk();
+    const pg = await openAyah(page, 21, 92);
+    const r = await tintState(page, pg, 21, 92);
+    ok(r.panel, 'the panel opened on 21:92');
+    ok(r.bands < r.words, 'the words are still merged into bands (' + r.bands + ' bands for ' + r.words + ' words)');
+    ok(r.worst < 1, 'no band adds any coverage of another ayah\'s rectangle (worst band: ' + r.worst + ' source px², read back from the painted percentages)');
+    eq(page.errs, []); await page.ctx.close();
+  });
+
+  /* and the same invariant over the whole shipped word map, which is what a per-ayah test cannot see */
+  await test('Over the whole shipped file, no band adds coverage of another ayah', async () => {
+    const page = await mk();
+    const r = await page.evaluate(() => {
+      const area = (c, o) => Math.max(0, Math.min(c.r, o[2]) - Math.max(c.l, o[0])) * Math.max(0, Math.min(c.b, o[3]) - Math.max(c.t, o[1]));
+      let ayat = 0, bands = 0, bad = 0, worst = 0, worstAt = '';
+      for (const pgd of PANEL.boxes.pages) for (const entry of (pgd.ayat || [])) {
+        ayat++;
+        const others = []; pgd.ayat.forEach(e => { if (!(e[0] === entry[0] && e[1] === entry[1])) for (const b of e[2]) others.push(b); });
+        const covered = others.map(o => entry[2].reduce((t, m) => t + area({ l: m[0], t: m[1], r: m[2], b: m[3] }, o), 0));
+        for (const bd of window.AYA_BANDS(pgd, entry)) {
+          bands++;
+          const added = others.reduce((acc, o, i) => { const got = area(bd, o); return got ? acc + Math.max(0, got - covered[i]) : acc; }, 0);
+          if (added > 0){ bad++; if (added > worst){ worst = added; worstAt = entry[0] + ':' + entry[1]; } }
+        }
+      }
+      return { pages: PANEL.boxes.pages.length, ayat, bands, bad, worst, worstAt };
+    });
+    ok(r.pages === 604 && r.ayat > 6000, 'the whole file was walked (' + r.pages + ' pages, ' + r.ayat + ' ayat)');
+    eq(r.bad, 0, 'no band in the file adds coverage (worst ' + r.worst + ' px² at ' + r.worstAt + ', ' + r.bands + ' bands, in the data itself)');
+    eq(page.errs, []); await page.ctx.close();
+  });
+
 
   /* the panel: the whole ayah, wrapped, and the tafsir keeps its own room */
   const panelState = page => page.evaluate(() => {

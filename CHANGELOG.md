@@ -2,14 +2,21 @@
 Three things from the owner's screenshots. First, the leaf itself: a tap built the neighbour layer and then answered
 through MUSHAF_TAP, so the code that puts the leaf back never ran and both neighbours stayed in the document with no
 transform, painted over the page they were built for. Two pages of Quran on one leaf. The layer is now parked offscreen
-before it is attached and dropped on every way a gesture can stop: a tap, a cancelled turn, the end of a turn, a route
-change, the panel opening, and the app going to the background. Second, the tint: it painted one box per word, so an
-ayah over four lines read as four rows of pills with the paper showing between words. It now paints one band per run of
-the ayah's own words on a line, and a run stops wherever another ayah's word sits in the gap, so nothing outside the ayah
-is ever covered. The tap rule and the ayah identification are untouched, because they read the word rectangles and never
-these bands. Third, the panel's ayah box: it was one nowrap line cut with an ellipsis, 698px of text inside a 356px box,
-so the end of a long ayah could not be read at all. It wraps now, with its own cap and scroll, so the panel keeps its cap
-at min(74vh,640px) and the tafsir keeps its room underneath.
+before it is attached, and it belongs to the gesture that built it: a new gesture takes the layer over, and a cleanup
+scheduled by the gesture before can no longer remove the layer the current drag is using. It is dropped on every way a
+gesture can stop: a tap, a cancelled turn, the end of a turn, a route change, the panel opening, and the app going to the
+background, and going to the background now also cancels a turn that is still landing instead of leaving the neighbours
+parked under it. A mouse drag on the leaf no longer starts the browser's own drag of the page either, which used to
+cancel the pointer mid-turn. Second, the tint: it painted one box per word, so an ayah over four lines read as four rows
+of pills with the paper showing between words. It now paints one band per run of the ayah's own words on a line, and a
+merge is accepted only when the merged band adds no area beyond what the ayah's own rectangles already cover, measured
+against every rectangle of the ayah and of every other ayah on the page rather than against a centre point and a gap. Over
+the whole shipped file that is 22,741 bands for 6,236 ayat with no band adding coverage of another ayah; the previous
+rule added area on 4,210 of them, 910 px² on page 330 at 21:92. An ayah can therefore take more than one band on a line
+where another ayah's words sit between its own. The tap rule and the ayah identification are untouched, because they read
+the word rectangles and never these bands. Third, the panel's ayah box: it was one nowrap line cut with an ellipsis, 698px
+of text inside a 356px box, so the end of a long ayah could not be read at all. It wraps now, with its own cap and scroll,
+so the panel keeps its cap at min(74vh,640px) and the tafsir keeps its room underneath.
 
 ## 2026-12-08.70 (A long press on the leaf belongs to the reader)
 The owner's second recording shows the browser's own image menu over the page twice (Copy Image, Download image,

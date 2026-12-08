@@ -226,14 +226,21 @@ const MNav = (() => {
      then. A ghost left in the document is two pages of Quran on one leaf: this was the owner's screenshot on page 6,
      where a tap built the layer, the tap answered through MUSHAF_TAP and returned, and the neighbours stayed painted
      over the page they were built for. So the layer is built offscreen, and dropped on every way a gesture can stop. */
-  const dropGhost = () => { const b = book(); const g = b && b.querySelector(".mp-ghost-wrap"); if (g) g.remove(); };
+  let ghostEl = null, ghostToken = 0;
+  /* the live layer. A cleanup scheduled by a gesture carries that gesture's token, and a new gesture takes a new token,
+     so a late cleanup from the gesture before can never take away the layer the current drag is using, even when the
+     two gestures share the same layer element. */
+  const dropGhost = () => { const g = ghostEl; ghostEl = null; if (g && g.parentNode) g.remove(); };
   const cancel = () => { gen++; settling = false; if (landTimer){ clearTimeout(landTimer); landTimer = null; } dropGhost(); };
   const go = dir => { if (!dir) return; cancel(); goMushaf((state.mushafPage || 1) + dir * stepOf()); };
   const nextKey = () => signOf() < 0 ? "ArrowRight" : "ArrowLeft";
 
   function ghostWrap(){
     const b = book(); if (!b || !window.MUSHAF_LEAF) return null;
-    let g = b.querySelector(".mp-ghost-wrap"); if (g) return g;
+    if (ghostEl && ghostEl.parentNode === b){ ghostToken++; return ghostEl; }   /* this gesture now owns the layer */
+    dropGhost();                                                 /* one layer at a time, and no cleanup pending from an older one */
+    const stray = b.querySelector(".mp-ghost-wrap"); if (stray) stray.remove();
+    let g;
     const imgs = [...b.querySelectorAll(":scope > .mp .mp-frame img[data-pg]")];
     if (!imgs.length) return null;
     const st = +b.dataset.step || 1, first = +imgs[0].dataset.pg, last = +imgs[imgs.length - 1].dataset.pg;
@@ -251,6 +258,7 @@ const MNav = (() => {
     g.querySelectorAll("img[data-pg]").forEach(img => { const p = +img.dataset.pg;
       if (urls()[p]) img.src = urls()[p];
       else if (window.MUSHAF_URL) window.MUSHAF_URL(p).then(u => { img.src = u; }).catch(() => {}); });
+    ghostEl = g;
     return g;
   }
   function parts(){ const b = book(); if (!b) return null; const g = b.querySelector(".mp-ghost-wrap");
@@ -263,7 +271,10 @@ const MNav = (() => {
   function rest(animate){ const p = parts(); if (!p){ dropGhost(); return; }
     if (animate && !reduce()) p.b.classList.add("mp-anim");
     p.cur.forEach(c => setX(c, 0)); setX(p.next, -p.W); setX(p.prev, p.W);
-    if (animate) setTimeout(() => { const b = book(); if (b) b.classList.remove("mp-anim"); dropGhost(); }, 240);
+    /* the cleanup belongs to this book and this gesture: a drag that starts inside these 240ms takes a new token, and
+       this timer must not take that layer away */
+    const bk = p.b, token = ++ghostToken;
+    if (animate) setTimeout(() => { bk.classList.remove("mp-anim"); if (token === ghostToken) dropGhost(); }, 240);
     else dropGhost(); }
   /* one transition at a time: the generation says which one is still allowed to commit, and a second gesture, a jump,
      a route change or a re-render during the animation cancels the pending one instead of letting it land on new state */
@@ -324,7 +335,7 @@ const MNav = (() => {
   document.addEventListener("pointercancel", e => { ptrs.delete(e.pointerId); g = null; if (window.MUSHAF_TAP_CANCEL) window.MUSHAF_TAP_CANCEL(); rest(true); }, { passive: true });
   /* the app going to the background, or the page being put away, ends any gesture that was in flight: nothing of the
      neighbours may be left painted when it comes back */
-  const abandon = () => { if (!g && !ptrs.size){ dropGhost(); return; } cancel(); g = null; ptrs.clear();
+  const abandon = () => { cancel(); g = null; ptrs.clear();      /* cancel() clears a settling turn and its timer */
     if (window.MUSHAF_TAP_CANCEL) window.MUSHAF_TAP_CANCEL(); rest(false); };
   document.addEventListener("visibilitychange", () => { if (document.hidden) abandon(); });
   window.addEventListener("pagehide", abandon);
@@ -333,6 +344,9 @@ const MNav = (() => {
      save or share, so the menu is refused inside the book; the panel's own text keeps its menu, which is what
      selecting an ayah's words needs. */
   document.addEventListener("contextmenu", e => { if (e.target.closest && e.target.closest("#mpaper .book")) e.preventDefault(); }, { passive: false });
+  /* a mouse drag that starts on the leaf must stay a page turn: without this the browser begins its own drag of the page
+     under the cursor, which cancels the pointer mid-turn and parks the neighbours under a finger that is still moving */
+  document.addEventListener("dragstart", e => { if (e.target.closest && e.target.closest("#mpaper .book")) e.preventDefault(); }, { passive: false });
   return { go, nextKey, cancel, stop: () => { cancel(); g = null; ptrs.clear(); if (window.MUSHAF_TAP_CANCEL) window.MUSHAF_TAP_CANCEL(); rest(false); } };
 })();
 const ACT = {

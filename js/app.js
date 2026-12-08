@@ -2448,6 +2448,28 @@ function panelNeed(kind, juz){
     .then(j => { box[juz] = j; }).catch(() => { PANEL.err[key] = true; })
     .finally(() => { PANEL.loading[key] = false; refreshAyaSheet(); });
 }
+/* One band per run of one ayah's own words on a line: the source map carries a rectangle per word and the gaps between
+   words belong to no rectangle, so painting them one by one breaks an ayah into a pill per word. A merge is accepted
+   only when the wider band adds no overlap with another ayah's rectangles beyond what this ayah's own word rectangles
+   already cover; where it would, the run stops and the next word starts a new band, even if that leaves several bands
+   on one line. This is painting only: the tap rule reads the word rectangles through ayaHitsAt and never these bands. */
+function ayaBands(page, entry){
+  const area = (c, o) => Math.max(0, Math.min(c.r, o[2]) - Math.max(c.l, o[0])) * Math.max(0, Math.min(c.b, o[3]) - Math.max(c.t, o[1]));
+  const others = [];
+  ((page && page.ayat) || []).forEach(e => { if (e[0] !== entry[0] || e[1] !== entry[1]) for (const b of e[2]) others.push(b); });
+  const covered = others.map(o => entry[2].reduce((s, m) => s + area({ l: m[0], t: m[1], r: m[2], b: m[3] }, o), 0));
+  const added = c => others.reduce((s, o, i) => { const got = area(c, o); return got ? s + Math.max(0, got - covered[i]) : s; }, 0);
+  const bands = [];
+  entry[2].slice().sort((x, y) => x[0] - y[0]).forEach(b => {
+    const cy = (b[1] + b[3]) / 2;
+    const band = bands.find(l => cy >= l.t && cy <= l.b && b[0] >= l.r - 1);
+    const cand = band ? { t: Math.min(band.t, b[1]), b: Math.max(band.b, b[3]), l: Math.min(band.l, b[0]), r: Math.max(band.r, b[2]) } : null;
+    if (band && added(cand) === 0){ band.t = cand.t; band.b = cand.b; band.l = cand.l; band.r = cand.r; }
+    else bands.push({ t: b[1], b: b[3], l: b[0], r: b[2] });
+  });
+  return bands;
+}
+window.AYA_BANDS = ayaBands;   /* the grouping, so the test can hold it to the whole shipped file */
 /* which ayat sit under a point on a leaf: the point is scaled into the page's own pixels and every rectangle that
    contains it answers. The rectangles come from the source word map, so nothing is measured here and nothing is
    guessed; a point that lands outside every rectangle answers nothing. */
@@ -2647,19 +2669,7 @@ function paintAyaHit(){
      joins the line whose vertical band holds its centre, and the line's own box is the union of its words, from the
      first word's left edge to the last word's right edge. The tap rule is untouched: a tap reads the word rectangles
      themselves (ayaHitsAt), never these bands. */
-  const others = [];
-  ((page && page.ayat) || []).forEach(e => { if (e[0] !== P.s || e[1] !== P.a) for (const b of e[2]) others.push(b); });
-  const lines = [];
-  entry[2].slice().sort((x, y) => x[0] - y[0]).forEach(b => {
-    const cy = (b[1] + b[3]) / 2;
-    const line = lines.find(l => cy >= l.t && cy <= l.b && b[0] >= l.r - 1);
-    /* a run may not be carried across a word that is not this ayah's: if another ayah's word sits in the gap, the band
-       stops here and the next word starts a new one, so no word outside the ayah is ever covered */
-    const blocked = line && others.some(o => { const oy = (o[1] + o[3]) / 2;
-      return oy >= line.t && oy <= line.b && o[0] < b[0] && o[2] > line.r; });
-    if (line && !blocked){ line.t = Math.min(line.t, b[1]); line.b = Math.max(line.b, b[3]); line.l = Math.min(line.l, b[0]); line.r = Math.max(line.r, b[2]); }
-    else lines.push({ t: b[1], b: b[3], l: b[0], r: b[2] });
-  });
+  const lines = ayaBands(page, entry);
   lines.forEach(l => {
     const d = document.createElement("i");
     d.style.left = (l.l / W * 100) + "%"; d.style.top = (l.t / H * 100) + "%";
