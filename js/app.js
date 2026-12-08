@@ -1,7 +1,7 @@
 "use strict";
 /* the same file runs as the Claude page and as the offline app (the app sets window.HAYATI_APP first) */
 const APP_MODE = !!window.HAYATI_APP;
-const APP_VERSION = "2026-12-08.50";
+const APP_VERSION = "2026-12-08.51";
 window.__HAYATI_BUILD__ = APP_VERSION;
 try { sessionStorage.removeItem("hayati-recover"); } catch(e){}
 /* ---------- language: Arabic (right-to-left) or English; remembered on this device and in your saved settings ---------- */
@@ -1737,7 +1737,7 @@ function viewMushaf(){
       <span class="mpaper-names">${esc(spreadNames)}</span>
       <span class="mpaper-juz">${juzLabel}</span>
       <button class="mpaper-ibtn" data-act="m-tools" aria-haspopup="dialog" aria-label="${L("أدوات الصفحة","Page tools")}" title="${L("أدوات الصفحة","Page tools")}">⋯</button>
-      <button class="mpaper-fbtn" data-act="m-focus" aria-pressed="${focus}" aria-label="${L("وضع التركيز","Focus mode")}" title="${L("وضع التركيز","Focus mode")}">${focus?"✕":"⛶"}<span>${focus?L("خروج","Exit"):L("تركيز","Focus")}</span></button>
+      <button class="mpaper-fbtn" data-act="m-focus" aria-pressed="${focus}" aria-label="${focus?L("خروج من وضع التركيز","Leave focus mode"):L("وضع التركيز","Focus mode")}" title="${focus?L("خروج من وضع التركيز","Leave focus mode"):L("وضع التركيز","Focus mode")}">${focus?"":"⛶"}<span>${focus?L("خروج","Exit"):L("تركيز","Focus")}</span></button>
     </div>
     <div class="book ${spread?"spread":""}" id="book" dir="rtl" data-navdir="${LANG==="en"?"ltr":"rtl"}" data-step="${step}">${pgs.map(pg=>window.MUSHAF_LEAF(pg, spread?(pg%2?"right":"left"):"")).join("")}
       </div>

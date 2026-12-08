@@ -471,6 +471,8 @@ button,.btn{border-radius:var(--r-sm)}
 .mpaper-juz{white-space:nowrap;font-size:13px;opacity:.8}
 .mpaper-fbtn{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:0 10px;border-radius:8px;border:1px solid var(--paper-edge);background:rgba(255,255,255,.55);color:#4A3510;font-family:var(--ar);font-size:13px;line-height:1;cursor:pointer}
 .mpaper-fbtn[aria-pressed="true"]{background:var(--gold-soft)}
+/* the only ✕ in the reader is the close; in focus mode the hint sits above the leaf, never over the scripture */
+body.m-focus .toast{top:8px;bottom:auto;z-index:60}
 .mpaper .book{margin-top:2px}
 /* the page follows the finger: the neighbouring leaf waits just off the edge and slides in as you drag */
 .mpaper .book{overflow-x:clip}
@@ -494,7 +496,7 @@ button,.btn{border-radius:var(--r-sm)}
 .msheet-k{font-family:var(--ar);font-size:14px;color:var(--ink-2);white-space:nowrap}
 .msheet select,.msheet input{min-height:44px;flex:1 1 150px;max-width:100%}
 .msheet-btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
-@media (max-width:399px){ .mpaper-fbtn span{display:none} .mpaper-fbtn{padding:0 8px} .pnav{padding:0 8px;font-size:13px} }
+@media (max-width:399px){ .mpaper-fbtn span{display:none} .mpaper-fbtn[aria-pressed="true"] span{display:inline} .mpaper-fbtn{padding:0 8px} .pnav{padding:0 8px;font-size:13px} }
 @media (max-width:359px){ .mpaper-juz{display:none} }
 .mpaper-nav{display:flex;align-items:center;justify-content:center;gap:8px;padding:6px 2px 2px;margin-top:4px;border-top:1px solid var(--paper-edge)}
 .pnav{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--paper-edge);background:var(--surface);color:var(--ink);font-size:14px}

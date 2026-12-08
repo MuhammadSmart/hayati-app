@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-08.51 (Paper Mushaf: one close in the strip, and the focus hint off the page)
+- **One ✕ in the reader.** In focus mode the strip showed two identical ✕: the close and the focus toggle's exit glyph.
+  The focus toggle no longer draws a glyph at all; it reads "خروج" / "Exit" with an accessible name of
+  "خروج من وضع التركيز" / "Leave focus mode", and that label stays visible on narrow phones where labels are otherwise
+  hidden. The one ✕ left is the reader close.
+- **The focus hint no longer sits over the scripture.** The toast is pinned to the top of the viewport in focus mode
+  (measured: 8-48px, the leaf starts at 86px), instead of the bottom where it covered the page.
+- A bookmark test: set the bookmark on page 5, turn a page, the sheet offers page 5 and takes the reader back. APP_VERSION
+  .51, SHELL_CACHE v65.
+
 ## 2026-12-08.50 (Paper Mushaf: the tools sheet and focus mode follow the reader)
 - **The tools sheet belongs to the page it is open on.** It is rebuilt from the new state after every render, so
   switching to Text no longer leaves the page-only controls in it: the text-size row appears and the download row stops

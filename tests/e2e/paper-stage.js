@@ -342,5 +342,27 @@ const { serve, launch, settle, test, eq, ok, summary } = require('./lib');
     eq(page.errs, []); await page.ctx.close();
   });
 
+  await test('The bookmark survives a page turn and brings the reader back', async () => {
+    const page = await mk();
+    const pg = () => page.evaluate(() => document.querySelector('#mpaper .book > .mp .mp-frame img').getAttribute('data-pg'));
+    await page.click('[data-act="m-tools"]'); await settle(page);
+    const inp = await page.$('#m-page'); await inp.fill('5'); await inp.press('Enter'); await settle(page);
+    const done = await page.$('.sheet [data-act="sheet-close"]'); if (done) await done.click();
+    await settle(page);
+    eq(await pg(), '5', 'on page 5');
+    await page.click('[data-act="m-mark"]'); await settle(page);
+    const b = await page.locator('#mpaper .book').boundingBox();
+    const cx = b.x + b.width / 2, cy = b.y + Math.min(b.height / 2, 120);
+    await page.mouse.move(cx, cy); await page.mouse.down(); await page.mouse.move(cx - 130, cy, { steps: 10 }); await page.mouse.up();
+    await settle(page);
+    eq(await pg(), '6', 'one page on from the bookmark');
+    await page.click('[data-act="m-tools"]'); await settle(page);
+    const row = await page.evaluate(() => { const el = document.querySelector('.msheet [data-act="m-mark-go"]'); return el ? el.textContent.trim() : null; });
+    ok(row && /5/.test(row), `the sheet offers the bookmark at page 5, got "${row}"`);
+    await page.click('.msheet [data-act="m-mark-go"]'); await settle(page);
+    eq(await pg(), '5', 'and the bookmark takes the reader back');
+    eq(page.errs, []); await page.ctx.close();
+  });
+
   await browser.close(); server.close(); const s = summary(); console.log(`\n${s.pass} passed, ${s.fail} failed`); process.exit(s.fail ? 1 : 0);
 })();
