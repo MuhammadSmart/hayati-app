@@ -1,7 +1,7 @@
 "use strict";
 /* the same file runs as the Claude page and as the offline app (the app sets window.HAYATI_APP first) */
 const APP_MODE = !!window.HAYATI_APP;
-const APP_VERSION = "2026-12-08.49";
+const APP_VERSION = "2026-12-08.50";
 window.__HAYATI_BUILD__ = APP_VERSION;
 try { sessionStorage.removeItem("hayati-recover"); } catch(e){}
 /* ---------- language: Arabic (right-to-left) or English; remembered on this device and in your saved settings ---------- */
@@ -1725,6 +1725,8 @@ function viewMushaf(){
   const isMark = pgs.includes(s.readingPage);
   const pageHead = pg => { const m = PAGE_META[pg-1]; return `<div class="mp-head"><span>${esc(m[1].map(n=>SURAH_AR[n-1]).join(" · "))}</span><span>${L("الجزء","Juz")} ${toArDigits(m[0])}</span></div>`; };
   if (mode === "page") setTimeout(() => { for (const n of [pgs[pgs.length-1]+1, pgs[pgs.length-1]+2, pgs[0]-1]) if (n >= 1 && n <= 604) mushafUrl(n).catch(()=>{}); }, 400);
+  /* focus mode is a page-mode state: in text mode there is no stage and no visible toggle, so it ends here */
+  if (mode !== "page" && state.mFocus){ state.mFocus = false; try { document.body.classList.remove("m-focus"); } catch (e){} }
   const focus = !!state.mFocus;
   /* one leaf template, so the drag track can build the neighbouring page with exactly the same markup */
   window.MUSHAF_LEAF = (pg, extra) => `<figure class="mp ${extra||""}"><div class="mp-frame"><img data-pg="${pg}" ${MUSHAF.urls[pg]?`src="${MUSHAF.urls[pg]}"`:""} alt="${L("صفحة","Page")} ${pg}" width="1024" height="1656" decoding="async" draggable="false"><span class="mp-load">${L("جارٍ تحميل الصفحة…","Loading the page…")}</span><button class="mp-retry btn sm" data-act="m-retry">${L("تعذّر التحميل. اضغط للمحاولة مرة أخرى","Couldn't load. Tap to try again")}</button></div><figcaption>${toArDigits(pg)}</figcaption></figure>`;

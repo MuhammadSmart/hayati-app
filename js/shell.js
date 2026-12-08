@@ -59,6 +59,8 @@ function route(){ let h = location.hash.slice(1), show = null; const prev = stat
   state.view = VIEWS[h] ? h : "today"; state.openPrayer = null; state.armed = null;
   /* leaving the mushaf drops focus mode, so Back or a hash change cannot leave another page with its chrome hidden */
   if (state.view !== "mushaf" && state.mFocus){ state.mFocus = false; try { document.body.classList.remove("m-focus"); } catch (e){} }
+  /* the tools sheet is the mushaf's: leaving the reader closes it rather than leaving it over another page */
+  if (state.view !== "mushaf"){ const bg = document.getElementById("sheet-bg"); if (bg && bg.classList.contains("open") && bg.querySelector(".msheet")) closeSheet(); }
   if (state.view === "pause" && prev !== "pause") newPause();
   if (state.view === "quick" && prev !== "quick") state.quick = null;
   if (prev === "roles" && state.view !== "roles"){ state.roleOpen = null; state.roleRecs = null; } /* 3.2: leaving the Roles page closes an open role */
@@ -106,7 +108,7 @@ const ICONS = {today:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>', wors
 const BNAV = [["today","اليوم","Today"],["explore","استكشف","Explore"],["add","تسجيل","Add"],["worship","العبادات","Worship"],["life","حياتي","My life"]];
 const BNAV_OF = {today:"today", prayers:"worship", quran:"worship", mushaf:"worship", adhkar:"worship", "deen-courses":"worship", explore:"explore", learn:"explore", library:"explore", watch:"explore", games:"explore", feed:"explore"};
 const MORE_LINKS = [["roles","أدواري","My roles"],["learn","تعلّم","Learn"],["library","مكتبتي","My library"],["games","تسلية مفيدة","Play & Discover"],["watch","مقاطع مفيدة","Worthwhile clips"],["reflect","المراجعة والتقدم","Review and progress"],["quran","القرآن","Quran"],["mushaf","المصحف","Mushaf"],["adhkar","الأذكار","Adhkar"],["gym","الجيم","Gym"],["work","الشغل","Work"],["people","الناس","People"],["money","الفلوس","Money"],["pause","وقفة","Pause"],["album","الألبوم","Album"],["deen-courses","دورات الدين","Deen courses"],["work-courses","دورات الشغل","Work courses"],["quick","عندي كام دقيقة؟","How many minutes do I have?"],["feed","الجولة الهادية","The calm round"]];
-let sheetReturn = null;
+let sheetReturn = null, sheetReturnAct = null;
 function updateBnav(view){
   const el = document.getElementById("bnav"); if (!el) return; const cur = BNAV_OF[view] || (view ? "life" : "today");
   el.innerHTML = BNAV.map(([id,a,e]) => `<button type="button" data-act="bnav" data-id="${id}" class="${id==="add"?"add":""}" ${id===cur?'aria-current="page"':""} aria-label="${L(a,e)}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[id]}</svg><span>${L(a,e)}</span></button>`).join("");
@@ -116,15 +118,31 @@ function updateBnav(view){
 function sheetHead(title){ return `<div class="sheet-head"><h2 id="sheet-t">${title}</h2><button type="button" class="sheet-x" data-act="sheet-close" aria-label="${L("إغلاق","Close")}"><span aria-hidden="true">✕</span></button></div>`; }
 function openSheet(kind){
   if (kind === "add") return openRecord();
-  const bg = document.getElementById("sheet-bg"); sheetReturn = document.activeElement;
+  const bg = document.getElementById("sheet-bg"); sheetReturn = document.activeElement; sheetReturnAct = (sheetReturn && sheetReturn.dataset && sheetReturn.dataset.act) || null;
   const items = MORE_LINKS.map(([h,a,e]) => `<button type="button" data-act="sheet-go" data-h="#${h}" data-f="">${L(a,e)}</button>`);
   bg.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t">${sheetHead(L("المزيد","More"))}<div class="opts">${items.join("")}</div></div>`;
   bg.classList.add("open"); const first = bg.querySelector(".opts button"); if (first) first.focus();
 }
-function closeSheet(){ const bg = document.getElementById("sheet-bg"); if (!bg.classList.contains("open")) return; bg.classList.remove("open"); bg.innerHTML = ""; if (sheetReturn && document.contains(sheetReturn)) sheetReturn.focus(); sheetReturn = null; }
+/* the tools sheet belongs to the page it was opened on: after a render it is rebuilt from the new state instead of
+   leaving stale controls (text-size in text mode, the right juz, a finished download), and keyboard focus stays on the
+   same control when it still exists */
+function syncMushafSheet(){
+  const bg = document.getElementById("sheet-bg"); if (!bg || !bg.classList.contains("open")) return;
+  const box = bg.querySelector(".msheet"); if (!box || !window.MUSHAF_TOOLS) return;
+  if (box.innerHTML === window.MUSHAF_TOOLS) return;
+  const ae = document.activeElement, key = ae && bg.contains(ae) ? (ae.id || ae.dataset.act || ae.dataset.change || "") : "";
+  box.innerHTML = window.MUSHAF_TOOLS;
+  if (key){ const again = bg.querySelector("#" + key) ||
+    [...bg.querySelectorAll("[data-act],[data-change]")].find(e => (e.dataset.act || e.dataset.change) === key);
+    if (again) { try { again.focus({ preventScroll: true }); } catch (e){} } }
+}
+AFTER_RENDER.push(main => { if (state.view === "mushaf") syncMushafSheet(); });
+function closeSheet(){ const bg = document.getElementById("sheet-bg"); if (!bg.classList.contains("open")) return; bg.classList.remove("open"); bg.innerHTML = ""; /* a re-render replaces the trigger element, so fall back to the control that does the same thing */
+  const back = (sheetReturn && document.contains(sheetReturn)) ? sheetReturn : (sheetReturnAct ? document.querySelector('[data-act="' + sheetReturnAct + '"]') : null);
+  if (back) { try { back.focus({ preventScroll: true }); } catch (e) {} } sheetReturn = null; sheetReturnAct = null; }
 /* the mushaf keeps every secondary control here, so the page itself only carries reading chrome */
 function openMushafTools(){ const bg = document.getElementById("sheet-bg"); if (!bg || !window.MUSHAF_TOOLS) return;
-  sheetReturn = document.activeElement;
+  sheetReturn = document.activeElement; sheetReturnAct = (sheetReturn && sheetReturn.dataset && sheetReturn.dataset.act) || "m-tools";
   bg.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t">${sheetHead(L("أدوات الصفحة","Page tools"))}<div class="msheet">${window.MUSHAF_TOOLS}</div><button class="btn primary" data-act="sheet-close">${L("تم","Done")}</button></div>`;
   bg.classList.add("open"); const f = bg.querySelector("button,select,input"); if (f) f.focus(); }
 document.getElementById("sheet-bg").addEventListener("click", e => { if (e.target.id === "sheet-bg") closeSheet(); });

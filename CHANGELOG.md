@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-08.50 (Paper Mushaf: the tools sheet and focus mode follow the reader)
+- **The tools sheet belongs to the page it is open on.** It is rebuilt from the new state after every render, so
+  switching to Text no longer leaves the page-only controls in it: the text-size row appears and the download row stops
+  showing a stale state. Keyboard focus stays on the same control when it survives the rebuild.
+- **Focus mode ends when the page stage goes.** Switching to Text while in focus mode used to leave the chrome hidden
+  with no visible way back; text mode now ends focus mode itself.
+- **Leaving the reader closes the sheet** instead of leaving it floating over the next page.
+- **Focus returns to the control that opened the sheet** even after a render replaced that element, by falling back to
+  the control with the same action.
+- APP_VERSION .50, SHELL_CACHE v64.
+
 ## 2026-12-08.49 (Quran Journey C, Paper Mushaf, design pass: one gesture controller and a real page track)
 The reader no longer turns a page on pointerup. The page follows the finger.
 - **One controller.** Two pointer paths (new pointer events and the old touch handlers, with opposite directions) and

@@ -295,5 +295,52 @@ const { serve, launch, settle, test, eq, ok, summary } = require('./lib');
     eq(page.errs, []); await page.ctx.close();
   });
 
+  await test('Switching to Text from the tools sheet ends focus mode and keeps the sheet in step', async () => {
+    const page = await mk();
+    await page.click('[data-act="m-focus"]'); await settle(page);
+    eq(await page.evaluate(() => document.body.classList.contains('m-focus')), true, 'in focus mode');
+    await page.click('[data-act="m-tools"]'); await settle(page);
+    const sizeBefore = await page.evaluate(() => !!document.querySelector('.msheet [data-act="qsize"]'));
+    eq(sizeBefore, false, 'page mode has no text-size row');
+    await page.click('.msheet [data-act="m-mode"][data-v="text"]'); await settle(page);
+    const after = await page.evaluate(() => ({ focus: document.body.classList.contains('m-focus'),
+      top: getComputedStyle(document.querySelector('.top')).display,
+      sheet: document.getElementById('sheet-bg').classList.contains('open'),
+      size: !!document.querySelector('.msheet [data-act="qsize"]'),
+      pageStage: !!document.querySelector('#mpaper') }));
+    eq(after.focus, false, 'focus mode ends when the page stage is gone');
+    ok(after.top !== 'none', 'the app chrome is back');
+    eq(after.pageStage, false, 'the page stage is gone in text mode');
+    eq(after.sheet, true, 'the sheet stays open');
+    eq(after.size, true, 'and it now carries the text-size row instead of the page-only controls');
+    eq(page.errs, []); await page.ctx.close();
+  });
+
+  await test('The tools sheet follows the page it is open on, and gives focus back to its trigger', async () => {
+    const page = await mk();
+    await page.click('[data-act="m-tools"]'); await settle(page);
+    const juzVal = await page.evaluate(() => document.querySelector('#m-juz').options[1].value);
+    await page.selectOption('#m-juz', { index: 1 }); await settle(page);
+    const st = await page.evaluate(() => ({ juz: document.querySelector('#m-juz') ? document.querySelector('#m-juz').value : null,
+      open: document.getElementById('sheet-bg').classList.contains('open'),
+      page: document.querySelector('#mpaper .book > .mp .mp-frame img').getAttribute('data-pg') }));
+    eq(st.page, juzVal, 'the reader moved to the juz start page');
+    eq(st.open, true, 'the sheet is still open after the jump');
+    eq(st.juz, juzVal, 'and its juz select shows the juz now on screen');
+    await page.click('.msheet [data-act="sheet-close"]').catch(async () => { await page.click('[data-act="sheet-close"]'); });
+    await settle(page);
+    eq(await page.evaluate(() => (document.activeElement && document.activeElement.dataset.act) || ''), 'm-tools', 'focus returns to the button that opened it');
+    eq(page.errs, []); await page.ctx.close();
+  });
+
+  await test('Leaving the mushaf closes the tools sheet instead of leaving it over another page', async () => {
+    const page = await mk();
+    await page.click('[data-act="m-tools"]'); await settle(page);
+    eq(await page.evaluate(() => document.getElementById('sheet-bg').classList.contains('open')), true, 'the sheet is open in the reader');
+    await page.evaluate(() => { location.hash = '#today'; }); await settle(page);
+    eq(await page.evaluate(() => document.getElementById('sheet-bg').classList.contains('open')), false, 'and closed after leaving it');
+    eq(page.errs, []); await page.ctx.close();
+  });
+
   await browser.close(); server.close(); const s = summary(); console.log(`\n${s.pass} passed, ${s.fail} failed`); process.exit(s.fail ? 1 : 0);
 })();
