@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-08.55 (A settings glyph that reads as one icon)
+The settings button drew a three-row slider, and at 19px on a 1x screen its rows and knobs merged into what looked like
+two icons stacked on the reader bar. It is now a single ring with eight ticks, which stays one shape at any density.
+APP_VERSION .55, SHELL_CACHE v69.
+
 ## 2026-12-08.54 (The ayah panel's strip stays whole)
 The ayah line above the tabs sat on a line box too tight for Amiri's marks, so its diacritics were clipped and ran into
 the tab strip, and on a tall sheet the strip could be squeezed by the text below it. The ayah line is now one clamped
