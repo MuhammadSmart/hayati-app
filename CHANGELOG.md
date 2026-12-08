@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-08.65 (The leaf stays whole)
+The text-frame crop from .64 is out at the owner's call: the page keeps its own paper margin and the paper below the
+text, and nothing is cut, zoomed or panned. The measured trade-off stands and is recorded here so it is not re-litigated
+by accident: the print's ink covers a 991x1626 rectangle of the 1024x1656 page (aspect 0.6095 against the page's
+0.6183), so cropping to it gains 1.4% of text size at 390, while filling the 752px box between the bars would need a
+458-wide page and cut 34px per side, which removes ink on 602 of the 604 pages.
+
+Everything else from .64 stays: the book scrolls the tapped ayah above the open sheet, the sheet title drops its page
+number instead of ellipsising, and the reader bar names the juz in words opposite the surah name. APP_VERSION .65,
+SHELL_CACHE v79.
 ## 2026-12-08.64 (The tapped ayah stays in sight, the header stops cutting words, and the leaf is read to its text frame)
 Three fixes on the reader. The panel no longer covers the ayah it was opened for: the book pads itself by the sheet's
 own height, so on a short screen it can scroll the leaf up, and the tapped ayah is placed just above the sheet. At 320
