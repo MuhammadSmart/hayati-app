@@ -1,7 +1,7 @@
 "use strict";
 /* the same file runs as the Claude page and as the offline app (the app sets window.HAYATI_APP first) */
 const APP_MODE = !!window.HAYATI_APP;
-const APP_VERSION = "2026-12-08.63";
+const APP_VERSION = "2026-12-08.64";
 window.__HAYATI_BUILD__ = APP_VERSION;
 try { sessionStorage.removeItem("hayati-recover"); } catch(e){}
 /* ---------- language: Arabic (right-to-left) or English; remembered on this device and in your saved settings ---------- */
@@ -478,6 +478,11 @@ const winsArr = () => Object.entries(state.wins).map(([id,t])=>Object.assign({id
 const goalsArr = () => Object.entries(state.goals).map(([id,t])=>Object.assign({id},t));
 /* recurring commitments of non-family roles (3.2) use circle "self": they belong to the Roles page, not to "Family and friends" */
 const peopleGoalsArr = () => goalsArr().filter(g => g.circle !== "self");
+/* the juz is written out in words, the way the print names it: الجزء الأول ... الجزء الثلاثون */
+const JUZ_WORDS_AR = ["الأول","الثاني","الثالث","الرابع","الخامس","السادس","السابع","الثامن","التاسع","العاشر",
+  "الحادي عشر","الثاني عشر","الثالث عشر","الرابع عشر","الخامس عشر","السادس عشر","السابع عشر","الثامن عشر","التاسع عشر","العشرون",
+  "الحادي والعشرون","الثاني والعشرون","الثالث والعشرون","الرابع والعشرون","الخامس والعشرون","السادس والعشرون","السابع والعشرون","الثامن والعشرون","التاسع والعشرون","الثلاثون"];
+const juzWords = n => L("الجزء " + (JUZ_WORDS_AR[n-1] || n), "Juz " + n);
 const juzOf = page => { let j = 1; for (let i=0;i<30;i++) if (JUZ_START[i] <= page) j = i+1; return j; };
 const hifzTotal = h => Object.entries(h).reduce((a,[n,v])=>a+clamp(v,0,AYAHS[n-1]||0),0);
 const e1rm = (kg,reps) => kg*(1+reps/30);
@@ -1721,7 +1726,7 @@ function viewMushaf(){
   /* a spread can hold two surahs and two juz, so label it from both leaves, never from one */
   const spreadNames = [...new Set(pgs.flatMap(pg => PAGE_META[pg-1][1]))].map(n => SURAH_AR[n-1]).join(" · ");
   const spreadJuz = [...new Set(pgs.map(pg => PAGE_META[pg-1][0]))];
-  const juzLabel = spreadJuz.length > 1 ? `${L("الجزء","Juz")} ${spreadJuz[0]}-${spreadJuz[1]}` : `${L("الجزء","Juz")} ${spreadJuz[0]}`;
+  const juzLabel = spreadJuz.length > 1 ? `${L("الجزءان","Juz")} ${spreadJuz[0]}-${spreadJuz[1]}` : juzWords(spreadJuz[0]);
   const isMark = pgs.includes(s.readingPage);
   const pageHead = pg => { const m = PAGE_META[pg-1]; return `<div class="mp-head"><span>${esc(m[1].map(n=>SURAH_AR[n-1]).join(" · "))}</span><span>${L("الجزء","Juz")} ${toArDigits(m[0])}</span></div>`; };
   if (mode === "page") setTimeout(() => { for (const n of [pgs[pgs.length-1]+1, pgs[pgs.length-1]+2, pgs[0]-1]) if (n >= 1 && n <= 604) mushafUrl(n).catch(()=>{}); }, 400);
@@ -1740,7 +1745,7 @@ function viewMushaf(){
     <div class="mpaper-top" role="toolbar" aria-label="${L("شريط القارئ","Reader bar")}">
       <button class="mpaper-ibtn" data-act="m-back" aria-label="${L("إغلاق المصحف والرجوع للقرآن","Close the mushaf and go to the Quran")}" title="${L("إغلاق","Close")}">${MICO.close}</button>
       <span class="mpaper-names">${esc(spreadNames)}</span>
-      <span class="mpaper-juz">${juzLabel} · <bdi dir="ltr">${pgs.length>1?`${pgs[0]}-${pgs[1]}`:p}</bdi></span>
+      <span class="mpaper-juz">${juzLabel}<span class="mpaper-pg"> · <bdi dir="ltr">${pgs.length>1?`${pgs[0]}-${pgs[1]}`:p}</bdi></span></span>
       <button class="mpaper-ibtn" data-act="m-night" aria-pressed="${night}" aria-label="${L("الوضع الليلي","Night mode")}" title="${L("الوضع الليلي","Night mode")}">${MICO.moon}</button>
       <button class="mpaper-ibtn" data-act="m-mark-go" aria-label="${L(`علامتي: صفحة ${s.readingPage}`, `My bookmark: page ${s.readingPage}`)}" title="${L("علامتي","My bookmark")}">${MICO.mark}</button>
       <button class="mpaper-ibtn" data-act="m-tools" aria-haspopup="dialog" aria-label="${L("الإعدادات","Settings")}" title="${L("الإعدادات","Settings")}">${MICO.gear}</button>
@@ -2490,7 +2495,7 @@ function openAyaSheet(s, a, tab, from){
   const bk = document.querySelector("#mpaper .book");
   if (bk){ bk.setAttribute("tabindex", "-1"); try { bk.focus({preventScroll: true}); } catch (e){} }
   if (window.OPEN_SHEET_HTML) window.OPEN_SHEET_HTML(ayaSheetHtml(), '.asheet-chip[aria-selected="true"]');
-  paintAyaHit();
+  paintAyaHit(); revealHit();
 }
 const panelAya = (s, a) => (DATA.quran && DATA.quran.s[s-1]) ? DATA.quran.s[s-1].a[a-1] : "";
 const panelPage = (s, a) => (DATA.quran && DATA.quran.s[s-1]) ? DATA.quran.s[s-1].p[a-1] : "";
@@ -2554,7 +2559,7 @@ function ayaSheetHtml(){
   const chips = PANEL_TABS.map(([k, ar, en]) => `<button class="asheet-chip" role="tab" data-act="aya-tab" data-t="${k}" aria-selected="${k === tab}">${L(ar, en)}</button>`).join("");
   return `<div class="sheet asheet" role="dialog" aria-modal="true" aria-labelledby="asheet-t">
     <div class="asheet-h">
-      <span class="asheet-title" id="asheet-t">${L("سورة " + SURAH_AR[s-1] + " · الآية " + a, SURAH_TR[s-1] + " " + s + ":" + a)}${pg ? " · " + L("صفحة", "page") + " <bdi dir=\"ltr\">" + pg + "</bdi>" : ""}</span>
+      <span class="asheet-title" id="asheet-t">${L("سورة " + SURAH_AR[s-1] + " · الآية " + a, SURAH_TR[s-1] + " " + s + ":" + a)}${pg ? `<span class="asheet-pg"> · ${L("صفحة", "page")} <bdi dir="ltr">${pg}</bdi></span>` : ""}</span>
       <button class="asheet-x" data-act="aya-prev" aria-label="${L("الآية السابقة","Previous ayah")}" title="${L("السابقة","Previous")}">‹</button>
       <button class="asheet-x" data-act="aya-next" aria-label="${L("الآية التالية","Next ayah")}" title="${L("التالية","Next")}">›</button>
       <button class="asheet-x" data-act="aya-close" aria-label="${L("إغلاق الشرح","Close the panel")}" title="${L("إغلاق","Close")}">${MICO.close}</button>
@@ -2574,6 +2579,7 @@ function refreshAyaSheet(){
   const key = (document.activeElement && bg.contains(document.activeElement) && document.activeElement.dataset.act) || "";
   box.outerHTML = ayaSheetHtml();
   if (key){ const again = bg.querySelector('[data-act="' + key + '"]'); if (again) { try { again.focus({preventScroll: true}); } catch (e){} } }
+  if (window.AYA_HIT_REVEAL) window.AYA_HIT_REVEAL();
 }
 window.AYA_SHEET_SYNC = refreshAyaSheet;
 function ayaTab(t){ if (!state.ayaPanel) return; state.ayaPanel.tab = t; refreshAyaSheet();
@@ -2587,7 +2593,7 @@ function ayaStep(d){
   if (pg !== state.mushafPage) goMushaf(pg);
   state.ayaPanel = {s: s, a: a, tab: P.tab};
   panelNeed("irab", panelJuz(s, a)); panelNeed("tadabbur", panelJuz(s, a));
-  refreshAyaSheet(); paintAyaHit();
+  refreshAyaSheet(); paintAyaHit(); revealHit();
 }
 async function ayaPlay(){
   const P = state.ayaPanel; if (!P) return;
@@ -2620,3 +2626,28 @@ function paintAyaHit(){
   if (box.children.length) frame.appendChild(box);
 }
 window.AYA_HIT_PAINT = paintAyaHit;
+/* keep the tapped ayah on screen with its panel: the leaf scrolls up under the sheet instead of being covered by it */
+function revealHit(){
+  const mp = document.getElementById("mpaper"), bk = mp && mp.querySelector(".book");
+  if (!bk || !state.ayaPanel) return;
+  const sheet = document.querySelector("#sheet-bg.open .asheet");
+  const sheetH = sheet ? Math.round(sheet.getBoundingClientRect().height) : 0;
+  mp.style.setProperty("--msheet-h", sheetH + "px");      /* the book pads by the sheet, so it has room to scroll */
+  /* the padding eases in, so the room to scroll only exists once it has landed: measure again after it does */
+  const place = () => {
+    const hit = bk.querySelector(".mhit"); if (!hit) return;
+    let top = null, bottom = null;
+    for (const c of hit.children){ const r = c.getBoundingClientRect();
+      top = top === null ? r.top : Math.min(top, r.top); bottom = bottom === null ? r.bottom : Math.max(bottom, r.bottom); }
+    if (top === null) return;
+    const br = bk.getBoundingClientRect();
+    const sheetTop = sheet ? sheet.getBoundingClientRect().top : br.bottom;
+    const visTop = br.top + 4, visBottom = sheetTop - 6;
+    if (bottom - top > visBottom - visTop) bk.scrollTop += Math.ceil(top - visTop);
+    else if (bottom > visBottom) bk.scrollTop += Math.ceil(bottom - visBottom);
+    else if (top < visTop) bk.scrollTop -= Math.ceil(visTop - top);
+  };
+  place();
+  clearTimeout(revealHit.t); revealHit.t = setTimeout(place, 260);
+}
+window.AYA_HIT_REVEAL = revealHit;

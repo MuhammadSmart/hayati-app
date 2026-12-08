@@ -497,7 +497,8 @@ body.m-focus .toast{top:8px;bottom:auto;z-index:60}
 .msheet select,.msheet input{min-height:44px;flex:1 1 150px;max-width:100%}
 .msheet-btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 @media (max-width:399px){ .mpaper-fbtn span{display:none} .mpaper-fbtn[aria-pressed="true"] span{display:inline} .mpaper-fbtn{padding:0 8px} .pnav{padding:0 8px;font-size:13px} }
-@media (max-width:359px){ .mpaper-juz{display:none} }
+@media (max-width:379px){ .mpaper-pg{display:none} }
+@media (max-width:359px){ .mpaper-names,.mpaper-juz{font-size:11.5px} .mpaper-juz{letter-spacing:0} }
 .mpaper-nav{display:flex;align-items:center;justify-content:center;gap:8px;padding:6px 2px 2px;margin-top:4px;border-top:1px solid var(--paper-edge)}
 .pnav{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--paper-edge);background:var(--surface);color:var(--ink);font-size:14px}
 .pnav:disabled{opacity:.4}
@@ -547,10 +548,14 @@ body.m-full .wrap{padding:0!important;margin:0!important;max-width:none!importan
 body.m-full .card:has(#mpaper){margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
 body.m-full #mpaper{--mbart:44px;--mbarb:48px;position:fixed;inset:0;z-index:40;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;background:var(--paper);height:100dvh;display:flex;flex-direction:column;color:#3A2A0C;gap:0}
 body.m-full #mpaper.mchrome-off{--mbart:0px;--mbarb:0px}
-body.m-full #mpaper .book{flex:1;min-height:0;overflow-y:auto;overflow-x:clip;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;align-items:flex-start;justify-content:center;padding-top:calc(var(--mbart) + env(safe-area-inset-top,0px));padding-bottom:calc(var(--mbarb) + env(safe-area-inset-bottom,0px));transition:padding .2s ease}
-body.m-full #mpaper .book .mp{padding:0;background:transparent;border:0;box-shadow:none;width:auto;max-width:100%}
+body.m-full #mpaper .book{flex:1;min-height:0;overflow-y:auto;overflow-x:clip;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;align-items:flex-start;justify-content:center;padding-top:calc(var(--mbart) + env(safe-area-inset-top,0px));padding-bottom:calc(var(--mbarb) + env(safe-area-inset-bottom,0px) + var(--msheet-h,0px));transition:padding .2s ease}
+body.m-full #mpaper .book .mp{padding:0;background:transparent;border:0;box-shadow:none;width:100%;max-width:100%;display:flex;justify-content:center}
 body.m-full #mpaper .book .mp-frame{border:0;padding:0;background:transparent;box-shadow:none}
-body.m-full #mpaper .book .mp-frame img{width:auto;max-width:100%;height:auto;max-height:calc(100dvh - var(--mbart) - var(--mbarb) - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));box-shadow:none}
+/* the crop is the print's own text frame, measured across all 604 pages: ink spans x 19..1009, y 6..1631 */
+body.m-full #mpaper{--cx:19;--cy:6;--cw:991;--ch:1626}
+/* a display crop of the leaf: the frame shows the rectangle named by the four vars, the stored page keeps every pixel */
+body.m-full #mpaper .book .mp-frame{width:min(100%,calc((100dvh - var(--mbart) - var(--mbarb) - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)) * var(--cw) / var(--ch)));aspect-ratio:var(--cw) / var(--ch);height:auto;overflow:hidden;position:relative}
+body.m-full #mpaper .book .mp-frame img,body.m-full #mpaper .book .mp-frame .mhit{position:absolute;inset:auto;max-width:none;max-height:none;width:calc(100% * 1024 / var(--cw));height:calc(100% * 1656 / var(--ch));left:calc(-100% * var(--cx) / var(--cw));top:calc(-100% * var(--cy) / var(--ch));box-shadow:none}
 body.m-full #mpaper .mp figcaption{display:none}
 body.m-full #mpaper .mpaper-top,body.m-full #mpaper .mpaper-nav{position:absolute;left:0;right:0;display:flex;align-items:center;gap:2px;background:color-mix(in srgb,var(--paper) 96%,transparent);z-index:2;transition:transform .2s ease,opacity .2s ease}
 body.m-full #mpaper .mpaper-top{top:0;height:calc(var(--mbart) + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 4px 0;border-bottom:1px solid var(--paper-edge);border-radius:0}
@@ -575,7 +580,8 @@ body.m-full.m-chrome-off #sheet-bg{padding-bottom:0}
 .asheet-h,.asheet-aya,.asheet-tabs{flex:0 0 auto}
 .asheet-aya{flex:0 0 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .asheet-h{display:flex;align-items:center;gap:4px}
-.asheet-title{flex:1 1 auto;min-width:0;font-family:var(--ar);font-size:13px;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.asheet-title{flex:1 1 auto;min-width:0;font-family:var(--ar);font-size:13px;color:var(--ink-2);white-space:nowrap}
+@media (max-width:379px){.asheet-pg{display:none}.asheet-title{font-size:12px}}
 .asheet-x{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;font-size:18px;line-height:1;cursor:pointer;font-family:var(--ar)}
 .asheet-aya{font-family:var(--ar);font-size:16px;line-height:2.8;background:var(--surface-2,var(--surface));border:1px solid var(--line);border-radius:12px;padding:8px 10px;color:var(--ink)}
 .asheet-tabs{display:flex;align-items:center;gap:6px;min-height:36px;overflow-x:auto;overflow-y:visible;scrollbar-width:none;padding:1px 0 3px}

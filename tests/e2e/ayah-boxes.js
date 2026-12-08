@@ -70,9 +70,16 @@ const DATA = require('../../quran/ayah-boxes.json');
 
   await test('A tap on bare paper opens nothing', async () => {
     const page = await mk();
-    const corner = await page.evaluate(() => { const r = document.querySelector('.mpaper .mp-frame img[data-pg="233"]').getBoundingClientRect();
-      return { x: r.left + 4, y: r.top + 4 }; });           // the printed margin inside the leaf, above the first line
-    await page.mouse.click(corner.x, corner.y); await settle(page);
+    /* a point on the leaf that no rectangle covers: paper between two lines, found from the map itself */
+    const blank = await page.evaluate(() => {
+      const i = document.querySelector('.mpaper .mp-frame img[data-pg="233"]'), r = i.getBoundingClientRect();
+      const rects = PANEL.boxes.pages[232].ayat.flatMap(e => e[2]);
+      for (let y = 40; y < PANEL.boxes.h - 40; y += 10) for (let x = 60; x < PANEL.boxes.w - 60; x += 40)
+        if (!rects.some(b => x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3]))
+          return { x: r.left + x / PANEL.boxes.w * r.width, y: r.top + y / PANEL.boxes.h * r.height };
+      return null; });
+    ok(!!blank, 'found a blank point on the leaf');
+    await page.mouse.click(blank.x, blank.y); await settle(page);
     eq(await panel(page), null, 'no sheet from empty paper');
     eq(page.errs, []); await page.ctx.close();
   });

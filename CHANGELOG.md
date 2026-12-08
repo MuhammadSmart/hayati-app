@@ -1,5 +1,23 @@
 # Changelog
 
+## 2026-12-08.64 (The tapped ayah stays in sight, the header stops cutting words, and the leaf is read to its text frame)
+Three fixes on the reader. The panel no longer covers the ayah it was opened for: the book pads itself by the sheet's
+own height, so on a short screen it can scroll the leaf up, and the tapped ayah is placed just above the sheet. At 320
+the tapped line used to sit at 305px behind a sheet starting at 232; it now sits at 171-225 with the sheet at 232, and
+the same holds at 360.
+
+The sheet header no longer clips. It read "سورة هود · الآية 105 · صفح…" at 320 because the whole line was ellipsised; the
+page number is now its own span that drops below 380px, and the title is not ellipsised at all. The reader bar carries
+the juz in words, the way the print names it (الجزء الأول … الجزء الثلاثون), opposite the surah name, and keeps it in the
+bar as well; both shrink to 11.5px below 360 so neither is clipped.
+
+The leaf is now read to its own text frame. Measured across all 604 pages, the ink spans x 19..1009 and y 6..1631, a
+991x1626 rectangle inside the 1024x1656 page: the print's margins are 19px left, 14px right, 6px top and 24px bottom at
+their widest, and 602 of the 604 pages carry no printed border at all (only the two illuminated openings and the last
+page do). The frame shows that rectangle, so the text starts at the top bar instead of 17px of blank leaf below it. This
+is a display crop: the stored page keeps every pixel, the crop is four numbers in CSS, and the tap map and the highlight
+both read through it. The gain is small and honest: at 390 the leaf goes from 390x631 to 390x640, +1.4% of text size.
+APP_VERSION .64, SHELL_CACHE v78.
 ## 2026-12-08.63 (The page starts under the top bar, not in the middle of the stage)
 The full-screen reader centred the leaf in the book box, so on a 390x844 phone the paper began 106px down with 104px
 of empty paper above the first line, and the same gap sat under the page. The leaf now starts at the top of the box,

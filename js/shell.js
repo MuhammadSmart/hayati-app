@@ -164,7 +164,10 @@ function closeSheet(){ const bg = document.getElementById("sheet-bg"); if (!bg.c
   if (back) { try { back.focus({ preventScroll: true }); } catch (e) {} }
   else if (wasAya) { const bk = document.querySelector("#mpaper .book"); if (bk) { bk.setAttribute("tabindex", "-1"); try { bk.focus({ preventScroll: true }); } catch (e) {} } }
   sheetReturn = null; sheetReturnAct = null;
-  if (wasAya){ state.ayaPanel = null; document.querySelectorAll("#mpaper .mhit").forEach(n => n.remove()); if (typeof setMChrome === "function") setMChrome(true); } }
+  if (wasAya){ state.ayaPanel = null; document.querySelectorAll("#mpaper .mhit").forEach(n => n.remove());
+    const mp = document.getElementById("mpaper"), bk = mp && mp.querySelector(".book");
+    if (mp) mp.style.setProperty("--msheet-h", "0px"); if (bk) bk.scrollTop = 0;
+    if (typeof setMChrome === "function") setMChrome(true); } }
 /* the mushaf keeps every secondary control here, so the page itself only carries reading chrome */
 function openMushafTools(){ const bg = document.getElementById("sheet-bg"); if (!bg || !window.MUSHAF_TOOLS) return;
   sheetReturn = document.activeElement; sheetReturnAct = (sheetReturn && sheetReturn.dataset && sheetReturn.dataset.act) || "m-tools";
