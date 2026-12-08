@@ -1,7 +1,7 @@
 "use strict";
 /* the same file runs as the Claude page and as the offline app (the app sets window.HAYATI_APP first) */
 const APP_MODE = !!window.HAYATI_APP;
-const APP_VERSION = "2026-12-08.73";
+const APP_VERSION = "2026-12-08.74";
 window.__HAYATI_BUILD__ = APP_VERSION;
 try { sessionStorage.removeItem("hayati-recover"); } catch(e){}
 /* ---------- language: Arabic (right-to-left) or English; remembered on this device and in your saved settings ---------- */
@@ -1689,6 +1689,13 @@ function qrecBar(pgs){
     ${QR.err ? `<span class="small" style="color:var(--bad,#b3261e)">${L("تعذّر تشغيل الصوت. اتأكد من النت أو حمّل الصفحة قبل كدة.","Couldn't play. Check your connection, or save the page first.")}</span>` : ""}
     ${dl && dl.err && !dl.busy ? `<span class="small" style="color:var(--bad,#b3261e)">${L("التحميل وقف. حاول تاني، اللي اتحمّل متحفظ.","Saving stopped. Try again; saved files are kept.")}</span>` : ""}</div>`;
 }
+/* the leaves the reader is showing for page p: the page itself, or the spread it sits in on a wide screen. One rule,
+   used by the reader and by the confirmation, so the button can never name a page the reader is not showing */
+function mushafSpan(p){
+  if (state.mushafMode !== "page" || window.innerWidth < 900) return [p];
+  const a = p % 2 ? p : p - 1;
+  return [a, a + 1].filter(x => x <= 604);
+}
 function viewMushaf(){
   const head = `<div class="daybar"><div><h1>${L("المصحف","Mushaf")}</h1><div class="sub">${L("برواية حفص عن عاصم · الرسم العثماني","Hafs an Asim · Uthmani script")}</div></div></div>${quranNav()}`;
   const mode = state.mushafMode;
@@ -1720,8 +1727,7 @@ function viewMushaf(){
       <button class="btn sm ${(S().favAyahs||[]).some(f=>f[0]===ss&&f[1]===aa)?"primary":""}" data-act="aya-fav">${(S().favAyahs||[]).some(f=>f[0]===ss&&f[1]===aa)?L("⭐ محفوظة","⭐ Saved"):L("⭐ احفظ الآية","⭐ Save ayah")}</button>
       <a class="btn sm" href="https://quran.com/${ss}/${aa}" target="_blank" rel="noopener">${L("استمع وتفسير ↗","Listen and tafsir ↗")}</a></div>`;
   }
-  const spread = mode === "page" && window.innerWidth >= 900;
-  const pgs = spread ? [p % 2 ? p : p - 1].flatMap(a => [a, a + 1].filter(x => x <= 604)) : [p];
+  const pgs = mushafSpan(p), spread = pgs.length > 1;
   const step = spread ? 2 : 1;
   /* a spread can hold two surahs and two juz, so label it from both leaves, never from one */
   const spreadNames = [...new Set(pgs.flatMap(pg => PAGE_META[pg-1][1]))].map(n => SURAH_AR[n-1]).join(" · ");
@@ -1886,7 +1892,8 @@ function viewAdhkar(){
   if (!DATA.adhkar) return head + loadingCard("adhkar");
   const cats = DATA.adhkar.cats, fav = S().favDuas || [];
   if (state.duaCatName){ const i = cats.findIndex(c=>c.c===state.duaCatName); if (i >= 0) state.duaCat = i; state.duaCatName = null; }
-  const catBtn = (i, extra="") => { const c = cats[i]; return `<button data-act="dua-open" data-i="${i}"><span>${fav.includes(c.c)?"★ ":""}${esc(c.c)}</span><span class="chip">${c.i.length}</span>${extra}</button>`; };
+  /* the chapter count belongs to the full index below; a shortcut list repeats the name so the count is not printed twice */
+  const catBtn = (i, withCount = true) => { const c = cats[i]; return `<button data-act="dua-open" data-i="${i}"><span>${fav.includes(c.c)?"★ ":""}${esc(c.c)}</span>${withCount?`<span class="chip">${c.i.length}</span>`:""}</button>`; };
   if (state.duaCat != null && cats[state.duaCat]){
     const ci = state.duaCat, c = cats[ci], counts = dhikrCounts();
     const doneN = c.i.filter((it,j)=>(counts[ci+"-"+j]||0) >= it.n).length, isFav = fav.includes(c.c);
@@ -1913,8 +1920,8 @@ function viewAdhkar(){
   return head + `<div class="grid">
     ${tasbihCard(true, true)}${myDuasCard()}
     ${offlineCard()}
-    ${favIdx.length?`<section class="card c12"><h2>${L("المفضلة","Favorites")}</h2><div class="catlist">${favIdx.map(i=>catBtn(i)).join("")}</div></section>`:""}
-    <section class="card c12"><h2>${L("الأكثر استخدامًا","Most used")}</h2><div class="catlist">${quick.map(i=>catBtn(i)).join("")}</div></section>
+    ${favIdx.length?`<section class="card c12"><h2>${L("المفضلة","Favorites")}</h2><div class="catlist">${favIdx.map(i=>catBtn(i, false)).join("")}</div></section>`:""}
+    <section class="card c12"><h2>${L("الأكثر استخدامًا","Most used")}</h2><div class="catlist">${quick.map(i=>catBtn(i, false)).join("")}</div></section>
     <section class="card c12"><h2>${L("كل الأبواب","All chapters")} <span class="right muted">${shown.length}</span></h2>
       <input type="search" id="dua-search" data-input="dua-search" placeholder="${L("ابحث: الكرب، السفر، المطر","Search in Arabic: الكرب، السفر، المطر")}" value="${esc(state.duaSearch||"")}" aria-label="${L("ابحث في الأذكار","Search adhkar")}" style="width:100%;margin-bottom:10px">
       <div class="catlist">${shown.map(i=>catBtn(i)).join("") || `<div class="empty">${L("لا توجد نتائج.","No results.")}</div>`}</div>
@@ -1999,15 +2006,18 @@ function hydrateMushaf(){
       .catch(() => { if (img.isConnected) frame.classList.add("err"); });
   });
 }
-/* a confirmation is one deliberate act: a double tap on the same page is one page, and a button left behind by a
-   render that has already turned the page cannot record the page it was built for a second time */
-let readTapAt = 0, readTapPage = 0;
+/* a confirmation is one deliberate act. A repeat activation inside the window is ignored even after the bar has
+   re-rendered carrying the next page, so a double tap cannot record two pages; and the leaves the button names must
+   be the leaves the reader is showing now, so a spread entered at an even page, or page 604, still records */
+let readTapAt = -1e9;
 function markPagesRead(p, n){
   n = Math.max(1, n || 1);
-  const now = Date.now();
-  if (p === readTapPage && now - readTapAt < 700) return;
-  if (state.mushafPage && p !== state.mushafPage) return;
-  readTapAt = now; readTapPage = p;
+  /* a monotonic clock: the guard is about how long ago the last confirmation was, not what the date is */
+  const now = performance.now();
+  if (now - readTapAt < 700) return;
+  const span = mushafSpan(state.mushafPage || 1);
+  if (span[0] !== p || span.length !== n) return;
+  readTapAt = now;
   const k = todayKey(), day = getDay(k), q = Object.assign({read:0,rev:0,newA:0}, day.quran||{}); q.read += n; day.quran = q; saveDay(k, day);
   const s = S(); let next = p + n, kh = s.khatmas; if (next > 604){ next = 1; kh++; toast(L("ما شاء الله، ختمة كاملة! تقبّل الله.","Masha'Allah, a full khatma! May Allah accept it.")); }
   saveSettings({readingPage:next, khatmas:kh});
@@ -2059,7 +2069,9 @@ function viewCourses(cat){
   const head = isDeen
     ? `<div class="daybar"><div><h1>${L("الدروس والدورات","Lessons and courses")}</h1><div class="sub">${L("الدروس الدينية اللي بتسمعها: شروح، تفسير، سيرة…","The religious lessons you listen to: explanations, tafsir, seerah…")}</div></div></div>${insSwitch("learning")}${deenNav()}`
     : `<div class="daybar"><div><h1>${L("دورات المجال","Courses in my field")}</h1><div class="sub">${L("مونتاج، تصوير، صناعة محتوى، وأي حاجة تطوّر شغلك","Editing, filming, content creation, and anything that grows your work")}</div></div></div>${insSwitch("learning")}${workNav()}`;
-  const section = (st, title, empty) => { const list = by(st); return `<section class="card c12"><h2>${title} <span class="right muted">${list.length}</span></h2><div class="list">${list.map(courseRow).join("") || `<div class="empty">${empty}</div>`}</div></section>`; };
+  /* the four counts are the summary above; a section header repeats its own count only when that count is not in the
+     summary (it always is), so the header carries the label and the empty state, not the number again */
+  const section = (st, title, empty) => { const list = by(st); return `<section class="card c12"><h2>${title}</h2><div class="list">${list.map(courseRow).join("") || `<div class="empty">${empty}</div>`}</div></section>`; };
   return head + `<div class="grid">
     <section class="card c12"><div class="metrics">
       <div class="metric"><span class="l">${L("شغال فيها","In progress")}</span><span class="big num">${by("active").length}</span></div>

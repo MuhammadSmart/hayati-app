@@ -9,16 +9,52 @@ distinct action, orientation, accessibility, or error prevention. If it carries 
 Missing records are never treated as failure, and the clarification lines that stop a wrong reading (for example
 «الصلاة اللي مش مسجّلة مش معناها إنها فاتت» and the single-scale note on the finance chart) are kept.
 
-## Coverage so far
+## Coverage
 
-| Screen | Route | Fixture | Period | Status |
-| --- | --- | --- | --- | --- |
-| Worship insights | `#prayers/insights` | `tests/fixtures/insights.js` `rich` | week | audited |
-| Fitness insights | `#gym/insights` | `rich` | week | audited |
-| Finance insights | `#money/insights` | `money` | month | audited |
-| Learning insights | `#learn/insights` | `courses` | month | no insights mode exists for Learning (no `.ix-page`); recorded, nothing to audit |
-| Today, Worship track, Fitness track, Finance track, Work, Life and roles, Explore, Library, Reflection and progress, Quick record, Settings, Quran reader (redundancy only) | — | — | — | not yet audited |
-| Empty, loading, error and partially populated states; English; dark theme; 1280x900 desktop; 360x800 narrow | — | — | — | not yet audited |
+Every screen the app renders, at 390x844, Arabic, light, with the fixture named. `tests/fixtures/populated.js` is the
+populated profile; `tests/fixtures/insights.js` (`rich`, `money`, `full`) is the dashboard fixture. "No confirmed issue"
+means the screen was read line by line against the rule and nothing in it repeated a fact, carried no information, or
+needed a different shape; the KEEP reasons are in their own section below.
+
+| Screen | Route | Fixture and state | Status |
+| --- | --- | --- | --- |
+| Today | `#today` | populated | audited: T1, T2 |
+| Worship track | `#prayers` | populated | audited: P1, P2 |
+| Worship insights | `#prayers/insights` | `rich`, week | audited: W1–W5 |
+| Fitness track | `#gym` | populated | audited: no confirmed issue |
+| Fitness insights | `#gym/insights` | `rich`, week | audited: F1–F3 |
+| Finance track | `#money` | populated | audited: Q1, Q2 |
+| Finance insights | `#money/insights` | `money`, month | audited: M1, M2 |
+| Learning insights | `#deen-courses/insights`, `#work-courses/insights` (one shared mode) | `full`, month | audited: no confirmed issue |
+| Religious lessons | `#deen-courses` | populated, no courses | audited: C1 |
+| Field courses | `#work-courses` | populated, no courses | audited: C1 |
+| Quran reader | `#mushaf` | populated | audited for redundancy; the reader change is a separate section below |
+| Adhkar | `#adhkar` | populated | audited: Q3 |
+| Work | `#work` | populated | audited: Q4 |
+| Reflection and progress | `#reflect` | populated | audited: R1 |
+| People | `#people` | populated (one goal, one contact) | audited: no confirmed issue |
+| Life and roles | `#life`, `#roles` | populated hub; roles in its first-use state (the fixture carries no roles) | audited: no confirmed issue, see the limitation below |
+| Explore | `#explore` | populated, two interests chosen | audited: H4 |
+| Learn | `#learn` | populated, no saved content | audited: no confirmed issue |
+| Library | `#library` | populated, empty library | audited: no confirmed issue |
+| Album | `#album` | populated, no photos | audited: no confirmed issue |
+| Quick record | `#quick` | populated | audited: no confirmed issue |
+| Settings | `#settings` | populated | audited: no confirmed issue |
+| Pause | `#pause` | populated | audited: no confirmed issue |
+
+States and variants inspected, in addition to the screens above:
+
+| State | How it was produced | What was read |
+| --- | --- | --- |
+| First use, no records | populated fixture for the app's own data, empty for Explore interests, library, album and courses | the empty states of Explore, Library, Album, Learn, the course tracks, People and Pause |
+| Error | every `*.json` request aborted | Learn says «تعذّر تحميل المسارات. هتظهر لما النت يرجع.» and keeps its cards; Explore falls back to the interest picker; Today, Money and the rest still render, because the profile is local-first and a network failure does not empty them |
+| English, dark theme | `en` + `settings.theme = dark`, 390x844 | the four dashboards: the removed facts stay removed, the layout holds |
+| 1280x900 desktop | Arabic, light | the four dashboards: two-column layout, no repeated fact |
+| 360x800 narrow | Arabic, light | the four dashboards: nothing wider than the screen, the same content |
+
+Not inspected, and named as a limitation rather than claimed: the roles screen with roles chosen (the fixture has no
+roles), the loading state of a slow network (the app has no spinner state that outlives a render), and the reader's empty
+and download-failure states.
 
 ## Confirmed findings
 
@@ -66,10 +102,41 @@ Hypotheses from this pass, not findings: the rawātib aggregate («السنن ا
 | --- | --- | --- | --- | --- | --- | --- |
 | Q1 | Money, summary card | «المتبقي 8,835 ج.م» | The next line of the same card reads «98% من الدخل اتوفّر» | MERGE (keep the amount, drop the percentage, or keep the percentage only when it adds a reading the amount does not) | One number in two forms, in one card | P2 |
 | Q2 | Money, «الفلوس راحت فين» | بقالة وخضار 120 ج.م، مواصلات 45 ج.م | The transaction list directly above prints the same two amounts with the same categories and dates | MERGE (the breakdown keeps the categories that have no transaction on screen, and stops reprinting single transactions) | Two lists of the same two expenses on one screen | P2 |
-| Q3 | Adhkar, category counts | «الأكثر استخدامًا» prints أذكار الصباح والمساء 24، الأذكار بعد السلام 8، أذكار النوم 13 … and «كل الأبواب 132» prints the same categories with the same counts again | Both lists are visible on the page at once | COLLAPSE (one list; the most-used order is the useful one, the full list stays behind its fold) | The same counts printed twice in the same view | P2 |
+| Q3 | Adhkar, category counts | «الأكثر استخدامًا» prints أذكار الصباح والمساء 24، الأذكار بعد السلام 8، أذكار النوم 13 … and «كل الأبواب 132» prints the same categories with the same counts again | Both lists are visible on the page at once | KEEP both lists, print the count once: the shortcut lists («الأكثر استخدامًا» and «المفضلة») now show the chapter names only, and the count stays in the full index | Collapsing the two lists would delete a shortcut (twelve chapters reached without scrolling 132) to fix a repeated number; keeping the lists and dropping the repeated number fixes the fact and keeps the navigation | P2 |
 | Q4 | Work, pressure card | «مهام مفتوحة 3» | The same card prints «جارٍ العمل: 1 · متأخرة 1» and the task list below shows exactly those three tasks | MERGE (keep the components, drop the total, or show the total only where the components are not visible) | A total that is the sum of the numbers printed next to it | P2 |
 
 Hypotheses from this pass, not findings: the Quran card's «1 من 604» against the «أنا في صفحة» input that holds the same number (the input is the control, so it may be the right place for it); the three framings of an empty hifz record (آيات 0 · سور 0 من 114 · جزء عمّ 0/564); the Quran place «1 من 604» against «ختمات: 0»; and Reflection's weekly grid against its per-day rows, which read as a summary and its detail rather than a duplicate.
+
+## Fourth pass: the screens that had not been audited
+
+Populated fixture, 390x844, Arabic, light, one route at a time; each screen's text was dumped in reading order and read
+against the rule, and the screens were looked at as pixels. The screens with nothing confirmed are in the KEEP table
+below, with what was checked on each.
+
+| # | Screen and component | What is shown | Where the same information already appears | Action | Rationale | Priority |
+| --- | --- | --- | --- | --- | --- | --- |
+| C1 | Religious lessons (`#deen-courses`) and field courses (`#work-courses`), the three group headers | «شغال فيها 0»، «ناوي أبدأ 0»، «خلصتها 0» above each group | The four counts at the top of the same page print the same three numbers, and the weekly lessons count that the headers do not have | REMOVE (the header keeps its label and its empty state; the numbers stay in the summary at the top) | Three of the four numbers were printed twice on one screen, and with no courses the duplicate read as a row of stray zeros beside each heading | P2 |
+| H4 | Explore, the end-of-set block | «كمّل مسار تعلّم» and «كمّل من مكان ما وقفت» as two buttons in the same block | Nothing: they lead to different places, the learning paths and the saved reading position | HYPOTHESIS, no change | The wording is near-identical while the destinations differ, so it may read as one action offered twice; rewording it is the owner's copy decision, not an information-value fix | P3 |
+
+## Inspected and kept, with the reason
+
+Every screen here was read line by line against the rule and left alone. None is listed as clear because it was not
+looked at.
+
+| Screen | What was checked | Why it stays |
+| --- | --- | --- |
+| People | the goals card, its weekly and monthly goals, the contacts card, the cadence chips, the birthday list | Each block answers a different question (what you owe someone, who you have not seen, whose birthday is coming); no fact is printed twice, and the counts are each printed once |
+| Life and roles (hub) | every tile and the version line | It is navigation only; a hub that names where things live is orientation, not a repeated fact |
+| Roles, first-use state | the intro, the role chips, the two exits | The intro line explains what the progress means before there is any, which is the only thing that stops «0 of 1» reading as failure; the chips are the input, not a display of data |
+| Explore | the feed cards, the card meta (category, reading time), the end-of-set block, the two resumes | The per-card category and time are labels for a choice, not restatements of a visible value; the feed carries no running total anywhere |
+| Learn | the header, the two links, the three cards, the paths card | The three cards lead to different tools (a five-minute session, a quick quiz, a Quran question) and the paths card says why it is empty rather than showing an empty list |
+| Library | the tabs and the empty state | The tabs are the only way into the three states, and the empty state names the action that fills it |
+| Album | the month stepper and the empty state | One photo per day is the whole screen; the empty state says the photos stay on the device, which is a fact about the data, not a repeat |
+| Quick record | the three time chips | One question, three answers, nothing else on the screen |
+| Settings | the four groups and the version line | Every row is a control with its current value; the version line is the only place the build is named |
+| Pause | the breathing timer, today's count, the week, the streak, the screen-time target | The counts are different quantities (resisted today, the week's sessions, the streak, minutes) and each is printed once; the placeholder for the owner's own reasons says why it is empty |
+| Fitness track | the week's sessions, the numbers, the bests | The per-session line and the bests tiles print different quantities; H1 stays open for the expanded table |
+| Learning insights | the hero, the calendar, the courses card, the areas card | The hero's lesson count, the calendar's marked days and the courses card's own figures are different quantities; nothing is printed twice in the same card |
 
 ## Deliberately preserved (looked like candidates, and are not)
 
@@ -89,9 +156,7 @@ Hypotheses from this pass, not findings: the Quran card's «1 من 604» against
 
 ## Evidence
 
-`docs/ux-audit/evidence/` holds the rendered before screens for the three audited screens
-(`worship-insights-week-ar-before.png`, `fitness-insights-week-ar-before.png`, `finance-insights-month-ar-before.png`),
-390x844, Arabic, light, synthetic fixture. After screenshots are added with the implementation.
+Every capture is listed at the end of this document, with the size and the state it was taken in.
 
 ## Scope added by the owner: reading confirmation in the reader toolbar
 
@@ -125,7 +190,9 @@ goal line and the other gives that day's own goal), W5/F3/M2 (general encouragem
 records; an empty period keeps its own words), F1 (no repeated minutes), F2 (no repeated best weight), M1 (the top
 category stays in its own card), T1 (Today's timeline no longer repeats the next prayer), P1 (the worship card's
 per-prayer sentence; the times table was left alone, see below), P2 (the fasting qada count stays in the table only),
-Q1 (the money card stops calling unspent recorded money "saved" as a percentage) and Q3 (the adhkar counts appear once).
+Q1 (the money card stops calling unspent recorded money "saved" as a percentage) and Q3 (the adhkar counts appear once: the shortcut lists print the chapter names, the count stays in the full index).
+
+From the independent review, in the same PR: C1 (the two course track screens stop printing their three group counts twice), the coverage table above now lists every rendered screen with the fixture and state it was read in, and the reader's confirmation validates against the leaves the reader is actually showing and guards a repeat activation with a monotonic window, so a spread entered at an even page and the last spread both record while a double tap still records once.
 
 Reversed on a second read, and not implemented: Q2 (the money breakdown against the transaction list) and Q4 (the work
 open-task total against its in-progress count). Both are a summary next to its breakdown rather than a restatement of the
@@ -144,6 +211,11 @@ which shows the resulting time next to each offset, so it carries the control an
 - Dashboards, before and after: `{worship-insights-week,fitness-insights-week,finance-insights-month}-ar-{before,after}.jpg`.
 - The other screens audited: `today-ar-before.jpg`, `prayers-track-ar-before.jpg`, `quran-ar-before.jpg`,
   `adhkar-ar-before.jpg`, `work-ar-before.jpg`, `money-ar-before.jpg`, `reflect-ar-before.jpg`.
+- The course tracks, before and after C1: `courses-track-ar-{before,after}.jpg` (390x844, the three group headers with
+  and without the repeated count).
+- The dashboards in the other states, after: `{worship-insights-week,fitness-insights-week,finance-insights-month,
+  learning-insights-month}-{en-dark,ar-desktop,ar-narrow}.jpg`.
+- The error state: `learn-error-ar.jpg` (every `*.json` request aborted, the page says what it could not load).
 
-Not yet captured: English and dark for the dashboards, 1280 desktop for the dashboards, the 360 narrow viewport, and the
-empty and sparse states for the reader. Those are listed as remaining limitations in the PR rather than claimed.
+Not yet captured: the roles screen with roles chosen, and the reader's empty and download-failure states. Those are
+listed as remaining limitations in the PR rather than claimed.

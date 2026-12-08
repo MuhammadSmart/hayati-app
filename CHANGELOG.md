@@ -1,3 +1,15 @@
+## 2026-12-08.74 (The reader confirms what it shows, and the audit reaches every screen)
+Second review round on #35. Reading confirmation now validates against the leaves the reader is actually showing, so a
+spread entered at an even page (212) or the last spread (603-604) records both leaves instead of being silently rejected.
+The duplicate-activation guard is a monotonic 700ms window that survives the rerender, so two real taps on the same spot
+record one page while a later deliberate confirmation still records the next. The two course track screens stop printing
+their three group counts twice: the summary at the top keeps them and the group headers carry their label and their empty
+state. The adhkar shortcut lists («الأكثر استخدامًا» and «المفضلة») print the chapter names only, so a chapter's count
+appears once, in the full index below. The audit document now covers every rendered screen with the fixture and state it
+was read in, records each KEEP decision with its reason, and lists the states inspected: first use, error, English, dark,
+1280 desktop and 360 narrow. The branch no longer carries a node_modules symlink, and the ignore rule covers a bare
+node_modules as well as the directory.
+
 ## 2026-12-08.73 (Every element earns its place, and reading is confirmed where the reading happens)
 Issue #28, the information value audit, plus the one reader change the owner approved with it. The dashboards stop
 saying what the screen already shows. The prayer card printed a sentence per prayer («الفجر: سجّلت إنك صليتها يومين»)

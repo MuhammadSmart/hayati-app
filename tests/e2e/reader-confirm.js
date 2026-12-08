@@ -42,13 +42,49 @@ const TODAY = '2026-12-07', NOW = new Date('2026-12-07T15:30:00Z');
     await p.ctx.close();
   });
 
-  await test('A double tap is one confirmation, not two', async () => {
+  await test('Two real taps on the same spot are one confirmation, and a later deliberate one still records', async () => {
     const p = await mk(); const b = await st(p);
-    await p.evaluate(() => { const el = document.querySelector('[data-act="m-read"]'); el.click(); el.click(); });
+    const tap = async () => { await p.evaluate(() => setMChrome(true)); await settle(p, 200); const bb = await p.locator('.mpn-read').boundingBox(); await p.mouse.click(bb.x + bb.width / 2, bb.y + bb.height / 2); };
+    await tap(); await tap();
     await settle(p, 700);
     const a = await st(p);
-    eq([a.read - b.read, a.page - b.page], [1, 1], 'the same page is never recorded twice from one intent');
-    await p.ctx.close();
+    eq([a.read - b.read, a.page - b.page], [1, 1], 'one intent records one page, although the second tap landed on the button the rerender had already turned to the next page');
+    await p.waitForTimeout(800);
+    await tap();
+    await settle(p, 700);
+    const c = await st(p);
+    eq([c.read - a.read, c.page - a.page], [1, 1], 'a confirmation after the guard window is a new intent and records the next page');
+    eq(p.errs, []); await p.ctx.close();
+  });
+
+  await test('A spread entered at an even page records both leaves, and page 604 rolls the khatma over', async () => {
+    const p = await mk({ viewport: { width: 1280, height: 900 } });
+    const shown = () => p.evaluate(() => [...document.querySelectorAll('#mpaper .book img[data-pg]')].map(i => +i.dataset.pg));
+    const tap = async () => { await p.evaluate(() => setMChrome(true)); await settle(p, 200); const bb = await p.locator('.mpn-read').boundingBox(); await p.mouse.click(bb.x + bb.width / 2, bb.y + bb.height / 2); await settle(p, 700); };
+    await p.evaluate(() => goMushaf(212)); await settle(p, 900);
+    const b = await st(p);
+    eq(await shown(), [211, 212], 'an even page opens the spread it belongs to');
+    await tap();
+    const a = await st(p);
+    eq([a.read - b.read, a.page, a.mark], [2, 213, 213], 'both leaves recorded, the bookmark and the view on 213');
+    await p.evaluate(() => goMushaf(604)); await settle(p, 900);
+    const c = await st(p);
+    eq(await shown(), [603, 604], 'the last spread is 603 and 604');
+    await tap();
+    const d = await st(p);
+    eq([d.read - c.read, d.page, d.khatmas - c.khatmas], [2, 1, 1], 'the last two pages close the khatma and the reader starts again');
+    eq(p.errs, []); await p.ctx.close();
+  });
+
+  await test('Text mode still records the page it is showing', async () => {
+    const p = await mk(); const b = await st(p);
+    await p.evaluate(() => { state.mushafMode = 'text'; render(); });
+    await p.waitForSelector('.mpage', { timeout: 20000 }); await settle(p, 600);
+    ok(await p.$('.mfoot [data-act="m-read"]'), 'the text page keeps its own confirmation');
+    await p.click('.mfoot [data-act="m-read"]'); await settle(p, 700);
+    const a = await st(p);
+    eq([a.read - b.read, a.page - b.page, a.mark], [1, 1, b.page + 1], 'one page from the text view, bookmark and view moved on');
+    eq(p.errs, []); await p.ctx.close();
   });
 
   await test('Page 604 rolls the khatma over and starts again at page 1', async () => {
