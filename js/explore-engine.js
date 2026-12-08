@@ -209,10 +209,16 @@
   const normWord = w => String(w || "").toLowerCase().replace(/[\u064B-\u065F\u0670]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/^(وال|بال|فال|لل|ال)/, "");
   const wordsOf = t => String(t || "").split(/[^\p{L}\p{N}]+/u).map(normWord).filter(w => w.length >= 4);
 
+  /* Question-form items ask something the person is expected to answer. In deliberate practice they are the point; arriving
+     unasked in discovery they teach nothing, because an unknown answer is a guess (Issue #38). */
+  const ASK_TYPES = ["quiz", "truefalse", "flashcard", "puzzle"];
   /* why an item is excluded, or null when it may be shown. The order is the pipeline's order (stages 1 to 4). */
   function blocked(it, p, ctx){
     /* 1. publication and content policy */
     if (!isContentPublishable(it, {mode: "discover"})) return "not-published";
+    /* 1b. knowledge-first discovery: never hand someone a question they cannot answer. Explicit practice, the review queue,
+       a path or a list the person opened says so with ctx.asked, and browse lists keep every published type. */
+    if (!ctx.asked && ctx.mode !== "browse" && ASK_TYPES.includes(it.type)) return "question-form";
     /* 2. interests are a hard filter on the category; secondary tags never widen it */
     if (!Array.isArray(p.interests) || !p.interests.length) return "no-interests";
     if (!p.interests.includes(it.category)) return "outside-interests";

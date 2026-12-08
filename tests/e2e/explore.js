@@ -28,7 +28,7 @@ const ROOT = path.resolve(__dirname, '../..');
 
   await test('engine: deterministic, varied, fits the time budget, respects not-interested, hidden topics and publication status', async () => {
     const base = { source: 'synthetic', publicationStatus: 'published' };
-    const items = []; const cats = ['science', 'arabic', 'logic', 'programming']; for (let i = 0; i < 40; i++) items.push(Object.assign({ id: `x-${i}`, title: 'T' + i, type: ['fact', 'quiz', 'puzzle', 'article'][i % 4], category: cats[i % 4], tags: ['t' + (i % 5)], difficulty: 1 + (i % 3), estimatedDuration: i % 4 === 3 ? 400 : 60 }, base));
+    const items = []; const cats = ['science', 'arabic', 'logic', 'programming']; for (let i = 0; i < 40; i++) items.push(Object.assign({ id: `x-${i}`, title: 'T' + i, type: ['fact', 'interactive', 'code', 'article'][i % 4], category: cats[i % 4], tags: ['t' + (i % 5)], difficulty: 1 + (i % 3), estimatedDuration: i % 4 === 3 ? 400 : 60 }, base));
     items.push(Object.assign({ id: 'x-bad', title: 'B', type: 'fact', category: 'science', tags: [], difficulty: 1, estimatedDuration: 30, verificationStatus: 'needs-review' }, base));
     items.push(Object.assign({ id: 'x-draft', title: 'D', type: 'fact', category: 'science', tags: [], difficulty: 1, estimatedDuration: 30 }, base, { publicationStatus: 'draft' }));
     items.push(Object.assign({ id: 'x-nolen', title: 'N', type: 'fact', category: 'science', tags: [], difficulty: 1, estimatedDuration: null }, base));
@@ -242,8 +242,8 @@ const ROOT = path.resolve(__dirname, '../..');
   });
 
   await test('topic filter and interests change what is shown', async () => {
-    const p = await mk({ route: 'explore', explore: ready }); await p.click('#ex-filters summary'); await p.click('[data-act=ex-only][data-c=logic]'); await settle(p, 250);
-    ok(await p.evaluate(() => state.exSet.ids.length > 0 && state.exSet.ids.every(id => exGet(id).category === 'logic')), 'only puzzles');
+    const p = await mk({ route: 'explore', explore: ready }); await p.click('#ex-filters summary'); await p.click('[data-act=ex-only][data-c=science]'); await settle(p, 250);
+    ok(await p.evaluate(() => state.exSet.ids.length > 0 && state.exSet.ids.every(id => exGet(id).category === 'science' && !['quiz', 'truefalse', 'flashcard', 'puzzle'].includes(exGet(id).type))), 'only the chosen topic, and never a question in discovery');
     await p.click('[data-act=ex-interests]'); await p.click('[data-act=ex-pick][data-c=finance]'); await p.click('[data-act=ex-pick-save]'); await settle(p, 250);
     await p.click('#ex-filters summary').catch(() => {}); ok(await p.locator('[data-act=ex-only][data-c=finance]').count() === 1, 'new interest becomes a topic chip'); await p.ctx.close(); });
 
