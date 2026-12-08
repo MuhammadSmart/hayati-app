@@ -46,6 +46,8 @@ decorated ayah rosette opens that ayah too.
 - **KFGQPC Madinah print**: the leaf artwork is the King Fahd Complex print, and the word and ayah rectangles come from
   that print's own geometry database, both distributed through the Quran for Android project and the quran.com-images
   pipeline. The app credits the Complex for the artwork and the project for the geometry on the mushaf screen.
+  No licence or terms covering this geometry database are stated at its source, so permission to redistribute it is
+  unresolved and being checked; nothing here should be read as a grant.
 - **Quran.com QDC API**: no longer used. It used to supply line numbers for the old line map; the coordinate map
   replaced it. No Quran text is copied from it either way: the ayat come from the app's own Quran data, Tanzil's text
   under CC-BY 3.0 (verbatim only).
