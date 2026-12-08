@@ -77,5 +77,3 @@ The Quran text the app displays is Tanzil's, verbatim, used under Tanzil's own t
 
 If you hold rights in the artwork, the geometry or the panel data and want something corrected, credited differently
 or removed, open an issue at <https://github.com/MuhammadSmart/hayati-app/issues>.
-
-Direct contact for rights holders: (the repository maintainer will add an address here).
