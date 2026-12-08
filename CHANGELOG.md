@@ -1,5 +1,25 @@
 # Changelog
 
+## 2026-12-08.44 (Quran Journey C, Paper Mushaf; branch design/paper-mushaf-prototype, not deployed)
+Three visual refinement rounds on page mode, driven by screenshots at 390 and 1280 in light and dark.
+- **The leaf has a paper stage of its own.** Before: the page floated loose in the card, its surah/juz heading
+  repeated once per leaf, and the page numbers sat under the book where they scrolled out of sight. Now one top
+  strip carries the surah name, the juz and the focus toggle, and a paper footer nav carries previous / page
+  numbers / next. The book, leaf, frame and edge buttons are the same elements with the same `data-act` names.
+- **The retry button no longer sits on a page that loaded.** A later `.btn` rule outranked `.mp-retry`, so
+  "إعادة المحاولة" was painted over every page; the stage now scopes it to failed pages only.
+- **One strip of tools on a phone.** Before: the page/text switch, the surah and juz pickers and the download
+  buttons wrapped into four rows and pushed the leaf below the fold. Now they scroll in a single strip with the
+  page/text switch first, the route's subtitle line is dropped, and the leaf gets the screen.
+- **The page scrolls inside the stage, not the document.** Before: the whole app scrolled, so the page nav and
+  the tab bar drifted apart. Now the stage is viewport-sized, the leaf scrolls inside it, and the nav stays put.
+- **Focus mode.** A new `m-focus` action, also reached by Escape, hides the chrome and gives the leaf the
+  viewport. Escape leaves focus mode first, then the route.
+- **Dark theme.** The scan is dimmed instead of a white page on a black ground.
+- `--paper-ink` is defined twice (warm brown in app.css, cream in today.css); the stage sets its own ink so its
+  text does not vanish when today.css wins.
+- APP_VERSION .44, SHELL_CACHE v58.
+
 ## 2026-12-08.43 (Quran Journey B, third review round; branch feat/quran-journey-b, not deployed)
 One finding from the independent review of `5c587a8` (PR #23), and the axe failure in its CI run.
 - **An open extra session is in the forecast.**

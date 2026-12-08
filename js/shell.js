@@ -122,6 +122,7 @@ function openSheet(kind){
 function closeSheet(){ const bg = document.getElementById("sheet-bg"); if (!bg.classList.contains("open")) return; bg.classList.remove("open"); bg.innerHTML = ""; if (sheetReturn && document.contains(sheetReturn)) sheetReturn.focus(); sheetReturn = null; }
 document.getElementById("sheet-bg").addEventListener("click", e => { if (e.target.id === "sheet-bg") closeSheet(); });
 document.addEventListener("keydown", e => { const bg = document.getElementById("sheet-bg"); if (!bg.classList.contains("open")) return;
+  if (e.key === "Escape" && state.mFocus){ e.preventDefault(); state.mFocus = false; try { document.body.classList.remove("m-focus"); } catch(err){} render(); return; }
   if (e.key === "Escape"){ e.preventDefault(); closeSheet(); return; }
   if (e.key === "Tab"){ const f = [...bg.querySelectorAll("button,input,select,textarea")].filter(x => !x.disabled); if (!f.length) return; const i = f.indexOf(document.activeElement); if (e.shiftKey && i <= 0){ e.preventDefault(); f[f.length-1].focus(); } else if (!e.shiftKey && i === f.length-1){ e.preventDefault(); f[0].focus(); } } });
 const ACT = {
@@ -224,6 +225,7 @@ const ACT = {
   "m-mark-go": () => { goMushaf(S().readingPage || 1); },
   "m-mark": () => { saveSettings({readingPage: clamp(state.mushafPage||1,1,604)}); toast(L("تم نقل علامة الختمة","Bookmark moved")); },
   "m-read": el => { markPagesRead(clamp(+el.dataset.p || state.mushafPage || 1, 1, 604), +el.dataset.n || 1); },
+  "m-focus": () => { state.mFocus = !state.mFocus; try { document.body.classList.toggle("m-focus", !!state.mFocus); } catch(e){} render(); toast(state.mFocus ? L("وضع التركيز: اضغط Esc للخروج","Focus mode: press Esc to leave") : L("رجعت الواجهة","Chrome is back")); },
   "m-mode": el => { state.mushafMode = el.dataset.v; try { localStorage.setItem("hayati-mmode", state.mushafMode); } catch(e){} render(); },
   "q-search-clear": () => { state.qSearchRes = null; state.qSearchPending = false; state.qSearch = ""; render(); },
   "q-go": el => { const s = +el.dataset.s, a = +el.dataset.a; goMushaf(DATA.quran.s[s-1].p[a-1], [s,a]); window.scrollTo(0,0); },

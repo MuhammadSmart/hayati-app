@@ -1,7 +1,7 @@
 "use strict";
 /* the same file runs as the Claude page and as the offline app (the app sets window.HAYATI_APP first) */
 const APP_MODE = !!window.HAYATI_APP;
-const APP_VERSION = "2026-12-08.43";
+const APP_VERSION = "2026-12-08.44";
 window.__HAYATI_BUILD__ = APP_VERSION;
 try { sessionStorage.removeItem("hayati-recover"); } catch(e){}
 /* ---------- language: Arabic (right-to-left) or English; remembered on this device and in your saved settings ---------- */
@@ -184,7 +184,7 @@ const nf = v => (Math.round(v*100)/100).toLocaleString("en-US",{maximumFractionD
 const state = {days:{}, tasks:{}, wins:{}, goals:{}, money:{}, reviews:{}, courses:{}, contacts:{}, events:{}, debts:{}, ygoals:{}, library:{}, games:{}, roles:{}, qsessions:{}, qplans:{}, settings:{}, goalYear:null, mode:"loading", reviewWeek:null,
   view:"today", day:todayKey(), openPrayer:null, openSurah:null, hifzFilter:"all", hifzSearch:"",
   progEx:null, armed:null, stale:false, moneyMonth:todayKey().slice(0,7), txType:"exp", budgetsOpen:false, adhOpen:false, sunOpen:false, metaOpen:false, fastOpen:false, albumMonth:null,
-  juzDl:null, allDl:null, importData:null, mushafPage:null, mushafMode:(()=>{ try { return localStorage.getItem("hayati-mmode") === "text" ? "text" : "page"; } catch(e){ return "page"; } })(), selAya:null, hitAya:null, qSearch:"", qSearchRes:null, duaCat:null, duaCatName:null, duaSearch:""};
+  juzDl:null, allDl:null, importData:null, mushafPage:null, mFocus:false, mushafMode:(()=>{ try { return localStorage.getItem("hayati-mmode") === "text" ? "text" : "page"; } catch(e){ return "page"; } })(), selAya:null, hitAya:null, qSearch:"", qSearchRes:null, duaCat:null, duaCatName:null, duaSearch:""};
 /* library (Hayati 3.0): saved, read and answered content. games (3.1): saved game progress and results.
    roles (3.2): life roles with vision, links to existing goals, commitments, tasks and courses, and reflections.
    qsessions (Quran Journey A): dated Quran sessions with their exact passages (docs/quran-journey/A-SPEC.md).
@@ -1675,7 +1675,7 @@ function qrecBar(pgs){
   const opts = QR_RECITERS.map(r => `<option value="${r[0]}" ${r[0]===QR_ID?"selected":""}>${LANG==="en"?r[2]:r[1]}</option>`).join("");
   const playLbl = QR.wait && on ? L("… جارٍ التحميل","… Loading") : on && QR.playing ? L("⏸ إيقاف مؤقت","⏸ Pause") : L("▶ استمع للصفحة","▶ Listen to this page");
   const dlLbl = dl && dl.busy ? L(`جارٍ التحميل ${dl.done}/${dl.total}`, `Saving ${dl.done}/${dl.total}`) : null;
-  return `<div class="row" style="margin:12px 0;gap:8px;flex-wrap:wrap"><b>${L("🎧 التلاوة","🎧 Recitation")}</b>
+  return `<div class="row qrec" style="margin:12px 0;gap:8px;flex-wrap:wrap"><b>${L("🎧 التلاوة","🎧 Recitation")}</b>
     <select data-change="qr-reciter" aria-label="${L("القارئ","Reciter")}">${opts}</select>
     <button class="btn sm primary" data-act="qr-play" data-pgs="${pgs.join(",")}">${playLbl}</button>
     ${QR.sig ? `<button class="btn sm ghost" data-act="qr-stop">${L("⏹ إنهاء","⏹ Stop")}</button>` : ""}
@@ -1721,9 +1721,18 @@ function viewMushaf(){
   const isMark = pgs.includes(s.readingPage);
   const pageHead = pg => { const m = PAGE_META[pg-1]; return `<div class="mp-head"><span>${esc(m[1].map(n=>SURAH_AR[n-1]).join(" · "))}</span><span>${L("الجزء","Juz")} ${toArDigits(m[0])}</span></div>`; };
   if (mode === "page") setTimeout(() => { for (const n of [pgs[pgs.length-1]+1, pgs[pgs.length-1]+2, pgs[0]-1]) if (n >= 1 && n <= 604) mushafUrl(n).catch(()=>{}); }, 400);
-  const book = `<div class="book ${spread?"spread":""}" id="book" dir="rtl">${pgs.map(pg=>`<figure class="mp ${spread?(pg%2?"right":"left"):""}">${pageHead(pg)}<div class="mp-frame"><img data-pg="${pg}" ${MUSHAF.urls[pg]?`src="${MUSHAF.urls[pg]}"`:""} alt="${L("صفحة","Page")} ${pg}" width="1024" height="1656" decoding="async"><span class="mp-load">${L("جارٍ تحميل الصفحة…","Loading the page…")}</span><button class="mp-retry btn sm" data-act="m-retry">${L("تعذّر التحميل. اضغط للمحاولة مرة أخرى","Couldn't load. Tap to try again")}</button></div><figcaption>${toArDigits(pg)}</figcaption></figure>`).join("")}
+  const focus = !!state.mFocus;
+  const book = `<div class="mpaper${focus?" focus":""}" id="mpaper">
+    <div class="mpaper-top"><span class="mpaper-names">${esc(names)}</span><span class="mpaper-juz">${L("الجزء","Juz")} ${juz}</span><button class="mpaper-fbtn" data-act="m-focus" aria-pressed="${focus}" aria-label="${L("وضع التركيز","Focus mode")}" title="${L("وضع التركيز","Focus mode")}">${focus?"✕":"⛶"}<span>${focus?L("خروج","Exit"):L("تركيز","Focus")}</span></button></div>
+    <div class="book ${spread?"spread":""}" id="book" dir="rtl">${pgs.map(pg=>`<figure class="mp ${spread?(pg%2?"right":"left"):""}"><div class="mp-frame"><img data-pg="${pg}" ${MUSHAF.urls[pg]?`src="${MUSHAF.urls[pg]}"`:""} alt="${L("صفحة","Page")} ${pg}" width="1024" height="1656" decoding="async"><span class="mp-load">${L("جارٍ تحميل الصفحة…","Loading the page…")}</span><button class="mp-retry btn sm" data-act="m-retry">${L("تعذّر التحميل. اضغط للمحاولة مرة أخرى","Couldn't load. Tap to try again")}</button></div><figcaption>${toArDigits(pg)}</figcaption></figure>`).join("")}
       <button class="edge edge-next" data-act="mp" data-d="${step}" aria-label="${L("الصفحة التالية","Next page")}" ${pgs[pgs.length-1]>=604?"disabled":""}>‹</button>
       <button class="edge edge-prev" data-act="mp" data-d="-${step}" aria-label="${L("الصفحة السابقة","Previous page")}" ${pgs[0]<=1?"disabled":""}>›</button></div>
+    <div class="mpaper-nav">
+      <button class="pnav" data-act="mp" data-d="-${step}" ${pgs[0]<=1?"disabled":""}>› ${L("السابق","Previous")}</button>
+      <span class="pnav-mid">${pgs.length>1?`${pgs[0]}–${pgs[1]}`:p} <span class="pnav-total">/ 604</span></span>
+      <button class="pnav" data-act="mp" data-d="${step}" ${pgs[pgs.length-1]>=604?"disabled":""}>${L("التالي","Next")} ‹</button>
+    </div>
+  </div>
     <div class="mfoot"><span class="small muted">${isMark?L("علامة الختمة هنا.","Your khatma bookmark is here."):`<button class="btn sm ghost" data-act="m-mark">${L("اجعل علامتي هنا","Move my bookmark here")}</button>`}</span>
       <button class="btn primary" data-act="m-read" data-p="${pgs[0]}" data-n="${pgs.length}">${pgs.length>1?L("قرأت الصفحتين ✓","I read both pages ✓"):L("قرأت هذه الصفحة ✓","I read this page ✓")}</button></div>`;
   const juzOpts = JUZ_START.map((pg,i)=>`<option value="${pg}" ${juzOf(p)===i+1?"selected":""}>${L("الجزء","Juz")} ${i+1}</option>`).join("");
