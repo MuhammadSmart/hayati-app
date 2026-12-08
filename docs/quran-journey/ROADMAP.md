@@ -387,6 +387,8 @@ documented.
 
 ### C: visual experience
 
+Spec: [C-SPEC.md](C-SPEC.md) (draft, with the owner's open decisions in its section 15).
+
 - The daily home, the 30-juz map, the plan builder, focused Mushaf sessions, progress and history, and teacher notes
   and difficult passages, all responsive.
 - Three purposeful visual refinement passes, each based on real screenshots and named UX issues.
