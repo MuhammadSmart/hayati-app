@@ -8,10 +8,11 @@ description: Use when changing how clips are found, reviewed, published or watch
 **Inputs** content/video-policy.json, docs/evolution-3.1/VIDEO_POLICY.md, docs/evolution-3.1/VIDEO_EXPERIENCE.md, `npm run content:report` (policy table), `npm run content:media`.
 
 ## Rules (video policy v2, 2026-12-05)
-1. **Sources:** only Sheikh Amjad Samir, Yasser Al-Hazimi and Fahem Podcast, on the verified channels listed in
-   content/video-policy.json (ids, handles, evidence). Fan and re-upload channels are not sources. Adding a source or
-   channel is the owner's decision; the engine (`VIDEO_POLICY` in js/explore-engine.js) and the policy file must match
-   (the validator checks).
+1. **Sources:** only the sources listed in content/video-policy.json (ids, channels, handles, evidence), on their verified channels.
+   Fan and re-upload channels are not sources. Adding a source or channel is the owner's decision; the engine
+   (`VIDEO_POLICY` in js/explore-engine.js) and the policy file must match (the validator checks speakers, channels,
+   checks and the policy version). A source is not one person's voice by default: where a channel publishes more than one
+   scholar's material (إنه القرآن, مكاني), the reviewer confirms who is speaking in each clip.
 2. **A clip is published only after a person watched all of it**: picture, sound, intro, outro and the thumbnail, and
    recorded every check as true: fullClipWatched, musicFree (no music anywhere), noFemaleAppearance (no woman at any
    point), thumbnailChecked (no woman in the poster), beneficial, titleAccurate, contextIntact. Plus reviewedAt and

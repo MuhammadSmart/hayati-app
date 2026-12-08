@@ -1,3 +1,15 @@
+## 2026-12-09.06 (Three more clip sources, and a first queue for the review page)
+Issue #36, Phase A. The short-clips catalog can now take clips from three more sources the owner named: Dr Ahmad Abdel
+Moneim (إنه القرآن), Sheikh Ahmad Al-Nufais and Dr Abdulrahman Thaker Al-Hashimi (فقه النفس/ مكاني), each on its verified
+channel, with the evidence and the look-alike channels that are not used recorded in content/video-policy.json. Nothing
+about the review rules moved: a clip still publishes only after a person watched all of it on the review page, unknown is
+still never approval, and the 236 approved clips are untouched. The app now holds a source and its channel as one fact, so
+a clip cannot be attributed to one scholar while sitting on another one's channel. The speaker chips list the sources that
+have a clip rather than a fixed three, so adding a source needs no code change and an empty source is not a dead filter.
+Two sources are institutions rather than one voice, and the review page says so above each clip. The collector gained
+--per-speaker and --source, checks the two posters the review page shows, and falls back to the channel's own video grid
+for a clip's length when YouTube refuses the watch page; every item collected that way says so in checkedHow. The first
+queue holds 24 pending candidates (11 + 11 + 2), none of them published.
 ## 2026-12-09.05 (Explore explains; practice asks)
 In psychology, science, history and self-development, discovery no longer hands people questions they are unlikely to
 answer. A quiz, a true/false, a flashcard or a riddle is knowledge practice, and it arrives when it is asked for: in
