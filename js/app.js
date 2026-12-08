@@ -1,7 +1,7 @@
 "use strict";
 /* the same file runs as the Claude page and as the offline app (the app sets window.HAYATI_APP first) */
 const APP_MODE = !!window.HAYATI_APP;
-const APP_VERSION = "2026-12-08.59";
+const APP_VERSION = "2026-12-08.60";
 window.__HAYATI_BUILD__ = APP_VERSION;
 try { sessionStorage.removeItem("hayati-recover"); } catch(e){}
 /* ---------- language: Arabic (right-to-left) or English; remembered on this device and in your saved settings ---------- */
@@ -2576,8 +2576,8 @@ function ayaSheetHtml(){
   return `<div class="sheet asheet" role="dialog" aria-modal="true" aria-labelledby="asheet-t">
     <div class="asheet-h">
       <span class="asheet-title" id="asheet-t">${L("سورة " + SURAH_AR[s-1] + " · الآية " + a, SURAH_TR[s-1] + " " + s + ":" + a)}${pg ? " · " + L("صفحة", "page") + " <bdi dir=\"ltr\">" + pg + "</bdi>" : ""}</span>
-      <button class="asheet-x" data-act="aya-prev" aria-label="${L("الآية السابقة","Previous ayah")}" title="${L("السابقة","Previous")}">›</button>
-      <button class="asheet-x" data-act="aya-next" aria-label="${L("الآية التالية","Next ayah")}" title="${L("التالية","Next")}">‹</button>
+      <button class="asheet-x" data-act="aya-prev" aria-label="${L("الآية السابقة","Previous ayah")}" title="${L("السابقة","Previous")}">‹</button>
+      <button class="asheet-x" data-act="aya-next" aria-label="${L("الآية التالية","Next ayah")}" title="${L("التالية","Next")}">›</button>
       <button class="asheet-x" data-act="aya-close" aria-label="${L("إغلاق الشرح","Close the panel")}" title="${L("إغلاق","Close")}">${MICO.close}</button>
     </div>
     <div class="asheet-aya" dir="rtl" lang="ar">${txt ? esc(txt) : "…"}</div>

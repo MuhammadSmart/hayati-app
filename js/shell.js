@@ -178,7 +178,8 @@ function setFocusMode(on){ state.mFocus = !!on; try { document.body.classList.to
 document.addEventListener("keydown", e => { const bg = document.getElementById("sheet-bg"); const sheet = bg.classList.contains("open");
   if (e.key === "Escape" && !sheet && state.mFocus){ e.preventDefault(); setFocusMode(false); return; }
   /* the mushaf turns by keyboard too: left goes forward, because the pages run right to left */
-  if (!sheet && e.target.closest && e.target.closest("input,textarea,select,[contenteditable]")) return;
+  if (!sheet && state.view === "mushaf" && (e.key === "ArrowLeft" || e.key === "ArrowRight")
+      && e.target.closest && e.target.closest("input,textarea,select,[contenteditable]")) return;   /* typing wins over turning */
   if (!sheet && state.view === "mushaf" && (e.key === "ArrowLeft" || e.key === "ArrowRight")){
     e.preventDefault(); MNav.go(e.key === MNav.nextKey() ? 1 : -1); return; }
   if (!sheet) return;

@@ -44,7 +44,7 @@ const { serve, launch, settle, test, eq, ok, summary } = require('./lib');
   await test('A tap opens the panel and never turns the page', async () => {
     const page = await mk();
     const before = await pgNow(page);
-    await tap(page, await pt(page, 12, true));
+    await tap(page, await pt(page, 10, true));   /* line 10 carries verified 11:104: an unverified line opens nothing */
     ok(!!(await panel(page)), 'the panel opened');
     eq(await pgNow(page), before, 'the page did not move');
     eq(page.errs, []); await page.ctx.close();
@@ -63,12 +63,12 @@ const { serve, launch, settle, test, eq, ok, summary } = require('./lib');
 
   await test('The panel closes on Escape and on a tap outside, and gives focus back to the page', async () => {
     const page = await mk();
-    await tap(page, await pt(page, 11, true));
+    await tap(page, await pt(page, 10, true));
     ok(!!(await panel(page)), 'open');
     await page.keyboard.press('Escape'); await settle(page);
     eq(await panel(page), null, 'Escape closed it');
     ok(await page.evaluate(() => !!document.querySelector('#mpaper .book') && document.activeElement === document.querySelector('#mpaper .book')), 'focus is back on the page');
-    await tap(page, await pt(page, 11, true));
+    await tap(page, await pt(page, 10, true));
     ok(!!(await panel(page)), 'open again');
     await page.mouse.click(20, 120); await settle(page);   // above the sheet, on the page
     eq(await panel(page), null, 'a tap outside closed it');

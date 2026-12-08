@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-08.60 (The ayah arrows read the way they move)
+The panel's pair is mirrored: left to right it is now close, then ‹ for the previous ayah, then › for the next one, so
+the glyph matches the press. Both stay 44x44. The keyboard guard is narrowed to the arrow keys, so Escape and Tab keep
+working whatever has focus, and the ayah-panel test taps a verified line (11:104 on page 233) instead of an unverified
+one, which by the fail-closed rule opens nothing. APP_VERSION .60, SHELL_CACHE v74.
 ## 2026-12-08.59 (A tap on the cut takes the side your finger is on)
 The chooser sheet from .58 is gone: the owner rejected it. A tap on the line between two ayat now opens the verified
 ayah under the finger straight away, with no question, and the panel's own prev/next ayah arrows move to the other side
