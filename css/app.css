@@ -474,13 +474,22 @@ button,.btn{border-radius:var(--r-sm)}
 .mpaper .book{margin-top:2px}
 .mpaper .mp{background:transparent;border:0;box-shadow:none;padding:0;max-width:100%}
 .mpaper .mp-frame{border:0;background:transparent;padding:0;box-shadow:none}
-.mpaper .book .mp-frame img{box-shadow:0 1px 2px rgba(60,40,10,.16);max-height:calc(100vh - 445px);width:auto;max-width:100%}
+.mpaper .book .mp-frame img{-webkit-user-drag:none;user-select:none;box-shadow:0 1px 2px rgba(60,40,10,.16);max-height:calc(100vh - 445px);width:auto;max-width:100%}
 .mpaper .mp figcaption{font-size:14px;opacity:.72;padding-top:6px}
 /* the retry button used to stay visible over a page that had loaded: a later .btn rule outranked it */
 .mpaper .mp-frame .mp-retry{display:none}
 .mpaper .mp-frame.err .mp-retry{display:inline-flex}
 .mpaper .mp-frame.ok .mp-load,.mpaper .mp-frame.err .mp-load{display:none}
-.mpaper-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 2px 2px;margin-top:4px;border-top:1px solid var(--paper-edge)}
+.mpaper-ibtn{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;border:1px solid var(--paper-edge);background:rgba(255,255,255,.55);color:#4A3510;font-size:17px;line-height:1;cursor:pointer}
+.pnav-jump{min-width:120px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--paper-edge);background:rgba(255,255,255,.55);color:#3A2A0C;font-family:var(--ar);font-size:14px;font-variant-numeric:tabular-nums;cursor:pointer}
+.msheet{display:flex;flex-direction:column;gap:10px;padding:6px 0 12px}
+.msheet-row{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
+.msheet-k{font-family:var(--ar);font-size:14px;color:var(--ink-2);white-space:nowrap}
+.msheet select,.msheet input{min-height:44px;flex:1 1 150px;max-width:100%}
+.msheet-btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+@media (max-width:399px){ .mpaper-fbtn span{display:none} .mpaper-fbtn{padding:0 8px} .pnav{padding:0 8px;font-size:13px} }
+@media (max-width:359px){ .mpaper-juz{display:none} }
+.mpaper-nav{display:flex;align-items:center;justify-content:center;gap:8px;padding:6px 2px 2px;margin-top:4px;border-top:1px solid var(--paper-edge)}
 .pnav{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--paper-edge);background:var(--surface);color:var(--ink);font-size:14px}
 .pnav:disabled{opacity:.4}
 .pnav-mid{font-size:14px;color:#3A2A0C;opacity:.8;letter-spacing:.02em}
@@ -494,7 +503,7 @@ button,.btn{border-radius:var(--r-sm)}
   .mtools>*{flex:0 0 auto}
   .mtools .seg{order:-2}
   .mtools .num{order:-1}
-  .qrec{flex-wrap:nowrap!important;overflow-x:auto;gap:6px;margin:8px 0!important;scrollbar-width:none}
+  .qrec{flex-wrap:wrap!important;gap:6px;margin:8px 0!important}
   .qrec::-webkit-scrollbar{display:none}
   .qrec>*{flex:0 0 auto}
   .mpaper{height:calc(100dvh - 350px);min-height:300px;padding:6px 6px 0}

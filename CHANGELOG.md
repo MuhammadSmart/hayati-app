@@ -1,5 +1,25 @@
 # Changelog
 
+## 2026-12-08.46 (Quran Journey C, Paper Mushaf, design pass stage 1; same branch, not deployed)
+Page mode now leads with the page itself.
+- **The page keeps the screen.** The strip of tool buttons is gone from the page; the view switch, surah and juz
+  pickers, jump-to-page, offline downloads, text size and the bookmark button all live in one labelled
+  "أدوات الصفحة" sheet with 44 px controls. A slim top strip carries back, the surah and juz, the tools button and
+  the focus toggle.
+- **No page arrows.** The two edge arrows on the leaf and the previous/next buttons in the footer are removed. The
+  footer is now the page position only ("1 / 604"), which opens the same tools sheet, and the numbers are bidi
+  isolated so Arabic reads "1 / 604", not "604 / 1".
+- **Pages turn by dragging them.** A horizontal drag of 45 px or more turns the page (left brings the next page,
+  because the mushaf runs right to left); a drag that is more vertical than horizontal is left to the scroller, and
+  so is a pinch. Arrow keys are the secondary route, with no visible arrow UI. One drag moves a whole spread on a
+  wide screen. Leaf images no longer start a native image drag, which used to swallow the gesture.
+- **A spread is labelled from both leaves.** When the two pages hold different surahs or juz, the top strip names
+  both instead of labelling the spread from one page.
+- `tests/e2e/paper-stage.js` now has 10 checks, including: no page arrows anywhere, the keyboard turning pages and
+  stopping at page 1, a horizontal drag turning the page while a vertical drag does not, and one turn moving a whole
+  spread. `phase2` opens the tools sheet before downloading a juz.
+- APP_VERSION .46, SHELL_CACHE v60.
+
 ## 2026-12-08.45 (Quran Journey C, Paper Mushaf, independent review round 1; same branch, not deployed)
 Six findings from the review of `ac83d51`, all repaired on the same branch.
 - **P1 Escape did nothing in focus mode.** The keydown handler returned before the focus check whenever no sheet was

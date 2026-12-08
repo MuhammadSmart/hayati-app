@@ -1,7 +1,7 @@
 "use strict";
 /* the same file runs as the Claude page and as the offline app (the app sets window.HAYATI_APP first) */
 const APP_MODE = !!window.HAYATI_APP;
-const APP_VERSION = "2026-12-08.45";
+const APP_VERSION = "2026-12-08.46";
 window.__HAYATI_BUILD__ = APP_VERSION;
 try { sessionStorage.removeItem("hayati-recover"); } catch(e){}
 /* ---------- language: Arabic (right-to-left) or English; remembered on this device and in your saved settings ---------- */
@@ -1718,47 +1718,52 @@ function viewMushaf(){
   const spread = mode === "page" && window.innerWidth >= 900;
   const pgs = spread ? [p % 2 ? p : p - 1].flatMap(a => [a, a + 1].filter(x => x <= 604)) : [p];
   const step = spread ? 2 : 1;
+  /* a spread can hold two surahs and two juz, so label it from both leaves, never from one */
+  const spreadNames = [...new Set(pgs.flatMap(pg => PAGE_META[pg-1][1]))].map(n => SURAH_AR[n-1]).join(" · ");
+  const spreadJuz = [...new Set(pgs.map(pg => PAGE_META[pg-1][0]))];
+  const juzLabel = spreadJuz.length > 1 ? `${L("الجزء","Juz")} ${spreadJuz[0]}-${spreadJuz[1]}` : `${L("الجزء","Juz")} ${spreadJuz[0]}`;
   const isMark = pgs.includes(s.readingPage);
   const pageHead = pg => { const m = PAGE_META[pg-1]; return `<div class="mp-head"><span>${esc(m[1].map(n=>SURAH_AR[n-1]).join(" · "))}</span><span>${L("الجزء","Juz")} ${toArDigits(m[0])}</span></div>`; };
   if (mode === "page") setTimeout(() => { for (const n of [pgs[pgs.length-1]+1, pgs[pgs.length-1]+2, pgs[0]-1]) if (n >= 1 && n <= 604) mushafUrl(n).catch(()=>{}); }, 400);
   const focus = !!state.mFocus;
   const book = `<div class="mpaper${focus?" focus":""}" id="mpaper">
-    <div class="mpaper-top"><span class="mpaper-names">${esc(names)}</span><span class="mpaper-juz">${L("الجزء","Juz")} ${juz}</span><button class="mpaper-fbtn" data-act="m-focus" aria-pressed="${focus}" aria-label="${L("وضع التركيز","Focus mode")}" title="${L("وضع التركيز","Focus mode")}">${focus?"✕":"⛶"}<span>${focus?L("خروج","Exit"):L("تركيز","Focus")}</span></button></div>
-    <div class="book ${spread?"spread":""}" id="book" dir="rtl">${pgs.map(pg=>`<figure class="mp ${spread?(pg%2?"right":"left"):""}"><div class="mp-frame"><img data-pg="${pg}" ${MUSHAF.urls[pg]?`src="${MUSHAF.urls[pg]}"`:""} alt="${L("صفحة","Page")} ${pg}" width="1024" height="1656" decoding="async"><span class="mp-load">${L("جارٍ تحميل الصفحة…","Loading the page…")}</span><button class="mp-retry btn sm" data-act="m-retry">${L("تعذّر التحميل. اضغط للمحاولة مرة أخرى","Couldn't load. Tap to try again")}</button></div><figcaption>${toArDigits(pg)}</figcaption></figure>`).join("")}
-      <button class="edge edge-next" data-act="mp" data-d="${step}" aria-label="${L("الصفحة التالية","Next page")}" ${pgs[pgs.length-1]>=604?"disabled":""}>‹</button>
-      <button class="edge edge-prev" data-act="mp" data-d="-${step}" aria-label="${L("الصفحة السابقة","Previous page")}" ${pgs[0]<=1?"disabled":""}>›</button></div>
+    <div class="mpaper-top">
+      <button class="mpaper-ibtn" data-act="m-back" aria-label="${L("رجوع للقرآن","Back to Quran")}" title="${L("رجوع للقرآن","Back to Quran")}">${L("→","←")}</button>
+      <span class="mpaper-names">${esc(spreadNames)}</span>
+      <span class="mpaper-juz">${juzLabel}</span>
+      <button class="mpaper-ibtn" data-act="m-tools" aria-haspopup="dialog" aria-label="${L("أدوات الصفحة","Page tools")}" title="${L("أدوات الصفحة","Page tools")}">⋯</button>
+      <button class="mpaper-fbtn" data-act="m-focus" aria-pressed="${focus}" aria-label="${L("وضع التركيز","Focus mode")}" title="${L("وضع التركيز","Focus mode")}">${focus?"✕":"⛶"}<span>${focus?L("خروج","Exit"):L("تركيز","Focus")}</span></button>
+    </div>
+    <div class="book ${spread?"spread":""}" id="book" dir="rtl" data-step="${step}">${pgs.map(pg=>`<figure class="mp ${spread?(pg%2?"right":"left"):""}"><div class="mp-frame"><img data-pg="${pg}" ${MUSHAF.urls[pg]?`src="${MUSHAF.urls[pg]}"`:""} alt="${L("صفحة","Page")} ${pg}" width="1024" height="1656" decoding="async" draggable="false"><span class="mp-load">${L("جارٍ تحميل الصفحة…","Loading the page…")}</span><button class="mp-retry btn sm" data-act="m-retry">${L("تعذّر التحميل. اضغط للمحاولة مرة أخرى","Couldn't load. Tap to try again")}</button></div><figcaption>${toArDigits(pg)}</figcaption></figure>`).join("")}
+      </div>
     <div class="mpaper-nav">
-      <button class="pnav" data-act="mp" data-d="-${step}" ${pgs[0]<=1?"disabled":""}>› ${L("السابق","Previous")}</button>
-      <span class="pnav-mid">${pgs.length>1?`${pgs[0]}–${pgs[1]}`:p} <span class="pnav-total">/ 604</span></span>
-      <button class="pnav" data-act="mp" data-d="${step}" ${pgs[pgs.length-1]>=604?"disabled":""}>${L("التالي","Next")} ‹</button>
+      <button class="pnav-jump" data-act="m-tools" aria-haspopup="dialog" aria-label="${L("اذهب لصفحة","Go to page")}"><bdi dir="ltr">${pgs.length>1?`${pgs[0]}-${pgs[1]}`:p} / 604</bdi></button>
     </div>
   </div>
     <div class="mfoot"><span class="small muted">${isMark?L("علامة الختمة هنا.","Your khatma bookmark is here."):`<button class="btn sm ghost" data-act="m-mark">${L("اجعل علامتي هنا","Move my bookmark here")}</button>`}</span>
       <button class="btn primary" data-act="m-read" data-p="${pgs[0]}" data-n="${pgs.length}">${pgs.length>1?L("قرأت الصفحتين ✓","I read both pages ✓"):L("قرأت هذه الصفحة ✓","I read this page ✓")}</button></div>`;
   const juzOpts = JUZ_START.map((pg,i)=>`<option value="${pg}" ${juzOf(p)===i+1?"selected":""}>${L("الجزء","Juz")} ${i+1}</option>`).join("");
   const surOpts = SURAH_AR.map((n,i)=>`<option value="${i+1}" ${fs===i+1?"selected":""}>${i+1}. ${LANG==="en"?SURAH_TR[i]:n}</option>`).join("");
+  /* every secondary control lives in one labelled sheet now, so the page keeps the screen */
+  const dlJuz = mode === "page" ? (() => { const j = juzOf(p), bs = juzBundles(j), allReady = bs.every(b=>MUSHAF.ready[b]), d = state.juzDl && state.juzDl.j === j ? state.juzDl : null;
+      const label = allReady ? L(`الجزء ${j} محمّل ✓`, `Juz ${j} downloaded ✓`) : d && d.err ? L("تعذّر التحميل، حاول تاني","Download failed, try again") : d ? L(`جارٍ تحميل الجزء ${j}… ${d.done}/${d.total}`, `Downloading juz ${j}… ${d.done}/${d.total}`) : L(`حمّل الجزء ${j} كله`, `Download all of juz ${j}`);
+      const allDone = APP_MODE && Array.from({length:604},(_,i)=>i).every(b=>MUSHAF.ready[b]), ad = state.allDl;
+      const allBtn = !APP_MODE ? "" : `<button class="btn sm" data-act="m-dl-all" ${allDone?"disabled":""}>${allDone?L("المصحف كله محمّل ✓","Whole mushaf downloaded ✓"):ad&&ad.err?L("تعذّر التحميل، حاول تاني","Download failed, try again"):ad&&ad.done<ad.total?L(`جارٍ تحميل المصحف… ${ad.done}/604`, `Downloading the mushaf… ${ad.done}/604`):L("حمّل المصحف كله (57 ميجا)","Download the whole mushaf (57 MB)")}</button>`;
+      return `<div class="msheet-row"><span class="msheet-k">${L("التحميل للعمل بدون نت","Offline")}</span><div class="msheet-btns">${allBtn}<button class="btn sm ${allReady?"":"primary"}" data-act="m-dl-juz" ${allReady?"disabled":""}>${label}</button></div></div>`; })() : "";
+  window.MUSHAF_TOOLS = `
+    <div class="msheet-row"><span class="msheet-k">${L("العرض","View")}</span><div class="seg"><button data-act="m-mode" data-v="page" aria-pressed="${mode==="page"}">${L("صفحة المصحف","Mushaf page")}</button><button data-act="m-mode" data-v="text" aria-pressed="${mode==="text"}">${L("النص","Text")}</button></div></div>
+    <div class="msheet-row"><span class="msheet-k">${L("السورة","Surah")}</span><select id="m-surah" data-change="m-surah" aria-label="${L("السورة","Surah")}">${surOpts}</select></div>
+    <div class="msheet-row"><span class="msheet-k">${L("الجزء","Juz")}</span><select id="m-juz" data-change="m-juz" aria-label="${L("الجزء","Juz")}">${juzOpts}</select></div>
+    <div class="msheet-row"><span class="msheet-k">${L("اذهب لصفحة","Go to page")}</span><input id="m-page" type="number" min="1" max="604" inputmode="numeric" placeholder="${L("صفحة","Page")}" data-change="m-page" aria-label="${L("اذهب لصفحة","Go to page")}"></div>
+    ${dlJuz}
+    ${mode==="text"?`<div class="msheet-row"><span class="msheet-k">${L("حجم الخط","Text size")}</span><div class="msheet-btns"><button class="btn sm" data-act="qsize" data-d="-2" aria-label="${L("تصغير الخط","Smaller text")}">A−</button><button class="btn sm" data-act="qsize" data-d="2" aria-label="${L("تكبير الخط","Larger text")}">A+</button></div></div>`:""}
+    ${isMark?"":`<div class="msheet-row"><button class="btn sm" data-act="m-mark-go">${L(`علامتي: صفحة ${s.readingPage}`, `My bookmark: page ${s.readingPage}`)}</button></div>`}
+  `;
   const res = state.qSearchRes;
   const results = state.qSearchPending ? `<div class="card" style="margin-top:14px"><div class="empty">${DATA.err.quran?L("تعذّر تحميل نص القرآن للبحث.","Couldn't load the Quran text for search.")+` <button class="btn sm" data-act="retry" data-k="quran">${L("حاول مرة أخرى","Try again")}</button>`:L("جارٍ تحميل نص القرآن للبحث…","Loading the Quran text for search…")}</div></div>` : res ? `<div class="card" style="margin-top:14px"><h2>${L("نتائج البحث","Search results")} <span class="right muted">${res.length>=50?L("أول 50 نتيجة","first 50 results"):res.length}</span>
       <button class="btn sm ghost" data-act="q-search-clear">${L("إغلاق","Close")}</button></h2>
       ${res.length ? res.map(([sn,an])=>`<div class="qres" data-act="q-go" data-s="${sn}" data-a="${an}" role="button" tabindex="0"><div class="small muted">${L(`سورة ${SURAH_AR[sn-1]}، الآية ${an}`, `${SURAH_TR[sn-1]} ${sn}:${an}`)} · ${L("صفحة","page")} ${Q[sn-1].p[an-1]}</div><div class="tx">${esc(Q[sn-1].a[an-1])}</div></div>`).join("") : `<div class="empty">${L("لا توجد نتائج. جرّب كلمة أقصر أو بدون همزات.","No results. Try a shorter word.")}</div>`}</div>` : "";
   return head + `<div class="card">
-    <div class="mtools">
-      <button class="iconbtn" data-act="mp" data-d="-${step}" aria-label="${L("الصفحة السابقة","Previous page")}">${prevArrow()}</button>
-      <span class="num"><b>${pgs.join("–")}</b> <span class="muted">/ 604</span></span>
-      <button class="iconbtn" data-act="mp" data-d="${step}" aria-label="${L("الصفحة التالية","Next page")}">${nextArrow()}</button>
-      <select id="m-surah" data-change="m-surah" aria-label="${L("السورة","Surah")}">${surOpts}</select>
-      <select id="m-juz" data-change="m-juz" aria-label="${L("الجزء","Juz")}">${juzOpts}</select>
-      <input id="m-page" type="number" min="1" max="604" placeholder="${L("صفحة","Page")}" data-change="m-page" style="width:80px" aria-label="${L("اذهب لصفحة","Go to page")}">
-      <span class="spacer"></span>
-      <div class="seg"><button data-act="m-mode" data-v="page" aria-pressed="${mode==="page"}">${L("صفحة المصحف","Mushaf page")}</button><button data-act="m-mode" data-v="text" aria-pressed="${mode==="text"}">${L("النص","Text")}</button></div>
-      ${mode==="page"?(()=>{ const j = juzOf(p), bs = juzBundles(j), allReady = bs.every(b=>MUSHAF.ready[b]), d = state.juzDl && state.juzDl.j === j ? state.juzDl : null;
-        const label = allReady ? L(`الجزء ${j} محمّل ✓`, `Juz ${j} downloaded ✓`) : d && d.err ? L("تعذّر التحميل، حاول تاني","Download failed, try again") : d ? L(`جارٍ تحميل الجزء ${j}… ${d.done}/${d.total}`, `Downloading juz ${j}… ${d.done}/${d.total}`) : L(`حمّل الجزء ${j} كله`, `Download all of juz ${j}`);
-        const allDone = APP_MODE && Array.from({length:604},(_,i)=>i).every(b=>MUSHAF.ready[b]), ad = state.allDl;
-        const allBtn = !APP_MODE ? "" : `<button class="btn sm" data-act="m-dl-all" ${allDone?"disabled":""}>${allDone?L("المصحف كله محمّل ✓","Whole mushaf downloaded ✓"):ad&&ad.err?L("تعذّر التحميل، حاول تاني","Download failed, try again"):ad&&ad.done<ad.total?L(`جارٍ تحميل المصحف… ${ad.done}/604`, `Downloading the mushaf… ${ad.done}/604`):L("حمّل المصحف كله (57 ميجا)","Download the whole mushaf (57 MB)")}</button>`;
-        return allBtn + `<button class="btn sm ${allReady?"":"primary"}" data-act="m-dl-juz" ${allReady?"disabled":""} title="${L("يحمّل صفحات الجزء كلها مرة واحدة، فتكمّل القراءة لو النت ضعف أو فصل طول ما الصفحة مفتوحة","Loads every page of this juz at once, so you can keep reading if the connection drops while the page stays open")}">${label}</button>`; })():""}
-      ${mode==="text"?`<button class="btn sm" data-act="qsize" data-d="-2" aria-label="${L("تصغير الخط","Smaller text")}">A−</button><button class="btn sm" data-act="qsize" data-d="2" aria-label="${L("تكبير الخط","Larger text")}">A+</button>`:""}
-      ${isMark?"":`<button class="btn sm" data-act="m-mark-go">${L(`علامتي: صفحة ${s.readingPage}`, `My bookmark: page ${s.readingPage}`)}</button>`}
-    </div>
     ${qrecBar(pgs)}
     ${mode==="page" ? book : `<div class="mhead" style="margin-top:12px"><span>${esc(names)}</span><span>${L("الجزء","Juz")} ${toArDigits(juz)} · ${L("الحزب","Hizb")} ${toArDigits(Math.ceil(hq/4))}</span></div>
     <div class="mpage" dir="rtl" lang="ar" style="--qsize:${QSIZE}px">${body}</div>
@@ -1768,7 +1773,7 @@ function viewMushaf(){
   </div>
   <div class="card" style="margin-top:14px"><form class="inline" data-form="q-search"><input type="search" id="q-search" name="q" placeholder="${L("ابحث في القرآن: الصبر","Search the Quran in Arabic: الصبر")}" value="${esc(state.qSearch||"")}" aria-label="${L("ابحث في القرآن","Search the Quran")}" required><button class="btn">${L("بحث","Search")}</button></form>
     <p class="small muted" style="margin:8px 0 0">${mode==="page"
-      ? L("قلّب الصفحات باللمس أو الضغط على طرف الصفحة (الطرف الشمال للصفحة التالية، واليمين للسابقة)، أو اسحب بإصبعك، أو بأسهم الكيبورد. «حمّل الجزء كله» يحمّل صفحات الجزء مرة واحدة فتكمّل القراءة لو النت ضعف. «قرأت» تضيف الصفحات لوردك اليوم وتحرّك علامة الختمة. لتحديد آية ونسخها أو تسجيل حفظك حتى آية معيّنة، افتح «النص».","Turn pages by tapping or clicking the edge of the page (left edge for the next page, right edge for the previous), by swiping, or with the keyboard arrows. \"Download all of juz\" loads the whole juz at once so you can keep reading on a weak connection. \"I read\" adds the pages to today's reading and moves your khatma bookmark. To select an ayah, copy it or log your hifz up to it, switch to Text.")
+      ? L("قلّب الصفحات بالسحب يمينًا ويسارًا على الصفحة، أو بأسهم الكيبورد. «حمّل الجزء كله» يحمّل صفحات الجزء مرة واحدة فتكمّل القراءة لو النت ضعف. «قرأت» تضيف الصفحات لوردك اليوم وتحرّك علامة الختمة. لتحديد آية ونسخها أو تسجيل حفظك حتى آية معيّنة، افتح «النص».","Turn the pages by dragging the page right or left, or with the keyboard arrows. \"Download all of juz\" loads the whole juz at once so you can keep reading on a weak connection. \"I read\" adds the pages to today's reading and moves your khatma bookmark. To select an ayah, copy it or log your hifz up to it, switch to Text.")
       : L("اضغط على أي آية لتحديدها: سجّل حفظك حتى هنا، انسخها، أو استمع وافتح التفسير. «قرأت هذه الصفحة» تضيف صفحة لوردك اليوم وتحرّك علامة الختمة.","Tap any ayah to select it: log your hifz up to there, copy it, or listen and open the tafsir. \"I read this page\" adds a page to today's reading and moves your khatma bookmark.")}</p></div>
   ${results}
   <p class="small muted" style="margin:12px 0 0">${L("صفحات المصحف: مصحف المدينة النبوية (مجمع الملك فهد) من مشروع Quran for Android. نص المصحف للبحث والنسخ من مشروع تنزيل","Mushaf pages: the Madinah Mushaf (King Fahd Complex) from the Quran for Android project. Text for search and copy from the Tanzil project")} (<a href="https://tanzil.net" target="_blank" rel="noopener">tanzil.net</a>)، ${L("منقول كما هو دون تعديل.","copied verbatim.")}</p>`;

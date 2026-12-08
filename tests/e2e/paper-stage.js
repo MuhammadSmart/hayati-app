@@ -72,22 +72,50 @@ const { serve, launch, settle, test, eq, ok, summary } = require('./lib');
     eq(dark.errs, []); await dark.ctx.close();
   });
 
-  await test('The paper footer nav walks the pages and stops at the ends', async () => {
+  await test('There are no page arrow buttons anywhere in the reader', async () => {
     const page = await mk();
-    const state = () => page.evaluate(() => {
-      const mid = document.querySelector('.mpaper-nav .pnav-mid');
-      const btns = [...document.querySelectorAll('.mpaper-nav .pnav')];
-      const img = document.querySelector('.mpaper .mp-frame img');
-      return { mid: mid ? mid.textContent.trim() : '', prev: btns[0] ? btns[0].disabled : null, next: btns[1] ? btns[1].disabled : null, pg: img ? img.getAttribute('data-pg') : null };
-    });
-    const first = await state();
-    eq(first.prev, true, 'previous is disabled on the first page');
-    eq(first.pg, '1', 'the first leaf is page 1');
-    await page.click('.mpaper-nav .pnav:last-of-type'); await settle(page);
-    const second = await state();
-    eq(second.pg, '2', 'next moves to page 2');
-    ok(second.mid.startsWith('2'), 'the page numbers follow the leaf: ' + second.mid);
-    eq(second.prev, false, 'previous is enabled on page 2');
+    const r = await page.evaluate(() => ({
+      arrows: document.querySelectorAll('[data-act="mp"]').length,
+      pnav: document.querySelectorAll('.mpaper-nav .pnav').length,
+      edges: document.querySelectorAll('.mpaper .edge').length,
+      jump: document.querySelectorAll('.mpaper-nav .pnav-jump').length
+    }));
+    eq([r.arrows, r.pnav, r.edges], [0, 0, 0], 'no previous/next buttons, on the page or on the leaf edges');
+    eq(r.jump, 1, 'the page position stays as the one control in the footer');
+    eq(page.errs, []); await page.ctx.close();
+  });
+
+  await test('The keyboard turns the pages, forward on ArrowLeft because the mushaf runs right to left', async () => {
+    const page = await mk();
+    const pg = () => page.evaluate(() => { const img = document.querySelector('.mpaper .mp-frame img'); return img ? img.getAttribute('data-pg') : null; });
+    eq(await pg(), '1', 'starts on page 1');
+    await page.keyboard.press('ArrowLeft'); await settle(page);
+    eq(await pg(), '2', 'ArrowLeft goes to the next page');
+    await page.keyboard.press('ArrowRight'); await settle(page);
+    eq(await pg(), '1', 'ArrowRight goes back');
+    await page.keyboard.press('ArrowRight'); await settle(page);
+    eq(await pg(), '1', 'the first page is a wall: it does not go below page 1');
+    eq(page.errs, []); await page.ctx.close();
+  });
+
+  await test('Dragging the page horizontally turns it, a vertical drag does not', async () => {
+    const page = await mk();
+    const pg = () => page.evaluate(() => { const img = document.querySelector('.mpaper .mp-frame img'); return img ? img.getAttribute('data-pg') : null; });
+    const box = await page.locator('#mpaper .book').boundingBox();
+    const cx = box.x + box.width / 2, cy = box.y + box.height / 2;
+    eq(await pg(), '1', 'starts on page 1');
+    // a vertical drag is a scroll gesture, not a page turn
+    await page.mouse.move(cx, cy); await page.mouse.down(); await page.mouse.move(cx, cy - 130, { steps: 8 }); await page.mouse.up();
+    await settle(page);
+    eq(await pg(), '1', 'a vertical drag leaves the page alone');
+    // a clear horizontal drag to the left brings the next page
+    await page.mouse.move(cx + 60, cy); await page.mouse.down(); await page.mouse.move(cx - 90, cy, { steps: 10 }); await page.mouse.up();
+    await settle(page);
+    eq(await pg(), '2', 'dragging left turns to the next page');
+    // and dragging right comes back
+    await page.mouse.move(cx - 60, cy); await page.mouse.down(); await page.mouse.move(cx + 90, cy, { steps: 10 }); await page.mouse.up();
+    await settle(page);
+    eq(await pg(), '1', 'dragging right turns back');
     eq(page.errs, []); await page.ctx.close();
   });
 
@@ -103,6 +131,15 @@ const { serve, launch, settle, test, eq, ok, summary } = require('./lib');
     eq(r.retry, 'none', 'the retry button is not painted over a loaded page');
     eq(r.load, 'none', 'the loading text is not painted over a loaded page');
     ok(r.w >= 44 && r.h >= 44, `the focus toggle is ${Math.round(r.w)}x${Math.round(r.h)}, expected at least 44x44`);
+    eq(page.errs, []); await page.ctx.close();
+  });
+
+  await test('On a wide screen one swipe moves a whole spread', async () => {
+    const page = await mk({ viewport: { width: 1280, height: 900 } });
+    const pages = () => page.evaluate(() => [...document.querySelectorAll('.mpaper .mp-frame img')].map(i => i.getAttribute('data-pg')));
+    eq(await pages(), ['1', '2'], 'the spread starts on pages 1 and 2');
+    await page.keyboard.press('ArrowLeft'); await settle(page);
+    eq(await pages(), ['3', '4'], 'one turn moves both leaves to the next spread');
     eq(page.errs, []); await page.ctx.close();
   });
 

@@ -122,6 +122,11 @@ function openSheet(kind){
   bg.classList.add("open"); const first = bg.querySelector(".opts button"); if (first) first.focus();
 }
 function closeSheet(){ const bg = document.getElementById("sheet-bg"); if (!bg.classList.contains("open")) return; bg.classList.remove("open"); bg.innerHTML = ""; if (sheetReturn && document.contains(sheetReturn)) sheetReturn.focus(); sheetReturn = null; }
+/* the mushaf keeps every secondary control here, so the page itself only carries reading chrome */
+function openMushafTools(){ const bg = document.getElementById("sheet-bg"); if (!bg || !window.MUSHAF_TOOLS) return;
+  sheetReturn = document.activeElement;
+  bg.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t">${sheetHead(L("أدوات الصفحة","Page tools"))}<div class="msheet">${window.MUSHAF_TOOLS}</div><button class="btn primary" data-act="sheet-close">${L("تم","Done")}</button></div>`;
+  bg.classList.add("open"); const f = bg.querySelector("button,select,input"); if (f) f.focus(); }
 document.getElementById("sheet-bg").addEventListener("click", e => { if (e.target.id === "sheet-bg") closeSheet(); });
 /* Focus mode can be on with no sheet open, so its Escape has to run before the sheet guard.
    An open sheet still wins Escape and Tab, which keeps dialog keyboard priority. */
@@ -129,9 +134,22 @@ function setFocusMode(on){ state.mFocus = !!on; try { document.body.classList.to
   const b = document.querySelector('[data-act="m-focus"]'); if (b && !state.mFocus) b.focus({preventScroll:true}); }
 document.addEventListener("keydown", e => { const bg = document.getElementById("sheet-bg"); const sheet = bg.classList.contains("open");
   if (e.key === "Escape" && !sheet && state.mFocus){ e.preventDefault(); setFocusMode(false); return; }
+  /* the mushaf turns by keyboard too: left goes forward, because the pages run right to left */
+  if (!sheet && state.view === "mushaf" && (e.key === "ArrowLeft" || e.key === "ArrowRight")){ const b = document.querySelector("#mpaper .book"); const st = b ? (+b.dataset.step || 1) : 1;
+    e.preventDefault(); goMushaf((state.mushafPage || 1) + (e.key === "ArrowLeft" ? st : -st)); return; }
   if (!sheet) return;
   if (e.key === "Escape"){ e.preventDefault(); closeSheet(); return; }
   if (e.key === "Tab"){ const f = [...bg.querySelectorAll("button,input,select,textarea")].filter(x => !x.disabled); if (!f.length) return; const i = f.indexOf(document.activeElement); if (e.shiftKey && i <= 0){ e.preventDefault(); f[f.length-1].focus(); } else if (!e.shiftKey && i === f.length-1){ e.preventDefault(); f[0].focus(); } } });
+/* Pages turn by dragging them. A drag only counts when it is clearly horizontal, so a vertical scroll,
+   a pinch and a focus-mode tap all keep their own meaning. */
+let mushafDrag = null;
+document.addEventListener("pointerdown", e => { if (e.pointerType === "mouse" && e.button !== 0) return; const el = e.target.closest("#mpaper .book"); if (!el) return;
+  mushafDrag = { x: e.clientX, y: e.clientY, t: Date.now(), step: +el.dataset.step || 1 }; }, { passive: true });
+document.addEventListener("pointerup", e => { const d = mushafDrag; mushafDrag = null; if (!d) return; if (Date.now() - d.t > 1200) return;
+  const dx = e.clientX - d.x, dy = e.clientY - d.y;
+  if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.3) return;
+  goMushaf((state.mushafPage || 1) + (dx < 0 ? d.step : -d.step)); }, { passive: true });
+document.addEventListener("pointercancel", () => { mushafDrag = null; }, { passive: true });
 const ACT = {
   /* 3B: Track / Insights on Worship, Fitness, Money and the course pages; the rest of the dashboards' actions are added by js/insights.js */
   "ins-mode": el => { const area = el.dataset.id, v = el.dataset.d; if (insMode(area) === v) return; setInsPref(area, {mode: v}); render();
@@ -139,6 +157,8 @@ const ACT = {
   "ins-retry": () => { INS_LOAD = 0; render(); },
   "bnav": el => { const id = el.dataset.id; if (id === "add") openSheet(id); else location.hash = id === "worship" ? "#prayers" : id === "explore" ? "#explore" : id === "life" ? "#life" : "#today"; },
   "sheet-close": () => closeSheet(),
+  "m-tools": () => openMushafTools(),
+  "m-back": () => { location.hash = "#quran"; },
   "sheet-go": el => { const h = el.dataset.h; closeSheet(); if (location.hash !== h) location.hash = h; else render(); },
   "open-day": el => { const k = el.dataset.k; if (!k || k > todayKey()) return; state.day = k; state.openPrayer = null; location.hash = "#today"; window.scrollTo(0,0); },
   "tx-edit-open": el => { state.txEdit = el.dataset.id; state.armed = null; render(); },
