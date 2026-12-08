@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-08.69 (A tap answers for the page it landed on)
+The review of the tap fix found one hole. The .68 note said the page pixel was taken when the finger lands, but it was
+measured at pointerup, after the touch had already brought the bars back: bringing them back moves the leaf by up to
+41px, so a tap held on the bare page could open the ayah that slid under the finger instead of the one it landed on,
+and the reduced-motion path, where the padding snaps back with no transition, was the worst case. The pixel is now
+measured at pointerdown, in the layout the finger touched, before anything moves. A small drift is added back in the
+leaf's own pixels, using the scale taken with the box, and the bars still come back on every touch. Two tests hold the
+tap across the shift, one with the padding transition and one with reduced motion, and each names the exact ayah.
+APP_VERSION .69, SHELL_CACHE v83.
+
 ## 2026-12-08.68 (A tap is a tap, and the leaf turns the way a leaf turns)
 Three things the owner asked for after using the reader. The panel's backdrop no longer dims the leaf: it stays on screen
 as the tap target that closes the panel, but in the reader it paints nothing, so the page keeps its own paper colour and

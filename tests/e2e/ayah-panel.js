@@ -212,6 +212,31 @@ const { serve, launch, settle, test, eq, ok, summary } = require('./lib');
     eq(page.errs, []); await page.ctx.close();
   });
 
+  /* the bars come back on the touch that lands, and the leaf moves under the finger while it is held: the answer belongs
+     to the page as it stood when the finger touched it, not to what slid under it */
+  await test('A held tap that brings the bars back opens the ayah the finger landed on', async () => {
+    const page = await mk();
+    await page.evaluate(() => setMChrome(false)); await page.waitForTimeout(450);
+    const p = await pt(page, 11, 104);
+    await page.mouse.move(p.x, p.y); await page.mouse.down();
+    await page.waitForTimeout(320);              /* the bars are back and the leaf has settled 41px lower by now */
+    await page.mouse.up(); await settle(page);
+    eq(await page.evaluate(() => state.mChrome), true, 'the held tap brought the bars back');
+    eq(await panel(page), { s: 11, a: 104, tab: 'tafsir' }, 'the ayah the finger landed on, not the one that slid under it');
+    eq(page.errs, []); await page.ctx.close();
+  });
+
+  await test('Reduced motion: the same tap opens the same ayah when the bars snap back at once', async () => {
+    const page = await mk({ reducedMotion: 'reduce' });
+    await page.evaluate(() => setMChrome(false)); await page.waitForTimeout(450);
+    const p = await pt(page, 11, 105);
+    await page.mouse.move(p.x, p.y); await page.mouse.down();
+    await page.waitForTimeout(120);              /* no transition here: the leaf jumps to its new place immediately */
+    await page.mouse.up(); await settle(page);
+    eq(await panel(page), { s: 11, a: 105, tab: 'tafsir' }, 'the instant layout change did not move the answer');
+    eq(page.errs, []); await page.ctx.close();
+  });
+
   await browser.close(); server.close();
   const s = summary(); console.log(`\n${s.pass} passed, ${s.fail} failed`); process.exit(s.fail ? 1 : 0);
 })();

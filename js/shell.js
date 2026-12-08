@@ -251,10 +251,13 @@ const MNav = (() => {
     if (state.view !== "mushaf" || openSheet() || settling || !e.target.closest("#mpaper .book")) return;
     if (e.target.closest("button,a,input,select,textarea")) return;
     const chromeWas = !!state.mChrome;                    /* read before the touch brings the bars back */
+    /* the page pixel is measured now, in the layout the finger landed in: bringing the bars back moves the leaf by up to
+       41px, and a held tap must answer for what was under the finger, not for what slid under it */
+    const at = window.MUSHAF_POINT ? window.MUSHAF_POINT(e.clientX, e.clientY) : null;
     if (window.MUSHAF_TOUCH) window.MUSHAF_TOUCH();
     ptrs.add(e.pointerId);
     if (ptrs.size > 1){ g = null; rest(true); return; }   /* two fingers are a pinch, not a page turn */
-    ghostWrap(); g = { x: e.clientX, y: e.clientY, lx: e.clientX, lt: performance.now(), dx: 0, vx: 0, axis: 0, chromeWas };
+    ghostWrap(); g = { x: e.clientX, y: e.clientY, lx: e.clientX, lt: performance.now(), dx: 0, vx: 0, axis: 0, chromeWas, at };
   }, { passive: true });
   document.addEventListener("pointermove", e => {
     if (!g || !ptrs.has(e.pointerId)) return;
@@ -272,7 +275,11 @@ const MNav = (() => {
     if (!d || ptrs.size){ rest(true); return; }
     /* a tap that never moved is not a page turn: it brings the bars back, or opens the ayah under the finger */
     const travel = Math.hypot(e.clientX - d.x, e.clientY - d.y);
-    if (travel <= TAP_SLOP && window.MUSHAF_TAP && window.MUSHAF_TAP(e.clientX, e.clientY, d.chromeWas)) return;
+    if (travel <= TAP_SLOP && window.MUSHAF_TAP){
+      /* a finger drifts: apply the drift in the leaf's own pixels, from the box measured when it landed */
+      const at = d.at && travel ? { pg: d.at.pg, px: d.at.px + (e.clientX - d.x) * d.at.sx, py: d.at.py + (e.clientY - d.y) * d.at.sy } : d.at;
+      if (window.MUSHAF_TAP(e.clientX, e.clientY, d.chromeWas, 0, null, null, at)) return;
+    }
     const p = parts(); if (!p) return;
     const far = Math.abs(d.dx) > Math.min(90, Math.max(44, p.W * 0.18));
     const flick = Math.abs(d.vx) > 0.4 && Math.abs(d.dx) > 24;
