@@ -285,7 +285,7 @@ function muhasabahCard(){
   const ev = eveningWindow(), st = muhasabahState(ev.day), saved = st === "saved";
   /* one action row: the way out sits beside the action it belongs to, not on a line of its own */
   const later = `<button class="linkbtn" type="button" data-act="mh-later">${L("لاحقًا", "Later")}</button>`;
-  const row = (main, extra = "") => `<div class="row mh-actions" style="gap:10px;align-items:center;justify-content:flex-end;flex-wrap:wrap;margin-top:10px">${main}${extra}</div>`;
+  const row = (main, extra = "") => `<div class="row mh-actions" style="gap:10px;align-items:center;justify-content:flex-start;flex-wrap:wrap;margin-top:10px">${main}${extra}</div>`;
   const entry = saved
     ? `<button type="button" class="wf-entry" data-act="wakfa-open"><span><b>${L("وقفتك محفوظة", "Your pause is saved")}</b> · ${L("تقدر تعدّلها أو تسيبها كده", "edit it or leave it")}</span><span class="go">${L("عرض/تعديل", "View/Edit")}</span></button>`
     : st === "legacy"
