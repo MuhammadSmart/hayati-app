@@ -1,7 +1,7 @@
 "use strict";
 /* the same file runs as the Claude page and as the offline app (the app sets window.HAYATI_APP first) */
 const APP_MODE = !!window.HAYATI_APP;
-const APP_VERSION = "2026-12-08.55";
+const APP_VERSION = "2026-12-08.56";
 window.__HAYATI_BUILD__ = APP_VERSION;
 try { sessionStorage.removeItem("hayati-recover"); } catch(e){}
 /* ---------- language: Arabic (right-to-left) or English; remembered on this device and in your saved settings ---------- */
@@ -2455,8 +2455,14 @@ function ayaAtPoint(x, y){
     const runs = (PANEL.lines.pages[pg-1] || [])[line-1] || [];
     if (!runs.length) return null;
     const fromRight = 1 - (x - r.left) / r.width;
-    let acc = 0, pick = runs[0];
-    for (const run of runs){ acc += run[2] / 100; if (fromRight <= acc + 1e-6){ pick = run; break; } }
+    let pick = null, near = 1e9;   /* runs carry their own span: [s, a, right%, width%] measured from the leaf */
+    for (const run of runs){
+      const r0 = run[2] / 100, r1 = (run[2] + run[3]) / 100;
+      if (fromRight >= r0 - 1e-6 && fromRight <= r1 + 1e-6){ pick = run; break; }
+      const d = fromRight < r0 ? r0 - fromRight : fromRight - r1;
+      if (d < near){ near = d; pick = run; }
+    }
+    if (!pick) return null;
     return { s: pick[0], a: pick[1], page: pg, line };
   }
   return null;
@@ -2599,11 +2605,10 @@ function paintAyaHit(){
   const box = document.createElement("div"); box.className = "mhit"; box.setAttribute("aria-hidden", "true");
   lines.forEach((runs, i) => {
     const run = runs.find(r => r[0] === P.s && r[1] === P.a); if (!run) return;
-    let right = 0; for (const r of runs){ if (r === run) break; right += r[2]; }
     const d = document.createElement("i");
     d.style.top = ((G.y0 + i * G.pitch - G.pitch * 0.44) / G.h * 100) + "%";
     d.style.height = ((G.pitch * 0.88) / G.h * 100) + "%";
-    d.style.right = right + "%"; d.style.width = run[2] + "%";
+    d.style.right = run[2] + "%"; d.style.width = run[3] + "%";
     box.appendChild(d);
   });
   if (box.children.length) frame.appendChild(box);

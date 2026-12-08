@@ -35,6 +35,92 @@ async function fetchTo(url, file) {
 }
 const gunzip = f => JSON.parse(zlib.gunzipSync(fs.readFileSync(f)).toString('utf8'));
 
+/* --- the leaf, read as ink: palette PNG, 4 bits per pixel, no dependencies --- */
+const LEAVES = arg('leaves', path.join(ROOT, 'mushaf'));
+const leafCache = new Map();
+function pngLeaf(file){
+  const b = fs.readFileSync(file);
+  let i = 8, ihdr = null, plte = null, trns = null; const idat = [];
+  while (i + 8 <= b.length) {
+    const len = b.readUInt32BE(i), type = b.toString('ascii', i + 4, i + 8), data = b.subarray(i + 8, i + 8 + len);
+    if (type === 'IHDR') ihdr = { w: data.readUInt32BE(0), h: data.readUInt32BE(4), bd: data[8], ct: data[9], il: data[12] };
+    else if (type === 'PLTE') plte = data;
+    else if (type === 'tRNS') trns = data;
+    else if (type === 'IDAT') idat.push(data);
+    i += 12 + len;
+  }
+  if (!ihdr || ihdr.ct !== 3 || ihdr.bd !== 4 || ihdr.il) throw new Error('unexpected leaf png: ' + file);
+  const raw = zlib.inflateSync(Buffer.concat(idat));
+  const { w, h } = ihdr, stride = Math.ceil(w * 4 / 8), bpp = 1, out = Buffer.alloc(stride * h);
+  for (let y = 0; y < h; y++) {
+    const ft = raw[y * (stride + 1)], line = raw.subarray(y * (stride + 1) + 1, (y + 1) * (stride + 1));
+    const cur = out.subarray(y * stride, (y + 1) * stride), prev = y ? out.subarray((y - 1) * stride, y * stride) : null;
+    for (let x = 0; x < stride; x++) {
+      const a = x >= bpp ? cur[x - bpp] : 0, up = prev ? prev[x] : 0, c = (prev && x >= bpp) ? prev[x - bpp] : 0;
+      let v = line[x];
+      if (ft === 1) v += a; else if (ft === 2) v += up; else if (ft === 3) v += (a + up) >> 1;
+      else if (ft === 4) { const q = a + up - c, pa = Math.abs(q - a), pb = Math.abs(q - up), pc = Math.abs(q - c);
+        v += (pa <= pb && pa <= pc) ? a : (pb <= pc ? up : c); }
+      cur[x] = v & 0xff;
+    }
+  }
+  const gray = k => plte[k * 3], alpha = k => (trns && k < trns.length) ? trns[k] : 255;
+  return { w, h, dark: (x, y) => { const byte = out[y * stride + (x >> 1)], k = (x & 1) ? (byte & 0x0f) : (byte >> 4);
+    return alpha(k) !== 0 && gray(k) < 140; } };
+}
+function leafOf(p){
+  if (leafCache.has(p)) return leafCache.get(p);
+  const f = path.join(LEAVES, 'page' + String(p).padStart(3, '0') + '.png');
+  let img = null; try { if (fs.existsSync(f)) img = pngLeaf(f); } catch (e) { img = null; }
+  leafCache.set(p, img); return img;
+}
+/* the words on one line, as x spans. Gaps of 5px or less are inside a word (a detached letter), not between words */
+function inkSegments(img, ln){
+  const G = { y0: 67, pitch: 107 }, y0 = Math.max(0, Math.round(G.y0 + (ln - 1) * G.pitch - G.pitch * 0.44));
+  const y1 = Math.min(img.h, Math.round(G.y0 + (ln - 1) * G.pitch + G.pitch * 0.44));
+  const segs = []; let s = null;
+  for (let x = 40; x < img.w - 40; x++) {
+    let d = false; for (let y = y0; y < y1; y += 2) { if (img.dark(x, y)) { d = true; break; } }
+    if (d && s === null) s = x;
+    if (!d && s !== null) { segs.push([s, x - 1]); s = null; }
+  }
+  if (s !== null) segs.push([s, img.w - 41]);
+  const merged = [];
+  for (const g of segs) { const last = merged[merged.length - 1];
+    if (last && g[0] - last[1] <= 5) last[1] = g[1]; else merged.push([g[0], g[1]]); }
+  return merged;
+}
+/* runs: [surah, ayah, chars, words] in reading order (right to left). Out: [surah, ayah, right%, width%] */
+function placeRuns(runs, leaf, ln){
+  const W = 1024; if (!runs.length) return [];
+  const segs = leaf ? inkSegments(leaf, ln) : null;
+  const words = runs.reduce((n, r) => n + r[3], 0), chars = runs.reduce((n, r) => n + r[2], 0);
+  let cuts = []; let cum = 0;
+  for (let k = 0; k < runs.length - 1; k++) { cum += runs[k][2]; cuts.push(W * (1 - cum / chars)); }
+  if (segs && runs.length > 1 && segs.length === words) {
+    cuts = []; let wi = 0;                       /* segments come left to right, the ayat run right to left */
+    for (let k = 0; k < runs.length - 1; k++) { wi += runs[k][3];
+      const hi = segs.length - wi, lo = hi - 1;   /* the gap between word wi and word wi+1, counted from the right */
+      cuts.push((segs[lo][1] + segs[hi][0]) / 2); }
+  } else if (segs && runs.length > 1 && segs.length > 1) {
+    /* a word that renders as two segments throws the count off: aim by word count (words are more even than
+       characters) and put the cut in the nearest real gap */
+    const gaps = []; for (let k = 1; k < segs.length; k++) gaps.push((segs[k - 1][1] + segs[k][0]) / 2);
+    let wcum = 0; cuts = [];
+    for (let k = 0; k < runs.length - 1; k++) { wcum += runs[k][3];
+      const t = W * (1 - wcum / words); let best = gaps[0], bd = Infinity;
+      for (const g of gaps) { const d2 = Math.abs(g - t); if (d2 < bd) { bd = d2; best = g; } }   /* always land in a gap */
+      cuts.push(best); }
+  }
+  const right = segs && segs.length ? segs[segs.length - 1][1] : W, left = segs && segs.length ? segs[0][0] : 0;
+  const edges = [right, ...cuts, left], out = [];
+  for (let k = 0; k < runs.length; k++) {
+    const r = edges[k], l = Math.min(edges[k + 1], r - 1);
+    out.push([runs[k][0], runs[k][1], +((W - r) / W * 100).toFixed(2), +((r - l) / W * 100).toFixed(2)]);
+  }
+  return out;
+}
+
 async function main() {
   if (DO_FETCH) {
     for (const [k, f] of Object.entries(DUMPS)) await fetchTo(QURANPEDIA + f, path.join(RAW, f));
@@ -45,7 +131,10 @@ async function main() {
   const quran = readJson(path.join(ROOT, 'quran.json'));
   const juzOf = (s, a) => quran.s[s - 1].j[a - 1];
 
-  /* 1. page line maps: which ayah owns which share of each of the 15 lines */
+  /* 1. page line maps: which ayah owns which span of each of the 15 lines.
+     The span comes from the leaf itself: the words are found as ink, and the cut between two ayat is placed in the
+     whitespace between their words. Character counts alone put the cut inside the next ayah (an ayah marker adds
+     characters but little width), which is the bug this replaced. */
   const pages = [];
   for (let p = 1; p <= 604; p++) {
     const d = readJson(path.join(QDC, `p${p}.json`));
@@ -53,22 +142,20 @@ async function main() {
     for (const v of d.verses) {
       const [s, a] = v.verse_key.split(':').map(Number);
       for (const w of v.words || []) {
+        if (+w.page_number !== p) continue;               /* a verse that runs over two pages brings both pages' words */
         const ln = w.line_number; if (!ln) continue;
         const t = String(w.text || '').replace(/[\u0640\u06DD\u06DE\u06E9]/g, '');
         if (!per.has(ln)) per.set(ln, []);
         const runs = per.get(ln), last = runs[runs.length - 1];
-        if (last && last[1] === a) last[2] += t.length; else runs.push([s, a, t.length]);
+        if (last && last[1] === a) { last[2] += t.length; last[3] += 1; } else runs.push([s, a, t.length, 1]);
       }
     }
+    const leaf = leafOf(p);
     const lines = [];
-    for (let ln = 1; ln <= 15; ln++) {
-      const runs = per.get(ln) || [];
-      const tot = runs.reduce((n, r) => n + r[2], 0);
-      lines.push(tot ? runs.map(r => [r[0], r[1], Math.round((r[2] / tot) * 1000) / 10]) : []);
-    }
+    for (let ln = 1; ln <= 15; ln++) lines.push(placeRuns(per.get(ln) || [], leaf, ln));
     pages.push(lines);
   }
-  const linesFile = { v: 1, src: 'Line numbers per word: Quran.com QDC API, /api/qdc/verses/by_page/{page}?words=true&word_fields=line_number. The 15-line page grid (y0 67, pitch 107, image 1024x1656) was measured from the bundled leaves.', grid: { y0: 67, pitch: 107, lines: 15, w: 1024, h: 1656 }, pages };
+  const linesFile = { v: 2, src: 'Line numbers per word: Quran.com QDC API, /api/qdc/verses/by_page/{page}?words=true&word_fields=line_number. Each run\'s right offset and width are measured from the bundled leaf: the cut between two ayat sits in the whitespace between their words. The 15-line page grid (y0 67, pitch 107, image 1024x1656) was measured from the same leaves.', grid: { y0: 67, pitch: 107, lines: 15, w: 1024, h: 1656 }, pages };
   console.log('quran/lines.json', MB(writeJson(path.join(ROOT, 'quran/lines.json'), linesFile)));
 
   /* 2. i'rab and tadabbur per juz, asbab as one file */

@@ -7,7 +7,7 @@ the files under `quran/`, which the service worker precaches.
 
 | file | holds | source |
 | --- | --- | --- |
-| `quran/lines.json` | 604 pages x 15 lines. Each line is a list of `[surah, ayah, share]` runs in visual right-to-left order, plus the page grid the reader maps a tap through | line numbers per word from the Quran.com QDC API, `GET /api/qdc/verses/by_page/{page}?words=true&word_fields=line_number`; each ayah's `share` of a line is its character count against the line's other ayat |
+| `quran/lines.json` | 604 pages x 15 lines. Each line is a list of `[surah, ayah, right%, width%]` runs in visual right-to-left order, plus the page grid the reader maps a tap through | line numbers per word from the Quran.com QDC API, `GET /api/qdc/verses/by_page/{page}?words=true&word_fields=line_number`; each run's span is measured from the bundled leaf: the words are found as ink and the cut between two ayat is placed in the whitespace between their words |
 | `quran/irab/NN.json` | i'rab per juz, keyed `"s:a"` | Quranpedia dump `e3rab-book-318.json.gz` - النحاس, d. 338 AH |
 | `quran/tadabbur/NN.json` | reflections per juz, keyed `"s:a"` | Quranpedia dump `notes.json.gz` (وقفات) |
 | `quran/asbab.json` | the occasion of revelation for 564 ayat | Quranpedia dump `asbab-book-2919.json.gz` - الواحدي, d. 468 AH |
@@ -37,6 +37,9 @@ node tools/quran-panel/build.mjs --raw <dir> --qdc <dir> --out . [--fetch]
 - `--qdc` folder of cached `p{page}.json` responses, one per page, 1..604.
 - `--fetch` downloads anything missing into those folders first. Without it the script works from what is there.
 - `--out` where `quran/` is written. Default is the repo root.
+- `--leaves` folder holding the page images. Default is `mushaf/`. The builder decodes them itself (palette PNG, 4 bits
+  per pixel, no dependencies) to find where each word sits, so a cut between two ayat lands in a gap and not inside a
+  word. Character counts alone cannot do that: an ayah marker adds characters but little width.
 
 It is deterministic: same inputs, same bytes, so a rebuild shows up as no diff. Output is 61 MB raw and about 10.4 MB
 gzipped over the wire, which is why the files are precached once with the shell rather than fetched per ayah.

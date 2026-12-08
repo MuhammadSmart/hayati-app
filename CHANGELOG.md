@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-08.56 (The highlight stops at the end of its own ayah)
+Selecting an ayah painted into the next one. The cut between two ayat on a line came from counting characters, and an
+ayah marker adds characters without adding width, so the cut sat a word or two inside the following ayah. The cut is
+now measured from the leaf itself: the words are found as ink and the cut goes in the whitespace between them, and each
+run carries its own right offset and width instead of a share of the line. `quran/lines.json` is v2; the builder reads
+`mushaf/` for the leaves. New suite `tests/e2e/ayah-hit.js` walks every ayah on page 233 and on sampled pages where two
+ayat share a line, and checks that the painted box ends in a real gap and never crosses into the next ayah.
+APP_VERSION .56, SHELL_CACHE v70.
+
 ## 2026-12-08.55 (A settings glyph that reads as one icon)
 The settings button drew a three-row slider, and at 19px on a 1x screen its rows and knobs merged into what looked like
 two icons stacked on the reader bar. It is now a single ring with eight ticks, which stays one shape at any density.
