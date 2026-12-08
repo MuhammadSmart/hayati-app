@@ -1,7 +1,7 @@
 "use strict";
 /* the same file runs as the Claude page and as the offline app (the app sets window.HAYATI_APP first) */
 const APP_MODE = !!window.HAYATI_APP;
-const APP_VERSION = "2026-12-08.68";
+const APP_VERSION = "2026-12-08.69";
 window.__HAYATI_BUILD__ = APP_VERSION;
 try { sessionStorage.removeItem("hayati-recover"); } catch(e){}
 /* ---------- language: Arabic (right-to-left) or English; remembered on this device and in your saved settings ---------- */
@@ -2467,38 +2467,48 @@ window.AYA_HITS = ayaHitsAt;
    with an ayah the reader did not point at. The rectangles do overlap, in thin edges along a shared line, so the
    question is real and not theoretical. */
 function ayaAtPoint(x, y){
-  const st = document.querySelector("#mpaper .book"); if (!st || !PANEL.boxes) return null;
+  const p = pagePoint(x, y); if (!p || !PANEL.boxes) return null;
+  const hits = ayaHitsAt(p.pg, p.px, p.py);
+  return hits.length === 1 ? { s: hits[0][0], a: hits[0][1], page: p.pg } : null;
+}
+/* the page pixel under a screen point. The leaf's own box is the only measurement, and the caller takes it when the
+   finger lands (window.MUSHAF_POINT): the bars coming back shift the leaf by up to 41px, so a tap that also brings them
+   back must still answer for the ayah the finger was on, not for whatever slides under it. sx and sy turn later finger
+   drift back into the leaf's own pixels, measured in the same box. */
+function pagePoint(x, y){
+  const st = document.querySelector("#mpaper .book"); if (!st) return null;
   for (const mp of st.querySelectorAll(":scope > .mp")){
     const img = mp.querySelector(".mp-frame img[data-pg]");
     if (!img || !img.complete || !img.naturalWidth) continue;
     const r = img.getBoundingClientRect();
     if (x < r.left || x > r.right || y < r.top || y > r.bottom) continue;
-    const pg = +img.dataset.pg, W = PANEL.boxes.w, H = PANEL.boxes.h;
-    const px = (x - r.left) * (W / r.width), py = (y - r.top) * (H / r.height);
-    const hits = ayaHitsAt(pg, px, py);
-    return hits.length === 1 ? { s: hits[0][0], a: hits[0][1], page: pg } : null;
+    const sx = img.naturalWidth / r.width, sy = img.naturalHeight / r.height;
+    return { pg: +img.dataset.pg, px: (x - r.left) * sx, py: (y - r.top) * sy, sx, sy };
   }
   return null;
 }
+window.MUSHAF_POINT = pagePoint;   /* the pointer handler measures the leaf before the touch moves it */
 let TAPG = 0;   /* which tap is current: a delayed retry must not act for a tap the reader has moved past */
 const TAP_WAIT = 8, TAP_EVERY = 90;   /* a cold open can take a few hundred milliseconds to fetch the map */
 window.MUSHAF_TAP_CANCEL = () => { TAPG++; };   /* a page turn, a drag or leaving the reader drops a waiting tap */
-window.MUSHAF_TAP = (x, y, chromeWas, tries, pg0, gen0) => {
+window.MUSHAF_TAP = (x, y, chromeWas, tries, pg0, gen0, at) => {
   if (state.view !== "mushaf" || state.mushafMode !== "page") return false;
-  if (!chromeWas){ setMChrome(true); return true; }   /* the tap that brings the bars back does only that */
   tries = tries | 0;   /* the first call comes from the pointer handler with no counter at all */
   if (!tries){ pg0 = state.mushafPage; gen0 = ++TAPG; }   /* the first call opens this tap's own generation */
   if (gen0 !== TAPG || pg0 !== state.mushafPage) return false;      /* the reader moved on: this tap is stale */
   if (document.getElementById("sheet-bg") && document.getElementById("sheet-bg").classList.contains("open")) return false;
+  if (!at) at = pagePoint(x, y);   /* the pointer handler took it when the finger landed; a key or a late caller takes it now */
+  if (!chromeWas) setMChrome(true);   /* the bars come back after the point is fixed, never before it */
+  if (!at) return false;           /* not on a leaf: nothing opens, nothing is asked */
   /* the line map may still be in flight on a cold open: wait for it rather than answer "can't be placed" */
   if (!PANEL.boxes && !PANEL.err.boxes && tries < TAP_WAIT){
     panelNeed("boxes");
-    setTimeout(() => MUSHAF_TAP(x, y, chromeWas, tries + 1, pg0, gen0), TAP_EVERY);
+    setTimeout(() => MUSHAF_TAP(x, y, chromeWas, tries + 1, pg0, gen0, at), TAP_EVERY);
     return true;
   }
-  const hit = ayaAtPoint(x, y);
-  if (!hit) return false;                 /* nothing under the finger: nothing opens, nothing is asked */
-  openAyaSheet(hit.s, hit.a, "tafsir", "page");
+  const hits = ayaHitsAt(at.pg, at.px, at.py);
+  if (hits.length !== 1) return false;    /* no ayah, or more than one, under the finger: nothing opens */
+  openAyaSheet(hits[0][0], hits[0][1], "tafsir", "page");
   return true;
 };
 function openAyaSheet(s, a, tab, from){

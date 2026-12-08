@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026-12-08.69 (A tap is a tap, the leaf turns the way a leaf turns, and the answer belongs to the page it landed on)
+Three things the owner asked for after using the reader. The panel's backdrop no longer dims the leaf: it stays on screen
+as the tap target that closes the panel, but in the reader it paints nothing, so the page keeps its own paper colour and
+its 19:1 contrast instead of falling to 6:1 under a 45% dark-green veil. A tap that drifts a few pixels is no longer
+thrown away: the allowance is 11px of total travel, a vertical-dominant move no longer cancels the gesture, and a tap
+that brings the bars back also opens the ayah under the finger. And the drag now runs the way a mushaf runs: left to
+right goes forward, the next leaf waits on the left and comes in from the side the finger drags toward, in both
+interface languages, with the arrow keys left as they were.
+
+The review of that tap fix found one hole, and it was real: the page pixel was measured at pointerup, after the touch had
+already brought the bars back. Bringing them back moves the leaf by up to 41px, so a tap held on the bare page could open
+the ayah that slid under the finger, and the reduced-motion path, where the padding snaps back with no transition, was
+the worst case. The pixel is measured at pointerdown now, in the layout the finger touched, before anything moves; a small
+drift is added back in the leaf's own pixels, using the scale taken with the box; and the bars still come back on every
+touch. Two tests hold the tap across the shift, one with the padding transition and one with reduced motion, and each
+names the exact ayah. APP_VERSION .69, SHELL_CACHE v83.
+
 ## 2026-12-08.68 (The tab you are already on returns you to the top)
 Scrolling down a page and tapping its own navigation item again left the page where it was. The bottom bar wrote the
 hash it already had, so no hashchange fired and the router never ran; the top tabs and a page's own sub tabs are links
