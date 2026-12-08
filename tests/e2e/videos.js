@@ -124,6 +124,29 @@ const ROOT = path.resolve(__dirname, '../..');
       other.video.channelId = ch; ok(!E.isContentPublishable(other, { mode: 'discover' }), `${id}: another source's channel is refused`);
     } });
 
+  await test("trusted-source approval: the owner's three sources publish without viewing, nothing claims a viewing, and every other source still needs the full record", async () => {
+    const P = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/video-policy.json'), 'utf8')), ts = P.approval.trustedSource;
+    const trusted = (n, spk) => { const it = V.approved(n, spk), v = it.video; delete v.endedSeen;
+      Object.assign(v, { reviewMethod: 'trusted-source', trustedSourceApproval: { authorizedAt: ts.authorizedAt, authorizedBy: 'owner', basis: ts.basis,
+        checks: Object.fromEntries(ts.automatedChecks.map(k => [k, true])), viewingPerformed: false, note: 'ملاحظة كافية للاختبار هنا' } });
+      V.CHECKS.forEach(k => { v[k] = null; }); return it; };
+    const pass = it => E.isContentPublishable(it, { mode: 'discover' });
+    ok(pass(trusted(50, 'ahmad-alnufais')), 'a trusted clip from a named source plays');
+    ok(pass(trusted(51, 'abdulrahman-thaker')) && pass(trusted(52, 'ahmad-abdelmoneim')), 'all three named sources');
+    ok(!pass(trusted(53, 'amjad-samir')), 'the same record on another source is refused');
+    const watched = trusted(54, 'ahmad-alnufais'); watched.video.musicFree = true; ok(!pass(watched), 'a trusted clip may not claim a viewing check');
+    const seen = trusted(55, 'ahmad-alnufais'); seen.video.trustedSourceApproval.viewingPerformed = true; ok(!pass(seen), 'the record has to say viewing was not performed');
+    const miss = trusted(56, 'ahmad-alnufais'); miss.video.trustedSourceApproval.checks.titleChecked = false; ok(!pass(miss), 'a missing automated check is refused');
+    const wrongDate = trusted(57, 'ahmad-alnufais'); wrongDate.video.trustedSourceApproval.authorizedAt = '2026-12-08'; ok(!pass(wrongDate), 'the authorization date is the owner\'s, not any date');
+    const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/packages/videos.json'), 'utf8')).items.filter(x => x.video.reviewMethod === 'trusted-source');
+    ok(pkg.length > 0, 'the package holds trusted clips: ' + pkg.length);
+    ok(pkg.every(x => pass(x)), 'every one of them plays');
+    ok(pkg.every(x => !V.CHECKS.some(k => x.video[k] === true) && x.video.trustedSourceApproval.viewingPerformed === false), 'and none of them claims a viewing');
+    const lib = await import(pathToFileURL(path.join(ROOT, 'tools/content/lib.mjs')).href), errs = it => { const e = []; lib.checkItem(it, 'test', m => e.push(m)); return e; };
+    eq(errs(trusted(58, 'ahmad-alnufais')), [], 'the validator accepts a trusted record');
+    ok(errs(trusted(59, 'amjad-samir')).some(m => /trusted-source is allowed only/.test(m)), 'and refuses it on another source');
+  });
+
   await test('validator: a source needs a verified channel with its evidence, one channel cannot sit under two sources, and the engine version must match', async () => {
     const { execFileSync } = require('child_process'), tmp = require('./lib').tempDir('vp');
     for (const d of ['content', 'tools', 'js']) fs.cpSync(path.join(ROOT, d), path.join(tmp, d), { recursive: true });

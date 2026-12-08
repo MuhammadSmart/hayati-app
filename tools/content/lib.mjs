@@ -91,12 +91,27 @@ export function checkItem(it, where, err, { shipped = true } = {}){
     if (!REVIEW_STATES.includes(v.reviewStatus)) e("video.reviewStatus: pending | approved | rejected");
     const live = ["published", "approved"].includes(it.publicationStatus);
     if (v.reviewStatus === "approved"){
-      const miss = VIDEO_CHECKS.filter(k => v[k] !== true); if (miss.length) e("approved video without every check recorded as true: " + miss.join(", "));
-      if (!ISO.test(v.reviewedAt || "") || !str(v.reviewedBy, 2, 80)) e("approved video needs video.reviewedAt (date) and video.reviewedBy (the person who watched it)");
+      /* the owner's trusted-source authorization (2026-12-09): these three sources only, automated checks recorded, and
+         nothing claiming the clip was watched. Every other source keeps the full per-clip record. */
+      const ts = (VIDEO_POLICY.approval || {}).trustedSource || {}, trusted = v.reviewMethod === "trusted-source";
+      if (trusted){
+        if (!(ts.scope || []).includes(v.speaker)) e("video.reviewMethod trusted-source is allowed only for the sources the owner named on 2026-12-09: " + (ts.scope || []).join("|"));
+        const t = v.trustedSourceApproval || {};
+        const missT = (ts.automatedChecks || []).filter(k => !t.checks || t.checks[k] !== true);
+        if (missT.length) e("trusted-source approval without the automated check: " + missT.join(", "));
+        if (t.authorizedAt !== ts.authorizedAt) e("trustedSourceApproval.authorizedAt must be the owner's authorization date, " + ts.authorizedAt);
+        if (t.viewingPerformed !== false) e("a trusted-source approval must record viewingPerformed false: nobody watched this clip, and the record has to say so");
+        if (!str(t.note, 10, 400)) e("trustedSourceApproval.note: why this clip fits the source's approved subjects");
+        const claimed = VIDEO_CHECKS.filter(k => v[k] === true); if (claimed.length) e("a trusted-source clip may not claim a viewing check: " + claimed.join(", "));
+        if (!ISO.test(v.reviewedAt || "") || !str(v.reviewedBy, 2, 80)) e("an approved video needs video.reviewedAt (date) and video.reviewedBy (who approved it)");
+      } else {
+        const miss = VIDEO_CHECKS.filter(k => v[k] !== true); if (miss.length) e("approved video without every check recorded as true: " + miss.join(", "));
+        if (!ISO.test(v.reviewedAt || "") || !str(v.reviewedBy, 2, 80)) e("approved video needs video.reviewedAt (date) and video.reviewedBy (the person who watched it)");
+        const attested = v.reviewMethod === "owner-attested" && v.reviewedBy === "owner" && v.attestedAt && v.attestedBasis;
+        if (!attested && v.reviewMethod !== "review-page") e("video.reviewMethod must be review-page (policy v3): every check ticked for this clip on tools/review/videos.html. A batch statement is not an individual audiovisual review, so that clip stays pending (only the owner-attested clips he re-confirmed himself on 2026-12-05 are exempt)");
+        if (!attested && v.endedSeen !== true) e("video.endedSeen must be true (policy v3): the review page confirms the clip played to its end, so the outro was reviewed too");
+      }
       if (v.durationSeconds > preferredMax && !str(v.reviewNote, 10, 400)) e(`a clip over ${preferredMax} s needs video.reviewNote saying why the length is worth it`);
-      const attested = v.reviewMethod === "owner-attested" && v.reviewedBy === "owner" && v.attestedAt && v.attestedBasis;
-      if (!attested && v.reviewMethod !== "review-page") e("video.reviewMethod must be review-page (policy v3): every check ticked for this clip on tools/review/videos.html. A batch statement is not an individual audiovisual review, so that clip stays pending (only the owner-attested clips he re-confirmed himself on 2026-12-05 are exempt)");
-      if (!attested && v.endedSeen !== true) e("video.endedSeen must be true (policy v3): the review page confirms the clip played to its end, so the outro was reviewed too");
     } else if (live) e("only a clip with reviewStatus approved can be published: unknown is never approved");
   }
   /* 3.2: optional role tags, knowledge ids and declared distinctness (the targets of distinctFrom are checked in loadAll) */

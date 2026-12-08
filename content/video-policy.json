@@ -175,5 +175,43 @@
     "worker",
     "learner",
     "community"
-  ]
+  ],
+  "approval": {
+    "methods": [
+      "review-page",
+      "trusted-source"
+    ],
+    "trustedSource": {
+      "authorizedBy": "owner",
+      "authorizedAt": "2026-12-09",
+      "scope": [
+        "ahmad-abdelmoneim",
+        "ahmad-alnufais",
+        "abdulrahman-thaker"
+      ],
+      "basis": "Owner decision in writing on 2026-12-09 (\"Owner Decision - Trusted Scholar Video Sources\"): he trusts these three sources about the absence of music and of women's appearances and does not require manual viewing of every individual video. It supersedes the per-video viewing requirement for these three sources only; every other source keeps it.",
+      "asserts": [
+        "the clip is on the verified official channel of the named source",
+        "the speaker attribution was checked against the channel and the clip's own title or description",
+        "its duration, title and topic were read and checked against the editorial criteria",
+        "it is not a duplicate of an approved clip",
+        "no event, advertisement, promotional announcement, polemic or out-of-scope material was found in its title or description"
+      ],
+      "doesNotAssert": [
+        "that any person watched the clip",
+        "that this particular clip has no music",
+        "that no woman appears in it or in its thumbnail",
+        "that it plays or embeds, unless a later check recorded that it does"
+      ],
+      "automatedChecks": [
+        "sourceVerified",
+        "speakerVerified",
+        "durationChecked",
+        "titleChecked",
+        "topicChecked",
+        "duplicateChecked",
+        "editorialScopeChecked"
+      ]
+    }
+  }
 }

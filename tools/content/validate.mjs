@@ -16,6 +16,12 @@ export function validate(){
     if (!same(arr("speakers"), VIDEO_POLICY.sources.map(x => x.id))) err("js/explore-engine.js VIDEO_POLICY.speakers differs from content/video-policy.json");
     if (!same(arr("channels"), VIDEO_POLICY.sources.flatMap(x => x.channels.map(c => c.id)))) err("js/explore-engine.js VIDEO_POLICY.channels differs from content/video-policy.json");
     if (!same(arr("pairs"), VIDEO_POLICY.sources.flatMap(x => x.channels.map(c => x.id + ":" + c.id)))) err("js/explore-engine.js VIDEO_POLICY.pairs differs from content/video-policy.json");
+    const ts = (VIDEO_POLICY.approval || {}).trustedSource || {};
+    if (!same(arr("trustedSources"), ts.scope || [])) err("js/explore-engine.js VIDEO_POLICY.trustedSources differs from content/video-policy.json approval.trustedSource.scope");
+    if (!same(arr("trustedChecks"), ts.automatedChecks || [])) err("js/explore-engine.js VIDEO_POLICY.trustedChecks differs from content/video-policy.json approval.trustedSource.automatedChecks");
+    const engAt = eng.match(/trustedSourceAuthorizedAt:\s*"([^"]+)"/);
+    if (!engAt || engAt[1] !== ts.authorizedAt) err("js/explore-engine.js VIDEO_POLICY.trustedSourceAuthorizedAt differs from the policy's authorization date");
+    if (!(ts.scope || []).every(id => VIDEO_POLICY.sources.some(x => x.id === id))) err("content/video-policy.json approval.trustedSource.scope names a source that is not in the list");
     if (!same(arr("checks"), Object.keys(VIDEO_POLICY.requiredChecks))) err("js/explore-engine.js VIDEO_POLICY.checks differs from content/video-policy.json");
   } catch (x){ err("could not compare the app's video policy with content/video-policy.json: " + x.message); }
   /* a source is a decision the owner makes: it needs a verified channel with its evidence, and no channel may sit under two sources */
