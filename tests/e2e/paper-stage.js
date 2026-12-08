@@ -19,18 +19,20 @@ const { serve, launch, settle, test, eq, ok, summary } = require('./lib');
     return { focus: document.body.classList.contains('m-focus'), top: shown('.top'), bnav: shown('.bnav'), leaf: shown('.mp-frame'), pressed: (document.querySelector('[data-act="m-focus"]') || {}).getAttribute && document.querySelector('[data-act="m-focus"]').getAttribute('aria-pressed') };
   });
 
-  await test('The reader is the screen: no app chrome, a 44px bar above and a 48px bar below the leaf', async () => {
+  await test('The reader is the screen: no app chrome, a 44px bar above and a two-row 88px bar below the leaf', async () => {
     const page = await mk();
     const r = await page.evaluate(() => {
       const shown = sel => { const el = document.querySelector(sel); return el ? getComputedStyle(el).display !== 'none' : false; };
       const box = sel => { const el = document.querySelector(sel); const b = el.getBoundingClientRect(); return { t: Math.round(b.top), h: Math.round(b.height), b: Math.round(b.bottom) }; };
       return { full: document.body.classList.contains('m-full'), head: shown('.top'), tabs: shown('nav.tabs'), day: shown('.daybar'), bnav: shown('.bnav'),
-        top: box('.mpaper-top'), bot: box('.mpaper-nav'), img: box('.mpaper .mp-frame img'), vh: window.innerHeight };
+        top: box('.mpaper-top'), bot: box('.mpaper-nav'), prog: box('.mpn-prog'), main: box('.mpn-main'), read: box('.mpn-read'), img: box('.mpaper .mp-frame img'), vh: window.innerHeight };
     });
     eq(r.full, true, 'the body carries the reader class');
     eq([r.head, r.tabs, r.day, r.bnav], [false, false, false, false], 'app header, tabs, day bar and bottom nav are gone');
     eq([r.top.t, r.top.h], [0, 44], 'the top bar is 44px at the top');
-    eq([r.bot.b, r.bot.h], [r.vh, 48], 'the bottom bar is 48px at the bottom');
+    eq([r.bot.b, r.bot.h], [r.vh, 92], 'the bottom bar is 92px, two rows of 44px, at the bottom');
+    ok(r.prog.t >= r.bot.t && r.main.b <= r.bot.b && r.main.t >= r.prog.b - 1, `a progress row above the controls row: ${r.prog.t}-${r.prog.b}, ${r.main.t}-${r.main.b} in ${r.bot.t}-${r.bot.b}`);
+    ok(r.read.h >= 44 && r.main.h >= 44, `the reading button and its row are 44px targets: ${r.read.h}, ${r.main.h}`);
     ok(r.img.t >= r.top.b && r.img.b <= r.bot.t, 'the leaf sits between the bars: ' + r.img.t + ' to ' + r.img.b);
     eq(page.errs, []); await page.ctx.close();
   });

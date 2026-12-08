@@ -166,7 +166,7 @@ function timelineCard(){
   const timedRows = pastBlock + nowT.map(row).join(""), nxtT = timed.find(x => x.next);
   return `<section class="card tl2" id="timeline"><h2>${L("يومك بالترتيب", "Your day")}</h2>
     ${allRows ? `<div class="tl-group-h small muted">${L("بدون موعد محدد", "No set time")}</div><ul class="tl-list" aria-label="${L("خلال اليوم", "During the day")}">${allRows}</ul>` : ""}
-    <details class="tl-times"${allRows ? "" : " open"}><summary class="tl-group-h small muted">${L("مواقيت الصلاة", "Prayer times")}${nxtT ? ` · ${L("الجاي", "Next")}: ${nxtT.title} ${esc(fmtTime(nxtT.at))}` : ""}</summary><ol class="tl-list" aria-label="${L("مواقيت اليوم بالترتيب", "Today's times in order")}">${timedRows}</ol></details></section>`;
+    <details class="tl-times"${allRows ? "" : " open"}><summary class="tl-group-h small muted">${L("مواقيت الصلاة", "Prayer times")}</summary><ol class="tl-list" aria-label="${L("مواقيت اليوم بالترتيب", "Today's times in order")}">${timedRows}</ol></details></section>`;
 }
 
 /* ---------- first run: shown once, on an empty profile, to fit the app to the person's day ---------- */

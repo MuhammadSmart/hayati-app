@@ -45,6 +45,10 @@ Source of truth: the `:root` tokens at the top of `css/app.css`, the identity la
 - Use tokens, never raw hex. Add a dark value for every new colour.
 - At most one dark or gradient surface per screen.
 - No numbers that rank or grade a day; show what was recorded.
+- Information value: every element must say something the same context does not already say (new information, a real
+  interpretation, essential context, a distinct action, orientation, accessibility, error prevention). No insight is
+  mandatory, no card exists to look busy, and generic encouragement is not information. See
+  `.agents/skills/hayati-product-ux/SKILL.md` and `docs/ux-audit/information-value-audit.md`.
 - Text through `esc()`. Touch targets at least 44 px.
 - Anything that acts on the view and re-renders must keep keyboard focus on the same control; use the page-level `#live` region for announcements.
 - Motion respects `prefers-reduced-motion`.

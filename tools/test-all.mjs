@@ -32,7 +32,7 @@ const MAP = [
   [/^js\/quran-core\.js$|^quran\.json$|^tools\/quran\//, ['quran-core', 'quran-journey', 'quran-plan', 'quran-planner', 'projections', 'phase2', 'insights', 'reflect']],
   [/^js\/quran-plan\.js$/, ['quran-plan', 'quran-planner', 'quran-journey', 'phase2']],
   [/^js\/pause\.js$/, ['videos', 'reels', 'reels-player', 'followup-checks', 'roles', 'phase10', 'phase3b', 'live-fixes', 'today-layout', 'quran-journey']],
-  [/^js\/shell\.js$/, ['nav-reselect', 'live-fixes', 'keyboard', 'toast-scroll', 'phase1', 'phase3b', 'ux0', 'life-hub', 'reels', 'axe', 'insights', 'insights-fl', 'quran-journey']],
+  [/^js\/shell\.js$/, ['nav-reselect', 'live-fixes', 'keyboard', 'toast-scroll', 'phase1', 'phase3b', 'ux0', 'life-hub', 'reels', 'axe', 'insights', 'insights-fl', 'quran-journey', 'reader-confirm']],
   [/^js\/interaction\.js$|^css\/interaction\.css$/, ['phase1', 'toast-scroll', 'keyboard', 'live-fixes', 'phase9', 'life-hub']],
   [/^js\/today\.js$|^css\/today\.css$/, ['phase4', 'phase5', 'phase6', 'phase7', 'ux0', 'axe', 'today-layout', 'explore', 'reflect', 'insights', 'insights-fl']],
   [/^js\/record\.js$/, ['phase3', 'phase5', 'phase6', 'phase7', 'roles', 'reflect', 'insights-fl']],
@@ -43,7 +43,7 @@ const MAP = [
   [/^js\/roles\.js$/, ['roles', 'discovery', 'phase10']],
   [/^js\/games\.js$|^css\/games\.css$|^tools\/games\//, ['games']],
   [/^js\/widgets\.js$|^css\/widgets\.css$/, ['widgets']],
-  [/^js\/app\.js$/, ['phase2', 'phase6', 'phase8', 'phase9', 'ux0', 'reflect', 'insights', 'insights-fl', 'quran-journey', 'quran-planner']],
+  [/^js\/app\.js$/, ['phase2', 'phase6', 'phase8', 'phase9', 'ux0', 'reflect', 'insights', 'insights-fl', 'quran-journey', 'quran-planner', 'reader-confirm']],
   [/^sw\.js$/, ['phase2', 'phase8', 'fonts', 'reflect', 'insights', 'insights-fl']],
   [/^css\/(app|fonts)\.css$|^fonts\//, ['axe', 'fonts', 'ux0']],
   [/\.md$|^docs\/|^\.github\/|^LICENSE|^tools\/test-all\.mjs$|^package\.json$/, []], // package.json: a dependency bump runs everything, see pick()

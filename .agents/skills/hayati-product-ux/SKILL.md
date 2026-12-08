@@ -31,3 +31,21 @@ Hayati serves two intentions: managing the day and enjoying free time well. Toda
 Bottom nav is Today, Explore, Add, Worship, More. Learn and Library are in More and in Explore's header; Progress (#reflect) moved to More. The desktop sidebar groups Daily life and Discover.
 Old routes keep working: #feed is the calm round (labelled "الجولة الهادية"), and its parent tab is Explore.
 For free-time screens, also apply hayati-meaningful-engagement (finite sets, stopping points, no guilt) and hayati-content-experience.
+
+## Information value rule (issue #28)
+Every visible element must communicate something useful that is not already adequately communicated in the same context:
+new information, a meaningful interpretation, essential context, a distinct action, orientation, accessibility or error
+prevention. If it does none of those, remove it, merge it or fold it away; never replace redundant text with different
+wording that says the same thing. Semantic duplication matters more than exact duplication, so check what the screen
+already shows (a matrix, a chart, a chip, a total) before writing a sentence about it.
+- No mandatory insight per card and no decorative information card. When there is nothing useful to say, render nothing
+  and remove the wrapper too; the chart builders already draw nothing for empty input.
+- No generic encouragement. Encouragement is not information; it survives only where there is nothing else to read (an
+  empty period) or where it prevents a wrong reading («الصلاة اللي مش مسجّلة مش معناها إنها فاتت»).
+- Keep a summary and its breakdown only when both are needed in different contexts; a total printed next to the numbers
+  it is the sum of is a duplicate.
+- Never turn recorded figures into a different claim to make them sound better: unspent recorded money is not "saved".
+- Preserve chart legends, units, period labels, accessible labels, screen-reader table alternatives, errors, undo and
+  useful empty states: those carry information a sighted reading of the chart does not.
+- The test for a removal is the rendered screen at 390 px, not the source: open it, read it top to bottom, and ask what
+  each line adds that the lines above and below it do not.

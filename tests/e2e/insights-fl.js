@@ -513,7 +513,9 @@ function allowed(id, m) {
     ok((await p.$$eval('.ix-savings .ix-sv [role="img"]', x => x.map(e => e.getAttribute('aria-label')))).every(l => /: EGP [\d,]+ of EGP [\d,]+, \d+%$/.test(l)), 'each goal ring says its amounts');
     ok(await p.$('.ix-sv.is-done .ix-sv-s svg') && /Reached the amount you set/.test(await txt(p, '.ix-sv.is-done')), 'a reached goal: emerald, with a check');
     await click(p, '[data-act="ins-kind"][data-d="year"]'); const y = await model(p, 'finance', 'year');
-    if (y.milestone){ ok(new RegExp(`Transaction no. ${y.milestone.n} in your log`).test(await txt(p, '.ix-hero .ix-msb')), 'the milestone badge'); ok(!/Transaction number/.test(await txt(p, '.ix-hero .ix-insight')), 'and not said twice'); }
+    if (y.milestone){ const hero = await txt(p, '.ix-hero'); ok(new RegExp(`Transaction no. ${y.milestone.n} in your log`).test(await txt(p, '.ix-hero .ix-msb')), 'the milestone badge');
+      ok(!/Transaction number/.test(hero), 'the badge is the only place the milestone is said: ' + hero.slice(0, 200));
+      eq((hero.match(/Transaction no\./g) || []).length, 1, 'said once, in the badge'); }
     else ok(!(await p.$('.ix-msb')), 'no milestone: no badge');
     const l = await mk({}, FULL('en'), '#deen-courses', INS('month')); await l.waitForSelector('.ix-courses');
     ok((await l.$$eval('.ix-courses .ix-pbar.has-tk .ix-tk', x => x.length)) >= 3, 'quarter ticks on course bars');

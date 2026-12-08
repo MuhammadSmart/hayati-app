@@ -1,7 +1,7 @@
 "use strict";
 /* the same file runs as the Claude page and as the offline app (the app sets window.HAYATI_APP first) */
 const APP_MODE = !!window.HAYATI_APP;
-const APP_VERSION = "2026-12-08.71";
+const APP_VERSION = "2026-12-08.74";
 window.__HAYATI_BUILD__ = APP_VERSION;
 try { sessionStorage.removeItem("hayati-recover"); } catch(e){}
 /* ---------- language: Arabic (right-to-left) or English; remembered on this device and in your saved settings ---------- */
@@ -1466,7 +1466,7 @@ function viewMoney(){
     <section class="card c12"><div class="metrics">
       <div class="metric"><span class="l">${L("الدخل","Income")}</span><span class="big num" style="font-size:24px">${fmtMoney(st.inc)}</span></div>
       <div class="metric"><span class="l">${L("المصروف","Spent")}</span><span class="big num" style="font-size:24px">${fmtMoney(st.exp)}</span>${bt?`<span class="small muted">${L(`${pct(st.exp,bt)}% من ميزانية ${fmtMoney(bt)}`, `${pct(st.exp,bt)}% of ${fmtMoney(bt)} budget`)}</span>`:""}</div>
-      <div class="metric"><span class="l">${L("المتبقي","Left over")}</span><span class="big num" style="font-size:24px;color:${st.net<0?"var(--bad)":"var(--good)"}">${st.net<0?"−":""}${fmtMoney(Math.abs(st.net))}</span><span class="small muted">${st.inc?L(`${pct(st.net,st.inc)}% من الدخل اتوفّر`, `${pct(st.net,st.inc)}% of income saved`):L("سجّل دخلك لترى هذا","log your income to see this")}</span></div>
+      <div class="metric"><span class="l">${L("المتبقي","Left over")}</span><span class="big num" style="font-size:24px;color:${st.net<0?"var(--bad)":"var(--good)"}">${st.net<0?"−":""}${fmtMoney(Math.abs(st.net))}</span><span class="small muted">${st.inc?"":L("سجّل دخلك لترى هذا","log your income to see this")}</span></div>
       <div class="metric"><span class="l">${L("الصدقة هذا الشهر","Charity this month")}</span><span class="big num" style="font-size:24px">${fmtMoney(st.byCat["Charity"]||0)}</span></div>
     </div></section>
     <section class="card c7"><h2>${L("إضافة","Add")}</h2>
@@ -1689,6 +1689,13 @@ function qrecBar(pgs){
     ${QR.err ? `<span class="small" style="color:var(--bad,#b3261e)">${L("تعذّر تشغيل الصوت. اتأكد من النت أو حمّل الصفحة قبل كدة.","Couldn't play. Check your connection, or save the page first.")}</span>` : ""}
     ${dl && dl.err && !dl.busy ? `<span class="small" style="color:var(--bad,#b3261e)">${L("التحميل وقف. حاول تاني، اللي اتحمّل متحفظ.","Saving stopped. Try again; saved files are kept.")}</span>` : ""}</div>`;
 }
+/* the leaves the reader is showing for page p: the page itself, or the spread it sits in on a wide screen. One rule,
+   used by the reader and by the confirmation, so the button can never name a page the reader is not showing */
+function mushafSpan(p){
+  if (state.mushafMode !== "page" || window.innerWidth < 900) return [p];
+  const a = p % 2 ? p : p - 1;
+  return [a, a + 1].filter(x => x <= 604);
+}
 function viewMushaf(){
   const head = `<div class="daybar"><div><h1>${L("المصحف","Mushaf")}</h1><div class="sub">${L("برواية حفص عن عاصم · الرسم العثماني","Hafs an Asim · Uthmani script")}</div></div></div>${quranNav()}`;
   const mode = state.mushafMode;
@@ -1720,8 +1727,7 @@ function viewMushaf(){
       <button class="btn sm ${(S().favAyahs||[]).some(f=>f[0]===ss&&f[1]===aa)?"primary":""}" data-act="aya-fav">${(S().favAyahs||[]).some(f=>f[0]===ss&&f[1]===aa)?L("⭐ محفوظة","⭐ Saved"):L("⭐ احفظ الآية","⭐ Save ayah")}</button>
       <a class="btn sm" href="https://quran.com/${ss}/${aa}" target="_blank" rel="noopener">${L("استمع وتفسير ↗","Listen and tafsir ↗")}</a></div>`;
   }
-  const spread = mode === "page" && window.innerWidth >= 900;
-  const pgs = spread ? [p % 2 ? p : p - 1].flatMap(a => [a, a + 1].filter(x => x <= 604)) : [p];
+  const pgs = mushafSpan(p), spread = pgs.length > 1;
   const step = spread ? 2 : 1;
   /* a spread can hold two surahs and two juz, so label it from both leaves, never from one */
   const spreadNames = [...new Set(pgs.flatMap(pg => PAGE_META[pg-1][1]))].map(n => SURAH_AR[n-1]).join(" · ");
@@ -1740,7 +1746,8 @@ function viewMushaf(){
   const night = document.documentElement.dataset.theme === "dark";
   const playOn = QR.sig === QR_ID + ":" + pgs.join(",");
   const playLabel = QR.wait && playOn ? L("… جارٍ التحميل","… Loading") : playOn && QR.playing ? L("إيقاف مؤقت","Pause") : L("استمع للصفحة","Listen to the page");
-  const readBtn = `<button class="btn sm primary" data-act="m-read" data-p="${pgs[0]}" data-n="${pgs.length}">${pgs.length>1?L("قرأت الصفحتين ✓","I read both pages ✓"):L("قرأت هذه الصفحة ✓","I read this page ✓")}</button>`;
+  /* reading confirmation is the reader's primary action: it sits in the bottom bar, not in the settings sheet */
+  const readBtn = `<button class="btn primary mpn-read" data-act="m-read" data-p="${pgs[0]}" data-n="${pgs.length}">${pgs.length>1?L("قرأت الصفحتين ✓","I read both pages ✓"):L("قرأت هذه الصفحة ✓","I read this page ✓")}</button>`;
   const book = `<div class="mpaper${state.mChrome?"":" mchrome-off"}" id="mpaper">
     <div class="mpaper-top" role="toolbar" aria-label="${L("شريط القارئ","Reader bar")}">
       <button class="mpaper-ibtn" data-act="m-back" aria-label="${L("إغلاق المصحف والرجوع للقرآن","Close the mushaf and go to the Quran")}" title="${L("إغلاق","Close")}">${MICO.close}</button>
@@ -1753,12 +1760,16 @@ function viewMushaf(){
     <div class="book ${spread?"spread":""}" id="book" dir="rtl" data-navdir="${LANG==="en"?"ltr":"rtl"}" data-step="${step}">${pgs.map(pg=>window.MUSHAF_LEAF(pg, spread?(pg%2?"right":"left"):"")).join("")}
       </div>
     <div class="mpaper-nav" role="toolbar" aria-label="${L("شريط التنقل","Navigation bar")}">
-      <button class="mpaper-ibtn" data-act="qr-play" data-pgs="${pgs.join(",")}" aria-label="${playLabel}" title="${playLabel}">${playOn && QR.playing ? MICO.pause : MICO.play}</button>
-      <input class="mrange" type="range" min="1" max="604" step="1" value="${p}" data-change="m-range" aria-label="${L("التقدّم في المصحف","Mushaf progress")}">
-      <button class="mpaper-ibtn pnav-jump" data-act="m-jump" aria-haspopup="dialog" aria-label="${L("اذهب لصفحة","Go to page")}"><bdi dir="ltr">${pgs.length>1?`${pgs[0]}-${pgs[1]}`:p}/604</bdi></button>
-      <button class="mpaper-ibtn" data-act="m-mark" aria-pressed="${isMark}" aria-label="${L("اجعل علامتي هنا","Move my bookmark here")}" title="${L("علامتي هنا","Bookmark here")}">${MICO.markHere}</button>
-      <button class="mpaper-ibtn" data-act="m-jump" aria-haspopup="dialog" aria-label="${L("اذهب لصفحة","Go to page")}" title="${L("اذهب لصفحة","Go to page")}">${MICO.jump}</button>
-      <button class="mpaper-ibtn" data-act="m-search" aria-label="${L("بحث في القرآن","Search the Quran")}" title="${L("بحث","Search")}">${MICO.search}</button>
+      <div class="mpn-prog">
+        <input class="mrange" type="range" min="1" max="604" step="1" value="${p}" data-change="m-range" aria-label="${L("التقدّم في المصحف","Mushaf progress")}">
+        <button class="mpaper-ibtn pnav-jump" data-act="m-jump" aria-haspopup="dialog" aria-label="${L("اذهب لصفحة","Go to page")}" title="${L("اذهب لصفحة","Go to page")}"><bdi dir="ltr">${pgs.length>1?`${pgs[0]}-${pgs[1]}`:p}/604</bdi></button>
+      </div>
+      <div class="mpn-main">
+        <button class="mpaper-ibtn" data-act="qr-play" data-pgs="${pgs.join(",")}" aria-label="${playLabel}" title="${playLabel}">${playOn && QR.playing ? MICO.pause : MICO.play}</button>
+        ${readBtn}
+        <button class="mpaper-ibtn" data-act="m-mark" aria-pressed="${isMark}" aria-label="${L("اجعل علامتي هنا","Move my bookmark here")}" title="${L("علامتي هنا","Bookmark here")}">${MICO.markHere}</button>
+        <button class="mpaper-ibtn" data-act="m-search" aria-label="${L("بحث في القرآن","Search the Quran")}" title="${L("بحث","Search")}">${MICO.search}</button>
+      </div>
     </div>
   </div>`;
   const juzOpts = JUZ_START.map((pg,i)=>`<option value="${pg}" ${juzOf(p)===i+1?"selected":""}>${L("الجزء","Juz")} ${i+1}</option>`).join("");
@@ -1776,7 +1787,6 @@ function viewMushaf(){
     <div class="msheet-row"><span class="msheet-k">${L("اذهب لصفحة","Go to page")}</span><input id="m-page" type="number" min="1" max="604" inputmode="numeric" placeholder="${L("صفحة","Page")}" data-change="m-page" aria-label="${L("اذهب لصفحة","Go to page")}"></div>
     ${dlJuz}
     ${mode==="text"?`<div class="msheet-row"><span class="msheet-k">${L("حجم الخط","Text size")}</span><div class="msheet-btns"><button class="btn sm" data-act="qsize" data-d="-2" aria-label="${L("تصغير الخط","Smaller text")}">A−</button><button class="btn sm" data-act="qsize" data-d="2" aria-label="${L("تكبير الخط","Larger text")}">A+</button></div></div>`:""}
-    <div class="msheet-row"><span class="msheet-k">${L("وردك","Your reading")}</span><div class="msheet-btns">${readBtn}</div></div>
     ${isMark?"":`<div class="msheet-row"><button class="btn sm" data-act="m-mark-go">${L(`علامتي: صفحة ${s.readingPage}`, `My bookmark: page ${s.readingPage}`)}</button></div>`}
     <p class="small muted" style="margin:6px 0 0">${L("الإعراب وأسباب النزول والوقفات التدبرية: Quranpedia.net · التفسير الميسر: مجمع الملك فهد عن tanzil.net","I'rab, occasions of revelation and reflections: Quranpedia.net · Tafsir al-Muyassar: King Fahd Complex via tanzil.net")}</p>
   `;
@@ -1882,7 +1892,8 @@ function viewAdhkar(){
   if (!DATA.adhkar) return head + loadingCard("adhkar");
   const cats = DATA.adhkar.cats, fav = S().favDuas || [];
   if (state.duaCatName){ const i = cats.findIndex(c=>c.c===state.duaCatName); if (i >= 0) state.duaCat = i; state.duaCatName = null; }
-  const catBtn = (i, extra="") => { const c = cats[i]; return `<button data-act="dua-open" data-i="${i}"><span>${fav.includes(c.c)?"★ ":""}${esc(c.c)}</span><span class="chip">${c.i.length}</span>${extra}</button>`; };
+  /* the chapter count belongs to the full index below; a shortcut list repeats the name so the count is not printed twice */
+  const catBtn = (i, withCount = true) => { const c = cats[i]; return `<button data-act="dua-open" data-i="${i}"><span>${fav.includes(c.c)?"★ ":""}${esc(c.c)}</span>${withCount?`<span class="chip">${c.i.length}</span>`:""}</button>`; };
   if (state.duaCat != null && cats[state.duaCat]){
     const ci = state.duaCat, c = cats[ci], counts = dhikrCounts();
     const doneN = c.i.filter((it,j)=>(counts[ci+"-"+j]||0) >= it.n).length, isFav = fav.includes(c.c);
@@ -1909,8 +1920,8 @@ function viewAdhkar(){
   return head + `<div class="grid">
     ${tasbihCard(true, true)}${myDuasCard()}
     ${offlineCard()}
-    ${favIdx.length?`<section class="card c12"><h2>${L("المفضلة","Favorites")}</h2><div class="catlist">${favIdx.map(i=>catBtn(i)).join("")}</div></section>`:""}
-    <section class="card c12"><h2>${L("الأكثر استخدامًا","Most used")}</h2><div class="catlist">${quick.map(i=>catBtn(i)).join("")}</div></section>
+    ${favIdx.length?`<section class="card c12"><h2>${L("المفضلة","Favorites")}</h2><div class="catlist">${favIdx.map(i=>catBtn(i, false)).join("")}</div></section>`:""}
+    <section class="card c12"><h2>${L("الأكثر استخدامًا","Most used")}</h2><div class="catlist">${quick.map(i=>catBtn(i, false)).join("")}</div></section>
     <section class="card c12"><h2>${L("كل الأبواب","All chapters")} <span class="right muted">${shown.length}</span></h2>
       <input type="search" id="dua-search" data-input="dua-search" placeholder="${L("ابحث: الكرب، السفر، المطر","Search in Arabic: الكرب، السفر، المطر")}" value="${esc(state.duaSearch||"")}" aria-label="${L("ابحث في الأذكار","Search adhkar")}" style="width:100%;margin-bottom:10px">
       <div class="catlist">${shown.map(i=>catBtn(i)).join("") || `<div class="empty">${L("لا توجد نتائج.","No results.")}</div>`}</div>
@@ -1995,8 +2006,18 @@ function hydrateMushaf(){
       .catch(() => { if (img.isConnected) frame.classList.add("err"); });
   });
 }
+/* a confirmation is one deliberate act. A repeat activation inside the window is ignored even after the bar has
+   re-rendered carrying the next page, so a double tap cannot record two pages; and the leaves the button names must
+   be the leaves the reader is showing now, so a spread entered at an even page, or page 604, still records */
+let readTapAt = -1e9;
 function markPagesRead(p, n){
   n = Math.max(1, n || 1);
+  /* a monotonic clock: the guard is about how long ago the last confirmation was, not what the date is */
+  const now = performance.now();
+  if (now - readTapAt < 700) return;
+  const span = mushafSpan(state.mushafPage || 1);
+  if (span[0] !== p || span.length !== n) return;
+  readTapAt = now;
   const k = todayKey(), day = getDay(k), q = Object.assign({read:0,rev:0,newA:0}, day.quran||{}); q.read += n; day.quran = q; saveDay(k, day);
   const s = S(); let next = p + n, kh = s.khatmas; if (next > 604){ next = 1; kh++; toast(L("ما شاء الله، ختمة كاملة! تقبّل الله.","Masha'Allah, a full khatma! May Allah accept it.")); }
   saveSettings({readingPage:next, khatmas:kh});
@@ -2048,7 +2069,9 @@ function viewCourses(cat){
   const head = isDeen
     ? `<div class="daybar"><div><h1>${L("الدروس والدورات","Lessons and courses")}</h1><div class="sub">${L("الدروس الدينية اللي بتسمعها: شروح، تفسير، سيرة…","The religious lessons you listen to: explanations, tafsir, seerah…")}</div></div></div>${insSwitch("learning")}${deenNav()}`
     : `<div class="daybar"><div><h1>${L("دورات المجال","Courses in my field")}</h1><div class="sub">${L("مونتاج، تصوير، صناعة محتوى، وأي حاجة تطوّر شغلك","Editing, filming, content creation, and anything that grows your work")}</div></div></div>${insSwitch("learning")}${workNav()}`;
-  const section = (st, title, empty) => { const list = by(st); return `<section class="card c12"><h2>${title} <span class="right muted">${list.length}</span></h2><div class="list">${list.map(courseRow).join("") || `<div class="empty">${empty}</div>`}</div></section>`; };
+  /* the four counts are the summary above; a section header repeats its own count only when that count is not in the
+     summary (it always is), so the header carries the label and the empty state, not the number again */
+  const section = (st, title, empty) => { const list = by(st); return `<section class="card c12"><h2>${title}</h2><div class="list">${list.map(courseRow).join("") || `<div class="empty">${empty}</div>`}</div></section>`; };
   return head + `<div class="grid">
     <section class="card c12"><div class="metrics">
       <div class="metric"><span class="l">${L("شغال فيها","In progress")}</span><span class="big num">${by("active").length}</span></div>

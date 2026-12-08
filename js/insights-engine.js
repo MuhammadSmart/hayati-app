@@ -638,7 +638,9 @@
     const p = m.period, wh = when(p), seed = id => `${m.area}|${p.kind}|${p.start}|${id}`, hero = [], sections = {};
     const enc = (lib, id) => msg(id, "encourage", pick(LIB[lib], seed(id)));
     const fact = (lib, id, f, key) => msg(id, "fact", pick(LIB[lib], seed(id + "|" + key))(f));
-    const sit = situation(m), encourage = enc(ENC[m.area][sit], sit === "empty" ? "empty" : "enc-" + sit);
+    const sit = situation(m);
+    /* general encouragement is not information: it is shown only on an empty period, where there is nothing else to read */
+    const encourage = sit === "empty" ? enc(ENC[m.area][sit], "empty") : null;
     let spotlight = null;
     if (m.area === "worship"){
       const q = m.quran, pr = m.prayers, ad = m.adhkar;
@@ -647,14 +649,13 @@
         : pr.performed > 0 ? {id: "prayed", value: pr.performed, unit: "prayer", label: {ar: "صلوات سجّلت إنك صليتها", en: "Prayers recorded as prayed"}}
         : q.total > 0 ? {id: "pages", value: q.total, unit: "page", label: {ar: "صفحات قرأتها", en: "Quran pages read"}}
         : ad.anyDays > 0 ? {id: "adhkar", value: ad.anyDays, unit: "day", label: {ar: "أيام فيها أذكار", en: "Days with adhkar"}} : null;
-      if (p.kind === "week" && q.today !== null && q.today > 0 && q.today <= 2 && p.status === "incomplete") hero.push(fact("quranSmall", "quran-small", {pages: both(q.today, "page")}, q.today));
       if (q.compare.valid && q.compare.dir === "up") hero.push(fact("quranUp", "quran-up", {diff: both(q.compare.diff, "page"), prev: prevPhrase(p, m.quran.window.partial)}, q.compare.diff));
       if (q.total > 0 && hero.length < 2 && !hero.some(h => h.id === "quran-small") && (!spotlight || spotlight.id !== "pages")) hero.push(fact("quranTotal", "quran-total", {pages: both(q.total, "page"), num: fmt(q.total), when: wh}, q.total));
       if (pr.performed > 0 && hero.length < 2 && spotlight && spotlight.id !== "prayed") hero.push(fact("prayers", "prayers", {n: both(pr.performed, "prayer"), num: fmt(pr.performed), when: wh}, pr.performed));
       if (ad.anyDays > 0 && hero.length < 2 && spotlight && spotlight.id !== "adhkar") hero.push(fact("adhkarHero", "adhkar", {days: both(ad.anyDays, "day"), when: wh}, ad.anyDays));
-      sections.prayers = pr.allFive > 0 && (!spotlight || spotlight.id !== "all-five") ? fact("allFive", "prayers-five", {days: both(pr.allFive, "day")}, pr.allFive)
-        : (() => { const best = PRAYERS.reduce((b, x) => (pr.by[x].performed > (b ? pr.by[b].performed : 0) ? x : b), null);
-          return best ? fact("onePrayer", "prayers-one", {prayer: {ar: PRAYER_NAMES[best][0], en: PRAYER_NAMES[best][1]}, days: both(pr.by[best].performed, "day")}, best + pr.by[best].performed) : null; })();
+      /* no per-prayer sentence: the prayer matrix on the same card prints every prayer's own count, and a sentence that
+         restates one of those counts is the redundancy this audit is about (owner's example, issue #28) */
+      sections.prayers = pr.allFive > 0 && (!spotlight || spotlight.id !== "all-five") ? fact("allFive", "prayers-five", {days: both(pr.allFive, "day")}, pr.allFive) : null;
       sections.quran = q.goalDays > 0 ? (q.goal ? fact("quranGoal", "quran-goal", {goal: both(q.goal, "page"), days: both(q.goalDays, "day")}, q.goalDays) : fact("quranGoalVaried", "quran-goal-varied", {days: both(q.goalDays, "day")}, q.goalDays))
         : q.best ? fact("quranBest", "quran-best", {day: dayName(q.best.date), pages: both(q.best.pages, "page")}, q.best.date) : null;
       sections.quranEnc = q.total > 0 ? enc(q.goalDays > 0 ? "qGoal" : p.kind === "week" && q.today !== null && q.today > 0 && q.today <= 2 && p.status === "incomplete" ? "qSmall" : "qGeneral", "quran-enc") : null;
@@ -674,7 +675,7 @@
         : c0 && !c1 && m.expCount > 1 ? fact("finOneCat", "one-cat", {cat: cat(c0.key), when: wh}, c0.key) : null;
       if (m.milestone) hero.push(fact("finMilestone", "milestone", {n: m.milestone.n, day: dayName(m.milestone.date)}, m.milestone.n));
       if (m.compare.valid && m.compare.dir === "up") hero.push(fact("finDaysUp", "days-up", {diff: both(m.compare.diff, "day"), prev: prevPhrase(p, m.window.partial)}, m.compare.diff));
-      if (top && hero.length < 2) hero.push(top);
+      /* the top category or course is its own card's headline; the hero does not repeat it */
       if (m.txCount && hero.length < 2 && spotlight.id !== "tx") hero.push(txF("tx"));
       if (two && hero.length < 2 && spotlight.id !== "net") hero.push(netF("net"));
       sections.flow = two ? netF("net-flow") : m.expCount ? fact("finExp", "exp", {amt: egp(m.expense), n: both(m.expCount, "tx"), when: wh}, m.expense)
@@ -696,7 +697,7 @@
       const daysF = id => fact("lessonDays", id, {days: both(m.recordedDays, "day"), when: wh}, m.recordedDays);
       if (m.milestone) hero.push(fact("lessonMilestone", "milestone", {n: m.milestone.n, day: dayName(m.milestone.date)}, m.milestone.n));
       if (m.compare.valid && m.compare.dir === "up") hero.push(fact("lessonsUp", "lessons-up", {diff: both(m.compare.diff, "lesson"), prev: prevPhrase(p, m.window.partial)}, m.compare.diff));
-      if (top && hero.length < 2) hero.push(top);
+      /* the top category or course is its own card's headline; the hero does not repeat it */
       if (m.lessons && hero.length < 2 && spotlight.id !== "lessons") hero.push(fact("lessons", "lessons", {n: both(m.lessons, "lesson"), c: both(m.courseCount, "course"), when: wh}, m.lessons));
       if (m.recordedDays && hero.length < 2) hero.push(daysF("days"));
       sections.activity = m.best && m.best.n >= 2 ? fact("lBestDay", "best-day", {day: dayName(m.best.date), n: both(m.best.n, "lesson")}, m.best.date) : m.recordedDays ? daysF("days-act") : null;
@@ -720,13 +721,15 @@
       if (m.rest > 0 && hero.length < 2 && spotlight.id !== "rest") hero.push(fact("rest", "rest", {n: m.rest, days: both(m.rest, "rest")}, m.rest));
       sections.calendar = m.rest > 0 ? fact("rest", "rest-cal", {n: m.rest, days: both(m.rest, "rest")}, m.rest)
         : g && g.weeksReached > 0 ? fact("weeksMet", "weeks", {n: both(g.weeksReached, "week"), goal: both(g.perWeek, "workout")}, g.weeksReached)
-        : m.minutes.known > 0 ? fact("minutes", "minutes", {min: both(m.minutes.total, "minute"), of: both(m.minutes.known, "workout")}, m.minutes.total) : null;
+        : null;   /* the recorded minutes are a hero chip on this screen, so the card does not repeat them */
       sections.progression = !pg || !pg.points.length ? null : pg.delta && pg.delta.diff > 0 ? fact("gain", "gain-ex", {ex: pg.name, diff: both(pg.delta.diff, "kg"), from: both(pg.delta.from, "kg"), to: both(pg.delta.to, "kg")}, pg.name + pg.delta.diff)
-        : pg.pb.top ? fact("pbTop", "pb", {ex: pg.name, v: both(pg.pb.top.value, "kg"), day: dayName(pg.pb.top.date)}, pg.name + pg.pb.top.value) : null;
+        : null;   /* the bests tiles on the same page print this weight and its date */
       sections.progressEnc = pg && m.pbs.some(x => x.name === pg.name) ? enc("fPb", "pb-enc") : null;
       sections.distribution = m.types.length > 1 && m.types[0].count > m.types[1].count ? fact("typeTop", "type", {type: typeLabel(m.types[0].key), n: both(m.types[0].count, "workout"), of: both(m.workouts, "workout"), when: wh}, m.types[0].key + m.types[0].count) : null;
       sections.restEnc = m.rest > 0 && sit !== "rest" ? enc("fRest", "rest-enc") : null;
     }
+    /* the per-card encouragements are the same general filler, so they go with the hero's */
+    for (const k of Object.keys(sections)) if (/Enc$/.test(k)) sections[k] = null;
     return {spotlight, hero: hero.slice(0, 2), encourage, situation: sit, sections};
   }
 
