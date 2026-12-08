@@ -144,7 +144,7 @@ AFTER_RENDER.push(() => {
   document.body.classList.toggle("m-full", full);
   if (full){
     if (typeof setMChrome === "function") setMChrome(state.mChrome !== false);
-    if (typeof panelNeed === "function") panelNeed("lines");   /* the line map is what a tap reads */
+    if (typeof panelNeed === "function") panelNeed("boxes");  /* the word rectangles are what a tap reads */
     if (window.AYA_HIT_PAINT) window.AYA_HIT_PAINT();
     if (window.AYA_SHEET_SYNC) window.AYA_SHEET_SYNC();
   } else {
@@ -288,7 +288,6 @@ const ACT = {
   "m-jump": () => { openMushafTools(); const i = document.getElementById("m-page"); if (i) { try { i.focus({ preventScroll: true }); } catch (e) {} } },
   "m-night": () => { const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; saveSettings({ theme: next }); applyTheme(next); render(); },
   "m-mark-go": () => goMushaf(S().readingPage),
-  "m-text-here": el => { const p = +el.dataset.p || state.mushafPage; closeSheet(); state.mushafMode = "text"; state.mushafPage = p; render(); },
   "m-search": () => { location.hash = "#quran"; setTimeout(() => { const i = document.getElementById("q-search"); if (i) { try { i.focus({ preventScroll: true }); } catch (e) {} } }, 160); },
   "aya-tab": el => ayaTab(el.dataset.t),
   "aya-close": () => closeSheet(),

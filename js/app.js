@@ -1,7 +1,7 @@
 "use strict";
 /* the same file runs as the Claude page and as the offline app (the app sets window.HAYATI_APP first) */
 const APP_MODE = !!window.HAYATI_APP;
-const APP_VERSION = "2026-12-08.61";
+const APP_VERSION = "2026-12-08.62";
 window.__HAYATI_BUILD__ = APP_VERSION;
 try { sessionStorage.removeItem("hayati-recover"); } catch(e){}
 /* ---------- language: Arabic (right-to-left) or English; remembered on this device and in your saved settings ---------- */
@@ -1729,7 +1729,7 @@ function viewMushaf(){
   if (mode !== "page" && state.mFocus){ state.mFocus = false; try { document.body.classList.remove("m-focus"); } catch (e){} }
   const focus = !!state.mFocus;
   /* one leaf template, so the drag track can build the neighbouring page with exactly the same markup */
-  window.MUSHAF_LEAF = (pg, extra) => { panelNeed("lines"); return `<figure class="mp ${extra||""}"><div class="mp-frame"><img data-pg="${pg}" ${MUSHAF.urls[pg]?`src="${MUSHAF.urls[pg]}"`:""} alt="${L("صفحة","Page")} ${pg}" width="1024" height="1656" decoding="async" draggable="false"><span class="mp-load">${L("جارٍ تحميل الصفحة…","Loading the page…")}</span><button class="mp-retry btn sm" data-act="m-retry">${L("تعذّر التحميل. اضغط للمحاولة مرة أخرى","Couldn't load. Tap to try again")}</button></div><figcaption>${toArDigits(pg)}</figcaption></figure>`; };
+  window.MUSHAF_LEAF = (pg, extra) => { panelNeed("boxes"); return `<figure class="mp ${extra||""}"><div class="mp-frame"><img data-pg="${pg}" ${MUSHAF.urls[pg]?`src="${MUSHAF.urls[pg]}"`:""} alt="${L("صفحة","Page")} ${pg}" width="1024" height="1656" decoding="async" draggable="false"><span class="mp-load">${L("جارٍ تحميل الصفحة…","Loading the page…")}</span><button class="mp-retry btn sm" data-act="m-retry">${L("تعذّر التحميل. اضغط للمحاولة مرة أخرى","Couldn't load. Tap to try again")}</button></div><figcaption>${toArDigits(pg)}</figcaption></figure>`; };
   window.MUSHAF_URL = mushafUrl;
   /* the reader is the screen now: a 44px bar at the top, a 48px bar at the bottom, and the leaf between them */
   const night = document.documentElement.dataset.theme === "dark";
@@ -1792,7 +1792,7 @@ function viewMushaf(){
       ? L("قلّب الصفحات بالسحب يمينًا ويسارًا على الصفحة، أو بأسهم الكيبورد. «حمّل الجزء كله» يحمّل صفحات الجزء مرة واحدة فتكمّل القراءة لو النت ضعف. «قرأت» تضيف الصفحات لوردك اليوم وتحرّك علامة الختمة. لتحديد آية ونسخها أو تسجيل حفظك حتى آية معيّنة، افتح «النص».","Turn the pages by dragging the page right or left, or with the keyboard arrows. \"Download all of juz\" loads the whole juz at once so you can keep reading on a weak connection. \"I read\" adds the pages to today's reading and moves your khatma bookmark. To select an ayah, copy it or log your hifz up to it, switch to Text.")
       : L("اضغط على أي آية لتحديدها: سجّل حفظك حتى هنا، انسخها، أو استمع وافتح التفسير. «قرأت هذه الصفحة» تضيف صفحة لوردك اليوم وتحرّك علامة الختمة.","Tap any ayah to select it: log your hifz up to there, copy it, or listen and open the tafsir. \"I read this page\" adds a page to today's reading and moves your khatma bookmark.")}</p></div>
   ${results}
-  <p class="small muted" style="margin:12px 0 0">${L("صفحات المصحف: مصحف المدينة النبوية (مجمع الملك فهد) من مشروع Quran for Android. نص المصحف للبحث والنسخ من مشروع تنزيل","Mushaf pages: the Madinah Mushaf (King Fahd Complex) from the Quran for Android project. Text for search and copy from the Tanzil project")} (<a href="https://tanzil.net" target="_blank" rel="noopener">tanzil.net</a>)، ${L("منقول كما هو دون تعديل.","copied verbatim.")}</p>`;
+  <p class="small muted" style="margin:12px 0 0">${L("صفحات المصحف: مصحف المدينة النبوية (مجمع الملك فهد) من مشروع Quran for Android، ومستطيلات الكلمات والآيات من قاعدة بيانات ayahinfo الخاصة بالمشروع نفسه. نص المصحف للبحث والنسخ من مشروع تنزيل","Mushaf pages: the Madinah Mushaf (King Fahd Complex) from the Quran for Android project, with the word and ayah rectangles from that project's own ayahinfo database. Text for search and copy from the Tanzil project")} (<a href="https://tanzil.net" target="_blank" rel="noopener">tanzil.net</a>)، ${L("منقول كما هو دون تعديل.","copied verbatim.")}</p>`;
 }
 
 const ADHKAR_QUICK = ["أذكار الصباح والمساء","الأذكار بعد السلام من الصلاة","أذكار النوم","أذكار الاستيقاظ من النوم","الذكر عند الخروج من المنزل","الذكر عند دخول المنزل","دعاء دخول المسجد","دعاء الهم والحزن","الاستغفار و التوبة","دعاء السفر","الدعاء قبل الطعام","دعاء قنوت الوتر"];
@@ -2419,13 +2419,13 @@ const PANEL = {lines:null, irab:{}, tada:{}, asbab:null, err:{}, loading:{}};
 const panelGet = url => fetch(url).then(r => { if (!r.ok) throw new Error("http " + r.status); return r.json(); });
 function panelJuz(s, a){ return DATA.quran && DATA.quran.s[s-1] ? DATA.quran.s[s-1].j[a-1] : 0; }
 function panelNeed(kind, juz){
-  if (kind === "lines"){
-    if (PANEL.lines || PANEL.loading.lines) return;
-    PANEL.loading.lines = true;
-    panelGet("quran/lines.json").then(j => {
-      if (!j || j.v !== 3 || !j.grid || !Array.isArray(j.pages)) { PANEL.err.lines = true; return; }   /* an old cached shape is not read */
-      PANEL.lines = j; }).catch(() => { PANEL.err.lines = true; })
-      .finally(() => { PANEL.loading.lines = false; refreshAyaSheet(); });
+  if (kind === "boxes"){
+    if (PANEL.boxes || PANEL.loading.boxes) return;
+    PANEL.loading.boxes = true;
+    panelGet("quran/ayah-boxes.json").then(j => {
+      if (!j || j.v !== 1 || j.w !== 1024 || !Array.isArray(j.pages)) { PANEL.err.boxes = true; return; }  /* another shape is not read */
+      PANEL.boxes = j; }).catch(() => { PANEL.err.boxes = true; })
+      .finally(() => { PANEL.loading.boxes = false; refreshAyaSheet(); });
     return;
   }
   if (kind === "asbab"){
@@ -2443,27 +2443,21 @@ function panelNeed(kind, juz){
     .then(j => { box[juz] = j; }).catch(() => { PANEL.err[key] = true; })
     .finally(() => { PANEL.loading[key] = false; refreshAyaSheet(); });
 }
-/* which ayah sits under a point on a leaf: the 15-line grid gives the line, the run shares give the ayah on it */
+/* which ayah sits under a point on a leaf: the point is scaled into the page's own pixels and the rectangle that
+   contains it answers. The rectangles come from the source word map, so nothing is measured here and nothing is
+   guessed; a point that lands outside every rectangle answers nothing. */
 function ayaAtPoint(x, y){
-  const st = document.querySelector("#mpaper .book"); if (!st || !PANEL.lines) return null;
+  const st = document.querySelector("#mpaper .book"); if (!st || !PANEL.boxes) return null;
   for (const mp of st.querySelectorAll(":scope > .mp")){
     const img = mp.querySelector(".mp-frame img[data-pg]");
     if (!img || !img.complete || !img.naturalWidth) continue;
     const r = img.getBoundingClientRect();
     if (x < r.left || x > r.right || y < r.top || y > r.bottom) continue;
-    const pg = +img.dataset.pg, G = PANEL.lines.grid;
-    const line = Math.round(((y - r.top) * (G.h / r.height) - G.y0) / G.pitch) + 1;
-    if (line < 1 || line > G.lines) return null;
-    const runs = (PANEL.lines.pages[pg-1] || [])[line-1] || [];
-    if (!runs.length) return null;
-    const fromRight = 1 - (x - r.left) / r.width;
-    /* runs carry their own span: [s, a, right%, width%, verified]. Only a verified span may be picked: an unverified
-       line is a guess, so the tap finds nothing and the reader offers the text instead. A finger that lands on the cut
-       between two ayat covers both words, so it is answered with both of them and never with a guess. */
-    for (const run of runs){
-      if (run[4] !== 1) continue;
-      const r0 = run[2] / 100, r1 = (run[2] + run[3]) / 100;
-      if (fromRight >= r0 - 1e-6 && fromRight <= r1 + 1e-6) return { s: run[0], a: run[1], page: pg, line };
+    const pg = +img.dataset.pg, W = PANEL.boxes.w, H = PANEL.boxes.h;
+    const px = (x - r.left) * (W / r.width), py = (y - r.top) * (H / r.height);
+    const page = PANEL.boxes.pages[pg-1];
+    for (const entry of (page && page.ayat) || []){
+      for (const b of entry[2]) if (px >= b[0] && px <= b[2] && py >= b[1] && py <= b[3]) return { s: entry[0], a: entry[1], page: pg };
     }
     return null;
   }
@@ -2477,39 +2471,20 @@ window.MUSHAF_TAP = (x, y, chromeWas, tries, pg0, gen0) => {
   if (gen0 !== TAPG || pg0 !== state.mushafPage) return false;      /* the reader moved on: this tap is stale */
   if (document.getElementById("sheet-bg") && document.getElementById("sheet-bg").classList.contains("open")) return false;
   /* the line map may still be in flight on a cold open: wait for it rather than answer "can't be placed" */
-  if (!PANEL.lines && !PANEL.err.lines && tries < 8){
-    panelNeed("lines");
+  if (!PANEL.boxes && !PANEL.err.boxes && tries < 8){
+    panelNeed("boxes");
     setTimeout(() => MUSHAF_TAP(x, y, chromeWas, tries + 1, pg0, gen0), 90);
     return true;
   }
   const hit = ayaAtPoint(x, y);
-  if (!hit){ if (onLeaf(x, y)) { openTapFallback(); return true; } return false; }
+  if (!hit) return false;                 /* nothing under the finger: nothing opens, nothing is asked */
   openAyaSheet(hit.s, hit.a, "tafsir", "page");
   return true;
 };
-/* the tap landed on a leaf but the line under it is not verified: say so and offer the exact text */
-function onLeaf(x, y){
-  const st = document.querySelector("#mpaper .book"); if (!st) return false;
-  for (const img of st.querySelectorAll(".mp-frame img[data-pg]")){
-    const r = img.getBoundingClientRect();
-    if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return true;
-  }
-  return false;
-}
-function openTapFallback(){
-  const pg = state.mushafPage;
-  const html = `<div class="sheet" role="dialog" aria-modal="true">
-    <div class="sheet-head"><h2>${L("الآية مش محددة على الصفحة دي","This page can't be placed")}</h2>
-      <button class="sheet-x" data-act="sheet-close" aria-label="${L("إغلاق","Close")}">${MICO.close}</button></div>
-    <p>${L("حدود الآيات على الصفحة دي مش متأكدة من الصورة نفسها، فمفيش تلوين ولا شرح بالتقريب. اقرأها في وضع النص، وهناك كل آية محددة بالظبط.","The ayah boundaries on this page are not verified from the scan, so nothing is highlighted and nothing opens by guesswork. Read it in text mode, where every ayah is exact.")}</p>
-    <button class="btn sm primary" data-act="m-text-here" data-p="${pg}">${L("اقرأها في النص","Read it in text")}</button>
-  </div>`;
-  if (window.OPEN_SHEET_HTML) window.OPEN_SHEET_HTML(html, '[data-act="m-text-here"]');
-}
 function openAyaSheet(s, a, tab, from){
   state.ayaPanel = {s: s, a: a, tab: tab || "tafsir", from: from || "page"};
   need("quran"); need("tafsir");
-  panelNeed("lines"); panelNeed("asbab");
+  panelNeed("boxes"); panelNeed("asbab");
   const j = panelJuz(s, a);
   panelNeed("irab", j); panelNeed("tadabbur", j);
   const bk = document.querySelector("#mpaper .book");
@@ -2626,21 +2601,20 @@ async function ayaPlay(){
 /* the highlight over the leaf: the ayah being read in the panel, or the one playing */
 function paintAyaHit(){
   document.querySelectorAll("#mpaper .mhit").forEach(n => n.remove());
-  if (state.view !== "mushaf" || state.mushafMode !== "page" || !PANEL.lines) return;
+  if (state.view !== "mushaf" || state.mushafMode !== "page" || !PANEL.boxes) return;
   const P = state.ayaPanel || (state.hitAya ? {s: state.hitAya[0], a: state.hitAya[1]} : null);
   if (!P) return;
-  const pg = panelPage(P.s, P.a) || state.mushafPage, G = PANEL.lines.grid;
+  const pg = panelPage(P.s, P.a) || state.mushafPage;
   const img = document.querySelector('#mpaper .mp img[data-pg="' + pg + '"]');
   const frame = img && img.closest(".mp-frame"); if (!frame) return;
-  const lines = PANEL.lines.pages[pg-1] || [];
+  const W = PANEL.boxes.w, H = PANEL.boxes.h, page = PANEL.boxes.pages[pg-1];
+  const entry = ((page && page.ayat) || []).find(e => e[0] === P.s && e[1] === P.a);
+  if (!entry) return;
   const box = document.createElement("div"); box.className = "mhit"; box.setAttribute("aria-hidden", "true");
-  lines.forEach((runs, i) => {
-    const run = runs.find(r => r[0] === P.s && r[1] === P.a);
-    if (!run || run[4] !== 1) return;                 /* an unverified span is never drawn */
+  entry[2].forEach(b => {
     const d = document.createElement("i");
-    d.style.top = ((G.y0 + i * G.pitch - G.pitch * 0.44) / G.h * 100) + "%";
-    d.style.height = ((G.pitch * 0.88) / G.h * 100) + "%";
-    d.style.right = run[2] + "%"; d.style.width = run[3] + "%";
+    d.style.left = (b[0] / W * 100) + "%"; d.style.top = (b[1] / H * 100) + "%";
+    d.style.width = ((b[2] - b[0]) / W * 100) + "%"; d.style.height = ((b[3] - b[1]) / H * 100) + "%";
     box.appendChild(d);
   });
   if (box.children.length) frame.appendChild(box);

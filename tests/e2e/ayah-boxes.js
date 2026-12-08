@@ -1,0 +1,80 @@
+// Ayah boxes: the coordinate map that ships with the app is sound, and a tap resolves to the ayah whose rect is
+// under the finger. Source: KFGQPC 1405H Madinah print, ayahinfo_1024.db (see the `src` field in quran/ayah-boxes.json).
+const { serve, launch, settle, test, eq, ok, summary } = require('./lib');
+
+const DATA = require('../../quran/ayah-boxes.json');
+
+(async () => {
+  const PAGE = 233;
+
+  await test('Every rect sits inside its page and inside the 1024x1656 print', async () => {
+    let rects = 0, out = 0, pages = 0;
+    for (const pg of DATA.pages) {
+      pages++;
+      for (const e of (pg.ayat || [])) for (const b of e[2]) {
+        rects++;
+        const [x0, y0, x1, y1] = b;
+        if (!(x0 >= 0 && y0 >= 0 && x1 <= DATA.w && y1 <= DATA.h && x0 < x1 && y0 < y1)) out++;
+      }
+    }
+    eq(DATA.v, 1, 'map version');
+    eq([DATA.w, DATA.h], [1024, 1656], 'page size in the map');
+    eq(pages, 604, 'all 604 pages present');
+    ok(rects > 80000, 'rects in the map: ' + rects);
+    eq(out, 0, 'rects outside the page or with no area');
+  });
+
+  const browser = await launch(); const { server, url } = await serve();
+  const mk = async () => {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'Africa/Cairo', locale: 'ar-EG', colorScheme: 'light', serviceWorkers: 'block' });
+    const page = await ctx.newPage(); page.errs = []; page.on('pageerror', e => page.errs.push(e.message)); page.ctx = ctx;
+    await page.addInitScript(() => { try { localStorage.setItem('hayati-mmode', 'page'); localStorage.setItem('hayati-lang', 'ar'); } catch (e) {} });
+    await page.goto(url + '#mushaf'); await settle(page);
+    await page.evaluate(p => goMushaf(p), PAGE);
+    await page.waitForFunction(() => typeof PANEL !== 'undefined' && !!PANEL.boxes, { timeout: 20000 });
+    await page.waitForFunction(p => { const i = document.querySelector('.mpaper .mp-frame img[data-pg="' + p + '"]'); return i && i.complete && i.naturalWidth; }, PAGE, { timeout: 20000 });
+    await settle(page);
+    return page;
+  };
+  /* the centre of one of that ayah's own rectangles, straight from the map the app ships */
+  const pt = (page, s, a, side) => page.evaluate(([s, a, p, side]) => {
+    const i = document.querySelector('.mpaper .mp-frame img[data-pg="' + p + '"]'), r = i.getBoundingClientRect();
+    const e = PANEL.boxes.pages[p - 1].ayat.find(x => x[0] === s && x[1] === a);
+    const b = side === 'left' ? e[2].reduce((m, c) => c[0] < m[0] ? c : m) : e[2].reduce((m, c) => c[2] > m[2] ? c : m);
+    return { x: r.left + ((b[0] + b[2]) / 2) / PANEL.boxes.w * r.width, y: r.top + ((b[1] + b[3]) / 2) / PANEL.boxes.h * r.height };
+  }, [s, a, PAGE, side]);
+  const panel = page => page.evaluate(() => state.ayaPanel ? { s: state.ayaPanel.s, a: state.ayaPanel.a } : null);
+
+  await test('A tap on a rect opens the ayah that rect belongs to', async () => {
+    const page = await mk();
+    const p = await pt(page, 11, 104, 'right');
+    await page.mouse.click(p.x, p.y); await settle(page);
+    eq(await panel(page), { s: 11, a: 104 }, 'the rect resolved to 11:104');
+    eq(page.errs, []); await page.ctx.close();
+  });
+
+  await test('Two taps on the same line resolve to two different ayat', async () => {
+    const page = await mk();
+    const right = await pt(page, 11, 104, 'right'), left = await pt(page, 11, 105, 'left');
+    ok(Math.abs(right.x - left.x) > 100, 'the two rects are far apart: ' + Math.round(right.x) + ' / ' + Math.round(left.x));
+    await page.mouse.click(right.x, right.y); await settle(page);
+    const first = await panel(page);
+    await page.keyboard.press('Escape'); await settle(page);
+    await page.mouse.click(left.x, left.y); await settle(page);
+    const second = await panel(page);
+    eq(first, { s: 11, a: 104 }, 'one side of line 10 is 11:104');
+    eq(second, { s: 11, a: 105 }, 'the other side is 11:105');
+    ok(first.s !== second.s || first.a !== second.a, 'the two taps differ');
+    eq(page.errs, []); await page.ctx.close();
+  });
+
+  await test('A tap on bare paper opens nothing', async () => {
+    const page = await mk();
+    await page.mouse.click(195, 110); await settle(page);   // the margin above the first line
+    eq(await panel(page), null, 'no sheet from empty paper');
+    eq(page.errs, []); await page.ctx.close();
+  });
+
+  await browser.close(); server.close();
+  const s = summary(); console.log(`\n${s.pass} passed, ${s.fail} failed`); process.exit(s.fail ? 1 : 0);
+})();

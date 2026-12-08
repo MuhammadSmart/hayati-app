@@ -7,7 +7,7 @@ the files under `quran/`, which the service worker precaches.
 
 | file | holds | source |
 | --- | --- | --- |
-| `quran/lines.json` | 604 pages x 15 lines. Each line is a list of `[surah, ayah, right%, width%]` runs in visual right-to-left order, plus the page grid the reader maps a tap through | line numbers per word from the Quran.com QDC API, `GET /api/qdc/verses/by_page/{page}?words=true&word_fields=line_number`; each run's span is measured from the bundled leaf: the words are found as ink and the cut between two ayat is placed in the whitespace between their words |
+| `quran/ayah-boxes.json` | 604 pages; for every ayah on a page, the rectangles its words occupy, as `[x0, y0, x1, y1]` in the 1024x1656 print | KFGQPC 1405H Madinah print word and ayah geometry, `ayahinfo_1024.db` from the Quran for Android / quran.com-images pipeline, `https://files.quran.app/hafs/madani/databases/ayahinfo/ayahinfo_1024.zip` (md5 062a7b52fc8d66db4115c9e8c5fc45b6) |
 | `quran/irab/NN.json` | i'rab per juz, keyed `"s:a"` | Quranpedia dump `e3rab-book-318.json.gz` - النحاس, d. 338 AH |
 | `quran/tadabbur/NN.json` | reflections per juz, keyed `"s:a"` | Quranpedia dump `notes.json.gz` (وقفات) |
 | `quran/asbab.json` | the occasion of revelation for 564 ayat | Quranpedia dump `asbab-book-2919.json.gz` - الواحدي, d. 468 AH |
@@ -18,31 +18,51 @@ names الواحدي, the tadabbur tab names the author of the passage.
 
 The tafsir tab is not built here: it reads الميسر from the app's own Quran data.
 
+## The coordinate map
+
+`quran/ayah-boxes.json` is the tap target. A tap on the leaf is scaled into the print's own pixel space, and the ayah
+whose rectangle contains that point is the one the sheet opens. No line grid, no guessing at a share of the line.
+
+Built by `tools/quran-panel/build-boxes.py` from the KFGQPC ayahinfo database:
+
+```
+node tools/quran-panel/build-boxes.py --db <dir>/ayahinfo_1024.db --out quran/ayah-boxes.json --width 1024 \
+  --src "KFGQPC 1405H Madinah print, ayahinfo_1024.db, md5 062a7b52fc8d66db4115c9e8c5fc45b6"
+```
+
+The file records what the conversion did: 87,932 rectangles over 6,236 ayat on 604 pages, 2,190 rectangles whose
+`max_x` sat below `min_x` swapped back the right way round, 314 zero-area rectangles dropped, and every corner clamped
+into the print. `scale` is 1.0 because the source already is 1024 wide.
+
+Two limits worth knowing. The database's `position` column is not a word index, so the map claims which ayah a point
+belongs to and never which word. And a rectangle is the box the source print gives the words, so a tap on the
+decorated ayah rosette opens that ayah too.
+
 ## Licences and credits
 
 - **Quranpedia dumps** (`https://quranpedia.net/dumps`): their terms allow use inside apps, websites and research
   tools with no attribution required, and ask for a link. We credit Quranpedia, name the book and its author on screen,
   and keep the dump's `src`/`ver` in every file. Keep both if you reuse these files.
-- **Quran.com QDC API**: used only to learn which words sit on which line of a page. No Quran text is copied from it;
-  the ayat themselves come from the app's existing Quran data, which is Tanzil's text under CC-BY 3.0 (verbatim only).
-- The leaf images are the project's own scans. Nothing here redraws or overlays them.
+- **KFGQPC Madinah print**: the leaf artwork is the King Fahd Complex print, and the word and ayah rectangles come from
+  that print's own geometry database, both distributed through the Quran for Android project and the quran.com-images
+  pipeline. The app credits the Complex for the artwork and the project for the geometry on the mushaf screen.
+- **Quran.com QDC API**: no longer used. It used to supply line numbers for the old line map; the coordinate map
+  replaced it. No Quran text is copied from it either way: the ayat come from the app's own Quran data, Tanzil's text
+  under CC-BY 3.0 (verbatim only).
+- The leaf images ship as they are. Nothing here redraws or overlays them.
 
 ## Rebuild
 
 ```
-node tools/quran-panel/build.mjs --raw <dir> --qdc <dir> --out . [--fetch]
+node tools/quran-panel/build.mjs --raw <dir> --out . [--fetch]
 ```
 
 - `--raw` folder holding the three Quranpedia dumps (downloaded on demand with `--fetch`).
-- `--qdc` folder of cached `p{page}.json` responses, one per page, 1..604.
-- `--fetch` downloads anything missing into those folders first. Without it the script works from what is there.
+- `--fetch` downloads anything missing into that folder first. Without it the script works from what is there.
 - `--out` where `quran/` is written. Default is the repo root.
-- `--leaves` folder holding the page images. Default is `mushaf/`. The builder decodes them itself (palette PNG, 4 bits
-  per pixel, no dependencies) to find where each word sits, so a cut between two ayat lands in a gap and not inside a
-  word. Character counts alone cannot do that: an ayah marker adds characters but little width.
 
-It is deterministic: same inputs, same bytes, so a rebuild shows up as no diff. Output is 61 MB raw and about 10.4 MB
-gzipped over the wire, which is why the files are precached once with the shell rather than fetched per ayah.
+The coordinate map is built separately, by `build-boxes.py` above. Both are deterministic: same inputs, same bytes, so
+a rebuild shows up as no diff.
 
 ## Rules that matter
 

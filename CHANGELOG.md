@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026-12-08.62 (The tap now asks the print itself where each ayah sits)
+The line map is gone. It asked the reader to find a line, then a share of that line, and it could only say where an
+ayah was when the leaf's ink happened to agree with it: 2,277 of 13,818 runs, 0 of 604 pages. Every tap now asks a real
+coordinate map instead. `quran/ayah-boxes.json` carries 87,932 rectangles over 6,236 ayat on all 604 pages, taken from
+the King Fahd Complex print's own geometry database (`ayahinfo_1024.db`, md5 062a7b52fc8d66db4115c9e8c5fc45b6,
+distributed through the Quran for Android project). A tap is scaled into the print's pixel space and the ayah whose
+rectangle contains the point opens. Two taps on one line, one at each end, open two different ayat: page 233 line 10
+gives 11:104 on the right and 11:105 on the left, and the words the old ink pass missed are covered.
+
+A tap on bare paper opens nothing: no sheet, no fallback text. The converter is `tools/quran-panel/build-boxes.py`; it
+swapped 2,190 rectangles whose `max_x` sat below `min_x`, dropped 314 zero-area ones, and clamped every corner into the
+1024x1656 print. The database's `position` column is not a word index, so the map claims ayah identity only, never a
+word. Credits on the mushaf screen now name the Complex for the artwork and the project for the geometry.
+
+`quran/lines.json` and the ink pass in the builder are deleted; `tests/e2e/ayah-hit.js` is replaced by
+`tests/e2e/ayah-boxes.js` (rectangles inside the page and inside 1024x1656, a tap resolves the rectangle's own ayah,
+the two taps resolve to different ayat, bare paper opens nothing). APP_VERSION .62, SHELL_CACHE v76.
 ## 2026-12-08.61 (The verified map now has to earn every line, and the numbers say so)
 The line map claimed more than it had checked. A line carrying a single ayah was marked verified without comparing
 anything: the ink was found, so the span was trusted, and a line where no ink was found at all passed on the truthiness
