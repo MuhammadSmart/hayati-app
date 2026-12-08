@@ -354,5 +354,38 @@ const wd = d => new Date(Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8
     eq([Q.cleanSession(Object.assign({}, s, { amt: { n: 0, unit: 'ayah' } }), s.id).amt, Q.cleanSession(Object.assign({}, s, { amt: 10 }), s.id).amt], [undefined, undefined], 'a broken amount is dropped');
   });
 
+  /* ---------- review of 5c587a8 (PR #23): an open extra session ---------- */
+  await test('An open extra session is in the forecast: shown on its day, simulated as completed for the next day, resumed, never duplicated; for every track', () => {
+    const p = mk({ track: 'sabaq', order: 'forward' }), d1 = '2026-12-08', kinds = { kind: 'new' };
+    const s = P.materialize(p, cx(), D0, { amount: 10, now: 5 }), done = conf(s, s.ranges, kinds);
+    const ex = Q.cleanSession(P.materialize(p, cx({ sessions: [done] }), D0, { extra: true, amount: 5, now: 6 }), 'qp-t-20261207-2');
+    const c = cx({ sessions: [done, ex] }), f = fc(p, c, { days: 2 });
+    eq(f.map(x => [x.id, x.rec, label(x.ranges), label(x.open || [])]), [['qp-t-20261207', true, '2:1-2:10', ''], [ex.id, true, '2:11-2:15', '2:11-2:15'], ['qp-t-20261208', false, '2:16-2:35', '']],
+      'today: the finished session and the open extra; tomorrow starts after the extra, as if it were completed');
+    eq([P.status(p, c).next.id, P.day([p], c).map(x => x.id), P.load([p], c, { days: 2 }).map(x => x.ayahs)], [ex.id, ['qp-t-20261207', ex.id], [5, 20]], 'status, day and load see it');
+    eq([P.materialize(p, c, D0), P.materialize(p, c, D0, { extra: true }), P.tidy(p, c, { any: true, now: 9 })], [ex, ex, { drop: [], put: [] }], 'resumed, with or without extra: the same session; nothing to tidy');
+    const ahead = P.materialize(p, cx({ sessions: [done, ex] }), d1);
+    eq([ahead.id, label(ahead.ranges)], ['qp-t-20261208', '2:16-2:35'], 'a session made for tomorrow agrees with the forecast');
+    const old = conf({ id: 'qp-t-20261208', day: d1, ranges: Q.range(2, 11, 2, 30), plan: 'qp-t', kind: 'new' }, []);
+    eq(P.tidy(p, cx({ sessions: [done, ex, old] }), { any: true, now: 9 }).drop, [old.id], 'a session for tomorrow that would repeat the extra is removed');
+    eq(fc(p, cx({ sessions: [done, conf(ex, ex.ranges, kinds)] }), { days: 2 }).map(x => label(x.ranges)), ['2:1-2:10', '2:11-2:15', '2:16-2:35'], 'confirmed: the same days, nothing counted twice');
+    const plain = Q.cleanSession(P.materialize(p, cx({ sessions: [done] }), D0, { extra: true, now: 6 }), 'qp-t-20261207-2');
+    eq(fc(p, cx({ sessions: [done, plain] }), { days: 2 }).map(x => label(x.ranges)), ['2:1-2:10', '2:11-2:30', '2:31-2:50'], 'an extra at the plan\'s amount');
+    /* an extra that no longer holds the rule's portion and was not made at a chosen amount is not counted: the cleanup removes it */
+    const moved = Object.assign({}, plain, { ranges: Q.range(2, 41, 2, 60) }), cm = cx({ sessions: [done, moved] });
+    eq([fc(p, cm, { days: 2 }).map(x => label(x.ranges)), P.tidy(p, cm, { any: true, now: 9 }).drop], [['2:1-2:10', '2:11-2:30'], [moved.id]], 'a stale plain extra is not shown');
+    /* revision: the extra takes the cycle it is in; the next day follows it */
+    const mz = mk({ mem: Q.union(Q.surah(113), Q.surah(114)), unit: 'surah', amount: 1, repeat: true }, 'mz');
+    const a = conf(P.materialize(mz, cx(), D0), Q.surah(113)), b = Q.cleanSession(P.materialize(mz, cx({ sessions: [a] }), D0, { extra: true, now: 6 }), 'mz-20261207-2');
+    eq(fc(mz, cx({ sessions: [a, b] }), { days: 2 }).map(x => [x.id, label(x.ranges), x.cyc]), [['mz-20261207', '113:1-113:5', 1], [b.id, '114:1-114:6', 1], ['mz-20261208', '113:1-113:5', 2]], 'the extra finishes cycle 1; tomorrow starts cycle 2');
+    eq([label(P.materialize(mz, cx({ sessions: [a, b] }), d1).ranges), P.materialize(mz, cx({ sessions: [a, b] }), d1).cyc], ['113:1-113:5', 2]);
+    /* consolidation: the extra takes the next part of what is due, within the amount */
+    const q = P.cleanPlan({ track: 'sabqi', unit: 'ayah', amount: 5, days: ALL, start: D0, gaps: [1, 1], queue: [{ r: Q.range(2, 1, 2, 20), since: '2026-12-06' }] }, 'qs');
+    const q1 = conf(P.materialize(q, cx(), D0), Q.range(2, 1, 2, 5), { kind: 'consolidate' }), q2 = Q.cleanSession(P.materialize(q, cx({ sessions: [q1] }), D0, { extra: true, now: 6 }), 'qs-20261207-2');
+    const fq = fc(q, cx({ sessions: [q1, q2] }), { days: 2 });
+    eq([label(q2.ranges), fq.map(x => [x.id, label(x.ranges)])], ['2:6-2:10', [['qs-20261207', '2:1-2:5'], [q2.id, '2:6-2:10'], ['qs-20261208', '2:11-2:15']]], 'the extra and the next day continue the item');
+    eq(label(P.materialize(q, cx({ sessions: [q1, q2] }), d1).ranges), '2:11-2:15');
+  });
+
   const r = summary(); console.log(`\n${r.pass} passed, ${r.fail} failed`); process.exit(r.fail ? 1 : 0);
 })();

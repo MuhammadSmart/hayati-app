@@ -133,6 +133,33 @@ const Q = require('../../js/quran-core.js');
     eq(back.exAfter, [[Q.range(2, 16, 2, 35)], true], 'once it is confirmed, tomorrow moves past it and the empty session made ahead for 2:11 is removed');
     eq(p.errs, []); await p.ctx.close(); });
 
+  await test('An open extra session through the app: before it is confirmed the forecast, the day, the status and the load show it; tomorrow starts after it; it survives a reload and is resumed', async () => {
+    const p = await open(null);
+    const r = await p.evaluate(async () => {
+      const Q = HayatiQuran, t = todayKey(), t1 = HayatiPlan.addDays(t, 1);
+      const plan = quranPlanSave({ track: 'sabaq', mem: Q.surah(2), unit: 'ayah', amount: 20, days: [0, 1, 2, 3, 4, 5, 6], start: t, order: 'forward' }).plan;
+      const s = quranPlanStart(plan.id, { amount: 10 }); quranPlanConfirm(s.id, s.ranges);
+      const ahead = quranPlanStart(plan.id, { day: t1 }), aheadBefore = ahead.ranges;
+      const ex = quranPlanStart(plan.id, { extra: true, amount: 5 }), st = quranPlanStatus(plan.id);
+      const out = { id: plan.id, t, ex: [ex.id, ex.ranges, !!state.qsessions[ex.id]], day: quranPlanDay().map(x => [x.id, x.rec, x.ranges, x.open]), next: st.next.id,
+        tomorrow: quranPlanDay(t1).map(x => x.ranges), load: quranPlanLoad(2).map(x => x.ayahs), ahead: [aheadBefore, !!state.qsessions[ahead.id]] };
+      await saveNow(); return out;
+    });
+    const sid = `${r.id}-${r.t.replace(/-/g, '')}`, ten = Q.range(2, 1, 2, 10), five = Q.range(2, 11, 2, 15), next = Q.range(2, 16, 2, 35);
+    eq(r.ex, [`${sid}-2`, five, true], 'the extra session of 5 ayahs is stored');
+    eq(r.day, [[sid, true, ten, []], [`${sid}-2`, true, five, five]], 'today: the finished session and the open extra');
+    eq([r.next, r.tomorrow, r.load], [`${sid}-2`, [next], [5, 20]], 'it is next; tomorrow starts at 2:16, as if it were completed; the load counts it');
+    eq(r.ahead, [Q.range(2, 11, 2, 30), false], 'the session made ahead for 2:11 is removed when the extra starts, not left to repeat it');
+    await p.reload(); await ready(p);
+    const back = await p.evaluate(async ([id, xid]) => {
+      const before = JSON.stringify(state.qsessions[xid]), a = quranPlanStart(id), b = quranPlanStart(id, { extra: true }), same = JSON.stringify(state.qsessions[xid]) === before;
+      const t1 = HayatiPlan.addDays(todayKey(), 1), n = Object.keys(state.qsessions).length, c = quranPlanConfirm(xid, a.ranges);
+      return { ids: [a.id, b.id], same, n, c: [c.status, c.done], day: quranPlanDay().map(x => x.id), tomorrow: quranPlanDay(t1).map(x => x.ranges) };
+    }, [r.id, `${sid}-2`]);
+    eq([back.ids, back.same, back.n], [[`${sid}-2`, `${sid}-2`], true, 2], 'after a reload: resumed, with or without extra, the same session; nothing rewritten or added');
+    eq([back.c, back.day, back.tomorrow], [['done', five], [sid, `${sid}-2`], [next]], 'confirmed once; tomorrow is unchanged');
+    eq(p.errs, []); await p.ctx.close(); });
+
   await test('Replanning keeps history: confirmed sessions stay byte for byte; today\'s empty session is planned again; the revision is counted', async () => {
     const p = await open(null);
     const r = await p.evaluate(() => {
@@ -204,7 +231,7 @@ const Q = require('../../js/quran-core.js');
     await p.evaluate(async () => { await navigator.serviceWorker.ready; }); await settle(p, 2500);
     const id = await p.evaluate(async () => { const r = quranPlanSave({ track: 'manzil', mem: HayatiQuran.juz(30), unit: 'page', amount: 2, days: [0, 1, 2, 3, 4, 5, 6], start: todayKey(), repeat: true }); quranPlanStart(r.plan.id); await saveNow(); return r.plan.id; });
     const cached = await p.evaluate(async () => { const k = (await caches.keys()).find(n => n.startsWith('hayati-shell-')); return [k, !!(await (await caches.open(k)).match('js/quran-plan.js'))]; });
-    eq(cached, ['hayati-shell-v56', true], 'the planner is in the shell cache');
+    eq(cached, ['hayati-shell-v57', true], 'the planner is in the shell cache');
     await p.ctx.setOffline(true); await p.reload(); await ready(p); await settle(p, 500);
     const r = await p.evaluate(id => ({ plan: typeof HayatiPlan, n: quranPlanList().length, day: quranPlanDay().map(x => [x.plan, x.rec]), st: quranPlanStatus(id).remaining }), id);
     eq([r.plan, r.n, r.day, r.st], ['object', 1, [[id, true]], 564], 'offline: the plan, today\'s session and its status');

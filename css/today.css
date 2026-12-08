@@ -128,6 +128,8 @@ ol.tl-list .tl-it.past{color:var(--ink-2)}ol.tl-list .tl-it.past::before{backgro
 ol.tl-list .tl-it.next{color:var(--ink);font-weight:700}ol.tl-list .tl-it.next::before{border-color:var(--brass);background:var(--brass);box-shadow:0 0 0 4px var(--gold-soft)}
 .tl-tm{min-width:64px;font-variant-numeric:tabular-nums;color:inherit}
 .k-sun{opacity:.8;font-size:13.5px}
+/* sunrise as the next item is shown in full, like a next prayer, so its "next" chip keeps its contrast */
+ol.tl-list .tl-it.k-sun.next{opacity:1}
 
 /* customize */
 .cust-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}

@@ -1,5 +1,27 @@
 # Changelog
 
+## 2026-12-08.43 (Quran Journey B, third review round; branch feat/quran-journey-b, not deployed)
+One finding from the independent review of `5c587a8` (PR #23), and the axe failure in its CI run.
+- **An open extra session is in the forecast.**
+  - Before: after confirming 2:1–10 and starting an extra 2:11–15, the forecast, `day`, `status` and `load` showed
+    only the finished session, and tomorrow started again at 2:11.
+  - Now the open extra is shown after the day's finished sessions, with the rule's next portion and cycle at its
+    amount, and the days after it are planned as if it were completed. Tomorrow is 2:16–35, before and after the extra
+    is confirmed. A session made ahead for 2:11 is removed when the extra starts.
+  - It counts only while the cleanup (`tidy`) would keep it, so a stale plain extra is not counted. This holds for all
+    three tracks. Change in `HayatiPlan.forecast` only.
+- **Axe colour contrast on Today (CI part 3).**
+  - Between Fajr and sunrise, the sunrise row of the Today timeline carries the "الجاي" (next) chip. The row's
+    `opacity: .8` lowered the chip to 4.09:1 in light mode (4.5:1 needed).
+  - It depends on the time of day and was there before this branch: `main` fails the same way with the clock at the
+    CI run's time (05:47 Cairo), and both pass at midday.
+  - Fix: the sunrise row is shown in full while it is the next item, as a next prayer already is (`css/today.css`,
+    one rule).
+  - The axe check is not weakened. It gains a pass with the clock fixed between Fajr and sunrise (`today@sun`, light and
+    dark), so this state is checked on every run; that pass fails without the fix.
+- **Tests.** A new node test and a new browser test reproduce the reported case; both failed before the fix.
+- Version 2026-12-08.43, cache hayati-shell-v57.
+
 ## 2026-12-08.42 (Quran Journey B, second review round; branch feat/quran-journey-b, not deployed)
 One regression from the independent review of `dd40a59` (PR #23): a lighter day was deleted as soon as it was started.
 - **Before.** On al-Baqarah at 20 ayahs a day, `quranPlanStart(id, {amount: 10})` returned a 10-ayah session. The

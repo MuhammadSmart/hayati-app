@@ -191,6 +191,9 @@
      An empty session is a proposal: it holds nothing, and it is shown in its day's place only while it still equals what the rule
      gives that day (otherwise it is stale, and the app replans it). The day's first empty session sets the day's amount when it was
      made at an amount chosen on purpose (amt): that day is allocated at that amount, whether or not the session still matches.
+     An open extra session (an empty session on a day whose sessions with confirmed work are all done) is shown after them with
+     the rule's next portion at its amount, as allocate gives it, and counted as completed for the days after it. Like the cleanup
+     (tidy), it counts only while it holds that portion or was made at an amount chosen on purpose.
      opt: {from (default ctx.today), days (horizon, default 60, at most 3700), limit (sessions, default 2000), force (a day that is
      planned for this call), amt ({day, n}: another amount that day), free (a day whose finished sessions do not hold it, for an
      extra session), bare (never show an empty session in place of a proposal)} */
@@ -203,26 +206,37 @@
       if (o.free === s.day && s.status === "done") return;
       if (!byDay.has(s.day)) byDay.set(s.day, []); byDay.get(s.day).push(s);
     });
+    /* the day's open extra session, by day */
+    const more = new Map();
+    if (p.state === "active") byDay.forEach((list, d) => { const e = list.every(s => s.status === "done") && st.sessions.find(s => s.day === d && s.status !== "done"); if (e) more.set(d, e); });
     const ok = d => eligible(p, d) || (d === o.force && p.state === "active");
     const amt = d => (o.amt && o.amt.day === d ? o.amt.n : own.get(d) || amountOn(p, d));
     const rec = (s, extra) => Object.assign({id: s.id, day: s.day, ranges: s.ranges, done: s.done, open: Q.subtract(s.ranges, s.done), rec: true}, s.cyc ? {cyc: s.cyc} : {}, extra || {});
     const emit = v => { const e = !o.bare && tent.get(v.id); out.push(e && same(e, v, p) ? rec(e, v.items ? {items: v.items} : null) : v); };
     if (p.track === "sabqi"){
       const items = st.items.map(i => Object.assign({}, i));
-      for (let k = 0, d = from; k < days && out.length < limit; k++, d = addDays(d, 1)){
-        /* a session with confirmed work counts for exactly what it holds, as if completed */
-        if (byDay.has(d)){ const r = byDay.get(d).map(s => rec(s)); out.push(...r); credit(items.filter(i => !i.done && i.due <= d), Q.union(...r.map(s => s.ranges)), d); continue; }
-        if (!ok(d)) continue;
+      /* the day's portion: the open part of each due item in turn, at most the day's amount in the plan's unit (a large item is
+         split over days). {v, due} or null */
+      const pick = (d, id) => {
         const due = items.filter(i => !i.done && i.due <= d).sort((a, b) => (a.due < b.due ? -1 : a.due > b.due ? 1 : a.since < b.since ? -1 : a.since > b.since ? 1 : a.r[0][0] - b.r[0][0]));
-        if (!due.length) continue;
-        /* the open part of each due item in turn, at most the day's amount in the plan's unit: a large item is split over days */
+        if (!due.length) return null;
         let seq = [], seen = [];
         for (const i of due){ const part = Q.subtract(i.open, seen); if (part.length){ seq = seq.concat(part); seen = Q.union(seen, part); } }
         const {portion} = take(seq, p.unit, amt(d), p);
-        if (!portion.length) continue;
+        if (!portion.length) return null;
         const got = due.filter(i => Q.overlaps(i.r, portion)).map(i => ({r: i.r, n: i.n + 1, need: i.need, part: !Q.contains(Q.union(i.part, Q.intersect(portion, i.r)), i.r)}));
-        emit({id: sid(p.id, d), day: d, ranges: portion, items: got, rec: false});
-        credit(due, portion, d);
+        return {v: {id, day: d, ranges: portion, items: got, rec: false}, due};
+      };
+      for (let k = 0, d = from; k < days && out.length < limit; k++, d = addDays(d, 1)){
+        /* a session with confirmed work counts for exactly what it holds, as if completed; then the day's open extra session */
+        if (byDay.has(d)){ const r = byDay.get(d).map(s => rec(s)); out.push(...r); credit(items.filter(i => !i.done && i.due <= d), Q.union(...r.map(s => s.ranges)), d);
+          const e = more.get(d), g = e && pick(d, e.id);
+          if (g && (same(e, g.v, p) || amtOf(p, e))){ emit(g.v); credit(g.due, g.v.ranges, d); }
+          continue; }
+        if (!ok(d)) continue;
+        const g = pick(d, sid(p.id, d));
+        if (!g) continue;
+        emit(g.v); credit(g.due, g.v.ranges, d);
       }
       return out;
     }
@@ -231,7 +245,15 @@
     byDay.forEach(list => list.forEach(s => resv.set(cy(s), Q.union(resv.get(cy(s)) || [], s.ranges))));
     let cyc = st.cycle, rem = Q.subtract(st.remaining, resv.get(cyc) || []);
     for (let k = 0, d = from; k < days && out.length < limit; k++, d = addDays(d, 1)){
-      if (byDay.has(d)){ out.push(...byDay.get(d).map(s => rec(s))); continue; }
+      if (byDay.has(d)){ out.push(...byDay.get(d).map(s => rec(s)));
+        /* the day's open extra session: the rule's next portion (and cycle) at its amount, then counted as completed */
+        const e = more.get(d);
+        if (e){ let c2 = cyc, r2 = rem;
+          if (!r2.length && p.track === "manzil" && p.repeat !== false && st.eff.length){ c2++; r2 = Q.subtract(st.eff, resv.get(c2) || []); }
+          if (r2.length){ const {portion} = take(sequence(r2, p.order), p.unit, amt(d), p), v = {id: e.id, day: d, ranges: portion, rec: false};
+            if (p.track === "manzil") v.cyc = c2;
+            if (same(e, v, p) || amtOf(p, e)){ emit(v); cyc = c2; rem = Q.subtract(r2, portion); } } }
+        continue; }
       if (!ok(d)) continue;
       if (!rem.length){ if (p.track === "manzil" && p.repeat !== false && st.eff.length){ cyc++; rem = Q.subtract(st.eff, resv.get(cyc) || []); if (!rem.length) continue; } else break; }
       const {portion} = take(sequence(rem, p.order), p.unit, amt(d), p);

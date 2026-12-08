@@ -264,6 +264,14 @@ applies the plan's single allocation rule:
 - **Empty sessions are proposals.** A session with nothing confirmed holds nothing.
   - It is shown in its day's place (`rec: true`) only while it equals what the rule gives that day.
   - Otherwise it is stale: the forecast shows the rule's portion, and the app replans the session or removes it (below).
+- **An open extra session.** An empty session on a day whose sessions with confirmed work are all done is the day's
+  extra session (`materialize` with `extra`). It is shown after them, with the rule's next portion and cycle at its
+  amount (as `allocate` gives it), and the days after it are planned as if it were completed. So `day`, `status` and
+  `load` show it, and a session made for the next day starts after it. Like the cleanup, the forecast counts it only
+  while it holds that portion or was made at an amount chosen on purpose. A stale plain one is not counted, and
+  `tidy` removes it. Example (from the review of `5c587a8`, tested): al-Baqarah at 20 a day, 2:1–10 confirmed today,
+  then an extra session of 5 started. Today shows 2:1–10 and the open 2:11–15, and tomorrow is 2:16–35, before and
+  after the extra is confirmed.
 - **Unfinished sessions.** The unconfirmed part of an earlier session is still remaining material. The next portion
   starts there and keeps the plan's amount.
 - **Next cycle.** When a repeating manzil pass ends, the next day starts the next cycle.
@@ -551,7 +559,7 @@ No screen calls them in B.
 
 ## 19. Tests
 
-- **`tests/e2e/quran-plan.js`** (node, new, 20 tests). It covers:
+- **`tests/e2e/quran-plan.js`** (node, new, 21 tests). It covers:
   - large surahs: al-Baqarah 15 sessions ending 2:281–286, `brk`, al-Kahf 22 sessions;
   - exact coverage for every unit and both orders over a mixed selection;
   - complete Quran cycles: 30 juz then cycle 2, the seven weekly portions, 5 juz a day in 6 days, the source's
@@ -577,8 +585,11 @@ No screen calls them in B.
     - a correction reopening a cycle, with inventory changes never reopening one.
   - the case from the review of `dd40a59`: a day's amount chosen on purpose, recorded, shown by the forecast, kept by
     `stale` and `tidy`, resumed, cleared or changed, confirmed, an extra session at its own amount, a moved portion
-    replanned at that amount, a plain proposal still removed, another unit, and a malformed amount dropped.
-- **`tests/e2e/quran-planner.js`** (browser, new, 9 tests). It covers:
+    replanned at that amount, a plain proposal still removed, another unit, and a malformed amount dropped;
+  - the case from the review of `5c587a8`: an open extra session in the forecast, `status`, `day` and `load`; the next
+    day after it; a resume; a session for the next day replanned; nothing counted twice once confirmed; a stale plain
+    extra not counted; a manzil extra finishing a cycle; and a consolidation extra continuing an item.
+- **`tests/e2e/quran-planner.js`** (browser, new, 10 tests). It covers:
   - schema 3 → 4 with nothing invented, idempotent, and a newer store refused;
   - preview writing nothing, refusals, stable ids, and partial work across a reload;
   - confirming into the inventory and the queue (an explicit step), a cycle advancing, and a correction reopening it
@@ -586,6 +597,9 @@ No screen calls them in B.
   - one allocation rule through the app: a stale later session removed at start, a session made ahead, and a reload;
   - a lighter day through the app: started at 10 ayahs, stored, shown by the forecast, kept across a reload and a
     resume, confirmed, the next day at 20, and an extra session at its own amount kept, then confirmed;
+  - an open extra session through the app: shown by the forecast, the day, the status and the load before it is
+    confirmed, tomorrow starting after it, a session made ahead removed, a reload, a resume with and without `extra`,
+    and one confirmation;
   - replanning that keeps history byte for byte;
   - pausing new memorization, and deleting a plan without losing history;
   - backup and restore, merge, hostile plans, a queue over the limit refused, and undo import;
