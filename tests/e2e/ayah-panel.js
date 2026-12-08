@@ -122,6 +122,66 @@ const { serve, launch, settle, test, eq, ok, summary } = require('./lib');
     eq(page.errs, []); await page.ctx.close();
   });
 
+  /* a cold open: the map has not been asked for yet when the finger lands, so the tap itself has to wait for it.
+     These three read the shipped map directly instead of going through PANEL, so they hold before it has arrived. */
+  const BOXES = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', '..', 'quran', 'ayah-boxes.json'), 'utf8'));
+  const rectOf = (s, a, p) => { const pg = BOXES.pages[p - 1], e = ((pg && pg.ayat) || []).find(x => x[0] === s && x[1] === a); return e[2][e[2].length - 1]; };
+  const ptCold = (page, s, a) => page.evaluate(([b, W, H, p]) => {
+    const i = document.querySelector('.mpaper .mp-frame img[data-pg="' + p + '"]'), r = i.getBoundingClientRect();
+    return { x: r.left + ((b[0] + b[2]) / 2) / W * r.width, y: r.top + ((b[1] + b[3]) / 2) / H * r.height };
+  }, [rectOf(s, a, PAGE), BOXES.w, BOXES.h, PAGE]);
+  const mkCold = async (route) => {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'Africa/Cairo', locale: 'ar-EG', colorScheme: 'light', serviceWorkers: 'block' });
+    const page = await ctx.newPage(); page.errs = []; page.on('pageerror', e => page.errs.push(e.message)); page.ctx = ctx;
+    if (route) await route(page);
+    await page.addInitScript(() => { try { localStorage.setItem('hayati-mmode', 'page'); localStorage.setItem('hayati-lang', 'ar'); } catch (e) {} });
+    await page.goto(url + '#mushaf'); await settle(page);
+    await page.waitForFunction(() => { const f = document.querySelector('.mp-frame'); return f && /\b(ok|err)\b/.test(f.className); }, { timeout: 20000 }).catch(() => {});
+    await page.evaluate(p => goMushaf(p), PAGE);
+    await page.waitForFunction(p => { const i = document.querySelector('.mpaper .mp-frame img[data-pg="' + p + '"]'); return i && i.complete && i.naturalWidth; }, PAGE, { timeout: 20000 });
+    await settle(page);
+    return page;
+  };
+
+  await test('A tap that lands while the map is still loading opens its ayah once the map arrives', async () => {
+    let asked = 0, release; const gate = new Promise(r => { release = r; });
+    const page = await mkCold(p => p.route('**/quran/ayah-boxes.json', async r => { asked++; await gate; r.continue(); }));
+    eq(await page.evaluate(() => [!!PANEL.boxes, !!PANEL.err.boxes]), [false, false], 'the map is still in flight');
+    const p = await ptCold(page, 11, 104);
+    await page.evaluate(() => setMChrome(true));
+    await page.mouse.click(p.x, p.y);
+    release();
+    await page.waitForFunction(() => !!state.ayaPanel, { timeout: 5000 });
+    eq(await panel(page), { s: 11, a: 104, tab: 'tafsir' }, 'the waiting tap opened the ayah under the finger');
+    eq(asked, 1, 'the map was asked for once, not once per retry');
+    eq(page.errs, []); await page.ctx.close();
+  });
+
+  await test('A map that fails leaves the tap harmless: no panel, no page turn, no error', async () => {
+    const page = await mkCold(p => p.route('**/quran/ayah-boxes.json', r => r.abort()));
+    const before = await pgNow(page);
+    await tap(page, await ptCold(page, 11, 104));
+    await page.waitForTimeout(1400);
+    eq(await page.evaluate(() => !!PANEL.err.boxes), true, 'the failure was recorded');
+    eq(await panel(page), null, 'nothing opened');
+    eq(await pgNow(page), before, 'the page did not turn');
+    eq(page.errs, []); await page.ctx.close();
+  });
+
+  await test('A tap still waiting for the map is dropped when the reader turns the page', async () => {
+    let release; const gate = new Promise(r => { release = r; });
+    const page = await mkCold(p => p.route('**/quran/ayah-boxes.json', async r => { await gate; r.continue(); }));
+    const p = await ptCold(page, 11, 104);
+    await page.evaluate(() => setMChrome(true));
+    await page.mouse.click(p.x, p.y);
+    await page.evaluate(x => goMushaf(x), PAGE + 1);
+    release();
+    await page.waitForTimeout(1400);
+    eq(await panel(page), null, 'the tap from the page the reader left opened nothing');
+    eq(await pgNow(page), PAGE + 1, 'the reader stayed where it moved to');
+    eq(page.errs, []); await page.ctx.close();
+  });
+
   await browser.close(); server.close();
   const s = summary(); console.log(`\n${s.pass} passed, ${s.fail} failed`); process.exit(s.fail ? 1 : 0);
 })();

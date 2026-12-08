@@ -1,5 +1,26 @@
 # Changelog
 
+## 2026-12-08.67 (A tap answers only when it points at one ayah)
+Two defects from the independent review are fixed. The first is the tap rule. The rectangles that carry the ayah
+geometry overlap each other in thin edges along a shared line, 4,725 pairs between different ayat across 602 pages, and
+the reader used to answer with the first rectangle it met in file order, which is an ayah the finger did not point at.
+The rule now, at the owner's direction, is that a point inside exactly one ayah's rectangles opens that ayah, and a
+point inside more than one opens nothing at all, so the reader taps another part of the ayah: no chooser, no nearest
+match, no first match, no smallest-area winner. `tests/fixtures/ayah-rects.json` holds the geometry of pages 1, 2, 233,
+454 and 604 read straight from the source database by `tools/quran-panel/make-fixture.py`, with 82 labelled points:
+the overlap the review cited on p454, the illuminated openings, ayat that run over several lines, single-rectangle
+points and bare paper. The tests check every labelled point against the rule and tap the representative ones.
+
+The second defect was the cold-open retry: the pointer handler called the tap with no attempt counter, so the wait for
+the word map never started and a tap landing while the map was still loading did nothing. The counter is initialised,
+the waiting tap is tied to the reader page and to that tap's own generation, and a page turn, a drag or leaving the
+reader drops it. Three tests cover a tap that lands while the map is loading, a map that fails, and a waiting tap
+dropped by a page turn.
+
+The build command in `tools/quran-panel/README.md` is corrected: it is `python3`, and `--out` is the directory the
+script writes `quran/` into, which is the repository root for the run that produced the file that ships.
+APP_VERSION .67, SHELL_CACHE v81.
+
 ## 2026-12-08.66 (The provenance lives in one file)
 NOTICE.md at the repository root is now the single record of what the mushaf artwork, the ayah geometry and the panel's
 data are, where they came from, and what is and is not settled about using them. The Quran screen no longer carries a

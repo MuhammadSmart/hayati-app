@@ -24,8 +24,11 @@ The tafsir tab is not built here: it reads الميسر from the app's own Quran
 whose rectangle contains that point opens. Built by
 
 ```
-node tools/quran-panel/build-boxes.py --db <dir>/ayahinfo_1024.db --out quran/ayah-boxes.json --width 1024 --src "<line>"
+python3 tools/quran-panel/build-boxes.py --db <dir>/ayahinfo_1024.db --out . --width 1024 --src "<line>"
 ```
+
+`--out` is a directory, the same one `build.mjs` takes: the script writes `<out>/quran/ayah-boxes.json`, so `--out .`
+from the repository root is the run that produced the file that ships.
 
 What the file is, where the database came from, what its licence status is, and the one limit worth knowing (the
 source's `position` column is not a word index, so the map names the ayah and never the word): `NOTICE.md`.

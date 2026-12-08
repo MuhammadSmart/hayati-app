@@ -260,6 +260,7 @@ const MNav = (() => {
     const dx = e.clientX - g.x, dy = e.clientY - g.y;
     if (!g.axis){ if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
       g.axis = Math.abs(dx) > Math.abs(dy) * 1.15 ? 1 : -1;
+      if (g.axis > 0 && window.MUSHAF_TAP_CANCEL) window.MUSHAF_TAP_CANCEL();   /* a page turn drops a tap still waiting */
       if (g.axis < 0){ g = null; rest(true); return; } }        /* a vertical drag belongs to the scroller */
     const now = performance.now(), dt = Math.max(1, now - g.lt);
     g.vx = (e.clientX - g.lx) / dt; g.lx = e.clientX; g.lt = now; g.dx = dx; paint(dx);
@@ -277,8 +278,8 @@ const MNav = (() => {
     const can = dir > 0 ? !!p.next : !!p.prev;
     if ((far || flick) && can) land(dir); else rest(true);
   }, { passive: true });
-  document.addEventListener("pointercancel", e => { ptrs.delete(e.pointerId); g = null; rest(true); }, { passive: true });
-  return { go, nextKey, cancel, stop: () => { cancel(); g = null; ptrs.clear(); rest(false); } };
+  document.addEventListener("pointercancel", e => { ptrs.delete(e.pointerId); g = null; if (window.MUSHAF_TAP_CANCEL) window.MUSHAF_TAP_CANCEL(); rest(true); }, { passive: true });
+  return { go, nextKey, cancel, stop: () => { cancel(); g = null; ptrs.clear(); if (window.MUSHAF_TAP_CANCEL) window.MUSHAF_TAP_CANCEL(); rest(false); } };
 })();
 const ACT = {
   /* 3B: Track / Insights on Worship, Fitness, Money and the course pages; the rest of the dashboards' actions are added by js/insights.js */

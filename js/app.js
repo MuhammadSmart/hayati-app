@@ -1,7 +1,7 @@
 "use strict";
 /* the same file runs as the Claude page and as the offline app (the app sets window.HAYATI_APP first) */
 const APP_MODE = !!window.HAYATI_APP;
-const APP_VERSION = "2026-12-08.66";
+const APP_VERSION = "2026-12-08.67";
 window.__HAYATI_BUILD__ = APP_VERSION;
 try { sessionStorage.removeItem("hayati-recover"); } catch(e){}
 /* ---------- language: Arabic (right-to-left) or English; remembered on this device and in your saved settings ---------- */
@@ -2448,9 +2448,24 @@ function panelNeed(kind, juz){
     .then(j => { box[juz] = j; }).catch(() => { PANEL.err[key] = true; })
     .finally(() => { PANEL.loading[key] = false; refreshAyaSheet(); });
 }
-/* which ayah sits under a point on a leaf: the point is scaled into the page's own pixels and the rectangle that
+/* which ayat sit under a point on a leaf: the point is scaled into the page's own pixels and every rectangle that
    contains it answers. The rectangles come from the source word map, so nothing is measured here and nothing is
    guessed; a point that lands outside every rectangle answers nothing. */
+function ayaHitsAt(pg, px, py){
+  const page = PANEL.boxes && PANEL.boxes.pages[pg-1], out = [];
+  for (const entry of (page && page.ayat) || []){
+    for (const b of entry[2]) if (px >= b[0] && px <= b[2] && py >= b[1] && py <= b[3]){
+      if (!out.some(e => e[0] === entry[0] && e[1] === entry[1])) out.push(entry);
+      break; }
+  }
+  return out;
+}
+window.AYA_HITS = ayaHitsAt;
+/* The rule for a tap, set by the owner: a point inside exactly one ayah's rectangles opens that ayah. A point inside
+   more than one ayah's rectangles opens nothing at all, and the reader taps another part of the ayah. There is no
+   chooser, no nearest match, no first match in file order and no smallest-area winner: each of those would answer
+   with an ayah the reader did not point at. The rectangles do overlap, in thin edges along a shared line, so the
+   question is real and not theoretical. */
 function ayaAtPoint(x, y){
   const st = document.querySelector("#mpaper .book"); if (!st || !PANEL.boxes) return null;
   for (const mp of st.querySelectorAll(":scope > .mp")){
@@ -2460,25 +2475,25 @@ function ayaAtPoint(x, y){
     if (x < r.left || x > r.right || y < r.top || y > r.bottom) continue;
     const pg = +img.dataset.pg, W = PANEL.boxes.w, H = PANEL.boxes.h;
     const px = (x - r.left) * (W / r.width), py = (y - r.top) * (H / r.height);
-    const page = PANEL.boxes.pages[pg-1];
-    for (const entry of (page && page.ayat) || []){
-      for (const b of entry[2]) if (px >= b[0] && px <= b[2] && py >= b[1] && py <= b[3]) return { s: entry[0], a: entry[1], page: pg };
-    }
-    return null;
+    const hits = ayaHitsAt(pg, px, py);
+    return hits.length === 1 ? { s: hits[0][0], a: hits[0][1], page: pg } : null;
   }
   return null;
 }
 let TAPG = 0;   /* which tap is current: a delayed retry must not act for a tap the reader has moved past */
+const TAP_WAIT = 8, TAP_EVERY = 90;   /* a cold open can take a few hundred milliseconds to fetch the map */
+window.MUSHAF_TAP_CANCEL = () => { TAPG++; };   /* a page turn, a drag or leaving the reader drops a waiting tap */
 window.MUSHAF_TAP = (x, y, chromeWas, tries, pg0, gen0) => {
   if (state.view !== "mushaf" || state.mushafMode !== "page") return false;
   if (!chromeWas){ setMChrome(true); return true; }   /* the tap that brings the bars back does only that */
-  if (!tries){ pg0 = state.mushafPage; gen0 = ++TAPG; }
+  tries = tries | 0;   /* the first call comes from the pointer handler with no counter at all */
+  if (!tries){ pg0 = state.mushafPage; gen0 = ++TAPG; }   /* the first call opens this tap's own generation */
   if (gen0 !== TAPG || pg0 !== state.mushafPage) return false;      /* the reader moved on: this tap is stale */
   if (document.getElementById("sheet-bg") && document.getElementById("sheet-bg").classList.contains("open")) return false;
   /* the line map may still be in flight on a cold open: wait for it rather than answer "can't be placed" */
-  if (!PANEL.boxes && !PANEL.err.boxes && tries < 8){
+  if (!PANEL.boxes && !PANEL.err.boxes && tries < TAP_WAIT){
     panelNeed("boxes");
-    setTimeout(() => MUSHAF_TAP(x, y, chromeWas, tries + 1, pg0, gen0), 90);
+    setTimeout(() => MUSHAF_TAP(x, y, chromeWas, tries + 1, pg0, gen0), TAP_EVERY);
     return true;
   }
   const hit = ayaAtPoint(x, y);
