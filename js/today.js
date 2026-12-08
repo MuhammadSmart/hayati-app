@@ -283,17 +283,20 @@ function muhasabahState(day){
 }
 function muhasabahCard(){
   const ev = eveningWindow(), st = muhasabahState(ev.day), saved = st === "saved";
+  /* one action row: the way out sits beside the action it belongs to, not on a line of its own */
+  const later = `<button class="linkbtn" type="button" data-act="mh-later">${L("لاحقًا", "Later")}</button>`;
+  const row = (main, extra = "") => `<div class="row mh-actions" style="gap:10px;align-items:center;justify-content:flex-end;flex-wrap:wrap;margin-top:10px">${main}${extra}</div>`;
   const entry = saved
     ? `<button type="button" class="wf-entry" data-act="wakfa-open"><span><b>${L("وقفتك محفوظة", "Your pause is saved")}</b> · ${L("تقدر تعدّلها أو تسيبها كده", "edit it or leave it")}</span><span class="go">${L("عرض/تعديل", "View/Edit")}</span></button>`
     : st === "legacy"
-    ? `<p class="small muted" style="margin:0 0 8px">${L("عندك ملاحظة محفوظة النهارده. وقفتك الإرشادية لسه متاحة لو حبيت.", "You already saved a note today. The guided pause is still there if you want it.")}</p>
-       <button class="btn sm" type="button" data-act="wakfa-open">${L("ابدأ الوقفة الإرشادية", "Start the guided pause")}</button>`
+    ? `<p class="small muted" style="margin:0">${L("عندك ملاحظة محفوظة النهارده. وقفتك الإرشادية لسه متاحة لو حبيت.", "You already saved a note today. The guided pause is still there if you want it.")}</p>
+       ${row(`<button class="btn sm" type="button" data-act="wakfa-open">${L("ابدأ الوقفة الإرشادية", "Start the guided pause")}</button>`, later)}`
     : st === "draft"
-    ? `<button type="button" class="wf-entry" data-act="wakfa-open"><span><b>${L("وقفتك لسه مكملتش", "Your pause isn't finished")}</b> · ${L("إجاباتك محفوظة على الجهاز", "your answers are kept on this device")}</span><span class="go">${L("كمّل", "Continue")}</span></button>`
-    : `<p style="margin:0 0 10px">${L("خد دقيقة تراجع فيها يومك. ما الذي أحسنت فيه؟ وما الذي تحب أن تحسّنه غدًا؟", "Take a minute to look back on your day. What did you do well? What would you like to do better tomorrow?")}</p>
-       <button class="btn primary" type="button" data-act="wakfa-open">${L("ابدأ المحاسبة", "Start")}</button>`;
+    ? row(`<button type="button" class="wf-entry" style="flex:1 1 200px" data-act="wakfa-open"><span><b>${L("وقفتك لسه مكملتش", "Your pause isn't finished")}</b> · ${L("إجاباتك محفوظة على الجهاز", "your answers are kept on this device")}</span><span class="go">${L("كمّل", "Continue")}</span></button>`, later)
+    : `<p style="margin:0">${L("خد دقيقة تراجع فيها يومك. ما الذي أحسنت فيه؟ وما الذي تحب أن تحسّنه غدًا؟", "Take a minute to look back on your day. What did you do well? What would you like to do better tomorrow?")}</p>
+       ${row(`<button class="btn primary" type="button" data-act="wakfa-open">${L("ابدأ المحاسبة", "Start")}</button>`, later)}`;
   return `<section class="card c12 mh-card" id="muhasabah-card"><h2>${L("وقفة قبل النوم", "A pause before sleep")} <span class="right muted">${L("محاسبة اليوم", "Looking back on today")}</span></h2>
-    ${entry}<div class="row" style="margin-top:10px"><span class="spacer"></span>${saved ? "" : `<button class="btn sm" type="button" data-act="mh-later">${L("لاحقًا", "Later")}</button>`}</div></section>`;
+    ${entry}</section>`;
 }
 let lastEvening = null;
 const activeEditor = () => { const a = document.activeElement; return !!a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable); };
