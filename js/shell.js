@@ -57,6 +57,8 @@ function route(){ let h = location.hash.slice(1), show = null; const prev = stat
   /* 3B: #prayers/insights, #gym/track, #money/insights, #deen-courses/track…: open the page in that mode (remembered like a tap on the switch) */
   const im = h.match(/^(prayers|gym|money|deen-courses|work-courses)\/(insights|track)$/); if (im){ h = im[1]; setInsPref(INS_ROUTES[im[1]], {mode: im[2]}); try { history.replaceState(null, "", "#" + h); } catch (e){} }
   state.view = VIEWS[h] ? h : "today"; state.openPrayer = null; state.armed = null;
+  /* leaving the mushaf drops focus mode, so Back or a hash change cannot leave another page with its chrome hidden */
+  if (state.view !== "mushaf" && state.mFocus){ state.mFocus = false; try { document.body.classList.remove("m-focus"); } catch (e){} }
   if (state.view === "pause" && prev !== "pause") newPause();
   if (state.view === "quick" && prev !== "quick") state.quick = null;
   if (prev === "roles" && state.view !== "roles"){ state.roleOpen = null; state.roleRecs = null; } /* 3.2: leaving the Roles page closes an open role */
@@ -121,8 +123,13 @@ function openSheet(kind){
 }
 function closeSheet(){ const bg = document.getElementById("sheet-bg"); if (!bg.classList.contains("open")) return; bg.classList.remove("open"); bg.innerHTML = ""; if (sheetReturn && document.contains(sheetReturn)) sheetReturn.focus(); sheetReturn = null; }
 document.getElementById("sheet-bg").addEventListener("click", e => { if (e.target.id === "sheet-bg") closeSheet(); });
-document.addEventListener("keydown", e => { const bg = document.getElementById("sheet-bg"); if (!bg.classList.contains("open")) return;
-  if (e.key === "Escape" && state.mFocus){ e.preventDefault(); state.mFocus = false; try { document.body.classList.remove("m-focus"); } catch(err){} render(); return; }
+/* Focus mode can be on with no sheet open, so its Escape has to run before the sheet guard.
+   An open sheet still wins Escape and Tab, which keeps dialog keyboard priority. */
+function setFocusMode(on){ state.mFocus = !!on; try { document.body.classList.toggle("m-focus", state.mFocus); } catch(err){} render();
+  const b = document.querySelector('[data-act="m-focus"]'); if (b && !state.mFocus) b.focus({preventScroll:true}); }
+document.addEventListener("keydown", e => { const bg = document.getElementById("sheet-bg"); const sheet = bg.classList.contains("open");
+  if (e.key === "Escape" && !sheet && state.mFocus){ e.preventDefault(); setFocusMode(false); return; }
+  if (!sheet) return;
   if (e.key === "Escape"){ e.preventDefault(); closeSheet(); return; }
   if (e.key === "Tab"){ const f = [...bg.querySelectorAll("button,input,select,textarea")].filter(x => !x.disabled); if (!f.length) return; const i = f.indexOf(document.activeElement); if (e.shiftKey && i <= 0){ e.preventDefault(); f[f.length-1].focus(); } else if (!e.shiftKey && i === f.length-1){ e.preventDefault(); f[0].focus(); } } });
 const ACT = {
@@ -225,7 +232,7 @@ const ACT = {
   "m-mark-go": () => { goMushaf(S().readingPage || 1); },
   "m-mark": () => { saveSettings({readingPage: clamp(state.mushafPage||1,1,604)}); toast(L("تم نقل علامة الختمة","Bookmark moved")); },
   "m-read": el => { markPagesRead(clamp(+el.dataset.p || state.mushafPage || 1, 1, 604), +el.dataset.n || 1); },
-  "m-focus": () => { state.mFocus = !state.mFocus; try { document.body.classList.toggle("m-focus", !!state.mFocus); } catch(e){} render(); toast(state.mFocus ? L("وضع التركيز: اضغط Esc للخروج","Focus mode: press Esc to leave") : L("رجعت الواجهة","Chrome is back")); },
+  "m-focus": () => { setFocusMode(!state.mFocus); toast(state.mFocus ? L("وضع التركيز: اضغط Esc للخروج","Focus mode: press Esc to leave") : L("رجعت الواجهة","Chrome is back")); },
   "m-mode": el => { state.mushafMode = el.dataset.v; try { localStorage.setItem("hayati-mmode", state.mushafMode); } catch(e){} render(); },
   "q-search-clear": () => { state.qSearchRes = null; state.qSearchPending = false; state.qSearch = ""; render(); },
   "q-go": el => { const s = +el.dataset.s, a = +el.dataset.a; goMushaf(DATA.quran.s[s-1].p[a-1], [s,a]); window.scrollTo(0,0); },

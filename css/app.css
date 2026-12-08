@@ -469,7 +469,7 @@ button,.btn{border-radius:var(--r-sm)}
 .mpaper-top{display:flex;align-items:center;gap:8px;font-family:var(--ar);font-size:15px;line-height:1.35;color:#4A3510;background:rgba(122,90,30,.05);border-radius:8px 8px 0 0;padding:4px 6px 6px;border-bottom:1px solid var(--paper-edge)}
 .mpaper-names{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
 .mpaper-juz{white-space:nowrap;font-size:13px;opacity:.8}
-.mpaper-fbtn{min-width:34px;min-height:36px;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:0 10px;border-radius:8px;border:1px solid var(--paper-edge);background:rgba(255,255,255,.55);color:#4A3510;font-family:var(--ar);font-size:13px;line-height:1;cursor:pointer}
+.mpaper-fbtn{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:0 10px;border-radius:8px;border:1px solid var(--paper-edge);background:rgba(255,255,255,.55);color:#4A3510;font-family:var(--ar);font-size:13px;line-height:1;cursor:pointer}
 .mpaper-fbtn[aria-pressed="true"]{background:var(--gold-soft)}
 .mpaper .book{margin-top:2px}
 .mpaper .mp{background:transparent;border:0;box-shadow:none;padding:0;max-width:100%}
@@ -503,10 +503,13 @@ button,.btn{border-radius:var(--r-sm)}
   .mtools input{min-width:64px}
   .mpaper-nav{margin-top:0;padding:4px 2px}
 }
+/* the app picks its theme from prefers-color-scheme unless :root[data-theme] overrides it, in both directions */
 @media (prefers-color-scheme:dark){
-  .mpaper{background:color-mix(in srgb,var(--paper) 88%,#000);border-color:color-mix(in srgb,var(--paper-edge) 70%,#000)}
-  .mpaper .mp-frame img{filter:brightness(.87) contrast(.98)}
+  :root:not([data-theme="light"]) .mpaper{background:color-mix(in srgb,var(--paper) 88%,#000);border-color:color-mix(in srgb,var(--paper-edge) 70%,#000)}
+  :root:not([data-theme="light"]) .mpaper .mp-frame img{filter:brightness(.87) contrast(.98)}
 }
+:root[data-theme="dark"] .mpaper{background:color-mix(in srgb,var(--paper) 88%,#000);border-color:color-mix(in srgb,var(--paper-edge) 70%,#000)}
+:root[data-theme="dark"] .mpaper .mp-frame img{filter:brightness(.87) contrast(.98)}
 body.m-focus .top,body.m-focus .tabs,body.m-focus .bnav,body.m-focus .daybar,body.m-focus .mtools,body.m-focus .qrec,body.m-focus .mfoot,body.m-focus .subnav{display:none!important}
 body.m-focus .wrap{padding-left:0;padding-right:0}
 body.m-focus .mpaper{margin:0;border:0;border-radius:0;box-shadow:none;height:100dvh;padding:6px 6px 0}

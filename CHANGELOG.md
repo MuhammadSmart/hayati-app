@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026-12-08.45 (Quran Journey C, Paper Mushaf, independent review round 1; same branch, not deployed)
+Six findings from the review of `ac83d51`, all repaired on the same branch.
+- **P1 Escape did nothing in focus mode.** The keydown handler returned before the focus check whenever no sheet was
+  open, which is the normal reader. The focus check now runs first, an open sheet still wins Escape and Tab, and
+  closing focus mode returns keyboard focus to its toggle.
+- **P1 focus mode leaked to other pages.** `route()` never cleared it, so Back or a hash change could leave another
+  page with no top bar, tabs or bottom nav and no visible way out. Leaving the mushaf now drops it.
+- **P2 the app theme choice was ignored.** The dimming keyed only off prefers-color-scheme; it now follows the same
+  `:root[data-theme]` override the rest of the app uses, in both directions.
+- **P2 the focus toggle was 36x34.** Now 44x44.
+- **P2 no regression tests for the new behaviour.** New `tests/e2e/paper-stage.js`, 7 checks: focus toggle, Escape
+  with no sheet open, route cleanup on the way out and back, the theme override both ways, the footer nav at the
+  first and last page, a loaded page with no retry or loading text, the 44 px target, and the wide-screen nav
+  inside the viewport.
+- Screenshots for the reviewer are committed under `docs/quran-journey/c-design/evidence/`.
+- APP_VERSION .45, SHELL_CACHE v59.
+
 ## 2026-12-08.44 (Quran Journey C, Paper Mushaf; branch design/paper-mushaf-prototype, not deployed)
 Three visual refinement rounds on page mode, driven by screenshots at 390 and 1280 in light and dark.
 - **The leaf has a paper stage of its own.** Before: the page floated loose in the card, its surah/juz heading
