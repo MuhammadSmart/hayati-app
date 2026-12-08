@@ -92,3 +92,27 @@ Hypotheses from this pass, not findings: the Quran card's «1 من 604» against
 `docs/ux-audit/evidence/` holds the rendered before screens for the three audited screens
 (`worship-insights-week-ar-before.png`, `fitness-insights-week-ar-before.png`, `finance-insights-month-ar-before.png`),
 390x844, Arabic, light, synthetic fixture. After screenshots are added with the implementation.
+
+## Scope added by the owner: reading confirmation in the reader toolbar
+
+The owner approved one reader change for this same PR, which supersedes the earlier "do not reopen the reader" line
+for this one thing only. Recording a finished page is a core action and is currently buried in the reader settings under
+«وردك», so it moves to the bottom toolbar as its primary action:
+
+- Toolbar, top to bottom: the page progress line («6 / 604»), then one row with playback, «قرأت هذه الصفحة ✓» and the
+  bookmark. Page-mode spreads read «قرأت الصفحتين ✓». Secondary controls move into the existing tools sheet; page-jump
+  controls that duplicate each other are consolidated, and search, navigation and downloads stay reachable.
+- Behaviour: reuse `m-read` and `markPagesRead()`. A confirmation records the displayed page in today's reading, advances
+  the khatma bookmark, turns to the next page and gives a brief confirmation. Rapid repeated taps must not record twice,
+  while deliberate consecutive confirmations must still work. Page 604 rolls the khatma over.
+- Swiping, jumping, opening the Mushaf, selecting an ayah, opening tafsir, playing audio and moving the bookmark never
+  count as read. Quran Journey session and planner semantics are untouched.
+- With the action in the toolbar, the duplicate confirmation button leaves the page-mode settings sheet; text mode keeps
+  its own confirmation.
+- The toolbar keeps its auto-hide, never covers Quran text, respects safe-area insets, and the reader and ayah panel
+  spacing follow the real toolbar height so the last line of a page stays reachable. 44px targets, both languages, both
+  themes, reduced motion. The ayah panel, highlight algorithm, touch detection and swipe direction are not touched.
+- Tests: one page, a desktop spread, today's reading progress, bookmark advance, next-page navigation, page 604 rollover,
+  duplicate-tap protection, swipe and bookmark without recording, toolbar auto-hide and return, and the existing panel and
+  page-turn suites. Evidence: before and after in both languages, both themes, mobile and desktop, toolbar shown and
+  hidden, and the panel open.
