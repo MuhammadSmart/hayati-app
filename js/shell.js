@@ -142,14 +142,18 @@ document.addEventListener("keydown", e => { const bg = document.getElementById("
   if (e.key === "Tab"){ const f = [...bg.querySelectorAll("button,input,select,textarea")].filter(x => !x.disabled); if (!f.length) return; const i = f.indexOf(document.activeElement); if (e.shiftKey && i <= 0){ e.preventDefault(); f[f.length-1].focus(); } else if (!e.shiftKey && i === f.length-1){ e.preventDefault(); f[0].focus(); } } });
 /* Pages turn by dragging them. A drag only counts when it is clearly horizontal, so a vertical scroll,
    a pinch and a focus-mode tap all keep their own meaning. */
-let mushafDrag = null;
+let mushafDrag = null; const mushafPointers = new Set();
 document.addEventListener("pointerdown", e => { if (e.pointerType === "mouse" && e.button !== 0) return; const el = e.target.closest("#mpaper .book"); if (!el) return;
+  mushafPointers.add(e.pointerId);
+  /* two fingers are a pinch, not a page turn: drop the gesture rather than guess */
+  if (mushafPointers.size > 1){ mushafDrag = null; return; }
   mushafDrag = { x: e.clientX, y: e.clientY, t: Date.now(), step: +el.dataset.step || 1 }; }, { passive: true });
-document.addEventListener("pointerup", e => { const d = mushafDrag; mushafDrag = null; if (!d) return; if (Date.now() - d.t > 1200) return;
+document.addEventListener("pointerup", e => { mushafPointers.delete(e.pointerId); const d = mushafDrag; mushafDrag = null;
+  if (!d || mushafPointers.size) return; if (Date.now() - d.t > 1200) return;
   const dx = e.clientX - d.x, dy = e.clientY - d.y;
   if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.3) return;
   goMushaf((state.mushafPage || 1) + (dx < 0 ? d.step : -d.step)); }, { passive: true });
-document.addEventListener("pointercancel", () => { mushafDrag = null; }, { passive: true });
+document.addEventListener("pointercancel", e => { mushafPointers.delete(e.pointerId); mushafDrag = null; }, { passive: true });
 const ACT = {
   /* 3B: Track / Insights on Worship, Fitness, Money and the course pages; the rest of the dashboards' actions are added by js/insights.js */
   "ins-mode": el => { const area = el.dataset.id, v = el.dataset.d; if (insMode(area) === v) return; setInsPref(area, {mode: v}); render();

@@ -506,7 +506,7 @@ button,.btn{border-radius:var(--r-sm)}
   .qrec{flex-wrap:wrap!important;gap:6px;margin:8px 0!important}
   .qrec::-webkit-scrollbar{display:none}
   .qrec>*{flex:0 0 auto}
-  .mpaper{height:calc(100dvh - 350px);min-height:300px;padding:6px 6px 0}
+  .mpaper{height:var(--mstage-h,calc(100dvh - 350px));min-height:260px;padding:6px 6px 0}
   .mpaper .book{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;align-items:flex-start}
   .mpaper .book .mp-frame img{max-height:none;width:100%}
   .mtools input{min-width:64px}

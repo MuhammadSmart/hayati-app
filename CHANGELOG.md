@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-08.47 (Quran Journey C, Paper Mushaf, design pass stage 1, follow-up; same branch, not deployed)
+Three fixes from a review of the stage-1 screenshots.
+- **The page position could fall below the fold.** The stage height was a fixed subtraction, so on a 320 px phone
+  with the recitation bar wrapped the footer ended at 884 px in an 844 px viewport. The stage now measures the room
+  left between its own top and the tab bar, and re-measures on resize. A test checks the footer is fully inside the
+  viewport at 320, 390 and 430 px and that the readout reads "1 / 604".
+- **The top-left control read as a page arrow.** It is now a labelled close (✕, "إغلاق المصحف والرجوع للقرآن"),
+  which leaves the mushaf for the Quran page and is not page navigation.
+- **A pinch is not a page turn.** Two pointers on the leaf drop the drag gesture instead of guessing; a test fires a
+  two-finger sequence and checks the page did not move. A drag in focus mode still turns the page, also tested.
+- `paper-stage` is 12 checks. APP_VERSION .47, SHELL_CACHE v61.
+
 ## 2026-12-08.46 (Quran Journey C, Paper Mushaf, design pass stage 1; same branch, not deployed)
 Page mode now leads with the page itself.
 - **The page keeps the screen.** The strip of tool buttons is gone from the page; the view switch, surah and juz

@@ -134,6 +134,39 @@ const { serve, launch, settle, test, eq, ok, summary } = require('./lib');
     eq(page.errs, []); await page.ctx.close();
   });
 
+  await test('The page position stays visible on a phone, and a swipe still turns the page in focus mode', async () => {
+    for (const w of [320, 390, 430]) {
+      const page = await mk({ viewport: { width: w, height: 844 } });
+      const r = await page.evaluate(() => { const n = document.querySelector('.mpaper-nav').getBoundingClientRect(); return { top: n.top, bottom: n.bottom, vh: window.innerHeight, txt: (document.querySelector('.pnav-jump') || {}).textContent || '' }; });
+      ok(r.top >= 0 && r.bottom <= r.vh, `at ${w}px the page position ends at ${Math.round(r.bottom)} of ${r.vh}`);
+      ok(/1\s*\/\s*604/.test(r.txt.trim()), `at ${w}px the readout reads "${r.txt.trim()}"`);
+      await page.ctx.close();
+    }
+    const page = await mk();
+    await page.click('[data-act="m-focus"]'); await settle(page);
+    const box = await page.locator('#mpaper .book').boundingBox();
+    const cy = box.y + box.height / 2;
+    await page.mouse.move(box.x + box.width - 40, cy); await page.mouse.down(); await page.mouse.move(box.x + 40, cy, { steps: 10 }); await page.mouse.up();
+    await settle(page);
+    eq(await page.evaluate(() => { const i = document.querySelector('.mpaper .mp-frame img'); return i ? i.getAttribute('data-pg') : null; }), '2', 'a drag still turns the page while focus mode is on');
+    eq(page.errs, []); await page.ctx.close();
+  });
+
+  await test('A two-finger pinch is not read as a page turn', async () => {
+    const page = await mk();
+    const pg = () => page.evaluate(() => { const i = document.querySelector('.mpaper .mp-frame img'); return i ? i.getAttribute('data-pg') : null; });
+    await page.evaluate(() => {
+      const book = document.querySelector('#mpaper .book'), r = book.getBoundingClientRect();
+      const cy = r.y + r.height / 2, cx = r.x + r.width / 2;
+      const fire = (type, id, x) => book.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: id, pointerType: 'touch', clientX: x, clientY: cy, isPrimary: id === 1 }));
+      fire('pointerdown', 1, cx + 40); fire('pointerdown', 2, cx - 40);
+      fire('pointerup', 1, cx + 40); fire('pointerup', 2, cx - 40);
+    });
+    await settle(page);
+    eq(await pg(), '1', 'two fingers on the page leave the page where it was');
+    eq(page.errs, []); await page.ctx.close();
+  });
+
   await test('On a wide screen one swipe moves a whole spread', async () => {
     const page = await mk({ viewport: { width: 1280, height: 900 } });
     const pages = () => page.evaluate(() => [...document.querySelectorAll('.mpaper .mp-frame img')].map(i => i.getAttribute('data-pg')));

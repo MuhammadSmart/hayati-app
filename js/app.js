@@ -1,7 +1,7 @@
 "use strict";
 /* the same file runs as the Claude page and as the offline app (the app sets window.HAYATI_APP first) */
 const APP_MODE = !!window.HAYATI_APP;
-const APP_VERSION = "2026-12-08.46";
+const APP_VERSION = "2026-12-08.47";
 window.__HAYATI_BUILD__ = APP_VERSION;
 try { sessionStorage.removeItem("hayati-recover"); } catch(e){}
 /* ---------- language: Arabic (right-to-left) or English; remembered on this device and in your saved settings ---------- */
@@ -1728,7 +1728,7 @@ function viewMushaf(){
   const focus = !!state.mFocus;
   const book = `<div class="mpaper${focus?" focus":""}" id="mpaper">
     <div class="mpaper-top">
-      <button class="mpaper-ibtn" data-act="m-back" aria-label="${L("رجوع للقرآن","Back to Quran")}" title="${L("رجوع للقرآن","Back to Quran")}">${L("→","←")}</button>
+      <button class="mpaper-ibtn" data-act="m-back" aria-label="${L("إغلاق المصحف والرجوع للقرآن","Close the mushaf and go to the Quran")}" title="${L("إغلاق المصحف والرجوع للقرآن","Close the mushaf and go to the Quran")}">✕</button>
       <span class="mpaper-names">${esc(spreadNames)}</span>
       <span class="mpaper-juz">${juzLabel}</span>
       <button class="mpaper-ibtn" data-act="m-tools" aria-haspopup="dialog" aria-label="${L("أدوات الصفحة","Page tools")}" title="${L("أدوات الصفحة","Page tools")}">⋯</button>
@@ -1951,7 +1951,15 @@ async function mushafUrl(p){
   const bytes = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
   return MUSHAF.urls[p] = URL.createObjectURL(new Blob([bytes], {type:"image/png"}));
 }
+/* the stage takes exactly the room left between its own top and the app tab bar, so the page
+   position in the footer can never be pushed below the fold on a short or narrow phone */
+function sizeMushafStage(){ const st = document.querySelector("#mpaper"); if (!st) return;
+  const bn = document.querySelector(".bnav"), bh = bn ? bn.getBoundingClientRect().height : 0;
+  const top = st.getBoundingClientRect().top;
+  st.style.setProperty("--mstage-h", Math.max(260, Math.round(window.innerHeight - top - bh - 10)) + "px"); }
+window.addEventListener("resize", () => { if (state.view === "mushaf") sizeMushafStage(); });
 function hydrateMushaf(){
+  sizeMushafStage();
   document.querySelectorAll(".mp-frame img[data-pg]").forEach(img => {
     const frame = img.parentElement;
     if (img.getAttribute("src")){ if (img.complete && img.naturalWidth) frame.classList.add("ok"); else img.onload = () => frame.classList.add("ok"); return; }
