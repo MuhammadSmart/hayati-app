@@ -33,20 +33,28 @@ function samplePages() {
     await page.waitForFunction(p => { const i = document.querySelector('#mpaper .mp img[data-pg="' + p + '"]'); return i && i.complete && i.naturalWidth; }, pg, { timeout: 20000 }).catch(() => {});
     await page.waitForTimeout(250);
   };
-  /* ink columns of one line of the leaf, straight from the page image */
-  const ink = (page, pg, ln) => page.evaluate(([pg, ln, G]) => {
+  /* ink columns of every line of the leaf, read once per page from the page image itself.
+     The image is decoded before drawing: after a panel opens the reader can swap in a fresh <img>, and a canvas of a
+     not-yet-loaded image is 0 wide (that is how this failed in CI). */
+  const inkAll = (page, pg) => page.evaluate(async ([pg, G]) => {
     const img = document.querySelector('#mpaper .mp img[data-pg="' + pg + '"]');
+    for (let i = 0; i < 100 && (!img.complete || !img.naturalWidth); i++) await new Promise(r => setTimeout(r, 100));
+    if (!img.naturalWidth) throw new Error('leaf ' + pg + ' never loaded');
     const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
     const g = c.getContext('2d'); g.drawImage(img, 0, 0);
-    const y0 = Math.max(0, Math.round(G.y0 + (ln - 1) * G.pitch - G.pitch * 0.44));
-    const y1 = Math.min(c.height, Math.round(G.y0 + (ln - 1) * G.pitch + G.pitch * 0.44));
-    const d = g.getImageData(0, y0, c.width, y1 - y0).data, cols = new Array(c.width).fill(0);
-    for (let y = 0; y < y1 - y0; y += 2) for (let x = 0; x < c.width; x++) {
-      const i = (y * c.width + x) * 4;
-      if (d[i + 3] > 0 && (d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114) < 140) cols[x] = 1;
+    const out = [];
+    for (let ln = 1; ln <= G.lines; ln++) {
+      const y0 = Math.max(0, Math.round(G.y0 + (ln - 1) * G.pitch - G.pitch * 0.44));
+      const y1 = Math.min(c.height, Math.round(G.y0 + (ln - 1) * G.pitch + G.pitch * 0.44));
+      const d = g.getImageData(0, y0, c.width, y1 - y0).data, cols = new Array(c.width).fill(0);
+      for (let y = 0; y < y1 - y0; y += 2) for (let x = 0; x < c.width; x++) {
+        const i = (y * c.width + x) * 4;
+        if (d[i + 3] > 0 && (d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114) < 140) cols[x] = 1;
+      }
+      out.push(cols);
     }
-    return cols;
-  }, [pg, ln, GRID]);
+    return out;
+  }, [pg, GRID]);
   /* what the reader painted for one ayah, in leaf pixels */
   const painted = (page, s, a) => page.evaluate(async ([s, a]) => {
     const read = () => {
@@ -68,6 +76,7 @@ function samplePages() {
 
   const walk = async (page, pg, say) => {
     const lines = LINES.pages[pg - 1] || [];
+    const inkLines = await inkAll(page, pg);
     const ayat = [];
     lines.forEach((runs, i) => { for (const r of runs) if (!ayat.find(x => x[0] === r[0] && x[1] === r[1])) ayat.push([r[0], r[1]]); });
     ok(ayat.length > 0, `${say} page ${pg} carries ayat`);
@@ -83,7 +92,7 @@ function samplePages() {
         if (idx >= 0 && idx < runs.length - 1) {
           /* the cut to the next ayah must sit in the whitespace between the two words, not inside a word */
           const cut = 1024 - m.left;                 /* boxes carry their offset from the right edge */
-          const cols = await ink(page, pg, m.line);
+          const cols = inkLines[m.line - 1];
           let lo = cut, hi = cut;
           while (lo > 0 && !cols[lo - 1]) lo--;
           while (hi < cols.length - 1 && !cols[hi + 1]) hi++;
