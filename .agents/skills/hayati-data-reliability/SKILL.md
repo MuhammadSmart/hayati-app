@@ -35,3 +35,9 @@ New stored data: `library/<itemId>` records `{s saved, st seen|opened|progress|d
 - `days/<k>.hifzRev` and `days/<k>.quran` are untouched legacy records. They are never converted into sessions.
 - Structural metadata is generated from quran.json (`node tools/quran/build-meta.mjs`, `--check`); never type boundaries by hand.
 - Details: docs/quran-journey/A-SPEC.md. Tests: tests/e2e/quran-core.js, tests/e2e/quran-journey.js.
+
+## Quran Journey B: plans (schema 4)
+- `qplans/<id>` is a collection of memorization, consolidation and revision plans, cleaned by `HayatiPlan.cleanPlan` (js/quran-plan.js) on every read and import (`skipped-plans:N`). `MIGRATIONS[3]` is the identity; the bump keeps older builds from dropping the collection.
+- A plan stores configuration, the manzil `cycle` and the consolidation `queue` only. Progress is derived from the confirmed `done` of the plan's sessions (`qsessions` with `plan`, `cyc` for the manzil cycle, and `amt` for a day's amount chosen on purpose); never store a cursor.
+- Writers are the `quranPlan*` functions in js/app.js: plans through `put`, sessions through `quranSessionSave`, the inventory only through `quranWrite`. Replanning, starting, confirming, pausing, ending and deleting remove or replan only today's and later sessions with nothing confirmed (`HayatiPlan.stale`, `HayatiPlan.tidy`); a session started at a chosen amount is replanned at it, never removed as a stale proposal. The consolidation queue never drops an unfinished item (at most 500; a fuller import is refused and counted).
+- Details: docs/quran-journey/B-SPEC.md. Tests: tests/e2e/quran-plan.js, tests/e2e/quran-planner.js.

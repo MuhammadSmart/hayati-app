@@ -1,5 +1,121 @@
 # Changelog
 
+## 2026-12-08.43 (Quran Journey B, third review round; branch feat/quran-journey-b, not deployed)
+One finding from the independent review of `5c587a8` (PR #23), and the axe failure in its CI run.
+- **An open extra session is in the forecast.**
+  - Before: after confirming 2:1–10 and starting an extra 2:11–15, the forecast, `day`, `status` and `load` showed
+    only the finished session, and tomorrow started again at 2:11.
+  - Now the open extra is shown after the day's finished sessions, with the rule's next portion and cycle at its
+    amount, and the days after it are planned as if it were completed. Tomorrow is 2:16–35, before and after the extra
+    is confirmed. A session made ahead for 2:11 is removed when the extra starts.
+  - It counts only while the cleanup (`tidy`) would keep it, so a stale plain extra is not counted. This holds for all
+    three tracks. Change in `HayatiPlan.forecast` only.
+- **Axe colour contrast on Today (CI part 3).**
+  - Between Fajr and sunrise, the sunrise row of the Today timeline carries the "الجاي" (next) chip. The row's
+    `opacity: .8` lowered the chip to 4.09:1 in light mode (4.5:1 needed).
+  - It depends on the time of day and was there before this branch: `main` fails the same way with the clock at the
+    CI run's time (05:47 Cairo), and both pass at midday.
+  - Fix: the sunrise row is shown in full while it is the next item, as a next prayer already is (`css/today.css`,
+    one rule).
+  - The axe check is not weakened. It gains a pass with the clock fixed between Fajr and sunrise (`today@sun`, light and
+    dark), so this state is checked on every run; that pass fails without the fix.
+- **Tests.** A new node test and a new browser test reproduce the reported case; both failed before the fix.
+- Version 2026-12-08.43, cache hayati-shell-v57.
+
+## 2026-12-08.42 (Quran Journey B, second review round; branch feat/quran-journey-b, not deployed)
+One regression from the independent review of `dd40a59` (PR #23): a lighter day was deleted as soon as it was started.
+- **Before.** On al-Baqarah at 20 ayahs a day, `quranPlanStart(id, {amount: 10})` returned a 10-ayah session. The
+  cleanup right after it compared that session with the plan's 20 ayahs, found it stale and deleted it. The forecast
+  went back to 20, and confirming the returned session failed because the record was gone.
+- **Now.** A day's amount chosen on purpose is stored on the session as `amt: {n, unit}` (optional, additive; kept by
+  `cleanSession`, a malformed one dropped). The forecast, `materialize`, `stale` and the cleanup all honour it, so the
+  session survives the cleanup, a reload, a resume and confirmation, and the next day is the plan's amount again.
+  - A start without an amount resumes the session unchanged. A new amount replaces it, and the plan's own amount
+    clears it.
+  - New `HayatiPlan.tidy` keeps intentional workloads apart from stale proposals. `quranPlanTidy` uses it.
+    - A stale proposal is still removed.
+    - A session at a chosen amount whose portion moved (for example after a correction of an earlier day) is replanned
+      at that amount under its id.
+  - An extra session can have its own amount and is kept the same way.
+  - The amount applies only in the plan's unit. When a plan edit moves the session's passages, the preview lists the
+    session in `drop`, as before.
+- **Tests.** A new node test and a new browser test reproduce the reported case: start at 10, the stored record, the
+  matching forecast, a reload and resume, confirmation, the next day at 20, and an extra session. Both failed before
+  the fix. The fix stays in the planner, the session record and the plan functions in `js/app.js`.
+- Version 2026-12-08.42, cache hayati-shell-v56.
+
+## 2026-12-08.41 (Quran Journey B, review round; branch feat/quran-journey-b, not deployed)
+Four planner fixes and one invariant from the independent review of `085fbe8` (PR #23), in `js/quran-plan.js` and its
+integration in `js/app.js`:
+- **One allocation rule.** The forecast, the session made for a day and the stale check now agree.
+  - Before, the forecast reserved the passages of an empty future session while the session made today ignored them.
+    Al-Baqarah with an empty Dec 9 session holding 2:1–20 showed 2:21–40 for today but made 2:1–20, and Dec 9 then
+    repeated it.
+  - Now only sessions with confirmed work hold passages. Empty sessions are proposals, kept only while they match.
+  - Stale ones are replanned under the same id, or removed after starting and confirming (`HayatiPlan.stale`,
+    `quranPlanTidy`). The next day resumes at the first unfinished ayah, and cycle tags agree.
+- **The consolidation queue never drops unfinished items.** Before, a 501st item silently removed the first pending
+  one.
+  - Now graduated items make room first.
+  - What still does not fit is refused and returned (`enqueue` → `{plan, added, waiting, full, pruned}`;
+    `quranPlanQueue` adds `ok`).
+  - An imported plan with more than 500 valid items is refused and counted (`skipped-plans`), never cut short.
+  - Queueing after a confirmation is now its own explicit step. `quranPlanConfirm` no longer takes `consolidate`.
+- **Consolidation keeps its amount and intervals.** Before, a 20-ayah item at 5 a day was assigned whole, and early or
+  same-day sessions counted as scheduled reviews.
+  - Now a large item is split over days, a partial review resumes within the amount, and an existing session counts
+    only for what it holds.
+  - A review counts only confirmations on or after its due day. Earlier ones are `extra` practice.
+- **Impossible targets are reported.** `byDuration` returns `does-not-fit`, with the earliest end and its amount, when
+  no amount meets the target (for example, one session per surah with `brk`). Before, it returned a result that looked
+  like a fit.
+- **A correction takes back cycle credit.** A correction (`replace`) that takes passages back from a completed cycle
+  reopens it when no other session of that cycle confirms them (`HayatiPlan.afterCorrect`). Inventory changes never
+  reopen a cycle, and no other session changes.
+- `check` counts the current pass with its existing sessions, so "very-long" and "end-not-met" no longer miss a
+  session already made.
+- **Docs.** The B-SPEC invariants, forecast rule, consolidation, transitions and API are updated. The B-SPEC now
+  explains the older-open-tab risk from A in detail. METHODOLOGY.md labels the source defaults as optional and says
+  their page references need checking against the printed book.
+- **Tests.** Five new node tests reproduce the reported cases; all five failed on `085fbe8`. There is a new browser
+  test for the allocation through the app, and the browser tests now also cover the correction and a queue over the
+  limit on import.
+- Version 2026-12-08.41, cache hayati-shell-v55.
+
+## 2026-12-08.40 (Quran Journey B: planner; branch feat/quran-journey-b, not deployed)
+The second batch of «رحلتي مع القرآن». It adds a planning engine and its storage, and no screen: every existing Quran
+screen, including the revision card, works as before. Spec: docs/quran-journey/B-SPEC.md. Sources:
+docs/quran-journey/METHODOLOGY.md.
+- **Planner** (`js/quran-plan.js`, new and pure; no clock, no randomness). Three independent tracks: new memorization,
+  consolidation of recent memorization, and revision of older memorization.
+  - Material by surah, juz, hizb, rub, page, ayah range or any mix.
+  - Planning by daily amount, by end date, or by available time. Time is always a labelled estimate, personal only
+    after 5 timed sessions.
+  - Weekdays, rest days and days off.
+  - Exact portions with the last partial one kept: al-Baqarah at 20 ayahs gives 15 sessions, the last 2:281–286.
+- **Progress comes only from confirmed passages.** A missed day moves nothing, and missed sessions never pile up into
+  one day. Revision cycles advance only when the cycle's confirmed passages cover the material.
+- **Partial completion, resuming, pausing, lighter days, extra sessions and recovery.** The recovery modes are
+  continue, redistribute (capped at 1.5×), lighten, reschedule and pause. Each is previewed before it is saved.
+- **Replanning keeps history.** Sessions with confirmed work, or on earlier days, are never touched. A preview shows
+  what is kept, what is replanned, and the before and after.
+- **Several plans** with overlap detection (redundant, intended or mixed) and the combined daily load. Redundant overlap
+  is saved only when accepted. New memorization can be paused while consolidation and revision go on.
+- **Consolidation queue** with configurable intervals. Self-reported feedback and marks only suggest extra
+  consolidation; there is no score.
+- **Educational defaults** follow al-Qasim, *The Easiest Way to Memorize the Noble Qur'an*, with page references:
+  1 page a day (2 at most), An-Nas first, a five-day review, revision while memorizing by how far memorization
+  reaches, 5 juz a day after completion, and the weekly seven portions. The other defaults are marked as product
+  decisions.
+- **Schema 4.** The new collection `qplans`, with an identity migration: no plan or session is invented from old data.
+  Session records keep a new optional `cyc`, the revision cycle. Plans are cleaned on import (`skipped-plans:N`),
+  backed up, merged and restored like other records. A plan's sessions with confirmed work survive deleting it.
+- **Tests.**
+  - New: `tests/e2e/quran-plan.js` (node, 14) and `tests/e2e/quran-planner.js` (browser, 7), with the schema-3
+    fixture `tests/fixtures/quran-v3.js`.
+  - Updated: `tests/e2e/quran-journey.js` and `tests/e2e/run.js` expect schema 4.
+- Version 2026-12-08.40, cache hayati-shell-v54.
+
 ## 2026-12-07.39 (Quran Journey A, review round; branch feat/quran-journey-a, not deployed)
 Three data-integrity fixes from the independent review of `8b4a16d`, in `js/quran-core.js`:
 - **Undo can no longer erase memorization.** An undo snapshot is kept only when it is whole: an array of valid pairs. Before, a backup with `undo: [{mem: "broken"}]` became an empty snapshot, and undo then replaced a valid inventory with nothing.
