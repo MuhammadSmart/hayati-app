@@ -1,8 +1,9 @@
 # NOTICE
 
-This repository ships two things that are not ours: the page artwork of the Madinah mushaf, and a coordinate map of
-where each ayah sits on those pages. This file records what each one is, where it came from, and what is and is not
-settled about using it. Last updated 2026-12-08.
+This repository ships several things that are not ours: the page artwork of the Madinah mushaf, a coordinate map of
+where each ayah sits on those pages, and the i'rab, occasions of revelation, reflections and tafsir the panel shows.
+This file is the single record of what each one is, where it came from, and what is and is not settled about using it.
+Nothing else in the repository restates it. Last updated 2026-12-08.
 
 ## 1. `quran/ayah-boxes.json`
 
@@ -57,16 +58,24 @@ mushafs inside the Kingdom, and their import from abroad for the purpose of comm
 No. 136/8 of 1/2/1406 AH, reaffirmed by Royal Order No. 9/B/46356 of 28/9/1424 AH, which directs that mushafs not be
 printed inside the Kingdom other than at the Complex, and not imported from abroad for the purpose of commercial sale.
 
-## 4. The pipeline, and the text
+## 4. The pipeline, and the Quran text
 
 The rectangles reach this repository through the Quran for Android project and the quran.com-images pipeline, which
 distribute the print's own geometry. The credit for that work is theirs.
 
 The Quran text the app displays is Tanzil's, verbatim, used under Tanzil's own terms: <https://tanzil.net>.
 
-## 5. Corrections and takedown
+## 5. The panel's other data
 
-If you hold rights in the artwork or in the geometry and want something corrected, credited differently or removed,
-open an issue at <https://github.com/MuhammadSmart/hayati-app/issues>.
+- `quran/irab/NN.json`, `quran/asbab.json` and `quran/tadabbur/NN.json` are built from the Quranpedia dumps at
+  <https://quranpedia.net/dumps>. Their terms allow use inside apps, websites and research tools with no attribution
+  required and ask for a link; the app names the book and its author on screen, and every file keeps the dump's `src`
+  and `ver`.
+- The tafsir tab reads الميسر (Tafsir al-Muyassar, King Fahd Complex) from the app's own Quran data, which is Tanzil's.
+
+## 6. Corrections and takedown
+
+If you hold rights in the artwork, the geometry or the panel data and want something corrected, credited differently
+or removed, open an issue at <https://github.com/MuhammadSmart/hayati-app/issues>.
 
 Direct contact for rights holders: (the repository maintainer will add an address here).

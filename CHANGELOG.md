@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-08.66 (The provenance lives in one file)
+NOTICE.md at the repository root is now the single record of what the mushaf artwork, the ayah geometry and the panel's
+data are, where they came from, and what is and is not settled about using them. The Quran screen no longer carries a
+credit paragraph under the page: the app shows no provenance line in the reader and none on the page. The one place a
+source is still named in the app is the panel itself, under each tab, where the i'rab, the occasion of revelation, the
+reflection and the tafsir each print the book, author and edition they came from; that is per-item attribution for the
+text, not a provenance line, and it stays. tools/quran-panel/README.md keeps its build commands and points at
+NOTICE.md for everything else. APP_VERSION .66, SHELL_CACHE v80.
 ## 2026-12-08.65 (The leaf stays whole)
 The text-frame crop from .64 is out at the owner's call: the page keeps its own paper margin and the paper below the
 text, and nothing is cut, zoomed or panned. The measured trade-off stands and is recorded here so it is not re-litigated

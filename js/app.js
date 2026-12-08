@@ -1,7 +1,7 @@
 "use strict";
 /* the same file runs as the Claude page and as the offline app (the app sets window.HAYATI_APP first) */
 const APP_MODE = !!window.HAYATI_APP;
-const APP_VERSION = "2026-12-08.65";
+const APP_VERSION = "2026-12-08.66";
 window.__HAYATI_BUILD__ = APP_VERSION;
 try { sessionStorage.removeItem("hayati-recover"); } catch(e){}
 /* ---------- language: Arabic (right-to-left) or English; remembered on this device and in your saved settings ---------- */
@@ -1797,7 +1797,7 @@ function viewMushaf(){
       ? L("قلّب الصفحات بالسحب يمينًا ويسارًا على الصفحة، أو بأسهم الكيبورد. «حمّل الجزء كله» يحمّل صفحات الجزء مرة واحدة فتكمّل القراءة لو النت ضعف. «قرأت» تضيف الصفحات لوردك اليوم وتحرّك علامة الختمة. لتحديد آية ونسخها أو تسجيل حفظك حتى آية معيّنة، افتح «النص».","Turn the pages by dragging the page right or left, or with the keyboard arrows. \"Download all of juz\" loads the whole juz at once so you can keep reading on a weak connection. \"I read\" adds the pages to today's reading and moves your khatma bookmark. To select an ayah, copy it or log your hifz up to it, switch to Text.")
       : L("اضغط على أي آية لتحديدها: سجّل حفظك حتى هنا، انسخها، أو استمع وافتح التفسير. «قرأت هذه الصفحة» تضيف صفحة لوردك اليوم وتحرّك علامة الختمة.","Tap any ayah to select it: log your hifz up to there, copy it, or listen and open the tafsir. \"I read this page\" adds a page to today's reading and moves your khatma bookmark.")}</p></div>
   ${results}
-  <p class="small muted" style="margin:12px 0 0">${L("صفحات المصحف: مصحف المدينة النبوية (مجمع الملك فهد) من مشروع Quran for Android، ومستطيلات الكلمات والآيات من قاعدة بيانات ayahinfo الخاصة بالمشروع نفسه. نص المصحف للبحث والنسخ من مشروع تنزيل","Mushaf pages: the Madinah Mushaf (King Fahd Complex) from the Quran for Android project, with the word and ayah rectangles from that project's own ayahinfo database. Text for search and copy from the Tanzil project")} (<a href="https://tanzil.net" target="_blank" rel="noopener">tanzil.net</a>)، ${L("منقول كما هو دون تعديل.","copied verbatim.")}</p>`;
+`;
 }
 
 const ADHKAR_QUICK = ["أذكار الصباح والمساء","الأذكار بعد السلام من الصلاة","أذكار النوم","أذكار الاستيقاظ من النوم","الذكر عند الخروج من المنزل","الذكر عند دخول المنزل","دعاء دخول المسجد","دعاء الهم والحزن","الاستغفار و التوبة","دعاء السفر","الدعاء قبل الطعام","دعاء قنوت الوتر"];
