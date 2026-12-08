@@ -68,7 +68,7 @@
     "relatedItems": [],
     "createdAt": "2026-12-08",
     "updatedAt": "2026-12-08",
-    "publicationStatus": "review",
+    "publicationStatus": "rejected",
     "verificationStatus": "needs-review",
     "video": {
       "youtube": "HDzpPr-yae0",
@@ -88,13 +88,14 @@
       "musicFree": null,
       "noFemaleAppearance": null,
       "thumbnailChecked": null,
-      "reviewStatus": "pending",
-      "reviewedAt": null,
-      "reviewedBy": null,
+      "reviewStatus": "rejected",
+      "reviewedAt": "2026-12-09",
+      "reviewedBy": "owner (trusted-source authorization 2026-12-09)",
       "publishedAt": "",
       "checkedAt": "2026-12-08",
       "checkedHow": "channel grid",
-      "suggested": true
+      "suggested": true,
+      "reviewNote": "مناسبة/نشاط صيفي، مش محتوى تعليمي"
     }
   },
   {
@@ -117,7 +118,7 @@
     "relatedItems": [],
     "createdAt": "2026-12-08",
     "updatedAt": "2026-12-08",
-    "publicationStatus": "review",
+    "publicationStatus": "rejected",
     "verificationStatus": "needs-review",
     "video": {
       "youtube": "a4iuyqE6r74",
@@ -137,13 +138,14 @@
       "musicFree": null,
       "noFemaleAppearance": null,
       "thumbnailChecked": null,
-      "reviewStatus": "pending",
-      "reviewedAt": null,
-      "reviewedBy": null,
+      "reviewStatus": "rejected",
+      "reviewedAt": "2026-12-09",
+      "reviewedBy": "owner (trusted-source authorization 2026-12-09)",
       "publishedAt": "",
       "checkedAt": "2026-12-08",
       "checkedHow": "channel grid",
-      "suggested": true
+      "suggested": true,
+      "reviewNote": "سلسلة تخصصية في نفسية المعتقلين، خارج نطاق المحاور المعتمدة"
     }
   },
   {
@@ -166,7 +168,7 @@
     "relatedItems": [],
     "createdAt": "2026-12-08",
     "updatedAt": "2026-12-08",
-    "publicationStatus": "review",
+    "publicationStatus": "rejected",
     "verificationStatus": "needs-review",
     "video": {
       "youtube": "qHGGxrfy1hA",
@@ -187,13 +189,14 @@
       "musicFree": null,
       "noFemaleAppearance": null,
       "thumbnailChecked": null,
-      "reviewStatus": "pending",
-      "reviewedAt": null,
-      "reviewedBy": null,
+      "reviewStatus": "rejected",
+      "reviewedAt": "2026-12-09",
+      "reviewedBy": "owner (trusted-source authorization 2026-12-09)",
       "publishedAt": "",
       "checkedAt": "2026-12-08",
       "checkedHow": "channel grid",
-      "suggested": true
+      "suggested": true,
+      "reviewNote": "سلسلة تخصصية في نفسية المعتقلين، خارج نطاق المحاور المعتمدة"
     }
   },
   {
@@ -216,7 +219,7 @@
     "relatedItems": [],
     "createdAt": "2026-12-08",
     "updatedAt": "2026-12-08",
-    "publicationStatus": "review",
+    "publicationStatus": "rejected",
     "verificationStatus": "needs-review",
     "video": {
       "youtube": "5AQHkK2It6w",
@@ -236,13 +239,14 @@
       "musicFree": null,
       "noFemaleAppearance": null,
       "thumbnailChecked": null,
-      "reviewStatus": "pending",
-      "reviewedAt": null,
-      "reviewedBy": null,
+      "reviewStatus": "rejected",
+      "reviewedAt": "2026-12-09",
+      "reviewedBy": "owner (trusted-source authorization 2026-12-09)",
       "publishedAt": "",
       "checkedAt": "2026-12-08",
       "checkedHow": "channel grid",
-      "suggested": true
+      "suggested": true,
+      "reviewNote": "نشاط صيفي/مخيم، مش محتوى تعليمي"
     }
   },
   {
@@ -265,7 +269,7 @@
     "relatedItems": [],
     "createdAt": "2026-12-08",
     "updatedAt": "2026-12-08",
-    "publicationStatus": "review",
+    "publicationStatus": "rejected",
     "verificationStatus": "needs-review",
     "video": {
       "youtube": "O463dsioVe0",
@@ -285,13 +289,14 @@
       "musicFree": null,
       "noFemaleAppearance": null,
       "thumbnailChecked": null,
-      "reviewStatus": "pending",
-      "reviewedAt": null,
-      "reviewedBy": null,
+      "reviewStatus": "rejected",
+      "reviewedAt": "2026-12-09",
+      "reviewedBy": "owner (trusted-source authorization 2026-12-09)",
       "publishedAt": "",
       "checkedAt": "2026-12-08",
       "checkedHow": "channel grid",
-      "suggested": true
+      "suggested": true,
+      "reviewNote": "نشاط صيفي/مخيم، مش محتوى تعليمي"
     }
   },
   {
@@ -314,7 +319,7 @@
     "relatedItems": [],
     "createdAt": "2026-12-08",
     "updatedAt": "2026-12-08",
-    "publicationStatus": "review",
+    "publicationStatus": "rejected",
     "verificationStatus": "needs-review",
     "video": {
       "youtube": "YN41LbfvhAA",
@@ -334,13 +339,14 @@
       "musicFree": null,
       "noFemaleAppearance": null,
       "thumbnailChecked": null,
-      "reviewStatus": "pending",
-      "reviewedAt": null,
-      "reviewedBy": null,
+      "reviewStatus": "rejected",
+      "reviewedAt": "2026-12-09",
+      "reviewedBy": "owner (trusted-source authorization 2026-12-09)",
       "publishedAt": "",
       "checkedAt": "2026-12-08",
       "checkedHow": "channel grid",
-      "suggested": true
+      "suggested": true,
+      "reviewNote": "سلسلة تخصصية في نفسية المعتقلين، خارج نطاق المحاور المعتمدة"
     }
   },
   {
@@ -363,7 +369,7 @@
     "relatedItems": [],
     "createdAt": "2026-12-08",
     "updatedAt": "2026-12-08",
-    "publicationStatus": "review",
+    "publicationStatus": "rejected",
     "verificationStatus": "needs-review",
     "video": {
       "youtube": "ZmnIijOL9S8",
@@ -383,13 +389,14 @@
       "musicFree": null,
       "noFemaleAppearance": null,
       "thumbnailChecked": null,
-      "reviewStatus": "pending",
-      "reviewedAt": null,
-      "reviewedBy": null,
+      "reviewStatus": "rejected",
+      "reviewedAt": "2026-12-09",
+      "reviewedBy": "owner (trusted-source authorization 2026-12-09)",
       "publishedAt": "",
       "checkedAt": "2026-12-08",
       "checkedHow": "channel grid",
-      "suggested": true
+      "suggested": true,
+      "reviewNote": "سلسلة تخصصية في نفسية المعتقلين، خارج نطاق المحاور المعتمدة"
     }
   },
   {
@@ -412,7 +419,7 @@
     "relatedItems": [],
     "createdAt": "2026-12-08",
     "updatedAt": "2026-12-08",
-    "publicationStatus": "review",
+    "publicationStatus": "rejected",
     "verificationStatus": "needs-review",
     "video": {
       "youtube": "4B1fZQBgw64",
@@ -432,13 +439,14 @@
       "musicFree": null,
       "noFemaleAppearance": null,
       "thumbnailChecked": null,
-      "reviewStatus": "pending",
-      "reviewedAt": null,
-      "reviewedBy": null,
+      "reviewStatus": "rejected",
+      "reviewedAt": "2026-12-09",
+      "reviewedBy": "owner (trusted-source authorization 2026-12-09)",
       "publishedAt": "",
       "checkedAt": "2026-12-08",
       "checkedHow": "channel grid",
-      "suggested": true
+      "suggested": true,
+      "reviewNote": "تأبين/وداع، مش محتوى تعليمي"
     }
   },
   {
@@ -461,7 +469,7 @@
     "relatedItems": [],
     "createdAt": "2026-12-08",
     "updatedAt": "2026-12-08",
-    "publicationStatus": "review",
+    "publicationStatus": "rejected",
     "verificationStatus": "needs-review",
     "video": {
       "youtube": "EfMSy4jiNlw",
@@ -481,160 +489,14 @@
       "musicFree": null,
       "noFemaleAppearance": null,
       "thumbnailChecked": null,
-      "reviewStatus": "pending",
-      "reviewedAt": null,
-      "reviewedBy": null,
+      "reviewStatus": "rejected",
+      "reviewedAt": "2026-12-09",
+      "reviewedBy": "owner (trusted-source authorization 2026-12-09)",
       "publishedAt": "",
       "checkedAt": "2026-12-08",
       "checkedHow": "channel grid",
-      "suggested": true
-    }
-  },
-  {
-    "id": "vid-CT44o1VFcGg",
-    "type": "video",
-    "category": "video",
-    "language": "ar",
-    "title": "تعريف مفصّل بمحتوى مجالس فقه النفس | عبدالرحمن ذاكر الهاشمي",
-    "summary": "",
-    "tags": [
-      "video",
-      "abdulrahman-thaker"
-    ],
-    "source": "YouTube · فقه النفس/ مكاني Makany",
-    "author": "د. عبد الرحمن ذاكر الهاشمي",
-    "license": "YouTube embed (standard YouTube licence, shown by the channel’s own player)",
-    "difficulty": 1,
-    "estimatedDuration": 814,
-    "offlineAvailable": false,
-    "relatedItems": [],
-    "createdAt": "2026-12-08",
-    "updatedAt": "2026-12-08",
-    "publicationStatus": "review",
-    "verificationStatus": "needs-review",
-    "video": {
-      "youtube": "CT44o1VFcGg",
-      "channel": "فقه النفس/ مكاني Makany",
-      "channelId": "UC2hgUdruvEzm4-sxTWrP2zg",
-      "speaker": "abdulrahman-thaker",
-      "sourceChannel": "@MakanyWorld",
-      "sourceUrl": "https://www.youtube.com/watch?v=CT44o1VFcGg",
-      "durationSeconds": 814,
-      "topic": "meaning",
-      "topics": [
-        "meaning"
-      ],
-      "roleTags": [
-        "self"
-      ],
-      "musicFree": null,
-      "noFemaleAppearance": null,
-      "thumbnailChecked": null,
-      "reviewStatus": "pending",
-      "reviewedAt": null,
-      "reviewedBy": null,
-      "publishedAt": "",
-      "checkedAt": "2026-12-08",
-      "checkedHow": "channel grid",
-      "suggested": true
-    }
-  },
-  {
-    "id": "vid-wtgIJtQoBKM",
-    "type": "video",
-    "category": "video",
-    "language": "ar",
-    "title": "زي ما أنت من خمس سنين؟ | د. أحمد عبد المنعم | من أمسية تربوية (38)",
-    "summary": "",
-    "tags": [
-      "video",
-      "ahmad-abdelmoneim"
-    ],
-    "source": "YouTube · إنه القرآن",
-    "author": "د. أحمد عبد المنعم",
-    "license": "YouTube embed (standard YouTube licence, shown by the channel’s own player)",
-    "difficulty": 1,
-    "estimatedDuration": 524,
-    "offlineAvailable": false,
-    "relatedItems": [],
-    "createdAt": "2026-12-08",
-    "updatedAt": "2026-12-08",
-    "publicationStatus": "review",
-    "verificationStatus": "needs-review",
-    "video": {
-      "youtube": "wtgIJtQoBKM",
-      "channel": "إنه القرآن",
-      "channelId": "UCCy0qwIz722Gi2MtjYlrQeg",
-      "speaker": "ahmad-abdelmoneim",
-      "sourceChannel": "itsTheQuran (legacy /user/itsTheQuran)",
-      "sourceUrl": "https://www.youtube.com/watch?v=wtgIJtQoBKM",
-      "durationSeconds": 524,
-      "topic": "meaning",
-      "topics": [
-        "meaning"
-      ],
-      "roleTags": [
-        "self"
-      ],
-      "musicFree": null,
-      "noFemaleAppearance": null,
-      "thumbnailChecked": null,
-      "reviewStatus": "pending",
-      "reviewedAt": null,
-      "reviewedBy": null,
-      "publishedAt": "",
-      "checkedAt": "2026-12-08",
-      "checkedHow": "channel grid",
-      "suggested": true
-    }
-  },
-  {
-    "id": "vid-7efOPs8tUZE",
-    "type": "video",
-    "category": "video",
-    "language": "ar",
-    "title": "قد تأتيك الفتنة على طبق من ذهب | د. أحمد عبد المنعم | من أمسية تربوية (44)",
-    "summary": "",
-    "tags": [
-      "video",
-      "ahmad-abdelmoneim"
-    ],
-    "source": "YouTube · إنه القرآن",
-    "author": "د. أحمد عبد المنعم",
-    "license": "YouTube embed (standard YouTube licence, shown by the channel’s own player)",
-    "difficulty": 1,
-    "estimatedDuration": 605,
-    "offlineAvailable": false,
-    "relatedItems": [],
-    "createdAt": "2026-12-08",
-    "updatedAt": "2026-12-08",
-    "publicationStatus": "review",
-    "verificationStatus": "needs-review",
-    "video": {
-      "youtube": "7efOPs8tUZE",
-      "channel": "إنه القرآن",
-      "channelId": "UCCy0qwIz722Gi2MtjYlrQeg",
-      "speaker": "ahmad-abdelmoneim",
-      "sourceChannel": "itsTheQuran (legacy /user/itsTheQuran)",
-      "sourceUrl": "https://www.youtube.com/watch?v=7efOPs8tUZE",
-      "durationSeconds": 605,
-      "topic": "meaning",
-      "topics": [
-        "meaning"
-      ],
-      "roleTags": [
-        "self"
-      ],
-      "musicFree": null,
-      "noFemaleAppearance": null,
-      "thumbnailChecked": null,
-      "reviewStatus": "pending",
-      "reviewedAt": null,
-      "reviewedBy": null,
-      "publishedAt": "",
-      "checkedAt": "2026-12-08",
-      "checkedHow": "channel grid",
-      "suggested": true
+      "suggested": true,
+      "reviewNote": "مخيم صيفي، مش محتوى تعليمي"
     }
   },
   {
@@ -657,7 +519,7 @@
     "relatedItems": [],
     "createdAt": "2026-12-08",
     "updatedAt": "2026-12-08",
-    "publicationStatus": "review",
+    "publicationStatus": "rejected",
     "verificationStatus": "needs-review",
     "video": {
       "youtube": "lC3ZxvIvilQ",
@@ -678,511 +540,14 @@
       "musicFree": null,
       "noFemaleAppearance": null,
       "thumbnailChecked": null,
-      "reviewStatus": "pending",
-      "reviewedAt": null,
-      "reviewedBy": null,
+      "reviewStatus": "rejected",
+      "reviewedAt": "2026-12-09",
+      "reviewedBy": "owner (trusted-source authorization 2026-12-09)",
       "publishedAt": "",
       "checkedAt": "2026-12-08",
       "checkedHow": "channel grid",
-      "suggested": true
-    }
-  },
-  {
-    "id": "vid-7mJ2m8gZ3O0",
-    "type": "video",
-    "category": "video",
-    "language": "ar",
-    "title": "ألا تخافوا ولا تحزنوا | صلاة العشاء من صيدا لبنان",
-    "summary": "",
-    "tags": [
-      "video",
-      "ahmad-alnufais"
-    ],
-    "source": "YouTube · Ahmad alnufais | أحمد النفيس",
-    "author": "الشيخ أحمد النفيس",
-    "license": "YouTube embed (standard YouTube licence, shown by the channel’s own player)",
-    "difficulty": 1,
-    "estimatedDuration": 480,
-    "offlineAvailable": false,
-    "relatedItems": [],
-    "createdAt": "2026-12-08",
-    "updatedAt": "2026-12-08",
-    "publicationStatus": "review",
-    "verificationStatus": "needs-review",
-    "video": {
-      "youtube": "7mJ2m8gZ3O0",
-      "channel": "Ahmad alnufais | أحمد النفيس",
-      "channelId": "UCTY0UNILf_OBsWF2WEv0mLQ",
-      "speaker": "ahmad-alnufais",
-      "sourceChannel": "@Ahmad_Alnufais",
-      "sourceUrl": "https://www.youtube.com/watch?v=7mJ2m8gZ3O0",
-      "durationSeconds": 480,
-      "topic": "emotions",
-      "topics": [
-        "emotions",
-        "islam"
-      ],
-      "roleTags": [
-        "self",
-        "worshipper"
-      ],
-      "musicFree": null,
-      "noFemaleAppearance": null,
-      "thumbnailChecked": null,
-      "reviewStatus": "pending",
-      "reviewedAt": null,
-      "reviewedBy": null,
-      "publishedAt": "",
-      "checkedAt": "2026-12-08",
-      "checkedHow": "channel grid",
-      "suggested": true
-    }
-  },
-  {
-    "id": "vid-vRPS-scQamg",
-    "type": "video",
-    "category": "video",
-    "language": "ar",
-    "title": "تلاوة فجرية من مبادرة (رجال الفجر) سورة الإنسان",
-    "summary": "",
-    "tags": [
-      "video",
-      "ahmad-alnufais"
-    ],
-    "source": "YouTube · Ahmad alnufais | أحمد النفيس",
-    "author": "الشيخ أحمد النفيس",
-    "license": "YouTube embed (standard YouTube licence, shown by the channel’s own player)",
-    "difficulty": 1,
-    "estimatedDuration": 493,
-    "offlineAvailable": false,
-    "relatedItems": [],
-    "createdAt": "2026-12-08",
-    "updatedAt": "2026-12-08",
-    "publicationStatus": "review",
-    "verificationStatus": "needs-review",
-    "video": {
-      "youtube": "vRPS-scQamg",
-      "channel": "Ahmad alnufais | أحمد النفيس",
-      "channelId": "UCTY0UNILf_OBsWF2WEv0mLQ",
-      "speaker": "ahmad-alnufais",
-      "sourceChannel": "@Ahmad_Alnufais",
-      "sourceUrl": "https://www.youtube.com/watch?v=vRPS-scQamg",
-      "durationSeconds": 493,
-      "topic": "quran",
-      "topics": [
-        "quran"
-      ],
-      "roleTags": [
-        "worshipper"
-      ],
-      "musicFree": null,
-      "noFemaleAppearance": null,
-      "thumbnailChecked": null,
-      "reviewStatus": "pending",
-      "reviewedAt": null,
-      "reviewedBy": null,
-      "publishedAt": "",
-      "checkedAt": "2026-12-08",
-      "checkedHow": "channel grid",
-      "suggested": true
-    }
-  },
-  {
-    "id": "vid-J6LVJhGWAqk",
-    "type": "video",
-    "category": "video",
-    "language": "ar",
-    "title": "وسارعوا إلى مغفرة من ربكم وجنة | تلاوات لبنان",
-    "summary": "",
-    "tags": [
-      "video",
-      "ahmad-alnufais"
-    ],
-    "source": "YouTube · Ahmad alnufais | أحمد النفيس",
-    "author": "الشيخ أحمد النفيس",
-    "license": "YouTube embed (standard YouTube licence, shown by the channel’s own player)",
-    "difficulty": 1,
-    "estimatedDuration": 501,
-    "offlineAvailable": false,
-    "relatedItems": [],
-    "createdAt": "2026-12-08",
-    "updatedAt": "2026-12-08",
-    "publicationStatus": "review",
-    "verificationStatus": "needs-review",
-    "video": {
-      "youtube": "J6LVJhGWAqk",
-      "channel": "Ahmad alnufais | أحمد النفيس",
-      "channelId": "UCTY0UNILf_OBsWF2WEv0mLQ",
-      "speaker": "ahmad-alnufais",
-      "sourceChannel": "@Ahmad_Alnufais",
-      "sourceUrl": "https://www.youtube.com/watch?v=J6LVJhGWAqk",
-      "durationSeconds": 501,
-      "topic": "meaning",
-      "topics": [
-        "meaning"
-      ],
-      "roleTags": [
-        "self"
-      ],
-      "musicFree": null,
-      "noFemaleAppearance": null,
-      "thumbnailChecked": null,
-      "reviewStatus": "pending",
-      "reviewedAt": null,
-      "reviewedBy": null,
-      "publishedAt": "",
-      "checkedAt": "2026-12-08",
-      "checkedHow": "channel grid",
-      "suggested": true
-    }
-  },
-  {
-    "id": "vid-Aey3Qzx6oxs",
-    "type": "video",
-    "category": "video",
-    "language": "ar",
-    "title": "من قلعة المسلمين طرابلس الشام ما تيسر من سورة مريم | لبنان",
-    "summary": "",
-    "tags": [
-      "video",
-      "ahmad-alnufais"
-    ],
-    "source": "YouTube · Ahmad alnufais | أحمد النفيس",
-    "author": "الشيخ أحمد النفيس",
-    "license": "YouTube embed (standard YouTube licence, shown by the channel’s own player)",
-    "difficulty": 1,
-    "estimatedDuration": 613,
-    "offlineAvailable": false,
-    "relatedItems": [],
-    "createdAt": "2026-12-08",
-    "updatedAt": "2026-12-08",
-    "publicationStatus": "review",
-    "verificationStatus": "needs-review",
-    "video": {
-      "youtube": "Aey3Qzx6oxs",
-      "channel": "Ahmad alnufais | أحمد النفيس",
-      "channelId": "UCTY0UNILf_OBsWF2WEv0mLQ",
-      "speaker": "ahmad-alnufais",
-      "sourceChannel": "@Ahmad_Alnufais",
-      "sourceUrl": "https://www.youtube.com/watch?v=Aey3Qzx6oxs",
-      "durationSeconds": 613,
-      "topic": "quran",
-      "topics": [
-        "quran"
-      ],
-      "roleTags": [
-        "worshipper"
-      ],
-      "musicFree": null,
-      "noFemaleAppearance": null,
-      "thumbnailChecked": null,
-      "reviewStatus": "pending",
-      "reviewedAt": null,
-      "reviewedBy": null,
-      "publishedAt": "",
-      "checkedAt": "2026-12-08",
-      "checkedHow": "channel grid",
-      "suggested": true
-    }
-  },
-  {
-    "id": "vid-BUbPobfUZ6g",
-    "type": "video",
-    "category": "video",
-    "language": "ar",
-    "title": "ثم جعلناك على شريعة من الأمر فاتبعها | سورة الجاثية ١٤٤٨هـ",
-    "summary": "",
-    "tags": [
-      "video",
-      "ahmad-alnufais"
-    ],
-    "source": "YouTube · Ahmad alnufais | أحمد النفيس",
-    "author": "الشيخ أحمد النفيس",
-    "license": "YouTube embed (standard YouTube licence, shown by the channel’s own player)",
-    "difficulty": 1,
-    "estimatedDuration": 722,
-    "offlineAvailable": false,
-    "relatedItems": [],
-    "createdAt": "2026-12-08",
-    "updatedAt": "2026-12-08",
-    "publicationStatus": "review",
-    "verificationStatus": "needs-review",
-    "video": {
-      "youtube": "BUbPobfUZ6g",
-      "channel": "Ahmad alnufais | أحمد النفيس",
-      "channelId": "UCTY0UNILf_OBsWF2WEv0mLQ",
-      "speaker": "ahmad-alnufais",
-      "sourceChannel": "@Ahmad_Alnufais",
-      "sourceUrl": "https://www.youtube.com/watch?v=BUbPobfUZ6g",
-      "durationSeconds": 722,
-      "topic": "family",
-      "topics": [
-        "family",
-        "quran"
-      ],
-      "roleTags": [
-        "child",
-        "family",
-        "worshipper"
-      ],
-      "musicFree": null,
-      "noFemaleAppearance": null,
-      "thumbnailChecked": null,
-      "reviewStatus": "pending",
-      "reviewedAt": null,
-      "reviewedBy": null,
-      "publishedAt": "",
-      "checkedAt": "2026-12-08",
-      "checkedHow": "channel grid",
-      "suggested": true
-    }
-  },
-  {
-    "id": "vid-A5jULt5Amfg",
-    "type": "video",
-    "category": "video",
-    "language": "ar",
-    "title": "يا بني اذكروا صاحب الرغيف | خطبة الجمعة",
-    "summary": "",
-    "tags": [
-      "video",
-      "ahmad-alnufais"
-    ],
-    "source": "YouTube · Ahmad alnufais | أحمد النفيس",
-    "author": "الشيخ أحمد النفيس",
-    "license": "YouTube embed (standard YouTube licence, shown by the channel’s own player)",
-    "difficulty": 1,
-    "estimatedDuration": 761,
-    "offlineAvailable": false,
-    "relatedItems": [],
-    "createdAt": "2026-12-08",
-    "updatedAt": "2026-12-08",
-    "publicationStatus": "review",
-    "verificationStatus": "needs-review",
-    "video": {
-      "youtube": "A5jULt5Amfg",
-      "channel": "Ahmad alnufais | أحمد النفيس",
-      "channelId": "UCTY0UNILf_OBsWF2WEv0mLQ",
-      "speaker": "ahmad-alnufais",
-      "sourceChannel": "@Ahmad_Alnufais",
-      "sourceUrl": "https://www.youtube.com/watch?v=A5jULt5Amfg",
-      "durationSeconds": 761,
-      "topic": "islam",
-      "topics": [
-        "islam"
-      ],
-      "roleTags": [
-        "worshipper"
-      ],
-      "musicFree": null,
-      "noFemaleAppearance": null,
-      "thumbnailChecked": null,
-      "reviewStatus": "pending",
-      "reviewedAt": null,
-      "reviewedBy": null,
-      "publishedAt": "",
-      "checkedAt": "2026-12-08",
-      "checkedHow": "channel grid",
-      "suggested": true
-    }
-  },
-  {
-    "id": "vid-jPjbMA0wvrI",
-    "type": "video",
-    "category": "video",
-    "language": "ar",
-    "title": "صلاة الاستسقاء سورة ق كاملة ١٤٤٨ هـ | الشيخ أحمد النفيس",
-    "summary": "",
-    "tags": [
-      "video",
-      "ahmad-alnufais"
-    ],
-    "source": "YouTube · Ahmad alnufais | أحمد النفيس",
-    "author": "الشيخ أحمد النفيس",
-    "license": "YouTube embed (standard YouTube licence, shown by the channel’s own player)",
-    "difficulty": 1,
-    "estimatedDuration": 777,
-    "offlineAvailable": false,
-    "relatedItems": [],
-    "createdAt": "2026-12-08",
-    "updatedAt": "2026-12-08",
-    "publicationStatus": "review",
-    "verificationStatus": "needs-review",
-    "video": {
-      "youtube": "jPjbMA0wvrI",
-      "channel": "Ahmad alnufais | أحمد النفيس",
-      "channelId": "UCTY0UNILf_OBsWF2WEv0mLQ",
-      "speaker": "ahmad-alnufais",
-      "sourceChannel": "@Ahmad_Alnufais",
-      "sourceUrl": "https://www.youtube.com/watch?v=jPjbMA0wvrI",
-      "durationSeconds": 777,
-      "topic": "quran",
-      "topics": [
-        "quran",
-        "islam"
-      ],
-      "roleTags": [
-        "worshipper"
-      ],
-      "musicFree": null,
-      "noFemaleAppearance": null,
-      "thumbnailChecked": null,
-      "reviewStatus": "pending",
-      "reviewedAt": null,
-      "reviewedBy": null,
-      "publishedAt": "",
-      "checkedAt": "2026-12-08",
-      "checkedHow": "channel grid",
-      "suggested": true
-    }
-  },
-  {
-    "id": "vid-Nmf48HjLiFA",
-    "type": "video",
-    "category": "video",
-    "language": "ar",
-    "title": "وكان رسول الله ﷺ رجلا سهلا ! | خطبة جمعة مهمة للزوجين",
-    "summary": "",
-    "tags": [
-      "video",
-      "ahmad-alnufais"
-    ],
-    "source": "YouTube · Ahmad alnufais | أحمد النفيس",
-    "author": "الشيخ أحمد النفيس",
-    "license": "YouTube embed (standard YouTube licence, shown by the channel’s own player)",
-    "difficulty": 1,
-    "estimatedDuration": 783,
-    "offlineAvailable": false,
-    "relatedItems": [],
-    "createdAt": "2026-12-08",
-    "updatedAt": "2026-12-08",
-    "publicationStatus": "review",
-    "verificationStatus": "needs-review",
-    "video": {
-      "youtube": "Nmf48HjLiFA",
-      "channel": "Ahmad alnufais | أحمد النفيس",
-      "channelId": "UCTY0UNILf_OBsWF2WEv0mLQ",
-      "speaker": "ahmad-alnufais",
-      "sourceChannel": "@Ahmad_Alnufais",
-      "sourceUrl": "https://www.youtube.com/watch?v=Nmf48HjLiFA",
-      "durationSeconds": 783,
-      "topic": "family",
-      "topics": [
-        "family",
-        "islam"
-      ],
-      "roleTags": [
-        "spouse",
-        "worshipper"
-      ],
-      "musicFree": null,
-      "noFemaleAppearance": null,
-      "thumbnailChecked": null,
-      "reviewStatus": "pending",
-      "reviewedAt": null,
-      "reviewedBy": null,
-      "publishedAt": "",
-      "checkedAt": "2026-12-08",
-      "checkedHow": "channel grid",
-      "suggested": true
-    }
-  },
-  {
-    "id": "vid-nZUMgNdPvTg",
-    "type": "video",
-    "category": "video",
-    "language": "ar",
-    "title": "ما كُنتُ لأوثِرَ بنَصيبي مِنكَ يا رَسولَ اللهِ أحَدًا | خطبة الجمعة",
-    "summary": "",
-    "tags": [
-      "video",
-      "ahmad-alnufais"
-    ],
-    "source": "YouTube · Ahmad alnufais | أحمد النفيس",
-    "author": "الشيخ أحمد النفيس",
-    "license": "YouTube embed (standard YouTube licence, shown by the channel’s own player)",
-    "difficulty": 1,
-    "estimatedDuration": 842,
-    "offlineAvailable": false,
-    "relatedItems": [],
-    "createdAt": "2026-12-08",
-    "updatedAt": "2026-12-08",
-    "publicationStatus": "review",
-    "verificationStatus": "needs-review",
-    "video": {
-      "youtube": "nZUMgNdPvTg",
-      "channel": "Ahmad alnufais | أحمد النفيس",
-      "channelId": "UCTY0UNILf_OBsWF2WEv0mLQ",
-      "speaker": "ahmad-alnufais",
-      "sourceChannel": "@Ahmad_Alnufais",
-      "sourceUrl": "https://www.youtube.com/watch?v=nZUMgNdPvTg",
-      "durationSeconds": 842,
-      "topic": "islam",
-      "topics": [
-        "islam"
-      ],
-      "roleTags": [
-        "worshipper"
-      ],
-      "musicFree": null,
-      "noFemaleAppearance": null,
-      "thumbnailChecked": null,
-      "reviewStatus": "pending",
-      "reviewedAt": null,
-      "reviewedBy": null,
-      "publishedAt": "",
-      "checkedAt": "2026-12-08",
-      "checkedHow": "channel grid",
-      "suggested": true
-    }
-  },
-  {
-    "id": "vid-CCcTCJRG-bw",
-    "type": "video",
-    "category": "video",
-    "language": "ar",
-    "title": "كيف تخشع في صلاتك؟ | خطبة الجمعة",
-    "summary": "",
-    "tags": [
-      "video",
-      "ahmad-alnufais"
-    ],
-    "source": "YouTube · Ahmad alnufais | أحمد النفيس",
-    "author": "الشيخ أحمد النفيس",
-    "license": "YouTube embed (standard YouTube licence, shown by the channel’s own player)",
-    "difficulty": 1,
-    "estimatedDuration": 845,
-    "offlineAvailable": false,
-    "relatedItems": [],
-    "createdAt": "2026-12-08",
-    "updatedAt": "2026-12-08",
-    "publicationStatus": "review",
-    "verificationStatus": "needs-review",
-    "video": {
-      "youtube": "CCcTCJRG-bw",
-      "channel": "Ahmad alnufais | أحمد النفيس",
-      "channelId": "UCTY0UNILf_OBsWF2WEv0mLQ",
-      "speaker": "ahmad-alnufais",
-      "sourceChannel": "@Ahmad_Alnufais",
-      "sourceUrl": "https://www.youtube.com/watch?v=CCcTCJRG-bw",
-      "durationSeconds": 845,
-      "topic": "meaning",
-      "topics": [
-        "meaning"
-      ],
-      "roleTags": [
-        "self"
-      ],
-      "musicFree": null,
-      "noFemaleAppearance": null,
-      "thumbnailChecked": null,
-      "reviewStatus": "pending",
-      "reviewedAt": null,
-      "reviewedBy": null,
-      "publishedAt": "",
-      "checkedAt": "2026-12-08",
-      "checkedHow": "channel grid",
-      "suggested": true
+      "suggested": true,
+      "reviewNote": "افتتاح بطولة رياضية، مش محتوى تعليمي"
     }
   }
 ]

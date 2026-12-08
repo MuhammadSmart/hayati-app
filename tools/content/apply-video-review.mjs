@@ -49,6 +49,28 @@ for (const d of errors.length ? [] : rev.decisions){
     const out = Object.assign({}, it, { video: v, publicationStatus: "published", verificationStatus: "curated", publishedAt: today, updatedAt: today });
     const e = []; checkItem(out, "content/packages/videos.json", m => e.push(m)); if (e.length){ errors.push(...e); continue; }
     moved.push(out);
+  } else if (d.decision === "trusted"){
+    /* the owner's trusted-source authorization (2026-12-09): no viewing, the automated checks recorded, and the record says
+       plainly that nobody watched it. Only the three sources the owner named. */
+    const ts = (VIDEO_POLICY.approval || {}).trustedSource || {};
+    if (!(ts.scope || []).includes(it.video.speaker)){ errors.push(`${d.id}: a trusted-source approval is only for the sources the owner named (${(ts.scope || []).join(", ")})`); continue; }
+    const miss = (ts.automatedChecks || []).filter(k => !d.checks || d.checks[k] !== true);
+    if (miss.length){ errors.push(`${d.id}: trusted-source approval without the automated check ${miss.join(", ")}`); continue; }
+    if (d.viewingPerformed === true){ errors.push(`${d.id}: a trusted-source approval cannot record that someone watched it`); continue; }
+    if (note.length < 10){ errors.push(`${d.id}: a trusted-source approval needs a note saying why this clip fits the source`); continue; }
+    if (!topics.length){ errors.push(`${d.id}: approval without a topic`); continue; }
+    if (inPkg.has(d.id)){ errors.push(`${d.id}: already in the package`); continue; }
+    if (clips.has(clipKey(it))){ errors.push(`${d.id}: the same clip as ${clips.get(clipKey(it))} (same title and length): approve one copy, reject the other as a re-upload`); continue; }
+    clips.set(clipKey(it), d.id);
+    const v = Object.assign({}, it.video, Object.fromEntries(CHECKS.map(k => [k, null])), { topics, topic: topics[0], roleTags: roles,
+      reviewStatus: "approved", reviewedAt: at, reviewedBy: who, reviewMethod: "trusted-source", endedSeen: false,
+      trustedSourceApproval: { authorizedBy: "owner", authorizedAt: ts.authorizedAt, basis: ts.basis,
+        checks: Object.fromEntries((ts.automatedChecks || []).map(k => [k, true])), viewingPerformed: false, note },
+      sourceVerified: true, speakerVerified: true, availability: "listing", playback: "unverified" });
+    delete v.priorApproval; delete v.suggested; v.reviewNote = note;
+    const out = Object.assign({}, it, { video: v, publicationStatus: "published", verificationStatus: "curated", publishedAt: today, updatedAt: today });
+    const e = []; checkItem(out, "content/packages/videos.json", m => e.push(m)); if (e.length){ errors.push(...e); continue; }
+    moved.push(out);
   } else if (d.decision === "reject"){
     if (note.length < 3){ errors.push(`${d.id}: a rejection needs a reason`); continue; }
     rejected.push(Object.assign(it, { publicationStatus: "rejected", updatedAt: today, video: Object.assign({}, it.video, { reviewStatus: "rejected", reviewedAt: at, reviewedBy: who, reviewNote: note }) }));

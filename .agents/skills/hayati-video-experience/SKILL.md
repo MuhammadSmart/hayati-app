@@ -13,7 +13,7 @@ description: Use when changing how clips are found, reviewed, published or watch
    (`VIDEO_POLICY` in js/explore-engine.js) and the policy file must match (the validator checks speakers, channels,
    checks and the policy version). A source is not one person's voice by default: where a channel publishes more than one
    scholar's material (إنه القرآن, مكاني), the reviewer confirms who is speaking in each clip.
-2. **A clip is published only after a person watched all of it**: picture, sound, intro, outro and the thumbnail, and
+2. **Two approval methods exist, and only one is a viewing.** `review-page`: a clip is published only after a person watched all of it: picture, sound, intro, outro and the thumbnail, and
    recorded every check as true: fullClipWatched, musicFree (no music anywhere), noFemaleAppearance (no woman at any
    point), thumbnailChecked (no woman in the poster), beneficial, titleAccurate, contextIntact. Plus reviewedAt and
    reviewedBy. Unknown (null) is never approval. Never set these from a title, description, transcript, channel
@@ -24,6 +24,12 @@ description: Use when changing how clips are found, reviewed, published or watch
    approved a batch in one statement, as on 2026-12-05 for the first 236; quote the statement in reviewNote and keep
    `topicsSuggested: true`). Never present an owner statement as a per-clip review. A re-upload (same
    title and length, e.g. Fahem's main and clips channels) is the same clip: one copy only (collector and apply check).
+   `trusted-source` (2026-12-09, owner decision): for **only** the three sources the owner named in
+   `approval.trustedSource.scope`, a clip may be approved without anyone watching it. The record must carry
+   `trustedSourceApproval` with the owner's `authorizedAt`, the automated checks that were run, `viewingPerformed: false`
+   and a note, and every viewing check must stay `null`. The app, the validator and the apply script all refuse a trusted
+   record that claims a viewing or names another source. Never describe such a clip as watched, reviewed or verified for
+   music or women; say it is approved under the owner's source trust.
 4. **Every path enforces it:** `HayatiExplore.isContentPublishable` calls `videoAllowed` in both modes, so Explore, the
    viewer, Today, Now, search, related items, saved links, the calm round, old cached packages and last-known-good
    copies can never show an unreviewed clip. The owner's own clips need the same checks, ticked by the owner (`rv`).

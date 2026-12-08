@@ -1,4 +1,19 @@
 ## 2026-12-09.06 (Three more clip sources, and a first queue for the review page)
+
+The owner authorized, in writing on 2026-12-09, a source-based approval for three sources: Dr Ahmad Abdel Moneim, Sheikh
+Ahmad Al-Nufais and Dr Abdulrahman Thaker Al-Hashimi. For those three he trusts the source about the absence of music and
+of women's appearances, so a clip no longer needs a person to watch it first. The policy now carries that authorization
+as an explicit method (approval.trustedSource): its date, its exact scope, what it asserts and what it does not. Nothing
+in the app, the validator or the package says a trusted clip was watched, heard or found free of music: every viewing
+check stays null, and each record says viewingPerformed false, names the automated checks that were run, and carries the
+note that justifies the clip. The review page offers that approval only for the three named sources, with the automated
+checklist instead of the viewing one. Every other source keeps the per-video review untouched. The first pass over the 24
+candidates published 13 (11 recitations and khutbahs, 2 talks, 1 explainer), rejected 10 as events, camps, tributes or
+out-of-scope series with the reason recorded, and held 1 for attribution because nothing in it names the speaker. Playback
+and embedding are still unverified for the 13: YouTube answered this machine with a captcha on every watch page, so each
+record carries availability listing and playback unverified, and a later check that finds one removed drops it.
+
+## 2026-12-09.01 (Three more clip sources, and a first queue for the review page)
 Issue #36, Phase A. The short-clips catalog can now take clips from three more sources the owner named: Dr Ahmad Abdel
 Moneim (إنه القرآن), Sheikh Ahmad Al-Nufais and Dr Abdulrahman Thaker Al-Hashimi (فقه النفس/ مكاني), each on its verified
 channel, with the evidence and the look-alike channels that are not used recorded in content/video-policy.json. Nothing
