@@ -73,7 +73,7 @@ for (const d of errors.length ? [] : rev.decisions){
     moved.push(out);
   } else if (d.decision === "reject"){
     if (note.length < 3){ errors.push(`${d.id}: a rejection needs a reason`); continue; }
-    rejected.push(Object.assign(it, { publicationStatus: "rejected", updatedAt: today, video: Object.assign({}, it.video, { reviewStatus: "rejected", reviewedAt: at, reviewedBy: who, reviewNote: note }) }));
+    rejected.push(Object.assign(it, { publicationStatus: "rejected", updatedAt: today, video: Object.assign({}, it.video, { reviewStatus: "rejected", reviewedAt: at, reviewedBy: String(d.reviewedBy || who).slice(0, 80), reviewNote: note }) }));
   } else errors.push(`${d.id}: unknown decision "${d.decision}"`);
 }
 if (errors.length){ errors.forEach(m => console.log("ERROR " + m)); console.log("nothing written"); process.exit(1); }
