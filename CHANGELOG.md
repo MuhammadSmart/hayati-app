@@ -1,5 +1,27 @@
 # Changelog
 
+## 2026-12-08.42 (Quran Journey B, second review round; branch feat/quran-journey-b, not deployed)
+One regression from the independent review of `dd40a59` (PR #23): a lighter day was deleted as soon as it was started.
+- **Before.** On al-Baqarah at 20 ayahs a day, `quranPlanStart(id, {amount: 10})` returned a 10-ayah session. The
+  cleanup right after it compared that session with the plan's 20 ayahs, found it stale and deleted it. The forecast
+  went back to 20, and confirming the returned session failed because the record was gone.
+- **Now.** A day's amount chosen on purpose is stored on the session as `amt: {n, unit}` (optional, additive; kept by
+  `cleanSession`, a malformed one dropped). The forecast, `materialize`, `stale` and the cleanup all honour it, so the
+  session survives the cleanup, a reload, a resume and confirmation, and the next day is the plan's amount again.
+  - A start without an amount resumes the session unchanged. A new amount replaces it, and the plan's own amount
+    clears it.
+  - New `HayatiPlan.tidy` keeps intentional workloads apart from stale proposals. `quranPlanTidy` uses it.
+    - A stale proposal is still removed.
+    - A session at a chosen amount whose portion moved (for example after a correction of an earlier day) is replanned
+      at that amount under its id.
+  - An extra session can have its own amount and is kept the same way.
+  - The amount applies only in the plan's unit. When a plan edit moves the session's passages, the preview lists the
+    session in `drop`, as before.
+- **Tests.** A new node test and a new browser test reproduce the reported case: start at 10, the stored record, the
+  matching forecast, a reload and resume, confirmation, the next day at 20, and an extra session. Both failed before
+  the fix. The fix stays in the planner, the session record and the plan functions in `js/app.js`.
+- Version 2026-12-08.42, cache hayati-shell-v56.
+
 ## 2026-12-08.41 (Quran Journey B, review round; branch feat/quran-journey-b, not deployed)
 Four planner fixes and one invariant from the independent review of `085fbe8` (PR #23), in `js/quran-plan.js` and its
 integration in `js/app.js`:

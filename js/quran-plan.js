@@ -143,6 +143,8 @@
   /* ---------- state derived from the records ---------- */
   const eligible = (p, d) => p.state === "active" && d >= p.start && p.days.includes(weekday(d)) && !(p.off && p.off.includes(d));
   const amountOn = (p, d) => (p.lite && d >= p.lite.from && d <= p.lite.to ? p.lite.amount : p.amount);
+  /* the amount a session was made at on purpose (a lighter or heavier day): honoured while the plan keeps the same unit */
+  const amtOf = (p, s) => (s && s.amt && s.amt.unit === p.unit ? s.amt.n : null);
   /* the plan's own sessions, consistent and in order (day, creation, id) */
   function mine(p, sessions){
     const list = Array.isArray(sessions) ? sessions : isObj(sessions) ? Object.keys(sessions).map(k => Q.cleanSession(sessions[k], k)) : [];
@@ -187,21 +189,22 @@
   /* One allocation rule, used by the forecast, by materialize and by stale: days are walked in order and each planned day takes
      the next portion of the earliest unconfirmed material. Only sessions with confirmed passages hold their day and their passages.
      An empty session is a proposal: it holds nothing, and it is shown in its day's place only while it still equals what the rule
-     gives that day (otherwise it is stale, and the app replans it).
+     gives that day (otherwise it is stale, and the app replans it). The day's first empty session sets the day's amount when it was
+     made at an amount chosen on purpose (amt): that day is allocated at that amount, whether or not the session still matches.
      opt: {from (default ctx.today), days (horizon, default 60, at most 3700), limit (sessions, default 2000), force (a day that is
      planned for this call), amt ({day, n}: another amount that day), free (a day whose finished sessions do not hold it, for an
      extra session), bare (never show an empty session in place of a proposal)} */
   function forecast(p, ctx, opt){
     const c = ctx || {}, o = opt || {}, from = o.from || c.today, days = Math.min(o.days || 60, 3700), limit = Math.min(o.limit || 2000, 5000);
     if (!okDay(from)) return [];
-    const st = progress(p, c), out = [], byDay = new Map(), tent = new Map();
+    const st = progress(p, c), out = [], byDay = new Map(), tent = new Map(), own = new Map();
     st.sessions.filter(s => s.day >= from).forEach(s => {
-      if (!s.done.length){ tent.set(s.id, s); return; }
+      if (!s.done.length){ tent.set(s.id, s); if (!own.has(s.day)) own.set(s.day, amtOf(p, s)); return; }
       if (o.free === s.day && s.status === "done") return;
       if (!byDay.has(s.day)) byDay.set(s.day, []); byDay.get(s.day).push(s);
     });
     const ok = d => eligible(p, d) || (d === o.force && p.state === "active");
-    const amt = d => (o.amt && o.amt.day === d ? o.amt.n : amountOn(p, d));
+    const amt = d => (o.amt && o.amt.day === d ? o.amt.n : own.get(d) || amountOn(p, d));
     const rec = (s, extra) => Object.assign({id: s.id, day: s.day, ranges: s.ranges, done: s.done, open: Q.subtract(s.ranges, s.done), rec: true}, s.cyc ? {cyc: s.cyc} : {}, extra || {});
     const emit = v => { const e = !o.bare && tent.get(v.id); out.push(e && same(e, v, p) ? rec(e, v.items ? {items: v.items} : null) : v); };
     if (p.track === "sabqi"){
@@ -275,7 +278,8 @@
 
   /* the session record for day d (to be saved through the app's session write): the plan's portion for that day, or the open
      session already there. opt: {amount (a lighter or heavier day), extra (another session once the day's is done), force
-     (a day that is not a planned day), now (ms)} */
+     (a day that is not a planned day), now (ms)}. An amount other than the day's planned one is recorded on the session
+     (amt: {n, unit}) and kept by later calls without an amount; the planned amount chosen again clears it. */
   function materialize(p, ctx, d, opt){
     const c = ctx || {}, o = opt || {}; if (!okDay(d) || p.state !== "active") return null;
     const all = mine(p, c.sessions), list = all.filter(s => s.day === d), open = list.find(s => s.status !== "done");
@@ -283,19 +287,28 @@
     if (!open && list.length && !o.extra) return null;
     if (!open && !eligible(p, d) && !o.force) return null;
     /* the day's finished sessions do not hold the day, so an extra session takes the next portion */
+    const want = intIn(o.amount, 1, Q.TOTAL) ? o.amount : null, kept = open ? amtOf(p, open) : null;
     const a = allocate(p, Object.assign({}, c, {sessions: all.filter(s => s !== open)}), d,
-      {force: !!(o.force || open), amount: o.amount, extra: list.some(s => s.status === "done")});
+      {force: !!(o.force || open), amount: want || kept, extra: list.some(s => s.status === "done")});
     if (!a) return null;
-    const now = ms(o.now);
-    /* an empty session made earlier is a proposal: kept when it still holds the day's portion, otherwise replanned under its id */
-    if (open) return same(open, a, p) ? open : Object.assign({}, open, {ranges: a.ranges, l: now || open.l}, p.track === "manzil" ? {cyc: a.cyc} : {});
+    const now = ms(o.now), fix = want ? (want !== amountOn(p, d) ? {n: want, unit: p.unit} : null) : kept ? open.amt : null;
+    /* an empty session made earlier is a proposal: kept when it still holds the day's portion at its amount, otherwise replanned
+       under its id */
+    if (open){
+      if (same(open, a, p) && JSON.stringify(fix) === JSON.stringify(open.amt || null)) return open;
+      const r = Object.assign({}, open, {ranges: a.ranges, l: now || open.l}, p.track === "manzil" ? {cyc: a.cyc} : {});
+      if (fix) r.amt = fix; else delete r.amt;
+      return r;
+    }
     const rec = {v: 1, id: sid(p.id, d, list.length + 1), day: d, kind: KIND[p.track], ranges: a.ranges, done: [], status: "planned", plan: p.id, at: now, l: now};
     if (p.track === "manzil") rec.cyc = a.cyc;
+    if (fix) rec.amt = fix;
     return rec;
   }
   /* the plan's empty sessions from today on that no longer hold what the rule gives their day (a confirmation, a correction or a
-     change moved the allocation), and second open sessions on a day. They hold nothing confirmed; the app removes them. o.any: a
-     session on a day that is not a planned day was made on purpose and is kept while its passages agree (otherwise only today's) */
+     change moved the allocation), and second open sessions on a day. A session made at an amount chosen on purpose is compared at
+     that amount. o.any: a session on a day that is not a planned day was made on purpose and is kept while its passages agree
+     (otherwise only today's) */
   function stale(p, ctx, o){
     const c = ctx || {}, today = c.today, out = []; if (!okDay(today)) return out;
     const all = mine(p, c.sessions);
@@ -304,8 +317,19 @@
       if (p.state !== "active") return void out.push(e.id);
       const day = all.filter(s => s.day === e.day && s !== e);
       if (day.some(s => s.status !== "done" && all.indexOf(s) < k)) return void out.push(e.id);
-      const a = allocate(p, Object.assign({}, c, {sessions: all.filter(s => s !== e)}), e.day, {force: !!(o && o.any) || e.day === today, extra: day.some(s => s.status === "done")});
+      const a = allocate(p, Object.assign({}, c, {sessions: all.filter(s => s !== e)}), e.day, {force: !!(o && o.any) || e.day === today, extra: day.some(s => s.status === "done"), amount: amtOf(p, e)});
       if (!a || !same(e, a, p)) out.push(e.id);
+    });
+    return out;
+  }
+  /* what the app does with the stale sessions: {drop: ids to remove, put: records to save}. A proposal is removed. A session made at
+     an amount chosen on purpose is an intentional workload, not a stale proposal: while the plan is active and it is its day's open
+     session, it is replanned at that amount under its id; it is removed only when nothing is left to give it. o: as stale, plus now */
+  function tidy(p, ctx, o){
+    const c = ctx || {}, all = mine(p, c.sessions), out = {drop: [], put: []};
+    stale(p, c, o).forEach(id => {
+      const e = all.find(s => s.id === id), r = amtOf(p, e) ? materialize(p, c, e.day, {now: o && o.now}) : null;
+      if (!r || r.id !== id) out.drop.push(id); else if (JSON.stringify(r) !== JSON.stringify(e)) out.put.push(r);
     });
     return out;
   }
@@ -517,7 +541,7 @@
 
   const api = {TRACKS, KIND, UNITS, STATES, METHOD, WEEKLY, QASIM_RATE, QUEUE_MAX,
     okDay, addDays, weekday, between, sid, sequence, take, units, pages, sessionsFor,
-    cleanPlan, material, progress, forecast, allocate, status, materialize, stale, afterConfirm, afterCorrect, overlaps, load, day, rate,
+    cleanPlan, material, progress, forecast, allocate, status, materialize, stale, tidy, afterConfirm, afterCorrect, overlaps, load, day, rate,
     byDuration, byTime, qasimJuzPerDay, qasimManzil, weeklyCuts, gaps, check, preview, recover, enqueue, suggest};
   [TRACKS, UNITS, STATES, WEEKLY, QASIM_RATE, METHOD.firmUpGaps, METHOD.sabaq.days, METHOD.sabaq.src, METHOD.sabqi.gaps, METHOD.sabqi.src, METHOD.manzil.src].forEach(Object.freeze);
   QASIM_RATE.forEach(Object.freeze); Object.freeze(KIND); Object.freeze(api);

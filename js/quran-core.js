@@ -205,6 +205,8 @@
     if (typeof r.plan === "string" && ID_RE.test(r.plan)) out.plan = r.plan;
     /* Quran Journey B: the revision cycle of the plan the session was made in (js/quran-plan.js) */
     if (Number.isInteger(r.cyc) && r.cyc >= 1 && r.cyc <= 100000) out.cyc = r.cyc;
+    /* Quran Journey B: the day's amount chosen on purpose (a lighter or heavier day), in the plan's unit */
+    if (isObj(r.amt) && isInt(r.amt.n) && r.amt.n >= 1 && r.amt.n <= TOTAL && typeof r.amt.unit === "string" && /^[a-z]{1,8}$/.test(r.amt.unit)) out.amt = {n: r.amt.n, unit: r.amt.unit};
     if (typeof r.min === "number" && Number.isFinite(r.min) && r.min >= 0 && r.min <= 600) out.min = Math.round(r.min * 10) / 10;
     out.at = ms(r.at); out.l = ms(r.l) || out.at;
     return out;

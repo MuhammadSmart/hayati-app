@@ -1,7 +1,7 @@
 "use strict";
 /* the same file runs as the Claude page and as the offline app (the app sets window.HAYATI_APP first) */
 const APP_MODE = !!window.HAYATI_APP;
-const APP_VERSION = "2026-12-08.41";
+const APP_VERSION = "2026-12-08.42";
 window.__HAYATI_BUILD__ = APP_VERSION;
 try { sessionStorage.removeItem("hayati-recover"); } catch(e){}
 /* ---------- language: Arabic (right-to-left) or English; remembered on this device and in your saved settings ---------- */
@@ -572,12 +572,15 @@ function quranPlanDelete(id){
 const quranPlanStatus = id => { const p = quranPlanGet(id); return p ? HayatiPlan.status(p, quranPlanCtx()) : null; };
 const quranPlanDay = d => HayatiPlan.day(quranPlanList(), quranPlanCtx(), d);
 const quranPlanLoad = days => HayatiPlan.load(quranPlanList(), quranPlanCtx(), {days});
-/* remove the plan's empty sessions from today on that no longer hold what the plan gives their day (HayatiPlan.stale). They hold
-   nothing confirmed; the day's session is made again, under the same id, when it is started. */
-function quranPlanTidy(p){ HayatiPlan.stale(p, quranPlanCtx(), {any: true}).forEach(s => put("qsessions/" + s, null)); }
+/* the plan's empty sessions from today on that no longer hold what the plan gives their day (HayatiPlan.tidy). They hold nothing
+   confirmed. A proposal is removed; the day's session is made again, under the same id, when it is started. A session started at
+   an amount chosen on purpose is replanned at that amount under its id, never removed while the plan has something to give it. */
+function quranPlanTidy(p){ const ctx = quranPlanCtx(), t = HayatiPlan.tidy(p, ctx, {any: true, now: ctx.now});
+  t.drop.forEach(s => put("qsessions/" + s, null)); t.put.forEach(r => quranSessionSave(r)); }
 /* the plan's session for a day (today by default): the open one, or a new record with the next portion. An empty session made
    earlier is replanned when the portion moved, and empty sessions on later days that would repeat it are removed.
-   opt: {day, amount (a lighter day), extra (another session after the day's is done), force (a day off)} */
+   opt: {day, amount (a lighter or heavier day: kept on the session, so a later start without an amount resumes it; the plan's own
+   amount clears it), extra (another session after the day's is done), force (a day off)} */
 function quranPlanStart(id, opt){
   const p = quranPlanGet(id); if (!p) return null;
   const ctx = quranPlanCtx(), o = Object.assign({}, opt, {now: ctx.now}), rec = HayatiPlan.materialize(p, ctx, o.day || ctx.today, o);

@@ -102,6 +102,10 @@ Plan sessions are ordinary A session records. B uses these fields:
 - `kind`: `new` (sabaq), `consolidate` (sabqi) or `revise` (manzil);
 - **`cyc` (new, optional):** the manzil cycle the session belongs to, an integer 1..100000. `cleanSession` now keeps
   it. It is additive: a record without it belongs to cycle 1.
+- **`amt` (new, optional):** `{n, unit}`, the day's amount chosen on purpose when the session was started (a lighter or
+  heavier day), with `n` an integer 1..6236 and `unit` the plan's unit at that time. `cleanSession` keeps it and drops
+  a malformed one. It is additive: a record without it was made at the plan's amount. It applies only while the plan
+  keeps the same unit.
 
 ### What is stored and what is derived
 
@@ -138,6 +142,8 @@ There is one writable source for each fact.
    into a larger day: each planned day gets at most one portion of the plan's amount.
 4. **One allocation rule.** The forecast, the session made for a day (`materialize`) and the check for stale sessions
    (`stale`) all use the same rule (section 7). What the forecast shows for a day is what that day's session gets.
+   A day's amount chosen on purpose is part of the rule: it is stored on that day's session (`amt`) and honoured by
+   all three, so the cleanup never takes an intentional workload for a stale proposal.
 5. **History is kept.** A session with confirmed passages, or on a day before today, is never changed or removed by
    saving, replanning, starting, confirming, pausing, ending or deleting a plan. Only today's and later sessions with
    nothing confirmed are ever replanned.
@@ -251,11 +257,13 @@ applies the plan's single allocation rule:
 - **Eligible day:** the plan is active, the day is on or after `start`, its weekday is planned, and it is not a day off.
 - **One portion a day, in order.** Days are walked from `from`, and each eligible day takes the next `amount` units of
   the earliest unconfirmed material (or `lite.amount` inside a lighter span).
+- **A day's own amount.** When the day's first empty session was made at an amount chosen on purpose (`amt`), that
+  day takes that amount, whether or not the session still matches. The other days keep the plan's amount.
 - **Sessions with confirmed work** hold their day and their passages, so the forecast never plans them twice. A
   session of another cycle holds nothing in this one.
 - **Empty sessions are proposals.** A session with nothing confirmed holds nothing.
   - It is shown in its day's place (`rec: true`) only while it equals what the rule gives that day.
-  - Otherwise it is stale: the forecast shows the rule's portion, and the app replans the session (below).
+  - Otherwise it is stale: the forecast shows the rule's portion, and the app replans the session or removes it (below).
 - **Unfinished sessions.** The unconfirmed part of an earlier session is still remaining material. The next portion
   starts there and keeps the plan's amount.
 - **Next cycle.** When a repeating manzil pass ends, the next day starts the next cycle.
@@ -271,6 +279,15 @@ Dec 9 already holds 2:1–20 with nothing confirmed:
 - the Dec 9 session is stale (the rule gives 2:21–40 there), so the app removes it when today's session is started;
 - if only 2:1–12 is confirmed today, Dec 9 gets 2:13–32. A session made ahead for Dec 9 is replanned to that under
   its id.
+
+Example of a lighter day (from the review of `dd40a59`, tested in node and through the app). The plan is new
+memorization of al-Baqarah at 20 a day:
+
+- today's session is started with `amount: 10`. It is stored as 2:1–10 with `amt: {n: 10, unit: "ayah"}`;
+- the cleanup keeps it, the forecast shows it for today, and tomorrow is 2:11–30;
+- after a reload, starting the day again without an amount returns the same record, with nothing rewritten;
+- it is confirmed like any session, and the next day is the plan's 20 ayahs from 2:11;
+- if a correction of an earlier day moves today's portion, the cleanup replans the session at 10 ayahs under its id.
 
 Example of a missed day, computed with the engine. The plan is al-Baqarah at 20 a day:
 
@@ -294,15 +311,23 @@ Example of a missed day, computed with the engine. The plan is al-Baqarah at 20 
 - Otherwise it makes the day's portion by the allocation rule.
   - With `extra`, it makes a further session after the day's sessions are done; that takes the next portion.
   - With `force`, it works on a day that is not a planned day.
-  - With `amount`, the day is lighter (or heavier). The days before it keep their own amounts.
+  - With `amount`, the day is lighter (or heavier). The days before it keep their own amounts, and the days after it
+    the plan's. An amount other than the day's planned one is recorded on the session as `amt`. A later call without
+    an amount keeps it, a new amount replaces it, and the day's planned amount chosen again clears it. An extra session
+    can have its own amount too.
 - It returns `null` for a paused or ended plan, and when nothing is left.
 
 `stale(plan, ctx, {any})` lists the plan's empty sessions from today on that no longer hold what the rule gives their
-day, and second open sessions on one day.
+day, and second open sessions on one day. A session made at an amount chosen on purpose is compared at that amount.
 
-- The app removes them after a session is started (`quranPlanStart`) and after a confirmation (`quranPlanConfirm`).
-- Saving, pausing, ending and deleting use the same check through `preview`.
-- They hold nothing confirmed. The day's session is made again, under the same id, when it is started.
+- `tidy(plan, ctx, {any, now})` says what to do with them: `{drop, put}`.
+  - A proposal is dropped. It holds nothing confirmed, and the day's session is made again, under the same id, when it
+    is started.
+  - A session made at an amount chosen on purpose is an intentional workload. While the plan is active and it is its
+    day's open session, it comes back in `put`, replanned at its amount under its id (`materialize`). It is dropped
+    only when nothing is left to give it, or when it is a second open session on its day.
+- The app applies `tidy` after a session is started (`quranPlanStart`) and after a confirmation (`quranPlanConfirm`).
+- Saving, pausing, ending and deleting use `stale` through `preview` (section 12).
 - With `any`, a session on a day that is not planned is kept while its passages agree (it was made with `force`).
   Without it, only today's is kept.
 
@@ -323,8 +348,8 @@ item:     waiting → due → reviewed n times → graduated   (derived; schedul
 | Resume | Planning continues from the first unconfirmed material. Nothing moved while the plan was paused. |
 | Delete | `quranPlanDelete` removes the plan and drops its today's and later empty sessions. Sessions with confirmed passages stay as history. |
 | Pause new memorization | `quranPlansPauseNew` pauses every active sabaq plan and returns their ids. Consolidation and revision go on. |
-| Start | `quranPlanStart` makes or replans the day's session (`materialize`), then removes stale empty sessions. |
-| Confirm | `quranPlanConfirm` adds the confirmed passages to the session, cut to its passages. It runs `afterConfirm`, adds to the inventory only with `inventory: true` on a new-memorization session, then removes stale empty sessions. |
+| Start | `quranPlanStart` makes or replans the day's session (`materialize`), with `amount` kept on it, then tidies: stale proposals are removed and sessions made at a chosen amount are replanned at it. |
+| Confirm | `quranPlanConfirm` adds the confirmed passages to the session, cut to its passages. It runs `afterConfirm`, adds to the inventory only with `inventory: true` on a new-memorization session, then tidies as after a start. |
 | Correct | `quranPlanConfirm` with `replace` sets the confirmed passages exactly. Passages taken back go through `afterCorrect` before `afterConfirm`. The session is the only record changed, and the inventory is never changed by a correction (it has its own undo). |
 | Queue | `quranPlanQueue` adds passages to a consolidation plan's queue: a separate step after confirming, which C offers. |
 
@@ -389,7 +414,10 @@ item:     waiting → due → reviewed n times → graduated   (derived; schedul
 - `errors` and `warnings` (section 11);
 - `keep`: the session ids that stay. These are sessions with confirmed passages, sessions on earlier days, and empty
   ones that still hold what the new plan gives their day;
-- `drop`: today's and later sessions with nothing confirmed that are stale under the new plan (`stale`);
+- `drop`: today's and later sessions with nothing confirmed that are stale under the new plan (`stale`). A session made
+  at an amount chosen on purpose stays while it still matches at that amount. When the change moves its passages, it is
+  dropped like any empty session, and the preview lists it, so the person sees it before saving. After a change of unit
+  its amount no longer applies;
 - `before` and `after`: the number of sessions left in the pass, the projected end, and the first session;
 - `outside`: confirmed ayahs that fall outside the new material. They are kept as history and no longer count for the
   plan;
@@ -467,9 +495,9 @@ They live in `HayatiPlan.METHOD`, and each carries its basis in `src`.
 | `quranPlanSave(rec, {overlap})` | saves after the preview (section 8) |
 | `quranPlanState(id, state)`, `quranPlansPauseNew()`, `quranPlanDelete(id)` | section 8 |
 | `quranPlanStatus(id)`, `quranPlanDay(day)`, `quranPlanLoad(days)` | sections 7 and 9 |
-| `quranPlanStart(id, {day, amount, extra, force})` | the day's session record, made or replanned through `quranSessionSave`; stale empty sessions removed |
+| `quranPlanStart(id, {day, amount, extra, force})` | the day's session record, made or replanned through `quranSessionSave`; `amount` is kept on the session (`amt`); then `quranPlanTidy` |
 | `quranPlanConfirm(sessionId, done, {fb, by, marks, note, min, replace, inventory})` | section 8 (confirm and correct) |
-| `quranPlanTidy(plan)` | removes the plan's stale empty sessions (section 7) |
+| `quranPlanTidy(plan)` | applies `tidy`: removes stale proposals and replans sessions made at a chosen amount (section 7) |
 | `quranPlanQueue(id, items)`, `quranPlanSuggest()`, `quranPlanRecover(id, mode, opt)` | sections 13 and 14 |
 
 No screen calls them in B.
@@ -523,7 +551,7 @@ No screen calls them in B.
 
 ## 19. Tests
 
-- **`tests/e2e/quran-plan.js`** (node, new, 19 tests). It covers:
+- **`tests/e2e/quran-plan.js`** (node, new, 20 tests). It covers:
   - large surahs: al-Baqarah 15 sessions ending 2:281–286, `brk`, al-Kahf 22 sessions;
   - exact coverage for every unit and both orders over a mixed selection;
   - complete Quran cycles: 30 juz then cycle 2, the seven weekly portions, 5 juz a day in 6 days, the source's
@@ -547,12 +575,17 @@ No screen calls them in B.
       reviews, missed days, and an existing session counting only for what it holds;
     - `byDuration` reporting `does-not-fit`;
     - a correction reopening a cycle, with inventory changes never reopening one.
-- **`tests/e2e/quran-planner.js`** (browser, new, 8 tests). It covers:
+  - the case from the review of `dd40a59`: a day's amount chosen on purpose, recorded, shown by the forecast, kept by
+    `stale` and `tidy`, resumed, cleared or changed, confirmed, an extra session at its own amount, a moved portion
+    replanned at that amount, a plain proposal still removed, another unit, and a malformed amount dropped.
+- **`tests/e2e/quran-planner.js`** (browser, new, 9 tests). It covers:
   - schema 3 → 4 with nothing invented, idempotent, and a newer store refused;
   - preview writing nothing, refusals, stable ids, and partial work across a reload;
   - confirming into the inventory and the queue (an explicit step), a cycle advancing, and a correction reopening it
     with history kept;
   - one allocation rule through the app: a stale later session removed at start, a session made ahead, and a reload;
+  - a lighter day through the app: started at 10 ayahs, stored, shown by the forecast, kept across a reload and a
+    resume, confirmed, the next day at 20, and an extra session at its own amount kept, then confirmed;
   - replanning that keeps history byte for byte;
   - pausing new memorization, and deleting a plan without losing history;
   - backup and restore, merge, hostile plans, a queue over the limit refused, and undo import;

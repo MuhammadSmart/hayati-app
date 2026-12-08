@@ -318,5 +318,41 @@ const wd = d => new Date(Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8
     eq(P.afterConfirm(back, cx({ today: '2026-12-09', sessions: [a, b2, fix] })).cycle, 2, 'confirmed again: the cycle completes again');
   });
 
+  /* ---------- review of dd40a59 (PR #23): a lighter day ---------- */
+  await test('A day\'s amount chosen on purpose is kept: the session records it; the forecast, stale, cleanup and a resume honour it; a moved portion is replanned at that amount; the next day is standard', () => {
+    const p = mk({ track: 'sabaq', order: 'forward' }), d1 = '2026-12-08';
+    const s = P.materialize(p, cx(), D0, { amount: 10, now: 5 });
+    eq([s.id, label(s.ranges), s.amt], ['qp-t-20261207', '2:1-2:10', { n: 10, unit: 'ayah' }], 'a lighter day: 10 ayahs, and the session says so');
+    eq(Q.cleanSession(s, s.id).amt, { n: 10, unit: 'ayah' }, 'the stored record keeps it');
+    const c = cx({ sessions: [Q.cleanSession(s, s.id)] });
+    eq([P.stale(p, c, { any: true }), P.tidy(p, c, { any: true, now: 9 })], [[], { drop: [], put: [] }], 'not stale: it holds what the plan gives that day at its amount');
+    const f = fc(p, c, { days: 2 });
+    eq([f[0].id, f[0].rec, label(f[0].ranges), f[1].rec, label(f[1].ranges)], [s.id, true, '2:1-2:10', false, '2:11-2:30'], 'the forecast shows the session; the next day is 20 again');
+    eq([P.status(p, c).next.id, P.materialize(p, c, D0)], [s.id, c.sessions[0]], 'resumed without an amount: the same record, unchanged');
+    const std = P.materialize(p, c, D0, { amount: 20, now: 6 });
+    eq([std.id, label(std.ranges), std.amt, std.at], [s.id, '2:1-2:20', undefined, s.at], 'the plan\'s own amount chosen again: the override is cleared, same session');
+    const heavy = P.materialize(p, c, D0, { amount: 30, now: 6 }); eq([heavy.id, label(heavy.ranges), heavy.amt.n], [s.id, '2:1-2:30', 30], 'a heavier day, same session');
+    /* confirmed: it holds what it holds; the next day is the plan's amount */
+    const done = conf(s, s.ranges, { kind: 'new' }), c2 = cx({ today: d1, sessions: [done] }), next = P.materialize(p, c2, d1);
+    eq([done.status, done.amt, label(next.ranges), next.amt], ['done', { n: 10, unit: 'ayah' }, '2:11-2:30', undefined], 'after confirming, the next day is 20 from 2:11');
+    /* an extra session on purpose, at its own amount, is kept by the cleanup */
+    const ex = P.materialize(p, cx({ sessions: [done] }), D0, { extra: true, amount: 5, now: 7 });
+    eq([ex.id, label(ex.ranges), ex.amt.n], ['qp-t-20261207-2', '2:11-2:15', 5], 'an extra session of 5 ayahs');
+    eq(P.tidy(p, cx({ sessions: [done, ex] }), { any: true, now: 9 }), { drop: [], put: [] }, 'the cleanup keeps it');
+    eq(label(P.materialize(p, cx({ sessions: [done] }), D0, { extra: true }).ranges), '2:11-2:30', 'an extra session without an amount: the plan\'s');
+    /* the allocation moved under it (a correction of an earlier day): replanned at its amount under its id, never dropped */
+    const y = conf({ id: 'qp-t-20261206', day: '2026-12-06', ranges: Q.range(2, 1, 2, 20), plan: 'qp-t', kind: 'new' }, Q.range(2, 1, 2, 20));
+    const lt = P.materialize(p, cx({ sessions: [y] }), D0, { amount: 10, now: 5 }); eq(label(lt.ranges), '2:21-2:30');
+    const yc = conf(y, Q.range(2, 1, 2, 15)), c3 = cx({ sessions: [yc, lt] }), t = P.tidy(p, c3, { any: true, now: 9 });
+    eq([P.stale(p, c3, { any: true }), t.drop, t.put.map(r => [r.id, label(r.ranges), r.amt.n, r.at, r.l])], [[lt.id], [], [[lt.id, '2:16-2:25', 10, 5, 9]]], 'replanned at 10 ayahs from 2:16, same id');
+    eq(label(fc(p, c3, { days: 1 })[0].ranges), '2:16-2:25', 'the forecast already uses its amount');
+    const plain = Object.assign({}, lt); delete plain.amt;
+    eq(P.tidy(p, cx({ sessions: [yc, plain] }), { any: true, now: 9 }), { drop: [lt.id], put: [] }, 'a plain proposal that moved is still removed');
+    /* the override is in the plan's unit: after the plan changes unit it no longer applies */
+    const pg = Object.assign({}, p, { unit: 'page', amount: 1 });
+    eq(P.tidy(pg, c, { any: true, now: 9 }), { drop: [s.id], put: [] }, 'another unit: an ordinary proposal again');
+    eq([Q.cleanSession(Object.assign({}, s, { amt: { n: 0, unit: 'ayah' } }), s.id).amt, Q.cleanSession(Object.assign({}, s, { amt: 10 }), s.id).amt], [undefined, undefined], 'a broken amount is dropped');
+  });
+
   const r = summary(); console.log(`\n${r.pass} passed, ${r.fail} failed`); process.exit(r.fail ? 1 : 0);
 })();
