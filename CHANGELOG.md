@@ -1,4 +1,4 @@
-## 2026-12-08.72 (Every element earns its place, and reading is confirmed where the reading happens)
+## 2026-12-08.73 (Every element earns its place, and reading is confirmed where the reading happens)
 Issue #28, the information value audit, plus the one reader change the owner approved with it. The dashboards stop
 saying what the screen already shows. The prayer card printed a sentence per prayer («الفجر: سجّلت إنك صليتها يومين»)
 directly under a matrix that prints the same five counts, which was the owner's own example; that sentence is gone. The
@@ -21,7 +21,8 @@ confirmation in the settings sheet are gone. Reading stays a deliberate act: a s
 selecting an ayah, opening tafsir, playing audio and moving the bookmark record nothing. A double tap is one page, and a
 button left behind by a render that already turned the page cannot record it twice. Page 604 rolls the khatma over and
 starts again. The bar keeps its auto-hide, reserves its own height so the last line of a page stays reachable, and the
-ayah panel still opens over it.
+ayah panel still opens over it. Each of its two rows is a 44px target, and the bar's height (92px) is measured
+to fit both, so neither row is clipped at the bottom edge.
 
 ## 2026-12-08.71 (One page on the leaf, one band per line, and the whole ayah in the panel)
 Three things from the owner's screenshots. First, the leaf itself: a tap built the neighbour layer and then answered

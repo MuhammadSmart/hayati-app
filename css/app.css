@@ -552,7 +552,7 @@ body.m-full{overflow:hidden}
 body.m-full header.top,body.m-full nav.tabs,body.m-full .daybar,body.m-full .subnav,body.m-full #foot,body.m-full .bnav{display:none!important}
 body.m-full .wrap{padding:0!important;margin:0!important;max-width:none!important;width:100%!important}
 body.m-full .card:has(#mpaper){margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
-body.m-full #mpaper{--mbart:44px;--mbarb:88px;position:fixed;inset:0;z-index:40;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;background:var(--paper);height:100dvh;display:flex;flex-direction:column;color:#3A2A0C;gap:0}
+body.m-full #mpaper{--mbart:44px;--mbarb:92px;position:fixed;inset:0;z-index:40;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;background:var(--paper);height:100dvh;display:flex;flex-direction:column;color:#3A2A0C;gap:0}
 body.m-full #mpaper.mchrome-off{--mbart:0px;--mbarb:0px}
 body.m-full #mpaper .book{flex:1;min-height:0;overflow-y:auto;overflow-x:clip;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;align-items:flex-start;justify-content:center;padding-top:calc(var(--mbart) + env(safe-area-inset-top,0px));padding-bottom:calc(var(--mbarb) + env(safe-area-inset-bottom,0px) + var(--msheet-h,0px));transition:padding .2s ease}
 body.m-full #mpaper .book .mp{padding:0;background:transparent;border:0;box-shadow:none;width:auto;max-width:100%}
