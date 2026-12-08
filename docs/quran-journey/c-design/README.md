@@ -10,7 +10,7 @@ and run the real engines (`js/quran-core.js`, `js/quran-plan.js`) over synthetic
 - [BRIEF.md](BRIEF.md): the brief every concept was built against.
 - `concepts/<a|b|c>-notes.md` and `concepts/<a|b|c>-passes.md`: each concept's idea and its pass log.
 - `shots/current/`: the Quran screens on `main` today. `shots/<a|b|c>/pass0…pass5/`: each pass. `shots/<a|b|c>/final/`: the
-  final screenshot set.
+  final screenshot set. `shots/compare/`: the final shots of A, B and C side by side, made with `tools/sheet.js`.
 
 ## Opening the prototypes
 
