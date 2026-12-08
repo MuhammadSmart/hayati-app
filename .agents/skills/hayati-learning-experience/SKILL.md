@@ -36,3 +36,14 @@ Deen courses (#deen-courses) stay as they are (external courses the person track
 - Interactive items (`type: "interactive"`, rendered by js/widgets.js) show a concept step by step in SVG/CSS: memory and pointers, a stack, a sorting pass, binary numbers, i'rab of a sentence, a timeline. Every step has a text description for screen readers; motion respects prefers-reduced-motion; the learner moves the steps, nothing animates on its own.
 - Four levels, never mixed up in the UI or the data: exposure (seen), practice (answered or stepped through), understanding (answered right again after a spaced gap: box 2 or higher), completion (a path's items all done). A path shows completion; the review queue builds understanding.
 - Explore and Learn are one system: an item answered in Explore enters the same review queue, and Learn's paths appear in Explore's Learning tab.
+
+## 3.4: discovery explains, practice asks (Issue #38)
+
+`HayatiExplore.blocked` refuses quiz, truefalse, flashcard and puzzle in normal discovery (`question-form`), because a
+question the person cannot answer teaches nothing when it arrives unasked. Every automatic surface goes through it:
+Explore's set and pick of the day, Today's discoveries, Now's free-time item, the calm round, related recommendations and
+role suggestions. Question-form items stay exactly where they are asked for: explicit practice, the review queue, a path,
+and any list the person opened (`mode: "browse"`, e.g. Newest, the Videos tab, the library). Do not add a new automatic
+surface that bypasses `blocked`, and do not lower this to a ranking weight. When everything left in a topic is
+question-form, say so plainly and point at Learn and review; never widen interests to fill the screen. Do not reveal an
+answer on a card that the person will later be asked.

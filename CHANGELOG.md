@@ -1,3 +1,13 @@
+## 2026-12-09.05 (Explore explains; practice asks)
+In psychology, science, history and self-development, discovery no longer hands people questions they are unlikely to
+answer. A quiz, a true/false, a flashcard or a riddle is knowledge practice, and it arrives when it is asked for: in
+Learn, in the review queue, in a path, or in a list the person opened. Everywhere else Explore explains the idea directly:
+facts, short explainers, articles, interactive explanations and approved clips. The rule is a hard stage in the shared
+pipeline, not a lower ranking weight, so Explore's set, the pick of the day, Today's discoveries, Now, the calm round,
+related recommendations and role suggestions all follow it. Question-form items stay reachable in the newest list, the
+library, search and history, and a pick kept from before is dropped and replaced rather than shown. When a topic holds
+nothing but questions, the screen says exactly that and points at Learn and review; it never widens the interests to fill
+the space. Nothing was deleted, no progress was touched, and no type was flipped.
 ## 2026-12-09.04 (A pause before sleep, an hour before bedtime)
 Muhasabah was easy to miss: the card only appeared once the app decided it was night, so most evenings it was found by
 accident or not at all. For the hour before the bedtime set in settings, one calm card now sits right under the prayer
