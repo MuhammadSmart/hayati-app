@@ -1,5 +1,24 @@
 # Changelog
 
+## 2026-12-08.49 (Quran Journey C, Paper Mushaf, design pass: one gesture controller and a real page track)
+The reader no longer turns a page on pointerup. The page follows the finger.
+- **One controller.** Two pointer paths (new pointer events and the old touch handlers, with opposite directions) and
+  two keydown listeners could each turn a page, so a real gesture could turn twice or undo itself. All page turns now
+  go through one place: the keyboard, the page jump and the finger. The touch handlers and the duplicate keydown branch
+  are gone.
+- **The neighbouring leaf is real.** On pointerdown the track builds the previous and next leaves with the same leaf
+  template, loads their images, and parks them just off the edge. Dragging moves the current leaf and the neighbour
+  together, so the next page is visible while the finger is still down; releasing past the threshold (or a flick)
+  animates it into place and turns exactly one page. Below the threshold it snaps back.
+- **Direction, stated once:** content follows the finger, so left = next in Arabic RTL (the next leaf waits on the right
+  edge) and right = next in English LTR (it waits on the left). The book carries `data-navdir`; one sign flips the whole
+  gesture, and a test is named after the convention.
+- Pages 1 and 604 are hard walls, with resistance instead of a turn. Reduced motion skips the animation. A vertical
+  drag still belongs to the scroller, two fingers are still a pinch, and taps on buttons are not drags.
+- `paper-stage` is 19 checks: the direction convention in both languages, the neighbour visible mid-drag with its image
+  loaded, one page per gesture, both boundaries, reduced motion, and a failed page whose retry loads it. APP_VERSION
+  .49, SHELL_CACHE v63.
+
 ## 2026-12-08.48 (Quran Journey C, Paper Mushaf, design pass stage 2; same branch, not deployed)
 Two real defects found by measuring the app in a real browser at five viewport sizes, and the leaf sizing decision.
 - **Focus mode's page position sat below the fold at every size** (863 in an 844 px viewport, 951 in 932). The focus

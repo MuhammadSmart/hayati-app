@@ -135,25 +135,91 @@ function setFocusMode(on){ state.mFocus = !!on; try { document.body.classList.to
 document.addEventListener("keydown", e => { const bg = document.getElementById("sheet-bg"); const sheet = bg.classList.contains("open");
   if (e.key === "Escape" && !sheet && state.mFocus){ e.preventDefault(); setFocusMode(false); return; }
   /* the mushaf turns by keyboard too: left goes forward, because the pages run right to left */
-  if (!sheet && state.view === "mushaf" && (e.key === "ArrowLeft" || e.key === "ArrowRight")){ const b = document.querySelector("#mpaper .book"); const st = b ? (+b.dataset.step || 1) : 1;
-    e.preventDefault(); goMushaf((state.mushafPage || 1) + (e.key === "ArrowLeft" ? st : -st)); return; }
+  if (!sheet && state.view === "mushaf" && (e.key === "ArrowLeft" || e.key === "ArrowRight")){
+    e.preventDefault(); MNav.go(e.key === MNav.nextKey() ? 1 : -1); return; }
   if (!sheet) return;
   if (e.key === "Escape"){ e.preventDefault(); closeSheet(); return; }
   if (e.key === "Tab"){ const f = [...bg.querySelectorAll("button,input,select,textarea")].filter(x => !x.disabled); if (!f.length) return; const i = f.indexOf(document.activeElement); if (e.shiftKey && i <= 0){ e.preventDefault(); f[f.length-1].focus(); } else if (!e.shiftKey && i === f.length-1){ e.preventDefault(); f[0].focus(); } } });
-/* Pages turn by dragging them. A drag only counts when it is clearly horizontal, so a vertical scroll,
-   a pinch and a focus-mode tap all keep their own meaning. */
-let mushafDrag = null; const mushafPointers = new Set();
-document.addEventListener("pointerdown", e => { if (e.pointerType === "mouse" && e.button !== 0) return; const el = e.target.closest("#mpaper .book"); if (!el) return;
-  mushafPointers.add(e.pointerId);
-  /* two fingers are a pinch, not a page turn: drop the gesture rather than guess */
-  if (mushafPointers.size > 1){ mushafDrag = null; return; }
-  mushafDrag = { x: e.clientX, y: e.clientY, t: Date.now(), step: +el.dataset.step || 1 }; }, { passive: true });
-document.addEventListener("pointerup", e => { mushafPointers.delete(e.pointerId); const d = mushafDrag; mushafDrag = null;
-  if (!d || mushafPointers.size) return; if (Date.now() - d.t > 1200) return;
-  const dx = e.clientX - d.x, dy = e.clientY - d.y;
-  if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.3) return;
-  goMushaf((state.mushafPage || 1) + (dx < 0 ? d.step : -d.step)); }, { passive: true });
-document.addEventListener("pointercancel", e => { mushafPointers.delete(e.pointerId); mushafDrag = null; }, { passive: true });
+/* ---------- one page navigation controller ----------
+   The keyboard, the page jump and the finger all turn the page through this one place, so a single gesture can only
+   ever turn one page. Content follows the finger: in Arabic the following page waits on the right edge (drag left to
+   bring it in), in English on the left edge (drag right). A vertical drag, a pinch and a tap keep their own meaning. */
+const MNav = (() => {
+  const book = () => document.querySelector("#mpaper .book");
+  const signOf = () => { const b = book(); return b && b.dataset.navdir === "ltr" ? -1 : 1; };
+  const stepOf = () => { const b = book(); return b ? (+b.dataset.step || 1) : 1; };
+  const reduce = () => { try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } };
+  const openSheet = () => { const bg = document.getElementById("sheet-bg"); return !!bg && bg.classList.contains("open"); };
+  const urls = () => (window.MUSHAF && window.MUSHAF.urls) || {};
+  const go = dir => { if (dir) goMushaf((state.mushafPage || 1) + dir * stepOf()); };
+  const nextKey = () => signOf() < 0 ? "ArrowRight" : "ArrowLeft";
+
+  function ghostWrap(){
+    const b = book(); if (!b || !window.MUSHAF_LEAF) return null;
+    let g = b.querySelector(".mp-ghost-wrap"); if (g) return g;
+    const imgs = [...b.querySelectorAll(":scope > .mp .mp-frame img[data-pg]")];
+    if (!imgs.length) return null;
+    const st = +b.dataset.step || 1, first = +imgs[0].dataset.pg, last = +imgs[imgs.length - 1].dataset.pg;
+    const side = (list, cls) => { const pages = list.filter(p => p >= 1 && p <= 604);
+      return pages.length ? `<div class="mp-ghost" data-side="${cls}">${pages.map(p => window.MUSHAF_LEAF(p, "")).join("")}</div>` : ""; };
+    const nx = [], pv = []; for (let i = 1; i <= st; i++){ nx.push(last + i); pv.push(first - i); }
+    g = document.createElement("div"); g.className = "mp-ghost-wrap";
+    g.innerHTML = side(nx, "next") + side(pv, "prev");
+    b.appendChild(g);
+    g.querySelectorAll("img[data-pg]").forEach(img => { const p = +img.dataset.pg;
+      if (urls()[p]) img.src = urls()[p];
+      else if (window.MUSHAF_URL) window.MUSHAF_URL(p).then(u => { img.src = u; }).catch(() => {}); });
+    return g;
+  }
+  function parts(){ const b = book(); if (!b) return null; const g = b.querySelector(".mp-ghost-wrap");
+    return { b, W: b.clientWidth, s: signOf(), cur: [...b.querySelectorAll(":scope > .mp")],
+      next: g ? g.querySelector('[data-side="next"]') : null, prev: g ? g.querySelector('[data-side="prev"]') : null }; }
+  const setX = (el, x) => { if (el) el.style.transform = x ? `translate3d(${x}px,0,0)` : ""; };
+  function paint(dx){ const p = parts(); if (!p) return;
+    const x = ((dx < 0 && !p.next) || (dx > 0 && !p.prev)) ? dx * 0.32 : dx;
+    p.cur.forEach(c => setX(c, x)); setX(p.next, p.s * p.W + x); setX(p.prev, -p.s * p.W + x); }
+  function rest(animate){ const p = parts(); if (!p) return;
+    if (animate && !reduce()) p.b.classList.add("mp-anim");
+    p.cur.forEach(c => setX(c, 0)); setX(p.next, p.s * p.W); setX(p.prev, -p.s * p.W);
+    if (animate) setTimeout(() => { const b = book(); if (b) b.classList.remove("mp-anim"); }, 240); }
+  function land(dir){ const p = parts(); if (!p) return; const ms = reduce() ? 0 : 190;
+    if (ms) p.b.classList.add("mp-anim");
+    p.cur.forEach(c => setX(c, -dir * p.s * p.W));
+    if (dir > 0){ setX(p.next, 0); setX(p.prev, -2 * p.s * p.W); } else { setX(p.prev, 0); setX(p.next, 2 * p.s * p.W); }
+    setTimeout(() => { const b = book(); if (b) b.classList.remove("mp-anim"); go(dir); }, ms); }
+
+  let g = null; const ptrs = new Set();
+  document.addEventListener("pointerdown", e => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    if (state.view !== "mushaf" || openSheet() || !e.target.closest("#mpaper .book")) return;
+    if (e.target.closest("button,a,input,select,textarea")) return;
+    ptrs.add(e.pointerId);
+    if (ptrs.size > 1){ g = null; rest(true); return; }   /* two fingers are a pinch, not a page turn */
+    ghostWrap(); g = { x: e.clientX, y: e.clientY, lx: e.clientX, lt: performance.now(), dx: 0, vx: 0, axis: 0 };
+  }, { passive: true });
+  document.addEventListener("pointermove", e => {
+    if (!g || !ptrs.has(e.pointerId)) return;
+    const dx = e.clientX - g.x, dy = e.clientY - g.y;
+    if (!g.axis){ if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+      g.axis = Math.abs(dx) > Math.abs(dy) * 1.15 ? 1 : -1;
+      if (g.axis < 0){ g = null; rest(true); return; } }        /* a vertical drag belongs to the scroller */
+    const now = performance.now(), dt = Math.max(1, now - g.lt);
+    g.vx = (e.clientX - g.lx) / dt; g.lx = e.clientX; g.lt = now; g.dx = dx; paint(dx);
+  }, { passive: true });
+  document.addEventListener("pointerup", e => {
+    if (!ptrs.delete(e.pointerId)) return;
+    const d = g; g = null;
+    if (!d || ptrs.size){ rest(true); return; }
+    const p = parts(); if (!p) return;
+    const far = Math.abs(d.dx) > Math.min(90, Math.max(44, p.W * 0.18));
+    const flick = Math.abs(d.vx) > 0.4 && Math.abs(d.dx) > 24;
+    const dir = d.dx * p.s < 0 ? 1 : -1;                        /* the next page waits on the +s side */
+    const can = dir > 0 ? !!p.next : !!p.prev;
+    if ((far || flick) && can) land(dir); else rest(true);
+  }, { passive: true });
+  document.addEventListener("pointercancel", e => { ptrs.delete(e.pointerId); g = null; rest(true); }, { passive: true });
+  return { go, nextKey, stop: () => { g = null; ptrs.clear(); rest(false); } };
+})();
 const ACT = {
   /* 3B: Track / Insights on Worship, Fitness, Money and the course pages; the rest of the dashboards' actions are added by js/insights.js */
   "ins-mode": el => { const area = el.dataset.id, v = el.dataset.d; if (insMode(area) === v) return; setInsPref(area, {mode: v}); render();
@@ -455,14 +521,9 @@ const FORMS = {
 document.addEventListener("click", e => { const el = e.target.closest("[data-act]"); if (!el || el.disabled) return; const fn = ACT[el.dataset.act]; if (fn){ e.preventDefault(); fn(el, e); } });
 document.addEventListener("keydown", e => {
   if ((e.key==="Enter"||e.key===" ") && e.target.matches("[role=button][data-act]")){ e.preventDefault(); ACT[e.target.dataset.act]?.(e.target, e); return; }
-  if (state.view === "mushaf" && DATA.quran && !e.target.closest("input,select,textarea") && (e.key==="ArrowLeft"||e.key==="ArrowRight")){ e.preventDefault(); turnPage(e.key==="ArrowLeft"?1:-1); }
 });
-/* page turning: arrows, keyboard, and swipe on phones (swipe right = next page, as in a right-to-left book) */
-const mushafStep = () => state.mushafMode === "page" && window.innerWidth >= 900 ? 2 : 1;
-function turnPage(dir){ goMushaf((state.mushafPage||1) + dir * mushafStep()); }
-let touchX = null, touchY = null;
-document.addEventListener("touchstart", e => { if (state.view === "mushaf" && e.target.closest("#book") && e.touches.length === 1){ touchX = e.touches[0].clientX; touchY = e.touches[0].clientY; } else touchX = null; }, {passive:true});
-document.addEventListener("touchend", e => { if (touchX == null) return; const t = e.changedTouches[0], dx = t.clientX - touchX, dy = t.clientY - touchY; touchX = null; if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) turnPage(dx > 0 ? 1 : -1); }, {passive:true});
+/* the one entry point the rest of the app uses for a page turn */
+function turnPage(dir){ MNav.go(dir); }
 let lastSpread = window.innerWidth >= 900;
 window.addEventListener("resize", () => { const sp = window.innerWidth >= 900; if (sp !== lastSpread){ lastSpread = sp; if (state.view === "mushaf") render(); } });
 document.addEventListener("change", e => { const el = e.target.closest("[data-change]"); if (el && CHANGE[el.dataset.change]) CHANGE[el.dataset.change](el, e); });

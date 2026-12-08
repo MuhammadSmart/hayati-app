@@ -5,9 +5,10 @@ const { serve, launch, settle, test, eq, ok, summary } = require('./lib');
 (async () => {
   const browser = await launch(); const { server, url } = await serve();
 
-  const mk = async (opts = {}, hash = '#mushaf') => {
+  const mk = async (opts = {}, hash = '#mushaf', lang = 'ar') => {
     const ctx = await browser.newContext(Object.assign({ viewport: { width: 390, height: 844 }, timezoneId: 'Africa/Cairo', locale: 'ar-EG', colorScheme: 'light', serviceWorkers: 'block' }, opts));
     const page = await ctx.newPage(); page.errs = []; page.on('pageerror', e => page.errs.push(e.message)); page.ctx = ctx;
+    if (lang !== 'ar') await page.addInitScript(l => { try { localStorage.setItem('hayati-lang', l); localStorage.setItem('hayati-mmode', 'page'); } catch (e) {} }, lang);
     await page.goto(url + hash); await settle(page);
     // the leaf starts as a loading frame and becomes .ok or .err once the page image settles
     await page.waitForFunction(() => { const f = document.querySelector('.mp-frame'); return f && /\b(ok|err)\b/.test(f.className); }, { timeout: 20000 }).catch(() => {});
@@ -207,6 +208,90 @@ const { serve, launch, settle, test, eq, ok, summary } = require('./lib');
     const page = await mk({ viewport: { width: 932, height: 430 } });
     const r = await page.evaluate(() => { const img = document.querySelector('.mp-frame img'); const b = img.getBoundingClientRect(); return { w: Math.round(b.width), h: Math.round(b.height) }; });
     ok(r.w > 40 && r.h > 40, `the leaf should be drawn at a usable size, got ${r.w}x${r.h}`);
+    eq(page.errs, []); await page.ctx.close();
+  });
+
+  await test('Dragging left is next in Arabic RTL, and dragging right is next in English LTR', async () => {
+    for (const [lang, dx] of [['ar', -120], ['en', 120]]) {
+      const page = await mk({}, '#mushaf', lang);
+      const pg = () => page.evaluate(() => { const i = document.querySelector('#mpaper .book > .mp .mp-frame img'); return i && i.getAttribute('data-pg'); });
+      eq(await pg(), '1', `${lang}: starts on page 1`);
+      const b = await page.locator('#mpaper .book').boundingBox();
+      const cx = b.x + b.width / 2, cy = b.y + Math.min(b.height / 2, 120);
+      await page.mouse.move(cx - dx / 2, cy); await page.mouse.down();
+      await page.mouse.move(cx + dx / 2, cy, { steps: 10 }); await page.mouse.up(); await settle(page);
+      eq(await pg(), '2', `${lang}: a ${dx < 0 ? "left" : "right"} drag turns exactly one page`);
+      await page.mouse.move(cx + dx / 2, cy); await page.mouse.down();
+      await page.mouse.move(cx - dx / 2, cy, { steps: 10 }); await page.mouse.up(); await settle(page);
+      eq(await pg(), '1', `${lang}: the opposite drag turns back`);
+      eq(page.errs, []); await page.ctx.close();
+    }
+  });
+
+  await test('The neighbouring leaf enters during the drag and the page snaps on release', async () => {
+    const page = await mk();
+    const b = await page.locator('#mpaper .book').boundingBox();
+    const cx = b.x + b.width / 2, cy = b.y + Math.min(b.height / 2, 120);
+    await page.mouse.move(cx, cy); await page.mouse.down(); await page.mouse.move(cx - 70, cy, { steps: 6 });
+    const mid = await page.evaluate(() => {
+      const bk = document.querySelector('#mpaper .book'), cur = bk.querySelector(':scope > .mp');
+      const g = bk.querySelector('.mp-ghost-wrap'), nx = g && g.querySelector('[data-side="next"]');
+      const img = nx && nx.querySelector('img'), tx = el => el ? new DOMMatrixReadOnly(getComputedStyle(el).transform).m41 : null;
+      return { curX: tx(cur), ghost: !!nx, nextX: tx(nx), nextPg: img ? img.getAttribute('data-pg') : null,
+        nextLoaded: !!(img && img.getAttribute('src')), page: cur.querySelector('img').getAttribute('data-pg') };
+    });
+    ok(mid.curX < -40, `the page follows the finger: it moved ${Math.round(mid.curX)}px`);
+    ok(mid.ghost, 'the next leaf exists while the finger is down');
+    eq(mid.nextPg, '2', 'the leaf waiting at the edge is page 2');
+    ok(mid.nextLoaded, 'and it already has its image, so it is visible during the drag');
+    ok(mid.nextX > 0, `in Arabic it waits on the right edge, at ${Math.round(mid.nextX)}px`);
+    eq(mid.page, '1', 'the page has not changed yet, because the finger is still down');
+    await page.mouse.up(); await settle(page);
+    eq(await page.evaluate(() => document.querySelector('#mpaper .book > .mp .mp-frame img').getAttribute('data-pg')), '2', 'exactly one page after the release');
+    eq(await page.evaluate(() => !!document.querySelector('.mp-ghost-wrap')), false, 'the drag track is gone after the turn');
+    eq(page.errs, []); await page.ctx.close();
+  });
+
+  await test('Pages 1 and 604 are walls for the drag too', async () => {
+    const page = await mk();
+    const pg = () => page.evaluate(() => { const i = document.querySelector('#mpaper .book > .mp .mp-frame img'); return i && i.getAttribute('data-pg'); });
+    const b = await page.locator('#mpaper .book').boundingBox();
+    const cx = b.x + b.width / 2, cy = b.y + Math.min(b.height / 2, 120);
+    await page.mouse.move(cx + 40, cy); await page.mouse.down(); await page.mouse.move(cx + 160, cy, { steps: 8 }); await page.mouse.up(); await settle(page);
+    eq(await pg(), '1', 'nothing before page 1');
+    await page.click('[data-act="m-tools"]'); await settle(page);
+    const inp = await page.$('#m-page'); await inp.fill('604'); await inp.press('Enter'); await settle(page);
+    eq(await pg(), '604', 'the jump reached the last page');
+    await page.mouse.move(cx + 40, cy); await page.mouse.down(); await page.mouse.move(cx - 160, cy, { steps: 8 }); await page.mouse.up(); await settle(page);
+    eq(await pg(), '604', 'nothing after page 604');
+    eq(page.errs, []); await page.ctx.close();
+  });
+
+  await test('With reduced motion the drag still turns exactly one page', async () => {
+    const page = await mk({ reducedMotion: 'reduce' });
+    const b = await page.locator('#mpaper .book').boundingBox();
+    const cx = b.x + b.width / 2, cy = b.y + Math.min(b.height / 2, 120);
+    await page.mouse.move(cx, cy); await page.mouse.down(); await page.mouse.move(cx - 120, cy, { steps: 10 }); await page.mouse.up(); await settle(page);
+    eq(await page.evaluate(() => document.querySelector('#mpaper .book > .mp .mp-frame img').getAttribute('data-pg')), '2', 'one page with reduced motion');
+    eq(await page.evaluate(() => document.querySelector('#mpaper .book').classList.contains('mp-anim')), false, 'and no animation class is left behind');
+    eq(page.errs, []); await page.ctx.close();
+  });
+
+  await test('A page that fails to load offers a retry, and the retry loads it', async () => {
+    const page = await mk();
+    let blocked = true;
+    await page.route('**/*.png', r => blocked ? r.abort() : r.continue());
+    const b = await page.locator('#mpaper .book').boundingBox();
+    const cx = b.x + b.width / 2, cy = b.y + Math.min(b.height / 2, 120);
+    await page.mouse.move(cx, cy); await page.mouse.down(); await page.mouse.move(cx - 120, cy, { steps: 10 }); await page.mouse.up(); await settle(page);
+    const bad = await page.evaluate(() => { const f = document.querySelector('#mpaper .mp-frame'); return { err: f.classList.contains('err'), retry: getComputedStyle(f.querySelector('.mp-retry')).display }; });
+    ok(bad.err, 'a blocked image leaves the frame in the error state');
+    ok(bad.retry !== 'none' && bad.retry !== '', `and the retry button is offered (display: ${bad.retry})`);
+    blocked = false;
+    await page.click('#mpaper .mp-retry'); await settle(page);
+    const good = await page.evaluate(() => { const f = document.querySelector('#mpaper .mp-frame'); const i = f.querySelector('img'); return { ok: f.classList.contains('ok'), src: !!i.getAttribute('src') }; });
+    ok(good.ok, 'the retry loads the page');
+    ok(good.src, 'and the image has a source again');
     eq(page.errs, []); await page.ctx.close();
   });
 
