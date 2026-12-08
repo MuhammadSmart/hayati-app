@@ -571,15 +571,17 @@ body.m-full #mpaper .pnav-jump{font-size:12px;font-variant-numeric:tabular-nums;
 body.m-full #sheet-bg{padding-bottom:calc(48px + env(safe-area-inset-bottom,0px))}
 body.m-full.m-chrome-off #sheet-bg{padding-bottom:0}
 /* the ayah panel */
-.asheet{width:min(560px,100%);max-height:min(74vh,640px);display:flex;flex-direction:column;gap:8px;padding-top:10px}
+.asheet{width:min(560px,100%);max-height:min(74vh,640px);display:flex;flex-direction:column;gap:8px;padding-top:10px;min-height:0}
+.asheet-h,.asheet-aya,.asheet-tabs{flex:0 0 auto}
+.asheet-aya{flex:0 0 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .asheet-h{display:flex;align-items:center;gap:4px}
 .asheet-title{flex:1 1 auto;min-width:0;font-family:var(--ar);font-size:13px;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .asheet-x{min-width:38px;min-height:38px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;font-size:18px;line-height:1;cursor:pointer;font-family:var(--ar)}
-.asheet-aya{font-family:var(--ar);font-size:16px;line-height:1.95;background:var(--surface-2,var(--surface));border:1px solid var(--line);border-radius:12px;padding:8px 10px;color:var(--ink)}
-.asheet-tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
-.asheet-chip{white-space:nowrap;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:99px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer}
+.asheet-aya{font-family:var(--ar);font-size:16px;line-height:2.8;background:var(--surface-2,var(--surface));border:1px solid var(--line);border-radius:12px;padding:8px 10px;color:var(--ink)}
+.asheet-tabs{display:flex;align-items:center;gap:6px;min-height:36px;overflow-x:auto;overflow-y:visible;scrollbar-width:none;padding:1px 0 3px}
+.asheet-chip{flex:0 0 auto;white-space:nowrap;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:99px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer}
 .asheet-chip[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
-.asheet-body{overflow-y:auto;font-size:14px;line-height:1.85;color:var(--ink)}
+.asheet-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;font-size:14px;line-height:1.85;color:var(--ink)}
 .asheet-body p{margin:0 0 6px}
 .asheet-src{font-size:11px;line-height:1.5;color:var(--ink-2);opacity:.85;margin-top:6px;padding-top:5px;border-top:1px dashed var(--line)}
 .asheet-empty,.asheet-wait{color:var(--ink-2);font-size:13px}

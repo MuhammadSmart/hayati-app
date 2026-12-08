@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-08.54 (The ayah panel's strip stays whole)
+The ayah line above the tabs sat on a line box too tight for Amiri's marks, so its diacritics were clipped and ran into
+the tab strip, and on a tall sheet the strip could be squeezed by the text below it. The ayah line is now one clamped
+line with room for its marks, the header, the ayah line and the strip no longer shrink, and only the text under them
+scrolls, at 390 and at 320. APP_VERSION .54, SHELL_CACHE v68.
+
 ## 2026-12-08.53 (The reader takes the whole screen, and every ayah opens its panel)
 - **Full-screen reader.** Page mode draws the leaf edge to edge with a 44px bar above it and a 48px bar below it, and no
   app header, tabs or day bar. The bars fade after 4.5 s of stillness; a tap brings them back and does only that, and the
