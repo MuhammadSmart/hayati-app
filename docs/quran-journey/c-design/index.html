@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Quran Journey C: design concepts (prototype)</title>
+<!-- Design prototype for Quran Journey C. Not part of the app: nothing here is loaded by index.html at the repo root or by sw.js.
+     It links the app's real tokens and fonts, and runs the real engines (js/quran-core.js, js/quran-plan.js) over fixtures. -->
+<link rel="stylesheet" href="../../../css/fonts.css">
+<link rel="stylesheet" href="../../../css/app.css">
+<link rel="stylesheet" href="../../../css/today.css">
+<link rel="stylesheet" href="proto/harness.css">
+<link rel="stylesheet" href="concepts/a.css">
+<link rel="stylesheet" href="concepts/b.css">
+<link rel="stylesheet" href="concepts/c.css">
+</head>
+<body>
+<div id="protobar" class="pb" role="region" aria-label="Prototype controls (not part of the app)"></div>
+<div id="stage" class="stage"><div id="frame" class="frame"><div id="app" class="qj-app"></div></div></div>
+<div id="live" class="sr" aria-live="polite"></div>
+<script src="../../../js/quran-core.js"></script>
+<script src="../../../js/quran-plan.js"></script>
+<script src="proto/data.js"></script>
+<script src="proto/kit.js"></script>
+<script src="proto/zad.js"></script>
+<script src="proto/harness.js"></script>
+<script src="concepts/a.js"></script>
+<script src="concepts/b.js"></script>
+<script src="concepts/c.js"></script>
+<script>UI.boot();</script>
+</body>
+</html>

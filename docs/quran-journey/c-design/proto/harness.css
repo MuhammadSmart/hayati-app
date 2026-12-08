@@ -1,0 +1,53 @@
+/* Prototype harness. The control bar is deliberately foreign to Hayati (grey, monospace) so it is never mistaken for the design. */
+.pb{position:sticky;top:0;z-index:100;background:#2B2D2F;color:#E8E8E8;font:12px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;direction:ltr;text-align:left}
+.pb-in{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:6px 10px}
+.pb-tag{color:#FFD27A;font-weight:600;letter-spacing:.02em;margin-inline-end:6px}
+.pb-f{display:inline-flex;align-items:center;gap:4px}
+.pb-f span{color:#A9ADB1}
+.pb select,.pb-x{background:#3A3D40;color:#fff;border:1px solid #55595D;border-radius:4px;font:inherit;padding:3px 4px;min-height:28px}
+.pb-x{cursor:pointer;padding-inline:8px}
+.stage{display:flex;justify-content:center;min-height:100vh}
+.frame{width:100%;min-width:0}
+.frame.fixed{border-inline:1px dashed #9AA0A6;box-shadow:0 0 0 9999px color-mix(in srgb,var(--bg) 70%,#8a8f94)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.qj-err{white-space:pre-wrap;color:var(--bad);padding:16px;font-size:12px;direction:ltr;text-align:left}
+
+/* ---------- the Hayati shell, as in the app (header, bottom nav under 1100 px, side nav at 1100 px and up) ---------- */
+.qj-app{container-type:inline-size;container-name:app;min-height:100vh;background:var(--bg);color:var(--ink)}
+.qs{min-height:100vh;display:grid;grid-template-columns:1fr;grid-template-rows:auto 1fr auto}
+.qs-top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;background:var(--bg);border-bottom:1px solid var(--line)}
+.qs-brand{font-family:var(--ar);font-weight:700;font-size:26px;line-height:1.2;color:var(--accent)}
+.qs-main{min-width:0;padding:0 0 96px}
+.qs-bare .qs-main{padding:0}
+.qs-side{display:none}
+.qs-bnav{position:sticky;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(5,1fr);background:var(--surface);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px))}
+.qs-nav-i{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;color:var(--ink-3);text-decoration:none;font-size:12px;font-weight:500;border-radius:12px}
+.qs-nav-i.on{color:var(--accent);font-weight:700}
+.qs-bnav .qs-nav-i.rec svg{background:var(--accent);color:var(--accent-ink,#fff);border-radius:14px;width:44px;height:30px;padding:5px 12px}
+@container app (min-width:1100px){
+  .qs{grid-template-columns:220px 1fr;grid-template-rows:auto 1fr}
+  .qs-top{grid-column:1/-1}
+  .qs-side{display:flex;flex-direction:column;gap:2px;padding:16px 12px;border-inline-end:1px solid var(--line);position:sticky;top:57px;align-self:start;height:calc(100vh - 57px)}
+  .qs-side .qs-nav-i{flex-direction:row;justify-content:flex-start;gap:10px;padding:0 12px;min-height:44px;font-size:14.5px}
+  .qs-side .qs-nav-i.on{background:var(--accent-soft)}
+  .qs-bnav{display:none}
+  .qs-main{padding-bottom:48px}
+}
+
+/* ---------- shared, concept-neutral pieces ---------- */
+.qj-app{--qj-new:var(--accent);--qj-new-soft:var(--accent-soft);--qj-link:var(--gold);--qj-link-soft:var(--gold-soft);--qj-rev:var(--mosque);--qj-rev-soft:var(--mosque-soft);--qj-read:var(--ink-2);
+  --qj-quran:"Amiri Quran","Amiri",serif}
+.qj-passage{unicode-bidi:isolate;white-space:normal}
+.qj-i{flex:none;display:inline-block;vertical-align:middle}
+.qj-wait{color:var(--ink-3);font-size:14px}
+/* verified Quran text (text mode). The range is tinted; nothing outside it is dimmed, so every ayah keeps its contrast. */
+.qj-text{font-family:var(--qj-quran);font-size:25px;line-height:2.25;color:var(--ink);text-align:justify;text-align-last:center;direction:rtl;word-spacing:.04em}
+.qj-basmala{font-family:var(--qj-quran);text-align:center;font-size:24px;line-height:2;margin:4px 0 8px;color:var(--ink)}
+.qj-aya{border-radius:6px;padding:0 1px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.qj-aya.in{background:color-mix(in srgb,var(--qj-tint,var(--accent-soft)) 85%,transparent)}
+.qj-aya.cur{outline:2px solid var(--accent);outline-offset:1px}
+.qj-aya:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.qj-aya-n{font-family:var(--qj-quran);color:var(--gold);white-space:nowrap}
+.qj-aya.hid .qj-aya-t{color:transparent;user-select:none;background:repeating-linear-gradient(90deg,var(--line) 0 6px,transparent 6px 10px) 0 85%/100% 2px no-repeat}
+.qj-aya.mk{text-decoration:underline wavy color-mix(in srgb,var(--gold) 70%,transparent);text-underline-offset:10px;text-decoration-thickness:1px}
+@media (prefers-reduced-motion:reduce){.qj-app *{transition:none!important;animation:none!important}}
