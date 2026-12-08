@@ -310,6 +310,11 @@ const MNav = (() => {
     if ((far || flick) && can) land(dir); else rest(true);
   }, { passive: true });
   document.addEventListener("pointercancel", e => { ptrs.delete(e.pointerId); g = null; if (window.MUSHAF_TAP_CANCEL) window.MUSHAF_TAP_CANCEL(); rest(true); }, { passive: true });
+  /* iOS answers a long press with its own image menu and Android raises a context menu: either one takes the press
+     away from the reader before the finger lifts, so the tap never opens the ayah. The leaf offers nothing to copy,
+     save or share, so the menu is refused inside the book; the panel's own text keeps its menu, which is what
+     selecting an ayah's words needs. */
+  document.addEventListener("contextmenu", e => { if (e.target.closest && e.target.closest("#mpaper .book")) e.preventDefault(); }, { passive: false });
   return { go, nextKey, cancel, stop: () => { cancel(); g = null; ptrs.clear(); if (window.MUSHAF_TAP_CANCEL) window.MUSHAF_TAP_CANCEL(); rest(false); } };
 })();
 const ACT = {

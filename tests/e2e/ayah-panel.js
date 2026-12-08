@@ -237,6 +237,47 @@ const { serve, launch, settle, test, eq, ok, summary } = require('./lib');
     eq(page.errs, []); await page.ctx.close();
   });
 
+  /* A long press on the leaf is the reader's press, not the browser's: iOS answers one with its own image menu
+     (Copy Image, Download image, Share image) and Android raises a context menu, and either one takes the touch away
+     before the finger lifts, so the tap never opens the ayah. The leaf therefore never answers the hit test as an
+     image, and a context menu inside the book is refused. */
+  await test('The leaf never hands a long press to the browser', async () => {
+    const page = await mk();
+    const p = await pt(page, 11, 104);
+    const hit = await page.evaluate(q => { const el = document.elementFromPoint(q.x, q.y); return el ? el.tagName : null; }, p);
+    ok(hit !== 'IMG', 'the press lands on the leaf, not on an <img> the browser can offer to save (it landed on ' + hit + ')');
+    const refused = await page.evaluate(q => {
+      const el = document.elementFromPoint(q.x, q.y) || document.querySelector('#mpaper .book');
+      const ev = new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: q.x, clientY: q.y });
+      return !el.dispatchEvent(ev);        /* dispatchEvent answers false only when something called preventDefault */
+    }, p);
+    ok(refused, 'the browser menu is refused on the leaf');
+    eq(page.errs, []); await page.ctx.close();
+  });
+
+  /* ...and the panel keeps the menu and the selection a reader needs for its own text: the refusal is scoped to the
+     book, never to the ayah the panel is showing */
+  await test('The panel keeps its own menu and its text stays selectable', async () => {
+    const page = await mk();
+    await tap(page, await pt(page, 11, 104));
+    ok(!!(await panel(page)), 'the panel opened');
+    const r = await page.evaluate(() => {
+      const sheet = document.querySelector('#sheet-bg .asheet'); if (!sheet) return null;
+      const text = sheet.querySelector('.asheet-aya') || sheet;
+      const ev = new MouseEvent('contextmenu', { bubbles: true, cancelable: true });
+      const notRefused = text.dispatchEvent(ev);
+      const userSelect = getComputedStyle(text).userSelect;
+      const range = document.createRange(); range.selectNodeContents(text);
+      const sel = document.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+      return { notRefused, userSelect, selected: String(sel.toString()).trim().length };
+    });
+    ok(r, 'the panel is in the document');
+    ok(r.notRefused, 'a context menu inside the panel is not refused');
+    ok(r.userSelect !== 'none', 'the panel text is still selectable (user-select: ' + r.userSelect + ')');
+    ok(r.selected > 0, 'text inside the panel can be selected (' + r.selected + ' characters)');
+    eq(page.errs, []); await page.ctx.close();
+  });
+
   await browser.close(); server.close();
   const s = summary(); console.log(`\n${s.pass} passed, ${s.fail} failed`); process.exit(s.fail ? 1 : 0);
 })();
