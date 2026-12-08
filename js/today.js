@@ -238,6 +238,7 @@ function todayCustomizer(){
   return `<section class="card cust" id="customize"><h2>${L("تخصيص اليوم", "Customize Today")} <span class="right"><button class="btn sm" type="button" data-act="cust-toggle" aria-expanded="${open}" aria-controls="cust-panel">${open ? L("إغلاق", "Close") : L("تعديل", "Edit")}</button></span></h2>
     <div id="cust-panel" ${open ? "" : "hidden"}><p class="small muted" style="margin:0 0 10px">${L("الصلاة دايمًا فوق، وتحتها «عايز تمسك الموبايل؟». اختار باقي الكروت اللي تظهر ورتّبها بالأسهم. بتتحفظ مع النسخة الاحتياطية.", "The next prayer always stays on top, with “Picking up your phone?” right under it. Choose which other cards show and move them with the arrows. This is saved in your backup.")}</p>
       <div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:10px">${[["focused", "مركّز", "Focused"], ["balanced", "متوازن", "Balanced"], ["full", "الكل", "Everything"]].map(x => `<button class="btn sm" type="button" data-act="cust-preset" data-p="${x[0]}">${L(x[1], x[2])}</button>`).join("")}</div>
+      <div class="row small" style="gap:8px;margin-bottom:10px"><span>${L("وقفة قبل النوم", "Evening pause")}</span><select data-change="mh-lead" aria-label="${L("وقت ظهور وقفة قبل النوم", "When the evening pause appears")}">${[[0, "مقفولة", "Off"], [30, "قبل النوم بنص ساعة", "30 min before bed"], [60, "قبل النوم بساعة", "1 hour before bed"], [90, "قبل النوم بساعة ونص", "90 min before bed"]].map(x => `<option value="${x[0]}" ${muhasabahLead() === x[0] ? "selected" : ""}>${L(x[1], x[2])}</option>`).join("")}</select></div>
       <div class="row small" style="gap:8px;margin-bottom:10px"><span>${L("توصيات «الآن»", "“Now” suggestions")}: <b>${state.settings.nowEnabled === false ? L("متوقفة", "off") : L("تعمل", "on")}</b></span>${state.settings.nowEnabled === false ? `<button class="btn sm" type="button" data-act="now-on">${L("تشغيل", "Turn on")}</button>` : `<button class="btn sm" type="button" data-act="now-off">${L("إيقاف", "Turn off")}</button>`}</div>
       <ol class="cust-list">${list}</ol></div></section>`;
 }
@@ -259,18 +260,62 @@ function quranCard(){
       ${curLine}${revisionTodayLine()}${khatmaLine()}</div></details></section>`;
 }
 
+/* ---------- the evening Muhasabah window (issue #40) ---------- */
+/* Exact local minutes, never the rounded sleepHour: a 00:30 bedtime opens its window at 23:30 the evening before, and
+   the day it asks about is the day that is ending (nightKey), so a window that crosses midnight keeps one reflection day. */
+function muhasabahLead(){ const v = state.settings.muhasabahLeadMins; return v === 0 ? 0 : (Number.isFinite(+v) && +v > 0 ? +v : 60); }
+function eveningWindow(now = new Date()){
+  const lead = muhasabahLead(), sl = sleepMins(), mins = now.getHours() * 60 + now.getMinutes(), start = (sl - lead + 1440) % 1440;
+  const on = !!lead && (start <= sl ? (mins >= start && mins < sl) : (mins >= start || mins < sl));
+  return { on, start, bedtime: sl, leadMins: lead, mins, day: nightKey() };
+}
+const MH_DISMISS = "hayati-muhasabah-dismiss";
+function muhasabahDismissed(day){ try { const o = JSON.parse(localStorage.getItem(MH_DISMISS) || "null"); return !!o && o.day === day; } catch (e){ return false; } }
+function muhasabahLegacy(day){ const r = (state.days[day] || {}).reflect || {}; return !!(r.mood || r.energy || String(r.good || "").trim() || String(r.improve || "").trim() || String(r.grateful || "").trim()); }
+/* Opening the card, or rating mood alone, is not completion: only the guided pause's own save counts. */
+function muhasabahState(day){
+  const r = (state.days[day] || {}).reflect || {};
+  if (typeof wkAnswered === "function" && wkAnswered(r)) return "saved";
+  if (typeof wakfaDraftOn === "function" && wakfaDraftOn(day)) return "draft";
+  if (muhasabahDismissed(day)) return "dismissed";
+  if (muhasabahLegacy(day)) return "legacy";
+  return "none";
+}
+function muhasabahCard(){
+  const ev = eveningWindow(), st = muhasabahState(ev.day), saved = st === "saved";
+  const entry = saved
+    ? `<button type="button" class="wf-entry" data-act="wakfa-open"><span><b>${L("وقفتك محفوظة", "Your pause is saved")}</b> · ${L("تقدر تعدّلها أو تسيبها كده", "edit it or leave it")}</span><span class="go">${L("عرض/تعديل", "View/Edit")}</span></button>`
+    : st === "legacy"
+    ? `<p class="small muted" style="margin:0 0 8px">${L("عندك ملاحظة محفوظة النهارده. وقفتك الإرشادية لسه متاحة لو حبيت.", "You already saved a note today. The guided pause is still there if you want it.")}</p>
+       <button class="btn sm" type="button" data-act="wakfa-open">${L("ابدأ الوقفة الإرشادية", "Start the guided pause")}</button>`
+    : st === "draft"
+    ? `<button type="button" class="wf-entry" data-act="wakfa-open"><span><b>${L("وقفتك لسه مكملتش", "Your pause isn't finished")}</b> · ${L("إجاباتك محفوظة على الجهاز", "your answers are kept on this device")}</span><span class="go">${L("كمّل", "Continue")}</span></button>`
+    : `<p style="margin:0 0 10px">${L("خد دقيقة تراجع فيها يومك. ما الذي أحسنت فيه؟ وما الذي تحب أن تحسّنه غدًا؟", "Take a minute to look back on your day. What did you do well? What would you like to do better tomorrow?")}</p>
+       <button class="btn primary" type="button" data-act="wakfa-open">${L("ابدأ المحاسبة", "Start")}</button>`;
+  return `<section class="card c12 mh-card" id="muhasabah-card"><h2>${L("وقفة قبل النوم", "A pause before sleep")} <span class="right muted">${L("محاسبة اليوم", "Looking back on today")}</span></h2>
+    ${entry}<div class="row" style="margin-top:10px"><span class="spacer"></span>${saved ? "" : `<button class="btn sm" type="button" data-act="mh-later">${L("لاحقًا", "Later")}</button>`}</div></section>`;
+}
+let lastEvening = null;
+const activeEditor = () => { const a = document.activeElement; return !!a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable); };
+Object.assign(ACT, {
+  "mh-later": () => { try { localStorage.setItem(MH_DISMISS, JSON.stringify({ day: eveningWindow().day })); } catch (e){} render(); },
+});
+
 /* ---------- the page ---------- */
-function todayFlow(night){
+function todayFlow(noReflect){
   const on = new Set(todayShown()), items = [];
-  todayOrder().forEach(id => { if (!on.has(id) || (night && id === "reflect")) return; const html = TODAY_CARDS.find(c => c[0] === id)[3](); if (html) items.push({id, html}); });
+  todayOrder().forEach(id => { if (!on.has(id) || (noReflect && id === "reflect")) return; const html = TODAY_CARDS.find(c => c[0] === id)[3](); if (html) items.push({id, html}); });
   return items;
 }
 function viewToday(){
   const f = weekFocus(), live = state.day === todayKey(), night = live && isNight();
   const rec = `<button class="btn primary rec-btn" type="button" data-act="rec-open">+ ${L("تسجيل", "Record")}</button>`;
+  /* #40: the evening window promotes one calm card right under the prayer hero, and only on the live day it asks about.
+     At/after bedtime the night layout already carries the Muhasabah card, so the promoted one never doubles it. */
+  const ev = eveningWindow(), promote = ev.on && live && !night && state.day === ev.day && muhasabahState(ev.day) !== "dismissed";
   const top = night ? nightCard() + reflectCard() : "";
   /* setup sits under the prayer card, so the one strong object is still the next prayer */
-  const hero = heroCard() + setupCard() + (typeof introCard === "function" ? introCard() : ""), items = todayFlow(night);
+  const hero = heroCard() + (promote ? muhasabahCard() : "") + setupCard() + (typeof introCard === "function" ? introCard() : ""), items = todayFlow(night || (promote && muhasabahState(ev.day) !== "legacy"));
   let body;
   if (todayWide()){
     /* one column-flow container: the browser balances the two columns from real rendered heights, and DOM order is the reading and Tab order */

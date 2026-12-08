@@ -95,6 +95,9 @@ document.addEventListener("click", e => {
 let toastTimer = 0;
 function toast(msg){ const t = document.getElementById("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(()=>{ t.hidden = true; }, 3500); }
 function tick(){
+  /* #40: the window opens and closes while Today is open. Re-render once on the flip, and never under the user's typing. */
+  const evOn = typeof eveningWindow === "function" ? eveningWindow().on : null;
+  if (evOn !== null && evOn !== lastEvening){ lastEvening = evOn; if (state.view === "today" && !activeEditor()) scheduleRender(); }
   if (state.view !== "today" || state.day !== todayKey()) return;
   const np = nextPrayer(), nameEl = document.getElementById("np-name"), inEl = document.getElementById("np-in");
   if (nameEl && nameEl.textContent !== pName(np.p)){ render(); return; }
@@ -568,6 +571,8 @@ const CHANGE = {
   "photo-add": el => { const f = el.files && el.files[0], k = state.day; el.value = ""; if (!f || !/^image\//.test(f.type)) return;
     readPhoto(f, url => { idbPut(k, url).then(ok => toast(ok ? L("اتحفظت صورة اليوم ✓", "Photo saved ✓") : L("الصورة ما اتحفظتش. ممكن المساحة على الجهاز تكون مليانة.", "The photo wasn't saved. The device storage may be full."))); }); },
   "sleep-at": el => { if (/^\d{2}:\d{2}$/.test(el.value)) saveSettings({sleepAt: el.value}); },
+  /* #40: the lead time is a Today preference, and the card has to appear or go at once */
+  "mh-lead": el => { const v = +el.value; if ([0, 30, 60, 90].includes(v)){ saveSettings({muhasabahLeadMins: v}); render(); } },
   "screen-floor": el => { const v = parseInt(el.value, 10); if (v) saveSettings({screenFloor: clamp(v, 30, 600)}); },
   "weight": el => { const k = state.day, day = getDay(k), v = parseFloat(el.value); if (isNaN(v)) delete day.weight; else day.weight = round1(clamp(v,20,300)); saveDay(k, day); },
   "wk-custom": el => editWorkout(w => { const v = el.value.trim().slice(0,40); const key = Object.keys(WORKOUTS).find(n=>n===v || WORKOUTS[n]===v); w.name = key || v; }),
