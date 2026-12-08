@@ -60,6 +60,17 @@ These four were read off the rendered screens in the same way; the exact source 
 
 Hypotheses from this pass, not findings: the rawātib aggregate («السنن الرواتب (12 ركعة) 0% · 0 من 150») against the individual sunnah rows below it; and «77% · 68 من 88 مسجلة», where the percentage and the fraction are the same fact in two forms (the fraction is what makes the percentage checkable, so it is probably right to keep both).
 
+### Third pass: Quran, Adhkar, Work, Money, Reflection (populated fixture, 390x844, Arabic, light)
+
+| # | Screen and component | What is shown | Where the same information already appears | Action | Rationale | Priority |
+| --- | --- | --- | --- | --- | --- | --- |
+| Q1 | Money, summary card | «المتبقي 8,835 ج.م» | The next line of the same card reads «98% من الدخل اتوفّر» | MERGE (keep the amount, drop the percentage, or keep the percentage only when it adds a reading the amount does not) | One number in two forms, in one card | P2 |
+| Q2 | Money, «الفلوس راحت فين» | بقالة وخضار 120 ج.م، مواصلات 45 ج.م | The transaction list directly above prints the same two amounts with the same categories and dates | MERGE (the breakdown keeps the categories that have no transaction on screen, and stops reprinting single transactions) | Two lists of the same two expenses on one screen | P2 |
+| Q3 | Adhkar, category counts | «الأكثر استخدامًا» prints أذكار الصباح والمساء 24، الأذكار بعد السلام 8، أذكار النوم 13 … and «كل الأبواب 132» prints the same categories with the same counts again | Both lists are visible on the page at once | COLLAPSE (one list; the most-used order is the useful one, the full list stays behind its fold) | The same counts printed twice in the same view | P2 |
+| Q4 | Work, pressure card | «مهام مفتوحة 3» | The same card prints «جارٍ العمل: 1 · متأخرة 1» and the task list below shows exactly those three tasks | MERGE (keep the components, drop the total, or show the total only where the components are not visible) | A total that is the sum of the numbers printed next to it | P2 |
+
+Hypotheses from this pass, not findings: the Quran card's «1 من 604» against the «أنا في صفحة» input that holds the same number (the input is the control, so it may be the right place for it); the three framings of an empty hifz record (آيات 0 · سور 0 من 114 · جزء عمّ 0/564); the Quran place «1 من 604» against «ختمات: 0»; and Reflection's weekly grid against its per-day rows, which read as a summary and its detail rather than a duplicate.
+
 ## Deliberately preserved (looked like candidates, and are not)
 
 - «الصلاة اللي مش مسجّلة مش معناها إنها فاتت.» — stops a wrong reading of an empty cell. Kept.
