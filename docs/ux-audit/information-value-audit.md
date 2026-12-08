@@ -1,0 +1,70 @@
+# Information value audit (issue #28)
+
+Working document. Every finding here was read off a rendered screen, not off the source alone: each was opened at
+390x844 with the synthetic fixture named in the row, Arabic, light theme, and the text dumped in reading order.
+Confirmed findings are separate from hypotheses, and nothing is listed just to make the list longer.
+
+The rule applied to every element: it must carry new information, a meaningful interpretation, essential context, a
+distinct action, orientation, accessibility, or error prevention. If it carries none, it is removed, merged or folded.
+Missing records are never treated as failure, and the clarification lines that stop a wrong reading (for example
+«الصلاة اللي مش مسجّلة مش معناها إنها فاتت» and the single-scale note on the finance chart) are kept.
+
+## Coverage so far
+
+| Screen | Route | Fixture | Period | Status |
+| --- | --- | --- | --- | --- |
+| Worship insights | `#prayers/insights` | `tests/fixtures/insights.js` `rich` | week | audited |
+| Fitness insights | `#gym/insights` | `rich` | week | audited |
+| Finance insights | `#money/insights` | `money` | month | audited |
+| Learning insights | `#learn/insights` | `courses` | month | no insights mode exists for Learning (no `.ix-page`); recorded, nothing to audit |
+| Today, Worship track, Fitness track, Finance track, Work, Life and roles, Explore, Library, Reflection and progress, Quick record, Settings, Quran reader (redundancy only) | — | — | — | not yet audited |
+| Empty, loading, error and partially populated states; English; dark theme; 1280x900 desktop; 360x800 narrow | — | — | — | not yet audited |
+
+## Confirmed findings
+
+### Worship insights (`#prayers/insights`), week, rich fixture
+
+| # | Component | What is shown | Where the same information already appears | Source | Action | Rationale | Priority |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| W1 | Prayer card, one line per prayer | «الفجر: سجّلت إنك صليتها يومين»، «الظهر: سجّلت إنك صليتها 3 أيام»، «العصر: … 3 أيام»، «المغرب: … يومين»، «العشاء: … يوم واحد» | The same card's matrix prints the same five counts against the prayer names: الفجر 2، الظهر 3، العصر 3، المغرب 2، العشاء 1 | `js/insights-engine.js:440` (`onePrayer`), `:657` (`prayers-one` fact), rendered by the prayer card in `js/insights.js` | REMOVE (suppress the `prayers-one` fact when the matrix is on the same screen) | This is the owner's own example: a sentence that only restates a visible count. No interpretation is added | P1 |
+| W2 | Hero insight line | «قرأت صفحتين النهارده.» | The Quran card's chart already has today's bar, and the day detail line below it says «صفحتين» | `js/insights-engine.js` `quranSmall` | REMOVE (suppress when the same day is on screen with its own value) | Repeats a visible number with different wording, which the brief rules out | P2 |
+| W3 | «مكانك دلوقتي» card | The ring reads «212 / من 604» and the list row under it reads «علامتك في المصحف: صفحة 212 من 604» | The ring and the row are the same two numbers in the same card | `js/insights.js:302–303` | MERGE (keep the ring with its accessible label; drop the duplicate row) | Identical information twice inside one card | P1 |
+| W4 | Daily portion, three places | Chart key «وردك 4»، day detail «ورد اليوم ده 4 صفحات»، place card row «وردك اليومي 4 صفحات» | Each of the three prints the same setting | `js/insights.js:284`, `:303` | COLLAPSE (keep one: the place card row, which is the only place it reads as a setting rather than a measurement) | A setting shown as if it were three different measurements | P2 |
+| W5 | Encouragement under the hero | «الانتظام ده باين في الصورة.» | Nothing: it carries no fact and no interpretation | `js/insights-engine.js:479` | REMOVE (this wording and the same class of general encouragement) | Generic filler; the brief forbids it explicitly | P2 |
+
+### Fitness insights (`#gym/insights`), week, rich fixture
+
+| # | Component | What is shown | Where the same information already appears | Source | Action | Rationale | Priority |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| F1 | Calendar card insight | «المدة المسجّلة: 47 دقيقة في تمرين واحد.» | The hero chip directly above reads «47 دقايق مسجّلة · لكل التمارين» | `js/insights-engine.js:459` (`minutes`) | REMOVE (suppress when the hero already prints the total) | Same total, same screen, different sentence | P2 |
+| F2 | Progression card insight | «أعلى وزن سجّلته في سكوات: 90 كجم (الاثنين 30 نوفمبر).» | The card immediately below, «أفضل أرقامك المسجّلة», prints أعلى وزن 90 كجم · 30 نوفمبر 2026 | `js/insights-engine.js:460` (`pbTop`), tiles in `js/insights.js:485` | MERGE (suppress `pbTop` when a bests tile prints the same value and date) | The same record twice in two adjacent cards | P1 |
+| F3 | Encouragement under the hero | «الحركة القليلة جزء من الطريق.» | Nothing | `js/insights-engine.js:497` | REMOVE | Generic filler | P3 |
+
+### Finance insights (`#money/insights`), month, money fixture
+
+| # | Component | What is shown | Where the same information already appears | Source | Action | Rationale | Priority |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| M1 | Hero insight | «فواتير وإيجار كانت أكبر فئة الشهر ده: 4,200 ج.م من 4,905.15 ج.م.» | The «توزيع المصروف» card prints فواتير وإيجار 4,200 · 86% and then «4,200 ج.م / 86% من المصروف · معاملة واحدة» | `js/insights-engine.js:518–519` (`finTopCat`) | MERGE (keep the distribution card, drop the hero fact) | Same category, amount and share, twice on one screen | P1 |
+| M2 | Encouragement under the hero | «الانتظام ده بيخلي الأرقام تحكي بوضوح.» | Nothing | `js/insights-engine.js:546` | REMOVE | Generic filler | P3 |
+
+## Deliberately preserved (looked like candidates, and are not)
+
+- «الصلاة اللي مش مسجّلة مش معناها إنها فاتت.» — stops a wrong reading of an empty cell. Kept.
+- «اليوم اللي مفيهوش تسجيل مش معناه إنك ما صرفتش أو ما كسبتش.» — same, for money. Kept.
+- The finance chart note «الرسم من الصفر وبمقياس واحد… اختار «المصروف» عشان تشوفه بمقياسه.» — explains why the expense line looks small. Kept.
+- «الحصة الوحيدة في الفترة دي. شهر أو سنة بيورّوا الحصص اللي قبلها.» — explains an empty-looking progression. Kept.
+- «اعرضها كجدول» on every card — the screen-reader table alternative. Kept.
+- «أكتر يوم قرأت فيه: الأحد 6 ديسمبر، 3 صفحات.» — the chart shows the tallest bar but prints no per-day value, so the exact figure is new information. Kept (revisit if per-day values are ever printed).
+- Chart keys, units, period labels and the selected-period heading. Kept.
+
+## Hypotheses, not yet confirmed
+
+- H1: the fitness per-session line «أعلى وزن 90 كجم · 3 مجموعات · 17 عدة · الحجم 1,530 كجم» may duplicate the table row underneath when the table is expanded; it may exist for the collapsed state, which would make it the only visible copy. Needs a check of both states before any change.
+- H2: the hero subtitles «من تسجيلاتك، من غير تقييم ولا مقارنة» and «من غير حكم على الأرقام» are orientation, but they may be filler. Owner's call rather than mine.
+- H3: the finance hero sub «فرق اللي سجّلته، مش رصيد ولا ادخار» and the chart note may overlap in what they prevent; needs both read together before deciding.
+
+## Evidence
+
+`docs/ux-audit/evidence/` holds the rendered before screens for the three audited screens
+(`worship-insights-week-ar-before.png`, `fitness-insights-week-ar-before.png`, `finance-insights-month-ar-before.png`),
+390x844, Arabic, light, synthetic fixture. After screenshots are added with the implementation.
