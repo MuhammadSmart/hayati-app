@@ -1,5 +1,10 @@
 # Video content policy v2 (2026-12-05.8)
 
+> **Source list updated on 2026-12-09 (issue #36).** The review rules below are unchanged and still current (policy v3).
+> The source list is no longer three: Dr Ahmad Abdel Moneim, Sheikh Ahmad Al-Nufais and Dr Abdulrahman Thaker
+> Al-Hashimi were added, each on its verified channel, with the evidence and the look-alike channels that are not used:
+> see `docs/evolution-3.4/VIDEO_SOURCES.md` and `content/video-policy.json`. Nothing in this document is relaxed by that.
+
 This replaces the 3.1 video catalog. The viewer, the content pipeline and the recommendation engine were kept. What changed is the catalog, the eligibility rule and the review workflow.
 
 ## The policy (content/video-policy.json)

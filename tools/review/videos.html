@@ -73,8 +73,10 @@ function render(){
 function card(it){
   const v = it.video, d = dec(it.id) || {}, c = d.checks || {}, tp = d.topics || v.topics || [], rl = d.roleTags || v.roleTags || [], id = esc(it.id);
   const spk = (POLICY.sources.find(s => s.id === v.speaker) || {speaker: {ar: v.speaker}}).speaker.ar;
+  const attr = (POLICY.sources.find(s => s.id === v.speaker) || {}).attribution;
   return `<section class="card ${d.decision ? "st-" + d.decision : ""}" data-id="${id}">
     <div class="row" style="justify-content:space-between"><b dir="auto">${esc(it.title)}</b><span class="chip">${esc(spk)}</span></div>
+    ${attr ? `<div class="small" style="color:#a3271b;margin-top:4px">⚠ ${esc(attr)}</div>` : ""}
     <div class="small muted">${esc(v.channel)} <span dir="ltr">(${esc(v.sourceChannel)})</span> · ${fmt(v.durationSeconds)} · <a href="${esc(v.sourceUrl)}" target="_blank" rel="noopener">افتحه على يوتيوب</a>${v.durationSeconds > POLICY.duration.preferredMax ? ` · <b>أطول من ${POLICY.duration.preferredMax / 60} دقايق: اكتب ليه يستاهل</b>` : ""}</div>
     <div class="grid" style="margin-top:10px">
       <div>
