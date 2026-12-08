@@ -39,11 +39,11 @@ and on the review page: the reviewer confirms who is speaking in each clip befor
 
 Produced by `collect-videos.mjs --per-speaker 12`, one source at a time.
 
-| Source | Pending candidates | What they are |
-|---|---:|---|
-| الشيخ أحمد النفيس | 11 | Quran recitations and Friday khutbahs, 147–845 s |
-| د. عبد الرحمن ذاكر الهاشمي | 11 | مجالس فقه النفس and centre talks, 276–814 s |
-| د. أحمد عبد المنعم | 2 | two talks from an evening session, 524 s and 605 s |
+| Source | Pending candidates | What they are | What was verified for them |
+|---|---:|---|---|
+| الشيخ أحمد النفيس | 11 | Quran recitations and Friday khutbahs, 147–845 s | listing only: id, title and length from the channel's own video grid. Not verified: playable, embeddable, family-safe. |
+| د. عبد الرحمن ذاكر الهاشمي | 11 | مجالس فقه النفس and centre talks, 276–814 s | listing only: id, title and length from the channel's own video grid. Not verified: playable, embeddable, family-safe. |
+| د. أحمد عبد المنعم | 2 | two talks from an evening session, 524 s and 605 s | listing only: id, title and length from the channel's own video grid. Not verified: playable, embeddable, family-safe. |
 
 - All 24 are `publicationStatus: review`, `reviewStatus: pending`, every check `null`. The app refuses all of them in
   both modes, so none can leak into Explore, the viewer, Today or a saved link.
@@ -53,11 +53,12 @@ Produced by `collect-videos.mjs --per-speaker 12`, one source at a time.
 
 ## Limits, stated plainly
 
-1. **The lengths in this queue come from the channel's own video grid, not from the watch page.** YouTube answered this
-   machine with a captcha (HTTP 429) on every watch page during the run, so the collector fell back to the grid: id,
-   title and length as the channel itself prints them. Each such item carries `checkedHow: "channel grid"`. Not verified
-   that way: embeddable, family-safe, playable. The review page plays each clip, which settles those; a reviewer who finds
-   a clip that will not play rejects it.
+1. **Every one of the 24 is verified as a listing, not as a playable clip.** YouTube answered this machine with a captcha
+   (HTTP 429) on every watch page throughout the run, so nothing in this queue was confirmed playable, embeddable or
+   family-safe. What was verified, from the channel's own video grid: that the clip exists on that channel, its title, and
+   its length. Each item carries `checkedHow: "channel grid"`. Nothing here may be described as playable. The review page
+   plays each clip, which is where those three checks get made; a reviewer who finds a clip that will not play rejects it.
+   When the rate limit clears, a run on a machine that can read watch pages re-checks them.
 2. **Two of the three sources are institutions, not one voice** (see attribution above).
 3. **A title-based topic is a hint.** `topicsSuggested` stays true and the reviewer corrects the topics, as before.
 4. **This is not a judgment that these 24 are good clips.** Some are events (a summer camp, a football opener, a funeral
