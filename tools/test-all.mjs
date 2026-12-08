@@ -8,6 +8,7 @@
 //   node tools/test-all.mjs explore videos  just these suites
 //   node tools/test-all.mjs --shard 2/3     the second of three equal-time parts of the pick (CI runs the three at once)
 //   options: -j N (parallel suites, default half the CPUs, at most 6), --list (print the pick and stop), --no-retry
+//   --shard k/n requires a value and cannot split the selection into more parts than suites.
 //
 // A suite that fails is run once more on its own, so a timing flake under load is told apart from a real failure.
 // The report says "passed on retry" for those; it never hides them. Exit code 1 if anything is still red.
@@ -90,12 +91,12 @@ if (named.length) { suites = named.map(s => s.replace(/\.js$/, '')); const bad =
 else if (flag('--changed')) { const from = baseRef(opt('--base')), files = changedFiles(from); why = pick(files, from); suites = ALL.filter(s => why.has(s)); console.log(`changed: ${files.length} file(s): ${files.slice(0, 12).join(', ') || '-'}${files.length > 12 ? `, and ${files.length - 12} more` : ''}`); }
 else suites = ALL;
 
-const shard = opt('--shard');
-if (shard) { // longest first, each to the part with the least time so far: every part gets about the same total
-  const match = /^(\d+)\/(\d+)$/.exec(shard);
+const shardFlags = args.filter(arg => arg === '--shard' || arg.startsWith('--shard='));
+if (shardFlags.length) { // longest first, each to the part with the least time so far: every part gets about the same total
+  const match = /^(\d+)\/(\d+)$/.exec(opt('--shard', ''));
   const k = Number(match?.[1]), n = Number(match?.[2]);
-  if (!(Number.isSafeInteger(k) && Number.isSafeInteger(n) && k >= 1 && k <= n)) {
-    console.error('--shard k/n, e.g. 1/3');
+  if (shardFlags.length !== 1 || !(k >= 1 && k <= n && n <= suites.length)) {
+    console.error(`--shard k/n, e.g. 1/3 (at most ${suites.length} parts; specify once)`);
     process.exit(2);
   }
   const parts = Array.from({ length: n }, () => ({ secs: 0, list: [] }));
