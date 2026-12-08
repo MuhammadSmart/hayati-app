@@ -92,7 +92,12 @@ else suites = ALL;
 
 const shard = opt('--shard');
 if (shard) { // longest first, each to the part with the least time so far: every part gets about the same total
-  const [k, n] = shard.split('/').map(Number); if (!(n >= 1 && k >= 1 && k <= n)) { console.error('--shard k/n, e.g. 1/3'); process.exit(2); }
+  const match = /^(\d+)\/(\d+)$/.exec(shard);
+  const k = Number(match?.[1]), n = Number(match?.[2]);
+  if (!(Number.isSafeInteger(k) && Number.isSafeInteger(n) && k >= 1 && k <= n)) {
+    console.error('--shard k/n, e.g. 1/3');
+    process.exit(2);
+  }
   const parts = Array.from({ length: n }, () => ({ secs: 0, list: [] }));
   for (const s of suites.slice().sort((a, b) => (SECS[b] ?? 60) - (SECS[a] ?? 60) || a.localeCompare(b))) {
     const t = parts.reduce((m, p) => (p.secs < m.secs ? p : m)); t.list.push(s); t.secs += SECS[s] ?? 60; }
