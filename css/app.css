@@ -571,6 +571,9 @@ body.m-full #mpaper .pnav-jump{font-size:12px;font-variant-numeric:tabular-nums;
 /* the panel sits above the bottom bar, not over it */
 body.m-full #sheet-bg{padding-bottom:calc(48px + env(safe-area-inset-bottom,0px))}
 body.m-full.m-chrome-off #sheet-bg{padding-bottom:0}
+/* in the reader the backdrop is a tap target and nothing else: it does not dim the leaf, which keeps its own paper
+   colour and its full contrast while the panel is open. Tapping it still closes the panel. */
+body.m-full #sheet-bg{background:transparent}
 /* the ayah panel */
 .asheet{width:min(560px,100%);max-height:min(74vh,640px);display:flex;flex-direction:column;gap:8px;padding-top:10px;min-height:0}
 .asheet-h,.asheet-aya,.asheet-tabs{flex:0 0 auto}

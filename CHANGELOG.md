@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-08.68 (A tap is a tap, and the leaf turns the way a leaf turns)
+Three things the owner asked for after using the reader. The panel's backdrop no longer dims the leaf: it stays on screen
+as the tap target that closes the panel, but in the reader it paints nothing, so the page keeps its own paper colour and
+its 19:1 contrast instead of falling to 6:1 under a 45% dark-green veil. A tap that drifts a few pixels is no longer
+thrown away: the allowance is 11px of total travel, a vertical-dominant move no longer cancels the gesture, and a tap
+that brings the bars back also opens the ayah under the finger, with the page pixel taken when the finger lands so that
+the 41px the leaf shifts under the bars cannot land it on a different ayah. And the drag now runs the way a mushaf
+runs: left to right goes forward, the next leaf waits on the left and comes in from the side the finger drags toward,
+in both interface languages, with the arrow keys left as they were. APP_VERSION .68, SHELL_CACHE v82.
+
 ## 2026-12-08.67 (A tap answers only when it points at one ayah)
 Two defects from the independent review are fixed. The first is the tap rule. The rectangles that carry the ayah
 geometry overlap each other in thin edges along a shared line, 4,725 pairs between different ayat across 602 pages, and

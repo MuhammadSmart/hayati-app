@@ -226,25 +226,26 @@ const MNav = (() => {
       next: g ? g.querySelector('[data-side="next"]') : null, prev: g ? g.querySelector('[data-side="prev"]') : null }; }
   const setX = (el, x) => { if (el) el.style.transform = x ? `translate3d(${x}px,0,0)` : ""; };
   function paint(dx){ const p = parts(); if (!p) return;
-    const x = ((dx < 0 && !p.next) || (dx > 0 && !p.prev)) ? dx * 0.32 : dx;
-    p.cur.forEach(c => setX(c, x)); setX(p.next, p.s * p.W + x); setX(p.prev, -p.s * p.W + x); }
+    const x = ((dx > 0 && !p.next) || (dx < 0 && !p.prev)) ? dx * 0.32 : dx;
+    p.cur.forEach(c => setX(c, x)); setX(p.next, -p.W + x); setX(p.prev, p.W + x); }
   function rest(animate){ const p = parts(); if (!p) return;
     if (animate && !reduce()) p.b.classList.add("mp-anim");
-    p.cur.forEach(c => setX(c, 0)); setX(p.next, p.s * p.W); setX(p.prev, -p.s * p.W);
+    p.cur.forEach(c => setX(c, 0)); setX(p.next, -p.W); setX(p.prev, p.W);
     if (animate) setTimeout(() => { const b = book(); if (b) b.classList.remove("mp-anim"); }, 240); }
   /* one transition at a time: the generation says which one is still allowed to commit, and a second gesture, a jump,
      a route change or a re-render during the animation cancels the pending one instead of letting it land on new state */
   function land(dir){ const p = parts(); if (!p || settling) return; const ms = reduce() ? 0 : 190;
     const mine = ++gen; settling = true;
     if (ms) p.b.classList.add("mp-anim");
-    p.cur.forEach(c => setX(c, -dir * p.s * p.W));
-    if (dir > 0){ setX(p.next, 0); setX(p.prev, -2 * p.s * p.W); } else { setX(p.prev, 0); setX(p.next, 2 * p.s * p.W); }
+    p.cur.forEach(c => setX(c, dir * p.W));
+    if (dir > 0){ setX(p.next, 0); setX(p.prev, 2 * p.W); } else { setX(p.prev, 0); setX(p.next, -2 * p.W); }
     landTimer = setTimeout(() => { landTimer = null;
       if (mine !== gen) return;                       /* something else moved the reader: drop this landing */
       const b = book(); if (!b){ settling = false; return; }
       b.classList.remove("mp-anim"); settling = false; go(dir); }, ms); }
 
   let g = null; const ptrs = new Set();
+  const TAP_SLOP = 11;   /* how far a finger may drift and still be a tap: a real tap drifts a few px, a drag does not */
   document.addEventListener("pointerdown", e => {
     if (e.pointerType === "mouse" && e.button !== 0) return;
     if (state.view !== "mushaf" || openSheet() || settling || !e.target.closest("#mpaper .book")) return;
@@ -258,10 +259,10 @@ const MNav = (() => {
   document.addEventListener("pointermove", e => {
     if (!g || !ptrs.has(e.pointerId)) return;
     const dx = e.clientX - g.x, dy = e.clientY - g.y;
-    if (!g.axis){ if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+    if (!g.axis){ if (Math.abs(dx) < TAP_SLOP && Math.abs(dy) < TAP_SLOP) return;
       g.axis = Math.abs(dx) > Math.abs(dy) * 1.15 ? 1 : -1;
-      if (g.axis > 0 && window.MUSHAF_TAP_CANCEL) window.MUSHAF_TAP_CANCEL();   /* a page turn drops a tap still waiting */
-      if (g.axis < 0){ g = null; rest(true); return; } }        /* a vertical drag belongs to the scroller */
+      if (g.axis > 0 && window.MUSHAF_TAP_CANCEL) window.MUSHAF_TAP_CANCEL(); }   /* a page turn drops a tap still waiting */
+    if (g.axis < 0) return;                     /* a vertical drag belongs to the scroller: leave the leaf alone */
     const now = performance.now(), dt = Math.max(1, now - g.lt);
     g.vx = (e.clientX - g.lx) / dt; g.lx = e.clientX; g.lt = now; g.dx = dx; paint(dx);
   }, { passive: true });
@@ -270,11 +271,12 @@ const MNav = (() => {
     const d = g; g = null;
     if (!d || ptrs.size){ rest(true); return; }
     /* a tap that never moved is not a page turn: it brings the bars back, or opens the ayah under the finger */
-    if (!d.axis && Math.abs(d.dx) < 8 && window.MUSHAF_TAP && window.MUSHAF_TAP(e.clientX, e.clientY, d.chromeWas)) return;
+    const travel = Math.hypot(e.clientX - d.x, e.clientY - d.y);
+    if (travel <= TAP_SLOP && window.MUSHAF_TAP && window.MUSHAF_TAP(e.clientX, e.clientY, d.chromeWas)) return;
     const p = parts(); if (!p) return;
     const far = Math.abs(d.dx) > Math.min(90, Math.max(44, p.W * 0.18));
     const flick = Math.abs(d.vx) > 0.4 && Math.abs(d.dx) > 24;
-    const dir = d.dx * p.s < 0 ? 1 : -1;                        /* the next page waits on the +s side */
+    const dir = d.dx > 0 ? 1 : -1;                              /* left to right goes forward: the next leaf waits on the left */
     const can = dir > 0 ? !!p.next : !!p.prev;
     if ((far || flick) && can) land(dir); else rest(true);
   }, { passive: true });

@@ -56,8 +56,8 @@ const { serve, launch, settle, test, eq, ok, summary } = require('./lib');
     const page = await mk();
     const box = await page.locator('#mpaper .book').boundingBox();
     const cy = box.y + box.height / 2, cx = box.x + box.width / 2;
-    await page.mouse.move(cx + 60, cy); await page.mouse.down();
-    await page.mouse.move(cx - 90, cy, { steps: 10 }); await page.mouse.up(); await settle(page);
+    await page.mouse.move(cx - 60, cy); await page.mouse.down();
+    await page.mouse.move(cx + 90, cy, { steps: 10 }); await page.mouse.up(); await settle(page);
     eq(await pgNow(page), PAGE + 1, 'the drag turned the page');
     eq(await panel(page), null, 'no panel from a drag');
     eq(page.errs, []); await page.ctx.close();
@@ -179,6 +179,36 @@ const { serve, launch, settle, test, eq, ok, summary } = require('./lib');
     await page.waitForTimeout(1400);
     eq(await panel(page), null, 'the tap from the page the reader left opened nothing');
     eq(await pgNow(page), PAGE + 1, 'the reader stayed where it moved to');
+    eq(page.errs, []); await page.ctx.close();
+  });
+
+  await test('The panel does not dim the leaf: its backdrop is a tap target and nothing more', async () => {
+    const page = await mk();
+    await tap(page, await pt(page, 11, 104));
+    ok(!!(await panel(page)), 'the panel is open');
+    const bg = await page.evaluate(() => { const b = document.getElementById('sheet-bg'), cs = getComputedStyle(b), r = b.getBoundingClientRect();
+      return { color: cs.backgroundColor, display: cs.display, covers: r.width >= innerWidth && r.height >= innerHeight }; });
+    eq(bg.color, 'rgba(0, 0, 0, 0)', 'the backdrop paints nothing over the leaf');
+    eq(bg.display, 'flex', 'but it is still there to catch a tap outside');
+    eq(bg.covers, true, 'and it still covers the screen');
+    await page.mouse.click(20, 120); await settle(page);
+    eq(await panel(page), null, 'so a tap outside still closes the panel');
+    eq(page.errs, []); await page.ctx.close();
+  });
+
+  await test('A tap with a few pixels of vertical drift still opens its ayah', async () => {
+    const page = await mk();
+    const press = async (p, dy) => {
+      await page.evaluate(() => setMChrome(true));
+      await page.mouse.move(p.x, p.y); await page.mouse.down();
+      await page.mouse.move(p.x, p.y + dy, { steps: 5 });   /* a real finger drifts: this used to be thrown away as a scroll */
+      await page.mouse.up(); await settle(page);
+    };
+    await press(await pt(page, 11, 104), 10);
+    eq(await panel(page), { s: 11, a: 104, tab: 'tafsir' }, '10px of downward drift is still a tap');
+    await page.keyboard.press('Escape'); await settle(page);
+    await press(await pt(page, 11, 105), -9);
+    eq(await panel(page), { s: 11, a: 105, tab: 'tafsir' }, 'and 9px upward is too');
     eq(page.errs, []); await page.ctx.close();
   });
 
