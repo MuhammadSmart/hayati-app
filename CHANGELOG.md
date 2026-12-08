@@ -1,3 +1,28 @@
+## 2026-12-08.72 (Every element earns its place, and reading is confirmed where the reading happens)
+Issue #28, the information value audit, plus the one reader change the owner approved with it. The dashboards stop
+saying what the screen already shows. The prayer card printed a sentence per prayer («الفجر: سجّلت إنك صليتها يومين»)
+directly under a matrix that prints the same five counts, which was the owner's own example; that sentence is gone. The
+Quran card's today line is gone because the chart's own today bar and the day detail carry it. The hero no longer repeats
+the top expense category or the top course, which are their cards' own headlines. Fitness no longer repeats the recorded
+minutes (a hero chip) or the top weight and its date (the bests tiles). The «مكانك دلوقتي» card printed the page twice,
+once in its ring and once in a row under it; it prints it once, and still announces it in full for a screen reader. The
+daily portion is the Quran card's setting and is no longer repeated in that card. Today's timeline no longer repeats the
+next prayer the hero owns. The money card no longer turns unspent recorded money into a percentage called "saved", which
+read as savings it never measured. General encouragement («الانتظام ده باين في الصورة» and its siblings) is gone from
+every period that has records; an empty period keeps its own words, because there it is the only thing to read. The
+clarifying lines stay: «الصلاة اللي مش مسجّلة مش معناها إنها فاتت», the finance chart's single-scale note, the
+screen-reader tables behind «اعرضها كجدول».
+
+In the reader, «قرأت هذه الصفحة» was a setting buried under «وردك» in the tools sheet, although recording a finished page
+is the reader's core action. The bottom bar now carries it as its primary action, with the progress line and the page
+number above it and playback, the bookmark and search beside it: one row to read, one row to confirm. A desktop spread
+says «قرأت الصفحتين ✓» and records both leaves only when it is tapped. The duplicate jump button and the duplicate
+confirmation in the settings sheet are gone. Reading stays a deliberate act: a swipe, a jump, opening the mushaf,
+selecting an ayah, opening tafsir, playing audio and moving the bookmark record nothing. A double tap is one page, and a
+button left behind by a render that already turned the page cannot record it twice. Page 604 rolls the khatma over and
+starts again. The bar keeps its auto-hide, reserves its own height so the last line of a page stays reachable, and the
+ayah panel still opens over it.
+
 ## 2026-12-08.71 (One page on the leaf, one band per line, and the whole ayah in the panel)
 Three things from the owner's screenshots. First, the leaf itself: a tap built the neighbour layer and then answered
 through MUSHAF_TAP, so the code that puts the leaf back never ran and both neighbours stayed in the document with no

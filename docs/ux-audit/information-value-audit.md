@@ -116,3 +116,34 @@ for this one thing only. Recording a finished page is a core action and is curre
   duplicate-tap protection, swipe and bookmark without recording, toolbar auto-hide and return, and the existing panel and
   page-turn suites. Evidence: before and after in both languages, both themes, mobile and desktop, toolbar shown and
   hidden, and the panel open.
+
+## What was implemented, and the two findings that were reversed
+
+Implemented in this branch: W1 (no per-prayer sentence), W2 (no today-pages line), W3 (the place card prints the page
+once), W4 (the daily portion leaves the place card; the chart legend and the day detail stay, because one explains the
+goal line and the other gives that day's own goal), W5/F3/M2 (general encouragement removed from every period that has
+records; an empty period keeps its own words), F1 (no repeated minutes), F2 (no repeated best weight), M1 (the top
+category stays in its own card), T1 (Today's timeline no longer repeats the next prayer), P1 (the worship card's
+per-prayer sentence; the times table was left alone, see below), P2 (the fasting qada count stays in the table only),
+Q1 (the money card stops calling unspent recorded money "saved" as a percentage) and Q3 (the adhkar counts appear once).
+
+Reversed on a second read, and not implemented: Q2 (the money breakdown against the transaction list) and Q4 (the work
+open-task total against its in-progress count). Both are a summary next to its breakdown rather than a restatement of the
+same fact, and the brief protects useful summaries; the money breakdown also groups by category, which the transaction
+list does not. P1 was narrowed for the same reason: the second block in the prayer-times card is the adjustment table,
+which shows the resulting time next to each offset, so it carries the control and not only the number.
+
+## Evidence
+
+`docs/ux-audit/evidence/` holds JPEG captures at the sizes the brief asks for:
+
+- Reader bar, before and after: `reader-{before,after}-ar-light-bar.jpg`, `-en-dark-bar.jpg`, `-ar-desktop-bar.jpg`.
+- Bar hidden for reading: `reader-after-{ar-light,en-dark,ar-desktop}-quiet.jpg` (the hidden state looks the same on both
+  sides, so only the after side is kept).
+- Ayah panel open over the bar: `reader-{before,after}-{ar-light,en-dark}-panel.jpg`.
+- Dashboards, before and after: `{worship-insights-week,fitness-insights-week,finance-insights-month}-ar-{before,after}.jpg`.
+- The other screens audited: `today-ar-before.jpg`, `prayers-track-ar-before.jpg`, `quran-ar-before.jpg`,
+  `adhkar-ar-before.jpg`, `work-ar-before.jpg`, `money-ar-before.jpg`, `reflect-ar-before.jpg`.
+
+Not yet captured: English and dark for the dashboards, 1280 desktop for the dashboards, the 360 narrow viewport, and the
+empty and sparse states for the reader. Those are listed as remaining limitations in the PR rather than claimed.

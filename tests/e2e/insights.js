@@ -147,7 +147,7 @@ function allowed(id, m) {
     const f = Fi(snap({ '2026-12-04': wk(), '2026-12-05': { rest: true }, [TODAY]: { rest: true } }));
     eq(f.days.slice(0, 3).map(d => d.state), ['rest', 'none', 'rest']); eq([f.workouts, f.rest], [0, 2]);
     const ins = K.insights(f); ok(ins.sections.calendar && ins.sections.calendar.id === 'rest-cal' && /\b2 rest days\b/.test(ins.sections.calendar.en), JSON.stringify(ins.sections.calendar));
-    eq(ins.encourage.id, 'enc-rest', 'a week of rest gets the rest encouragement');
+    eq(ins.encourage, null, 'a week with records gets no general encouragement (information value rule)');
     const d = Fi(snap({ '2026-11-28': wk(), '2026-11-29': wk(), '2026-12-05': wk() })); eq(d.compare.dir, 'down'); ok(!K.insights(d).hero.some(h => h.id === 'workouts-up'), 'fewer workouts: nothing said');
   });
 
@@ -167,18 +167,19 @@ function allowed(id, m) {
     }
     ok(n > 60 && ids.size >= 10, `facts checked: ${n}, kinds: ${[...ids].join(',')}`);
   });
-  await test('Insights: the same records give the same words, other periods may word it differently', () => {
+  await test('Insights: the same records give the same words, and a period with records carries no general encouragement', () => {
     const s = F.rich(TODAY); eq(K.insights(W(s, { kind: 'month' })), K.insights(W(JSON.parse(JSON.stringify(s)), { kind: 'month' })));
-    const seen = new Set(); for (let i = 0; i < 14; i++) { const e = K.insights(W(s, { anchor: K.shift('week', TODAY, -i) })).encourage; if (e) seen.add(e.en); }
-    ok(seen.size >= 2, 'more than one wording across 14 weeks: ' + [...seen].join(' | '));
+    const seen = []; for (let i = 0; i < 14; i++) { const e = K.insights(W(s, { anchor: K.shift('week', TODAY, -i) })).encourage; if (e) seen.push(e.en); }
+    eq(seen, [], 'fourteen weeks of records, no encouragement line: ' + seen.join(' | '));
   });
-  await test('Insights: a first record, a return after a gap, limited history and an empty period each get their own words', () => {
-    eq(K.insights(W(F.firstDay(TODAY))).encourage.id, 'enc-first'); eq(K.insights(Fi(F.firstDay(TODAY))).encourage.id, 'enc-first');
+  await test('Insights: a first record, a return after a gap, limited history and an empty period are told apart, and only the empty period speaks', () => {
+    eq([K.insights(W(F.firstDay(TODAY))).situation, K.insights(Fi(F.firstDay(TODAY))).situation], ['first', 'first']);
     const back = F.rich(TODAY); for (let i = 1; i <= 9; i++) delete back.days[add(TODAY, -i)]; back.days[TODAY].workout = { name: 'Push', ex: [{ n: 'Push' }] };
-    const wb = W(back); eq([wb.returning && wb.returning.gap, K.insights(wb).encourage.id, K.insights(Fi(back)).encourage.id], [9, 'enc-back', 'enc-back']);
+    const wb = W(back); eq([wb.returning && wb.returning.gap, K.insights(wb).situation, K.insights(Fi(back)).situation], [9, 'back', 'back']);
     const stale = F.rich(TODAY); for (let i = 0; i <= 9; i++) delete stale.days[add(TODAY, -i)];
     const ws = W(stale); ok(ws.empty); eq([K.insights(ws).encourage.id, K.insights(ws).hero], ['empty', []]);
-    eq(K.insights(W(snap({ '2026-11-25': { quran: { read: 3 } }, '2026-12-01': { quran: { read: 1 } } }), { anchor: '2026-12-01' })).encourage.id, 'enc-limited');
+    eq([K.insights(W(snap({ '2026-11-25': { quran: { read: 3 } }, '2026-12-01': { quran: { read: 1 } } }), { anchor: '2026-12-01' })).situation,
+      K.insights(W(F.firstDay(TODAY))).encourage], ['limited', null]);
   });
   await test('Wording: no guilt, streaks, scores, health or faith claims, no comparison with other people, in any message', () => {
     const BAD = /streak|lost|fail|should|must|behind|lazy|guilt|score|percent|health|burn|calorie|faith|reward|other people|سلسلة|خسرت|فشل|لازم|قصّرت|كسل|إيمان|أجر|ثواب|صحت|جسمك|حرق|غيرك|الناس|نسبة/i;
@@ -297,8 +298,9 @@ function allowed(id, m) {
     const LIBS = { first: ['wFirst', 'fFirst'], back: ['wBack', 'fBack'], limited: ['wLimited', 'fLimited'], goal: ['wGoal', 'fGoal'], steady: ['wSteady', 'fSteady'], small: ['wSmall', 'fSmall'], general: ['wGeneral', 'fGeneral'], pb: ['fPb'], rest: ['fRest'] };
     let n = 0; for (const [k, ls] of Object.entries(LIBS)) for (const l of ls) { const list = K.LIB[l]; ok(list.length >= 3, `${l}: ${list.length} wordings`); eq(new Set(list.map(x => x.en)).size, list.length, l + ' wordings differ'); eq(new Set(list.map(x => x.ar)).size, list.length, l + ' Arabic wordings differ'); n += list.length; }
     ok(n >= 60, 'encouragement wordings: ' + n);
-    const s = F.rich(TODAY); for (const kind of ['week', 'month']) for (let i = 0; i < 8; i++) { const m = Fi(s, { kind, anchor: K.shift(kind, TODAY, -i) }), e = K.insights(m), lib = { worship: 'w', fitness: 'f' }[m.area];
-      if (e.situation !== 'empty') ok(K.LIB[{ first: 'First', back: 'Back', limited: 'Limited', goal: 'Goal', steady: 'Steady', small: 'Small', general: 'General', pb: 'Pb', rest: 'Rest' }[e.situation] ? lib + { first: 'First', back: 'Back', limited: 'Limited', goal: 'Goal', steady: 'Steady', small: 'Small', general: 'General', pb: 'Pb', rest: 'Rest' }[e.situation] : 'emptyPeriod'].some(x => x.en === e.encourage.en), `${kind} ${i}: ${e.situation} -> ${e.encourage.en}`); }
+    const s = F.rich(TODAY); for (const kind of ['week', 'month']) for (let i = 0; i < 8; i++) { const m = Fi(s, { kind, anchor: K.shift(kind, TODAY, -i) }), e = K.insights(m);
+      if (e.situation === 'empty') eq(e.encourage.id, 'empty', `${kind} ${i}: an empty period still speaks`);
+      else eq(e.encourage, null, `${kind} ${i}: ${e.situation} carries no general encouragement`); }
   });
 
   // ---------- chart builders ----------
@@ -468,7 +470,10 @@ function allowed(id, m) {
 
   await test('Now and the period on screen: the mushaf, the daily portion and the year goals sit in a card marked "today", apart from the period\'s figures', async () => {
     const p = await mk({}, F.rich(TODAY, 'en'), '#prayers', INS); await p.waitForSelector('.ix-nowcard');
-    const now = await txt(p, '.ix-nowcard'); ok(/Where you are now/.test(now) && /Today · 7 Dec/.test(now) && /page 212/.test(now) && /4 pages/.test(now) && /2026 goals, up to today/.test(now), now);
+    const now = await txt(p, '.ix-nowcard'); ok(/Where you are now/.test(now) && /Today · 7 Dec/.test(now) && /212/.test(now) && /of 604/.test(now) && /2026 goals, up to today/.test(now), now);
+    eq(await p.$eval('.ix-nowcard', e => { const r = e.querySelector('.ix-ring, [class*=ring]'); return r ? (r.getAttribute('aria-label') || r.getAttribute('title') || '') : ''; }), 'Your place in the mushaf: page 212 of 604', 'the place is still announced in full for a screen reader');
+    eq((now.match(/212/g) || []).length, 1, 'the place in the mushaf is printed once in the card: ' + now);
+    ok(!/4 pages/.test(now), 'the daily portion is the Quran card\'s own setting, not repeated here: ' + now);
     ok(!/not part of the period/.test(now), 'no note while viewing this week');
     await click(p, '[data-act="ins-step"][data-d="-1"]');
     ok(!(await p.$('.ix-quran .ix-prog')) && !/page 212|mushaf/i.test(await txt(p, '.ix-quran')), 'the period\'s Quran card holds no place in the mushaf');
