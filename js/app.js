@@ -1,7 +1,7 @@
 "use strict";
 /* the same file runs as the Claude page and as the offline app (the app sets window.HAYATI_APP first) */
 const APP_MODE = !!window.HAYATI_APP;
-const APP_VERSION = "2026-12-08.70";
+const APP_VERSION = "2026-12-08.71";
 window.__HAYATI_BUILD__ = APP_VERSION;
 try { sessionStorage.removeItem("hayati-recover"); } catch(e){}
 /* ---------- language: Arabic (right-to-left) or English; remembered on this device and in your saved settings ---------- */
@@ -2642,10 +2642,28 @@ function paintAyaHit(){
   const entry = ((page && page.ayat) || []).find(e => e[0] === P.s && e[1] === P.a);
   if (!entry) return;
   const box = document.createElement("div"); box.className = "mhit"; box.setAttribute("aria-hidden", "true");
-  entry[2].forEach(b => {
+  /* one band per line. The source map carries a rectangle per word and the gaps between words belong to no rectangle,
+     so painting them one by one breaks an ayah into a pill per word and a multi-line ayah into rows of pills. A word
+     joins the line whose vertical band holds its centre, and the line's own box is the union of its words, from the
+     first word's left edge to the last word's right edge. The tap rule is untouched: a tap reads the word rectangles
+     themselves (ayaHitsAt), never these bands. */
+  const others = [];
+  ((page && page.ayat) || []).forEach(e => { if (e[0] !== P.s || e[1] !== P.a) for (const b of e[2]) others.push(b); });
+  const lines = [];
+  entry[2].slice().sort((x, y) => x[0] - y[0]).forEach(b => {
+    const cy = (b[1] + b[3]) / 2;
+    const line = lines.find(l => cy >= l.t && cy <= l.b && b[0] >= l.r - 1);
+    /* a run may not be carried across a word that is not this ayah's: if another ayah's word sits in the gap, the band
+       stops here and the next word starts a new one, so no word outside the ayah is ever covered */
+    const blocked = line && others.some(o => { const oy = (o[1] + o[3]) / 2;
+      return oy >= line.t && oy <= line.b && o[0] < b[0] && o[2] > line.r; });
+    if (line && !blocked){ line.t = Math.min(line.t, b[1]); line.b = Math.max(line.b, b[3]); line.l = Math.min(line.l, b[0]); line.r = Math.max(line.r, b[2]); }
+    else lines.push({ t: b[1], b: b[3], l: b[0], r: b[2] });
+  });
+  lines.forEach(l => {
     const d = document.createElement("i");
-    d.style.left = (b[0] / W * 100) + "%"; d.style.top = (b[1] / H * 100) + "%";
-    d.style.width = ((b[2] - b[0]) / W * 100) + "%"; d.style.height = ((b[3] - b[1]) / H * 100) + "%";
+    d.style.left = (l.l / W * 100) + "%"; d.style.top = (l.t / H * 100) + "%";
+    d.style.width = ((l.r - l.l) / W * 100) + "%"; d.style.height = ((l.b - l.t) / H * 100) + "%";
     box.appendChild(d);
   });
   if (box.children.length) frame.appendChild(box);

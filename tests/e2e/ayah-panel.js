@@ -278,6 +278,158 @@ const { serve, launch, settle, test, eq, ok, summary } = require('./lib');
     eq(page.errs, []); await page.ctx.close();
   });
 
+  /* open one named ayah: the page comes from the shipped word map, and the tap lands on a point inside exactly one
+     ayah's rectangles, so the panel that opens is the one asked for */
+  const openAyah = async (page, s, a) => {
+    const pg = await page.evaluate(([s, a]) => PANEL.boxes.pages.findIndex(p => (p.ayat || []).some(e => e[0] === s && e[1] === a)) + 1, [s, a]);
+    ok(pg > 0, 'the map holds ' + s + ':' + a);
+    await page.evaluate(p => goMushaf(p), pg);
+    await page.waitForFunction(p => { const i = document.querySelector('.mpaper .mp-frame img[data-pg="' + p + '"]'); return i && i.complete && i.naturalWidth; }, pg, { timeout: 20000 });
+    await settle(page);
+    const p = await page.evaluate(([s, a, pg]) => {
+      const i = document.querySelector('.mpaper .mp-frame img[data-pg="' + pg + '"]'), r = i.getBoundingClientRect();
+      const e = PANEL.boxes.pages[pg - 1].ayat.find(x => x[0] === s && x[1] === a);
+      for (const b of e[2]) { const cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2;
+        if (window.AYA_HITS(pg, cx, cy).length === 1) return { x: r.left + cx / PANEL.boxes.w * r.width, y: r.top + cy / PANEL.boxes.h * r.height }; }
+      return null;
+    }, [s, a, pg]);
+    ok(p, 'a point inside exactly one ayah on page ' + pg);
+    await page.mouse.click(p.x, p.y); await settle(page);
+    return pg;
+  };
+  /* what a steady leaf is: one page, no neighbour layer */
+  const leafState = page => page.evaluate(() => {
+    const leaf = document.querySelector('#mpaper .mp-frame img[data-pg]'), lr = leaf && leaf.getBoundingClientRect();
+    const over = lr ? [...document.querySelectorAll('.mp-ghost-wrap .mp-ghost')].filter(sd => {
+      const r = sd.getBoundingClientRect();
+      return Math.min(r.right, lr.right) - Math.max(r.left, lr.left) > 1 && Math.min(r.bottom, lr.bottom) - Math.max(r.top, lr.top) > 1;
+    }).length : 0;
+    return { over, wraps: document.querySelectorAll('.mp-ghost-wrap').length,
+      mps: document.querySelectorAll('#mpaper .book > .mp').length,
+      imgs: document.querySelectorAll('#mpaper .book img[data-pg]').length };
+  });
+
+  /* Issue #33. The ghost layer is the neighbouring leaf painted under the finger while a turn is in flight, and it may
+     exist only then. It used to be attached with no transform, so both neighbours sat on top of the page the moment a
+     finger landed, and a tap that answered without a re-render (the tap that only brings the bars back) left them there
+     for good: that is two pages of Quran on one leaf, the owner's screenshot on page 6. */
+  await test('No neighbour page is painted over the leaf, while the finger is held or at rest', async () => {
+    const page = await mk();
+    await page.evaluate(() => setMChrome(false)); await page.waitForTimeout(450);
+    const p = await pt(page, 11, 104);
+    await page.mouse.move(p.x, p.y); await page.mouse.down(); await page.waitForTimeout(300);
+    const held = await leafState(page);
+    eq(held.over, 0, 'no neighbour layer covers the leaf while the finger is held (' + held.wraps + ' layer(s), ' + held.imgs + ' image(s))');
+    await page.mouse.up(); await settle(page); await page.waitForTimeout(400);
+    const rest = await leafState(page);
+    eq(rest.wraps, 0, 'the ghost layer is gone once the gesture is over');
+    eq(rest.mps, 1, 'exactly one leaf is in the book');
+    eq(rest.imgs, 1, 'exactly one page image is in the book');
+    eq(page.errs, []); await page.ctx.close();
+  });
+
+  await test('A turn leaves one page and no ghost layer behind it', async () => {
+    const page = await mk();
+    const before = await pgNow(page);
+    const box = await page.locator('#mpaper .book').boundingBox();
+    const cy = box.y + box.height / 2, cx = box.x + box.width / 2;
+    await page.mouse.move(cx - 60, cy); await page.mouse.down();
+    await page.mouse.move(cx + 90, cy, { steps: 10 }); await page.mouse.up(); await settle(page);
+    eq(await pgNow(page), before + 1, 'one page forward, the way the owner set it');
+    const after = await leafState(page);
+    eq(after.wraps, 0, 'no ghost layer after the turn');
+    eq(after.imgs, 1, 'one page image after the turn');
+    eq(after.over, 0, 'nothing of a neighbour is painted');
+    eq(page.errs, []); await page.ctx.close();
+  });
+
+  await test('A gesture cut short by the app going to the background leaves nothing painted', async () => {
+    const page = await mk();
+    const p = await pt(page, 11, 104);
+    await page.mouse.move(p.x, p.y); await page.mouse.down(); await page.waitForTimeout(120);
+    await page.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange')); });
+    await page.waitForTimeout(150);
+    const st = await leafState(page);
+    eq(st.wraps, 0, 'the layer is dropped when the app is hidden mid-gesture');
+    eq(st.imgs, 1, 'one page image');
+    await page.mouse.up(); await settle(page);
+    eq(page.errs, []); await page.ctx.close();
+  });
+
+  /* the tint: one band per run of the ayah's own words on a line, and never a band carried across a word that belongs
+     to another ayah. The tap rule is untouched: it still reads the word rectangles, not these bands. */
+  await test('The tint is one band per run of the ayah\'s own words, not one box per word', async () => {
+    const page = await mk();
+    const pg = await openAyah(page, 2, 33);
+    const r = await page.evaluate(pg => {
+      const hit = document.querySelector('#mpaper .mhit'), kids = hit ? [...hit.children] : [];
+      const W = PANEL.boxes.w, H = PANEL.boxes.h, entry = PANEL.boxes.pages[pg - 1].ayat.find(x => x[0] === 2 && x[1] === 33);
+      const others = []; PANEL.boxes.pages[pg - 1].ayat.forEach(e => { if (!(e[0] === 2 && e[1] === 33)) for (const b of e[2]) others.push(b); });
+      const runs = [];
+      entry[2].slice().sort((x, y) => x[0] - y[0]).forEach(b => {
+        const cy = (b[1] + b[3]) / 2, run = runs.find(l => cy >= l.t && cy <= l.b && b[0] >= l.r - 1);
+        const blocked = run && others.some(o => { const oy = (o[1] + o[3]) / 2; return oy >= run.t && oy <= run.b && o[0] < b[0] && o[2] > run.r; });
+        if (run && !blocked) { run.t = Math.min(run.t, b[1]); run.b = Math.max(run.b, b[3]); run.l = Math.min(run.l, b[0]); run.r = Math.max(run.r, b[2]); }
+        else runs.push({ t: b[1], b: b[3], l: b[0], r: b[2] });
+      });
+      const bands = kids.map(k => { const l = parseFloat(k.style.left) * W / 100, t = parseFloat(k.style.top) * H / 100;
+        return { l, t, r: l + parseFloat(k.style.width) * W / 100, b: t + parseFloat(k.style.height) * H / 100 }; });
+      const near = (x, y) => Math.abs(x - y) <= 1;
+      return { words: entry[2].length, bands: bands.length, expected: runs.length,
+        sameEdges: bands.length === runs.length && bands.every((bd, i) => near(bd.l, runs[i].l) && near(bd.r, runs[i].r) && near(bd.t, runs[i].t) && near(bd.b, runs[i].b)) };
+    }, pg);
+    ok(r.bands < r.words, 'not one box per word: ' + r.bands + ' bands for ' + r.words + ' words');
+    eq(r.bands, r.expected, 'one band per run of this ayah\'s words on a line');
+    ok(r.sameEdges, 'each band is exactly the run it stands for, so no word outside the ayah is covered');
+    eq(page.errs, []); await page.ctx.close();
+  });
+
+  /* the panel: the whole ayah, wrapped, and the tafsir keeps its own room */
+  const panelState = page => page.evaluate(() => {
+    const aya = document.querySelector('#sheet-bg .asheet-aya'), sheet = document.querySelector('#sheet-bg .asheet');
+    const tabs = document.querySelector('#sheet-bg .asheet-tabs'), x = document.querySelector('#sheet-bg .asheet-x'), body = document.querySelector('#sheet-bg .asheet-body');
+    if (!aya || !sheet || !tabs || !x || !body) return null;
+    const ar = aya.getBoundingClientRect(), sr = sheet.getBoundingClientRect();
+    return { whiteSpace: getComputedStyle(aya).whiteSpace, clientW: aya.clientWidth, scrollW: aya.scrollWidth,
+      ayaH: Math.round(ar.height), chars: aya.textContent.trim().length,
+      top: Math.round(sr.top), bottom: Math.round(sr.bottom), vh: innerHeight,
+      tabsBottom: Math.round(tabs.getBoundingClientRect().bottom), xBottom: Math.round(x.getBoundingClientRect().bottom),
+      bodyH: Math.round(body.getBoundingClientRect().height), bodyOverflow: getComputedStyle(body).overflowY,
+      bodyScrollable: body.scrollHeight > body.clientHeight + 1 };
+  });
+
+  await test('The panel shows the whole ayah, wrapped, and the tafsir keeps its room', async () => {
+    const page = await mk();
+    await openAyah(page, 2, 33);
+    const m = await panelState(page);
+    ok(m, 'the panel is open');
+    ok(m.whiteSpace !== 'nowrap', 'the ayah wraps instead of being cut (white-space: ' + m.whiteSpace + ')');
+    ok(m.scrollW <= m.clientW + 1, 'nothing is hidden sideways (' + m.scrollW + ' inside ' + m.clientW + ')');
+    ok(m.ayaH > 70, 'a 216-character ayah takes more than one line (' + m.ayaH + 'px)');
+    ok(m.top >= 0 && m.bottom <= m.vh, 'the panel stays inside the screen (' + m.top + '..' + m.bottom + ' of ' + m.vh + ')');
+    ok(m.tabsBottom <= m.vh, 'the tabs stay reachable');
+    ok(m.xBottom <= m.vh, 'the close button stays reachable');
+    ok(m.bodyH >= 90, 'the tafsir keeps its room (' + m.bodyH + 'px)');
+    eq(m.bodyOverflow, 'auto', 'the tafsir body still scrolls');
+    eq(page.errs, []); await page.ctx.close();
+  });
+
+  /* the longest ayah in the book, in the dark theme the owner was in: the cap holds and nothing is pushed off screen */
+  await test('The longest ayah keeps the panel capped with its tabs, close button and tafsir in reach', async () => {
+    const page = await mk({ colorScheme: 'dark' });
+    await openAyah(page, 2, 282);
+    const m = await panelState(page);
+    ok(m, 'the panel is open');
+    ok(m.whiteSpace !== 'nowrap', 'the ayah wraps');
+    ok(m.scrollW <= m.clientW + 1, 'nothing is hidden sideways (' + m.scrollW + ' inside ' + m.clientW + ')');
+    ok(m.top >= 0 && m.bottom <= m.vh, 'the panel stays inside the screen (' + m.top + '..' + m.bottom + ' of ' + m.vh + ')');
+    ok(m.tabsBottom <= m.vh, 'the tabs stay reachable');
+    ok(m.xBottom <= m.vh, 'the close button stays reachable');
+    ok(m.bodyH >= 90, 'the tafsir keeps its room (' + m.bodyH + 'px)');
+    eq(m.bodyOverflow, 'auto', 'the tafsir body still scrolls');
+    eq(page.errs, []); await page.ctx.close();
+  });
+
   await browser.close(); server.close();
   const s = summary(); console.log(`\n${s.pass} passed, ${s.fail} failed`); process.exit(s.fail ? 1 : 0);
 })();

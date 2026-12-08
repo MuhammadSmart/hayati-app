@@ -578,7 +578,8 @@ body.m-full #sheet-bg{background:transparent}
 /* the ayah panel */
 .asheet{width:min(560px,100%);max-height:min(74vh,640px);display:flex;flex-direction:column;gap:8px;padding-top:10px;min-height:0}
 .asheet-h,.asheet-aya,.asheet-tabs{flex:0 0 auto}
-.asheet-aya{flex:0 0 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.asheet-aya{flex:0 1 auto;min-height:0;max-height:34vh;white-space:normal;overflow-y:auto;overscroll-behavior:contain}   /* the ayah wraps instead of being cut with an ellipsis: the whole verse is readable, and a very long one scrolls
+      inside this box, so the panel's own cap and the tab body's room below it are never taken by it */
 .asheet-h{display:flex;align-items:center;gap:4px}
 .asheet-title{flex:1 1 auto;min-width:0;font-family:var(--ar);font-size:13px;color:var(--ink-2);white-space:nowrap}
 @media (max-width:379px){.asheet-pg{display:none}.asheet-title{font-size:12px}}

@@ -1,3 +1,16 @@
+## 2026-12-08.71 (One page on the leaf, one band per line, and the whole ayah in the panel)
+Three things from the owner's screenshots. First, the leaf itself: a tap built the neighbour layer and then answered
+through MUSHAF_TAP, so the code that puts the leaf back never ran and both neighbours stayed in the document with no
+transform, painted over the page they were built for. Two pages of Quran on one leaf. The layer is now parked offscreen
+before it is attached and dropped on every way a gesture can stop: a tap, a cancelled turn, the end of a turn, a route
+change, the panel opening, and the app going to the background. Second, the tint: it painted one box per word, so an
+ayah over four lines read as four rows of pills with the paper showing between words. It now paints one band per run of
+the ayah's own words on a line, and a run stops wherever another ayah's word sits in the gap, so nothing outside the ayah
+is ever covered. The tap rule and the ayah identification are untouched, because they read the word rectangles and never
+these bands. Third, the panel's ayah box: it was one nowrap line cut with an ellipsis, 698px of text inside a 356px box,
+so the end of a long ayah could not be read at all. It wraps now, with its own cap and scroll, so the panel keeps its cap
+at min(74vh,640px) and the tafsir keeps its room underneath.
+
 ## 2026-12-08.70 (A long press on the leaf belongs to the reader)
 The owner's second recording shows the browser's own image menu over the page twice (Copy Image, Download image,
 Share image, Open in Brave browser), and the ayah panel does not open in those two moments: a long press on a leaf was
