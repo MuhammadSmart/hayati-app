@@ -1,0 +1,12 @@
+{
+  "appId": "com.muhammadsmart.hayati",
+  "appName": "Hayati",
+  "webDir": "dist/mobile/www",
+  "android": {
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}

@@ -50,17 +50,42 @@ const Q = require('../../js/quran-core.js');
     eq(m, [[100, 110]], 'a stored inventory is never replaced by the legacy record');
     eq(p.errs, []); await p.ctx.close(); });
 
-  await test('An interrupted save loses nothing: the change is undone on screen and the next load converts the kept legacy record the same way', async () => {
+  /* Local mode writes synchronously (put() flushes at once when there is no database), so the contract is: a change is
+     in storage before the caller can tell the user it was saved, and a write that fails is undone before the change
+     returns, with storage still holding what was there and the failure said out loud. The old 500 ms debounce is what
+     these two tests pin: a record acknowledged at once used to be stored up to half a second later. */
+  await test('A change is in storage before the caller can tell the user it was saved', async () => {
+    const p = await open(seed(legacyQuranV2));
+    const r = await p.evaluate(() => {
+      quranStep(2, 1);
+      const stored = JSON.parse(localStorage.getItem('hayati-v1'));
+      return { live: state.settings.quran.mem, stored: stored.settings.quran.mem, version: stored.schemaVersion, count: S().hifz[2] };
+    });
+    eq(r.count, 21, 'the step took effect');
+    eq([r.version, r.stored], [4, r.live], 'the record is already in storage, without waiting for a timer');
+    eq(p.errs, []); await p.ctx.close();
+  });
+
+  await test('An interrupted save loses nothing: the failed write is undone, storage keeps the old data, and the failure is said', async () => {
     const p = await open(seed(legacyQuranV2));
     const r = await p.evaluate(async () => {
-      const real = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (k === 'hayati-v1') throw new Error('QuotaExceededError'); return real.call(this, k, v); };
-      quranStep(2, 1); const during = S().hifz[2]; await saveNow(); Storage.prototype.setItem = real;
-      return { during, after: S().hifz[2], mem: state.settings.quran.mem, stored: JSON.parse(localStorage.getItem('hayati-v1')).schemaVersion };
+      const real = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (k, v) { if (k === 'hayati-v1') throw new Error('QuotaExceededError'); return real.call(this, k, v); };
+      quranStep(2, 1);
+      const during = S().hifz[2];
+      const storedDuring = JSON.parse(localStorage.getItem('hayati-v1')).schemaVersion;
+      await saveNow();
+      Storage.prototype.setItem = real;
+      const t = document.getElementById('toast');
+      return { during, storedDuring, after: S().hifz[2], mem: state.settings.quran.mem, stored: JSON.parse(localStorage.getItem('hayati-v1')).schemaVersion, toast: t && !t.hidden ? t.textContent : '' };
     });
-    eq([r.during, r.after, r.mem, r.stored], [21, 20, expected, 2], 'shown at once, undone when the save failed, storage still the old data');
+    eq([r.during, r.after], [20, 20], 'the write happens inside the change, so a failure is undone before it returns');
+    eq([r.mem, r.stored], [expected, 2], 'storage still holds the old data, unconverted');
+    ok(/اتلغى|wasn.t saved|undone/i.test(r.toast), 'the failure is acknowledged rather than passed off as saved: ' + JSON.stringify(r.toast));
     await p.reload(); await p.waitForFunction(() => typeof state !== 'undefined' && state.mode !== 'loading');
-    eq(await p.evaluate(() => [state.settings.quran.mem, state.settings.hifz]), [expected, legacyQuranV2.settings.hifz]);
-    await p.ctx.close(); });
+    eq(await p.evaluate(() => [state.settings.quran.mem, state.settings.hifz]), [expected, legacyQuranV2.settings.hifz], 'the next load converts the kept legacy record the same way');
+    eq(p.errs, []); await p.ctx.close();
+  });
 
   await test('The existing controls write only settings.quran, keep their meaning for ayahs 1..N, and can be undone', async () => {
     const p = await open(seed(legacyQuranV2), '#quran'); await p.waitForSelector('#hifz-search');

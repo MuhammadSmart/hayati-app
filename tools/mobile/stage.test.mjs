@@ -159,9 +159,30 @@ console.log('\nstage.mjs');
   failWith('refuses entries that differ only by case', stage(d), 'differ only by case');
 }
 {
+  /* A conditional asset may sit in a build for the owner's own device and never in a public one. A public profile
+     leaves it out instead of refusing the whole run, and says so in its output; local and internal still carry it. */
   const d = fixture('conditional', ({ list, write }) => { write('mushaf/1.json', '{}'); list.entries.push({ path: 'mushaf/1.json', class: 'B', licence: 'conditional', noticeRef: 'NOTICE.md §9' }); });
-  failWith('refuses a conditional asset in the upload profile', stage(d, ['--profile', 'upload']), 'refuses 1 entry');
-  ok('and stages it for local, which allows conditional assets', stage(d, ['--profile', 'local']).status === 0);
+  const up = stage(d, ['--profile', 'upload']);
+  ok('the upload profile stages without a conditional asset instead of refusing the run', up.status === 0, String(up.stderr || ''));
+  ok('and says how many entries it left out', /left out 1 entry/.test(up.stdout), up.stdout.split('\n').slice(0, 4).join(' | '));
+  ok('and the asset is not in the package', !fs.existsSync(path.join(d, 'dist/mobile/www/mushaf/1.json')));
+  ok('and stages it for local, which allows conditional assets', stage(d, ['--profile', 'local']).status === 0 && fs.existsSync(path.join(d, 'dist/mobile/www/mushaf/1.json')));
+  ok('and internal still carries it, stamped incomplete', stage(d, ['--profile', 'internal']).status === 0 && JSON.parse(fs.readFileSync(path.join(d, 'dist/mobile/manifest.json'), 'utf8')).incomplete === true);
+  ok('and engineering carries it too, stamped incomplete', stage(d, ['--profile', 'engineering']).status === 0 && JSON.parse(fs.readFileSync(path.join(d, 'dist/mobile/manifest.json'), 'utf8')).incomplete === true);
+  ok('and engineering is not the same name as internal, so a personal build and a CI build can be told apart', PROFILES.engineering.includes('conditional') && PROFILES.upload.includes('conditional') === false);
+}
+{
+  /* The refusal itself is unchanged: an entry the profile may carry whose licence it does not allow is still an error,
+     and an undocumented entry is refused by every profile. */
+  const d = fixture('undocumented', ({ list, write }) => { write('data/x.json', '{}'); list.entries.push({ path: 'data/x.json', class: 'B', licence: 'undocumented', noticeRef: 'none' }); });
+  failWith('refuses an undocumented asset in the upload profile', stage(d, ['--profile', 'upload']), 'refuses 1 entry');
+  failWith('and refuses it for internal too', stage(d, ['--profile', 'internal']), 'refuses 1 entry');
+}
+{
+  const d = fixture('per-entry-profile', ({ list, write }) => { write('data/y.json', '{}'); list.entries.push({ path: 'data/y.json', class: 'B', licence: 'documented', noticeRef: 'NOTICE.md §9', profiles: ['internal'] }); });
+  const up = stage(d, ['--profile', 'upload']);
+  ok('an entry that names its own profiles is left out of the profile it does not name', up.status === 0 && !fs.existsSync(path.join(d, 'dist/mobile/www/data/y.json')), String(up.stderr || ''));
+  ok('and is staged by the profile it names', stage(d, ['--profile', 'internal']).status === 0 && fs.existsSync(path.join(d, 'dist/mobile/www/data/y.json')));
 }
 {
   const d = fixture('both', ({ list, write }) => { write('fonts/a.woff2', 'x'); list.entries.push({ path: 'fonts/a.woff2', class: 'B', licence: 'project', noticeRef: 'project: x' }); });
