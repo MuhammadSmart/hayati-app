@@ -1604,7 +1604,11 @@ function need(kind){
   if (DATA[kind] || DATA.loading[kind] || DATA.err[kind]) return;
   DATA.loading[kind] = true;
   fetch(kind + ".json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(j => { DATA[kind] = j; if (kind === "quran") buildQuranIndex(); })
+    .then(j => { DATA[kind] = j; if (kind === "quran") buildQuranIndex();
+      /* the ayah panel asks for its data when it opens, so the sheet can be on screen while the file is still arriving.
+         Without this it keeps showing "loading the tafsir" after the text has landed: the panel is a sheet, and the
+         page render that follows a load does not rebuild it. */
+      if (state.ayaPanel && window.refreshAyaSheet) refreshAyaSheet(); })
     .catch(() => { DATA.err[kind] = true; })
     .finally(() => { DATA.loading[kind] = false; scheduleRender(); });
 }
