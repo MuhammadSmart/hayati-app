@@ -1,0 +1,49 @@
+/* Learn visuals (Issue #39). Static first: every figure is complete and readable with no motion, and the short sequence is
+   something the person starts. Motion stops on leave, honours prefers-reduced-motion, and nothing loops. */
+.lv { margin: 14px 0; padding: 14px; border: 1px solid var(--line, #e3ddd2); border-radius: 14px; background: var(--surface, #fff); }
+.lv-cap { margin: 10px 0 0; font-size: 14px; color: var(--ink-2, #4a4a4a); }
+.lv-note { margin: 8px 0 0; font-size: 13px; color: var(--ink-3, #6b6b6b); }
+.lv-lab { color: var(--ink-3, #6b6b6b); font-size: 13px; }
+/* 1. before / after */
+.lv-ba-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.lv-ba-col { padding: 10px; border-radius: 10px; background: var(--surface-2, #f7f4ee); }
+.lv-ba-col h4 { margin: 0 0 8px; font-size: 13px; color: var(--ink-2, #4a4a4a); }
+.lv-ba-row { display: flex; align-items: center; gap: 6px; font-size: 14px; padding: 4px 0; }
+.lv-val { font-variant-numeric: tabular-nums; font-weight: 600; }
+.lv-arrow, .lv-to { color: var(--ink-3, #6b6b6b); }
+.lv-chg { color: var(--gold, #9a7b2f); }
+.lv-ba-after { background: var(--gold-soft, #fbf3df); }
+/* 2. quantity */
+.lv-blks { display: flex; flex-wrap: wrap; gap: 4px; }
+.lv-blk { width: 14px; height: 14px; border-radius: 3px; background: var(--mosque, #14514a); opacity: .85; }
+.lv-playing .lv-blk { opacity: .15; animation: lv-pop .3s ease forwards; animation-delay: var(--d, 0ms); }
+@keyframes lv-pop { to { opacity: .85; } }
+/* 3. annotation */
+.lv-sent { font-size: 20px; line-height: 1.9; margin: 0 0 10px; }
+.lv-tok { padding: 2px 4px; border-radius: 6px; cursor: pointer; }
+.lv-tok:hover, .lv-tok:focus-visible { background: var(--gold-soft, #fbf3df); outline: none; }
+.lv-playing .lv-tok { background: transparent; animation: lv-lit .9s ease forwards; animation-delay: var(--d, 0ms); }
+@keyframes lv-lit { 50% { background: var(--gold-soft, #fbf3df); } 100% { background: transparent; } }
+.lv-keys { margin: 0; padding-inline-start: 18px; font-size: 13px; color: var(--ink-2, #4a4a4a); }
+/* 4. flow */
+.lv-steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.lv-step { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; }
+.lv-n { flex: 0 0 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--mosque, #14514a); color: #fff; font-size: 12px; }
+.lv-branch .lv-n { background: var(--gold, #9a7b2f); }
+/* 5. dialogue */
+.lv-dlg { display: grid; gap: 10px; }
+.lv-say { padding: 10px 12px; border-radius: 12px; font-size: 14px; }
+.lv-say p { margin: 4px 0 0; }
+.lv-a { background: var(--surface-2, #f7f4ee); }
+.lv-b { background: var(--mosque-soft, #e7f0ee); }
+.lv-who { font-size: 12px; color: var(--ink-3, #6b6b6b); }
+.lv-why { display: block; margin-top: 6px; font-size: 12px; color: var(--ink-3, #6b6b6b); }
+/* 6. cause and effect */
+.lv-chain { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; }
+.lv-part { flex: 1 1 140px; padding: 10px; border-radius: 10px; background: var(--surface-2, #f7f4ee); font-size: 14px; display: grid; gap: 4px; }
+.lv-link { align-self: center; color: var(--ink-3, #6b6b6b); }
+/* controls */
+.lv-play { margin-top: 10px; }
+.lv-play button { min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line, #e3ddd2); background: var(--surface-2, #f7f4ee); font: inherit; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .lv-playing .lv-blk, .lv-playing .lv-tok { animation: none !important; opacity: .85; background: transparent; } }
+@media (max-width: 380px) { .lv-ba-cols { grid-template-columns: 1fr; } }

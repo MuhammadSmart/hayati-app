@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>حياتي · نموذج أولي للدروس المرئية (غير منشور)</title>
+<link rel="stylesheet" href="../css/learn-visuals.css">
+<style>
+  :root { --surface:#fff; --surface-2:#f7f4ee; --line:#e3ddd2; --ink:#1f1f1f; --ink-2:#4a4a4a; --ink-3:#6b6b6b; --mosque:#14514a; --mosque-soft:#e7f0ee; --gold:#9a7b2f; --gold-soft:#fbf3df; --bg:#fbf9f4; }
+  @media (prefers-color-scheme: dark) { :root { --surface:#1d1f1e; --surface-2:#252827; --line:#3a3e3c; --ink:#f2efe8; --ink-2:#cfcac0; --ink-3:#a9a49a; --mosque:#7fb8ae; --mosque-soft:#24322f; --gold:#d3b263; --gold-soft:#332b1c; --bg:#151716; } }
+  html[data-theme="dark"] { --surface:#1d1f1e; --surface-2:#252827; --line:#3a3e3c; --ink:#f2efe8; --ink-2:#cfcac0; --ink-3:#a9a49a; --mosque:#7fb8ae; --mosque-soft:#24322f; --gold:#d3b263; --gold-soft:#332b1c; --bg:#151716; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif; }
+  .wrap { max-width:760px; margin:0 auto; padding:16px; }
+  .note { background:var(--gold-soft); border:1px solid var(--line); border-radius:12px; padding:10px 12px; font-size:13px; color:var(--ink-2); }
+  .bar { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin:12px 0; }
+  .bar button { min-height:44px; padding:0 12px; border-radius:10px; border:1px solid var(--line); background:var(--surface); color:var(--ink); font:inherit; cursor:pointer; }
+  .bar button[aria-pressed="true"] { background:var(--mosque); color:#fff; border-color:var(--mosque); }
+  h1 { font-size:20px; margin:12px 0 4px; }
+  h2 { font-size:17px; margin:0 0 6px; }
+  .lesson { background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:16px; margin:14px 0; }
+  .goal { font-size:13px; color:var(--ink-3); margin:0 0 10px; }
+  .explain { font-size:16px; line-height:1.8; margin:0 0 8px; }
+  .ex { font-size:14px; color:var(--ink-2); margin:10px 0 0; }
+  .take { margin:10px 0 0; padding:10px 12px; border-radius:10px; background:var(--mosque-soft); font-size:15px; }
+  .check { margin-top:12px; font-size:14px; }
+  .check button { min-height:44px; padding:0 12px; border-radius:10px; border:1px solid var(--line); background:var(--surface-2); color:var(--ink); font:inherit; cursor:pointer; }
+  .ans { margin-top:8px; font-size:14px; color:var(--ink-2); }
+  .skip { position:absolute; inset-inline-start:-9999px; }
+  .skip:focus { inset-inline-start:8px; top:8px; background:#fff; padding:8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="skip" href="#lessons">تخطَّ إلى الدروس</a>
+  <p class="note" id="protoNote">نموذج أولي غير منشور: مش جزء من التطبيق، ومش ظاهر في الاستكشاف ولا اليوم ولا المكتبة. الغرض منه اعتماد شكل الدرس والرسم التوضيحي.</p>
+  <h1 id="protoTitle">دروس مرئية قصيرة</h1>
+  <div class="bar" role="group" aria-label="عرض">
+    <button type="button" data-set="theme" data-v="light">فاتح</button>
+    <button type="button" data-set="theme" data-v="dark">غامق</button>
+    <button type="button" data-set="lang" data-v="ar">عربي</button>
+    <button type="button" data-set="lang" data-v="en">English</button>
+  </div>
+  <main id="lessons"></main>
+</div>
+<script src="../js/learn-visuals.js"></script>
+<script>
+(function () {
+  const TXT = {
+    ar: { note: "نموذج أولي غير منشور: مش جزء من التطبيق، ومش ظاهر في الاستكشاف ولا اليوم ولا المكتبة. الغرض منه اعتماد شكل الدرس والرسم التوضيحي.", title: "دروس مرئية قصيرة", show: "أظهر الإجابة", hide: "اخفِ الإجابة", play: "شغّل الشرح خطوة بخطوة", goal: "الهدف: " },
+    en: { note: "Unpublished prototype: not part of the app, and never shown in Explore, Today or the Library. It exists to approve the lesson shape and the explanatory graphic.", title: "Short visual lessons", show: "Show the answer", hide: "Hide the answer", play: "Play the explanation step by step", goal: "Goal: " }
+  };
+  let lang = "ar", data = [];
+  const el = id => document.getElementById(id);
+  function lesson(L) {
+    const v = HayatiLearnVisuals.render(L.visual);
+    const animated = HayatiLearnVisuals.ANIMATED[L.visual.pattern];
+    return `<section class="lesson" dir="rtl"><h2>${L.title}</h2><p class="goal">${TXT[lang].goal}${L.goal}</p>
+      <p class="explain">${L.explain}</p>${v}
+      ${animated ? `<div class="lv-play"><button type="button" data-play="${L.visual.pattern}">${TXT[lang].play}</button></div>` : ""}
+      <p class="ex">${L.example}</p><p class="take">${L.takeaway}</p>
+      <div class="check"><b>${L.check.q}</b><div><button type="button" data-ans="${L.check.a}">${TXT[lang].show}</button></div><p class="ans" hidden>${L.check.a} — ${L.check.why}</p></div></section>`;
+  }
+  function paint() {
+    el("protoNote").textContent = TXT[lang].note; el("protoTitle").textContent = TXT[lang].title;
+    el("lessons").innerHTML = data.map(lesson).join("");
+    document.documentElement.lang = "ar"; document.documentElement.dir = "rtl";
+  }
+  document.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.set === "theme") { document.documentElement.dataset.theme = b.dataset.v; document.querySelectorAll('[data-set="theme"]').forEach(x => x.setAttribute("aria-pressed", String(x.dataset.v === b.dataset.v))); }
+    else if (b.dataset.set === "lang") { lang = b.dataset.v; document.querySelectorAll('[data-set="lang"]').forEach(x => x.setAttribute("aria-pressed", String(x.dataset.v === lang))); paint(); }
+    else if (b.dataset.play) { const fig = b.closest(".lesson").querySelector(".lv"); HayatiLearnVisuals.play(fig); }
+    else if (b.dataset.ans) { const p = b.closest(".check").querySelector(".ans"); p.hidden = !p.hidden; b.textContent = p.hidden ? TXT[lang].show : TXT[lang].hide; }
+  });
+  fetch("lessons.json").then(r => r.json()).then(d => { data = d; paint(); document.querySelectorAll('[data-set="theme"]').forEach(x => x.setAttribute("aria-pressed", String(x.dataset.v === "light"))); document.querySelectorAll('[data-set="lang"]').forEach(x => x.setAttribute("aria-pressed", String(x.dataset.v === "ar"))); });
+})();
+</script>
+</body>
+</html>
