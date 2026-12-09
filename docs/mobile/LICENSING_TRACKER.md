@@ -64,7 +64,9 @@ and meet), **requested** (sent, no reply), **not requested**, **blocked**.
   recorded in NOTICE §2 with the archive's SHA-256. The 604 shipped pages are rasterised from it by
   `tools/mushaf/render-pages.py`, and `mushaf/pages.sha256` lists every one of them. The 604 files that arrived in commit
   `4c67e1d` on 2026-12-02 with no script and no URL were replaced, and their provenance is recorded in NOTICE §2 as
-  unverified.
+  unverified. This row describes the tree once #71 has merged: `tools/mushaf/render-pages.py`, `mushaf/pages.sha256`, the
+  replacement files and the §2 text that quotes the Complex's usage statement are on that branch and on main, and are not
+  in this branch's own tree yet, where NOTICE §2 still records the 604 files as unrecorded provenance.
 - Rights holder: the King Fahd Complex for the Printing of the Holy Quran publishes the artwork and its usage statement.
   Quran Foundation's reply of 2026-12-09 does not say the page images are their Content: it
   says that `ayahinfo_1024.db` and the per-ayah rectangles derived from it are Quran Foundation Content, and that bundling
@@ -73,7 +75,13 @@ and meet), **requested** (sent, no reply), **not requested**, **blocked**.
 - Verified recipient: the address the Developer Terms publish, for the CDN question; the Complex's published contact
   route for the artwork question.
 - Request date: 2026-12-09, to the Developer Terms address and the Complex's published contact route (see Submissions).
-- Granted: **blocked**. No reply, silence is not permission.
+- Granted: **stated terms**, from the Complex's own published usage statement, «حقوق الاستخدام», which NOTICE §2 quotes in
+  full: the digital copy may be used free of charge in personal and individual work of every kind, in the work of
+  government bodies and of private and civil institutions, in paper printing, desktop and media publishing, websites and
+  computer programs, inside the Kingdom of Saudi Arabia and outside it. That is a published statement and not a reply to
+  us, and it does not mention derivatives: nothing in the record says a cropped, greyscale rasterisation of it may be
+  shipped inside an application, so that one point is unconfirmed. No reply has arrived from the Complex or from Quran
+  Foundation, and silence is not permission for anything the statement does not say.
 - Attribution: Quran Foundation requires a credit in a reasonably accessible place; the Complex's statement does not
   specify a credit line.
 - Restrictions: two things, kept apart. **Prohibited**: the `ayahinfo_1024.db` geometry and the rectangles derived from it,
@@ -81,9 +89,11 @@ and meet), **requested** (sent, no reply), **not requested**, **blocked**.
   fonts and mushaf images may be bundled with credit to Quran Foundation while the Developer Console account stays active,
   and the supported layout route is Content Sync, the mushafs group with page, line and word positions, synced at least
   every 7 days and kept out of the repository.
-- Blockers: provenance is recorded now, so the "obtained through QF APIs or documented CDN URLs" condition is met for the
-  source. Still open: the Complex has not confirmed redistribution of this derivative, which is a rasterisation and not
-  the published copy; and the Quran Foundation credit line is absent from the app.
+- Blockers: the Quran Foundation clause does not cover these pages. It covers mushaf images obtained through Quran
+  Foundation's APIs or through CDN URLs they document; these pages come from qurancomplex.gov.sa, so that provenance puts
+  them outside the clause rather than satisfying it, and no Quran Foundation permission is claimed for them. What the
+  artwork rests on is the Complex's own usage statement, quoted in NOTICE §2, and what that statement does not address is
+  the derivative this app ships. The Quran Foundation credit line is also absent from the app.
 - Alternatives: re-obtain the pages from a documented QF URL once they name one; or rely on the Complex's own statement
   if the Complex confirms it covers a distributed application.
 
@@ -91,18 +101,25 @@ and meet), **requested** (sent, no reply), **not requested**, **blocked**.
 
 - Source: QuranEnc's `arabic_moyassar` dataset, version 1.0.1, obtained 2026-12-09 from
   `https://quranenc.com/api/v1/translation/sura/arabic_moyassar/{sura}`, and shown unmodified (NOTICE §6). The previous
-  file was Tanzil's copy of the same book, still in this repository's history at `d980910`.
-- Rights holder: source under review. QuranEnc, the King Fahd Complex encyclopedia, publishes terms saying tafsirs may be
-  accessed, copied and republished by all bodies and individuals through all electronic means. That is a published
-  statement, not a reply to us, and it is not relied on until the owner approves. Tanzil's own terms cover the Quran text
-  and say nothing about the tafsir editions they host.
+  file was Tanzil's copy of the same book, still in this repository's history at `d980910`. This row describes the tree
+  once #70 has merged; on this branch's own tree `tafsir.json` is still Tanzil's copy, which is why the credit line and
+  the source record it names are not here yet.
+- Rights holder: the King Fahd Complex, whose encyclopedia QuranEnc publishes the text. QuranEnc's terms say tafsirs may
+  be accessed, copied and republished by all bodies and individuals through all electronic means, and they ask for the
+  publisher, QuranEnc.com and the version to be named. That is a published statement rather than a reply to us, and the
+  owner approved this source on its terms on 2026-12-09 (NOTICE §4 and §6). Tanzil's own terms cover the Quran text and
+  say nothing about the tafsir editions they host, so nothing in this row rests on them.
 - Verified recipient: QuranEnc's published contact route; the Complex's contact route.
 - Request date: 2026-12-09, through the tanzil.net contact form and the King Fahd Complex's published contact route (see
   Submissions). No request has gone to QuranEnc: what the source rests on is their published terms, not a reply to us.
-- Granted: **blocked**. No reply, silence is not permission.
+- Granted: **stated terms**, approved by the owner on 2026-12-09. The app shows the text unmodified and the credit names
+  the publisher, QuranEnc.com and the version, which is what the terms ask for. No reply has arrived from QuranEnc or from
+  the Complex, and this row does not claim one.
 - Attribution: the app names al-Muyassar, the Complex, and QuranEnc as the source of the text.
-- Restrictions: unknown.
-- Blockers: no licence text found at either party.
+- Restrictions: the text may not be modified, and the publisher, QuranEnc.com and the version must be named. Both are met
+  on #70's tree.
+- Blockers: none against the source as it stands. What is not covered: no reply from the Complex, whose name the credit
+  carries as the rights holder, and no reply from QuranEnc beyond the published terms.
 - Alternatives: a tafsir with published terms; or Quran Foundation's tafsir resource through Content Sync.
 
 ## 6. Riyad al-Salihin hadith (`hadith.json`)
