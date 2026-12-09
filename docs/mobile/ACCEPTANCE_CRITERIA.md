@@ -74,6 +74,8 @@ The zero-data-loss criterion in `STORAGE_MIGRATION.md` §8 is the gate for this 
 | 5.5 | Every shortcut lands on the intended surface in one tap | five taps counted |
 | 5.6 | The widget survives a device restart and an app update | two runs |
 | 5.7 | A person can turn every widget off, and the snapshot is deleted when they do | a test |
+| 5.8 | A new widget is added by adding files only: no edit to another widget's provider, layout or snapshot section (D-08, ADR 0014) | a diff review of the second and third widget PRs |
+| 5.9 | Each widget offers its sizes, displayed fields and privacy setting; sensitive fields start hidden and stay hidden after an update | a configuration test and an upgrade test |
 
 ## §6 Mobile 5: notifications
 
@@ -86,7 +88,10 @@ The zero-data-loss criterion in `STORAGE_MIGRATION.md` §8 is the gate for this 
 | 6.5 | A reboot, a timezone change and a date rollover each keep the schedule correct | three device runs |
 | 6.6 | The Muhasabah reminder fires once per evening and never on a day already recorded | a two-week observation |
 | 6.7 | The lock-screen text contains no prayer name, task title, amount or reflection unless switched on | screenshots with the switch off and on |
-| 6.8 | No notification is ever sent for engagement | a code review of every scheduling call site |
+| 6.8 | No notification is ever sent for engagement, guilt, urgency or marketing, and no badge is set | a code review of every scheduling call site |
+| 6.9 | The six categories (prayer times, adhkar, Quran reading, hifz and revision, important tasks, Muhasabah) each have an independent opt-in switch, off by default (D-05) | a settings test per category |
+| 6.10 | Interactive prayer logging meets the six conditions in `NATIVE_FEATURES.md` W2: deliberate confirmation, the scheduled prayer and date, no duplicates, undo, the person's timezone, nothing auto-marked | a test per condition, including a duplicate delivery and a midnight rollover |
+| 6.11 | No notification code is merged before Mobile 5 | a search of the tree at each earlier phase's merge |
 
 ## §7 Mobile 6: Quran native experience
 

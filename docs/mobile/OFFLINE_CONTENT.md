@@ -2,7 +2,7 @@
 
 What ships inside the app, what is downloaded, what is only a cache, how each one is versioned and
 verified, and what the licensing position is for each. Sizes below were measured with `du` and `ls -l`
-on `main` = `9d38ed4`, on 2026-12-09. They are the repository's own bytes, not an APK measurement.
+on `main` = `21224ac`, on 2026-12-09. They are the repository's own bytes, not an APK measurement.
 
 ## 1. Four asset classes
 
@@ -31,19 +31,19 @@ that holds records.
 | `hadith.json` | 527,187 | 1 | B |
 | `adhkar.json` | 105,558 | 1 | B |
 | `reflection.json` | 61,645 | 1 | B |
-| `content/` (published files only) | 1.7 MB | manifest, featured, 14 packages, 4 paths, games | B |
-| `js/` | 1,321,978 | 23 | A |
-| `fonts/` | 597 KB | 20 woff2 | A |
-| `css/` | 213 KB | 11 | A |
-| `icons/` | 36 KB | 3 | A |
-| `index.html` + `sw.js` + manifest | ~16 KB | 3 | A |
-| **Total class A + B** | **~8.2 MB raw** | | |
-| `docs/` | 23 MB | 236 | excluded |
-| `tests/` | 1.0 MB | 58 | excluded |
-| `tools/` | 184 KB | 15 | excluded |
-| `prototype/` | 36 KB | 2 | excluded |
-| `.agents/` | 164 KB | 15 | excluded |
-| whole tree, no `.git` | 148 MB | 1,097 | |
+| `content/` (published files only) | 1,769,150 | manifest, featured, 14 packages, 4 paths, 3 games files | B |
+| `js/` | 1,370,977 | 27 | A |
+| `fonts/` | 611,440 | 20 woff2 | A |
+| `css/` | 222,330 | 11 | A |
+| `icons/` | 30,009 | 3 | A |
+| `index.html` + `sw.js` + manifest | 16,642 | 3 | A |
+| **Total class A + B** | **8,668,717 bytes (8.27 MiB) raw** | | |
+| `docs/` | 23,118,663 | 238 | excluded |
+| `tests/` | 918,187 | 58 | excluded |
+| `tools/` | 165,627 | 18 | excluded |
+| `prototype/` | 31,060 | 2 | excluded |
+| `.agents/` | 137,493 | 15 | excluded |
+| whole tree, no `.git` | 148 MB | 1,108 | |
 
 Estimate, clearly labelled as an estimate: class A + B compress in an APK to roughly 3 to 4 MB,
 because the JSON compresses well and the woff2 fonts are already compressed. That number must be
@@ -81,7 +81,7 @@ content/games/*.json
 
 The list is written out file by file rather than as `js/*.js` and `css/*.css` on purpose. A glob would
 ship `js/learn-visuals.js` and `css/learn-visuals.css`, which nothing in the tree references at
-`9d38ed4` (no `<script>`, no `<link>`, no `sw.js` entry, no loader). The staging tool must therefore:
+`21224ac` (no shipped `<script>`, no `<link>`, no `sw.js` entry, no loader; only `prototype/index.html` names them). The staging tool must therefore:
 
 1. fail when a listed file is missing;
 2. print a warning when a file exists under `js/` or `css/` and is not listed, so a newly wired file is
@@ -98,7 +98,7 @@ Explicitly excluded, with the reason:
 | `tests/` | test code and fixtures |
 | `tools/` | build and validation scripts |
 | `prototype/` | an unreleased visual lesson prototype (`prototype/index.html`, `lessons.json`) |
-| `js/learn-visuals.js`, `css/learn-visuals.css` | 22 KB that no page, no worker and no loader references at `9d38ed4`. Excluded until they are wired; if they are wired, they are added to the list in the same PR |
+| `js/learn-visuals.js`, `css/learn-visuals.css` | 22 KB that no shipped page, no worker and no loader references at (only the unshipped `prototype/index.html` does) `21224ac`. Excluded until they are wired; if they are wired, they are added to the list in the same PR |
 | `content/drafts/`, `content/review/`, `content/archive/`, `content/schemas/` | editorial drafts and review-only files; `AGENTS.md` says drafts and review files never ship |
 | `AGENTS.md`, `CLAUDE.md`, `NOTICE.md` | agent instructions and the licensing record. `NOTICE.md`'s attributions must appear in the app's own about/licenses screen before public distribution, but the file itself is not an asset |
 | `package.json`, `.gitignore`, `.github/`, `Start Hayati.bat` | development tooling |
@@ -187,7 +187,26 @@ single record.
 | Quran recitation audio (`everyayah.com`) | not recorded in `NOTICE.md` at all | **blocker for any audio download feature**: the terms of that host must be established and recorded before Mobile 6 |
 | The repository's own code | there is no `LICENSE` file in the repository | an APK distributed to other people contains the owner's code without a stated licence. If the app is only ever installed by the owner, this is a non-issue; if it is published, a licence decision is needed |
 
-Consequences for the roadmap:
+**Owner decision D-03 (2026-12-09) overrides the optimistic reading below.** Do not bundle artwork, fonts or
+datasets unless the redistribution permission and the attribution requirement are documented. Download on
+demand is not exempt. Personal use is not assumed to settle every obligation. Measured against `NOTICE.md` at
+`21224ac`:
+
+| Asset | Documented in `NOTICE.md` | Status for the packaged app |
+|---|---|---|
+| Quran text (`quran.json`, `tafsir.json`) | Tanzil's terms, link only (`NOTICE.md` §3, §4); the terms page was not re-read here | documented by reference; must be re-read and the attribution and verbatim rule copied into the about screen before release |
+| `quran/irab`, `quran/asbab.json`, `quran/tadabbur` | Quranpedia dump terms, summarised (`NOTICE.md` §4) | documented; not bundled or downloaded in Mobile 1 to 5 anyway |
+| `mushaf/*.png` | the Complex statement, and Quran Foundation's conditional reply (`NOTICE.md` §2) | **conditional**: not packaged, not downloaded, until the Developer Console account is confirmed and the credit line exists |
+| Fonts: Amiri, Amiri Quran, IBM Plex Sans Arabic (`css/fonts.css`, `fonts/`) | **not recorded**; there is no font licence file in `fonts/` | **undocumented**: the licence of each family has to be read from its publisher and recorded before a build ships them |
+| `hadith.json`, `adhkar.json` | **not recorded**; the files name their sources inside (`src`: sunnah.com via the hadith-json project; Hisn al-Muslim via rn0x/Adhkar-json) | **undocumented**: terms of both projects to be read and recorded |
+| `reflection.json`, `content/` | authored for the project (`AGENTS.md`); `content/video-policy.json` governs clips | project-owned; sources inside content items carry their own attribution |
+| Recitation audio | not recorded | blocked, D-04 |
+
+Mobile 1A therefore adds a licence status to every allowlist entry, and the staging tool fails a release profile
+when an entry's status is not "documented". Whether the first personal debug APK may carry undocumented assets
+is an open owner question (see `MOBILE_1_PLAN.md`, Open questions). Until it is answered the answer is no.
+
+Consequences for the roadmap, as first written and now subject to the table above:
 
 - Mobile 1 to 5 can bundle class A and B. Class B includes `tafsir.json`, `quran.json`,
   `hadith.json`, `adhkar.json` and the content packages, all of which are already publicly served by

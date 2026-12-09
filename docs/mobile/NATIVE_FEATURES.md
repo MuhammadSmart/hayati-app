@@ -30,7 +30,7 @@ existing alternative in this repository.
 | # | Feature | Value | Web today | Android | iOS later | Phase | Verdict |
 |---|---|---|---|---|---|---|---|
 | W1 | Prayer time notifications | high | none (no `Notification` use anywhere in `js/`) | local scheduling, exact alarms | local notifications | 5 | RECOMMEND |
-| W2 | Interactive prayer logging from the notification | high | 2 taps in `viewPrayers()` | notification actions | notification actions | 5 | EVALUATE |
+| W2 | Interactive prayer logging from the notification | high | 2 taps in `viewPrayers()` | notification actions | notification actions | 5 | APPROVED by the owner on 2026-12-09 (D-05) with conditions, Mobile 5 only |
 | W3 | Qibla compass | medium | none | rotation vector sensor | CoreLocation heading | 7 | EVALUATE |
 | W4 | Location-assisted prayer calculation | medium | manual city (`prayerCfg()` `js/app.js:28`) | coarse location, one shot | CoreLocation | 3 | EVALUATE |
 | W5 | Quran reading widget | high | none | App Widget | WidgetKit | 4 | RECOMMEND |
@@ -47,7 +47,7 @@ existing alternative in this repository.
 
 | # | Feature | Value | Web today | Android | iOS later | Phase | Verdict |
 |---|---|---|---|---|---|---|---|
-| D1 | Home screen widgets | high | none | App Widget | WidgetKit | 4 | RECOMMEND (three widgets, no more) |
+| D1 | Home screen widgets | high | none | App Widget | WidgetKit | 4 | RECOMMEND. Owner D-08: first set is prayer times, Quran progress, daily tasks; more can be added independently; customizable |
 | D2 | App shortcuts (long press icon) | high | manifest `shortcuts` (only in an installed PWA) | `shortcuts.xml` | UIApplicationShortcutItem | 4 | RECOMMEND |
 | D3 | Quick task creation | high | `record.js` sheet | shortcut + widget | same | 4 | RECOMMEND (via D2) |
 | D4 | Quick expense recording | high | `record.js` sheet | shortcut + widget | same | 4 | RECOMMEND (via D2) |
@@ -111,7 +111,7 @@ do not build H3 to H5 before H1 is approved. Manual records stay the default eit
 | A2 | Samsung S Pen | REJECT | no evidence of use in the product or in the owner's requests |
 | A3 | Foldable and tablet layouts | RECOMMEND (Mobile 3) | `css/app.css` already has a 900 px breakpoint and a 720 px column; foldables need window size classes, not a new design |
 | A4 | Wear OS companion | POSTPONE (Mobile 10) | a second UI to maintain for one device class |
-| A5 | Widget customization | POSTPONE | three widgets is the cap; customization multiplies the test matrix |
+| A5 | Widget customization | APPROVED (D-08, replaces POSTPONE) | sizes, displayed fields and privacy per widget, designed in from the first widget; the test matrix is managed by one shared configuration model, see ADR 0014 |
 | A6 | Sharesheet integration | see D8 | |
 | A7 | App Links | REJECT until a custom domain exists | App Links need `https://<host>/.well-known/assetlinks.json` on the host that the link uses. The app is served from `muhammadsmart.github.io`, a host the owner does not control, so the file cannot be placed at the domain root and verification cannot succeed. A custom domain is a prerequisite, not a plugin |
 | A8 | On-device OCR | EVALUATE with D11 | same dependency; do not add two |
@@ -159,19 +159,30 @@ Each block answers the brief's fields for the features a phase would actually ca
 
 ### W2 Interactive prayer logging from the notification
 
-- **User value.** Recording a prayer becomes one tap on the notification instead of opening the app.
+- **User value.** Recording a prayer becomes one confirmation on the notification instead of opening the app.
+- **Owner decision (D-05, 2026-12-09).** Approved as a future feature, in Mobile 5 and not before. This replaces the
+  earlier "evaluate, lean against" position.
 - **Risk.** A notification action that logs "prayed" can log a prayer the person has not prayed, which
   turns a record of worship into noise. The app's own principle ("الصلاة اللي مش مسجّلة مش معناها إنها
   فاتت", CHANGELOG 2026-12-08.73) says unrecorded is not missed.
-- **Condition to build it.** Only as "سجّل" plus a 30-second undo in the app, and only if the owner
-  wants it. Otherwise the notification opens the prayer page.
-- **Phase.** Mobile 5, EVALUATE.
+- **Conditions, all required.**
+  1. The person deliberately confirms the prayer was performed. A tap on the notification body only opens the app.
+  2. The action carries the prayer id and the local date it was scheduled for, and the handler records exactly that
+     prayer on that date, not "the current prayer" and not "today" computed later.
+  3. A second confirmation for the same prayer and date does not create a second record.
+  4. Undo is available, in the app and for at least 30 seconds after the confirmation.
+  5. Scheduling uses the person's timezone, recomputed on timezone change, reboot and date rollover.
+  6. A prayer without a confirmation is never marked missed or done by any background path.
+- **Tests (Mobile 5).** Duplicate action delivery, action after midnight, action after timezone change, undo,
+  and a check that no code path writes a prayer record without a person's action.
+- **Phase.** Mobile 5, after the written notification policy is approved.
 
 ### W5 / W6 / D1 Widgets
 
-- **User value.** A widget is the only surface that shows a value without opening the app. Three are
-  proposed and no more: next prayer with its time, today's Quran portion (page and done/left),
-  and the top task or the "عندي ٥ دقايق" entry into Explore.
+- **User value.** A widget is the only surface that shows a value without opening the app. The first set,
+  fixed by the owner (D-08): next prayer with its time, today's Quran portion (page and done/left), and today's
+  tasks. The set is not capped at three. Each later widget is its own provider with its own snapshot section, added
+  without touching the others, and each can be customized (sizes, displayed fields, privacy).
 - **Relationship.** Reads the same records: `state.days[k].prayers`, the Quran goal in
   `settings.quran`, the top three priorities from `today.js`.
 - **The hard part, and the architectural constraint.** An Android widget cannot read the WebView's
@@ -188,8 +199,11 @@ Each block answers the brief's fields for the features a phase would actually ca
   documented as a copy, not a second source of truth. The snapshot must never include financial
   amounts, reflections or health data.
 - **Permissions.** None.
-- **Privacy.** The lock-screen/home-screen exposure rule applies: the default widget shows no amounts
-  and no reflection text.
+- **Privacy.** The lock-screen/home-screen exposure rule applies: every widget starts with sensitive fields hidden
+  (no amounts, no reflection text, no health value, no photo). Showing more is a per-widget setting the person turns
+  on; the default never changes with a software update.
+- **Customization (D-08).** Per widget: the sizes it offers, which non-sensitive fields it displays, and its privacy
+  setting. The configuration is stored in the same small native preference file as the snapshot, keyed by widget id.
 - **Testing.** Snapshot correctness after each record type; widget with an empty profile; RTL layout in
   the widget; two languages; dark and light; device restart; app data cleared.
 - **Phase.** Mobile 4.

@@ -82,15 +82,15 @@ a bug report cannot be tied to a build.
 
 | Number | Format | Example | Who bumps it | Rule |
 |---|---|---|---|---|
-| `APP_VERSION` | `YYYY-MM-DD.NN` | `2026-12-09.06` | the release PR | one per shell release; `AGENTS.md` rule 7 |
-| `SHELL_CACHE` | `hayati-shell-vNN` | `hayati-shell-v94` | the release PR, together with `APP_VERSION` | monotonic; a bump invalidates the shell cache on every device |
+| `APP_VERSION` | `YYYY-MM-DD.NN` | `2026-12-09.10` | the release PR | one per shell release; `AGENTS.md` rule 7 |
+| `SHELL_CACHE` | `hayati-shell-vNN` | `hayati-shell-v98` | the release PR, together with `APP_VERSION` | monotonic; a bump invalidates the shell cache on every device |
 | `SCHEMA_VERSION` | integer | `4` | only with a `MIGRATIONS` entry | `AGENTS.md` rule 1 |
 | content `schemaVersion` | integer | `2` | only with a validator change | `content/manifest.json` |
 | `contentVersion` | `YYYY-MM-DD.N` | `2026-12-09.1` | `npm run content:build` | content releases do not bump the app |
-| Android `versionName` | same as `APP_VERSION` | `2026-12-09.06` | the release PR | keeps one label across web and app |
-| Android `versionCode` | integer | `2026120906` | the release PR | derived from `APP_VERSION`: the date as `YYYYMMDD` times 100 plus `NN` |
+| Android `versionName` | same as `APP_VERSION` | `2026-12-09.10` | the release PR | keeps one label across web and app |
+| Android `versionCode` | integer | `2026120910` | the release PR | derived from `APP_VERSION`: the date as `YYYYMMDD` times 100 plus `NN` |
 
-The `versionCode` formula gives `2026-12-09.06` → `20261209 * 100 + 6` = `2026120906`, which fits in a
+The `versionCode` formula gives `2026-12-09.10` → `20261209 * 100 + 10` = `2026120910`, which fits in a
 32-bit signed integer until the year 2147 and is strictly increasing as long as `APP_VERSION` is. A
 build that only changes the Android side (a native fix with no shell change) increments `NN` in
 `APP_VERSION` too, so the two never drift. A content-only release bumps neither.
@@ -108,6 +108,13 @@ build that only changes the Android side (a native fix with no shell change) inc
    can be rotated. That is a decision for Mobile 9.
 4. A lost upload key with no Play enrollment means a new package name, which loses the install base.
    The keystore backup is therefore a first-class deliverable, not an afterthought.
+
+Owner decisions D-02 and D-06 (2026-12-09): the first distribution is a personal sideloaded build, the Android
+project lives in this repository with its own workflows, and signing stays under the owner's control. No signing
+credential, keystore, password or fingerprint-bearing file may appear in the repository, a log, an artifact or a
+pull request. The debug workflow in Mobile 1 uses the debug keystore Android Studio generates on the build
+machine and never a release key. Play-readiness is kept open, not built: nothing here may make a later Play
+release harder (package id, versioning, target SDK, data safety answers, privacy policy, licence).
 
 ## 6. What each phase needs from the pipeline
 

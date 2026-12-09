@@ -90,7 +90,8 @@ Sketches only. Arabic labels are the real copy where the app already has it.
 └──────────────────────────────────────┘
 ```
 
-Two 2x1 widgets (prayer, Quran) and one 4x2 (top three). The snapshot behind them is a small,
+The first set (D-08) is two 2x1 widgets (prayer, Quran) and one 4x2 (daily tasks); sizes are a per-widget setting
+and more widgets can be added later. The snapshot behind them is a small,
 non-sensitive projection written by the app when the widget is enabled, never the store itself (see
 `NATIVE_FEATURES.md` W5/D1). No amounts, no reflection text, no health numbers.
 

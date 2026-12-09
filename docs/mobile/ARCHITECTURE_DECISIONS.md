@@ -6,18 +6,20 @@ rejected (considered and refused), deferred (later phase).
 
 | ADR | Title | Status |
 |---|---|---|
-| 0001 | Capacitor as the native layer, Android first | accepted by the brief, feasibility confirmed here |
-| 0002 | Keep the no-build web core, add a deterministic packaging step | proposed |
+| 0001 | Capacitor as the native layer, Android first | accepted (D-01); versions to be pinned and verified in Mobile 1B |
+| 0002 | Keep the no-build web core, add a deterministic packaging step | accepted (D-01) |
 | 0003 | Keep hash routing as the only navigation model | proposed |
-| 0004 | Keep one storage shape, add an adapter under it | proposed |
-| 0005 | Do not adopt SQLite in Mobile 1 or 2 | proposed |
-| 0006 | Keep the service worker, re-scope it per cache | proposed |
+| 0004 | Keep one storage shape, add an adapter under it | accepted (D-07) |
+| 0005 | Do not adopt SQLite in Mobile 1 or 2 | accepted (D-07): no SQLite without measured justification |
+| 0006 | Keep the service worker, re-scope it per cache | accepted (D-12), measure first |
 | 0007 | Capabilities go through one `HayatiPlatform` namespace | proposed |
 | 0008 | Plugin policy: first-party preferred, pinned, tested | proposed |
 | 0009 | One version story across five version numbers | proposed |
-| 0010 | Explicit packaging allowlist, no repository-root asset directory | proposed |
+| 0010 | Explicit packaging allowlist, no repository-root asset directory | accepted (D-01), with a licence status per entry (D-03) |
 | 0011 | No backend, no accounts, no telemetry in any phase | accepted by the brief |
-| 0012 | Remove the `window.claude` host bridge from the packaged build | deferred to Mobile 2 |
+| 0012 | Exclude the `window.claude` host bridge from the packaged build, keep it on the web | accepted with conditions (D-11) |
+| 0013 | Android project in this repository, separate workflows, owner-held signing | accepted (D-06, D-02) |
+| 0014 | Widget architecture: independent providers, one snapshot, per-widget configuration | accepted (D-08) |
 
 ---
 
@@ -39,6 +41,11 @@ on the same core, not a second codebase.
 **Costs.** A Gradle project enters the repository (or a sibling repository, see ADR 0010's note).
 Builds move to a machine with the Android SDK. Two toolchains (Node for the web, Gradle for Android)
 have to be kept green.
+
+**Owner decision (2026-12-09, D-01).** Approved: Capacitor 9, Android first, shared web core, deterministic
+packaging, explicit allowlist, no framework migration. The Capacitor 9 facts above were read from the official page
+on 2026-12-09 and not exercised by a build. The actual stable versions and toolchain requirements are pinned and
+verified at the start of Mobile 1B, with the result recorded in that PR, before any implementation depends on them.
 
 **Alternatives rejected.** Remote-URL WebView wrapper; React Native or Flutter rewrite; Trusted Web
 Activity. Reasons in `ARCHITECTURE.md` §5.
@@ -135,7 +142,7 @@ maintenance, and the backup format would have to change); `@capacitor/preference
 
 ## ADR 0006: Keep the service worker, re-scope it per cache
 
-**Context.** `sw.js` manages four caches: the shell (`SHELL_CACHE`, 40 `CRITICAL` entries), mushaf
+**Context.** `sw.js` manages four caches: the shell (`SHELL_CACHE`, 43 `CRITICAL` entries), mushaf
 pages (604 PNGs, 56 MB), fonts, Explore content, plus `hayati-quran-audio` from `js/app.js:1618`.
 
 **Decision.** Inside the packaged app, the shell cache is redundant (assets are local) and must not
@@ -146,6 +153,12 @@ numbers in the PR description.
 **Consequences.** If the service worker proves unreliable under the WebView, the app must still work:
 `pageNetworkFirst()` already falls back to the cache, and the cache is populated at install. The
 failure mode to avoid is a first launch with no network and an unpopulated cache.
+
+**Owner decision (2026-12-09, D-12).** Approved. Added requirement: the packaged app starts offline without
+depending on a successful service worker installation. Startup must work with the worker unregistered, failed or
+blocked; the worker is an optimisation for the content, font and audio caches, not a precondition. Measurements
+in the Android WebView decide the long-term caching and filesystem strategy (Mobile 1C and Mobile 6). Nothing in
+this record is a measurement; no WebView behaviour here has been tested.
 
 **Open question.** Whether `Cache` storage survives Android's storage pressure for a multi-GB
 download set. Mobile 6 measures it before promising offline audio.
@@ -186,8 +199,8 @@ third-party plugins.
 
 | Number | Where | Meaning today |
 |---|---|---|
-| `APP_VERSION` | `js/app.js:4` | the web release, `2026-12-09.06` |
-| `SHELL_CACHE` | `sw.js:7` | the service worker cache generation, `hayati-shell-v94` |
+| `APP_VERSION` | `js/app.js:4` | the web release, `2026-12-09.10` |
+| `SHELL_CACHE` | `sw.js:7` | the service worker cache generation, `hayati-shell-v98` |
 | `SCHEMA_VERSION` | `js/app.js:242` | the stored data shape, `4` |
 | content `schemaVersion` / `contentVersion` | `content/manifest.json` | the content package contract, `2` / `2026-12-09.1` |
 | Android `versionCode` / `versionName` | new, Mobile 1 | the store's monotonic integer and the human label |
@@ -229,16 +242,54 @@ reporting. A bug report is a file the person exports.
 
 ---
 
-## ADR 0012: Remove the `window.claude` host bridge from the packaged build
+## ADR 0012: Exclude the `window.claude` host bridge from the packaged build, keep it on the web
 
 **Context.** `boot()` (`js/app.js:443`) checks `window.claude`, and if present uses `c.use("db")`,
 `c.use("user")`, `c.use("downloads")`, with `startDb()` (`js/app.js:426`) subscribing to a
 Firestore-shaped API and a `revoked` error path that sets `state.mode = "private"`. In a Capacitor
-app `window.claude` is never defined, so the app already takes the `startLocal()` path.
+app `window.claude` is never defined, so the app already takes the `startLocal()` path. That is read from the
+code, not tested in a WebView.
 
-**Decision.** Do not remove it in Mobile 1 (it is not in the way and removing it is a data-path
-change). Decide in Mobile 2 whether the bridge is still used anywhere. If it is not, delete it with
-its dead branches and record the deletion in the CHANGELOG.
+**Owner decision (2026-12-09, D-11).** Conditional approval. Investigate the bridge. Disable it or exclude it from
+the packaged Android build if it is unnecessary. Do not remove anything from the web version until its
+dependencies and usage are verified. This replaces the earlier plan to delete it in Mobile 2.
 
-**Why deferred.** Removing storage code is exactly the kind of change that must not ride along with a
-packaging change.
+**Decision.** (1) Mobile 1C records what uses it: every reference in `js/`, `tests/`, `tools/` and `docs/`, and
+whether any e2e suite sets `window.claude`. (2) If nothing the packaged app needs depends on it, the staging step
+keeps the code (it is inside `js/app.js`) and the app asserts at startup in a test that `window.claude` is
+undefined in the packaged WebView; no source is deleted. (3) A later PR may delete the bridge from the web only
+after the usage list is verified and the owner approves that deletion.
+
+**Why this shape.** Removing storage code is the kind of change that must not ride along with a packaging
+change, and the web version must not lose a path whose users are not yet known.
+
+---
+
+## ADR 0013: Android project in this repository, separate workflows, owner-held signing
+
+**Decision (D-06, D-02).** `android/` is committed here. Android builds run in workflows of their own
+(`.github/workflows/android-*.yml`), never inside the existing e2e or deploy workflows, so a Gradle failure cannot
+block a web deploy and a web change does not trigger a native build unless it touches the staged files. Release
+signing is held by the owner; the repository, its logs and its artifacts never contain a keystore, password or
+signing secret. Debug builds use a debug key generated on the build machine.
+
+**Evidence.** The existing ruleset "Protection" requires three status checks named `e2e (part N of 3)` on every
+pull request and has no bypass (ruleset 29006222, read 2026-12-09). A path-filtered Android workflow therefore must
+not become a required check unless it also runs on every pull request, or a docs-only or Android-only PR will
+hang as #56 did before its merge of main. The Android workflow stays non-required until the owner chooses otherwise.
+
+**Play.** Sideloaded personal distribution first; Play stays possible: no decision here fixes a package id or a
+versioning rule that would have to change for Play. The repository's own code licence remains undecided.
+
+---
+
+## ADR 0014: Widget architecture
+
+**Decision (D-08).** Each widget is an independent Android `AppWidgetProvider` with its own layout, its own section
+in one small non-sensitive snapshot file written by the app, and its own configuration entry (sizes, displayed
+fields, privacy). Adding a widget adds files; it changes no other widget's code or snapshot section. Sensitive
+fields (amounts, reflections, health values, photos) are hidden by default and shown only when the person changes
+that widget's privacy setting. Widgets cannot read WebView storage (`NATIVE_FEATURES.md` W5/W6/D1), so the snapshot
+is a copy and never a second source of truth. Nothing here has been built or run on a device.
+
+**Phase.** Mobile 4. First set: prayer times, Quran progress, daily tasks.

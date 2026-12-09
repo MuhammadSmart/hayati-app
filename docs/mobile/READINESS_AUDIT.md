@@ -8,12 +8,12 @@ needs. Verdicts:
 - **READY WITH WORK**: it works, but a specific piece has to be built or measured first.
 - **BLOCKER**: it cannot be done as it stands, or it must not be shipped without a decision.
 
-Audited at `main` = `9d38ed4`, `APP_VERSION` `2026-12-09.06`, `SHELL_CACHE` `hayati-shell-v94`,
+Audited at `main` = `21224ac`, `APP_VERSION` `2026-12-09.10`, `SHELL_CACHE` `hayati-shell-v98`,
 `SCHEMA_VERSION` 4.
 
 ## 1. Application startup and initialization
 
-**Today.** `js/boot.js` is the last of 15 scripts in `index.html`; it calls `applyLang()`, `route()` and
+**Today.** `js/boot.js` is the last of 19 scripts in `index.html`; it calls `applyLang()`, `route()` and
 `boot()`. `boot()` (`js/app.js:443`) opens IndexedDB, then either `startLocal()` (localStorage, the only
 path in a packaged app) or, if `window.claude` exists, a Firestore-shaped subscription (`startDb()`
 `js/app.js:426`). `render()` (`js/shell.js:7`) draws the whole page from `state`. Web fonts are added
@@ -25,7 +25,7 @@ phone, and whether the 1.5 s font delay is still wanted when the fonts are local
 
 ## 2. Global JavaScript dependencies
 
-**Today.** No modules. 23 files, 15 of them in the shell, sharing one global scope. Named namespaces:
+**Today.** No modules. 27 files, 19 of them in the shell, sharing one global scope. Named namespaces:
 `HayatiQuran`, `HayatiPlan`, `HayatiExplore`, `HayatiData`, `HayatiInsights`, `HayatiCharts`, `HUI`,
 plus module-level state objects `DATA` (`js/app.js:1590`), `QR` (`js/app.js:1619`), `MUSHAF`
 (`js/app.js:1934`). Load order is enforced by hand in `index.html` and mirrored in `sw.js` `CRITICAL`.
