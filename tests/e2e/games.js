@@ -247,8 +247,12 @@ const JS = path.join(ROOT, 'js/games.js'), CSS = path.join(ROOT, 'css/games.css'
     await p.click('[data-act="g-tut-open"][data-k="hanoi"]'); await p.waitForTimeout(200);
     ok(await p.evaluate(() => /1 من 7|1 of 7/.test(document.querySelector('#games').textContent)), 'seven steps');
     ok(await p.evaluate(() => /القرصين الصغيرين|two smaller discs/.test(document.querySelector('#games').textContent)), 'recursion named');
-    ok(await noSideways(p), 'no sideways scroll'); eq(p.errs, []); await p.ctx.close(); });
-
+    await p.click('[data-act="g-back"]'); await p.waitForTimeout(200);
+    await open(p, 'kenken'); await p.waitForTimeout(500);
+    await p.click('[data-act="g-tut-open"][data-k="kenken"]'); await p.waitForTimeout(200);
+    ok(await p.evaluate(() => /1 من 4|1 of 4/.test(document.querySelector('#games').textContent)), 'four kenken steps');
+    await p.click('[data-act="g-tut-next"]'); await p.waitForTimeout(150);
+    ok(await p.evaluate(() => /6\+|٦\+/.test(document.querySelector('#games').textContent)), 'cage arithmetic said out loud');
     ok(await noSideways(p), 'no sideways scroll'); eq(p.errs, []); await p.ctx.close(); });
 
   const s = summary(); console.log(`\n${s.pass} passed, ${s.fail} failed`); await browser.close(); server.close(); process.exit(s.fail ? 1 : 0);
