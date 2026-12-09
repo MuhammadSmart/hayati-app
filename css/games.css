@@ -154,6 +154,15 @@
 .g-kk-num{min-width:44px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font:700 16px/1 var(--ui);cursor:pointer}
 .g-kk-num.clear{font-weight:600;font-size:13px;padding:0 10px}
 @media (max-width:380px){.g-kk-cell{width:38px;height:38px}.g-kk-val{font-size:16px}}
+/* tutorials: a labelled step list, with a small picture only where the picture carries the point */
+.g-tut-open{margin-top:8px;align-self:flex-start}
+.g-tut{max-width:560px;margin:0 auto 8px}
+.g-tut-pic{display:flex;flex-direction:column;gap:3px;align-items:center;margin:10px 0}
+.g-tut-row{display:flex;gap:3px}
+.g-tut-cell{width:26px;height:26px;border:1px solid var(--line);border-radius:4px;background:var(--surface);display:grid;place-items:center;font:700 12px/1 var(--ui);color:var(--ink-3)}
+.g-tut-cell.on{background:var(--ink);border-color:var(--ink)}
+.g-tut-cell.x::after{content:"\2715";font-size:11px}
+.g-tut-cell.q{border-style:dashed;border-color:var(--gold);color:var(--gold)}
 
 @media (prefers-reduced-motion:no-preference){
   .g-sq,.g-cell,.g-card,.g-tile,.g-level,.g-num{transition:background-color .15s,border-color .15s,box-shadow .15s}
