@@ -41,4 +41,5 @@ Calm Islamic life dashboard and, since 3.0, a meaningful place to spend free tim
 - `hayati-content-engineering`: packages, manifest, build tools, content store, content cache, publishing without a release.
 - `hayati-game-experience`: Play & Discover games, puzzle correctness, calm game design, game progress.
 - `hayati-video-experience`: video policy v3 (approved sources, per-clip review on the review page with the clip seen to the end; a batch owner statement never publishes), the review workflow, the #watch viewer and speaker filter.
+- `hayati-native-mobile`: Android and any native-capable mobile work (Capacitor, packaging, native bridges, widgets, notifications, native storage, release builds). All future mobile development follows it together with the other relevant skills above; owner decisions D-01 to D-14 are in `docs/mobile/OWNER_DECISIONS.md`.
 Usage log: docs/SKILLS_USAGE.md.

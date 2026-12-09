@@ -72,7 +72,7 @@ enforces.
   Arabic is written first.
 - 44x44 dp minimum for every interactive control, measured inside the WebView, not in Chrome.
 - No edge-swipe handler: it fights the mushaf page turn and the clip viewer.
-- A widget shows one thing. Three widgets is the cap.
+- A widget shows one thing, hides sensitive fields by default, and is its own provider with its own snapshot section so the next widget does not touch it. The first three are fixed (prayer, Quran progress, daily tasks); more need the owner's naming. Customization (sizes, fields, privacy) is approved.
 
 ## Offline and performance
 
@@ -108,6 +108,19 @@ enforces.
   run, and say plainly when a documentation-only change triggers no CI at all.
 - No merge, no install for another person, no store upload without the owner's explicit OK in writing,
   for that build (`AGENTS.md` rule 6).
+
+## Owner decisions that bind this skill (2026-12-09)
+
+`docs/mobile/OWNER_DECISIONS.md` records D-01 to D-14. The ones that change daily work: no bundling or download of
+artwork, fonts or datasets without documented redistribution and attribution (D-03, download is not exempt); no
+unverified audio downloads (D-04); no notification code before Mobile 5, six independent opt-in categories, no
+engagement, guilt, urgency or marketing, prayer logging only on the six conditions in `NATIVE_FEATURES.md` W2
+(D-05); `android/` in this repository with separate workflows and owner-held signing, never a key in the repo (D-06);
+JSON store kept, no SQLite without measured justification, biometric lock is not encryption (D-07); the packaged app
+starts offline without depending on service worker installation (D-12); the `window.claude` bridge is excluded from
+the package, never removed from the web without a verified usage list (D-11); no history rewrite or force-push without
+the owner's explicit approval of the reviewed procedure (D-10); health and usage data only with explicit, local,
+opt-in consent (D-09, D-14).
 
 ## Licensing
 
