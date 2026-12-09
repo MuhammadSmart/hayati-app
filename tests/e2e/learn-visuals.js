@@ -45,5 +45,24 @@ const LESSONS = JSON.parse(fs.readFileSync(path.join(ROOT, 'prototype/lessons.js
     for (const l of LESSONS) ok(!pkgIds.includes(l.title), 'no prototype lesson is a published item');
   });
 
+  await test('reduced motion shows the whole figure at once, and the default mode is still revealing it', async () => {
+    const { serve, launch, settle } = require('./lib');
+    const browser = await launch(); const { server, url } = await serve(0, ROOT);
+    const measure = async (rm) => {
+      const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: rm });
+      const p = await ctx.newPage(); await p.goto(url + '/prototype/index.html'); await settle(p, 900);
+      const btn = p.locator('button[data-play="accumulate"]'); await btn.scrollIntoViewIfNeeded(); await btn.click();
+      await p.waitForTimeout(140);
+      const n = await p.locator('.lv-acc .lv-blk').count();
+      const first = await p.evaluate(() => +getComputedStyle(document.querySelector('.lv-acc .lv-blk')).opacity);
+      await ctx.close(); return { n, first };
+    };
+    const still = await measure('reduce'), moving = await measure('no-preference');
+    eq(still.n, 30, 'the accumulating figure is thirty blocks');
+    ok(still.first >= 0.8, 'reduced motion: every block is at its resting opacity 140ms in, got ' + still.first);
+    ok(moving.first < 0.8, 'default mode: the sequence is still revealing blocks 140ms in, got ' + moving.first);
+    await browser.close(); server.close();
+  });
+
   const s = summary(); console.log(`\nlearn-visuals: ${s.pass} pass, ${s.fail} fail`); process.exit(s.fail ? 1 : 0);
 })();
