@@ -1,0 +1,105 @@
+{
+ "note": "Hand-written rectangles for the tap rule. These numbers are invented so the rule can be held to a shape without shipping anyone's coordinate map; they are not measured from any print or database.",
+ "v": 1,
+ "w": 1024,
+ "h": 1656,
+ "pages": [
+  {
+   "p": 1,
+   "ayat": [
+    [
+     1,
+     1,
+     [
+      [
+       100,
+       100,
+       300,
+       140
+      ],
+      [
+       100,
+       150,
+       260,
+       190
+      ]
+     ]
+    ],
+    [
+     1,
+     2,
+     [
+      [
+       320,
+       100,
+       520,
+       140
+      ],
+      [
+       250,
+       152,
+       340,
+       190
+      ]
+     ]
+    ]
+   ]
+  }
+ ],
+ "probes": [
+  {
+   "why": "inside one ayah only",
+   "pg": 1,
+   "x": 150,
+   "y": 120,
+   "expect": [
+    1,
+    1
+   ]
+  },
+  {
+   "why": "the second line of a two-line ayah",
+   "pg": 1,
+   "x": 150,
+   "y": 170,
+   "expect": [
+    1,
+    1
+   ]
+  },
+  {
+   "why": "inside the other ayah only",
+   "pg": 1,
+   "x": 400,
+   "y": 120,
+   "expect": [
+    1,
+    2
+   ]
+  },
+  {
+   "why": "inside the other ayah, past the overlap",
+   "pg": 1,
+   "x": 300,
+   "y": 170,
+   "expect": [
+    1,
+    2
+   ]
+  },
+  {
+   "why": "a point inside two ayat at once",
+   "pg": 1,
+   "x": 255,
+   "y": 170,
+   "expect": null
+  },
+  {
+   "why": "bare paper",
+   "pg": 1,
+   "x": 600,
+   "y": 600,
+   "expect": null
+  }
+ ]
+}

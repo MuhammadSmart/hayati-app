@@ -1,38 +1,34 @@
 # NOTICE
 
-This repository ships several things that are not ours: the page artwork of the Madinah mushaf, a coordinate map of
-where each ayah sits on those pages, and the i'rab, occasions of revelation, reflections and tafsir the panel shows.
+This repository ships several things that are not ours: the page artwork of the Madinah mushaf, and the i'rab, occasions
+of revelation, reflections and tafsir the panel shows. It used to ship a coordinate map of where each ayah sits on those
+pages; that map has been removed, and section 1 records why.
 This file is the single record of what each one is, where it came from, and what is and is not settled about using it.
-Nothing else in the repository restates it. Last updated 2026-12-08.
+Nothing else in the repository restates it. Last updated 2026-12-09.
 
-## 1. `quran/ayah-boxes.json`
+## 1. The ayah coordinate map: removed
 
-A coordinate map: for each of the 604 pages, every ayah's own rectangles, as `[x0, y0, x1, y1]` in the print's
-1024x1656 pixel space. 87,932 rectangles over 6,236 ayat.
+This repository used to ship `quran/ayah-boxes.json`: for each of the 604 pages, every ayah's own rectangles in the
+1024x1656 pixel space of the print, 87,932 rectangles over 6,236 ayat. A converter produced it from `ayahinfo_1024.db`,
+a file downloaded from <https://files.quran.app/hafs/madani/databases/ayahinfo/ayahinfo_1024.zip>
+(md5 062a7b52fc8d66db4115c9e8c5fc45b6).
 
-It was produced by `tools/quran-panel/build-boxes.py --width 1024` from `ayahinfo_1024.db`, a file obtained from:
+Quran Foundation answered the licence question on 9 December 2026: `ayahinfo_1024.db` and the per-ayah rectangles
+derived from it are Quran Foundation Content under their Developer Terms. They may not be bundled as a prepackaged
+database, and may not sit in a public source repository, even for a personal non-commercial project. The route they
+support is Content Sync for the mushafs group, which needs a backend holding the credentials; this app is static, so it
+does not use it.
 
-```
-https://files.quran.app/hafs/madani/databases/ayahinfo/ayahinfo_1024.zip
-md5 062a7b52fc8d66db4115c9e8c5fc45b6
-```
+The map and the converter that built it are therefore gone, and so is what read them: a tap on a page no longer opens
+an ayah, and the ayah highlight bands are gone. The page images, the page turn, zoom, and the panel's tafsir, i'rab,
+occasions and reflections are untouched, because none of them read the map. The tap rule itself stays in the code as a
+pure function held to a hand-written fixture, so that a licensed geometry source could feed it later.
 
-That database's `glyphs` table holds 88,246 rows. The converter swapped 2,190 rectangles whose `max_x` sat below
-`min_x`, dropped 314 zero-area rectangles, and clamped every corner into the print.
+What this does not do: the file is still in this repository's history, and it is still served by the GitHub Pages
+deployment until that is redeployed. Removing it from history is a separate step, taken once the open pull requests are
+merged. Until that is done this section records the exposure; it does not claim the exposure is undone.
 
-The file holds no Quran text. It holds no word indices either: the source's `position` column is not a word index, so
-the map says which ayah a point belongs to and never which word.
-
-## 2. The status of that geometry
-
-The host that serves `ayahinfo_1024.zip` states no licence and no terms of use for it, and no licence file or notice
-accompanies the file. Nothing at its source says who may redistribute it.
-
-Permission to redistribute this geometry is therefore **unresolved**, and is being checked.
-
-Nothing in this file, in this repository, or in its history should be read as a grant of any right in that database.
-
-## 3. The artwork
+## 2. The artwork
 
 The page images in `mushaf/` are the Madinah mushaf as printed by the King Fahd Complex for the Printing of the Holy
 Quran (مجمع الملك فهد لطباعة المصحف الشريف), and the rights in that artwork are theirs.
@@ -58,14 +54,18 @@ mushafs inside the Kingdom, and their import from abroad for the purpose of comm
 No. 136/8 of 1/2/1406 AH, reaffirmed by Royal Order No. 9/B/46356 of 28/9/1424 AH, which directs that mushafs not be
 printed inside the Kingdom other than at the Complex, and not imported from abroad for the purpose of commercial sale.
 
-## 4. The pipeline, and the Quran text
+Quran Foundation's reply of 9 December 2026 also covers the page images and the fonts: they may be bundled with credit,
+with an active Developer Console account. Whether that account exists is the repository owner's to confirm; this file
+records what was reported and does not assume it.
+
+## 3. The pipeline, and the Quran text
 
 The rectangles reach this repository through the Quran for Android project and the quran.com-images pipeline, which
 distribute the print's own geometry. The credit for that work is theirs.
 
 The Quran text the app displays is Tanzil's, verbatim, used under Tanzil's own terms: <https://tanzil.net>.
 
-## 5. The panel's other data
+## 4. The panel's other data
 
 - `quran/irab/NN.json`, `quran/asbab.json` and `quran/tadabbur/NN.json` are built from the Quranpedia dumps at
   <https://quranpedia.net/dumps>. Their terms allow use inside apps, websites and research tools with no attribution
@@ -73,7 +73,7 @@ The Quran text the app displays is Tanzil's, verbatim, used under Tanzil's own t
   and `ver`.
 - The tafsir tab reads الميسر (Tafsir al-Muyassar, King Fahd Complex) from the app's own Quran data, which is Tanzil's.
 
-## 6. Corrections and takedown
+## 5. Corrections and takedown
 
 If you hold rights in the artwork, the geometry or the panel data and want something corrected, credited differently
 or removed, open an issue at <https://github.com/MuhammadSmart/hayati-app/issues>.
