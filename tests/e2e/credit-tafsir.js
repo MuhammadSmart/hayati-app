@@ -76,6 +76,48 @@ const OLD_SOURCE = /tanzil/i;
       ok(!OLD_SOURCE.test(src || ''), lang + ': the tafsir tab still names tanzil: ' + src);
       eq(page.errs, []); await page.ctx.close();
     });
+
+    /* 3. the Explore ayah card, once opened, shows the tafsir: the credit sits under that text. A first visit asks which
+       topics to show, so the test picks Islamiat the way a reader does and saves, then opens the first ayah card. */
+    await test('The Explore ayah card carries the pinned credit under the tafsir (' + lang + ')', async () => {
+      const page = await mk(lang);
+      await page.goto(url + '#explore'); await settle(page);
+      await page.waitForTimeout(2000);
+      const pick = await page.evaluate(() => {
+        const b = [...document.querySelectorAll('[data-act="ex-pick"]')].find(x => /إسلاميات|\bIslam\b/.test(x.textContent));
+        if (!b) return null;
+        b.scrollIntoView({ block: 'center' });
+        const r = b.getBoundingClientRect();
+        return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+      });
+      ok(pick, lang + ': the Explore topic picker did not offer Islamiat');
+      await page.mouse.click(pick.x, pick.y);
+      await page.waitForTimeout(600);
+      const save = await page.$('[data-act="ex-pick-save"]');
+      if (save) { const r = await save.boundingBox(); if (r) await page.mouse.click(r.x + r.width / 2, r.y + r.height / 2); }
+      let at = null;
+      for (let i = 0; i < 20 && !at; i++) {
+        await page.waitForTimeout(500);
+        at = await page.evaluate(() => {
+          const card = document.querySelector('.ex-card.t-ayah');
+          const b = card && card.querySelector('[data-act="ex-open"]');
+          if (!b) return null;
+          b.scrollIntoView({ block: 'center' });
+          const r = b.getBoundingClientRect();
+          return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+        });
+      }
+      ok(at, lang + ': the Explore feed showed no ayah card to open');
+      await page.mouse.click(at.x, at.y);
+      let credit = null;
+      for (let i = 0; i < 40 && !credit; i++) {
+        await page.waitForTimeout(500);
+        credit = await page.evaluate(() => { const c = document.querySelector('.ex-card.t-ayah .fc-ref.small'); return c && c.textContent.trim() ? c.textContent.trim() : null; });
+      }
+      eq(credit, CREDIT[lang], lang + ': the Explore ayah card does not carry the pinned credit');
+      ok(!OLD_SOURCE.test(credit || ''), lang + ': the Explore card still names tanzil: ' + credit);
+      eq(page.errs, []); await page.ctx.close();
+    });
   }
 
   summary();
