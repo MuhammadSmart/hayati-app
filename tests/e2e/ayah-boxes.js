@@ -73,6 +73,10 @@ const ROOT = path.resolve(__dirname, '../..');
 
   await test('The release ships no geometry anywhere: no measured fixture, and no reference outside the prose', async () => {
     const PROSE = /^(docs\/|CHANGELOG\.md$|NOTICE\.md$|tools\/quran-panel\/README\.md$)/;
+    /* tools/mobile names the two paths only to refuse them: the allowlist lists what must never be staged, and the
+       validator and its test assert that it never is. Nothing there fetches or reads them, and the checks above, which
+       look at js/, sw.js and index.html, still hold. A new file under tools/mobile is not covered by this exception. */
+    const REFUSAL = /^tools\/mobile\/(allowlist\.json|validate-stage\.mjs|stage\.test\.mjs)$/;
     const SELF = 'tests/e2e/ayah-boxes.js'; // this file names what it forbids, so it is not a reference
     const SKIP = new Set(['.git', 'node_modules', 'downloads']);
     const files = [];
@@ -85,7 +89,7 @@ const ROOT = path.resolve(__dirname, '../..');
     const hits = [];
     for (const rel of files) {
       if (/^tests\/fixtures\/ayah-rects[^/]*\.json$/.test(rel) && rel !== 'tests/fixtures/ayah-rects-synthetic.json') { hits.push('geometry fixture ' + rel); continue; }
-      if (rel === SELF || PROSE.test(rel) || !/\.(js|json|html|css|mjs|webmanifest)$/.test(rel)) continue;
+      if (rel === SELF || PROSE.test(rel) || REFUSAL.test(rel) || !/\.(js|json|html|css|mjs|webmanifest)$/.test(rel)) continue;
       if (/ayah-boxes|ayahinfo/.test(fs.readFileSync(path.join(ROOT, rel), 'utf8'))) hits.push('reference in ' + rel);
     }
     eq(hits, [], 'nothing in the tree carries the geometry or reaches for it');
