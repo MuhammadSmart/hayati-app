@@ -1,7 +1,7 @@
 {
   "version": 3,
-  "updated": "2026-12-05",
-  "summary": "Only the three approved sources. Every clip needs its own full human review of picture, sound, intro, outro and thumbnail on the review page before it is published; a channel being approved, or a batch statement, is not that review. Unknown is never approved.",
+  "updated": "2026-12-09",
+  "summary": "Only the sources listed here, each on its verified channel. Every clip needs its own full human review of picture, sound, intro, outro and thumbnail on the review page before it is published; a channel being approved, or a batch statement, is not that review. Unknown is never approved.",
   "perClipReview": "A new clip is published only with reviewMethod review-page and endedSeen true (the review page saw it play to the end). A batch statement never publishes a clip. Exception: the 236 clips the owner re-confirmed himself on 2026-12-05 19:15 (\"أنا شفتهم وموافق عليهم\") are published with reviewMethod owner-attested and the statement recorded in attestedBasis.",
   "sources": [
     {
@@ -73,6 +73,67 @@
       "notOfficial": [
         "@FahemPodcast (describes itself as a fan page)"
       ]
+    },
+    {
+      "id": "ahmad-abdelmoneim",
+      "speaker": {
+        "ar": "د. أحمد عبد المنعم",
+        "en": "Dr Ahmad Abdel Moneim"
+      },
+      "channels": [
+        {
+          "id": "UCCy0qwIz722Gi2MtjYlrQeg",
+          "handle": "itsTheQuran (legacy /user/itsTheQuran)",
+          "name": "إنه القرآن",
+          "evidence": "The project's own channel: joined 2014-11-01, and its About links are itsthequran.com, library.itsthequran.com, linktr.ee/itsthequran, t.me/itsTheQuraan, soundcloud.com/itsthequran and twitter.com/ItsTheQuran. itsthequran.com is the site that publishes Dr Ahmad Abdel Moneim's material. Checked 2026-12-09."
+        }
+      ],
+      "attribution": "This channel carries the project's material, and Sheikh Amr Al-Sharqawi's lectures are published on the same site. The reviewer confirms who is speaking in each clip before approving it; a clip is never attributed to Dr Ahmad Abdel Moneim from the channel alone.",
+      "notOfficial": [
+        "UCQUkCMzfDh9ErdL8mSAR0sw (@د.أحمد عبد المنعم), UCkSiH649ul-44SbHxvLSsQw (@الشيخ أحمد عبد المنعم), UCJKtThaiBwoMibXoHmp-WQg (@أحمد عبد المنعم): same-name channels with no ownership badge, no description and no link to the project; not used unless the owner approves one",
+        "several people share the name (a neurologist, a physics teacher, Mr Ahmed AbdelMonem): a name match is not a source"
+      ]
+    },
+    {
+      "id": "ahmad-alnufais",
+      "speaker": {
+        "ar": "الشيخ أحمد النفيس",
+        "en": "Sheikh Ahmad Al-Nufais"
+      },
+      "channels": [
+        {
+          "id": "UCTY0UNILf_OBsWF2WEv0mLQ",
+          "handle": "@Ahmad_Alnufais",
+          "name": "Ahmad alnufais | أحمد النفيس",
+          "evidence": "His own channel: the ownership badge (تم إثبات الملكية) and the official-artist audio badge are on it, 985 videos, joined 2011-10-05, and its About links facebook.com/alnufais, twitter.com/ahmad_alnufais, instagram.com/ahmad_alnufais and his Spotify and Apple Music artist pages. The description calls it القناة الرسمية للقارئ أحمد عبدالعزيز النفيس. Checked 2026-12-09."
+        }
+      ],
+      "notOfficial": [
+        "UCueRDKBGBnWi8ip0k_8egug: titled القناة الرسمية للشيخ أحمد النفيس but with no ownership badge and no link to him; a claim in a title is not proof",
+        "UCULSZhXaz_JiVyn_ixSsi4Q, UCzqZ5yUyPvZ4bM3KI76ReUQ, UCQoBPLbPP5uZ0Kmi2Ot4tgg (تلاوات), UCbIVg_6TiY_sWQ50PlEnFLw, UCH3wn1LA3lXh2dOxwKA9_2g, UC14O4guaELk4D37Lx2y_tTw, UCcAbFQ2ftsMRerXkWNGNj4A (ستوريات): re-upload and fan channels",
+        "UCmZvmfCrZNXLDTClyY-z3Bw: a different person (أحمد راسم النفيس)"
+      ]
+    },
+    {
+      "id": "abdulrahman-thaker",
+      "speaker": {
+        "ar": "د. عبد الرحمن ذاكر الهاشمي",
+        "en": "Dr Abdulrahman Thaker Al-Hashimi"
+      },
+      "channels": [
+        {
+          "id": "UC2hgUdruvEzm4-sxTWrP2zg",
+          "handle": "@MakanyWorld",
+          "name": "فقه النفس/ مكاني Makany",
+          "evidence": "The centre's channel: joined 2017-03-08, its About links makany.co, telegram.me/makanyworld, facebook.com/makany.world, instagram.com/makany.world and soundcloud.com/makany_world, and the channel description names عبدالرحمن ذاكر الهاشمي as the supervisor of مركز مكاني. Checked 2026-12-09."
+        }
+      ],
+      "attribution": "The channel belongs to مركز مكاني, not to one person. The reviewer confirms the speaker in each clip before approving it.",
+      "notOfficial": [
+        "UCRi8XZ7oFZxoRvrqWu8hX7g (مقتطفات فقه النفس): its own title says قناة غير رسمية",
+        "UCv9PIVKV04cbxXKf0cIVtVQ (Makany مكاني): links to artoflife.net, not to makany.co",
+        "UCcShG6084p8PXBvXvf1R1kw (دفتر فقه النفس): no ownership badge and no link to the centre"
+      ]
     }
   ],
   "duration": {
@@ -114,5 +175,43 @@
     "worker",
     "learner",
     "community"
-  ]
+  ],
+  "approval": {
+    "methods": [
+      "review-page",
+      "trusted"
+    ],
+    "trustedSource": {
+      "authorizedBy": "owner",
+      "authorizedAt": "2026-12-09",
+      "scope": [
+        "ahmad-abdelmoneim",
+        "ahmad-alnufais",
+        "abdulrahman-thaker"
+      ],
+      "basis": "Owner decision in writing on 2026-12-09 (\"Owner Decision - Trusted Scholar Video Sources\"): he trusts these three sources about the absence of music and of women's appearances and does not require manual viewing of every individual video. It supersedes the per-video viewing requirement for these three sources only; every other source keeps it.",
+      "asserts": [
+        "the clip is on the verified official channel of the named source",
+        "the speaker attribution was checked against the channel and the clip's own title or description",
+        "its duration, title and topic were read and checked against the editorial criteria",
+        "it is not a duplicate of an approved clip",
+        "no event, advertisement, promotional announcement, polemic or out-of-scope material was found in its title or description"
+      ],
+      "doesNotAssert": [
+        "that any person watched the clip",
+        "that this particular clip has no music",
+        "that no woman appears in it or in its thumbnail",
+        "that it plays or embeds, unless a later check recorded that it does"
+      ],
+      "automatedChecks": [
+        "sourceVerified",
+        "speakerVerified",
+        "durationChecked",
+        "titleChecked",
+        "topicChecked",
+        "duplicateChecked",
+        "editorialScopeChecked"
+      ]
+    }
+  }
 }

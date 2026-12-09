@@ -39,16 +39,24 @@
      approved. Whole videos only: an embed with start/end can still be scrubbed outside the segment. Applies in every mode,
      so a saved link to a removed or unreviewed clip does not play either. */
   const VIDEO_POLICY = {version: 3,
-    speakers: ["amjad-samir", "yasser-alhazimi", "fahem-podcast"],
-    channels: ["UC_FFy2YxiElNMba-t-6VwTA", "UCoFflcHXUS78RlNMQJDbNGw", "UC5Tdzct1NlgjX1CsmnGuWGg", "UCuIayeub56xP83u7u-_d-SQ", "UCHsCmuI9Tc3a5YDA1Zll74Q"],
+    speakers: ["amjad-samir", "yasser-alhazimi", "fahem-podcast", "ahmad-abdelmoneim", "ahmad-alnufais", "abdulrahman-thaker"],
+    channels: ["UC_FFy2YxiElNMba-t-6VwTA", "UCoFflcHXUS78RlNMQJDbNGw", "UC5Tdzct1NlgjX1CsmnGuWGg", "UCuIayeub56xP83u7u-_d-SQ", "UCHsCmuI9Tc3a5YDA1Zll74Q", "UCCy0qwIz722Gi2MtjYlrQeg", "UCTY0UNILf_OBsWF2WEv0mLQ", "UC2hgUdruvEzm4-sxTWrP2zg"],
+    /* source and channel are one fact: with more than one source, "an approved speaker" and "an approved channel" apart
+       would let a clip be attributed to one scholar while sitting on another one's channel */
+    pairs: ["amjad-samir:UC_FFy2YxiElNMba-t-6VwTA", "amjad-samir:UCoFflcHXUS78RlNMQJDbNGw", "yasser-alhazimi:UC5Tdzct1NlgjX1CsmnGuWGg", "fahem-podcast:UCuIayeub56xP83u7u-_d-SQ", "fahem-podcast:UCHsCmuI9Tc3a5YDA1Zll74Q", "ahmad-abdelmoneim:UCCy0qwIz722Gi2MtjYlrQeg", "ahmad-alnufais:UCTY0UNILf_OBsWF2WEv0mLQ", "abdulrahman-thaker:UC2hgUdruvEzm4-sxTWrP2zg"],
     checks: ["musicFree", "noFemaleAppearance", "thumbnailChecked", "fullClipWatched", "beneficial", "titleAccurate", "contextIntact"],
-    minSeconds: 30, maxSeconds: 900};
+    minSeconds: 30, maxSeconds: 900,
+    /* the owner's trusted authorization (2026-12-09, content/video-policy.json approval.trustedSource): for these
+       three sources only, a clip may be approved without anyone watching it, on the automated checks, and the record has
+       to say so. It never sets a viewing check true, so nothing claims the clip was seen, heard or found free of music. */
+    trustedSources: ["ahmad-abdelmoneim", "ahmad-alnufais", "abdulrahman-thaker"],
+    trustedSourceAuthorizedAt: "2026-12-09",
+    trustedChecks: ["sourceVerified", "speakerVerified", "durationChecked", "titleChecked", "topicChecked", "duplicateChecked", "editorialScopeChecked"]};
   /* the review record alone: a person watched this clip and recorded every check. Kept apart from the source and length
      rules so the specialist gate (below) can count a reviewed clip as human-reviewed in every format. */
   function clipReviewed(it){
     const v = it && it.video; if (!v || typeof v.youtube !== "string" || !/^[\w-]{11}$/.test(v.youtube)) return false;
     if (v.reviewStatus !== "approved" || !v.reviewedAt || !v.reviewedBy) return false;
-    if (!VIDEO_POLICY.checks.every(k => v[k] === true)) return false;
     if (v.start != null || v.end != null) return false;
     /* 3.2 (policy v3): the checks must come from a per-clip review (the review page), outro included. A batch statement
        ("I reviewed them all") or a missing outro check is not an individual audiovisual review: that clip stays pending. */
@@ -56,13 +64,23 @@
     /* "owner-attested": the owner's own recorded statement that he watched the clip (attestedAt + attestedBasis). It exists only for the
        clips he re-confirmed on 2026-12-05; the review page and apply-video-review never produce it, so new clips still need a review-page review. */
     const attested = v.reviewMethod === "owner-attested" && v.reviewedBy === "owner" && !!v.attestedAt && !!v.attestedBasis;
-    return attested || (v.reviewMethod === "review-page" && v.endedSeen === true);
+    if (attested) return true;
+    /* the owner's trusted authorization: the three sources it names only, the automated checks recorded, and an
+       explicit statement that nobody watched it. A trusted clip may not claim any viewing check. */
+    if (v.reviewMethod === "trusted"){
+      const t = v.trustedSourceApproval;
+      if (!VIDEO_POLICY.trustedSources.includes(v.speaker)) return false;
+      if (!t || t.authorizedAt !== VIDEO_POLICY.trustedSourceAuthorizedAt || t.viewingPerformed !== false) return false;
+      if (!VIDEO_POLICY.trustedChecks.every(k => t.checks && t.checks[k] === true)) return false;
+      return VIDEO_POLICY.checks.every(k => v[k] !== true);
+    }
+    return v.reviewMethod === "review-page" && v.endedSeen === true && VIDEO_POLICY.checks.every(k => v[k] === true);
   }
   function videoAllowed(it){
     if (!clipReviewed(it)) return false;
     const v = it.video;
     if (v.speaker === "mine") return true; /* the owner's own clip: no channel in the approved list to match */
-    return VIDEO_POLICY.speakers.includes(v.speaker) && VIDEO_POLICY.channels.includes(v.channelId)
+    return VIDEO_POLICY.pairs.includes(v.speaker + ":" + v.channelId)
       && typeof v.durationSeconds === "number" && v.durationSeconds >= VIDEO_POLICY.minSeconds && v.durationSeconds <= VIDEO_POLICY.maxSeconds;
   }
   /* Sensitive specialist domains (3.3 brief, section 5; follow-up brief, section 4): unreviewed medical, financial and
