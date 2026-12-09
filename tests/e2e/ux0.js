@@ -14,7 +14,8 @@ const TODAY = '2026-12-05', NOON = new Date('2026-12-05T10:30:00Z');
     await page.goto(url + hash); await page.waitForTimeout(600); return page;
   };
   const stored = page => page.evaluate(() => localStorage.getItem('hayati-v1') || '');
-  const addPriority = async (page, text) => { await page.locator('#today-task').fill(text); await page.locator('#today-task').press('Enter'); };
+  /* #74: the priorities card, and #today-task with it, is on the Work page now */
+  const addPriority = async (page, text) => { await page.evaluate(() => { location.hash = '#work'; }); await page.waitForTimeout(700); await page.locator('#today-task').fill(text); await page.locator('#today-task').press('Enter'); };
 
   // ---- H-29: an edit made just before the page is hidden or closed must not be lost ----
   await test('H-29: an edit is written to storage as soon as the page is hidden, inside the save delay', async () => {
