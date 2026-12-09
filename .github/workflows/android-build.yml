@@ -39,7 +39,10 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "21.0.13.1+2" # the exact JDK the first real build ran on
+          # setup-java takes a SemVer version, so the four-part Adoptium build number 21.0.13.1+2 is rejected.
+          # "21" resolves to the newest 21 GA, which was Temurin 21.0.13.1+2 when the first build ran; the
+          # Tool versions step below prints the exact JDK that ran so the log records it.
+          java-version: "21"
       - name: Tool versions, for the record
         run: |
           node -v
