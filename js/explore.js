@@ -662,6 +662,12 @@ function learnPathSections(rest){
   const ints = exProfile().interests, roles = typeof rolesRankCtx === "function" ? rolesRankCtx() : [];
   const fit = p => roles.reduce((a, r) => a + (HayatiExplore.roleTagsOf({category: p.category, roleTags: p.roleTags}).tags.includes(r.tag) ? r.w : 0), 0);
   const sug = rest.filter(p => ints.includes(p.category) && p.done < p.items.length).sort((a, b) => fit(b) - fit(a)), other = rest.filter(p => !sug.includes(p));
+  /* #87: the paths are the screen. On a fresh install nothing is picked yet, so there is nothing to suggest from, and the
+     empty state used to hide the paths themselves behind it. The paths are listed instead; the hint to pick interests
+     stays as a line above them. An empty state is kept for the case where there is genuinely no path to show. */
+  if (!sug.length && other.length) return `<section class="ex-sec"><h2>${L("مسارات التعلّم", "Learning paths")}</h2>
+    <p class="small muted">${ints.length ? L("مفيش مسار جديد في اهتماماتك دلوقتي، ودي كل المسارات.", "Nothing new in your interests right now; these are all the paths.") : L("اختار اهتماماتك عشان نرشّح لك مسارات، ودي كل المسارات دلوقتي.", "Pick your interests to get suggestions; for now these are all the paths.")}</p>
+    <div class="path-cards">${other.map(exPathCard).join("")}</div></section>`;
   return `<section class="ex-sec"><h2>${L("مسارات مقترحة لك", "Paths for you")}</h2>${sug.length ? `<div class="path-cards">${sug.map(exPathCard).join("")}</div>` : `<div class="empty">${ints.length ? L("مفيش مسارات جديدة في اهتماماتك.", "No new paths in your interests.") : L("اختار اهتماماتك عشان نقترح مسارات.", "Pick your interests to get path suggestions.")}</div>`}</section>
     ${other.length ? `<details class="ex-sec"><summary><b>${L(`كل المسارات (${toArDigits(other.length)})`, `All paths (${other.length})`)}</b></summary><div class="path-cards" style="margin-top:10px">${other.map(exPathCard).join("")}</div></details>` : ""}`;
 }
