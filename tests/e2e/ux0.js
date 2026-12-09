@@ -160,6 +160,40 @@ const TODAY = '2026-12-05', NOON = new Date('2026-12-05T10:30:00Z');
     eq(page.errs, []); await page.ctx.close();
   });
 
+  // ---- #69 review: the sources are on a screen reachable at any time, in both themes and both languages ----
+  await test('#69: Sources is reachable from Settings and names Tanzil and the Complex, in both themes and languages', async () => {
+    for (const scheme of ['light', 'dark']) {
+      const page = await mk({ colorScheme: scheme }, populated(TODAY), '#settings');
+      const row = page.locator('#life-s-about a[href="#sources"]');
+      eq(await row.count(), 1, scheme + ': no Sources row under About in Settings');
+      await row.click(); await page.waitForTimeout(400);
+      eq(await page.evaluate(() => location.hash), '#sources', scheme + ': the row did not navigate to the sources screen');
+      const link = page.locator('#main a[href="https://tanzil.net"]');
+      eq(await link.count(), 1, scheme + ': no Tanzil link on the sources screen');
+      ok(await link.isVisible(), scheme + ': the Tanzil link is in the DOM but not visible');
+      eq(await link.getAttribute('target'), '_blank', scheme + ': the link does not open in a new tab');
+      ok(((await link.getAttribute('rel')) || '').split(/\s+/).includes('noopener'), scheme + ': rel is missing noopener');
+      const [c] = await contrastOf(page, '#main a[href="https://tanzil.net"]');
+      ok(c && c.ratio >= 4.5, `${scheme}: Tanzil link contrast ${c && c.ratio.toFixed(2)}:1`);
+      const ar = await page.locator('#main').innerText();
+      ok(/تنزيل/.test(ar), scheme + ': Arabic text does not name Tanzil');
+      ok(/مجمع الملك فهد/.test(ar), scheme + ': Arabic text does not credit the Complex');
+      eq(await axeSerious(page), [], scheme);
+      eq(page.errs, []); await page.ctx.close();
+    }
+    const en = await mk({}, populated(TODAY), '#settings');
+    await en.locator('#life-s-lang [data-act="lang"]').click(); await en.waitForTimeout(400);
+    eq(await en.evaluate(() => document.documentElement.lang), 'en', 'the language did not switch');
+    await en.locator('#life-s-about a[href="#sources"]').click(); await en.waitForTimeout(400);
+    const txt = await en.locator('#main').innerText();
+    ok(/Tanzil/.test(txt), 'English text does not name Tanzil: ' + txt.slice(0, 160));
+    ok(/King Fahd Complex/.test(txt), 'English text does not credit the Complex: ' + txt.slice(0, 160));
+    const [ce] = await contrastOf(en, '#main a[href="https://tanzil.net"]');
+    ok(ce && ce.ratio >= 4.5, `en: Tanzil link contrast ${ce && ce.ratio.toFixed(2)}:1`);
+    eq(await axeSerious(en), [], 'en');
+    eq(en.errs, []); await en.ctx.close();
+  });
+
   console.log(`\n${require('./lib').summary().pass} passed, ${require('./lib').summary().fail} failed`);
   server.close(); await browser.close(); process.exit(require('./lib').summary().fail ? 1 : 0);
 })();
