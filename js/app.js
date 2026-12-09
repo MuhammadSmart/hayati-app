@@ -1,7 +1,11 @@
 "use strict";
 /* the same file runs as the Claude page and as the offline app (the app sets window.HAYATI_APP first) */
 const APP_MODE = !!window.HAYATI_APP;
-const APP_VERSION = "2026-12-09.11";
+/* One name for the mushaf cache, used by the app-mode download path (savePage), the offline read (cachedPageUrl) and the
+   downloaded marks in shell.js. sw.js names the same cache in MUSHAF_CACHE and serves the pages from it; a literal that
+   drifted from that name would put a downloaded page in a cache the worker never reads and wipes on the next activation. */
+const MUSHAF_CACHE_NAME = "hayati-mushaf-1441";
+const APP_VERSION = "2026-12-09.12";
 window.__HAYATI_BUILD__ = APP_VERSION;
 try { sessionStorage.removeItem("hayati-recover"); } catch(e){}
 /* ---------- language: Arabic (right-to-left) or English; remembered on this device and in your saved settings ---------- */
@@ -1946,7 +1950,7 @@ async function fetchPack(b){
 async function savePage(p){
   // app mode: put the page straight into the device cache, so a download works even before the service worker controls the page
   if (!window.caches) return fetchWithRetry(pageUrl(p), false);
-  const cache = await caches.open("hayati-mushaf"), key = new URL(pageUrl(p), location.href).href;
+  const cache = await caches.open(MUSHAF_CACHE_NAME), key = new URL(pageUrl(p), location.href).href;
   if (await cache.match(key)) return true;
   let last;
   for (const wait of [0, 800, 2000, 4000]){
@@ -1969,12 +1973,12 @@ async function fetchWithRetry(url, asJson){
 }
 function mushafBundle(b){ return MUSHAF.bundles[b] || (MUSHAF.bundles[b] = fetchPack(b).then(j => { MUSHAF.ready[b] = true; return j; }).catch(e => { delete MUSHAF.bundles[b]; throw e; })); }
 function juzBundles(j){ const a = JUZ_START[j-1], z = (JUZ_START[j] || 605) - 1, set = new Set(); for (let p = a; p <= z; p++) set.add(Math.floor((p-1) / MUSHAF.per)); return [...set]; }
-/* app mode: a downloaded page sits in the "hayati-mushaf" cache and the service worker serves it from there (sw.js). When no
+/* app mode: a downloaded page sits in the mushaf cache (MUSHAF_CACHE_NAME, the same name sw.js serves from). When no
    worker is in charge of the page (an in-app browser without service workers, a hard reload, a worker being replaced), the
    image would go to the network and fail offline although the page was downloaded, so it is read from the cache directly. */
 async function cachedPageUrl(p){
   if (!window.caches) return null;
-  try { const r = await (await caches.open("hayati-mushaf")).match(new URL(pageUrl(p), location.href).href); return r ? MUSHAF.urls[p] = URL.createObjectURL(await r.blob()) : null; }
+  try { const r = await (await caches.open(MUSHAF_CACHE_NAME)).match(new URL(pageUrl(p), location.href).href); return r ? MUSHAF.urls[p] = URL.createObjectURL(await r.blob()) : null; }
   catch(e){ return null; }
 }
 async function mushafUrl(p){

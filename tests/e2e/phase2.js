@@ -49,11 +49,13 @@ const { execSync } = require('child_process'); const fs = require('fs');
     const names = await p.evaluate(async () => { const n = (await caches.keys()).filter(k => k.startsWith('hayati-shell-') && k !== 'hayati-shell-v1').sort().pop(); const c = await caches.open(n); return (await c.keys()).map(r => new URL(r.url).pathname); });
     ok(names.includes('/index.html') && names.includes('/quran.json') && !names.includes('/tafsir.json'), 'partial cache: ' + names); await p.ctx.setOffline(true); await p.reload(); await p.waitForTimeout(600); ok((await p.title()) === 'حياتي'); await p.ctx.close(); f.server.close(); });
 
-  await test('old shell caches are removed on update but user data and other caches are kept', async () => {
+  await test('old shell caches and superseded mushaf editions are removed on update, fonts and user data are kept', async () => {
     const p = await mk(url); await p.evaluate(() => navigator.serviceWorker.ready);
-    await p.evaluate(async () => { localStorage.setItem('hayati-v1', JSON.stringify({ schemaVersion: 2, days: { '2026-12-01': { date: '2026-12-01' } }, settings: {} })); await caches.open('hayati-shell-v1'); await caches.open('hayati-mushaf'); });
+    /* hayati-mushaf is the pre-1441 name: the worker serves this edition from its own cache, so the old one is exactly the
+       stale copy activate() has to drop. hayati-fonts is not the worker's to manage and has to survive. */
+    await p.evaluate(async () => { localStorage.setItem('hayati-v1', JSON.stringify({ schemaVersion: 2, days: { '2026-12-01': { date: '2026-12-01' } }, settings: {} })); await caches.open('hayati-shell-v1'); await caches.open('hayati-mushaf'); await caches.open('hayati-fonts'); });
     await p.evaluate(async () => { const r = await navigator.serviceWorker.getRegistration(); await r.unregister(); }); await p.reload(); await p.evaluate(() => navigator.serviceWorker.ready); await p.waitForTimeout(1200);
-    const ks = await p.evaluate(() => caches.keys()); ok(!ks.includes('hayati-shell-v1') && ks.includes('hayati-mushaf') && ks.some(k => k.startsWith('hayati-shell-') && k !== 'hayati-shell-v1'), ks.join());
+    const ks = await p.evaluate(() => caches.keys()); ok(!ks.includes('hayati-shell-v1') && !ks.includes('hayati-mushaf') && ks.includes('hayati-fonts') && ks.some(k => k.startsWith('hayati-shell-') && k !== 'hayati-shell-v1'), ks.join());
     ok(await p.evaluate(() => !!localStorage.getItem('hayati-v1'))); await p.ctx.close(); });
 
   await test('downloaded mushaf pages show offline even when no service worker is in charge of the page; a page never downloaded still says so', async () => {
