@@ -1,0 +1,890 @@
+{
+  "version": 1,
+  "generated": "2026-12-09",
+  "source": "main 2cb32a61d660be889e1811a0f5e25ad3c47b04bb",
+  "note": "One entry per file, never a glob. stage.mjs copies exactly these; validate-stage.mjs fails on anything else in the output and on any excluded path that appears.",
+  "profiles": {
+    "local": [
+      "project",
+      "documented",
+      "conditional"
+    ],
+    "upload": [
+      "project",
+      "documented"
+    ],
+    "release": [
+      "project",
+      "documented"
+    ]
+  },
+  "entries": [
+    {
+      "path": "content/featured.json",
+      "class": "B",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati"
+    },
+    {
+      "path": "content/games/arabic-words.json",
+      "class": "B",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati"
+    },
+    {
+      "path": "content/games/kenken.json",
+      "class": "B",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati"
+    },
+    {
+      "path": "content/games/nonograms.json",
+      "class": "B",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati"
+    },
+    {
+      "path": "content/manifest.json",
+      "class": "B",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati"
+    },
+    {
+      "path": "content/packages/arabic.json",
+      "class": "B",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati"
+    },
+    {
+      "path": "content/packages/career.json",
+      "class": "B",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati"
+    },
+    {
+      "path": "content/packages/family.json",
+      "class": "B",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati"
+    },
+    {
+      "path": "content/packages/finance.json",
+      "class": "B",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati"
+    },
+    {
+      "path": "content/packages/general.json",
+      "class": "B",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati"
+    },
+    {
+      "path": "content/packages/growth.json",
+      "class": "B",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati"
+    },
+    {
+      "path": "content/packages/health.json",
+      "class": "B",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati"
+    },
+    {
+      "path": "content/packages/interactive.json",
+      "class": "B",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati"
+    },
+    {
+      "path": "content/packages/language.json",
+      "class": "B",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati"
+    },
+    {
+      "path": "content/packages/logic.json",
+      "class": "B",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati"
+    },
+    {
+      "path": "content/packages/programming.json",
+      "class": "B",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati"
+    },
+    {
+      "path": "content/packages/science.json",
+      "class": "B",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati"
+    },
+    {
+      "path": "content/packages/videos.json",
+      "class": "B",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati"
+    },
+    {
+      "path": "content/packages/world.json",
+      "class": "B",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati"
+    },
+    {
+      "path": "content/paths/arabic.json",
+      "class": "B",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati"
+    },
+    {
+      "path": "content/paths/finance.json",
+      "class": "B",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati"
+    },
+    {
+      "path": "content/paths/programming.json",
+      "class": "B",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati"
+    },
+    {
+      "path": "content/paths/science.json",
+      "class": "B",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati"
+    },
+    {
+      "path": "content/video-policy.json",
+      "class": "B",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati"
+    },
+    {
+      "path": "css/app.css",
+      "class": "A",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati, no third-party terms"
+    },
+    {
+      "path": "css/explore.css",
+      "class": "A",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati, no third-party terms"
+    },
+    {
+      "path": "css/fonts.css",
+      "class": "A",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati, no third-party terms"
+    },
+    {
+      "path": "css/games.css",
+      "class": "A",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati, no third-party terms"
+    },
+    {
+      "path": "css/insights.css",
+      "class": "A",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati, no third-party terms"
+    },
+    {
+      "path": "css/interaction.css",
+      "class": "A",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati, no third-party terms"
+    },
+    {
+      "path": "css/life.css",
+      "class": "A",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati, no third-party terms"
+    },
+    {
+      "path": "css/reflect.css",
+      "class": "A",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati, no third-party terms"
+    },
+    {
+      "path": "css/today.css",
+      "class": "A",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati, no third-party terms"
+    },
+    {
+      "path": "css/widgets.css",
+      "class": "A",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati, no third-party terms"
+    },
+    {
+      "path": "icons/apple-touch-icon.png",
+      "class": "A",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati, no third-party terms"
+    },
+    {
+      "path": "icons/icon-192.png",
+      "class": "A",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati, no third-party terms"
+    },
+    {
+      "path": "icons/icon-512.png",
+      "class": "A",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati, no third-party terms"
+    },
+    {
+      "path": "index.html",
+      "class": "A",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati, no third-party terms"
+    },
+    {
+      "path": "js/app.js",
+      "class": "A",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati, no third-party terms"
+    },
+    {
+      "path": "js/boot.js",
+      "class": "A",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati, no third-party terms"
+    },
+    {
+      "path": "js/charts.js",
+      "class": "A",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati, no third-party terms"
+    },
+    {
+      "path": "js/content-store.js",
+      "class": "A",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati, no third-party terms"
+    },
+    {
+      "path": "js/context-engine.js",
+      "class": "A",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati, no third-party terms"
+    },
+    {
+      "path": "js/explore-engine.js",
+      "class": "A",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati, no third-party terms"
+    },
+    {
+      "path": "js/explore.js",
+      "class": "A",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati, no third-party terms"
+    },
+    {
+      "path": "js/games-hanoi.js",
+      "class": "A",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati, no third-party terms"
+    },
+    {
+      "path": "js/games-kenken.js",
+      "class": "A",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati, no third-party terms"
+    },
+    {
+      "path": "js/games-nonogram.js",
+      "class": "A",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati, no third-party terms"
+    },
+    {
+      "path": "js/games-tutorial.js",
+      "class": "A",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati, no third-party terms"
+    },
+    {
+      "path": "js/games.js",
+      "class": "A",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati, no third-party terms"
+    },
+    {
+      "path": "js/insights-engine.js",
+      "class": "A",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati, no third-party terms"
+    },
+    {
+      "path": "js/insights.js",
+      "class": "A",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati, no third-party terms"
+    },
+    {
+      "path": "js/interaction.js",
+      "class": "A",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati, no third-party terms"
+    },
+    {
+      "path": "js/life.js",
+      "class": "A",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati, no third-party terms"
+    },
+    {
+      "path": "js/pause.js",
+      "class": "A",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati, no third-party terms"
+    },
+    {
+      "path": "js/projections.js",
+      "class": "A",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati, no third-party terms"
+    },
+    {
+      "path": "js/quran-core.js",
+      "class": "A",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati, no third-party terms"
+    },
+    {
+      "path": "js/quran-plan.js",
+      "class": "A",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati, no third-party terms"
+    },
+    {
+      "path": "js/record.js",
+      "class": "A",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati, no third-party terms"
+    },
+    {
+      "path": "js/reflect.js",
+      "class": "A",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati, no third-party terms"
+    },
+    {
+      "path": "js/roles.js",
+      "class": "A",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati, no third-party terms"
+    },
+    {
+      "path": "js/shell.js",
+      "class": "A",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati, no third-party terms"
+    },
+    {
+      "path": "js/today.js",
+      "class": "A",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati, no third-party terms"
+    },
+    {
+      "path": "js/widgets.js",
+      "class": "A",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati, no third-party terms"
+    },
+    {
+      "path": "manifest.webmanifest",
+      "class": "A",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati, no third-party terms"
+    },
+    {
+      "path": "quran.json",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §3: Tanzil Quran text, verbatim, attribution required"
+    },
+    {
+      "path": "quran/asbab.json",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §4: Quranpedia dump, link and on-screen credit"
+    },
+    {
+      "path": "quran/irab/01.json",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §4: Quranpedia dump, link and on-screen credit"
+    },
+    {
+      "path": "quran/irab/02.json",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §4: Quranpedia dump, link and on-screen credit"
+    },
+    {
+      "path": "quran/irab/03.json",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §4: Quranpedia dump, link and on-screen credit"
+    },
+    {
+      "path": "quran/irab/04.json",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §4: Quranpedia dump, link and on-screen credit"
+    },
+    {
+      "path": "quran/irab/05.json",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §4: Quranpedia dump, link and on-screen credit"
+    },
+    {
+      "path": "quran/irab/06.json",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §4: Quranpedia dump, link and on-screen credit"
+    },
+    {
+      "path": "quran/irab/07.json",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §4: Quranpedia dump, link and on-screen credit"
+    },
+    {
+      "path": "quran/irab/08.json",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §4: Quranpedia dump, link and on-screen credit"
+    },
+    {
+      "path": "quran/irab/09.json",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §4: Quranpedia dump, link and on-screen credit"
+    },
+    {
+      "path": "quran/irab/10.json",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §4: Quranpedia dump, link and on-screen credit"
+    },
+    {
+      "path": "quran/irab/11.json",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §4: Quranpedia dump, link and on-screen credit"
+    },
+    {
+      "path": "quran/irab/12.json",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §4: Quranpedia dump, link and on-screen credit"
+    },
+    {
+      "path": "quran/irab/13.json",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §4: Quranpedia dump, link and on-screen credit"
+    },
+    {
+      "path": "quran/irab/14.json",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §4: Quranpedia dump, link and on-screen credit"
+    },
+    {
+      "path": "quran/irab/15.json",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §4: Quranpedia dump, link and on-screen credit"
+    },
+    {
+      "path": "quran/irab/16.json",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §4: Quranpedia dump, link and on-screen credit"
+    },
+    {
+      "path": "quran/irab/17.json",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §4: Quranpedia dump, link and on-screen credit"
+    },
+    {
+      "path": "quran/irab/18.json",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §4: Quranpedia dump, link and on-screen credit"
+    },
+    {
+      "path": "quran/irab/19.json",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §4: Quranpedia dump, link and on-screen credit"
+    },
+    {
+      "path": "quran/irab/20.json",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §4: Quranpedia dump, link and on-screen credit"
+    },
+    {
+      "path": "quran/irab/21.json",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §4: Quranpedia dump, link and on-screen credit"
+    },
+    {
+      "path": "quran/irab/22.json",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §4: Quranpedia dump, link and on-screen credit"
+    },
+    {
+      "path": "quran/irab/23.json",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §4: Quranpedia dump, link and on-screen credit"
+    },
+    {
+      "path": "quran/irab/24.json",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §4: Quranpedia dump, link and on-screen credit"
+    },
+    {
+      "path": "quran/irab/25.json",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §4: Quranpedia dump, link and on-screen credit"
+    },
+    {
+      "path": "quran/irab/26.json",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §4: Quranpedia dump, link and on-screen credit"
+    },
+    {
+      "path": "quran/irab/27.json",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §4: Quranpedia dump, link and on-screen credit"
+    },
+    {
+      "path": "quran/irab/28.json",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §4: Quranpedia dump, link and on-screen credit"
+    },
+    {
+      "path": "quran/irab/29.json",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §4: Quranpedia dump, link and on-screen credit"
+    },
+    {
+      "path": "quran/irab/30.json",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §4: Quranpedia dump, link and on-screen credit"
+    },
+    {
+      "path": "quran/tadabbur/01.json",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §4: Quranpedia dump, link and on-screen credit"
+    },
+    {
+      "path": "quran/tadabbur/02.json",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §4: Quranpedia dump, link and on-screen credit"
+    },
+    {
+      "path": "quran/tadabbur/03.json",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §4: Quranpedia dump, link and on-screen credit"
+    },
+    {
+      "path": "quran/tadabbur/04.json",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §4: Quranpedia dump, link and on-screen credit"
+    },
+    {
+      "path": "quran/tadabbur/05.json",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §4: Quranpedia dump, link and on-screen credit"
+    },
+    {
+      "path": "quran/tadabbur/06.json",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §4: Quranpedia dump, link and on-screen credit"
+    },
+    {
+      "path": "quran/tadabbur/07.json",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §4: Quranpedia dump, link and on-screen credit"
+    },
+    {
+      "path": "quran/tadabbur/08.json",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §4: Quranpedia dump, link and on-screen credit"
+    },
+    {
+      "path": "quran/tadabbur/09.json",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §4: Quranpedia dump, link and on-screen credit"
+    },
+    {
+      "path": "quran/tadabbur/10.json",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §4: Quranpedia dump, link and on-screen credit"
+    },
+    {
+      "path": "quran/tadabbur/11.json",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §4: Quranpedia dump, link and on-screen credit"
+    },
+    {
+      "path": "quran/tadabbur/12.json",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §4: Quranpedia dump, link and on-screen credit"
+    },
+    {
+      "path": "quran/tadabbur/13.json",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §4: Quranpedia dump, link and on-screen credit"
+    },
+    {
+      "path": "quran/tadabbur/14.json",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §4: Quranpedia dump, link and on-screen credit"
+    },
+    {
+      "path": "quran/tadabbur/15.json",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §4: Quranpedia dump, link and on-screen credit"
+    },
+    {
+      "path": "quran/tadabbur/16.json",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §4: Quranpedia dump, link and on-screen credit"
+    },
+    {
+      "path": "quran/tadabbur/17.json",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §4: Quranpedia dump, link and on-screen credit"
+    },
+    {
+      "path": "quran/tadabbur/18.json",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §4: Quranpedia dump, link and on-screen credit"
+    },
+    {
+      "path": "quran/tadabbur/19.json",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §4: Quranpedia dump, link and on-screen credit"
+    },
+    {
+      "path": "quran/tadabbur/20.json",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §4: Quranpedia dump, link and on-screen credit"
+    },
+    {
+      "path": "quran/tadabbur/21.json",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §4: Quranpedia dump, link and on-screen credit"
+    },
+    {
+      "path": "quran/tadabbur/22.json",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §4: Quranpedia dump, link and on-screen credit"
+    },
+    {
+      "path": "quran/tadabbur/23.json",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §4: Quranpedia dump, link and on-screen credit"
+    },
+    {
+      "path": "quran/tadabbur/24.json",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §4: Quranpedia dump, link and on-screen credit"
+    },
+    {
+      "path": "quran/tadabbur/25.json",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §4: Quranpedia dump, link and on-screen credit"
+    },
+    {
+      "path": "quran/tadabbur/26.json",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §4: Quranpedia dump, link and on-screen credit"
+    },
+    {
+      "path": "quran/tadabbur/27.json",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §4: Quranpedia dump, link and on-screen credit"
+    },
+    {
+      "path": "quran/tadabbur/28.json",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §4: Quranpedia dump, link and on-screen credit"
+    },
+    {
+      "path": "quran/tadabbur/29.json",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §4: Quranpedia dump, link and on-screen credit"
+    },
+    {
+      "path": "quran/tadabbur/30.json",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §4: Quranpedia dump, link and on-screen credit"
+    },
+    {
+      "path": "reflection.json",
+      "class": "A",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati, no third-party terms"
+    },
+    {
+      "path": "sw.js",
+      "class": "A",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati, no third-party terms"
+    },
+    {
+      "path": "tafsir.json",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §4: tafsir from Tanzil data"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "fonts/",
+      "status": "undocumented",
+      "reason": "Amiri, Amiri Quran and IBM Plex Sans Arabic have no licence record in NOTICE.md. 24 woff2 files; the app falls back to system fonts until they are recorded."
+    },
+    {
+      "path": "hadith.json",
+      "status": "undocumented",
+      "reason": "NOTICE.md records no terms for it; the file names sunnah.com via the hadith-json project."
+    },
+    {
+      "path": "adhkar.json",
+      "status": "undocumented",
+      "reason": "NOTICE.md records no terms for it; the file names Hisn al-Muslim via rn0x/Adhkar-json."
+    },
+    {
+      "path": "mushaf/",
+      "status": "conditional",
+      "reason": "Madinah mushaf artwork: NOTICE.md §2 records the Complex statement and Quran Foundation's conditional reply. Ships only after the Developer Console account is confirmed and the credit line exists."
+    },
+    {
+      "path": "content/drafts/",
+      "status": "authoring",
+      "reason": "authoring only, never shipped"
+    },
+    {
+      "path": "content/review/",
+      "status": "authoring",
+      "reason": "authoring only, never shipped"
+    },
+    {
+      "path": "content/archive/",
+      "status": "authoring",
+      "reason": "authoring only, never shipped"
+    },
+    {
+      "path": "content/schemas/",
+      "status": "authoring",
+      "reason": "authoring only, never shipped"
+    },
+    {
+      "path": "js/learn-visuals.js",
+      "status": "prototype",
+      "reason": "used only by prototype/index.html; a js/*.js glob would ship it (OFFLINE_CONTENT §3)"
+    },
+    {
+      "path": "css/learn-visuals.css",
+      "status": "prototype",
+      "reason": "used only by prototype/index.html"
+    },
+    {
+      "path": "docs/",
+      "status": "not-shipped",
+      "reason": "documentation"
+    },
+    {
+      "path": "tests/",
+      "status": "not-shipped",
+      "reason": "tests and fixtures, including the synthetic ayah fixture"
+    },
+    {
+      "path": "tools/",
+      "status": "not-shipped",
+      "reason": "build and validation scripts"
+    },
+    {
+      "path": ".github/",
+      "status": "not-shipped",
+      "reason": "CI configuration"
+    },
+    {
+      "path": "prototype/",
+      "status": "not-shipped",
+      "reason": "prototype pages"
+    },
+    {
+      "path": "quran/ayah-boxes.json",
+      "status": "restricted",
+      "reason": "Quran Foundation geometry, removed from the tree in #49; must never be packaged. The validator fails if it ever appears."
+    },
+    {
+      "path": "tests/fixtures/ayah-rects.json",
+      "status": "restricted",
+      "reason": "derived geometry, removed in #49; must never be packaged."
+    }
+  ]
+}

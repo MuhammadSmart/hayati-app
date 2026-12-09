@@ -10,7 +10,11 @@
     "content:validate": "node tools/content/validate.mjs",
     "content:build": "node tools/content/build.mjs",
     "content:report": "node tools/content/report.mjs",
-    "content:media": "node tools/content/verify-media.mjs"
+    "content:media": "node tools/content/verify-media.mjs",
+    "mobile:stage": "node tools/mobile/stage.mjs",
+    "mobile:validate": "node tools/mobile/validate-stage.mjs",
+    "mobile:test": "node tools/mobile/stage.test.mjs",
+    "mobile:smoke": "node tools/mobile/smoke.mjs"
   },
   "devDependencies": {
     "axe-core": "^4.10.0",

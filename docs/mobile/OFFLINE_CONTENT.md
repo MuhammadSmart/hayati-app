@@ -112,6 +112,17 @@ Two properties the staging tool must enforce, with a test each:
 The second matters because a packaging step that rewrites files would silently change what the tests
 proved.
 
+
+The list itself is `tools/mobile/allowlist.json`: one entry per file, with its class, its licence status and the
+`NOTICE.md` line that records it. `tools/mobile/stage.mjs` copies exactly those files, `tools/mobile/validate-stage.mjs`
+refuses anything else in the output, and both properties above are covered by `npm run mobile:test`. `npm run mobile:smoke`
+stages the tree, serves it and runs the app from it.
+
+Three groups stay out of a packaged build today whatever class the table gives them, because of the licence gate in
+`MOBILE_1_PLAN.md` §1.4: the fonts, `hadith.json` and `adhkar.json` are `undocumented` in `NOTICE.md`, and `mushaf/` is
+`conditional`. They are staged when their status changes; a `local` profile may carry a conditional asset, an uploaded
+one may not.
+
 ## 4. First launch with no internet
 
 | Screen | Works offline at first launch | Depends on |

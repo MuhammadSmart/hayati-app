@@ -1,0 +1,19 @@
+{
+  "note": "The assets this repository may not ship, in any name or format. Shared by tools/mobile/stage.mjs, tools/mobile/validate-stage.mjs and tests/e2e/ayah-boxes.js, so packaging and the e2e guard enforce one policy instead of two. The digests are of the two blobs removed in 5b60c0b; a digest is not the content, it is what lets a check recognise the content anywhere it reappears.",
+  "paths": [
+    "quran/ayah-boxes.json",
+    "tests/fixtures/ayah-rects.json"
+  ],
+  "digests": {
+    "8be332ba4a0204fca8db525cc3c067a41f49487b0beb0db1c59590d9111c26fa": "quran/ayah-boxes.json",
+    "c0c4df0e1331f79a0b9236c93c470fa29b1d1ed31d1fa2bf8a674dd79df2a3d6": "tests/fixtures/ayah-rects.json"
+  },
+  "tokens": [
+    "ayah-boxes",
+    "ayahinfo"
+  ],
+  "shape": {
+    "pages": 50,
+    "rects": 500
+  }
+}

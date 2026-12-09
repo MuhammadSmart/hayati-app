@@ -146,6 +146,22 @@ if (failed.length && !flag('--no-retry')) {
   for (const r of failed) { const again = await runSuite(r.name, '.retry'); retried.set(r.name, again); console.log(`${again.code === 0 ? 'ok  ' : 'FAIL'} ${r.name.padEnd(16)} ${String(again.secs).padStart(4)}s  ${again.counts}`); }
 }
 
+console.log('\nmobile:stage');
+let mobile = 0;
+try { process.stdout.write(execFileSync(process.execPath, [path.join(ROOT, 'tools/mobile/stage.test.mjs')], { cwd: ROOT, encoding: 'utf8' }).split('\n').slice(-3).join('\n')); }
+catch (e) { mobile = 1; process.stdout.write(String(e.stdout || '') + String(e.stderr || '')); }
+
+/* The package itself: staged, validated, served, and driven with the network closed. It needs Chrome, so it runs once,
+   in part 1 of a sharded run, and is skipped with a line of explanation when there is no browser to drive. */
+console.log('\nmobile:smoke');
+let smoke = 0;
+if (!env.CHROME_PATH) console.log('skipped: no Chrome found (set CHROME_PATH); the packaged tree was not driven');
+else if (shard && !shard.startsWith('1/')) console.log(`skipped in part ${shard}: part 1 of the run drives the package`);
+else {
+  try { process.stdout.write(execFileSync(process.execPath, [path.join(ROOT, 'tools/mobile/smoke.mjs'), '--log', path.join(LOGS, 'smoke.json')], { cwd: ROOT, encoding: 'utf8', env }).split('\n').slice(-2).join('\n')); }
+  catch (e) { smoke = 1; process.stdout.write(String(e.stdout || '') + String(e.stderr || '')); }
+}
+
 console.log('\ncontent:validate');
 let validate = 0;
 try { process.stdout.write(execFileSync(process.execPath, [path.join(ROOT, 'tools/content/validate.mjs')], { cwd: ROOT, encoding: 'utf8' }).split('\n').slice(-3).join('\n')); }
@@ -153,7 +169,7 @@ catch (e) { validate = 1; process.stdout.write(String(e.stdout || '') + String(e
 
 const still = failed.filter(r => !retried.has(r.name) || retried.get(r.name).code !== 0);
 const flaky = failed.filter(r => retried.has(r.name) && retried.get(r.name).code === 0);
-console.log(`\n${'='.repeat(60)}\n${suites.length - failed.length}/${suites.length} suites green on the first run, ${Math.round((Date.now() - t0) / 1000)}s in all; content:validate ${validate ? 'FAILED' : 'ok'}`);
+console.log(`\n${'='.repeat(60)}\n${suites.length - failed.length}/${suites.length} suites green on the first run, ${Math.round((Date.now() - t0) / 1000)}s in all; content:validate ${validate ? 'FAILED' : 'ok'}; mobile:stage ${mobile ? 'FAILED' : 'ok'}; mobile:smoke ${smoke ? 'FAILED' : 'ok'}`);
 /* on GitHub Actions each failure is also an annotation: shown on the run page and readable without signing in, unlike the log */
 const note = (level, title, msg) => { if (process.env.GITHUB_ACTIONS) console.log(`::${level} title=${title.replace(/[:,\r\n]/g, ' ')}::${String(msg).slice(0, 1500).replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A')}`); };
 for (const r of flaky) { console.log(`passed on retry (first run failed under parallel load): ${r.name}: ${r.fails.join(' | ') || 'exit ' + r.code}`); note('warning', `${r.name} passed on retry`, r.fails.join('\n') || 'exit ' + r.code); }
@@ -163,7 +179,7 @@ for (const r of still) {
   note('error', `e2e ${r.name}`, last.fails.join('\n') || `exit ${last.code}\n${last.text.split('\n').slice(-15).join('\n')}`);
   if (process.env.CI) console.log(last.text.split('\n').slice(-60).join('\n'));
 }
-const red = still.length || validate;
+const red = still.length || validate || mobile || smoke;
 if (red) console.log(`logs: ${LOGS}`); // kept to read the failure; a green run leaves nothing behind
 else { try { fs.rmSync(LOGS, { recursive: true, force: true }); } catch {} console.log('logs: removed (all green)'); }
 process.exit(red ? 1 : 0);
