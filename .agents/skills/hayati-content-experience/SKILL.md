@@ -54,3 +54,14 @@ No third-party requests except YouTube thumbnails and the nocookie player after 
 - **Roles.** `roleBoost` is at most 0.8 and is 0 when the intent is "relax". A role filter (Explore filters, role pages) is a hard filter on `roleTagsOf`, and still runs after interests.
 - **Honest empty states.** When a pool is used up, say how many were seen and offer to add a topic or open the history. Never refill with consumed items without an explicit tap ("start again" in the daily corner).
 - **Tests:** tests/e2e/discovery.js (engine, order, roles, anti-repetition, shared history, prefetch, exhausted, no interests, daily corner, validator).
+
+## 3.4: discovery explains, practice asks (Issue #38)
+
+`HayatiExplore.blocked` refuses quiz, truefalse, flashcard and puzzle in normal discovery (`question-form`), because a
+question the person cannot answer teaches nothing when it arrives unasked. Every automatic surface goes through it:
+Explore's set and pick of the day, Today's discoveries, Now's free-time item, the calm round, related recommendations and
+role suggestions. Question-form items stay exactly where they are asked for: explicit practice, the review queue, a path,
+and any list the person opened (`mode: "browse"`, e.g. Newest, the Videos tab, the library). Do not add a new automatic
+surface that bypasses `blocked`, and do not lower this to a ranking weight. When everything left in a topic is
+question-form, say so plainly and point at Learn and review; never widen interests to fill the screen. Do not reveal an
+answer on a card that the person will later be asked.

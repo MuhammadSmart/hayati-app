@@ -15,8 +15,15 @@ function recDefaultPrayer(){
   const open = passed.filter(x => !p[x.k]);
   return (open.length ? open[open.length - 1] : (passed.length ? passed[passed.length - 1] : PRAYERS[0])).k;
 }
+/* A form writes to the day it was opened for. The reflection form can be opened for a named day (the evening card asks
+   about the day that is ending, which after midnight is not state.day), and that day has to survive the fallback form too.
+   Only a well-formed day that is not in the future is honoured; anything else leaves the form on the page's own day. */
+function recDay(type){
+  const d = recState && recState.type === type ? recState.day : "";
+  return typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d) && d <= todayKey() ? d : "";
+}
 function recForm(type){
-  const k = state.day, s = S(), day = state.days[k] || {};
+  const k = recDay(type) || state.day, s = S(), day = state.days[k] || {};
   const radio = (name, opts, cur) => `<div class="rec-seg" role="radiogroup">${opts.map(([v, a, e], i) => `<label class="rec-opt"><input type="radio" name="${name}" value="${esc(v)}" ${String(v) === String(cur) ? "checked" : ""}><span>${L(a, e)}</span></label>`).join("")}</div>`;
   const msg = `<p class="rec-err small" role="alert" id="rec-err" hidden></p>`;
   if (type === "prayer"){
@@ -98,7 +105,7 @@ function wakfaStart(opt){
     if (!live()) return;
     let shown = false; if (ok){ try { shown = await wakfaOpen(o); } catch (e){ shown = false; } }
     if (shown || !live()) return;
-    recState = {type: "reflect", fallback: true}; recPaint();
+    recState = {type: "reflect", fallback: true, day: o.day || ""}; recPaint();
   });
   return true;
 }
@@ -132,7 +139,7 @@ Object.assign(ACT, {
   "rec-undo": () => { recUndo(); },
   "rec-open": () => openRecord(),
   "rec-type": el => { if (el.dataset.t === "reflect" && wakfaStart()) return; recState = {type: el.dataset.t}; recPaint(); },
-  "wakfa-open": el => { wakfaNext = {step: el.dataset.s || ""}; openRecord("reflect"); },
+  "wakfa-open": el => { wakfaNext = {step: el.dataset.s || "", day: el.dataset.day || ""}; openRecord("reflect"); },
   "rec-back": () => { recState = {type: null}; recPaint(); },
   "qada-yes": () => { const st = recState; if (!st || st.type !== "qada") return; qadaAdd(st.k, st.p); recState = null; closeSheet();
     toast(L("اتضافت للقضاء اللي عليك. تقدر تشوفه وتنقصه من صفحة العبادات.", "Added to the qada you owe. You can see it and reduce it on the Worship page.")); render(); },
@@ -193,9 +200,10 @@ async function recSave(f){
     return recDone(type, L(`اتسجّل تمرين ${wkLabel(name)}`, `${wkLabel(name)} workout saved`));
   }
   if (type === "reflect"){
-    const mood = parseInt(v("mood"), 10), good = (v("good") || "").trim().slice(0, 2000), day = getDay(k); day.reflect = day.reflect || {};
+    const kk = recDay("reflect") || k;
+    const mood = parseInt(v("mood"), 10), good = (v("good") || "").trim().slice(0, 2000), day = getDay(kk); day.reflect = day.reflect || {};
     if (!(mood >= 1 && mood <= 5) && !good) return recFail(f, L("اختار المزاج أو اكتب سطر.","Pick a mood or write a line."));
-    if (!(await persistChange(["days/" + k], () => { if (mood >= 1 && mood <= 5) day.reflect.mood = mood; if (good) day.reflect.good = good; else delete day.reflect.good; saveDay(k, day); }))) return recNotSaved(f);
+    if (!(await persistChange(["days/" + kk], () => { if (mood >= 1 && mood <= 5) day.reflect.mood = mood; if (good) day.reflect.good = good; else delete day.reflect.good; saveDay(kk, day); }))) return recNotSaved(f);
     return recDone(type, L("اتحفظ التأمل","Reflection saved"));
   }
 }

@@ -1,3 +1,23 @@
+## 2026-12-09.05 (Explore explains; practice asks)
+In psychology, science, history and self-development, discovery no longer hands people questions they are unlikely to
+answer. A quiz, a true/false, a flashcard or a riddle is knowledge practice, and it arrives when it is asked for: in
+Learn, in the review queue, in a path, or in a list the person opened. Everywhere else Explore explains the idea directly:
+facts, short explainers, articles, interactive explanations and approved clips. The rule is a hard stage in the shared
+pipeline, not a lower ranking weight, so Explore's set, the pick of the day, Today's discoveries, Now, the calm round,
+related recommendations and role suggestions all follow it. Question-form items stay reachable in the newest list, the
+library, search and history, and a pick kept from before is dropped and replaced rather than shown. When a topic holds
+nothing but questions, the screen says exactly that and points at Learn and review; it never widens the interests to fill
+the space. Nothing was deleted, no progress was touched, and no type was flipped.
+## 2026-12-09.04 (A pause before sleep, an hour before bedtime)
+Muhasabah was easy to miss: the card only appeared once the app decided it was night, so most evenings it was found by
+accident or not at all. For the hour before the bedtime set in settings, one calm card now sits right under the prayer
+card: «وقفة قبل النوم», with «ما الذي أحسنت فيه؟ وما الذي تحب أن تحسّنه غدًا؟» and one button into the pause that already
+exists. It shows the draft as «كمّل», a saved pause as «وقفتك محفوظة — عرض/تعديل», and a note saved the old way as a quiet
+line with the notes still on the page. «لاحقًا» puts it away for that evening only. The window is exact minutes from the
+bedtime you set, never a rounded hour: 23:00 opens at 22:00, 23:30 at 22:30, and a 00:30 bedtime opens at 23:30 the
+evening before, asking about the day that is ending rather than the new date. At bedtime the night layout keeps the card,
+so it never appears twice. The lead time is a Today setting (off, 30, 60, 90 minutes; 60 by default). Opening the card,
+or rating the mood alone, never counts as finishing it. Nothing is pushed, nothing is forced, no streak, no score.
 ## 2026-12-09.03 (The tap goes, and the geometry with it)
 Quran Foundation answered the licence question: the geometry database the page tap was resolved against, and the per-ayah
 rectangles derived from it, are their Content under their Developer Terms, and may not be bundled or kept in a public
