@@ -112,9 +112,15 @@ build that only changes the Android side (a native fix with no shell change) inc
 Owner decisions D-02 and D-06 (2026-12-09): the first distribution is a personal sideloaded build, the Android
 project lives in this repository with its own workflows, and signing stays under the owner's control. No signing
 credential, keystore, password or fingerprint-bearing file may appear in the repository, a log, an artifact or a
-pull request. The debug workflow in Mobile 1 uses the debug keystore Android Studio generates on the build
-machine and never a release key. Play-readiness is kept open, not built: nothing here may make a later Play
-release harder (package id, versioning, target SDK, data safety answers, privacy policy, licence).
+pull request. The debug workflow in Mobile 1 uses no key at all: a GitHub runner starts empty, so a debug keystore
+generated there would be a different key on every run, and the second build would not install over the first
+(`INSTALL_FAILED_UPDATE_INCOMPATIBLE`, and the only fix is an uninstall, which deletes the app's data). The workflow
+builds the APK and uploads it **unsigned**; the owner signs it locally with one debug key he keeps on his own machine
+and outside the repository, and installs that. The signing certificate's SHA-256 is recorded in
+`docs/mobile/BASELINE.md` and must be identical on the next build, which is how one signing identity across successive
+test APKs is enforced. `MOBILE_1_PLAN.md` §1.2 carries the full resolution and the one exception that would need his
+explicit word (a CI secret holding the debug key). Play-readiness is kept open, not built: nothing here may make a later
+Play release harder (package id, versioning, target SDK, data safety answers, privacy policy, licence).
 
 ## 6. What each phase needs from the pipeline
 
