@@ -1,12 +1,15 @@
 # Play & Discover: inventory, phased scope and examples (Issue #37)
 
-Status: proposal. Nothing here is implemented, nothing is published, and no game
-or puzzle in the app changes. It answers the Delivery section of Issue #37:
-inventory, phased scope and examples, so the owner can approve a scope before any
-implementation PR opens. Issue #37 also says small PRs come after the #36
-sequencing is agreed and not in parallel, so this document stops at the proposal.
+Status: Batch 1 is delivered; Batches 2 and 3 are still proposals. This document
+was written before any implementation PR opened, to answer the Delivery section of
+Issue #37: inventory, phased scope and examples. The three Batch 1 mechanics it
+proposed have since been built and merged (nonogram #55, Tower of Hanoi #57, KenKen
+#58, the tutorials #59), so the inventory, the catalog count, the state section and
+the delivery section below now describe what `main` holds. Batches 2 and 3 remain
+proposals: nothing from them is implemented, and no game changes until the owner
+picks one.
 
-## 1. What exists at e022d4b
+## 1. What existed when this was written (e022d4b)
 
 Five mechanics in `js/games.js` (`GAMES_LIST`, line 297), all with saved state in
 `state.games[id]`, all finite, none timed, none scored:
@@ -32,6 +35,21 @@ So the honest gap: **five mechanics, and a bank of 26 items in one category.** T
 issue's target of about 20 distinct mechanics and 150 verified puzzles is a real
 build, not a reskin.
 
+### What `main` holds now (`21224ac`, after #59 merged)
+
+Eight mechanics in `GAMES_LIST`: the five above plus the three Batch 1 built. The
+bank grew from 26 verified puzzles to 58.
+
+| Mechanic | Rules | Content | What proves it |
+| --- | --- | --- | --- |
+| nonogram (#55) | `js/games-nonogram.js` | `content/games/nonograms.json`: 18 puzzles, eight 5x5, six 7x7, four 10x10 | `tools/games/nonogram.mjs` keeps only a puzzle whose clues admit exactly one picture |
+| hanoi (#57) | `js/games-hanoi.js` | procedural: three rounds of 3, 4 and 5 discs, no content file | `tools/games/hanoi.mjs` checks the shortest path is 2^n - 1 and walks every state reachable with up to four discs |
+| kenken (#58) | `js/games-kenken.js` | `content/games/kenken.json`: 14 puzzles, eight 4x4, six 5x5 | `tools/games/kenken.mjs` discards any cage set that does not admit exactly one grid |
+| tutorials (#59) | `js/games-tutorial.js` | four steps for the nonogram, seven for the towers, four for KenKen | e2e opens each tutorial and ends on the game itself |
+
+The gap is narrower and not closed: eight mechanics, 58 verified puzzles, and
+`content/packages/logic.json` is still the only prose category in the bank.
+
 ## 2. What counts as distinct
 
 A new game counts only if the thing the person does is different, not the surface.
@@ -45,7 +63,7 @@ failure mode, or it is a skin.
 
 ## 3. Phased scope
 
-### Batch 1: three games, each with testable rules and an independent check
+### Batch 1: three games, each with testable rules and an independent check (delivered)
 
 Chosen because each one can be proven correct by a program rather than by
 opinion, and each practices a different relationship than the five that exist.
@@ -58,11 +76,14 @@ from a hand-drawn grid. Skill explained: deduction from partial information, the
 same reasoning as the sudoku but with a spatial answer instead of digits. Tutorial:
 one 5x5 solved in four labelled steps.
 
-Example (5x5, one solution, given as clue lists):
+The example this section carried before #55 could not be satisfied: its row clues
+summed to 8 filled squares and its column clues to 10, so no grid fits both. The
+shipped puzzle is `nono-5-11` in `content/games/nonograms.json`, given in the shape
+the game reads:
 
 ```
-rows:  [1] [3] [1 1] [3] [1]
-cols:  [2] [1 1] [3] [1 1] [2]
+rows:  [2] [3 1] [1 1] [5] [1 1]
+cols:  [4] [2 2] [3] [1] [1 2]
 ```
 
 **2. Tower of Hanoi (planning).** Category: spatial planning. Move a stack of
@@ -84,6 +105,11 @@ Why these three and not the others first: each is solvable by reasoning from the
 supplied information alone, each has a program that can prove the puzzle fair, and
 together they cover the three categories the bank has none of (spatial, planning,
 arithmetic).
+
+Delivered: #55 for the nonogram with its 18 puzzles, #57 for the towers, #58 for
+KenKen with its 14 puzzles, #59 for the tutorials. Each was green on the three e2e
+shards on its exact head before the owner merged it, and #55 and #58 also ran
+content validation because they added content files.
 
 ### Batch 2 (proposed, after Batch 1 is reviewed)
 
@@ -114,7 +140,8 @@ Also out: religious texts as game material, and trivia dressed as reasoning.
 
 Target 150 distinct verified puzzles over batches, mixed about 40% easy, 45%
 medium, 15% challenging-but-solvable, revisited after real testing. The bank is at
-20, so this is the larger half of the work and it should not be bulk-generated.
+58 (26 logic, 18 nonogram, 14 KenKen), so this is still the larger half of the work
+and it should not be bulk-generated.
 
 Every puzzle record keeps the shape the bank already uses, with two additions:
 `category` widens beyond `logic` (spatial, arithmetic, ordering, pattern,
@@ -148,32 +175,42 @@ record, one `verificationStatus`, two ways in, no second copy to keep in sync.
 ## 6. State, migration, and not losing progress
 
 `state.games[id]` grows one key per new mechanic, additively, with a `G_VALID`
-shape check per id exactly as the five existing ones have. An imported backup with
-an unknown or malformed game record is treated as absent today; that stays, and a
-migration test proves an old backup still loads with all five games' progress
-intact.
+shape check per id exactly as the eight that exist now have. An imported backup with
+an unknown or malformed game record is treated as absent; that stays, and a
+migration test proves an old backup still loads with every game's progress intact.
 
-## 7. What a Batch 1 PR would contain
+## 7. What Batch 1 delivered
 
-Per game: the rule module in the pure `HayatiGames` part, a view in the existing
-pattern, a tutorial, a skill explanation, three to five finite rounds, explicit
-next-game and exit, resume from `state.games`, undo and reset, keyboard input,
-44px targets, 360px reflow, both themes, Arabic and English. In the verifier: the
-solver and the uniqueness proof. In e2e: rules, hints, completion, persistence,
-resume, undo, reset, accessible input, finite rounds, offline, and no progress
-loss across a reload. Screenshots in both languages, both themes, 390 and 1280.
-Then `npm run content:validate`, the games verifier, and the three exact-head CI
-shards.
+It landed as four PRs rather than one: #55 (nonogram and its 18 puzzles), #57
+(Tower of Hanoi), #58 (KenKen and its 14 puzzles), #59 (the tutorials). Each carried
+the version pair and a CHANGELOG line, and each was green on the three e2e shards on
+its exact head before the owner merged it.
+
+The pattern held: rules as pure functions with no DOM and no storage, a view in the
+existing pattern, a tutorial that names the rule rather than the taps, finite
+rounds, explicit next-game and exit, resume from `state.games`, keyboard input, 44px
+targets, 360px reflow, both themes, Arabic and English. In the verifier, one module
+per mechanic (`tools/games/nonogram.mjs`, `tools/games/hanoi.mjs`,
+`tools/games/kenken.mjs`), each rejecting a puzzle that does not admit exactly one
+answer. In e2e: rules, the nudge, completion, persistence across a reload, the hub
+list, and the tutorials.
+
+Still open against this section: move-by-move undo for the three new mechanics
+(sudoku has it; the nonogram, the towers and KenKen keep the saved board and a fresh
+start), a committed screenshot set in both languages and themes, and the remaining
+92 puzzles toward the 150 target.
 
 ## 8. What needs the owner's approval
 
-1. The three Batch 1 mechanics (nonogram, Tower of Hanoi, KenKen) and the batch
-   order.
-2. The catalog target and the per-puzzle fields, including `solutionPath`.
+1. ~~The three Batch 1 mechanics (nonogram, Tower of Hanoi, KenKen) and the batch
+   order.~~ Settled: approved, built and merged.
+2. The catalog target and the per-puzzle fields, including `solutionPath`. Still
+   open.
 3. Whether Explore challenges may reference the same records (one catalog, two
-   surfaces) or stay separate.
-4. Sequencing against #36: Issue #37 says small PRs after the #36 sequencing is
-   agreed and not in parallel. #36 Phase A is in review at PR #41; Batch 1 can
-   start when he says the sequencing allows it.
+   surfaces) or stay separate. Still open; nothing depends on it yet.
+4. ~~Sequencing against #36.~~ Settled: #36 Phase A reached `main` through #54, and
+   Batch 1 landed after it.
 5. Who reviews Arabic puzzle wording, since that is the gate that keeps the bank
-   at `editorial-unreviewed` until someone reads it.
+   at `editorial-unreviewed` until someone reads it. Still open.
+6. Which Batch 2 mechanics, if any, to start next. Nothing from Batch 2 begins
+   without his word, and none of it is implemented.
