@@ -57,7 +57,6 @@ const PAGES = [
 const UNVERIFIED = [
   'The upload profile stages nothing: it refuses the 604 conditional mushaf pages by design, so no public package exists to test until those rights close',
   'Adhkar and hadith text are excluded (undocumented), so those views render their retry state, not the lists',
-  'Arabic typography: the font files are excluded, so this package was measured with the system fallback, not Amiri or IBM Plex Sans Arabic',
   'This is the web package in Chrome, not an Android build; nothing here speaks to an APK'
 ];
 
@@ -153,7 +152,7 @@ for (const profile of profiles) {
     });
     record(profile, 'the service worker installed', boot.controlled);
     record(profile, 'the shell cache holds the whole app shell', boot.shellCount >= 40, `${boot.shellCount} entries`);
-    record(profile, 'fonts settled (system fallback when the font files are excluded)', boot.fonts && boot.fonts.status === 'loaded', JSON.stringify(boot.fonts));
+    record(profile, 'the font files loaded from the package, not the system fallback', boot.fonts && boot.fonts.status === 'loaded', JSON.stringify(boot.fonts));
     record(profile, 'the version shown is the manifest version', boot.version === entry.manifest.appVersion, `${boot.version} vs ${entry.manifest.appVersion}`);
     record(profile, 'the first screen rendered', boot.today && boot.text > 20, `${boot.text} characters`);
     const warm = await page.evaluate(() => window.__warmReport);

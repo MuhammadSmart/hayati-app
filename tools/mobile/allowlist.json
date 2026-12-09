@@ -224,6 +224,138 @@
       "noticeRef": "project: authored for Hayati, no third-party terms"
     },
     {
+      "path": "fonts/Amiri-400-arabic.woff2",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
+    },
+    {
+      "path": "fonts/Amiri-400-latin-ext.woff2",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
+    },
+    {
+      "path": "fonts/Amiri-400-latin.woff2",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
+    },
+    {
+      "path": "fonts/Amiri-700-arabic.woff2",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
+    },
+    {
+      "path": "fonts/Amiri-700-latin-ext.woff2",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
+    },
+    {
+      "path": "fonts/Amiri-700-latin.woff2",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
+    },
+    {
+      "path": "fonts/AmiriQuran-400-arabic.woff2",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
+    },
+    {
+      "path": "fonts/AmiriQuran-400-latin.woff2",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
+    },
+    {
+      "path": "fonts/IBMPlexSansArabic-400-arabic.woff2",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
+    },
+    {
+      "path": "fonts/IBMPlexSansArabic-400-latin-ext.woff2",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
+    },
+    {
+      "path": "fonts/IBMPlexSansArabic-400-latin.woff2",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
+    },
+    {
+      "path": "fonts/IBMPlexSansArabic-500-arabic.woff2",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
+    },
+    {
+      "path": "fonts/IBMPlexSansArabic-500-latin-ext.woff2",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
+    },
+    {
+      "path": "fonts/IBMPlexSansArabic-500-latin.woff2",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
+    },
+    {
+      "path": "fonts/IBMPlexSansArabic-600-arabic.woff2",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
+    },
+    {
+      "path": "fonts/IBMPlexSansArabic-600-latin-ext.woff2",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
+    },
+    {
+      "path": "fonts/IBMPlexSansArabic-600-latin.woff2",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
+    },
+    {
+      "path": "fonts/IBMPlexSansArabic-700-arabic.woff2",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
+    },
+    {
+      "path": "fonts/IBMPlexSansArabic-700-latin-ext.woff2",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
+    },
+    {
+      "path": "fonts/IBMPlexSansArabic-700-latin.woff2",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
+    },
+    {
+      "path": "fonts/OFL-Amiri.txt",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
+    },
+    {
+      "path": "fonts/OFL-IBMPlexSansArabic.txt",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
+    },
+    {
       "path": "icons/apple-touch-icon.png",
       "class": "A",
       "licence": "project",
@@ -4425,11 +4557,6 @@
     }
   ],
   "excluded": [
-    {
-      "path": "fonts/",
-      "status": "undocumented",
-      "reason": "Amiri, Amiri Quran and IBM Plex Sans Arabic have no licence record in NOTICE.md. 24 woff2 files; the app falls back to system fonts until they are recorded."
-    },
     {
       "path": "hadith.json",
       "status": "undocumented",
