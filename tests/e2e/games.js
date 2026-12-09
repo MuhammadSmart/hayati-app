@@ -229,5 +229,31 @@ const JS = path.join(ROOT, 'js/games.js'), CSS = path.join(ROOT, 'css/games.css'
     ok(await p.evaluate(() => /اكتمل المربّع|square is complete/.test(document.querySelector('#games').textContent)), 'end card');
     ok(await noSideways(p), 'no sideways scroll'); eq(p.errs, []); await p.ctx.close(); });
 
+  await test('tutorials: four nonogram steps that name the rule, seven hanoi steps that name the recursion, then play', async () => {
+    const p = await mk(); await open(p, 'nonogram'); await p.waitForTimeout(500);
+    await p.click('[data-act="g-tut-open"][data-k="nonogram"]'); await p.waitForTimeout(200);
+    ok(await p.evaluate(() => /1 من 4|1 of 4/.test(document.querySelector('#games').textContent)), 'four steps');
+    ok(await p.evaluate(() => /أطوال المربّعات|lengths of its filled runs/.test(document.querySelector('#games').textContent)), 'the rule is named');
+    await p.click('[data-act="g-tut-next"]'); await p.waitForTimeout(150);
+    ok(await p.evaluate(() => /2 من 4|2 of 4/.test(document.querySelector('#games').textContent)), 'second step');
+    await p.click('[data-act="g-tut-prev"]'); await p.waitForTimeout(150);
+    ok(await p.evaluate(() => /1 من 4|1 of 4/.test(document.querySelector('#games').textContent)), 'back a step');
+    for (let i = 0; i < 3; i++){ await p.click('[data-act="g-tut-next"]'); await p.waitForTimeout(120); }
+    ok(await p.evaluate(() => /4 من 4|4 of 4/.test(document.querySelector('#games').textContent)), 'last step');
+    await p.click('[data-act="g-tut-next"]'); await p.waitForTimeout(300);
+    await p.waitForTimeout(300);
+    eq(await p.locator('.g-nono-cell').count(), 25, 'play starts the game');
+    await open(p, 'hanoi'); await p.waitForTimeout(300);
+    await p.click('[data-act="g-tut-open"][data-k="hanoi"]'); await p.waitForTimeout(200);
+    ok(await p.evaluate(() => /1 من 7|1 of 7/.test(document.querySelector('#games').textContent)), 'seven steps');
+    ok(await p.evaluate(() => /القرصين الصغيرين|two smaller discs/.test(document.querySelector('#games').textContent)), 'recursion named');
+    await p.click('[data-act="g-back"]'); await p.waitForTimeout(200);
+    await open(p, 'kenken'); await p.waitForTimeout(500);
+    await p.click('[data-act="g-tut-open"][data-k="kenken"]'); await p.waitForTimeout(200);
+    ok(await p.evaluate(() => /1 من 4|1 of 4/.test(document.querySelector('#games').textContent)), 'four kenken steps');
+    await p.click('[data-act="g-tut-next"]'); await p.waitForTimeout(150);
+    ok(await p.evaluate(() => /6\+|٦\+/.test(document.querySelector('#games').textContent)), 'cage arithmetic said out loud');
+    ok(await noSideways(p), 'no sideways scroll'); eq(p.errs, []); await p.ctx.close(); });
+
   const s = summary(); console.log(`\n${s.pass} passed, ${s.fail} failed`); await browser.close(); server.close(); process.exit(s.fail ? 1 : 0);
 })();
