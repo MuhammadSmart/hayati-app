@@ -19,6 +19,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 export const OWNER = '.stage-owner'; // in the build directory, never inside the packaged tree
+const TOOL_ID = 'tools/mobile/stage.mjs'; // what a marker has to say it was written by
 export const SEGMENT = /^[A-Za-z0-9._@+-]+$/;
 const RESERVED = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\.|$)/i;
 
@@ -125,6 +126,20 @@ export function walkFiles(dir) {
   return out;
 }
 
+/* The marker itself: a regular file this tool wrote, never a symlink. lstat is what makes that check real, because
+   existsSync follows a dangling symlink to "nothing" and readFileSync would follow a live one out of the tree. */
+function readOwner(build) {
+  const p = path.join(build, OWNER);
+  let st;
+  try { st = fs.lstatSync(p); } catch (e) { if (e.code === 'ENOENT') return null; throw new Error(`refusing ${build}: cannot read ${OWNER}: ${e.message}`); }
+  if (st.isSymbolicLink()) throw new Error(`refusing ${build}: ${OWNER} is a symlink, and the marker is a file this tool writes itself`);
+  if (!st.isFile()) throw new Error(`refusing ${build}: ${OWNER} is not a regular file`);
+  let owner;
+  try { owner = JSON.parse(fs.readFileSync(p, 'utf8')); } catch (e) { throw new Error(`refusing ${build}: ${OWNER} is not readable JSON`); }
+  if (!owner || owner.tool !== TOOL_ID) throw new Error(`refusing ${build}: ${OWNER} was not written by ${TOOL_ID}`);
+  return owner;
+}
+
 /* The build directory this tool owns: the one that holds the output and the manifest, marked by .stage-owner. */
 export function guardTargets({ root, outDir, manifestPath }) {
   let R;
@@ -147,11 +162,14 @@ export function guardTargets({ root, outDir, manifestPath }) {
   walkComponents(R, O);
   walkComponents(R, M);
 
-  if (fs.existsSync(build)) {
-    const ownerPath = path.join(build, OWNER);
-    if (!fs.existsSync(ownerPath)) throw new Error(`refusing ${build}: it exists and was not created by this tool (no ${OWNER}); delete it yourself if it is disposable`);
-    let owner;
-    try { owner = JSON.parse(fs.readFileSync(ownerPath, 'utf8')); } catch (e) { throw new Error(`refusing ${build}: ${OWNER} is not readable JSON`); }
+  for (const [what, p] of [['--out', O], ['--manifest', M]]) {
+    if (path.basename(p).toLowerCase() === OWNER) throw new Error(`refusing ${what} ${p}: ${OWNER} is a reserved name, and the marker may not be the output or the manifest`);
+  }
+  let buildStat = null;
+  try { buildStat = fs.lstatSync(build); } catch (e) { if (e.code !== 'ENOENT') throw e; }
+  if (buildStat) {
+    const owner = readOwner(build);
+    if (!owner) throw new Error(`refusing ${build}: it exists and was not created by this tool (no ${OWNER}); delete it yourself if it is disposable`);
     if (owner.out !== path.basename(O) || owner.manifest !== path.basename(M)) throw new Error(`refusing ${build}: it is marked as holding ${JSON.stringify(owner.out)} and ${JSON.stringify(owner.manifest)}, not ${path.basename(O)} and ${path.basename(M)}`);
     if (fs.existsSync(O)) {
       const st = fs.lstatSync(O);
@@ -166,14 +184,22 @@ export function guardTargets({ root, outDir, manifestPath }) {
 export function prepareOut({ build, outDir, manifestPath }) {
   if (!fs.existsSync(build)) fs.mkdirSync(build, { recursive: true });
   const ownerPath = path.join(build, OWNER);
+  // guardTargets has already looked at the marker; this is the second look, so a symlink cannot be written through even
+  // if something changed between the two calls
+  let st = null;
+  try { st = fs.lstatSync(ownerPath); } catch (e) { if (e.code !== 'ENOENT') throw e; }
+  if (st) {
+    if (st.isSymbolicLink() || !st.isFile()) throw new Error(`refusing ${build}: ${OWNER} is not a regular file this tool wrote`);
+    fs.rmSync(ownerPath);
+  }
   if (fs.existsSync(outDir)) fs.rmSync(outDir, { recursive: true, force: true });
   if (fs.existsSync(manifestPath)) fs.rmSync(manifestPath, { force: true });
-  fs.writeFileSync(ownerPath, JSON.stringify({ tool: 'tools/mobile/stage.mjs', out: path.basename(outDir), manifest: path.basename(manifestPath) }, null, 2) + '\n');
+  fs.writeFileSync(ownerPath, JSON.stringify({ tool: TOOL_ID, out: path.basename(outDir), manifest: path.basename(manifestPath) }, null, 2) + '\n', { flag: 'wx' });
   fs.mkdirSync(outDir, { recursive: true });
 }
 
 /* A directory the validator is willing to read: ours, in a build directory this tool marked, inside the source root. */
-export function guardStaged({ root, dir }) {
+export function guardStaged({ root, dir, manifestPath }) {
   const R = fs.realpathSync(root), D = path.resolve(dir);
   const inside = (child, parent) => child === parent || child.startsWith(parent + path.sep);
   if (!fs.existsSync(D)) throw new Error(`no staged tree at ${D}`);
@@ -182,11 +208,22 @@ export function guardStaged({ root, dir }) {
   walkComponents(R, path.dirname(D));
   const st = fs.lstatSync(D);
   if (st.isSymbolicLink() || !st.isDirectory()) throw new Error(`${D} is not a directory`);
-  const build = path.dirname(D), ownerPath = path.join(build, OWNER);
-  if (!fs.existsSync(ownerPath)) throw new Error(`${D} has no ${OWNER} in its directory: it is not a staging directory this tool made`);
-  let owner;
-  try { owner = JSON.parse(fs.readFileSync(ownerPath, 'utf8')); } catch (e) { throw new Error(`${ownerPath} is not readable JSON`); }
-  if (owner.out !== path.basename(D)) throw new Error(`${ownerPath} names ${JSON.stringify(owner.out)}, not ${path.basename(D)}`);
+  const build = path.dirname(D);
+  const owner = readOwner(build);
+  if (!owner) throw new Error(`${D} has no ${OWNER} in its directory: it is not a staging directory this tool made`);
+  if (owner.out !== path.basename(D)) throw new Error(`${OWNER} names ${JSON.stringify(owner.out)}, not ${path.basename(D)}`);
+  // the manifest is the other file this tool reads out of the build directory: same rule, so a symlinked manifest cannot
+  // point the check at a file somewhere else
+  if (manifestPath) {
+    const M = path.resolve(manifestPath);
+    if (path.dirname(M) !== build) throw new Error(`refusing --manifest ${M}: it is not in the build directory ${build}`);
+    if (path.basename(M).toLowerCase() === OWNER) throw new Error(`refusing --manifest ${M}: ${OWNER} is a reserved name`);
+    let st = null;
+    try { st = fs.lstatSync(M); } catch (e) { throw new Error(`refusing --manifest ${M}: ${e.code === 'ENOENT' ? 'it does not exist' : e.message}`); }
+    if (st.isSymbolicLink()) throw new Error(`refusing --manifest ${M}: it is a symlink`);
+    if (!st.isFile()) throw new Error(`refusing --manifest ${M}: it is not a regular file`);
+    if (owner.manifest !== path.basename(M)) throw new Error(`${OWNER} names ${JSON.stringify(owner.manifest)} as the manifest, not ${path.basename(M)}`);
+  }
   return D;
 }
 

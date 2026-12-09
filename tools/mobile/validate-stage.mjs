@@ -43,6 +43,7 @@ const root = path.resolve(ROOT, opt('--root', '.'));
 const dir = path.resolve(root, opt('--dir', 'dist/mobile/www'));
 const manifestPath = path.resolve(root, opt('--manifest', 'dist/mobile/manifest.json'));
 const allowlistPath = path.resolve(ROOT, opt('--allowlist', 'tools/mobile/allowlist.json'));
+const PRODUCTION_RESTRICTED = path.resolve(ROOT, 'tools/mobile/restricted.json');
 const restrictedPath = path.resolve(ROOT, opt('--restricted', 'tools/mobile/restricted.json'));
 const profile = opt('--profile', null);
 const largest = Number(opt('--largest', 10));
@@ -53,7 +54,7 @@ if (!PROFILES[profile]) { console.error(`validate-stage: unknown profile "${prof
 /* ---------- the allowlist and the restricted list, read independently of what was staged ---------- */
 let list, restricted;
 try { list = JSON.parse(fs.readFileSync(allowlistPath, 'utf8')); } catch (e) { console.error(`validate-stage: cannot read ${allowlistPath}: ${e.message}`); process.exit(2); }
-try { restricted = loadRestricted(restrictedPath); } catch (e) { console.error(`validate-stage: cannot read ${restrictedPath}: ${e.message}`); process.exit(2); }
+try { const prod = loadRestricted(PRODUCTION_RESTRICTED); restricted = restrictedPath === PRODUCTION_RESTRICTED ? prod : loadRestricted(restrictedPath, prod); } catch (e) { console.error(`validate-stage: cannot read ${restrictedPath}: ${e.message}`); process.exit(2); }
 for (const p of checkEntries(list.entries || [], 'entry')) bad(`allowlist: ${p}`);
 for (const e of list.entries || []) { const p = checkLicence(e); if (p) bad(`allowlist: ${e.path}: ${p}`); }
 const isExcluded = p => (list.excluded || []).some(x => (x.path.endsWith('/') ? p.startsWith(x.path) : p === x.path));
@@ -66,7 +67,7 @@ for (const e of list.entries || []) {
 }
 
 /* ---------- the staged tree ---------- */
-try { guardStaged({ root, dir }); } catch (e) { console.error(`validate-stage: ${e.message}`); process.exit(1); }
+try { guardStaged({ root, dir, manifestPath }); } catch (e) { console.error(`validate-stage: ${e.message}`); process.exit(1); }
 let staged;
 try { staged = walkFiles(dir); } catch (e) { bad(e.message); staged = []; }
 const stagedSet = new Set(staged);

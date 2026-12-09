@@ -16,6 +16,7 @@ import crypto from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { checkRel, checkEntries, checkLicence, checkComponent, PROFILES } from './paths.mjs';
+import { loadRestricted } from './restricted.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const STAGE = path.join(ROOT, 'tools/mobile/stage.mjs');
@@ -202,6 +203,52 @@ console.log('\nstage.mjs');
   stage(d);
   write(path.join(OUT(d), 'deep/.stage-owner'), 'x');
   failWith('refuses a marker nested inside the package', validate(d), 'not allowed for profile');
+}
+
+{
+  /* the reviewer's case: a marker that is a symlink to an outside file carrying valid ownership JSON */
+  const d = fixture('marker-symlink');
+  const outside = path.join(tmp, 'outside-owner.json');
+  write(outside, JSON.stringify({ tool: 'tools/mobile/stage.mjs', out: 'www', manifest: 'manifest.json' }, null, 2));
+  fs.mkdirSync(path.join(d, 'dist/mobile/www'), { recursive: true });
+  fs.symlinkSync(outside, path.join(d, 'dist/mobile/.stage-owner'));
+  failWith('refuses a marker that is a symlink, even when the file it points at reads like a valid one', stage(d), 'is a symlink');
+  ok('and does not rewrite the file it pointed at', JSON.parse(read(outside)).tool === 'tools/mobile/stage.mjs' && fs.lstatSync(outside).isFile());
+  failWith('and the validator refuses that build directory too', validate(d), 'is a symlink');
+}
+{
+  const d = fixture('marker-dangling');
+  fs.mkdirSync(path.join(d, 'dist/mobile'), { recursive: true });
+  fs.symlinkSync(path.join(tmp, 'nowhere.json'), path.join(d, 'dist/mobile/.stage-owner'));
+  failWith('refuses a dangling marker symlink, which existsSync would call absent', stage(d), 'is a symlink');
+}
+{
+  const d = fixture('marker-foreign');
+  fs.mkdirSync(path.join(d, 'dist/mobile'), { recursive: true });
+  write(path.join(d, 'dist/mobile/.stage-owner'), JSON.stringify({ tool: 'something-else', out: 'www', manifest: 'manifest.json' }));
+  failWith('refuses a marker another tool wrote', stage(d), 'was not written by');
+}
+{
+  const d = fixture('marker-reserved');
+  failWith('refuses the marker name as the manifest', run(STAGE, ['--root', d, '--allowlist', path.join(d, 'allowlist.json'), '--out', OUT(d), '--manifest', path.join(d, 'dist/mobile/.stage-owner')]), 'reserved name');
+}
+{
+  const d = fixture('manifest-symlink');
+  stage(d);
+  const outside = path.join(tmp, 'outside-manifest.json');
+  fs.renameSync(MAN(d), outside);
+  fs.symlinkSync(outside, MAN(d));
+  failWith('refuses a manifest that is a symlink', validate(d), 'is a symlink');
+}
+{
+  /* an override may add restrictions; it may never remove a production one */
+  const prod = loadRestricted(path.join(ROOT, 'tools/mobile/restricted.json'));
+  const d = fixture('override-empty', ({ dir }) => write(path.join(dir, 'empty.json'), JSON.stringify({ paths: [], digests: {}, tokens: [], shape: { pages: 999, rects: 999 } })));
+  const merged = loadRestricted(path.join(d, 'empty.json'), prod);
+  ok('an empty override leaves every production path in place', prod.paths.every(p => merged.paths.includes(p)));
+  ok('an empty override leaves every production digest in place', Object.keys(prod.digests).every(k => merged.digests[k]));
+  ok('an empty override leaves the tokens in place', prod.sources.every(t => merged.sources.includes(t)));
+  ok('and a looser shape threshold is ignored', merged.shape.pages === prod.shape.pages && merged.shape.rects === prod.shape.rects);
 }
 
 /* ---------- validate-stage.mjs ---------- */

@@ -11,14 +11,23 @@
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 
-export function loadRestricted(file) {
+/* A second list may only add to the one it is layered on: an override that dropped a production rule would be a way to
+   upload something this repository has already decided it may not ship, so the two are merged, never replaced. */
+export function loadRestricted(file, base = null) {
   const raw = JSON.parse(fs.readFileSync(file, 'utf8'));
   if (!Array.isArray(raw.paths) || !raw.digests || typeof raw.digests !== 'object') throw new Error('needs "paths" and "digests"');
+  const paths = [...new Set([...(base ? base.paths : []), ...raw.paths])];
+  const digests = { ...(base ? base.digests : {}), ...raw.digests };
+  const sources = [...new Set([...(base ? base.sources : []), ...(raw.tokens || []).map(String)])];
   return {
-    paths: raw.paths,
-    digests: raw.digests,
-    tokens: (raw.tokens || []).map(t => new RegExp(String(t).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i')),
-    shape: { pages: Number(raw.shape && raw.shape.pages) || 50, rects: Number(raw.shape && raw.shape.rects) || 500 }
+    paths,
+    digests,
+    sources,
+    tokens: sources.map(t => new RegExp(t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i')),
+    shape: {
+      pages: Math.min(base ? base.shape.pages : Infinity, Number(raw.shape && raw.shape.pages) || 50),
+      rects: Math.min(base ? base.shape.rects : Infinity, Number(raw.shape && raw.shape.rects) || 500)
+    }
   };
 }
 

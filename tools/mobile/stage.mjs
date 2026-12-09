@@ -37,6 +37,7 @@ const byPath = (a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0); // by
 
 const root = path.resolve(ROOT, opt('--root', '.'));
 const allowlistPath = path.resolve(ROOT, opt('--allowlist', 'tools/mobile/allowlist.json'));
+const PRODUCTION_RESTRICTED = path.resolve(ROOT, 'tools/mobile/restricted.json');
 const restrictedPath = path.resolve(ROOT, opt('--restricted', 'tools/mobile/restricted.json'));
 const profile = opt('--profile', 'local');
 const outDir = path.resolve(root, opt('--out', 'dist/mobile/www'));
@@ -45,7 +46,7 @@ const manifestPath = path.resolve(root, opt('--manifest', 'dist/mobile/manifest.
 if (!fs.existsSync(allowlistPath)) fail(`no allowlist at ${allowlistPath}`);
 let list, restricted;
 try { list = JSON.parse(fs.readFileSync(allowlistPath, 'utf8')); } catch (e) { fail(`the allowlist is not valid JSON: ${e.message}`); }
-try { restricted = loadRestricted(restrictedPath); } catch (e) { fail(`the restricted list ${restrictedPath}: ${e.message}`); }
+try { const prod = loadRestricted(PRODUCTION_RESTRICTED); restricted = restrictedPath === PRODUCTION_RESTRICTED ? prod : loadRestricted(restrictedPath, prod); } catch (e) { fail(`the restricted list ${restrictedPath}: ${e.message}`); }
 
 // 1. the list itself: shape, paths, licences
 const allowed = PROFILES[profile];
