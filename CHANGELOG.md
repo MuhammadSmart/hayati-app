@@ -1,3 +1,17 @@
+## 2026-12-09.07 (Nonogram: a puzzle that proves it has one answer)
+
+The first mechanic of the games batch (issue #37) is in: a nonogram, under الألعاب. Each row and each column carries the
+lengths of its filled runs, and the picture is the one grid that satisfies all of them. There is no timer, no score and no
+streak; a tap runs a square through empty, filled and crossed out, the board saves after every tap, and «لمسة» marks one
+square the player can prove from what is already on the board. «تحقّق» says whether anything drawn so far contradicts the
+clues, in the same calm voice as the other games, and a finished picture shows a short end card rather than a celebration.
+
+The puzzles themselves are content, not code: content/games/nonograms.json holds 18 puzzles, eight at 5x5, six at 7x7 and
+four at 10x10, and tools/games/nonogram.mjs generates them from fixed seeds and re-proves every one on disk. A puzzle with
+more than one solution fails the build instead of shipping, because a second answer makes the picture a guess rather than
+a deduction. js/games-nonogram.js holds the rules as pure functions with no DOM and no storage, so the same code that
+draws the board also proves the file.
+
 ## 2026-12-09.06 (Three more clip sources, and a first queue for the review page)
 
 The owner authorized, in writing on 2026-12-09, a source-based approval for three sources: Dr Ahmad Abdel Moneim, Sheikh
