@@ -88,5 +88,25 @@ const ASK = ['quiz', 'truefalse', 'flashcard', 'puzzle'];
     eq(r.interests, ['personal', 'science', 'history', 'logic'], 'no interest was added behind his back');
     eq(p.errs, []); await p.ctx.close(); });
 
+  await test('An empty library says it could not load, instead of showing an empty screen as if it were the answer', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 900 }, timezoneId: 'Africa/Cairo', serviceWorkers: 'block' });
+    await ctx.clock.setFixedTime(new Date('2026-12-05T13:10:00Z'));
+    const d = populated('2026-12-05'); d.settings.explore = { interests: ['personal', 'science'] };
+    await ctx.addInitScript(x => { if (location.protocol === 'about:') return; if (!localStorage.getItem('hayati-v1')) localStorage.setItem('hayati-v1', x); }, JSON.stringify(d));
+    /* the library arrives with nothing in it: no packages, no paths, no featured set */
+    await ctx.route('**/content/manifest.json', r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ contentVersion: 'empty', packages: [], paths: [] }) }));
+    const p = await ctx.newPage(); p.errs = [];
+    p.on('pageerror', e => p.errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/ERR_|Failed to load resource/.test(m.text())) p.errs.push(m.text()); });
+    await p.goto(url + '#explore'); await p.evaluate(() => { needContent(); }); await settle(p, 3000);
+    const r = await p.evaluate(() => ({ ids: state.exSet.ids.length, status: CONTENT.status,
+      banner: (document.querySelector('.ex-retry') || {}).innerText || '',
+      retry: !!document.querySelector('[data-act=ex-retry]') }));
+    eq(r.status, 'error', 'an empty library is a load failure, not a ready library');
+    eq(r.ids, 0, 'and nothing is suggested from it');
+    ok(/تعذّر تحميل المحتوى/.test(r.banner), 'the screen says the content could not load: ' + r.banner.slice(0, 80));
+    ok(r.retry, 'and offers the retry it always offers');
+    eq(p.errs, []);
+    await ctx.close(); });
+
   const s = summary(); console.log(`\nknowledge-first: ${s.pass} pass, ${s.fail} fail`); await browser.close(); server.close(); process.exit(s.fail ? 1 : 0);
 })();
