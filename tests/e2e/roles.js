@@ -23,7 +23,12 @@ const { populated } = require('../fixtures/populated');
 
   await test('setup is optional: pick templates, write your own role, or choose "not now"', async () => {
     let p = await mk();
-    ok(await p.locator('#role-setup').isVisible(), 'first visit offers the setup');
+    /* #88 (intent change): the form is not the page. A first visit shows the roles that exist (none) and one action to add
+       the first one; the setup form appears only when that action is taken. */
+    eq(await p.locator('#role-setup').count(), 0, 'the setup form is not the page');
+    ok(await p.locator('[data-act=role-setup-open]').isVisible(), 'one clear action to add the first role');
+    await p.click('[data-act=role-setup-open]'); await settle(p, 150);
+    ok(await p.locator('#role-setup').isVisible(), 'the action opens the setup');
     ok(await p.locator('[data-act=role-setup]').isDisabled(), 'nothing is created before a choice');
     eq(await p.locator('[data-act=role-tpl]').count(), 8, 'eight optional templates');
     await p.click('[data-act=role-tpl][data-k=father]'); await p.click('[data-act=role-tpl][data-k=worship]');
@@ -35,6 +40,7 @@ const { populated } = require('../fixtures/populated');
     eq(await S(p, () => Object.keys(state.ygoals).length + Object.keys(state.goals).length), 1, 'templates add no goals by themselves (only the fixture goal exists)');
     eq(await p.locator('.role-card').count(), 2); eq(p.errs, []); await p.ctx.close();
     p = await mk();
+    await p.click('[data-act=role-setup-open]'); await settle(p, 150);
     await p.click('[data-act=role-skip]'); await settle(p, 200);
     eq(await S(p, () => state.settings.rolesSkip), true); eq(await p.locator('#role-setup').count(), 0, '"not now" hides the setup');
     await p.click('[data-act=role-setup-open]'); await settle(p, 150); ok(await p.locator('#role-setup').isVisible(), 'and it can be opened later');
@@ -193,7 +199,7 @@ const { populated } = require('../fixtures/populated');
     eq(await S(p, () => typeof viewRoles), 'undefined', 'nor parses it');
     ok(await p.locator('#main .card').count() > 3, 'Today renders as before'); eq(await p.locator('#roles-today').count(), 0);
     await p.goto(url + '#roles'); await settle(p, 600);
-    eq(p.rolesReq, 1, 'opening the Roles page loads it once'); ok(await p.locator('#role-setup').isVisible(), 'and shows the setup'); eq(p.errs, []); await p.ctx.close();
+    eq(p.rolesReq, 1, 'opening the Roles page loads it once'); ok(await p.locator('[data-act=role-setup-open]').isVisible(), 'and shows the page with one action to add a role'); eq(p.errs, []); await p.ctx.close();
     const roles = { r1: role({ name: 'أب', tpl: 'father', tag: 'parent', order: 1 }) };
     const ctx = await browser.newContext({ viewport: { width: 390, height: 900 }, timezoneId: 'Africa/Cairo', serviceWorkers: 'block' });
     await ctx.clock.setFixedTime(new Date(T));
