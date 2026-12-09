@@ -1,3 +1,29 @@
+## 2026-12-09.11 (Tafsir al-Muyassar now comes from QuranEnc, with its conditions recorded and its text pinned)
+
+The tafsir was Tanzil's copy of التفسير الميسر; it is now QuranEnc's `arabic_moyassar` dataset (version 1.0.1, publisher
+مجمع الملك فهد لطباعة المصحف الشريف), obtained on 9 December 2026 through the API their developer page documents. The text
+is written exactly as they return it: nothing is trimmed, re-vocalised or re-split, because their published conditions
+forbid adding to, deleting from or changing the content, and `tafsir.json` is written by a tool
+(`tools/quran/acquire-tafsir-quranenc.mjs`), never by hand. The same conditions ask for the publisher and QuranEnc.com to
+be named and for the version to be given, so the credit is now one string in `js/app.js` (`TAFSIR_CREDIT`) used by the
+ayah panel, the mushaf footer, the feed card and the Explore card, in Arabic and English, and it carries the version.
+`NOTICE.md` §4 quotes the conditions and says how each one is met.
+
+It is the same book, so the two editions are close but not identical, and the comparison is recorded rather than
+summarised away (`docs/quran/tafsir-quranenc-vs-tanzil.md`, and §6 of `NOTICE.md`). All 6,236 ayat are present in both:
+1,464 read identically, 2,348 differ only in vocalisation or in writing ﷺ where the old file wrote صلى الله عليه وسلم,
+1,122 differ only in punctuation, and 1,302 differ in wording. The new edition also splits a shared commentary
+differently, which fixes a real defect: 2:220 used to show 2:219's commentary because the old file repeated the same
+string under both ayat. Al-Fatiha's surah introduction, which the old file carried inside verse 1, is not in the new
+edition.
+
+What is checked: `tools/quran/tafsir.test.mjs` (now part of `npm test`) proves the file loads, covers 114 suras and 6,236
+ayat against the canonical table written out in the test, matches twelve pinned SHA-256 hashes of the source text, and
+that the credit in the app carries the version the file records. `node tools/quran/acquire-tafsir-quranenc.mjs` refetches
+all 114 suras and refuses to write unless every response still hashes to the pinned value. Both were run: the refetch
+matched on all 114, and a one-word edit to a spot-checked verse fails the test. Neither edition was compared with the
+printed book, and the wording differences were counted and sampled, not read one by one.
+
 ## 2026-12-09.09 (KenKen: arithmetic as a constraint rather than a drill, with every cage proved to have one answer)
 
 The third and last mechanic of the games batch (issue #37) is in, under الألعاب: a Latin square cut into cages, each cage

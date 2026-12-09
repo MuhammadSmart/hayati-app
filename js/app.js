@@ -1,8 +1,19 @@
 "use strict";
 /* the same file runs as the Claude page and as the offline app (the app sets window.HAYATI_APP first) */
 const APP_MODE = !!window.HAYATI_APP;
-const APP_VERSION = "2026-12-09.10";
+const APP_VERSION = "2026-12-09.11";
 window.__HAYATI_BUILD__ = APP_VERSION;
+
+/* Tafsir al-Muyassar is QuranEnc's arabic_moyassar dataset. Their published conditions (quoted in NOTICE.md §4) ask
+   for the publisher and QuranEnc.com to be named on the surface that shows the text, and for the version number to be
+   given when it is republished, so there is one credit string built from one constant and every place that shows the
+   tafsir uses it. TAFSIR_VERSION must equal "version" in tafsir.json; tools/quran/tafsir.test.mjs fails if they drift. */
+const TAFSIR_VERSION = "1.0.1";
+const TAFSIR_CREDIT = {
+  ar: `التفسير الميسر · مجمع الملك فهد لطباعة المصحف الشريف · عن QuranEnc.com · الإصدار ${TAFSIR_VERSION}`,
+  en: `Tafsir al-Muyassar · King Fahd Complex for the Printing of the Holy Quran · via QuranEnc.com · version ${TAFSIR_VERSION}`
+};
+const tafsirCredit = () => L(TAFSIR_CREDIT.ar, TAFSIR_CREDIT.en);
 try { sessionStorage.removeItem("hayati-recover"); } catch(e){}
 /* ---------- language: Arabic (right-to-left) or English; remembered on this device and in your saved settings ---------- */
 let LANG = "ar";
@@ -1789,7 +1800,7 @@ function viewMushaf(){
     ${dlJuz}
     ${mode==="text"?`<div class="msheet-row"><span class="msheet-k">${L("حجم الخط","Text size")}</span><div class="msheet-btns"><button class="btn sm" data-act="qsize" data-d="-2" aria-label="${L("تصغير الخط","Smaller text")}">A−</button><button class="btn sm" data-act="qsize" data-d="2" aria-label="${L("تكبير الخط","Larger text")}">A+</button></div></div>`:""}
     ${isMark?"":`<div class="msheet-row"><button class="btn sm" data-act="m-mark-go">${L(`علامتي: صفحة ${s.readingPage}`, `My bookmark: page ${s.readingPage}`)}</button></div>`}
-    <p class="small muted" style="margin:6px 0 0">${L("الإعراب وأسباب النزول والوقفات التدبرية: Quranpedia.net · التفسير الميسر: مجمع الملك فهد عن tanzil.net","I'rab, occasions of revelation and reflections: Quranpedia.net · Tafsir al-Muyassar: King Fahd Complex via tanzil.net")}</p>
+    <p class="small muted" style="margin:6px 0 0">${L("الإعراب وأسباب النزول والوقفات التدبرية: Quranpedia.net · " + TAFSIR_CREDIT.ar, "I'rab, occasions of revelation and reflections: Quranpedia.net · " + TAFSIR_CREDIT.en)}</p>
   `;
   const res = state.qSearchRes;
   const results = state.qSearchPending ? `<div class="card" style="margin-top:14px"><div class="empty">${DATA.err.quran?L("تعذّر تحميل نص القرآن للبحث.","Couldn't load the Quran text for search.")+` <button class="btn sm" data-act="retry" data-k="quran">${L("حاول مرة أخرى","Try again")}</button>`:L("جارٍ تحميل نص القرآن للبحث…","Loading the Quran text for search…")}</div></div>` : res ? `<div class="card" style="margin-top:14px"><h2>${L("نتائج البحث","Search results")} <span class="right muted">${res.length>=50?L("أول 50 نتيجة","first 50 results"):res.length}</span>
@@ -2501,7 +2512,7 @@ const panelAya = (s, a) => (DATA.quran && DATA.quran.s[s-1]) ? DATA.quran.s[s-1]
 const panelPage = (s, a) => (DATA.quran && DATA.quran.s[s-1]) ? DATA.quran.s[s-1].p[a-1] : "";
 function ayaSrc(kind, s, a){
   const j = panelJuz(s, a);
-  if (kind === "tafsir") return DATA.tafsir ? L("التفسير الميسر · مجمع الملك فهد لطباعة المصحف الشريف، عن tanzil.net", "Tafsir al-Muyassar · King Fahd Complex via tanzil.net") : "";
+  if (kind === "tafsir") return DATA.tafsir ? tafsirCredit() : "";
   if (kind === "irab"){
     const f = PANEL.irab[j]; if (!f) return "";
     const b = f.book || {}, bits = [L("إعراب القرآن", "I'rab al-Quran"), b.author, b.nasher, b.edition, b.publish_year].filter(Boolean);

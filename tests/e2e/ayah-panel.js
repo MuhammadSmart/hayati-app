@@ -80,7 +80,8 @@ const { serve, launch, settle, test, eq, ok, summary } = require('./lib');
       return page.evaluate(() => { const b = document.querySelector('.asheet-body'); const s = document.querySelector('.asheet-src');
         return { body: b ? b.textContent.trim() : '', src: s ? s.textContent.trim() : '' }; }); };
     const tafsir = await read('tafsir');
-    ok(tafsir.body.length > 60 && /tanzil/.test(tafsir.src), 'tafsir text and its source line');
+    ok(tafsir.body.length > 60 && /QuranEnc\.com/.test(tafsir.src) && /1\.0\.1/.test(tafsir.src) && /مجمع الملك فهد/.test(tafsir.src),
+      'tafsir text, and a source line naming the publisher, QuranEnc.com and the version: ' + tafsir.src);
     const irab = await read('irab');
     ok(irab.body.length > 60 && /Quranpedia/.test(irab.src) && /النحاس|أحمد/.test(irab.src), 'i\'rab text, author and edition');
     const asbab = await read('asbab');

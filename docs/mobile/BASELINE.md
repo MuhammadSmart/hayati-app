@@ -54,7 +54,7 @@ Ancestry is checked with `git merge-base --is-ancestor <head> main`, not by the 
 | `css/` | 11 files, 222,330 bytes |
 | `fonts/` | 20 woff2, 611,440 bytes |
 | `icons/` | 3 files, 30,009 bytes |
-| Core JSON (quran, tafsir, hadith, adhkar, reflection) | 4,648,169 bytes |
+| Core JSON (quran, tafsir, hadith, adhkar, reflection) | 4,664,819 bytes |
 | Published content (manifest, featured, packages, paths, games) | 1,769,150 bytes |
 | `index.html`, `sw.js`, `manifest.webmanifest` | 16,642 bytes |
 | Class A + B total | 8,668,717 bytes raw (8.27 MiB) |
