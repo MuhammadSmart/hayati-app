@@ -83,7 +83,10 @@ const { populated } = require('../fixtures/populated');
     eq(await p.evaluate(() => location.hash), '#settings');
     ok(await p.evaluate(() => !!document.querySelector('#life-s-lang') && !!document.querySelector('#life-s-data') && !!document.querySelector('#life-s-about')), 'language, data and about are here');
     ok(await p.evaluate(() => !!document.querySelector('#main [data-act="backup"]')), 'backup stays one tap away');
-    ok(await p.evaluate(() => /2026-12-0/.test(document.querySelector('#life-s-about').textContent)), 'the version is shown');
+    /* the version shown must be the one js/app.js declares, so a release bump cannot pass unnoticed or fail a test */
+    const declared = (require('fs').readFileSync(require('path').join(__dirname, '../../js/app.js'), 'utf8').match(/const APP_VERSION = "([^"]+)"/) || [])[1];
+    ok(declared, 'js/app.js declares APP_VERSION');
+    ok(await p.evaluate(v => document.querySelector('#life-s-about').textContent.includes(v), declared), 'the version shown is the declared one: ' + declared);
     eq(p.errs, []); await p.ctx.close(); });
 
   await test('2B: the personalization centre gathers subjects, Today cards, roles and language', async () => {
