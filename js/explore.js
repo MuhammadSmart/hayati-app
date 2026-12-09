@@ -124,6 +124,19 @@ function videoItems(){
    links, notes) also opens archived ones, so nothing the person saved disappears. Drafts, review and rejected never show. */
 const exOk = (it, mode) => !!it && HayatiExplore.isContentPublishable(it, {mode: mode || "discover"});
 const exAll = () => CONTENT.items.concat(islamicItems(), videoItems()).filter(it => exOk(it));
+/* the text each type carries when it is shared (#91). Only the ayah is built here; the clip, quiz and fact surfaces are
+   still to do. Nothing about the sender is claimed: no "I watched", no framing the item does not already carry. */
+function exShareText(it){
+  if (!it) return "";
+  const link = location.origin + location.pathname + "#item/" + encodeURIComponent(it.id);
+  if (it.type === "ayah" && DATA.quran && DATA.quran.s[it.s-1]){
+    const Q = DATA.quran.s[it.s-1], text = Q.a.slice(it.a-1, it.b).join(" ");
+    const ref = L(`سورة ${SURAH_AR[it.s-1]} · ${toArDigits(it.a)}${it.b > it.a ? "–" + toArDigits(it.b) : ""}`, `${SURAH_TR[it.s-1]} ${it.s}:${it.a}${it.b > it.a ? "–" + it.b : ""}`);
+    const mushaf = location.origin + location.pathname + `#mushaf/${it.s}/${it.a}`;
+    return `﴿${text}﴾\n[${ref}]\n${mushaf}`;
+  }
+  return "";
+}
 function exGet(id, mode){
   const it = CONTENT.byId[id] || FEATURED.byId[id] || (islamicItems(), ISL.byId[id]) || (String(id).startsWith("isl-") ? islamicById(id) : null) || videoItems().find(x => x.id === id) || null;
   return exOk(it, mode || "direct") ? it : null;
@@ -302,7 +315,7 @@ function exCard(it, opts = {}){
     const tx = Q[it.s-1].a.slice(it.a-1, it.b).map((x, j) => `${esc(x)} <span class="aya-n">﴿${toArDigits(it.a + j)}﴾</span>`).join(" ");
     const tf = open ? (DATA.tafsir ? `<div class="fc-tafsir" dir="rtl"><b>${L("التفسير الميسر", "Al-Muyassar")}:</b> ${DATA.tafsir.t[it.s-1].slice(it.a-1, it.b).map(esc).join(" ")}</div><div class="fc-ref small" dir="rtl">${esc(tafsirCredit())}</div>` : `<div class="small muted">${DATA.err.tafsir ? L("تعذّر تحميل التفسير.", "Couldn't load the tafsir.") : L("جارٍ تحميل التفسير…", "Loading the tafsir…")}</div>`) : "";
     body = `<div class="ex-quran" dir="rtl" lang="ar">${tx}</div><div class="fc-ref">${L(`سورة ${SURAH_AR[it.s-1]} · ${toArDigits(it.a)}${it.b > it.a ? "–" + toArDigits(it.b) : ""}`, `${SURAH_TR[it.s-1]} ${it.s}:${it.a}${it.b > it.a ? "–" + it.b : ""}`)}</div>${tf}
-      <div class="row">${open ? "" : `<button type="button" class="btn sm" data-act="ex-open" data-id="${esc(it.id)}">${L("التفسير الميسر", "Tafsir")}</button>`}<button type="button" class="btn sm" data-act="q-go" data-s="${it.s}" data-a="${it.a}">${L("افتحها في المصحف", "Open in the mushaf")}</button></div>`; }
+      <div class="row">${open ? "" : `<button type="button" class="btn sm" data-act="ex-open" data-id="${esc(it.id)}">${L("التفسير الميسر", "Tafsir")}</button>`}<button type="button" class="btn sm" data-act="q-go" data-s="${it.s}" data-a="${it.a}">${L("افتحها في المصحف", "Open in the mushaf")}</button><button type="button" class="btn sm ghost" data-act="ex-share" data-id="${esc(it.id)}" aria-label="${L("شارك الآية", "Share the ayah")}">${L("شارك", "Share")}</button></div>`; }
   else if (it.type === "hadith"){ cls = "ex-calm"; body = `<div class="fc-hadith" dir="rtl" lang="ar">${esc(it.t.replace(/^وعن /, "عن "))}</div><div class="fc-ref">${L(`رياض الصالحين (${toArDigits(it.n)}) · ${it.ref}`, `Riyad as-Salihin ${it.n} · ${it.ref}`)}</div>`; }
   else if (it.type === "dhikr"){ cls = "ex-calm"; body = `<div class="fc-ar fc-dhikr" dir="rtl" lang="ar">${esc(it.t)}</div><div class="fc-ref">${L(`حصن المسلم · ${it.c}`, `Hisn al-Muslim · ${it.c}`)}</div>`; }
   else if (it.type === "qquiz"){ cls = "ex-paper"; const a = state.exAns[it.id];
@@ -1262,6 +1275,10 @@ Object.assign(ACT, {
   "ex-vid-spk": el => { state.exVidSpk = el.dataset.k || ""; state.exVidTopic = ""; state.exVidN = EX_PAGE; state.watch = null; render(); },
   "ex-vid-more": () => { state.exVidN = (state.exVidN || EX_PAGE) + EX_PAGE; render(); },
   "ex-retry": () => { contentRetry(); render(); },
+  /* #91: one share mechanism, the same helper the pause cards use, so the fallback chain (Web Share, clipboard, wa.me) is
+     not written twice. The ayah is the point of the share: its text travels with the link, so the receiver can read it
+     without opening anything. The link is the #mushaf/<surah>/<ayah> form from #92. */
+  "ex-share": el => { const it = exGet(el.dataset.id); if (!it) return; const t = exShareText(it); if (t) shareText(t); },
   "ex-link": el => { const u = exLink(el.dataset.id); state.exMenu = null;
     const done = () => toast(L("الرابط اتنسخ.", "Link copied."));
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(done, () => toast(u)); else toast(u); render(); },

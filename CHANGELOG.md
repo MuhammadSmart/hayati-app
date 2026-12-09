@@ -1,3 +1,20 @@
+## 2026-12-10.03 (an ayah can be shared from Explore)
+
+**Sharing an ayah (#91, ayah surface).** Explore could copy a link and nothing more. The ayah card now carries a «شارك» /
+"Share" control that uses the same `shareText()` the pause cards use, so the fallback chain (Web Share, then clipboard,
+then `wa.me`) is not written twice. `exShareText()` (`js/explore.js`) builds the text: the ayah in ﴿ ﴾, the surah and ayah
+number, and the `#mushaf/<surah>/<ayah>` link that opens that ayah. The tafsir is left out, since it would bury the ayah,
+and nothing in the text claims the sender read or watched anything.
+
+The English translation of the ayah is not in the share: `quran.json` ships the Arabic text and the surah names, not a
+translation, so in English the reference is written in English and the ayah stays Arabic. Adding a translation is a data
+decision, not a formatting one.
+
+The clip, quiz and fact surfaces are still to do; the mechanism and the button placement are the same for all four.
+
+The shell cache moves to `hayati-shell-v105` for the same reason as the entry below: it has to sit above every open
+branch's name so the PRs can merge in either order.
+
 ## 2026-12-10.02 (a link to an ayah opens that ayah)
 
 **A shared ayah opens on its own page (#92).** The reader understood only a bare `#mushaf`, and the page it opened lived
