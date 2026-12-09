@@ -46,7 +46,7 @@
     pairs: ["amjad-samir:UC_FFy2YxiElNMba-t-6VwTA", "amjad-samir:UCoFflcHXUS78RlNMQJDbNGw", "yasser-alhazimi:UC5Tdzct1NlgjX1CsmnGuWGg", "fahem-podcast:UCuIayeub56xP83u7u-_d-SQ", "fahem-podcast:UCHsCmuI9Tc3a5YDA1Zll74Q", "ahmad-abdelmoneim:UCCy0qwIz722Gi2MtjYlrQeg", "ahmad-alnufais:UCTY0UNILf_OBsWF2WEv0mLQ", "abdulrahman-thaker:UC2hgUdruvEzm4-sxTWrP2zg"],
     checks: ["musicFree", "noFemaleAppearance", "thumbnailChecked", "fullClipWatched", "beneficial", "titleAccurate", "contextIntact"],
     minSeconds: 30, maxSeconds: 900,
-    /* the owner's trusted-source authorization (2026-12-09, content/video-policy.json approval.trustedSource): for these
+    /* the owner's trusted authorization (2026-12-09, content/video-policy.json approval.trustedSource): for these
        three sources only, a clip may be approved without anyone watching it, on the automated checks, and the record has
        to say so. It never sets a viewing check true, so nothing claims the clip was seen, heard or found free of music. */
     trustedSources: ["ahmad-abdelmoneim", "ahmad-alnufais", "abdulrahman-thaker"],
@@ -65,9 +65,9 @@
        clips he re-confirmed on 2026-12-05; the review page and apply-video-review never produce it, so new clips still need a review-page review. */
     const attested = v.reviewMethod === "owner-attested" && v.reviewedBy === "owner" && !!v.attestedAt && !!v.attestedBasis;
     if (attested) return true;
-    /* the owner's trusted-source authorization: the three sources it names only, the automated checks recorded, and an
+    /* the owner's trusted authorization: the three sources it names only, the automated checks recorded, and an
        explicit statement that nobody watched it. A trusted clip may not claim any viewing check. */
-    if (v.reviewMethod === "trusted-source"){
+    if (v.reviewMethod === "trusted"){
       const t = v.trustedSourceApproval;
       if (!VIDEO_POLICY.trustedSources.includes(v.speaker)) return false;
       if (!t || t.authorizedAt !== VIDEO_POLICY.trustedSourceAuthorizedAt || t.viewingPerformed !== false) return false;

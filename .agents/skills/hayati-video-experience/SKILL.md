@@ -24,7 +24,7 @@ description: Use when changing how clips are found, reviewed, published or watch
    approved a batch in one statement, as on 2026-12-05 for the first 236; quote the statement in reviewNote and keep
    `topicsSuggested: true`). Never present an owner statement as a per-clip review. A re-upload (same
    title and length, e.g. Fahem's main and clips channels) is the same clip: one copy only (collector and apply check).
-   `trusted-source` (2026-12-09, owner decision): for **only** the three sources the owner named in
+   `trusted` (2026-12-09, owner decision): for **only** the three sources the owner named in
    `approval.trustedSource.scope`, a clip may be approved without anyone watching it. The record must carry
    `trustedSourceApproval` with the owner's `authorizedAt`, the automated checks that were run, `viewingPerformed: false`
    and a note, and every viewing check must stay `null`. The app, the validator and the apply script all refuse a trusted

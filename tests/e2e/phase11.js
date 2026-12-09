@@ -40,11 +40,11 @@ const it = (id, category, o = {}) => Object.assign({ id, type: 'fact', title: id
     ok(E.videoAllowed(a), 'a full per-clip review'); ok(!E.videoAllowed(noEnd), 'never seen to the end'); ok(!E.videoAllowed(owner), 'owner-statement');
     const att = V.approved(4, 'amjad-samir', { video: { reviewMethod: 'owner-attested', endedSeen: false, reviewedBy: 'owner', attestedAt: '2026-12-05T19:15:28+02:00', attestedBasis: 'owner statement' } }); ok(E.videoAllowed(att), 'a clip the owner re-confirmed himself, with the recorded basis');
     const att2 = V.approved(5, 'amjad-samir', { video: { reviewMethod: 'owner-attested', endedSeen: false, reviewedBy: 'owner' } }); ok(!E.videoAllowed(att2), 'owner-attested without its recorded basis does not play');
-    const pkg = PKG('videos'), attested = pkg.filter(x => x.video.reviewMethod === 'owner-attested'), trusted = pkg.filter(x => x.video.reviewMethod === 'trusted-source');
+    const pkg = PKG('videos'), attested = pkg.filter(x => x.video.reviewMethod === 'owner-attested'), trusted = pkg.filter(x => x.video.reviewMethod === 'trusted');
     eq(attested.length, 236, 'the 236 clips the owner re-confirmed on 2026-12-05 are published again');
     ok(attested.every(x => x.video.attestedBasis && x.video.attestedAt && E.videoAllowed(x)), 'each one records the owner statement as its basis and passes the engine');
     eq(attested.length + trusted.length, pkg.length, 'every published clip uses one of the two approved methods');
-    eq(trusted.length, 13, 'the 13 clips approved under the trusted-source authorization');
+    eq(trusted.length, 13, 'the 13 clips approved under the trusted authorization');
     const pol = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/video-policy.json'), 'utf8')), ts = pol.approval.trustedSource;
     ok(trusted.every(x => ts.scope.includes(x.video.speaker) && x.video.trustedSourceApproval.authorizedAt === ts.authorizedAt && E.videoAllowed(x)), 'each one is inside the owner scope and plays');
     ok(trusted.every(x => x.video.trustedSourceApproval.viewingPerformed === false && V.CHECKS.every(k => x.video[k] === null)), 'and none of them claims a viewing');
