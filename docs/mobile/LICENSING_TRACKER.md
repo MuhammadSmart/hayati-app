@@ -132,6 +132,18 @@ and meet), **requested** (sent, no reply), **not requested**, **blocked**.
 
 ---
 
+## Submissions
+
+One row per email actually sent. A row exists only when a send is confirmed; nothing here is filled in advance.
+Columns: organisation, rights area, contact address, how the address was verified, date sent, status, response,
+conditions.
+
+| organisation | rights area | contact address | how the address was verified | date sent | status | response | conditions |
+|---|---|---|---|---|---|---|---|
+
+Status words for this table: **sent**, **bounced**, **replied**, **no reply after 14 days**, **declined**, **granted**.
+A reply is recorded in the asset row above as well, and only in the rights holder's own words.
+
 ## What is still owed before anything ships publicly
 
 1. A reply from sunnah.com, tanzil.net, the adhkar publisher, the King Fahd Complex and Quran Foundation.

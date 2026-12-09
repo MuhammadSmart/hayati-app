@@ -14,7 +14,8 @@
     "mobile:stage": "node tools/mobile/stage.mjs",
     "mobile:validate": "node tools/mobile/validate-stage.mjs",
     "mobile:test": "node tools/mobile/stage.test.mjs",
-    "mobile:smoke": "node tools/mobile/smoke.mjs"
+    "mobile:smoke": "node tools/mobile/smoke.mjs",
+    "mobile:android": "node tools/mobile/android-check.mjs"
   },
   "devDependencies": {
     "axe-core": "^4.10.0",
