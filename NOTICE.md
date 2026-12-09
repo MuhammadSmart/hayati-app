@@ -30,8 +30,12 @@ merged. Until that is done this section records the exposure; it does not claim 
 
 ## 2. The artwork
 
-The page images in `mushaf/` are the Madinah mushaf as printed by the King Fahd Complex for the Printing of the Holy
+The page images in `mushaf/` are of the Madinah mushaf as printed by the King Fahd Complex for the Printing of the Holy
 Quran (مجمع الملك فهد لطباعة المصحف الشريف), and the rights in that artwork are theirs.
+
+Where this digital copy came from is not recorded in the repository or its history: the 604 files arrived in commit
+`4c67e1d` on 2 December 2026 with no script and no URL. The edition is identified by the print it reproduces; the
+provenance of this particular digital copy is unverified, and nothing here claims that redistribution is confirmed.
 
 The Complex publishes a usage statement, «حقوق الاستخدام», on its own site at
 <https://qurancomplex.gov.sa/mushaf-printing>. Its operative wording, quoted from that page:
@@ -55,8 +59,9 @@ No. 136/8 of 1/2/1406 AH, reaffirmed by Royal Order No. 9/B/46356 of 28/9/1424 A
 printed inside the Kingdom other than at the Complex, and not imported from abroad for the purpose of commercial sale.
 
 Quran Foundation's reply of 9 December 2026 also covers the page images and the fonts: they may be bundled with credit,
-with an active Developer Console account. Whether that account exists is the repository owner's to confirm; this file
-records what was reported and does not assume it.
+with an active Developer Console account. What this file records is a summary of that reply and its conditions, not the
+correspondence itself, which is not reproduced here. Whether that account exists is the repository owner's to confirm;
+this file records what was reported and does not assume it.
 
 ## 3. The pipeline, and the Quran text
 

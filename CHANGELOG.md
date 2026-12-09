@@ -11,9 +11,10 @@ adhkar are from Hisn al-Muslim; the i'rab, occasions of revelation and reflectio
 are Amiri, Amiri Quran and IBM Plex Sans Arabic under the SIL Open Font License 1.1.
 
 Quran Foundation is named with what is actually recorded: they answered the question about the page images and the fonts
-on 9 December 2026, and the reply, verbatim, and the rights in each thing are in NOTICE.md, which the screen links. No
-line on the screen claims a permission or a provenance the repository cannot show, and the image line no longer credits
-Quran Foundation, which did not supply the images.
+on 9 December 2026, and a summary of the reply and its conditions is recorded in NOTICE.md, which the screen links. The
+correspondence itself is not published. No line on the screen claims a permission or a provenance the repository cannot
+show, and the image line no longer credits Quran Foundation, which did not supply the images. The artwork card says
+plainly that the edition is identified while the provenance of the digital copy is not recorded.
 
 The link keeps the text colour and an underline, so it reads the same in both themes instead of inheriting the muted
 colour and the opacity of the line it sits in.
