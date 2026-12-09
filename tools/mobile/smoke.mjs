@@ -35,11 +35,30 @@ const logPath = logOpt ? path.resolve(ROOT, logOpt) : null;
 const allowlist = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/mobile/allowlist.json'), 'utf8'));
 const isExcluded = p => allowlist.excluded.some(x => (x.path.endsWith('/') ? p.replace(/^\//, '').startsWith(x.path) : p.replace(/^\//, '') === x.path));
 
-/* Every page the app has, by hash, with the route name the shell uses. Worship is Prayers, Quran, Mushaf and Adhkar;
-   Explore, Games and Life are the rest of the navigation. */
+/* Every page the app has, by hash: the view the shell must end up in, and a control that only that view renders. A hash
+   the app does not know falls back to Today, so "the page has text" proves nothing; the view name and the control do. */
 const PAGES = [
-  ['today', 'Today'], ['prayers', 'Prayers'], ['quran', 'Quran'], ['mushaf', 'Mushaf'], ['adhkar', 'Adhkar'],
-  ['explore', 'Explore'], ['games', 'Games'], ['life', 'Life'], ['reflect', 'Reflect']
+  ['today', 'Today', 'today', '[data-act="prayer-open"]', 1],
+  ['prayers', 'Prayers', 'prayers', '[data-act="qada"]', 1],
+  ['quran', 'Quran', 'quran', '[data-act="surah-open"]', 1],
+  ['mushaf', 'Mushaf', 'mushaf', '[data-act="m-read"]', 1],
+  ['adhkar', 'Adhkar', 'adhkar', '[data-act="retry"]', 1],
+  ['explore', 'Explore', 'explore', '[data-act="ex-pick"]', 1],
+  ['learn', 'Learn', 'learn', '[data-act="ex-path"]', 1],
+  ['games', 'Games', 'games', '[data-act="g-open"]', 2],
+  ['life', 'Life', 'life', '[data-act="backup"]', 1],
+  ['reflect', 'Reflect', 'reflect', '[data-act="rv-week"]', 1],
+  ['money', 'Money', 'money', '[data-act="mon"]', 1],
+  ['gym', 'Gym', 'gym', '[data-act="wk-start"]', 1]
+];
+
+/* What this run cannot prove, printed with the result so no one reads the log as full parity. The package carries the
+   licence-cleared files only, so a flow whose data is excluded was exercised in its unavailable state, not its content. */
+const UNVERIFIED = [
+  'Mushaf page images are excluded (conditional), so the reader was driven in its "could not load" state, not with pages on screen',
+  'Adhkar and hadith text are excluded (undocumented), so those views render their retry state, not the lists',
+  'Arabic typography: the font files are excluded, so this package was measured with the system fallback, not Amiri or IBM Plex Sans Arabic',
+  'This is the web package in Chrome, not an Android build; nothing here speaks to an APK'
 ];
 
 const log = { startedAt: new Date().toISOString(), profiles: [], ok: null };
@@ -134,15 +153,25 @@ for (const profile of profiles) {
       unexpected.length ? unexpected.slice(0, 6).join(', ') : (warm ? '' : 'no cache report arrived'));
 
     /* 2. every page */
-    for (const [hash, label] of PAGES) {
+    for (const [hash, label, view, probe, least] of PAGES) {
       const before = errorsNow();
       await page.evaluate(h => { location.hash = h; }, hash);
       await settle(page, 2500);
-      const state = await page.evaluate(() => {
+      const shown = await page.evaluate(sel => {
         const main = document.querySelector('#main');
-        return { text: main ? main.innerText.trim().length : 0, children: main ? main.children.length : 0 };
-      });
-      record(profile, `${label} renders`, state.children > 0 && state.text > 20, `${state.children} blocks, ${state.text} characters`);
+        return {
+          view: state.view,
+          text: main ? main.innerText.trim().length : 0,
+          hits: main ? main.querySelectorAll(sel).length : 0,
+          sample: main ? main.innerText.trim().slice(0, 70).replace(/\s+/g, ' ') : ''
+        };
+      }, probe);
+      record(profile, `${label} lands on the ${view} view, not the Today fallback`, shown.view === view, `state.view is ${JSON.stringify(shown.view)}`);
+      record(profile, `${label} renders its own screen (${probe})`, shown.hits >= least && shown.text > 20, `${shown.hits} match, ${shown.text} characters: ${shown.sample}`);
+      if (hash === 'mushaf' || hash === 'adhkar') {
+        const says = await page.evaluate(() => /تعذّر/.test((document.querySelector('#main') || document.body).innerText));
+        record(profile, `${label} says its data is unavailable instead of going blank`, says);
+      }
       record(profile, `${label} raises no page error`, errorsNow() === before, errorsList().slice(before).join(' | '));
     }
 
@@ -196,5 +225,8 @@ log.finishedAt = new Date().toISOString();
 if (logPath) { fs.mkdirSync(path.dirname(logPath), { recursive: true }); fs.writeFileSync(logPath, JSON.stringify(log, null, 2) + '\n'); console.log(`log: ${path.relative(ROOT, logPath)}`); }
 
 const checks = log.profiles.reduce((n, p) => n + p.checks.length, 0);
+log.unverified = UNVERIFIED;
+console.log('\nnot verified by this run:');
+for (const u of UNVERIFIED) console.log('  - ' + u);
 console.log(failures.length ? `\nsmoke: ${failures.length} of ${checks} checks failed\n  ${failures.join('\n  ')}` : `\nsmoke: ${checks} checks passed in ${log.profiles.length} profile(s); the staged tree runs offline`);
 process.exit(failures.length ? 1 : 0);
