@@ -121,7 +121,7 @@ records what the repository says, and the packaging rule that follows.
 
 | asset | in `NOTICE.md` | status for a packaged app |
 |---|---|---|
-| Quran text, tafsir (Tanzil) | yes, by reference (§3, §4) | documented; attribution and verbatim rule must reach the about screen |
+| Quran text (Tanzil), tafsir (QuranEnc `arabic_moyassar`) | yes: §3 for the text, §4 for the tafsir with its conditions quoted | documented; attribution and verbatim rule must reach the about screen |
 | `quran/irab`, `quran/asbab.json`, `quran/tadabbur` (Quranpedia) | yes, summarised (§4) | documented; not bundled in Mobile 1 anyway |
 | `mushaf/*.png` | the Complex statement plus Quran Foundation's conditional reply (§2) | **conditional**: not packaged until the Developer Console account is confirmed and the credit line exists |
 | Amiri, Amiri Quran, IBM Plex Sans Arabic (`css/fonts.css`, `fonts/`) | **not recorded**; no font licence file in `fonts/` | **undocumented** |

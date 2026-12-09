@@ -25,10 +25,33 @@ const RESERVED = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\.|$)/i;
 
 export const LICENCES = ['project', 'documented', 'conditional', 'undocumented'];
 export const PROFILES = {
+  // internal: a build for the owner's own device, stamped incomplete in its manifest. It may carry a conditional
+  // asset, and a conditional asset is never allowed into upload or release, because those are distribution
+  // (owner's ruling, 2026-12-09).
+  internal: ['project', 'documented', 'conditional'],
   local: ['project', 'documented', 'conditional'],
+  // engineering: the same package as internal, kept as its own name because personal and public builds are two
+  // different things. It is what a CI job builds to prove the conditional-asset path still compiles, it is stamped
+  // incomplete, and nothing it produces may be published: no artifact upload, no release.
+  engineering: ['project', 'documented', 'conditional'],
   upload: ['project', 'documented'],
   release: ['project', 'documented'],
 };
+/* The profiles whose output is an incomplete test build. The manifest says so in the file the app reads, and nothing
+   carrying that stamp may be published. */
+export const INCOMPLETE_PROFILES = ['internal', 'engineering'];
+
+/* A licence class can be tied to the profiles that may carry it. A public build then leaves those entries out instead
+   of refusing the whole run: the 604 conditional mushaf pages are a build for the owner's own device and never a public
+   package, and a public build that cannot carry them still has to exist. An entry may name its own `profiles`, which is
+   how one asset says the same thing without a new licence class; with neither, the entry is carried everywhere its
+   licence is allowed. The refusal itself is unchanged: a conditional entry asked for by a profile that may not carry it
+   is still an error, and an undocumented entry is still refused everywhere. */
+export const CARRIED_ONLY_BY = { conditional: ['internal', 'local', 'engineering'] };
+export function carriedBy(profile, entry) {
+  const only = Array.isArray(entry.profiles) && entry.profiles.length ? entry.profiles : CARRIED_ONLY_BY[entry.licence];
+  return !only || only.includes(profile);
+}
 
 /* One relative path. Returns null when it is fine, or the reason it is not. */
 export function checkRel(p) {
@@ -245,5 +268,10 @@ export function checkLicence(entry) {
   if (entry.licence === 'project' && !/^project\b/.test(ref)) return `a project entry must say "project: …", not ${JSON.stringify(ref)}`;
   if ((entry.licence === 'documented' || entry.licence === 'conditional') && !/^NOTICE\.md §\S+/.test(ref)) return `a ${entry.licence} entry must point at "NOTICE.md §…", not ${JSON.stringify(ref)}`;
   if (entry.licence === 'undocumented' && ref !== 'none') return 'an undocumented entry must say noticeRef "none"';
+  if (entry.profiles !== undefined) {
+    if (!Array.isArray(entry.profiles) || !entry.profiles.length) return 'profiles must be a non-empty array when it is present';
+    const unknown = entry.profiles.filter(p => !PROFILES[p]);
+    if (unknown.length) return `profiles names something that is not a profile: ${unknown.join(', ')}`;
+  }
   return null;
 }

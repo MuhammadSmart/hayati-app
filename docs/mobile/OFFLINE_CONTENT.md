@@ -26,7 +26,7 @@ that holds records.
 | `quran/tadabbur/` | 37 MB | 30 JSON | C |
 | `quran/irab/` | 23 MB | 30 JSON | C |
 | `quran/asbab.json` | 1.3 MB | 1 | C |
-| `tafsir.json` | 2,513,533 | 1 | B |
+| `tafsir.json` | 2,530,183 | 1 | B |
 | `quran.json` | 1,440,246 | 1 | B |
 | `hadith.json` | 527,187 | 1 | B |
 | `adhkar.json` | 105,558 | 1 | B |
@@ -194,7 +194,7 @@ single record.
 | `mushaf/*.png` (Madinah mushaf artwork, King Fahd Complex) | the Complex's usage statement permits use "in websites, computer programs and the like", inside and outside the Kingdom; Quran Foundation's 9 December 2026 reply adds that the page images and fonts may be bundled with credit, with an active Developer Console account | bundleable only after the owner confirms the Developer Console account status and the credit line is in the app |
 | Quran text | Tanzil, verbatim, used under Tanzil's own terms (`https://tanzil.net`), per `NOTICE.md` §3 | attribution in the app's about screen; the text stays verbatim, which is what the repository records |
 | `quran/irab/`, `quran/asbab.json`, `quran/tadabbur/` | Quranpedia dumps; terms allow use inside apps and websites with a link, attribution not required, and the app names the book and author on screen | bundleable with the existing on-screen credit |
-| Tafsir (الميسر) | from Tanzil's data, per `NOTICE.md` §4 | same as the Quran text |
+| Tafsir (الميسر) | QuranEnc `arabic_moyassar` v1.0.1, publisher the King Fahd Complex; conditions quoted in `NOTICE.md` §4 | bundleable with the on-screen credit that names the publisher, QuranEnc.com and the version |
 | Quran recitation audio (`everyayah.com`) | not recorded in `NOTICE.md` at all | **blocker for any audio download feature**: the terms of that host must be established and recorded before Mobile 6 |
 | The repository's own code | there is no `LICENSE` file in the repository | an APK distributed to other people contains the owner's code without a stated licence. If the app is only ever installed by the owner, this is a non-issue; if it is published, a licence decision is needed |
 
@@ -205,7 +205,8 @@ demand is not exempt. Personal use is not assumed to settle every obligation. Me
 
 | Asset | Documented in `NOTICE.md` | Status for the packaged app |
 |---|---|---|
-| Quran text (`quran.json`, `tafsir.json`) | Tanzil's terms, link only (`NOTICE.md` §3, §4); the terms page was not re-read here | documented by reference; must be re-read and the attribution and verbatim rule copied into the about screen before release |
+| Quran text (`quran.json`) | Tanzil's terms, link only (`NOTICE.md` §3); the terms page was not re-read here | documented by reference; must be re-read and the attribution and verbatim rule copied into the about screen before release |
+| Tafsir (`tafsir.json`) | QuranEnc's published conditions, quoted in `NOTICE.md` §4, with the version and the response hashes pinned in `quran/tafsir-muyassar-quranenc.source.json` | documented; the credit line names the publisher, QuranEnc.com and the version |
 | `quran/irab`, `quran/asbab.json`, `quran/tadabbur` | Quranpedia dump terms, summarised (`NOTICE.md` §4) | documented; not bundled or downloaded in Mobile 1 to 5 anyway |
 | `mushaf/*.png` | the Complex statement, and Quran Foundation's conditional reply (`NOTICE.md` §2) | **conditional**: not packaged, not downloaded, until the Developer Console account is confirmed and the credit line exists |
 | Fonts: Amiri, Amiri Quran, IBM Plex Sans Arabic (`css/fonts.css`, `fonts/`) | **not recorded**; there is no font licence file in `fonts/` | **undocumented**: the licence of each family has to be read from its publisher and recorded before a build ships them |

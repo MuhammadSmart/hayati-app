@@ -115,9 +115,95 @@ The Quran text the app displays is Tanzil's, verbatim, used under Tanzil's own t
   <https://quranpedia.net/dumps>. Their terms allow use inside apps, websites and research tools with no attribution
   required and ask for a link; the app names the book and its author on screen, and every file keeps the dump's `src`
   and `ver`.
-- The tafsir tab reads الميسر (Tafsir al-Muyassar, King Fahd Complex) from the app's own Quran data, which is Tanzil's.
+- The tafsir tab, the ayah panel and the feed's tafsir card read التفسير الميسر (Tafsir al-Muyassar) from QuranEnc's
+  `arabic_moyassar` dataset. Until 9 December 2026 they read Tanzil's copy of the same book; §6 records the change and
+  `docs/quran/tafsir-quranenc-vs-tanzil.md` records how the two differ.
+  - Publisher, in the dataset's own words: مجمع الملك فهد لطباعة المصحف الشريف بالمدينة المنورة (King Fahd Complex for the
+    Printing of the Holy Quran, Madinah).
+  - Source: <https://quranenc.com/ar/browse/arabic_moyassar/>, dataset key `arabic_moyassar`, obtained 9 December 2026
+    through the documented API at <https://quranenc.com/api/v1/translation/sura/arabic_moyassar/{sura}> — no key, no
+    registration, and the docs at <https://quranenc.com/en/home/api> say so. Version 1.0.1; QuranEnc's card for the
+    dataset reads «09/11/2026 - V1.0.1», and because the page does not say whether that is day/month or month/day, the
+    string is recorded as displayed in `quran/tafsir-muyassar-quranenc.source.json` and not converted to a date.
+  - The conditions QuranEnc publishes for downloading and republishing (الشروط والسياسات, <https://quranenc.com/ar/home>),
+    quoted as the operative text:
 
-## 5. Corrections and takedown
+    > يتاح تنزيل محتوى التراجم وإعادة نشره، بالشروط والضوابط التالية:
+    > 1. عدم التعديل أو الإضافة أو الحذف على المحتوى.
+    > 2. الإشارة بوضوح للناشر وللمصدر (QuranEnc.com).
+    > 3. ذكر رقم الإصدار عند إعادة نشر الترجمة.
+    > 4. إبقاء معلومات نسخة الترجمة الموجودة داخل المستند.
+    > 5. إفادة المصدر (QuranEnc.com) بأي ملاحظة على الترجمة.
+    > 6. تطوير التراجم وفق النسخ الجديدة الصادرة من المصدر (QuranEnc.com).
+    > 7. عدم تضمين إعلانات لا تليق بترجمات معاني القرآن الكريم عند العرض.
+
+    In English, as a translation and not as the operative text: the content of the translations may be downloaded and
+    republished under these terms and controls: no modification, addition or deletion of the content; clear indication
+    of the publisher and of the source (QuranEnc.com); the version number stated when the translation is republished;
+    the version information that sits inside the document kept; any note about the translation reported to the source
+    (QuranEnc.com); translations developed in step with the new releases issued by the source (QuranEnc.com); and no
+    advertising that is unfitting for translations of the meanings of the Holy Quran included when it is displayed.
+  - How each one is met here. (1) `tafsir.json` is written by `tools/quran/acquire-tafsir-quranenc.mjs` straight from the
+    API responses and is never edited by hand, so nothing is added, deleted or changed; the run refuses to write at all
+    if any response stops matching the SHA-256 pinned in the source file. (2) The credit names the publisher and
+    QuranEnc.com, and it is one string (`TAFSIR_CREDIT` in `js/app.js`) used by every surface that shows the tafsir: the
+    ayah panel's source line, the mushaf panel's footer, the feed card's sources line and the Explore card's source.
+    (3) and (4) The version is in that credit line and inside `tafsir.json` as `version`, and is pinned with the hashes in
+    `quran/tafsir-muyassar-quranenc.source.json`; `tools/quran/tafsir.test.mjs` fails if the constant in the app and the
+    version in the file ever disagree. (5) Notes go to QuranEnc through <https://quranenc.com/ar/home/contact_us>; none
+    have been raised. (6) The update procedure is the one below. (7) The app carries no advertising at all.
+  - Update procedure: `node tools/quran/acquire-tafsir-quranenc.mjs` refetches all 114 suras and fails if any of them no
+    longer matches the pinned hashes. A deliberate update is `node tools/quran/acquire-tafsir-quranenc.mjs --record
+    --version <v> --version-date <d>`, which re-pins every pinned number at once - the raw response hashes, the canonical
+    per-sura text hashes, the twelve verse-level spot checks, the byte total and the field record - and reports which
+    suras changed, which spot checks moved and how many ayat changed their text, so the change is reviewed rather than
+    absorbed. Both files are written to a `.staged` sibling, read back and checked (114 suras, 6,236 ayat, every spot
+    check and the version named in the attribution), and only then renamed into place; a run that fails a check leaves
+    the files that were already there untouched. Then bump `TAFSIR_VERSION` in `js/app.js` and run
+    `node tools/quran/tafsir.test.mjs`, `node tools/quran/acquire-failclosed.test.mjs` and `npm test`.
+  - What this does not do: it does not make the text of the app's tafsir identical to what it showed before. §6 says what
+    changed and the comparison file says where the two editions differ.
+
+## 5. The fonts
+
+The twenty WOFF2 files in `fonts/` are three families, all under the SIL Open Font License 1.1, and all identical byte
+for byte to the builds Google Fonts served on 2026-12-09:
+
+| family | files | version read from the name table | upstream |
+|---|---|---|---|
+| Amiri | 6, weights 400 and 700 | 1.002 | Google Fonts amiri/v30, the Amiri Project Authors |
+| Amiri Quran | 2, weight 400 | 1.003 | Google Fonts amiriquran/v19, the Amiri Project Authors |
+| IBM Plex Sans Arabic | 12, weights 400 to 700 | 1.101 | Google Fonts ibmplexsansarabic/v15, IBM Corp. |
+
+The versions are read from the font files themselves, not from the family counters Google uses, and the two Amiri
+families come from two different upstream releases (1.002 and 1.003).
+
+Two conditions follow from the licence and are met here. The copyright line travels with the fonts, and so does the
+licence text: `fonts/OFL-Amiri.txt` carries "Copyright 2010-2022 The Amiri Project Authors
+(https://github.com/aliftype/amiri)" and `fonts/OFL-IBMPlexSansArabic.txt` carries "Copyright (c) 2017 IBM Corp. with
+Reserved Font Name Plex". The reserved name means a modified build may not keep it; these files are unmodified, so the
+name stays as it is.
+
+The font files carry no licence text of their own: name IDs 8, 11 and 13 are empty in all twenty, which is why the two
+licence files are shipped beside them rather than relied on inside the fonts.
+
+## 6. The tafsir changed source on 9 December 2026
+
+`tafsir.json` used to be Tanzil's copy of التفسير الميسر, with `src` naming tanzil.net. It is now QuranEnc's
+`arabic_moyassar` dataset, obtained the same day from the API section 4 describes, and the app shows that text.
+
+What changed: the text of the tafsir, and the credit line that names where it comes from. What did not change: the
+screens that show it, the way it is loaded and cached, and every other panel (i'rab, occasions, reflections, recitation).
+The previous file is still in this repository's history at commit `d980910`.
+
+Both editions are the same book, so they are not unrelated texts, but they are not the same text either. Of the 6,236
+ayat, 1,464 read identically, 2,344 differ only in vocalisation and in how the honorific is written (the new edition
+writes ﷺ where the old one wrote صلى الله عليه وسلم), 905 differ only in punctuation, and 1,523 differ in wording. The
+new edition also splits a shared commentary differently: 2:220 no longer repeats the commentary of 2:219, and Al-Fatiha's
+surah introduction, which the old file carried inside verse 1, is not in the new one. Counts, examples and the method
+are in `docs/quran/tafsir-quranenc-vs-tanzil.md`.
+
+## 7. Corrections and takedown
 
 If you hold rights in the artwork, the geometry or the panel data and want something corrected, credited differently
 or removed, open an issue at <https://github.com/MuhammadSmart/hayati-app/issues>.

@@ -44,7 +44,7 @@ const qWords = t => t.split(/\s+/).filter(Boolean);
 function islAyah(s, a){
   const Q = DATA.quran && DATA.quran.s; if (!Q || !Q[s-1] || !Q[s-1].a[a-1]) return null;
   const ref = FEED_AYAHS.concat(S().favAyahs || []).find(x => x[0] === s && x[1] === a), b = Math.min((ref && ref[2]) || a, Q[s-1].a.length);
-  return Object.assign({}, ISL_BASE, {id: `isl-ayah-${s}-${a}`, type: "ayah", s, a, b, tags: ["quran", "tafsir"], knowledge: Array.from({length: b - a + 1}, (_, j) => `q:${s}:${a + j}`), estimatedDuration: 40 + 20 * (b - a), title: `سورة ${SURAH_AR[s-1]} · ${a}${b > a ? "–" + b : ""}`, summary: Q[s-1].a[a-1].slice(0, 120), source: "مصحف المدينة (tanzil.net) · التفسير الميسر"});
+  return Object.assign({}, ISL_BASE, {id: `isl-ayah-${s}-${a}`, type: "ayah", s, a, b, tags: ["quran", "tafsir"], knowledge: Array.from({length: b - a + 1}, (_, j) => `q:${s}:${a + j}`), estimatedDuration: 40 + 20 * (b - a), title: `سورة ${SURAH_AR[s-1]} · ${a}${b > a ? "–" + b : ""}`, summary: Q[s-1].a[a-1].slice(0, 120), source: L(`مصحف المدينة (tanzil.net) · ${TAFSIR_CREDIT.ar}`, `Madinah mushaf text (tanzil.net) · ${TAFSIR_CREDIT.en}`)});
 }
 function islHadith(x){
   return x && Object.assign({}, ISL_BASE, {id: `isl-hadith-${x[0]}`, type: "hadith", n: x[0], t: x[2], ref: x[3], tags: ["hadith", "riyad"], knowledge: [`h:${x[0]}`], estimatedDuration: Math.max(30, Math.round(x[2].length / 5)), title: `رياض الصالحين (${x[0]})`, summary: x[2].slice(0, 120), source: `رياض الصالحين (${x[0]}) · ${x[3]}`});
@@ -300,7 +300,7 @@ function exCard(it, opts = {}){
       + `<h3 class="ex-t" ${exDir(it)}>${esc(it.title)}</h3><div class="small muted">${esc(it.video.channel)}</div>`; }
   else if (it.type === "ayah" && Q){ cls = "ex-paper";
     const tx = Q[it.s-1].a.slice(it.a-1, it.b).map((x, j) => `${esc(x)} <span class="aya-n">﴿${toArDigits(it.a + j)}﴾</span>`).join(" ");
-    const tf = open ? (DATA.tafsir ? `<div class="fc-tafsir" dir="rtl"><b>${L("التفسير الميسر", "Al-Muyassar")}:</b> ${DATA.tafsir.t[it.s-1].slice(it.a-1, it.b).map(esc).join(" ")}</div>` : `<div class="small muted">${DATA.err.tafsir ? L("تعذّر تحميل التفسير.", "Couldn't load the tafsir.") : L("جارٍ تحميل التفسير…", "Loading the tafsir…")}</div>`) : "";
+    const tf = open ? (DATA.tafsir ? `<div class="fc-tafsir" dir="rtl"><b>${L("التفسير الميسر", "Al-Muyassar")}:</b> ${DATA.tafsir.t[it.s-1].slice(it.a-1, it.b).map(esc).join(" ")}</div><div class="fc-ref small" dir="rtl">${esc(tafsirCredit())}</div>` : `<div class="small muted">${DATA.err.tafsir ? L("تعذّر تحميل التفسير.", "Couldn't load the tafsir.") : L("جارٍ تحميل التفسير…", "Loading the tafsir…")}</div>`) : "";
     body = `<div class="ex-quran" dir="rtl" lang="ar">${tx}</div><div class="fc-ref">${L(`سورة ${SURAH_AR[it.s-1]} · ${toArDigits(it.a)}${it.b > it.a ? "–" + toArDigits(it.b) : ""}`, `${SURAH_TR[it.s-1]} ${it.s}:${it.a}${it.b > it.a ? "–" + it.b : ""}`)}</div>${tf}
       <div class="row">${open ? "" : `<button type="button" class="btn sm" data-act="ex-open" data-id="${esc(it.id)}">${L("التفسير الميسر", "Tafsir")}</button>`}<button type="button" class="btn sm" data-act="q-go" data-s="${it.s}" data-a="${it.a}">${L("افتحها في المصحف", "Open in the mushaf")}</button></div>`; }
   else if (it.type === "hadith"){ cls = "ex-calm"; body = `<div class="fc-hadith" dir="rtl" lang="ar">${esc(it.t.replace(/^وعن /, "عن "))}</div><div class="fc-ref">${L(`رياض الصالحين (${toArDigits(it.n)}) · ${it.ref}`, `Riyad as-Salihin ${it.n} · ${it.ref}`)}</div>`; }

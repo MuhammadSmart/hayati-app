@@ -224,6 +224,138 @@
       "noticeRef": "project: authored for Hayati, no third-party terms"
     },
     {
+      "path": "fonts/Amiri-400-arabic.woff2",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
+    },
+    {
+      "path": "fonts/Amiri-400-latin-ext.woff2",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
+    },
+    {
+      "path": "fonts/Amiri-400-latin.woff2",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
+    },
+    {
+      "path": "fonts/Amiri-700-arabic.woff2",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
+    },
+    {
+      "path": "fonts/Amiri-700-latin-ext.woff2",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
+    },
+    {
+      "path": "fonts/Amiri-700-latin.woff2",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
+    },
+    {
+      "path": "fonts/AmiriQuran-400-arabic.woff2",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
+    },
+    {
+      "path": "fonts/AmiriQuran-400-latin.woff2",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
+    },
+    {
+      "path": "fonts/IBMPlexSansArabic-400-arabic.woff2",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
+    },
+    {
+      "path": "fonts/IBMPlexSansArabic-400-latin-ext.woff2",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
+    },
+    {
+      "path": "fonts/IBMPlexSansArabic-400-latin.woff2",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
+    },
+    {
+      "path": "fonts/IBMPlexSansArabic-500-arabic.woff2",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
+    },
+    {
+      "path": "fonts/IBMPlexSansArabic-500-latin-ext.woff2",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
+    },
+    {
+      "path": "fonts/IBMPlexSansArabic-500-latin.woff2",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
+    },
+    {
+      "path": "fonts/IBMPlexSansArabic-600-arabic.woff2",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
+    },
+    {
+      "path": "fonts/IBMPlexSansArabic-600-latin-ext.woff2",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
+    },
+    {
+      "path": "fonts/IBMPlexSansArabic-600-latin.woff2",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
+    },
+    {
+      "path": "fonts/IBMPlexSansArabic-700-arabic.woff2",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
+    },
+    {
+      "path": "fonts/IBMPlexSansArabic-700-latin-ext.woff2",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
+    },
+    {
+      "path": "fonts/IBMPlexSansArabic-700-latin.woff2",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
+    },
+    {
+      "path": "fonts/OFL-Amiri.txt",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
+    },
+    {
+      "path": "fonts/OFL-IBMPlexSansArabic.txt",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
+    },
+    {
       "path": "icons/apple-touch-icon.png",
       "class": "A",
       "licence": "project",
@@ -408,6 +540,3630 @@
       "class": "A",
       "licence": "project",
       "noticeRef": "project: authored for Hayati, no third-party terms"
+    },
+    {
+      "path": "mushaf/page001.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page002.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page003.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page004.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page005.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page006.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page007.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page008.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page009.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page010.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page011.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page012.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page013.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page014.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page015.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page016.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page017.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page018.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page019.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page020.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page021.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page022.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page023.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page024.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page025.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page026.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page027.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page028.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page029.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page030.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page031.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page032.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page033.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page034.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page035.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page036.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page037.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page038.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page039.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page040.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page041.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page042.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page043.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page044.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page045.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page046.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page047.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page048.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page049.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page050.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page051.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page052.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page053.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page054.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page055.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page056.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page057.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page058.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page059.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page060.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page061.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page062.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page063.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page064.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page065.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page066.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page067.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page068.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page069.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page070.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page071.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page072.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page073.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page074.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page075.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page076.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page077.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page078.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page079.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page080.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page081.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page082.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page083.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page084.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page085.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page086.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page087.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page088.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page089.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page090.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page091.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page092.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page093.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page094.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page095.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page096.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page097.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page098.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page099.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page100.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page101.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page102.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page103.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page104.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page105.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page106.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page107.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page108.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page109.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page110.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page111.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page112.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page113.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page114.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page115.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page116.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page117.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page118.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page119.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page120.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page121.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page122.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page123.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page124.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page125.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page126.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page127.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page128.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page129.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page130.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page131.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page132.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page133.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page134.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page135.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page136.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page137.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page138.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page139.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page140.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page141.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page142.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page143.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page144.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page145.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page146.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page147.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page148.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page149.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page150.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page151.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page152.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page153.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page154.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page155.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page156.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page157.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page158.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page159.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page160.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page161.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page162.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page163.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page164.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page165.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page166.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page167.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page168.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page169.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page170.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page171.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page172.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page173.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page174.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page175.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page176.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page177.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page178.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page179.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page180.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page181.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page182.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page183.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page184.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page185.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page186.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page187.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page188.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page189.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page190.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page191.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page192.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page193.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page194.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page195.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page196.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page197.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page198.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page199.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page200.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page201.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page202.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page203.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page204.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page205.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page206.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page207.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page208.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page209.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page210.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page211.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page212.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page213.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page214.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page215.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page216.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page217.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page218.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page219.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page220.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page221.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page222.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page223.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page224.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page225.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page226.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page227.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page228.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page229.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page230.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page231.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page232.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page233.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page234.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page235.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page236.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page237.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page238.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page239.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page240.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page241.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page242.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page243.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page244.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page245.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page246.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page247.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page248.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page249.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page250.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page251.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page252.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page253.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page254.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page255.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page256.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page257.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page258.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page259.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page260.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page261.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page262.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page263.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page264.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page265.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page266.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page267.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page268.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page269.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page270.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page271.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page272.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page273.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page274.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page275.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page276.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page277.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page278.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page279.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page280.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page281.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page282.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page283.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page284.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page285.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page286.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page287.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page288.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page289.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page290.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page291.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page292.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page293.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page294.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page295.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page296.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page297.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page298.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page299.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page300.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page301.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page302.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page303.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page304.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page305.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page306.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page307.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page308.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page309.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page310.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page311.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page312.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page313.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page314.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page315.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page316.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page317.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page318.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page319.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page320.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page321.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page322.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page323.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page324.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page325.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page326.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page327.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page328.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page329.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page330.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page331.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page332.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page333.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page334.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page335.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page336.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page337.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page338.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page339.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page340.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page341.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page342.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page343.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page344.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page345.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page346.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page347.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page348.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page349.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page350.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page351.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page352.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page353.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page354.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page355.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page356.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page357.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page358.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page359.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page360.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page361.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page362.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page363.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page364.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page365.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page366.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page367.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page368.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page369.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page370.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page371.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page372.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page373.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page374.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page375.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page376.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page377.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page378.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page379.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page380.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page381.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page382.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page383.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page384.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page385.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page386.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page387.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page388.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page389.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page390.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page391.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page392.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page393.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page394.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page395.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page396.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page397.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page398.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page399.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page400.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page401.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page402.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page403.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page404.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page405.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page406.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page407.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page408.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page409.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page410.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page411.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page412.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page413.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page414.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page415.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page416.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page417.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page418.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page419.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page420.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page421.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page422.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page423.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page424.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page425.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page426.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page427.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page428.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page429.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page430.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page431.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page432.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page433.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page434.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page435.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page436.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page437.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page438.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page439.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page440.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page441.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page442.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page443.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page444.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page445.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page446.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page447.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page448.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page449.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page450.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page451.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page452.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page453.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page454.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page455.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page456.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page457.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page458.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page459.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page460.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page461.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page462.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page463.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page464.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page465.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page466.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page467.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page468.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page469.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page470.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page471.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page472.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page473.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page474.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page475.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page476.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page477.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page478.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page479.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page480.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page481.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page482.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page483.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page484.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page485.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page486.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page487.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page488.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page489.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page490.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page491.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page492.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page493.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page494.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page495.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page496.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page497.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page498.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page499.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page500.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page501.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page502.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page503.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page504.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page505.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page506.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page507.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page508.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page509.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page510.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page511.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page512.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page513.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page514.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page515.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page516.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page517.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page518.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page519.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page520.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page521.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page522.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page523.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page524.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page525.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page526.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page527.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page528.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page529.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page530.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page531.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page532.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page533.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page534.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page535.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page536.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page537.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page538.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page539.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page540.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page541.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page542.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page543.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page544.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page545.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page546.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page547.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page548.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page549.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page550.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page551.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page552.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page553.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page554.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page555.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page556.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page557.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page558.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page559.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page560.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page561.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page562.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page563.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page564.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page565.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page566.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page567.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page568.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page569.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page570.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page571.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page572.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page573.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page574.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page575.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page576.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page577.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page578.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page579.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page580.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page581.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page582.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page583.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page584.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page585.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page586.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page587.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page588.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page589.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page590.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page591.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page592.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page593.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page594.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page595.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page596.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page597.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page598.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page599.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page600.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page601.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page602.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page603.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
+    },
+    {
+      "path": "mushaf/page604.png",
+      "class": "B",
+      "licence": "conditional",
+      "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-09 makes bundling conditional on an active Developer Console account and a credit line"
     },
     {
       "path": "quran.json",
@@ -797,15 +4553,10 @@
       "path": "tafsir.json",
       "class": "B",
       "licence": "documented",
-      "noticeRef": "NOTICE.md §4: tafsir from Tanzil data"
+      "noticeRef": "NOTICE.md §6: Tafsir al-Muyassar from QuranEnc (arabic_moyassar v1.0.1), publisher King Fahd Complex"
     }
   ],
   "excluded": [
-    {
-      "path": "fonts/",
-      "status": "undocumented",
-      "reason": "Amiri, Amiri Quran and IBM Plex Sans Arabic have no licence record in NOTICE.md. 24 woff2 files; the app falls back to system fonts until they are recorded."
-    },
     {
       "path": "hadith.json",
       "status": "undocumented",
@@ -815,11 +4566,6 @@
       "path": "adhkar.json",
       "status": "undocumented",
       "reason": "NOTICE.md records no terms for it; the file names Hisn al-Muslim via rn0x/Adhkar-json."
-    },
-    {
-      "path": "mushaf/",
-      "status": "conditional",
-      "reason": "Madinah mushaf artwork: NOTICE.md §2 records the Complex statement and Quran Foundation's conditional reply. Ships only after the Developer Console account is confirmed and the credit line exists."
     },
     {
       "path": "content/drafts/",
