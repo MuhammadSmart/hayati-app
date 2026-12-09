@@ -19,6 +19,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { carriedBy } from './paths.mjs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
@@ -189,8 +190,11 @@ for (const profile of profiles) {
     /* 3. the network stayed closed */
     record(profile, 'nothing the app needs comes from outside the package', blocked.length === 0 && external.length === 0,
       [blocked.length ? blocked.length + ' external request(s): ' + blocked.slice(0, 3).join(', ') : '', external.join(', ')].filter(Boolean).join('; '));
-    const outside = notFound.filter(p => !isExcluded(p));
-    record(profile, 'no 404 outside the excluded set', outside.length === 0, outside.slice(0, 6).join(', '));
+    /* A public profile leaves the conditional pages out on purpose, so a request for one is expected here. What is not
+       expected is a 404 for anything else: that would be a file the app needs and the package does not have. */
+    const notExpected = p => { const rel = p.replace(/^\//, ''); return isExcluded(p) || allowlist.entries.some(e => e.path === rel && !carriedBy(profile, e)); };
+    const outside = notFound.filter(p => !notExpected(p));
+    record(profile, 'no 404 outside the excluded set and what this profile leaves out', outside.length === 0, outside.slice(0, 6).join(', '));
 
     /* 4. a warm offline reload */
     const before = await page.evaluate(() => { const d = state.days[state.day] || {}; return JSON.stringify(d.prayers || {}); });
