@@ -42,8 +42,12 @@ The first real build is a CI job or a local Android Studio build by the owner, a
 used once one exists.
 
 Two package names are recorded here from the SDK repository's published listing rather than from a successful install:
-`platforms;android-37.0` rather than `platforms;android-37`, and Node 24 rather than the 22 a plain runner puts on PATH,
-which the Capacitor CLI refuses under `engines.node >=24`. Both want confirming the first time the build runs.
+`platforms;android-37.0` rather than `platforms;android-37`. Both want confirming the first time the build runs.
+
+The Node version on lines 8 and 9 was checked by running it: `node -v` reports v24.24.0, `npm -v` reports 11.21.3, and
+nodejs.org's release index gives that release the date 2026-12-07 and the LTS name Krypton. What has not been observed is
+a runner refusing Node 22: the Capacitor CLI declares `engines.node` `>=24`, and that declaration is the only basis for
+expecting a refusal on an older runtime.
 
 No dependency in this project is a nightly, beta or release candidate. `npm view` reports 9.1.1 as the `latest` tag for Core, CLI and Android.
 
