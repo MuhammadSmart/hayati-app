@@ -1,0 +1,141 @@
+# Licensing tracker
+
+One row per asset or dataset the app ships or wants to ship. This file is the record of what has actually been asked,
+answered and granted. Nothing here counts as permission without a reply from the rights holder, and a reply only counts
+for what it says in its own words. A plan to ask is not a permission. A licence text we read ourselves is not a reply.
+
+Last updated 2026-12-09. Seeded from the per-asset inventory produced the same day; the hashes and versions are the ones
+read from the files in this tree.
+
+Fields: asset and dataset, exact source, rights holder, verified recipient, request date, response, granted permissions,
+attribution requirements, restrictions and conditions, remaining blockers, alternative resolution paths.
+
+Status words used below: **granted** (a reply gives it), **stated terms** (the rights holder publishes terms we can read
+and meet), **requested** (sent, no reply), **not requested**, **blocked**.
+
+---
+
+## 1. Amiri and Amiri Quran fonts, 3 WOFF2
+
+- Source: Google Fonts, families amiri (v30) and amiriquran (v19), byte-identical to `fonts.gstatic.com` on 2026-12-09.
+- Rights holder: The Amiri Project Authors, SIL OFL 1.1.
+- Verified recipient: none needed.
+- Request date: none.
+- Response: none needed; the licence is published.
+- Granted: **stated terms**. OFL 1.1 permits bundling, including in a distributed application.
+- Attribution: the copyright line and the licence text must travel with the fonts.
+- Restrictions: the fonts must not be sold on their own; a modified version must not use the reserved name.
+- Blockers: none for rights. The packaging task is to ship `OFL.txt` and the copyright line, which is not yet in the tree.
+- Alternatives: none needed.
+
+## 2. IBM Plex Sans Arabic, 4 WOFF2
+
+- Source: Google Fonts, family ibmplexsansarabic (v15), byte-identical to `fonts.gstatic.com` on 2026-12-09.
+- Rights holder: IBM Corp., SIL OFL 1.1 with Reserved Font Name "Plex".
+- Granted: **stated terms**.
+- Attribution: copyright 2017 IBM Corp., licence text shipped with the fonts.
+- Restrictions: reserved font name; no renaming of a modified build.
+- Blockers: same packaging task as above.
+- Alternatives: none needed.
+
+## 3. Quran text, 6236 ayahs (`quran.json`)
+
+- Source: Tanzil Quran Text (Uthmani) via `api.alquran.cloud`. Compared on 2026-12-09: 6123 of 6236 ayahs identical to the
+  API, and the 113 that differ differ only by the basmala prefix on surah-opening ayahs, which the app stores separately.
+- Rights holder: Tanzil Project.
+- Verified recipient: the contact route on tanzil.net.
+- Request date: not requested; the published terms may make a request unnecessary.
+- Granted: **stated terms**. Verbatim copies may be copied and distributed, the text may not be changed, and an
+  application using it must name the Tanzil Project as the source and link to tanzil.net.
+- Attribution: source named, link to tanzil.net.
+- Restrictions: no modification of the text.
+- Blockers: the app names tanzil.net as plain text and links nothing. That is a code change, not a permission gap.
+- Alternatives: obtain the text from Quran Foundation through Content Sync, which brings its own terms and a backend.
+
+## 4. Mushaf artwork, 604 PNG pages (`mushaf/`)
+
+- Source: not recorded in the repository or its history. All 604 arrived in commit `4c67e1d` on 2026-12-02 with no script
+  and no URL. Page 1 is 1024x1656, 4-bit colormap PNG; the set is 56 MB.
+- Rights holder: the King Fahd Complex for the Printing of the Holy Quran publishes the artwork and its usage statement;
+  Quran Foundation states in its reply of 2026-12-09 that the page images are their Content under their Developer Terms.
+- Verified recipient: developers@quran.com (from the Developer Terms) for the CDN question; the Complex's published
+  contact route for the artwork question.
+- Request date: not requested.
+- Granted: **blocked**. No reply yet.
+- Attribution: Quran Foundation requires a credit in a reasonably accessible place; the Complex's statement does not
+  specify a credit line.
+- Restrictions: Quran Foundation permits bundling only for files obtained through their APIs or documented CDN URLs, with
+  an active Developer Console account (now exists, app "Hayati" ACTIVE) and only as an integrated part of the app.
+- Blockers: provenance unrecorded, so the "obtained through QF APIs or documented CDN URLs" condition is not shown to be
+  met; and the required credit line is absent from the app.
+- Alternatives: re-obtain the pages from a documented QF URL once they name one; or rely on the Complex's own statement
+  if the Complex confirms it covers a distributed application.
+
+## 5. Tafsir al-Muyassar (`tafsir.json`)
+
+- Source: al-Muyassar, attributed to the King Fahd Complex, obtained via tanzil.net.
+- Rights holder: not established. Tanzil's published terms cover the Quran text and say nothing about the tafsir editions
+  they host.
+- Verified recipient: tanzil.net contact route; the Complex's contact route.
+- Request date: not requested.
+- Granted: **blocked**.
+- Attribution: the app already names al-Muyassar and the Complex.
+- Restrictions: unknown.
+- Blockers: no licence text found at either party.
+- Alternatives: a tafsir with published terms; or Quran Foundation's tafsir resource through Content Sync.
+
+## 6. Riyad al-Salihin hadith (`hadith.json`)
+
+- Source: `sunnah.com`, through a hadith-json mirror that carries no licence file.
+- Rights holder: sunnah.com for their edition and numbering; the underlying work is classical.
+- Verified recipient: sunnah.com's published contact route. Its about page has a section on reproduction, copying and
+  scraping that renders client side and could not be read from here.
+- Request date: not requested.
+- Granted: **blocked**.
+- Attribution: the app names Riyad as-Salihin and sunnah.com.
+- Restrictions: unknown.
+- Blockers: no terms read, no reply.
+- Alternatives: Quran Foundation's hadith references through Content Sync; or a hadith source with published terms.
+
+## 7. Hisn al-Muslim adhkar (`adhkar.json`)
+
+- Source: `github.com/rn0x/Adhkar-json`, which has no licence file and is archived.
+- Rights holder: the compiler, Sa'id ibn Ali ibn Wahf al-Qahtani, and the publisher of the printed edition. Not established.
+- Verified recipient: none yet; the publisher has to be identified first.
+- Request date: not requested.
+- Granted: **blocked**.
+- Attribution: the app names the book and its author.
+- Restrictions: unknown.
+- Blockers: no address for the rights holder, no terms, no reply.
+- Alternatives: a compilation with published terms; or ask the publisher once identified.
+
+## 8. I'rab, asbab al-nuzul, tadabbur (Quranpedia)
+
+- Source: Quranpedia.net, versions 2026-08-10 for i'rab and asbab, 2026-12-05 for tadabbur.
+- Rights holder: the Quranpedia team (OsoulCenter) for the digitisation and structuring.
+- Granted: **stated terms**, licence dated 2026-11-24: free to use inside apps, websites, bots and research tools with no
+  attribution required, a link appreciated; republishing the data itself as a downloadable dataset requires credit and
+  the dump version.
+- Attribution: already shown in the panels; not required.
+- Restrictions: the licence puts the duty to keep copies current on the distributor and points at a changes endpoint.
+- Blockers: none for rights. The i'rab and asbab copies are dated 2026-08-10 and are due a refresh.
+- Alternatives: none needed.
+
+## 9. Recitation audio (streamed from everyayah.com)
+
+- Source: `everyayah.com`, at runtime, nothing bundled.
+- Rights holder: not established; per-reciter rights vary.
+- Granted: **blocked** for any offline download; streaming today is a live network call.
+- Attribution: Quran Foundation's terms would require crediting the reciter if their recordings were used.
+- Blockers: no terms read, no reply, and the feature does not work offline as built.
+- Alternatives: Quran Foundation audio through Content Sync, which carries its own recitation records and conditions.
+
+---
+
+## What is still owed before anything ships publicly
+
+1. A reply from sunnah.com, tanzil.net, the adhkar publisher, the King Fahd Complex and Quran Foundation.
+2. The credit line for Quran Foundation in the app, which the bundling clause requires and which does not exist yet.
+3. The Tanzil link, which is a code change.
+4. Provenance for the 604 pages, or re-obtaining them from a documented URL.
+5. The OFL texts and copyright lines in the package.
