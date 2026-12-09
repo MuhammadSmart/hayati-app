@@ -2,7 +2,7 @@
 /* the same file runs as the Claude page and as the offline app (the app sets window.HAYATI_APP first) */
 const APP_MODE = !!window.HAYATI_APP;
 /* One name for the mushaf cache, used by the app-mode download path (savePage), the offline read (cachedPageUrl) and the
-   downloaded marks in shell.js. sw.js names the same cache in MUSHAF_CACHE and serves the pages from it; a iteral that
+   downloaded marks in shell.js. sw.js names the same cache in MUSHAF_CACHE and serves the pages from it; a literal that
    drifted from that name would put a downloaded page in a cache the worker never reads and wipes on the next activation. */
 const MUSHAF_CACHE_NAME = "hayati-mushaf-1441";
 const APP_VERSION = "2026-12-10.01";
