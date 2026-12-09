@@ -47,12 +47,14 @@ published vector edition of that print:
 - the archive holds 604 files, `001___Hafs39__DM.ai` to `604___Hafs39__DM.ai`, one page each, none missing, no
   duplicate, 768,981,578 bytes uncompressed. Each is a PDF 1.5 container with a single 382.677 x 547.086 pt artboard
 - conversion: `tools/mushaf/render-pages.py`, whose header records every step. 300 dpi rasterisation; the printed
-  text area inside the ornamental frame cropped to the largest 1024:1656 window that fits inside it (1052 x 1702 px
-  at 300 dpi, centred, 6 px clear of the frame's antialiased inner edge); resampled to 1024 x 1656; quantised to the
-  8 ink greys the previous pages used; saved as a 9-entry palette PNG whose background is transparent, so a page
-  still takes the colour of the paper behind it. Pages 1 and 2 are printed as a decorative panel rather than a
-  full-page frame and get a window of the same size centred on the panel, so the text keeps one physical scale
-  through the book
+  text area inside the ornamental frame taken whole (1062 x 1710 px at 300 dpi, 2 px clear of the frame's
+  antialiased inner edge, nothing cropped off it); fitted inside a 12 px border of empty page and centred on a
+  1024 x 1656 canvas; quantised to the 8 ink greys the previous pages used; saved as a 9-entry palette PNG whose
+  background is transparent, so a page still takes the colour of the paper behind it, and the empty border costs
+  nothing on screen. No glyph, diacritic, verse marker or descender sits on the edge of the image on any of the 604
+  pages: the border guarantees it page by page rather than relying on the print's own margins, which are tight at
+  the foot of some pages. Pages 1 and 2 are printed as a decorative panel rather than a full-page frame and get an
+  area of the same size centred on the panel, so the text keeps one physical scale through the book
 - `mushaf/pages.sha256` lists the SHA-256 of every shipped page; `python3 tools/mushaf/render-pages.py --out mushaf
   --verify mushaf/pages.sha256` re-checks all 604 against it
 

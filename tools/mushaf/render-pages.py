@@ -39,7 +39,8 @@ from PIL import Image
 
 ZIP_SHA256 = 'c2fa8d93a7c4f689b58eb32756e1ae56cd1b7ce4826f63e09723be8b092224fb'
 DPI = 300
-INSET = 6                        # px kept clear of the frame's antialiased edge at 300 dpi
+INSET = 2                        # px kept clear of the frame's antialiased edge at 300 dpi
+MARGIN = 12                      # px of empty page kept round the printed area in the output
 OUT_W, OUT_H = 1024, 1656        # the app's page-image geometry (js/app.js, css/app.css)
 GREYS = [223, 191, 159, 127, 95, 63, 31, 0]   # the 8 ink levels of the previous pages
 BAND_MIN = 1500                  # a frame band is green down this many of 2280 rows
@@ -95,21 +96,14 @@ def crop_box(im, size=None):
         y0 = int(rows[0][1]) + 1 + INSET
         y1 = int(rows[-1][0]) - 1 - INSET
         kind, inner = 'frame', (x0, y0, x1, y1)
-        scale = min((x1 - x0) / OUT_W, (y1 - y0) / OUT_H)
-        size = (int(round(OUT_W * scale)), int(round(OUT_H * scale)))
-        # centre on the printed text itself, not on the frame: the print sets the last
-        # line flush to the bottom of its frame on some pages, and centring on the text
-        # keeps an equal margin above and below every page
-        ink = ink_mask(im)[y0:y1, x0:x1]
-        ys, xs = np.nonzero(ink)
-        cx = x0 + (xs.min() + xs.max()) / 2.0 if len(xs) else (x0 + x1) / 2.0
-        cy = y0 + (ys.min() + ys.max()) / 2.0 if len(ys) else (y0 + y1) / 2.0
+        size = (x1 - x0 + 1, y1 - y0 + 1)   # the whole printed area, nothing cropped off it
+        cx, cy = (x0 + x1) / 2.0, (y0 + y1) / 2.0
     else:
         ys, xs = np.nonzero(g)
         kind = 'panel'
         inner = (int(xs.min()), int(ys.min()), int(xs.max()), int(ys.max()))
         if size is None:
-            size = (1052, 1702)          # measured on the framed pages
+            size = (1062, 1710)          # measured on the framed pages: the frame's inner area, 2 px in
         cx, cy = (inner[0] + inner[2]) / 2.0, (inner[1] + inner[3]) / 2.0
     cw, ch = size
     bx = max(0, min(int(round(cx - cw / 2)), W - cw))
@@ -121,8 +115,19 @@ def crop_box(im, size=None):
 
 
 def page_image(crop_rgb):
-    """1024x1656 palette PNG: transparent background, the 8 ink greys of the old pages"""
-    lum = np.asarray(crop_rgb.convert('L').resize((OUT_W, OUT_H), Image.LANCZOS)).astype(np.int16)
+    """1024x1656 palette PNG: transparent background, the 8 ink greys of the old pages
+
+    The printed area is fitted inside a MARGIN-px border of empty page rather than run to
+    the edge, so no glyph, diacritic, verse marker or descender can sit on the edge of the
+    image on any page, whatever the print does with its own margins. The empty border is
+    transparent, so it costs nothing on screen: the app's paper shows through it.
+    """
+    scale = min((OUT_W - 2 * MARGIN) / crop_rgb.width, (OUT_H - 2 * MARGIN) / crop_rgb.height)
+    w, h = int(round(crop_rgb.width * scale)), int(round(crop_rgb.height * scale))
+    small = crop_rgb.convert('L').resize((w, h), Image.LANCZOS)
+    canvas = Image.new('L', (OUT_W, OUT_H), 255)
+    canvas.paste(small, ((OUT_W - w) // 2, (OUT_H - h) // 2))
+    lum = np.asarray(canvas).astype(np.int16)
     level = np.clip(np.round((255 - lum) / 32.0), 0, 7).astype(np.uint8)   # 0 = no ink
     idx = np.where(level == 0, 0, np.where(level >= 7, 8, level)).astype(np.uint8)
     pal = [255, 255, 255]
