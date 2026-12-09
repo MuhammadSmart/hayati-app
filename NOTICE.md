@@ -49,7 +49,8 @@ published vector edition of that print:
 - conversion: `tools/mushaf/render-pages.py`, whose header records every step. 300 dpi rasterisation; the printed
   text area inside the ornamental frame taken whole (1062 x 1710 px at 300 dpi, 2 px clear of the frame's
   antialiased inner edge, nothing cropped off it); fitted inside a 12 px border of empty page and centred on a
-  1024 x 1656 canvas; quantised to the 8 ink greys the previous pages used; saved as a 9-entry palette PNG whose
+  1024 x 1656 canvas; quantised to the ink greys the previous pages used, of which seven are reachable in this build
+  (six greys and black: the two darkest levels land on the same black); saved as a 9-entry palette PNG whose
   background is transparent, so a page still takes the colour of the paper behind it, and the empty border costs
   nothing on screen. No glyph, diacritic, verse marker or descender sits on the edge of the image on any of the 604
   pages: the border guarantees it page by page rather than relying on the print's own margins, which are tight at
@@ -58,11 +59,22 @@ published vector edition of that print:
 - `mushaf/pages.sha256` lists the SHA-256 of every shipped page; `python3 tools/mushaf/render-pages.py --out mushaf
   --verify mushaf/pages.sha256` re-checks all 604 against it
 
-What that crop leaves out, and what it changes: the ornamental frame, the juz and surah headings printed above it and
-the printed page number are outside the window and do not ship, because the reader shows the page number itself and
-the app draws its own frame; the artwork's green ornamental fills (the ayah medallions, the surah bands, the panel on
-pages 1 and 2) render as greys, because the reader is monochrome. Those are choices about the look, not about the
-licence, and they are the owner's to change.
+What that crop leaves out, and what it changes: the ornamental frame, the juz headings printed above it and the printed
+page number are outside the window and do not ship. The page number the reader shows comes from the progress slider and
+the header, and the app draws no frame of its own: `css/app.css` flattens `.mpaper .mp-frame` to no border. The surah
+cartouches that sit inside the printed area do ship, because they are inside the window: pages 1 and 2 carry
+al-Fatiha's, and page 604 carries the al-Ikhlas, al-Falaq and an-Nas cartouches. The artwork's green ornamental fills
+(the ayah medallions, the surah bands, the panel on pages 1 and 2) render as greys, because the reader is monochrome.
+
+What ships is therefore a derivative of the published copy and not the copy itself: a 300 dpi rasterisation, cropped,
+resampled, requantised, with the green fills turned grey. Nothing in this repository records any statement from the
+Complex, or from Quran Foundation, about derivatives. Redistribution of this derivative is not confirmed by anything the
+repository holds. That is a gap in the record, not a licence, and closing it is the owner's to do.
+
+The print's own margins are tight at the foot of some pages: measured on the shipped images, 15 of the 604 pages have a
+bottom margin of 0 to 2 px and 73 have one under 8 px. The safe border keeps ink off the edge of the canvas, but the text
+block itself still sits where the print put it, so whether that stays is the owner's decision rather than something the
+conversion settled.
 
 The Complex publishes a usage statement, «حقوق الاستخدام», on its own site at
 <https://qurancomplex.gov.sa/mushaf-printing>. Its operative wording, quoted from that page:

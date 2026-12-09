@@ -12,17 +12,18 @@ What this script does, per page:
      side bands are the columns that are green over the full height, its top and
      bottom bands the rows that are green over the full width, and the text area
      is the white rectangle they enclose;
-  3. crops a 1060 x 1714 px window of that area, centred on it. That window is
-     the largest 1024:1656 window that fits inside the frame at the same scale,
-     so the whole printed text area is kept and nothing is clipped;
+  3. crops the whole printed area and fits it inside a 12 px border of empty page:
+     the window is the largest 1024:1656 rectangle that fits the area at one scale
+     (1062 x 1710 px at 300 dpi, 2 px clear of the frame), so nothing is clipped and
+     no ink sits on the edge of the canvas;
   4. resamples it to the app's existing page geometry, 1024 x 1656;
-  5. quantises to the same 8 ink greys the previous pages used and writes a
-     9-entry palette PNG whose background is transparent, so the page keeps
-     taking the colour of the paper behind it.
+  5. quantises to the ink greys the previous pages used (seven reachable: six
+     greys and black) and writes a 9-entry palette PNG whose background is
+     transparent, so the page keeps taking the colour of the paper behind it.
 
 Pages 1 and 2 are printed as a decorative panel rather than a full-page frame;
-for those the same 1060 x 1714 window is centred on the panel instead, so the
-physical scale of the text is the same as on every other page.
+for those the same window size is centred on the panel instead, so the physical
+scale of the text is the same as on every other page.
 
 Dependencies: poppler-utils (pdftoppm), Python 3 with Pillow and numpy.
 
