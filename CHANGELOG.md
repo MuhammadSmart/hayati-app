@@ -19,8 +19,8 @@ ayah panel, the mushaf footer, the feed card and the Explore card, in Arabic and
 
 It is the same book, so the two editions are close but not identical, and the comparison is recorded rather than
 summarised away (`docs/quran/tafsir-quranenc-vs-tanzil.md`, and §6 of `NOTICE.md`). All 6,236 ayat are present in both:
-1,464 read identically, 2,348 differ only in vocalisation or in writing ﷺ where the old file wrote صلى الله عليه وسلم,
-1,122 differ only in punctuation, and 1,302 differ in wording. The new edition also splits a shared commentary
+1,464 read identically, 2,344 differ only in vocalisation or in writing ﷺ where the old file wrote صلى الله عليه وسلم,
+905 differ only in punctuation, and 1,523 differ in wording. The new edition also splits a shared commentary
 differently, which fixes a real defect: 2:220 used to show 2:219's commentary because the old file repeated the same
 string under both ayat. Al-Fatiha's surah introduction, which the old file carried inside verse 1, is not in the new
 edition.

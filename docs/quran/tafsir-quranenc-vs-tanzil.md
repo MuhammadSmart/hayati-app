@@ -82,7 +82,7 @@ QuranEnc's conditions require.
 
 - Neither edition was compared with the printed Madinah text of التفسير الميسر. This file compares the two digital
   editions with each other, not either one with the book.
-- The 1,302 wording differences were counted and sampled, not read one by one. No claim is made here that every one of
+- The 1,523 wording differences were counted and sampled, not read one by one. No claim is made here that every one of
   them is an editorial improvement or a regression.
 - QuranEnc's own browse page was used to confirm the API text: every ayah of سورة الإخلاص and the first twelve of سورة
   العلق appear on `https://quranenc.com/ar/browse/arabic_moyassar/` as the same bytes the API returned, and three ayat
