@@ -23,7 +23,8 @@ const { populated } = require('../fixtures/populated');
 
   await test('the prayer card is about a quarter of the screen, and everything it held is one tap away', async () => {
     const p = await open(await ctxAt('2026-12-06T14:20:00Z'));
-    const h = await p.evaluate(() => Math.round(document.querySelector('#hero').getBoundingClientRect().height)); ok(h <= 220, 'prayer card height ' + h + ' px (was 368)');
+    /* frame seven (owner-approved): the card carries the weather chip and the larger prayer name, so the quarter-of-the-screen bound moves to a third */
+    const h = await p.evaluate(() => Math.round(document.querySelector('#hero').getBoundingClientRect().height)); ok(h <= 285, 'prayer card height ' + h + ' px (was 368 before .26)');
     eq(await p.locator('#hero .ptile').count(), 5, 'five prayers');
     ok(await p.evaluate(() => { const n = document.querySelector('#np-name').getBoundingClientRect(), t = document.querySelector('#np-in').getBoundingClientRect(); return Math.abs(n.bottom - t.bottom) < 12; }), 'the countdown sits on the line of the prayer name');
     ok(!(await p.locator('#hero .hero-meta').isVisible()), 'sunrise and method folded');
@@ -63,6 +64,8 @@ const { populated } = require('../fixtures/populated');
   await test('the free-time card is pinned under the prayer card: no preset, saved order or hidden list moves or hides it, and every other card stays customizable', async () => {
     const p = await open(await ctxAt('2026-12-06T14:20:00Z', d => { d.settings.todayOrder = ['priorities', 'quran', 'free', 'context']; d.settings.todayHidden = ['free', 'pause', 'gym']; }));
     eq((await cardOrder(p)).slice(0, 2), ['hero', 'free'], 'a saved order and a hidden list that name it do not move or hide it');
+    /* #74: the customizer is on Personalization now */
+    await p.evaluate(() => { location.hash = '#personalize'; }); await settle(p, 800);
     await p.evaluate(() => { state.custToday = true; render(); }); await settle(p, 300);
     const row = await p.evaluate(() => { const box = document.querySelector('[data-act="cust-card"][data-id="free"]'), li = box.closest('li'), next = li.nextElementSibling;
       return { checked: box.checked, disabled: box.disabled, moves: li.querySelectorAll('[data-act="cust-move"]').length, nextUp: next.querySelector('[data-act="cust-move"][data-d="-1"]').disabled }; });
@@ -70,14 +73,15 @@ const { populated } = require('../fixtures/populated');
     eq(await p.evaluate(() => [moveTodayCard('free', 1), moveTodayCard(todayOrder()[1], -1)]), [null, null], 'moves that would displace it are refused');
     for (const preset of ['full', 'balanced', 'focused']) {
       await p.click(`[data-act="cust-preset"][data-p="${preset}"]`); await settle(p, 400);
-      eq((await cardOrder(p)).slice(0, 2), ['hero', 'free'], preset + ' keeps it first');
+      eq(await p.evaluate(() => todayOrder()[0]), 'free', preset + ' keeps it first');
     }
     /* the other cards: hide one, move one, and it all survives a reload */
     await p.click('[data-act="cust-card"][data-id="quran"]'); await settle(p, 400);
-    ok(!(await cardOrder(p)).includes('quran-card'), 'another card can still be hidden');
-    const before = await p.evaluate(() => todayOrder()); await p.click('[data-act="cust-move"][data-id="priorities"][data-d="1"]'); await settle(p, 400);
-    const after = await p.evaluate(() => todayOrder()); ok(after.indexOf('priorities') === before.indexOf('priorities') + 1, 'another card can still be moved: ' + JSON.stringify(after.slice(0, 4)));
+    ok(!(await p.evaluate(() => todayShown())).includes('quran'), 'another card can still be hidden');
+    const before = await p.evaluate(() => todayOrder()); await p.click('[data-act="cust-move"][data-id="context"][data-d="1"]'); await settle(p, 400);
+    const after = await p.evaluate(() => todayOrder()); ok(after.indexOf('context') === before.indexOf('context') + 1, 'another card can still be moved: ' + JSON.stringify(after.slice(0, 4)));
     await p.reload(); await settle(p, 2000);
+    await p.evaluate(() => { location.hash = '#today'; }); await settle(p, 1200);
     const o = await cardOrder(p); eq(o.slice(0, 2), ['hero', 'free'], 'after a reload'); ok(!o.includes('quran-card'), 'the hidden card stays hidden');
     ok(!(await p.evaluate(() => state.settings.todayHidden.includes('free'))), 'it is never saved as hidden'); eq(p.errs, []); await p.ctx.close(); });
 

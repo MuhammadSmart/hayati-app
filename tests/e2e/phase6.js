@@ -64,8 +64,13 @@ const base = (over = {}) => Object.assign({ live: true, off: false, hour: 13, sl
   await test('Historical Quran goal: changing today\'s goal does not change a past day in the Quran card, the timeline or Quick record', async () => {
     const data = populated('2026-12-04'); const p = await mk({}, data); const y = await p.evaluate(() => addDays(todayKey(), -3));
     await p.evaluate(() => setQuranGoal(10)); await p.evaluate(y => { state.day = y; render(); }, y);
-    const r = await p.evaluate(y => ({ g: quranGoalOn(y), card: document.getElementById('quran-card').textContent, tl: document.getElementById('timeline') ? document.getElementById('timeline').textContent : '' }), y);
-    eq(r.g, 4); ok(r.card.includes('4') && !r.card.includes('10 '), 'card uses 4: ' + r.card.slice(0, 80)); ok(!/من 10|of 10/.test(r.card + r.tl), 'no 10 anywhere');
+    /* #74: the Quran card is on the Quran page and the timeline on the Work page, so the past day is read there */
+    await p.evaluate(() => { location.hash = '#quran'; }); await p.waitForTimeout(700);
+    const r = await p.evaluate(y => { state.day = y; render(); const c = document.getElementById('quran-card'); return { g: quranGoalOn(y), card: c ? c.textContent : '' }; }, y);
+    await p.evaluate(() => { location.hash = '#work'; }); await p.waitForTimeout(700);
+    const tl = await p.evaluate(y => { state.day = y; render(); const t = document.getElementById('timeline'); return t ? t.textContent : ''; }, y);
+    eq(r.g, 4); ok(r.card.includes('4') && !r.card.includes('10 '), 'card uses 4: ' + r.card.slice(0, 80)); ok(!/من 10|of 10/.test(r.card + tl), 'no 10 anywhere');
+    await p.evaluate(() => { location.hash = '#today'; }); await p.waitForTimeout(700);
     await rec(p, 'quran'); ok(!/من 10 |of 10 /.test(await p.textContent('.sheet')), 'quick record uses the day goal'); eq(p.errs, []); await p.ctx.close(); });
   await test('Now card: shows one suggestion, Not now hides it and it stays hidden after reload, disable removes the card, enable restores it; none on a past day', async () => {
     const p = await mk({}, populated('2026-12-04')); ok(await p.locator('#now').count() === 1, 'card shown'); const t1 = await p.textContent('#now .now-t'); ok(t1.length > 3);
