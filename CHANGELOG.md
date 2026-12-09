@@ -7,8 +7,9 @@ tafsir, i'rab, occasions and reflections still load from the files that ship wit
 pure function over a map passed in, held by a hand-written fixture rather than a shipped one, so a licensed geometry
 source could feed it later. The two converters are retired with their README section, `NOTICE.md` section 1 records the
 removal and what is still outstanding (the file remains in history and on the Pages deployment until a separate step),
-and the panel suite opens its ayat directly instead of tapping for them, with one test holding the reader to it: a tap
-on the leaf opens nothing and turns no page.
+and the panel is reached from the ayah itself: in the text reading mode a tap selects the ayah and its bar carries
+تفسير, which opens the panel on exactly that ayah. One test walks that path with real clicks, and another holds the
+reader to it: a tap on the leaf opens nothing and turns no page.
 
 ## 2026-12-08.74 (The reader confirms what it shows, and the audit reaches every screen)
 Second review round on #35. Reading confirmation now validates against the leaves the reader is actually showing, so a

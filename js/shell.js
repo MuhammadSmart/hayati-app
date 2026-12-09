@@ -170,8 +170,10 @@ AFTER_RENDER.push(() => {
     if (window.AYA_HIT_PAINT) window.AYA_HIT_PAINT();
     if (window.AYA_SHEET_SYNC) window.AYA_SHEET_SYNC();
   } else {
-    const bg = document.getElementById("sheet-bg");
-    if (bg && bg.querySelector(".asheet")){ state.ayaPanel = null; closeSheet(); }
+    /* leaving the page stage closes a panel that was opened from it; a panel opened from an ayah in the text mode
+       belongs to that mode and stays open, otherwise its first data load would shut it again */
+    const bg = document.getElementById("sheet-bg"), fromText = state.ayaPanel && state.ayaPanel.from === "text";
+    if (!fromText && bg && bg.querySelector(".asheet")){ state.ayaPanel = null; closeSheet(); }
   }
 });
 /* a sheet another module fills: the panel keeps closeSheet's focus restore, Escape and the outside tap */
@@ -363,6 +365,7 @@ const ACT = {
   "m-search": () => { location.hash = "#quran"; setTimeout(() => { const i = document.getElementById("q-search"); if (i) { try { i.focus({ preventScroll: true }); } catch (e) {} } }, 160); },
   "aya-tab": el => ayaTab(el.dataset.t),
   "aya-close": () => closeSheet(),
+  "aya-open": () => { const s = state.selAya; if (s) openAyaSheet(s[0], s[1], "tafsir", "text"); },
   "aya-prev": () => ayaStep(-1),
   "aya-next": () => ayaStep(1),
   "aya-play": () => ayaPlay(),

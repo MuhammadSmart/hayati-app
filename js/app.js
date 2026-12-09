@@ -1725,6 +1725,7 @@ function viewMushaf(){
       <button class="btn sm" data-act="aya-hifz">${L("حفظت حتى هذه الآية","Memorized up to here")}</button>
       <button class="btn sm" data-act="aya-copy">${L("نسخ","Copy")}</button>
       <button class="btn sm ${(S().favAyahs||[]).some(f=>f[0]===ss&&f[1]===aa)?"primary":""}" data-act="aya-fav">${(S().favAyahs||[]).some(f=>f[0]===ss&&f[1]===aa)?L("⭐ محفوظة","⭐ Saved"):L("⭐ احفظ الآية","⭐ Save ayah")}</button>
+      <button class="btn sm" data-act="aya-open">${L("تفسير","Tafsir")}</button>
       <a class="btn sm" href="https://quran.com/${ss}/${aa}" target="_blank" rel="noopener">${L("استمع وتفسير ↗","Listen and tafsir ↗")}</a></div>`;
   }
   const pgs = mushafSpan(p), spread = pgs.length > 1;

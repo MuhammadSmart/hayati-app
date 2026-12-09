@@ -1,7 +1,8 @@
 // Ayah panel: the panel opens on a named ayah and shows tafsir, i'rab, asbab al-nuzul, tadabbur and that ayah's own
 // recitation, all from data that ships with the app. The panel used to be reached by tapping the paper page; that tap
-// needed a per-ayah coordinate map which was removed on licence grounds, so these tests open the panel directly and one
-// of them holds the reader to it: a tap on the leaf opens nothing.
+// needed a per-ayah coordinate map which was removed on licence grounds. The panel is now reached from the ayah's own
+// element in the text reading mode: one test here walks that path, and another holds the reader to it, a tap on the
+// leaf opens nothing.
 // Synthetic profile; the Quran data files are the real ones in the repo.
 const { serve, launch, settle, test, eq, ok, summary } = require('./lib');
 
@@ -328,6 +329,19 @@ const { serve, launch, settle, test, eq, ok, summary } = require('./lib');
     eq(m.bodyOverflow, 'auto', 'the tafsir body still scrolls');
     eq(page.errs, []); await page.ctx.close();
   });
+
+  await test('The reader reaches the panel from an ayah it selected, so the removed tap costs nothing', async () => {
+    const page = await mk();
+    await page.evaluate(() => { state.mushafMode = "text"; render(); }); await settle(page, 800);
+    const n = await page.evaluate(() => document.querySelectorAll(".aya[data-act=aya]").length);
+    ok(n > 0, "the text mode lists the page's ayat as their own elements: " + n);
+    await page.evaluate(() => document.querySelector(".aya[data-s='11'][data-a='98']").click()); await settle(page, 500);
+    const bar = await page.evaluate(() => (document.querySelector(".mbar") || {}).innerText || "");
+    ok(/تفسير/.test(bar), "the selected ayah's bar offers tafsir: " + bar.slice(0, 80));
+    await page.click(".mbar [data-act=aya-open]"); await settle(page, 1500);
+    const P = await page.evaluate(() => state.ayaPanel ? { s: state.ayaPanel.s, a: state.ayaPanel.a, from: state.ayaPanel.from } : null);
+    eq(P, { s: 11, a: 98, from: "text" }, "and the panel opens on exactly that ayah");
+    eq(page.errs, []); await page.ctx.close(); });
 
   await browser.close(); server.close();
   const s = summary(); console.log(`\n${s.pass} passed, ${s.fail} failed`); process.exit(s.fail ? 1 : 0);
