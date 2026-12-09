@@ -25,14 +25,21 @@ const RESERVED = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\.|$)/i;
 
 export const LICENCES = ['project', 'documented', 'conditional', 'undocumented'];
 export const PROFILES = {
-  // internal: a build for the owner's own device, stamped incomplete in its manifest. It is the only profile that
-  // may carry a conditional asset, and a conditional asset is never allowed into upload or release, because those
-  // are distribution (owner's ruling, 2026-12-09).
+  // internal: a build for the owner's own device, stamped incomplete in its manifest. It may carry a conditional
+  // asset, and a conditional asset is never allowed into upload or release, because those are distribution
+  // (owner's ruling, 2026-12-09).
   internal: ['project', 'documented', 'conditional'],
   local: ['project', 'documented', 'conditional'],
+  // engineering: the same package as internal, kept as its own name because personal and public builds are two
+  // different things. It is what a CI job builds to prove the conditional-asset path still compiles, it is stamped
+  // incomplete, and nothing it produces may be published: no artifact upload, no release.
+  engineering: ['project', 'documented', 'conditional'],
   upload: ['project', 'documented'],
   release: ['project', 'documented'],
 };
+/* The profiles whose output is an incomplete test build. The manifest says so in the file the app reads, and nothing
+   carrying that stamp may be published. */
+export const INCOMPLETE_PROFILES = ['internal', 'engineering'];
 
 /* A licence class can be tied to the profiles that may carry it. A public build then leaves those entries out instead
    of refusing the whole run: the 604 conditional mushaf pages are a build for the owner's own device and never a public
@@ -40,7 +47,7 @@ export const PROFILES = {
    how one asset says the same thing without a new licence class; with neither, the entry is carried everywhere its
    licence is allowed. The refusal itself is unchanged: a conditional entry asked for by a profile that may not carry it
    is still an error, and an undocumented entry is still refused everywhere. */
-export const CARRIED_ONLY_BY = { conditional: ['internal', 'local'] };
+export const CARRIED_ONLY_BY = { conditional: ['internal', 'local', 'engineering'] };
 export function carriedBy(profile, entry) {
   const only = Array.isArray(entry.profiles) && entry.profiles.length ? entry.profiles : CARRIED_ONLY_BY[entry.licence];
   return !only || only.includes(profile);

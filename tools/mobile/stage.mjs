@@ -24,7 +24,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { PROFILES, LICENCES, checkRel, checkEntries, checkLicence, carriedBy, sourceFile, guardTargets, prepareOut, sourceVersions } from './paths.mjs';
+import { PROFILES, LICENCES, INCOMPLETE_PROFILES, checkRel, checkEntries, checkLicence, carriedBy, sourceFile, guardTargets, prepareOut, sourceVersions } from './paths.mjs';
 import { loadRestricted, restrictedProblem } from './restricted.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -123,7 +123,7 @@ const manifest = {
   profile,
   // A build that carries a conditional asset is an incomplete test build, and says so in the file the app reads.
   // Nothing with this stamp may be published: upload and release refuse every conditional entry outright.
-  incomplete: profile === 'internal',
+  incomplete: INCOMPLETE_PROFILES.includes(profile),
   appVersion: versions.appVersion,
   shellCache: versions.shellCache,
   contentVersion: versions.contentVersion || 'unknown',

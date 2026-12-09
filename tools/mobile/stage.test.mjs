@@ -168,6 +168,8 @@ console.log('\nstage.mjs');
   ok('and the asset is not in the package', !fs.existsSync(path.join(d, 'dist/mobile/www/mushaf/1.json')));
   ok('and stages it for local, which allows conditional assets', stage(d, ['--profile', 'local']).status === 0 && fs.existsSync(path.join(d, 'dist/mobile/www/mushaf/1.json')));
   ok('and internal still carries it, stamped incomplete', stage(d, ['--profile', 'internal']).status === 0 && JSON.parse(fs.readFileSync(path.join(d, 'dist/mobile/manifest.json'), 'utf8')).incomplete === true);
+  ok('and engineering carries it too, stamped incomplete', stage(d, ['--profile', 'engineering']).status === 0 && JSON.parse(fs.readFileSync(path.join(d, 'dist/mobile/manifest.json'), 'utf8')).incomplete === true);
+  ok('and engineering is not the same name as internal, so a personal build and a CI build can be told apart', PROFILES.engineering.includes('conditional') && PROFILES.upload.includes('conditional') === false);
 }
 {
   /* The refusal itself is unchanged: an entry the profile may carry whose licence it does not allow is still an error,
