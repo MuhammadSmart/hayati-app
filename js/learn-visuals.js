@@ -62,34 +62,40 @@
      The drawing is built here from a fixed glyph library and plain data: a lesson names a product, a quantity and a price,
      never markup. The figure is complete with no motion at all, because every step's caption is in the list under it and the
      last step is a still image; the player only moves between those captions. */
+  /* Each good is its own silhouette with one colour cue, so a glance at 390 wide says "groceries" before any label is read:
+     a slashed loaf, a gabled carton with a spout, eggs sitting in an open tray, a sack tied at the neck, a narrow-necked
+     bottle, and a box with a leaf mark. Colours are tokens, so the same drawing works in both themes. */
   const GLYPHS = {
-    bread: '<ellipse cx="0" cy="0" rx="20" ry="11"/><path class="g-l" d="M-11 -5 L-5 -1 M0 -7 L6 -3 M11 -5 L16 -1"/>',
-    milk: '<path d="M-12 9 L-12 -13 L0 -21 L12 -13 L12 9 Z"/><rect class="g-b" x="-12" y="1" width="24" height="6"/>',
-    eggs: '<ellipse cx="-11" cy="6" rx="8" ry="10"/><ellipse cx="0" cy="0" rx="8" ry="10"/><ellipse cx="11" cy="6" rx="8" ry="10"/><ellipse cx="0" cy="13" rx="8" ry="10"/>',
-    rice: '<path d="M-11 -17 L11 -17 L14 11 Q0 19 -14 11 Z"/><rect class="g-b" x="-8" y="-11" width="16" height="9"/>',
-    oil: '<path d="M-6 -21 L6 -21 L6 -13 L10 -9 L10 13 Q0 19 -10 13 L-10 -9 L-6 -13 Z"/><rect class="g-b" x="-6" y="-3" width="12" height="7"/>',
-    tea: '<rect x="-11" y="-15" width="22" height="30" rx="3"/><path class="g-l" d="M-5 -6 L5 -6 M-5 0 L5 0 M-5 6 L1 6"/>'
+    bread: '<ellipse class="f-bread" cx="0" cy="0" rx="24" ry="13"/><path class="f-line" d="M-13 -4 L-7 4 M-2 -6 L4 2 M9 -4 L15 4"/><path class="f-line" d="M-20 6 Q0 11 20 6"/>',
+    milk: '<path class="f-dairy" d="M-12 20 L-12 -8 L0 -20 L12 -8 L12 20 Z"/><path class="f-dairy-top" d="M-12 -8 L0 -20 L12 -8 Z"/><rect class="f-band" x="-12" y="2" width="24" height="7"/><path class="f-line" d="M-12 -8 L-18 -15 L-12 -15"/>',
+    eggs: '<path class="f-tray" d="M-24 11 L-20 -1 L20 -1 L24 11 Z"/><path class="f-tray-back" d="M-22 -1 L-22 -9 L22 -9 L22 -1"/><ellipse class="f-egg" cx="-11" cy="-5" rx="7" ry="9"/><ellipse class="f-egg" cx="0" cy="-8" rx="7" ry="9"/><ellipse class="f-egg" cx="11" cy="-5" rx="7" ry="9"/>',
+    rice: '<path class="f-rice" d="M-18 20 L-18 2 Q-18 -7 -9 -10 L-7 -15 L7 -15 L9 -10 Q18 -7 18 2 L18 20 Q0 26 -18 20 Z"/><path class="f-line" d="M-7 -15 L-11 -21 M7 -15 L11 -21 M-7 -13 L7 -13"/><rect class="f-band" x="-12" y="3" width="24" height="6"/>',
+    oil: '<path class="f-oil" d="M-5 -16 L5 -16 L5 -12 L9 -7 L9 14 Q9 20 0 20 Q-9 20 -9 14 L-9 -7 L-5 -12 Z"/><rect class="f-cap" x="-6" y="-21" width="12" height="6" rx="2"/><rect class="f-band" x="-7" y="2" width="14" height="6"/>',
+    tea: '<rect class="f-tea" x="-14" y="-18" width="28" height="36" rx="2"/><path class="f-line" d="M-14 -11 L14 -11"/><path class="f-leaf" d="M0 10 Q-11 1 0 -8 Q11 1 0 10 Z"/><path class="f-line" d="M0 -8 L0 10"/>'
   };
-  const SLOTS = [[-100, -70], [0, -78], [100, -70], [-100, -26], [0, -34], [100, -26]];
+  const SLOTS = [[-96, -78], [0, -88], [96, -78], [-96, -22], [0, -32], [96, -22]];
   function scene(d) {
     const items = (d.items || []).slice(0, 6), steps = (d.steps || []).slice(0, 8);
     if (!steps.length) return "";
     const glyph = it => GLYPHS[it.glyph] ? GLYPHS[it.glyph] : GLYPHS.tea;
     const goods = items.map((it, i) => { const s = SLOTS[i] || [0, -10];
       return `<g class="sc-it" data-id="${esc(it.id || i)}" data-from="1"${it.until ? ` data-until="${num(it.until)}"` : ""} transform="translate(${s[0]} ${s[1]})">
-        <g class="sc-glyph">${glyph(it)}</g>${it.qty ? `<g class="sc-qb" transform="translate(20 14)"><circle r="9"/><text y="4">${num(it.qty)}</text></g>` : ""}</g>`; }).join("");
+        <g class="sc-glyph" transform="scale(1.3)">${glyph(it)}</g>${it.qty ? `<g class="sc-qb" transform="translate(22 16)"><circle r="9"/><text y="4">${num(it.qty)}</text></g>` : ""}</g>`; }).join("");
+    /* the good that leaves keeps its place: the gap stays drawn, so the eye sees the same basket holding less */
+    const gone = items.findIndex(it => it.until);
+    const gap = gone >= 0 && steps.length >= 5 ? `<g class="sc-gap" data-from="5" transform="translate(${SLOTS[gone][0]} ${SLOTS[gone][1]})"><rect x="-20" y="-19" width="40" height="42" rx="9"/></g>` : "";
     const cap = steps[0].caption || "";
     return `<figure class="lv lv-scene" data-pattern="scene">
-      <svg class="sc-svg" viewBox="0 0 360 244" role="img" aria-label="${esc(d.alt || cap)}" data-steps="${steps.length}" data-step="1">
-        <g class="sc-basket" transform="translate(180 168)"><rect class="sc-rim" x="-128" y="-7" width="256" height="14" rx="7"/><path class="sc-body" d="M-124 0 L124 0 L98 58 Q0 72 -98 58 Z"/><path class="g-l" d="M-112 18 L112 18 M-102 36 L102 36 M-88 52 L88 52"/></g>
-        <g class="sc-goods" transform="translate(180 168)">${goods}</g>
-        <g class="sc-total" data-from="1" transform="translate(302 24)"><rect x="-40" y="-16" width="80" height="32" rx="10"/><text x="0" y="6">${esc(d.total && d.total.from != null ? d.total.from : "")}</text></g>
-        <g class="sc-total sc-total-2" data-from="2" transform="translate(302 24)"><rect x="-40" y="-16" width="80" height="32" rx="10"/><text x="0" y="6">${esc(d.total && d.total.to != null ? d.total.to : "")}</text></g>
-        ${d.extra ? `<g class="sc-extra" data-from="3" transform="translate(302 70)"><rect x="-34" y="-15" width="68" height="30" rx="9"/><text x="0" y="6">${esc(d.extra)}</text></g>` : ""}
-        ${d.percent ? `<g class="sc-pct" data-from="4" transform="translate(104 24)"><rect x="-58" y="-17" width="116" height="34" rx="9"/><text x="0" y="6">${esc(d.percent)}</text></g>` : ""}
-        ${d.power ? `<g class="sc-power" data-from="5" transform="translate(104 24)"><rect x="-58" y="-17" width="116" height="34" rx="9"/><text x="0" y="6">${esc(d.power)}</text></g>` : ""}
+      <svg class="sc-svg" viewBox="0 0 360 246" role="img" aria-label="${esc(d.alt || cap)}" data-steps="${steps.length}" data-step="1">
+        <g class="sc-basket" transform="translate(180 184) scale(0.86)"><rect class="sc-rim" x="-128" y="-7" width="256" height="14" rx="7"/><path class="sc-body" d="M-124 0 L124 0 L98 58 Q0 72 -98 58 Z"/><path class="g-l" d="M-112 18 L112 18 M-102 36 L102 36 M-88 52 L88 52"/></g>
+        <g class="sc-goods" transform="translate(180 182)">${goods}${gap}</g>
+        <g class="sc-total" data-from="1" transform="translate(300 28)"><rect x="-40" y="-16" width="80" height="32" rx="10"/><text x="0" y="6" data-v="1">${esc(d.total && d.total.from != null ? d.total.from : "")}</text><text x="0" y="6" data-v="2">${esc(d.total && d.total.to != null ? d.total.to : "")}</text></g>
+        ${d.extra ? `<g class="sc-extra" data-from="3" transform="translate(300 78)"><g class="sc-extra-move"><rect x="-34" y="-15" width="68" height="30" rx="9"/><text x="0" y="6">${esc(d.extra)}</text></g></g>` : ""}
+        ${d.percent ? `<g class="sc-pct" data-from="4" transform="translate(104 28)"><rect x="-58" y="-17" width="116" height="34" rx="9"/><text x="0" y="6">${esc(d.percent)}</text></g>` : ""}
+        ${d.power ? `<g class="sc-power" data-from="5" transform="translate(104 28)"><rect x="-58" y="-17" width="116" height="34" rx="9"/><text x="0" y="6">${esc(d.power)}</text></g>` : ""}
       </svg>
-      <p class="sc-legend">${esc((d.total && d.total.legend) || "")}</p>\n      <p class="sc-cap" aria-live="polite">${esc(cap)}</p>
+      <p class="sc-legend">${esc((d.total && d.total.legend) || "")}</p>
+      <p class="sc-cap" aria-live="polite">${esc(cap)}</p>
       <div class="sc-ctl"><button type="button" class="sc-prev" data-sc="prev" aria-label="الخطوة السابقة">‹</button><button type="button" class="sc-play" data-sc="play">شغّل الخطوات</button><button type="button" class="sc-next" data-sc="next" aria-label="الخطوة التالية">›</button><span class="sc-count" aria-hidden="true">1/${steps.length}</span></div>
       <ol class="sc-all">${steps.map((s, i) => `<li data-cap="${esc(s.caption || "")}">${esc(s.caption || "")}</li>`).join("")}</ol>
       ${d.note ? `<p class="lv-note">${esc(d.note)}</p>` : ""}</figure>`;
@@ -100,7 +106,7 @@
     const svg = fig.querySelector(".sc-svg"); if (!svg) return null;
     const steps = Math.max(1, num(svg.dataset.steps)), caps = [...fig.querySelectorAll(".sc-all li")], cap = fig.querySelector(".sc-cap"), count = fig.querySelector(".sc-count");
     let k = 1, timer = null;
-    const apply = n => { k = Math.max(1, Math.min(steps, n)); svg.setAttribute("data-step", String(k));
+    const apply = n => { k = Math.max(1, Math.min(steps, n)); svg.setAttribute("data-step", String(k)); svg.classList.toggle("sc-raised", k >= 2);
       fig.querySelectorAll("[data-from]").forEach(el => { const f = num(el.dataset.from), u = el.dataset.until ? num(el.dataset.until) : Infinity; el.classList.toggle("on", k >= f && k <= u); });
       if (cap) cap.textContent = caps[k - 1] ? caps[k - 1].dataset.cap : "";
       if (count) count.textContent = k + "/" + steps;

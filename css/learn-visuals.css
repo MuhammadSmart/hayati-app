@@ -57,16 +57,36 @@
 .sc-svg .sc-rim { fill: var(--mosque, #14514a); opacity: .85; }
 .sc-svg .g-l { fill: none; stroke: var(--mosque, #14514a); stroke-width: 1.6; stroke-linecap: round; }
 .sc-svg .g-b { fill: var(--gold, #9a7b2f); opacity: .55; }
-.sc-svg .sc-glyph > * { stroke: var(--ink-2, #4a4a4a); stroke-width: 1.8; stroke-linejoin: round; }
-.sc-svg .sc-glyph > .g-l { fill: none; }
-.sc-svg .sc-glyph > .g-b { fill: var(--gold, #9a7b2f); stroke: none; opacity: .6; }
+.sc-svg .sc-glyph > * { stroke: var(--ink-2, #4a4a4a); stroke-width: 1.6; stroke-linejoin: round; }
+.sc-svg .f-bread { fill: var(--sc-bread, #dfb072); }
+.sc-svg .f-dairy { fill: var(--sc-dairy, #cfe2ec); }
+.sc-svg .f-dairy-top { fill: var(--sc-dairy, #cfe2ec); }
+.sc-svg .f-tray { fill: var(--sc-tray, #c9ab7c); }
+.sc-svg .f-tray-back { fill: none; }
+.sc-svg .f-egg { fill: var(--sc-egg, #fdf8ee); }
+.sc-svg .f-rice { fill: var(--sc-rice, #cdbd97); }
+.sc-svg .f-oil { fill: var(--sc-oil, #e0be6e); }
+.sc-svg .f-cap { fill: var(--ink-2, #4a4a4a); }
+.sc-svg .f-tea { fill: var(--sc-tea, #b9d7b4); }
+.sc-svg .f-leaf { fill: var(--mosque, #14514a); opacity: .55; stroke: none; }
+.sc-svg .f-band { fill: var(--gold, #9a7b2f); opacity: .5; stroke: none; }
+.sc-svg .f-line { fill: none; stroke: var(--ink-2, #4a4a4a); stroke-width: 1.5; stroke-linecap: round; }
+.sc-svg .sc-gap rect { fill: none; stroke: var(--ink-3, #6b6b6b); stroke-width: 1.5; stroke-dasharray: 5 5; }
 .sc-svg .sc-qb circle { fill: var(--gold, #9a7b2f); stroke: none; }
 .sc-svg .sc-qb text { font-size: 11px; font-weight: 700; fill: var(--surface, #fff); text-anchor: middle; }
 .sc-svg .sc-tag rect { fill: var(--surface, #fff); stroke: var(--line, #e3ddd2); }
 .sc-svg .sc-tag text { font-size: 12px; fill: var(--ink-2, #4a4a4a); text-anchor: middle; font-variant-numeric: tabular-nums; }
 .sc-svg .sc-total rect { fill: var(--mosque, #14514a); }
 .sc-svg .sc-total text { font-size: 17px; font-weight: 700; fill: var(--surface, #fff); text-anchor: middle; font-variant-numeric: tabular-nums; }
-.sc-svg .sc-total-2 rect { fill: var(--gold, #9a7b2f); }
+.sc-svg .sc-total text[data-v="2"] { opacity: 0; }
+.sc-svg.sc-raised .sc-total text[data-v="2"] { opacity: 1; }
+.sc-svg.sc-raised .sc-total text[data-v="1"] { opacity: 0; }
+.sc-svg .sc-total rect { transition: fill .4s ease; }
+.sc-svg.sc-raised .sc-total rect { fill: var(--gold, #9a7b2f); }
+.sc-svg .sc-total text { transition: opacity .25s ease; }
+.sc-svg .sc-extra-move { transform: translateY(-50px); transition: transform .55s cubic-bezier(.2,.8,.2,1); }
+.sc-svg .sc-extra.on .sc-extra-move { transform: translateY(0); }
+@media (prefers-reduced-motion: reduce) { .sc-svg .sc-extra-move { transition: none; } .sc-svg .sc-total text, .sc-svg .sc-total rect { transition: none; } }
 .sc-svg .sc-extra rect { fill: var(--gold-soft, #fbf3df); stroke: var(--gold, #9a7b2f); }
 .sc-svg .sc-extra text { font-size: 13px; fill: var(--ink, #1f1f1f); text-anchor: middle; font-weight: 700; }
 .sc-svg .sc-pct rect, .sc-svg .sc-power rect { fill: var(--surface-2, #f7f4ee); stroke: var(--line, #e3ddd2); }
