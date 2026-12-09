@@ -67,8 +67,13 @@ the review page, with the clip played to its end.
 | Held, still pending | 1 | «غيث» from مكاني: nothing in its title identifies the speaker, so it cannot be attributed and was not approved |
 
 **Attribution rule applied to مكاني.** It is a centre's channel, not one person's, so a clip is attributed to
-Dr Abdulrahman Thaker Al-Hashimi only where the title or description names him. Everything else from that channel is held
-rather than dropped silently, and appears in the morning report as held for attribution.
+Dr Abdulrahman Thaker Al-Hashimi only where its own **title** names him. The listing the collector reads carries an id, a
+title and a length and nothing else, so the title is the only field there is; nothing here reads a description, and this
+document does not claim one was read. A clip whose title names nobody is held rather than dropped silently, and appears in
+the morning report as held for attribution. The rule is in code now, not in a reading of a list: `attributionOf` and
+`attributionRefusal` in `tools/content/lib.mjs`, called by the validator, so a held clip cannot be published by any path.
+If a description ever becomes available without an extra request per clip, the rule widens there, and that is a recorded
+choice rather than an oversight.
 
 ## Limits, stated plainly
 

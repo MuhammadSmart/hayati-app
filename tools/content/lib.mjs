@@ -24,6 +24,22 @@ export const WIDGETS = ["pointer", "stack", "sort", "binary", "irab", "timeline"
 /* video policy v2: the approved sources, the review checks and the vocabularies live in content/video-policy.json */
 export const VIDEO_POLICY = JSON.parse(readFileSync(join(DIR, "video-policy.json"), "utf8"));
 export const VIDEO_TOPICS = VIDEO_POLICY.topics;
+/* مكاني is a centre's channel, not one person's, so a clip is attributed to Dr Abdulrahman Thaker Al-Hashimi only where
+   its own title names him. The listing the collector reads carries an id, a title and a length and nothing else, so the
+   title is the only field there is to read; a clip whose title names nobody is held, never approved. If a description ever
+   becomes available without an extra request per clip, this is the function that widens. */
+export const ATTRIBUTION_SOURCE = "abdulrahman-thaker";
+const THAKER = /عبد\s*الرحمن\s*ذاكر|ذاكر\s*الهاشمي|Abdulrahman\s*Thaker/i;
+export function attributionOf(title){
+  const names = THAKER.test(String(title || ""));
+  return { basis: "title", attributed: names, held: !names };
+}
+export function attributionRefusal(it){
+  const v = (it && it.video) || {};
+  if (v.speaker !== ATTRIBUTION_SOURCE || !SHIPPED.includes(it.publicationStatus)) return null;
+  return attributionOf(it.title).held ? "مكاني clip whose title names nobody: hold it for attribution, do not publish it" : null;
+}
+
 const VIDEO_CHECKS = Object.keys(VIDEO_POLICY.requiredChecks), REVIEW_STATES = ["pending", "approved", "rejected"];
 const ISO = /^\d{4}-\d{2}-\d{2}$/, ID = /^[a-z0-9]+(-[a-z0-9_]+)+$/;
 /* religious text is never authored in editorial content (AGENTS rule 5); videos are exempt (they are references, not text) */
@@ -81,6 +97,8 @@ export function checkItem(it, where, err, { shipped = true } = {}){
     const src = VIDEO_POLICY.sources.find(x => x.id === v.speaker);
     if (!src) e("video.speaker must be one of the approved sources: " + VIDEO_POLICY.sources.map(x => x.id).join("|"));
     else if (!src.channels.some(c => c.id === v.channelId)) e(`video.channelId must be one of ${src.id}'s verified channels`);
+    /* the attribution rule for مكاني, applied where publication is decided rather than in someone's reading of a list */
+    const attrNo = attributionRefusal(it); if (attrNo) e(attrNo);
     if (v.sourceUrl !== `https://www.youtube.com/watch?v=${v.youtube}`) e("video.sourceUrl must be the clip's watch URL");
     const { min, max, preferredMax } = VIDEO_POLICY.duration;
     if (!Number.isInteger(v.durationSeconds) || v.durationSeconds < min || v.durationSeconds > max) e(`video.durationSeconds: measured seconds, ${min}-${max}`);
