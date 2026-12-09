@@ -118,6 +118,9 @@ const versions = sourceVersions(root);
 if (!versions.appVersion || !versions.shellCache) fail('cannot read APP_VERSION from js/app.js or SHELL_CACHE from sw.js');
 const manifest = {
   profile,
+  // A build that carries a conditional asset is an incomplete test build, and says so in the file the app reads.
+  // Nothing with this stamp may be published: upload and release refuse every conditional entry outright.
+  incomplete: profile === 'internal',
   appVersion: versions.appVersion,
   shellCache: versions.shellCache,
   contentVersion: versions.contentVersion || 'unknown',
@@ -130,6 +133,7 @@ fs.writeFileSync(target.manifestPath, JSON.stringify(manifest, null, 2) + '\n');
 if (!quiet) {
   console.log(`staged ${manifest.totals.files} files (${(manifest.totals.bytes / 1048576).toFixed(2)} MB) into ${target.relOut}`);
   console.log(`profile ${profile}; app ${manifest.appVersion}; shell ${manifest.shellCache}; content ${manifest.contentVersion}`);
+  if (manifest.incomplete) console.log("INCOMPLETE TEST BUILD: carries conditional assets, for the owner's own device only, never to be published");
   console.log(`build directory ${target.relBuild}, marked by .stage-owner: only a directory it names is ever rewritten`);
   for (const e of list.excluded) if (e.status !== 'not-shipped' && e.status !== 'authoring') console.log(`  not staged: ${e.path} (${e.status})`);
 }

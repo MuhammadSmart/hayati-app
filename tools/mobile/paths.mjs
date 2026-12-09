@@ -25,6 +25,10 @@ const RESERVED = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\.|$)/i;
 
 export const LICENCES = ['project', 'documented', 'conditional', 'undocumented'];
 export const PROFILES = {
+  // internal: a build for the owner's own device, stamped incomplete in its manifest. It is the only profile that
+  // may carry a conditional asset, and a conditional asset is never allowed into upload or release, because those
+  // are distribution (owner's ruling, 2026-12-09).
+  internal: ['project', 'documented', 'conditional'],
   local: ['project', 'documented', 'conditional'],
   upload: ['project', 'documented'],
   release: ['project', 'documented'],
