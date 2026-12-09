@@ -1,0 +1,115 @@
+#!/usr/bin/env node
+// Fetches Tafsir al-Muyassar (QuranEnc dataset `arabic_moyassar`) and writes tafsir.json from it.
+//
+//   node tools/quran/acquire-tafsir-quranenc.mjs
+//       Fetch all 114 suras and write tafsir.json, but only if every response still hashes to the SHA-256 pinned in
+//       quran/tafsir-muyassar-quranenc.source.json. A mismatch stops the run before anything is written, so an upstream
+//       edit cannot arrive here unnoticed.
+//
+//   node tools/quran/acquire-tafsir-quranenc.mjs --record --version 1.0.2 --version-date 09/11/2026
+//       A deliberate update. Re-pins the hashes and the version, and reports which suras changed and how many ayat
+//       changed their text against the tafsir.json already on disk, so the change is reviewed rather than absorbed.
+//
+// The text is written exactly as QuranEnc returns it: nothing is trimmed, re-vocalised, joined or split, because their
+// conditions (quoted in NOTICE.md §4) forbid adding to, deleting from or modifying the content. The file keeps the
+// dataset's version inside it, which is condition 4 of the same list.
+import fs from "node:fs";
+import path from "node:path";
+import crypto from "node:crypto";
+import { fileURLToPath } from "node:url";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+const SOURCE = path.join(ROOT, "quran/tafsir-muyassar-quranenc.source.json");
+const TARGET = path.join(ROOT, "tafsir.json");
+const API = "https://quranenc.com/api/v1/translation/sura/arabic_moyassar/";
+const SURAS = 114, AYAT = 6236;
+
+const args = process.argv.slice(2);
+const flag = f => args.includes(f);
+const opt = (f, d) => { const i = args.indexOf(f); return i >= 0 && args[i + 1] ? args[i + 1] : d; };
+const record = flag("--record");
+const version = opt("--version", "");
+const versionDate = opt("--version-date", "");
+if (record && (!version || !versionDate)) {
+  console.error("--record needs --version and --version-date, so the new file says which release it holds");
+  process.exit(2);
+}
+
+const sha = b => crypto.createHash("sha256").update(b).digest("hex");
+const source = JSON.parse(fs.readFileSync(SOURCE, "utf8"));
+const before = fs.existsSync(TARGET) ? JSON.parse(fs.readFileSync(TARGET, "utf8")) : null;
+
+async function sura(n){
+  for (let attempt = 1; attempt <= 4; attempt++){
+    try {
+      const res = await fetch(API + n, {headers: {"user-agent": "hayati-app-tafsir-acquire/1"}});
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const bytes = Buffer.from(await res.arrayBuffer());
+      const json = JSON.parse(bytes.toString("utf8"));
+      const list = json && json.result;
+      if (!Array.isArray(list) || !list.length) throw new Error("no result array");
+      list.forEach((v, i) => {
+        if (String(v.sura) !== String(n) || Number(v.aya) !== i + 1 || typeof v.translation !== "string" || !v.translation.length)
+          throw new Error("sura " + n + " item " + (i + 1) + " is not the aya it should be");
+      });
+      return {bytes, list};
+    } catch (e){
+      if (attempt === 4) throw new Error("sura " + n + ": " + e.message);
+      await new Promise(r => setTimeout(r, 1500 * attempt));
+    }
+  }
+}
+
+const got = [], hashes = {};
+let total = 0;
+for (let n = 1; n <= SURAS; n++){
+  const {bytes, list} = await sura(n);
+  hashes[String(n).padStart(3, "0")] = sha(bytes);
+  got.push(list.map(v => v.translation));
+  total += list.length;
+  await new Promise(r => setTimeout(r, 250));   // a steady, polite rate against a free public API
+  if (n % 20 === 0) console.log("fetched", n, "suras,", total, "ayat");
+}
+
+if (total !== AYAT) { console.error("coverage: got " + total + " ayat, the Quran has " + AYAT + "; nothing written"); process.exit(1); }
+
+if (!record){
+  const changed = Object.keys(hashes).filter(k => source.response_sha256[k] !== hashes[k]);
+  if (changed.length){
+    console.error("the source changed under the pinned hashes for " + changed.length + " suras: " + changed.join(", "));
+    console.error("nothing written. If this is a real new release, run with --record --version <v> --version-date <d>.");
+    process.exit(1);
+  }
+  console.log("all 114 responses match the pinned SHA-256");
+} else {
+  const changedSuras = Object.keys(hashes).filter(k => source.response_sha256[k] !== hashes[k]);
+  let changedAyat = 0;
+  if (before && Array.isArray(before.t))
+    got.forEach((sura, i) => sura.forEach((v, j) => { if (!before.t[i] || before.t[i][j] !== v) changedAyat++; }));
+  console.log("re-pinning: " + changedSuras.length + " suras changed upstream (" + changedSuras.join(", ") + ")");
+  console.log("ayat whose text differs from the tafsir.json on disk: " + changedAyat);
+  source.version = version;
+  source.version_date_as_published = versionDate;
+  source.obtained = new Date().toISOString().slice(0, 10);
+  source.response_sha256 = hashes;
+  if (!source.attribution_ar.includes(version) || !source.attribution_en.includes(version)){
+    console.error("attribution_ar and attribution_en must name the new version too: update both strings in the source file first");
+    process.exit(1);
+  }
+}
+
+const out = {
+  src: `التفسير الميسر، ${source.publisher_ar}، عن QuranEnc.com (${source.dataset_key} v${source.version})`,
+  publisher: source.publisher_ar,
+  source: source.source_url,
+  dataset_key: source.dataset_key,
+  version: source.version,
+  obtained: source.obtained,
+  attribution_ar: source.attribution_ar,
+  attribution_en: source.attribution_en,
+  notice: "NOTICE.md §4",
+  t: got
+};
+fs.writeFileSync(TARGET, JSON.stringify(out), "utf8");
+if (record) fs.writeFileSync(SOURCE, JSON.stringify(source, null, 2) + "\n", "utf8");
+console.log("wrote tafsir.json:", fs.statSync(TARGET).size, "bytes, sha256", sha(fs.readFileSync(TARGET)));

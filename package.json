@@ -11,6 +11,8 @@
     "content:build": "node tools/content/build.mjs",
     "content:report": "node tools/content/report.mjs",
     "content:media": "node tools/content/verify-media.mjs",
+    "tafsir:test": "node tools/quran/tafsir.test.mjs",
+    "tafsir:acquire": "node tools/quran/acquire-tafsir-quranenc.mjs",
     "mobile:stage": "node tools/mobile/stage.mjs",
     "mobile:validate": "node tools/mobile/validate-stage.mjs",
     "mobile:test": "node tools/mobile/stage.test.mjs",
