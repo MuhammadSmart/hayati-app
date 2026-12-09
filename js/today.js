@@ -298,10 +298,20 @@ function muhasabahCard(){
     : `<p style="margin:0">${L("خد دقيقة تراجع فيها يومك. ما الذي أحسنت فيه؟ وما الذي تحب أن تحسّنه غدًا؟", "Take a minute to look back on your day. What did you do well? What would you like to do better tomorrow?")}</p>
        ${row(`<button class="btn primary" type="button" data-act="wakfa-open">${L("ابدأ المحاسبة", "Start")}</button>`, later)}`;
   return `<section class="card c12 mh-card" id="muhasabah-card"><h2>${L("وقفة قبل النوم", "A pause before sleep")} <span class="right muted">${L("محاسبة اليوم", "Looking back on today")}</span></h2>
-    ${entry}</section>`;
+    ${entry.replace(/data-act="wakfa-open"/g, `data-act="wakfa-open" data-day="${ev.day}"`)}</section>`;
 }
-let lastEvening = null;
+let lastEvening = null, pendingEvening = false;
 const activeEditor = () => { const a = document.activeElement; return !!a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable); };
+/* #40: a window boundary that passes while the user is typing is remembered, not swallowed: the promoted card arrives as soon
+   as the field is left, without waiting for an unrelated render to happen first. */
+function flushEvening(){
+  if (!pendingEvening) return false;
+  if (typeof eveningWindow !== "function") return false;
+  pendingEvening = false; lastEvening = eveningWindow().on;
+  if (state.view === "today") scheduleRender();
+  return true;
+}
+document.addEventListener("focusout", () => { setTimeout(() => { if (!activeEditor()) flushEvening(); }, 0); });
 Object.assign(ACT, {
   "mh-later": () => { saveSettings({ muhasabahDismissed: { day: eveningWindow().day } }); render(); },
 });

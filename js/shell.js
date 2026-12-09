@@ -97,7 +97,10 @@ function toast(msg){ const t = document.getElementById("toast"); t.textContent =
 function tick(){
   /* #40: the window opens and closes while Today is open. Re-render once on the flip, and never under the user's typing. */
   const evOn = typeof eveningWindow === "function" ? eveningWindow().on : null;
-  if (evOn !== null && evOn !== lastEvening){ lastEvening = evOn; if (state.view === "today" && !activeEditor()) scheduleRender(); }
+  if (evOn !== null && evOn !== lastEvening){
+    if (state.view === "today" && activeEditor()) pendingEvening = true;   /* keep it: flushEvening renders when the field is left */
+    else { lastEvening = evOn; if (state.view === "today") scheduleRender(); }
+  }
   if (state.view !== "today" || state.day !== todayKey()) return;
   const np = nextPrayer(), nameEl = document.getElementById("np-name"), inEl = document.getElementById("np-in");
   if (nameEl && nameEl.textContent !== pName(np.p)){ render(); return; }

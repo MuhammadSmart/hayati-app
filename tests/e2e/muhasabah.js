@@ -121,5 +121,52 @@ const { populated } = require('../fixtures/populated');
     const txt = await mh(p).innerText(); ok(/A pause before sleep|pause/i.test(txt) || /محاسبة/.test(txt), 'copy renders: ' + txt.slice(0, 60));
     eq(p.errs, []); await p.ctx.close(); });
 
+
+  /* the two defects the owner found at 376893c: the card described one day and opened another, and a boundary that passed
+     under the user's typing was consumed without ever rendering the card */
+  await test('across midnight the card opens the day it describes, and manual reflection still opens today', async () => {
+    const edit = d => { d.settings.sleepAt = '00:30'; d.settings.wakfaIntro = 1; };
+    const c = await ctxAt('2026-12-07T22:10:00Z', edit), p = await open(c);   // 00:10 on the 8th
+    eq(await mh(p).count(), 1, 'the card is there in the last half hour before bed');
+    await p.click('#muhasabah-card [data-act="wakfa-open"]'); await settle(p, 1000);
+    eq(await p.evaluate(() => WF.k), '2026-12-07', 'the pause opens the day that ended, the day the card describes');
+    /* drive the pause the way a person does: answer, next, answer, next, choose, next, save */
+    const clickIf = async (sel) => { const l = p.locator('.sheet ' + sel + ':not([disabled])'); if (await l.count()){ await l.first().click(); await settle(p, 350); return true; } return false; };
+    await clickIf('[data-act="wf-mood"]');
+    await clickIf('[data-act="wf-next-step"]');
+    if (!(await clickIf('[data-act="wf-moment"]'))) await clickIf('[data-act="wf-skip"]');
+    await clickIf('[data-act="wf-next-step"]');
+    await clickIf('[data-act="wf-next"]');
+    await clickIf('[data-act="wf-next-step"]');
+    ok(await p.locator('[data-act="wf-save"]').count() > 0, 'the pause reaches its save button');
+    await p.click('[data-act="wf-save"]'); await settle(p, 600);
+    const where = await p.evaluate(() => ({ ended: ((state.days['2026-12-07'] || {}).reflect || {}).feel || null, started: ((state.days['2026-12-08'] || {}).reflect || {}).feel || null }));
+    ok(where.ended, 'the reflection is saved on the day that ended, got ' + JSON.stringify(where));
+    eq(where.started, null, 'and nothing is written to the new calendar day');
+    eq(p.errs, []); await p.ctx.close();
+    /* and a manual reflection, opened in the ordinary way at noon, still belongs to the day the page shows */
+    const c2 = await ctxAt('2026-12-06T10:00:00Z', edit), p2 = await open(c2);   // 12:00 on the 6th
+    eq(await mh(p2).count(), 0, 'no evening card at noon');
+    await p2.evaluate(() => { saveSettings({ todayHidden: [] }); render(); }); await settle(p2, 600);
+    await p2.click('#main [data-act="wakfa-open"]'); await settle(p2, 1000);
+    eq(await p2.evaluate(() => WF.k), '2026-12-06', 'the manual pause opens today');
+    eq(p2.errs, []); await p2.ctx.close();
+    eq(p.errs, []); await p.ctx.close();
+  });
+
+  await test('a window that opens while the person is typing arrives when the field is left, with no other render needed', async () => {
+    const c = await ctxAt('2026-12-06T19:59:00Z'), p = await open(c);   // 21:59, bedtime 23:00: the window is still closed
+    eq(await p.evaluate(() => document.querySelectorAll('#muhasabah-card').length), 0, 'nothing is promoted yet');
+    ok(await p.evaluate(() => { const t = document.querySelector('#main textarea, #main input[type="text"], #main input'); if (!t) return false; t.focus(); return document.activeElement === t; }), 'a field on Today holds the focus');
+    const mid = await p.evaluate(() => { state.settings.sleepAt = '22:00'; lastEvening = false; pendingEvening = false; tick(); return { on: eveningWindow().on, pending: pendingEvening, cards: document.querySelectorAll('#muhasabah-card').length }; });
+    ok(mid.on, 'the window is open now');
+    eq(mid.cards, 0, 'and the card did not replace the field under the user');
+    eq(mid.pending, true, 'the boundary is kept as pending, not consumed');
+    await p.evaluate(() => document.activeElement.blur()); await settle(p, 1000);
+    eq(await mh(p).count(), 1, 'leaving the field renders the card');
+    eq(await p.evaluate(() => pendingEvening), false, 'and the pending refresh is cleared');
+    eq(p.errs, []); await p.ctx.close();
+  });
+
   const s = summary(); console.log(`\nmuhasabah: ${s.pass} pass, ${s.fail} fail`); await browser.close(); server.close(); process.exit(s.fail ? 1 : 0);
 })();

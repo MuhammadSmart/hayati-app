@@ -132,7 +132,7 @@ Object.assign(ACT, {
   "rec-undo": () => { recUndo(); },
   "rec-open": () => openRecord(),
   "rec-type": el => { if (el.dataset.t === "reflect" && wakfaStart()) return; recState = {type: el.dataset.t}; recPaint(); },
-  "wakfa-open": el => { wakfaNext = {step: el.dataset.s || ""}; openRecord("reflect"); },
+  "wakfa-open": el => { wakfaNext = {step: el.dataset.s || "", day: el.dataset.day || ""}; openRecord("reflect"); },
   "rec-back": () => { recState = {type: null}; recPaint(); },
   "qada-yes": () => { const st = recState; if (!st || st.type !== "qada") return; qadaAdd(st.k, st.p); recState = null; closeSheet();
     toast(L("اتضافت للقضاء اللي عليك. تقدر تشوفه وتنقصه من صفحة العبادات.", "Added to the qada you owe. You can see it and reduce it on the Worship page.")); render(); },
