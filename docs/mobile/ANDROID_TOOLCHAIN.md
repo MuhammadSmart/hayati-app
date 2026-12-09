@@ -46,24 +46,55 @@ Triggers: `workflow_dispatch`, pushes to `main`, and pull requests touching `and
 | Android Gradle Plugin | 9.4.1 | `android/build.gradle`, unchanged |
 | Runner | `ubuntu-24.04` | GitHub-hosted |
 
-Commands, in order: `npm ci`, `npm run mobile:stage`, `npx cap sync android`, `./gradlew assembleDebug`.
+Commands, in order: `npm ci`, `npm run mobile:stage -- --profile upload`, `npx cap sync android`,
+`./gradlew assembleDebug`, then the signature strip described below.
 
-Two runs, and the first one is why the version row above says `21` rather than the exact Adoptium build number:
+Three runs so far, and the first one is why the version row above says `21` rather than the exact Adoptium build number:
 
 - Run 1 failed in 17 s at `actions/setup-java`, with `Error: The string '21.0.13.1+2' is not valid SemVer notation for
   a Java version.` setup-java takes SemVer, and Adoptium names the release `jdk-21.0.13.1+2`, which has four numeric
   parts. Asking for `21` resolves to the newest 21 GA, which is that same build, and the Tool versions step prints the
   JDK that actually ran.
 - Run 2 is green in 1 m 49 s, all 16 steps, and produced `app-debug.apk` at 90,854,720 bytes with SHA-256
-  `710493f1783b2c7c707e194c7654c3f64c190259bebd037468a0045513a79a99`, uploaded as artifact
-  `hayati-debug-internal-test-<short sha>` with `retention-days: 14`.
+  `710493f1783b2c7c707e194c7654c3f64c190259bebd037468a0045513a79a99`. That is the hash this file records for the build:
+  a debug build is not bit-reproducible (timestamps, dex ordering, the signing block), so a later run of the same tree
+  produces the same size with a different hash.
+- Run 3 is green in 2 m 11 s on `ceb4b52`, the head of this branch when it ran, with the APK again at 90,854,720 bytes
+  and SHA-256 `e42e17dadab22513eb5e5d6ccf4198c99fc1f560484649a5e4511e9b1194e60e`.
 
-The artifact is a debug build for internal testing, signed with the debug keystore AGP generates on the runner. It is
-not a release artifact, and installing it over a release-signed build would need an uninstall that wipes app data.
+The published artifact is not an installable app, by design. `assembleDebug` signs with a debug keystore AGP generates
+on the runner, and a CI-generated debug key is a different identity from the owner's key: an installable artifact from
+here is one download away from an install that breaks his next one. The job removes the signature before upload and
+then checks with `apksigner verify` that the file no longer verifies.
 
-It is staged with the `local` profile, deliberately: that is the profile that carries the 604 `conditional` mushaf page
-images, and `upload`/`release` refuse them (section 1.4 of `MOBILE_1_PLAN.md`). The images are already tracked in this
-public tree; packaging them is a separate act from hosting them, and the workflow header records it.
+Removing `META-INF/*.RSA`, `*.SF` and `*.MF` is not enough on this build, because it has no such entries: the only
+signature is the v2 APK Signing Block, which sits between the last entry and the central directory. The job cuts that
+block out and moves the central-directory offset in the end record back by its length, so every entry stays byte for
+byte as Gradle wrote it and the stripped file is the build output minus that block. Measured on the local build of the
+same tree: no `META-INF` signature entries, a 4096-byte block, `apksigner verify` accepting the original and answering
+`DOES NOT VERIFY` / `ERROR: Missing META-INF/MANIFEST.MF` after the strip.
 
-What is still not proven: the APK has not been installed on a phone or emulator by this repository. The build proves it
-compiles and packages; the first install is the owner's.
+It is staged with the `upload` profile, as section 1.4 of `MOBILE_1_PLAN.md` requires for this workflow: only
+`documented` and `project` assets go into a publicly downloadable artifact, because a public artifact is distribution
+(decision 6). The 604 mushaf page images are `conditional`, so they are not in it. They stay in the repository tree, and
+a build staged with `local` on the owner's own machine still carries them.
+
+The artifact is named `hayati-debug-unsigned-<short sha>`, where the sha is `github.event.pull_request.head.sha`, the
+commit a reader can check out, rather than the merge commit GitHub reports as `GITHUB_SHA` on a pull request.
+
+What is still not proven: this artifact has not been installed on a phone or emulator, and with the signature stripped it
+cannot be. The build proves the project compiles and packages; the APK the owner installs is built on his machine with
+his key.
+
+## What the generated project does not include
+
+- No keystore, no signing config. `android/.gitignore` ignores `*.jks` and `*.keystore`; none exists in the tree. The CI
+  build signs with the debug keystore AGP generates on the runner, and the workflow strips that signature before upload.
+- No plugin beyond the Capacitor core Android project. `capacitor-cordova-android-plugins` is present but empty.
+- The source manifest declares one permission, `android.permission.INTERNET`, which Capacitor adds;
+  `tools/mobile/android-check.mjs` reads that manifest and keeps passing. The packaged APK declares a second,
+  `com.muhammadsmart.hayati.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`, synthesised by AndroidX Core for targetSdk 33 and
+  above. Measured with `aapt2 dump permissions` on the built APK, not read from the source. Every other permission has
+  to be justified in a later PR.
+- Copied web assets (`android/app/src/main/assets/public`) and the generated configs are git-ignored: they are build
+  output, produced by `npx cap sync` from `dist/mobile/www`.

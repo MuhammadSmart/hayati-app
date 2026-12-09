@@ -1,17 +1,22 @@
 # Builds the debug APK from the pinned toolchain in docs/mobile/ANDROID_TOOLCHAIN.md, to prove the Android project
-# compiles and packages. Two things it does do, which an earlier version of this comment wrongly denied: assembleDebug
-# signs the APK with the debug keystore AGP generates on the runner, a throwaway key and not a release key, and the
-# upload step publishes that APK to this repository's Actions artifact store. It uses no repository secrets.
+# compiles and packages. What it publishes is a build proof, not an app anyone can install: the artifact is
+# deliberately unsigned, and it is staged with the `upload` profile, so it carries only documented assets.
 #
-# The APK is a DEBUG build for internal testing. Do not install it over a release-signed build: debug and release are
-# signed with different keys, so Android refuses the update, and the app's data has to be wiped with an uninstall first.
+# Why unsigned. assembleDebug signs with a debug keystore AGP generates on the runner, and a CI-generated debug key is a
+# different identity from the owner's key: an installable artifact from here is one download away from an install that
+# breaks his next one. The job removes that signature before upload, checks with apksigner that the result no longer
+# verifies, and names the file "unsigned". On this build the only signature is the v2 APK Signing Block: there are no
+# META-INF/*.RSA, *.SF or *.MF entries at all, so deleting those entries would remove nothing and leave it signed. The
+# APK the owner installs is built on his own machine with his own key.
 #
-# It carries the 604 mushaf page images, whose licence is `conditional`: they are already tracked in this public tree,
-# and their terms are unresolved as MOBILE_1_PLAN.md section 1.4 records. That is why the local profile is used here
-# and why this artifact is an internal test build, not a release.
+# Why the upload profile. `local` is the only profile allowed to carry a `conditional` asset, and it never leaves the
+# machine it was built on; a publicly downloadable Actions artifact is distribution (MOBILE_1_PLAN.md decision 6). The
+# 604 mushaf page images are `conditional` and their terms are unresolved per section 1.4, so they are not in this
+# artifact. tools/mobile/stage.mjs enforces that gate; this job does not pick the file set by hand.
 #
-# The versions below are the ones a real build was run with on 2026-12-10 (see the PR that added this file), not
-# values copied from a document. AGP 9.4.1 asks for build-tools 36.0.0 itself; 37.0.0 is not used and is not pinned.
+# It uses no repository secrets. The versions below are the ones a real build was run with on 2026-12-10 (see the PR
+# that added this file), not values copied from a document. AGP 9.4.1 asks for build-tools 36.0.0 itself; 37.0.0 is
+# not used and is not pinned.
 name: android-debug-apk
 on:
   workflow_dispatch:
@@ -64,28 +69,90 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;36.0.0" "platform-tools"
       - name: Install dependencies
         run: npm ci
-      - name: Stage the web app (the default profile is local)
-        # Local is deliberate. It is the profile that carries the conditional mushaf pages, so the artifact is the
-        # real app rather than a stripped engineering build; the upload and release profiles refuse those pages by
-        # licence (MOBILE_1_PLAN.md section 1.4). The build is therefore internal test only, as the header says.
-        run: npm run mobile:stage
+      - name: Stage the web app (the upload profile, for a public artifact)
+        # `upload` is the profile MOBILE_1_PLAN.md section 1.4 names for this workflow: documented and project assets
+        # only. The conditional mushaf page images stay out, because anyone can download this artifact.
+        run: npm run mobile:stage -- --profile upload
       - name: Sync Capacitor into the Android project
         run: npx cap sync android
       - name: Assemble the debug APK
         working-directory: android
         run: ./gradlew assembleDebug
-      - name: Record the APK
+      - name: Record the APK, then strip its signature
         id: apk
+        # The published file must not be installable, so the signature comes off here and apksigner then has to refuse
+        # the result. Removing META-INF/*.RSA, *.SF and *.MF is not enough on this build: it has none, and its only
+        # signature is the v2 APK Signing Block, which lives between the last entry and the central directory. The
+        # block is cut out and the central-directory offset in the end record is moved back by its length; every entry
+        # stays byte for byte as Gradle wrote it, so the stripped file is the build output minus that block.
+        env:
+          # the commit a reader can check out, not the merge commit GitHub reports as GITHUB_SHA on a pull_request
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
-          apk=android/app/build/outputs/apk/debug/app-debug.apk
-          ls -l "$apk"
-          sha256sum "$apk"
-          echo "short_sha=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
-          # the file is named for what it is, so nobody mistakes it for something installable over a release build
-          cp "$apk" "android/app/build/outputs/apk/debug/hayati-debug-internal-test-${GITHUB_SHA::7}.apk"
+          set -euo pipefail
+          built=android/app/build/outputs/apk/debug/app-debug.apk
+          short="${HEAD_SHA::7}"
+          out="android/app/build/outputs/apk/debug/hayati-debug-unsigned-$short.apk"
+          ls -l "$built"
+          echo "Gradle output, as built:"
+          sha256sum "$built"
+          python3 - "$built" "$out" <<'PY'
+          import struct, sys, zipfile
+
+          src, dst = sys.argv[1], sys.argv[2]
+          data = open(src, 'rb').read()
+          sig = [n for n in zipfile.ZipFile(src).namelist()
+                 if n.startswith('META-INF/') and n.upper().endswith(('.RSA', '.SF', '.MF', '.DSA', '.EC'))]
+          print('META-INF signature entries in the built APK:', sig or 'none')
+
+          if sig:
+              # a v1 signature: rewrite the archive without those entries, which drops the signing block too
+              with zipfile.ZipFile(src) as zin, zipfile.ZipFile(dst, 'w') as zout:
+                  for info in zin.infolist():
+                      if info.filename in sig:
+                          continue
+                      zout.writestr(info, zin.read(info.filename))
+              print('rewrote the archive without the META-INF signature entries')
+          elif b'APK Sig Block 42' in data:
+              eocd = data.rfind(b'PK\x05\x06')
+              cd_off = struct.unpack_from('<I', data, eocd + 16)[0]
+              if data[cd_off - 16:cd_off] != b'APK Sig Block 42':
+                  sys.exit('signing block magic is not immediately before the central directory; refusing to guess')
+              block_len = struct.unpack_from('<Q', data, cd_off - 24)[0] + 8
+              start = cd_off - block_len
+              if struct.unpack_from('<Q', data, start)[0] != block_len - 8:
+                  sys.exit('the signing block sizes disagree; refusing to guess')
+              out_bytes = bytearray(data[:start] + data[cd_off:])
+              new_eocd = out_bytes.rfind(b'PK\x05\x06')
+              struct.pack_into('<I', out_bytes, new_eocd + 16, cd_off - block_len)
+              with open(dst, 'wb') as fh:
+                  fh.write(bytes(out_bytes))
+              print('removed the %d-byte APK Signing Block' % block_len)
+          else:
+              with open(dst, 'wb') as fh:
+                  fh.write(data)
+              print('no signature found to remove')
+
+          stripped = open(dst, 'rb').read()
+          if b'APK Sig Block 42' in stripped:
+              sys.exit('the signing block survived; refusing to publish a signed artifact')
+          z = zipfile.ZipFile(dst)
+          if z.testzip() is not None:
+              sys.exit('the stripped archive is corrupt')
+          print('entries %d, signature absent, archive reads clean' % len(z.namelist()))
+          PY
+          ls -l "$out"
+          echo "published artifact, unsigned:"
+          sha256sum "$out"
+          if "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs "$out"; then
+            echo "UNEXPECTED: apksigner verified the stripped APK"
+            exit 1
+          fi
+          echo "apksigner refuses the stripped APK, as intended"
+          echo "short_sha=$short" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
-          name: hayati-debug-internal-test-${{ steps.apk.outputs.short_sha }}
-          path: android/app/build/outputs/apk/debug/hayati-debug-internal-test-${{ steps.apk.outputs.short_sha }}.apk
+          name: hayati-debug-unsigned-${{ steps.apk.outputs.short_sha }}
+          path: android/app/build/outputs/apk/debug/hayati-debug-unsigned-${{ steps.apk.outputs.short_sha }}.apk
           retention-days: 14
           if-no-files-found: error
