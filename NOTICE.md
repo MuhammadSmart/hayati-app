@@ -164,7 +164,30 @@ The Quran text the app displays is Tanzil's, verbatim, used under Tanzil's own t
   - What this does not do: it does not make the text of the app's tafsir identical to what it showed before. §6 says what
     changed and the comparison file says where the two editions differ.
 
-## 5. Corrections and takedown
+## 5. The fonts
+
+The twenty WOFF2 files in `fonts/` are three families, all under the SIL Open Font License 1.1, and all identical byte
+for byte to the builds Google Fonts served on 2026-12-09:
+
+| family | files | version read from the name table | upstream |
+|---|---|---|---|
+| Amiri | 6, weights 400 and 700 | 1.002 | Google Fonts amiri/v30, the Amiri Project Authors |
+| Amiri Quran | 2, weight 400 | 1.003 | Google Fonts amiriquran/v19, the Amiri Project Authors |
+| IBM Plex Sans Arabic | 12, weights 400 to 700 | 1.101 | Google Fonts ibmplexsansarabic/v15, IBM Corp. |
+
+The versions are read from the font files themselves, not from the family counters Google uses, and the two Amiri
+families come from two different upstream releases (1.002 and 1.003).
+
+Two conditions follow from the licence and are met here. The copyright line travels with the fonts, and so does the
+licence text: `fonts/OFL-Amiri.txt` carries "Copyright 2010-2022 The Amiri Project Authors
+(https://github.com/aliftype/amiri)" and `fonts/OFL-IBMPlexSansArabic.txt` carries "Copyright (c) 2017 IBM Corp. with
+Reserved Font Name Plex". The reserved name means a modified build may not keep it; these files are unmodified, so the
+name stays as it is.
+
+The font files carry no licence text of their own: name IDs 8, 11 and 13 are empty in all twenty, which is why the two
+licence files are shipped beside them rather than relied on inside the fonts.
+
+## 6. Corrections and takedown
 
 If you hold rights in the artwork, the geometry or the panel data and want something corrected, credited differently
 or removed, open an issue at <https://github.com/MuhammadSmart/hayati-app/issues>.

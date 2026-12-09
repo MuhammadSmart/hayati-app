@@ -16,11 +16,20 @@
     "mobile:stage": "node tools/mobile/stage.mjs",
     "mobile:validate": "node tools/mobile/validate-stage.mjs",
     "mobile:test": "node tools/mobile/stage.test.mjs",
-    "mobile:smoke": "node tools/mobile/smoke.mjs"
+    "mobile:smoke": "node tools/mobile/smoke.mjs",
+    "mobile:android": "node tools/mobile/android-check.mjs"
   },
   "devDependencies": {
     "axe-core": "^4.10.0",
     "lighthouse": "^13.7.0",
-    "playwright-core": "^1.50.0"
+    "playwright-core": "^1.50.0",
+    "@capacitor/cli": "9.1.1"
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "dependencies": {
+    "@capacitor/core": "9.1.1",
+    "@capacitor/android": "9.1.1"
   }
 }

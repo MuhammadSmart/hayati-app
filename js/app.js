@@ -227,7 +227,13 @@ function put(path, data){
   clearTimeout(flushTimer);
   /* A hidden page can be discarded at any moment: write now instead of in 500 ms (also covers changes made by other
      pagehide/visibilitychange handlers, which run after the listeners below) */
-  if (document.visibilityState === "hidden" && !flushing) flush(); else flushTimer = setTimeout(flush, 500);
+  /* Local mode is a synchronous localStorage write, so there is nothing to debounce: flush now and the record exists
+     before the caller can tell the user it was saved. Without this, a record acknowledged at once was stored up to
+     500 ms later, and a process killed inside that window lost it (Mobile 0, process death). Database mode still
+     coalesces, because there the write is a network call and a burst of edits would be a burst of requests. */
+  if (document.visibilityState === "hidden" && !flushing) flush();
+  else if (!db) flush();
+  else flushTimer = setTimeout(flush, 500);
 }
 /* A change made in the last half second before the tab was hidden or closed used to wait for the timer and be lost.
    In local mode flush() reaches saveLocal(), a synchronous localStorage write, before its first await, so this call

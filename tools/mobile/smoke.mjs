@@ -19,6 +19,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { carriedBy } from './paths.mjs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
@@ -28,7 +29,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const args = process.argv.slice(2);
 const opt = (name, dflt) => { const i = args.indexOf(name); return i >= 0 && args[i + 1] ? args[i + 1] : dflt; };
 const keep = args.includes('--keep');
-const profiles = opt('--profile', 'local,upload').split(',').map(s => s.trim()).filter(Boolean);
+const profiles = opt('--profile', 'internal,upload').split(',').map(s => s.trim()).filter(Boolean);
 const logOpt = opt('--log', '');
 const logPath = logOpt ? path.resolve(ROOT, logOpt) : null;
 
@@ -55,9 +56,8 @@ const PAGES = [
 /* What this run cannot prove, printed with the result so no one reads the log as full parity. The package carries the
    licence-cleared files only, so a flow whose data is excluded was exercised in its unavailable state, not its content. */
 const UNVERIFIED = [
-  'Mushaf page images are excluded (conditional), so the reader was driven in its "could not load" state, not with pages on screen',
+  'The upload profile leaves out the 604 conditional mushaf pages, so the mushaf screen was exercised in its unavailable state, not with its pages',
   'Adhkar and hadith text are excluded (undocumented), so those views render their retry state, not the lists',
-  'Arabic typography: the font files are excluded, so this package was measured with the system fallback, not Amiri or IBM Plex Sans Arabic',
   'This is the web package in Chrome, not an Android build; nothing here speaks to an APK'
 ];
 
@@ -86,7 +86,8 @@ for (const profile of profiles) {
     entry.validate = v.split('\n')[0];
     record(profile, 'stage + validate the tree', true);
   } catch (e) {
-    record(profile, 'stage + validate the tree', false, String(e.stderr || e.message).split('\n').slice(0, 4).join(' | '));
+    const why = String(e.stderr || e.message);
+    record(profile, 'stage + validate the tree', false, why.split('\n').slice(0, 4).join(' | '));
     continue;
   }
 
@@ -144,7 +145,7 @@ for (const profile of profiles) {
     });
     record(profile, 'the service worker installed', boot.controlled);
     record(profile, 'the shell cache holds the whole app shell', boot.shellCount >= 40, `${boot.shellCount} entries`);
-    record(profile, 'fonts settled (system fallback when the font files are excluded)', boot.fonts && boot.fonts.status === 'loaded', JSON.stringify(boot.fonts));
+    record(profile, 'the font files loaded from the package, not the system fallback', boot.fonts && boot.fonts.status === 'loaded', JSON.stringify(boot.fonts));
     record(profile, 'the version shown is the manifest version', boot.version === entry.manifest.appVersion, `${boot.version} vs ${entry.manifest.appVersion}`);
     record(profile, 'the first screen rendered', boot.today && boot.text > 20, `${boot.text} characters`);
     const warm = await page.evaluate(() => window.__warmReport);
@@ -169,8 +170,19 @@ for (const profile of profiles) {
       record(profile, `${label} lands on the ${view} view, not the Today fallback`, shown.view === view, `state.view is ${JSON.stringify(shown.view)}`);
       record(profile, `${label} renders its own screen (${probe})`, shown.hits >= least && shown.text > 20, `${shown.hits} match, ${shown.text} characters: ${shown.sample}`);
       if (hash === 'mushaf' || hash === 'adhkar') {
-        const says = await page.evaluate(() => /تعذّر/.test((document.querySelector('#main') || document.body).innerText));
-        record(profile, `${label} says its data is unavailable instead of going blank`, says);
+        /* Whether the package carries the pages decides which behaviour is correct: with the pages it must show a
+           page, without them it must say the data is unavailable rather than go blank. */
+        const carries = entry.manifest && Array.isArray(entry.manifest.files)
+          ? entry.manifest.files.some(f => String(f.path).startsWith('mushaf/'))
+          : Boolean(entry.refusedConditional);
+        const shown2 = await page.evaluate(() => {
+          const main = document.querySelector('#main') || document.body;
+          return { says: /تعذّر/.test(main.innerText), imgs: [...main.querySelectorAll('img')].filter(i => (i.currentSrc || i.src) && i.complete && i.naturalWidth > 0).length };
+        });
+        if (hash === 'mushaf' && carries)
+          record(profile, `${label} shows a page, not the unavailable state`, shown2.imgs > 0 && !shown2.says, `${shown2.imgs} image(s), says-unavailable ${shown2.says}`);
+        else
+          record(profile, `${label} says its data is unavailable instead of going blank`, shown2.says);
       }
       record(profile, `${label} raises no page error`, errorsNow() === before, errorsList().slice(before).join(' | '));
     }
@@ -178,8 +190,11 @@ for (const profile of profiles) {
     /* 3. the network stayed closed */
     record(profile, 'nothing the app needs comes from outside the package', blocked.length === 0 && external.length === 0,
       [blocked.length ? blocked.length + ' external request(s): ' + blocked.slice(0, 3).join(', ') : '', external.join(', ')].filter(Boolean).join('; '));
-    const outside = notFound.filter(p => !isExcluded(p));
-    record(profile, 'no 404 outside the excluded set', outside.length === 0, outside.slice(0, 6).join(', '));
+    /* A public profile leaves the conditional pages out on purpose, so a request for one is expected here. What is not
+       expected is a 404 for anything else: that would be a file the app needs and the package does not have. */
+    const notExpected = p => { const rel = p.replace(/^\//, ''); return isExcluded(p) || allowlist.entries.some(e => e.path === rel && !carriedBy(profile, e)); };
+    const outside = notFound.filter(p => !notExpected(p));
+    record(profile, 'no 404 outside the excluded set and what this profile leaves out', outside.length === 0, outside.slice(0, 6).join(', '));
 
     /* 4. a warm offline reload */
     const before = await page.evaluate(() => { const d = state.days[state.day] || {}; return JSON.stringify(d.prayers || {}); });

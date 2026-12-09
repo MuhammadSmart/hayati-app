@@ -27,7 +27,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { PROFILES, LICENCES, checkRel, checkEntries, checkLicence, sourceFile, walkFiles, guardStaged, sourceVersions } from './paths.mjs';
+import { PROFILES, LICENCES, checkRel, checkEntries, checkLicence, carriedBy, sourceFile, walkFiles, guardStaged, sourceVersions } from './paths.mjs';
 import { loadRestricted, restrictedProblem } from './restricted.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -61,6 +61,7 @@ const isExcluded = p => (list.excluded || []).some(x => (x.path.endsWith('/') ? 
 const allowed = PROFILES[profile];
 const expected = new Map(); // path -> allowlist entry
 for (const e of list.entries || []) {
+  if (!carriedBy(profile, e)) continue; // a public profile leaves it out on purpose; it is not expected in the tree
   if (!allowed.includes(e.licence)) { bad(`allowlist: ${e.path} is ${e.licence}, which profile "${profile}" may not ship`); continue; }
   if (isExcluded(e.path)) { bad(`allowlist: ${e.path} is both an entry and excluded; an excluded path may never ship`); continue; }
   expected.set(e.path, e);
