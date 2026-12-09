@@ -23,6 +23,26 @@ that the credit in the app carries the version the file records. `node tools/qur
 all 114 suras and refuses to write unless every response still hashes to the pinned value. Both were run: the refetch
 matched on all 114, and a one-word edit to a spot-checked verse fails the test. Neither edition was compared with the
 printed book, and the wording differences were counted and sampled, not read one by one.
+## 2026-12-09.11 (The sources are on a screen you can reach, and every line says whose it is)
+
+The credits used to exist only at the end of a calm round, so a person had to finish a round to see them. They are now
+on a screen of their own, المصادر والحقوق, reached from حياتي ← الإعدادات ← عن التطبيق, and the calm round keeps its short
+source line as before.
+
+The screen names one thing at a time: the Quran text is the Tanzil Project's, verbatim, with tanzil.net linked; the
+tafsir is al-Muyassar and its rights are the King Fahd Complex's; the page images are the Madinah mushaf as printed by
+the Complex and the rights in the images are the Complex's; the hadith is Riyad as-Salihin from sunnah.com and the
+adhkar are from Hisn al-Muslim; the i'rab, occasions of revelation and reflections are Quranpedia's, linked. The fonts
+are Amiri, Amiri Quran and IBM Plex Sans Arabic under the SIL Open Font License 1.1.
+
+Quran Foundation is named with what is actually recorded: they answered the question about the page images and the fonts
+on 9 December 2026, and a summary of the reply and its conditions is recorded in NOTICE.md, which the screen links. The
+correspondence itself is not published. No line on the screen claims a permission or a provenance the repository cannot
+show, and the image line no longer credits Quran Foundation, which did not supply the images. The artwork card says
+plainly that the edition is identified while the provenance of the digital copy is not recorded.
+
+The link keeps the text colour and an underline, so it reads the same in both themes instead of inheriting the muted
+colour and the opacity of the line it sits in.
 
 ## 2026-12-09.09 (KenKen: arithmetic as a constraint rather than a drill, with every cage proved to have one answer)
 

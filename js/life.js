@@ -60,6 +60,7 @@
       (typeof installPrompt !== "undefined" && installPrompt) ? rowAct("install","ثبّت التطبيق","Install the app") : ""])}
     <input type="file" id="life-import" accept="application/json,.json" data-change="import-file" hidden>
     ${group("s-about","عن التطبيق","About","","",[
+      rowLink("#sources","المصادر والحقوق","Sources and rights"),
       rowLink("#personalize","التخصيص: المواضيع وكروت اليوم","Personalization: subjects and Today's cards"),
       rowLink("#help","المساعدة والأسئلة","Help and common questions"),
       `<p class="muted life-ver" dir="ltr">${L("إصدار","v")} ${typeof APP_VERSION !== "undefined" ? APP_VERSION : ""} · ${L("بيشتغل من غير نت","works offline")}</p>`])}`;
@@ -74,6 +75,25 @@
     <section class="card"><h2>${L("المقدمة","The introduction")}</h2><p>${L("تقدر تشوف مقدمة التطبيق تاني في أي وقت.","You can watch the app's introduction again at any time.")}</p><button class="btn" type="button" data-act="intro-replay">${L("شوف المقدمة تاني","Show the introduction again")}</button></section>
     ${sec("مش لاقي حاجة؟","Can't find something?","اليوم واستكشف وتسجيل والعبادات في التابات اللي تحت. «تعلّم» و«مكتبتي» بتفتحهم من استكشف. وكل الباقي في «حياتي» تحت خمس مجموعات: خطط، تابع، العبادات، راجع، والتطبيق.","Today, Explore, Record and Worship are the tabs along the bottom. Learn and My library are reached from Explore. Everything else is in My Life under five groups: Plan, Track, Worship, Reflect and App.")}
     <p><a class="btn" href="#life">${L("رجوع لحياتي","Back to My Life")}</a></p>`;
+  }
+
+  /* Review of #69: the credits live on a screen a person can reach at any time, not only at the end of a round.
+     Each card names one thing and whose rights it is, and no card claims a permission or a provenance the repository
+     cannot show. The full record is NOTICE.md, which every card here agrees with. */
+  function viewSources(){
+    const ext = (href, text) => `<a class="src-a" href="${href}" target="_blank" rel="noopener">${text}</a>`;
+    const card = (ar, en, bodyAr, bodyEn, after) => `<section class="card"><h2>${L(ar,en)}</h2><p style="margin:0">${L(bodyAr,bodyEn)}</p>${after ? `<p style="margin:8px 0 0">${after}</p>` : ""}</section>`;
+    /* the font names stay left-to-right inside the Arabic sentence, or the bidi order reverses them */
+    const fonts = `<span dir="ltr">Amiri · Amiri Quran · IBM Plex Sans Arabic</span>`;
+    return `<div class="daybar"><div><h1>${L("المصادر والحقوق","Sources and rights")}</h1><div class="sub">${L("كل نص في التطبيق، ومين صاحبه","Every text in the app, and whose it is")}</div></div></div>
+    ${card("نص القرآن","The Quran text","نص المصحف العثماني من مشروع تنزيل، منقول زي ما هو.","The Uthmani Quran text is the Tanzil Project's, copied verbatim.", ext("https://tanzil.net","tanzil.net"))}
+    ${card("التفسير","The tafsir","التفسير الميسر اللي في التطبيق جاي من QuranEnc.com، نسخة " + TAFSIR_VERSION + "، والحقوق فيه لمجمع الملك فهد لطباعة المصحف الشريف. النص مكتوب زي ما هو من غير تعديل.","The tafsir in the app comes from QuranEnc.com, version " + TAFSIR_VERSION + "; the rights in it are the King Fahd Complex's. The text is reproduced as it is, without change.", ext("https://quranenc.com","QuranEnc.com"))}
+    ${card("صور صفحات المصحف","The mushaf page images","الصور لطبعة مصحف المدينة النبوية اللي طبعها مجمع الملك فهد لطباعة المصحف الشريف، والحقوق في الصور للمجمع. النسخة الرقمية اللي في التطبيق مصدرها مش موثّق: مش مسجّل عندنا من فين جت، فمفيش هنا ادعاء بإن إذن النشر مؤكّد.","The page images are of the Madinah mushaf as printed by the King Fahd Complex for the Printing of the Holy Quran, and the rights in them are the Complex's. Where this digital copy came from is not recorded, so nothing here claims that redistribution is confirmed.")}
+    ${card("الحديث والأذكار","Hadith and adhkar","رياض الصالحين للإمام النووي، عن sunnah.com. الأذكار من حصن المسلم.","Riyad as-Salihin by Imam al-Nawawi, from sunnah.com. The adhkar are from Hisn al-Muslim.")}
+    ${card("إعراب القرآن وأسباب النزول والتدبر","I'rab, occasions of revelation and reflections","من Quranpedia، والكتاب وصاحبه مذكورين في الشاشة اللي بتعرضهم.","From Quranpedia, and the book and its author are named on the screen that shows them.", ext("https://quranpedia.net","quranpedia.net"))}
+    ${card("الخطوط","The fonts",`خطوط التطبيق ${fonts}، وكلها تحت رخصة SIL OFL 1.1.`,`The app's fonts are ${fonts}, all under the SIL Open Font License 1.1.`)}
+    ${card("Quran Foundation","Quran Foundation","سألنا Quran Foundation عن استخدام صور المصحف والخطوط، وردّوا في ٩ ديسمبر ٢٠٢٦. ملخّص الرد وشروطه مسجّل في ملف NOTICE في المستودع، ومفيش هنا ادعاء بموافقة أو ترخيص مش مسجّل. الرد نفسه مش منشور.","We asked Quran Foundation about using the mushaf images and the fonts, and they replied on 9 December 2026. A summary of the reply and its conditions is recorded in the repository's NOTICE file. Nothing here claims a permission or a licence that is not recorded there. The correspondence itself is not published.", ext("https://github.com/MuhammadSmart/hayati-app/blob/main/NOTICE.md","NOTICE.md"))}
+    <p><a class="btn" href="#settings">${L("رجوع للإعدادات","Back to Settings")}</a></p>`;
   }
 
   /* 2B: the personalization centre. It only gathers controls that already exist, and it says so
@@ -159,5 +179,5 @@
     }
   });
 
-  Object.assign(VIEWS, { life: () => viewLife(), settings: () => viewSettings(), help: () => viewHelp(), personalize: () => viewPersonalize() });
+  Object.assign(VIEWS, { life: () => viewLife(), settings: () => viewSettings(), help: () => viewHelp(), sources: () => viewSources(), personalize: () => viewPersonalize() });
 })();

@@ -44,7 +44,7 @@ const qWords = t => t.split(/\s+/).filter(Boolean);
 function islAyah(s, a){
   const Q = DATA.quran && DATA.quran.s; if (!Q || !Q[s-1] || !Q[s-1].a[a-1]) return null;
   const ref = FEED_AYAHS.concat(S().favAyahs || []).find(x => x[0] === s && x[1] === a), b = Math.min((ref && ref[2]) || a, Q[s-1].a.length);
-  return Object.assign({}, ISL_BASE, {id: `isl-ayah-${s}-${a}`, type: "ayah", s, a, b, tags: ["quran", "tafsir"], knowledge: Array.from({length: b - a + 1}, (_, j) => `q:${s}:${a + j}`), estimatedDuration: 40 + 20 * (b - a), title: `سورة ${SURAH_AR[s-1]} · ${a}${b > a ? "–" + b : ""}`, summary: Q[s-1].a[a-1].slice(0, 120), source: `مصحف المدينة (tanzil.net) · ${TAFSIR_CREDIT.ar}`});
+  return Object.assign({}, ISL_BASE, {id: `isl-ayah-${s}-${a}`, type: "ayah", s, a, b, tags: ["quran", "tafsir"], knowledge: Array.from({length: b - a + 1}, (_, j) => `q:${s}:${a + j}`), estimatedDuration: 40 + 20 * (b - a), title: `سورة ${SURAH_AR[s-1]} · ${a}${b > a ? "–" + b : ""}`, summary: Q[s-1].a[a-1].slice(0, 120), source: L(`مصحف المدينة (tanzil.net) · ${TAFSIR_CREDIT.ar}`, `Madinah mushaf text (tanzil.net) · ${TAFSIR_CREDIT.en}`)});
 }
 function islHadith(x){
   return x && Object.assign({}, ISL_BASE, {id: `isl-hadith-${x[0]}`, type: "hadith", n: x[0], t: x[2], ref: x[3], tags: ["hadith", "riyad"], knowledge: [`h:${x[0]}`], estimatedDuration: Math.max(30, Math.round(x[2].length / 5)), title: `رياض الصالحين (${x[0]})`, summary: x[2].slice(0, 120), source: `رياض الصالحين (${x[0]}) · ${x[3]}`});

@@ -58,6 +58,9 @@ main{padding-block:20px 40px}
 @media (max-width:980px){.c8,.c7,.c6,.c5,.c4{grid-column:span 12}.md6{grid-column:span 6}}
 @media (max-width:640px){.md6{grid-column:span 12}}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;min-width:0}
+/* a source link keeps the text colour and an underline: the browser default link blue is unreadable on the dark
+   surface, and a colour of its own would need a separate contrast check in each theme */
+.src-a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 .card h2{font-size:15px;font-weight:700;color:var(--ink-2);margin:0 0 12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .card h2 .right{margin-inline-start:auto;font-weight:500;font-size:13px}
 .card h3{font-size:15px;margin:0 0 8px}
