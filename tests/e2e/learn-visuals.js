@@ -64,5 +64,20 @@ const LESSONS = JSON.parse(fs.readFileSync(path.join(ROOT, 'prototype/lessons.js
     await browser.close(); server.close();
   });
 
+  await test('Nothing in a figure is announced as a control it does not implement', async () => {
+    for (const l of LESSONS){
+      const html = V.render(l.visual);
+      ok(!/role="button"|tabindex=|onclick=/i.test(html), l.title + ': no role, tabindex or handler it cannot honour');
+    }
+    /* the annotate pattern used to carry role="button" and tabindex on every token while nothing answered a click or a
+       key. The labels live in the legend, which a keyboard or screen-reader user reads in one pass. */
+    const ann = LESSONS.find(l => l.visual.pattern === 'annotate');
+    const html = V.render(ann.visual);
+    const labelled = ann.visual.tokens.filter(t => t.label);
+    ok(labelled.length > 0, 'the annotate lesson labels its tokens');
+    for (const t of labelled) ok(html.includes(t.label), 'the legend carries the label for «' + t.text + '»');
+    ok(/<ul class="lv-keys">/.test(html), 'and it is a list, so it is read as one');
+  });
+
   const s = summary(); console.log(`\nlearn-visuals: ${s.pass} pass, ${s.fail} fail`); process.exit(s.fail ? 1 : 0);
 })();

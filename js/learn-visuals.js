@@ -30,8 +30,11 @@
   /* 3. annotation: one sentence, one part lit at a time, with its label */
   function annotate(d) {
     const toks = d.tokens || [];
+    /* a token is a word of the sentence, not a control: it carries no role and no tabindex, because nothing here
+       answers a click or a key. The labels are in the legend under the figure, where a keyboard or screen-reader user
+       reads them in one pass instead of tabbing through the sentence. */
     return `<figure class="lv lv-ann" data-pattern="annotate"><p class="lv-sent" dir="${d.dir === "ltr" ? "ltr" : "rtl"}">${toks.map((t, i) =>
-      `<span class="lv-tok" data-i="${i}" tabindex="0" role="button" aria-label="${esc(t.text)}: ${esc(t.label || "")}">${esc(t.text)}</span>`).join(" ")}</p>
+      `<span class="lv-tok" data-i="${i}">${esc(t.text)}</span>`).join(" ")}</p>
       <figcaption class="lv-cap">${esc(d.caption || "")}</figcaption>
       <ul class="lv-keys">${toks.filter(t => t.label).map(t => `<li><b>${esc(t.text)}</b> ${esc(t.label)}</li>`).join("")}</ul></figure>`;
   }
