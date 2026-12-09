@@ -5,7 +5,7 @@ have to decide. Severity is likelihood times impact for this repository.
 
 | ID | Risk | Likelihood | Impact | Severity | Early signal | Mitigation | Phase | Owner decision |
 |---|---|---|---|---|---|---|---|---|
-| R1 | The mushaf artwork cannot be redistributed in an app | medium | high | **critical** | Quran Foundation's reply is conditional on an active Developer Console account (`NOTICE.md` §2) | ask before bundling; download-only fallback; the pages stay a network fetch as today | 6, 9 | D-03 |
+| R1 | The mushaf artwork cannot be redistributed in an app | medium | high | **critical** | Quran Foundation's reply is conditional on an active Developer Console account (`NOTICE.md` §2) | D-03: not bundled and not downloaded until the permission and credit are documented; download on demand is not exempt. The web app's own fetch of the pages is unchanged | 6, 9 | D-03 |
 | R2 | The repository's own code has no licence, so distribution is legally unclear | medium | high | **critical** | no `LICENSE` file in the tree | decide the audience (owner only, or others) before Play | 9 | D-02 |
 | R3 | The recitation audio host's terms are unrecorded | high | high | **critical** | `NOTICE.md` has no entry for `everyayah.com` | record the terms before any download feature; streaming today is unchanged | 6 | D-04 |
 | R4 | A storage refactor loses data | low | catastrophic | **critical** | any change to `saveLocal`, `adoptText`, `idbWrite` | the web adapter is the existing code verbatim; the data-safety suite passes before and after; zero-data-loss criterion | 2 | D-07 |
@@ -25,8 +25,11 @@ have to decide. Severity is likelihood times impact for this repository.
 | R18 | The documentation overstates readiness and someone builds on it | medium | medium | medium | a claim without a file or a measurement | every claim cites a file and symbol; unknowns are labelled; the five review rounds | 0 | none |
 | R19 | Two agents working in the same repository collide | high | low | low | overlapping branches on `docs/`, `content/` | this phase touches only `docs/mobile/`, one skill file and one line of the skills log | 0 | none |
 | R20 | The 16 KB page size requirement catches a native dependency | low | medium | low | an APK warning in Play Console | apps targeting API 35+ must support 16 KB pages; Capacitor 9 targets 37, so verify plugin native libs (Play requirement effective 2027-02-01 per `https://developer.android.com/guide/practices/page-sizes`, read 2026-12-09) | 1, 9 | none |
+| R21 | Fonts, `hadith.json` and `adhkar.json` have no recorded redistribution terms (found 2026-12-09 while applying D-03) | high | medium | high | `NOTICE.md` has no entry for them; `fonts/` has no licence file | read and record each publisher's terms in `NOTICE.md` before the release profile of the staging tool passes; the tool fails closed | 1A | D-03 |
+| R22 | The history rewrite is blocked or partly undone by the repository ruleset and by GitHub-owned pull refs | high (known) | medium | high | `non_fast_forward` in ruleset 29006222; 54 `refs/pull/*` refs | procedure revision 2, dry run by the worker, Support request, owner approval | none | D-10 |
+| R23 | Interactive prayer logging records a prayer that was not prayed, twice, or on the wrong date | medium | high | high | a prayer record with no person action; two records for one prayer and date | six conditions in `NATIVE_FEATURES.md` W2, tests in Mobile 5 | 5 | D-05 |
 
-## 1. Five review rounds
+## 1. Review rounds (five at the first draft, a sixth at finalization below)
 
 These are self-reviews by the same agent that wrote the documents, each with a different lens. They
 are not independent review, and this document does not describe them as independent. An independent
@@ -42,7 +45,7 @@ re-derived (`ls`, `wc`, `du`, `jq`), and every behavioural claim was traced to a
 | ID | Finding | Severity | Evidence | Correction applied |
 |---|---|---|---|---|
 | F1-1 | The architecture described "16 scripts in a fixed order"; the truth is 15 in `index.html` plus 8 files loaded on demand through three different mechanisms | medium | `grep -c '<script src=' index.html` = 15; `INS_FILES` `js/app.js:2359`; `wakfaLoad()` `js/record.js:92`; `needScript()` `js/app.js:2394` | new §1.1 in `ARCHITECTURE.md` with the loading map and the byte budget |
-| F1-2 | `js/learn-visuals.js` and `css/learn-visuals.css` are referenced by nothing in the tree | medium | no `<script>`, no `<link>`, no `sw.js` entry, no loader mentions them | recorded in `READINESS_AUDIT.md` §1 and `OFFLINE_CONTENT.md` §3; allowlist is explicit and excludes them |
+| F1-2 | `js/learn-visuals.js` and `css/learn-visuals.css` are referenced by no shipped page (only `prototype/index.html` names them) | medium | no `index.html` tag, no `sw.js` entry, no loader mentions them | recorded in `READINESS_AUDIT.md` §1 and `OFFLINE_CONTENT.md` §3; allowlist is explicit and excludes them |
 | F1-3 | Three citations were off by one to three lines | low | `startLocal()` corrupt copy is `js/app.js:285`, the "newer schema" guard is `:291`, the pre-v2 copy is `:293`, the stale timer is `js/app.js:429`, `replaceState` is `js/shell.js:58` | corrected in all four documents |
 | F1-4 | The migration document claimed the 200 MB import cap was "not enforced"; it is enforced, at the file input | medium | `js/shell.js:612`; `MAX_IMPORT_BYTES` declared at `js/app.js:246` | corrected: enforced at the input, still not enforced inside `validateBackup` |
 | F1-5 | The migration document proposed a first-run import entry point that already exists | medium | `js/today.js:196` ("عندي نسخة احتياطية · استرجعها"), `js/life.js:44,61` | rewritten as "keep it and make it primary" |
@@ -90,7 +93,7 @@ the person did not ask for".
 | F4-3 | Repeated passage playback and voice input were listed as native opportunities with no native need | medium | the existing player loops a passage list; every input is a plain text field the keyboard can dictate | W11 and D10 rejected as native, with the web path named |
 | F4-4 | "Optional interventions" has no policy behind it | low | rule 9 and B4 | B5 postponed until a written policy exists |
 | F4-5 | The widget plan did not state what must never appear on a home screen | medium | `SECURITY_PRIVACY.md` §1 | forbidden keys plus criterion 5.2 |
-| F4-6 | Widget customization multiplies the test matrix for little value | low | three widgets cover the need | A5 postponed; three widgets is the cap |
+| F4-6 | Widget customization multiplies the test matrix. Superseded by owner decision D-08 (2026-12-09): customization is approved | low | the matrix cost is real | one configuration model shared by every widget (ADR 0014); this finding is kept as history. Previously: A5 postponed; three widgets is the cap |
 
 ### Review 5: implementation readiness
 
@@ -101,10 +104,26 @@ question they would have to ask before writing code.
 |---|---|---|---|---|
 | F5-1 | Mobile 1 did not name the Capacitor configuration values | high | none existed | `MOBILE_ROADMAP.md` Mobile 1 now lists `appId`, `appName`, `webDir`, `androidScheme`, `hostname`, the debugging and logging flags, and `includePlugins` |
 | F5-2 | No `versionCode` scheme | medium | none existed | formula in `RELEASE_STRATEGY.md` §4 |
-| F5-3 | A glob allowlist would ship the two orphan files | medium | F1-2 | explicit file list in `OFFLINE_CONTENT.md` §3 |
+| F5-3 | A glob allowlist would ship the two prototype-only files | medium | F1-2 | explicit file list in `OFFLINE_CONTENT.md` §3 |
 | F5-4 | Nothing said what CI runs on a documentation-only change | medium | `e2e.yml` `paths-ignore` | stated in `TEST_STRATEGY.md` §1 and in the PR body |
 | F5-5 | Keystore custody was undefined | medium | none existed | `RELEASE_STRATEGY.md` §5 |
 | F5-6 | The storage-cleared marker needs `@capacitor/preferences` before Mobile 2's storage work | medium | the marker must live outside the WebView's storage | named in Mobile 2 scope and in ADR 0008 |
+
+## 1b. Round 6: finalization against the owner's decisions (2026-12-09)
+
+Self-review by the same author, after the owner's decisions D-01 to D-14. Lens: does each document agree with the
+decisions, with the latest `main`, and with its own evidence. Not independent review.
+
+| # | Finding | Fix |
+|---|---|---|
+| F6-1 | The baseline had moved from `9d38ed4` to `21224ac`: version pair, 19 scripts instead of 15, 27 `js/` files, 43 `CRITICAL` entries, new byte counts | every number re-measured; `BASELINE.md` rewritten; citations into unchanged files checked by diff |
+| F6-2 | "Referenced by nothing" about `js/learn-visuals.js` and `css/learn-visuals.css` was false: `prototype/index.html` lines 7 and 67 reference them | reworded to "no shipped page, worker or loader" in four documents |
+| F6-3 | Class A and B bundling was called safe because the files are already public. D-03 says documented permission, not public availability, is the test, and fonts, `hadith.json` and `adhkar.json` have no recorded terms | R21 added; licence table in `OFFLINE_CONTENT.md` §7; licence status per allowlist entry in `MOBILE_1_PLAN.md` 1A; release profile fails closed |
+| F6-4 | Three documents held positions the owner reversed: three widgets and no customization, notification action W2 recommended against, the three notification kinds | `NATIVE_FEATURES.md`, `MOBILE_ROADMAP.md`, `MOBILE_UX.md`, `SECURITY_PRIVACY.md`, `ACCEPTANCE_CRITERIA.md`, the skill and F4-6 updated; ADR 0014 added |
+| F6-5 | ADR 0012 planned to delete the `window.claude` bridge in Mobile 2; D-11 forbids removal from the web before usage is verified | ADR 0012 rewritten to exclusion only |
+| F6-6 | The CI explanation said "pull request" but `e2e.yml` triggers on `push`; the ruleset requires the three shards, which a docs-only push never reports | `MOBILE_1_PLAN.md` §0, `BASELINE.md` §3 and ADR 0013 state it exactly |
+| F6-7 | The history remediation procedure said 14 branches and 29 commits; measured today it is 20 heads and 109 descendants of the first bad commit, with a ruleset that blocks force-push and 54 GitHub-owned pull refs | procedure rewritten as revision 2; R22 added |
+| F6-8 | Capacitor 9 requirements and the Play target rule were read once, on the first draft | re-read on 2026-12-09 about 14:06 EET; `@capacitor/core` 9.1.1 comes from a search snippet and is marked to verify |
 
 ## 2. Unresolved risks carried forward
 
@@ -112,5 +131,5 @@ question they would have to ask before writing code.
 2. R5, R8: unmeasured device behaviour. They stay open until Mobile 1 produces numbers.
 3. F1-7: a stale note in a project skill. Low, but it is exactly the kind of drift that makes a later
    reader distrust the rest of the file.
-4. No independent review has been performed. Every finding above is from the author of the text it
+4. No independent review of the documents has been performed; rounds 1 to 6 are all the author's own. Every finding above is from the author of the text it
    corrects.

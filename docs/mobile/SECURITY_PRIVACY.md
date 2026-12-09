@@ -1,6 +1,6 @@
 # Privacy and security architecture
 
-Threat model for the mobile app, written against `main` = `9d38ed4`. This document assumes the
+Threat model for the mobile app, written against `main` = `21224ac`. This document assumes the
 existing web app stays as it is and adds only what an installed app changes. Nothing here is
 implemented.
 
@@ -74,8 +74,8 @@ Principles, in the order they bind:
 | Setting | Default | Where the person changes it |
 |---|---|---|
 | Notifications | off, and nothing is scheduled until the person turns it on | a settings section with the full policy text (Mobile 5) |
-| Notification content | app name only, no prayer name, no task title | per-surface switch |
-| Widgets | not placed; once placed, prayer time and Quran progress only | widget configuration |
+| Notification content | app name only, no prayer name, no task title | per-category switch (D-05: prayer times, adhkar, Quran reading, hifz and revision, important tasks, Muhasabah each have independent settings) |
+| Widgets | not placed; once placed, each widget shows only its non-sensitive fields (D-08); sensitive fields are hidden by default and a per-widget privacy setting is the only way to show more | widget configuration |
 | Biometric lock | off | settings, with the "this is a gate, not encryption" line |
 | Encrypted backup | off (plain export stays the default, because a lost passphrase is a lost backup) | export dialog |
 | Android system backup | off | not user-facing; a manifest decision (A12) |
@@ -85,6 +85,9 @@ Principles, in the order they bind:
 | Crash reporting, analytics, remote config | do not exist | n/a |
 
 ## 5. What the app must tell the person, in its own words
+
+Owner decision D-07 (2026-12-09) states the first distinction plainly: biometric access control is not encryption
+at rest, and the app must never describe it as if it were. Both features stay optional and off by default.
 
 Three statements have to appear in the app before the corresponding feature ships, in Arabic first and
 English second:

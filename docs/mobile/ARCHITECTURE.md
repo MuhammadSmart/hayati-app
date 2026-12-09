@@ -1,7 +1,7 @@
 # Mobile architecture
 
 Status: proposal for owner review. Phase: Mobile 0 (documentation only, nothing implemented).
-Baseline this document is written against: `main` = `9d38ed4` (`2026-12-09.06`, `hayati-shell-v94`).
+Baseline this document is written against: `main` = `21224ac` (`2026-12-09.10`, `hayati-shell-v98`).
 Verification date for every external source cited here: 2026-12-09.
 
 This document answers one question: what is the smallest change to Hayati that lets the same code run
@@ -14,14 +14,14 @@ assumption, and everything that needs a decision is collected in `OWNER_DECISION
 | Fact | Evidence |
 |---|---|
 | Static files, no build step, no framework, no server | `AGENTS.md` ("Static, local-first PWA… No build step, no framework, no server"); `package.json` has no `build` script, only test and content tools |
-| One HTML document, 3,674 bytes, that draws every screen | `index.html`; `#main` is filled by `render()` in `js/shell.js:7` |
-| 15 scripts load in `index.html` in a fixed order, and 8 more files load on demand | `index.html` script tags; `AGENTS.md` "Layout" describes the same order for the shell scripts |
+| One HTML document, 3,873 bytes, that draws every screen | `index.html`; `#main` is filled by `render()` in `js/shell.js:7` |
+| 19 scripts load in `index.html` in a fixed order (the four `games-*.js` files joined in #55 to #59), and 8 more files load on demand | `index.html` script tags; `AGENTS.md` "Layout" describes the same order for the shell scripts |
 | The on-demand files load through three separate mechanisms | `needInsights()` `js/app.js:2359` (`INS_FILES`: `projections.js`, `insights-engine.js`, `charts.js`, `insights.js` plus `css/insights.css`), `wakfaLoad()` `js/record.js:92` (`css/reflect.css`, `projections.js`, `reflect.js`), `needScript()` `js/app.js:2394` (`roles.js`, `widgets.js`) |
-| Two files in the tree are referenced by nothing | `js/learn-visuals.js` (13,426 B) and `css/learn-visuals.css` (8,580 B) appear in no `<script>`, no `<link>`, no `sw.js` list and no loader |
-| 11,549 lines of JavaScript in 23 files, no ES modules, no bundler | `wc -l js/*.js`; no `import`/`export` in `js/`; four files fall back to a guarded `require()` only when loaded under Node for unit tests (`js/quran-plan.js:16`, `js/insights-engine.js:19`, `js/projections.js:91,96`) |
+| Two files are referenced by no shipped page | `js/learn-visuals.js` (13,426 B) and `css/learn-visuals.css` (8,580 B) appear in no `index.html` `<script>`, no `<link>`, no `sw.js` list and no loader |
+| 12,295 lines of JavaScript in 27 files, no ES modules, no bundler | `wc -l js/*.js`; no `import`/`export` in `js/`; four files fall back to a guarded `require()` only when loaded under Node for unit tests (`js/quran-plan.js:16`, `js/insights-engine.js:19`, `js/projections.js:91,96`) |
 | Routing is the URL hash only | `route()` `js/shell.js:54`, `window.addEventListener("hashchange", route)` `js/shell.js:693`; routes resolved against `VIEWS` at `js/app.js:2407` |
 | All persistent state is one localStorage blob plus one IndexedDB store | `LS_KEY = "hayati-v1"` `js/app.js:195`, `COLS` `js/app.js:194`, `indexedDB.open("hayati-photos", 1)` `js/app.js:302` |
-| Offline comes from a hand-written service worker | `sw.js`, four caches, `SHELL_CACHE = "hayati-shell-v94"` |
+| Offline comes from a hand-written service worker | `sw.js`, four caches, `SHELL_CACHE = "hayati-shell-v98"` |
 | Content ships as hashed JSON packages with their own cache | `content/manifest.json`, `js/content-store.js`, `sw.js` `contentManifest()` |
 | No accounts, no telemetry, no backend | `AGENTS.md` rule 4; `boot()` `js/app.js:443` has no network call at startup except the optional host bridge |
 | Two runtime scripts load on demand | `needScript()` `js/app.js:2394`, used by `needRoles()` and `needWidgets()` |
@@ -37,16 +37,16 @@ rewrite.
 
 | Loaded when | Files | Mechanism |
 |---|---|---|
-| always, before the first paint | 15 files: `context-engine`, `explore-engine`, `quran-core`, `quran-plan`, `app`, `pause`, `shell`, `record`, `today`, `content-store`, `explore`, `games`, `interaction`, `life`, `boot` | `<script src>` in `index.html`, in that order, all `defer` |
+| always, before the first paint | 19 files (see `index.html` lines 46 to 64 at `21224ac` for the exact order; the order and count are read from the tags, not restated here) | `<script src>` in `index.html`, in that order, all `defer` |
 | the first time Insights opens | `projections.js`, `insights-engine.js`, `charts.js`, `insights.js`, `css/insights.css` | `needInsights()` `js/app.js:2359`, `async = false` so the order holds |
 | the first time the reflection sheet opens | `css/reflect.css`, `projections.js`, `reflect.js` | `wakfaLoad()` `js/record.js:92`, 8 s budget then the short form still records |
 | when a role is stored or `#roles` opens | `js/roles.js` | `needScript()` `js/app.js:2394` |
 | when an interactive explainer is drawn | `js/widgets.js` | `needScript()` `js/app.js:2394` |
 | the first screen, 1.5 s after `load` | `css/fonts.css` | `js/boot.js` |
-| never | `js/learn-visuals.js`, `css/learn-visuals.css` | referenced by nothing in the tree at `9d38ed4` |
+| never | `js/learn-visuals.js`, `css/learn-visuals.css` | referenced only by `prototype/index.html` (lines 7 and 67), which is not shipped to the app, and by no shipped page, worker or loader at `21224ac` |
 
-Two consequences for mobile: the first paint pays for 15 scripts (912,369 bytes of the 1,321,978 bytes in
-`js/`), and the two orphan files are 22 KB that a naive `js/*.js` allowlist would ship for nothing.
+Two consequences for mobile: the first paint pays for 19 scripts (961,368 bytes of the 1,370,977 bytes in
+`js/`), and the two files used only by the prototype are 22 KB that a naive `js/*.js` allowlist would ship for nothing.
 
 ## 2. The layered model
 
@@ -137,7 +137,7 @@ Yes, and it should. The proposal is a deterministic packaging step, not a build 
 
 The allowlist is defined in `OFFLINE_CONTENT.md` §3. The reason it is not optional: the repository
 root contains `.git`, `.agents/` (14 project skills), `docs/` (23 MB of internal audits, including
-screenshots), `tests/` (1 MB), `tools/` (184 KB), `content/drafts/`, `content/review/`,
+screenshots), `tests/` (1 MB), `tools/` (162 KB), `content/drafts/`, `content/review/`,
 `content/archive/`, `prototype/`, `Start Hayati.bat`, `AGENTS.md`, `CLAUDE.md` and `NOTICE.md`. All of
 it is currently served by GitHub Pages (verified 2026-12-09: `200` on `/AGENTS.md`,
 `/docs/PROJECT_OVERVIEW.md`, `/tests/e2e/run.js`, `/content/drafts/videos-channels.md`,
@@ -207,7 +207,7 @@ therefore require a device log, not an emulator screenshot.
 | Alternative | Why it is rejected for Hayati |
 |---|---|
 | WebView wrapper pointed at the live GitHub Pages URL | It is the anti-pattern the brief names. It makes the app unusable offline, makes the app's behaviour depend on a deploy, breaks the "no third-party requests" rule, and puts the owner's data behind a network the app does not control. Also fails first-launch-without-internet. |
-| React Native / Flutter / Kotlin rewrite of the UI | Throws away 11,549 lines of working, tested product, splits the domain logic in two, and contradicts the owner's decision "do not rewrite using React Native, Flutter or another frontend framework". |
+| React Native / Flutter / Kotlin rewrite of the UI | Throws away 12,295 lines of working, tested product, splits the domain logic in two, and contradicts the owner's decision "do not rewrite using React Native, Flutter or another frontend framework". |
 | Trusted Web Activity (TWA) | Needs the site to be online for the shell, has no local asset packaging, and gives no place to put native capabilities beyond what the browser exposes. It is the weakest form of "installed", not the strongest. |
 | Introducing Vite/TypeScript/React to "prepare for mobile" | Adds a build step to a repository whose entire review process (50 e2e suites, `--changed` mapping in `tools/test-all.mjs`, hash-pinned content cache, no lockfile) assumes plain files. No demonstrated need. |
 | SQLite as the storage layer from day one | See `STORAGE_MIGRATION.md` §6: the current data is a few hundred KB of small JSON documents with no queries, and the migration risk is larger than the benefit. Revisit only if a measured problem appears. |

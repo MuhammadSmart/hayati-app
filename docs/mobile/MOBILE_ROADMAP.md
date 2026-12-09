@@ -77,15 +77,20 @@ assets, and behaves like the web app in every way the e2e suite can check.
 **Non-goals.** No plugin beyond the Capacitor core, no widget, no notification, no storage change, no
 UI change, no new route, no service worker change beyond what measurement proves necessary.
 
-**Prerequisites.** Owner approval of ADR 0001 to 0004 and of the allowlist. A machine (or CI) with
+**Prerequisites.** Owner approval of ADR 0001 to 0004 and of the allowlist (given: D-01, 2026-12-09). The four-PR plan is in `MOBILE_1_PLAN.md`. A machine (or CI) with
 Android Studio 2026.1.4+ and the SDK, since Capacitor 9 requires it.
 
 **Dependencies.** None.
 
-**Proposed PR breakdown.** Three PRs, each independently reviewable:
-1. staging tool and allowlist, with tests, no Capacitor yet;
-2. Capacitor config and the generated `android/` project, debug build, no app change;
-3. CSP, release-build manifest hardening, the android workflow and the cold-start device evidence.
+**PR breakdown (owner request of 2026-12-09, detailed in `MOBILE_1_PLAN.md`).** Four PRs, each independently
+reviewable and reversible:
+1. 1A: deterministic asset staging and packaging validation, no Capacitor yet;
+2. 1B: Capacitor integration and the Android project foundation;
+3. 1C: offline startup and platform lifecycle, including the service worker measurement and the `window.claude`
+   investigation;
+4. 1D: Android build CI, regression tests and the first debug APK.
+The CSP and the manifest hardening listed under Scope are split across 1B (manifest) and 1C (CSP, because it
+needs a device to test). Mobile 1 does not change the storage schema and does not change `js/` behaviour.
 
 **Architecture changes.** New `dist/mobile/` (build output, not committed), `android/` (committed),
 `tools/mobile/`, one workflow. No change inside `js/`.
@@ -122,7 +127,7 @@ the app is a verified operation.
   default.
 - `allowBackup="false"` verified in a release build, plus the install marker in
   `@capacitor/preferences` that distinguishes "never had data" from "storage was cleared".
-- A decision on ADR 0012 (the `window.claude` bridge).
+- Nothing about the `window.claude` bridge: ADR 0012 now only excludes it from the package (Mobile 1C); deleting it from the web needs a separate verified usage list and the owner's approval.
 
 **Non-goals.** No SQLite, no sync, no schema change, no UI redesign, no new feature that writes data.
 
@@ -203,12 +208,15 @@ measurement, TalkBack script, tap-to-response timing.
 **Objective.** The app shows one useful value without being opened, and opens in one tap where the
 person is going.
 
-**Scope.** Three widgets (next prayer, Quran progress, top three), a small non-sensitive snapshot
-written by the app, static shortcuts (record expense, record task, open Quran, pause, resume last
-lesson), and the widget configuration screen.
+**Scope.** Owner decision D-08: widgets are a major priority. The first set is prayer times, Quran progress and
+daily tasks. The widget architecture is built so that further widgets are added independently (one provider, one
+snapshot section and one configuration entry per widget, no shared state between providers). Customization is in
+scope from the first widget: available sizes, displayed information and a privacy setting per widget. Sensitive
+information is hidden by default. A small non-sensitive snapshot is written by the app, plus static shortcuts
+(record expense, record task, open Quran, pause, resume last lesson) and the widget configuration screen.
 
-**Non-goals.** No fourth widget, no widget customization, no amount or reflection in any widget, no
-notification.
+**Non-goals.** No widget that shows an amount, reflection, health value or photo by default; no notification; no
+widget outside the first three until the owner names it.
 
 **Prerequisites.** Mobile 2 (the snapshot needs a storage path that is proven), Mobile 3 (so the app
 already looks right when the widget opens it).
@@ -240,10 +248,12 @@ themes, device restart, app data cleared, shortcut targets.
 **Objective.** The app tells the person a prayer time or a review is due, locally, once, and only
 because they asked.
 
-**Scope.** A written notification policy the owner approves first, then local scheduling for prayer
-times, the evening Muhasabah (using the existing window logic), and Quran revision reminders. A
-settings screen with per-kind switches and a lock-screen detail switch. W2 (logging from the
-notification) only if approved separately.
+**Scope.** A written notification policy the owner approves first, then local, opt-in scheduling (owner decision
+D-05) for six independent categories: prayer times; morning and evening adhkar; Quran reading; hifz and revision;
+important user-created tasks; the evening Muhasabah (using the existing window logic). A settings screen with a
+switch per category and a lock-screen detail switch. W2, interactive prayer logging, is approved with the six
+conditions in `NATIVE_FEATURES.md` W2; it ships in this phase and not earlier. Nothing in this document set
+implements a notification before Mobile 5.
 
 **Non-goals.** No push, no server, no marketing, no daily digest, no re-engagement, no badge counts, no
 streak reminders.
@@ -318,8 +328,10 @@ resume, checksum mismatch, storage full.
 **Objective.** The app meets the person's phone where the phone already is: sharing, the camera, health
 data they already track.
 
-**Scope.** Native share out (replacing the `wa.me` link), an optional share-in target, Health Connect
-read for steps and weight only if the Play policy allows the use case, document and receipt scanning
+**Scope.** Native share out (replacing the `wa.me` link), an optional share-in target, a Health Connect
+evaluation (owner decision D-09: deferred, not rejected; the evaluation covers technical feasibility, privacy
+model, data provenance and distribution policy, and nothing is collected without explicit consent; read for steps
+and weight only if the evaluation and the Play policy allow it), document and receipt scanning
 behind an evaluation, and voice input only if a real gap remains after the keyboard's own dictation.
 
 **Non-goals.** No Health Connect write, no sleep, no background health sync, no OCR without a named
@@ -353,7 +365,8 @@ network call for health data.
 **Objective.** The app helps the person spend less time in the apps that take it, without becoming one
 of them.
 
-**Scope.** In-app focus sessions (a timer that exists in the web app too), an optional usage insight
+**Scope.** Owner decision D-14: usage statistics and Digital Wellbeing stay on the roadmap, local and opt-in,
+with no transmission and no manipulative intervention. In-app focus sessions (a timer that exists in the web app too), an optional usage insight
 built on `UsageStatsManager` behind the special permission, and a written policy for any intervention.
 No blocking, no accessibility service, no overlay.
 
