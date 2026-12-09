@@ -187,11 +187,6 @@ name stays as it is.
 The font files carry no licence text of their own: name IDs 8, 11 and 13 are empty in all twenty, which is why the two
 licence files are shipped beside them rather than relied on inside the fonts.
 
-## 6. Corrections and takedown
-
-If you hold rights in the artwork, the geometry or the panel data and want something corrected, credited differently
-or removed, open an issue at <https://github.com/MuhammadSmart/hayati-app/issues>.
-
 ## 6. The tafsir changed source on 9 December 2026
 
 `tafsir.json` used to be Tanzil's copy of التفسير الميسر, with `src` naming tanzil.net. It is now QuranEnc's
@@ -207,3 +202,8 @@ writes ﷺ where the old one wrote صلى الله عليه وسلم), 905 diffe
 new edition also splits a shared commentary differently: 2:220 no longer repeats the commentary of 2:219, and Al-Fatiha's
 surah introduction, which the old file carried inside verse 1, is not in the new one. Counts, examples and the method
 are in `docs/quran/tafsir-quranenc-vs-tanzil.md`.
+
+## 7. Corrections and takedown
+
+If you hold rights in the artwork, the geometry or the panel data and want something corrected, credited differently
+or removed, open an issue at <https://github.com/MuhammadSmart/hayati-app/issues>.
