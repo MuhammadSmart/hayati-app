@@ -12,6 +12,9 @@ bar names the ayah instead. A plain `#mushaf` behaves exactly as before, and an 
 reader rather than to an empty screen. `tests/e2e/mushaf-link.js` covers the cold open, the wrong-previous-page session,
 both modes, Back and Forward, the out-of-range ayah and the plain route.
 
+The shell cache moves to `hayati-shell-v104`, above the `v103` another open branch carries, so the two can merge in either
+order and neither leaves an installed device holding a cache name that is not newer than the one it already has.
+
 ## 2026-12-10.01 (screens that say what they are: the roles page, Learn's paths, and the analytics tab)
 
 Three screens showed a form or an empty state where their own content belongs, and the version pair moves to
