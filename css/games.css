@@ -116,6 +116,54 @@
 .g-card span[lang="ar"]{font-family:var(--ar);font-size:19px}
 @media (max-width:380px){.g-cards{gap:6px}.g-card{min-height:68px;font-size:13.5px}.g-card span[lang="ar"]{font-size:17px}}
 
+/* nonogram: the clue numbers sit above the columns and left of the rows, and the grid stays a grid at 5, 7 and 10 */
+.g-nono{display:grid;gap:3px;justify-content:center;margin:0 auto;touch-action:manipulation}
+.g-nono-corner{min-width:30px}
+.g-nono-top{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:1px;font:700 12px/1 var(--ui);color:var(--ink-3);min-height:30px}
+.g-nono-left{display:flex;align-items:center;justify-content:flex-end;gap:4px;font:700 12px/1 var(--ui);color:var(--ink-3);padding-right:4px;min-width:30px}
+.g-nono-clue i{font-style:normal}
+.g-nono-cell{width:34px;height:34px;min-width:0;border:1px solid var(--line);border-radius:4px;background:var(--surface);cursor:pointer;padding:0}
+.g-nono-cell.on{background:var(--ink);border-color:var(--ink)}
+.g-nono-cell.x{background:var(--surface-2)}
+.g-nono-cell.x::after{content:"\2715";color:var(--ink-3);font-size:14px}
+.g-nono-cell.hint{box-shadow:inset 0 0 0 3px var(--gold)}
+@media (max-width:380px){.g-nono-cell{width:28px;height:28px}.g-nono-top,.g-nono-left{font-size:11px}}
+
+/* tower of hanoi: three pegs, discs sized by their number, the picked disc and the nudge marked without colour alone */
+.g-hanoi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:520px;margin:0 auto 6px;align-items:end}
+.g-hanoi-peg{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-height:150px;padding:0 0 10px;border:0;background:none;cursor:pointer}
+.g-hanoi-stack{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;width:100%}
+.g-hanoi-disc{display:block;height:14px;border-radius:7px;background:var(--mosque);opacity:.85}
+.g-hanoi-base{position:absolute;left:6%;right:6%;bottom:0;height:6px;border-radius:3px;background:var(--ink-3);opacity:.5}
+.g-hanoi-peg.sel .g-hanoi-disc:last-child{outline:3px solid var(--gold);outline-offset:2px}
+.g-hanoi-peg.from .g-hanoi-disc:last-child{box-shadow:0 0 0 3px var(--gold)}
+.g-hanoi-peg.to .g-hanoi-base{background:var(--gold);opacity:.9}
+@media (max-width:380px){.g-hanoi-disc{height:11px}.g-hanoi-peg{min-height:130px}}
+
+/* kenken: cage edges drawn heavier than cell edges, the clue in the cage's first square, the number pad under the grid */
+.g-kk{display:grid;gap:0;justify-content:center;margin:0 auto 6px}
+.g-kk-cell{position:relative;width:44px;height:44px;border:1px solid var(--line);border-radius:0;background:var(--surface);padding:0;cursor:pointer;display:grid;place-items:center}
+.g-kk-cell.k-right{border-right:3px solid var(--ink-3)}
+.g-kk-cell.k-bottom{border-bottom:3px solid var(--ink-3)}
+.g-kk-cell.sel{background:var(--gold-soft);box-shadow:inset 0 0 0 2px var(--gold)}
+.g-kk-cell.wrong{background:var(--bad-soft)}
+.g-kk-cell.given{background:var(--surface-2)}
+.g-kk-lab{position:absolute;top:1px;inset-inline-start:3px;font:700 10px/1 var(--ui);color:var(--ink-3)}
+.g-kk-val{font:700 18px/1 var(--ui);color:var(--ink)}
+.g-kk-pad{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0}
+.g-kk-num{min-width:44px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font:700 16px/1 var(--ui);cursor:pointer}
+.g-kk-num.clear{font-weight:600;font-size:13px;padding:0 10px}
+@media (max-width:380px){.g-kk-cell{width:38px;height:38px}.g-kk-val{font-size:16px}}
+/* tutorials: a labelled step list, with a small picture only where the picture carries the point */
+.g-tut-open{margin-top:8px;align-self:flex-start}
+.g-tut{max-width:560px;margin:0 auto 8px}
+.g-tut-pic{display:flex;flex-direction:column;gap:3px;align-items:center;margin:10px 0}
+.g-tut-row{display:flex;gap:3px}
+.g-tut-cell{width:26px;height:26px;border:1px solid var(--line);border-radius:4px;background:var(--surface);display:grid;place-items:center;font:700 12px/1 var(--ui);color:var(--ink-3)}
+.g-tut-cell.on{background:var(--ink);border-color:var(--ink)}
+.g-tut-cell.x::after{content:"\2715";font-size:11px}
+.g-tut-cell.q{border-style:dashed;border-color:var(--gold);color:var(--gold)}
+
 @media (prefers-reduced-motion:no-preference){
   .g-sq,.g-cell,.g-card,.g-tile,.g-level,.g-num{transition:background-color .15s,border-color .15s,box-shadow .15s}
   .g-sq.hint{animation:g-pulse 1.4s ease-in-out infinite}

@@ -106,7 +106,7 @@ const ROOT = path.resolve(__dirname, '../..');
       return { n: items.length, verdicts: [...new Set(items.map(i => HayatiExplore.blocked(i, { interests: ['islam'] }, ctx)))] };
     });
     ok(r.n > 0, 'there is programming content in the library');
-    eq(r.verdicts, ['outside-interests'], 'a worker role does not unlock it');
+    eq(r.verdicts.slice().sort(), ['outside-interests', 'question-form'], 'a worker role does not unlock it, and a question-form item is refused before the interest check');
     await p.ctx.close();
   });
 
@@ -116,7 +116,7 @@ const ROOT = path.resolve(__dirname, '../..');
     ok(cats.length > 0, 'Explore has items');
     ok(!cats.some(c => /برمج/.test(c)), 'no programming item is on screen');
     const engine = await S(p, () => { const prof = exProfile(), ctx = { minutes: 5, intent: null, online: true, history: {}, known: new Set() };
-      return exAll().filter(i => i.category === 'programming').every(i => HayatiExplore.blocked(i, prof, ctx) === 'outside-interests'); });
+      return exAll().filter(i => i.category === 'programming').every(i => ['outside-interests', 'question-form'].includes(HayatiExplore.blocked(i, prof, ctx))); });
     ok(engine, 'and the pipeline refuses every programming item');
     await p.ctx.close();
   });

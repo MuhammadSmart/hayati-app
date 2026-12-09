@@ -581,6 +581,9 @@ body.m-full.m-chrome-off #sheet-bg{padding-bottom:0}
    colour and its full contrast while the panel is open. Tapping it still closes the panel. */
 body.m-full #sheet-bg{background:transparent}
 /* the ayah panel */
+/* one bottom layer at a time: an open panel owns the bottom of the screen, so the ayah bar and the read footer
+   step aside instead of stacking under it */
+body.sheet-open .mbar,body.sheet-open .mfoot{display:none}
 .asheet{width:min(560px,100%);max-height:min(74vh,640px);display:flex;flex-direction:column;gap:8px;padding-top:10px;min-height:0}
 .asheet-h,.asheet-aya,.asheet-tabs{flex:0 0 auto}
 .asheet-aya{flex:0 1 auto;min-height:0;max-height:34vh;white-space:normal;overflow-y:auto;overscroll-behavior:contain}   /* the ayah wraps instead of being cut with an ellipsis: the whole verse is readable, and a very long one scrolls

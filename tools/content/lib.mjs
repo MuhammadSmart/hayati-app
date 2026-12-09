@@ -24,6 +24,22 @@ export const WIDGETS = ["pointer", "stack", "sort", "binary", "irab", "timeline"
 /* video policy v2: the approved sources, the review checks and the vocabularies live in content/video-policy.json */
 export const VIDEO_POLICY = JSON.parse(readFileSync(join(DIR, "video-policy.json"), "utf8"));
 export const VIDEO_TOPICS = VIDEO_POLICY.topics;
+/* مكاني is a centre's channel, not one person's, so a clip is attributed to Dr Abdulrahman Thaker Al-Hashimi only where
+   its own title names him. The listing the collector reads carries an id, a title and a length and nothing else, so the
+   title is the only field there is to read; a clip whose title names nobody is held, never approved. If a description ever
+   becomes available without an extra request per clip, this is the function that widens. */
+export const ATTRIBUTION_SOURCE = "abdulrahman-thaker";
+const THAKER = /عبد\s*الرحمن\s*ذاكر|ذاكر\s*الهاشمي|Abdulrahman\s*Thaker/i;
+export function attributionOf(title){
+  const names = THAKER.test(String(title || ""));
+  return { basis: "title", attributed: names, held: !names };
+}
+export function attributionRefusal(it){
+  const v = (it && it.video) || {};
+  if (v.speaker !== ATTRIBUTION_SOURCE || !SHIPPED.includes(it.publicationStatus)) return null;
+  return attributionOf(it.title).held ? "مكاني clip whose title names nobody: hold it for attribution, do not publish it" : null;
+}
+
 const VIDEO_CHECKS = Object.keys(VIDEO_POLICY.requiredChecks), REVIEW_STATES = ["pending", "approved", "rejected"];
 const ISO = /^\d{4}-\d{2}-\d{2}$/, ID = /^[a-z0-9]+(-[a-z0-9_]+)+$/;
 /* religious text is never authored in editorial content (AGENTS rule 5); videos are exempt (they are references, not text) */
@@ -81,6 +97,8 @@ export function checkItem(it, where, err, { shipped = true } = {}){
     const src = VIDEO_POLICY.sources.find(x => x.id === v.speaker);
     if (!src) e("video.speaker must be one of the approved sources: " + VIDEO_POLICY.sources.map(x => x.id).join("|"));
     else if (!src.channels.some(c => c.id === v.channelId)) e(`video.channelId must be one of ${src.id}'s verified channels`);
+    /* the attribution rule for مكاني, applied where publication is decided rather than in someone's reading of a list */
+    const attrNo = attributionRefusal(it); if (attrNo) e(attrNo);
     if (v.sourceUrl !== `https://www.youtube.com/watch?v=${v.youtube}`) e("video.sourceUrl must be the clip's watch URL");
     const { min, max, preferredMax } = VIDEO_POLICY.duration;
     if (!Number.isInteger(v.durationSeconds) || v.durationSeconds < min || v.durationSeconds > max) e(`video.durationSeconds: measured seconds, ${min}-${max}`);
@@ -91,12 +109,27 @@ export function checkItem(it, where, err, { shipped = true } = {}){
     if (!REVIEW_STATES.includes(v.reviewStatus)) e("video.reviewStatus: pending | approved | rejected");
     const live = ["published", "approved"].includes(it.publicationStatus);
     if (v.reviewStatus === "approved"){
-      const miss = VIDEO_CHECKS.filter(k => v[k] !== true); if (miss.length) e("approved video without every check recorded as true: " + miss.join(", "));
-      if (!ISO.test(v.reviewedAt || "") || !str(v.reviewedBy, 2, 80)) e("approved video needs video.reviewedAt (date) and video.reviewedBy (the person who watched it)");
+      /* the owner's trusted authorization (2026-12-09): these three sources only, automated checks recorded, and
+         nothing claiming the clip was watched. Every other source keeps the full per-clip record. */
+      const ts = (VIDEO_POLICY.approval || {}).trustedSource || {}, trusted = v.reviewMethod === "trusted";
+      if (trusted){
+        if (!(ts.scope || []).includes(v.speaker)) e("video.reviewMethod trusted is allowed only for the sources the owner named on 2026-12-09: " + (ts.scope || []).join("|"));
+        const t = v.trustedSourceApproval || {};
+        const missT = (ts.automatedChecks || []).filter(k => !t.checks || t.checks[k] !== true);
+        if (missT.length) e("trusted approval without the automated check: " + missT.join(", "));
+        if (t.authorizedAt !== ts.authorizedAt) e("trustedSourceApproval.authorizedAt must be the owner's authorization date, " + ts.authorizedAt);
+        if (t.viewingPerformed !== false) e("a trusted approval must record viewingPerformed false: nobody watched this clip, and the record has to say so");
+        if (!str(t.note, 10, 400)) e("trustedSourceApproval.note: why this clip fits the source's approved subjects");
+        const claimed = VIDEO_CHECKS.filter(k => v[k] === true); if (claimed.length) e("a trusted clip may not claim a viewing check: " + claimed.join(", "));
+        if (!ISO.test(v.reviewedAt || "") || !str(v.reviewedBy, 2, 80)) e("an approved video needs video.reviewedAt (date) and video.reviewedBy (who approved it)");
+      } else {
+        const miss = VIDEO_CHECKS.filter(k => v[k] !== true); if (miss.length) e("approved video without every check recorded as true: " + miss.join(", "));
+        if (!ISO.test(v.reviewedAt || "") || !str(v.reviewedBy, 2, 80)) e("approved video needs video.reviewedAt (date) and video.reviewedBy (the person who watched it)");
+        const attested = v.reviewMethod === "owner-attested" && v.reviewedBy === "owner" && v.attestedAt && v.attestedBasis;
+        if (!attested && v.reviewMethod !== "review-page") e("video.reviewMethod must be review-page (policy v3): every check ticked for this clip on tools/review/videos.html. A batch statement is not an individual audiovisual review, so that clip stays pending (only the owner-attested clips he re-confirmed himself on 2026-12-05 are exempt)");
+        if (!attested && v.endedSeen !== true) e("video.endedSeen must be true (policy v3): the review page confirms the clip played to its end, so the outro was reviewed too");
+      }
       if (v.durationSeconds > preferredMax && !str(v.reviewNote, 10, 400)) e(`a clip over ${preferredMax} s needs video.reviewNote saying why the length is worth it`);
-      const attested = v.reviewMethod === "owner-attested" && v.reviewedBy === "owner" && v.attestedAt && v.attestedBasis;
-      if (!attested && v.reviewMethod !== "review-page") e("video.reviewMethod must be review-page (policy v3): every check ticked for this clip on tools/review/videos.html. A batch statement is not an individual audiovisual review, so that clip stays pending (only the owner-attested clips he re-confirmed himself on 2026-12-05 are exempt)");
-      if (!attested && v.endedSeen !== true) e("video.endedSeen must be true (policy v3): the review page confirms the clip played to its end, so the outro was reviewed too");
     } else if (live) e("only a clip with reviewStatus approved can be published: unknown is never approved");
   }
   /* 3.2: optional role tags, knowledge ids and declared distinctness (the targets of distinctFrom are checked in loadAll) */
