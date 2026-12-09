@@ -72,7 +72,8 @@ rather than dropped silently, and appears in the morning report as held for attr
 
 ## Limits, stated plainly
 
-1. **Playback and embedding are unverified for all 13 published clips.** YouTube answered this machine with a captcha
+1. **What is verified is exactly this, and nothing more: the clip is listed on that channel with that title and that
+   length. Playback, embedding and the content of the clip were not verified.** For all 13 published clips. YouTube answered this machine with a captcha
    (HTTP 429) on every watch page for the whole run, so what is verified is that each clip is listed on its channel with
    that title and that length. Each record says `playback: "unverified"`. A later check that finds one removed, private or
    region-blocked drops it from the approved set and records why.

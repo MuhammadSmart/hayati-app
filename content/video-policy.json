@@ -2,7 +2,7 @@
   "version": 3,
   "updated": "2026-12-09",
   "summary": "Only the sources listed here, each on its verified channel. Every clip needs its own full human review of picture, sound, intro, outro and thumbnail on the review page before it is published; a channel being approved, or a batch statement, is not that review. Unknown is never approved.",
-  "perClipReview": "A new clip is published only with reviewMethod review-page and endedSeen true (the review page saw it play to the end). A batch statement never publishes a clip. Exception: the 236 clips the owner re-confirmed himself on 2026-12-05 19:15 (\"أنا شفتهم وموافق عليهم\") are published with reviewMethod owner-attested and the statement recorded in attestedBasis.",
+  "perClipReview": "A new clip is published only with reviewMethod review-page and endedSeen true (the review page saw it play to the end). A batch statement never publishes a clip. Exception: the 236 clips the owner re-confirmed himself on 2026-12-05 19:15 (\"أنا شفتهم وموافق عليهم\") are published with reviewMethod owner-attested and the statement recorded in attestedBasis. A trusted-source record verifies exactly this and nothing more: the clip is listed on that channel with that title and that length. Playback, embedding and the content of the clip were not verified, and no record may say otherwise.",
   "sources": [
     {
       "id": "amjad-samir",
