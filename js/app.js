@@ -1,7 +1,7 @@
 "use strict";
 /* the same file runs as the Claude page and as the offline app (the app sets window.HAYATI_APP first) */
 const APP_MODE = !!window.HAYATI_APP;
-const APP_VERSION = "2026-12-08.74";
+const APP_VERSION = "2026-12-09.06";
 window.__HAYATI_BUILD__ = APP_VERSION;
 try { sessionStorage.removeItem("hayati-recover"); } catch(e){}
 /* ---------- language: Arabic (right-to-left) or English; remembered on this device and in your saved settings ---------- */
@@ -1725,6 +1725,7 @@ function viewMushaf(){
       <button class="btn sm" data-act="aya-hifz">${L("حفظت حتى هذه الآية","Memorized up to here")}</button>
       <button class="btn sm" data-act="aya-copy">${L("نسخ","Copy")}</button>
       <button class="btn sm ${(S().favAyahs||[]).some(f=>f[0]===ss&&f[1]===aa)?"primary":""}" data-act="aya-fav">${(S().favAyahs||[]).some(f=>f[0]===ss&&f[1]===aa)?L("⭐ محفوظة","⭐ Saved"):L("⭐ احفظ الآية","⭐ Save ayah")}</button>
+      <button class="btn sm" data-act="aya-open">${L("تفسير","Tafsir")}</button>
       <a class="btn sm" href="https://quran.com/${ss}/${aa}" target="_blank" rel="noopener">${L("استمع وتفسير ↗","Listen and tafsir ↗")}</a></div>`;
   }
   const pgs = mushafSpan(p), spread = pgs.length > 1;
@@ -1740,7 +1741,7 @@ function viewMushaf(){
   if (mode !== "page" && state.mFocus){ state.mFocus = false; try { document.body.classList.remove("m-focus"); } catch (e){} }
   const focus = !!state.mFocus;
   /* one leaf template, so the drag track can build the neighbouring page with exactly the same markup */
-  window.MUSHAF_LEAF = (pg, extra) => { panelNeed("boxes"); return `<figure class="mp ${extra||""}"><div class="mp-frame"><img data-pg="${pg}" ${MUSHAF.urls[pg]?`src="${MUSHAF.urls[pg]}"`:""} alt="${L("صفحة","Page")} ${pg}" width="1024" height="1656" decoding="async" draggable="false"><span class="mp-load">${L("جارٍ تحميل الصفحة…","Loading the page…")}</span><button class="mp-retry btn sm" data-act="m-retry">${L("تعذّر التحميل. اضغط للمحاولة مرة أخرى","Couldn't load. Tap to try again")}</button></div><figcaption>${toArDigits(pg)}</figcaption></figure>`; };
+  window.MUSHAF_LEAF = (pg, extra) => { return `<figure class="mp ${extra||""}"><div class="mp-frame"><img data-pg="${pg}" ${MUSHAF.urls[pg]?`src="${MUSHAF.urls[pg]}"`:""} alt="${L("صفحة","Page")} ${pg}" width="1024" height="1656" decoding="async" draggable="false"><span class="mp-load">${L("جارٍ تحميل الصفحة…","Loading the page…")}</span><button class="mp-retry btn sm" data-act="m-retry">${L("تعذّر التحميل. اضغط للمحاولة مرة أخرى","Couldn't load. Tap to try again")}</button></div><figcaption>${toArDigits(pg)}</figcaption></figure>`; };
   window.MUSHAF_URL = mushafUrl;
   /* the reader is the screen now: a 44px bar at the top, a 48px bar at the bottom, and the leaf between them */
   const night = document.documentElement.dataset.theme === "dark";
@@ -1799,8 +1800,8 @@ function viewMushaf(){
     ${mode==="page" ? book : `<div class="mhead" style="margin-top:12px"><span>${esc(names)}</span><span>${L("الجزء","Juz")} ${toArDigits(juz)} · ${L("الحزب","Hizb")} ${toArDigits(Math.ceil(hq/4))}</span></div>
     <div class="mpage" dir="rtl" lang="ar" style="--qsize:${QSIZE}px">${body}</div>
     ${bar}
-    <div class="mfoot"><span class="small muted">${isMark?L("هذه علامة الختمة.","This is your khatma bookmark."):`<button class="btn sm ghost" data-act="m-mark">${L("اجعل علامتي هنا","Move my bookmark here")}</button>`}</span>
-      <button class="btn primary" data-act="m-read" data-p="${p}" data-n="1">${L("قرأت هذه الصفحة ✓","I read this page ✓")}</button></div>`}
+    ${state.selAya ? "" : `<div class="mfoot"><span class="small muted">${isMark?L("هذه علامة الختمة.","This is your khatma bookmark."):`<button class="btn sm ghost" data-act="m-mark">${L("اجعل علامتي هنا","Move my bookmark here")}</button>`}</span>
+      <button class="btn primary" data-act="m-read" data-p="${p}" data-n="1">${L("قرأت هذه الصفحة ✓","I read this page ✓")}</button></div>`}`}
   </div>
   <div class="card" style="margin-top:14px"><form class="inline" data-form="q-search"><input type="search" id="q-search" name="q" placeholder="${L("ابحث في القرآن: الصبر","Search the Quran in Arabic: الصبر")}" value="${esc(state.qSearch||"")}" aria-label="${L("ابحث في القرآن","Search the Quran")}" required><button class="btn">${L("بحث","Search")}</button></form>
     <p class="small muted" style="margin:8px 0 0">${mode==="page"
@@ -2447,15 +2448,6 @@ const PANEL = {lines:null, irab:{}, tada:{}, asbab:null, err:{}, loading:{}};
 const panelGet = url => fetch(url).then(r => { if (!r.ok) throw new Error("http " + r.status); return r.json(); });
 function panelJuz(s, a){ return DATA.quran && DATA.quran.s[s-1] ? DATA.quran.s[s-1].j[a-1] : 0; }
 function panelNeed(kind, juz){
-  if (kind === "boxes"){
-    if (PANEL.boxes || PANEL.loading.boxes) return;
-    PANEL.loading.boxes = true;
-    panelGet("quran/ayah-boxes.json").then(j => {
-      if (!j || j.v !== 1 || j.w !== 1024 || !Array.isArray(j.pages)) { PANEL.err.boxes = true; return; }  /* another shape is not read */
-      PANEL.boxes = j; }).catch(() => { PANEL.err.boxes = true; })
-      .finally(() => { PANEL.loading.boxes = false; refreshAyaSheet(); });
-    return;
-  }
   if (kind === "asbab"){
     if (PANEL.asbab || PANEL.loading.asbab) return;
     PANEL.loading.asbab = true;
@@ -2471,33 +2463,12 @@ function panelNeed(kind, juz){
     .then(j => { box[juz] = j; }).catch(() => { PANEL.err[key] = true; })
     .finally(() => { PANEL.loading[key] = false; refreshAyaSheet(); });
 }
-/* One band per run of one ayah's own words on a line: the source map carries a rectangle per word and the gaps between
-   words belong to no rectangle, so painting them one by one breaks an ayah into a pill per word. A merge is accepted
-   only when the wider band adds no overlap with another ayah's rectangles beyond what this ayah's own word rectangles
-   already cover; where it would, the run stops and the next word starts a new band, even if that leaves several bands
-   on one line. This is painting only: the tap rule reads the word rectangles through ayaHitsAt and never these bands. */
-function ayaBands(page, entry){
-  const area = (c, o) => Math.max(0, Math.min(c.r, o[2]) - Math.max(c.l, o[0])) * Math.max(0, Math.min(c.b, o[3]) - Math.max(c.t, o[1]));
-  const others = [];
-  ((page && page.ayat) || []).forEach(e => { if (e[0] !== entry[0] || e[1] !== entry[1]) for (const b of e[2]) others.push(b); });
-  const covered = others.map(o => entry[2].reduce((s, m) => s + area({ l: m[0], t: m[1], r: m[2], b: m[3] }, o), 0));
-  const added = c => others.reduce((s, o, i) => { const got = area(c, o); return got ? s + Math.max(0, got - covered[i]) : s; }, 0);
-  const bands = [];
-  entry[2].slice().sort((x, y) => x[0] - y[0]).forEach(b => {
-    const cy = (b[1] + b[3]) / 2;
-    const band = bands.find(l => cy >= l.t && cy <= l.b && b[0] >= l.r - 1);
-    const cand = band ? { t: Math.min(band.t, b[1]), b: Math.max(band.b, b[3]), l: Math.min(band.l, b[0]), r: Math.max(band.r, b[2]) } : null;
-    if (band && added(cand) === 0){ band.t = cand.t; band.b = cand.b; band.l = cand.l; band.r = cand.r; }
-    else bands.push({ t: b[1], b: b[3], l: b[0], r: b[2] });
-  });
-  return bands;
-}
-window.AYA_BANDS = ayaBands;   /* the grouping, so the test can hold it to the whole shipped file */
-/* which ayat sit under a point on a leaf: the point is scaled into the page's own pixels and every rectangle that
-   contains it answers. The rectangles come from the source word map, so nothing is measured here and nothing is
-   guessed; a point that lands outside every rectangle answers nothing. */
-function ayaHitsAt(pg, px, py){
-  const page = PANEL.boxes && PANEL.boxes.pages[pg-1], out = [];
+/* The tap rule, kept as a pure function over a coordinate map rather than over a shipped one: a point is scaled into
+   the page's own pixels and every rectangle that contains it answers. Nothing in the app loads a map today, so nothing
+   calls it, and the tests hold it to a small hand-written fixture. If a licensed geometry source is adopted, this is
+   what it feeds. */
+function ayaHitsAt(map, pg, px, py){
+  const page = map && map.pages[pg-1], out = [];
   for (const entry of (page && page.ayat) || []){
     for (const b of entry[2]) if (px >= b[0] && px <= b[2] && py >= b[1] && py <= b[3]){
       if (!out.some(e => e[0] === entry[0] && e[1] === entry[1])) out.push(entry);
@@ -2509,63 +2480,22 @@ window.AYA_HITS = ayaHitsAt;
 /* The rule for a tap, set by the owner: a point inside exactly one ayah's rectangles opens that ayah. A point inside
    more than one ayah's rectangles opens nothing at all, and the reader taps another part of the ayah. There is no
    chooser, no nearest match, no first match in file order and no smallest-area winner: each of those would answer
-   with an ayah the reader did not point at. The rectangles do overlap, in thin edges along a shared line, so the
-   question is real and not theoretical. */
-function ayaAtPoint(x, y){
-  const p = pagePoint(x, y); if (!p || !PANEL.boxes) return null;
-  const hits = ayaHitsAt(p.pg, p.px, p.py);
-  return hits.length === 1 ? { s: hits[0][0], a: hits[0][1], page: p.pg } : null;
+   with an ayah the reader did not point at. */
+function ayaAtMap(map, pg, px, py){
+  const hits = ayaHitsAt(map, pg, px, py);
+  return hits.length === 1 ? { s: hits[0][0], a: hits[0][1], page: pg } : null;
 }
-/* the page pixel under a screen point. The leaf's own box is the only measurement, and the caller takes it when the
-   finger lands (window.MUSHAF_POINT): the bars coming back shift the leaf by up to 41px, so a tap that also brings them
-   back must still answer for the ayah the finger was on, not for whatever slides under it. sx and sy turn later finger
-   drift back into the leaf's own pixels, measured in the same box. */
-function pagePoint(x, y){
-  const st = document.querySelector("#mpaper .book"); if (!st) return null;
-  for (const mp of st.querySelectorAll(":scope > .mp")){
-    const img = mp.querySelector(".mp-frame img[data-pg]");
-    if (!img || !img.complete || !img.naturalWidth) continue;
-    const r = img.getBoundingClientRect();
-    if (x < r.left || x > r.right || y < r.top || y > r.bottom) continue;
-    const sx = img.naturalWidth / r.width, sy = img.naturalHeight / r.height;
-    return { pg: +img.dataset.pg, px: (x - r.left) * sx, py: (y - r.top) * sy, sx, sy };
-  }
-  return null;
-}
-window.MUSHAF_POINT = pagePoint;   /* the pointer handler measures the leaf before the touch moves it */
-let TAPG = 0;   /* which tap is current: a delayed retry must not act for a tap the reader has moved past */
-const TAP_WAIT = 8, TAP_EVERY = 90;   /* a cold open can take a few hundred milliseconds to fetch the map */
-window.MUSHAF_TAP_CANCEL = () => { TAPG++; };   /* a page turn, a drag or leaving the reader drops a waiting tap */
-window.MUSHAF_TAP = (x, y, chromeWas, tries, pg0, gen0, at) => {
-  if (state.view !== "mushaf" || state.mushafMode !== "page") return false;
-  tries = tries | 0;   /* the first call comes from the pointer handler with no counter at all */
-  if (!tries){ pg0 = state.mushafPage; gen0 = ++TAPG; }   /* the first call opens this tap's own generation */
-  if (gen0 !== TAPG || pg0 !== state.mushafPage) return false;      /* the reader moved on: this tap is stale */
-  if (document.getElementById("sheet-bg") && document.getElementById("sheet-bg").classList.contains("open")) return false;
-  if (!at) at = pagePoint(x, y);   /* the pointer handler took it when the finger landed; a key or a late caller takes it now */
-  if (!chromeWas) setMChrome(true);   /* the bars come back after the point is fixed, never before it */
-  if (!at) return false;           /* not on a leaf: nothing opens, nothing is asked */
-  /* the line map may still be in flight on a cold open: wait for it rather than answer "can't be placed" */
-  if (!PANEL.boxes && !PANEL.err.boxes && tries < TAP_WAIT){
-    panelNeed("boxes");
-    setTimeout(() => MUSHAF_TAP(x, y, chromeWas, tries + 1, pg0, gen0, at), TAP_EVERY);
-    return true;
-  }
-  const hits = ayaHitsAt(at.pg, at.px, at.py);
-  if (hits.length !== 1) return false;    /* no ayah, or more than one, under the finger: nothing opens */
-  openAyaSheet(hits[0][0], hits[0][1], "tafsir", "page");
-  return true;
-};
+window.AYA_AT = ayaAtMap;
 function openAyaSheet(s, a, tab, from){
   state.ayaPanel = {s: s, a: a, tab: tab || "tafsir", from: from || "page"};
   need("quran"); need("tafsir");
-  panelNeed("boxes"); panelNeed("asbab");
+  panelNeed("asbab");
   const j = panelJuz(s, a);
   panelNeed("irab", j); panelNeed("tadabbur", j);
   const bk = document.querySelector("#mpaper .book");
   if (bk){ bk.setAttribute("tabindex", "-1"); try { bk.focus({preventScroll: true}); } catch (e){} }
   if (window.OPEN_SHEET_HTML) window.OPEN_SHEET_HTML(ayaSheetHtml(), '.asheet-chip[aria-selected="true"]');
-  paintAyaHit(); revealHit();
+  revealHit();
 }
 const panelAya = (s, a) => (DATA.quran && DATA.quran.s[s-1]) ? DATA.quran.s[s-1].a[a-1] : "";
 const panelPage = (s, a) => (DATA.quran && DATA.quran.s[s-1]) ? DATA.quran.s[s-1].p[a-1] : "";
@@ -2663,7 +2593,7 @@ function ayaStep(d){
   if (pg !== state.mushafPage) goMushaf(pg);
   state.ayaPanel = {s: s, a: a, tab: P.tab};
   panelNeed("irab", panelJuz(s, a)); panelNeed("tadabbur", panelJuz(s, a));
-  refreshAyaSheet(); paintAyaHit(); revealHit();
+  refreshAyaSheet(); revealHit();
 }
 async function ayaPlay(){
   const P = state.ayaPanel; if (!P) return;
@@ -2674,34 +2604,6 @@ async function ayaPlay(){
   refreshAyaSheet();
   qrPlayAt(sig, [[P.s, P.a]], 0);
 }
-/* the highlight over the leaf: the ayah being read in the panel, or the one playing */
-function paintAyaHit(){
-  document.querySelectorAll("#mpaper .mhit").forEach(n => n.remove());
-  if (state.view !== "mushaf" || state.mushafMode !== "page" || !PANEL.boxes) return;
-  const P = state.ayaPanel || (state.hitAya ? {s: state.hitAya[0], a: state.hitAya[1]} : null);
-  if (!P) return;
-  const pg = panelPage(P.s, P.a) || state.mushafPage;
-  const img = document.querySelector('#mpaper .mp img[data-pg="' + pg + '"]');
-  const frame = img && img.closest(".mp-frame"); if (!frame) return;
-  const W = PANEL.boxes.w, H = PANEL.boxes.h, page = PANEL.boxes.pages[pg-1];
-  const entry = ((page && page.ayat) || []).find(e => e[0] === P.s && e[1] === P.a);
-  if (!entry) return;
-  const box = document.createElement("div"); box.className = "mhit"; box.setAttribute("aria-hidden", "true");
-  /* one band per line. The source map carries a rectangle per word and the gaps between words belong to no rectangle,
-     so painting them one by one breaks an ayah into a pill per word and a multi-line ayah into rows of pills. A word
-     joins the line whose vertical band holds its centre, and the line's own box is the union of its words, from the
-     first word's left edge to the last word's right edge. The tap rule is untouched: a tap reads the word rectangles
-     themselves (ayaHitsAt), never these bands. */
-  const lines = ayaBands(page, entry);
-  lines.forEach(l => {
-    const d = document.createElement("i");
-    d.style.left = (l.l / W * 100) + "%"; d.style.top = (l.t / H * 100) + "%";
-    d.style.width = ((l.r - l.l) / W * 100) + "%"; d.style.height = ((l.b - l.t) / H * 100) + "%";
-    box.appendChild(d);
-  });
-  if (box.children.length) frame.appendChild(box);
-}
-window.AYA_HIT_PAINT = paintAyaHit;
 /* keep the tapped ayah on screen with its panel: the leaf scrolls up under the sheet instead of being covered by it */
 function revealHit(){
   const mp = document.getElementById("mpaper"), bk = mp && mp.querySelector(".book");

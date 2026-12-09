@@ -1,0 +1,92 @@
+[
+ {
+  "id": "qf-affect-effect",
+  "type": "article",
+  "title": "affect أم effect: الفرق في سطر",
+  "summary": "كلمتان متشابهتان في الشكل مختلفتان في النوع: الأولى فعل يصف التأثير، والثانية اسم يصف الأثر.",
+  "category": "language",
+  "tags": [
+   "english",
+   "usage",
+   "vocabulary"
+  ],
+  "language": "ar",
+  "difficulty": 1,
+  "estimatedDuration": 90,
+  "source": "Cambridge Dictionary: affect; effect",
+  "author": "تحرير حياتي",
+  "license": "CC BY 4.0 (original Hayati text)",
+  "publishedAt": "2026-12-09",
+  "updatedAt": "2026-12-09",
+  "relatedItems": [
+   "lang-affect-effect"
+  ],
+  "offlineAvailable": true,
+  "publicationStatus": "draft",
+  "verificationStatus": "editorial-unreviewed",
+  "knowledge": [
+   "affect-vs-effect"
+  ],
+  "body": "الفكرة الأساسية أن الكلمتين تنتميان إلى نوعين مختلفين، والخطأ الشائع أن تُستعمل إحداهما مكان الأخرى.\n\n**affect** فعل في الغالب، ومعناه «يؤثّر في»: The weather affects my mood. أما **effect** فاسم في الغالب، ومعناه «أثر» أو «نتيجة»: The medicine had a strong effect.\n\nمثال يجمع الاثنين في جملة واحدة: The news affected him badly, and the effect lasted for days.\n\nوتأتي effect فعلًا بمعنى «يُحدث» في سياق رسمي: to effect a change، أي إحداث تغيير. هذه الحالة أقل شيوعًا بكثير من الاسم.\n\nخلاصة عملية: إن أردت الحديث عمّا يفعله شيء بشيء فاستعمل affect، وإن أردت الحديث عن النتيجة نفسها فاستعمل effect."
+ },
+ {
+  "id": "qf-planning-fallacy",
+  "type": "article",
+  "title": "لماذا تتأخر دائمًا عن موعدك المتوقع",
+  "summary": "خطأ التخطيط: نتوقّع أن تنتهي المهمة في وقتها المثالي، ونتجاهل كم استغرقت مهام شبيهة من قبل.",
+  "category": "career",
+  "tags": [
+   "planning",
+   "productivity",
+   "psychology"
+  ],
+  "language": "ar",
+  "difficulty": 2,
+  "estimatedDuration": 150,
+  "source": "Roger Buehler, Dale Griffin & Michael Ross, Exploring the \"planning fallacy\", Journal of Personality and Social Psychology 67(3) (1994); Daniel Kahneman & Amos Tversky, Intuitive prediction: biases and corrective procedures, TIMS Studies in Management Science 12 (1979)",
+  "author": "تحرير حياتي",
+  "license": "CC BY 4.0 (original Hayati text)",
+  "publishedAt": "2026-12-09",
+  "updatedAt": "2026-12-09",
+  "relatedItems": [
+   "car-planning-fallacy"
+  ],
+  "offlineAvailable": true,
+  "publicationStatus": "draft",
+  "verificationStatus": "editorial-unreviewed",
+  "knowledge": [
+   "planning-fallacy"
+  ],
+  "body": "الفكرة الأساسية أن تقديرك لوقت مهمة يتكوّن من تصوّر خطواتها، لا من ذاكرتك عن مهام شبيهة. تصوّر الخطوات مرتّبة يجعلها تبدو قصيرة، والواقع فيه انتظار وأخطاء ومراجعات لم تدخل في الحساب.\n\nسمّى كانمان وتفيرسكي هذه النزعة «خطأ التخطيط». وفي دراسة بوهلر وغريفن وروس (1994) طُلب من طلاب تقدير موعد تسليم مشروعهم؛ انتهى أقل من ثلثهم في الموعد الذي توقّعوه، وكان المتوسط نحو 55 يومًا بعد الموعد المتوقع.\n\nمثال: تقدّر تقريرًا بأربع ساعات لأنك تحسب الكتابة وحدها، بينما جمع الأرقام ومراجعة النص وانتظار ردّ زميل لا تظهر في تصوّرك.\n\nالعلاج الذي تقترحه الأدبيات «النظرة الخارجية»: اسأل كم استغرقت مهام شبيهة فعلًا، وابدأ من هذا الرقم لا من تصوّرك، وأضف هامشًا للانتظار.\n\nخلاصة عملية: قبل أن تلتزم بموعد، ابحث عن ثلاث مهام شبيهة أنجزتها وخُذ متوسطها بدلًا من تقديرك الذهني."
+ },
+ {
+  "id": "qf-impostor-phenomenon",
+  "type": "article",
+  "title": "ظاهرة المحتال: النجاح الذي لا تشعر أنك تستحقه",
+  "summary": "شعور شائع عند كثير من الناجحين بأن نجاحهم حظّ أو صدفة، وأن الآخرين سيكتشفون ذلك.",
+  "category": "career",
+  "tags": [
+   "psychology",
+   "self-awareness",
+   "work"
+  ],
+  "language": "ar",
+  "difficulty": 2,
+  "estimatedDuration": 120,
+  "source": "Pauline R. Clance & Suzanne A. Imes, The imposter phenomenon in high achieving women, Psychotherapy: Theory, Research & Practice 15(3) (1978); Bravata et al., Journal of General Internal Medicine 35(4) (2020)",
+  "author": "تحرير حياتي",
+  "license": "CC BY 4.0 (original Hayati text)",
+  "publishedAt": "2026-12-09",
+  "updatedAt": "2026-12-09",
+  "relatedItems": [
+   "car-impostor"
+  ],
+  "offlineAvailable": true,
+  "publicationStatus": "draft",
+  "verificationStatus": "editorial-unreviewed",
+  "knowledge": [
+   "impostor-phenomenon"
+  ],
+  "body": "الفكرة الأساسية أن الشعور بالاحتيال على الآخرين ليس دليلًا على نقص الكفاءة، بل نمط تفسير: يُنسب النجاح إلى الحظ أو إلى مجهود زائد، ويُفسّر أي تعثّر صغير بأنه الحقيقة المكشوفة.\n\nوصفت الظاهرة أول مرة كلانس وإيمز عام 1978 عند نساء عاليات الإنجاز، ثم تبيّن أنها تصيب الرجال والنساء. ومراجعة منهجية لبرافاتا وزملائها (2020) وجدت أن الشعور واسع الانتشار، وأنه يرتبط بالقلق والاحتراق أكثر مما يرتبط بضعف الأداء الفعلي.\n\nمثال: تُسند نجاح عرضك إلى أن الأسئلة كانت سهلة، وتُسند تعثّر سؤال واحد إلى أنك لا تستحق مكانك. الحساب هنا غير متكافئ: كل نجاح خارجي، وكل خطأ داخلي.\n\nخلاصة عملية: عند كل نجاح اكتب الدليل المادي عليه (ما فعلته أنت بالتحديد)، وعند كل خطأ اسأل هل كان سيقع لشخص آخر في نفس الظرف.\n\nملاحظة: هذا شرح لظاهرة نفسية شائعة، وليس تشخيصًا ولا بديلًا عن مختص."
+ }
+]

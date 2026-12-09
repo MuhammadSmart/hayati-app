@@ -1,3 +1,63 @@
+## 2026-12-09.06 (Three more clip sources, and a first queue for the review page)
+
+The owner authorized, in writing on 2026-12-09, a source-based approval for three sources: Dr Ahmad Abdel Moneim, Sheikh
+Ahmad Al-Nufais and Dr Abdulrahman Thaker Al-Hashimi. For those three he trusts the source about the absence of music and
+of women's appearances, so a clip no longer needs a person to watch it first. The policy now carries that authorization
+as an explicit method (approval.trustedSource): its date, its exact scope, what it asserts and what it does not. Nothing
+in the app, the validator or the package says a trusted clip was watched, heard or found free of music: every viewing
+check stays null, and each record says viewingPerformed false, names the automated checks that were run, and carries the
+note that justifies the clip. The review page offers that approval only for the three named sources, with the automated
+checklist instead of the viewing one. Every other source keeps the per-video review untouched. The first pass over the 24
+candidates published 13 (11 recitations and khutbahs, 2 talks, 1 explainer), rejected 10 as events, camps, tributes or
+out-of-scope series with the reason recorded, and held 1 for attribution because nothing in it names the speaker. Playback
+and embedding are still unverified for the 13: YouTube answered this machine with a captcha on every watch page, so each
+record carries availability listing and playback unverified, and a later check that finds one removed drops it.
+
+## 2026-12-09.01 (Three more clip sources, and a first queue for the review page)
+Issue #36, Phase A. The short-clips catalog can now take clips from three more sources the owner named: Dr Ahmad Abdel
+Moneim (إنه القرآن), Sheikh Ahmad Al-Nufais and Dr Abdulrahman Thaker Al-Hashimi (فقه النفس/ مكاني), each on its verified
+channel, with the evidence and the look-alike channels that are not used recorded in content/video-policy.json. Nothing
+about the review rules moved: a clip still publishes only after a person watched all of it on the review page, unknown is
+still never approval, and the 236 approved clips are untouched. The app now holds a source and its channel as one fact, so
+a clip cannot be attributed to one scholar while sitting on another one's channel. The speaker chips list the sources that
+have a clip rather than a fixed three, so adding a source needs no code change and an empty source is not a dead filter.
+Two sources are institutions rather than one voice, and the review page says so above each clip. The collector gained
+--per-speaker and --source, checks the two posters the review page shows, and falls back to the channel's own video grid
+for a clip's length when YouTube refuses the watch page; every item collected that way says so in checkedHow. The first
+queue holds 24 pending candidates (11 + 11 + 2), none of them published.
+## 2026-12-09.05 (Explore explains; practice asks)
+In psychology, science, history and self-development, discovery no longer hands people questions they are unlikely to
+answer. A quiz, a true/false, a flashcard or a riddle is knowledge practice, and it arrives when it is asked for: in
+Learn, in the review queue, in a path, or in a list the person opened. Everywhere else Explore explains the idea directly:
+facts, short explainers, articles, interactive explanations and approved clips. The rule is a hard stage in the shared
+pipeline, not a lower ranking weight, so Explore's set, the pick of the day, Today's discoveries, Now, the calm round,
+related recommendations and role suggestions all follow it. Question-form items stay reachable in the newest list, the
+library, search and history, and a pick kept from before is dropped and replaced rather than shown. When a topic holds
+nothing but questions, the screen says exactly that and points at Learn and review; it never widens the interests to fill
+the space. Nothing was deleted, no progress was touched, and no type was flipped.
+## 2026-12-09.04 (A pause before sleep, an hour before bedtime)
+Muhasabah was easy to miss: the card only appeared once the app decided it was night, so most evenings it was found by
+accident or not at all. For the hour before the bedtime set in settings, one calm card now sits right under the prayer
+card: «وقفة قبل النوم», with «ما الذي أحسنت فيه؟ وما الذي تحب أن تحسّنه غدًا؟» and one button into the pause that already
+exists. It shows the draft as «كمّل», a saved pause as «وقفتك محفوظة — عرض/تعديل», and a note saved the old way as a quiet
+line with the notes still on the page. «لاحقًا» puts it away for that evening only. The window is exact minutes from the
+bedtime you set, never a rounded hour: 23:00 opens at 22:00, 23:30 at 22:30, and a 00:30 bedtime opens at 23:30 the
+evening before, asking about the day that is ending rather than the new date. At bedtime the night layout keeps the card,
+so it never appears twice. The lead time is a Today setting (off, 30, 60, 90 minutes; 60 by default). Opening the card,
+or rating the mood alone, never counts as finishing it. Nothing is pushed, nothing is forced, no streak, no score.
+## 2026-12-09.03 (The tap goes, and the geometry with it)
+Quran Foundation answered the licence question: the geometry database the page tap was resolved against, and the per-ayah
+rectangles derived from it, are their Content under their Developer Terms, and may not be bundled or kept in a public
+repository. So `quran/ayah-boxes.json` is gone, and with it the tap that opened an ayah and the highlight bands that
+marked it. The page images, the page turn, zoom and every panel tab are unchanged, because none of them read the map:
+tafsir, i'rab, occasions and reflections still load from the files that ship with the app. The tap rule survives as a
+pure function over a map passed in, held by a hand-written fixture rather than a shipped one, so a licensed geometry
+source could feed it later. The two converters are retired with their README section, `NOTICE.md` section 1 records the
+removal and what is still outstanding (the file remains in history and on the Pages deployment until a separate step),
+and the panel is reached from the ayah itself: in the text reading mode a tap selects the ayah and its bar carries
+تفسير, which opens the panel on exactly that ayah. One test walks that path with real clicks, and another holds the
+reader to it: a tap on the leaf opens nothing and turns no page.
+
 ## 2026-12-08.74 (The reader confirms what it shows, and the audit reaches every screen)
 Second review round on #35. Reading confirmation now validates against the leaves the reader is actually showing, so a
 spread entered at an even page (212) or the last spread (603-604) records both leaves instead of being silently rejected.

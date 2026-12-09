@@ -95,6 +95,12 @@ document.addEventListener("click", e => {
 let toastTimer = 0;
 function toast(msg){ const t = document.getElementById("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(()=>{ t.hidden = true; }, 3500); }
 function tick(){
+  /* #40: the window opens and closes while Today is open. Re-render once on the flip, and never under the user's typing. */
+  const evOn = typeof eveningWindow === "function" ? eveningWindow().on : null;
+  if (evOn !== null && evOn !== lastEvening){
+    if (state.view === "today" && activeEditor()) pendingEvening = true;   /* keep it: flushEvening renders when the field is left */
+    else { lastEvening = evOn; if (state.view === "today") scheduleRender(); }
+  }
   if (state.view !== "today" || state.day !== todayKey()) return;
   const np = nextPrayer(), nameEl = document.getElementById("np-name"), inEl = document.getElementById("np-in");
   if (nameEl && nameEl.textContent !== pName(np.p)){ render(); return; }
@@ -170,18 +176,20 @@ AFTER_RENDER.push(() => {
     if (window.AYA_HIT_PAINT) window.AYA_HIT_PAINT();
     if (window.AYA_SHEET_SYNC) window.AYA_SHEET_SYNC();
   } else {
-    const bg = document.getElementById("sheet-bg");
-    if (bg && bg.querySelector(".asheet")){ state.ayaPanel = null; closeSheet(); }
+    /* leaving the page stage closes a panel that was opened from it; a panel opened from an ayah in the text mode
+       belongs to that mode and stays open, otherwise its first data load would shut it again */
+    const bg = document.getElementById("sheet-bg"), fromText = state.ayaPanel && state.ayaPanel.from === "text";
+    if (!fromText && bg && bg.querySelector(".asheet")){ state.ayaPanel = null; closeSheet(); }
   }
 });
 /* a sheet another module fills: the panel keeps closeSheet's focus restore, Escape and the outside tap */
 window.OPEN_SHEET_HTML = (html, sel) => { const bg = document.getElementById("sheet-bg"); if (!bg) return;
   sheetReturn = document.activeElement; sheetReturnAct = (sheetReturn && sheetReturn.dataset && sheetReturn.dataset.act) || null;
-  bg.innerHTML = html; bg.classList.add("open");
+  bg.innerHTML = html; bg.classList.add("open"); document.body.classList.add("sheet-open");
   const f = sel ? bg.querySelector(sel) : null; if (f) { try { f.focus({ preventScroll: true }); } catch (e) {} } };
 function closeSheet(){ const bg = document.getElementById("sheet-bg"); if (!bg.classList.contains("open")) return;
   const wasAya = !!bg.querySelector(".asheet");
-  bg.classList.remove("open"); bg.innerHTML = ""; /* a re-render replaces the trigger element, so fall back to the control that does the same thing */
+  bg.classList.remove("open"); bg.innerHTML = ""; document.body.classList.remove("sheet-open"); /* a re-render replaces the trigger element, so fall back to the control that does the same thing */
   const back = (sheetReturn && document.contains(sheetReturn)) ? sheetReturn : (sheetReturnAct ? document.querySelector('[data-act="' + sheetReturnAct + '"]') : null);
   if (back) { try { back.focus({ preventScroll: true }); } catch (e) {} }
   else if (wasAya) { const bk = document.querySelector("#mpaper .book"); if (bk) { bk.setAttribute("tabindex", "-1"); try { bk.focus({ preventScroll: true }); } catch (e) {} } }
@@ -363,6 +371,7 @@ const ACT = {
   "m-search": () => { location.hash = "#quran"; setTimeout(() => { const i = document.getElementById("q-search"); if (i) { try { i.focus({ preventScroll: true }); } catch (e) {} } }, 160); },
   "aya-tab": el => ayaTab(el.dataset.t),
   "aya-close": () => closeSheet(),
+  "aya-open": () => { const s = state.selAya; if (s) openAyaSheet(s[0], s[1], "tafsir", "text"); },
   "aya-prev": () => ayaStep(-1),
   "aya-next": () => ayaStep(1),
   "aya-play": () => ayaPlay(),
@@ -565,6 +574,8 @@ const CHANGE = {
   "photo-add": el => { const f = el.files && el.files[0], k = state.day; el.value = ""; if (!f || !/^image\//.test(f.type)) return;
     readPhoto(f, url => { idbPut(k, url).then(ok => toast(ok ? L("اتحفظت صورة اليوم ✓", "Photo saved ✓") : L("الصورة ما اتحفظتش. ممكن المساحة على الجهاز تكون مليانة.", "The photo wasn't saved. The device storage may be full."))); }); },
   "sleep-at": el => { if (/^\d{2}:\d{2}$/.test(el.value)) saveSettings({sleepAt: el.value}); },
+  /* #40: the lead time is a Today preference, and the card has to appear or go at once */
+  "mh-lead": el => { const v = +el.value; if ([0, 30, 60, 90].includes(v)){ saveSettings({muhasabahLeadMins: v}); render(); } },
   "screen-floor": el => { const v = parseInt(el.value, 10); if (v) saveSettings({screenFloor: clamp(v, 30, 600)}); },
   "weight": el => { const k = state.day, day = getDay(k), v = parseFloat(el.value); if (isNaN(v)) delete day.weight; else day.weight = round1(clamp(v,20,300)); saveDay(k, day); },
   "wk-custom": el => editWorkout(w => { const v = el.value.trim().slice(0,40); const key = Object.keys(WORKOUTS).find(n=>n===v || WORKOUTS[n]===v); w.name = key || v; }),

@@ -1,1 +1,553 @@
-[]
+[
+ {
+  "id": "vid-LP9hS2ySloo",
+  "type": "video",
+  "category": "video",
+  "language": "ar",
+  "title": "غيث",
+  "summary": "",
+  "tags": [
+   "video",
+   "abdulrahman-thaker"
+  ],
+  "source": "YouTube · فقه النفس/ مكاني Makany",
+  "author": "د. عبد الرحمن ذاكر الهاشمي",
+  "license": "YouTube embed (standard YouTube licence, shown by the channel’s own player)",
+  "difficulty": 1,
+  "estimatedDuration": 276,
+  "offlineAvailable": false,
+  "relatedItems": [],
+  "createdAt": "2026-12-08",
+  "updatedAt": "2026-12-08",
+  "publicationStatus": "review",
+  "verificationStatus": "needs-review",
+  "video": {
+   "youtube": "LP9hS2ySloo",
+   "channel": "فقه النفس/ مكاني Makany",
+   "channelId": "UC2hgUdruvEzm4-sxTWrP2zg",
+   "speaker": "abdulrahman-thaker",
+   "sourceChannel": "@MakanyWorld",
+   "sourceUrl": "https://www.youtube.com/watch?v=LP9hS2ySloo",
+   "durationSeconds": 276,
+   "topic": "meaning",
+   "topics": [
+    "meaning"
+   ],
+   "roleTags": [
+    "self"
+   ],
+   "musicFree": null,
+   "noFemaleAppearance": null,
+   "thumbnailChecked": null,
+   "reviewStatus": "pending",
+   "reviewedAt": null,
+   "reviewedBy": null,
+   "publishedAt": "",
+   "checkedAt": "2026-12-08",
+   "checkedHow": "channel grid",
+   "suggested": true
+  }
+ },
+ {
+  "id": "vid-HDzpPr-yae0",
+  "type": "video",
+  "category": "video",
+  "language": "ar",
+  "title": "عمرة يافعي مكاني الثالثة | صحبة مكاني | النادي الصيفي",
+  "summary": "",
+  "tags": [
+   "video",
+   "abdulrahman-thaker"
+  ],
+  "source": "YouTube · فقه النفس/ مكاني Makany",
+  "author": "د. عبد الرحمن ذاكر الهاشمي",
+  "license": "YouTube embed (standard YouTube licence, shown by the channel’s own player)",
+  "difficulty": 1,
+  "estimatedDuration": 360,
+  "offlineAvailable": false,
+  "relatedItems": [],
+  "createdAt": "2026-12-08",
+  "updatedAt": "2026-12-08",
+  "publicationStatus": "rejected",
+  "verificationStatus": "needs-review",
+  "video": {
+   "youtube": "HDzpPr-yae0",
+   "channel": "فقه النفس/ مكاني Makany",
+   "channelId": "UC2hgUdruvEzm4-sxTWrP2zg",
+   "speaker": "abdulrahman-thaker",
+   "sourceChannel": "@MakanyWorld",
+   "sourceUrl": "https://www.youtube.com/watch?v=HDzpPr-yae0",
+   "durationSeconds": 360,
+   "topic": "meaning",
+   "topics": [
+    "meaning"
+   ],
+   "roleTags": [
+    "self"
+   ],
+   "musicFree": null,
+   "noFemaleAppearance": null,
+   "thumbnailChecked": null,
+   "reviewStatus": "rejected",
+   "reviewedAt": "2026-12-09",
+   "reviewedBy": "agent editorial screen (2026-12-09)",
+   "publishedAt": "",
+   "checkedAt": "2026-12-08",
+   "checkedHow": "channel grid",
+   "suggested": true,
+   "reviewNote": "مناسبة/نشاط صيفي، مش محتوى تعليمي"
+  }
+ },
+ {
+  "id": "vid-a4iuyqE6r74",
+  "type": "video",
+  "category": "video",
+  "language": "ar",
+  "title": "النفس والاعتقال والزنزانة والسجن | نفسية معتقل 03 | الفرج بعد الشدّة | كيف أتعامل مع نفسي والآخرين؟",
+  "summary": "",
+  "tags": [
+   "video",
+   "abdulrahman-thaker"
+  ],
+  "source": "YouTube · فقه النفس/ مكاني Makany",
+  "author": "د. عبد الرحمن ذاكر الهاشمي",
+  "license": "YouTube embed (standard YouTube licence, shown by the channel’s own player)",
+  "difficulty": 1,
+  "estimatedDuration": 366,
+  "offlineAvailable": false,
+  "relatedItems": [],
+  "createdAt": "2026-12-08",
+  "updatedAt": "2026-12-08",
+  "publicationStatus": "rejected",
+  "verificationStatus": "needs-review",
+  "video": {
+   "youtube": "a4iuyqE6r74",
+   "channel": "فقه النفس/ مكاني Makany",
+   "channelId": "UC2hgUdruvEzm4-sxTWrP2zg",
+   "speaker": "abdulrahman-thaker",
+   "sourceChannel": "@MakanyWorld",
+   "sourceUrl": "https://www.youtube.com/watch?v=a4iuyqE6r74",
+   "durationSeconds": 366,
+   "topic": "meaning",
+   "topics": [
+    "meaning"
+   ],
+   "roleTags": [
+    "self"
+   ],
+   "musicFree": null,
+   "noFemaleAppearance": null,
+   "thumbnailChecked": null,
+   "reviewStatus": "rejected",
+   "reviewedAt": "2026-12-09",
+   "reviewedBy": "agent editorial screen (2026-12-09)",
+   "publishedAt": "",
+   "checkedAt": "2026-12-08",
+   "checkedHow": "channel grid",
+   "suggested": true,
+   "reviewNote": "سلسلة تخصصية في نفسية المعتقلين، خارج نطاق المحاور المعتمدة"
+  }
+ },
+ {
+  "id": "vid-qHGGxrfy1hA",
+  "type": "video",
+  "category": "video",
+  "language": "ar",
+  "title": "النفس والاعتقال والزنزانة والسجن | نفسية معتقل 04 والأخيرة | نصائح لأهل المعتقلين ومن حولهم",
+  "summary": "",
+  "tags": [
+   "video",
+   "abdulrahman-thaker"
+  ],
+  "source": "YouTube · فقه النفس/ مكاني Makany",
+  "author": "د. عبد الرحمن ذاكر الهاشمي",
+  "license": "YouTube embed (standard YouTube licence, shown by the channel’s own player)",
+  "difficulty": 1,
+  "estimatedDuration": 367,
+  "offlineAvailable": false,
+  "relatedItems": [],
+  "createdAt": "2026-12-08",
+  "updatedAt": "2026-12-08",
+  "publicationStatus": "rejected",
+  "verificationStatus": "needs-review",
+  "video": {
+   "youtube": "qHGGxrfy1hA",
+   "channel": "فقه النفس/ مكاني Makany",
+   "channelId": "UC2hgUdruvEzm4-sxTWrP2zg",
+   "speaker": "abdulrahman-thaker",
+   "sourceChannel": "@MakanyWorld",
+   "sourceUrl": "https://www.youtube.com/watch?v=qHGGxrfy1hA",
+   "durationSeconds": 367,
+   "topic": "family",
+   "topics": [
+    "family"
+   ],
+   "roleTags": [
+    "child",
+    "family"
+   ],
+   "musicFree": null,
+   "noFemaleAppearance": null,
+   "thumbnailChecked": null,
+   "reviewStatus": "rejected",
+   "reviewedAt": "2026-12-09",
+   "reviewedBy": "agent editorial screen (2026-12-09)",
+   "publishedAt": "",
+   "checkedAt": "2026-12-08",
+   "checkedHow": "channel grid",
+   "suggested": true,
+   "reviewNote": "سلسلة تخصصية في نفسية المعتقلين، خارج نطاق المحاور المعتمدة"
+  }
+ },
+ {
+  "id": "vid-5AQHkK2It6w",
+  "type": "video",
+  "category": "video",
+  "language": "ar",
+  "title": "صيف يافعات مركز مكاني | 1447 - 2025",
+  "summary": "",
+  "tags": [
+   "video",
+   "abdulrahman-thaker"
+  ],
+  "source": "YouTube · فقه النفس/ مكاني Makany",
+  "author": "د. عبد الرحمن ذاكر الهاشمي",
+  "license": "YouTube embed (standard YouTube licence, shown by the channel’s own player)",
+  "difficulty": 1,
+  "estimatedDuration": 369,
+  "offlineAvailable": false,
+  "relatedItems": [],
+  "createdAt": "2026-12-08",
+  "updatedAt": "2026-12-08",
+  "publicationStatus": "rejected",
+  "verificationStatus": "needs-review",
+  "video": {
+   "youtube": "5AQHkK2It6w",
+   "channel": "فقه النفس/ مكاني Makany",
+   "channelId": "UC2hgUdruvEzm4-sxTWrP2zg",
+   "speaker": "abdulrahman-thaker",
+   "sourceChannel": "@MakanyWorld",
+   "sourceUrl": "https://www.youtube.com/watch?v=5AQHkK2It6w",
+   "durationSeconds": 369,
+   "topic": "meaning",
+   "topics": [
+    "meaning"
+   ],
+   "roleTags": [
+    "self"
+   ],
+   "musicFree": null,
+   "noFemaleAppearance": null,
+   "thumbnailChecked": null,
+   "reviewStatus": "rejected",
+   "reviewedAt": "2026-12-09",
+   "reviewedBy": "agent editorial screen (2026-12-09)",
+   "publishedAt": "",
+   "checkedAt": "2026-12-08",
+   "checkedHow": "channel grid",
+   "suggested": true,
+   "reviewNote": "نشاط صيفي/مخيم، مش محتوى تعليمي"
+  }
+ },
+ {
+  "id": "vid-O463dsioVe0",
+  "type": "video",
+  "category": "video",
+  "language": "ar",
+  "title": "صيف يافعي مركز مكاني | 1447 - 2025",
+  "summary": "",
+  "tags": [
+   "video",
+   "abdulrahman-thaker"
+  ],
+  "source": "YouTube · فقه النفس/ مكاني Makany",
+  "author": "د. عبد الرحمن ذاكر الهاشمي",
+  "license": "YouTube embed (standard YouTube licence, shown by the channel’s own player)",
+  "difficulty": 1,
+  "estimatedDuration": 469,
+  "offlineAvailable": false,
+  "relatedItems": [],
+  "createdAt": "2026-12-08",
+  "updatedAt": "2026-12-08",
+  "publicationStatus": "rejected",
+  "verificationStatus": "needs-review",
+  "video": {
+   "youtube": "O463dsioVe0",
+   "channel": "فقه النفس/ مكاني Makany",
+   "channelId": "UC2hgUdruvEzm4-sxTWrP2zg",
+   "speaker": "abdulrahman-thaker",
+   "sourceChannel": "@MakanyWorld",
+   "sourceUrl": "https://www.youtube.com/watch?v=O463dsioVe0",
+   "durationSeconds": 469,
+   "topic": "meaning",
+   "topics": [
+    "meaning"
+   ],
+   "roleTags": [
+    "self"
+   ],
+   "musicFree": null,
+   "noFemaleAppearance": null,
+   "thumbnailChecked": null,
+   "reviewStatus": "rejected",
+   "reviewedAt": "2026-12-09",
+   "reviewedBy": "agent editorial screen (2026-12-09)",
+   "publishedAt": "",
+   "checkedAt": "2026-12-08",
+   "checkedHow": "channel grid",
+   "suggested": true,
+   "reviewNote": "نشاط صيفي/مخيم، مش محتوى تعليمي"
+  }
+ },
+ {
+  "id": "vid-YN41LbfvhAA",
+  "type": "video",
+  "category": "video",
+  "language": "ar",
+  "title": "النفس والاعتقال والزنزانة والسجن | نفسية معتقل 01 | ما قبل الاعتقال",
+  "summary": "",
+  "tags": [
+   "video",
+   "abdulrahman-thaker"
+  ],
+  "source": "YouTube · فقه النفس/ مكاني Makany",
+  "author": "د. عبد الرحمن ذاكر الهاشمي",
+  "license": "YouTube embed (standard YouTube licence, shown by the channel’s own player)",
+  "difficulty": 1,
+  "estimatedDuration": 566,
+  "offlineAvailable": false,
+  "relatedItems": [],
+  "createdAt": "2026-12-08",
+  "updatedAt": "2026-12-08",
+  "publicationStatus": "rejected",
+  "verificationStatus": "needs-review",
+  "video": {
+   "youtube": "YN41LbfvhAA",
+   "channel": "فقه النفس/ مكاني Makany",
+   "channelId": "UC2hgUdruvEzm4-sxTWrP2zg",
+   "speaker": "abdulrahman-thaker",
+   "sourceChannel": "@MakanyWorld",
+   "sourceUrl": "https://www.youtube.com/watch?v=YN41LbfvhAA",
+   "durationSeconds": 566,
+   "topic": "meaning",
+   "topics": [
+    "meaning"
+   ],
+   "roleTags": [
+    "self"
+   ],
+   "musicFree": null,
+   "noFemaleAppearance": null,
+   "thumbnailChecked": null,
+   "reviewStatus": "rejected",
+   "reviewedAt": "2026-12-09",
+   "reviewedBy": "agent editorial screen (2026-12-09)",
+   "publishedAt": "",
+   "checkedAt": "2026-12-08",
+   "checkedHow": "channel grid",
+   "suggested": true,
+   "reviewNote": "سلسلة تخصصية في نفسية المعتقلين، خارج نطاق المحاور المعتمدة"
+  }
+ },
+ {
+  "id": "vid-ZmnIijOL9S8",
+  "type": "video",
+  "category": "video",
+  "language": "ar",
+  "title": "النفس والاعتقال والزنزانة والسجن | نفسية معتقل 02 | تحديات داخل المُعتقل",
+  "summary": "",
+  "tags": [
+   "video",
+   "abdulrahman-thaker"
+  ],
+  "source": "YouTube · فقه النفس/ مكاني Makany",
+  "author": "د. عبد الرحمن ذاكر الهاشمي",
+  "license": "YouTube embed (standard YouTube licence, shown by the channel’s own player)",
+  "difficulty": 1,
+  "estimatedDuration": 582,
+  "offlineAvailable": false,
+  "relatedItems": [],
+  "createdAt": "2026-12-08",
+  "updatedAt": "2026-12-08",
+  "publicationStatus": "rejected",
+  "verificationStatus": "needs-review",
+  "video": {
+   "youtube": "ZmnIijOL9S8",
+   "channel": "فقه النفس/ مكاني Makany",
+   "channelId": "UC2hgUdruvEzm4-sxTWrP2zg",
+   "speaker": "abdulrahman-thaker",
+   "sourceChannel": "@MakanyWorld",
+   "sourceUrl": "https://www.youtube.com/watch?v=ZmnIijOL9S8",
+   "durationSeconds": 582,
+   "topic": "meaning",
+   "topics": [
+    "meaning"
+   ],
+   "roleTags": [
+    "self"
+   ],
+   "musicFree": null,
+   "noFemaleAppearance": null,
+   "thumbnailChecked": null,
+   "reviewStatus": "rejected",
+   "reviewedAt": "2026-12-09",
+   "reviewedBy": "agent editorial screen (2026-12-09)",
+   "publishedAt": "",
+   "checkedAt": "2026-12-08",
+   "checkedHow": "channel grid",
+   "suggested": true,
+   "reviewNote": "سلسلة تخصصية في نفسية المعتقلين، خارج نطاق المحاور المعتمدة"
+  }
+ },
+ {
+  "id": "vid-4B1fZQBgw64",
+  "type": "video",
+  "category": "video",
+  "language": "ar",
+  "title": "في وداع عُمَر الرمحي ...",
+  "summary": "",
+  "tags": [
+   "video",
+   "abdulrahman-thaker"
+  ],
+  "source": "YouTube · فقه النفس/ مكاني Makany",
+  "author": "د. عبد الرحمن ذاكر الهاشمي",
+  "license": "YouTube embed (standard YouTube licence, shown by the channel’s own player)",
+  "difficulty": 1,
+  "estimatedDuration": 625,
+  "offlineAvailable": false,
+  "relatedItems": [],
+  "createdAt": "2026-12-08",
+  "updatedAt": "2026-12-08",
+  "publicationStatus": "rejected",
+  "verificationStatus": "needs-review",
+  "video": {
+   "youtube": "4B1fZQBgw64",
+   "channel": "فقه النفس/ مكاني Makany",
+   "channelId": "UC2hgUdruvEzm4-sxTWrP2zg",
+   "speaker": "abdulrahman-thaker",
+   "sourceChannel": "@MakanyWorld",
+   "sourceUrl": "https://www.youtube.com/watch?v=4B1fZQBgw64",
+   "durationSeconds": 625,
+   "topic": "meaning",
+   "topics": [
+    "meaning"
+   ],
+   "roleTags": [
+    "self"
+   ],
+   "musicFree": null,
+   "noFemaleAppearance": null,
+   "thumbnailChecked": null,
+   "reviewStatus": "rejected",
+   "reviewedAt": "2026-12-09",
+   "reviewedBy": "agent editorial screen (2026-12-09)",
+   "publishedAt": "",
+   "checkedAt": "2026-12-08",
+   "checkedHow": "channel grid",
+   "suggested": true,
+   "reviewNote": "تأبين/وداع، مش محتوى تعليمي"
+  }
+ },
+ {
+  "id": "vid-EfMSy4jiNlw",
+  "type": "video",
+  "category": "video",
+  "language": "ar",
+  "title": "مخيم يافعي مكاني | 1447 - 2025",
+  "summary": "",
+  "tags": [
+   "video",
+   "abdulrahman-thaker"
+  ],
+  "source": "YouTube · فقه النفس/ مكاني Makany",
+  "author": "د. عبد الرحمن ذاكر الهاشمي",
+  "license": "YouTube embed (standard YouTube licence, shown by the channel’s own player)",
+  "difficulty": 1,
+  "estimatedDuration": 655,
+  "offlineAvailable": false,
+  "relatedItems": [],
+  "createdAt": "2026-12-08",
+  "updatedAt": "2026-12-08",
+  "publicationStatus": "rejected",
+  "verificationStatus": "needs-review",
+  "video": {
+   "youtube": "EfMSy4jiNlw",
+   "channel": "فقه النفس/ مكاني Makany",
+   "channelId": "UC2hgUdruvEzm4-sxTWrP2zg",
+   "speaker": "abdulrahman-thaker",
+   "sourceChannel": "@MakanyWorld",
+   "sourceUrl": "https://www.youtube.com/watch?v=EfMSy4jiNlw",
+   "durationSeconds": 655,
+   "topic": "meaning",
+   "topics": [
+    "meaning"
+   ],
+   "roleTags": [
+    "self"
+   ],
+   "musicFree": null,
+   "noFemaleAppearance": null,
+   "thumbnailChecked": null,
+   "reviewStatus": "rejected",
+   "reviewedAt": "2026-12-09",
+   "reviewedBy": "agent editorial screen (2026-12-09)",
+   "publishedAt": "",
+   "checkedAt": "2026-12-08",
+   "checkedHow": "channel grid",
+   "suggested": true,
+   "reviewNote": "مخيم صيفي، مش محتوى تعليمي"
+  }
+ },
+ {
+  "id": "vid-lC3ZxvIvilQ",
+  "type": "video",
+  "category": "video",
+  "language": "ar",
+  "title": "افتتاح كأس السوبر السعودي 🇸🇦 | الشيخ أحمد النفيس",
+  "summary": "",
+  "tags": [
+   "video",
+   "ahmad-alnufais"
+  ],
+  "source": "YouTube · Ahmad alnufais | أحمد النفيس",
+  "author": "الشيخ أحمد النفيس",
+  "license": "YouTube embed (standard YouTube licence, shown by the channel’s own player)",
+  "difficulty": 1,
+  "estimatedDuration": 147,
+  "offlineAvailable": false,
+  "relatedItems": [],
+  "createdAt": "2026-12-08",
+  "updatedAt": "2026-12-08",
+  "publicationStatus": "rejected",
+  "verificationStatus": "needs-review",
+  "video": {
+   "youtube": "lC3ZxvIvilQ",
+   "channel": "Ahmad alnufais | أحمد النفيس",
+   "channelId": "UCTY0UNILf_OBsWF2WEv0mLQ",
+   "speaker": "ahmad-alnufais",
+   "sourceChannel": "@Ahmad_Alnufais",
+   "sourceUrl": "https://www.youtube.com/watch?v=lC3ZxvIvilQ",
+   "durationSeconds": 147,
+   "topic": "family",
+   "topics": [
+    "family"
+   ],
+   "roleTags": [
+    "child",
+    "family"
+   ],
+   "musicFree": null,
+   "noFemaleAppearance": null,
+   "thumbnailChecked": null,
+   "reviewStatus": "rejected",
+   "reviewedAt": "2026-12-09",
+   "reviewedBy": "agent editorial screen (2026-12-09)",
+   "publishedAt": "",
+   "checkedAt": "2026-12-08",
+   "checkedHow": "channel grid",
+   "suggested": true,
+   "reviewNote": "افتتاح بطولة رياضية، مش محتوى تعليمي"
+  }
+ }
+]

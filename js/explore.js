@@ -217,7 +217,7 @@ function exRoleFilter(){ if (!state.exRole || typeof roleById !== "function") re
    live (the pick of the day): a kept pick is also checked against the history and the known knowledge. One that was finished,
    is under way (it waits in "pick up where you left off") or teaches only what is already known leaves and is not replaced
    that day; during the visit in which it was shown it stays, so a card never disappears under the person. */
-const EX_DAILY_GONE = ["consumed", "in-progress", "known-information"], EX_DAILY_SHOWN = {};
+const EX_DAILY_GONE = ["consumed", "in-progress", "known-information", "question-form"], EX_DAILY_SHOWN = {};
 function exDaily(slot, pool, prof, ctx, pick, live){
   const day = todayKey(); let mem = {}; try { mem = JSON.parse(localStorage.getItem("hayati-daily") || "{}") || {}; } catch (e){}
   const free = Object.assign({}, ctx, {history: {}, known: null, exclude: []}), byId = new Map(pool.map(it => [it.id, it]));
@@ -489,7 +489,10 @@ function exSetHtml(items){
 function exEmpty(pool, opts = {}){
   const prof = exProfile(), ctx = exCtx(opts.ctx || {}), e = HayatiExplore.eligibility(pool, prof, ctx), n = k => e[k] || 0;
   if (!prof.interests.length) return exAskInterests();
-  const filt = n("filter") + n("role-filter") + n("too-long") + n("unknown-duration") + n("not-a-video") + n("offline"), used = n("consumed") + n("already-seen") + n("known-information") + n("already-in-session");
+  const filt = n("filter") + n("role-filter") + n("too-long") + n("unknown-duration") + n("not-a-video") + n("offline"), used = n("consumed") + n("already-seen") + n("known-information") + n("already-in-session"), ask = n("question-form");
+  /* everything left here is a question or a card: discovery explains, practice asks, so say which door it is behind */
+  if (ask && !used && !e.ok && !n("outside-subject")) return `<section class="ex-end ex-empty"><div class="ex-end-t">${L("الباقي هنا أسئلة وبطاقات", "What's left here is questions and cards")}</div><p>${L(`الاستكشاف بيشرح المعلومة على طول. الـ${toArDigits(ask)} سؤال والبطاقة اللي فاضلين مستنيينك في التعلّم والمراجعة، عشان تجاوبهم وإنت جاهز.`, `Discovery explains the idea straight away. The ${ask} question${ask === 1 ? "" : "s"} and cards left are waiting in Learn and review, to answer when you're ready.`)}</p>
+    <div class="row" style="gap:8px;justify-content:center;flex-wrap:wrap"><a class="btn primary" href="#library">${L("المراجعة في مكتبتك", "Review in your library")}</a><a class="btn" href="#learn">${L("التعلّم", "Learn")}</a></div></section>`;
   /* nothing was seen and no filter is on: the interests themselves leave nothing here. Never say "you've seen everything". */
   if (!filt && !used){
     const gap = n("outside-subject") ? vidSubjectHelp() : "";
@@ -532,7 +535,9 @@ function exVideosTab(){
   const all = exVideoPool(watched, { recommend: false }), f = state.exVidTopic || "", sp = state.exVidSpk || "";
   const bySpk = all.filter(v => !sp || vSpeaker(v) === sp), topics = [...new Set(bySpk.map(vTopic).filter(Boolean))];
   const list = bySpk.filter(v => !f || vTopic(v) === f), n = state.exVidN || EX_PAGE, shown = list.slice(0, n);
-  const spks = ["amjad-samir", "yasser-alhazimi", "fahem-podcast"].concat(all.some(v => vSpeaker(v) === "mine") ? ["mine"] : []);
+  /* the speaker chips are the approved sources that have a clip here, in the policy's order, plus the owner's own clips:
+     a source with nothing to show is a filter that can only say "nothing" */
+  const spks = HayatiExplore.VIDEO_POLICY.speakers.filter(k => all.some(v => vSpeaker(v) === k)).concat(all.some(v => vSpeaker(v) === "mine") ? ["mine"] : []);
   const cnt = k => all.filter(v => vSpeaker(v) === k).length;
   const chip = (k, label, c) => `<button type="button" class="ex-chip" data-act="ex-vid-spk" data-k="${esc(k)}" aria-pressed="${sp === k}">${esc(label)}${c != null ? ` <span class="muted">${toArDigits(c)}</span>` : ""}</button>`;
   const empty = !all.length ? (watched ? L("لسه ما اتفرجتش على مقاطع.", "No watched clips yet.") : nWatched && exAll().some(it => it.type === "video") ? L("اتفرجت على كل المقاطع المتاحة. اللي شفته تحت «اتفرجت عليها»، والجديد هيظهر هنا أول ما ينزل.", "You've watched every clip available. The ones you saw are under “Watched”, and new ones appear here when they arrive.") : vidSubjectGap() && vidSubjectHelp() ? vidSubjectHelp()
@@ -765,7 +770,7 @@ function exExposedKeys(){
 const VID_TOPICS = {quran: ["قرآن", "Quran"], islam: ["دين", "Islam"], arabic: ["لغة عربية", "Arabic"], programming: ["برمجة", "Programming"], tech: ["تكنولوجيا", "Technology"], science: ["علوم", "Science"], history: ["تاريخ", "History"], practical: ["مهارات عملية", "Practical"], curiosity: ["معلومة", "Curiosity"], lecture: ["محاضرات", "Lectures"], mine: ["مقاطعي", "My clips"],
   self: ["تطوير الذات", "Personal growth"], family: ["الزواج والأسرة", "Marriage and family"], parenting: ["التربية", "Parenting"], communication: ["التواصل", "Communication"], emotions: ["النضج العاطفي", "Emotional maturity"], character: ["الأخلاق", "Character"], responsibility: ["المسؤولية", "Responsibility"], meaning: ["معنى الحياة", "Meaningful living"]};
 /* the approved sources (content/video-policy.json); "mine" is the owner's own clips */
-const VID_SPEAKERS = {"amjad-samir": ["الشيخ أمجد سمير", "Sheikh Amjad Samir"], "yasser-alhazimi": ["ياسر الحزيمي", "Yasser Al-Hazimi"], "fahem-podcast": ["بودكاست فاهم", "Fahem Podcast"], mine: ["مقاطعي", "My clips"]};
+const VID_SPEAKERS = {"amjad-samir": ["الشيخ أمجد سمير", "Sheikh Amjad Samir"], "yasser-alhazimi": ["ياسر الحزيمي", "Yasser Al-Hazimi"], "fahem-podcast": ["بودكاست فاهم", "Fahem Podcast"], "ahmad-abdelmoneim": ["د. أحمد عبد المنعم", "Dr Ahmad Abdel Moneim"], "ahmad-alnufais": ["الشيخ أحمد النفيس", "Sheikh Ahmad Al-Nufais"], "abdulrahman-thaker": ["د. عبد الرحمن ذاكر الهاشمي", "Dr Abdulrahman Thaker Al-Hashimi"], mine: ["مقاطعي", "My clips"]};
 const vSpeaker = it => (it.video && it.video.speaker) || "";
 const vidSpeakerL = k => VID_SPEAKERS[k] ? L(VID_SPEAKERS[k][0], VID_SPEAKERS[k][1]) : "";
 const vidFilter = it => (!state.exVidTopic || vTopic(it) === state.exVidTopic) && (!state.exVidSpk || vSpeaker(it) === state.exVidSpk);
