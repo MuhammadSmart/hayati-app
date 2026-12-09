@@ -28,7 +28,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const args = process.argv.slice(2);
 const opt = (name, dflt) => { const i = args.indexOf(name); return i >= 0 && args[i + 1] ? args[i + 1] : dflt; };
 const keep = args.includes('--keep');
-const profiles = opt('--profile', 'local,upload').split(',').map(s => s.trim()).filter(Boolean);
+const profiles = opt('--profile', 'internal,upload').split(',').map(s => s.trim()).filter(Boolean);
 const logOpt = opt('--log', '');
 const logPath = logOpt ? path.resolve(ROOT, logOpt) : null;
 
@@ -55,7 +55,7 @@ const PAGES = [
 /* What this run cannot prove, printed with the result so no one reads the log as full parity. The package carries the
    licence-cleared files only, so a flow whose data is excluded was exercised in its unavailable state, not its content. */
 const UNVERIFIED = [
-  'Mushaf page images are excluded (conditional), so the reader was driven in its "could not load" state, not with pages on screen',
+  'The upload profile stages nothing: it refuses the 604 conditional mushaf pages by design, so no public package exists to test until those rights close',
   'Adhkar and hadith text are excluded (undocumented), so those views render their retry state, not the lists',
   'Arabic typography: the font files are excluded, so this package was measured with the system fallback, not Amiri or IBM Plex Sans Arabic',
   'This is the web package in Chrome, not an Android build; nothing here speaks to an APK'
@@ -86,7 +86,16 @@ for (const profile of profiles) {
     entry.validate = v.split('\n')[0];
     record(profile, 'stage + validate the tree', true);
   } catch (e) {
-    record(profile, 'stage + validate the tree', false, String(e.stderr || e.message).split('\n').slice(0, 4).join(' | '));
+    const why = String(e.stderr || e.message);
+    /* A public profile must refuse every conditional asset, so its refusal is the expected result, not a failure.
+       Nothing is staged for it: until the mushaf rights close, no public package can be built at all. */
+    if (profile === 'upload' || profile === 'release') {
+      const n = (why.match(/conditional \((\d+)\)/) || [])[1];
+      record(profile, 'refuses every conditional asset instead of staging one', Boolean(n), why.split('\n').slice(0, 2).join(' | '));
+      entry.refusedConditional = Number(n || 0);
+      continue;
+    }
+    record(profile, 'stage + validate the tree', false, why.split('\n').slice(0, 4).join(' | '));
     continue;
   }
 
@@ -169,8 +178,19 @@ for (const profile of profiles) {
       record(profile, `${label} lands on the ${view} view, not the Today fallback`, shown.view === view, `state.view is ${JSON.stringify(shown.view)}`);
       record(profile, `${label} renders its own screen (${probe})`, shown.hits >= least && shown.text > 20, `${shown.hits} match, ${shown.text} characters: ${shown.sample}`);
       if (hash === 'mushaf' || hash === 'adhkar') {
-        const says = await page.evaluate(() => /تعذّر/.test((document.querySelector('#main') || document.body).innerText));
-        record(profile, `${label} says its data is unavailable instead of going blank`, says);
+        /* Whether the package carries the pages decides which behaviour is correct: with the pages it must show a
+           page, without them it must say the data is unavailable rather than go blank. */
+        const carries = entry.manifest && Array.isArray(entry.manifest.files)
+          ? entry.manifest.files.some(f => String(f.path).startsWith('mushaf/'))
+          : Boolean(entry.refusedConditional);
+        const shown2 = await page.evaluate(() => {
+          const main = document.querySelector('#main') || document.body;
+          return { says: /تعذّر/.test(main.innerText), imgs: [...main.querySelectorAll('img')].filter(i => (i.currentSrc || i.src) && i.complete && i.naturalWidth > 0).length };
+        });
+        if (hash === 'mushaf' && carries)
+          record(profile, `${label} shows a page, not the unavailable state`, shown2.imgs > 0 && !shown2.says, `${shown2.imgs} image(s), says-unavailable ${shown2.says}`);
+        else
+          record(profile, `${label} says its data is unavailable instead of going blank`, shown2.says);
       }
       record(profile, `${label} raises no page error`, errorsNow() === before, errorsList().slice(before).join(' | '));
     }
