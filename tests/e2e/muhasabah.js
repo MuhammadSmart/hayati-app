@@ -168,5 +168,23 @@ const { populated } = require('../fixtures/populated');
     eq(p.errs, []); await p.ctx.close();
   });
 
+
+  /* if the guided pause cannot load, the short form takes over; it must still write the day the card was describing */
+  await test('the fallback reflection form after midnight saves the ending day, not the new calendar day', async () => {
+    const edit = d => { d.settings.sleepAt = '00:30'; };
+    const c = await ctxAt('2026-12-07T22:10:00Z', edit), p = await open(c);   // 00:10 on the 8th
+    eq(await mh(p).count(), 1, 'the card is there');
+    await p.evaluate(() => { wakfaLoad = () => Promise.resolve(false); });
+    await p.click('#muhasabah-card [data-act="wakfa-open"]'); await settle(p, 900);
+    const st = await p.evaluate(() => ({ fallback: !!(recState && recState.fallback), day: recState && recState.day, form: !!document.querySelector('form[data-form="rec-save"][data-type="reflect"]') }));
+    eq(st, { fallback: true, day: '2026-12-07', form: true }, 'the short form opens and keeps the requested day');
+    await p.check('input[name="mood"][value="4"]');
+    await p.fill('textarea[name="good"]', 'Synthetic line after midnight');
+    await p.evaluate(() => document.querySelector('form[data-form="rec-save"]').requestSubmit()); await settle(p, 800);
+    const where = await p.evaluate(() => ({ ended: ((state.days['2026-12-07'] || {}).reflect || {}).good || null, started: ((state.days['2026-12-08'] || {}).reflect || {}).good || null }));
+    eq(where, { ended: 'Synthetic line after midnight', started: null }, 'the fallback writes the ending day, and nothing on the new calendar day');
+    eq(p.errs, []); await p.ctx.close();
+  });
+
   const s = summary(); console.log(`\nmuhasabah: ${s.pass} pass, ${s.fail} fail`); await browser.close(); server.close(); process.exit(s.fail ? 1 : 0);
 })();
