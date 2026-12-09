@@ -106,8 +106,9 @@ procedure.
 
 - **Independent review.** Nobody but the worker has read this file, and nobody has re-run the checks on the same mirror.
   That is self-review and does not count. The procedure's section 12 and the section below say what the review is.
-- **The owner-side branch-protection inspection** (procedure Appendix B). The worker's token gets 403 from the
-  branch-protection endpoint; the classic-rule question is still open.
+- **The owner-side branch-protection inspection** is done: he read the settings himself at 15:01 EET on 2026-12-09 and
+the findings are in procedure section 3. The nested pull-request and status-check panels were not expanded in his
+screenshots, so those parameters still rest on the ruleset API reply.
 - The real backup, on the encrypted volume, with its own size and SHA-256. The rehearsal above is the rehearsal.
 - Nothing else. The rewrite itself has not run and waits for the owner's approval of the reviewed procedure.
 

@@ -22,6 +22,10 @@ single authoritative procedure:
 7. the repeat dry run, run against the merged `main` and recorded in
    `docs/audit/quran-geometry-dry-run-2-2026-12-09.md` (section 6).
 
+And one addition after the first review of this revision: the **owner's own branch-protection inspection** of 2026-12-09
+15:01 EET is recorded in section 3, with what it settles, what the screenshots did not cover, and the correction that
+disabling `non_fast_forward` alone would not permit the rewrite.
+
 The first dry run's evidence (`docs/audit/quran-geometry-dry-run-2026-12-09.md` and its `commit-map` / `ref-map`) stays
 exactly as it was merged in #62. It is the record of what was measured at `21224ac`, and a later measurement does not
 edit it.
@@ -128,8 +132,47 @@ enforcement `active`. All four of its rules matter, not only the one that refuse
 Also checked, and worth stating: there is no tag ruleset, no push restriction, and **no rule requiring signed commits**,
 so the loss of signatures is a factual consequence of the rewrite, not a rule violation. The branch-protection REST
 endpoint answers 403 for the token available to the worker, so the table above is the whole picture *as far as that
-token can see*. Closing that gap is the owner's inspection, and the instructions for it are in Appendix B. It is not a
-credential the worker asks for or holds.
+token can see*.
+
+### The owner's own inspection, 2026-12-09 15:01 EET
+
+He read the settings himself in the GitHub repository settings UI and reported back. This is owner-side verification,
+supported by screenshots he holds; the screenshots are not committed to the repository.
+
+- **No classic branch protection rules are displayed.** So nothing applies on top of the ruleset.
+- Ruleset `29006222` "Protection" is active, and its target is the default branch, `main`.
+- **The bypass list is empty.** No account is listed as able to go past these rules.
+- Restrict deletions: enabled. Require a pull request before merging: enabled. Require status checks: enabled.
+  Block force pushes: enabled.
+- Require signed commits: disabled. Require linear history: disabled. Restrict creations and updates: disabled.
+  Require successful deployments: disabled.
+- The nested pull-request and status-check settings were **not expanded** in the screenshots, so their parameters are
+  not owner-verified. The parameters in the table above come from the ruleset API reply the worker read, and that is
+  where they stand until someone expands those panels.
+
+**What that settles:** no classic rule on top of the ruleset; no listed bypass; signed commits not required, so the loss
+of signatures violates no rule; linear history not required, so nothing has to be rebased; creation and update
+restrictions off.
+
+**What it does not settle:** the nested parameters (required approvals, stale-review dismissal, thread resolution,
+allowed merge methods, the three check names, `strict`); whether an organisation-level admin bypass applies, which the
+repository settings screen does not show; and whether any organisation-level ruleset also targets this repository.
+
+### What that means for the rewrite: more than one rule blocks it
+
+A direct force-push of the rewritten `main` is blocked by **three rules at once**, and the earlier draft that said
+lifting `non_fast_forward` was enough was wrong:
+
+| rule | why it blocks a direct push of rewritten `main` |
+| --- | --- |
+| `non_fast_forward` | the update is not a fast-forward, so it is refused outright |
+| `pull_request` | every change to `main` must arrive through a pull request; a direct push is not one |
+| `required_status_checks` | the three shards must report on whatever reaches `main`, and a direct push reports nothing |
+
+With an empty bypass list there is no listed account that can go around them. The verified route is therefore: the owner
+temporarily disables those three rules (or the ruleset as a whole), **keeps `deletion` enabled** so a mistake cannot
+delete a ref, pushes, then restores every toggle exactly as listed above and re-reads the same screen to confirm it. If
+he disables the whole ruleset instead of three rules, the restore check is the same list, item by item.
 
 - **Pull request refs cannot be pushed.** `refs/pull/N/head` and `refs/pull/N/merge` are maintained by GitHub and a push
   to them is rejected. After a rewrite they keep pointing at the old commits. Only GitHub Support can remove them, so
@@ -239,7 +282,9 @@ identical before and after. That is a dry run on a copy. Nothing was pushed anyw
 
 Not part of the dry run. The commands below are listed so the owner can approve them exactly.
 
-1. The owner disables the `non_fast_forward` rule of ruleset 29006222 for the duration, and re-enables it afterward.
+1. The owner disables the three rules that block a direct push to `main` (`non_fast_forward`, `pull_request`,
+   `required_status_checks`), or the ruleset as a whole, keeps `deletion` enabled, and restores every toggle afterwards,
+   re-reading the same settings screen to confirm it (section 3).
 2. `git remote add origin https://github.com/MuhammadSmart/hayati-app.git` in the rewrite mirror, then push the rewritten
    branches. A plain `git push --force --mirror` also attempts the pull refs and fails on them; push the heads explicitly,
    with `--force-with-lease` per ref, for the heads the execution script measured and listed, not for a list copied from
@@ -293,7 +338,8 @@ the restricted geometry.
 ## 11. What needs the owner's approval
 
 1. The final reviewed procedure and dry-run evidence, as a whole.
-2. Disabling the `non_fast_forward` rule and pushing the rewritten heads.
+2. Disabling the rules that block a direct push and pushing the rewritten heads, then restoring them exactly
+   (section 3).
 3. Deleting stale branches that exist only to hold the old objects.
 4. The request to GitHub Support.
 5. Contacting fork owners, if any exist by then.
@@ -315,18 +361,20 @@ instructions are in `docs/audit/quran-geometry-dry-run-2-2026-12-09.md`, section
 `docs/audit/quran-geometry-dry-run-2-2026-12-09.md`. Run 2026-12-09 14:44 EET at `e601aca`. It supersedes the first dry
 run as the current measurement and does not replace it as a record.
 
-## Appendix B: the owner-side branch-protection inspection (open item)
+## Appendix B: the owner-side branch-protection inspection
 
-The worker's token reads the ruleset list but gets 403 from the branch-protection endpoint. Closing that gap is one
-owner action, done with his own credential, and **no credential goes into chat, an issue, a PR or a file**. Either route
-is enough:
+**Done, 2026-12-09 15:01 EET, by the owner, in the repository settings UI.** The findings are in section 3 under "The
+owner's own inspection": no classic rule, the ruleset active on `main`, an empty bypass list, the four blocking rules
+confirmed on, signed commits and linear history confirmed off, and the nested panels not expanded. Screenshots are his
+and are not committed.
 
-- In the browser: repository Settings, Rules, Rulesets, open "Protection" and read the rules and their parameters
-  against the table in section 3. Then Settings, Branches, and confirm no classic branch protection rule is also active
-  on `main` (a classic rule and a ruleset can both apply, and only the classic one is invisible to the ruleset API).
-- From a terminal on his own machine, with his own `gh` login: `gh api repos/MuhammadSmart/hayati-app/rulesets/29006222`
-  and `gh api repos/MuhammadSmart/hayati-app/branches/main/protection`.
+What is still open from that screen, and it is one sitting when it matters:
 
-What to report back, in words: whether a classic protection rule exists on `main`, whether either source lists a bypass
-actor (the ruleset API reply lists none), and whether anything requires signed commits. Those three answers are what
-section 3 cannot currently establish. If the classic endpoint also answers 404, that is the answer: no classic rule.
+1. Expand **Require a pull request before merging** and **Require status checks**, and read the parameters: required
+   approvals, dismiss stale reviews, thread resolution, allowed merge methods, the three check names, `strict`. The
+   ruleset API reply lists them; the screenshots do not.
+2. Look for an organisation-level ruleset or bypass, if the repository sits in an organisation. The repository settings
+   screen does not show one.
+3. After any temporary change for the rewrite, read the same screen again and confirm each toggle against section 3.
+
+No credential of his goes into chat, an issue, a PR or a file. Nothing about this appendix is a request for one.
