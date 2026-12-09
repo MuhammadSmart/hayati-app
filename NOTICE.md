@@ -115,9 +115,13 @@ The Quran text the app displays is Tanzil's, verbatim, used under Tanzil's own t
     have been raised. (6) The update procedure is the one below. (7) The app carries no advertising at all.
   - Update procedure: `node tools/quran/acquire-tafsir-quranenc.mjs` refetches all 114 suras and fails if any of them no
     longer matches the pinned hashes. A deliberate update is `node tools/quran/acquire-tafsir-quranenc.mjs --record
-    --version <v> --version-date <d>`, which re-pins the hashes and reports which suras changed and how many ayat changed
-    their text, so the change is reviewed rather than absorbed; then bump `TAFSIR_VERSION` in `js/app.js` and run
-    `node tools/quran/tafsir.test.mjs` and `npm test`.
+    --version <v> --version-date <d>`, which re-pins every pinned number at once - the raw response hashes, the canonical
+    per-sura text hashes, the twelve verse-level spot checks, the byte total and the field record - and reports which
+    suras changed, which spot checks moved and how many ayat changed their text, so the change is reviewed rather than
+    absorbed. Both files are written to a `.staged` sibling, read back and checked (114 suras, 6,236 ayat, every spot
+    check and the version named in the attribution), and only then renamed into place; a run that fails a check leaves
+    the files that were already there untouched. Then bump `TAFSIR_VERSION` in `js/app.js` and run
+    `node tools/quran/tafsir.test.mjs`, `node tools/quran/acquire-failclosed.test.mjs` and `npm test`.
   - What this does not do: it does not make the text of the app's tafsir identical to what it showed before. §6 says what
     changed and the comparison file says where the two editions differ.
 

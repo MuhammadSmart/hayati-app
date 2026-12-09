@@ -76,12 +76,13 @@ async function sura(n){
 }
 
 const got = [], hashes = {};
-let total = 0;
+let total = 0, bytesTotal = 0;
 for (let n = 1; n <= SURAS; n++){
   const {bytes, list} = await sura(n);
   hashes[String(n).padStart(3, "0")] = sha(bytes);
   got.push(list.map(v => v.translation));
   total += list.length;
+  bytesTotal += bytes.length;
   await new Promise(r => setTimeout(r, 250));   // a steady, polite rate against a free public API
   if (n % 20 === 0) console.log("fetched", n, "suras,", total, "ayat");
 }
@@ -118,6 +119,21 @@ if (!record){
   source.response_sha256 = hashes;
   source.text_sha256 = Object.fromEntries(got.map((sura, i) => [String(i + 1), canon(sura)]));
   source.text_hash_totals = Object.assign({}, source.text_hash_totals, { suras: SURAS, ayat: total, verified_against_source_on: source.obtained });
+  source.response_bytes_total = bytesTotal;
+  /* the twelve verse-level spot checks pin the same ayat against the same hash the shipped file is tested with, so a
+     refresh has to move them with the text or the shipped file would fail its own test after a legitimate update */
+  const spotMoved = [];
+  source.spot_checks = (source.spot_checks || []).map(c => {
+    const v = (got[c.sura - 1] || [])[c.aya - 1] || "";
+    const h = sha(v);
+    if (h !== c.sha256 || v.length !== c.chars) spotMoved.push(c.sura + ":" + c.aya);
+    return Object.assign({}, c, { sha256: h, chars: v.length });
+  });
+  console.log("spot checks re-pinned: " + source.spot_checks.length + (spotMoved.length ? ", changed: " + spotMoved.join(", ") : ", none changed"));
+  source.api_fields = Object.assign({}, source.api_fields, {
+    checked_on: source.obtained,
+    footnotes_present_but_empty: Object.assign({}, source.api_fields.footnotes_present_but_empty, { ayat_checked: total, ayat_with_text: 0 })
+  });
   if (!source.attribution_ar.includes(version) || !source.attribution_en.includes(version)){
     console.error("attribution_ar and attribution_en must name the new version too: update both strings in the source file first");
     process.exit(1);
@@ -136,6 +152,49 @@ const out = {
   notice: "NOTICE.md §4",
   t: got
 };
-fs.writeFileSync(TARGET, JSON.stringify(out), "utf8");
-if (record) fs.writeFileSync(SOURCE, JSON.stringify(source, null, 2) + "\n", "utf8");
+/* Both files are written to a .staged sibling, read back and checked, and only then renamed into place. A refresh that
+   fails a check leaves the files that were already there untouched, so a half-written or inconsistent pair never ships. */
+const staged = [];
+const stage = (file, obj, indent) => {
+  const tmp = file + ".staged";
+  fs.writeFileSync(tmp, JSON.stringify(obj, null, indent) + (indent ? "\n" : ""), "utf8");
+  staged.push(tmp);
+  return tmp;
+};
+const drop = msg => {
+  staged.forEach(f => { try { fs.unlinkSync(f); } catch (e) { /* nothing to clean up */ } });
+  console.error(msg);
+  process.exit(1);
+};
+
+const tafsirTmp = stage(TARGET, out, 0);
+const check = JSON.parse(fs.readFileSync(tafsirTmp, "utf8"));
+if (!Array.isArray(check.t) || check.t.length !== SURAS) drop("staged tafsir.json does not hold " + SURAS + " suras; nothing replaced");
+if (check.t.reduce((n, s2) => n + s2.length, 0) !== AYAT) drop("staged tafsir.json does not hold " + AYAT + " ayat; nothing replaced");
+check.t.forEach((s2, i) => {
+  if (!Array.isArray(s2) || !s2.length) drop("staged tafsir.json sura " + (i + 1) + " is empty; nothing replaced");
+  s2.forEach((v, j) => { if (typeof v !== "string" || !v.length) drop("staged tafsir.json sura " + (i + 1) + " aya " + (j + 1) + " is empty; nothing replaced"); });
+  if (before && Array.isArray(before.t) && before.t[i] && before.t[i].length !== s2.length)
+    drop("staged tafsir.json sura " + (i + 1) + " holds " + s2.length + " ayat where the file on disk holds " + before.t[i].length + "; nothing replaced");
+});
+source.spot_checks.forEach(c => {
+  const v = (check.t[c.sura - 1] || [])[c.aya - 1] || "";
+  if (sha(v) !== c.sha256 || v.length !== c.chars) drop("staged tafsir.json does not match its own spot check " + c.sura + ":" + c.aya + "; nothing replaced");
+});
+if (check.version !== source.version) drop("staged tafsir.json names version " + check.version + " but the source record says " + source.version + "; nothing replaced");
+[check.attribution_ar, check.attribution_en].forEach(a => {
+  if (!a.includes(source.version)) drop("staged tafsir.json attribution does not name version " + source.version + "; nothing replaced");
+});
+Object.keys(hashes).forEach(k => { if (source.response_sha256[k] !== hashes[k]) drop("response_sha256 for sura " + k + " is not the hash just fetched; nothing replaced"); });
+
+if (record){
+  const sourceTmp = stage(SOURCE, source, 2);
+  const back = JSON.parse(fs.readFileSync(sourceTmp, "utf8"));
+  if (back.version !== version) drop("staged source record does not carry the new version; nothing replaced");
+  if (Object.keys(back.response_sha256 || {}).length !== SURAS) drop("staged source record does not pin " + SURAS + " responses; nothing replaced");
+  if (Object.keys(back.text_sha256 || {}).length !== SURAS) drop("staged source record does not pin " + SURAS + " canonical hashes; nothing replaced");
+  if (!Array.isArray(back.spot_checks) || !back.spot_checks.length) drop("staged source record lost its spot checks; nothing replaced");
+  fs.renameSync(sourceTmp, SOURCE);
+}
+fs.renameSync(tafsirTmp, TARGET);
 console.log("wrote tafsir.json:", fs.statSync(TARGET).size, "bytes, sha256", sha(fs.readFileSync(TARGET)));
