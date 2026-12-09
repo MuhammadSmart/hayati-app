@@ -22,12 +22,18 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
 const SOURCE = path.join(ROOT, "quran/tafsir-muyassar-quranenc.source.json");
 const TARGET = path.join(ROOT, "tafsir.json");
 const API = "https://quranenc.com/api/v1/translation/sura/arabic_moyassar/";
+/* --api-base points the fetch at another host, so a test can answer with a response that must stop the run */
 const SURAS = 114, AYAT = 6236;
+/* the fields this dataset returns. translation is what ships; arabic_text is the aya the app takes from Tanzil;
+   footnotes is empty on all 6,236 ayat as of 1.0.1 and anything in it stops the run. */
+const SHIPPED_FIELDS = ["id", "sura", "aya", "arabic_text", "translation", "footnotes"];
+const canon = sura => crypto.createHash("sha256").update(JSON.stringify(sura)).digest("hex");
 
 const args = process.argv.slice(2);
 const flag = f => args.includes(f);
 const opt = (f, d) => { const i = args.indexOf(f); return i >= 0 && args[i + 1] ? args[i + 1] : d; };
 const record = flag("--record");
+const apiBase = opt("--api-base", API);
 const version = opt("--version", "");
 const versionDate = opt("--version-date", "");
 if (record && (!version || !versionDate)) {
@@ -42,7 +48,7 @@ const before = fs.existsSync(TARGET) ? JSON.parse(fs.readFileSync(TARGET, "utf8"
 async function sura(n){
   for (let attempt = 1; attempt <= 4; attempt++){
     try {
-      const res = await fetch(API + n, {headers: {"user-agent": "hayati-app-tafsir-acquire/1"}});
+      const res = await fetch(apiBase + n, {headers: {"user-agent": "hayati-app-tafsir-acquire/1"}});
       if (!res.ok) throw new Error("HTTP " + res.status);
       const bytes = Buffer.from(await res.arrayBuffer());
       const json = JSON.parse(bytes.toString("utf8"));
@@ -51,6 +57,15 @@ async function sura(n){
       list.forEach((v, i) => {
         if (String(v.sura) !== String(n) || Number(v.aya) !== i + 1 || typeof v.translation !== "string" || !v.translation.length)
           throw new Error("sura " + n + " item " + (i + 1) + " is not the aya it should be");
+        /* Fail closed on content this file does not ship. tafsir.json carries the commentary only, so a field we do not
+           write that suddenly has text in it is text we would silently lose. Same for a field we have never seen. */
+        for (const [k, val] of Object.entries(v)){
+          const text = val === null || val === undefined ? "" : String(val).trim();
+          if (k === "footnotes" && text.length)
+            throw new Error("sura " + n + " aya " + (i + 1) + " now carries footnotes (" + text.length + " chars); tafsir.json does not ship them, so nothing is written. Extend the file format and NOTICE.md first.");
+          if (!SHIPPED_FIELDS.includes(k) && text.length)
+            throw new Error("sura " + n + " aya " + (i + 1) + " carries an unknown field " + k + " with text (" + text.length + " chars); tafsir.json does not ship it, so nothing is written.");
+        }
       });
       return {bytes, list};
     } catch (e){
@@ -74,6 +89,15 @@ for (let n = 1; n <= SURAS; n++){
 if (total !== AYAT) { console.error("coverage: got " + total + " ayat, the Quran has " + AYAT + "; nothing written"); process.exit(1); }
 
 if (!record){
+  /* the canonical per-sura hashes are what tools/quran/tafsir.test.mjs checks the shipped file against, so the acquisition
+     has to agree with them or the test would be pinning something the tool no longer produces */
+  const canonChanged = got.map((sura, i) => ({ sura: i + 1, pinned: (source.text_sha256 || {})[String(i + 1)], got: canon(sura) }))
+    .filter(x => x.pinned && x.pinned !== x.got);
+  if (canonChanged.length){
+    console.error("the canonical text hash changed for " + canonChanged.length + " suras: " + canonChanged.slice(0, 10).map(x => x.sura).join(", "));
+    console.error("nothing written. If this is a real new release, run with --record --version <v> --version-date <d>.");
+    process.exit(1);
+  }
   const changed = Object.keys(hashes).filter(k => source.response_sha256[k] !== hashes[k]);
   if (changed.length){
     console.error("the source changed under the pinned hashes for " + changed.length + " suras: " + changed.join(", "));
@@ -92,6 +116,8 @@ if (!record){
   source.version_date_as_published = versionDate;
   source.obtained = new Date().toISOString().slice(0, 10);
   source.response_sha256 = hashes;
+  source.text_sha256 = Object.fromEntries(got.map((sura, i) => [String(i + 1), canon(sura)]));
+  source.text_hash_totals = Object.assign({}, source.text_hash_totals, { suras: SURAS, ayat: total, verified_against_source_on: source.obtained });
   if (!source.attribution_ar.includes(version) || !source.attribution_en.includes(version)){
     console.error("attribution_ar and attribution_en must name the new version too: update both strings in the source file first");
     process.exit(1);
