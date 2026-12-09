@@ -34,13 +34,12 @@ const T = '2026-12-05T13:10:00Z';
     eq(p.errs, []); await p.ctx.close(); });
 
   await test('The page keeps what was typed in it while it scrolls back', async () => {
-    /* #74 moved the priorities card, and with it #today-task, to the Work page, so this test has no field to type
-       into on Today. It is left as it was rather than pointed at a different field: whoever picks it up should
-       decide where a typed-then-reselected field lives now. */
-    const p = await mk();
+    /* #74 moved the priorities card, and with it #today-task, to the Work page, so the typed-then-reselected page is
+       Work and its own subnav tab: the hash does not change on that reselect either, which is the case under test. */
+    const p = await mk({ route: 'work' });
     await p.fill('#today-task', 'مراجعة سورة البقرة');
     await scrollDown(p, 700);
-    await p.click('[data-act="bnav"][data-id="today"]');
+    await p.click('.subnav a[href="#work"]');
     eq(await settled(p), 0, 'back at the top');
     const kept = await p.evaluate(() => { const i = document.getElementById('today-task'); return i ? i.value : null; });
     eq(kept, 'مراجعة سورة البقرة', 'the typed task survived');
