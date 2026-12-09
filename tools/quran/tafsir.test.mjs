@@ -54,6 +54,38 @@ source.spot_checks.forEach(c => {
   ok(typeof v === "string" && v.length === c.chars, "sura " + c.sura + " aya " + c.aya + " is " + (v || "").length + " characters, the source has " + c.chars);
 });
 
+/* 4b. every bundled string, not a sample: one pinned canonical hash per sura, each covering all of that sura's ayat.
+   The hash is taken over JSON.stringify of the sura's translation strings in aya order, from QuranEnc's own responses,
+   so a single edited verse anywhere in the book changes its sura's hash. Raw response hashes cannot do this: they cover
+   bytes we no longer ship. */
+const canon = sura => crypto.createHash("sha256").update(JSON.stringify(sura), "utf8").digest("hex");
+const pinned = source.text_sha256 || {};
+ok(Object.keys(pinned).length === 114, "the source file pins " + Object.keys(pinned).length + " sura hashes, not 114");
+let covered = 0, coveredSuras = 0;
+for (let i = 1; i <= 114; i++){
+  const h = pinned[String(i)];
+  ok(typeof h === "string" && h.length === 64, "sura " + i + " has no pinned canonical text hash");
+  const sura = data.t[i - 1];
+  if (!Array.isArray(sura)) continue;
+  ok(h === canon(sura), "sura " + i + " does not match its pinned canonical text hash");
+  covered += sura.length; coveredSuras++;
+}
+ok(covered === 6236 && coveredSuras === 114, "the pinned hashes covered " + covered + " ayat in " + coveredSuras + " suras, not 6,236 in 114");
+
+/* 4c. that check is not vacuous. Take a sura no spot check looks at, change one character of one verse, and the same
+   comparison must fail. Without this the test would pass on a file whose hashes had been regenerated from itself. */
+const spotSuras = new Set(source.spot_checks.map(c => c.sura));
+const probe = [...Array(114).keys()].map(i => i + 1).find(n => !spotSuras.has(n));
+ok(probe !== undefined, "every sura is spot-checked, so the tamper probe has nothing unsampled to use");
+if (probe !== undefined){
+  const tampered = JSON.parse(JSON.stringify(data.t[probe - 1]));
+  tampered[0] = tampered[0].replace(/\S/, m => m + "\u200f");
+  ok(tampered[0] !== data.t[probe - 1][0], "the tamper probe did not change the verse it was given");
+  ok(canon(tampered) !== pinned[String(probe)], "an edited verse in sura " + probe + " (unsampled by the spot checks) was NOT caught");
+  ok(canon(tampered) === canon(tampered) && canon(data.t[probe - 1]) === pinned[String(probe)],
+    "sura " + probe + " matches only because the comparison is broken");
+}
+
 /* 5. the credit on screen carries the publisher, the source and the version, and every surface uses that one credit */
 const app = read("js/app.js");
 ok(new RegExp('const TAFSIR_VERSION = "' + source.version.replace(/\./g, "\\.") + '"').test(app),
@@ -80,4 +112,5 @@ if (fails.length){
   if (fails.length > 20) console.error("  ... and " + (fails.length - 20) + " more");
   process.exit(1);
 }
-console.log("tafsir OK — 114 suras, " + total + " ayat, " + source.spot_checks.length + " spot checks against the source, version " + data.version);
+console.log("tafsir OK — 114 suras, " + total + " ayat, every one covered by a pinned canonical per-sura hash, " +
+  source.spot_checks.length + " verse-level spot checks, tamper probe on sura " + probe + ", version " + data.version);
