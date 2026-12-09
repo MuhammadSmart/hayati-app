@@ -34,6 +34,18 @@ export const PROFILES = {
   release: ['project', 'documented'],
 };
 
+/* A licence class can be tied to the profiles that may carry it. A public build then leaves those entries out instead
+   of refusing the whole run: the 604 conditional mushaf pages are a build for the owner's own device and never a public
+   package, and a public build that cannot carry them still has to exist. An entry may name its own `profiles`, which is
+   how one asset says the same thing without a new licence class; with neither, the entry is carried everywhere its
+   licence is allowed. The refusal itself is unchanged: a conditional entry asked for by a profile that may not carry it
+   is still an error, and an undocumented entry is still refused everywhere. */
+export const CARRIED_ONLY_BY = { conditional: ['internal', 'local'] };
+export function carriedBy(profile, entry) {
+  const only = Array.isArray(entry.profiles) && entry.profiles.length ? entry.profiles : CARRIED_ONLY_BY[entry.licence];
+  return !only || only.includes(profile);
+}
+
 /* One relative path. Returns null when it is fine, or the reason it is not. */
 export function checkRel(p) {
   if (typeof p !== 'string' || !p) return 'is not a non-empty string';
@@ -249,5 +261,10 @@ export function checkLicence(entry) {
   if (entry.licence === 'project' && !/^project\b/.test(ref)) return `a project entry must say "project: …", not ${JSON.stringify(ref)}`;
   if ((entry.licence === 'documented' || entry.licence === 'conditional') && !/^NOTICE\.md §\S+/.test(ref)) return `a ${entry.licence} entry must point at "NOTICE.md §…", not ${JSON.stringify(ref)}`;
   if (entry.licence === 'undocumented' && ref !== 'none') return 'an undocumented entry must say noticeRef "none"';
+  if (entry.profiles !== undefined) {
+    if (!Array.isArray(entry.profiles) || !entry.profiles.length) return 'profiles must be a non-empty array when it is present';
+    const unknown = entry.profiles.filter(p => !PROFILES[p]);
+    if (unknown.length) return `profiles names something that is not a profile: ${unknown.join(', ')}`;
+  }
   return null;
 }

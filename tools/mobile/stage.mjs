@@ -24,7 +24,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { PROFILES, LICENCES, checkRel, checkEntries, checkLicence, sourceFile, guardTargets, prepareOut, sourceVersions } from './paths.mjs';
+import { PROFILES, LICENCES, checkRel, checkEntries, checkLicence, carriedBy, sourceFile, guardTargets, prepareOut, sourceVersions } from './paths.mjs';
 import { loadRestricted, restrictedProblem } from './restricted.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -57,8 +57,11 @@ for (const e of list.entries) { const bad = checkLicence(e); if (bad) shape.push
 for (const x of list.excluded) if (x.path.endsWith('/') ? checkRel(x.path.slice(0, -1)) : null) shape.push(`excluded path ${x.path}: not a canonical prefix`);
 if (shape.length) fail(`the allowlist has ${shape.length} problem(s):\n  ${shape.join('\n  ')}`);
 
-// 2. the licence gate, before anything is written
-const refused = list.entries.filter(e => !allowed.includes(e.licence));
+// 2. the licence gate, before anything is written. An entry this profile may not carry at all is left out rather than
+// treated as a licence refusal; an entry it may carry whose licence the profile does not allow is still refused.
+const carried = list.entries.filter(e => carriedBy(profile, e));
+const skipped = list.entries.filter(e => !carriedBy(profile, e));
+const refused = carried.filter(e => !allowed.includes(e.licence));
 if (refused.length) {
   const byLicence = {};
   for (const e of refused) (byLicence[e.licence] ||= []).push(e.path);
@@ -82,7 +85,7 @@ if (inBuild.length) fail(`these entries live inside the build directory, which i
 
 // 5. every listed file: canonical, no symlink, regular, readable, and not on the restricted list
 const sources = [];
-for (const entry of [...list.entries].sort(byPath)) {
+for (const entry of [...carried].sort(byPath)) {
   let abs, buf;
   try { abs = sourceFile(root, entry.path); buf = fs.readFileSync(abs); } catch (e) { fail(`listed but unusable: ${e.message}`); }
   const bad = restrictedProblem(entry.path, buf, restricted);
@@ -135,5 +138,6 @@ if (!quiet) {
   console.log(`profile ${profile}; app ${manifest.appVersion}; shell ${manifest.shellCache}; content ${manifest.contentVersion}`);
   if (manifest.incomplete) console.log("INCOMPLETE TEST BUILD: carries conditional assets, for the owner's own device only, never to be published");
   console.log(`build directory ${target.relBuild}, marked by .stage-owner: only a directory it names is ever rewritten`);
+  if (skipped.length) console.log(`left out ${skipped.length} entr${skipped.length === 1 ? 'y' : 'ies'} profile "${profile}" may not carry (${[...new Set(skipped.map(e => e.licence))].join(', ')}); a public package is the app without them`);
   for (const e of list.excluded) if (e.status !== 'not-shipped' && e.status !== 'authoring') console.log(`  not staged: ${e.path} (${e.status})`);
 }

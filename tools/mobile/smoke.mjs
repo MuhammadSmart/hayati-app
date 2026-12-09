@@ -55,7 +55,7 @@ const PAGES = [
 /* What this run cannot prove, printed with the result so no one reads the log as full parity. The package carries the
    licence-cleared files only, so a flow whose data is excluded was exercised in its unavailable state, not its content. */
 const UNVERIFIED = [
-  'The upload profile stages nothing: it refuses the 604 conditional mushaf pages by design, so no public package exists to test until those rights close',
+  'The upload profile leaves out the 604 conditional mushaf pages, so the mushaf screen was exercised in its unavailable state, not with its pages',
   'Adhkar and hadith text are excluded (undocumented), so those views render their retry state, not the lists',
   'This is the web package in Chrome, not an Android build; nothing here speaks to an APK'
 ];
@@ -86,14 +86,6 @@ for (const profile of profiles) {
     record(profile, 'stage + validate the tree', true);
   } catch (e) {
     const why = String(e.stderr || e.message);
-    /* A public profile must refuse every conditional asset, so its refusal is the expected result, not a failure.
-       Nothing is staged for it: until the mushaf rights close, no public package can be built at all. */
-    if (profile === 'upload' || profile === 'release') {
-      const n = (why.match(/conditional \((\d+)\)/) || [])[1];
-      record(profile, 'refuses every conditional asset instead of staging one', Boolean(n), why.split('\n').slice(0, 2).join(' | '));
-      entry.refusedConditional = Number(n || 0);
-      continue;
-    }
     record(profile, 'stage + validate the tree', false, why.split('\n').slice(0, 4).join(' | '));
     continue;
   }
