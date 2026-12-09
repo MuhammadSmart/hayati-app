@@ -45,8 +45,14 @@ const { populated } = require('../fixtures/populated');
     eq(w.day, '2026-12-06', 'the reflection day is the day that is ending');
     const c3 = await ctxAt('2026-12-07T22:10:00Z', edit), p3 = await open(c3);  // 00:10 on the 8th, after midnight
     eq(await p3.evaluate(() => eveningWindow().day), '2026-12-07', 'after midnight it still asks about the day before');
-    eq(await p3.evaluate(() => document.querySelectorAll('#muhasabah-card').length), 0, 'and the night layout owns the card by then, so no duplicate');
-    for (const p of [p1, p2, p3]){ eq(p.errs, []); await p.ctx.close(); } });
+    /* the window runs to 00:30, so at 00:10 it is still open and the night layout has not started: the card must be there */
+    ok(!(await p3.evaluate(() => isNight())), '00:10 is before the 00:30 bedtime, so it is not night yet');
+    eq(await p3.evaluate(() => document.querySelectorAll('#muhasabah-card').length), 1, 'the card is still shown in the last half hour before a bedtime after midnight');
+    eq(await p3.evaluate(() => muhasabahState(eveningWindow().day)), 'none', 'and it asks about the day that ended, still unanswered');
+    const c4 = await ctxAt('2026-12-07T22:35:00Z', edit), p4 = await open(c4);  // 00:35, past the bedtime
+    ok(await p4.evaluate(() => isNight()), '00:35 is past the 00:30 bedtime');
+    eq(await p4.evaluate(() => document.querySelectorAll('#muhasabah-card').length), 0, 'and then the night layout owns it, with no duplicate');
+    for (const p of [p1, p2, p3, p4]){ eq(p.errs, []); await p.ctx.close(); } });
 
   await test('no duplicate at night: one Muhasabah entry, the night layout keeps it, and the promoted card steps aside', async () => {
     const p = await open(await ctxAt('2026-12-06T21:05:00Z'));   // 23:05, past a 23:00 bedtime

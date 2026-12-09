@@ -315,9 +315,13 @@ function todayFlow(noReflect){
 function viewToday(){
   const f = weekFocus(), live = state.day === todayKey(), night = live && isNight();
   const rec = `<button class="btn primary rec-btn" type="button" data-act="rec-open">+ ${L("تسجيل", "Record")}</button>`;
-  /* #40: the evening window promotes one calm card right under the prayer hero, and only on the live day it asks about.
-     At/after bedtime the night layout already carries the Muhasabah card, so the promoted one never doubles it. */
-  const ev = eveningWindow(), promote = ev.on && live && !night && state.day === ev.day && muhasabahState(ev.day) !== "dismissed";
+  /* #40: the evening window promotes one calm card right under the prayer hero, and only on the day it asks about.
+     At/after bedtime the night layout already carries the Muhasabah card, so the promoted one never doubles it.
+     The window can end after midnight, when the reflection day (nightKey) is the day that ended and the page is already
+     showing the new calendar day: both of those mean the page is on the day the window asks about. Comparing state.day to
+     todayKey() alone dropped the card for the last half hour before a bedtime after midnight. */
+  const ev = eveningWindow(), onReflectionDay = state.day === ev.day || (state.day === todayKey() && ev.day === nightKey());
+  const promote = ev.on && !night && onReflectionDay && muhasabahState(ev.day) !== "dismissed";
   const top = night ? nightCard() + reflectCard() : "";
   /* setup sits under the prayer card, so the one strong object is still the next prayer */
   const hero = heroCard() + (promote ? muhasabahCard() : "") + setupCard() + (typeof introCard === "function" ? introCard() : ""), items = todayFlow(night || (promote && muhasabahState(ev.day) !== "legacy"));
