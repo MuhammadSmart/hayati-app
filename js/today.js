@@ -325,13 +325,14 @@ function viewToday(){
      tight under the date: the day-arrows row is gone, because the date itself is the picker. */
   const ev = eveningWindow(), onReflectionDay = state.day === ev.day || (state.day === todayKey() && ev.day === nightKey());
   const showMh = ev.on && !night && onReflectionDay && muhasabahState(ev.day) !== "dismissed";
-  /* the night layout is untouched: it owns its own pause entry, so the promoted card steps aside for it */
+  /* the night layout is untouched: it owns its own pause entry, so the promoted card steps aside for it.
+     The prayer card leads at night too (owner, 2026-12-09): the sleep card and the reflection come after it. */
   const top = night ? nightCard() + reflectCard() : "";
   const hero = heroCard() + setupCard() + (typeof introCard === "function" ? introCard() : "");
   const items = todayFlow(showMh && muhasabahState(ev.day) !== "legacy");
-  const body = `<div class="flow">${hero}${items.map(x => x.html).join("")}</div>`;
+  const body = `<div class="flow">${hero}${top}${items.map(x => x.html).join("")}</div>`;
   const mh = showMh ? `<div class="flow home-mh" style="margin-top:14px">${muhasabahCard()}</div>` : "";
-  return `<div class="home-head">${dayBar(null, "", true)}</div>` + (f ? `<div class="focus">${L("هدف هذا الأسبوع", "This week's focus")}: <b>${esc(f)}</b></div>` : "") + top + body + mh;
+  return `<div class="home-head">${dayBar(null, "", true)}</div>` + (f ? `<div class="focus">${L("هدف هذا الأسبوع", "This week's focus")}: <b>${esc(f)}</b></div>` : "") + body + mh;
 }
 const setupFinish = () => { saveSettings({setupDone: true}); state.introFocus = true; render(); toast(L("تمام! تقدر تغيّر الحاجات دي من صفحاتها في أي وقت.", "Done! You can change any of this on its own page at any time.")); };
 Object.assign(ACT, {
