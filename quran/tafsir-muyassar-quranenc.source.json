@@ -254,6 +254,33 @@
     "ayat": 6236,
     "verified_against_source_on": "2026-12-09"
   },
+  "api_fields": {
+    "checked_on": "2026-12-09",
+    "per_aya_fields": [
+      "id",
+      "sura",
+      "aya",
+      "arabic_text",
+      "translation",
+      "footnotes"
+    ],
+    "shipped_field": "translation",
+    "footnotes_present_but_empty": {
+      "ayat_checked": 6236,
+      "ayat_with_text": 0,
+      "note": "every aya returns footnotes as an empty string in this dataset, so nothing is dropped by shipping only translation"
+    },
+    "arabic_text_not_shipped": "the aya text the app shows is the Tanzil Project's, not QuranEnc's arabic_text field; this dataset supplies the commentary only",
+    "version_metadata_in_file": [
+      "dataset_key",
+      "version",
+      "publisher",
+      "attribution_ar",
+      "attribution_en",
+      "source",
+      "obtained"
+    ]
+  },
   "spot_checks": [
     {
       "sura": 1,
