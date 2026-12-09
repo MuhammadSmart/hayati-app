@@ -691,7 +691,8 @@ if (typeof ACT !== "undefined") Object.assign(ACT, {
     const i = +el.dataset.i, j = +el.dataset.j, v = g.b[i][j];
     g.b[i][j] = v === -1 ? 1 : v === 1 ? NONO_X : -1;
     g.hint = null; g.msg = "";
-    if (HGN.isSolved(g.b, p.rows, p.cols)){ g.done = true; g.msg = "solved"; }
+    /* an unfilled square is a square the player is claiming empty, so a board with every filled run matching is solved */
+    if (HGN.isSolved(g.b.map(r => r.map(c => c === -1 ? 0 : c)), p.rows, p.cols)){ g.done = true; g.msg = "solved"; }
     nonoSaveRec(); render();
   },
   "g-n-hint": () => {
