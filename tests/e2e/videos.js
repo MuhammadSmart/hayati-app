@@ -266,6 +266,19 @@ const ROOT = path.resolve(__dirname, '../..');
     eq(JSON.parse(fs.readFileSync(pkgFile, 'utf8')).items.length, 1, 'nothing written');
     await ctx.close(); srv.server.close(); fs.rmSync(tmp, { recursive: true, force: true }); });
 
+  await test('مكاني: attribution is decided from the title, and a title that names nobody is held', async () => {
+    const { attributionOf, attributionRefusal } = await import('../../tools/content/lib.mjs');
+    eq(attributionOf('تعريف مفصّل بمحتوى مجالس فقه النفس | عبدالرحمن ذاكر الهاشمي'), { basis: 'title', attributed: true, held: false }, 'the published explainer is attributed by its title');
+    eq(attributionOf('غيث'), { basis: 'title', attributed: false, held: true }, 'a title that names nobody is held');
+    ok(attributionOf('Abdulrahman Thaker — a talk').attributed, 'the Latin spelling counts too');
+    ok(attributionOf('ذاكر الهاشمي: مجلس').attributed, 'and the family name alone');
+    const held = { publicationStatus: 'published', title: 'غيث', video: { speaker: 'abdulrahman-thaker' } };
+    ok(/hold it for attribution/.test(attributionRefusal(held) || ''), 'a published مكاني clip whose title names nobody is refused');
+    eq(attributionRefusal(Object.assign({}, held, { title: 'تعريف مفصّل | عبدالرحمن ذاكر الهاشمي' })), null, 'and the one that names him is not');
+    eq(attributionRefusal(Object.assign({}, held, { publicationStatus: 'review' })), null, 'a clip still in review is not refused, it is simply not published');
+    eq(attributionRefusal({ publicationStatus: 'published', title: 'غيث', video: { speaker: 'amjad-samir' } }), null, 'other sources are not affected');
+  });
+
   const s = summary(); console.log(`
 ${s.pass} passed, ${s.fail} failed`); await browser.close(); server.close(); process.exit(s.fail ? 1 : 0);
 })();
