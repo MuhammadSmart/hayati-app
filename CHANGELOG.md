@@ -10,6 +10,15 @@ tools/games/kenken.mjs. A puzzle is thrown away unless a search finds exactly on
 column and every cage, and that grid is the one the cages were cut from. The solver in js/games-kenken.js is pure, with no
 DOM and no storage, so the same code that draws the board proves the file. A separate brute force that enumerates every
 Latin square and filters by cage agrees with the solver on all 14.
+## 2026-12-09.10 (How to play: the rule behind each mechanic, said in steps rather than in taps)
+
+Each game screen now carries «كيف تُلعب؟». The nonogram's tutorial is four steps and names the rule that makes a square
+certain rather than the order of taps: runs are listed in order with a gap between them, a number longer than half the line
+covers the middle, crossing out follows from the row having no room for more, and rows and columns meet so one certain
+square opens another. The Tower of Hanoi tutorial is seven steps: the recursion is stated once (move the two smaller discs
+aside, the largest home, the smaller ones on top) and then each of the seven moves is named. KenKen's is four steps and says
+the cage arithmetic out loud: what «6+», «24×», «1−» and «2÷» each mean, which cage has only one reading, and how a number
+that has nowhere else to go in its row or column is settled. The last step of each tutorial is the game itself.
 
 ## 2026-12-09.08 (Tower of Hanoi: three rounds, and a nudge that is proved to be on the shortest path)
 
