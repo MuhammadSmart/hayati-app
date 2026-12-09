@@ -8,7 +8,7 @@ const LESSONS = JSON.parse(fs.readFileSync(path.join(ROOT, 'prototype/lessons.js
 (async () => {
   await test('every pattern in the prototype renders a complete figure, and all six patterns are exercised', async () => {
     const used = new Set(LESSONS.map(l => l.visual.pattern));
-    eq([...used].sort(), ['accumulate', 'annotate', 'beforeAfter', 'causeEffect', 'dialogue', 'flow'], 'the six patterns are all shown');
+    eq([...used].sort(), ['accumulate', 'annotate', 'beforeAfter', 'causeEffect', 'dialogue', 'flow', 'scene'], 'every pattern is shown, including the illustrated scene');
     for (const l of LESSONS){
       const html = V.render(l.visual);
       ok(html && html.includes(`data-pattern="${l.visual.pattern}"`), l.title + ' renders');
@@ -31,7 +31,7 @@ const LESSONS = JSON.parse(fs.readFileSync(path.join(ROOT, 'prototype/lessons.js
   });
 
   await test('the static figure is the complete one: motion is optional and only on the three patterns that need it', async () => {
-    eq(Object.keys(V.ANIMATED).sort(), ['accumulate', 'annotate', 'beforeAfter'], 'only the three revealing patterns can play');
+    eq(Object.keys(V.ANIMATED).sort(), ['accumulate', 'annotate', 'beforeAfter', 'scene'], 'only the revealing patterns can play');
     for (const l of LESSONS){ const html = V.render(l.visual); const text = html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(); ok(text.length > 20, l.title + ' says something without any motion: ' + text.slice(0, 60)); }
     eq(V.play(null), null, 'nothing to play, nothing starts');
   });
@@ -50,7 +50,7 @@ const LESSONS = JSON.parse(fs.readFileSync(path.join(ROOT, 'prototype/lessons.js
     const browser = await launch(); const { server, url } = await serve(0, ROOT);
     const measure = async (rm) => {
       const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: rm });
-      const p = await ctx.newPage(); await p.goto(url + '/prototype/index.html'); await settle(p, 900);
+      const p = await ctx.newPage(); await p.goto(url + '/prototype/index.html#/lesson/l2'); await settle(p, 900);
       const btn = p.locator('button[data-play="accumulate"]'); await btn.scrollIntoViewIfNeeded(); await btn.click();
       await p.waitForTimeout(140);
       const n = await p.locator('.lv-acc .lv-blk').count();
@@ -77,6 +77,99 @@ const LESSONS = JSON.parse(fs.readFileSync(path.join(ROOT, 'prototype/lessons.js
     ok(labelled.length > 0, 'the annotate lesson labels its tokens');
     for (const t of labelled) ok(html.includes(t.label), 'the legend carries the label for «' + t.text + '»');
     ok(/<ul class="lv-keys">/.test(html), 'and it is a list, so it is read as one');
+  });
+
+
+  await test('the illustrated scene carries the teaching: a real drawing, named goods, and every step in words', async () => {
+    const l = LESSONS.find(x => x.visual.pattern === 'scene');
+    ok(l, 'the inflation lesson is a scene');
+    const html = V.render(l.visual);
+    ok(/<svg class="sc-svg"[^>]*role="img"/.test(html), 'the figure is one image with an accessible name');
+    ok(html.includes(l.visual.alt), 'and the name is the sentence the lesson wrote');
+    eq((html.match(/<li data-cap=/g) || []).length, l.visual.steps.length, 'every step is a caption in the list');
+    for (const s of l.visual.steps) ok(html.includes(s.caption), 'the caption is on the page, not only in the player');
+    const goods = (html.match(/class="sc-it"/g) || []).length;
+    eq(goods, l.visual.items.length, 'every product in the data is drawn');
+    ok(html.includes('عيش') && html.includes('شاي'), 'the goods are named in the legend');
+    ok(!/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(html), 'no emoji stands in for an illustration');
+    ok(!/<script|onload=|javascript:/i.test(html), 'nothing in the scene can become script');
+    ok(/data-until="4"/.test(html), 'the item that leaves the basket at the purchasing-power step says so in the data');
+  });
+
+  await test('the player moves between the captions the page already carries, and the drawing follows', async () => {
+    const { serve, launch, settle } = require('./lib');
+    const browser = await launch(); const { server, url } = await serve(0, ROOT);
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 900 }, serviceWorkers: 'block' });
+    const p = await ctx.newPage(); const errs = [];
+    p.on('pageerror', e => errs.push(e.message));
+    await p.goto(url + '/prototype/index.html#/lesson/l1'); await settle(p, 900);
+    const cap = () => p.locator('.sc-cap').textContent();
+    const step = () => p.locator('.sc-svg').getAttribute('data-step');
+    eq(await step(), '1', 'it opens on the first step');
+    eq((await p.locator('.sc-count').textContent()).trim(), '1/' + (await p.locator('.sc-all li').count()), 'and says where it is');
+    const first = await cap();
+    const teaOn = () => p.evaluate(() => { const t = document.querySelector('[data-id="tea"]'); return t ? +getComputedStyle(t).opacity : -1; });
+    ok(await teaOn() > 0.8, 'the tea is in the basket at the first step');
+    for (let i = 0; i < 4; i++){ await p.click('.sc-next'); await p.waitForTimeout(380); }
+    eq(await step(), '5', 'four presses land on the purchasing-power step');
+    ok((await cap()) !== first, 'the caption changed with the step');
+    ok(await teaOn() < 0.2, 'and the basket visibly holds less: the tea is gone');
+    await p.click('.sc-prev'); await p.waitForTimeout(380);
+    eq(await step(), '4', 'back goes back one step');
+    ok(await p.locator('.sc-next').isEnabled(), 'and forward is available again');
+    eq(errs, [], 'no page errors');
+    await ctx.close(); await browser.close(); server.close();
+  });
+
+  await test('the preview is a course, not a list: completing a lesson is remembered, and the module can be reviewed', async () => {
+    const { serve, launch, settle } = require('./lib');
+    const browser = await launch(); const { server, url } = await serve(0, ROOT);
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 900 }, serviceWorkers: 'block' });
+    const p = await ctx.newPage(); const errs = [];
+    p.on('pageerror', e => errs.push(e.message));
+    await p.goto(url + '/prototype/index.html#/course'); await settle(p, 800);
+    const total = await p.locator('ul.ls a').count();
+    eq(await p.locator('.prog').getAttribute('aria-valuenow'), '0', 'nothing is complete at the start');
+    await p.locator('ul.ls a').first().click(); await settle(p, 700);
+    ok(/lesson\//.test(p.url()), 'a lesson opens from the course');
+    await p.click('[data-complete]'); await settle(p, 400);
+    eq(await p.locator('[data-complete]').textContent(), 'خلصت ✓', 'the lesson reports itself complete');
+    await p.reload(); await settle(p, 900);
+    eq(await p.locator('[data-complete]').textContent(), 'خلصت ✓', 'and the completion survives a reload');
+    await p.goto(url + '/prototype/index.html#/course'); await settle(p, 700);
+    eq(await p.locator('.prog').getAttribute('aria-valuenow'), '1', 'the course progress counts it');
+    eq(await p.locator('ul.ls li.done').count(), 1, 'and one lesson is ticked');
+    ok(total > 1, 'the course has more than one lesson');
+    const review = p.locator('a[href^="#/review/"]');
+    ok(await review.count() > 0, 'a finished module offers its review');
+    await review.first().click(); await settle(p, 600);
+    ok((await p.locator('.check').count()) >= 1, 'the review asks the question from the lesson');
+    await p.click('.check [data-ans]'); await settle(p, 300);
+    ok(await p.locator('.check .ans').first().isVisible(), 'and the answer can be revealed');
+    eq(errs, [], 'no page errors');
+    await ctx.close(); await browser.close(); server.close();
+  });
+
+  await test('the play control is readable in both themes', async () => {
+    const { serve, launch, settle } = require('./lib');
+    const browser = await launch(); const { server, url } = await serve(0, ROOT);
+    const lum = async (scheme) => {
+      const ctx = await browser.newContext({ viewport: { width: 390, height: 900 }, colorScheme: scheme, serviceWorkers: 'block' });
+      const p = await ctx.newPage(); await p.goto(url + '/prototype/index.html#/lesson/l1'); await settle(p, 800);
+      const r = await p.evaluate(() => {
+        const b = document.querySelector('.sc-play'), cs = getComputedStyle(b);
+        const rgb = c => c.match(/\d+/g).slice(0, 3).map(Number);
+        const lin = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+        const L = c => { const [r, g, bl] = rgb(c).map(lin); return 0.2126 * r + 0.7152 * g + 0.0722 * bl; };
+        const a = L(cs.backgroundColor), b2 = L(cs.color);
+        return Math.round(((Math.max(a, b2) + 0.05) / (Math.min(a, b2) + 0.05)) * 10) / 10;
+      });
+      await ctx.close(); return r;
+    };
+    const light = await lum('light'), dark = await lum('dark');
+    ok(light >= 4.5, 'light theme contrast ' + light);
+    ok(dark >= 4.5, 'dark theme contrast ' + dark);
+    await browser.close(); server.close();
   });
 
   const s = summary(); console.log(`\nlearn-visuals: ${s.pass} pass, ${s.fail} fail`); process.exit(s.fail ? 1 : 0);

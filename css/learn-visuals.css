@@ -1,4 +1,4 @@
-/* Learn visuals (Issue #39). Static first: every figure is complete and readable with no motion, and the short sequence is
+/* Learn visuals (Issue #39). Static first: every figure is complete and readable with no motion, and any short sequence is
    something the person starts. Motion stops on leave, honours prefers-reduced-motion, and nothing loops. */
 .lv { margin: 14px 0; padding: 14px; border: 1px solid var(--line, #e3ddd2); border-radius: 14px; background: var(--surface, #fff); }
 .lv-cap { margin: 10px 0 0; font-size: 14px; color: var(--ink-2, #4a4a4a); }
@@ -47,3 +47,44 @@
 .lv-play button { min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line, #e3ddd2); background: var(--surface-2, #f7f4ee); font: inherit; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .lv-playing .lv-blk { animation: none !important; opacity: .85; } .lv-playing .lv-tok { animation: none !important; background: transparent; } }
 @media (max-width: 380px) { .lv-ba-cols { grid-template-columns: 1fr; } }
+
+/* 7. scene: the illustrated teaching figure. The drawing is the lesson, so it takes the width it needs and stays legible at
+   360px. Everything hidden by a step is hidden only visually: the captions below carry the whole sequence for a screen
+   reader, for reduced motion, and for a browser that never runs the player. */
+.lv-scene { padding: 10px 10px 12px; }
+.sc-svg { display: block; width: 100%; height: auto; max-height: 44vh; }
+.sc-svg .sc-body { fill: var(--mosque-soft, #e7f0ee); stroke: var(--mosque, #14514a); stroke-width: 2; }
+.sc-svg .sc-rim { fill: var(--mosque, #14514a); opacity: .85; }
+.sc-svg .g-l { fill: none; stroke: var(--mosque, #14514a); stroke-width: 1.6; stroke-linecap: round; }
+.sc-svg .g-b { fill: var(--gold, #9a7b2f); opacity: .55; }
+.sc-svg .sc-glyph > * { stroke: var(--ink-2, #4a4a4a); stroke-width: 1.8; stroke-linejoin: round; }
+.sc-svg .sc-glyph > .g-l { fill: none; }
+.sc-svg .sc-glyph > .g-b { fill: var(--gold, #9a7b2f); stroke: none; opacity: .6; }
+.sc-svg .sc-qb circle { fill: var(--gold, #9a7b2f); stroke: none; }
+.sc-svg .sc-qb text { font-size: 11px; font-weight: 700; fill: var(--surface, #fff); text-anchor: middle; }
+.sc-svg .sc-tag rect { fill: var(--surface, #fff); stroke: var(--line, #e3ddd2); }
+.sc-svg .sc-tag text { font-size: 12px; fill: var(--ink-2, #4a4a4a); text-anchor: middle; font-variant-numeric: tabular-nums; }
+.sc-svg .sc-total rect { fill: var(--mosque, #14514a); }
+.sc-svg .sc-total text { font-size: 17px; font-weight: 700; fill: var(--surface, #fff); text-anchor: middle; font-variant-numeric: tabular-nums; }
+.sc-svg .sc-total-2 rect { fill: var(--gold, #9a7b2f); }
+.sc-svg .sc-extra rect { fill: var(--gold-soft, #fbf3df); stroke: var(--gold, #9a7b2f); }
+.sc-svg .sc-extra text { font-size: 13px; fill: var(--ink, #1f1f1f); text-anchor: middle; font-weight: 700; }
+.sc-svg .sc-pct rect, .sc-svg .sc-power rect { fill: var(--surface-2, #f7f4ee); stroke: var(--line, #e3ddd2); }
+.sc-svg .sc-pct text, .sc-svg .sc-power text { font-size: 12px; fill: var(--ink-2, #4a4a4a); text-anchor: middle; }
+.sc-svg [data-from] { opacity: 0; transition: opacity .3s ease, transform .3s ease; }
+.sc-svg [data-from].on { opacity: 1; }
+/* the goods are positioned by their own SVG transform attribute, so no CSS transform may touch them: a CSS animation
+   here would replace that attribute and stack every product in the corner */
+.sc-svg .sc-glyph > * { fill: var(--surface, #fff); }
+.sc-legend { margin: 6px 2px 0; font-size: 12px; color: var(--ink-3, #6b6b6b); }
+.sc-cap { margin: 8px 2px 0; font-size: 14px; line-height: 1.7; color: var(--ink, #1f1f1f); min-height: 3.4em; }
+.sc-ctl { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.sc-ctl button { min-height: 44px; border-radius: 10px; border: 1px solid var(--line, #e3ddd2); background: var(--surface-2, #f7f4ee); color: var(--ink, #1f1f1f); font: inherit; cursor: pointer; }
+.sc-ctl .sc-prev, .sc-ctl .sc-next { width: 44px; font-size: 20px; line-height: 1; }
+.sc-ctl .sc-play { padding: 0 14px; white-space: nowrap; background: var(--mosque, #14514a); color: var(--surface, #fff); border-color: var(--mosque, #14514a); font-weight: 600; }
+.sc-ctl button:disabled { opacity: .5; cursor: default; }
+.sc-count { font-size: 12px; color: var(--ink-3, #6b6b6b); margin-inline-start: auto; font-variant-numeric: tabular-nums; }
+.sc-all { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (prefers-reduced-motion: reduce) {
+  .sc-svg [data-from] { transition: none; }
+  }

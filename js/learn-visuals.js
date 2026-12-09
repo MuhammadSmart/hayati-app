@@ -58,9 +58,65 @@
       `${i ? `<span class="lv-link" aria-hidden="true">→</span>` : ""}<span class="lv-part"><b>${esc(p.title)}</b>${p.text ? `<span>${esc(p.text)}</span>` : ""}</span>`).join("")}</div>
       ${d.note ? `<figcaption class="lv-cap">${esc(d.note)}</figcaption>` : ""}</figure>`;
   }
-  const PATTERNS = { beforeAfter, accumulate, annotate, flow, dialogue, causeEffect };
+  /* 7. scene: an illustrated scene that carries the teaching itself, with a short steppable sequence.
+     The drawing is built here from a fixed glyph library and plain data: a lesson names a product, a quantity and a price,
+     never markup. The figure is complete with no motion at all, because every step's caption is in the list under it and the
+     last step is a still image; the player only moves between those captions. */
+  const GLYPHS = {
+    bread: '<ellipse cx="0" cy="0" rx="20" ry="11"/><path class="g-l" d="M-11 -5 L-5 -1 M0 -7 L6 -3 M11 -5 L16 -1"/>',
+    milk: '<path d="M-12 9 L-12 -13 L0 -21 L12 -13 L12 9 Z"/><rect class="g-b" x="-12" y="1" width="24" height="6"/>',
+    eggs: '<ellipse cx="-11" cy="6" rx="8" ry="10"/><ellipse cx="0" cy="0" rx="8" ry="10"/><ellipse cx="11" cy="6" rx="8" ry="10"/><ellipse cx="0" cy="13" rx="8" ry="10"/>',
+    rice: '<path d="M-11 -17 L11 -17 L14 11 Q0 19 -14 11 Z"/><rect class="g-b" x="-8" y="-11" width="16" height="9"/>',
+    oil: '<path d="M-6 -21 L6 -21 L6 -13 L10 -9 L10 13 Q0 19 -10 13 L-10 -9 L-6 -13 Z"/><rect class="g-b" x="-6" y="-3" width="12" height="7"/>',
+    tea: '<rect x="-11" y="-15" width="22" height="30" rx="3"/><path class="g-l" d="M-5 -6 L5 -6 M-5 0 L5 0 M-5 6 L1 6"/>'
+  };
+  const SLOTS = [[-100, -70], [0, -78], [100, -70], [-100, -26], [0, -34], [100, -26]];
+  function scene(d) {
+    const items = (d.items || []).slice(0, 6), steps = (d.steps || []).slice(0, 8);
+    if (!steps.length) return "";
+    const glyph = it => GLYPHS[it.glyph] ? GLYPHS[it.glyph] : GLYPHS.tea;
+    const goods = items.map((it, i) => { const s = SLOTS[i] || [0, -10];
+      return `<g class="sc-it" data-id="${esc(it.id || i)}" data-from="1"${it.until ? ` data-until="${num(it.until)}"` : ""} transform="translate(${s[0]} ${s[1]})">
+        <g class="sc-glyph">${glyph(it)}</g>${it.qty ? `<g class="sc-qb" transform="translate(20 14)"><circle r="9"/><text y="4">${num(it.qty)}</text></g>` : ""}</g>`; }).join("");
+    const cap = steps[0].caption || "";
+    return `<figure class="lv lv-scene" data-pattern="scene">
+      <svg class="sc-svg" viewBox="0 0 360 244" role="img" aria-label="${esc(d.alt || cap)}" data-steps="${steps.length}" data-step="1">
+        <g class="sc-basket" transform="translate(180 168)"><rect class="sc-rim" x="-128" y="-7" width="256" height="14" rx="7"/><path class="sc-body" d="M-124 0 L124 0 L98 58 Q0 72 -98 58 Z"/><path class="g-l" d="M-112 18 L112 18 M-102 36 L102 36 M-88 52 L88 52"/></g>
+        <g class="sc-goods" transform="translate(180 168)">${goods}</g>
+        <g class="sc-total" data-from="1" transform="translate(302 24)"><rect x="-40" y="-16" width="80" height="32" rx="10"/><text x="0" y="6">${esc(d.total && d.total.from != null ? d.total.from : "")}</text></g>
+        <g class="sc-total sc-total-2" data-from="2" transform="translate(302 24)"><rect x="-40" y="-16" width="80" height="32" rx="10"/><text x="0" y="6">${esc(d.total && d.total.to != null ? d.total.to : "")}</text></g>
+        ${d.extra ? `<g class="sc-extra" data-from="3" transform="translate(302 70)"><rect x="-34" y="-15" width="68" height="30" rx="9"/><text x="0" y="6">${esc(d.extra)}</text></g>` : ""}
+        ${d.percent ? `<g class="sc-pct" data-from="4" transform="translate(104 24)"><rect x="-58" y="-17" width="116" height="34" rx="9"/><text x="0" y="6">${esc(d.percent)}</text></g>` : ""}
+        ${d.power ? `<g class="sc-power" data-from="5" transform="translate(104 24)"><rect x="-58" y="-17" width="116" height="34" rx="9"/><text x="0" y="6">${esc(d.power)}</text></g>` : ""}
+      </svg>
+      <p class="sc-legend">${esc((d.total && d.total.legend) || "")}</p>\n      <p class="sc-cap" aria-live="polite">${esc(cap)}</p>
+      <div class="sc-ctl"><button type="button" class="sc-prev" data-sc="prev" aria-label="الخطوة السابقة">‹</button><button type="button" class="sc-play" data-sc="play">شغّل الخطوات</button><button type="button" class="sc-next" data-sc="next" aria-label="الخطوة التالية">›</button><span class="sc-count" aria-hidden="true">1/${steps.length}</span></div>
+      <ol class="sc-all">${steps.map((s, i) => `<li data-cap="${esc(s.caption || "")}">${esc(s.caption || "")}</li>`).join("")}</ol>
+      ${d.note ? `<p class="lv-note">${esc(d.note)}</p>` : ""}</figure>`;
+  }
+  /* the player moves between the captions that are already on the page: it never invents a state the list does not describe */
+  function mountScene(fig) {
+    if (!fig || !fig.querySelector) return null;
+    const svg = fig.querySelector(".sc-svg"); if (!svg) return null;
+    const steps = Math.max(1, num(svg.dataset.steps)), caps = [...fig.querySelectorAll(".sc-all li")], cap = fig.querySelector(".sc-cap"), count = fig.querySelector(".sc-count");
+    let k = 1, timer = null;
+    const apply = n => { k = Math.max(1, Math.min(steps, n)); svg.setAttribute("data-step", String(k));
+      fig.querySelectorAll("[data-from]").forEach(el => { const f = num(el.dataset.from), u = el.dataset.until ? num(el.dataset.until) : Infinity; el.classList.toggle("on", k >= f && k <= u); });
+      if (cap) cap.textContent = caps[k - 1] ? caps[k - 1].dataset.cap : "";
+      if (count) count.textContent = k + "/" + steps;
+      fig.querySelectorAll(".sc-ctl button").forEach(b => { const a = b.dataset.sc; if (a === "prev") b.disabled = k === 1; if (a === "next") b.disabled = k === steps; });
+    };
+    const stop = () => { if (timer) clearInterval(timer); timer = null; const p = fig.querySelector('[data-sc="play"]'); if (p) { p.textContent = "شغّل الخطوات"; p.setAttribute("aria-pressed", "false"); } };
+    const play = () => { stop(); if (k === steps) apply(1); const p = fig.querySelector('[data-sc="play"]'); if (p) { p.textContent = "إيقاف"; p.setAttribute("aria-pressed", "true"); }
+      timer = setInterval(() => { if (k >= steps) { stop(); return; } apply(k + 1); }, 2200); };
+    fig.addEventListener("click", e => { const b = e.target.closest("[data-sc]"); if (!b) return; const a = b.dataset.sc;
+      if (a === "next") { stop(); apply(k + 1); } else if (a === "prev") { stop(); apply(k - 1); } else if (a === "play") { timer ? stop() : play(); } });
+    apply(1);
+    return { go: apply, stop, get step(){ return k; } };
+  }
+  const PATTERNS = { beforeAfter, accumulate, annotate, flow, dialogue, causeEffect, scene };
   /* which patterns can play a short sequence; everything else is static by design */
-  const ANIMATED = { annotate: true, accumulate: true, beforeAfter: true };
+  const ANIMATED = { annotate: true, accumulate: true, beforeAfter: true, scene: true };
 
   function render(v) {
     if (!v || !PATTERNS[v.pattern]) return "";
@@ -75,6 +131,6 @@
     const timer = setTimeout(stop, Math.min(4000, tok.length * 90 + 400));
     return () => { clearTimeout(timer); stop(); };
   }
-  const api = { render, play, PATTERNS, ANIMATED };
+  const api = { render, play, mountScene, PATTERNS, ANIMATED };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.HayatiLearnVisuals = api;
 })(typeof window !== "undefined" ? window : globalThis);

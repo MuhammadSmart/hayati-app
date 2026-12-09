@@ -36,3 +36,18 @@ Deen courses (#deen-courses) stay as they are (external courses the person track
 - Interactive items (`type: "interactive"`, rendered by js/widgets.js) show a concept step by step in SVG/CSS: memory and pointers, a stack, a sorting pass, binary numbers, i'rab of a sentence, a timeline. Every step has a text description for screen readers; motion respects prefers-reduced-motion; the learner moves the steps, nothing animates on its own.
 - Four levels, never mixed up in the UI or the data: exposure (seen), practice (answered or stepped through), understanding (answered right again after a spaced gap: box 2 or higher), completion (a path's items all done). A path shows completion; the review queue builds understanding.
 - Explore and Learn are one system: an item answered in Explore enters the same review queue, and Learn's paths appear in Explore's Learning tab.
+
+## Visual lesson standard (Issue #39, prototype approved for iteration)
+
+A lesson that teaches a mechanism is drawn, not described. The figure carries the explanation and the paragraphs support it.
+
+- One idea per lesson, one figure that shows it. If the figure could be replaced by a sentence, it is decoration: rewrite it.
+- The drawing is built from data (`pattern: "scene"` in `js/learn-visuals.js`): the lesson names products, quantities, prices and
+  step captions. Content never supplies markup.
+- Static first: every step's caption is in the page's list, the last step is a still image, and the player only moves between
+  captions that already exist. `prefers-reduced-motion` removes the transitions and leaves the figure whole.
+- No emoji as illustration, no card grid where a drawing belongs, no animation that only fades text in.
+- Numbers that teach must be labelled honestly: an example is marked hypothetical, a percentage names its base, and a claim
+  about purchasing power is not turned into a precise figure the example does not support.
+- The lesson lives in the preview at `prototype/` until the owner approves the visual standard; it is never linked from the app
+  and never enters `content/packages`.
