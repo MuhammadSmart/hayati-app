@@ -45,5 +45,5 @@
 /* controls */
 .lv-play { margin-top: 10px; }
 .lv-play button { min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line, #e3ddd2); background: var(--surface-2, #f7f4ee); font: inherit; cursor: pointer; }
-@media (prefers-reduced-motion: reduce) { .lv-playing .lv-blk, .lv-playing .lv-tok { animation: none !important; opacity: .85; background: transparent; } }
+@media (prefers-reduced-motion: reduce) { .lv-playing .lv-blk { animation: none !important; opacity: .85; } .lv-playing .lv-tok { animation: none !important; background: transparent; } }
 @media (max-width: 380px) { .lv-ba-cols { grid-template-columns: 1fr; } }
