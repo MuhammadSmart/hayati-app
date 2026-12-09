@@ -10,21 +10,20 @@ const ROOT = path.resolve(__dirname, '../..');
    The map Quran Foundation's terms do not allow was removed in 5b60c0b. Keeping it out is a rule about the whole tree,
    so it is checked three ways: the exact bytes (a digest catches a copy under another name), the shape (a reformatted
    map is still a map), and the name (code that reaches for one). */
+const POLICY = require('../../tools/mobile/restricted.json'); // the one place the policy is written down
 const RESTRICTED = {
-  paths: ['quran/ayah-boxes.json', 'tests/fixtures/ayah-rects.json'],
+  paths: POLICY.paths,
   /* the SHA-256 of the two removed blobs, taken from 5b60c0b^ (1,703,582 and 43,423 bytes). A digest is not the content:
-     it is what lets this test recognise the content anywhere it reappears. */
-  digests: {
-    '8be332ba4a0204fca8db525cc3c067a41f49487b0beb0db1c59590d9111c26fa': 'quran/ayah-boxes.json',
-    'c0c4df0e1331f79a0b9236c93c470fa29b1d1ed31d1fa2bf8a674dd79df2a3d6': 'tests/fixtures/ayah-rects.json'
-  },
-  tokens: /ayah-boxes|ayahinfo/,
-  shape: { pages: 50, rects: 500 } // the real map has 604 pages and 87,932 rectangles; a hand-written fixture has one page
+     it is what lets this test, and the packager, recognise the content anywhere it reappears. */
+  digests: POLICY.digests,
+  tokens: new RegExp(POLICY.tokens.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')),
+  shape: POLICY.shape // the real map has 604 pages and 87,932 rectangles; a hand-written fixture has one page
 };
 const PROSE = /^(docs\/|CHANGELOG\.md$|NOTICE\.md$|tools\/quran-panel\/README\.md$)/; // these explain the removal
 const SELF = 'tests/e2e/ayah-boxes.js'; // this file names what it forbids, so it is not a reference
 const SYNTHETIC = 'tests/fixtures/ayah-rects-synthetic.json'; // hand-written, one page, three rectangles
 const ALLOWLIST = 'tools/mobile/allowlist.json'; // names the map only to refuse it; checked structurally below
+const POLICY_JSON = 'tools/mobile/restricted.json'; // the denial list itself; checked structurally below
 const SKIP = new Set(['.git', 'node_modules', 'downloads', 'dist']);
 const TEXT = /\.(js|json|html|css|mjs|webmanifest)$/;
 
@@ -52,6 +51,22 @@ function checkAllowlist(list, restricted) {
   return hits;
 }
 
+/* The restricted list is a denial list, so it has to name the thing it forbids. It may carry nothing else: exactly the
+   two paths, exactly the two digests, the two tokens, and a shape threshold no smaller than the real map. Anything more
+   would be a place to hide content behind an exemption. */
+function checkPolicy(o, restricted) {
+  const hits = [];
+  const want = ['quran/ayah-boxes.json', 'tests/fixtures/ayah-rects.json'];
+  if (JSON.stringify(o.paths) !== JSON.stringify(want)) hits.push('the restricted list must name exactly the two removed files');
+  const digests = Object.keys(o.digests || {});
+  if (digests.length !== 2 || digests.some(d => !/^[0-9a-f]{64}$/.test(d))) hits.push('the restricted list must carry exactly the two digests');
+  const extra = Object.keys(o).filter(k => !['note', 'paths', 'digests', 'tokens', 'shape'].includes(k));
+  if (extra.length) hits.push('the restricted list carries keys it should not: ' + extra.join(', '));
+  if ((o.tokens || []).some(t => !restricted.tokens.test(t))) hits.push('the restricted list names something outside the two tokens');
+  if (!(o.shape && o.shape.pages >= 50 && o.shape.rects >= 500)) hits.push('the shape threshold is lower than the real map, so a map could pass');
+  return hits;
+}
+
 function scanTree(root, opts = {}) {
   const restricted = opts.restricted || RESTRICTED;
   const hits = [], files = [];
@@ -66,6 +81,7 @@ function scanTree(root, opts = {}) {
     const digest = crypto.createHash('sha256').update(buf).digest('hex');
     if (restricted.digests[digest]) { hits.push('restricted bytes under the name ' + rel + ' (' + restricted.digests[digest] + ')'); continue; }
     if (rel === ALLOWLIST) { try { hits.push(...checkAllowlist(JSON.parse(buf.toString('utf8')), restricted)); } catch (e) { hits.push(rel + ' is not valid JSON: ' + e.message); } continue; }
+    if (rel === POLICY_JSON) { try { hits.push(...checkPolicy(JSON.parse(buf.toString('utf8')), restricted)); } catch (e) { hits.push(rel + ' is not valid JSON: ' + e.message); } continue; }
     if (rel === SELF || PROSE.test(rel) || !TEXT.test(rel)) continue;
     const text = buf.toString('utf8');
     if (restricted.tokens.test(text)) hits.push('reference in ' + rel);
@@ -182,6 +198,10 @@ function scanTree(root, opts = {}) {
       'the same bytes under another name are a hit, whatever the file is called');
     ok(hits('renamed-clean', { 'js/app.js': 'x' }, { restricted: renamed }).length === 0,
       'and a tree without them is still clean, so the digest rule is not simply failing everything');
+    ok(hits('policy-extra', { [POLICY_JSON]: { ...POLICY, extra: 'a place to hide things' } }).some(h => /keys it should not/.test(h)),
+      'a restricted list carrying anything beyond the policy is a hit');
+    ok(hits('policy-short', { [POLICY_JSON]: { ...POLICY, paths: ['quran/ayah-boxes.json'] } }).some(h => /exactly the two removed files/.test(h)),
+      'a restricted list that has quietly dropped one of the two files is a hit');
 
     const map = { v: 1, w: 1024, h: 1656, pages: Array.from({ length: 60 }, (_, i) => ({ p: i + 1, ayat: [[1, 1, [[0, 0, 10, 10]]]] })) };
     ok(hits('reshaped', { 'data/geometry.json': map }).some(h => /geometry in data\/geometry\.json/.test(h)),
