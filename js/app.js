@@ -718,14 +718,14 @@ const lastNDays = (n, end=todayKey()) => Array.from({length:n},(_,i)=>addDays(en
 const disabledAttr = on => on ? `disabled style="opacity:.4"` : "";
 
 /* ---------- views ---------- */
-function dayBar(title, extra){
+function dayBar(title, extra, noNav){
   const k = state.day, isToday = k === todayKey();
   return `<div class="daybar">
     <div><h1 class="dpick"><span>${esc(title || fmtDay(k,{weekday:"long",day:"numeric",month:"long"}))}</span><span class="dpick-ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><input type="date" class="dpick-in" id="day-pick" data-change="pick-day" value="${k}" max="${todayKey()}" aria-label="${L("اختر التاريخ","Choose date")}" title="${L("اختر التاريخ","Choose date")}"></h1>
       <div class="row"><span class="hijri">${esc(hijriText(k))}</span><span class="sub">${isToday?L("اليوم · ","Today · ")+esc(cityName()):esc(fmtDay(k,{weekday:"short",day:"numeric",month:"short",year:"numeric"}))}</span></div></div>
-    <div class="nav"><button class="iconbtn" data-act="day" data-d="-1" aria-label="${L("اليوم السابق","Previous day")}">${prevArrow()}</button>
+    ${noNav ? (extra ? `<div class="nav">${extra}</div>` : "") : `<div class="nav"><button class="iconbtn" data-act="day" data-d="-1" aria-label="${L("اليوم السابق","Previous day")}">${prevArrow()}</button>
       ${isToday?"":`<button class="iconbtn" data-act="day-today">${L("اليوم","Today")}</button>`}
-      <button class="iconbtn" data-act="day" data-d="1" aria-label="${L("اليوم التالي","Next day")}" ${disabledAttr(isToday)}>${nextArrow()}</button>${extra || ""}</div></div>`;
+      <button class="iconbtn" data-act="day" data-d="1" aria-label="${L("اليوم التالي","Next day")}" ${disabledAttr(isToday)}>${nextArrow()}</button>${extra || ""}</div>`}</div>`;
 }
 
 
@@ -1186,7 +1186,7 @@ function viewPrayers(){
   const grid = `<div class="heat" tabindex="0" role="region" aria-label="${L("آخر 30 يومًا","Last 30 days")}"><table><thead><tr><th><span class="sr">${L("الصلاة","Prayer")}</span></th>${days.map((d,i)=>`<th class="num"><span class="${i%5===4||i===29?"":"sr"}">${parseKey(d).d}</span></th>`).join("")}</tr></thead><tbody>
     ${PRAYERS.map(x=>`<tr><th>${pName(x)}</th>${days.map(d=>{const st=((state.days[d]||{}).prayers||{})[x.k]; return `<td class="c ${st||""}" title="${esc(fmtDay(d,{day:"numeric",month:"short"}))} · ${pName(x)}: ${st?psL(st):L("لم تُسجَّل","not logged")}"></td>`;}).join("")}</tr>`).join("")}</tbody></table></div>`;
   const t = prayerTimes(k), tm = prayerTimes(addDays(k,1));
-  return `<div class="daybar"><div><h1>${L("العبادات","Worship")}</h1><div class="sub">${L("الصلاة والسنن والصيام والجمعة · سجّلها من صفحة اليوم","Salah, sunnah, fasting and Jumu'ah · log them on Today")}</div></div></div>${insSwitch("worship")}${deenNav()}
+  return `<div class="daybar"><div><h1>${L("العبادات","Worship")}</h1><div class="sub">${L("الصلاة والسنن والصيام والجمعة · سجّلها من صفحة اليوم","Salah, sunnah, fasting and Jumu'ah · log them on Today")}</div></div></div>${insSwitch("worship")}${deenNav()}${typeof quranCard === "function" ? quranCard() : ""}
   <div class="grid">
     <section class="card c12"><div class="metrics">
       <div class="metric"><span class="l">${L("أيام سجّلت فيها الخمس","Days with all five recorded")}</span><span class="big num">${lastNDays(30).filter(allFive).length}</span><span class="small muted">${L("من آخر 30 يومًا","of the last 30 days")}</span></div>
@@ -1211,6 +1211,8 @@ function prayerSettingsRow(){
   const c = prayerCfg(), sel = (id, opts, cur, lbl) => `<label class="stack" style="gap:2px;flex:1 1 140px"><span class="lbl">${lbl}</span><select id="${id}" data-change="${id}">${opts.map(([v,a,e]) => `<option value="${esc(v)}" ${v===cur?"selected":""}>${esc(L(a,e))}</option>`).join("")}</select></label>`;
   return `<div class="row" style="gap:10px;flex-wrap:wrap;margin:0 0 12px">
     ${sel("p-city", PRAYER_CITIES.map(x => [x[0],x[1],x[2]]), c.city[0], L("المدينة","City"))}
+    ${typeof HayatiWeather !== "undefined" ? HayatiWeather.settingsRow() : ""}
+    <div class="row small" style="gap:8px;flex-wrap:wrap;margin-top:10px"><label for="p-sleep" class="row small" style="gap:6px">${L("وضع النوم بيبدأ الساعة","Sleep mode starts at")} <select id="p-sleep" data-change="sleep-at">${["21:00","21:30","22:00","22:30","23:00","23:30","00:00","00:30","01:00"].map(v => `<option value="${v}" ${v === (S().sleepAt || "23:00") ? "selected" : ""}>${fmtHM(v)}</option>`).join("")}</select></label><button class="btn sm" type="button" data-act="ex-night-on">${L("اقفل الاستكشاف من وقت النوم لحد الفجر","Close Explore from bedtime until Fajr")}</button></div>
     ${sel("p-method", Object.entries(PRAYER_METHODS).map(([k,v]) => [k,v.ar,v.en]), c.mk, L("طريقة الحساب","Method"))}
     ${sel("p-asr", [["standard","جمهور (ظل المثل)","Standard (shadow = 1x)"],["hanafi","حنفي (ظل المثلين)","Hanafi (shadow = 2x)"]], c.hanafi?"hanafi":"standard", L("العصر","Asr"))}
   </div><div class="small muted" style="margin:-6px 0 10px">${L(`الفجر ${c.m.fajr}° · ${c.m.ishaMin ? "العشاء بعد المغرب بـ "+c.m.ishaMin+" دقيقة" : "العشاء "+c.m.isha+"°"} · إحداثيات تقريبية لوسط المدينة (توقيت القاهرة)`, `Fajr ${c.m.fajr}° · ${c.m.ishaMin ? "Isha "+c.m.ishaMin+" min after Maghrib" : "Isha "+c.m.isha+"°"} · approximate city-centre coordinates (Cairo time zone)`)}</div>  <div class="row" style="gap:8px;flex-wrap:wrap;margin:0 0 12px" role="group" aria-label="${L("تعديل المواقيت بالدقائق","Adjust times in minutes")}">${PRAYERS.map(x => `<label class="stack" style="gap:2px;flex:1 1 90px"><span class="lbl">${L(x.ar,x.en)} (${L("دقيقة","min")})</span><input type="number" min="-30" max="30" step="1" value="${c.adj[x.k]}" id="p-adj-${x.k}" data-change="p-adj" data-k="${x.k}" inputmode="numeric"></label>`).join("")}</div>
@@ -1361,7 +1363,7 @@ function viewWork(){
   const wins = winsArr().sort((a,b)=>(b.date||"").localeCompare(a.date||""));
   const winsMonth = wins.filter(w=>monthKey(w.date||"")===monthKey(k)).length, winsYear = wins.filter(w=>(w.date||"").slice(0,4)===k.slice(0,4)).length;
   const lvl = wl.load>100?"bad":wl.load>75?"warn":"good";
-  return `<div class="daybar"><div><h1>${L("الشغل","Work")}</h1><div class="sub">${L("المهام وضغط الشغل والإنجازات","Tasks, workload and wins")}</div></div></div>${workNav()}
+  return `<div class="daybar"><div><h1>${L("الشغل","Work")}</h1><div class="sub">${L("المهام وضغط الشغل والإنجازات","Tasks, workload and wins")}</div></div></div>${workNav()}${typeof prioritiesCard === "function" ? prioritiesCard() : ""}${typeof timelineCard === "function" ? timelineCard() : ""}
   <div class="grid">
     <section class="card c12"><div class="metrics">
       <div class="metric"><span class="l">${L("ضغط الشغل","Workload")}</span><span class="big num">${wl.load}%</span><div class="bar"><i style="width:${Math.min(100,wl.load)}%;background:var(--${lvl})"></i></div><span class="small muted">${L(`${wl.hours} س مفتوحة من ${wl.cap} س أسبوعيًا`, `${wl.hours}h open of ${wl.cap}h a week`)}</span></div>

@@ -58,13 +58,13 @@ main .card.hero{background:radial-gradient(120% 140% at 100% 0%,var(--night-2),v
 .hero-line{display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap}
 .hero-k{font-size:12.5px;letter-spacing:.04em;color:color-mix(in srgb,var(--paper-ink) 78%,transparent)}
 .hero-name{font-size:28px;line-height:1.2;font-weight:700;color:#fff}
-.hero-name.arf{font-family:var(--ar);font-size:34px;line-height:1.15}
+.hero-name.arf{font-family:var(--ar);font-size:44px;line-height:1.1}
 .hero-in{font-size:14px;color:var(--brass);color:#E8C77E;font-variant-numeric:tabular-nums}
 .hero .prayers{gap:6px}
 .hero .ptile{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:var(--paper-ink);border-radius:12px;padding:5px 2px;gap:0}
 .hero .ptile .ar{font-size:16px;line-height:1.25}.hero .ptile .tm{font-size:12.5px}.hero .ptile .st{font-size:10.5px;min-height:15px}
 .hero .ptile .en{color:rgba(244,238,221,.75)}
-.hero .ptile .st{color:rgba(244,238,221,.8)}
+.hero .ptile .st{color:#F4EEDD;font-size:12px}
 .hero .ptile:hover{background:rgba(255,255,255,.14)}
 .hero .ptile.mosque,.hero .ptile.ontime{background:#EAF4EC;border-color:#EAF4EC;color:#0E3F33}
 .hero .ptile.mosque .st,.hero .ptile.ontime .st{color:#0E5F4B}.hero .ptile.mosque .en,.hero .ptile.ontime .en{color:#355247}
@@ -177,7 +177,7 @@ ol.tl-list .tl-it.k-sun.next{opacity:1}
 .qr-main{display:flex;align-items:center;gap:12px}
 .qr-n{display:flex;align-items:baseline;gap:8px}.qr-n b{font-size:34px;line-height:1;font-weight:700;color:var(--ink)}
 .qr-more{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}.qr-more summary{cursor:pointer;color:var(--ink-2);padding:4px 0}
-@media (max-width:420px){.hero .ptile .tm{font-size:11.5px}.hero .ptile{padding:5px 0}.hero .ptile .ar{font-size:15px}.hero-name{font-size:26px}.hero-name.arf{font-size:30px}}
+@media (max-width:420px){.hero .ptile .tm{font-size:11.5px}.hero .ptile{padding:5px 0}.hero .ptile .ar{font-size:15px}.hero-name{font-size:26px}}
 
 /* ---------- Pause: one calm room. The dial is the only strong object; everything else waits below it ---------- */
 .pz{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
@@ -256,3 +256,16 @@ main .card.pz-fold{padding:0;overflow:hidden}
 .ins-switch svg{flex:none}
 @media (max-width:360px){.ins-switch button{gap:5px;padding-inline:6px;font-size:13px}}
 @media (prefers-reduced-motion:no-preference){.ins-switch button{transition:background-color .2s,color .2s,box-shadow .2s}}
+
+/* frame seven: the prayer name owns the row, and the weather chip sits in the corner it leaves empty.
+   The chip is shorter than the name block, so a reading appearing, going stale or being absent never moves the card. */
+.hero-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.hero-row .hero-line{flex:1 1 auto;display:block}
+.hero-row .hero-name{display:block}
+.hero-row .hero-in{display:block;margin-top:3px;font-size:15px;line-height:1.4}
+.wx{display:flex;flex-direction:column;align-items:center;gap:4px;flex:0 0 auto;padding-top:2px}
+.wx-chip{display:inline-flex;align-items:center;gap:5px;padding:6px 11px 5px;border-radius:13px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.07);color:#fff;line-height:1}
+.wx-chip b{font-size:21px;font-weight:700;font-variant-numeric:tabular-nums}
+.wx-line{font-size:11.5px;color:#E8C77E}
+/* the home header sits tight under the date: the arrows row is gone, the date itself is the picker */
+.home-head .daybar{margin-bottom:8px}

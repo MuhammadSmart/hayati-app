@@ -47,8 +47,10 @@ function render(){
   setHeaderVar();
   if (state.view === "mushaf") hydrateMushaf();
   AFTER_RENDER.forEach(f => { try { f(main); } catch (e){} });
+  if (state.view === "today" && typeof HayatiWeather !== "undefined"){ try { HayatiWeather.refresh(); } catch (e){} }
   window.scrollTo(0, sy);
-  document.getElementById("foot").innerHTML = APP_MODE ? `<span>${L("محفوظة على الجهاز ده · بتشتغل من غير نت","Stored on this device · works offline")} · <span dir="ltr">${L("إصدار","v")} ${APP_VERSION}</span></span><button class="btn sm" data-act="backup">${L("تنزيل نسخة احتياطية","Download backup")}</button><label class="btn sm" for="import-file" style="cursor:pointer">${L("استيراد نسخة احتياطية","Import a backup")}</label><input type="file" id="import-file" accept="application/json,.json" data-change="import-file" hidden>${installPrompt?`<button class="btn sm primary" data-act="install">${L("ثبّت التطبيق","Install the app")}</button>`:""}` : `<span>${state.mode==="db"?L("متزامنة مع حساب Claude · خاصة بك وحدك","Synced to your Claude account · private to you"):state.mode==="loading"?L("جارٍ التحميل…","Loading…"):L("محفوظة في هذا المتصفح","Stored in this browser")}</span>${downloads?`<button class="btn sm" data-act="backup">${L("تنزيل نسخة احتياطية","Download backup")}</button>`:""}`;
+  /* frame seven: the home ends at its last card. The same actions (backup, import, install, version) live in Settings. */
+  document.getElementById("foot").innerHTML = state.view === "today" ? "" : (APP_MODE ? `<span>${L("محفوظة على الجهاز ده · بتشتغل من غير نت","Stored on this device · works offline")} · <span dir="ltr">${L("إصدار","v")} ${APP_VERSION}</span></span><button class="btn sm" data-act="backup">${L("تنزيل نسخة احتياطية","Download backup")}</button><label class="btn sm" for="import-file" style="cursor:pointer">${L("استيراد نسخة احتياطية","Import a backup")}</label><input type="file" id="import-file" accept="application/json,.json" data-change="import-file" hidden>${installPrompt?`<button class="btn sm primary" data-act="install">${L("ثبّت التطبيق","Install the app")}</button>`:""}` : `<span>${state.mode==="db"?L("متزامنة مع حساب Claude · خاصة بك وحدك","Synced to your Claude account · private to you"):state.mode==="loading"?L("جارٍ التحميل…","Loading…"):L("محفوظة في هذا المتصفح","Stored in this browser")}</span>${downloads?`<button class="btn sm" data-act="backup">${L("تنزيل نسخة احتياطية","Download backup")}</button>`:""}`);
 }
 /* direct links: #item/<id> opens one Explore item (3.1). The item still has to pass isContentPublishable in direct mode. */
 function route(){ let h = location.hash.slice(1), show = null; const prev = state.view;
@@ -582,7 +584,9 @@ const CHANGE = {
   "wk-min": el => editWorkout(w => { const v = parseInt(el.value,10); if (isNaN(v)) delete w.min; else w.min = clamp(v,0,600); }),
   "set": el => editWorkout(w => { const v = parseFloat(el.value); w.ex[+el.dataset.i].s[+el.dataset.j][+el.dataset.f] = isNaN(v) ? 0 : clamp(v,0,2000); }),
   "su-goal": el => { const v = parseInt(el.value,10); if (!isNaN(v)) setQuranGoal(clamp(v,1,604)); },
-  "p-city": el => { if (PRAYER_CITIES.some(x => x[0] === el.value)) saveSettings({prayer:Object.assign({}, state.settings.prayer, {city:el.value})}); render(); },
+  /* choosing the city is the one-time act the weather block waits for: it never guesses from the device location */
+  "p-city": el => { if (PRAYER_CITIES.some(x => x[0] === el.value)){ saveSettings({prayer:Object.assign({}, state.settings.prayer, {city:el.value}), weatherCityPicked:true}); if (typeof HayatiWeather !== "undefined") HayatiWeather.refresh(); } render(); },
+  "weather-cold": el => { const v = parseInt(el.value,10); if (v >= -20 && v <= 40) saveSettings({weatherCold: v}); render(); },
   "p-method": el => { if (PRAYER_METHODS[el.value]) saveSettings({prayer:Object.assign({}, state.settings.prayer, {method:el.value})}); render(); },
   "p-adj": el => { const k = el.dataset.k, v = Math.max(-30, Math.min(30, Math.round(Number(el.value) || 0))); const adj = Object.assign({}, (state.settings.prayer || {}).adj, {[k]: v}); saveSettings({prayer:Object.assign({}, state.settings.prayer, {adj})}); render(); },
   "p-asr": el => { if (el.value === "standard" || el.value === "hanafi") saveSettings({prayer:Object.assign({}, state.settings.prayer, {asr:el.value})}); render(); },
