@@ -1,4 +1,4 @@
-// Video policy v2: only fully reviewed clips from the three approved sources (or the owner's own reviewed clips) can
+// Video policy v3: only fully reviewed clips from the approved sources in content/video-policy.json (or the owner's own reviewed clips) can
 // play or be suggested anywhere. Synthetic data only (tests/fixtures/videos.js); YouTube requests are answered locally.
 const path = require('path'), fs = require('fs'), { pathToFileURL } = require('url');
 const { serve, launch, test, eq, ok, summary } = require('./lib');
@@ -29,7 +29,7 @@ const ROOT = path.resolve(__dirname, '../..');
 
   await test('engine: approved with every check passes; unknown, false, pending, rejected, other sources and excerpts never do', async () => {
     const pass = it => E.isContentPublishable(it, { mode: 'discover' }), direct = it => E.isContentPublishable(it, { mode: 'direct' });
-    ok(pass(A) && pass(Y) && pass(F), 'approved clips from the three sources pass');
+    ok(pass(A) && pass(Y) && pass(F), 'approved clips from approved sources pass');
     for (const k of V.CHECKS){ for (const val of [null, undefined, false, 'true']){ const it = V.approved(9); it.video[k] = val; ok(!pass(it) && !direct(it), `${k} = ${String(val)} is not approval`); } }
     ok(!pass(P) && !direct(P), 'pending never shows, not even from a saved link'); ok(!pass(R) && !direct(R), 'rejected never shows');
     ok(!pass(OLD) && !direct(OLD), 'a 3.1-style clip with no review fields never shows');
@@ -89,18 +89,80 @@ const ROOT = path.resolve(__dirname, '../..');
     eq(await ctxP.locator('#discover a[href="#watch"]').count(), (await ctxP.evaluate(() => FEATURED.videos)) > 0 ? 1 : 0, 'shortcut only when the count is above zero');
     eq(ctxP.errs, []); await ctxP.ctx.close(); });
 
-  await test('speaker filter: All plus the three sources; each shows only its clips; an empty source says so', async () => {
+  await test('speaker filter: All plus the sources that have a clip; a source with nothing to show gets no chip', async () => {
     const p = await mk({ items: [A, V.approved(7, 'amjad-samir'), Y] });
     await p.click('[data-act=ex-tab][data-k=videos]'); await p.waitForTimeout(300);
     const labels = await p.locator('[data-act=ex-vid-spk]').allInnerTexts();
-    ok(labels[0].includes('الكل') && labels.some(t => t.includes('الشيخ أمجد سمير')) && labels.some(t => t.includes('ياسر الحزيمي')) && labels.some(t => t.includes('بودكاست فاهم')), 'chips: ' + labels.join(' | '));
+    ok(labels[0].includes('الكل') && labels.some(t => t.includes('الشيخ أمجد سمير')) && labels.some(t => t.includes('ياسر الحزيمي')), 'chips: ' + labels.join(' | '));
+    /* the policy holds six sources; a chip that can only say "nothing" is not offered, so this page has two */
+    eq(labels.length, 3, 'All plus the two sources with a clip');
+    eq(labels.some(t => t.includes('بودكاست فاهم')), false, 'no chip for a source with no clip here');
     await p.click('[data-act=ex-vid-spk][data-k="amjad-samir"]'); await p.waitForTimeout(200); eq(await p.locator('.ex-vtile').count(), 2, 'Amjad Samir: 2');
-    await p.click('[data-act=ex-vid-spk][data-k="fahem-podcast"]'); await p.waitForTimeout(200); eq(await p.locator('.ex-vtile').count(), 0);
-    ok(/بودكاست فاهم/.test(await p.locator('.ex-sec .empty').innerText()), 'empty message names the source');
     await p.click('[data-act=ex-vid-spk][data-k="yasser-alhazimi"]'); await p.waitForTimeout(200); await p.click('.ex-vtile >> nth=0'); await p.waitForTimeout(300);
     eq(await p.evaluate(() => state.watch.ids.map(id => exGet(id).video.speaker)), ['yasser-alhazimi'], 'the viewer follows the speaker filter');
     ok(/ياسر الحزيمي/.test(await p.locator('.watch-meta').innerText()) && /@ybh_1000/.test(await p.locator('.watch-meta').innerText()), 'viewer shows speaker and source channel');
-    eq(p.errs, []); await p.ctx.close(); });
+    eq(p.errs, []); await p.ctx.close();
+    /* a source appears as soon as it has a clip: the chips follow the catalogue, not a list in the code */
+    const q = await mk({ items: [A, F] });
+    await q.click('[data-act=ex-tab][data-k=videos]'); await q.waitForTimeout(300);
+    const l2 = await q.locator('[data-act=ex-vid-spk]').allInnerTexts();
+    ok(l2.some(t => t.includes('بودكاست فاهم')), 'the Fahem chip appears with a Fahem clip: ' + l2.join(' | '));
+    await q.click('[data-act=ex-vid-spk][data-k="fahem-podcast"]'); await q.waitForTimeout(200); eq(await q.locator('.ex-vtile').count(), 1, 'and filters to it');
+    eq(q.errs, []); await q.ctx.close(); });
+
+  await test('the sources added on 2026-12-09: in the policy and in the app, and their clips stay out until a person reviews them', async () => {
+    const P = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/video-policy.json'), 'utf8'));
+    eq(E.VIDEO_POLICY.speakers, P.sources.map(s => s.id), 'the engine lists exactly the policy sources, in order');
+    eq(E.VIDEO_POLICY.channels.slice().sort(), P.sources.flatMap(s => s.channels.map(c => c.id)).sort(), 'and exactly their channels');
+    eq(E.VIDEO_POLICY.pairs.slice().sort(), P.sources.flatMap(s => s.channels.map(c => s.id + ':' + c.id)).sort(), 'each channel paired with its own source');
+    for (const id of ['ahmad-abdelmoneim', 'ahmad-alnufais', 'abdulrahman-thaker']){
+      ok(E.VIDEO_POLICY.speakers.includes(id), `${id} is an approved source`);
+      ok(E.isContentPublishable(V.approved(40, id), { mode: 'discover' }), `${id}: a clip with every check recorded plays`);
+      const pend = V.pending(41, id);
+      ok(!E.isContentPublishable(pend, { mode: 'discover' }) && !E.isContentPublishable(pend, { mode: 'direct' }), `${id}: an unreviewed clip never plays, not even from a link`);
+      const other = V.approved(42, id), ch = P.sources.find(x => x.id !== id).channels[0].id;
+      other.video.channelId = ch; ok(!E.isContentPublishable(other, { mode: 'discover' }), `${id}: another source's channel is refused`);
+    } });
+
+  await test("trusted approval: the owner's three sources publish without viewing, nothing claims a viewing, and every other source still needs the full record", async () => {
+    const P = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/video-policy.json'), 'utf8')), ts = P.approval.trustedSource;
+    const trusted = (n, spk) => { const it = V.approved(n, spk), v = it.video; delete v.endedSeen;
+      Object.assign(v, { reviewMethod: 'trusted', trustedSourceApproval: { authorizedAt: ts.authorizedAt, authorizedBy: 'owner', basis: ts.basis,
+        checks: Object.fromEntries(ts.automatedChecks.map(k => [k, true])), viewingPerformed: false, note: 'ملاحظة كافية للاختبار هنا' } });
+      V.CHECKS.forEach(k => { v[k] = null; }); return it; };
+    const pass = it => E.isContentPublishable(it, { mode: 'discover' });
+    ok(pass(trusted(50, 'ahmad-alnufais')), 'a trusted clip from a named source plays');
+    ok(pass(trusted(51, 'abdulrahman-thaker')) && pass(trusted(52, 'ahmad-abdelmoneim')), 'all three named sources');
+    ok(!pass(trusted(53, 'amjad-samir')), 'the same record on another source is refused');
+    const watched = trusted(54, 'ahmad-alnufais'); watched.video.musicFree = true; ok(!pass(watched), 'a trusted clip may not claim a viewing check');
+    const seen = trusted(55, 'ahmad-alnufais'); seen.video.trustedSourceApproval.viewingPerformed = true; ok(!pass(seen), 'the record has to say viewing was not performed');
+    const miss = trusted(56, 'ahmad-alnufais'); miss.video.trustedSourceApproval.checks.titleChecked = false; ok(!pass(miss), 'a missing automated check is refused');
+    const wrongDate = trusted(57, 'ahmad-alnufais'); wrongDate.video.trustedSourceApproval.authorizedAt = '2026-12-08'; ok(!pass(wrongDate), 'the authorization date is the owner\'s, not any date');
+    const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/packages/videos.json'), 'utf8')).items.filter(x => x.video.reviewMethod === 'trusted');
+    ok(pkg.length > 0, 'the package holds trusted clips: ' + pkg.length);
+    ok(pkg.every(x => pass(x)), 'every one of them plays');
+    ok(pkg.every(x => !V.CHECKS.some(k => x.video[k] === true) && x.video.trustedSourceApproval.viewingPerformed === false), 'and none of them claims a viewing');
+    const lib = await import(pathToFileURL(path.join(ROOT, 'tools/content/lib.mjs')).href), errs = it => { const e = []; lib.checkItem(it, 'test', m => e.push(m)); return e; };
+    eq(errs(trusted(58, 'ahmad-alnufais')), [], 'the validator accepts a trusted record');
+    ok(errs(trusted(59, 'amjad-samir')).some(m => /trusted is allowed only/.test(m)), 'and refuses it on another source');
+  });
+
+  await test('validator: a source needs a verified channel with its evidence, one channel cannot sit under two sources, and the engine version must match', async () => {
+    const { execFileSync } = require('child_process'), tmp = require('./lib').tempDir('vp');
+    for (const d of ['content', 'tools', 'js']) fs.cpSync(path.join(ROOT, d), path.join(tmp, d), { recursive: true });
+    const f = path.join(tmp, 'content/video-policy.json'), base = JSON.parse(fs.readFileSync(f, 'utf8'));
+    const run = () => { try { return execFileSync(process.execPath, [path.join(tmp, 'tools/content/validate.mjs')], { stdio: 'pipe' }).toString(); } catch (e){ return String(e.stdout) + String(e.stderr); } };
+    ok(/content OK/.test(run()), 'the policy as it stands validates');
+    const noEv = JSON.parse(JSON.stringify(base)); delete noEv.sources[3].channels[0].evidence; fs.writeFileSync(f, JSON.stringify(noEv, null, 2));
+    ok(/needs the evidence/.test(run()), 'a channel without evidence that it is official is refused');
+    const dup = JSON.parse(JSON.stringify(base)); dup.sources[4].channels[0].id = dup.sources[3].channels[0].id; fs.writeFileSync(f, JSON.stringify(dup, null, 2));
+    ok(/listed under both/.test(run()), 'one channel under two sources is refused');
+    const badId = JSON.parse(JSON.stringify(base)); badId.sources[3].channels[0].id = 'not-a-channel-id'; fs.writeFileSync(f, JSON.stringify(badId, null, 2));
+    ok(/invalid channel id/.test(run()), 'a channel id that is not one is refused');
+    const badVer = JSON.parse(JSON.stringify(base)); badVer.version = 9; fs.writeFileSync(f, JSON.stringify(badVer, null, 2));
+    ok(/VIDEO_POLICY.version/.test(run()), 'the app policy version must match the file');
+    fs.writeFileSync(f, JSON.stringify(base, null, 2)); ok(/content OK/.test(run()), 'restored, it validates again');
+    fs.rmSync(tmp, { recursive: true, force: true }); });
 
   await test('cached and last-known-good catalogs: when the new package fails, the old 3.1 catalog from the fallback still shows no clip', async () => {
     const crypto = require('crypto'), h16 = x => crypto.createHash('sha256').update(x).digest('hex').slice(0, 16);
@@ -203,6 +265,19 @@ const ROOT = path.resolve(__dirname, '../..');
     ok(dupRefused, 'a re-upload of an approved clip is refused');
     eq(JSON.parse(fs.readFileSync(pkgFile, 'utf8')).items.length, 1, 'nothing written');
     await ctx.close(); srv.server.close(); fs.rmSync(tmp, { recursive: true, force: true }); });
+
+  await test('مكاني: attribution is decided from the title, and a title that names nobody is held', async () => {
+    const { attributionOf, attributionRefusal } = await import('../../tools/content/lib.mjs');
+    eq(attributionOf('تعريف مفصّل بمحتوى مجالس فقه النفس | عبدالرحمن ذاكر الهاشمي'), { basis: 'title', attributed: true, held: false }, 'the published explainer is attributed by its title');
+    eq(attributionOf('غيث'), { basis: 'title', attributed: false, held: true }, 'a title that names nobody is held');
+    ok(attributionOf('Abdulrahman Thaker — a talk').attributed, 'the Latin spelling counts too');
+    ok(attributionOf('ذاكر الهاشمي: مجلس').attributed, 'and the family name alone');
+    const held = { publicationStatus: 'published', title: 'غيث', video: { speaker: 'abdulrahman-thaker' } };
+    ok(/hold it for attribution/.test(attributionRefusal(held) || ''), 'a published مكاني clip whose title names nobody is refused');
+    eq(attributionRefusal(Object.assign({}, held, { title: 'تعريف مفصّل | عبدالرحمن ذاكر الهاشمي' })), null, 'and the one that names him is not');
+    eq(attributionRefusal(Object.assign({}, held, { publicationStatus: 'review' })), null, 'a clip still in review is not refused, it is simply not published');
+    eq(attributionRefusal({ publicationStatus: 'published', title: 'غيث', video: { speaker: 'amjad-samir' } }), null, 'other sources are not affected');
+  });
 
   const s = summary(); console.log(`
 ${s.pass} passed, ${s.fail} failed`); await browser.close(); server.close(); process.exit(s.fail ? 1 : 0);

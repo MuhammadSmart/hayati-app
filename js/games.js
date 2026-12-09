@@ -299,7 +299,10 @@ const GAMES_LIST = [
   {id: "sudoku", ar: "سودوكو", en: "Sudoku", descAr: "ثلاثة مستويات، ولعبتك محفوظة حتى ترجع", descEn: "Three levels; your game waits for you"},
   {id: "words", ar: "كلمات", en: "Arabic words", descAr: "اعرف الجذر، وأكمل الحرف الناقص", descEn: "Find the root, fill in the missing letter"},
   {id: "memory", ar: "ذاكرة", en: "Memory", descAr: "طابق الأزواج: كلمات وعناصر وعواصم", descEn: "Match pairs: words, elements, capitals"},
-  {id: "logic", ar: "تحدّي منطق", en: "Logic challenges", descAr: "متتاليات واستنتاج وأنماط، مع الشرح", descEn: "Sequences, deduction and patterns, explained"}
+  {id: "logic", ar: "تحدّي منطق", en: "Logic challenges", descAr: "متتاليات واستنتاج وأنماط، مع الشرح", descEn: "Sequences, deduction and patterns, explained"},
+  {id: "nonogram", ar: "نونوجرام", en: "Nonogram", descAr: "أرقام على كل صف وعمود ترسم صورة واحدة، ولغزك محفوظ", descEn: "Numbers along every row and column draw one picture; your puzzle waits for you"},
+  {id: "hanoi", ar: "أبراج هانوي", en: "Tower of Hanoi", descAr: "انقل الأقراص إلى العمود الثالث، قرصًا واحدًا في كل نقلة", descEn: "Move the discs to the third peg, one at a time"},
+  {id: "kenken", ar: "كين كين", en: "KenKen", descAr: "مربّع لاتيني بأرقام وأقفاص، ولغزك محفوظ", descEn: "A Latin square with numbered cages; your puzzle waits for you"}
 ];
 const HG = (typeof window !== "undefined" ? window : globalThis).HayatiGames;
 /* saved records can come from an imported backup, so each is shape-checked before use; a bad one is treated as absent */
@@ -313,7 +316,12 @@ const G_VALID = {
   memory: r => typeof r.theme === "string" && Object.prototype.hasOwnProperty.call(HG.MEMORY, r.theme) && Array.isArray(r.deck) && r.deck.length >= 2
     && r.deck.every(c => typeof c === "string" && /^\d{1,2}[ab]$/.test(c) && parseInt(c, 10) < HG.MEMORY[r.theme].pairs.length)
     && [r.open, r.matched].every(a => Array.isArray(a) && a.every(i => Number.isInteger(i) && i >= 0 && i < r.deck.length)) && Number.isInteger(r.moves),
-  logic: r => Array.isArray(r.round) && r.round.every(x => typeof x === "string") && Number.isInteger(r.i) && r.i >= 0 && isO(r.ans) && (r.off === undefined || Number.isInteger(r.off))
+  logic: r => Array.isArray(r.round) && r.round.every(x => typeof x === "string") && Number.isInteger(r.i) && r.i >= 0 && isO(r.ans) && (r.off === undefined || Number.isInteger(r.off)),
+  nonogram: r => typeof r.pid === "string" && typeof r.b === "string" && /^[uefx]+$/.test(r.b) && (r.done === undefined || typeof r.done === "boolean"),
+  hanoi: r => Number.isInteger(r.round) && r.round >= 0 && r.round < 3 && Array.isArray(r.pegs) && r.pegs.length === 3
+    && r.pegs.every(p => Array.isArray(p) && p.every(d => Number.isInteger(d) && d >= 1 && d <= [3, 4, 5][r.round]))
+    && r.pegs.reduce((s, p) => s.concat(p), []).length === [3, 4, 5][r.round] && (r.moves === undefined || Number.isInteger(r.moves)),
+  kenken: r => typeof r.pid === "string" && typeof r.b === "string" && /^[0-9]+$/.test(r.b) && (r.done === undefined || typeof r.done === "boolean")
 };
 const gRec = id => { const r = typeof state !== "undefined" && state.games && state.games[id]; return isO(r) && G_VALID[id] && G_VALID[id](r) ? r : null; };
 function gSave(id, rec){ put("games/" + id, Object.assign({}, rec, {updatedAt: Date.now()})); }
@@ -322,17 +330,20 @@ const gTx = x => Array.isArray(x) ? L(x[0], x[1]) : String(x);
 const gHash = s => { let h = 2166136261; for (const c of String(s)){ h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
 const gDayNum = () => { const k = todayKey(); return Math.floor(Date.UTC(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.slice(8, 10)) / 86400000); };
 const gBack = () => `<button type="button" class="g-back" data-act="g-back">‹ ${L("الألعاب", "Games")}</button>`;
-const gHead = (title, sub) => `<div class="g-head">${gBack()}<h1>${esc(title)}</h1>${sub ? `<p class="g-sub">${sub}</p>` : ""}</div>`;
+const gHead = (title, sub, tut) => `<div class="g-head">${gBack()}<h1>${esc(title)}</h1>${sub ? `<p class="g-sub">${sub}</p>` : ""}${tut ? `<button type="button" class="btn g-tut-open" data-act="g-tut-open" data-k="${tut}">${L("كيف تُلعب؟", "How to play?")}</button>` : ""}</div>`;
 /* calm completion: what happened, then "another one" and "back", the same size */
 const gDone = (msg, againAct, againLabel, extra) => `<div class="g-end" role="status"><p>${msg}</p><div class="g-row"><button type="button" class="btn primary" data-act="${againAct}">${againLabel}</button><button type="button" class="btn" data-act="g-back">‹ ${L("الألعاب", "Games")}</button>${extra || ""}</div></div>`;
 
 /* ---------------- hub ---------------- */
-const G_ICONS = {chess: "♞︎", sudoku: "#", words: "ض", memory: "◫", logic: "∴"};
+const G_ICONS = {chess: "♞︎", sudoku: "#", words: "ض", memory: "◫", logic: "∴", nonogram: "▦", hanoi: "≣", kenken: "±"};
 function gContinue(id){
   const r = gRec(id); if (!r) return "";
   if (id === "chess"){ const i = HG.PUZZLES.findIndex(p => p.id === r.cur); return i >= 0 ? L(`اللغز ${i + 1} من ${HG.PUZZLES.length}`, `Puzzle ${i + 1} of ${HG.PUZZLES.length}`) : ""; }
   if (id === "sudoku") return r.board && !r.done && SDK_NAMES[r.level] ? L(`كمّل لعبتك · ${SDK_NAMES[r.level][0]}`, `Continue · ${SDK_NAMES[r.level][1]}`) : "";
   if (id === "memory") return r.deck && !r.done ? L("كمّل اللعبة", "Continue the game") : "";
+  if (id === "nonogram") return r.b && !r.done ? L("كمّل اللغز", "Continue the puzzle") : "";
+  if (id === "hanoi") return r.pegs && !r.done ? L("كمّل الأبراج", "Continue the towers") : "";
+  if (id === "kenken") return r.b && !r.done ? L("كمّل المربّع", "Continue the square") : "";
   if ((id === "words" || id === "logic") && Array.isArray(r.round) && r.i < r.round.length) return L("كمّل الجولة", "Continue the round");
   return "";
 }
@@ -342,7 +353,18 @@ function viewGamesHub(){
   return `<div class="daybar"><div><h1>${L("تسلية مفيدة", "Play & Discover")}</h1><div class="sub">${L("ألعاب قصيرة تشغّل العقل. ابدأ متى شئت، وتوقّف متى شئت.", "Short games that work the mind. Start when you like, stop when you like.")}</div></div></div>
     <div class="g-hub">${tiles}</div>`;
 }
+const HGT = (typeof window !== "undefined" ? window : globalThis).HayatiTutorials;
+function viewTutorial(){
+  const t = state.tut, T = HGT && t && HGT.TUTORIALS[t.k];
+  if (!T){ state.tut = null; return viewGamesHub(); }
+  const i = Math.max(0, Math.min(t.i || 0, T.steps.length - 1)), step = T.steps[i];
+  const pic = HGT.rowsOf(step).map(r => `<div class="g-tut-row">${Array.from(r).map(ch => `<span class="g-tut-cell ${HGT.cellClass(ch)}" aria-hidden="true">${ch === "?" ? "?" : ""}</span>`).join("")}</div>`).join("");
+  return `<div class="g-wrap" id="games"><div class="g-head">${gBack()}<h1>${esc(L(T.titleAr, T.titleEn))}</h1><p class="g-sub">${L(`${i + 1} من ${T.steps.length}`, `${i + 1} of ${T.steps.length}`)}</p></div>
+    <div class="g-tut"><p class="g-q">${esc(L(step.ar, step.en))}</p>${step.clueAr ? `<p class="g-count">${esc(L(step.clueAr, step.clueEn))}</p>` : ""}${pic ? `<div class="g-tut-pic">${pic}</div>` : ""}</div>
+    <div class="g-row">${i > 0 ? `<button type="button" class="btn" data-act="g-tut-prev">${L("السابق", "Back")}</button>` : ""}<button type="button" class="btn primary" data-act="g-tut-next">${i + 1 < T.steps.length ? L("التالي", "Next") : L("ابدأ اللعب", "Play")}</button></div></div>`;
+}
 function viewGames(){
+  if (state.tut) return viewTutorial();
   const g = state.game, body = g && G_VIEW[g.k] ? G_VIEW[g.k](g) : viewGamesHub();
   return `<div class="g-wrap" id="games">${body}</div>`;
 }
@@ -609,7 +631,154 @@ function viewLogic(g){
   return `${head}<div class="g-quiz"><p class="g-count">${L(`${r.i + 1} من ${r.round.length}`, `${r.i + 1} of ${r.round.length}`)}</p><p class="g-q">${esc(gTx(it.q))}</p>${seq}<div class="ex-opts">${opts}</div>${fb}</div>`;
 }
 
-const G_VIEW = {chess: viewChess, sudoku: viewSudoku, words: viewWords, memory: viewMemory, logic: viewLogic};
+/* ---------------- nonogram ---------------- */
+/* the puzzles are content, generated and re-proved by tools/games/nonogram.mjs; the screen only draws them */
+let NONO = null, NONO_LOAD = null;
+const HGN = (typeof window !== "undefined" ? window : globalThis).HayatiNonogram;
+const NONO_X = 2, NONO_CH = {"-1": "u", "0": "e", "1": "f", "2": "x"}, NONO_V = {u: -1, e: 0, f: 1, x: 2};
+const nonoFetch = () => NONO_LOAD || (NONO_LOAD = fetch("content/games/nonograms.json", {cache: "no-cache"})
+  .then(r => r.ok ? r.json() : null).then(j => (NONO = j && Array.isArray(j.puzzles) && j.puzzles.length ? j : null)).catch(() => null));
+const nonoPz = id => (NONO && NONO.puzzles.find(p => p.id === id)) || null;
+const nonoFlat = b => b.map(r => r.map(c => NONO_CH[c]).join("")).join("");
+const nonoBoard = (p, s) => Array.from({length: p.n}, (_, i) => Array.from({length: p.n}, (_, j) => NONO_V[s[i * p.n + j]]));
+function nonoSaveRec(){ const g = state.game; if (!g || g.k !== "nonogram" || !g.pid) return; gSave("nonogram", {pid: g.pid, b: nonoFlat(g.b), done: !!g.done}); }
+function nonoStart(id){
+  const p = nonoPz(id); if (!p) return;
+  state.game = {k: "nonogram", pid: p.id, b: Array.from({length: p.n}, () => Array(p.n).fill(-1)), hint: null, msg: "", done: false};
+  nonoSaveRec();
+}
+/* next puzzle in the shipped order, wrapping; the order runs from 5x5 up, so a new puzzle is never harder than the last */
+function nonoNext(){
+  const g = state.game, i = NONO ? NONO.puzzles.findIndex(p => p.id === (g && g.pid)) : -1;
+  nonoStart(NONO.puzzles[(i + 1) % NONO.puzzles.length].id);
+}
+function nonoResume(){
+  if (!NONO){ nonoFetch().then(() => { if (state.game && state.game.k === "nonogram" && !state.game.pid) nonoResume(); render(); }); return; }
+  const r = gRec("nonogram"), p = r && nonoPz(r.pid);
+  if (p && typeof r.b === "string" && r.b.length === p.n * p.n && !r.done){ state.game = {k: "nonogram", pid: p.id, b: nonoBoard(p, r.b), hint: null, msg: "", done: false}; return; }
+  const after = p ? NONO.puzzles[(NONO.puzzles.indexOf(p) + 1) % NONO.puzzles.length] : NONO.puzzles[0];
+  nonoStart(after.id);
+}
+function viewNonogram(g){
+  const head = gHead(L("نونوجرام", "Nonogram"), L("كل صف وكل عمود يحمل أطوال المربّعات المصبوغة فيه. ارسم الصورة التي تحقق كل الأرقام معًا.", "Each row and column carries the lengths of its filled runs, in order. Draw the picture that satisfies every clue at once."), "nonogram");
+  if (!NONO){ nonoFetch().then(() => render()); return `${head}<p class="g-count">${L("…جارٍ التحميل", "Loading…")}</p>`; }
+  const p = nonoPz(g.pid);
+  if (!p) return `${head}<div class="g-row"><button type="button" class="btn primary" data-act="g-n-new">${L("ابدأ", "Start")}</button></div>`;
+  const n = p.n;
+  if (g.done) return `${head}<div class="g-nono" style="grid-template-columns:auto repeat(${n},minmax(0,34px))">${nonoGrid(g, p)}</div>${gDone(L("اكتملت الصورة.", "The picture is complete."), "g-n-new", L("لغز آخر", "Another puzzle"))}`;
+  const note = g.msg === "wrong" ? `<div class="ex-fb g-fb no" role="status"><b>${L("هناك مربّع يخالف الأرقام.", "One square contradicts the clues.")}</b> ${L("امسح الصفوف المتعارضة وابدأ منها.", "Clear the rows that disagree and start from there.")}</div>`
+    : g.msg === "ok" ? `<div class="ex-fb g-fb ok" role="status"><b>${L("لا تعارض حتى الآن.", "No contradiction so far.")}</b> ${L("كل ما رسمته يحتمله أحد الحلول.", "Everything you have drawn still fits a solution.")}</div>`
+    : g.msg === "stuck" ? `<div class="ex-fb g-fb" role="status"><b>${L("لا مربّع مؤكد الآن.", "Nothing is forced just yet.")}</b> ${L("جرّب صفًّا فيه رقم أكبر من نصف طوله.", "Try a line whose number is more than half its length.")}</div>` : "";
+  return `${head}<p class="g-count">${L(`لغز ${p.n}×${p.n}`, `${p.n}×${p.n} puzzle`)}</p>
+    <div class="g-nono" style="grid-template-columns:auto repeat(${n},minmax(0,34px))">${nonoGrid(g, p)}</div>${note}
+    <div class="g-row"><button type="button" class="btn" data-act="g-n-hint">${L("لمسة", "A nudge")}</button><button type="button" class="btn" data-act="g-n-check">${L("تحقّق", "Check")}</button><button type="button" class="btn" data-act="g-n-clear">${L("امسح", "Clear")}</button></div>`;
+}
+function nonoGrid(g, p){
+  const clue = arr => `<span class="g-nono-clue">${arr.length ? arr.map(x => `<i>${x}</i>`).join("") : "<i>0</i>"}</span>`;
+  let out = `<div class="g-nono-corner" aria-hidden="true"></div>` + p.cols.map(c => `<div class="g-nono-top">${clue(c)}</div>`).join("");
+  for (let i = 0; i < p.n; i++){
+    out += `<div class="g-nono-left">${clue(p.rows[i])}</div>`;
+    for (let j = 0; j < p.n; j++){
+      const v = g.b[i][j], cls = v === 1 ? "on" : v === NONO_X ? "x" : "";
+      const lab = v === 1 ? L("مصبوغ", "filled") : v === NONO_X ? L("مستبعد", "crossed out") : L("فارغ", "empty");
+      out += `<button type="button" class="g-nono-cell ${cls}${g.hint && g.hint.i === i && g.hint.j === j ? " hint" : ""}" data-act="g-n-cell" data-i="${i}" data-j="${j}" aria-label="${esc(`${L("صف", "row")} ${i + 1}, ${L("عمود", "column")} ${j + 1}: ${lab}`)}"></button>`;
+    }
+  }
+  return out;
+}
+
+/* ---------------- tower of hanoi ---------------- */
+/* three rounds of 3, 4 and 5 discs; the shortest way is 2^n - 1 moves and the nudge always takes one of them */
+const HGH = (typeof window !== "undefined" ? window : globalThis).HayatiHanoi;
+const HANOI_ROUNDS = [3, 4, 5];
+function hanoiSave(){ const g = state.game; if (!g || g.k !== "hanoi") return; gSave("hanoi", {round: g.round, pegs: g.pegs, moves: g.moves, done: !!g.done}); }
+function hanoiStart(round){
+  round = Math.max(0, Math.min(HANOI_ROUNDS.length - 1, round));
+  state.game = {k: "hanoi", round, pegs: HGH.start(HANOI_ROUNDS[round]), sel: null, hint: null, msg: "", moves: 0, done: false};
+  hanoiSave();
+}
+function hanoiResume(){
+  const r = gRec("hanoi");
+  if (r && !r.done){ state.game = {k: "hanoi", round: r.round, pegs: r.pegs.map(p => p.slice()), sel: null, hint: null, msg: "", moves: r.moves || 0, done: false}; return; }
+  hanoiStart(r ? r.round + 1 : 0);
+}
+function viewHanoi(g){
+  const head = gHead(L("أبراج هانوي", "Tower of Hanoi"), L("انقل كل الأقراص إلى العمود الثالث، قرصًا واحدًا في كل نقلة، ولا تضع قرصًا أكبر على قرص أصغر.", "Move every disc to the third peg, one disc at a time, and never put a larger disc on a smaller one."), "hanoi");
+  const n = HANOI_ROUNDS[g.round], best = HGH.optimalLength(n);
+  const pegs = g.pegs.map((p, i) => {
+    const discs = p.slice().reverse().map(d => `<span class="g-hanoi-disc" style="width:${Math.round(34 + (d / n) * 62)}%"></span>`).join("");
+    const cls = `${g.sel === i ? " sel" : ""}${g.hint && g.hint.from === i ? " from" : ""}${g.hint && g.hint.to === i ? " to" : ""}`;
+    return `<button type="button" class="g-hanoi-peg${cls}" data-act="g-h-peg" data-i="${i}" aria-label="${esc(`${L("عمود", "peg")} ${i + 1}${p.length ? `, ${p.length} ${L("قرص", "discs")}` : `, ${L("فارغ", "empty")}`}`)}"><span class="g-hanoi-stack">${discs}</span><span class="g-hanoi-base" aria-hidden="true"></span></button>`;
+  }).join("");
+  if (g.done){
+    const last = g.round >= HANOI_ROUNDS.length - 1;
+    return `${head}<div class="g-hanoi">${pegs}</div><p class="g-count">${L(`وصلت في ${g.moves} حركة، وأقصر طريق ${best}.`, `Done in ${g.moves} moves; the shortest way is ${best}.`)}</p>
+      ${gDone(last ? L("انتهت الجولات الثلاث.", "All three rounds are done.") : L("انتهت الجولة.", "Round finished."), last ? "g-h-reset" : "g-h-next", last ? L("من البداية", "Start again") : L("الجولة التالية", "Next round"))}`;
+  }
+  const note = g.msg === "illegal" ? `<div class="ex-fb g-fb no" role="status"><b>${L("لا يمكن وضع قرص أكبر على أصغر منه.", "A larger disc cannot go on a smaller one.")}</b></div>`
+    : g.msg === "empty" ? `<div class="ex-fb g-fb" role="status"><b>${L("هذا العمود فارغ.", "That peg is empty.")}</b></div>` : "";
+  return `${head}<p class="g-count">${L(`جولة ${g.round + 1} من ${HANOI_ROUNDS.length} · ${n} أقراص · الحركات ${g.moves} · أقصر طريق ${best}`, `Round ${g.round + 1} of ${HANOI_ROUNDS.length} · ${n} discs · ${g.moves} moves · shortest ${best}`)}</p>
+    <div class="g-hanoi">${pegs}</div>${note}
+    <div class="g-row"><button type="button" class="btn" data-act="g-h-hint">${L("لمسة", "A nudge")}</button><button type="button" class="btn" data-act="g-h-reset">${L("من جديد", "Start over")}</button></div>`;
+}
+
+/* ---------------- kenken ---------------- */
+/* the puzzles are content, generated and proved unique by tools/games/kenken.mjs; the screen only draws them */
+let KENK = null, KENK_LOAD = null;
+const HGK = (typeof window !== "undefined" ? window : globalThis).HayatiKenKen;
+const kenkFetch = () => KENK_LOAD || (KENK_LOAD = fetch("content/games/kenken.json", {cache: "no-cache"})
+  .then(r => r.ok ? r.json() : null).then(j => (KENK = j && Array.isArray(j.puzzles) && j.puzzles.length ? j : null)).catch(() => null));
+const kenkPz = id => (KENK && KENK.puzzles.find(p => p.id === id)) || null;
+const kenkFlat = b => b.map(r => r.join("")).join("");
+const kenkBoard = (p, s) => Array.from({length: p.n}, (_, i) => Array.from({length: p.n}, (_, j) => Number(s[i * p.n + j]) || 0));
+function kenkSave(){ const g = state.game; if (!g || g.k !== "kenken" || !g.pid) return; gSave("kenken", {pid: g.pid, b: kenkFlat(g.b), done: !!g.done}); }
+function kenkStart(id){
+  const p = kenkPz(id); if (!p) return;
+  state.game = {k: "kenken", pid: p.id, b: Array.from({length: p.n}, () => Array(p.n).fill(0)), sel: null, wrong: [], given: [], msg: "", done: false};
+  kenkSave();
+}
+function kenkNext(){ const g = state.game, i = KENK ? KENK.puzzles.findIndex(p => p.id === (g && g.pid)) : -1; kenkStart(KENK.puzzles[(i + 1) % KENK.puzzles.length].id); }
+function kenkResume(){
+  if (!KENK){ kenkFetch().then(() => { if (state.game && state.game.k === "kenken" && !state.game.pid) kenkResume(); render(); }); return; }
+  const r = gRec("kenken"), p = r && kenkPz(r.pid);
+  if (p && typeof r.b === "string" && r.b.length === p.n * p.n && !r.done){ state.game = {k: "kenken", pid: p.id, b: kenkBoard(p, r.b), sel: null, wrong: [], given: [], msg: "", done: false}; return; }
+  const after = p ? KENK.puzzles[(KENK.puzzles.indexOf(p) + 1) % KENK.puzzles.length] : KENK.puzzles[0];
+  kenkStart(after.id);
+}
+const KENK_OP = {"+": "+", "-": "−", "*": "×", "/": "÷"};
+function viewKenKen(g){
+  const head = gHead(L("كين كين", "KenKen"), L("كل صف وكل عمود يحمل الأرقام مرة واحدة، وكل قفص من المربّعات يحقق الرقم والعملية المكتوبين عليه.", "Every row and every column holds each number once, and each cage of squares reaches the number and operation written on it."), "kenken");
+  if (!KENK){ kenkFetch().then(() => render()); return `${head}<p class="g-count">${L("…جارٍ التحميل", "Loading…")}</p>`; }
+  const p = kenkPz(g.pid);
+  if (!p) return `${head}<div class="g-row"><button type="button" class="btn primary" data-act="g-k-new">${L("ابدأ", "Start")}</button></div>`;
+  const n = p.n, owner = Array.from({length: n}, () => Array(n).fill(-1));
+  p.cages.forEach((cage, i) => cage.cells.forEach(([r, c]) => { owner[r][c] = i; }));
+  const label = {};
+  p.cages.forEach(cage => {
+    const first = cage.cells.slice().sort((x, y) => (x[0] - y[0]) || (x[1] - y[1]))[0];
+    label[first[0] + "," + first[1]] = `${cage.target}${cage.op ? KENK_OP[cage.op] : ""}`;
+  });
+  const grid = [];
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++){
+    const v = g.b[r][c], ci = owner[r][c];
+    const edge = `${c + 1 < n && owner[r][c + 1] !== ci ? " k-right" : ""}${r + 1 < n && owner[r + 1][c] !== ci ? " k-bottom" : ""}`;
+    const sel = g.sel && g.sel[0] === r && g.sel[1] === c ? " sel" : "";
+    const wrong = (g.wrong || []).some(([a, b2]) => a === r && b2 === c) ? " wrong" : "";
+    const given = (g.given || []).some(([a, b2]) => a === r && b2 === c) ? " given" : "";
+    grid.push(`<button type="button" class="g-kk-cell${edge}${sel}${wrong}${given}" data-act="g-k-cell" data-i="${r}" data-j="${c}" aria-label="${esc(`${L("صف", "row")} ${r + 1}, ${L("عمود", "column")} ${c + 1}: ${v || L("فارغ", "empty")}`)}"><span class="g-kk-lab" dir="ltr">${label[r + "," + c] || ""}</span><span class="g-kk-val">${v || ""}</span></button>`);
+  }
+  const pad = Array.from({length: n}, (_, i) => `<button type="button" class="g-kk-num" data-act="g-k-num" data-v="${i + 1}" aria-label="${i + 1}">${i + 1}</button>`).join("");
+  if (g.done) return `${head}<div class="g-kk" style="grid-template-columns:repeat(${n},minmax(0,44px))">${grid.join("")}</div>${gDone(L("اكتمل المربّع.", "The square is complete."), "g-k-new", L("لغز آخر", "Another puzzle"))}`;
+  const note = g.msg === "wrong" ? `<div class="ex-fb g-fb no" role="status"><b>${L("المربّعات المعلّمة لا يمكن أن تكون في الحل.", "The marked squares cannot be in the solution.")}</b></div>`
+    : g.msg === "ok" ? `<div class="ex-fb g-fb ok" role="status"><b>${L("لا خطأ حتى الآن.", "No mistake so far.")}</b></div>`
+    : g.msg === "given" ? `<div class="ex-fb g-fb" role="status"><b>${L("هذا المربّع من الحل، أُعطي لك.", "That square is from the solution, given to you.")}</b></div>` : "";
+  return `${head}<p class="g-count">${L(`لغز ${n}×${n}`, `${n}×${n} puzzle`)}</p>
+    <div class="g-kk" style="grid-template-columns:repeat(${n},minmax(0,44px))">${grid.join("")}</div>${note}
+    <div class="g-kk-pad">${pad}<button type="button" class="g-kk-num clear" data-act="g-k-clear">${L("امسح", "Clear")}</button></div>
+    <div class="g-row"><button type="button" class="btn" data-act="g-k-hint">${L("لمسة", "A nudge")}</button><button type="button" class="btn" data-act="g-k-check">${L("تحقّق", "Check")}</button></div>`;
+}
+
+const G_VIEW = {chess: viewChess, sudoku: viewSudoku, words: viewWords, memory: viewMemory, logic: viewLogic, nonogram: viewNonogram, hanoi: viewHanoi, kenken: viewKenKen};
 
 /* ---------------- actions ---------------- */
 function gOpen(k, opts){
@@ -619,11 +788,89 @@ function gOpen(k, opts){
   else if (k === "memory"){ const r = gRec("memory"); state.game = {k: "memory", say: "", pick: !(memOk(r) && !r.done), theme: (memOk(r) && r.theme) || null}; }
   else if (k === "words"){ const r = gRec("words"); state.game = {k: "words", pick: !(r && Array.isArray(r.round) && r.i < r.round.length)}; }
   else if (k === "logic") state.game = {k: "logic"};
+  else if (k === "nonogram"){ state.game = {k: "nonogram", hint: null, msg: ""}; nonoResume(); }
+  else if (k === "hanoi"){ state.game = {k: "hanoi", hint: null, msg: ""}; hanoiResume(); }
+  else if (k === "kenken"){ state.game = {k: "kenken", sel: null, wrong: [], msg: ""}; kenkResume(); }
 }
 if (typeof ACT !== "undefined") Object.assign(ACT, {
   "g-open": el => { gOpen(el.dataset.k); render(); window.scrollTo(0, 0); },
   "g-go": el => { gOpen(el.dataset.k, {p: el.dataset.p}); if (location.hash !== "#games") location.hash = "#games"; else render(); window.scrollTo(0, 0); },
-  "g-back": () => { state.game = null; render(); window.scrollTo(0, 0); },
+  "g-back": () => { state.game = null; state.tut = null; render(); window.scrollTo(0, 0); },
+  /* tutorials: a short list of labelled steps, then straight into the game itself */
+  "g-tut-open": el => { state.tut = {k: el.dataset.k, i: 0}; render(); window.scrollTo(0, 0); },
+  "g-tut-next": () => {
+    const t = state.tut, T = HGT && t && HGT.TUTORIALS[t.k]; if (!T) return;
+    if ((t.i || 0) + 1 < T.steps.length){ t.i = (t.i || 0) + 1; render(); return; }
+    const k = t.k; state.tut = null; gOpen(k); render(); window.scrollTo(0, 0);
+  },
+  "g-tut-prev": () => { const t = state.tut; if (!t) return; t.i = Math.max(0, (t.i || 0) - 1); render(); },
+  /* hanoi: tap a peg to lift its top disc, tap another to drop it; an illegal drop is refused and says why */
+  "g-h-peg": el => {
+    const g = state.game; if (!g || g.k !== "hanoi" || g.done) return;
+    const i = +el.dataset.i;
+    if (g.sel === null){
+      if (!g.pegs[i].length){ g.msg = "empty"; g.hint = null; render(); return; }
+      g.sel = i; g.msg = ""; render(); return;
+    }
+    if (g.sel === i){ g.sel = null; g.msg = ""; render(); return; }
+    const next = HGH.apply(g.pegs, g.sel, i);
+    if (!next){ g.msg = "illegal"; g.sel = null; g.hint = null; render(); return; }
+    g.pegs = next; g.moves++; g.sel = null; g.hint = null; g.msg = "";
+    if (HGH.isSolved(g.pegs, HANOI_ROUNDS[g.round])) g.done = true;
+    hanoiSave(); render();
+  },
+  "g-h-hint": () => { const g = state.game; if (!g || g.k !== "hanoi" || g.done) return; g.hint = HGH.nextMove(g.pegs, HANOI_ROUNDS[g.round]); g.sel = null; g.msg = ""; render(); },
+  "g-h-reset": () => { const g = state.game; if (!g || g.k !== "hanoi") return; hanoiStart(g.round); render(); },
+  "g-h-next": () => { const g = state.game; if (!g || g.k !== "hanoi") return; hanoiStart(g.round + 1); render(); window.scrollTo(0, 0); },
+  /* kenken: pick a square, then a number; a number that cannot be in the solution is only named when the player asks */
+  "g-k-cell": el => { const g = state.game; if (!g || g.k !== "kenken" || g.done) return; g.sel = [+el.dataset.i, +el.dataset.j]; g.msg = ""; render(); },
+  "g-k-num": el => {
+    const g = state.game; if (!g || g.k !== "kenken" || g.done || !g.sel) return;
+    const [r, c] = g.sel, p = kenkPz(g.pid), v = +el.dataset.v;
+    if ((g.given || []).some(([a, b]) => a === r && b === c)) return;
+    g.b[r][c] = g.b[r][c] === v ? 0 : v;
+    g.wrong = (g.wrong || []).filter(([a, b]) => !(a === r && b === c));
+    const sol = p && HGK.solutionOf(p.n, p.cages);
+    if (sol && g.b.every((row, i) => row.every((x, j) => x === sol[i][j]))) g.done = true;
+    kenkSave(); render();
+  },
+  "g-k-clear": () => { const g = state.game; if (!g || g.k !== "kenken" || !g.sel || g.done) return; const [r, c] = g.sel; if (!(g.given || []).some(([a, b]) => a === r && b === c)) g.b[r][c] = 0; g.wrong = []; kenkSave(); render(); },
+  "g-k-check": () => {
+    const g = state.game; if (!g || g.k !== "kenken" || g.done) return;
+    const p = kenkPz(g.pid), sol = p && HGK.solutionOf(p.n, p.cages);
+    if (!sol) return;
+    g.wrong = HGK.wrongCells(g.b, sol); g.msg = g.wrong.length ? "wrong" : "ok"; render();
+  },
+  "g-k-hint": () => {
+    const g = state.game; if (!g || g.k !== "kenken" || g.done) return;
+    const p = kenkPz(g.pid), sol = p && HGK.solutionOf(p.n, p.cages);
+    if (!sol) return;
+    for (let r = 0; r < p.n; r++) for (let c = 0; c < p.n; c++) if (!g.b[r][c]) { g.b[r][c] = sol[r][c]; g.given = (g.given || []).concat([[r, c]]); g.msg = "given"; g.wrong = []; kenkSave(); render(); return; }
+  },
+  "g-k-new": () => { if (!KENK){ kenkFetch().then(() => { kenkNext(); render(); }); return; } kenkNext(); render(); window.scrollTo(0, 0); },
+  /* nonogram: a tap runs a square through empty, filled, crossed out, empty; the board saves after every tap */
+  "g-n-cell": el => {
+    const g = state.game; if (!g || g.k !== "nonogram" || g.done) return;
+    const p = nonoPz(g.pid); if (!p) return;
+    const i = +el.dataset.i, j = +el.dataset.j, v = g.b[i][j];
+    g.b[i][j] = v === -1 ? 1 : v === 1 ? NONO_X : -1;
+    g.hint = null; g.msg = "";
+    /* an unfilled square is a square the player is claiming empty, so a board with every filled run matching is solved */
+    if (HGN.isSolved(g.b.map(r => r.map(c => c === -1 ? 0 : c)), p.rows, p.cols)){ g.done = true; g.msg = "solved"; }
+    nonoSaveRec(); render();
+  },
+  "g-n-hint": () => {
+    const g = state.game; if (!g || g.k !== "nonogram" || g.done) return;
+    const p = nonoPz(g.pid), h = p && HGN.hint(g.b, p.rows, p.cols);
+    g.hint = h ? {i: h.i, j: h.j} : null; g.msg = h ? "" : "stuck"; render();
+  },
+  "g-n-check": () => {
+    const g = state.game; if (!g || g.k !== "nonogram" || g.done) return;
+    const p = nonoPz(g.pid); if (!p) return;
+    g.hint = null; g.msg = HGN.consistent(g.b, p.rows, p.cols) ? "ok" : "wrong"; render();
+  },
+  "g-n-clear": () => { const g = state.game; if (!g || g.k !== "nonogram") return; nonoStart(g.pid); render(); },
+  "g-n-new": () => { if (!NONO){ nonoFetch().then(() => { nonoNext(); render(); }); return; } nonoNext(); render(); window.scrollTo(0, 0); },
   /* chess: tap a piece, then a highlighted square; anything else is refused */
   "g-sq": el => {
     const g = state.game; if (!g || g.k !== "chess" || g.busy || g.done) return;

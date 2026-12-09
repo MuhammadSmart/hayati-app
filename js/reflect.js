@@ -392,7 +392,10 @@ async function wakfaOpen(opt){
   try { await wfData(); } catch (e){ return false; }
   if (!bg || !bg.classList.contains("open")) return true; /* closed while the content was loading */
   need("quran"); need("hadith"); /* for the verified references; the response works without them */
-  const k = state.day <= todayKey() ? state.day : todayKey(), saved = wfSaved(k), draft = wfDraftOf(k);
+  /* the caller may name the day it is asking about (the evening card asks about the day that is ending, which after midnight
+     is not state.day); a day it cannot name — a future date, a malformed one — falls back to the page's own day. */
+  const asked = typeof o.day === "string" && /^\d{4}-\d{2}-\d{2}$/.test(o.day) && o.day <= todayKey() ? o.day : "";
+  const k = asked || (state.day <= todayKey() ? state.day : todayKey()), saved = wfSaved(k), draft = wfDraftOf(k);
   Object.assign(WF, {open: true, k, a: {}, msgs: {}, edit: false, saved, sawWelcome: false, saving: false, err: "", noteOpen: false, dir: 1});
   /* responses already shown for this day stay the same when the pause is reopened */
   if (draft && draft.msgs && typeof draft.msgs === "object") Object.keys(draft.msgs).forEach(m => { if (HayatiReflect.MOODS.includes(m) && typeof draft.msgs[m] === "string") WF.msgs[m] = draft.msgs[m]; });

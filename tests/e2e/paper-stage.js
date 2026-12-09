@@ -37,23 +37,21 @@ const { serve, launch, settle, test, eq, ok, summary } = require('./lib');
     eq(page.errs, []); await page.ctx.close();
   });
 
-  await test('The bars hide when the reader is left alone, and the tap that brings them back also opens the ayah under it', async () => {
+  await test('The bars hide when the reader is left alone, and a tap on the leaf brings them back without opening anything', async () => {
     const page = await mk();
     eq(await page.evaluate(() => state.mChrome), true, 'the bars start visible');
     await page.evaluate(() => setMChrome(false)); await page.waitForTimeout(450);
     const hidden = await page.evaluate(() => ({ cls: document.getElementById('mpaper').classList.contains('mchrome-off'), op: getComputedStyle(document.querySelector('.mpaper-top')).opacity }));
     eq(hidden.cls, true, 'the reader is in its bare state');
     eq(hidden.op, '0', 'the top bar is not painted');
-    /* the point is read from the map after the bars are gone: the leaf sits 41px higher without them, and the tap must
-       answer for the ayah the finger was on, not for whatever slides under it when they come back */
-    const p = await page.evaluate(() => {
-      const img = document.querySelector('.mpaper .mp-frame img[data-pg]'), r = img.getBoundingClientRect();
-      const e = PANEL.boxes.pages[0].ayat[0], b = e[2][0];
-      return { s: e[0], a: e[1], x: r.left + ((b[0] + b[2]) / 2) / PANEL.boxes.w * r.width, y: r.top + ((b[1] + b[3]) / 2) / PANEL.boxes.h * r.height };
-    });
+    /* the leaf itself is the target now: a tap brings the bars back and nothing else happens, because the per-ayah
+       coordinate map that used to answer a tap was removed (NOTICE.md section 1) */
+    const p = await page.evaluate(() => { const img = document.querySelector('.mpaper .mp-frame img[data-pg]'), r = img.getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
     await page.mouse.click(p.x, p.y); await settle(page);
     eq(await page.evaluate(() => state.mChrome), true, 'the tap brought the bars back');
-    eq(await page.evaluate(() => state.ayaPanel ? { s: state.ayaPanel.s, a: state.ayaPanel.a } : null), { s: p.s, a: p.a }, 'and it opened the ayah under the finger');
+    eq(await page.evaluate(() => state.ayaPanel || null), null, 'and opened nothing: the tap target went with the map');
+    eq(await page.evaluate(() => document.querySelectorAll('#mpaper .mhit').length), 0, 'nothing is painted over the leaf');
     eq(page.errs, []); await page.ctx.close();
   });
 

@@ -219,3 +219,20 @@ which shows the resulting time next to each offset, so it carries the control an
 
 Not yet captured: the roles screen with roles chosen, and the reader's empty and download-failure states. Those are
 listed as remaining limitations in the PR rather than claimed.
+
+## Correction: the ayah tap and the highlight bands (Issue #39b / #49)
+
+The line above, that "the ayah panel, highlight algorithm, touch detection and swipe direction are not touched", was true
+of that PR and is no longer true of the reader. On licence grounds the per-ayah geometry was removed: `quran/ayah-boxes.json`,
+the fixtures derived from it, the tap on the paper page that resolved a finger to an ayah, and the highlight bands drawn
+over the text. The reading confirmation described in this section is unaffected, and so are the page turn, the bookmark
+and the khatma rollover.
+
+The panel still exists and still carries its five tabs. It opens on a named ayah from the reader's own entry points (a
+search result, a saved reflection, and the panel's own next and previous). It no longer opens by tapping the leaf, and a tap
+on the leaf now turns no page and opens nothing.
+
+Where the coverage moved, so the #33 guarantee is not lost while the suite still looks green: `tests/e2e/ayah-panel.js`
+keeps the drag, cancelled-gesture, backgrounding and ghost-layer cases as tests that do not depend on a tap existing, and
+the tap-specific cases became one test asserting that a tap opens nothing and turns no page. The per-ayah tap-resolution
+cases needed the removed map; they are gone with it and are not replaced with invented coordinates.
