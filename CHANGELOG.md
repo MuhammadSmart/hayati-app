@@ -1,3 +1,23 @@
+## 2026-12-09.11 (The sources are on a screen you can reach, and every line says whose it is)
+
+The credits used to exist only at the end of a calm round, so a person had to finish a round to see them. They are now
+on a screen of their own, المصادر والحقوق, reached from حياتي ← الإعدادات ← عن التطبيق, and the calm round keeps its short
+source line as before.
+
+The screen names one thing at a time: the Quran text is the Tanzil Project's, verbatim, with tanzil.net linked; the
+tafsir is al-Muyassar and its rights are the King Fahd Complex's; the page images are the Madinah mushaf as printed by
+the Complex and the rights in the images are the Complex's; the hadith is Riyad as-Salihin from sunnah.com and the
+adhkar are from Hisn al-Muslim; the i'rab, occasions of revelation and reflections are Quranpedia's, linked. The fonts
+are Amiri, Amiri Quran and IBM Plex Sans Arabic under the SIL Open Font License 1.1.
+
+Quran Foundation is named with what is actually recorded: they answered the question about the page images and the fonts
+on 9 December 2026, and the reply, verbatim, and the rights in each thing are in NOTICE.md, which the screen links. No
+line on the screen claims a permission or a provenance the repository cannot show, and the image line no longer credits
+Quran Foundation, which did not supply the images.
+
+The link keeps the text colour and an underline, so it reads the same in both themes instead of inheriting the muted
+colour and the opacity of the line it sits in.
+
 ## 2026-12-09.09 (KenKen: arithmetic as a constraint rather than a drill, with every cage proved to have one answer)
 
 The third and last mechanic of the games batch (issue #37) is in, under الألعاب: a Latin square cut into cages, each cage

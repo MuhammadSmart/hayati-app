@@ -216,7 +216,6 @@ function feedEnd(){
     <div class="fc-acts"><button class="btn primary" data-act="feed-more">${L("جولة جديدة","A new round")}</button><a class="btn" href="#explore">${L("استكشف","Explore")}</a><a class="btn ghost" href="#today">${L("ارجع لليوم","Back to today")}</a></div>
     <div class="small" style="opacity:.9;max-width:400px">${feedPlanText()}</div>
     <div class="small" style="max-width:400px">${L("المصادر: مصحف المدينة عن مشروع تنزيل ","Sources: Madinah mushaf text from the Tanzil Project ")}<a href="https://tanzil.net" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">tanzil.net</a>${L("، التفسير الميسر (مجمع الملك فهد)، رياض الصالحين للنووي (sunnah.com)، حصن المسلم.","; al-Muyassar (King Fahd Complex); Riyad as-Salihin by al-Nawawi (sunnah.com); Hisn al-Muslim.")}</div>
-    <div class="small" style="max-width:400px">${L("صور صفحات المصحف: مجمع الملك فهد لطباعة المصحف الشريف. Quran Foundation.","Mushaf page images: King Fahd Complex for the Printing of the Holy Quran. Quran Foundation.")}</div>
 </section>`;
 }
 /* The owner's own clips: pasting a link adds the clip to the feed. Adding it is his approval (owner decision, 2026-12-05):
