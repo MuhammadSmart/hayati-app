@@ -2372,12 +2372,34 @@ function insCleanPrefs(text){
   return JSON.stringify(out);
 }
 const insMode = area => (insPref(area).mode === "insights" ? "insights" : "track");
+/* #86: a dashboard with nothing recorded has nothing to analyse, so its tab is not offered yet. The dashboards themselves
+   already say "nothing recorded yet" instead of drawing (js/insights.js, ixFirstUse), and their first record is exactly
+   what makes them worth opening. This is a cheap scan of the same records the dashboards read (js/projections.js,
+   dayEvents/events) because those files load on demand and must not be pulled in just to decide whether to draw a tab:
+   a prayer status, sunnah, a fast, adhkar, Quran pages/ayahs, a workout or a rest day, a weight, a money transaction, or
+   a recorded lesson. A stored zero counts as a record, exactly as it does there. */
+function insHasData(area){
+  const days = state.days || {}, vals = Object.values(days), obj = v => !!v && typeof v === "object" && !Array.isArray(v);
+  const anyDay = f => vals.some(d => obj(d) && f(d));
+  if (area === "worship") return anyDay(d => {
+    const p = obj(d.prayers) ? d.prayers : {}, sn = obj(d.sunnah) ? d.sunnah : {}, ad = obj(d.adhkar) ? d.adhkar : {};
+    return PRAYERS.some(x => ["mosque", "ontime", "late", "missed"].includes(p[x.k])) ||
+      Object.keys(sn).some(s => sn[s] === true) || (typeof d.fast === "string" && !!d.fast) ||
+      Object.keys(ad).some(a => !!ad[a]) ||
+      (obj(d.quran) && ["read", "rev", "newA"].some(f => Number.isFinite(+d.quran[f])));
+  });
+  if (area === "fitness") return anyDay(d => (obj(d.workout) && Array.isArray(d.workout.ex) && d.workout.ex.length > 0) || d.rest === true || +d.weight > 0);
+  if (area === "finance") return Object.values(state.money || {}).some(m => obj(m) && Array.isArray(m.tx) && m.tx.some(t => obj(t) && +t.amt > 0 && typeof t.date === "string"));
+  if (area === "learning") return Object.values(state.courses || {}).some(c => obj(c) && Array.isArray(c.log) && c.log.length > 0);
+  return false;
+}
 /* the switch between the two modes, the same on both, right under the page title */
 function insSwitch(area){
-  const m = insMode(area), b = (v, ic, ar, en) => `<button type="button" data-act="ins-mode" data-id="${area}" data-d="${v}" aria-pressed="${m === v}">${ic}<span>${L(ar, en)}</span></button>`;
+  const m = insMode(area), has = insHasData(area), b = (v, ic, ar, en) => `<button type="button" data-act="ins-mode" data-id="${area}" data-d="${v}" aria-pressed="${m === v}">${ic}<span>${L(ar, en)}</span></button>`;
+  /* #86: one button until there is data, two after it (the dashboards' own first-use line is what the person sees instead) */
   return `<div class="ins-switch" role="group" aria-label="${L("طريقة العرض", "View")}">
     ${b("track", `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h9"/></svg>`, "التسجيل والمتابعة", "Track")}
-    ${b("insights", `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V11M10 20V5M16 20v-6M21 20H3"/></svg>`, "الإحصائيات والتحليلات", "Insights")}</div>`;
+    ${has ? b("insights", `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V11M10 20V5M16 20v-6M21 20H3"/></svg>`, "الإحصائيات والتحليلات", "Insights") : ""}</div>`;
 }
 /* the dashboards' files load on demand, all at once and in order (async = false), the first time Insights opens; they are in
    the shell cache (sw.js CRITICAL), so they open offline too. Until they are there, the page shows its frame. */
