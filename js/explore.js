@@ -217,7 +217,7 @@ function exRoleFilter(){ if (!state.exRole || typeof roleById !== "function") re
    live (the pick of the day): a kept pick is also checked against the history and the known knowledge. One that was finished,
    is under way (it waits in "pick up where you left off") or teaches only what is already known leaves and is not replaced
    that day; during the visit in which it was shown it stays, so a card never disappears under the person. */
-const EX_DAILY_GONE = ["consumed", "in-progress", "known-information"], EX_DAILY_SHOWN = {};
+const EX_DAILY_GONE = ["consumed", "in-progress", "known-information", "question-form"], EX_DAILY_SHOWN = {};
 function exDaily(slot, pool, prof, ctx, pick, live){
   const day = todayKey(); let mem = {}; try { mem = JSON.parse(localStorage.getItem("hayati-daily") || "{}") || {}; } catch (e){}
   const free = Object.assign({}, ctx, {history: {}, known: null, exclude: []}), byId = new Map(pool.map(it => [it.id, it]));
@@ -489,7 +489,10 @@ function exSetHtml(items){
 function exEmpty(pool, opts = {}){
   const prof = exProfile(), ctx = exCtx(opts.ctx || {}), e = HayatiExplore.eligibility(pool, prof, ctx), n = k => e[k] || 0;
   if (!prof.interests.length) return exAskInterests();
-  const filt = n("filter") + n("role-filter") + n("too-long") + n("unknown-duration") + n("not-a-video") + n("offline"), used = n("consumed") + n("already-seen") + n("known-information") + n("already-in-session");
+  const filt = n("filter") + n("role-filter") + n("too-long") + n("unknown-duration") + n("not-a-video") + n("offline"), used = n("consumed") + n("already-seen") + n("known-information") + n("already-in-session"), ask = n("question-form");
+  /* everything left here is a question or a card: discovery explains, practice asks, so say which door it is behind */
+  if (ask && !used && !e.ok && !n("outside-subject")) return `<section class="ex-end ex-empty"><div class="ex-end-t">${L("الباقي هنا أسئلة وبطاقات", "What's left here is questions and cards")}</div><p>${L(`الاستكشاف بيشرح المعلومة على طول. الـ${toArDigits(ask)} سؤال والبطاقة اللي فاضلين مستنيينك في التعلّم والمراجعة، عشان تجاوبهم وإنت جاهز.`, `Discovery explains the idea straight away. The ${ask} question${ask === 1 ? "" : "s"} and cards left are waiting in Learn and review, to answer when you're ready.`)}</p>
+    <div class="row" style="gap:8px;justify-content:center;flex-wrap:wrap"><a class="btn primary" href="#library">${L("المراجعة في مكتبتك", "Review in your library")}</a><a class="btn" href="#learn">${L("التعلّم", "Learn")}</a></div></section>`;
   /* nothing was seen and no filter is on: the interests themselves leave nothing here. Never say "you've seen everything". */
   if (!filt && !used){
     const gap = n("outside-subject") ? vidSubjectHelp() : "";

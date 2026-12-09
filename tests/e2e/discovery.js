@@ -35,7 +35,7 @@ const PKG = id => JSON.parse(fs.readFileSync(path.join(ROOT, 'content/packages',
     eq(E.blocked(POOL[3], prof, {}), 'outside-interests', 'nor on a general item');
     eq(E.collection(POOL, { interests: [] }, { minutes: 0 }).length, 0, 'no interests: nothing automatic');
     eq(E.blocked(POOL[4], { interests: [] }, {}), 'no-interests'); eq(E.blocked(POOL[4], {}, {}), 'no-interests', 'a missing list is not "everything"');
-    const e = E.eligibility(POOL, prof, {}); eq([e.ok, e['outside-interests']], [6, 5], 'honest counts per reason'); });
+    const e = E.eligibility(POOL, prof, {}); eq([e.ok, e['outside-interests'], e['question-form']], [4, 4, 3], 'honest counts per reason, and the question-form items counted as such'); });
 
   await test('the pipeline order: publication, then interests, then filters, then history; roles and context only rank', async () => {
     const prof = { interests: ['family'] }, hist = { 'f-1': { st: 'done', c: 1 } };
@@ -72,8 +72,8 @@ const PKG = id => JSON.parse(fs.readFileSync(path.join(ROOT, 'content/packages',
     eq(E.blocked(art, prof, { history: { 'f-art': { st: 'seen' } }, mode: 'browse' }), null, 'browsing lists keep it until it is consumed');
     eq(E.blocked(POOL[4], prof, { history: { 'f-1': { st: 'seen' } }, mode: 'browse' }), 'consumed', 'a short fact seen whole is consumed even in browsing lists');
     const horse = PKG('family').find(x => x.id === 'fam-four-horsemen'), quiz = PKG('family').find(x => x.id === 'fam-contempt-quiz');
-    eq(E.blocked(quiz, prof, { known: new Set(E.knowledgeOf(horse)) }), 'known-information', 'after the fact card, the quiz on the same point is skipped (same knowledge, another format)');
-    eq(E.blocked(horse, prof, { known: new Set(E.knowledgeOf(quiz)) }), null, 'after the quiz, the fact card still shows: it adds knowledge the quiz did not have');
+    eq(E.blocked(quiz, prof, { known: new Set(E.knowledgeOf(horse)), asked: true }), 'known-information', 'after the fact card, the quiz on the same point is skipped (same knowledge, another format)');
+    eq(E.blocked(horse, prof, { known: new Set(E.knowledgeOf(quiz)), asked: true }), null, 'after the quiz, the fact card still shows: it adds knowledge the quiz did not have');
     eq(E.knowledgeOf(it('z', 'family')), ['z'], 'an item without knowledge ids is its own knowledge');
     for (let seed = 1; seed <= 30; seed++){ const set = E.collection(PKG('family'), prof, { seed, only: 'family' }, 8), ks = set.flatMap(x => E.knowledgeOf(x));
       eq(ks.length, new Set(ks).size, 'one set never holds two items that teach the same thing (seed ' + seed + ')');

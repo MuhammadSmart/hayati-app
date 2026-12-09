@@ -137,7 +137,8 @@ const { populated } = require('../fixtures/populated');
         }
       }
     }
-    ok(seen.size >= 8, 'new items every day: ' + seen.size); eq(p.errs, []); await ctx.close(); });
+    /* discovery no longer offers question-form items (Issue #38), so a day's picks come from a smaller pool */
+    ok(seen.size >= 6, 'new items every day: ' + seen.size); eq(p.errs, []); await ctx.close(); });
 
   await browser.close(); server.close(); const s = summary(); console.log(`\n${s.pass} passed, ${s.fail} failed`); process.exit(s.fail ? 1 : 0);
 })();
