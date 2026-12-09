@@ -269,8 +269,10 @@ function eveningWindow(now = new Date()){
   const on = !!lead && (start <= sl ? (mins >= start && mins < sl) : (mins >= start || mins < sl));
   return { on, start, bedtime: sl, leadMins: lead, mins, day: nightKey() };
 }
-const MH_DISMISS = "hayati-muhasabah-dismiss";
-function muhasabahDismissed(day){ try { const o = JSON.parse(localStorage.getItem(MH_DISMISS) || "null"); return !!o && o.day === day; } catch (e){ return false; } }
+/* "Later" is a setting, not a stray key: every other dismissal in this app lives in state.settings (nowDismissed through
+   HayatiContext.dismiss), so it travels in the backup and comes back on another device. A localStorage key would survive a
+   restore that never knew about it, and would be invisible to anything that inspects settings. */
+function muhasabahDismissed(day){ const o = state.settings && state.settings.muhasabahDismissed; return !!o && o.day === day; }
 function muhasabahLegacy(day){ const r = (state.days[day] || {}).reflect || {}; return !!(r.mood || r.energy || String(r.good || "").trim() || String(r.improve || "").trim() || String(r.grateful || "").trim()); }
 /* Opening the card, or rating mood alone, is not completion: only the guided pause's own save counts. */
 function muhasabahState(day){
@@ -301,7 +303,7 @@ function muhasabahCard(){
 let lastEvening = null;
 const activeEditor = () => { const a = document.activeElement; return !!a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable); };
 Object.assign(ACT, {
-  "mh-later": () => { try { localStorage.setItem(MH_DISMISS, JSON.stringify({ day: eveningWindow().day })); } catch (e){} render(); },
+  "mh-later": () => { saveSettings({ muhasabahDismissed: { day: eveningWindow().day } }); render(); },
 });
 
 /* ---------- the page ---------- */

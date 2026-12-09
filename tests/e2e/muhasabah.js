@@ -62,7 +62,17 @@ const { populated } = require('../fixtures/populated');
     eq(await mh(p).count(), 0, 'hidden after «لاحقًا»');
     await p.reload(); await settle(p, 2000);
     eq(await mh(p).count(), 0, 'and it stays hidden on the same evening');
-    eq(await p.evaluate(() => JSON.parse(localStorage.getItem('hayati-muhasabah-dismiss')).day), '2026-12-06', 'the dismissal names the evening');
+    eq(await p.evaluate(() => (state.settings.muhasabahDismissed || {}).day), '2026-12-06', 'the dismissal names the evening, in settings');
+    eq(await p.evaluate(() => localStorage.getItem('hayati-muhasabah-dismiss')), null, 'and not in a stray localStorage key');
+    eq(p.errs, []); await p.ctx.close(); });
+
+  /* settings are what a backup carries, so a dismissal has to arrive from one: seeded the way a restored backup arrives */
+  await test('a dismissal carried in settings, as a backup brings it, hides the card for that evening only', async () => {
+    const p = await open(await ctxAt('2026-12-06T20:10:00Z', d => { d.settings.muhasabahDismissed = { day: '2026-12-06' }; }));
+    eq(await mh(p).count(), 0, 'the restored dismissal hides the card');
+    await p.evaluate(() => { state.settings.muhasabahDismissed = { day: '2026-12-05' }; saveSettings({ muhasabahDismissed: { day: '2026-12-05' } }); render(); });
+    await settle(p, 600);
+    eq(await mh(p).count(), 1, 'and yesterday\'s dismissal does not hide tonight');
     eq(p.errs, []); await p.ctx.close(); });
 
   await test('a draft is offered as «كمّل» and the card never claims completion on its own', async () => {
