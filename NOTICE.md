@@ -179,8 +179,8 @@ screens that show it, the way it is loaded and cached, and every other panel (i'
 The previous file is still in this repository's history at commit `d980910`.
 
 Both editions are the same book, so they are not unrelated texts, but they are not the same text either. Of the 6,236
-ayat, 1,464 read identically, 2,348 differ only in vocalisation and in how the honorific is written (the new edition
-writes ﷺ where the old one wrote صلى الله عليه وسلم), 1,122 differ only in punctuation, and 1,302 differ in wording. The
+ayat, 1,464 read identically, 2,344 differ only in vocalisation and in how the honorific is written (the new edition
+writes ﷺ where the old one wrote صلى الله عليه وسلم), 905 differ only in punctuation, and 1,523 differ in wording. The
 new edition also splits a shared commentary differently: 2:220 no longer repeats the commentary of 2:219, and Al-Fatiha's
 surah introduction, which the old file carried inside verse 1, is not in the new one. Counts, examples and the method
 are in `docs/quran/tafsir-quranenc-vs-tanzil.md`.

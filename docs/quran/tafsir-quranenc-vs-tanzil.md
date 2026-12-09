@@ -20,7 +20,10 @@ sura *s*. Four classes, applied in order, each test being a strict superset of t
 1. **Identical** — the two strings are equal.
 2. **Vocalisation only** — equal after removing Arabic diacritics and tatweel, folding alef and hamza forms, ta marbuta
    and alef maqsura, and reading ﷺ as «صلى الله عليه وسلم».
-3. **Punctuation only** — equal after step 2 also removes everything that is not an Arabic letter or a space.
+3. **Punctuation only** — equal after step 2 also removes everything that is not an Arabic letter or a space, and
+   leaves the spaces that remain exactly where they are. Nothing collapses them: two spaces in one edition where the
+   other has one, or a space where the other has none, is a difference this step does not remove, so such an ayah falls
+   to class 4.
 4. **Wording** — still different after all of that.
 
 ## Coverage
@@ -33,10 +36,15 @@ one and missing from the other. The comparison is therefore about text only, nev
 | Class | Ayat | Share |
 | --- | ---: | ---: |
 | Identical | 1,464 | 23.5% |
-| Vocalisation only | 2,348 | 37.6% |
-| Punctuation only | 1,122 | 18.0% |
-| Wording differs | 1,302 | 20.9% |
+| Vocalisation only | 2,344 | 37.6% |
+| Punctuation only | 905 | 14.5% |
+| Wording differs | 1,523 | 24.4% |
 | **Total** | **6,236** | |
+
+These counts are what the four rules above produce on the two files as they stand, and they depend on the detail step 3
+now states: spaces are kept, not collapsed or dropped, so a difference in spacing alone puts an ayah in class 4. An
+earlier version of this table carried 2,348 / 1,122 / 1,302, and the rule that produced those three figures could not be
+reproduced from the method above; the numbers here replace them.
 
 The largest single cause inside the vocalisation class is the honorific: the old edition writes «صلى الله عليه وسلم»
 520 times and never uses the single glyph, the new one writes ﷺ 562 times and never spells it out.
