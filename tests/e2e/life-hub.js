@@ -90,7 +90,8 @@ const { populated } = require('../fixtures/populated');
     const p = await mk('personalize');
     eq(await p.evaluate(() => [...document.querySelectorAll('.life-group')].map(g => g.id)), ['life-p-subjects', 'life-p-today', 'life-p-roles', 'life-p-lang']);
     await p.click('#main [data-act="cust-open"]'); await settle(p, 700);
-    eq(await p.evaluate(() => location.hash), '#today');
+    /* #74: the customizer is on Personalization, so opening it from here stays here instead of jumping to Today */
+    eq(await p.evaluate(() => location.hash), '#personalize');
     ok(await p.evaluate(() => { const c = document.getElementById('cust-panel'); return !!c && !c.hasAttribute('hidden'); }), 'the Today customizer opens from here');
     await p.goto(url + '#settings'); await settle(p, 700);
     ok(await p.evaluate(() => !!document.querySelector('#main a[href="#personalize"]')), 'Settings links to the personalization centre');

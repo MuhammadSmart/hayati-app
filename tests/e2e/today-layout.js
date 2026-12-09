@@ -26,7 +26,9 @@ const { populated } = require('../fixtures/populated');
     /* frame seven (owner-approved): the card carries the weather chip and the larger prayer name, so the quarter-of-the-screen bound moves to a third */
     const h = await p.evaluate(() => Math.round(document.querySelector('#hero').getBoundingClientRect().height)); ok(h <= 285, 'prayer card height ' + h + ' px (was 368 before .26)');
     eq(await p.locator('#hero .ptile').count(), 5, 'five prayers');
-    ok(await p.evaluate(() => { const n = document.querySelector('#np-name').getBoundingClientRect(), t = document.querySelector('#np-in').getBoundingClientRect(); return Math.abs(n.bottom - t.bottom) < 12; }), 'the countdown sits on the line of the prayer name');
+    /* frame seven: the name owns the row and the countdown sits directly under it, in the same column */
+    ok(await p.evaluate(() => { const n = document.querySelector('#np-name').getBoundingClientRect(), t = document.querySelector('#np-in').getBoundingClientRect();
+      return t.top >= n.bottom - 6 && t.top - n.bottom < 40 && Math.abs(t.right - n.right) < 24; }), 'the countdown sits under the prayer name, in its column');
     ok(!(await p.locator('#hero .hero-meta').isVisible()), 'sunrise and method folded');
     await p.click('#meta-details summary'); ok(await p.locator('#hero .hero-meta').isVisible(), 'one tap shows sunrise and the method');
     for (const id of ['adh-details', 'sun-details']) ok(await p.locator(`#${id} summary`).isVisible(), id + ' is one tap away');
@@ -76,13 +78,15 @@ const { populated } = require('../fixtures/populated');
       eq(await p.evaluate(() => todayOrder()[0]), 'free', preset + ' keeps it first');
     }
     /* the other cards: hide one, move one, and it all survives a reload */
-    await p.click('[data-act="cust-card"][data-id="quran"]'); await settle(p, 400);
-    ok(!(await p.evaluate(() => todayShown())).includes('quran'), 'another card can still be hidden');
+    /* a card that is in the customizer and currently shown: play */
+    await p.click('[data-act="cust-preset"][data-p="full"]'); await settle(p, 400);
+    await p.click('[data-act="cust-card"][data-id="play"]'); await settle(p, 400);
+    ok(!(await p.evaluate(() => todayShown())).includes('play'), 'another card can still be hidden');
     const before = await p.evaluate(() => todayOrder()); await p.click('[data-act="cust-move"][data-id="context"][data-d="1"]'); await settle(p, 400);
     const after = await p.evaluate(() => todayOrder()); ok(after.indexOf('context') === before.indexOf('context') + 1, 'another card can still be moved: ' + JSON.stringify(after.slice(0, 4)));
     await p.reload(); await settle(p, 2000);
     await p.evaluate(() => { location.hash = '#today'; }); await settle(p, 1200);
-    const o = await cardOrder(p); eq(o.slice(0, 2), ['hero', 'free'], 'after a reload'); ok(!o.includes('quran-card'), 'the hidden card stays hidden');
+    const o = await cardOrder(p); eq(o.slice(0, 2), ['hero', 'free'], 'after a reload'); ok(!(await p.evaluate(() => todayShown())).includes('play'), 'the hidden card stays hidden');
     ok(!(await p.evaluate(() => state.settings.todayHidden.includes('free'))), 'it is never saved as hidden'); eq(p.errs, []); await p.ctx.close(); });
 
   await test('in-app navigation: a discovery seen on Today is not drawn again after another page and back, without a reload; a redraw in the same visit keeps it', async () => {
