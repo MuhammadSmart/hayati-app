@@ -251,3 +251,11 @@ that mechanical.
    in §7 and the whole Play path.
 3. Does the owner's Quran Foundation Developer Console account exist and is it active? `NOTICE.md` §2
    records the question as open and it gates the artwork and the fonts.
+
+## 10. What the weather chip fetches
+
+The prayer card shows a temperature. `js/weather.js` calls `https://api.open-meteo.com/v1/forecast` with the
+latitude and longitude of the city chosen in Settings, and draws nothing if the call fails. It is a live
+network call with no offline fallback and nothing cached to disk: without a connection the chip is simply
+absent. The chosen city's coordinates are the only thing sent, and they are sent to a third party
+(Open-Meteo) that is not ours. Rights and attribution: `NOTICE.md` §8.
