@@ -61,6 +61,17 @@ const { serve, launch, settle, test, eq, ok, summary } = require('./lib');
     ok(await p.evaluate(() => !!document.querySelector('#mpaper, .book')), 'the reader did not draw at all');
     eq(p.errs, []); await ctx.close(); });
 
+  await test('A cold link to a page that cannot be fetched says so instead of showing an empty sheet', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    await ctx.route('**/mushaf/page294.png', r => r.abort());
+    const p = await ctx.newPage(); p.ctx = ctx; p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
+    await p.goto(url + '#mushaf/18/10'); await settle(p, 2000);
+    eq(await p.evaluate(() => state.mushafPage), 294, 'the link did not resolve to page 294, so this proves nothing about the fetch');
+    ok(await p.evaluate(() => !document.querySelector('.mp-frame.ok')), 'the reader marked the page loaded while its image was refused');
+    ok(await p.evaluate(() => !!document.querySelector('.mp-load') || !!document.querySelector('.mp-retry')),
+      'neither a loading state nor a retry is on screen: the reader shows an empty sheet');
+    eq(p.errs, []); await ctx.close(); });
+
   await test('The plain #mushaf route still opens the remembered page, with no ayah named', async () => {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
     const p = await ctx.newPage(); p.ctx = ctx; p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
