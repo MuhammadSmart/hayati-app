@@ -4,8 +4,11 @@
    is fetched and cached the next time it is requested. The page is network-first (newest version when online, saved copy offline).
    Mushaf pages and fonts are cached the first time they load, then served from the device.
    User data is never stored in these caches, so deleting or replacing a cache never touches user records. */
-const SHELL_CACHE = "hayati-shell-v100";
-const MUSHAF_CACHE = "hayati-mushaf";
+const SHELL_CACHE = "hayati-shell-v101";
+/* the mushaf pages are a book, not a shell asset: they change when the artwork changes, and a device that has
+   already opened the reader holds the old pages in this cache. The name carries the edition, and activate() deletes any
+   other hayati-mushaf cache, so a new edition reaches an existing install instead of sitting behind a cache-first hit. */
+const MUSHAF_CACHE = "hayati-mushaf-1441";
 const FONT_CACHE = "hayati-fonts";
 /* Explore content (3.1) has its own cache, kept across app updates: publishing content never needs a new SHELL_CACHE.
    Files are requested as "<file>?v=<hash>" (js/content-store.js), so each version is its own cache entry. The manifest is
@@ -52,8 +55,10 @@ self.addEventListener("message", e => {
   e.waitUntil(warming);
 });
 self.addEventListener("activate", e => {
-  // only old *shell* caches are removed; mushaf, font and content caches and all user data are kept
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith("hayati-shell-") && k !== SHELL_CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  // old shell caches go, and so does every mushaf cache that is not this edition: a page image is cache-first, so a
+  // stale one would never be replaced. Font and content caches and all user data are kept.
+  const stale = k => (k.startsWith("hayati-shell-") && k !== SHELL_CACHE) || (k.startsWith("hayati-mushaf") && k !== MUSHAF_CACHE);
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(stale).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 async function cacheFirst(cacheName, req, opts){
   const cache = await caches.open(cacheName);

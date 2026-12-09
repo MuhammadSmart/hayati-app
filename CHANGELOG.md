@@ -1,3 +1,11 @@
+## 2026-12-09.13 (the 1441 mushaf and the tafsir change now ship in one main)
+
+Main carries the 1441 Hafs mushaf from #71, so this branch is merged onto it and the version pair moves to
+`2026-12-09.13` / `hayati-shell-v101`: the shell cache is new, and the mushaf cache is `hayati-mushaf-1441`, with
+`activate()` deleting every other `hayati-mushaf` cache. A device that already downloaded pages therefore gets the new
+artwork on the next activation instead of a cache-first hit on the old, and the app-mode download writes to that same name
+(`MUSHAF_CACHE_NAME` in `js/app.js`). The tafsir work below is unchanged by the merge.
+
 ## 2026-12-09.12 (Tafsir al-Muyassar now comes from QuranEnc, with its conditions recorded and its text pinned)
 
 The tafsir was Tanzil's copy of التفسير الميسر; it is now QuranEnc's `arabic_moyassar` dataset (version 1.0.1, publisher
