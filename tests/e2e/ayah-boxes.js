@@ -71,6 +71,27 @@ const ROOT = path.resolve(__dirname, '../..');
     ok(!/"src"|ayahinfo/.test(fx), 'the fixture names no source database, because it was written by hand');
   });
 
+  await test('The release ships no geometry anywhere: no measured fixture, and no reference outside the prose', async () => {
+    const PROSE = /^(docs\/|CHANGELOG\.md$|NOTICE\.md$|tools\/quran-panel\/README\.md$)/;
+    const SELF = 'tests/e2e/ayah-boxes.js'; // this file names what it forbids, so it is not a reference
+    const SKIP = new Set(['.git', 'node_modules', 'downloads']);
+    const files = [];
+    const walk = d => { for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+      if (SKIP.has(e.name)) continue;
+      const p = path.join(d, e.name);
+      if (e.isDirectory()) walk(p); else files.push(path.relative(ROOT, p));
+    } };
+    walk(ROOT);
+    const hits = [];
+    for (const rel of files) {
+      if (/^tests\/fixtures\/ayah-rects[^/]*\.json$/.test(rel) && rel !== 'tests/fixtures/ayah-rects-synthetic.json') { hits.push('geometry fixture ' + rel); continue; }
+      if (rel === SELF || PROSE.test(rel) || !/\.(js|json|html|css|mjs|webmanifest)$/.test(rel)) continue;
+      if (/ayah-boxes|ayahinfo/.test(fs.readFileSync(path.join(ROOT, rel), 'utf8'))) hits.push('reference in ' + rel);
+    }
+    eq(hits, [], 'nothing in the tree carries the geometry or reaches for it');
+    ok(!fs.existsSync(path.join(ROOT, 'tests/fixtures/ayah-rects.json')), 'the measured fixture is gone');
+  });
+
   eq(page.errs, []);
   await ctx.close(); await browser.close(); server.close();
   const s = summary(); console.log(`\n${s.pass} passed, ${s.fail} failed`); process.exit(s.fail ? 1 : 0);
