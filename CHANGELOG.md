@@ -1,3 +1,17 @@
+## 2026-12-09.08 (Tower of Hanoi: three rounds, and a nudge that is proved to be on the shortest path)
+
+The second mechanic of the games batch (issue #37) is in, under الألعاب: three rounds of three, four and five discs. Tap a
+peg to lift its top disc, tap another to drop it, and a drop that would put a larger disc on a smaller one is refused with a
+plain sentence rather than played. Three rounds, then a calm end card, with no timer and no score; the board saves after
+every move and comes back where it was.
+
+The rules live as pure functions in js/games-hanoi.js with no DOM and no storage. The shortest way to move n discs is
+2^n - 1 moves, and the nudge is computed from where the discs are right now: if the largest disc is already home, the
+problem is the smaller ones; if it is not, the smaller ones must first clear onto the third peg. That recursion is the
+idea the game teaches. tools/games/hanoi.mjs re-proves it rather than trusting it: it checks the shortest path for three,
+four and five discs, then walks every state reachable with up to four discs, measures the true distance to the goal by
+breadth-first search, and fails if the nudge ever leaves the board anywhere but one move closer.
+
 ## 2026-12-09.07 (Nonogram: a puzzle that proves it has one answer)
 
 The first mechanic of the games batch (issue #37) is in: a nonogram, under الألعاب. Each row and each column carries the
