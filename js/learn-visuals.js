@@ -83,14 +83,14 @@
         <g class="sc-glyph" transform="scale(1.3)">${glyph(it)}</g>${it.qty ? `<g class="sc-qb" transform="translate(22 16)"><circle r="9"/><text y="4">${num(it.qty)}</text></g>` : ""}</g>`; }).join("");
     /* the good that leaves keeps its place: the gap stays drawn, so the eye sees the same basket holding less */
     const gone = items.findIndex(it => it.until);
-    const gap = gone >= 0 && steps.length >= 5 ? `<g class="sc-gap" data-from="5" transform="translate(${SLOTS[gone][0]} ${SLOTS[gone][1]})"><rect x="-20" y="-19" width="40" height="42" rx="9"/></g>` : "";
+    const gap = gone >= 0 && steps.length >= 5 ? `<g class="sc-gap" data-from="5" transform="translate(${SLOTS[gone][0]} ${SLOTS[gone][1]})"><rect x="-16" y="-14" width="32" height="32" rx="8"/></g>` : "";
     const cap = steps[0].caption || "";
     return `<figure class="lv lv-scene" data-pattern="scene">
       <svg class="sc-svg" viewBox="0 0 360 246" role="img" aria-label="${esc(d.alt || cap)}" data-steps="${steps.length}" data-step="1">
         <g class="sc-basket" transform="translate(180 184) scale(0.86)"><rect class="sc-rim" x="-128" y="-7" width="256" height="14" rx="7"/><path class="sc-body" d="M-124 0 L124 0 L98 58 Q0 72 -98 58 Z"/><path class="g-l" d="M-112 18 L112 18 M-102 36 L102 36 M-88 52 L88 52"/></g>
         <g class="sc-goods" transform="translate(180 182)">${goods}${gap}</g>
         <g class="sc-total" data-from="1" transform="translate(300 28)"><rect x="-40" y="-16" width="80" height="32" rx="10"/><text x="0" y="6" data-v="1">${esc(d.total && d.total.from != null ? d.total.from : "")}</text><text x="0" y="6" data-v="2">${esc(d.total && d.total.to != null ? d.total.to : "")}</text></g>
-        ${d.extra ? `<g class="sc-extra" data-from="3" transform="translate(300 78)"><g class="sc-extra-move"><rect x="-34" y="-15" width="68" height="30" rx="9"/><text x="0" y="6">${esc(d.extra)}</text></g></g>` : ""}
+        ${d.extra ? `<g class="sc-extra" data-from="3" data-until="4" transform="translate(300 78)"><g class="sc-extra-move"><rect x="-34" y="-15" width="68" height="30" rx="9"/><text x="0" y="6">${esc(d.extra)}</text></g></g>` : ""}
         ${d.percent ? `<g class="sc-pct" data-from="4" transform="translate(104 28)"><rect x="-58" y="-17" width="116" height="34" rx="9"/><text x="0" y="6">${esc(d.percent)}</text></g>` : ""}
         ${d.power ? `<g class="sc-power" data-from="5" transform="translate(104 28)"><rect x="-58" y="-17" width="116" height="34" rx="9"/><text x="0" y="6">${esc(d.power)}</text></g>` : ""}
       </svg>
