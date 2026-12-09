@@ -1,0 +1,75 @@
+# Builds the debug APK from the pinned toolchain in docs/mobile/ANDROID_TOOLCHAIN.md. It proves the Android project
+# compiles and packages; it publishes nothing, signs nothing and needs no secrets. A release build, signing and
+# distribution are separate decisions and are not in this job.
+#
+# The versions below are the ones a real build was run with on 2026-12-10 (see the PR that added this file), not
+# values copied from a document. AGP 9.4.1 asks for build-tools 36.0.0 itself; 37.0.0 is not used and is not pinned.
+name: android-debug-apk
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - "android/**"
+      - "tools/mobile/**"
+      - "package.json"
+      - "package-lock.json"
+      - "capacitor.config.json"
+      - ".github/workflows/android-build.yml"
+permissions:
+  contents: read
+concurrency:
+  group: android-debug-apk-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  debug-apk:
+    name: assembleDebug
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24.24.0" # package.json engines.node is >=24.0.0; the Capacitor CLI refuses older
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21.0.13.1+2" # the exact JDK the first real build ran on
+      - name: Tool versions, for the record
+        run: |
+          node -v
+          npm -v
+          java -version 2>&1
+          echo "ANDROID_HOME=$ANDROID_HOME"
+      - name: Install the pinned SDK packages
+        # platforms;android-37.0 is the real package name for compileSdk 37, and AGP wants build-tools 36.0.0.
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;36.0.0" "platform-tools"
+      - name: Install dependencies
+        run: npm ci
+      - name: Stage the web app (the default profile is local)
+        run: npm run mobile:stage
+      - name: Sync Capacitor into the Android project
+        run: npx cap sync android
+      - name: Assemble the debug APK
+        working-directory: android
+        run: ./gradlew assembleDebug
+      - name: Record the APK
+        id: apk
+        run: |
+          apk=android/app/build/outputs/apk/debug/app-debug.apk
+          ls -l "$apk"
+          sha256sum "$apk"
+          echo "short_sha=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hayati-debug-apk-${{ steps.apk.outputs.short_sha }}
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 14
+          if-no-files-found: error
