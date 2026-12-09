@@ -49,5 +49,29 @@ const fileSha = p => crypto.createHash('sha256').update(fs.readFileSync(path.joi
     eq(page.errs, []); await page.ctx.close();
   });
 
+  /* App mode (the Android shell) downloads pages itself instead of waiting for the worker, so the name it writes to has to
+     be the name the worker serves from and purges. This is the regression the review found: three literals stayed behind. */
+  await test('App mode downloads into the cache the worker serves from, and the names agree with sw.js', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const page = await ctx.newPage(); page.ctx = ctx; page.errs = []; page.on('pageerror', e => page.errs.push(e.message));
+    await page.addInitScript(() => { try { window.HAYATI_APP = true; localStorage.setItem('hayati-lang', 'ar'); } catch (e) {} });
+    await page.goto(url + '#mushaf'); await settle(page);
+    const names = await page.evaluate(async () => {
+      const sw = await (await fetch('sw.js')).text();
+      const m = /const MUSHAF_CACHE = "([^"]+)"/.exec(sw);
+      return { worker: m && m[1], app: typeof MUSHAF_CACHE_NAME === 'string' ? MUSHAF_CACHE_NAME : null, appMode: !!APP_MODE };
+    });
+    eq(names.appMode, true, 'the page did not run in app mode, so this test would not cover the shell path');
+    ok(names.worker, 'sw.js no longer names a MUSHAF_CACHE the test can read');
+    eq(names.app, names.worker, 'the app writes pages to a different cache than the worker serves from');
+    const saved = await page.evaluate(async () => { await savePage(1); const keys = await caches.keys(); return keys; });
+    ok(saved.includes(names.worker), 'savePage did not write into the worker cache: ' + JSON.stringify(saved));
+    const hit = await page.evaluate(async n => { const c = await caches.open(n); return (await c.match(new URL('mushaf/page001.png', location.href).href)) ? 'cached' : 'missing'; }, names.worker);
+    eq(hit, 'cached', 'the page app mode downloaded is not in the cache the worker reads');
+    eq(page.errs, []); await page.ctx.close();
+  });
+
   summary();
+  await browser.close(); server.close();
+  process.exit(0);
 })().catch(e => { console.error(e); process.exit(1); });

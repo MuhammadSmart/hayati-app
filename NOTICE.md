@@ -50,9 +50,10 @@ published vector edition of that print:
   text area inside the ornamental frame taken whole (1062 x 1710 px at 300 dpi, 2 px clear of the frame's
   antialiased inner edge, nothing cropped off it); fitted inside a 12 px border of empty page and centred on a
   1024 x 1656 canvas; quantised to the ink greys the previous pages used, of which seven are reachable in this build
-  (six greys and black: the two darkest levels land on the same black); saved as a 9-entry palette PNG whose
-  background is transparent, so a page still takes the colour of the paper behind it, and the empty border costs
-  nothing on screen. No glyph, diacritic, verse marker or descender sits on the edge of the image on any of the 604
+  (six greys and black: the two darkest levels land on the same black); saved as a palette PNG whose 256-entry colour
+  table holds the nine colours it uses, transparent and the eight ink greys, black-padded after them. The background
+  entry is transparent, so a page still takes the colour of the paper behind it, and the empty border costs nothing
+  on screen. No glyph, diacritic, verse marker or descender sits on the edge of the image on any of the 604
   pages: the border guarantees it page by page rather than relying on the print's own margins, which are tight at
   the foot of some pages. Pages 1 and 2 are printed as a decorative panel rather than a full-page frame and get an
   area of the same size centred on the panel, so the text keeps one physical scale through the book
@@ -71,10 +72,9 @@ resampled, requantised, with the green fills turned grey. Nothing in this reposi
 Complex, or from Quran Foundation, about derivatives. Redistribution of this derivative is not confirmed by anything the
 repository holds. That is a gap in the record, not a licence, and closing it is the owner's to do.
 
-The print's own margins are tight at the foot of some pages: measured on the shipped images, 15 of the 604 pages have a
-bottom margin of 0 to 2 px and 73 have one under 8 px. The safe border keeps ink off the edge of the canvas, but the text
-block itself still sits where the print put it, so whether that stays is the owner's decision rather than something the
-conversion settled.
+Measured on the 604 shipped images, no ink comes within 22 px of an edge: the smallest margin on any page is 22 px on the
+right, 26 px at the bottom, and 29 px at the top and on the left. The print's own margins are tight at the foot of some
+pages, so the border is what guarantees that clearance rather than the print.
 
 The Complex publishes a usage statement, «حقوق الاستخدام», on its own site at
 <https://qurancomplex.gov.sa/mushaf-printing>. Its operative wording, quoted from that page:

@@ -12,14 +12,15 @@ What this script does, per page:
      side bands are the columns that are green over the full height, its top and
      bottom bands the rows that are green over the full width, and the text area
      is the white rectangle they enclose;
-  3. crops the whole printed area and fits it inside a 12 px border of empty page:
-     the window is the largest 1024:1656 rectangle that fits the area at one scale
-     (1062 x 1710 px at 300 dpi, 2 px clear of the frame), so nothing is clipped and
-     no ink sits on the edge of the canvas;
+  3. takes the whole printed area and fits it inside a 12 px border of empty page on
+     a 1024 x 1656 canvas, one scale for every page (the area measures about
+     1062 x 1710 px at 300 dpi, 2 px clear of the frame), so nothing is clipped and no
+     ink sits on the edge of the canvas;
   4. resamples it to the app's existing page geometry, 1024 x 1656;
   5. quantises to the ink greys the previous pages used (seven reachable: six
-     greys and black) and writes a 9-entry palette PNG whose background is
-     transparent, so the page keeps taking the colour of the paper behind it.
+     greys and black) and writes a palette PNG whose 256-entry table holds those
+     nine colours, black-padded after them, with a transparent background, so the
+     page keeps taking the colour of the paper behind it.
 
 Pages 1 and 2 are printed as a decorative panel rather than a full-page frame;
 for those the same window size is centred on the panel instead, so the physical
