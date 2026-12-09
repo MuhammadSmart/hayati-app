@@ -1,3 +1,16 @@
+## 2026-12-09.03 (The tap goes, and the geometry with it)
+Quran Foundation answered the licence question: the geometry database the page tap was resolved against, and the per-ayah
+rectangles derived from it, are their Content under their Developer Terms, and may not be bundled or kept in a public
+repository. So `quran/ayah-boxes.json` is gone, and with it the tap that opened an ayah and the highlight bands that
+marked it. The page images, the page turn, zoom and every panel tab are unchanged, because none of them read the map:
+tafsir, i'rab, occasions and reflections still load from the files that ship with the app. The tap rule survives as a
+pure function over a map passed in, held by a hand-written fixture rather than a shipped one, so a licensed geometry
+source could feed it later. The two converters are retired with their README section, `NOTICE.md` section 1 records the
+removal and what is still outstanding (the file remains in history and on the Pages deployment until a separate step),
+and the panel is reached from the ayah itself: in the text reading mode a tap selects the ayah and its bar carries
+تفسير, which opens the panel on exactly that ayah. One test walks that path with real clicks, and another holds the
+reader to it: a tap on the leaf opens nothing and turns no page.
+
 ## 2026-12-08.74 (The reader confirms what it shows, and the audit reaches every screen)
 Second review round on #35. Reading confirmation now validates against the leaves the reader is actually showing, so a
 spread entered at an even page (212) or the last spread (603-604) records both leaves instead of being silently rejected.
