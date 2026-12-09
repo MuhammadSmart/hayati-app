@@ -4,7 +4,7 @@ The rule this document serves, from `AGENTS.md` rule 1 and from the owner's brie
 data. No source record may be deleted before a successful, verified migration. The acceptance
 criterion in §9 is written so that a reviewer can falsify it.
 
-Written against `main` = `9d38ed4` (`2026-12-09.06`). Every storage claim below was read from the
+Written against `main` = `21224ac` (`2026-12-09.10`). Every storage claim below was read from the
 code on that commit.
 
 ## 1. The problem mobile creates
@@ -36,7 +36,7 @@ make it verifiable, and to make the first-run experience of the app point at it.
 | localStorage | `hayati-wakfa-draft` | pause drafts by day | `js/app.js:80` | no |
 | localStorage | `hayati-recover` (session) | mixed-build guard flag | `index.html` inline script | no |
 | IndexedDB | `hayati-photos` / store `photos` | `{YYYY-MM-DD: data URL}` | `idbPut()` `js/app.js:854`, `idbWrite()` `js/app.js:310` | yes, as `photos` |
-| Cache Storage | `hayati-shell-v94`, `hayati-mushaf`, `hayati-fonts`, `hayati-content`, `hayati-quran-audio` | app assets and downloaded media | `sw.js`, `js/app.js:1618` | no, and it must not be: caches hold no user data (`sw.js` header comment) |
+| Cache Storage | `hayati-shell-v98`, `hayati-mushaf`, `hayati-fonts`, `hayati-content`, `hayati-quran-audio` | app assets and downloaded media | `sw.js`, `js/app.js:1618` | no, and it must not be: caches hold no user data (`sw.js` header comment) |
 
 Two properties matter for migration and are already true:
 

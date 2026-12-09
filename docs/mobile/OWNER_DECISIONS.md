@@ -1,181 +1,177 @@
-# Decisions needed from the owner
+# Owner decisions
 
-Each item is a question only the owner can answer, with the options, my recommendation, and what
-happens if it waits. Nothing below is decided. Where the brief already decided something, it is not
-reopened here; those items are listed at the end so the boundary is visible.
+Recorded on 2026-12-09 from the owner's WhatsApp message of 13:59 EET
+(message id `wamid.HBgMMjAxMDA1NDAxNjkxFQIAEhggQUNGMEFCN0M5RTIyRUYwNERENEE2NkI2NTE0MDJEOTYA`), which answered
+the questions this file first asked. Each entry has the decision, what is still open, and the documents changed.
+"Verification required" and "conditional" mean the condition is part of the decision: nothing downstream may treat
+it as met until the evidence is in the repository.
 
-Ordered by what blocks the most work.
+Status key: **approved**, **approved with changes**, **conditional**, **verification required**, **deferred**.
 
-## D-01 Approve the architecture direction
+| ID | Subject | Status |
+|---|---|---|
+| D-01 | Capacitor 9, Android first, shared web core, allowlist | approved |
+| D-02 | Personal sideloaded app first, Play path kept open | approved with future expansion |
+| D-03 | Mushaf artwork, fonts and datasets | conditional |
+| D-04 | Recitation audio terms | verification required |
+| D-05 | Notifications and prayer logging | approved direction, not before Mobile 5 |
+| D-06 | `android/` in this repository, separate workflows | approved |
+| D-07 | Keep the JSON document store, add an abstraction | approved |
+| D-08 | Widgets are a major priority, extensible and customizable | approved with changes |
+| D-09 | Health Connect | deferred, not rejected |
+| D-10 | History remediation | principle approved, no execution authorized |
+| D-11 | `window.claude` host bridge | conditional |
+| D-12 | Service worker | approved, measure first |
+| D-13 | Register `hayati-native-mobile` in `AGENTS.md` | approved |
+| D-14 | Usage statistics and Digital Wellbeing | approved future direction |
 
-**Question.** Do you accept Capacitor 9 as the native layer, Android first, with the existing web
-application as the shared core, a deterministic packaging step with an explicit allowlist, and no
-framework or build-system change?
+## D-01 Approved
 
-**Why it matters.** Mobile 1 cannot start without it. It is also the decision that keeps the web app
-and the app on one codebase.
+Capacitor 9, Android first, the existing shared web core, deterministic asset packaging with an explicit
+packaging allowlist. No frontend framework migration.
 
-**Recommendation.** Accept. `ARCHITECTURE.md` §4 records the verified Capacitor facts and §5 the
-rejected alternatives (remote-URL wrapper, React Native, Flutter, TWA, Vite/TypeScript).
+**Condition carried with it.** The actual stable versions and toolchain requirements must be pinned and verified
+before implementation. What `ARCHITECTURE.md` §4 records about Capacitor 9 was read from the official pages on
+2026-12-09 and is not re-verified by a build. Mobile 1B re-reads them on the day it starts and records the pinned
+versions in its PR (`MOBILE_1_PLAN.md`).
 
-**If deferred.** Nothing else in the roadmap can start.
+**Changed in.** `ARCHITECTURE_DECISIONS.md` ADR 0001 and ADR 0010, `MOBILE_1_PLAN.md`.
 
-## D-02 Who is the app for, and under what licence
+## D-02 Approved with future expansion
 
-**Question.** Is the Android app for your own phone only, or will other people install it? And if
-others, what licence should the repository's own code carry? There is no `LICENSE` file today, so
-"all rights reserved" is the default.
+Start with a personal Android application distributed by sideloading. Keep production-quality engineering and keep
+Google Play distribution possible: no shortcut that makes public distribution harder later. The repository's own
+code licence stays undecided.
 
-**Why it matters.** It decides whether the Play path exists at all, whether the licensing questions in
-D-03 and D-04 are blocking or academic, and whether a keystore custody process is needed.
+**Still open.** The code licence. With no `LICENSE` file, "all rights reserved" is the default. Public or Play
+distribution needs the licence, the Play data safety form and the privacy policy (`RELEASE_STRATEGY.md` §6).
 
-**Options.**
-1. Owner only, sideloaded: no licence work, no Play, no data safety form. Fastest.
-2. A small group of people, sideloaded with a written licence: a licence decision, no Play.
-3. Public on Google Play: everything in `RELEASE_STRATEGY.md` §6 and `ACCEPTANCE_CRITERIA.md` §10.
+**Changed in.** `RELEASE_STRATEGY.md` §6, `ARCHITECTURE_DECISIONS.md` ADR 0013.
 
-**Recommendation.** Start with 1 for Mobile 1 to 6, decide 2 or 3 at Mobile 9. Say which one now,
-because it changes how much evidence each phase has to keep.
+## D-03 Conditional approval
 
-## D-03 The mushaf artwork and the fonts
+Keep the Mushaf experience intact where legally permitted. Do not bundle artwork, fonts or datasets unless the
+redistribution permission and the attribution requirement are documented. Download on demand is not automatically
+exempt from licensing restrictions. Personal use is not assumed to settle every obligation.
 
-**Question.** Does an active Quran Foundation Developer Console account exist on your side? `NOTICE.md`
-§2 records their 9 December 2026 reply: the page images and the fonts may be bundled with credit, with
-an active Developer Console account. The King Fahd Complex's own statement permits use "in websites,
-computer programs and the like".
+**Still open.** The documented permission. `NOTICE.md` §2 records the Quran Foundation reply of 2026-12-09 as
+conditional on an active Developer Console account; it was not verified here that the account exists. The earlier
+"download on demand is fine regardless" recommendation in this file is withdrawn. Until the permission is
+documented, the Android build does not package the mushaf PNGs, the Quran Foundation fonts or the class C datasets
+(`quran/tadabbur`, `quran/irab`, `quran/asbab.json`), and does not offer a downloader for them either.
 
-**Why it matters.** It decides whether the 56 MB of mushaf pages can be inside an app at all, and
-whether the bundled fonts (597 KB, already served by the site today) are covered.
+**Changed in.** `OFFLINE_CONTENT.md` §7, `ARCHITECTURE_DECISIONS.md` ADR 0010, `RISK_REGISTER.md` R1,
+`MOBILE_1_PLAN.md` 1A.
 
-**Options.** (a) Confirm the account and bundle with the credit line; (b) do not bundle, keep the
-download-on-demand behaviour the web app has today; (c) remove the artwork from the app entirely and
-link out.
+## D-04 Verification required
 
-**Recommendation.** (b) for Mobile 1 to 5 regardless, because it also keeps the install small, and get
-(a) answered before Mobile 6.
+Investigate the recitation audio licensing and document the permitted streaming, caching, downloading and
+redistribution cases. Do not implement unverified downloads.
 
-## D-04 The recitation audio terms
+**Still open.** Everything: `NOTICE.md` has no entry for `everyayah.com`, which the app streams from
+(`js/app.js:1618`). The existing web behaviour (streaming, and the `hayati-quran-audio` cache) is unchanged by
+Mobile 1; no new download feature is allowed until the four use cases are written down with their source.
 
-**Question.** The app streams per-ayah audio from `https://everyayah.com/data/` (`js/app.js:1618`), and
-`NOTICE.md` has no entry for it. Before any download feature, what are its terms?
+**Changed in.** `OFFLINE_CONTENT.md` §7, `RISK_REGISTER.md` R3, Mobile 6 gate in `MOBILE_ROADMAP.md`.
 
-**Why it matters.** Streaming from a website and shipping a downloader that stores the recitation on
-devices are different uses. Mobile 6 cannot ship without this.
+## D-05 Approved notification direction
 
-**Recommendation.** Ask the host, or switch to a source whose terms are already documented, and record
-the answer in `NOTICE.md` in the same style as the other sections.
+Intentional, local-first, opt-in notifications for: prayer times; morning and evening adhkar; Quran reading; hifz
+and revision; important user-created tasks; evening Muhasabah. Each category has independent settings. No
+engagement, guilt, urgency, marketing or unnecessary badge.
 
-## D-05 The notification policy
+Interactive prayer logging is approved as a future feature on these conditions: the person deliberately confirms
+the prayer was performed; the correct prayer and date are recorded; duplicates are prevented; undo exists;
+scheduling respects the person's timezone; an unrecorded prayer is never marked missed or completed
+automatically.
 
-**Question.** Your brief says implementing notifications needs your explicit approval. Which
-notifications do you actually want, and under what rules?
+Notifications are not implemented before Mobile 5.
 
-**Recommendation, as a starting proposal.** Three kinds, all local, all off until switched on: the
-five prayer times; one evening Muhasabah reminder in the hour before the bedtime you already set; and
-Quran revision reminders derived from your own plan. No summaries, no digests, no re-engagement, no
-badge. Lock-screen text is the app name only unless you switch on details. Nothing fires for a day you
-already recorded.
+**Supersedes.** The earlier recommendation against recording a prayer from a notification (W2) is withdrawn; W2 is
+now approved with the conditions above. It still ships only in Mobile 5, after the notification policy document
+is approved.
 
-**Also decide.** Do you want the notification action that records a prayer in one tap? I recommend
-against it: it can record a prayer you did not pray, which contradicts the app's own rule that
-unrecorded is not missed.
+**Changed in.** `MOBILE_ROADMAP.md` Mobile 5, `NATIVE_FEATURES.md` W1, W2 and W13, `SECURITY_PRIVACY.md`,
+`RISK_REGISTER.md` R9.
 
-**If deferred.** Mobile 5 does not start. That is fine; Mobile 4 does not depend on it.
+## D-06 Approved
 
-## D-06 Where the Android project lives, and who builds it
+The Android project lives in the existing repository, with separate Android build workflows. Release signing stays
+under the owner's control; no signing credential may be exposed in the repository, logs or artifacts.
 
-**Question.** Should `android/` be committed in this repository (one place, one CI, simpler) or kept in
-a sibling repository that consumes the staged web assets? And should release builds be signed on your
-machine or in CI?
+**Changed in.** `RELEASE_STRATEGY.md` §2 and §5, `ARCHITECTURE_DECISIONS.md` ADR 0013, `MOBILE_1_PLAN.md` 1D.
 
-**Recommendation.** In this repository, signed locally by you, until there is a reason for CI signing.
-A committed `android/` costs nothing on the web side because it is not part of the web asset set.
+## D-07 Approved
 
-**If deferred.** Mobile 1's second PR cannot be written.
+Keep the current JSON document store. Introduce a reliable storage abstraction. No SQLite without measured
+justification. Priorities: atomic persistence, verified migration, interrupted-write recovery, backup
+compatibility, zero data loss. Biometric access protection and encrypted backups are approved as optional future
+capabilities, and the product must say plainly that biometric access control is not encryption at rest.
 
-## D-07 The storage approach
+**Changed in.** `STORAGE_MIGRATION.md` §6 and §7, `SECURITY_PRIVACY.md` §5, ADR 0004 and ADR 0005.
 
-**Question.** Do you accept keeping the current JSON document store (no SQLite), with the storage
-adapter and the import hardening described in `STORAGE_MIGRATION.md`, and the two optional features
-(biometric gate, encrypted export) both off by default?
+## D-08 Approved with changes
 
-**Recommendation.** Yes to all four. The reasoning against SQLite is in `STORAGE_MIGRATION.md` §6, with
-the measurements that would change my mind.
+Home screen widgets are a major priority. Start with prayer times, Quran progress and daily tasks. The set is not
+permanently limited to three. The architecture lets future widgets be added independently. Meaningful
+customization is allowed: available sizes, displayed information, privacy settings. Sensitive information stays
+hidden by default.
 
-**Also confirm the wording** of the two statements the app must show: that the biometric lock is a
-gate and not encryption, and that a forgotten backup passphrase means the file is unreadable by
-anyone. Both are in `SECURITY_PRIVACY.md` §5.
+**Supersedes.** "Three widgets maximum, no customization" from the first version of this file and of the roadmap.
+The first widget set is named "daily tasks", replacing the earlier "top three".
 
-## D-08 What may appear on a home screen and in a notification
+**Changed in.** `MOBILE_ROADMAP.md` Mobile 4, `NATIVE_FEATURES.md` D1 and A5, `SECURITY_PRIVACY.md`,
+`ARCHITECTURE_DECISIONS.md` ADR 0014, the project skill.
 
-**Question.** Approve the default: a widget or notification shows a time, a count, or a title you
-wrote, and never a money amount, a reflection, a health value or a photo. Three widgets maximum
-(prayer, Quran progress, top three), no widget customization.
+## D-09 Deferred, not rejected
 
-**Why it matters.** A home screen is visible to anyone holding the phone. This is the single most
-likely place for the app to expose something you would not want seen.
+Health Connect stays on the roadmap as a future integration for the fitness dashboard. Technical feasibility, the
+privacy model, data provenance and the Play distribution policy are evaluated in Mobile 7. No health data is
+collected without explicit consent.
 
-**Recommendation.** As stated, with an opt-in switch per surface for anyone who wants more.
+**Changed in.** `NATIVE_FEATURES.md` H1 to H3, `MOBILE_ROADMAP.md` Mobile 7.
 
-## D-09 Health Connect
+## D-10 History remediation: principle only
 
-**Question.** Do you want Health Connect at all? Google Play restricts it to apps with "approved
-health, fitness, medical care, or health research core use cases"
-(`https://support.google.com/googleplay/android-developer/answer/9888170`, read 2026-12-09), and
-Hayati's core use case is a personal life dashboard.
+The owner approves the principle of removing the unauthorized Quran geometry from Git history. This is not
+authorization to force-push, delete a branch or rewrite remote history. The procedure had to be revised first;
+that revision is `docs/audit/quran-geometry-history-remediation.md` revision 2, with every number recalculated
+on 2026-12-09. The Hayati worker owns the dry run in an isolated mirror and an independent reviewer checks it; the
+Mobile documentation author does not run it. The remote rewrite waits for the owner's explicit approval of the
+final reviewed procedure.
 
-**Recommendation.** Do not pursue it unless you intend to publish and are willing to make the health
-case to Play. Manual gym and weight records already work and are the safer product.
+**Open.** The dry-run evidence, the independent review, the freeze, the Support request, and the owner's approval.
+None exists yet. Nothing in any mobile phase depends on the rewrite.
 
-**If deferred.** Nothing else changes; H1 to H5 in `NATIVE_FEATURES.md` simply stay unbuilt.
+## D-11 Conditional approval
 
-## D-10 The history remediation, and old shell caches
+Investigate the `window.claude` host bridge. Disable or exclude it from the packaged Android build if it is
+unnecessary. Do not remove it from the web version until its dependencies and usage are verified.
 
-**Question.** PR #51's procedure (`docs/audit/quran-geometry-history-remediation.md`) is prepared and
-not executed. It needs your authorisation for the force-push of 14 branches, branch deletion, a GitHub
-Support request and contacting fork owners. Separately: should the mobile app refuse to run, or warn,
-when it finds a device that still holds the removed geometry in an old shell cache?
+**Changed in.** ADR 0012 (the "remove in Mobile 2" plan is replaced: exclude from the package only, after the
+investigation in `MOBILE_1_PLAN.md` 1C; no web removal).
 
-**Recommendation.** Keep them separate. The app cannot reach an old browser cache on the same phone
-(different storage), so a mobile-side warning would only confuse. The history work stays its own
-decision, with its own risk, and it is not part of any mobile phase.
+## D-12 Approved
 
-## D-11 The `window.claude` host bridge
+Keep the existing service worker where appropriate. Measure its behaviour in the Android WebView. The packaged
+app must start offline without depending on a successful service worker installation. Measured results decide the
+long-term caching and filesystem strategy.
 
-**Question.** `boot()` (`js/app.js:443`) still supports a Firestore-shaped host (`startDb()`
-`js/app.js:426`) that only exists when the page is embedded in another host. In a packaged app it is
-dead code. Remove it in Mobile 2, or keep it?
+**Changed in.** ADR 0006, `OFFLINE_CONTENT.md`, `MOBILE_1_PLAN.md` 1C.
 
-**Recommendation.** Remove it, in its own PR, with the dead branches and the `revoked` path, once you
-confirm nothing else uses that host. It is the only second storage backend left in the code.
+## D-13 Approved
 
-## D-12 The service worker inside the app
+Register `hayati-native-mobile` in `AGENTS.md`; all future mobile work follows it together with the relevant
+existing project skills. This revision includes the one-line `AGENTS.md` change. It is a proposed change in the pull
+request for the owner's review at merge, because `AGENTS.md` governs every agent in the repository.
 
-**Question.** Do you want the packaged app to keep the service worker for the content, mushaf, font
-and audio caches, or to move downloads to the filesystem in Mobile 6 and retire it there?
+## D-14 Approved future direction
 
-**Recommendation.** Keep it in Mobile 1 and measure; decide in Mobile 6 with numbers. I am not
-recommending removal now, because the content cache and the audio cache are the parts that work.
+Android usage statistics and Digital Wellbeing stay on the roadmap. All processing local and opt-in; no
+unnecessary collection, no transmission, no invasive monitoring, no misuse of accessibility permissions, no
+manipulative interventions; user autonomy preserved.
 
-## D-13 Registering the new skill in `AGENTS.md`
-
-**Question.** The new project skill is at `.agents/skills/hayati-native-mobile/SKILL.md`. Should
-`AGENTS.md` list it alongside the other 14?
-
-**Why I did not do it.** `AGENTS.md` is the file that governs every agent in this repository, another
-agent is active in the same tree, and the recent video-sources work deliberately left `AGENTS.md`
-alone. A one-line addition is yours to approve.
-
-**Recommendation.** Yes, one line, in the same PR that first uses the skill (Mobile 1), not in this
-documentation-only PR.
-
-## D-14 Usage access for digital wellbeing
-
-**Question.** Do you want the app to read Android usage statistics (a special permission granted in
-system settings) to show how much time went into other apps?
-
-**Recommendation.** Only if you would actually use it, and only on-device with no transmission. It is
-the most sensitive permission in the whole plan and the easiest to misread.
+**Changed in.** `MOBILE_ROADMAP.md` Mobile 8, `SECURITY_PRIVACY.md`, `NATIVE_FEATURES.md`.
 
 ## Already decided by your brief, not reopened here
 
