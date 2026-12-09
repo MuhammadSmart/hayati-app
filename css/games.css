@@ -140,6 +140,21 @@
 .g-hanoi-peg.to .g-hanoi-base{background:var(--gold);opacity:.9}
 @media (max-width:380px){.g-hanoi-disc{height:11px}.g-hanoi-peg{min-height:130px}}
 
+/* kenken: cage edges drawn heavier than cell edges, the clue in the cage's first square, the number pad under the grid */
+.g-kk{display:grid;gap:0;justify-content:center;margin:0 auto 6px}
+.g-kk-cell{position:relative;width:44px;height:44px;border:1px solid var(--line);border-radius:0;background:var(--surface);padding:0;cursor:pointer;display:grid;place-items:center}
+.g-kk-cell.k-right{border-right:3px solid var(--ink-3)}
+.g-kk-cell.k-bottom{border-bottom:3px solid var(--ink-3)}
+.g-kk-cell.sel{background:var(--gold-soft);box-shadow:inset 0 0 0 2px var(--gold)}
+.g-kk-cell.wrong{background:var(--bad-soft)}
+.g-kk-cell.given{background:var(--surface-2)}
+.g-kk-lab{position:absolute;top:1px;inset-inline-start:3px;font:700 10px/1 var(--ui);color:var(--ink-3)}
+.g-kk-val{font:700 18px/1 var(--ui);color:var(--ink)}
+.g-kk-pad{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0}
+.g-kk-num{min-width:44px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font:700 16px/1 var(--ui);cursor:pointer}
+.g-kk-num.clear{font-weight:600;font-size:13px;padding:0 10px}
+@media (max-width:380px){.g-kk-cell{width:38px;height:38px}.g-kk-val{font-size:16px}}
+
 @media (prefers-reduced-motion:no-preference){
   .g-sq,.g-cell,.g-card,.g-tile,.g-level,.g-num{transition:background-color .15s,border-color .15s,box-shadow .15s}
   .g-sq.hint{animation:g-pulse 1.4s ease-in-out infinite}

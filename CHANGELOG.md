@@ -1,3 +1,16 @@
+## 2026-12-09.09 (KenKen: arithmetic as a constraint rather than a drill, with every cage proved to have one answer)
+
+The third and last mechanic of the games batch (issue #37) is in, under الألعاب: a Latin square cut into cages, each cage
+carrying a number and an operation. Pick a square, then a number from the pad. Nothing marks a mistake on its own; «تحقّق»
+names the squares that cannot be in the solution when the player asks, and «لمسة» gives one square from the solution and
+says plainly that it was given. No timer, no score; the board saves after every entry and comes back where it was.
+
+The puzzles are content: content/games/kenken.json holds 14, eight at 4x4 and six at 5x5, generated from fixed seeds by
+tools/games/kenken.mjs. A puzzle is thrown away unless a search finds exactly one grid that satisfies every row, every
+column and every cage, and that grid is the one the cages were cut from. The solver in js/games-kenken.js is pure, with no
+DOM and no storage, so the same code that draws the board proves the file. A separate brute force that enumerates every
+Latin square and filters by cage agrees with the solver on all 14.
+
 ## 2026-12-09.08 (Tower of Hanoi: three rounds, and a nudge that is proved to be on the shortest path)
 
 The second mechanic of the games batch (issue #37) is in, under الألعاب: three rounds of three, four and five discs. Tap a
