@@ -153,7 +153,8 @@ const TODAY = '2026-12-05', NOON = new Date('2026-12-05T10:30:00Z');
   });
   // ---- H-26: the Quran card shows its number once, with the right plural ----
   await test('H-26: Quran card number shown once; من 4 صفحات', async () => {
-    const page = await mk({}, populated(TODAY));
+    /* #74: the Quran card is on the Quran page, not on the home */
+    const page = await mk({}, populated(TODAY), '#quran');
     eq(await page.locator('#quran-card .qr-main .stepper .v').count(), 0, 'no second number');
     ok((await page.locator('#quran-card .qr-n').innerText()).includes('من 4 صفحات'));
     await page.locator('#quran-card .qr-main [data-act="q-read"][data-d="1"]').click(); await page.waitForTimeout(200);
