@@ -116,6 +116,19 @@
 .g-card span[lang="ar"]{font-family:var(--ar);font-size:19px}
 @media (max-width:380px){.g-cards{gap:6px}.g-card{min-height:68px;font-size:13.5px}.g-card span[lang="ar"]{font-size:17px}}
 
+/* nonogram: the clue numbers sit above the columns and left of the rows, and the grid stays a grid at 5, 7 and 10 */
+.g-nono{display:grid;gap:3px;justify-content:center;margin:0 auto;touch-action:manipulation}
+.g-nono-corner{min-width:30px}
+.g-nono-top{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:1px;font:700 12px/1 var(--ui);color:var(--ink-3);min-height:30px}
+.g-nono-left{display:flex;align-items:center;justify-content:flex-end;gap:4px;font:700 12px/1 var(--ui);color:var(--ink-3);padding-right:4px;min-width:30px}
+.g-nono-clue i{font-style:normal}
+.g-nono-cell{width:34px;height:34px;min-width:0;border:1px solid var(--line);border-radius:4px;background:var(--surface);cursor:pointer;padding:0}
+.g-nono-cell.on{background:var(--ink);border-color:var(--ink)}
+.g-nono-cell.x{background:var(--surface-2)}
+.g-nono-cell.x::after{content:"\2715";color:var(--ink-3);font-size:14px}
+.g-nono-cell.hint{box-shadow:inset 0 0 0 3px var(--gold)}
+@media (max-width:380px){.g-nono-cell{width:28px;height:28px}.g-nono-top,.g-nono-left{font-size:11px}}
+
 @media (prefers-reduced-motion:no-preference){
   .g-sq,.g-cell,.g-card,.g-tile,.g-level,.g-num{transition:background-color .15s,border-color .15s,box-shadow .15s}
   .g-sq.hint{animation:g-pulse 1.4s ease-in-out infinite}
