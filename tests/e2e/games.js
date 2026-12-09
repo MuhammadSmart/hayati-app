@@ -32,7 +32,7 @@ const JS = path.join(ROOT, 'js/games.js'), CSS = path.join(ROOT, 'css/games.css'
   await test('hub: six games, Arabic and English, no page errors; the Today tile is self-contained', async () => {
     let p = await mk(); const ar = await p.locator('#games').innerText();
     ok(ar.includes('تسلية مفيدة'), 'Arabic title'); eq(await p.locator('.g-tile').count(), 6); eq(await p.evaluate(() => document.documentElement.dir), 'rtl');
-    eq(await p.evaluate(() => GAMES_LIST.map(g => g.id)), ['chess', 'sudoku', 'words', 'memory', 'logic']);
+    eq(await p.evaluate(() => GAMES_LIST.map(g => g.id)), ['chess', 'sudoku', 'words', 'memory', 'logic', 'nonogram']);
     const tile = await p.evaluate(() => gamesTodayTile()); ok(/data-act="g-go"/.test(tile) && /g-today/.test(tile), 'tile markup');
     await p.evaluate(t => { location.hash = '#today'; }); await p.waitForTimeout(300);
     await p.evaluate(t => { document.getElementById('main').insertAdjacentHTML('afterbegin', t); }, tile); await p.click('#g-today [data-act=g-go]'); await p.waitForTimeout(400);
@@ -40,8 +40,8 @@ const JS = path.join(ROOT, 'js/games.js'), CSS = path.join(ROOT, 'css/games.css'
     eq(p.errs, []); await p.ctx.close();
     p = await mk({ lang: 'en', dark: true }); const en = await p.locator('#games').innerText(); ok(en.includes('Play & Discover') && en.includes('Chess puzzles'), en.slice(0, 200));
     eq(await p.evaluate(() => document.documentElement.dir), 'ltr');
-    for (const k of ['chess', 'sudoku', 'words', 'memory', 'logic']){ await open(p, k); await p.waitForTimeout(250); ok(await p.locator('.g-back').count() === 1, k + ' has a back control'); }
-    await p.click('.g-back'); eq(await p.locator('.g-tile').count(), 5, 'back to the hub'); eq(p.errs, []); await p.ctx.close(); });
+    for (const k of ['chess', 'sudoku', 'words', 'memory', 'logic', 'nonogram']){ await open(p, k); await p.waitForTimeout(250); ok(await p.locator('.g-back').count() === 1, k + ' has a back control'); }
+    await p.click('.g-back'); eq(await p.locator('.g-tile').count(), 6, 'back to the hub'); eq(p.errs, []); await p.ctx.close(); });
 
   await test('chess: illegal and wrong moves are refused; a mate in one solved by tapping squares; accessible squares', async () => {
     const p = await mk(); await open(p, 'chess', { p: 'c01' }); const fen0 = await p.evaluate(() => state.game.fen);
