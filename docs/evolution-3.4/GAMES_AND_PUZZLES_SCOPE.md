@@ -77,7 +77,7 @@ same reasoning as the sudoku but with a spatial answer instead of digits. Tutori
 one 5x5 solved in four labelled steps.
 
 The example this section carried before #55 could not be satisfied: its row clues
-summed to 8 filled squares and its column clues to 10, so no grid fits both. The
+summed to 10 filled squares and its column clues to 11, so no grid fits both. The
 shipped puzzle is `nono-5-11` in `content/games/nonograms.json`, given in the shape
 the game reads:
 
