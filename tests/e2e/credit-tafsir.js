@@ -1,0 +1,84 @@
+// The tafsir credit on the surfaces that show the tafsir text, in both languages.
+//
+// #70 replaced Tanzil's copy of al-Muyassar with QuranEnc's arabic_moyassar dataset, whose conditions ask for the
+// publisher, QuranEnc.com and the version to be named wherever the text is shown. The Sources screen and the panel's
+// tafsir tab must carry the pinned attribution from quran/tafsir-muyassar-quranenc.source.json, in the language on
+// screen, and neither may still name tanzil.net as the tafsir's source.
+//
+// The expected strings are written out here rather than read from the app, so a swap of publisher, source or version
+// fails this test instead of passing it. They are copied verbatim from that source file, which pins them.
+//
+// The Explore card is a separate suite (credit-tafsir-card) so that no single suite can approach the per-suite cap CI
+// enforces, and so the two halves can be sharded apart.
+const { serve, launch, settle, test, eq, ok, summary } = require('./lib');
+
+const VERSION = '1.0.1';
+const CREDIT = {
+  ar: 'التفسير الميسر · مجمع الملك فهد لطباعة المصحف الشريف · عن QuranEnc.com · الإصدار ' + VERSION,
+  en: 'Tafsir al-Muyassar · King Fahd Complex for the Printing of the Holy Quran · via QuranEnc.com · version ' + VERSION
+};
+/* the one thing the credit must never say again: the tafsir used to come from Tanzil */
+const OLD_SOURCE = /tanzil/i;
+
+(async () => {
+  const browser = await launch(); const { server, url } = await serve();
+
+  /* one page per language, shared by that language's tests: a page load of this app costs more than both checks together */
+  const mk = async (lang) => {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'Africa/Cairo', locale: lang === 'en' ? 'en-GB' : 'ar-EG', serviceWorkers: 'block' });
+    const page = await ctx.newPage(); page.ctx = ctx; page.errs = []; page.on('pageerror', e => page.errs.push(e.message));
+    page.setDefaultTimeout(20000);
+    await page.addInitScript(l => { try { localStorage.setItem('hayati-lang', l); localStorage.setItem('hayati-mmode', 'text'); } catch (e) {} }, lang);
+    await page.goto(url + '#today'); await settle(page);
+    return page;
+  };
+
+  for (const lang of ['ar', 'en']) {
+    const page = await mk(lang);
+
+    /* 1. the Sources screen: the tafsir card names the publisher, QuranEnc.com and the version, and links quranenc.com */
+    await test('Sources names QuranEnc, the publisher and the version, and does not call Tanzil the tafsir source (' + lang + ')', async () => {
+      page.errs.length = 0;
+      await page.evaluate(() => { location.hash = '#sources'; }); await settle(page);
+      const cards = await page.evaluate(() => [...document.querySelectorAll('section.card')].map(s => s.innerText));
+      const card = cards.find(t => /QuranEnc\.com/.test(t));
+      ok(card, lang + ': no Sources card mentions QuranEnc.com; cards were: ' + JSON.stringify(cards).slice(0, 400));
+      if (card) {
+        ok(card.includes(VERSION), lang + ': the tafsir card does not give version ' + VERSION);
+        ok(card.includes('QuranEnc.com'), lang + ': the tafsir card does not name QuranEnc.com');
+        ok(lang === 'en' ? /King Fahd Complex/.test(card) : /مجمع الملك فهد/.test(card), lang + ': the tafsir card does not name the publisher');
+        ok(!/tanzil/i.test(card), lang + ': the tafsir card still names tanzil: ' + card.slice(0, 200));
+        const hrefs = await page.evaluate(() => [...document.querySelectorAll('section.card a')].map(a => a.getAttribute('href')));
+        ok(hrefs.some(h => /quranenc\.com/.test(h || '')), lang + ': no link to quranenc.com on the Sources screen');
+      }
+      eq(page.errs, []);
+    });
+
+    /* 2. the panel's tafsir tab: the source line under the text is the pinned credit, exactly, in this language.
+       Reached the way a reader reaches it: search, open the result, open the tafsir. */
+    await test('The panel tafsir tab carries the pinned credit exactly, in this language (' + lang + ')', async () => {
+      page.errs.length = 0;
+      await page.goto(url + '#mushaf'); await settle(page);
+      await page.fill('#q-search', 'الخمر');
+      await page.press('#q-search', 'Enter');
+      await page.waitForSelector('.qres[data-act="q-go"]', { timeout: 20000 });
+      await page.click('.qres[data-act="q-go"]'); await settle(page);
+      const at = await page.evaluate(() => { const el = document.querySelector('[data-act="aya-open"]'); if (!el) return null; el.scrollIntoView({ block: 'center' }); const r = el.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2, w: r.width }; });
+      ok(at && at.w > 0, lang + ': the reader offered no tafsir button for the ayah it opened');
+      if (at) await page.mouse.click(at.x, at.y);
+      await page.waitForSelector('#sheet-bg .asheet', { timeout: 20000 }).catch(() => {});
+      let src = null;
+      for (let i = 0; i < 40 && !src; i++) { await page.waitForTimeout(500); src = await page.evaluate(() => { const el = document.querySelector('#sheet-bg .asheet-src'); return el && el.textContent.trim() ? el.textContent.trim() : null; }); }
+      if (!src) { const body = await page.evaluate(() => { const el = document.querySelector('#sheet-bg'); return el ? el.innerText.slice(0, 400) : '(no sheet)'; }); console.error('[' + lang + '] panel body was: ' + JSON.stringify(body)); }
+      eq(src, CREDIT[lang], lang + ': the tafsir tab credit is not the pinned one');
+      ok(!OLD_SOURCE.test(src || ''), lang + ': the tafsir tab still names tanzil: ' + src);
+      eq(page.errs, []);
+    });
+
+    await page.ctx.close();
+  }
+
+  const s = summary();
+  await browser.close(); server.close();
+  process.exit(s.fail ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });

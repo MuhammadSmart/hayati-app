@@ -43,14 +43,15 @@ const MAP = [
   [/^js\/roles\.js$/, ['roles', 'discovery', 'phase10']],
   [/^js\/games\.js$|^css\/games\.css$|^tools\/games\//, ['games']],
   [/^js\/widgets\.js$|^css\/widgets\.css$/, ['widgets']],
-  [/^js\/app\.js$/, ['phase2', 'phase6', 'phase8', 'phase9', 'ux0', 'reflect', 'insights', 'insights-fl', 'quran-journey', 'quran-planner', 'reader-confirm']],
+  [/^js\/app\.js$/, ['phase2', 'phase6', 'phase8', 'phase9', 'ux0', 'reflect', 'insights', 'insights-fl', 'quran-journey', 'quran-planner', 'reader-confirm', 'credit-tafsir', 'credit-tafsir-card']],
+  [/^tafsir\.json$|^quran\/tafsir-muyassar-quranenc\.source\.json$/, ['credit-tafsir', 'credit-tafsir-card', 'quran-journey']],
   [/^sw\.js$/, ['phase2', 'phase8', 'fonts', 'reflect', 'insights', 'insights-fl']],
   [/^css\/(app|fonts)\.css$|^fonts\//, ['axe', 'fonts', 'ux0']],
   [/\.md$|^docs\/|^\.github\/|^LICENSE|^tools\/test-all\.mjs$|^package\.json$/, []], // package.json: a dependency bump runs everything, see pick()
 ];
 // Seconds per suite from a full parallel run (2026-12-06, 6 at a time, after settle()). Only used to split work evenly (--shard) and to start
 // the slowest first; a suite missing here counts as 60 s. Refresh after a big change in a suite's length.
-const SECS = { insights: 115, 'insights-fl': 58, widgets: 85, explore: 63, 'life-hub': 58, content: 52, games: 50, roles: 38, reels: 48, phase10: 44, axe: 43, phase5: 41,
+const SECS = { 'credit-tafsir': 30, 'credit-tafsir-card': 30, insights: 115, 'insights-fl': 58, widgets: 85, explore: 63, 'life-hub': 58, content: 52, games: 50, roles: 38, reels: 48, phase10: 44, axe: 43, phase5: 41,
   videos: 34, discovery: 33, ux0: 33, 'reels-player': 29, 'toast-scroll': 28, phase2: 25, phase6: 24, phase3b: 24, 'live-fixes': 20, run: 19,
   phase1: 19, phase8: 17, reflect: 75, projections: 2, 'followup-checks': 17, 'today-layout': 30, phase4: 15, phase11: 12, phase9: 12, phase3: 11, phase7: 9, fonts: 5, keyboard: 4 };
 const ALWAYS = ['run']; // loads the app and checks that data survives: cheap, and the one thing that must never break
@@ -172,9 +173,15 @@ let validate = 0;
 try { process.stdout.write(execFileSync(process.execPath, [path.join(ROOT, 'tools/content/validate.mjs')], { cwd: ROOT, encoding: 'utf8' }).split('\n').slice(-3).join('\n')); }
 catch (e) { validate = 1; process.stdout.write(String(e.stdout || '') + String(e.stderr || '')); }
 
+/* The bundled tafsir: coverage of the whole Quran and the ayat whose text is pinned to what the source returned */
+console.log('\ntafsir:test');
+let tafsir = 0;
+try { process.stdout.write(execFileSync(process.execPath, [path.join(ROOT, 'tools/quran/tafsir.test.mjs')], { cwd: ROOT, encoding: 'utf8' }).split('\n').slice(-2).join('\n')); }
+catch (e) { tafsir = 1; process.stdout.write(String(e.stdout || '') + String(e.stderr || '')); }
+
 const still = failed.filter(r => !retried.has(r.name) || retried.get(r.name).code !== 0);
 const flaky = failed.filter(r => retried.has(r.name) && retried.get(r.name).code === 0);
-console.log(`\n${'='.repeat(60)}\n${suites.length - failed.length}/${suites.length} suites green on the first run, ${Math.round((Date.now() - t0) / 1000)}s in all; content:validate ${validate ? 'FAILED' : 'ok'}; mobile:stage ${mobile ? 'FAILED' : 'ok'}; mobile:smoke ${smoke ? 'FAILED' : 'ok'}; tracker:redaction ${tracker ? 'FAILED' : 'ok'}`);
+console.log(`\n${'='.repeat(60)}\n${suites.length - failed.length}/${suites.length} suites green on the first run, ${Math.round((Date.now() - t0) / 1000)}s in all; content:validate ${validate ? 'FAILED' : 'ok'}; tafsir:test ${tafsir ? 'FAILED' : 'ok'}; mobile:stage ${mobile ? 'FAILED' : 'ok'}; mobile:smoke ${smoke ? 'FAILED' : 'ok'}; tracker:redaction ${tracker ? 'FAILED' : 'ok'}`);
 /* on GitHub Actions each failure is also an annotation: shown on the run page and readable without signing in, unlike the log */
 const note = (level, title, msg) => { if (process.env.GITHUB_ACTIONS) console.log(`::${level} title=${title.replace(/[:,\r\n]/g, ' ')}::${String(msg).slice(0, 1500).replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A')}`); };
 for (const r of flaky) { console.log(`passed on retry (first run failed under parallel load): ${r.name}: ${r.fails.join(' | ') || 'exit ' + r.code}`); note('warning', `${r.name} passed on retry`, r.fails.join('\n') || 'exit ' + r.code); }
@@ -184,7 +191,7 @@ for (const r of still) {
   note('error', `e2e ${r.name}`, last.fails.join('\n') || `exit ${last.code}\n${last.text.split('\n').slice(-15).join('\n')}`);
   if (process.env.CI) console.log(last.text.split('\n').slice(-60).join('\n'));
 }
-const red = still.length || validate || mobile || smoke || tracker;
+const red = still.length || validate || tafsir || mobile || smoke || tracker;
 if (red) console.log(`logs: ${LOGS}`); // kept to read the failure; a green run leaves nothing behind
 else { try { fs.rmSync(LOGS, { recursive: true, force: true }); } catch {} console.log('logs: removed (all green)'); }
 process.exit(red ? 1 : 0);

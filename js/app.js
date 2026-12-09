@@ -5,8 +5,19 @@ const APP_MODE = !!window.HAYATI_APP;
    downloaded marks in shell.js. sw.js names the same cache in MUSHAF_CACHE and serves the pages from it; a literal that
    drifted from that name would put a downloaded page in a cache the worker never reads and wipes on the next activation. */
 const MUSHAF_CACHE_NAME = "hayati-mushaf-1441";
-const APP_VERSION = "2026-12-09.12";
+const APP_VERSION = "2026-12-09.13";
 window.__HAYATI_BUILD__ = APP_VERSION;
+
+/* Tafsir al-Muyassar is QuranEnc's arabic_moyassar dataset. Their published conditions (quoted in NOTICE.md §4) ask
+   for the publisher and QuranEnc.com to be named on the surface that shows the text, and for the version number to be
+   given when it is republished, so there is one credit string built from one constant and every place that shows the
+   tafsir uses it. TAFSIR_VERSION must equal "version" in tafsir.json; tools/quran/tafsir.test.mjs fails if they drift. */
+const TAFSIR_VERSION = "1.0.1";
+const TAFSIR_CREDIT = {
+  ar: `التفسير الميسر · مجمع الملك فهد لطباعة المصحف الشريف · عن QuranEnc.com · الإصدار ${TAFSIR_VERSION}`,
+  en: `Tafsir al-Muyassar · King Fahd Complex for the Printing of the Holy Quran · via QuranEnc.com · version ${TAFSIR_VERSION}`
+};
+const tafsirCredit = () => L(TAFSIR_CREDIT.ar, TAFSIR_CREDIT.en);
 try { sessionStorage.removeItem("hayati-recover"); } catch(e){}
 /* ---------- language: Arabic (right-to-left) or English; remembered on this device and in your saved settings ---------- */
 let LANG = "ar";
@@ -1603,7 +1614,11 @@ function need(kind){
   if (DATA[kind] || DATA.loading[kind] || DATA.err[kind]) return;
   DATA.loading[kind] = true;
   fetch(kind + ".json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(j => { DATA[kind] = j; if (kind === "quran") buildQuranIndex(); })
+    .then(j => { DATA[kind] = j; if (kind === "quran") buildQuranIndex();
+      /* the ayah panel asks for its data when it opens, so the sheet can be on screen while the file is still arriving.
+         Without this it keeps showing "loading the tafsir" after the text has landed: the panel is a sheet, and the
+         page render that follows a load does not rebuild it. */
+      if (state.ayaPanel && window.refreshAyaSheet) refreshAyaSheet(); })
     .catch(() => { DATA.err[kind] = true; })
     .finally(() => { DATA.loading[kind] = false; scheduleRender(); });
 }
@@ -1799,7 +1814,7 @@ function viewMushaf(){
     ${dlJuz}
     ${mode==="text"?`<div class="msheet-row"><span class="msheet-k">${L("حجم الخط","Text size")}</span><div class="msheet-btns"><button class="btn sm" data-act="qsize" data-d="-2" aria-label="${L("تصغير الخط","Smaller text")}">A−</button><button class="btn sm" data-act="qsize" data-d="2" aria-label="${L("تكبير الخط","Larger text")}">A+</button></div></div>`:""}
     ${isMark?"":`<div class="msheet-row"><button class="btn sm" data-act="m-mark-go">${L(`علامتي: صفحة ${s.readingPage}`, `My bookmark: page ${s.readingPage}`)}</button></div>`}
-    <p class="small muted" style="margin:6px 0 0">${L("الإعراب وأسباب النزول والوقفات التدبرية: Quranpedia.net · التفسير الميسر: مجمع الملك فهد عن tanzil.net","I'rab, occasions of revelation and reflections: Quranpedia.net · Tafsir al-Muyassar: King Fahd Complex via tanzil.net")}</p>
+    <p class="small muted" style="margin:6px 0 0">${L("الإعراب وأسباب النزول والوقفات التدبرية: Quranpedia.net · " + TAFSIR_CREDIT.ar, "I'rab, occasions of revelation and reflections: Quranpedia.net · " + TAFSIR_CREDIT.en)}</p>
   `;
   const res = state.qSearchRes;
   const results = state.qSearchPending ? `<div class="card" style="margin-top:14px"><div class="empty">${DATA.err.quran?L("تعذّر تحميل نص القرآن للبحث.","Couldn't load the Quran text for search.")+` <button class="btn sm" data-act="retry" data-k="quran">${L("حاول مرة أخرى","Try again")}</button>`:L("جارٍ تحميل نص القرآن للبحث…","Loading the Quran text for search…")}</div></div>` : res ? `<div class="card" style="margin-top:14px"><h2>${L("نتائج البحث","Search results")} <span class="right muted">${res.length>=50?L("أول 50 نتيجة","first 50 results"):res.length}</span>
@@ -2511,7 +2526,7 @@ const panelAya = (s, a) => (DATA.quran && DATA.quran.s[s-1]) ? DATA.quran.s[s-1]
 const panelPage = (s, a) => (DATA.quran && DATA.quran.s[s-1]) ? DATA.quran.s[s-1].p[a-1] : "";
 function ayaSrc(kind, s, a){
   const j = panelJuz(s, a);
-  if (kind === "tafsir") return DATA.tafsir ? L("التفسير الميسر · مجمع الملك فهد لطباعة المصحف الشريف، عن tanzil.net", "Tafsir al-Muyassar · King Fahd Complex via tanzil.net") : "";
+  if (kind === "tafsir") return DATA.tafsir ? tafsirCredit() : "";
   if (kind === "irab"){
     const f = PANEL.irab[j]; if (!f) return "";
     const b = f.book || {}, bits = [L("إعراب القرآن", "I'rab al-Quran"), b.author, b.nasher, b.edition, b.publish_year].filter(Boolean);

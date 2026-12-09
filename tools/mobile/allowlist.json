@@ -4553,7 +4553,7 @@
       "path": "tafsir.json",
       "class": "B",
       "licence": "documented",
-      "noticeRef": "NOTICE.md §4: tafsir from Tanzil data"
+      "noticeRef": "NOTICE.md §6: Tafsir al-Muyassar from QuranEnc (arabic_moyassar v1.0.1), publisher King Fahd Complex"
     }
   ],
   "excluded": [
