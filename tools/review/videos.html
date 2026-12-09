@@ -60,7 +60,7 @@ const CHECK_AR = {fullClipWatched: "شفته كله بالصوت والصورة:
 const TOPIC_AR = {islam: "علم شرعي", quran: "تدبر القرآن", self: "تطوير الذات والوعي بالنفس", family: "الزواج والأسرة", parenting: "التربية", communication: "التواصل",
   emotions: "النضج العاطفي", character: "الأخلاق", responsibility: "المسؤولية", meaning: "معنى الحياة"};
 const ROLE_AR = {self: "النفس", worshipper: "العبد", spouse: "زوج/زوجة", parent: "أب/أم", child: "ابن/بنت", family: "الأسرة", friend: "صديق", worker: "العمل", community: "المجتمع"};
-/* the owner's trusted-source authorization (2026-12-09): no viewing, these automated checks instead */
+/* the owner's trusted authorization (2026-12-09): no viewing, these automated checks instead */
 const TCHECK_AR = {sourceVerified: "المصدر والقناة متحققين", speakerVerified: "المتحدث في المقطع متحقق (من القناة أو العنوان/الوصف)",
   durationChecked: "المدة مقروءة وفي حدود السياسة", titleChecked: "العنوان مقروء ومش مضلل", topicChecked: "الموضوع مناسب للمصدر وللتطبيق",
   duplicateChecked: "مش مكرر لمقطع منشور", editorialScopeChecked: "مفيش مناسبات ولا إعلانات ولا جدل طائفي في العنوان أو الوصف"};
@@ -99,7 +99,7 @@ function card(it){
           ${(TS.automatedChecks || []).map(k => `<label><input type="checkbox" data-tchk="${k}" ${tc[k] ? "checked" : ""}> ${esc(TCHECK_AR[k] || k)}</label>`).join("")}
           <div class="small" style="color:#a3271b;margin-top:6px">مفيش مشاهدة: السجل هيسجل إن المقطع ما اتشافش، ومش هيدّعي إنه اتشاف ولا إنه خالي من الموسيقى أو النساء.</div></fieldset>` : ""}
         <label style="display:block">ملاحظة (لازم مع الرفض، ومع أي مقطع أطول من ${POLICY.duration.preferredMax / 60} دقايق)<textarea data-note rows="2">${esc(d.note || "")}</textarea></label>
-        <div class="row"><button class="b ok" data-act="approve">موافق، ينشر</button>${isTrusted ? `<button class="b" data-act="trusted" title="يسجّل أن الفيديو موجود على القناة بالعنوان والمدة فقط: لا مشاهدة ولا تحقّق من التشغيل أو التضمين أو المضمون">موافقة بمصدر موثوق (من غير مشاهدة)</button>` : ""}<button class="b no" data-act="reject">ارفضه</button>${d.decision ? `<button class="b" data-act="clear">امسح القرار</button>` : ""}</div>
+        <div class="row"><button class="b ok" data-act="approve">موافق، ينشر</button>${isTrusted ? `<button class="b" data-act="trusted" title="معتمد من المصدر، من غير مشاهدة">موافقة من المصدر</button>` : ""}<button class="b no" data-act="reject">ارفضه</button>${d.decision ? `<button class="b" data-act="clear">امسح القرار</button>` : ""}</div>
       </div>
     </div></section>`;
 }

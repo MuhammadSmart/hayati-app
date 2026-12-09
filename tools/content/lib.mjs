@@ -109,18 +109,18 @@ export function checkItem(it, where, err, { shipped = true } = {}){
     if (!REVIEW_STATES.includes(v.reviewStatus)) e("video.reviewStatus: pending | approved | rejected");
     const live = ["published", "approved"].includes(it.publicationStatus);
     if (v.reviewStatus === "approved"){
-      /* the owner's trusted-source authorization (2026-12-09): these three sources only, automated checks recorded, and
+      /* the owner's trusted authorization (2026-12-09): these three sources only, automated checks recorded, and
          nothing claiming the clip was watched. Every other source keeps the full per-clip record. */
-      const ts = (VIDEO_POLICY.approval || {}).trustedSource || {}, trusted = v.reviewMethod === "trusted-source";
+      const ts = (VIDEO_POLICY.approval || {}).trustedSource || {}, trusted = v.reviewMethod === "trusted";
       if (trusted){
-        if (!(ts.scope || []).includes(v.speaker)) e("video.reviewMethod trusted-source is allowed only for the sources the owner named on 2026-12-09: " + (ts.scope || []).join("|"));
+        if (!(ts.scope || []).includes(v.speaker)) e("video.reviewMethod trusted is allowed only for the sources the owner named on 2026-12-09: " + (ts.scope || []).join("|"));
         const t = v.trustedSourceApproval || {};
         const missT = (ts.automatedChecks || []).filter(k => !t.checks || t.checks[k] !== true);
-        if (missT.length) e("trusted-source approval without the automated check: " + missT.join(", "));
+        if (missT.length) e("trusted approval without the automated check: " + missT.join(", "));
         if (t.authorizedAt !== ts.authorizedAt) e("trustedSourceApproval.authorizedAt must be the owner's authorization date, " + ts.authorizedAt);
-        if (t.viewingPerformed !== false) e("a trusted-source approval must record viewingPerformed false: nobody watched this clip, and the record has to say so");
+        if (t.viewingPerformed !== false) e("a trusted approval must record viewingPerformed false: nobody watched this clip, and the record has to say so");
         if (!str(t.note, 10, 400)) e("trustedSourceApproval.note: why this clip fits the source's approved subjects");
-        const claimed = VIDEO_CHECKS.filter(k => v[k] === true); if (claimed.length) e("a trusted-source clip may not claim a viewing check: " + claimed.join(", "));
+        const claimed = VIDEO_CHECKS.filter(k => v[k] === true); if (claimed.length) e("a trusted clip may not claim a viewing check: " + claimed.join(", "));
         if (!ISO.test(v.reviewedAt || "") || !str(v.reviewedBy, 2, 80)) e("an approved video needs video.reviewedAt (date) and video.reviewedBy (who approved it)");
       } else {
         const miss = VIDEO_CHECKS.filter(k => v[k] !== true); if (miss.length) e("approved video without every check recorded as true: " + miss.join(", "));
