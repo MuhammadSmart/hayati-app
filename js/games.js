@@ -330,7 +330,7 @@ const gTx = x => Array.isArray(x) ? L(x[0], x[1]) : String(x);
 const gHash = s => { let h = 2166136261; for (const c of String(s)){ h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
 const gDayNum = () => { const k = todayKey(); return Math.floor(Date.UTC(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.slice(8, 10)) / 86400000); };
 const gBack = () => `<button type="button" class="g-back" data-act="g-back">‹ ${L("الألعاب", "Games")}</button>`;
-const gHead = (title, sub) => `<div class="g-head">${gBack()}<h1>${esc(title)}</h1>${sub ? `<p class="g-sub">${sub}</p>` : ""}</div>`;
+const gHead = (title, sub, tut) => `<div class="g-head">${gBack()}<h1>${esc(title)}</h1>${sub ? `<p class="g-sub">${sub}</p>` : ""}${tut ? `<button type="button" class="btn g-tut-open" data-act="g-tut-open" data-k="${tut}">${L("كيف تُلعب؟", "How to play?")}</button>` : ""}</div>`;
 /* calm completion: what happened, then "another one" and "back", the same size */
 const gDone = (msg, againAct, againLabel, extra) => `<div class="g-end" role="status"><p>${msg}</p><div class="g-row"><button type="button" class="btn primary" data-act="${againAct}">${againLabel}</button><button type="button" class="btn" data-act="g-back">‹ ${L("الألعاب", "Games")}</button>${extra || ""}</div></div>`;
 
@@ -353,7 +353,18 @@ function viewGamesHub(){
   return `<div class="daybar"><div><h1>${L("تسلية مفيدة", "Play & Discover")}</h1><div class="sub">${L("ألعاب قصيرة تشغّل العقل. ابدأ متى شئت، وتوقّف متى شئت.", "Short games that work the mind. Start when you like, stop when you like.")}</div></div></div>
     <div class="g-hub">${tiles}</div>`;
 }
+const HGT = (typeof window !== "undefined" ? window : globalThis).HayatiTutorials;
+function viewTutorial(){
+  const t = state.tut, T = HGT && t && HGT.TUTORIALS[t.k];
+  if (!T){ state.tut = null; return viewGamesHub(); }
+  const i = Math.max(0, Math.min(t.i || 0, T.steps.length - 1)), step = T.steps[i];
+  const pic = HGT.rowsOf(step).map(r => `<div class="g-tut-row">${Array.from(r).map(ch => `<span class="g-tut-cell ${HGT.cellClass(ch)}" aria-hidden="true">${ch === "?" ? "?" : ""}</span>`).join("")}</div>`).join("");
+  return `<div class="g-wrap" id="games"><div class="g-head">${gBack()}<h1>${esc(L(T.titleAr, T.titleEn))}</h1><p class="g-sub">${L(`${i + 1} من ${T.steps.length}`, `${i + 1} of ${T.steps.length}`)}</p></div>
+    <div class="g-tut"><p class="g-q">${esc(L(step.ar, step.en))}</p>${step.clueAr ? `<p class="g-count">${esc(L(step.clueAr, step.clueEn))}</p>` : ""}${pic ? `<div class="g-tut-pic">${pic}</div>` : ""}</div>
+    <div class="g-row">${i > 0 ? `<button type="button" class="btn" data-act="g-tut-prev">${L("السابق", "Back")}</button>` : ""}<button type="button" class="btn primary" data-act="g-tut-next">${i + 1 < T.steps.length ? L("التالي", "Next") : L("ابدأ اللعب", "Play")}</button></div></div>`;
+}
 function viewGames(){
+  if (state.tut) return viewTutorial();
   const g = state.game, body = g && G_VIEW[g.k] ? G_VIEW[g.k](g) : viewGamesHub();
   return `<div class="g-wrap" id="games">${body}</div>`;
 }
@@ -649,7 +660,7 @@ function nonoResume(){
   nonoStart(after.id);
 }
 function viewNonogram(g){
-  const head = gHead(L("نونوجرام", "Nonogram"), L("كل صف وكل عمود يحمل أطوال المربّعات المصبوغة فيه. ارسم الصورة التي تحقق كل الأرقام معًا.", "Each row and column carries the lengths of its filled runs, in order. Draw the picture that satisfies every clue at once."));
+  const head = gHead(L("نونوجرام", "Nonogram"), L("كل صف وكل عمود يحمل أطوال المربّعات المصبوغة فيه. ارسم الصورة التي تحقق كل الأرقام معًا.", "Each row and column carries the lengths of its filled runs, in order. Draw the picture that satisfies every clue at once."), "nonogram");
   if (!NONO){ nonoFetch().then(() => render()); return `${head}<p class="g-count">${L("…جارٍ التحميل", "Loading…")}</p>`; }
   const p = nonoPz(g.pid);
   if (!p) return `${head}<div class="g-row"><button type="button" class="btn primary" data-act="g-n-new">${L("ابدأ", "Start")}</button></div>`;
@@ -692,7 +703,7 @@ function hanoiResume(){
   hanoiStart(r ? r.round + 1 : 0);
 }
 function viewHanoi(g){
-  const head = gHead(L("أبراج هانوي", "Tower of Hanoi"), L("انقل كل الأقراص إلى العمود الثالث، قرصًا واحدًا في كل نقلة، ولا تضع قرصًا أكبر على قرص أصغر.", "Move every disc to the third peg, one disc at a time, and never put a larger disc on a smaller one."));
+  const head = gHead(L("أبراج هانوي", "Tower of Hanoi"), L("انقل كل الأقراص إلى العمود الثالث، قرصًا واحدًا في كل نقلة، ولا تضع قرصًا أكبر على قرص أصغر.", "Move every disc to the third peg, one disc at a time, and never put a larger disc on a smaller one."), "hanoi");
   const n = HANOI_ROUNDS[g.round], best = HGH.optimalLength(n);
   const pegs = g.pegs.map((p, i) => {
     const discs = p.slice().reverse().map(d => `<span class="g-hanoi-disc" style="width:${Math.round(34 + (d / n) * 62)}%"></span>`).join("");
@@ -736,7 +747,7 @@ function kenkResume(){
 }
 const KENK_OP = {"+": "+", "-": "−", "*": "×", "/": "÷"};
 function viewKenKen(g){
-  const head = gHead(L("كين كين", "KenKen"), L("كل صف وكل عمود يحمل الأرقام مرة واحدة، وكل قفص من المربّعات يحقق الرقم والعملية المكتوبين عليه.", "Every row and every column holds each number once, and each cage of squares reaches the number and operation written on it."));
+  const head = gHead(L("كين كين", "KenKen"), L("كل صف وكل عمود يحمل الأرقام مرة واحدة، وكل قفص من المربّعات يحقق الرقم والعملية المكتوبين عليه.", "Every row and every column holds each number once, and each cage of squares reaches the number and operation written on it."), "kenken");
   if (!KENK){ kenkFetch().then(() => render()); return `${head}<p class="g-count">${L("…جارٍ التحميل", "Loading…")}</p>`; }
   const p = kenkPz(g.pid);
   if (!p) return `${head}<div class="g-row"><button type="button" class="btn primary" data-act="g-k-new">${L("ابدأ", "Start")}</button></div>`;
@@ -784,7 +795,15 @@ function gOpen(k, opts){
 if (typeof ACT !== "undefined") Object.assign(ACT, {
   "g-open": el => { gOpen(el.dataset.k); render(); window.scrollTo(0, 0); },
   "g-go": el => { gOpen(el.dataset.k, {p: el.dataset.p}); if (location.hash !== "#games") location.hash = "#games"; else render(); window.scrollTo(0, 0); },
-  "g-back": () => { state.game = null; render(); window.scrollTo(0, 0); },
+  "g-back": () => { state.game = null; state.tut = null; render(); window.scrollTo(0, 0); },
+  /* tutorials: a short list of labelled steps, then straight into the game itself */
+  "g-tut-open": el => { state.tut = {k: el.dataset.k, i: 0}; render(); window.scrollTo(0, 0); },
+  "g-tut-next": () => {
+    const t = state.tut, T = HGT && t && HGT.TUTORIALS[t.k]; if (!T) return;
+    if ((t.i || 0) + 1 < T.steps.length){ t.i = (t.i || 0) + 1; render(); return; }
+    const k = t.k; state.tut = null; gOpen(k); render(); window.scrollTo(0, 0);
+  },
+  "g-tut-prev": () => { const t = state.tut; if (!t) return; t.i = Math.max(0, (t.i || 0) - 1); render(); },
   /* hanoi: tap a peg to lift its top disc, tap another to drop it; an illegal drop is refused and says why */
   "g-h-peg": el => {
     const g = state.game; if (!g || g.k !== "hanoi" || g.done) return;
