@@ -5,7 +5,7 @@ const APP_MODE = !!window.HAYATI_APP;
    downloaded marks in shell.js. sw.js names the same cache in MUSHAF_CACHE and serves the pages from it; a literal that
    drifted from that name would put a downloaded page in a cache the worker never reads and wipes on the next activation. */
 const MUSHAF_CACHE_NAME = "hayati-mushaf-1441";
-const APP_VERSION = "2026-12-10.01";
+const APP_VERSION = "2026-12-10.02";
 window.__HAYATI_BUILD__ = APP_VERSION;
 
 /* Tafsir al-Muyassar is QuranEnc's arabic_moyassar dataset. Their published conditions (quoted in NOTICE.md §4) ask
@@ -199,7 +199,7 @@ const nf = v => (Math.round(v*100)/100).toLocaleString("en-US",{maximumFractionD
 const state = {days:{}, tasks:{}, wins:{}, goals:{}, money:{}, reviews:{}, courses:{}, contacts:{}, events:{}, debts:{}, ygoals:{}, library:{}, games:{}, roles:{}, qsessions:{}, qplans:{}, settings:{}, goalYear:null, mode:"loading", reviewWeek:null,
   view:"today", day:todayKey(), openPrayer:null, openSurah:null, hifzFilter:"all", hifzSearch:"",
   progEx:null, armed:null, stale:false, moneyMonth:todayKey().slice(0,7), txType:"exp", budgetsOpen:false, adhOpen:false, sunOpen:false, metaOpen:false, fastOpen:false, albumMonth:null,
-  juzDl:null, allDl:null, importData:null, mushafPage:null, mFocus:false, mushafMode:(()=>{ try { return localStorage.getItem("hayati-mmode") === "text" ? "text" : "page"; } catch(e){ return "page"; } })(), selAya:null, hitAya:null, qSearch:"", qSearchRes:null, duaCat:null, duaCatName:null, duaSearch:""};
+  juzDl:null, allDl:null, importData:null, mushafPage:null, mushafLink:null, mFocus:false, mushafMode:(()=>{ try { return localStorage.getItem("hayati-mmode") === "text" ? "text" : "page"; } catch(e){ return "page"; } })(), selAya:null, hitAya:null, qSearch:"", qSearchRes:null, duaCat:null, duaCatName:null, duaSearch:""};
 /* library (Hayati 3.0): saved, read and answered content. games (3.1): saved game progress and results.
    roles (3.2): life roles with vision, links to existing goals, commitments, tasks and courses, and reflections.
    qsessions (Quran Journey A): dated Quran sessions with their exact passages (docs/quran-journey/A-SPEC.md).
@@ -1735,8 +1735,12 @@ function viewMushaf(){
   const head = `<div class="daybar"><div><h1>${L("المصحف","Mushaf")}</h1><div class="sub">${L("برواية حفص عن عاصم · الرسم العثماني","Hafs an Asim · Uthmani script")}</div></div></div>${quranNav()}`;
   const mode = state.mushafMode;
   // the printed pages need only the small PAGE_META index; the 1.4 MB text loads only for Text mode or a search
-  if (mode === "text" || state.qSearchPending) need("quran");
-  if (mode === "text" && !DATA.quran) return head + loadingCard("quran");
+  if (mode === "text" || state.qSearchPending || state.mushafLink) need("quran");
+  if ((mode === "text" || state.mushafLink) && !DATA.quran) return head + loadingCard("quran");
+  /* #92: a link carries a surah and an ayah, not a page. The ayah-to-page map is in quran.json (s.p), so the page is
+     taken from there the moment the text is here; the link's page wins over the remembered reading page, so a session
+     left on another page cannot open that other page first. */
+  if (state.mushafLink && DATA.quran){ const [ls, la] = state.mushafLink; state.mushafPage = DATA.quran.s[ls-1].p[la-1]; state.mushafLink = null; state.linkScroll = true; }
   if (state.qSearchPending && DATA.quran){ state.qSearchPending = false; runQuranSearch(state.qSearch); }
   const s = S(), Q = DATA.quran ? DATA.quran.s : null;
   if (!state.mushafPage) state.mushafPage = s.readingPage || 1;
@@ -1772,6 +1776,8 @@ function viewMushaf(){
   const isMark = pgs.includes(s.readingPage);
   const pageHead = pg => { const m = PAGE_META[pg-1]; return `<div class="mp-head"><span>${esc(m[1].map(n=>SURAH_AR[n-1]).join(" · "))}</span><span>${L("الجزء","Juz")} ${toArDigits(m[0])}</span></div>`; };
   if (mode === "page") setTimeout(() => { for (const n of [pgs[pgs.length-1]+1, pgs[pgs.length-1]+2, pgs[0]-1]) if (n >= 1 && n <= 604) mushafUrl(n).catch(()=>{}); }, 400);
+  /* #92: a link lands on the ayah, not on the top of the page: text mode scrolls the highlighted ayah into view once */
+  if (state.linkScroll){ state.linkScroll = false; setTimeout(() => { const el = document.querySelector(".aya.sel"); if (el) try { el.scrollIntoView({ block: "center" }); } catch (e){} }, 80); }
   /* focus mode is a page-mode state: in text mode there is no stage and no visible toggle, so it ends here */
   if (mode !== "page" && state.mFocus){ state.mFocus = false; try { document.body.classList.remove("m-focus"); } catch (e){} }
   const focus = !!state.mFocus;
@@ -1787,7 +1793,7 @@ function viewMushaf(){
   const book = `<div class="mpaper${state.mChrome?"":" mchrome-off"}" id="mpaper">
     <div class="mpaper-top" role="toolbar" aria-label="${L("شريط القارئ","Reader bar")}">
       <button class="mpaper-ibtn" data-act="m-back" aria-label="${L("إغلاق المصحف والرجوع للقرآن","Close the mushaf and go to the Quran")}" title="${L("إغلاق","Close")}">${MICO.close}</button>
-      <span class="mpaper-names">${esc(spreadNames)}</span>
+      <span class="mpaper-names">${esc(spreadNames)}</span>${state.selAya ? `<span class="mpaper-aya" dir="rtl" lang="ar" aria-label="${L("الآية المطلوبة","The linked ayah")}">﴿${L(`سورة ${SURAH_AR[state.selAya[0]-1]} · ${toArDigits(state.selAya[1])}`, `${SURAH_TR[state.selAya[0]-1]} ${state.selAya[0]}:${state.selAya[1]}`)}﴾</span>` : ""}
       <span class="mpaper-juz">${juzLabel}<span class="mpaper-pg"> · <bdi dir="ltr">${pgs.length>1?`${pgs[0]}-${pgs[1]}`:p}</bdi></span></span>
       <button class="mpaper-ibtn" data-act="m-night" aria-pressed="${night}" aria-label="${L("الوضع الليلي","Night mode")}" title="${L("الوضع الليلي","Night mode")}">${MICO.moon}</button>
       <button class="mpaper-ibtn" data-act="m-mark-go" aria-label="${L(`علامتي: صفحة ${s.readingPage}`, `My bookmark: page ${s.readingPage}`)}" title="${L("علامتي","My bookmark")}">${MICO.mark}</button>

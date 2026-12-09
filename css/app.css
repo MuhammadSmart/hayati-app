@@ -473,6 +473,9 @@ button,.btn{border-radius:var(--r-sm)}
 .mpaper-top{display:flex;align-items:center;gap:8px;font-family:var(--ar);font-size:15px;line-height:1.35;color:#4A3510;background:rgba(122,90,30,.05);border-radius:8px 8px 0 0;padding:4px 6px 6px;border-bottom:1px solid var(--paper-edge)}
 .mpaper-names{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
 .mpaper-juz{white-space:nowrap;font-size:13px;opacity:.8}
+/* #92: the ayah a link points at, named in the reader bar; a page image carries no ayah-level markup to highlight */
+.mpaper-aya{white-space:nowrap;font-size:13px;padding:2px 8px;border-radius:999px;background:var(--gold-soft);color:#4A3510;max-width:44%;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:359px){ .mpaper-aya{display:none} }
 .mpaper-fbtn{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:0 10px;border-radius:8px;border:1px solid var(--paper-edge);background:rgba(255,255,255,.55);color:#4A3510;font-family:var(--ar);font-size:13px;line-height:1;cursor:pointer}
 .mpaper-fbtn[aria-pressed="true"]{background:var(--gold-soft)}
 /* the only ✕ in the reader is the close; in focus mode the hint sits above the leaf, never over the scripture */

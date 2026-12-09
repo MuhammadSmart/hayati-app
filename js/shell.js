@@ -54,6 +54,14 @@ function render(){
 function route(){ let h = location.hash.slice(1), show = null; const prev = state.view;
   if (h === "more") h = "life"; /* 2A: the old More hub is now My Life; the link keeps working */
   if (h.startsWith("item/")){ try { show = decodeURIComponent(h.slice(5)).slice(0, 120); } catch (e){} h = "explore"; }
+  /* #mushaf/<surah>/<ayah> opens the reader at that ayah (#92). The hash is left as it is, so the link stays shareable
+     and Back/Forward walk the ayah views; the page itself is resolved by viewMushaf once quran.json is here, because the
+     ayah-to-page map lives in the text data and not in PAGE_META. An out-of-range ayah falls through to plain #mushaf. */
+  const ml = h.match(/^mushaf\/(\d{1,3})\/(\d{1,3})$/);
+  if (ml){ const ms = +ml[1], ma = +ml[2];
+    if (ms >= 1 && ms <= 114 && ma >= 1 && ma <= AYAHS[ms-1]){ state.mushafLink = [ms, ma]; state.mushafPage = null; state.selAya = [ms, ma]; h = "mushaf"; }
+    else h = "mushaf";
+  } else if (h !== "mushaf") state.mushafLink = null;
   /* 3B: #prayers/insights, #gym/track, #money/insights, #deen-courses/track…: open the page in that mode (remembered like a tap on the switch) */
   const im = h.match(/^(prayers|gym|money|deen-courses|work-courses)\/(insights|track)$/); if (im){ h = im[1]; setInsPref(INS_ROUTES[im[1]], {mode: im[2]}); try { history.replaceState(null, "", "#" + h); } catch (e){} }
   state.view = VIEWS[h] ? h : "today"; state.openPrayer = null; state.armed = null;

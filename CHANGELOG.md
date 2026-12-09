@@ -1,3 +1,17 @@
+## 2026-12-10.02 (a link to an ayah opens that ayah)
+
+**A shared ayah opens on its own page (#92).** The reader understood only a bare `#mushaf`, and the page it opened lived
+in memory: `goMushaf()` set `state.mushafPage` and then wrote `#mushaf`, so a link carried no ayah and a receiver landed on
+whatever page their own session last remembered. The link form is now `#mushaf/<surah>/<ayah>`. `route()` (`js/shell.js`)
+reads it and keeps the full hash, so the link can be shared again from the address bar and Back and Forward walk the ayah
+views. The page is resolved from `quran.json` (`s.p`, the ayah-to-page map) rather than from `PAGE_META`, which knows only
+a page's surah: on a cold open the reader shows its loading card until the text arrives, then opens the page. The linked
+page wins over the remembered reading page, so a session left on another page cannot open that other page first. In text
+mode the ayah is highlighted and scrolled into view; on the printed page, which carries no ayah-level markup, the reader
+bar names the ayah instead. A plain `#mushaf` behaves exactly as before, and an ayah that does not exist falls back to the
+reader rather than to an empty screen. `tests/e2e/mushaf-link.js` covers the cold open, the wrong-previous-page session,
+both modes, Back and Forward, the out-of-range ayah and the plain route.
+
 ## 2026-12-10.01 (screens that say what they are: the roles page, Learn's paths, and the analytics tab)
 
 Three screens showed a form or an empty state where their own content belongs, and the version pair moves to
@@ -18,7 +32,7 @@ the case where there is no path to show at all.
 **The analytics tab appears with the first record (#86).** The «الإحصائيات والتحليلات» / Insights button was on every
 category page from the first visit, and the dashboard behind it had nothing to analyse. `insHasData()` (`js/app.js`) reads
 the same records the dashboards read (a prayer status, sunnah, a fast, adhkar, Quran pages or ayahs, a workout, a rest day,
-a weight, a money transaction, a recorded lesson), and the button is drawn only when one of them exists. A stored zero
+a money transaction, a recorded lesson), and the button is drawn only when one of them exists. The scan is deliberately broader than each dashboard's own start condition, so no tab is hidden while its dashboard has something to draw; a weight is counted because it is a recorded health event, not because the fitness dashboard reads it. A stored zero
 counts as a record, as it does in the dashboards. The charts behind that tab had the same problem one layer down: with
 nothing recorded, the worship page drew four zero cards, a 30-day grid with no cell filled and five bars at 0%. Those give
 way to the dashboards' own first-use words, and come back on the first record.
