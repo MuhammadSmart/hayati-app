@@ -1800,8 +1800,8 @@ function viewMushaf(){
     ${mode==="page" ? book : `<div class="mhead" style="margin-top:12px"><span>${esc(names)}</span><span>${L("الجزء","Juz")} ${toArDigits(juz)} · ${L("الحزب","Hizb")} ${toArDigits(Math.ceil(hq/4))}</span></div>
     <div class="mpage" dir="rtl" lang="ar" style="--qsize:${QSIZE}px">${body}</div>
     ${bar}
-    <div class="mfoot"><span class="small muted">${isMark?L("هذه علامة الختمة.","This is your khatma bookmark."):`<button class="btn sm ghost" data-act="m-mark">${L("اجعل علامتي هنا","Move my bookmark here")}</button>`}</span>
-      <button class="btn primary" data-act="m-read" data-p="${p}" data-n="1">${L("قرأت هذه الصفحة ✓","I read this page ✓")}</button></div>`}
+    ${state.selAya ? "" : `<div class="mfoot"><span class="small muted">${isMark?L("هذه علامة الختمة.","This is your khatma bookmark."):`<button class="btn sm ghost" data-act="m-mark">${L("اجعل علامتي هنا","Move my bookmark here")}</button>`}</span>
+      <button class="btn primary" data-act="m-read" data-p="${p}" data-n="1">${L("قرأت هذه الصفحة ✓","I read this page ✓")}</button></div>`}`}
   </div>
   <div class="card" style="margin-top:14px"><form class="inline" data-form="q-search"><input type="search" id="q-search" name="q" placeholder="${L("ابحث في القرآن: الصبر","Search the Quran in Arabic: الصبر")}" value="${esc(state.qSearch||"")}" aria-label="${L("ابحث في القرآن","Search the Quran")}" required><button class="btn">${L("بحث","Search")}</button></form>
     <p class="small muted" style="margin:8px 0 0">${mode==="page"

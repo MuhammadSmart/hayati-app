@@ -179,11 +179,11 @@ AFTER_RENDER.push(() => {
 /* a sheet another module fills: the panel keeps closeSheet's focus restore, Escape and the outside tap */
 window.OPEN_SHEET_HTML = (html, sel) => { const bg = document.getElementById("sheet-bg"); if (!bg) return;
   sheetReturn = document.activeElement; sheetReturnAct = (sheetReturn && sheetReturn.dataset && sheetReturn.dataset.act) || null;
-  bg.innerHTML = html; bg.classList.add("open");
+  bg.innerHTML = html; bg.classList.add("open"); document.body.classList.add("sheet-open");
   const f = sel ? bg.querySelector(sel) : null; if (f) { try { f.focus({ preventScroll: true }); } catch (e) {} } };
 function closeSheet(){ const bg = document.getElementById("sheet-bg"); if (!bg.classList.contains("open")) return;
   const wasAya = !!bg.querySelector(".asheet");
-  bg.classList.remove("open"); bg.innerHTML = ""; /* a re-render replaces the trigger element, so fall back to the control that does the same thing */
+  bg.classList.remove("open"); bg.innerHTML = ""; document.body.classList.remove("sheet-open"); /* a re-render replaces the trigger element, so fall back to the control that does the same thing */
   const back = (sheetReturn && document.contains(sheetReturn)) ? sheetReturn : (sheetReturnAct ? document.querySelector('[data-act="' + sheetReturnAct + '"]') : null);
   if (back) { try { back.focus({ preventScroll: true }); } catch (e) {} }
   else if (wasAya) { const bk = document.querySelector("#mpaper .book"); if (bk) { bk.setAttribute("tabindex", "-1"); try { bk.focus({ preventScroll: true }); } catch (e) {} } }
