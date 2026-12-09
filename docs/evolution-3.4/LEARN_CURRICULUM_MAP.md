@@ -2,10 +2,11 @@
 
 A proposal, not an inventory and not a plan to publish. Issue #39 asks for three things before any lesson is written at
 scale: a relevance-ranked curriculum, complete sample short lessons, and an honest coverage map. This document is the
-first. The sample lessons are the next bounded step (the runnable prototype with the inflation reference), and the
-coverage map for the pilot course is at the end of this file.
+first. The second, the sample lessons, has since been built as the runnable prototype with the inflation reference and
+merged in #46; what it delivered is listed below. The coverage map for the pilot course is at the end of this file.
 
-Nothing here publishes, renames or deletes anything. The five existing paths, their ids and every progress record stay
+Nothing here publishes, renames or deletes anything. The five existing paths
+(`nahw-basics`, `money-basics`, `c-pointers`, `ds-basics`, `solar-system`), their ids and every progress record stay
 exactly as they are.
 
 ## The relevance screen, applied to each track
@@ -108,6 +109,19 @@ Six reusable, declarative patterns, each with a static complete end state and an
 
 Every pattern must work as static text and shape, honour `prefers-reduced-motion`, keep a 44px target, reflow at 360px,
 carry its meaning without colour, and stop when the lesson is left.
+
+## What is built, and what is only proposed
+
+Built and merged in #46: `prototype/index.html` and `prototype/lessons.json` (the inflation lesson, including the +20
+purchasing-power step that keeps the gap visible), the visual layer it runs on in `js/learn-visuals.js` and
+`css/learn-visuals.css`, `.agents/skills/hayati-learning-experience/SKILL.md` (the standard those visuals are held to),
+six frames in `docs/evolution-3.4/prototype-shots/` (390 light, 390 dark, 390 with motion playing, 390 with reduced
+motion, 360 light, 1280 light), and `tests/e2e/learn-visuals.js`. The prototype is a separate page under `prototype/`,
+not a screen in the app, and nothing in Explore, Today or the Library links to it.
+
+Only proposed, with no lesson written against it: the six tracks and their lesson budgets, the coverage matrix for the
+Arabic pilot, and the six visual patterns as a standard for future lessons. The curriculum below is the part that still
+needs his answers.
 
 ## What I need from him
 
