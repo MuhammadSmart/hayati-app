@@ -8,6 +8,9 @@ const TODAY_CARDS = [
      minute that used to be the separate pause card. Always shown and never moved (TODAY_PINNED); every other card stays
      yours to show, hide and reorder. */
   ["free", "عايز تمسك الموبايل؟", "Picking up your phone?", () => freeCard(), true],
+  /* #73: the contextual card («النهاردة») keeps its place. Its evening entry («ختام اليوم») is gone from the
+     engine, so it can no longer double the review «وقفة قبل النوم» on the same screen. */
+  ["context", "النهاردة", "Today's shortlist", () => contextCard()],
   ["play", "تسلية مفيدة", "Play & Discover", () => typeof gamesTodayTile === "function" ? gamesTodayTile() : ""],
   ["roles", "أدواري", "My roles", () => typeof rolesTodayCard === "function" ? rolesTodayCard() : ""],
   ["plan", "الالتزام بالخطة", "Plan", () => scoreCard()], ["daily", "معلومة اليوم", "Daily fact", () => dailyCard()],
@@ -18,8 +21,8 @@ const TODAY_CARDS = [
   ["reflect", "تأمل اليوم", "Reflection", () => reflectCard()], ["body", "الجسم", "Body", () => bodyCard()]];
 const TODAY_PRESETS = {
   /* .26: the free-time card (with the calm minute inside it) is in every preset, first */
-  focused: ["free"],
-  balanced: ["free", "play", "plan", "deen", "gym", "work", "money", "upcoming", "reflect"],
+  focused: ["free", "context"],
+  balanced: ["free", "context", "play", "plan", "deen", "gym", "work", "money", "upcoming", "reflect"],
   full: TODAY_CARDS.map(c => c[0])};
 const todayLocked = id => (TODAY_CARDS.find(c => c[0] === id) || [])[4] === true;
 const TODAY_PINNED = "free"; /* first card under the prayer card in every preset and every saved order */
@@ -349,7 +352,7 @@ Object.assign(ACT, {
       if (!el) return; el.scrollIntoView({ block: "start" });
       /* the first switch you can use: the pinned card's switch is disabled (.26) */
       const first = el.querySelector('input[type="checkbox"]:not(:disabled)') || el.querySelector("input:not(:disabled), select, button:not([data-act='cust-toggle'])"); if (first) first.focus(); };
-    if (location.hash !== "#today"){ location.hash = "#today"; setTimeout(() => { render(); land(); }, 60); }
+    if (location.hash !== "#personalize"){ location.hash = "#personalize"; setTimeout(() => { render(); land(); }, 60); }
     else { render(); land(); }
   },
   "cust-preset": el => setTodayShown(TODAY_PRESETS[el.dataset.p] || TODAY_PRESETS.full, true),

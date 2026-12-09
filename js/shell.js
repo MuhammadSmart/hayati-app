@@ -49,8 +49,9 @@ function render(){
   AFTER_RENDER.forEach(f => { try { f(main); } catch (e){} });
   if (state.view === "today" && typeof HayatiWeather !== "undefined"){ try { HayatiWeather.refresh(); } catch (e){} }
   window.scrollTo(0, sy);
-  /* frame seven: the home ends at its last card. The same actions (backup, import, install, version) live in Settings. */
-  document.getElementById("foot").innerHTML = state.view === "today" ? "" : (APP_MODE ? `<span>${L("محفوظة على الجهاز ده · بتشتغل من غير نت","Stored on this device · works offline")} · <span dir="ltr">${L("إصدار","v")} ${APP_VERSION}</span></span><button class="btn sm" data-act="backup">${L("تنزيل نسخة احتياطية","Download backup")}</button><label class="btn sm" for="import-file" style="cursor:pointer">${L("استيراد نسخة احتياطية","Import a backup")}</label><input type="file" id="import-file" accept="application/json,.json" data-change="import-file" hidden>${installPrompt?`<button class="btn sm primary" data-act="install">${L("ثبّت التطبيق","Install the app")}</button>`:""}` : `<span>${state.mode==="db"?L("متزامنة مع حساب Claude · خاصة بك وحدك","Synced to your Claude account · private to you"):state.mode==="loading"?L("جارٍ التحميل…","Loading…"):L("محفوظة في هذا المتصفح","Stored in this browser")}</span>${downloads?`<button class="btn sm" data-act="backup">${L("تنزيل نسخة احتياطية","Download backup")}</button>`:""}`);
+  /* #75: no screen renders a footer. Its three actions (backup, import, install) and its status line (version and
+     storage state) live in Settings, so the same three actions are not repeated under every screen's content. */
+  document.getElementById("foot").innerHTML = "";
 }
 /* direct links: #item/<id> opens one Explore item (3.1). The item still has to pass isContentPublishable in direct mode. */
 function route(){ let h = location.hash.slice(1), show = null; const prev = state.view;

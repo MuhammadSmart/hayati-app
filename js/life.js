@@ -45,6 +45,15 @@
     <p class="muted life-ver" dir="ltr">v${v}</p>`;
   }
 
+  /* #75: the footer carried the storage state on every screen. It is stated once, here, instead of vanishing with it. */
+  function storageStateLine(){
+    const m = typeof state !== "undefined" ? state.mode : "";
+    if (typeof APP_MODE !== "undefined" && APP_MODE) return L("محفوظة على الجهاز ده · بتشتغل من غير نت", "Stored on this device · works offline");
+    if (m === "db") return L("متزامنة مع حساب Claude · خاصة بك وحدك", "Synced to your Claude account · private to you");
+    if (m === "loading") return L("جارٍ التحميل…", "Loading…");
+    return L("محفوظة في هذا المتصفح", "Stored in this browser");
+  }
+
   function viewSettings(){
     const lang = (typeof LANG !== "undefined" && LANG === "en") ? "العربية" : "English";
     return `<div class="daybar"><div><h1>${L("الإعدادات","Settings")}</h1><div class="sub">${L("كل ما يخصّ التطبيق في مكان واحد","Everything about the app in one place")}</div></div></div>
@@ -63,7 +72,8 @@
       rowLink("#sources","المصادر والحقوق","Sources and rights"),
       rowLink("#personalize","التخصيص: المواضيع وكروت اليوم","Personalization: subjects and Today's cards"),
       rowLink("#help","المساعدة والأسئلة","Help and common questions"),
-      `<p class="muted life-ver" dir="ltr">${L("إصدار","v")} ${typeof APP_VERSION !== "undefined" ? APP_VERSION : ""} · ${L("بيشتغل من غير نت","works offline")}</p>`])}`;
+      `<p class="muted life-ver" dir="ltr">${L("إصدار","v")} ${typeof APP_VERSION !== "undefined" ? APP_VERSION : ""} · ${L("بيشتغل من غير نت","works offline")}</p>
+      <p class="muted small" id="storage-state">${storageStateLine()}</p>`])}`;
   }
 
   function viewHelp(){
@@ -120,6 +130,7 @@
       rowLink("#roles", "أدواري", "My roles")])}
     ${group("p-lang", "اللغة والمظهر", "Language and look", "المظهر بيتبع إعداد الجهاز", "The look follows your device", [
       `<button type="button" class="btn life-row" data-act="lang">${L("اللغة", "Language")}: ${lang}</button>`])}
+    ${typeof todayCustomizer === "function" ? todayCustomizer() : ""}
     <p class="muted life-ver">${L("التذكيرات لسه مش موجودة في التطبيق، فمفيش حاجة تتظبط هنا.", "Reminders are not in the app yet, so there is nothing to set here.")}</p>`;
   }
 

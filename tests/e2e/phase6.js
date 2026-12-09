@@ -31,7 +31,8 @@ const base = (over = {}) => Object.assign({ live: true, off: false, hour: 13, sl
     ok(C.pick(Object.assign({}, c, { now: c.now + 19 * H }), st).id === top || true); const late = Object.assign({}, c, { now: c.now + C.DISMISS_MS + 1 });
     ok(!(C.dismiss({}, top, c.now, 'dismiss').dismissed[top] > late.now), 'dismiss expires'); ok(C.dismiss({}, top, c.now, 'snooze').dismissed[top] === c.now + C.SNOOZE_MS);
     eq(C.pick(c, { enabled: false }), null); eq(C.pick(Object.assign({}, c, { live: false }), {}), null); eq(C.rank(c, {}, [top]).some(r => r.id === top), false); });
-  await test('Engine: wind-down at night, not once a reflection exists', () => { eq(C.pick(base({ now: at(23), hour: 23, quran: { read: 4, goal: 4 } }), {}).id, 'wind-down'); eq(C.pick(base({ now: at(23), hour: 23, reflected: true }), {}).id, 'rest'); });
+  /* #73: the evening review has one entry on the home, «وقفة قبل النوم». The engine no longer proposes «ختام اليوم» beside it. */
+  await test('Engine: no duplicate evening review, at night or once a reflection exists', () => { eq(C.pick(base({ now: at(23), hour: 23, quran: { read: 4, goal: 4 } }), {}).id, 'rest'); eq(C.pick(base({ now: at(23), hour: 23, reflected: true }), {}).id, 'rest'); eq(C.RULES.some(r => { const x = r(base({ now: at(23), hour: 23 })); return x && x.id === 'wind-down'; }), false, 'no rule proposes wind-down'); });
 
   // ---- browser tests ----
   const browser = await launch(); const { server, url } = await serve();

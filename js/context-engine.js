@@ -66,12 +66,8 @@
         ar: {title: "وقت التركيز", why: p.t, cta: "ابدأ المهمة"}, en: {title: "Focus time", why: p.t, cta: "Start the task"},
         action: {type: "scroll", target: "priorities"}, explain: {ar: "ساعات العمل ولديك أولوية مفتوحة.", en: "Working hours and you have an open priority."}};
     },
-    ctx => { // winding down
-      if (ctx.hour < (ctx.sleepHour || 22) || ctx.reflected) return null;
-      return {id: "wind-down", prio: 50, ctx: "night",
-        ar: {title: "ختام اليوم", why: "وقت هادئ لمراجعة اليوم", cta: "مراجعة اليوم"}, en: {title: "Closing the day", why: "A quiet time to look back", cta: "Review the day"},
-        action: {type: "record", form: "reflect"}, explain: {ar: "اقترب وقت النوم حسب إعدادك.", en: "It is close to your set bedtime."}};
-    }
+    /* #73: «وقفة قبل النوم» is the home's one evening-review entry. The engine used to propose «ختام اليوم» here,
+       which led into the same review a second time on the same screen, so the rule is gone rather than reworded. */
   ];
   /* Hayati 3.0: free time is worth something too. Lowest priority of the real suggestions, so worship, logging and the day's
      commitments always come first; it never invents a responsibility, it offers one thing to read, solve or watch. */
