@@ -57,11 +57,18 @@ function route(){ let h = location.hash.slice(1), show = null; const prev = stat
   /* #mushaf/<surah>/<ayah> opens the reader at that ayah (#92). The hash is left as it is, so the link stays shareable
      and Back/Forward walk the ayah views; the page itself is resolved by viewMushaf once quran.json is here, because the
      ayah-to-page map lives in the text data and not in PAGE_META. An out-of-range ayah falls through to plain #mushaf. */
-  const ml = h.match(/^mushaf\/(\d{1,3})\/(\d{1,3})$/);
+  const ml = h.match(/^mushaf\/(\d+)\/(\d+)$/);
+  let ayaLink = false;
   if (ml){ const ms = +ml[1], ma = +ml[2];
-    if (ms >= 1 && ms <= 114 && ma >= 1 && ma <= AYAHS[ms-1]){ state.mushafLink = [ms, ma]; state.mushafPage = null; state.selAya = [ms, ma]; h = "mushaf"; }
-    else h = "mushaf";
-  } else if (h !== "mushaf") state.mushafLink = null;
+    if (ms >= 1 && ms <= 114 && ma >= 1 && ma <= AYAHS[ms-1]){ state.mushafLink = [ms, ma]; state.mushafPage = null; state.selAya = [ms, ma]; ayaLink = true; }
+    h = "mushaf";
+  } else if (h.startsWith("mushaf/")){ state.mushafLink = null; h = "mushaf"; } /* any other ayah link is still a request for the reader, never a dead end */
+  else if (h !== "mushaf") state.mushafLink = null;
+  /* a plain #mushaf is the reader at the remembered page and names no ayah: the ayah an earlier link or tap named does not
+     outlive the arrival. goMushaf() opens an ayah in memory and then writes plain #mushaf, so it says so through
+     state.ayaOpen, which is consumed here. */
+  if (h === "mushaf" && !ayaLink && !state.ayaOpen){ state.selAya = null; state.hitAya = null; }
+  state.ayaOpen = false;
   /* 3B: #prayers/insights, #gym/track, #money/insights, #deen-courses/track…: open the page in that mode (remembered like a tap on the switch) */
   const im = h.match(/^(prayers|gym|money|deen-courses|work-courses)\/(insights|track)$/); if (im){ h = im[1]; setInsPref(INS_ROUTES[im[1]], {mode: im[2]}); try { history.replaceState(null, "", "#" + h); } catch (e){} }
   state.view = VIEWS[h] ? h : "today"; state.openPrayer = null; state.armed = null;
@@ -135,7 +142,8 @@ function quickDone(silent, stay){
   if (!silent) toast(L("ما شاء الله ✓ اتحسبت","Masha'Allah ✓ counted"));
   if (!stay) state.quick = null; render();
 }
-const goMushaf = (p, sel) => { state.mushafPage = clamp(p,1,604); state.selAya = sel || null; state.hitAya = sel || null; if (state.view !== "mushaf") location.hash = "#mushaf"; else { render(); } };
+const goMushaf = (p, sel) => { state.mushafPage = clamp(p,1,604); state.selAya = sel || null; state.hitAya = sel || null;
+  if (state.view !== "mushaf"){ state.ayaOpen = !!sel; location.hash = "#mushaf"; } else { state.ayaOpen = false; render(); } };
 const setHeaderVar = () => { const h = document.querySelector("header.top"); if (h) document.documentElement.style.setProperty("--hdr", h.offsetHeight + "px"); };
 
 /* ---------- bottom navigation and action sheet (Phase 3) ---------- */

@@ -32,10 +32,12 @@ const { serve, launch, settle, test, eq, ok, summary } = require('./lib');
 
   await test('Text mode highlights the same ayah the link names', async () => {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    /* the pref has to be in place before the app boots: setting it and then changing only the hash is a same-document
+       navigation, so the app never re-reads it and the reader stays on the page it started in */
+    await ctx.addInitScript(() => { try { localStorage.setItem('hayati-mmode', 'text'); } catch (e) {} });
     const p = await ctx.newPage(); p.ctx = ctx; p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
-    await p.goto(url + '#today');
-    await p.evaluate(() => localStorage.setItem('hayati-mmode', 'text'));
     await p.goto(url + '#mushaf/2/255'); await settle(p, 2200);
+    eq(await p.evaluate(() => state.mushafMode), 'text', 'the profile is not in text mode, so this proves nothing about text mode');
     ok(await p.evaluate(() => !!document.querySelector('.aya.sel')), 'no ayah is highlighted in text mode');
     ok(await p.evaluate(() => { const el = document.querySelector('.aya.sel'); return !!el && el.dataset.s === '2' && el.dataset.a === '255'; }),
       'the highlighted ayah is not 2:255');
@@ -80,5 +82,26 @@ const { serve, launch, settle, test, eq, ok, summary } = require('./lib');
     eq(await p.evaluate(() => !!document.querySelector('.mpaper-aya')), false, 'plain #mushaf must not claim an ayah');
     eq(p.errs, []); await ctx.close(); });
 
-  server.close(); await browser.close(); summary();
-})();
+  await test('After a link visit, a plain #mushaf no longer names the ayah the link named', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const p = await ctx.newPage(); p.ctx = ctx; p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
+    await p.goto(url + '#mushaf/2/255'); await settle(p, 1800);
+    ok(await p.evaluate(() => !!document.querySelector('.mpaper-aya')), 'the link named no ayah, so this proves nothing');
+    await p.evaluate(() => { location.hash = '#mushaf'; }); await settle(p, 1200);
+    eq(await p.evaluate(() => !!document.querySelector('.mpaper-aya')), false, 'plain #mushaf still names the ayah the link named');
+    eq(p.errs, []); await ctx.close(); });
+
+  await test('An ayah opened from inside the app keeps its name on the plain #mushaf route', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const p = await ctx.newPage(); p.ctx = ctx; p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
+    await p.goto(url + '#today'); await settle(p, 900);
+    /* this is the path behind «افتحها في المصحف»: the ayah is named in memory, then plain #mushaf is written */
+    await p.evaluate(() => goMushaf(42, [2, 255])); await settle(p, 1800);
+    eq(await p.evaluate(() => location.hash), '#mushaf', 'the in-app open did not write the plain route');
+    ok(await p.evaluate(() => !!document.querySelector('.mpaper-aya')), 'the ayah an in-app open named was dropped on the way to the reader');
+    eq(p.errs, []); await ctx.close(); });
+
+  server.close(); await browser.close();
+  const s = summary(); console.log(`\n${s.pass} passed, ${s.fail} failed`);
+  process.exit(s.fail ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });
