@@ -29,10 +29,10 @@ const JS = path.join(ROOT, 'js/games.js'), CSS = path.join(ROOT, 'css/games.css'
   await test('verify.mjs: perft, puzzles, sudoku uniqueness, word data and logic answers all pass', async () => {
     const out = execFileSync(process.execPath, [path.join(ROOT, 'tools/games/verify.mjs')], { encoding: 'utf8' }); ok(/games OK/.test(out), out.slice(-600)); });
 
-  await test('hub: six games, Arabic and English, no page errors; the Today tile is self-contained', async () => {
+  await test('hub: seven games, Arabic and English, no page errors; the Today tile is self-contained', async () => {
     let p = await mk(); const ar = await p.locator('#games').innerText();
-    ok(ar.includes('تسلية مفيدة'), 'Arabic title'); eq(await p.locator('.g-tile').count(), 6); eq(await p.evaluate(() => document.documentElement.dir), 'rtl');
-    eq(await p.evaluate(() => GAMES_LIST.map(g => g.id)), ['chess', 'sudoku', 'words', 'memory', 'logic', 'nonogram']);
+    ok(ar.includes('تسلية مفيدة'), 'Arabic title'); eq(await p.locator('.g-tile').count(), 7); eq(await p.evaluate(() => document.documentElement.dir), 'rtl');
+    eq(await p.evaluate(() => GAMES_LIST.map(g => g.id)), ['chess', 'sudoku', 'words', 'memory', 'logic', 'nonogram', 'hanoi']);
     const tile = await p.evaluate(() => gamesTodayTile()); ok(/data-act="g-go"/.test(tile) && /g-today/.test(tile), 'tile markup');
     await p.evaluate(t => { location.hash = '#today'; }); await p.waitForTimeout(300);
     await p.evaluate(t => { document.getElementById('main').insertAdjacentHTML('afterbegin', t); }, tile); await p.click('#g-today [data-act=g-go]'); await p.waitForTimeout(400);
@@ -40,8 +40,8 @@ const JS = path.join(ROOT, 'js/games.js'), CSS = path.join(ROOT, 'css/games.css'
     eq(p.errs, []); await p.ctx.close();
     p = await mk({ lang: 'en', dark: true }); const en = await p.locator('#games').innerText(); ok(en.includes('Play & Discover') && en.includes('Chess puzzles'), en.slice(0, 200));
     eq(await p.evaluate(() => document.documentElement.dir), 'ltr');
-    for (const k of ['chess', 'sudoku', 'words', 'memory', 'logic', 'nonogram']){ await open(p, k); await p.waitForTimeout(250); ok(await p.locator('.g-back').count() === 1, k + ' has a back control'); }
-    await p.click('.g-back'); eq(await p.locator('.g-tile').count(), 6, 'back to the hub'); eq(p.errs, []); await p.ctx.close(); });
+    for (const k of ['chess', 'sudoku', 'words', 'memory', 'logic', 'nonogram', 'hanoi']){ await open(p, k); await p.waitForTimeout(250); ok(await p.locator('.g-back').count() === 1, k + ' has a back control'); }
+    await p.click('.g-back'); eq(await p.locator('.g-tile').count(), 7, 'back to the hub'); eq(p.errs, []); await p.ctx.close(); });
 
   await test('chess: illegal and wrong moves are refused; a mate in one solved by tapping squares; accessible squares', async () => {
     const p = await mk(); await open(p, 'chess', { p: 'c01' }); const fen0 = await p.evaluate(() => state.game.fen);
@@ -181,6 +181,30 @@ const JS = path.join(ROOT, 'js/games.js'), CSS = path.join(ROOT, 'css/games.css'
     ok(saved.done && typeof saved.b === 'string' && saved.b.length === 25, 'saved as done');
     await p.click('[data-act="g-n-new"]'); await p.waitForTimeout(200); await p.click('[data-act="g-n-hint"]'); await p.waitForTimeout(120);
     ok(await p.evaluate(() => !!document.querySelector('.g-nono-cell.hint')), 'nudge marks a square');
+    ok(await noSideways(p), 'no sideways scroll'); eq(p.errs, []); await p.ctx.close(); });
+
+  await test('hanoi: an empty peg is refused, the nudge is the shortest path, and three discs end in seven moves', async () => {
+    const p = await mk(); await open(p, 'hanoi'); await p.waitForTimeout(300);
+    eq(await p.locator('.g-hanoi-peg').count(), 3, 'three pegs'); eq(await p.locator('.g-hanoi-disc').count(), 3, 'three discs');
+    await p.click('.g-hanoi-peg[data-i="1"]'); await p.waitForTimeout(120);
+    ok(await p.evaluate(() => /فارغ|empty/.test(document.querySelector('#games').textContent)), 'empty peg named');
+    await p.click('[data-act="g-h-hint"]'); await p.waitForTimeout(120);
+    eq(await p.locator('.g-hanoi-peg.from').count(), 1, 'nudge marks a peg to lift'); eq(await p.locator('.g-hanoi-peg.to').count(), 1, 'and a peg to drop on');
+    /* play the whole shortest path the way a player would, one peg tap at a time */
+    const path = await p.evaluate(() => HayatiHanoi.pathFrom(HayatiHanoi.start(3), 3));
+    eq(path.length, 7, 'seven moves for three discs');
+    for (const m of path){ await p.click(`.g-hanoi-peg[data-i="${m.from}"]`); await p.click(`.g-hanoi-peg[data-i="${m.to}"]`); }
+    await p.waitForTimeout(200);
+    ok(await p.evaluate(() => /انتهت الجولة|Round finished/.test(document.querySelector('#games').textContent)), 'round card');
+    ok(await p.evaluate(() => /7/.test(document.querySelector('#games').textContent)), 'seven moves counted');
+    /* an illegal drop is refused and leaves the board where it was */
+    await p.click('[data-act="g-h-next"]'); await p.waitForTimeout(250);
+    eq(await p.locator('.g-hanoi-disc').count(), 4, 'next round has four discs');
+    const before = await p.evaluate(() => JSON.stringify(state.game.pegs));
+    await p.evaluate(() => { state.game.pegs = [[3, 2], [1], [4]]; state.game.sel = null; render(); });
+    await p.click('.g-hanoi-peg[data-i="0"]'); await p.click('.g-hanoi-peg[data-i="1"]'); await p.waitForTimeout(120);
+    ok(await p.evaluate(() => /قرص أكبر|larger disc/.test(document.querySelector('#games').textContent)), 'larger disc refused');
+    eq(await p.evaluate(() => state.game.pegs[0].length), 2, 'board unchanged by the refused move');
     ok(await noSideways(p), 'no sideways scroll'); eq(p.errs, []); await p.ctx.close(); });
 
   const s = summary(); console.log(`\n${s.pass} passed, ${s.fail} failed`); await browser.close(); server.close(); process.exit(s.fail ? 1 : 0);

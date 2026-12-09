@@ -300,7 +300,8 @@ const GAMES_LIST = [
   {id: "words", ar: "كلمات", en: "Arabic words", descAr: "اعرف الجذر، وأكمل الحرف الناقص", descEn: "Find the root, fill in the missing letter"},
   {id: "memory", ar: "ذاكرة", en: "Memory", descAr: "طابق الأزواج: كلمات وعناصر وعواصم", descEn: "Match pairs: words, elements, capitals"},
   {id: "logic", ar: "تحدّي منطق", en: "Logic challenges", descAr: "متتاليات واستنتاج وأنماط، مع الشرح", descEn: "Sequences, deduction and patterns, explained"},
-  {id: "nonogram", ar: "نونوجرام", en: "Nonogram", descAr: "أرقام على كل صف وعمود ترسم صورة واحدة، ولغزك محفوظ", descEn: "Numbers along every row and column draw one picture; your puzzle waits for you"}
+  {id: "nonogram", ar: "نونوجرام", en: "Nonogram", descAr: "أرقام على كل صف وعمود ترسم صورة واحدة، ولغزك محفوظ", descEn: "Numbers along every row and column draw one picture; your puzzle waits for you"},
+  {id: "hanoi", ar: "أبراج هانوي", en: "Tower of Hanoi", descAr: "انقل الأقراص إلى العمود الثالث، قرصًا واحدًا في كل نقلة", descEn: "Move the discs to the third peg, one at a time"}
 ];
 const HG = (typeof window !== "undefined" ? window : globalThis).HayatiGames;
 /* saved records can come from an imported backup, so each is shape-checked before use; a bad one is treated as absent */
@@ -315,7 +316,10 @@ const G_VALID = {
     && r.deck.every(c => typeof c === "string" && /^\d{1,2}[ab]$/.test(c) && parseInt(c, 10) < HG.MEMORY[r.theme].pairs.length)
     && [r.open, r.matched].every(a => Array.isArray(a) && a.every(i => Number.isInteger(i) && i >= 0 && i < r.deck.length)) && Number.isInteger(r.moves),
   logic: r => Array.isArray(r.round) && r.round.every(x => typeof x === "string") && Number.isInteger(r.i) && r.i >= 0 && isO(r.ans) && (r.off === undefined || Number.isInteger(r.off)),
-  nonogram: r => typeof r.pid === "string" && typeof r.b === "string" && /^[uefx]+$/.test(r.b) && (r.done === undefined || typeof r.done === "boolean")
+  nonogram: r => typeof r.pid === "string" && typeof r.b === "string" && /^[uefx]+$/.test(r.b) && (r.done === undefined || typeof r.done === "boolean"),
+  hanoi: r => Number.isInteger(r.round) && r.round >= 0 && r.round < 3 && Array.isArray(r.pegs) && r.pegs.length === 3
+    && r.pegs.every(p => Array.isArray(p) && p.every(d => Number.isInteger(d) && d >= 1 && d <= [3, 4, 5][r.round]))
+    && r.pegs.reduce((s, p) => s.concat(p), []).length === [3, 4, 5][r.round] && (r.moves === undefined || Number.isInteger(r.moves))
 };
 const gRec = id => { const r = typeof state !== "undefined" && state.games && state.games[id]; return isO(r) && G_VALID[id] && G_VALID[id](r) ? r : null; };
 function gSave(id, rec){ put("games/" + id, Object.assign({}, rec, {updatedAt: Date.now()})); }
@@ -329,13 +333,14 @@ const gHead = (title, sub) => `<div class="g-head">${gBack()}<h1>${esc(title)}</
 const gDone = (msg, againAct, againLabel, extra) => `<div class="g-end" role="status"><p>${msg}</p><div class="g-row"><button type="button" class="btn primary" data-act="${againAct}">${againLabel}</button><button type="button" class="btn" data-act="g-back">‹ ${L("الألعاب", "Games")}</button>${extra || ""}</div></div>`;
 
 /* ---------------- hub ---------------- */
-const G_ICONS = {chess: "♞︎", sudoku: "#", words: "ض", memory: "◫", logic: "∴", nonogram: "▦"};
+const G_ICONS = {chess: "♞︎", sudoku: "#", words: "ض", memory: "◫", logic: "∴", nonogram: "▦", hanoi: "≣"};
 function gContinue(id){
   const r = gRec(id); if (!r) return "";
   if (id === "chess"){ const i = HG.PUZZLES.findIndex(p => p.id === r.cur); return i >= 0 ? L(`اللغز ${i + 1} من ${HG.PUZZLES.length}`, `Puzzle ${i + 1} of ${HG.PUZZLES.length}`) : ""; }
   if (id === "sudoku") return r.board && !r.done && SDK_NAMES[r.level] ? L(`كمّل لعبتك · ${SDK_NAMES[r.level][0]}`, `Continue · ${SDK_NAMES[r.level][1]}`) : "";
   if (id === "memory") return r.deck && !r.done ? L("كمّل اللعبة", "Continue the game") : "";
   if (id === "nonogram") return r.b && !r.done ? L("كمّل اللغز", "Continue the puzzle") : "";
+  if (id === "hanoi") return r.pegs && !r.done ? L("كمّل الأبراج", "Continue the towers") : "";
   if ((id === "words" || id === "logic") && Array.isArray(r.round) && r.i < r.round.length) return L("كمّل الجولة", "Continue the round");
   return "";
 }
@@ -668,7 +673,42 @@ function nonoGrid(g, p){
   return out;
 }
 
-const G_VIEW = {chess: viewChess, sudoku: viewSudoku, words: viewWords, memory: viewMemory, logic: viewLogic, nonogram: viewNonogram};
+/* ---------------- tower of hanoi ---------------- */
+/* three rounds of 3, 4 and 5 discs; the shortest way is 2^n - 1 moves and the nudge always takes one of them */
+const HGH = (typeof window !== "undefined" ? window : globalThis).HayatiHanoi;
+const HANOI_ROUNDS = [3, 4, 5];
+function hanoiSave(){ const g = state.game; if (!g || g.k !== "hanoi") return; gSave("hanoi", {round: g.round, pegs: g.pegs, moves: g.moves, done: !!g.done}); }
+function hanoiStart(round){
+  round = Math.max(0, Math.min(HANOI_ROUNDS.length - 1, round));
+  state.game = {k: "hanoi", round, pegs: HGH.start(HANOI_ROUNDS[round]), sel: null, hint: null, msg: "", moves: 0, done: false};
+  hanoiSave();
+}
+function hanoiResume(){
+  const r = gRec("hanoi");
+  if (r && !r.done){ state.game = {k: "hanoi", round: r.round, pegs: r.pegs.map(p => p.slice()), sel: null, hint: null, msg: "", moves: r.moves || 0, done: false}; return; }
+  hanoiStart(r ? r.round + 1 : 0);
+}
+function viewHanoi(g){
+  const head = gHead(L("أبراج هانوي", "Tower of Hanoi"), L("انقل كل الأقراص إلى العمود الثالث، قرصًا واحدًا في كل نقلة، ولا تضع قرصًا أكبر على قرص أصغر.", "Move every disc to the third peg, one disc at a time, and never put a larger disc on a smaller one."));
+  const n = HANOI_ROUNDS[g.round], best = HGH.optimalLength(n);
+  const pegs = g.pegs.map((p, i) => {
+    const discs = p.slice().reverse().map(d => `<span class="g-hanoi-disc" style="width:${Math.round(34 + (d / n) * 62)}%"></span>`).join("");
+    const cls = `${g.sel === i ? " sel" : ""}${g.hint && g.hint.from === i ? " from" : ""}${g.hint && g.hint.to === i ? " to" : ""}`;
+    return `<button type="button" class="g-hanoi-peg${cls}" data-act="g-h-peg" data-i="${i}" aria-label="${esc(`${L("عمود", "peg")} ${i + 1}${p.length ? `, ${p.length} ${L("قرص", "discs")}` : `, ${L("فارغ", "empty")}`}`)}"><span class="g-hanoi-stack">${discs}</span><span class="g-hanoi-base" aria-hidden="true"></span></button>`;
+  }).join("");
+  if (g.done){
+    const last = g.round >= HANOI_ROUNDS.length - 1;
+    return `${head}<div class="g-hanoi">${pegs}</div><p class="g-count">${L(`وصلت في ${g.moves} حركة، وأقصر طريق ${best}.`, `Done in ${g.moves} moves; the shortest way is ${best}.`)}</p>
+      ${gDone(last ? L("انتهت الجولات الثلاث.", "All three rounds are done.") : L("انتهت الجولة.", "Round finished."), last ? "g-h-reset" : "g-h-next", last ? L("من البداية", "Start again") : L("الجولة التالية", "Next round"))}`;
+  }
+  const note = g.msg === "illegal" ? `<div class="ex-fb g-fb no" role="status"><b>${L("لا يمكن وضع قرص أكبر على أصغر منه.", "A larger disc cannot go on a smaller one.")}</b></div>`
+    : g.msg === "empty" ? `<div class="ex-fb g-fb" role="status"><b>${L("هذا العمود فارغ.", "That peg is empty.")}</b></div>` : "";
+  return `${head}<p class="g-count">${L(`جولة ${g.round + 1} من ${HANOI_ROUNDS.length} · ${n} أقراص · الحركات ${g.moves} · أقصر طريق ${best}`, `Round ${g.round + 1} of ${HANOI_ROUNDS.length} · ${n} discs · ${g.moves} moves · shortest ${best}`)}</p>
+    <div class="g-hanoi">${pegs}</div>${note}
+    <div class="g-row"><button type="button" class="btn" data-act="g-h-hint">${L("لمسة", "A nudge")}</button><button type="button" class="btn" data-act="g-h-reset">${L("من جديد", "Start over")}</button></div>`;
+}
+
+const G_VIEW = {chess: viewChess, sudoku: viewSudoku, words: viewWords, memory: viewMemory, logic: viewLogic, nonogram: viewNonogram, hanoi: viewHanoi};
 
 /* ---------------- actions ---------------- */
 function gOpen(k, opts){
@@ -679,11 +719,30 @@ function gOpen(k, opts){
   else if (k === "words"){ const r = gRec("words"); state.game = {k: "words", pick: !(r && Array.isArray(r.round) && r.i < r.round.length)}; }
   else if (k === "logic") state.game = {k: "logic"};
   else if (k === "nonogram"){ state.game = {k: "nonogram", hint: null, msg: ""}; nonoResume(); }
+  else if (k === "hanoi"){ state.game = {k: "hanoi", hint: null, msg: ""}; hanoiResume(); }
 }
 if (typeof ACT !== "undefined") Object.assign(ACT, {
   "g-open": el => { gOpen(el.dataset.k); render(); window.scrollTo(0, 0); },
   "g-go": el => { gOpen(el.dataset.k, {p: el.dataset.p}); if (location.hash !== "#games") location.hash = "#games"; else render(); window.scrollTo(0, 0); },
   "g-back": () => { state.game = null; render(); window.scrollTo(0, 0); },
+  /* hanoi: tap a peg to lift its top disc, tap another to drop it; an illegal drop is refused and says why */
+  "g-h-peg": el => {
+    const g = state.game; if (!g || g.k !== "hanoi" || g.done) return;
+    const i = +el.dataset.i;
+    if (g.sel === null){
+      if (!g.pegs[i].length){ g.msg = "empty"; g.hint = null; render(); return; }
+      g.sel = i; g.msg = ""; render(); return;
+    }
+    if (g.sel === i){ g.sel = null; g.msg = ""; render(); return; }
+    const next = HGH.apply(g.pegs, g.sel, i);
+    if (!next){ g.msg = "illegal"; g.sel = null; g.hint = null; render(); return; }
+    g.pegs = next; g.moves++; g.sel = null; g.hint = null; g.msg = "";
+    if (HGH.isSolved(g.pegs, HANOI_ROUNDS[g.round])) g.done = true;
+    hanoiSave(); render();
+  },
+  "g-h-hint": () => { const g = state.game; if (!g || g.k !== "hanoi" || g.done) return; g.hint = HGH.nextMove(g.pegs, HANOI_ROUNDS[g.round]); g.sel = null; g.msg = ""; render(); },
+  "g-h-reset": () => { const g = state.game; if (!g || g.k !== "hanoi") return; hanoiStart(g.round); render(); },
+  "g-h-next": () => { const g = state.game; if (!g || g.k !== "hanoi") return; hanoiStart(g.round + 1); render(); window.scrollTo(0, 0); },
   /* nonogram: a tap runs a square through empty, filled, crossed out, empty; the board saves after every tap */
   "g-n-cell": el => {
     const g = state.game; if (!g || g.k !== "nonogram" || g.done) return;
