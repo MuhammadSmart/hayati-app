@@ -60,7 +60,7 @@ and meet), **requested** (sent, no reply), **not requested**, **blocked**.
   Quran Foundation states in its reply of 2026-12-09 that the page images are their Content under their Developer Terms.
 - Verified recipient: developers@quran.com (from the Developer Terms) for the CDN question; the Complex's published
   contact route for the artwork question.
-- Request date: not requested.
+- Request date: 2026-12-09 20:24 EET, developers@quran.com and info@qurancomplex.gov.sa (see Submissions).
 - Granted: **blocked**. No reply yet.
 - Attribution: Quran Foundation requires a credit in a reasonably accessible place; the Complex's statement does not
   specify a credit line.
@@ -77,8 +77,8 @@ and meet), **requested** (sent, no reply), **not requested**, **blocked**.
 - Rights holder: not established. Tanzil's published terms cover the Quran text and say nothing about the tafsir editions
   they host.
 - Verified recipient: tanzil.net contact route; the Complex's contact route.
-- Request date: not requested.
-- Granted: **blocked**.
+- Request date: 2026-12-09, the tanzil.net contact form at 20:26 EET and the King Fahd Complex at 20:24 EET (see Submissions).
+- Granted: **blocked**. No reply.
 - Attribution: the app already names al-Muyassar and the Complex.
 - Restrictions: unknown.
 - Blockers: no licence text found at either party.
@@ -90,8 +90,8 @@ and meet), **requested** (sent, no reply), **not requested**, **blocked**.
 - Rights holder: sunnah.com for their edition and numbering; the underlying work is classical.
 - Verified recipient: sunnah.com's published contact route. Its about page has a section on reproduction, copying and
   scraping that renders client side and could not be read from here.
-- Request date: not requested.
-- Granted: **blocked**.
+- Request date: 2026-12-09 20:25 EET, sunnah.com contact form (see Submissions).
+- Granted: **blocked**. No reply.
 - Attribution: the app names Riyad as-Salihin and sunnah.com.
 - Restrictions: unknown.
 - Blockers: no terms read, no reply.
@@ -102,7 +102,7 @@ and meet), **requested** (sent, no reply), **not requested**, **blocked**.
 - Source: `github.com/rn0x/Adhkar-json`, which has no licence file and is archived.
 - Rights holder: the compiler, Sa'id ibn Ali ibn Wahf al-Qahtani, and the publisher of the printed edition. Not established.
 - Verified recipient: none yet; the publisher has to be identified first.
-- Request date: not requested.
+- Request date: not sent. Held until the owner names the rights holder (see Submissions).
 - Granted: **blocked**.
 - Attribution: the app names the book and its author.
 - Restrictions: unknown.
@@ -138,8 +138,15 @@ One row per email actually sent. A row exists only when a send is confirmed; not
 Columns: organisation, rights area, contact address, how the address was verified, date sent, status, response,
 conditions.
 
+All four submissions below were sent from the assistant mailbox 6dj03i@mail.instinct.com, signed as Muhammad Sayed, Developer of Hayati, with a sentence stating that replies to that address reach him. Replies are expected at that mailbox.
+
 | organisation | rights area | contact address | how the address was verified | date sent | status | response | conditions |
 |---|---|---|---|---|---|---|---|
+| Sunnah.com | Riyad al-Salihin Arabic text, offline bundling and distribution | sunnah.com/contact web form | the site publishes no email address | 2026-12-09 20:25 EET | submitted, form confirmed on screen (Your message has been sent) | none yet | none yet |
+| Tanzil | Tafsir al-Muyassar and Tanzil text terms | contact form opened from the Contact link on tanzil.net | the old docs contact page is deleted | 2026-12-09 20:26 EET | submitted, form confirmed on screen, plus an automatic acknowledgment from support@tanzil.net at 20:27 EET | none yet | none yet |
+| Quran Foundation | 1024x1656 Madinah mushaf page images, QCF fonts, verse highlighting method, attribution | developers@quran.com | named in the Developer Terms notices clause | 2026-12-09 20:24 EET | sent, delivered | none yet | none yet |
+| King Fahd Complex | Madinah mushaf page images and Tafsir al-Muyassar rights | info@qurancomplex.gov.sa | listed on qurancomplex.gov.sa/mushaf-printing | 2026-12-09 20:24 EET | sent, delivered | none yet | none yet |
+| Hisn al-Muslim rights holder | text, categories, repetition counts, references | no verified recipient | none | not sent | held, waiting on the owner to name the rights holder | none | none |
 
 Status words for this table: **sent**, **bounced**, **replied**, **no reply after 14 days**, **declined**, **granted**.
 A reply is recorded in the asset row above as well, and only in the rights holder's own words.
