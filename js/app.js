@@ -914,6 +914,10 @@ function viewAlbum(){
 /* ---------- days with Allah: the last 26 weeks, colored by the day score ---------- */
 function yearHeatCard(){
   const t = todayKey(), ws = weekStart(t), start = addDays(ws, -7*25);
+  /* #86: a 26-week grid with no recorded day is a zero-filled series, so it gives way to one honest line and returns
+     with the first record. The words are the ones the worship dashboard uses for its first use. */
+  const anyRec = Object.keys(state.days || {}).some(k => recordedCount(k) > 0);
+  if (!anyRec) return `<section class="card c12"><h2>${L("أيام الله","Days with Allah")}</h2><div class="empty"><b>${L("لسه مفيش تسجيلات عبادة هنا","No worship records here yet")}</b><div class="small muted" style="margin-top:6px">${L("أول ما تسجّل صلاة أو قراءة قرآن أو أذكار، هتلاقي هنا صورة هادية لخطواتك. مفيش أرقام بتحكم عليك، بس اللي سجّلته.","Once you record a prayer, some Quran reading or your adhkar, a calm picture of your steps appears here. No numbers that judge you, only what you recorded.")}</div></div></section>`;
   let cols = "";
   for (let w=0; w<26; w++){ let cells = "";
     for (let d=0; d<7; d++){ const k = addDays(start, w*7+d), fut = k>t;
@@ -1200,12 +1204,17 @@ function viewPrayers(){
     for (const x of PRAYERS){ const st = p[x.k]; if (!st) continue; if (st==="missed") missedAll++;
       if (diffDays(dk,k) < 30 && dk <= k){ logged++; per[x.k].logged++; if (st==="mosque"||st==="ontime"){ good++; per[x.k].good++; } if (st==="mosque") mosque++; } } }
   const owed = qadaOwed();
+  /* #86: with nothing recorded the page drew four zero cards, a 30-day grid with no cell filled and five bars at 0%.
+     A zero-filled series reads as a bad month rather than as no data, so the block gives way to the same words the
+     worship dashboard uses for its own first use, and comes back on the first record because the page re-renders. */
+  const hasRec = insHasData("worship");
+  const firstUse = `<section class="card c12"><h2>${L("آخر 30 يومًا","Last 30 days")}</h2><div class="empty"><b>${L("لسه مفيش تسجيلات عبادة هنا","No worship records here yet")}</b><div class="small muted" style="margin-top:6px">${L("أول ما تسجّل صلاة أو قراءة قرآن أو أذكار، هتلاقي هنا صورة هادية لخطواتك. مفيش أرقام بتحكم عليك، بس اللي سجّلته.","Once you record a prayer, some Quran reading or your adhkar, a calm picture of your steps appears here. No numbers that judge you, only what you recorded.")}</div></div></section>`;
   const grid = `<div class="heat" tabindex="0" role="region" aria-label="${L("آخر 30 يومًا","Last 30 days")}"><table><thead><tr><th><span class="sr">${L("الصلاة","Prayer")}</span></th>${days.map((d,i)=>`<th class="num"><span class="${i%5===4||i===29?"":"sr"}">${parseKey(d).d}</span></th>`).join("")}</tr></thead><tbody>
     ${PRAYERS.map(x=>`<tr><th>${pName(x)}</th>${days.map(d=>{const st=((state.days[d]||{}).prayers||{})[x.k]; return `<td class="c ${st||""}" title="${esc(fmtDay(d,{day:"numeric",month:"short"}))} · ${pName(x)}: ${st?psL(st):L("لم تُسجَّل","not logged")}"></td>`;}).join("")}</tr>`).join("")}</tbody></table></div>`;
   const t = prayerTimes(k), tm = prayerTimes(addDays(k,1));
   return `<div class="daybar"><div><h1>${L("العبادات","Worship")}</h1><div class="sub">${L("الصلاة والسنن والصيام والجمعة · سجّلها من صفحة اليوم","Salah, sunnah, fasting and Jumu'ah · log them on Today")}</div></div></div>${insSwitch("worship")}${deenNav()}
   <div class="grid">
-    <section class="card c12"><div class="metrics">
+    ${hasRec ? `<section class="card c12"><div class="metrics">
       <div class="metric"><span class="l">${L("أيام سجّلت فيها الخمس","Days with all five recorded")}</span><span class="big num">${lastNDays(30).filter(allFive).length}</span><span class="small muted">${L("من آخر 30 يومًا","of the last 30 days")}</span></div>
       <div class="metric"><span class="l">${L("في وقتها أو في المسجد","On time or in mosque")}</span><span class="big num">${pct(good,logged)}%</span><span class="small muted">${L(`${good} من ${logged} مسجلة`, `${good} of ${logged} logged`)}</span></div>
       <div class="metric"><span class="l">${L("في المسجد","In the mosque")}</span><span class="big num">${mosque}</span><span class="small muted">${L("صلاة خلال 30 يومًا","prayers in 30 days")}</span></div>
@@ -1215,7 +1224,7 @@ function viewPrayers(){
       <div class="legend" style="margin-top:10px"><span><i style="background:var(--mosque)"></i>${psL("mosque")}</span><span><i style="background:var(--good)"></i>${psL("ontime")}</span><span><i style="background:var(--warn)"></i>${psL("late")}</span><span><i style="background:var(--bad)"></i>${psL("missed")}</span><span><i style="background:var(--surface-2)"></i>${L("لم تُسجَّل","Not logged")}</span></div></section>
     <section class="card c4"><h2>${L("أي صلاة تحتاج اهتمامًا","Which prayer needs work")}</h2><div class="stack">
       ${PRAYERS.map(x=>{const r=per[x.k]; return `<div><div class="row small"><span style="font-family:var(--ar);font-size:18px">${x.ar}</span>${LANG==="en"?`<span>${x.en}</span>`:""}<span class="spacer"></span><span class="num muted">${r.logged?pct(r.good,r.logged)+L("% في وقتها","% on time"):L("لا بيانات","no data")}</span></div><div class="bar"><i style="width:${pct(r.good,r.logged)}%"></i></div></div>`;}).join("")}
-    </div></section>
+    </div></section>` : firstUse}
     <section class="card c12"><h2>${L("مواقيت ","Times in ")}${esc(cityName())} <span class="right muted">${L("حساب فلكي، قد يختلف دقيقة أو اثنتين عن جدول مسجدك","calculated, may differ by a minute or two from your mosque's timetable")}</span></h2>
       ${prayerSettingsRow()}
       <div class="metrics">${["fajr","sunrise","dhuhr","asr","maghrib","isha"].map(p=>`<div class="metric"><span class="l">${p==="sunrise"?L("الشروق","Sunrise"):pName(PRAYERS.find(x=>x.k===p))}</span><span class="num" style="font-size:18px;font-weight:600">${fmtTime(t[p])}</span></div>`).join("")}

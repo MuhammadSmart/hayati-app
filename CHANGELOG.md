@@ -19,7 +19,9 @@ the case where there is no path to show at all.
 category page from the first visit, and the dashboard behind it had nothing to analyse. `insHasData()` (`js/app.js`) reads
 the same records the dashboards read (a prayer status, sunnah, a fast, adhkar, Quran pages or ayahs, a workout, a rest day,
 a weight, a money transaction, a recorded lesson), and the button is drawn only when one of them exists. A stored zero
-counts as a record, as it does in the dashboards.
+counts as a record, as it does in the dashboards. The charts behind that tab had the same problem one layer down: with
+nothing recorded, the worship page drew four zero cards, a 30-day grid with no cell filled and five bars at 0%. Those give
+way to the dashboards' own first-use words, and come back on the first record.
 
 ## 2026-12-09.13 (the 1441 mushaf and the tafsir change now ship in one main)
 
