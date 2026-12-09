@@ -73,7 +73,7 @@ Complex, or from Quran Foundation, about derivatives. Redistribution of this der
 repository holds. That is a gap in the record, not a licence, and closing it is the owner's to do.
 
 Measured on the 604 shipped images, no ink comes within 22 px of an edge: the smallest margin on any page is 22 px on the
-right, 26 px at the bottom, and 29 px at the top and on the left. The print's own margins are tight at the foot of some
+right and on the left, 26 px at the bottom, and 29 px at the top. The print's own margins are tight at the foot of some
 pages, so the border is what guarantees that clearance rather than the print.
 
 The Complex publishes a usage statement, «حقوق الاستخدام», on its own site at

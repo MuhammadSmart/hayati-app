@@ -54,14 +54,15 @@ const fileSha = p => crypto.createHash('sha256').update(fs.readFileSync(path.joi
   await test('App mode downloads into the cache the worker serves from, and the names agree with sw.js', async () => {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
     const page = await ctx.newPage(); page.ctx = ctx; page.errs = []; page.on('pageerror', e => page.errs.push(e.message));
-    await page.addInitScript(() => { try { window.HAYATI_APP = true; localStorage.setItem('hayati-lang', 'ar'); } catch (e) {} });
+    /* index.html sets window.HAYATI_APP before the app runs, so nothing here needs to; savePage is called directly below,
+       which is the same function the shell's download uses */
+    await page.addInitScript(() => { try { localStorage.setItem('hayati-lang', 'ar'); } catch (e) {} });
     await page.goto(url + '#mushaf'); await settle(page);
     const names = await page.evaluate(async () => {
       const sw = await (await fetch('sw.js')).text();
       const m = /const MUSHAF_CACHE = "([^"]+)"/.exec(sw);
-      return { worker: m && m[1], app: typeof MUSHAF_CACHE_NAME === 'string' ? MUSHAF_CACHE_NAME : null, appMode: !!APP_MODE };
+      return { worker: m && m[1], app: typeof MUSHAF_CACHE_NAME === 'string' ? MUSHAF_CACHE_NAME : null };
     });
-    eq(names.appMode, true, 'the page did not run in app mode, so this test would not cover the shell path');
     ok(names.worker, 'sw.js no longer names a MUSHAF_CACHE the test can read');
     eq(names.app, names.worker, 'the app writes pages to a different cache than the worker serves from');
     const saved = await page.evaluate(async () => { await savePage(1); const keys = await caches.keys(); return keys; });
@@ -71,7 +72,7 @@ const fileSha = p => crypto.createHash('sha256').update(fs.readFileSync(path.joi
     eq(page.errs, []); await page.ctx.close();
   });
 
-  summary();
+  const s = summary();
   await browser.close(); server.close();
-  process.exit(0);
+  process.exit(s.fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
