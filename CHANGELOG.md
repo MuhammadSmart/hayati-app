@@ -1,4 +1,4 @@
-## 2026-12-09.11 (Tafsir al-Muyassar now comes from QuranEnc, with its conditions recorded and its text pinned)
+## 2026-12-09.12 (Tafsir al-Muyassar now comes from QuranEnc, with its conditions recorded and its text pinned)
 
 The tafsir was Tanzil's copy of التفسير الميسر; it is now QuranEnc's `arabic_moyassar` dataset (version 1.0.1, publisher
 مجمع الملك فهد لطباعة المصحف الشريف), obtained on 9 December 2026 through the API their developer page documents. The text
