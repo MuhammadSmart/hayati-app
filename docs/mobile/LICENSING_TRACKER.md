@@ -7,6 +7,10 @@ for what it says in its own words. A plan to ask is not a permission. A licence 
 Last updated 2026-12-09. Seeded from the per-asset inventory produced the same day; the hashes and versions are the ones
 read from the files in this tree.
 
+**Standing risk, unresolved.** The 604 mushaf page images and the font files currently sit in a public repository, and
+Quran Foundation treats its content in a public repository as redistribution. The owner has been asked about this and has
+not answered. Nothing in the repository layout changes until he does.
+
 Fields: asset and dataset, exact source, rights holder, verified recipient, request date, response, granted permissions,
 attribution requirements, restrictions and conditions, remaining blockers, alternative resolution paths.
 
@@ -56,16 +60,22 @@ and meet), **requested** (sent, no reply), **not requested**, **blocked**.
 
 - Source: not recorded in the repository or its history. All 604 arrived in commit `4c67e1d` on 2026-12-02 with no script
   and no URL. Page 1 is 1024x1656, 4-bit colormap PNG; the set is 56 MB.
-- Rights holder: the King Fahd Complex for the Printing of the Holy Quran publishes the artwork and its usage statement;
-  Quran Foundation states in its reply of 2026-12-09 that the page images are their Content under their Developer Terms.
+- Rights holder: the King Fahd Complex for the Printing of the Holy Quran publishes the artwork and its usage statement.
+  Quran Foundation's reply of 2026-12-09 06:58 EET (basit@quran.com) does not say the page images are their Content: it
+  says that `ayahinfo_1024.db` and the per-ayah rectangles derived from it are Quran Foundation Content, and that bundling
+  that file as a prepackaged database, or including it in a public source-code repository, is not allowed, personal
+  non-commercial projects included. That prohibition is explicit and is recorded here as such.
 - Verified recipient: developers@quran.com (from the Developer Terms) for the CDN question; the Complex's published
   contact route for the artwork question.
 - Request date: 2026-12-09 20:24 EET, developers@quran.com and info@qurancomplex.gov.sa (see Submissions).
-- Granted: **blocked**. No reply yet.
+- Granted: **blocked**. No reply, silence is not permission.
 - Attribution: Quran Foundation requires a credit in a reasonably accessible place; the Complex's statement does not
   specify a credit line.
-- Restrictions: Quran Foundation permits bundling only for files obtained through their APIs or documented CDN URLs, with
-  an active Developer Console account (now exists, app "Hayati" ACTIVE) and only as an integrated part of the app.
+- Restrictions: two things, kept apart. **Prohibited**: the `ayahinfo_1024.db` geometry and the rectangles derived from it,
+  as a prepackaged database or in a public repository, personal projects included. **Permitted route, in their words**:
+  fonts and mushaf images may be bundled with credit to Quran Foundation while the Developer Console account stays active,
+  and the supported layout route is Content Sync, the mushafs group with page, line and word positions, synced at least
+  every 7 days and kept out of the repository.
 - Blockers: provenance unrecorded, so the "obtained through QF APIs or documented CDN URLs" condition is not shown to be
   met; and the required credit line is absent from the app.
 - Alternatives: re-obtain the pages from a documented QF URL once they name one; or rely on the Complex's own statement
@@ -74,11 +84,13 @@ and meet), **requested** (sent, no reply), **not requested**, **blocked**.
 ## 5. Tafsir al-Muyassar (`tafsir.json`)
 
 - Source: al-Muyassar, attributed to the King Fahd Complex, obtained via tanzil.net.
-- Rights holder: not established. Tanzil's published terms cover the Quran text and say nothing about the tafsir editions
-  they host.
+- Rights holder: source under review. QuranEnc, the King Fahd Complex encyclopedia, publishes terms saying tafsirs may be
+  accessed, copied and republished by all bodies and individuals through all electronic means. That is a published
+  statement, not a reply to us, and it is not relied on until the owner approves. Tanzil's own terms cover the Quran text
+  and say nothing about the tafsir editions they host.
 - Verified recipient: tanzil.net contact route; the Complex's contact route.
 - Request date: 2026-12-09, the tanzil.net contact form at 20:26 EET and the King Fahd Complex at 20:24 EET (see Submissions).
-- Granted: **blocked**. No reply.
+- Granted: **blocked**. No reply, silence is not permission.
 - Attribution: the app already names al-Muyassar and the Complex.
 - Restrictions: unknown.
 - Blockers: no licence text found at either party.
@@ -91,7 +103,7 @@ and meet), **requested** (sent, no reply), **not requested**, **blocked**.
 - Verified recipient: sunnah.com's published contact route. Its about page has a section on reproduction, copying and
   scraping that renders client side and could not be read from here.
 - Request date: 2026-12-09 20:25 EET, sunnah.com contact form (see Submissions).
-- Granted: **blocked**. No reply.
+- Granted: **blocked**. No reply, silence is not permission.
 - Attribution: the app names Riyad as-Salihin and sunnah.com.
 - Restrictions: unknown.
 - Blockers: no terms read, no reply.
@@ -103,7 +115,7 @@ and meet), **requested** (sent, no reply), **not requested**, **blocked**.
 - Rights holder: the compiler, Sa'id ibn Ali ibn Wahf al-Qahtani, and the publisher of the printed edition. Not established.
 - Verified recipient: none yet; the publisher has to be identified first.
 - Request date: not sent. Held until the owner names the rights holder (see Submissions).
-- Granted: **blocked**.
+- Granted: **blocked**. No reply, silence is not permission.
 - Attribution: the app names the book and its author.
 - Restrictions: unknown.
 - Blockers: no address for the rights holder, no terms, no reply.
@@ -117,7 +129,11 @@ and meet), **requested** (sent, no reply), **not requested**, **blocked**.
   attribution required, a link appreciated; republishing the data itself as a downloadable dataset requires credit and
   the dump version.
 - Attribution: already shown in the panels; not required.
-- Restrictions: the licence puts the duty to keep copies current on the distributor and points at a changes endpoint.
+- Restrictions: the licence puts the duty to keep copies current on the distributor and points at a changes endpoint. If
+  the data is republished in the repository, the licence requires credit, a link and the dump version. Current dump
+  2026-12-01, and no checksum is published for it.
+- Related assets, recorded separately: Quranic Arabic Corpus morphology is GPL with required credit; the Quranic Treebank
+  i'rab syntax is MIT.
 - Blockers: none for rights. The i'rab and asbab copies are dated 2026-08-10 and are due a refresh.
 - Alternatives: none needed.
 
