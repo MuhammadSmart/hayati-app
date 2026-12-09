@@ -29,7 +29,7 @@ and meet), **requested** (sent, no reply), **not requested**, **blocked**.
 - Granted: **stated terms**. OFL 1.1 permits bundling, including in a distributed application.
 - Attribution: the copyright line and the licence text must travel with the fonts.
 - Restrictions: the fonts must not be sold on their own; a modified version must not use the reserved name.
-- Blockers: none for rights. The packaging task is to ship `OFL.txt` and the copyright line, which is not yet in the tree.
+- Blockers: none. `fonts/OFL-Amiri.txt` ships the licence text and the copyright line.
 - Alternatives: none needed.
 
 ## 2. IBM Plex Sans Arabic, 4 WOFF2
@@ -39,7 +39,7 @@ and meet), **requested** (sent, no reply), **not requested**, **blocked**.
 - Granted: **stated terms**.
 - Attribution: copyright 2017 IBM Corp., licence text shipped with the fonts.
 - Restrictions: reserved font name; no renaming of a modified build.
-- Blockers: same packaging task as above.
+- Blockers: none. `fonts/OFL-IBMPlexSansArabic.txt` ships the licence text and the copyright line.
 - Alternatives: none needed.
 
 ## 3. Quran text, 6236 ayahs (`quran.json`)
@@ -58,8 +58,13 @@ and meet), **requested** (sent, no reply), **not requested**, **blocked**.
 
 ## 4. Mushaf artwork, 604 PNG pages (`mushaf/`)
 
-- Source: not recorded in the repository or its history. All 604 arrived in commit `4c67e1d` on 2026-12-02 with no script
-  and no URL. Page 1 is 1024x1656, 4-bit colormap PNG; the set is 56 MB.
+- Source: the Complex's own published vector edition of the 1441 print,
+  <https://qurancomplex.gov.sa/files/downloads/1441-mushaf-hafs-ai.zip>, offered on
+  <https://qurancomplex.gov.sa/mushaf-printing>, 443,825,492 bytes, public, no registration. Downloaded 2026-12-09 and
+  recorded in NOTICE §2 with the archive's SHA-256. The 604 shipped pages are rasterised from it by
+  `tools/mushaf/render-pages.py`, and `mushaf/pages.sha256` lists every one of them. The 604 files that arrived in commit
+  `4c67e1d` on 2026-12-02 with no script and no URL were replaced, and their provenance is recorded in NOTICE §2 as
+  unverified.
 - Rights holder: the King Fahd Complex for the Printing of the Holy Quran publishes the artwork and its usage statement.
   Quran Foundation's reply of 2026-12-09 does not say the page images are their Content: it
   says that `ayahinfo_1024.db` and the per-ayah rectangles derived from it are Quran Foundation Content, and that bundling
@@ -76,23 +81,26 @@ and meet), **requested** (sent, no reply), **not requested**, **blocked**.
   fonts and mushaf images may be bundled with credit to Quran Foundation while the Developer Console account stays active,
   and the supported layout route is Content Sync, the mushafs group with page, line and word positions, synced at least
   every 7 days and kept out of the repository.
-- Blockers: provenance unrecorded, so the "obtained through QF APIs or documented CDN URLs" condition is not shown to be
-  met; and the required credit line is absent from the app.
+- Blockers: provenance is recorded now, so the "obtained through QF APIs or documented CDN URLs" condition is met for the
+  source. Still open: the Complex has not confirmed redistribution of this derivative, which is a rasterisation and not
+  the published copy; and the Quran Foundation credit line is absent from the app.
 - Alternatives: re-obtain the pages from a documented QF URL once they name one; or rely on the Complex's own statement
   if the Complex confirms it covers a distributed application.
 
 ## 5. Tafsir al-Muyassar (`tafsir.json`)
 
-- Source: al-Muyassar, attributed to the King Fahd Complex, obtained via tanzil.net.
+- Source: QuranEnc's `arabic_moyassar` dataset, version 1.0.1, obtained 2026-12-09 from
+  `https://quranenc.com/api/v1/translation/sura/arabic_moyassar/{sura}`, and shown unmodified (NOTICE §6). The previous
+  file was Tanzil's copy of the same book, still in this repository's history at `d980910`.
 - Rights holder: source under review. QuranEnc, the King Fahd Complex encyclopedia, publishes terms saying tafsirs may be
   accessed, copied and republished by all bodies and individuals through all electronic means. That is a published
   statement, not a reply to us, and it is not relied on until the owner approves. Tanzil's own terms cover the Quran text
   and say nothing about the tafsir editions they host.
-- Verified recipient: tanzil.net contact route; the Complex's contact route.
+- Verified recipient: QuranEnc's published contact route; the Complex's contact route.
 - Request date: 2026-12-09, through the tanzil.net contact form and the King Fahd Complex's published contact route (see
-  Submissions).
+  Submissions). No request has gone to QuranEnc: what the source rests on is their published terms, not a reply to us.
 - Granted: **blocked**. No reply, silence is not permission.
-- Attribution: the app already names al-Muyassar and the Complex.
+- Attribution: the app names al-Muyassar, the Complex, and QuranEnc as the source of the text.
 - Restrictions: unknown.
 - Blockers: no licence text found at either party.
 - Alternatives: a tafsir with published terms; or Quran Foundation's tafsir resource through Content Sync.
@@ -156,8 +164,9 @@ Columns: organisation, rights area, contact route, how the route was verified, d
 Addresses, mailbox names and times of day are deliberately left out: this file ships inside a public package, and what the
 record needs is who was contacted, the date and the delivery state.
 
-All four submissions below were sent from the project's assistant mailbox, signed as the owner, Developer of Hayati, with a
-sentence stating that replies reach him.
+Two of the four submissions below went from the project's assistant mailbox, signed as the owner, Developer of Hayati, with
+a sentence stating that replies reach him: Quran Foundation and the King Fahd Complex. The other two went through the
+site's own contact form, and the status column records only what the form confirmed on screen.
 
 | organisation | rights area | contact route | how the route was verified | date sent | status | response | conditions |
 |---|---|---|---|---|---|---|---|
@@ -175,5 +184,6 @@ A reply is recorded in the asset row above as well, and only in the rights holde
 1. A reply from sunnah.com, tanzil.net, the adhkar publisher, the King Fahd Complex and Quran Foundation.
 2. The credit line for Quran Foundation in the app, which the bundling clause requires and which does not exist yet.
 3. The Tanzil link, which is a code change.
-4. Provenance for the 604 pages, or re-obtaining them from a documented URL.
-5. The OFL texts and copyright lines in the package.
+4. ~~Provenance for the 604 pages, or re-obtaining them from a documented URL.~~ Done in NOTICE §2.
+5. ~~The OFL texts and copyright lines in the package.~~ Done: `fonts/OFL-Amiri.txt` and `fonts/OFL-IBMPlexSansArabic.txt`
+   ship with the fonts and each carries its copyright line.
