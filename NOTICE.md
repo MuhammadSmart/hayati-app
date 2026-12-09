@@ -33,9 +33,34 @@ merged. Until that is done this section records the exposure; it does not claim 
 The page images in `mushaf/` are of the Madinah mushaf as printed by the King Fahd Complex for the Printing of the Holy
 Quran (مجمع الملك فهد لطباعة المصحف الشريف), and the rights in that artwork are theirs.
 
-Where this digital copy came from is not recorded in the repository or its history: the 604 files arrived in commit
-`4c67e1d` on 2 December 2026 with no script and no URL. The edition is identified by the print it reproduces; the
-provenance of this particular digital copy is unverified, and nothing here claims that redistribution is confirmed.
+Until 2026-12-09 the 604 files were a copy whose origin was not recorded in the repository or its history: they
+arrived in commit `4c67e1d` on 2 December 2026 with no script and no URL, and the provenance of that copy was
+unverified. Those files have been replaced. Since 2026-12-09 the 604 images are rasterised from the Complex's own
+published vector edition of that print:
+
+- source: <https://qurancomplex.gov.sa/files/downloads/1441-mushaf-hafs-ai.zip>, offered on
+  <https://qurancomplex.gov.sa/mushaf-printing> as the complete digital copy of the Madinah mushaf in «AI» vector
+  format; 443,825,492 bytes, public, no registration, Last-Modified 2026-11-16
+- downloaded 2026-12-09; archive SHA-256
+  `c2fa8d93a7c4f689b58eb32756e1ae56cd1b7ce4826f63e09723be8b092224fb`. The Complex publishes no checksum for this
+  archive; that hash is ours, taken on download and recorded here so a later download can be compared against it
+- the archive holds 604 files, `001___Hafs39__DM.ai` to `604___Hafs39__DM.ai`, one page each, none missing, no
+  duplicate, 768,981,578 bytes uncompressed. Each is a PDF 1.5 container with a single 382.677 x 547.086 pt artboard
+- conversion: `tools/mushaf/render-pages.py`, whose header records every step. 300 dpi rasterisation; the printed
+  text area inside the ornamental frame cropped to the largest 1024:1656 window that fits inside it (1052 x 1702 px
+  at 300 dpi, centred, 6 px clear of the frame's antialiased inner edge); resampled to 1024 x 1656; quantised to the
+  8 ink greys the previous pages used; saved as a 9-entry palette PNG whose background is transparent, so a page
+  still takes the colour of the paper behind it. Pages 1 and 2 are printed as a decorative panel rather than a
+  full-page frame and get a window of the same size centred on the panel, so the text keeps one physical scale
+  through the book
+- `mushaf/pages.sha256` lists the SHA-256 of every shipped page; `python3 tools/mushaf/render-pages.py --out mushaf
+  --verify mushaf/pages.sha256` re-checks all 604 against it
+
+What that crop leaves out, and what it changes: the ornamental frame, the juz and surah headings printed above it and
+the printed page number are outside the window and do not ship, because the reader shows the page number itself and
+the app draws its own frame; the artwork's green ornamental fills (the ayah medallions, the surah bands, the panel on
+pages 1 and 2) render as greys, because the reader is monochrome. Those are choices about the look, not about the
+licence, and they are the owner's to change.
 
 The Complex publishes a usage statement, «حقوق الاستخدام», on its own site at
 <https://qurancomplex.gov.sa/mushaf-printing>. Its operative wording, quoted from that page:
