@@ -134,11 +134,16 @@ records what the repository says, and the packaging rule that follows.
 field (`documented`, `conditional`, `undocumented`) and a `noticeRef` pointing at the `NOTICE.md` line or the word
 `none`. `tools/mobile/validate-stage.mjs` refuses:
 
-- a **release** profile entry whose status is not `documented`;
-- **any** profile, including debug, whose entry is `undocumented`, when the artifact is uploaded anywhere a third party
-  can download it (decision 6). The debug workflow therefore stages only `documented` entries until `NOTICE.md` records
-  the fonts, `hadith.json` and `adhkar.json`;
+- a **release** entry whose status is not `documented` or `project`;
+- an **upload** entry (the debug APK workflow, decision 6) whose status is not `documented` or `project`, so
+  `conditional` assets are refused there too: a public artifact is distribution, and "conditional" is not a licence;
+- a **local** entry whose status is `undocumented`. Only `local`, which never leaves his machine, may carry a
+  `conditional` asset;
 - any entry whose `noticeRef` is `none` in the release profile.
+
+Implemented as three profiles in `tools/mobile/allowlist.json`: `local` (`project`, `documented`, `conditional`),
+`upload` and `release` (`project`, `documented`). The debug workflow therefore stages only documented entries until
+`NOTICE.md` records the fonts, `hadith.json` and `adhkar.json`.
 
 So the answer to revision 1's open question 1 is no: the first debug APK does not carry undocumented assets, because it
 is uploaded to Actions and a public artifact counts as distribution. When `NOTICE.md` records a family or a dataset, its
