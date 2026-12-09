@@ -122,10 +122,18 @@ function runSuite(name, tag = '') {
     p.stdout.on('data', keep); p.stderr.on('data', keep);
     const kill = setTimeout(() => { keep(`\n[timed out after ${TIMEOUT / 60000} min]\n`); p.kill('SIGKILL'); }, TIMEOUT);
     p.on('close', code => {
-      clearTimeout(kill); out.end();
+      clearTimeout(kill);
       const m = [...text.matchAll(/(\d+) pass(?:ed)?, (\d+) fail(?:ed)?/g)].pop();
       const fails = text.split('\n').filter(l => l.startsWith('FAIL ')).map(l => l.slice(5, 200));
-      res({ name, code, secs: Math.round((Date.now() - t0) / 1000), counts: m ? `${m[1]} passed, ${m[2]} failed` : '', fails, log, text });
+      /* A suite that prints failures and still exits 0 has a tail that forgot to set the exit code
+         (reader-confirm did, and so did mushaf-link on another branch). Judge it on its own counts,
+         not on its exit status, so a missing process.exit can never pass for green again. */
+      const counted = m ? Number(m[2]) : 0;
+      const red = counted || fails.length;
+      const bad = code === 0 && red > 0;
+      if (bad) keep(`\n[exit 0 but ${red} failing: judged red on what it printed]\n`);
+      out.end();
+      res({ name, code: bad ? 1 : code, secs: Math.round((Date.now() - t0) / 1000), counts: m ? `${m[1]} passed, ${m[2]} failed` : '', fails, log, text });
     });
   });
 }
