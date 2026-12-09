@@ -83,7 +83,9 @@ const { populated } = require('../fixtures/populated');
     eq(await p.evaluate(() => location.hash), '#settings');
     ok(await p.evaluate(() => !!document.querySelector('#life-s-lang') && !!document.querySelector('#life-s-data') && !!document.querySelector('#life-s-about')), 'language, data and about are here');
     ok(await p.evaluate(() => !!document.querySelector('#main [data-act="backup"]')), 'backup stays one tap away');
-    ok(await p.evaluate(() => /2026-12-0/.test(document.querySelector('#life-s-about').textContent)), 'the version is shown');
+    // Intent change: this used to match /2026-12-0/, which only holds while the build date has a one-digit day. The row is
+    // meant to show the build that is running, so the check reads the build the app itself reports and looks for that.
+    ok(await p.evaluate(() => { const t = document.querySelector('#life-s-about').textContent, b = window.__HAYATI_BUILD__; return !!b && t.includes(b); }), 'the version is shown');
     eq(p.errs, []); await p.ctx.close(); });
 
   await test('2B: the personalization centre gathers subjects, Today cards, roles and language', async () => {
