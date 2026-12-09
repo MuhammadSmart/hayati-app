@@ -1,17 +1,26 @@
 // Shared path and schema rules for tools/mobile/stage.mjs and validate-stage.mjs.
 //
 // Everything that touches the filesystem goes through here, so the two scripts cannot disagree about what a safe path
-// is. The rules exist because the reviewer of #67 was right: an unrestricted --out joined to an unvalidated entry can
-// delete a checkout or read outside the intended roots.
+// is. The rules exist because the reviewer of #67 was right twice: an unrestricted --out joined to an unvalidated entry
+// can delete a checkout, and an unchecked parent directory can walk the write out of the tree entirely.
 //
-// A path in the allowlist is a canonical relative POSIX path: no backslash, no drive letter, no leading slash, no "."
-// or ".." segment, no empty segment, no trailing slash, no control characters, no NUL, and already in Unicode NFC so
-// two spellings of the same name cannot slip past the duplicate and case checks.
+// Three ideas carry the safety:
+//   a path in the allowlist   is canonical relative POSIX: no backslash, no drive letter, no leading slash, no "." or
+//                            ".." segment, no empty segment, no trailing slash, no control character, already NFC, and no
+//                            name Windows would resolve to something else
+//   the build directory      is the one directory this tool owns. The output and the manifest must both sit directly in
+//                            it, it must be inside the source root but not the root itself, it may not contain a staged
+//                            source file, and it carries a .stage-owner file naming the output and the manifest it made.
+//                            That file is written before anything is copied and is what allows a later run to empty the
+//                            directory. Nothing else is ever removed, and the marker never sits inside the packaged tree
+//   every existing component  of the build directory, the output and the manifest is checked, from the source root down:
+//                            a symlink anywhere on that chain, or a file where a directory has to be, stops the run
 import fs from 'node:fs';
 import path from 'node:path';
 
-export const MARKER = '.stage-owner'; // written into a staging directory by stage.mjs; its presence is what allows a rewrite
+export const OWNER = '.stage-owner'; // in the build directory, never inside the packaged tree
 export const SEGMENT = /^[A-Za-z0-9._@+-]+$/;
+const RESERVED = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\.|$)/i;
 
 export const LICENCES = ['project', 'documented', 'conditional', 'undocumented'];
 export const PROFILES = {
@@ -31,11 +40,22 @@ export function checkRel(p) {
   if (p.startsWith('/')) return 'starts with a slash';
   if (p.endsWith('/')) return 'ends with a slash';
   if (p.includes('//')) return 'has an empty segment';
-  const segs = p.split('/');
-  for (const s of segs) {
+  for (const s of p.split('/')) {
     if (s === '.' || s === '..') return 'has a "." or ".." segment';
     if (!SEGMENT.test(s)) return `has a segment "${s}" with characters outside [A-Za-z0-9._@+-]`;
   }
+  return null;
+}
+
+/* A directory or file name this tool is willing to create or write through. Refuses names Windows resolves differently
+   from POSIX (the reviewer's point about case aliases), and the .git directory in any casing. */
+export function checkComponent(name) {
+  if (!name) return 'is empty';
+  if (/[<>:"|?*]/.test(name)) return 'has a character Windows does not allow';
+  if (/[. ]$/.test(name)) return 'ends with a dot or a space';
+  if (RESERVED.test(name)) return 'is a reserved device name on Windows';
+  if (name.toLowerCase() === '.git') return 'is a .git directory, in any casing';
+  if (name.toLowerCase() === OWNER) return `is the ${OWNER} name, which only this tool writes`;
   return null;
 }
 
@@ -57,30 +77,42 @@ export function checkEntries(entries, what = 'entry') {
   return problems;
 }
 
+/* Every existing component of abs, from root down: a symlink or a file where a directory has to be stops the walk.
+   Stops silently at the first component that does not exist yet, because that is where the tool would create it. */
+function walkComponents(root, abs) {
+  const rel = path.relative(root, abs);
+  if (rel.startsWith('..') || path.isAbsolute(rel)) throw new Error(`${abs} is not inside ${root}`);
+  let cur = root;
+  for (const part of rel ? rel.split(path.sep) : []) {
+    const bad = checkComponent(part);
+    if (bad) throw new Error(`refusing ${abs}: the name "${part}" ${bad}`);
+    cur = path.join(cur, part);
+    let st;
+    try { st = fs.lstatSync(cur); } catch (e) { if (e.code === 'ENOENT') return cur; throw e; }
+    if (st.isSymbolicLink()) throw new Error(`refusing ${abs}: ${path.relative(root, cur)} is a symlink, and a write through it would land outside the tree`);
+    if (cur !== abs && !st.isDirectory()) throw new Error(`refusing ${abs}: ${path.relative(root, cur)} is not a directory`);
+    if (cur === abs && !st.isDirectory() && !st.isFile()) throw new Error(`refusing ${abs}: it is neither a regular file nor a directory`);
+  }
+  return cur;
+}
+
 /* A file inside root, with every path component checked and no symlink anywhere. Throws with the reason. */
 export function sourceFile(root, rel) {
   const bad = checkRel(rel);
   if (bad) throw new Error(`refusing ${JSON.stringify(rel)}: ${bad}`);
-  let cur = path.resolve(root);
-  const segs = rel.split('/');
-  for (const s of segs) {
-    cur = path.join(cur, s);
-    let st;
-    try { st = fs.lstatSync(cur); } catch (e) { throw new Error(`${rel}: ${e.code === 'ENOENT' ? 'does not exist' : e.message}`); }
-    if (st.isSymbolicLink()) throw new Error(`${rel}: ${path.relative(root, cur)} is a symlink`);
-    if (cur !== path.join(path.resolve(root), ...segs) && !st.isDirectory()) throw new Error(`${rel}: ${path.relative(root, cur)} is not a directory`);
-  }
-  const st = fs.lstatSync(cur);
-  if (!st.isFile()) throw new Error(`${rel}: not a regular file`);
-  return cur;
+  const abs = path.join(root, ...rel.split('/'));
+  walkComponents(root, path.dirname(abs));
+  const st = fs.lstatSync(abs);
+  if (st.isSymbolicLink()) throw new Error(`${rel} is a symlink`);
+  if (!st.isFile()) throw new Error(`${rel} is not a regular file`);
+  return abs;
 }
 
 /* Everything present under dir, relative and POSIX, refusing symlinks and non-regular files. */
-export function walkFiles(dir, { skip = new Set() } = {}) {
+export function walkFiles(dir) {
   const out = [];
   const walk = (abs, rel) => {
     for (const name of fs.readdirSync(abs).sort()) {
-      if (skip.has(name)) continue;
       const a = path.join(abs, name), r = rel ? `${rel}/${name}` : name;
       const st = fs.lstatSync(a);
       if (st.isSymbolicLink()) throw new Error(`staged tree contains a symlink: ${r}`);
@@ -93,50 +125,68 @@ export function walkFiles(dir, { skip = new Set() } = {}) {
   return out;
 }
 
-/* The output directory and the manifest must be ours to write, and must not touch the source tree or the checkout. */
+/* The build directory this tool owns: the one that holds the output and the manifest, marked by .stage-owner. */
 export function guardTargets({ root, outDir, manifestPath }) {
-  const R = path.resolve(root), O = path.resolve(outDir), M = path.resolve(manifestPath);
-  const rel = p => path.relative(R, p) || '.';
+  let R;
+  try { R = fs.realpathSync(root); } catch (e) { throw new Error(`source root ${root}: ${e.message}`); }
+  if (!fs.statSync(R).isDirectory()) throw new Error(`source root ${R} is not a directory`);
+  const O = path.resolve(outDir), M = path.resolve(manifestPath);
   const inside = (child, parent) => child === parent || child.startsWith(parent + path.sep);
-  if (!fs.existsSync(R) || !fs.statSync(R).isDirectory()) throw new Error(`source root ${R} is not a directory`);
-  if (O === path.parse(O).root) throw new Error('refusing the filesystem root as --out');
-  if (inside(R, O)) throw new Error(`refusing --out ${O}: it contains the source root`);
-  if (O === R) throw new Error('refusing --out: it is the source root');
-  if (!inside(O, R)) throw new Error(`refusing --out ${O}: it is outside the source root, so a wrong argument could touch another tree`);
-  if (rel(O).split(path.sep)[0] === '.git') throw new Error('refusing --out inside .git');
+  const build = path.dirname(O);
+
   if (inside(M, O)) throw new Error(`refusing --manifest ${M}: it is inside the staged tree`);
-  if (M === O) throw new Error('refusing --manifest: it is the output directory');
-  if (M === R || !inside(M, R)) throw new Error(`refusing --manifest ${M}: it is not inside the source root`);
-  if (fs.existsSync(M) && !fs.lstatSync(M).isFile()) throw new Error(`refusing --manifest ${M}: it is not a regular file`);
-  // an existing output directory is rewritten only if we made it
-  if (fs.existsSync(O)) {
-    const st = fs.lstatSync(O);
-    if (st.isSymbolicLink()) throw new Error(`refusing --out ${O}: it is a symlink`);
-    if (!st.isDirectory()) throw new Error(`refusing --out ${O}: it is not a directory`);
-    if (!fs.existsSync(path.join(O, MARKER))) throw new Error(`refusing --out ${O}: it exists and was not created by this tool (no ${MARKER}); delete it yourself if it is disposable`);
-    if (fs.existsSync(path.join(O, '.git'))) throw new Error(`refusing --out ${O}: it looks like a git checkout`);
+  if (path.dirname(M) !== build) throw new Error(`refusing --manifest ${M}: it is not in the same directory as --out, so the two would not be owned together`);
+  if (O === build) throw new Error('refusing --out: it is the build directory itself');
+  if (build === R) throw new Error('refusing --out: its directory is the source root, so the tool would write next to the sources');
+  if (!inside(build, R)) throw new Error(`refusing --out ${O}: ${build} is outside the source root`);
+  if (O === M) throw new Error('refusing --manifest: it is the output directory');
+  if (inside(M, O)) throw new Error(`refusing --manifest ${M}: it is inside the staged tree`);
+
+  // every existing component of the build directory, the output and the manifest
+  walkComponents(R, build);
+  walkComponents(R, O);
+  walkComponents(R, M);
+
+  if (fs.existsSync(build)) {
+    const ownerPath = path.join(build, OWNER);
+    if (!fs.existsSync(ownerPath)) throw new Error(`refusing ${build}: it exists and was not created by this tool (no ${OWNER}); delete it yourself if it is disposable`);
+    let owner;
+    try { owner = JSON.parse(fs.readFileSync(ownerPath, 'utf8')); } catch (e) { throw new Error(`refusing ${build}: ${OWNER} is not readable JSON`); }
+    if (owner.out !== path.basename(O) || owner.manifest !== path.basename(M)) throw new Error(`refusing ${build}: it is marked as holding ${JSON.stringify(owner.out)} and ${JSON.stringify(owner.manifest)}, not ${path.basename(O)} and ${path.basename(M)}`);
+    if (fs.existsSync(O)) {
+      const st = fs.lstatSync(O);
+      if (st.isSymbolicLink() || !st.isDirectory()) throw new Error(`refusing --out ${O}: it is not a directory`);
+    }
+    if (fs.existsSync(M) && !fs.lstatSync(M).isFile()) throw new Error(`refusing --manifest ${M}: it is not a regular file`);
   }
-  return { root: R, outDir: O, manifestPath: M, relOut: rel(O), relManifest: rel(M) };
+  return { root: R, build, outDir: O, manifestPath: M, relBuild: path.relative(R, build) || '.', relOut: path.relative(R, O), relManifest: path.relative(R, M) };
 }
 
-/* Create (or recreate) the staging directory and mark it as ours. Only the marked directory is ever removed. */
-export function prepareOut(outDir) {
-  if (fs.existsSync(outDir)) {
-    if (!fs.existsSync(path.join(outDir, MARKER))) throw new Error(`refusing to remove ${outDir}: not created by this tool`);
-    for (const name of fs.readdirSync(outDir)) fs.rmSync(path.join(outDir, name), { recursive: true, force: true });
-  } else fs.mkdirSync(outDir, { recursive: true });
-  fs.writeFileSync(path.join(outDir, MARKER), 'created by tools/mobile/stage.mjs\n');
+/* Create the build directory and its marker, then the output directory. Only a directory this file names is emptied. */
+export function prepareOut({ build, outDir, manifestPath }) {
+  if (!fs.existsSync(build)) fs.mkdirSync(build, { recursive: true });
+  const ownerPath = path.join(build, OWNER);
+  if (fs.existsSync(outDir)) fs.rmSync(outDir, { recursive: true, force: true });
+  if (fs.existsSync(manifestPath)) fs.rmSync(manifestPath, { force: true });
+  fs.writeFileSync(ownerPath, JSON.stringify({ tool: 'tools/mobile/stage.mjs', out: path.basename(outDir), manifest: path.basename(manifestPath) }, null, 2) + '\n');
+  fs.mkdirSync(outDir, { recursive: true });
 }
 
-/* A directory the validator is willing to read: ours, not a symlink, not the source root or an ancestor. */
+/* A directory the validator is willing to read: ours, in a build directory this tool marked, inside the source root. */
 export function guardStaged({ root, dir }) {
-  const R = path.resolve(root), D = path.resolve(dir);
+  const R = fs.realpathSync(root), D = path.resolve(dir);
   const inside = (child, parent) => child === parent || child.startsWith(parent + path.sep);
   if (!fs.existsSync(D)) throw new Error(`no staged tree at ${D}`);
+  if (inside(R, D) || D === R) throw new Error(`refusing to read ${D}: it is the source root or contains it`);
+  if (!inside(D, R)) throw new Error(`refusing to read ${D}: it is outside the source root`);
+  walkComponents(R, path.dirname(D));
   const st = fs.lstatSync(D);
   if (st.isSymbolicLink() || !st.isDirectory()) throw new Error(`${D} is not a directory`);
-  if (inside(R, D)) throw new Error(`refusing to read ${D}: it contains the source root`);
-  if (!fs.existsSync(path.join(D, MARKER))) throw new Error(`${D} has no ${MARKER}: it is not a staging directory this tool made`);
+  const build = path.dirname(D), ownerPath = path.join(build, OWNER);
+  if (!fs.existsSync(ownerPath)) throw new Error(`${D} has no ${OWNER} in its directory: it is not a staging directory this tool made`);
+  let owner;
+  try { owner = JSON.parse(fs.readFileSync(ownerPath, 'utf8')); } catch (e) { throw new Error(`${ownerPath} is not readable JSON`); }
+  if (owner.out !== path.basename(D)) throw new Error(`${ownerPath} names ${JSON.stringify(owner.out)}, not ${path.basename(D)}`);
   return D;
 }
 

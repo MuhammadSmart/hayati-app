@@ -14,8 +14,9 @@
 // anything is written: `local` allows conditional assets, `upload` and `release` do not, because a public artifact is
 // distribution (the owner's decision of 2026-12-09, MOBILE_1_PLAN §1.4).
 //
-// Every path rule lives in tools/mobile/paths.mjs, shared with the validator: canonical relative paths only, no
-// symlinks, an output directory that is ours and inside the source root, and a manifest outside the staged tree.
+// Every path rule lives in tools/mobile/paths.mjs, shared with the validator. The output and the manifest must both sit
+// in one build directory that this tool owns and marks, inside the source root, with no symlink on the way; nothing
+// outside that directory is ever removed. A file whose bytes are on the restricted list is refused before it is copied.
 //
 // Deterministic: the output directory is emptied, files are written in sorted order, and the manifest carries no
 // timestamp, so two runs produce identical bytes.
@@ -23,7 +24,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { MARKER, PROFILES, LICENCES, checkRel, checkEntries, checkLicence, sourceFile, guardTargets, prepareOut, sourceVersions } from './paths.mjs';
+import { PROFILES, LICENCES, checkRel, checkEntries, checkLicence, sourceFile, guardTargets, prepareOut, sourceVersions } from './paths.mjs';
+import { loadRestricted, restrictedProblem } from './restricted.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const args = process.argv.slice(2);
@@ -35,13 +37,15 @@ const byPath = (a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0); // by
 
 const root = path.resolve(ROOT, opt('--root', '.'));
 const allowlistPath = path.resolve(ROOT, opt('--allowlist', 'tools/mobile/allowlist.json'));
+const restrictedPath = path.resolve(ROOT, opt('--restricted', 'tools/mobile/restricted.json'));
 const profile = opt('--profile', 'local');
 const outDir = path.resolve(root, opt('--out', 'dist/mobile/www'));
 const manifestPath = path.resolve(root, opt('--manifest', 'dist/mobile/manifest.json'));
 
 if (!fs.existsSync(allowlistPath)) fail(`no allowlist at ${allowlistPath}`);
-let list;
+let list, restricted;
 try { list = JSON.parse(fs.readFileSync(allowlistPath, 'utf8')); } catch (e) { fail(`the allowlist is not valid JSON: ${e.message}`); }
+try { restricted = loadRestricted(restrictedPath); } catch (e) { fail(`the restricted list ${restrictedPath}: ${e.message}`); }
 
 // 1. the list itself: shape, paths, licences
 const allowed = PROFILES[profile];
@@ -68,14 +72,21 @@ const isExcluded = p => list.excluded.some(x => (x.path.endsWith('/') ? p.starts
 const contradictory = list.entries.filter(e => isExcluded(e.path)).map(e => e.path);
 if (contradictory.length) fail(`these entries are also excluded, and an excluded path may never ship:\n  ${contradictory.join('\n  ')}`);
 
-// 4. targets: the output and the manifest must be ours, inside the source root, and apart from it
+// 4. targets: one build directory this tool owns, inside the source root, with no symlink on the way
 let target;
 try { target = guardTargets({ root, outDir, manifestPath }); } catch (e) { fail(e.message); }
+const insideBuild = p => p === target.relOut || p.startsWith(target.relBuild + '/');
+const inBuild = list.entries.filter(e => insideBuild(e.path)).map(e => e.path);
+if (inBuild.length) fail(`these entries live inside the build directory, which is output and never a source:\n  ${inBuild.join('\n  ')}`);
 
-// 5. every listed file: canonical, no symlink, regular, and readable
+// 5. every listed file: canonical, no symlink, regular, readable, and not on the restricted list
 const sources = [];
 for (const entry of [...list.entries].sort(byPath)) {
-  try { sources.push({ entry, abs: sourceFile(root, entry.path) }); } catch (e) { fail(`listed but unusable: ${e.message}`); }
+  let abs, buf;
+  try { abs = sourceFile(root, entry.path); buf = fs.readFileSync(abs); } catch (e) { fail(`listed but unusable: ${e.message}`); }
+  const bad = restrictedProblem(entry.path, buf, restricted);
+  if (bad) fail(`refusing to stage ${entry.path}: ${bad}`);
+  sources.push({ entry, abs, buf });
 }
 
 // 6. a file under js/ or css/ that is neither listed nor excluded is a stale allowlist: fail closed, do not warn and ship
@@ -92,12 +103,11 @@ if (unlisted.length) fail(`${unlisted.length} file(s) under js/ or css/ are neit
   `${unlisted.join('\n  ')}\nAdd each one to tools/mobile/allowlist.json, or to its excluded list with a reason.`);
 
 // 7. write
-try { prepareOut(target.outDir); } catch (e) { fail(e.message); }
+try { prepareOut(target); } catch (e) { fail(e.message); }
 const files = [];
-for (const { entry, abs } of sources) {
+for (const { entry, buf } of sources) {
   const dst = path.join(target.outDir, entry.path);
   fs.mkdirSync(path.dirname(dst), { recursive: true });
-  const buf = fs.readFileSync(abs);
   fs.writeFileSync(dst, buf);
   files.push({ path: entry.path, bytes: buf.length, sha256: sha256(buf), class: entry.class, licence: entry.licence });
 }
@@ -114,12 +124,11 @@ const manifest = {
   totals: { files: files.length, bytes: files.reduce((n, f) => n + f.bytes, 0) },
   files
 };
-fs.mkdirSync(path.dirname(target.manifestPath), { recursive: true });
 fs.writeFileSync(target.manifestPath, JSON.stringify(manifest, null, 2) + '\n');
 
 if (!quiet) {
-  console.log(`staged ${manifest.totals.files} files (${(manifest.totals.bytes / 1048576).toFixed(2)} MB) into ${path.relative(root, target.outDir)}`);
+  console.log(`staged ${manifest.totals.files} files (${(manifest.totals.bytes / 1048576).toFixed(2)} MB) into ${target.relOut}`);
   console.log(`profile ${profile}; app ${manifest.appVersion}; shell ${manifest.shellCache}; content ${manifest.contentVersion}`);
+  console.log(`build directory ${target.relBuild}, marked by .stage-owner: only a directory it names is ever rewritten`);
   for (const e of list.excluded) if (e.status !== 'not-shipped' && e.status !== 'authoring') console.log(`  not staged: ${e.path} (${e.status})`);
-  console.log(`  marker: ${MARKER} in the output directory; only a directory with it is ever rewritten`);
 }
