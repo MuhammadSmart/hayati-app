@@ -47,3 +47,18 @@ and any list the person opened (`mode: "browse"`, e.g. Newest, the Videos tab, t
 surface that bypasses `blocked`, and do not lower this to a ranking weight. When everything left in a topic is
 question-form, say so plainly and point at Learn and review; never widen interests to fill the screen. Do not reveal an
 answer on a card that the person will later be asked.
+
+## Visual lesson standard (Issue #39, prototype approved for iteration)
+
+A lesson that teaches a mechanism is drawn, not described. The figure carries the explanation and the paragraphs support it.
+
+- One idea per lesson, one figure that shows it. If the figure could be replaced by a sentence, it is decoration: rewrite it.
+- The drawing is built from data (`pattern: "scene"` in `js/learn-visuals.js`): the lesson names products, quantities, prices and
+  step captions. Content never supplies markup.
+- Static first: every step's caption is in the page's list, the last step is a still image, and the player only moves between
+  captions that already exist. `prefers-reduced-motion` removes the transitions and leaves the figure whole.
+- No emoji as illustration, no card grid where a drawing belongs, no animation that only fades text in.
+- Numbers that teach must be labelled honestly: an example is marked hypothetical, a percentage names its base, and a claim
+  about purchasing power is not turned into a precise figure the example does not support.
+- The lesson lives in the preview at `prototype/` until the owner approves the visual standard; it is never linked from the app
+  and never enters `content/packages`.
