@@ -1,4 +1,4 @@
-## 2026-12-10.04 (clip covers drawn in the app, and a share card)
+## 2026-12-10.05 (clip covers drawn in the app, and a share card)
 
 **A clip's cover is drawn from the clip, not fetched from YouTube.** Every clip surface showed the YouTube thumbnail: a
 face from the clip, fetched from `i.ytimg.com`, missing on a plane and unrelated to what the app knows about the clip. The
@@ -14,7 +14,7 @@ read without opening anything. Where the browser can send files the card goes as
 where it cannot, the same caption goes through `shareText()`, so the fallback chain stays one implementation and the link
 always travels even when the image does not.
 
-The version pair moves to `2026-12-10.04` / `hayati-shell-v106`, above the `v105` of the share branch it sits on.
+The version pair moves to `2026-12-10.05` / `hayati-shell-v107`, above the `v106` that another open branch takes, so the two can merge in either order.
 
 ## 2026-12-10.03 (an ayah can be shared from Explore)
 
@@ -61,9 +61,8 @@ bar names the ayah instead. A plain `#mushaf` behaves exactly as before, and an 
 reader rather than to an empty screen. `tests/e2e/mushaf-link.js` covers the cold open, the wrong-previous-page session,
 both modes, Back and Forward, the out-of-range ayah and the plain route.
 
-The link reads any number of digits, and any other `#mushaf/…` link falls back to the reader instead of to Today: the route
-used to accept three digits, so a four-digit ayah matched nothing and the person landed on Today with the reader never
-drawn. A plain `#mushaf` is the reader at the remembered page and names no ayah, so the ayah an earlier link named is
+Any `#mushaf/…` link now falls back to the reader instead of to Today: the route used to accept three digits and nothing
+else, so a malformed link matched no route and the person landed on Today with the reader never drawn. A plain `#mushaf` is the reader at the remembered page and names no ayah, so the ayah an earlier link named is
 cleared on arrival; «افتحها في المصحف» opens its ayah in memory and then writes the plain route, so it says so through
 `state.ayaOpen` and keeps its name.
 
