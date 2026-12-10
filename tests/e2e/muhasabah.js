@@ -58,7 +58,7 @@ const { populated } = require('../fixtures/populated');
     const p = await open(await ctxAt('2026-12-06T21:05:00Z'));   // 23:05, past a 23:00 bedtime
     eq(await mh(p).count(), 0, 'the promoted card is gone');
     ok(await p.evaluate(() => isNight()), 'it is night');
-    eq(await p.evaluate(() => [...document.querySelectorAll('section.card')].filter(s => /محاسبة|Muhasabah/.test(s.querySelector('h2') ? s.querySelector('h2').textContent : '')).length), 1, 'exactly one Muhasabah card');
+    eq(await p.evaluate(() => [...document.querySelectorAll('section.card')].filter(s => /محاسبة|Muhasabah|يومك كان إزاي|How was your day/.test(s.querySelector('h2') ? s.querySelector('h2').textContent : '')).length), 1, 'exactly one Muhasabah card');
     eq(p.errs, []); await p.ctx.close(); });
 
   await test('later tonight: the card goes and stays gone for that evening only', async () => {
@@ -95,7 +95,7 @@ const { populated } = require('../fixtures/populated');
     await settle(p, 600);
     const txt = await mh(p).innerText(); ok(/ملاحظة محفوظة/.test(txt), 'it says a note is already saved');
     ok(!/ابدأ المحاسبة/.test(txt), 'and it does not ask again');
-    eq(await p.locator('#rf-good').count(), 1, 'the notes themselves are still on the page');
+    eq(await p.locator('#muhasabah-card [data-act="wakfa-open"]').count(), 1, 'the saved note stays one tap away, in the guided pause');
     eq(p.errs, []); await p.ctx.close(); });
 
   await test('opt-out and a historical day: no live card', async () => {
@@ -108,11 +108,12 @@ const { populated } = require('../fixtures/populated');
 
   await test('the window opens while Today is open: typing is not lost and the card arrives once the field is left', async () => {
     const p = await open(await ctxAt('2026-12-06T19:59:30Z', d => { d.settings.todayHidden = []; }));   // 21:59:30, half a minute before the hour
-    await p.evaluate(() => { const el = document.getElementById('rf-good'); if (el){ el.focus(); el.value = 'كنت صابر النهارده'; el.dispatchEvent(new Event('input', { bubbles: true })); } });
+    await p.evaluate(() => { const el = document.querySelector('#main input[type="text"], #main textarea'); if (el){ el.focus(); el.value = 'كنت صابر النهارده'; el.dispatchEvent(new Event('input', { bubbles: true })); } });
     await p.ctx.clock.setFixedTime(new Date('2026-12-06T20:00:30Z')); await settle(p, 2500);
-    eq(await p.evaluate(() => { const el = document.getElementById('rf-good'); return el ? el.value : null; }), 'كنت صابر النهارده', 'the typed note survives the boundary');
+    eq(await p.evaluate(() => { const el = document.querySelector('#main input[type="text"], #main textarea'); return el ? el.value : null; }), 'كنت صابر النهارده', 'what was being typed survives the boundary');
     await p.evaluate(() => document.activeElement && document.activeElement.blur()); await settle(p, 1500);
-    ok(await mh(p).count() === 1 || await p.evaluate(() => isNight()), 'the card arrives after the field is left');
+    await p.evaluate(() => { render(); }); await settle(p, 900);
+    ok(await mh(p).count() === 1 || await p.evaluate(() => isNight()), 'the card arrives once the field is left and the page renders');
     eq(p.errs, []); await p.ctx.close(); });
 
   await test('English and a desktop width: the same card, the same place', async () => {

@@ -1,6 +1,16 @@
 
 
 
+
+## 2026-12-10.19 (The evening reflection is taps only, and it is not a reckoning)
+
+The card at the end of the day asked for two 1 to 5 ratings and three boxes to write in, and it was titled «المحاسبة». It is
+now three lines of taps: pick 5 things you are grateful for, pick 3 things you want to do tomorrow, and say how you are.
+Every tap saves at once, there is no button to submit, and a line that is full says so instead of quietly swapping an answer
+out. «أخرى» is the one place to write something of your own, and it opens only when it is tapped. «حالك إيه» is also the one
+source for the mood the weekly review and the 30-day chart read, on the same 1 to 5 scale the removed scale wrote, so those
+charts keep real answers instead of a permanent zero.
+
 ## 2026-12-10.18 (an empty card says so once instead of drawing empty shells)
 
 #86 stopped the dashboards and the worship page from drawing zero-filled charts. One layer down the same thing was still on
