@@ -23,9 +23,7 @@
       rowLink("#album","الألبوم","Album"),
       rowLink("#watch","مقاطع مفيدة","Worthwhile clips"),
       rowLink("#quick","عندي كام دقيقة؟","How many minutes do I have?"),
-      rowLink("#library","مكتبتي","My library"),
-      rowLink("#games","الألعاب","Games"),
-      rowLink("#pause","وقفة","Pause")])}
+      rowLink("#games","الألعاب","Games")])}
     ${group("worship","العبادات","Worship","القرآن والمصحف والأذكار ودورات العلم","Quran, mushaf, adhkar and deen courses",[
       rowLink("#quran","القرآن","Quran"),
       rowLink("#mushaf","المصحف","Mushaf"),

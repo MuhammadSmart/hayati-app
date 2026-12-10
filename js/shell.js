@@ -163,7 +163,6 @@ const ICONS = {today:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>', wors
 /* Hayati 3.0: managing the day and spending free time well are both one tap away. Progress (#reflect) moved to More. */
 const BNAV = [["today","اليوم","Today"],["explore","استكشف","Explore"],["add","تسجيل","Add"],["worship","العبادات","Worship"],["life","حياتي","My life"]];
 const BNAV_OF = {today:"today", prayers:"worship", quran:"worship", mushaf:"worship", adhkar:"worship", "deen-courses":"worship", explore:"explore", learn:"explore", library:"explore", watch:"explore", games:"explore", feed:"explore"};
-const MORE_LINKS = [["roles","أدواري","My roles"],["learn","تعلّم","Learn"],["library","مكتبتي","My library"],["games","تسلية مفيدة","Play & Discover"],["watch","مقاطع مفيدة","Worthwhile clips"],["reflect","المراجعة والتقدم","Review and progress"],["quran","القرآن","Quran"],["mushaf","المصحف","Mushaf"],["adhkar","الأذكار","Adhkar"],["gym","الجيم","Gym"],["work","الشغل","Work"],["people","الناس","People"],["money","الفلوس","Money"],["pause","وقفة","Pause"],["album","الألبوم","Album"],["deen-courses","دورات الدين","Deen courses"],["work-courses","دورات الشغل","Work courses"],["quick","عندي كام دقيقة؟","How many minutes do I have?"],["feed","الجولة الهادية","The calm round"]];
 let sheetReturn = null, sheetReturnAct = null;
 function updateBnav(view){
   const el = document.getElementById("bnav"); if (!el) return; const cur = BNAV_OF[view] || (view ? "life" : "today");
@@ -172,12 +171,11 @@ function updateBnav(view){
 /* Sheet header: title plus a visible 44 px close button that stays in view while the sheet scrolls
    (the full-width Close at the bottom fell below the fold on small phones and outranked Save). */
 function sheetHead(title){ return `<div class="sheet-head"><h2 id="sheet-t">${title}</h2><button type="button" class="sheet-x" data-act="sheet-close" aria-label="${L("إغلاق","Close")}"><span aria-hidden="true">✕</span></button></div>`; }
+/* The legacy flat «المزيد» sheet and its 19-entry list are gone: حياتي's five groups hold every one of those
+   destinations as a row, and nothing called this with any kind but "add" (the bottom bar's تسجيل button). What is left
+   is the one job the name still has. */
 function openSheet(kind){
   if (kind === "add") return openRecord();
-  const bg = document.getElementById("sheet-bg"); sheetReturn = document.activeElement; sheetReturnAct = (sheetReturn && sheetReturn.dataset && sheetReturn.dataset.act) || null;
-  const items = MORE_LINKS.map(([h,a,e]) => `<button type="button" data-act="sheet-go" data-h="#${h}" data-f="">${L(a,e)}</button>`);
-  bg.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t">${sheetHead(L("المزيد","More"))}<div class="opts">${items.join("")}</div></div>`;
-  bg.classList.add("open"); const first = bg.querySelector(".opts button"); if (first) first.focus();
 }
 /* the tools sheet belongs to the page it was opened on: after a render it is rebuilt from the new state instead of
    leaving stale controls (text-size in text mode, the right juz, a finished download), and keyboard focus stays on the
@@ -404,7 +402,6 @@ const ACT = {
   "aya-next": () => ayaStep(1),
   "aya-play": () => ayaPlay(),
   "m-back": () => { location.hash = "#quran"; },
-  "sheet-go": el => { const h = el.dataset.h; closeSheet(); if (location.hash !== h) location.hash = h; else render(); },
   "open-day": el => { const k = el.dataset.k; if (!k || k > todayKey()) return; state.day = k; state.openPrayer = null; location.hash = "#today"; window.scrollTo(0,0); },
   "tx-edit-open": el => { state.txEdit = el.dataset.id; state.armed = null; render(); },
   "tx-cancel": () => { state.txEdit = null; render(); },

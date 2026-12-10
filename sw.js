@@ -4,7 +4,7 @@
    is fetched and cached the next time it is requested. The page is network-first (newest version when online, saved copy offline).
    Mushaf pages and fonts are cached the first time they load, then served from the device.
    User data is never stored in these caches, so deleting or replacing a cache never touches user records. */
-const SHELL_CACHE = "hayati-shell-v125";
+const SHELL_CACHE = "hayati-shell-v126";
 /* the mushaf pages are a book, not a shell asset: they change when the artwork changes, and a device that has
    already opened the reader holds the old pages in this cache. The name carries the edition, and activate() deletes any
    other hayati-mushaf cache, so a new edition reaches an existing install instead of sitting behind a cache-first hit. */

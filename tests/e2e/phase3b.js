@@ -24,7 +24,7 @@ const { serve, launch, test, eq, ok, summary } = require('./lib');
     const p = await mk(); const seen = new Set();
     for (const h of ['life', 'explore', 'prayers', 'today', 'library', 'learn', 'watch', 'games', 'quick', 'feed', 'pause', 'settings', 'personalize', 'help', 'roles', 'gym', 'money', 'album', 'reflect', 'work', 'people', 'work-courses', 'deen-courses', 'quran', 'mushaf', 'adhkar']) {
       await p.evaluate(x => { location.hash = '#' + x; }, h); await p.waitForTimeout(220);
-      const links = await p.evaluate(() => [...document.querySelectorAll('#main a[href^="#"], #main [data-act="sheet-go"]')].map(e => (e.getAttribute('href') || e.dataset.h || '').slice(1)));
+      const links = await p.evaluate(() => [...document.querySelectorAll('#main a[href^="#"]')].map(e => (e.getAttribute('href') || '').slice(1)));
       links.forEach(l => seen.add(l));
     }
     const routes = await p.evaluate(() => Object.keys(VIEWS));

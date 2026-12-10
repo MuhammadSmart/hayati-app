@@ -1,3 +1,14 @@
+## 2026-12-10.24 (One door each for مكتبتي and وقفة, and the old More list goes)
+
+The legacy flat «المزيد» sheet is deleted, with its 19-entry list. Nothing opened it: the bottom bar's تسجيل button was the
+only caller of the function that built it, and it returns into the record sheet first. Every one of the 19 destinations
+it listed still has a door: أدواري from التخصيص and from اليوم's roles card, تعلّم and مكتبتي and وقفة from the Discover
+tabs, and the rest from their rows in حياتي.
+
+مكتبتي and وقفة each had two destination rows: a Discover tab and a row in حياتي. The tabs stay and the rows go, so each
+has one door. The shortcuts into the pause («دقيقة هدوء» and «عندي 5 دقايق» in اليوم's free-time card) are not
+duplicates and stay where they are.
+
 ## 2026-12-10.23 (Two labels that said the wrong thing)
 
 حياتي's خطط group no longer carries «أدواري». The roles page is unchanged and still opens from the «أدواري» card on
