@@ -329,9 +329,9 @@ function exCard(it, opts = {}){
     body = title + `<div class="ex-q" ${exDir(it)}>${exInl(it.puzzle.q)}</div>${hint && it.puzzle.hint ? `<div class="ex-hint small" ${exDir(it)}>💡 ${exInl(it.puzzle.hint)}</div>` : ""}
       ${open ? `<div class="ex-fb ok" ${exDir(it)}><b>${L("الحل", "Answer")}:</b> ${exInl(it.puzzle.answer)}<div>${exInl(it.puzzle.explain)}</div></div>` : `<div class="row">${it.puzzle.hint && !hint ? `<button type="button" class="btn sm" data-act="ex-hint" data-id="${esc(it.id)}">${L("تلميح", "Hint")}</button>` : ""}<button type="button" class="btn sm primary" data-act="ex-reveal" data-id="${esc(it.id)}">${L("اكشف الحل", "Show the answer")}</button></div>`}`; }
   /* a clip in a set or on Today is a compact poster; tapping it opens the viewer (#watch), so there is only ever one player */
-  else if (it.type === "video"){ const v = it.video.youtube; cls = "ex-vid";
+  else if (it.type === "video"){ cls = "ex-vid";
     body = (!navigator.onLine ? `<div class="empty">${L("المقطع ده محتاج نت. جرّب معلومة أو سؤال لحد ما النت يرجع.", "This clip needs internet. Try a fact or a question until you're back online.")}</div>`
-      : `<button type="button" class="ex-poster" data-act="watch-open" data-id="${esc(it.id)}" aria-label="${L("افتح المقطع", "Open the clip")}: ${esc(it.title)}"><img src="https://i.ytimg.com/vi/${esc(v)}/mqdefault.jpg" alt="" loading="lazy"><span class="fc-play">▶</span><span class="ex-vdur">${exDur(it.estimatedDuration)}</span></button>`)
+      : `<button type="button" class="ex-poster" data-act="watch-open" data-id="${esc(it.id)}" aria-label="${L("افتح المقطع", "Open the clip")}: ${esc(it.title)}"><img src="${coverURL(it, 480, 270)}" alt="" decoding="async"><span class="fc-play">▶</span><span class="ex-vdur">${exDur(it.estimatedDuration)}</span></button>`)
       + `<h3 class="ex-t" ${exDir(it)}>${esc(it.title)}</h3><div class="small muted">${esc(it.video.channel)}</div>`; }
   else if (it.type === "ayah" && Q){ cls = "ex-paper";
     const tx = Q[it.s-1].a.slice(it.a-1, it.b).map((x, j) => `${esc(x)} <span class="aya-n">﴿${toArDigits(it.a + j)}﴾</span>`).join(" ");
@@ -581,7 +581,7 @@ function exVideosTab(){
   return `<section class="ex-sec">
     <div class="ex-chips" role="group" aria-label="${L("المتحدث", "Speaker")}" style="margin-bottom:8px">${chip("", L("الكل", "All"), null)}${spks.map(k => chip(k, vidSpeakerL(k), cnt(k))).join("")}${nWatched ? `<button type="button" class="ex-chip" data-act="ex-vid-watched" aria-pressed="${!!watched}">${L("اتفرجت عليها", "Watched")} <span class="muted">${toArDigits(nWatched)}</span></button>` : ""}</div>
     ${topics.length > 1 ? `<div class="ex-chips" role="group" aria-label="${L("الموضوع", "Topic")}" style="margin-bottom:12px"><button type="button" class="ex-chip" data-act="ex-vid-topic" data-k="" aria-pressed="${!f}">${L("كل المواضيع", "All topics")}</button>${topics.map(t => `<button type="button" class="ex-chip" data-act="ex-vid-topic" data-k="${esc(t)}" aria-pressed="${f === t}">${esc(vidTopicL(t))}</button>`).join("")}</div>` : ""}
-    ${shown.length ? `<div class="ex-vgrid">${shown.map(v => `<button type="button" class="ex-vtile" data-act="watch-open" data-id="${esc(v.id)}" data-seen="${esc(v.id)}"><span class="ex-vthumb"><img src="https://i.ytimg.com/vi/${esc(v.video.youtube)}/mqdefault.jpg" alt="" loading="lazy"><span class="ex-vdur">${exDur(v.estimatedDuration)}</span></span><b ${exDir(v)}>${esc(v.title)}</b><span class="small muted">${esc(vidSpeakerL(vSpeaker(v)) || v.video.channel || "")}</span></button>`).join("")}</div>
+    ${shown.length ? `<div class="ex-vgrid">${shown.map(v => `<button type="button" class="ex-vtile" data-act="watch-open" data-id="${esc(v.id)}" data-seen="${esc(v.id)}"><span class="ex-vthumb"><img src="${coverURL(v, 480, 270)}" alt="" decoding="async"><span class="ex-vdur">${exDur(v.estimatedDuration)}</span></span><b ${exDir(v)}>${esc(v.title)}</b><span class="small muted">${esc(vidSpeakerL(vSpeaker(v)) || v.video.channel || "")}</span></button>`).join("")}</div>
       ${list.length > n ? `<div class="row" style="justify-content:center;margin-top:12px"><button type="button" class="btn" data-act="ex-vid-more">${L(`اعرض ${Math.min(EX_PAGE, list.length - n)} كمان`, `Show ${Math.min(EX_PAGE, list.length - n)} more`)}</button></div>` : ""}` : `<div class="empty">${empty}</div>`}</section>`;
 }
 function exGamesTab(){
@@ -880,11 +880,117 @@ function reelPool(){ return ((state.watch && state.watch.ids) || []).map(id => e
 function reelResume(it){ const id = it.id, lib = libOf(id) || {}, d = it.estimatedDuration || 0;
   if (REEL.pos[id] != null) return REEL.pos[id];
   return d && lib.p >= 5 && lib.p < 95 && lib.st !== "done" ? Math.round(d * lib.p / 100) : 0; }
+/* ---------- clip covers ----------
+   Every clip surface draws its own cover from the clip's own data: the topic word in Amiri over the deep tone for that
+   topic, inside the double gold rule and the arch the app icon is drawn with. Nothing is fetched, so a cover is there
+   offline, and no face and no frame from the clip is ever shown: the YouTube thumbnail is not used on any clip surface.
+   The word is the clip's topic, so two clips of one topic share a cover family and no cover claims more than the catalogue
+   already says about the clip. */
+const COVER_TONES = { green: ["#0B2A23", "#123B30"], olive: ["#22260F", "#333A1C"], bronze: ["#241A11", "#3A2A19"], teal: ["#0B2430", "#123342"] };
+const COVER_TONE_OF = { quran: "green", islam: "green", arabic: "olive", history: "olive", lecture: "olive", practical: "bronze", programming: "bronze", tech: "bronze", mine: "bronze", science: "teal", curiosity: "teal" };
+const COVER = { cache: new Map(), fonts: false, wired: false };
+const coverWord = it => vidTopicL(vTopic(it)) || L("مقطع", "Clip");
+const coverGold = a => `rgba(226,180,94,${a})`;
+/* the arch, twice: a hairline that rises from the bottom edge and closes over the word */
+function coverArch(g, x0, x1, top, bottom){
+  const r = (x1 - x0) / 2;
+  g.beginPath(); g.moveTo(x0, bottom); g.lineTo(x0, top + r);
+  g.quadraticCurveTo(x0, top, x0 + r, top); g.lineTo(x1 - r, top); g.quadraticCurveTo(x1, top, x1, top + r);
+  g.lineTo(x1, bottom); g.stroke();
+}
+function coverPaint(cv, it, opts){
+  const w = cv.width, h = cv.height, g = cv.getContext("2d"), u = Math.min(w, h);
+  const tone = COVER_TONES[COVER_TONE_OF[vTopic(it)] || "green"];
+  const bg = g.createLinearGradient(0, 0, w, h); bg.addColorStop(0, tone[0]); bg.addColorStop(1, tone[1]);
+  g.fillStyle = bg; g.fillRect(0, 0, w, h);
+  const glow = g.createRadialGradient(w / 2, h * 0.40, 0, w / 2, h * 0.40, Math.max(w, h) * 0.62);
+  glow.addColorStop(0, "rgba(226,180,94,.15)"); glow.addColorStop(1, "rgba(226,180,94,0)");
+  g.fillStyle = glow; g.fillRect(0, 0, w, h);
+  /* the double gold rule from the app icon: a brighter outer line and a quieter inner one */
+  g.lineWidth = Math.max(1, u * 0.006); g.strokeStyle = coverGold(.85);
+  g.strokeRect(u * 0.035, u * 0.035, w - u * 0.07, h - u * 0.07);
+  g.lineWidth = Math.max(1, u * 0.0035); g.strokeStyle = coverGold(.5);
+  g.strokeRect(u * 0.062, u * 0.062, w - u * 0.124, h - u * 0.124);
+  g.lineWidth = Math.max(1, u * 0.0035);
+  g.strokeStyle = coverGold(.35); coverArch(g, w * 0.14, w * 0.86, u * 0.14, h);
+  g.strokeStyle = coverGold(.22); coverArch(g, w * 0.19, w * 0.81, u * 0.20, h);
+  if (opts && opts.word === false) return cv;
+  g.fillStyle = "#F6F1E6"; g.textAlign = "center"; g.textBaseline = "middle";
+  g.font = `700 ${Math.round(u * 0.20)}px "Amiri", "IBM Plex Sans Arabic", serif`;
+  try { g.direction = "rtl"; } catch (e){}
+  g.fillText(coverWord(it), w / 2, h * 0.50);
+  return cv;
+}
+/* a cover is drawn once per size and kept: the same clip on the feed, in the grid and in the viewer draws once */
+function coverURL(it, w, h, opts){
+  const word = !(opts && opts.word === false), key = `${it.id}|${w}x${h}|${word ? "w" : "n"}`;
+  const hit = COVER.cache.get(key); if (hit) return hit;
+  const cv = document.createElement("canvas"); cv.width = w; cv.height = h; coverPaint(cv, it, opts);
+  const url = cv.toDataURL("image/png"); COVER.cache.set(key, url);
+  /* the word is drawn in Amiri, which arrives after the first paint: redraw once when the faces are in */
+  if (!COVER.wired && document.fonts && document.fonts.ready){
+    COVER.wired = true;
+    document.fonts.ready.then(() => { COVER.fonts = true; COVER.cache.clear(); if (["watch", "explore", "learn", "library"].includes(state.view)) render(); });
+  }
+  return url;
+}
+/* the still card a shared clip leaves behind: the same field, rule and arch, with the app's name, the topic, the title, the
+   clip's own line and the real link, so the card can be read without opening anything and the link in the caption opens it */
+function coverCardCanvas(it){
+  const cv = document.createElement("canvas"); cv.width = 1080; cv.height = 1350;
+  const g = cv.getContext("2d"), w = cv.width, h = cv.height, u = Math.min(w, h);
+  coverPaint(cv, it, { word: false });
+  const gold = "#E2B45E", cream = "#F6F1E6", soft = "rgba(246,241,230,.72)";
+  g.textAlign = "center"; g.direction = "rtl";
+  g.fillStyle = gold; g.textBaseline = "middle";
+  g.font = `700 ${Math.round(u * 0.115)}px "Amiri", "IBM Plex Sans Arabic", serif`;
+  g.fillText(L("حياتي", "Hayati"), w / 2, h * 0.135);
+  g.fillStyle = soft; g.font = `400 ${Math.round(u * 0.030)}px "IBM Plex Sans Arabic", sans-serif`;
+  g.fillText(L("مقاطع مختارة", "Selected clips"), w / 2, h * 0.208);
+  g.fillStyle = cream; g.font = `700 ${Math.round(u * 0.185)}px "Amiri", "IBM Plex Sans Arabic", serif`;
+  g.fillText(coverWord(it), w / 2, h * 0.365);
+  /* the title, wrapped to the card */
+  g.font = `700 ${Math.round(u * 0.055)}px "IBM Plex Sans Arabic", sans-serif`;
+  const words = String(it.title || "").split(/\s+/), lines = []; let cur = "";
+  for (const word of words){ const next = cur ? cur + " " + word : word; if (g.measureText(next).width > w * 0.78 && cur){ lines.push(cur); cur = word; } else cur = next; }
+  if (cur) lines.push(cur);
+  g.fillStyle = cream;
+  lines.slice(0, 3).forEach((line, i) => g.fillText(line, w / 2, h * 0.475 + i * u * 0.072));
+  const spk = vidSpeakerL(vSpeaker(it)) || it.video.channel || "";
+  g.fillStyle = soft; g.font = `400 ${Math.round(u * 0.032)}px "IBM Plex Sans Arabic", sans-serif`;
+  g.fillText([coverWord(it), spk, exDur(it.estimatedDuration)].filter(Boolean).join(" · "), w / 2, h * 0.475 + Math.min(3, lines.length) * u * 0.072 + u * 0.02);
+  g.strokeStyle = coverGold(.45); g.lineWidth = Math.max(1, u * 0.0025);
+  g.beginPath(); g.moveTo(w * 0.16, h * 0.735); g.lineTo(w * 0.84, h * 0.735); g.stroke();
+  g.fillStyle = gold; g.font = `400 ${Math.round(u * 0.034)}px ui-monospace, "IBM Plex Sans Arabic", monospace`;
+  g.direction = "ltr"; /* the link is Latin, and the arrow belongs before it */
+  g.fillText("▶ " + reelLink(it).replace(/^https?:\/\//, ""), w / 2, h * 0.795);
+  g.direction = "rtl";
+  g.fillStyle = soft; g.font = `400 ${Math.round(u * 0.030)}px "IBM Plex Sans Arabic", sans-serif`;
+  g.fillText(L("شوف المقطع كامل على يوتيوب", "Watch the whole clip on YouTube"), w / 2, h * 0.848);
+  return cv;
+}
+const reelLink = it => "https://youtu.be/" + ((it && it.video && it.video.youtube) || "");
+function coverCardBlob(it){
+  return new Promise(res => { try { coverCardCanvas(it).toBlob(b => res(b), "image/jpeg", 0.92); } catch (e){ res(null); } });
+}
+/* the share: the card goes as an image where the browser can send files, and the caption always carries the real link; with
+   no share sheet the same text goes through shareText(), so the fallback chain stays one implementation */
+async function reelShare(it){
+  const link = reelLink(it), caption = L(`من «حياتي» · ${coverWord(it)}`, `From Hayati · ${coverWord(it)}`) + "\n" + link;
+  try {
+    const blob = await coverCardBlob(it);
+    if (blob && typeof File === "function" && navigator.share && navigator.canShare){
+      const file = new File([blob], "hayati.jpg", { type: "image/jpeg" });
+      if (navigator.canShare({ files: [file] })){ await navigator.share({ files: [file], text: caption }); return; }
+    }
+  } catch (e){ if (e && e.name === "AbortError") return; }
+  await shareText(caption);
+}
 function reelSlide(it, i){
-  const v = it.video.youtube, id = esc(it.id), lib = libOf(it.id) || {}, spk = vidSpeakerL(vSpeaker(it)) || it.video.channel || "";
+  const id = esc(it.id), lib = libOf(it.id) || {}, spk = vidSpeakerL(vSpeaker(it)) || it.video.channel || "";
   return `<article class="reel" data-i="${i}" data-id="${id}" aria-roledescription="${L("مقطع", "clip")}" aria-label="${esc(it.title)}">
     <div class="reel-stage" data-stage="${i}">
-      <img class="reel-poster" src="https://i.ytimg.com/vi/${esc(v)}/hqdefault.jpg" alt="" loading="lazy" decoding="async">
+      <img class="reel-poster" src="${coverURL(it, 360, 640, { word: false })}" alt="" decoding="async">
       <button type="button" class="reel-tap" data-act="reel-tap" data-i="${i}" hidden><span class="reel-tap-i" aria-hidden="true">▶</span><span>${L("اضغط للتشغيل", "Tap to play")}</span></button>
       <div class="reel-bad" hidden><p>${L("المقطع مش متاح دلوقتي. يمكن اتحذف أو مش بيسمح بالتشغيل جوه تطبيق تاني.", "This clip isn't available right now. It may have been removed or not allowed to play inside another app.")}</p>
         <button type="button" class="btn sm" data-act="watch-broken" data-id="${id}">${L("اتخطاه", "Skip it")}</button></div>
@@ -898,7 +1004,7 @@ function reelSlide(it, i){
         <button type="button" class="reel-btn play" data-act="reel-toggle" data-i="${i}" aria-label="${L("تشغيل أو إيقاف", "Play or pause")}" aria-pressed="false"><span aria-hidden="true">▶</span></button>
         <button type="button" class="reel-btn" data-act="reel-mute" aria-label="${L("الصوت", "Sound")}" aria-pressed="false"><span aria-hidden="true">🔊</span></button>
         <button type="button" class="reel-btn" data-act="ex-save" data-id="${id}" aria-pressed="${!!lib.s}" aria-label="${L("احفظ المقطع", "Save this clip")}"><span aria-hidden="true">${lib.s ? "★" : "☆"}</span></button>
-        <button type="button" class="reel-btn" data-act="reel-share" data-id="${id}" aria-label="${L("انسخ رابط المقطع", "Copy the clip link")}"><span aria-hidden="true">↗</span></button>
+        <button type="button" class="reel-btn" data-act="reel-share" data-id="${id}" aria-label="${L("شارك المقطع", "Share the clip")}"><span aria-hidden="true">↗</span></button>
         <button type="button" class="reel-btn" data-act="reel-less" data-id="${id}" aria-label="${L("أقل من النوع ده", "Less like this")}"><span aria-hidden="true">✕</span></button>
         <span class="reel-say small" aria-live="polite"></span>
       </div>
@@ -1320,7 +1426,7 @@ Object.assign(ACT, {
   "reel-next": () => reelGo(1),
   "reel-tap": () => { if (!REEL.iframe) return; REEL.ready = false; REEL.err = null; reelTap(false); REEL.iframe.src = watchSrc(REEL.v, false);
     REEL.playing = true; reelMark(true); clearTimeout(REEL.watchdog); REEL.watchdog = setTimeout(() => { if (REEL.iframe && !REEL.ready) reelTap(true); }, 2600); },
-  "reel-share": el => { ACT["ex-link"](el); },
+  "reel-share": el => { const it = exGet(el.dataset.id); if (it) reelShare(it); },
   "reel-less": el => { const id = el.dataset.id; ACT["ex-fb"]({dataset: {id, k: "less"}}); if (state.watch) state.watch.ids = state.watch.ids.filter(x => x !== id);
     REEL.keep = false; reelRelease(); toast(L("أقل من النوع ده. مش هيتكرر عليك لوحده.", "Less like this. It won't come back by itself.")); render(); },
   "watch-broken": el => { const id = el.dataset.id; libSet(id, {x: 1, st: (libOf(id) || {}).st || "seen", v: (libOf(id) || {}).v || 0}); const no = exPrefs().no || [];

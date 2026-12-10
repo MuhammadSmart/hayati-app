@@ -26,7 +26,7 @@ const ALL = fs.readdirSync(E2E).filter(f => f.endsWith('.js') && f !== 'lib.js')
 // A file that matches nothing under js/, css/ or tests/ runs everything, so a new module is never skipped silently.
 const EVERYTHING = ['tests/e2e/lib.js', 'tests/fixtures/', 'index.html', 'js/boot.js', 'manifest.webmanifest'];
 const MAP = [
-  [/^js\/(explore|explore-engine)\.js$|^css\/explore\.css$/, ['explore', 'discovery', 'videos', 'reels', 'reels-player', 'followup-checks', 'phase10', 'phase11', 'content', 'live-fixes', 'ux0', 'today-layout', 'quran-journey']],
+  [/^js\/(explore|explore-engine)\.js$|^css\/explore\.css$/, ['explore', 'discovery', 'videos', 'reels', 'reels-player', 'reel-cover', 'followup-checks', 'phase10', 'phase11', 'content', 'live-fixes', 'ux0', 'today-layout', 'quran-journey']],
   [/^js\/content-store\.js$|^content\/|^tools\/content\//, ['content', 'explore', 'discovery', 'videos', 'widgets', 'phase10', 'phase11', 'ux0', 'today-layout']],
   [/^js\/context-engine\.js$/, ['discovery', 'phase5', 'phase6', 'phase10']],
   [/^js\/quran-core\.js$|^quran\.json$|^tools\/quran\//, ['quran-core', 'quran-journey', 'quran-plan', 'quran-planner', 'projections', 'phase2', 'insights', 'reflect']],
