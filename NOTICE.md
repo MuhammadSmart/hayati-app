@@ -223,3 +223,17 @@ screen (`#sources`, `viewSources` in `js/life.js`), and `docs/mobile/OFFLINE_CON
 of the app's network dependencies. The chip itself carries no link: it is a small element inside the prayer
 card, and the licence's "link next to any location" condition is the one item here that is met by a credit one
 tap away rather than beside the number.
+
+## 9. The hadith and adhkar datasets (owner-accepted, 10 December 2026)
+
+`hadith.json` (1,335 hadith from Riyad al-Salihin) and `adhkar.json` (267 adhkar from Hisn al-Muslim) ship inside the app.
+No rights holder has stated terms for either one: sunnah.com did not reply, and the publisher behind the adhkar
+collection could not be identified (`docs/mobile/LICENSING_TRACKER.md` rows 6 and 7). The permission in section 3 covers
+the Quran text and nothing else.
+
+On 10 December 2026 the owner was shown that position and the distribution risk that comes with it, and he decided the
+files go back into the package anyway. His words: «مش هنستناه يرد رجعهم تاني» (don't wait for a reply, put them back).
+The allowlist records them under the licence `owner-accepted`, which is neither documented nor cleared: it names this
+section, this date and that decision. A reply from either rights holder replaces this section with their terms, and a
+request to remove them is honoured the same day: they are two entries in `tools/mobile/allowlist.json`, and nothing else
+in the app depends on them.

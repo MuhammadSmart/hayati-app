@@ -1,3 +1,31 @@
+## 2026-12-10.10 (Explore stops running out: the whole corpus, in order, and challenges that can be checked)
+
+The pool Explore drew from was 570 bundled items plus a daily sample of about 147 Islamic cards, and the day it ran dry it
+said so and stopped. It no longer has an end. The 6,236 ayahs with their tafsir, the 1,335 hadith and the 267 adhkar that
+were already inside the app are now one corpus, and a set draws 600 of them at a time from a rotation that moves with the
+date and starts with the person's own favourite ayahs. When a set is finished the screen says what is left and opens the
+next 600, or everything the app holds, or the history of what was already seen; nothing on it says the content stops.
+
+The corpus has a tab of its own, «القرآن والحديث», in the order the books have: the Quran in mushaf order with its surah
+and juz, Riyad al-Salihin by hadith number with its book, Hisn al-Muslim by category. Surah, juz, book and category are
+jumps, and every page says where it sits («١–١٢ من ٦٢٣٦»). Every card shares as itself: a hadith travels with its number
+and who narrated it, a dhikr with its category, and the link back to it.
+
+«تحديات» is new: 11,033 questions generated from the Quran text (which surah, complete the ayah, how many ayahs), 1,335
+from the hadith (which book of Riyad al-Salihin, with the hadith on the card), and the 23 logic puzzles, which need no
+religious knowledge. Every answer is derived from the file, never typed by hand, and every answer comes with the line that
+says where it is from plus the way to open it in the mushaf or in the hadith itself. A generated question is not a
+recommendation: `qquiz` joined `ASK_TYPES`, so it is never handed to someone in discovery who came to read, only asked in
+the challenge they opened and in review.
+
+`hadith.json` and `adhkar.json` are back in the packaged build. No rights holder ever stated terms for either one; the
+owner was shown that and the distribution risk and decided they ship («مش هنستناه يرد رجعهم تاني»). They carry a new
+allowlist licence, `owner-accepted`, which still has to name the `NOTICE.md §…` it rests on (NOTICE.md §9 carries the date
+and his words), so the fail-closed rule is unchanged and nothing was deleted from the guard to make it work. In the
+package they add 632,745 bytes of JSON, about 123 KB compressed.
+
+The version pair moves to `2026-12-10.10` / `hayati-shell-v112`, above main's `.09` / `v111`.
+
 ## 2026-12-10.09 (the Videos filters tell the truth about what they will show)
 
 A speaker chip counted the pool before the topic filter, so a chip could advertise ninety-four clips and the grid below it

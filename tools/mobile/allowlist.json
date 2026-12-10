@@ -4560,19 +4560,21 @@
       "class": "B",
       "licence": "documented",
       "noticeRef": "NOTICE.md §6: Tafsir al-Muyassar from QuranEnc (arabic_moyassar v1.0.1), publisher King Fahd Complex"
-    }
-  ],
-  "excluded": [
+    },
     {
       "path": "hadith.json",
-      "status": "undocumented",
-      "reason": "NOTICE.md records no terms for it; the file names sunnah.com via the hadith-json project."
+      "class": "A",
+      "licence": "owner-accepted",
+      "noticeRef": "NOTICE.md §9 (Riyad al-Salihin hadith: no rights-holder terms; the owner accepted the risk on 2026-12-10)"
     },
     {
       "path": "adhkar.json",
-      "status": "undocumented",
-      "reason": "NOTICE.md records no terms for it; the file names Hisn al-Muslim via rn0x/Adhkar-json."
-    },
+      "class": "A",
+      "licence": "owner-accepted",
+      "noticeRef": "NOTICE.md §9 (Hisn al-Muslim adhkar: no rights-holder terms; the owner accepted the risk on 2026-12-10)"
+    }
+  ],
+  "excluded": [
     {
       "path": "content/drafts/",
       "status": "authoring",

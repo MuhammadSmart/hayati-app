@@ -110,8 +110,12 @@ const PKG = id => JSON.parse(fs.readFileSync(path.join(ROOT, 'content/packages',
     const p = await mk({ explore: { interests: ['family'] }, library: lib });
     await S(p, () => { needContent(); }); await p.waitForTimeout(800); await S(p, () => { exNewSet(); render(); }); await p.waitForTimeout(300);
     eq(await p.locator('.ex-set .ex-card').count(), 0, 'no card is reused'); ok(await p.locator('.ex-empty').isVisible(), 'an honest empty state');
-    ok((await p.locator('.ex-empty').innerText()).includes('مش هنكرر'), 'it says nothing is repeated by itself');
-    ok(await p.locator('.ex-empty [data-act=ex-interests]').count() === 1 && await p.locator('.ex-empty a[href="#library"]').count() === 1, 'offers more interests and the history');
+    /* the empty state names what is left and opens every door (owner decision, 2026-12-10: «أنا عايز دي متكونش بتخلص») */
+    const emptyTxt = await p.locator('.ex-empty').innerText();
+    ok(/جوه التطبيق/.test(emptyTxt), 'it says the corpus is inside the app, not that the content ended: ' + emptyTxt.slice(0, 120));
+    ok(await p.locator('.ex-empty [data-act=ex-browse]').count() === 2, 'offers everything and the history');
+    ok(await p.locator('.ex-empty [data-act=ex-grow]').count() === 1, 'offers the rest of the corpus');
+    ok(await p.locator('.ex-empty [data-act=ex-interests]').count() === 1 && await p.locator('.ex-empty a[href="#library"]').count() === 1, 'offers more interests and the library');
     await p.goto(url + '#today'); await p.waitForTimeout(500);
     ok((await p.locator('#picks').innerText()).includes('ومش هنكرر'), 'Today\'s picks say the same instead of repeating');
     eq(p.errs, []); await p.ctx.close(); });

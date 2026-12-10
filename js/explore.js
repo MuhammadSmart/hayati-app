@@ -75,6 +75,19 @@ function islComplete(s, a){
   return Object.assign({}, ISL_BASE, {id, type: "qquiz", qk: "complete", s, a, tags: ["quran", "hifz"], knowledge: [`q:${s}:${a}`], difficulty: 2, estimatedDuration: 40, title: `أكمل الآية · سورة ${SURAH_AR[s-1]}`, summary: head,
     quiz: {q: head + " …", options: opts, answer: opts.indexOf(tail(w))}, source: "مصحف المدينة (tanzil.net)"});
 }
+/* A hadith question: which book of Riyad as-Salihin the hadith is from. The answer is the file's own book field, never
+   typed by hand, and the three wrong options are other books that are really in the file. */
+function islHadithBook(n){
+  const H = DATA.hadith && DATA.hadith.h; if (!H) return null;
+  const x = H.find(y => +y[0] === +n); if (!x) return null;
+  const books = [...new Set(H.map(y => y[1]))].filter(Boolean); if (books.length < 4) return null;
+  const id = `isl-hq-book-${n}`, r = idRng(id);
+  const opts = shuffleR(r, [x[1]].concat(shuffleR(r, books.filter(b => b !== x[1])).slice(0, 3)));
+  return Object.assign({}, ISL_BASE, {id, type: "qquiz", qk: "book", n: +n, t: x[2], ref: x[3], tags: ["hadith", "riyad"], knowledge: [`h:${n}`],
+    estimatedDuration: Math.max(45, Math.round(x[2].length / 5)), title: `رياض الصالحين (${n})`, summary: x[2].slice(0, 120),
+    quiz: {q: "الحديث ده من أي كتاب في رياض الصالحين؟", options: opts, answer: opts.indexOf(x[1]), explain: `«${x[1]}» · ${x[3]}`},
+    source: `رياض الصالحين (${n}) · ${x[3]}`});
+}
 function islamicById(id){
   let m;
   if ((m = /^isl-ayah-(\d+)-(\d+)$/.exec(id))) return islAyah(+m[1], +m[2]);
@@ -83,27 +96,104 @@ function islamicById(id){
   if ((m = /^isl-qq-which-(\d+)-(\d+)$/.exec(id))) return islWhich(+m[1], +m[2]);
   if ((m = /^isl-qq-count-(\d+)$/.exec(id))) return islCount(+m[1]);
   if ((m = /^isl-qq-complete-(\d+)-(\d+)$/.exec(id))) return islComplete(+m[1], +m[2]);
+  if ((m = /^isl-hq-book-(\d+)$/.exec(id))) return islHadithBook(+m[1]);
   return null;
 }
-/* today's pool: which ayahs, hadith and questions are on offer changes by day; each item itself never does */
-let ISL = {key: null, items: [], byId: {}};
+/* ---------- the corpus (owner decision, 2026-12-10: Explore may not run out) ----------
+   The bundled files hold 6,236 ayahs with their tafsir, 1,335 hadith and 267 adhkar, and every one of them is reachable:
+     - in a set: islamicItems() draws from the whole corpus in a rotation that moves with the date, one batch at a time, and
+       ex-grow opens the next batch when a set runs dry, so the pool grows to the whole corpus instead of stopping at a
+       fixed daily sample;
+     - in order: corpusItem() walks one section in its own sequence (mushaf order for the Quran, Riyad order for hadith,
+       category order for adhkar) for the «القرآن والحديث» tab;
+     - in challenges: questionAt() builds the questions generated from the same text, each tied to its ayah or hadith.
+   Ids are computed up front; a card is built by islamicById() only when it is shown, so nothing is built twice. */
+const EX_ISL_BATCH = 600;
+let ISL = {key: null, items: [], byId: {}, order: null, open: 1};
+const QURAN_TOTAL = () => AYAHS.reduce((a, b) => a + b, 0);
+/* a global ayah number (1..6236) in the bundled order: the same numbering js/quran-core.js uses */
+function ayahAt(g){ for (let s = 1; s <= 114; s++){ if (g <= AYAHS[s - 1]) return [s, g]; g -= AYAHS[s - 1]; } return null; }
+const ayahNo = (s, a) => AYAHS.slice(0, s - 1).reduce((x, y) => x + y, a);
+const corpusJuz = g => { const J = typeof HayatiQuran !== "undefined" ? HayatiQuran.JUZ_START : []; let j = 1; for (let k = 0; k < J.length; k++) if (J[k] <= g) j = k + 1; return j; };
+function islCorpusIds(){
+  const out = [], total = QURAN_TOTAL();
+  if (DATA.quran) for (let g = 1; g <= total; g++){ const p = ayahAt(g); if (p) out.push(`isl-ayah-${p[0]}-${p[1]}`); }
+  if (DATA.hadith) DATA.hadith.h.forEach(x => out.push(`isl-hadith-${x[0]}`));
+  if (DATA.adhkar) DATA.adhkar.cats.forEach((c, ci) => c.i.forEach((x, ii) => out.push(`isl-dhikr-${ci}-${ii}`)));
+  return out;
+}
+/* the corpus in the order a set draws from it: rotated by the date, so a new day starts somewhere new, and the person's own
+   favourite ayahs always first. The whole corpus is one ring; growing the pool walks forward along it. */
+function islOrder(){
+  const key = todayKey() + (DATA.quran ? "q" : "") + (DATA.hadith ? "h" : "") + (DATA.adhkar ? "a" : "");
+  if (ISL.order && ISL.order.key === key) return ISL.order.ids;
+  const ids = islCorpusIds(), n = ids.length, shift = n ? (+todayKey().replace(/-/g, "")) % n : 0;
+  const rot = ids.slice(shift).concat(ids.slice(0, shift));
+  const fav = (S().favAyahs || []).map(([s, a]) => `isl-ayah-${s}-${a}`).filter(id => rot.includes(id));
+  const out = fav.concat(rot.filter(id => !fav.includes(id)));
+  ISL.order = {key, ids: out};
+  return out;
+}
 function islamicItems(){
   if (!DATA.quran) return [];
-  const k = todayKey(), key = k + (DATA.hadith ? "h" : "") + (DATA.adhkar ? "a" : "") + (S().favAyahs || []).length;
+  const order = islOrder(), key = order.key + "#" + ISL.open;
   if (ISL.key === key) return ISL.items;
-  const r = rng(+k.replace(/-/g, "")), Q = DATA.quran.s, out = [], add = it => { if (it && !out.some(x => x.id === it.id)) out.push(it); };
-  for (const [s, a] of FEED_AYAHS.concat(S().favAyahs || [])) add(islAyah(s, a));
-  if (DATA.hadith) shuffleR(r, DATA.hadith.h.filter(x => x[2].length <= 420)).slice(0, 40).forEach(x => add(islHadith(x)));
-  if (DATA.adhkar) DATA.adhkar.cats.forEach((c, ci) => { if (!FEED_DHIKR_CATS.includes(c.c)) return; c.i.forEach((it, ii) => { if (it.t.length <= 320) add(islDhikr(ci, ii)); }); });
-  for (let i = 0; i < 14; i++){
-    const s = 1 + Math.floor(r() * 114), sur = Q[s-1]; if (!sur) continue;
-    const kind = i % 3;
-    if (kind === 0){ const a = 1 + Math.floor(r() * sur.a.length), t = sur.a[a-1]; if (t.length >= 30 && t.length <= 220) add(islWhich(s, a)); }
-    else if (kind === 1) add(islCount(s));
-    else { const cand = sur.a.map((t, j) => [j + 1, qWords(t).length]).filter(x => x[1] >= 8 && x[1] <= 30); if (cand.length >= 3) add(islComplete(s, pickR(r, cand)[0])); }
-  }
-  ISL = {key, items: out, byId: Object.fromEntries(out.map(x => [x.id, x]))}; return out;
+  const take = Math.min(order.length, EX_ISL_BATCH * ISL.open), items = [];
+  for (let i = 0; i < take; i++){ const it = islamicById(order[i]); if (it) items.push(it); }
+  ISL = Object.assign(ISL, {key, items, byId: Object.fromEntries(items.map(x => [x.id, x]))});
+  return items;
 }
+/* how many corpus items are still outside the pool (0 means the whole corpus is in it) */
+function islLeft(){ const n = islOrder().length; return Math.max(0, n - EX_ISL_BATCH * ISL.open); }
+function islGrow(){ if (!islLeft()) return false; ISL.open++; islamicItems(); return true; }
+/* one section of the corpus, in order, for the browser: 0-based position in, item out */
+const EX_CORPUS = [["quran", "القرآن", "Quran"], ["hadith", "الحديث", "Hadith"], ["adhkar", "الأذكار", "Adhkar"]];
+function dhikrAt(i){ let k = i; const cats = DATA.adhkar ? DATA.adhkar.cats : []; for (let ci = 0; ci < cats.length; ci++){ if (k < cats[ci].i.length) return [ci, k]; k -= cats[ci].i.length; } return null; }
+function corpusCount(sec){
+  if (sec === "hadith") return DATA.hadith ? DATA.hadith.h.length : 0;
+  if (sec === "adhkar") return DATA.adhkar ? DATA.adhkar.cats.reduce((s, c) => s + c.i.length, 0) : 0;
+  return DATA.quran ? QURAN_TOTAL() : 0;
+}
+function corpusItem(sec, i){
+  if (i < 0 || i >= corpusCount(sec)) return null;
+  if (sec === "hadith") return islHadith(DATA.hadith.h[i]);
+  if (sec === "adhkar"){ const p = dhikrAt(i); return p ? islDhikr(p[0], p[1]) : null; }
+  const p = ayahAt(i + 1); return p ? islAyah(p[0], p[1]) : null;
+}
+function corpusPage(sec, off, n){ const out = [], end = Math.min(off + n, corpusCount(sec)); for (let i = off; i < end; i++){ const it = corpusItem(sec, i); if (it) out.push(it); } return out; }
+function corpusWhere(sec, i){
+  if (sec === "hadith"){ const x = DATA.hadith.h[i]; return L(`الحديث ${toArDigits(i + 1)} من ${toArDigits(corpusCount("hadith"))} · ${x[1]}`, `Hadith ${i + 1} of ${corpusCount("hadith")} · ${x[1]}`); }
+  if (sec === "adhkar"){ const p = dhikrAt(i), c = DATA.adhkar.cats[p[0]]; return L(`${c.c} · ${toArDigits(p[1] + 1)} من ${toArDigits(c.i.length)}`, `${c.c} · ${p[1] + 1} of ${c.i.length}`); }
+  const [s, a] = ayahAt(i + 1);
+  return L(`سورة ${SURAH_AR[s - 1]} · ${toArDigits(a)} · الجزء ${toArDigits(corpusJuz(i + 1))}`, `${SURAH_TR[s - 1]} ${s}:${a} · Juz ${corpusJuz(i + 1)}`);
+}
+/* ---------- the questions generated from the corpus (challenges) ----------
+   Every question is built from the same verified text and its answer is checkable: the ayah opens in the mushaf, and a hadith
+   question shows the hadith, its book and its reference with the answer. Nothing here is typed by hand. */
+let QIDX = {key: "", complete: [], total: 0};
+function questionIndex(){
+  const key = (DATA.quran ? "q" : "") + (DATA.hadith ? "h" : "");
+  if (QIDX.key === key) return QIDX;
+  const complete = [], Q = DATA.quran ? DATA.quran.s : [];
+  /* «complete the ayah» needs a surah with at least three long ayahs: the other two options come from the same surah */
+  for (let s = 1; s <= Q.length; s++){ const long = Q[s - 1].a.map((t, j) => [j + 1, qWords(t).length]).filter(x => x[1] >= 6); if (long.length < 3) continue; long.forEach(x => complete.push([s, x[0]])); }
+  const qn = DATA.quran ? QURAN_TOTAL() : 0, hn = DATA.hadith ? DATA.hadith.h.length : 0;
+  QIDX = {key, complete, total: qn + complete.length + (DATA.quran ? 114 : 0) + hn};
+  return QIDX;
+}
+function questionAt(i){
+  const ix = questionIndex(); if (!(i >= 0 && i < ix.total)) return null;
+  const qn = QURAN_TOTAL();
+  if (i < qn){ const p = ayahAt(i + 1); return p ? islWhich(p[0], p[1]) : null; }
+  let k = i - qn;
+  if (k < ix.complete.length){ const p = ix.complete[k]; return islComplete(p[0], p[1]); }
+  k -= ix.complete.length;
+  if (k < 114) return islCount(k + 1);
+  k -= 114;
+  const h = DATA.hadith && DATA.hadith.h[k];
+  return h ? islHadithBook(+h[0]) : null;
+}
+const questionCount = (kind) => { const ix = questionIndex(), qn = QURAN_TOTAL() + ix.complete.length + 114; return kind === "hadith" ? Math.max(0, ix.total - qn) : qn; };
 /* The owner's own clips (settings.videos). Adding a clip is the owner's approval of it (owner decision, 2026-12-05: he is
    never asked to approve clips one by one), so every own clip carries an approved record for HayatiExplore.videoAllowed;
    older entries saved with the old checklist (x.rv) keep its date, older ones saved without it play too. Their length was
@@ -123,7 +213,16 @@ function videoItems(){
    discover mode (sets, search, Today, related, Learn) shows published items only; direct mode (saved items, history,
    links, notes) also opens archived ones, so nothing the person saved disappears. Drafts, review and rejected never show. */
 const exOk = (it, mode) => !!it && HayatiExplore.isContentPublishable(it, {mode: mode || "discover"});
-const exAll = () => CONTENT.items.concat(islamicItems(), videoItems()).filter(it => exOk(it));
+/* every published item, from the packages, the corpus and the clips. Memoised on what it is built from: it is asked for
+   several times per render, and the corpus pool is a few hundred items now instead of a few dozen. */
+let EX_ALL = {key: "", items: []};
+function exAll(){
+  const key = [CONTENT.status, CONTENT.items.length, ISL.key, (state.library && state.libVer) || 0, (S().videos || []).length].join("|");
+  if (EX_ALL.key === key) return EX_ALL.items;
+  const items = CONTENT.items.concat(islamicItems(), videoItems()).filter(it => exOk(it));
+  EX_ALL = {key, items};
+  return items;
+}
 /* the text each type carries when it is shared (#91): one builder per surface, one link form, and the words around the
    item follow the app's language. The ayah carries its own text, because the receiver has to be able to read it without
    opening anything; the tafsir stays out, since it would bury the ayah. The quiz carries no answer until the person has
@@ -132,7 +231,8 @@ const exAll = () => CONTENT.items.concat(islamicItems(), videoItems()).filter(it
 const exPlain = s => String(s == null ? "" : s).replace(/`/g, "");
 function exShareLabel(it){
   return it.type === "ayah" ? L("شارك الآية", "Share the ayah") : it.type === "video" ? L("شارك المقطع", "Share the clip")
-    : it.type === "quiz" ? L("شارك السؤال", "Share the question") : L("شارك المعلومة", "Share the fact");
+    : it.type === "hadith" ? L("شارك الحديث", "Share the hadith") : it.type === "dhikr" ? L("شارك الذكر", "Share the dhikr")
+    : it.type === "quiz" || it.type === "qquiz" ? L("شارك السؤال", "Share the question") : L("شارك المعلومة", "Share the fact");
 }
 function exShareText(it){
   if (!it) return "";
@@ -146,6 +246,21 @@ function exShareText(it){
   /* the clip: its approved title, who it is by, how long it runs, and the way back to it. Its content is never described
      beyond the title the owner approved, and the sender's own watching is never implied. */
   if (it.type === "video" && it.video) return `${it.title}\n${it.video.channel} · ${exDur(it.estimatedDuration)}\n${link}`;
+  /* a hadith: its text, the book and the reference it carries, and the way back to it. Nothing about the sender. */
+  if (it.type === "hadith") return `${it.t}\n[رياض الصالحين (${toArDigits(it.n)}) · ${it.ref}]\n${link}`;
+  /* a dhikr: the text as the card shows it, and where it is from */
+  if (it.type === "dhikr") return `${it.t}\n[حصن المسلم · ${it.c}]\n${link}`;
+  /* a question generated from the corpus: what it asks and its options (a hadith question carries the hadith it asks about),
+     the answer only when the person answered it here, then its source, so the receiver can check it */
+  if (it.type === "qquiz" && it.quiz){
+    const o = it.quiz, a = state.exAns[it.id], lines = [];
+    if (it.qk === "book" && it.t) lines.push(exPlain(it.t), "");
+    lines.push(exPlain(o.q));
+    o.options.forEach((x, i) => lines.push(`${i + 1}. ${exPlain(x)}`));
+    if (a !== undefined){ lines.push("", L("الإجابة: ", "Answer: ") + exPlain(o.options[o.answer])); if (o.explain) lines.push(exPlain(o.explain)); }
+    if (it.source) lines.push("", L("المصدر: ", "Source: ") + it.source);
+    lines.push("", link); return lines.join("\n");
+  }
   /* the quiz: the question and its options, and the answer only when the person has already answered it here */
   if (it.type === "quiz" && it.quiz){
     const o = it.quiz, a = state.exAns[it.id], lines = [exPlain(o.q)];
@@ -298,7 +413,7 @@ function exActs(it, opts){
   const saved = !!(libOf(it.id) || {}).s, why = state.exWhy === it.id, menu = state.exMenu === it.id, id = esc(it.id);
   const mi = (act, k, ar, en) => `<button type="button" class="ex-mi" data-act="${act}"${k ? ` data-k="${k}"` : ""} data-id="${id}">${L(ar, en)}</button>`;
   /* one share, one placement: the card's own action row, never its primary action (#91) */
-  const share = ["ayah", "video", "quiz", "fact"].includes(it.type) ? `<button type="button" class="ex-a ex-share" data-act="ex-share" data-id="${id}" aria-label="${esc(exShareLabel(it))}">${L("شارك", "Share")}</button>` : "";
+  const share = ["ayah", "video", "quiz", "fact", "hadith", "dhikr", "qquiz"].includes(it.type) ? `<button type="button" class="ex-a ex-share" data-act="ex-share" data-id="${id}" aria-label="${esc(exShareLabel(it))}">${L("شارك", "Share")}</button>` : "";
   return `<div class="ex-acts"><button type="button" class="ex-a" data-act="ex-save" data-id="${id}" aria-pressed="${saved}">${saved ? "★" : "☆"} ${saved ? L("محفوظ", "Saved") : L("احفظ", "Save")}</button>${share}
     <button type="button" class="ex-a ex-more" data-act="ex-menu" data-id="${id}" aria-expanded="${menu}" aria-label="${L("خيارات أكتر", "More options")}"><span aria-hidden="true">⋯</span></button></div>
     ${menu ? `<div class="ex-menu" role="group" aria-label="${L("خيارات", "Options")}">${opts.noFeedback ? "" : mi("ex-fb", "more", "زي ده أكتر", "More like this") + mi("ex-fb", "less", "أقل من النوع ده", "Less like this") + mi("ex-fb", "no", "مش مهتم بده", "Not interested") + mi("ex-fb", "hide", `خبّي «${exCatL(it.category)}»`, `Hide “${exCatL(it.category)}”`)}${mi("ex-why", "", "ليه ده؟", "Why this?")}${mi("ex-link", "", "انسخ الرابط", "Copy link")}${mi("ex-report", "", "فيه غلط؟ بلّغ", "Report a problem")}</div>` : ""}
@@ -312,7 +427,9 @@ function exMcq(it, o, lab){
 }
 function exCard(it, opts = {}){
   const t = EX_TYPE[it.type] || ["", ""], open = state.exOpen && state.exOpen.has(it.id), lib = libOf(it.id) || {};
-  const kick = `<div class="ex-kick"><span class="ex-cat k-${esc(it.category)}">${esc(exCatL(it.category))}</span><span>${L(t[0], t[1])}</span><span>${exDur(it.estimatedDuration || 60)}</span>${it.type === "video" ? `<span class="chip">${L("محتاج نت", "Online only")}</span>` : ""}${lib.st === "done" ? `<span class="chip good">${L("خلصته", "Done")}</span>` : ""}</div>`;
+  /* a hadith question is a question about a hadith, not about the Quran: its label says so */
+  const tl = it.type === "qquiz" && it.qk === "book" ? ["سؤال حديث", "Hadith question"] : t;
+  const kick = `<div class="ex-kick"><span class="ex-cat k-${esc(it.category)}">${esc(exCatL(it.category))}</span><span>${L(tl[0], tl[1])}</span><span>${exDur(it.estimatedDuration || 60)}</span>${it.type === "video" ? `<span class="chip">${L("محتاج نت", "Online only")}</span>` : ""}${lib.st === "done" ? `<span class="chip good">${L("خلصته", "Done")}</span>` : ""}</div>`;
   const title = `<h3 class="ex-t" ${exDir(it)}>${esc(it.title)}</h3>`, Q = DATA.quran && DATA.quran.s;
   let body = "", cls = "";
   if (it.type === "fact"){ const paras = String(it.body || "").split(/\n\n+/), long = paras.length > 1 || (it.body || "").length > 420;
@@ -341,9 +458,15 @@ function exCard(it, opts = {}){
   else if (it.type === "hadith"){ cls = "ex-calm"; body = `<div class="fc-hadith" dir="rtl" lang="ar">${esc(it.t.replace(/^وعن /, "عن "))}</div><div class="fc-ref">${L(`رياض الصالحين (${toArDigits(it.n)}) · ${it.ref}`, `Riyad as-Salihin ${it.n} · ${it.ref}`)}</div>`; }
   else if (it.type === "dhikr"){ cls = "ex-calm"; body = `<div class="fc-ar fc-dhikr" dir="rtl" lang="ar">${esc(it.t)}</div><div class="fc-ref">${L(`حصن المسلم · ${it.c}`, `Hisn al-Muslim · ${it.c}`)}</div>`; }
   else if (it.type === "qquiz"){ cls = "ex-paper"; const a = state.exAns[it.id];
-    const q = it.qk === "count" ? `<div class="ex-q ex-big">${esc(it.quiz.q)}</div>` : `<div class="small muted">${it.qk === "which" ? L("الآية دي من أي سورة؟", "Which surah is this ayah from?") : L("كمّل الآية:", "Complete the ayah:")}</div><div class="ex-quran" dir="rtl" lang="ar">${esc(it.quiz.q)}</div>`;
-    const explain = it.qk === "which" ? `سورة ${SURAH_AR[it.s-1]}، الآية ${toArDigits(it.a)}.` : it.qk === "count" ? `سورة ${SURAH_AR[it.s-1]} ${toArDigits(AYAHS[it.s-1])} آية.` : `الآية ${toArDigits(it.a)} من سورة ${SURAH_AR[it.s-1]}.`;
-    body = q + exMcq(Object.assign({}, it, {language: "ar"}), Object.assign({}, it.quiz, {explain})) + (a !== undefined && it.a ? `<button type="button" class="btn sm" data-act="q-go" data-s="${it.s}" data-a="${it.a}">${L("افتحها في المصحف", "Open in the mushaf")}</button>` : ""); }
+    /* the hadith question shows the hadith it asks about, its number and its reference (never its book: that is the answer) */
+    const q = it.qk === "book"
+      ? `<div class="fc-hadith" dir="rtl" lang="ar">${esc(String(it.t || "").replace(/^وعن /, "عن "))}</div><div class="fc-ref">${L(`رياض الصالحين (${toArDigits(it.n)}) · ${it.ref}`, `Riyad as-Salihin ${it.n} · ${it.ref}`)}</div><div class="ex-q" style="margin-top:10px">${esc(it.quiz.q)}</div>`
+      : it.qk === "count" ? `<div class="ex-q ex-big">${esc(it.quiz.q)}</div>` : `<div class="small muted">${it.qk === "which" ? L("الآية دي من أي سورة؟", "Which surah is this ayah from?") : L("كمّل الآية:", "Complete the ayah:")}</div><div class="ex-quran" dir="rtl" lang="ar">${esc(it.quiz.q)}</div>`;
+    const explain = it.qk === "book" ? "" : it.qk === "which" ? `سورة ${SURAH_AR[it.s-1]}، الآية ${toArDigits(it.a)}.` : it.qk === "count" ? `سورة ${SURAH_AR[it.s-1]} ${toArDigits(AYAHS[it.s-1])} آية.` : `الآية ${toArDigits(it.a)} من سورة ${SURAH_AR[it.s-1]}.`;
+    /* the answer is checked against its source: the ayah in the mushaf, or the hadith itself */
+    const open = it.qk === "book" ? `<button type="button" class="btn sm" data-act="ex-show" data-id="isl-hadith-${it.n}">${L("افتح الحديث", "Open the hadith")}</button>`
+      : it.a ? `<button type="button" class="btn sm" data-act="q-go" data-s="${it.s}" data-a="${it.a}">${L("افتحها في المصحف", "Open in the mushaf")}</button>` : "";
+    body = q + exMcq(Object.assign({}, it, {language: "ar"}), Object.assign({}, it.quiz, {explain: explain || it.quiz.explain})) + (a !== undefined ? open : ""); }
   else if (it.type === "interactive"){ cls = "ex-int"; body = needWidgets() && typeof widgetCard === "function" ? widgetCard(it) : title + `<p class="muted">${esc(it.summary || "")}</p>`; } /* js/widgets.js loads on demand (3.2) */
   else body = title + `<p class="muted">${esc(it.summary || "")}</p>`;
   const extra = (it.type === "quiz" || it.type === "code" || it.type === "truefalse") && state.exAns[it.id] !== undefined && it.body ? `<div class="ex-body" ${exDir(it)}>${exText(it.body)}</div>` : "";
@@ -472,7 +595,9 @@ function exSearchResults(){
 }
 /* ---------- Explore (3.1): content first. A compact header, eight tabs, one pick of the day, then a finite set.
    Time, mood and topic live in a filter sheet; the content starts on the first screen. ---------- */
-const EX_TABS = [["for", "لك", "For you"], ["new", "جديد", "New"], ["videos", "فيديوهات", "Videos"], ["knowledge", "معرفة", "Knowledge"], ["games", "ألعاب", "Games"], ["learning", "تعلّم", "Learning"], ["islam", "الدين", "Islam"], ["saved", "المحفوظات", "Saved"]];
+/* the two sections the corpus opened (2026-12-10) sit third and fourth, where the tab row is still on screen without
+   scrolling on a phone; every other tab keeps the place it had */
+const EX_TABS = [["for", "لك", "For you"], ["new", "جديد", "New"], ["corpus", "القرآن والحديث", "Quran & hadith"], ["challenge", "تحديات", "Challenges"], ["videos", "فيديوهات", "Videos"], ["knowledge", "معرفة", "Knowledge"], ["games", "ألعاب", "Games"], ["learning", "تعلّم", "Learning"], ["islam", "الدين", "Islam"], ["saved", "المحفوظات", "Saved"]];
 const EX_KNOW_TYPES = ["fact", "article", "interactive", "flashcard", "truefalse"];
 const EX_PAGE = 12;
 /* the pool a set is built from depends on the tab: everything, knowledge only, or the religious items only */
@@ -527,18 +652,26 @@ function exEmpty(pool, opts = {}){
   const filt = n("filter") + n("role-filter") + n("too-long") + n("unknown-duration") + n("not-a-video") + n("offline"), used = n("consumed") + n("already-seen") + n("known-information") + n("already-in-session"), ask = n("question-form");
   /* everything left here is a question or a card: discovery explains, practice asks, so say which door it is behind */
   if (ask && !used && !e.ok && !n("outside-subject")) return `<section class="ex-end ex-empty"><div class="ex-end-t">${L("الباقي هنا أسئلة وبطاقات", "What's left here is questions and cards")}</div><p>${L(`الاستكشاف بيشرح المعلومة على طول. الـ${toArDigits(ask)} سؤال والبطاقة اللي فاضلين مستنيينك في التعلّم والمراجعة، عشان تجاوبهم وإنت جاهز.`, `Discovery explains the idea straight away. The ${ask} question${ask === 1 ? "" : "s"} and cards left are waiting in Learn and review, to answer when you're ready.`)}</p>
-    <div class="row" style="gap:8px;justify-content:center;flex-wrap:wrap"><a class="btn primary" href="#library">${L("المراجعة في مكتبتك", "Review in your library")}</a><a class="btn" href="#learn">${L("التعلّم", "Learn")}</a></div></section>`;
+    <div class="row" style="gap:8px;justify-content:center;flex-wrap:wrap"><button type="button" class="btn primary" data-act="ex-challenge" data-k="quran">${L("ابدأ أسئلة قرآنية", "Start Quran questions")}</button><a class="btn" href="#library">${L("المراجعة في مكتبتك", "Review in your library")}</a><a class="btn" href="#learn">${L("التعلّم", "Learn")}</a></div></section>`;
   /* nothing was seen and no filter is on: the interests themselves leave nothing here. Never say "you've seen everything". */
   if (!filt && !used){
     const gap = n("outside-subject") ? vidSubjectHelp() : "";
     return `<section class="ex-end ex-empty"><div class="ex-end-t">${gap ? L("المقاطع محتاجة موضوع", "Clips need a topic") : L("مفيش حاجة هنا دلوقتي", "Nothing here right now")}</div>${gap ? `<div>${gap}</div>` : `<p>${L("مفيش حاجة في اهتماماتك هنا دلوقتي. ضيف اهتمامات أكتر عشان نقترح عليك.", "Nothing in your interests here right now. Add more interests to get suggestions.")}</p>`}
       <div class="row" style="gap:8px;justify-content:center;flex-wrap:wrap"><button type="button" class="btn ${gap ? "" : "primary"}" data-act="ex-interests">${L("ضيف اهتمامات", "Add interests")}</button></div></section>`;
   }
+  /* The end of a set is never a dead end (owner decision, 2026-12-10: «أنا عايز دي متكونش بتخلص»). What is left here is
+     said plainly, and every door that leads somewhere stays open: the rest of the corpus, everything the app holds, the
+     items already seen, more interests, and the library with its review. Nothing on this screen says the content stops. */
   const why = filt && (state.exOnly || state.exRole || ctx.minutes || ctx.intent) ? L("الفلاتر اللي اخترتها (الموضوع أو الدور أو الوقت أو المزاج) ضيّقت الاختيار. جرّب تشيل فلتر.", "Your filters (topic, role, time or mood) narrowed it down. Try removing one.")
-    : L(`شفت كل الجديد في اهتماماتك هنا${used ? ` (${toArDigits(used)} حاجة شفتها أو معلومتها اتكررت قبل كده)` : ""}. مش هنكرر عليك حاجة لوحدنا.`, `You've seen everything new in your interests here${used ? ` (${used} items seen or repeating something you know)` : ""}. Nothing is repeated by itself.`);
-  return `<section class="ex-end ex-empty"><div class="ex-end-t">${filt && (state.exOnly || state.exRole) ? L("مفيش حاجة بالفلاتر دي", "Nothing with these filters") : L("خلص الجديد هنا", "Nothing new left here")}</div><p>${why}</p>
-    <div class="row" style="gap:8px;justify-content:center;flex-wrap:wrap">${state.exOnly || state.exRole ? `<button type="button" class="btn primary" data-act="ex-clear-filters">${L("شيل الفلاتر", "Clear filters")}</button>` : ""}<button type="button" class="btn ${state.exOnly || state.exRole ? "" : "primary"}" data-act="ex-interests">${L("ضيف اهتمامات", "Add interests")}</button><a class="btn" href="#library">${L("مكتبتك وسجلك", "Your library and history")}</a></div>
-    <p class="small muted" style="margin-top:8px">${L("اللي شفته موجود في السجل والبحث لو حبيت ترجعله.", "What you've seen stays in your history and in search if you want it again.")}</p></section>`;
+    : L(`شفت كل اللي هنا في اهتماماتك${used ? ` (${toArDigits(used)} حاجة شفتها أو معلومتها اتكررت قبل كده)` : ""}. وفاضل كتير لسه ما وصلكش.`, `You've been through what's here for your interests${used ? ` (${used} items seen or repeating something you know)` : ""}. Plenty is still ahead.`);
+  const left = islLeft(), more = left ? `<button type="button" class="btn primary" data-act="ex-grow">${L(`افتح ${toArDigits(left)} كمان من المصحف والحديث`, `Open ${left} more from the Quran and the hadith`)}</button>` : "";
+  return `<section class="ex-end ex-empty"><div class="ex-end-t">${filt && (state.exOnly || state.exRole) ? L("مفيش حاجة بالفلاتر دي", "Nothing with these filters") : L("خلصت المجموعة اللي هنا", "You've finished what's here")}</div><p>${why}</p>
+    <div class="row" style="gap:8px;justify-content:center;flex-wrap:wrap">${state.exOnly || state.exRole ? `<button type="button" class="btn primary" data-act="ex-clear-filters">${L("شيل الفلاتر", "Clear filters")}</button>` : more}
+      <button type="button" class="btn ${!left && !state.exOnly && !state.exRole ? "primary" : ""}" data-act="ex-browse" data-k="all">${L("افتح كل حاجة", "Open everything")}</button>
+      <button type="button" class="btn" data-act="ex-browse" data-k="seen">${L("هات حاجة شفتها قبل كده", "Show me something I've seen")}</button>
+      <button type="button" class="btn" data-act="ex-interests">${L("ضيف اهتمامات", "Add interests")}</button>
+      <a class="btn" href="#library">${L("مكتبتك والمراجعة", "Your library and review")}</a></div>
+    <p class="small muted" style="margin-top:8px">${L("المصحف كله والحديث والأذكار جوه التطبيق، والجديد بينزل مع كل تحديث.", "The whole Quran, the hadith and the adhkar are inside the app, and new content arrives with each update.")}</p></section>`;
 }
 function exAskInterests(){
   return `<section class="ex-end ex-empty"><div class="ex-end-t">${L("اختار اهتماماتك الأول", "Pick your interests first")}</div><p>${L("بنقترح بس من المواضيع اللي إنت اخترتها. اختار موضوع واحد على الأقل.", "Suggestions come only from topics you chose. Pick at least one.")}</p><button type="button" class="btn primary" data-act="ex-interests">${L("اختار اهتماماتك", "Pick your interests")}</button></section>`;
@@ -553,6 +686,91 @@ function exNewTab(){
     ${shown.length ? `<div class="ex-set">${shown.map(it => exCard(it, {wide: it.type === "article"})).join("")}</div>${all.length > n ? `<div class="row" style="justify-content:center;margin-top:12px"><button type="button" class="btn" data-act="ex-new-more">${L(`اعرض ${Math.min(EX_PAGE, all.length - n)} كمان`, `Show ${Math.min(EX_PAGE, all.length - n)} more`)}</button></div>` : ""}`
       : `<div class="empty">${contentUsable() ? L("خلّصت كل الجديد في اهتماماتك. هيظهر هنا أول ما ينزل محتوى جديد.", "You've been through everything new in your interests. New content shows up here.") : L("بنحمّل المحتوى…", "Loading content…")}</div>`}</section>`;
 }
+/* ---------- everything the app holds (the door out of a finished set) ----------
+   "all": every published item, whatever the interests and whatever was seen, the untouched ones first. "seen": the person's
+   own history, newest first. Neither is a recommendation: nothing here is ranked, nothing is hidden, and a card that was taken
+   in is marked by its own row. */
+function exBrowsePool(kind){
+  const lib = state.library || {};
+  if (kind === "seen") return Object.keys(lib).filter(id => HayatiExplore.libraryState(lib[id], exLookup(id)) !== null)
+    .map(id => exGet(id)).filter(Boolean).sort((a, b) => ((lib[b.id] || {}).l || 0) - ((lib[a.id] || {}).l || 0));
+  return exAll().slice().sort((a, b) => ((lib[a.id] && lib[a.id].l) || 0) - ((lib[b.id] && lib[b.id].l) || 0) || a.id.localeCompare(b.id));
+}
+function exBrowseView(){
+  const kind = state.exBrowse === "seen" ? "seen" : "all", pool = exBrowsePool(kind), n = state.exBrowseN || EX_PAGE, shown = pool.slice(0, n);
+  return `<button type="button" class="btn ghost" data-act="ex-browse-close">${L("‹ رجوع", "‹ Back")}</button>
+    <section class="ex-sec"><h2>${kind === "seen" ? L("حاجات شفتها قبل كده", "Things you've seen") : L("كل اللي في التطبيق", "Everything in the app")} <span class="small muted">${toArDigits(pool.length)}</span></h2>
+    <p class="small muted" style="margin:0 0 10px">${kind === "seen" ? L("سجلك كله، الأحدث الأول. افتح أي حاجة تاني، والمراجعة بتحسب.", "Your whole history, newest first. Open anything again; review still counts.") : L("كل حاجة منشورة، من غير ترتيب ولا اقتراح. اللي شفته موجود في سجلك.", "Everything published, in no particular order. What you've seen stays in your history.")}</p>
+    ${shown.length ? `<div class="ex-list">${shown.map(exRow).join("")}</div>${pool.length > n ? `<div class="row" style="justify-content:center;margin-top:12px"><button type="button" class="btn" data-act="ex-browse-more">${L(`اعرض ${Math.min(EX_PAGE, pool.length - n)} كمان`, `Show ${Math.min(EX_PAGE, pool.length - n)} more`)}</button></div>` : ""}` : `<div class="empty">${L("لسه ما شفتش حاجة.", "Nothing seen yet.")}</div>`}</section>`;
+}
+
+/* ---------- the corpus, in order ----------
+   Three sections, each in its own real sequence: the Quran in mushaf order with the juz and surah of each ayah, Riyad
+   al-Salihin by hadith number with its book, and Hisn al-Muslim by category. The card is the same card as everywhere else, so
+   saving, sharing and answering work on it, and every page is a real position in a real book rather than a feed. */
+function exCorpusJumps(sec, off){
+  if (sec === "hadith"){
+    const books = [...new Set((DATA.hadith ? DATA.hadith.h : []).map(x => x[1]))], cur = DATA.hadith && DATA.hadith.h[off] ? DATA.hadith.h[off][1] : "";
+    return `<label class="small">${L("الكتاب", "Book")} <select data-change="ex-corpus-book">${books.map(b => `<option value="${esc(b)}" ${b === cur ? "selected" : ""}>${esc(b)}</option>`).join("")}</select></label>`;
+  }
+  if (sec === "adhkar"){
+    const cats = DATA.adhkar ? DATA.adhkar.cats : [], p = dhikrAt(off), cur = p && cats[p[0]] ? cats[p[0]].c : "";
+    return `<label class="small">${L("الباب", "Category")} <select data-change="ex-corpus-cat">${cats.map(c => `<option value="${esc(c.c)}" ${c.c === cur ? "selected" : ""}>${esc(c.c)}</option>`).join("")}</select></label>`;
+  }
+  const J = typeof HayatiQuran !== "undefined" ? HayatiQuran.JUZ_START : [], j = corpusJuz(off + 1), p = ayahAt(off + 1), s = p ? p[0] : 1;
+  return `<label class="small">${L("الجزء", "Juz")} <select data-change="ex-corpus-juz">${J.map((_, i) => `<option value="${i + 1}" ${i + 1 === j ? "selected" : ""}>${toArDigits(i + 1)}</option>`).join("")}</select></label>
+    <label class="small">${L("السورة", "Surah")} <select data-change="ex-corpus-surah">${SURAH_AR.map((x, i) => `<option value="${i + 1}" ${i + 1 === s ? "selected" : ""}>${toArDigits(i + 1)} · ${esc(x)}</option>`).join("")}</select></label>`;
+}
+function exCorpusTab(){
+  const sec = EX_CORPUS.some(x => x[0] === state.exCorpusSec) ? state.exCorpusSec : "quran";
+  const total = corpusCount(sec), off = Math.max(0, Math.min(state.exCorpusOff || 0, Math.max(0, total - 1))), n = state.exCorpusN || EX_PAGE;
+  const items = corpusPage(sec, off, n), last = Math.min(total, off + items.length);
+  return `<section class="ex-sec">
+    <h2>${L("القرآن والحديث والأذكار", "The Quran, the hadith, the adhkar")} <span class="small muted">${L("مرتّب، ومفيش آخر", "in order, no end")}</span></h2>
+    <div class="ex-chips" role="group" aria-label="${L("القسم", "Section")}">${EX_CORPUS.map(([k, a, e]) => `<button type="button" class="ex-chip" data-act="ex-corpus-sec" data-k="${k}" aria-pressed="${sec === k}">${L(a, e)} <span class="muted">${toArDigits(corpusCount(k))}</span></button>`).join("")}</div>
+    <div class="row small" style="gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0 12px">${exCorpusJumps(sec, off)}</div>
+    ${items.length ? `<div class="ex-set">${items.map(it => exCard(it)).join("")}</div>` : `<div class="empty">${L("بنحمّل المحتوى…", "Loading…")}</div>`}
+    <div class="row" style="gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap">
+      <button type="button" class="btn" data-act="ex-corpus-page" data-d="-1" ${off <= 0 ? "disabled" : ""}>${L("‹ اللي قبله", "‹ Previous")}</button>
+      <span class="small muted">${L(`${toArDigits(off + 1)}–${toArDigits(last)} من ${toArDigits(total)}`, `${off + 1}–${last} of ${total}`)}</span>
+      <button type="button" class="btn" data-act="ex-corpus-page" data-d="1" ${last >= total ? "disabled" : ""}>${L("اللي بعده ›", "Next ›")}</button>
+    </div></section>`;
+}
+
+/* ---------- challenges ----------
+   Questions generated from the corpus, and the logic puzzles. A question is only ever asked where the person came to answer
+   it: nothing here reaches discovery (ASK_TYPES in js/explore-engine.js). Each Quran question opens its ayah in the mushaf,
+   and each hadith question shows the hadith, its book and its reference with the answer, so the answer is checkable. */
+function challengeIds(kind, n){
+  const ix = questionIndex();
+  if (kind === "logic"){ const pool = CONTENT.items.filter(it => it.type === "puzzle" && exOk(it)); return shuffleR(rng((state.exSeed || 1) + 37), pool).slice(0, n).map(it => it.id); }
+  const qn = QURAN_TOTAL() + ix.complete.length + 114;
+  const from = kind === "hadith" ? qn : 0, to = kind === "hadith" ? ix.total : qn, size = Math.max(0, to - from);
+  if (!size) return [];
+  const r = rng((state.exSeed || 1) + (kind === "hadith" ? 23 : 11)), picked = new Set(), want = Math.min(n, size);
+  for (let g = 0; g < want * 6 && picked.size < want; g++) picked.add(from + Math.floor(r() * size));
+  const out = [];
+  for (const i of picked){ if (out.length >= want) break; const it = questionAt(i); if (it) out.push(it.id); }
+  return out;
+}
+function exChallengeTab(){
+  const quranN = questionCount("quran"), hadithN = questionCount("hadith"), logicN = CONTENT.items.filter(it => it.type === "puzzle" && exOk(it)).length;
+  if (state.exChallenge){
+    const items = state.exChallenge.ids.map(id => exGet(id)).filter(Boolean);
+    const done = items.filter(it => state.exAns[it.id] !== undefined).length, right = items.filter(it => state.exAns[it.id] === 1).length;
+    return `<button type="button" class="btn ghost" data-act="ex-challenge-end">${L("‹ رجوع للتحديات", "‹ Back to challenges")}</button>
+      <section class="ex-sec"><h2>${L("التحدي", "The challenge")} <span class="small muted">${L(`${toArDigits(done)} من ${toArDigits(items.length)}`, `${done} of ${items.length}`)}</span></h2>
+      ${items.length ? `<div class="ex-set">${items.map(it => exCard(it)).join("")}</div>` : `<div class="empty">${L("مفيش أسئلة متاحة دلوقتي.", "No questions available right now.")}</div>`}
+      ${items.length && done === items.length ? `<section class="ex-end"><div class="ex-end-t">${L(`خلصت التحدي · ${toArDigits(right)} صح من ${toArDigits(items.length)}`, `Challenge done · ${right} right of ${items.length}`)}</div>
+        <div class="row" style="gap:8px;justify-content:center;flex-wrap:wrap"><button type="button" class="btn primary" data-act="ex-challenge" data-k="${esc(state.exChallenge.k)}">${L("تحدي تاني", "Another challenge")}</button><a class="btn" href="#library">${L("المراجعة", "Review")}</a></div></section>` : ""}</section>`;
+  }
+  const card = (k, title, count) => `<button type="button" class="ex-tile" data-act="ex-challenge" data-k="${k}"><b>${title}</b><span>${L(`${toArDigits(count)} سؤال · حوالي ٥ دقايق`, `${count} questions · about 5 min`)}</span></button>`;
+  return `<section class="ex-sec"><h2>${L("تحديات", "Challenges")}</h2>
+    <p class="small muted" style="margin:0 0 10px">${L("أسئلة من نفس المصادر الموثقة اللي جوه التطبيق، وكل إجابة بتظهر مع مصدرها عشان تتأكدها. والألغاز لوحدها، مش محتاجة معرفة دينية.", "Questions from the same verified sources inside the app, and every answer comes with its source so you can check it. The puzzles are separate and need no religious knowledge.")}</p>
+    <div class="ex-tiles">${card("quran", L("أسئلة قرآنية", "Quran questions"), quranN)}${card("hadith", L("أسئلة الحديث", "Hadith questions"), hadithN)}${card("logic", L("ألغاز ومنطق", "Puzzles and logic"), logicN)}</div>
+    <div class="row" style="margin-top:12px"><a class="btn" href="#learn">${L("الأسئلة المستحقة للمراجعة", "Questions due for review")}</a></div></section>`;
+}
+
 /* the clips the Videos tab and the viewer may offer: policy, interests and history (browse mode: a clip whose tile was on
    screen stays, one that was played leaves). "Watched" lists the played ones on purpose (explicit replay). */
 /* opts.recommend: false keeps the manual Videos tab complete (a clip with no subject can still be opened by hand there);
@@ -640,12 +858,16 @@ function viewExplore(){
   if (!["games", "saved"].includes(state.exTab || "for")) needIsl();
   const head = exHeader() + exLoadNote(), tab = state.exTab || "for";
   if (state.exQ) return head + exSearchResults();
+  /* the door out of a finished set: everything the app holds, or the person's own history */
+  if (state.exBrowse) return head + exBrowseView();
   if ((CONTENT.status === "idle" || CONTENT.status === "loading") && !DATA.quran) return head + `<div class="card"><div class="empty">${L("بنجهّز المحتوى…", "Getting things ready…")}</div></div>`;
   if (tab === "new") return head + exNewTab();
   if (tab === "videos") return head + exVideosTab();
   if (tab === "games") return head + exGamesTab();
   if (tab === "learning") return head + exLearningTab();
   if (tab === "saved") return head + exSavedTab();
+  if (tab === "corpus") return head + exCorpusTab();
+  if (tab === "challenge") return head + exChallengeTab();
   /* for / knowledge / islam: a finite set. It is rebuilt once more content arrives only if it came out empty or was built
      before the library loaded, and only while nothing in it was touched, so what the person is reading never changes under them. */
   const untouched = !Object.keys(state.exAns).length && !state.exOpen.size;
@@ -1504,7 +1726,7 @@ AFTER_RENDER.push(main => {
 });
 
 /* leaving Explore, Learn or the Library: keep how far an article was read, close single-item views */
-function exLeave(){ closeReader(); reelRelease(); watchEnd(); state.exShow = null; state.exReview = null; state.exPickOpen = false; state.watchPlay = null; state.exPlay = null; }
+function exLeave(){ closeReader(); reelRelease(); watchEnd(); state.exShow = null; state.exReview = null; state.exPickOpen = false; state.watchPlay = null; state.exPlay = null; state.exBrowse = null; state.exChallenge = null; }
 
 /* ---------- actions ---------- */
 function exAnswer(it, correct){
@@ -1572,7 +1794,16 @@ Object.assign(ACT, {
   "ex-review-end": () => { state.exReview = null; render(); },
   "ex-hifz": () => { const items = hifzSet(); state.exReviewItems = items; state.exReview = items.map(x => x.id); state.exAns = {}; render(); },
   "lib-tab": el => { state.libTab = el.dataset.k; render(); },
-  "ex-tab": el => { state.exTab = el.dataset.k || "for"; state.exQ = ""; state.exMenu = null; state.exWhy = null; render(); },
+  "ex-tab": el => { state.exTab = el.dataset.k || "for"; state.exQ = ""; state.exMenu = null; state.exWhy = null; state.exBrowse = null; state.exChallenge = null; render(); },
+  /* the rest of the corpus: one more batch into the pool, then a fresh set from it */
+  "ex-grow": () => { const grew = islGrow(); if (grew){ exNewSet(); toast(L(`فتحنا ${toArDigits(EX_ISL_BATCH)} كمان من المصحف والحديث.`, `Opened ${EX_ISL_BATCH} more from the Quran and the hadith.`)); } render(); },
+  "ex-browse": el => { state.exBrowse = el.dataset.k === "seen" ? "seen" : "all"; state.exBrowseN = EX_PAGE; render(); window.scrollTo(0, 0); },
+  "ex-browse-close": () => { state.exBrowse = null; render(); },
+  "ex-browse-more": () => { state.exBrowseN = (state.exBrowseN || EX_PAGE) + EX_PAGE; render(); },
+  "ex-corpus-sec": el => { state.exCorpusSec = el.dataset.k; state.exCorpusOff = 0; state.exCorpusN = EX_PAGE; render(); },
+  "ex-corpus-page": el => { const d = +el.dataset.d || 0; state.exCorpusOff = Math.max(0, (state.exCorpusOff || 0) + d * EX_PAGE); state.exCorpusN = EX_PAGE; render(); window.scrollTo(0, 0); },
+  "ex-challenge": el => { state.exChallenge = {k: el.dataset.k, ids: challengeIds(el.dataset.k, el.dataset.k === "logic" ? 5 : 10)}; state.exAns = {}; state.exOpen = new Set(); render(); window.scrollTo(0, 0); },
+  "ex-challenge-end": () => { state.exChallenge = null; render(); },
   "ex-new-more": () => { state.exNewN = (state.exNewN || EX_PAGE) + EX_PAGE; render(); },
   "ex-vid-topic": el => { state.exVidTopic = el.dataset.k || ""; state.exVidN = EX_PAGE; state.watch = null; render(); },
   /* picking a speaker keeps the topic in force: the two filters narrow the same grid, and a chip whose number was counted
@@ -1615,7 +1846,12 @@ Object.assign(CHANGE, {
   "ex-level": el => { saveExPrefs({level: clamp(+el.value, 1, 3)}); exNewSet(); render(); },
   "ex-limit": el => { saveExPrefs({limit: clamp(+el.value, 0, 240)}); },
   "ex-calm": el => { saveExPrefs({calm: el.checked ? "auto" : "off"}); exNewSet(); render(); },
-  "ex-night": el => { saveExPrefs({nightLock: el.checked}); }
+  "ex-night": el => { saveExPrefs({nightLock: el.checked}); },
+  /* jumps inside the corpus: the first ayah of a juz or a surah, the first hadith of a book, the first dhikr of a category */
+  "ex-corpus-juz": el => { const J = typeof HayatiQuran !== "undefined" ? HayatiQuran.JUZ_START : [], g = J[+el.value - 1] || 1; state.exCorpusOff = Math.max(0, g - 1); state.exCorpusN = EX_PAGE; render(); },
+  "ex-corpus-surah": el => { state.exCorpusOff = Math.max(0, ayahNo(+el.value, 1) - 1); state.exCorpusN = EX_PAGE; render(); },
+  "ex-corpus-book": el => { const i = (DATA.hadith ? DATA.hadith.h : []).findIndex(x => x[1] === el.value); state.exCorpusOff = Math.max(0, i); state.exCorpusN = EX_PAGE; render(); },
+  "ex-corpus-cat": el => { const cats = DATA.adhkar ? DATA.adhkar.cats : [], i = cats.findIndex(c => c.c === el.value); state.exCorpusOff = Math.max(0, cats.slice(0, Math.max(0, i)).reduce((s, c) => s + c.i.length, 0)); state.exCorpusN = EX_PAGE; render(); }
 });
 Object.assign(FORMS, {
   "ex-search": (f) => { state.exQ = String(new FormData(f).get("q") || "").trim().slice(0, 80); render(); }
