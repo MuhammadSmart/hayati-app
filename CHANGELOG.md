@@ -1,3 +1,26 @@
+## 2026-12-10.15 (the logic game gets a real bank: 501 puzzles, played without rounds, every answer proved by a solver)
+
+
+The logic challenge used to draw from twenty hand-written items. It now plays from a generated bank of 501 puzzles
+across nineteen families, and the bank is built, not typed: `tools/games/puzzles/generate.mjs` builds it from a fixed
+seed, and `tools/games/puzzles/solve.mjs` works every answer out again from the premises alone and fails the build if
+one disagrees. The families are separate kinds of thinking, not one puzzle reskinned: number and letter sequences,
+comparison chains, seating rows, a two-attribute deduction grid, balance chains, two-pan scales, water jugs, odd-one-out
+words and numbers, verbal analogies, word and letter work, directions, arithmetic traps, counting arrangements,
+overlapping sets, truth-and-lies, clocks and weekdays, letter codes, plus the twenty originals kept under their own ids
+so a saved round still resolves.
+
+Each puzzle carries a difficulty tier and a short reason in both languages. The round of five is gone: a sitting is one
+shuffled queue of the level's puzzles, the next puzzle follows the explanation, and it never runs out, so he stops when
+he decides to rather than at a finish line. Nothing on the screen counts how far he has got. A quiet «مش عارف، عدّي»
+passes a puzzle he does not know without revealing its answer and without recording anything, and «وقّف هنا» leaves the
+sitting with everything kept, so «كمّل من حيث وقفت» brings it back exactly where it was. The tier picker sits on the
+game screen, so the level can change without leaving it, and each level keeps its own place. It falls back to the
+twenty built-in items when the pack has not loaded, so the game still plays offline. The pack is 320.5 KB, 41.3 KB gzipped, warmed with the other
+game content and allowlisted for the mobile build.
+
+The version pair moves to `2026-12-10.15` / `hayati-shell-v117`, above main's `.14` / `v116`.
+
 ## 2026-12-10.14 (Explore stops running out: the whole corpus, in order, and challenges that can be checked)
 
 The pool Explore drew from was 570 bundled items plus a daily sample of about 147 Islamic cards, and the day it ran dry it
@@ -27,16 +50,6 @@ package they add 632,745 bytes of JSON, about 123 KB compressed.
 The version pair moves to `2026-12-10.14` / `hayati-shell-v116`, above main's `.13` / `v115`.
 
 ## 2026-12-10.13 (the logic game gets a real bank: 501 puzzles, every answer proved by a solver)
-
-The logic challenge used to draw from twenty hand-written items. It now plays from a generated bank of 501 puzzles
-across nineteen families, and the bank is built, not typed: `tools/games/puzzles/generate.mjs` builds it from a fixed
-seed, and `tools/games/puzzles/solve.mjs` works every answer out again from the premises alone and fails the build if
-one disagrees. The families are separate kinds of thinking, not one puzzle reskinned: number and letter sequences,
-comparison chains, seating rows, a two-attribute deduction grid, balance chains, two-pan scales, water jugs, odd-one-out
-words and numbers, verbal analogies, word and letter work, directions, arithmetic traps, counting arrangements,
-overlapping sets, truth-and-lies, clocks and weekdays, letter codes, plus the twenty originals kept under their own ids
-so a saved round still resolves.
-
 Each puzzle carries a difficulty tier and a short reason in both languages. The game adds a tier picker (easy, medium,
 hard, or everything), keeps the round mechanic and the saved record, and falls back to the twenty built-in items when
 the pack has not loaded, so the game still plays offline. The pack is 320.5 KB, 41.3 KB gzipped, warmed with the other
