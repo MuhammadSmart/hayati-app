@@ -65,7 +65,13 @@ const TODAY = '2026-12-05', NOON = new Date('2026-12-05T10:30:00Z');
   for (const [scheme, data] of [['light', null], ['light', populated(TODAY)], ['dark', populated(TODAY)]]) {
     await test(`H-01: status options at least 4.5:1 and 44 px tall (${scheme}, ${data ? 'logged' : 'empty'})`, async () => {
       const page = await mk({ colorScheme: scheme }, data); await openPicker(page);
-      const r = await contrastOf(page, '#hero .popts .btn'); eq(r.length, 5, 'five options');
+      /* #81 changed the control on purpose: the four status options sit in one row with exactly one primary, and the
+         destructive «امسح التسجيل» is set apart under a rule, offered only when there is a record to clear. The check is
+         the same one (readable and 44 px) over both rows, plus the shape the issue asked for. */
+      const r = await contrastOf(page, '#hero .popts .btn');
+      eq(r.length, 4, 'four status options, nothing else');
+      eq(await page.evaluate(() => document.querySelectorAll('#hero .popts .btn.primary').length), 1, 'exactly one primary action');
+      eq(await page.evaluate(() => document.querySelectorAll('#hero [data-act="prayer-clear"]').length), 0, 'no clear-record control');
       for (const x of r) { ok(x.ratio >= 4.5, `${x.t} is ${x.ratio.toFixed(2)}:1`); ok(x.h >= 44, `${x.t} is ${x.h}px tall`); }
       eq(await axeSerious(page, '#hero'), []); eq(page.errs, []); await page.ctx.close();
     });

@@ -66,24 +66,38 @@ function moveTodayCard(id, d){
   o.splice(i, 1); o.splice(j, 0, id); saveSettings({todayOrder: o}); return {pos: j + 1, of: o.length};
 }
 
+
 /* ---------- the day on screen ---------- */
 
 function heroCard(){
   const k = state.day, isToday = k === todayKey(), t = prayerTimes(k), d = state.days[k] || {}, p = d.prayers || {}, ad = d.adhkar || {};
   const np = isToday ? nextPrayer() : null, cfg = prayerCfg(), method = (PRAYER_METHODS[cfg.mk] || {});
-  const tiles = PRAYERS.map(x => { const s = p[x.k], nx = np && np.day === k && np.p.k === x.k;
+  /* #78: one time per prayer per day, and the day it belongs to. npT is the time of the day the next prayer falls on,
+     so after Isha it is tomorrow's Fajr; the line and the tile of that same prayer both print this one string, and no
+     second rounding or offset sits between them. */
+  const npT = np ? fmtTime(np.at) : "", npTomorrow = !!np && np.day !== k;
+  const tiles = PRAYERS.map(x => { const s = p[x.k], nx = !!np && np.p.k === x.k && (np.day === k || npTomorrow);
+    /* #78: the tile of a next prayer that belongs to tomorrow prints tomorrow's time (the same npT the line prints) and
+       says «غدًا» instead of a record state, because tomorrow's prayer has not come and cannot be logged yet. */
+    const tm = nx && npTomorrow ? npT : fmtTime(t[x.k]);
+    const st = nx && npTomorrow ? L("غدًا", "Tomorrow") : s ? psL(s) : L("لم تُسجَّل", "Not logged");
     return `<button class="ptile ${s || ""} ${nx ? "next" : ""}" data-act="prayer-open" data-p="${x.k}" aria-expanded="${state.openPrayer === x.k}">
-      <span class="ar">${x.ar}</span>${LANG === "en" ? `<span class="en">${x.en}</span>` : ""}<span class="tm">${fmtTime(t[x.k])}</span><span class="st">${s ? psL(s) : L("لم تُسجَّل", "Not logged")}</span></button>`; }).join("");
+      <span class="ar">${x.ar}</span>${LANG === "en" ? `<span class="en">${x.en}</span>` : ""}<span class="tm">${tm}</span><span class="st">${st}</span></button>`; }).join("");
   const openP = PRAYERS.find(x => x.k === state.openPrayer);
+  /* #81: one primary action (the recorded state when there is one, otherwise «في وقتها», the ordinary case), the rest
+     secondary, and the destructive «امسح التسجيل» set apart under a rule and confirmed on a second press. The header
+     names the prayer and its recorded state, so the state reads without reading the buttons. */
+  const cur = openP ? (p[openP.k] || "") : "", primary = cur || "ontime", secondary = Object.keys(PSTATUS).filter(s => s !== primary);
   const opts = openP ? `<div class="popts" role="group" aria-label="${L("تسجيل صلاة", "Log")} ${esc(pName(openP))}">
-      ${Object.keys(PSTATUS).map(s => `<button class="btn sm ${p[openP.k] === s ? "primary" : ""}" data-act="prayer-set" data-p="${openP.k}" data-s="${s}">${psL(s)}</button>`).join("")}
-      <button class="btn sm ghost" data-act="prayer-set" data-p="${openP.k}" data-s="">${L("مسح", "Clear")}</button></div>` : "";
-  /* the line and the tile take the time from the same object (t), so 5:07 and 5:06 can never appear together:
-     when nextPrayer() has rolled to tomorrow, the clock time shown is still the one on the fajr tile above it */
-  const npT = np ? fmtTime(t[np.p.k]) : "";
+      <div class="popts-main">
+        <button class="btn sm primary" data-act="prayer-set" data-p="${openP.k}" data-s="${primary}" aria-pressed="${cur === primary}">${psL(primary)}</button>
+        ${secondary.map(s => `<button class="btn sm" data-act="prayer-set" data-p="${openP.k}" data-s="${s}">${psL(s)}</button>`).join("")}
+      </div>
+      ${cur ? `<p class="popts-hint">${L("دوس تاني على نفس الحالة تمسحها", "Tap the same status again to clear it")}</p>` : ""}
+    </div>` : "";
   const wx = (typeof HayatiWeather !== "undefined") ? HayatiWeather.chip() : "";
   const head = np
-    ? `<div class="hero-next"><span class="hero-k">${L("الصلاة القادمة", "Next prayer")}</span><div class="hero-row"><div class="hero-line"><span class="hero-name ${LANG === "ar" ? "arf" : ""}" id="np-name">${pName(np.p)}</span>
+    ? `<div class="hero-next"><span class="hero-k">${L("الصلاة القادمة", "Next prayer")}</span><div class="hero-row"><div class="hero-line"><span class="hero-nm"><span class="hero-name ${LANG === "ar" ? "arf" : ""}" id="np-name">${pName(np.p)}</span>${npTomorrow ? `<span class="hero-when" id="np-when">${L("غدًا", "tomorrow")}</span>` : ""}</span>
         <span class="hero-in" id="np-in">${L("بعد", "in")} ${untilText(np.at - new Date())} · ${npT}</span></div>${wx}</div></div>`
     : `<div class="hero-next"><span class="hero-k">${L("صلوات يوم", "Prayers on")}</span><span class="hero-name">${esc(fmtDay(k, {weekday: "long", day: "numeric", month: "long"}))}</span></div>`;
   const adhk = [ad.morning ? L("الصباح", "Morning") : "", ad.evening ? L("المساء", "Evening") : "", ad.sleep ? L("النوم", "Before sleep") : ""].filter(Boolean);
