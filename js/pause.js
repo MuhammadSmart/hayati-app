@@ -81,7 +81,6 @@ function pauseOptions(){
   if (tr === "tired") opts.unshift({k:"move", t:L("ارتاح 20 دقيقة من غير موبايل","Rest 20 minutes without the phone"), d:L("التعب علاجه راحة، مش شاشة","Tiredness needs rest, not a screen")});
   if (tr === "lonely" && !c) opts.unshift({k:"move", t:L("كلّم حد من أهلك أو صاحب","Call a relative or a friend"), d:L("صوت حد بتحبه أحسن من أي فيد","A voice you love beats any feed")});
   if (tr === "lonely" && c) opts.unshift({k:"contact", id:c.id, t:L(`كلّم ${c.name}`, `Call ${c.name}`), d:sinceText(c)});
-  opts.splice(tr === "bored" ? 0 : opts.length, 0, {k:"quick", t:L("عندي 5 دقايق","I have 5 minutes"), d:L("حاجة واحدة مفيدة على قد وقتك","One useful thing that fits your time")});
   if (!isNight()) opts.push({k:"feed", t:L("الفيد الصحي","The healthy feed"), d:L("10 كروت بتقلّبها زي الريلز، وبعدين بيخلص","10 cards you swipe like reels, and then it ends")});
   if (c && tr !== "lonely") opts.push({k:"contact", id:c.id, t:L(`كلّم ${c.name}`, `Call ${c.name}`), d:sinceText(c)});
   else { const morning = new Date().getHours() < 12; opts.push({k:"adhkar", t: morning ? L("أذكار الصباح","Morning adhkar") : L("أذكار المساء","Evening adhkar"), d:L("من حصن المسلم، 5 دقايق","From Hisn al-Muslim, about 5 minutes")}); }
@@ -372,60 +371,6 @@ function nightCard(){
     <div class="stack" style="gap:6px;margin-bottom:10px">${t3.map((x,i)=>`<input type="text" id="nt-t${i}" data-change="top3-next" data-i="${i}" maxlength="150" aria-label="${L(`أولوية بكرة ${i+1}`, `Tomorrow's priority ${i+1}`)}" value="${esc(x.t||"")}" placeholder="${[L("أهم حاجة بكرة","The most important thing tomorrow"),L("التانية","The second"),L("التالتة","The third")][i]}">`).join("")}</div>
     <div class="row small"><label for="nt-sleep">${L("وضع النوم بيبدأ الساعة","Sleep mode starts at")}</label><select id="nt-sleep" data-change="sleep-at">${["21:00","21:30","22:00","22:30","23:00","23:30","00:00","00:30","01:00"].map(v => `<option value="${v}" ${v === sl ? "selected" : ""}>${fmtHM(v)}</option>`).join("")}</select></div>
     ${locked ? "" : `<div class="row small" style="margin-top:10px"><button class="btn sm ghost nt-lock" data-act="ex-night-on">${L("اقفل الاستكشاف والجولة الهادية من وقت النوم لحد الفجر","Close Explore and the calm round from bedtime until Fajr")}</button></div>`}</section>`;
-}
-
-/* "I have N minutes": one thing that fits the time you have */
-function quickTasks(m){
-  const s = S(), hz = Object.entries(s.hifz || {}).filter(([n, v]) => +v > 0), cur = s.hifzCurrent, c = overdueContacts()[0], co = coursesArr().find(x => (x.status || "active") === "active"), duas = (s.myDuas || []).filter(d => !d.ans);
-  const canNew = cur && (+(s.hifz || {})[cur] || 0) < AYAHS[cur-1];
-  const T = {
-    2: [hz.length && "review", duas.length && "dua", "tasbih", "share", "duaGhaib"],
-    5: [canNew && "hifzNew", "read2", c && "contact", "adhkar", hz.length && "review"],
-    15: [co && "course", "read5", canNew && "hifzNew", "walk", c && "contact"]};
-  return (T[m] || T[5]).filter(Boolean);
-}
-function startQuick(m){
-  const s = S(), list = quickTasks(m), r = rng(Date.now());
-  const hz = Object.entries(s.hifz || {}).filter(([n, v]) => +v > 0), rv = hz.length ? pickR(r, hz) : null;
-  state.quick = {m, list: shuffleR(r, list), i: 0, lvl: 0, cnt: 0, shown: false,
-    rev: rv ? (held => ({s: +rv[0], a: held[Math.floor(r() * held.length)]}))(quranAyahs(+rv[0])) : null, dua: (s.myDuas || []).filter(d => !d.ans).length ? pickR(r, (s.myDuas || []).filter(d => !d.ans)) : null};
-}
-function quickBody(q){
-  const s = S(), task = q.list[q.i % q.list.length], Q = DATA.quran && DATA.quran.s;
-  const need_q = () => `<div class="empty">${L("جارٍ تحميل نص القرآن…","Loading the Quran text…")}</div>`;
-  switch (task){
-    case "review": { if (!Q) return need_q(); const {s: sn, a} = q.rev;
-      return `<div class="fc-kind">${L("راجع آية من حفظك","Revise an ayah you know")}</div><div class="fc-big">${L(`سورة ${SURAH_AR[sn-1]}، الآية ${toArDigits(a)}`, `${SURAH_TR[sn-1]}, ayah ${a}`)}</div><div class="fc-ar ${q.shown ? "" : "fc-hide"}" dir="rtl">${esc(Q[sn-1].a[a-1])} <span class="aya-n">﴿${toArDigits(a)}﴾</span></div>${q.shown ? "" : `<button class="btn primary" data-act="quick-reveal">${L("اكشف","Reveal")}</button>`}`; }
-    case "hifzNew": { if (!Q) return need_q(); const cur = s.hifzCurrent, a = quranNext(+cur) || AYAHS[cur-1], words = Q[cur-1].a[a-1].split(/\s+/);
-      const shown = words.map((w, i) => q.lvl >= 3 || (q.lvl > 0 && (i % 3) < q.lvl) ? `<span class="qk-w h">${esc(w)}</span>` : `<span class="qk-w">${esc(w)}</span>`).join(" ");
-      return `<div class="fc-kind">${L("احفظ آية جديدة","Memorize a new ayah")}</div><div class="fc-big">${L(`سورة ${SURAH_AR[cur-1]}، الآية ${toArDigits(a)} من ${toArDigits(AYAHS[cur-1])}`, `${SURAH_TR[cur-1]}, ayah ${a} of ${AYAHS[cur-1]}`)}</div>
-        <div class="fc-ar" dir="rtl">${shown} <span class="aya-n">﴿${toArDigits(a)}﴾</span></div><div class="small muted">${L("اقراها كذا مرة، وبعدين اخفي كلمات وسمّع لحد ما تخفيها كلها.","Read it a few times, then hide words and recite until they're all hidden.")}</div>
-        <div class="fc-acts"><button class="btn" data-act="quick-lvl" data-d="1" ${q.lvl >= 3 ? "disabled" : ""}>${L("اخفي أكتر","Hide more")}</button><button class="btn ghost" data-act="quick-lvl" data-d="-9" ${q.lvl ? "" : "disabled"}>${L("اظهر الكل","Show all")}</button><button class="btn primary" data-act="quick-hifz">${L("حفظتها ✓","Memorized ✓")}</button></div>`; }
-    case "read2": case "read5": { const n = task === "read2" ? 2 : 5;
-      return `<div class="fc-kind">${L("اقرأ من المصحف","Read the mushaf")}</div><div class="fc-big">${L(`${n === 2 ? "صفحتين" : "5 صفحات"} من عند علامة الختمة (صفحة ${s.readingPage})`, `${n} pages from your khatma bookmark (page ${s.readingPage})`)}</div><button class="btn primary" data-act="quick-mushaf">${L("افتح المصحف","Open the mushaf")}</button>`; }
-    case "tasbih": { const c = q.cnt, ph = c < 33 ? "سبحان الله" : c < 66 ? "الحمد لله" : "الله أكبر";
-      return `<div class="fc-kind">${L("تسبيح","Tasbih")}</div><button class="pz-tap" data-act="quick-tap"><span class="pz-ph" dir="rtl">${ph}</span><b>${c}</b><span class="pz-of">/ 100</span></button>`; }
-    case "dua": return `<div class="fc-kind">${L("ادعي من أدعيتك","Make one of your duas")}</div><div class="fc-ar" dir="rtl" style="white-space:pre-wrap">${esc(q.dua ? q.dua.t : "")}</div><div class="small muted">${L("ادعي بيها 3 مرات وانت موقن بالإجابة.","Say it three times, certain of an answer.")}</div>`;
-    case "duaGhaib": return `<div class="fc-kind">${L("دعوة بظهر الغيب","A dua for someone, in their absence")}</div><div class="fc-big">${L("اختار حد بتحبه وادعيله دلوقتي من غير ما يعرف. والملك بيقولك: ولك بمثل.","Pick someone you love and make dua for them now, without them knowing. The angel says: and for you the same.")}</div>`;
-    case "share": return `<div class="fc-kind">${L("ابعت خير","Send something good")}</div><div class="fc-big">${L("ابعت آية أو حديث لحد من أهلك أو صحابك.","Send an ayah or a hadith to someone in your family or a friend.")}</div><a class="btn primary" href="#feed">${L("اختار من الفيد الصحي","Pick one from the healthy feed")}</a>`;
-    case "contact": { const c = overdueContacts()[0]; if (!c) return `<div class="fc-big">${L("كل الناس متواصل معاهم ✓","You're in touch with everyone ✓")}</div>`;
-      return `<div class="fc-kind">${L("صلة","Keep in touch")}</div><div class="fc-big">${L(`كلّم ${esc(c.name)}`, `Call ${esc(c.name)}`)}</div><div class="muted">${esc(sinceText(c))}</div><button class="btn primary" data-act="contact-done" data-id="${esc(c.id)}">${L("كلمته ✓","Talked ✓")}</button>`; }
-    case "adhkar": { const m = new Date().getHours() < 12; return `<div class="fc-kind">${L("أذكار","Adhkar")}</div><div class="fc-big">${m ? L("أذكار الصباح","Morning adhkar") : L("أذكار المساء","Evening adhkar")}</div><button class="btn primary" data-act="open-adhkar" data-n="أذكار الصباح والمساء">${L("افتح الأذكار","Open the adhkar")}</button>`; }
-    case "course": { const co = coursesArr().find(x => (x.status || "active") === "active"); if (!co) return ""; const url = safeUrl(co.url);
-      return `<div class="fc-kind">${L("درس","A lesson")}</div><div class="fc-big">${esc(co.title)}</div><div class="fc-acts">${url ? `<a class="btn" href="${esc(url)}" target="_blank" rel="noopener">${L("افتح الدرس","Open the lesson")}</a>` : ""}<button class="btn primary" data-act="course-lesson" data-id="${esc(co.id)}">${L("خلصت درس ✓","Finished a lesson ✓")}</button></div>`; }
-    case "walk": return `<div class="fc-kind">${L("حركة","Move")}</div><div class="fc-big">${L("اتمشى ربع ساعة، وخلي الموبايل في جيبك. ولو تحب، سمّع حفظك وانت ماشي.","Walk for 15 minutes with the phone in your pocket. Recite what you've memorized while you walk, if you like.")}</div>`;
-  }
-  return "";
-}
-function viewQuick(){
-  need("quran");
-  const q = state.quick, head = `<div class="daybar"><div><h1>${L("عندي كام دقيقة؟","How many minutes do I have?")}</h1><div class="sub">${L("حاجة واحدة مفيدة على قد وقتك، بدل السكرول","One useful thing that fits your time, instead of scrolling")}</div></div></div>`;
-  const pick = `<div class="row qk-pick">${[2, 5, 15].map(m => `<button class="btn ${q && q.m === m ? "primary" : ""}" data-act="quick-pick" data-m="${m}">${L(m === 2 ? "دقيقتين" : `${m} دقايق`, `${m} minutes`)}</button>`).join("")}</div>`;
-  if (!q) return head + `<div class="grid"><section class="card pz-card">${pick}</section></div>`;
-  const n = (state.days[todayKey()] || {}).quick || 0;
-  return head + `<div class="grid"><section class="card pz-card">${pick}${quickBody(q)}
-    <div class="row" style="justify-content:center;margin-top:6px">${q.list.length > 1 ? `<button class="btn ghost" data-act="quick-next">${L("غيّرها","Something else")}</button>` : ""}<button class="btn primary" data-act="quick-done">${L("خلصت ✓","Done ✓")}</button></div>
-    <div class="small muted">${n ? L(`خلصت ${timesWord(n)} النهارده`, `Done ${timesWord(n)} today`) : ""}</div></section></div>`;
 }
 
 /* share a card from the feed */

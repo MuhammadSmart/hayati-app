@@ -21,7 +21,6 @@
       rowLink("#gym","الجيم والصحة","Gym and health"),
       rowLink("#money","الفلوس","Money"),
       rowLink("#watch","مقاطع مفيدة","Worthwhile clips"),
-      rowLink("#quick","عندي كام دقيقة؟","How many minutes do I have?"),
       rowLink("#games","الألعاب","Games")])}
     ${group("worship","العبادات","Worship","القرآن والمصحف والأذكار ودورات العلم","Quran, mushaf, adhkar and deen courses",[
       rowLink("#quran","القرآن","Quran"),

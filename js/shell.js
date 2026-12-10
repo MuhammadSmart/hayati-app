@@ -80,7 +80,6 @@ function route(){ let h = location.hash.slice(1), show = null; const prev = stat
   /* the tools sheet is the mushaf's: leaving the reader closes it rather than leaving it over another page */
   if (state.view !== "mushaf"){ const bg = document.getElementById("sheet-bg"); if (bg && bg.classList.contains("open") && bg.querySelector(".msheet")) closeSheet(); }
   if (state.view === "pause" && prev !== "pause") newPause();
-  if (state.view === "quick" && prev !== "quick") state.quick = null;
   if (prev === "roles" && state.view !== "roles"){ state.roleOpen = null; state.roleRecs = null; } /* 3.2: leaving the Roles page closes an open role */
   if (state.view === "feed" && state.feedDeck && (state.feedDeck.logged || state.feedDeck.day !== todayKey())) state.feedDeck = null;
   if (prev !== state.view && ["explore", "learn", "library", "watch"].includes(prev) && typeof exLeave === "function") exLeave();
@@ -140,11 +139,6 @@ function setHifz(n, v){ quranWrite(m => HayatiQuran.setPrefix(m, n, Math.round(+
 function editWorkout(fn){ const k = state.day, day = getDay(k); day.workout = day.workout || {name:"", ex:[]}; fn(day.workout, day); saveDay(k, day); }
 function arm(key){ if (state.armed === key) return true; state.armed = key; render(); setTimeout(()=>{ if (state.armed===key){ state.armed=null; render(); } }, 3500); return false; }
 
-function quickDone(silent, stay){
-  const k = todayKey(), day = getDay(k); day.quick = (day.quick || 0) + 1; saveDay(k, day);
-  if (!silent) toast(L("ما شاء الله ✓ اتحسبت","Masha'Allah ✓ counted"));
-  if (!stay) state.quick = null; render();
-}
 const goMushaf = (p, sel) => { state.mushafPage = clamp(p,1,604); state.selAya = sel || null; state.hitAya = sel || null;
   /* the address bar names the ayah the reader is showing, including when the reader is already open: otherwise a copied
      address shares whichever ayah happened to be there before */
@@ -413,7 +407,6 @@ const ACT = {
     const trig = state.pz && state.pz.trig;
     if (k === "feed"){ state.feedFromPause = true; state.feedTrig = trig; state.feedDeck = null; state.pz = null; location.hash = "#feed"; return; }
     logUrge("ok", trig);
-    if (k === "quick"){ state.pz = null; location.hash = "#quick"; return; }
     if (k === "karb"){ state.pz = null; state.duaCatName = "دعاء الكرب"; state.duaCat = null; location.hash = "#adhkar"; return; }
     if (k === "quran"){ state.pz = null; goMushaf(S().readingPage); window.scrollTo(0,0); return; }
     if (k === "adhkar"){ state.pz = null; state.duaCatName = "أذكار الصباح والمساء"; state.duaCat = null; location.hash = "#adhkar"; return; }
@@ -424,14 +417,6 @@ const ACT = {
   "why-del": el => { const id = el.dataset.id; if (!arm("why/" + id)) return; state.armed = null; saveSettings({why: whyList().filter(w => w.id !== id)}); },
   "feed-share": el => { const d = state.feedDeck, c = d && d.cards[+el.dataset.i]; if (c) shareText(cardShareText(c)); },
   "top3-done": el => { const k = state.day, day = getDay(k), t = (day.top3 || []).concat([{}, {}, {}]).slice(0, 3), i = +el.dataset.i; t[i] = Object.assign({}, t[i], {done: !t[i].done}); day.top3 = t; saveDay(k, day); },
-  "quick-pick": el => { startQuick(+el.dataset.m); render(); },
-  "quick-next": () => { const q = state.quick; if (!q) return; Object.assign(q, {i: q.i + 1, lvl: 0, cnt: 0, shown: false}); render(); },
-  "quick-reveal": () => { if (state.quick){ state.quick.shown = true; render(); } },
-  "quick-lvl": el => { const q = state.quick; if (q){ q.lvl = clamp(q.lvl + +el.dataset.d, 0, 3); render(); } },
-  "quick-tap": () => { const q = state.quick; if (!q) return; q.cnt++; if (q.cnt >= 100) quickDone(); else render(); },
-  "quick-mushaf": () => { quickDone(true); goMushaf(S().readingPage); window.scrollTo(0,0); },
-  "quick-hifz": () => { const prev = state.day; state.day = todayKey(); setQuran("newA", 1); state.day = prev; const q = state.quick; if (q) q.lvl = 0; quickDone(false, true); },
-  "quick-done": () => quickDone(),
   "feed-fav": el => { const s = +el.dataset.s, a = +el.dataset.a, fav = (S().favAyahs||[]).slice(), i = fav.findIndex(f=>f[0]===s&&f[1]===a); if (i >= 0) fav.splice(i,1); else { fav.push([s,a]); toast(L("اتحفظت في آياتك المفضلة ⭐","Saved to your ayahs ⭐")); } saveSettings({favAyahs: fav.slice(-500)}); },
   "feed-tafsir": el => { const d = state.feedDeck, c = d && d.cards[+el.dataset.i]; if (c){ c.tf = true; need("tafsir"); render(); } },
   "feed-play": el => { const d = state.feedDeck, c = d && d.cards[+el.dataset.i]; if (!c) return; c.play = true; saveSettings({vSeen: (S().vSeen || []).filter(x => x !== c.v).concat(c.v).slice(-300)});

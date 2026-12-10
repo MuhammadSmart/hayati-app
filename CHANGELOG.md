@@ -1,3 +1,21 @@
+## 2026-12-10.26 (عندي كام دقيقة goes)
+
+The «عندي كام دقيقة؟» screen is removed: the screen and its `#quick` route, its row in حياتي, the «عندي 5 دقايق» button in
+اليوم's free-time card, and the «عندي 5 دقايق» choice in the pause flow together with the branch that routed to it. Its
+styles went with it. An old `#quick` link falls back to اليوم, the way any unknown route does.
+
+The pause choice used to log a resist and then route. With the choice gone, no path logs a resist and then opens nothing:
+the five choices that remain each change the screen (the mushaf, the adhkar, the healthy feed) or replace the choices with
+the done card. A test in tests/e2e/today-layout.js walks every choice that is offered and checks both halves.
+
+What this does to the numbers, exactly:
+- The scrolling streak keeps every day that already counted. `dayClean()` still treats a day with `d.quick > 0` as clean,
+  so a past day kept clean only by a five-minutes task stays clean, and the streak over those days is unchanged.
+- Nothing can add to `d.quick` any more, so that is one of the three ways a day can be clean that can no longer happen. A
+  day now needs a resisted scroll moment or a healthy-feed card to count.
+- The badge «خلصت 7 جولات «عندي 5 دقايق»» is left exactly as it is. Anyone who earned it keeps it; it can no longer be
+  earned, because the counter behind it cannot grow. It is frozen history, not a promise.
+
 ## 2026-12-10.25 (الألبوم goes)
 
 الألبوم is removed: the month grid screen (`#album`), its row in حياتي, and the two ways into it from اليوم, the «الألبوم»
