@@ -4,8 +4,11 @@
 the clip's own YouTube frame across the top, then the app's name, the clip's topic, its title, who it is by and its length,
 and the real `youtu.be` link, so the card can be read without opening anything. The title is the largest line on the card,
 the topic appears once, and a title too long for the card is set smaller and, if it still does not fit, ends in an ellipsis
-rather than running into the rule under it. The frame is drawn when it loads; offline, or for a clip whose frame does not
-load, the card is drawn on the deep field with the same title and link, so a share never comes out empty. Where the browser
+rather than running into the rule under it. A portrait clip is posted by YouTube into a landscape frame with a blurred copy
+of itself either side, and the line where the sharp picture stopped showed as a seam on the card: the frame is blurred over
+itself and the sharp picture laid back on top, faded out at its own edges, so the picture loses focus into the fill instead
+of stopping at a line. The frame is drawn when it loads; offline, or for a clip whose frame does not load, the card is drawn
+on the deep field with the same title and link, so a share never comes out empty. Where the browser
 can send files the card goes as an image with the link in the caption; where it cannot, the same caption goes through
 `shareText()`, so the fallback chain stays one implementation and the link always travels even when the image does not.
 

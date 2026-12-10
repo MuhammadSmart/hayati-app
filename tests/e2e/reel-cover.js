@@ -80,6 +80,29 @@ const { serve, launch, settle, test, eq, ok, summary } = require('./lib');
     ok(r.blank[0] < 60 && r.blank[1] < 90, 'the card with no thumbnail is not the deep field: ' + r.blank.join(','));
     eq(p.errs, []); await p.ctx.close(); });
 
+  await test('A portrait frame is found, and its edges are dissolved rather than cut', async () => {
+    const p = await open();
+    const r = await p.evaluate((src) => {
+      const it = eval('(' + src + ')');
+      const mk = (sides, mid) => { const c = document.createElement("canvas"); c.width = 480; c.height = 360;
+        const g = c.getContext("2d"); g.fillStyle = sides; g.fillRect(0, 0, 480, 360);
+        g.fillStyle = mid; g.fillRect(132, 0, 208, 360); return c; };
+      const shot = mk("#20262a", "#c8b48a");   /* a portrait picture with a blurred fill either side */
+      const flat = mk("#7a7a7a", "#7a7a7a");   /* an ordinary landscape frame, no edge to find */
+      const a = clipFrameBox(shot), b = clipFrameBox(flat);
+      const cv = clipCardCanvas(it, shot);
+      /* the band must change gradually across the boundary rather than jump: sample a row just above the fade */
+      const g2 = cv.getContext("2d"), y = Math.round(cv.height * 0.18), row = [];
+      for (let x = 300; x <= 400; x += 4) row.push(g2.getImageData(x, y, 1, 1).data[0]);
+      let jump = 0; for (let i = 1; i < row.length; i++) jump = Math.max(jump, Math.abs(row[i] - row[i - 1]));
+      return { sharp: a.sharp, x: a.sharpX, w: a.sharpW, flat: b.sharp, jump: jump, row: row };
+    }, CLIP);
+    ok(r.sharp, 'the portrait frame was not found inside the landscape thumbnail');
+    ok(Math.abs(r.x - 132) <= 6 && Math.abs(r.w - 208) <= 8, 'the sharp picture was measured wrong: ' + r.x + '+' + r.w);
+    ok(!r.flat, 'a frame with no sharp edge was read as a portrait picture');
+    ok(r.jump < 90, 'the boundary still jumps instead of dissolving: ' + r.jump + ' across 4px, row ' + r.row.join(','));
+    eq(p.errs, []); await p.ctx.close(); });
+
   await test('Sharing a clip sends the card as an image with the link in the caption', async () => {
     const p = await open();
     const got = await p.evaluate(async (src) => {

@@ -898,6 +898,33 @@ function cardLines(g, text, max, n){
 }
 /* the thumbnail is drawn when it is there and skipped when it is not: offline, or a clip whose frame does not load, still
    leaves a card with the title and the link on it rather than no card at all */
+/* A portrait clip is posted into a landscape frame with a blurred copy of itself filling the sides, and the line where the
+   sharp picture stops is visible on a card. The sharp picture is found by the strongest vertical edge either side of the
+   middle; where there is no such edge the frame is an ordinary landscape shot and the whole 16:9 picture is used. */
+function clipFrameBox(img){
+  const box = { sx: 0, sy: 0, sw: img.width, sh: Math.round(img.width * 9 / 16), sharp: false };
+  if (box.sh > img.height){ box.sh = img.height; box.sw = Math.round(img.height * 16 / 9); }
+  box.sx = Math.round((img.width - box.sw) / 2); box.sy = Math.round((img.height - box.sh) / 2);
+  try {
+    const W = 120, H = Math.max(8, Math.round(W * img.height / img.width));
+    const c = document.createElement("canvas"); c.width = W; c.height = H;
+    const g = c.getContext("2d"); g.drawImage(img, 0, 0, W, H);
+    const px = g.getImageData(0, 0, W, H).data;
+    const col = x => { let t = 0; for (let y = 0; y < H; y++){ const i = (y * W + x) * 4; t += (px[i] * 299 + px[i + 1] * 587 + px[i + 2] * 114) / 1000; } return t / H; };
+    const d = []; for (let x = 1; x < W - 1; x++) d.push(Math.abs(col(x) - col(x + 1)));
+    const sorted = d.slice().sort((a, b) => a - b), med = sorted[Math.floor(sorted.length / 2)] || 0;
+    const edge = Math.max(med * 6, 8);
+    let left = -1, right = -1;
+    for (let x = 1; x < Math.floor(W * 0.45); x++) if (d[x - 1] > edge){ left = x; break; }
+    for (let x = W - 2; x > Math.ceil(W * 0.55); x--) if (d[x - 1] > edge){ right = x; break; }
+    const frac = (right - left) / W;
+    if (left > 0 && right > left && frac > 0.18 && frac < 0.75){
+      const k = img.width / W;
+      box.sharp = true; box.sharpX = Math.round(left * k); box.sharpW = Math.round((right - left) * k);
+    }
+  } catch (e){}
+  return box;
+}
 function clipCardCanvas(it, img){
   const cv = document.createElement("canvas"); cv.width = CLIPCARD.w; cv.height = CLIPCARD.h;
   const g = cv.getContext("2d"), w = cv.width, h = cv.height, u = Math.min(w, h);
@@ -908,11 +935,32 @@ function clipCardCanvas(it, img){
   if (img && img.width && img.height){
     /* YouTube's hqdefault is a 4:3 frame with the 16:9 picture letterboxed inside it, so the black bars are cropped off
        before it is scaled: a frame that keeps them leaves a dark band across the top and bottom of the card */
-    let sw = img.width, sh = Math.round(img.width * 9 / 16);
-    if (sh > img.height){ sh = img.height; sw = Math.round(img.height * 16 / 9); }
-    const sx = Math.round((img.width - sw) / 2), sy = Math.round((img.height - sh) / 2);
-    const s = Math.max(w / sw, photo / sh), dw = sw * s, dh = sh * s;
-    g.drawImage(img, sx, sy, sw, sh, (w - dw) / 2, (photo - dh) / 2, dw, dh);
+    const fb = clipFrameBox(img);
+    g.save(); g.beginPath(); g.rect(0, 0, w, photo); g.clip();
+    const s = Math.max(w / fb.sw, photo / fb.sh), dw = fb.sw * s, dh = fb.sh * s, dx = (w - dw) / 2, dy = (photo - dh) / 2;
+    g.drawImage(img, fb.sx, fb.sy, fb.sw, fb.sh, dx, dy, dw, dh);
+    /* the frame is blurred over itself and the sharp picture is laid back on top, faded out at its own edges, so the
+       picture loses focus into the blurred fill instead of stopping at a hard vertical line */
+    if (fb.sharp && typeof g.filter === "string"){
+      const x0 = dx + (fb.sharpX - fb.sx) * s, x1 = x0 + fb.sharpW * s;
+      const tmp = document.createElement("canvas"); tmp.width = w; tmp.height = photo;
+      tmp.getContext("2d").drawImage(cv, 0, 0, w, photo, 0, 0, w, photo);
+      g.filter = "blur(" + Math.round(u * 0.013) + "px)"; g.drawImage(tmp, 0, 0); g.filter = "none";
+      const sharp = document.createElement("canvas"); sharp.width = w; sharp.height = photo;
+      const sg = sharp.getContext("2d");
+      sg.drawImage(img, fb.sharpX, fb.sy, fb.sharpW, fb.sh, x0, dy, fb.sharpW * s, dh);
+      sg.globalCompositeOperation = "destination-in";
+      const ramp = Math.round(u * 0.037), mask = sg.createLinearGradient(0, 0, w, 0);
+      mask.addColorStop(0, "rgba(0,0,0,0)");
+      mask.addColorStop(Math.min(1, x0 / w), "rgba(0,0,0,0)");
+      mask.addColorStop(Math.min(1, (x0 + ramp) / w), "rgba(0,0,0,1)");
+      mask.addColorStop(Math.max(0, (x1 - ramp) / w), "rgba(0,0,0,1)");
+      mask.addColorStop(Math.min(1, x1 / w), "rgba(0,0,0,0)");
+      mask.addColorStop(1, "rgba(0,0,0,0)");
+      sg.fillStyle = mask; sg.fillRect(0, 0, w, photo);
+      g.drawImage(sharp, 0, 0);
+    }
+    g.restore();
   }
   /* the frame fades into the card well before its bottom edge, so there is no seam where the photo stops and the field
      starts, and the title sits on the field rather than on a busy part of the photo */
