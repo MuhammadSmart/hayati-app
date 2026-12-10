@@ -1,3 +1,14 @@
+## 2026-12-10.09 (the Videos filters tell the truth about what they will show)
+
+Three faults on one screen. A speaker chip's number counted the pool before the topic filter, so a chip could advertise
+five clips and the grid below it show none; the number is now counted inside the same narrowing the grid uses, and picking
+a speaker keeps the topic in force so a tap always shows what the chip promised. A speaker selection outlived its own
+chip: switching to «اتفرجت عليها» could leave a filter on screen that had no chip to tap off, so the selection is cleared
+when its chip is not drawn. The empty line named a scholar in cases where the scholar was not the reason; it now says what
+is true, naming a scholar only when a scholar is the reason, and naming the topic when the topic emptied the grid.
+
+The version pair moves to `2026-12-10.09` / `hayati-shell-v111`, above main's `.07` / `v109` and above the paused `.08`.
+
 ## 2026-12-10.07 (a clip's tile is its own shape, a frame is measured once, and a share sends a card)
 
 **A clip's tile is the shape of its own picture.** The grid was a column of identical tall tiles, and 81 of the 249 clips are

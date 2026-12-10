@@ -568,17 +568,32 @@ function exVideosTab(){
   const prof = exProfile(); if (!prof.interests.length) return `<section class="ex-sec">${exAskInterests()}</section>`;
   if (!prof.interests.includes("video")) return `<section class="ex-sec"><div class="empty">${L("المقاطع مش من اهتماماتك، فمش بنقترح منها. تقدر تضيفها في أي وقت.", "Clips aren't among your interests, so none are suggested. You can add them any time.")}<div class="row" style="justify-content:center;margin-top:10px"><button type="button" class="btn primary" data-act="ex-add-interest" data-c="video">${L("ضيف المقاطع لاهتماماتك", "Add clips to your interests")}</button></div></div></section>`;
   const watched = state.exVidWatched, nWatched = exVideoPool(true).length;
-  const all = exVideoPool(watched, { recommend: false }), f = state.exVidTopic || "", sp = state.exVidSpk || "";
-  const bySpk = all.filter(v => !sp || vSpeaker(v) === sp), topics = [...new Set(bySpk.map(vTopic).filter(Boolean))];
-  const list = bySpk.filter(v => !f || vTopic(v) === f), n = state.exVidN || EX_PAGE, shown = list.slice(0, n);
+  const all = exVideoPool(watched, { recommend: false }), f = state.exVidTopic || "";
   /* the speaker chips are the approved sources that have a clip here, in the policy's order, plus the owner's own clips:
      a source with nothing to show is a filter that can only say "nothing" */
   const spks = HayatiExplore.VIDEO_POLICY.speakers.filter(k => all.some(v => vSpeaker(v) === k)).concat(all.some(v => vSpeaker(v) === "mine") ? ["mine"] : []);
-  const cnt = k => all.filter(v => vSpeaker(v) === k).length;
+  /* a selection must not outlive its own chip: when the chosen speaker has nothing in this pool their chip is not drawn, and
+     the grid would then be filtered by something that is not on screen and cannot be tapped off. The selection is cleared
+     here, before anything is read from it, so the render, the row and the grid all agree. */
+  let sp = state.exVidSpk || "";
+  if (sp && !spks.includes(sp)){ state.exVidSpk = sp = ""; }
+  const bySpk = all.filter(v => !sp || vSpeaker(v) === sp), topics = [...new Set(bySpk.map(vTopic).filter(Boolean))];
+  const list = bySpk.filter(v => !f || vTopic(v) === f), n = state.exVidN || EX_PAGE, shown = list.slice(0, n);
+  /* a chip's number is the number of tiles tapping it will show, so it counts inside the same narrowing the grid uses: the
+     pool, the speaker and the topic. A chip that advertised clips the grid then withheld was the bug this closes. */
+  const cnt = k => all.filter(v => vSpeaker(v) === k && (!f || vTopic(v) === f)).length;
   const chip = (k, label, c) => `<button type="button" class="ex-chip" data-act="ex-vid-spk" data-k="${esc(k)}" aria-pressed="${sp === k}">${esc(label)}${c != null ? ` <span class="muted">${toArDigits(c)}</span>` : ""}</button>`;
-  const empty = !all.length ? (watched ? L("لسه ما اتفرجتش على مقاطع.", "No watched clips yet.") : nWatched && exAll().some(it => it.type === "video") ? L("اتفرجت على كل المقاطع المتاحة. اللي شفته تحت «اتفرجت عليها»، والجديد هيظهر هنا أول ما ينزل.", "You've watched every clip available. The ones you saw are under “Watched”, and new ones appear here when they arrive.") : vidSubjectGap() && vidSubjectHelp() ? vidSubjectHelp()
+  /* the empty line names the reason that actually holds. A scholar is named only when a scholar is the reason: a selection
+     that survives into an empty pool is cleared above, and an empty pool is explained by its own cause (nothing watched yet,
+     everything watched, or clips that live in subjects the person has not turned on). */
+  const empty = !all.length
+    ? (watched ? L("لسه ما اتفرجتش على مقاطع.", "No watched clips yet.")
+      : vidSubjectGap() && vidSubjectHelp() ? vidSubjectHelp()
+      : nWatched && exAll().some(it => it.type === "video") ? L("اتفرجت على كل المقاطع المتاحة. اللي شفته تحت «اتفرجت عليها»، والجديد هيظهر هنا أول ما ينزل.", "You've watched every clip available. The ones you saw are under “Watched”, and new ones appear here when they arrive.")
       : L("مفيش مقاطع جديدة هنا دلوقتي.", "No new clips here right now.") + (nWatched ? " " + L("المقاطع اللي شفتها تحت «اتفرجت عليها».", "The ones you watched are under “Watched”.") : ""))
-    : sp && !list.length ? L(`مفيش مقاطع جديدة من ${vidSpeakerL(sp)} دلوقتي.`, `No new clips from ${vidSpeakerL(sp)} right now.`) : L("مفيش مقاطع هنا دلوقتي.", "No clips here right now.");
+    : sp && !list.length ? (f ? L(`مفيش مقاطع من ${vidSpeakerL(sp)} في «${vidTopicL(f)}» دلوقتي.`, `No clips from ${vidSpeakerL(sp)} in “${vidTopicL(f)}” right now.`)
+      : L(`مفيش مقاطع من ${vidSpeakerL(sp)} هنا دلوقتي.`, `No clips from ${vidSpeakerL(sp)} here right now.`))
+    : L("مفيش مقاطع هنا دلوقتي.", "No clips here right now.");
   return `<section class="ex-sec">
     <div class="ex-chips one-row" data-sel="${esc(sp || "")}" role="group" aria-label="${L("المتحدث", "Speaker")}" style="margin-bottom:8px">${chip("", L("الكل", "All"), null)}${spks.map(k => chip(k, vidSpeakerL(k), cnt(k))).join("")}${nWatched ? `<button type="button" class="ex-chip" data-act="ex-vid-watched" aria-pressed="${!!watched}">${L("اتفرجت عليها", "Watched")} <span class="muted">${toArDigits(nWatched)}</span></button>` : ""}</div>
     ${topics.length > 1 ? `<div class="ex-chips one-row" data-sel="${esc(f || "")}" role="group" aria-label="${L("الموضوع", "Topic")}" style="margin-bottom:12px"><button type="button" class="ex-chip" data-act="ex-vid-topic" data-k="" aria-pressed="${!f}">${L("كل المواضيع", "All topics")}</button>${topics.map(t => `<button type="button" class="ex-chip" data-act="ex-vid-topic" data-k="${esc(t)}" aria-pressed="${f === t}">${esc(vidTopicL(t))}</button>`).join("")}</div>` : ""}
@@ -1546,7 +1561,9 @@ Object.assign(ACT, {
   "ex-tab": el => { state.exTab = el.dataset.k || "for"; state.exQ = ""; state.exMenu = null; state.exWhy = null; render(); },
   "ex-new-more": () => { state.exNewN = (state.exNewN || EX_PAGE) + EX_PAGE; render(); },
   "ex-vid-topic": el => { state.exVidTopic = el.dataset.k || ""; state.exVidN = EX_PAGE; state.watch = null; render(); },
-  "ex-vid-spk": el => { state.exVidSpk = el.dataset.k || ""; state.exVidTopic = ""; state.exVidN = EX_PAGE; state.watch = null; render(); },
+  /* picking a speaker keeps the topic in force: the two filters narrow the same grid, and a chip whose number was counted
+     inside the topic must show that many clips when it is tapped, not more */
+  "ex-vid-spk": el => { state.exVidSpk = el.dataset.k || ""; state.exVidN = EX_PAGE; state.watch = null; render(); },
   "ex-vid-more": () => { state.exVidN = (state.exVidN || EX_PAGE) + EX_PAGE; render(); },
   "ex-retry": () => { contentRetry(); render(); },
   /* #91: one share mechanism, the same helper the pause cards use, so the fallback chain (Web Share, clipboard, wa.me) is

@@ -28,6 +28,86 @@ const { serve, launch, settle, test, eq, ok, summary } = require('./lib');
     eq(r.drawn, 0, 'a grid tile still shows an image the app drew');
     eq(p.errs, []); await p.ctx.close(); });
 
+  await test('A speaker chip advertises exactly the clips tapping it shows, topic filter included', async () => {
+    const p = await open();
+    const r = await p.evaluate(async () => {
+      const wait = ms => new Promise(r => setTimeout(r, ms));
+      needContent(); for (let i = 0; i < 60 && !contentUsable(); i++) await wait(200);
+      saveExPrefs({ interests: ['video', 'islam', 'personal', 'family'] });
+      state.exTab = 'videos'; state.exVidTopic = ''; state.exVidSpk = ''; state.exVidWatched = false; state.exVidN = 40; render(); await wait(300);
+      const topic = [...document.querySelectorAll('.ex-chip[data-act="ex-vid-topic"]')].map(c => c.dataset.k).filter(Boolean)[0];
+      state.exVidTopic = topic; render(); await wait(300);
+      const arToNum = s => { const m = String(s).match(/[٠-٩0-9]+/g) || ['0']; return parseInt(m[m.length - 1].replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)), 10); };
+      const keys = [...document.querySelectorAll('.ex-chip[data-act="ex-vid-spk"]')].map(c => c.dataset.k).filter(Boolean);
+      const out = [];
+      for (const k of keys){
+        const chip = [...document.querySelectorAll('.ex-chip[data-act="ex-vid-spk"]')].find(c => c.dataset.k === k);
+        const advertised = arToNum(chip.textContent.trim());
+        chip.click(); await wait(250);
+        out.push({ k, advertised, shown: document.querySelectorAll('.ex-vtile').length });
+      }
+      return { topic, out };
+    });
+    ok(r.topic, 'no topic chips were rendered, so this proves nothing');
+    ok(r.out.length >= 2, 'fewer than two speaker chips, so this proves nothing');
+    for (const x of r.out) eq(x.advertised, x.shown, 'chip ' + x.k + ' advertises ' + x.advertised + ' clips but tapping it shows ' + x.shown);
+    eq(p.errs, []); await p.ctx.close(); });
+
+  await test('A speaker selection does not outlive its own chip', async () => {
+    const p = await open();
+    const r = await p.evaluate(async () => {
+      const wait = ms => new Promise(r => setTimeout(r, ms));
+      needContent(); for (let i = 0; i < 60 && !contentUsable(); i++) await wait(200);
+      saveExPrefs({ interests: ['video', 'islam', 'personal', 'family'] });
+      state.exTab = 'videos'; state.exVidTopic = ''; state.exVidSpk = ''; state.exVidWatched = false; state.exVidN = 40; render(); await wait(300);
+      const chip = [...document.querySelectorAll('.ex-chip[data-act="ex-vid-spk"]')].find(c => c.dataset.k);
+      const k = chip.dataset.k; chip.click(); await wait(250);
+      const selected = { sp: state.exVidSpk, tiles: document.querySelectorAll('.ex-vtile').length };
+      state.exVidWatched = true; render(); await wait(300);
+      const txt = (document.querySelector('.ex-sec .empty') || {}).textContent || '';
+      const names = Object.values(VID_SPEAKERS).map(v => v[0]).filter(n => txt.includes(n));
+      const chipStillThere = [...document.querySelectorAll('.ex-chip[data-act="ex-vid-spk"]')].some(c => c.dataset.k === k);
+      return { k, selected, sp: state.exVidSpk, empty: txt.trim(), named: names, chipStillThere };
+    });
+    eq(r.selected.sp, r.k, 'the chip did not select anything, so this proves nothing');
+    eq(r.chipStillThere, false, 'the chip is still rendered, so the case this covers did not happen');
+    eq(r.sp, '', 'the selection survived after its own chip was gone');
+    eq(r.named, [], 'the empty line names a scholar whose chip is not on screen: ' + r.empty);
+    eq(p.errs, []); await p.ctx.close(); });
+
+  await test('The empty line gives the reason that holds, and names a scholar only when one is the reason', async () => {
+    const p = await open();
+    const r = await p.evaluate(async () => {
+      const wait = ms => new Promise(r => setTimeout(r, ms));
+      needContent(); for (let i = 0; i < 60 && !contentUsable(); i++) await wait(200);
+      const names = () => Object.values(VID_SPEAKERS).map(v => v[0]);
+      const txt = () => ((document.querySelector('.ex-sec .empty') || {}).textContent || '').trim();
+      const set = async (prefs, extra) => { saveExPrefs(prefs); Object.assign(state, { exTab: 'videos', exVidTopic: '', exVidSpk: '', exVidWatched: false, exVidN: 40 }, extra || {}); render(); await wait(300); return txt(); };
+      // (a) the pool is empty because the clips live in subjects that are not turned on
+      const a = await set({ interests: ['video'] });
+      // (b) nothing watched yet, and Watched is on
+      const b = await set({ interests: ['video', 'islam', 'personal', 'family'] }, { exVidWatched: true });
+      // (c) a scholar with no clips in the chosen topic
+      await set({ interests: ['video', 'islam', 'personal', 'family'] });
+      const topic = [...document.querySelectorAll('.ex-chip[data-act="ex-vid-topic"]')].map(c => c.dataset.k).filter(Boolean)[0];
+      state.exVidTopic = topic; render(); await wait(300);
+      const arToNum = s => { const m = String(s).match(/[٠-٩0-9]+/g) || ['0']; return parseInt(m[m.length - 1].replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)), 10); };
+      const zero = [...document.querySelectorAll('.ex-chip[data-act="ex-vid-spk"]')].find(c => c.dataset.k && arToNum(c.textContent.trim()) === 0);
+      const topicLabel = (document.querySelector('.ex-chip[data-act="ex-vid-topic"][data-k="' + topic + '"]') || {}).textContent || '';
+      let c = { skipped: true };
+      if (zero){ const k = zero.dataset.k; zero.click(); await wait(300); c = { k, empty: txt(), named: names().filter(n => txt().includes(n)), topicNamed: topicLabel.trim() !== '' && txt().includes(topicLabel.trim()) }; }
+      return { a, aNamed: names().filter(n => a.includes(n)), b, bNamed: names().filter(n => b.includes(n)), c, topic, topicLabel: topicLabel.trim() };
+    });
+    ok(/موضوع|subject/i.test(r.a), 'the empty line does not explain that clips live in subjects: ' + r.a);
+    eq(r.aNamed, [], 'the interests empty state names a scholar: ' + r.a);
+    ok(/اتفرجت|watched/i.test(r.b), 'the empty line does not say that nothing has been watched yet: ' + r.b);
+    eq(r.bNamed, [], 'the watched empty state names a scholar: ' + r.b);
+    if (!r.c.skipped){
+      eq(r.c.named.length, 1, 'the line does not name the scholar who has nothing in this topic: ' + r.c.empty);
+      eq(r.c.topicNamed, true, 'the line does not say which topic emptied the grid: ' + r.c.empty + ' (topic label ' + r.topicLabel + ')');
+    }
+    eq(p.errs, []); await p.ctx.close(); });
+
   await test('The viewer poster and the clip card show the clip\'s own frame', async () => {
     const p = await open();
     const r = await p.evaluate((src) => { const it = eval('(' + src + ')'); return { slide: reelSlide(it, 0), card: exCard(it) }; }, CLIP);
