@@ -5,7 +5,7 @@ const APP_MODE = !!window.HAYATI_APP;
    downloaded marks in shell.js. sw.js names the same cache in MUSHAF_CACHE and serves the pages from it; a literal that
    drifted from that name would put a downloaded page in a cache the worker never reads and wipes on the next activation. */
 const MUSHAF_CACHE_NAME = "hayati-mushaf-1441";
-const APP_VERSION = "2026-12-10.22";
+const APP_VERSION = "2026-12-10.23";
 window.__HAYATI_BUILD__ = APP_VERSION;
 
 /* Tafsir al-Muyassar is QuranEnc's arabic_moyassar dataset. Their published conditions (quoted in NOTICE.md §4) ask
@@ -1200,7 +1200,7 @@ function viewPrayers(){
   /* #21 (one home per thing): the numbers on this page duplicated المراجعة's «أسبوعك بالأرقام» — the four counters, the
      30-day grid and the per-prayer bars all had a second home here. They are gone from العبادات and stay in المراجعة.
      The qada control stays because it is an action, not a number: there is no other place to record a made-up fast. */
-  const qadaCard = `<section class="card c12"><div class="row" style="gap:8px;align-items:center"><span class="small muted">${L("صلوات قضاء متبقية","Qada still owed")}</span><span class="num" style="font-weight:600">${owed}</span><span class="spacer"></span><button class="btn sm" data-act="qada" data-d="1">${L("قضيت صلاة","I made one up")}</button><button class="btn sm ghost" data-act="qada" data-d="-1">${L("تراجع","Undo")}</button></div></section>`;
+  const qadaCard = `<section class="card c12"><div class="row" style="gap:8px;align-items:center"><span class="small muted">${L("صلوات قضاء متبقية","Qada prayers still owed")}</span><span class="num" style="font-weight:600">${owed}</span><span class="spacer"></span><button class="btn sm" data-act="qada" data-d="1">${L("قضيت صلاة","I made one up")}</button><button class="btn sm ghost" data-act="qada" data-d="-1">${L("تراجع","Undo")}</button></div></section>`;
   return `<div class="daybar"><div><h1>${L("العبادات","Worship")}</h1><div class="sub">${L("الصلاة والسنن والصيام والجمعة · سجّلها من صفحة اليوم","Salah, sunnah, fasting and Jumu'ah · log them on Today")}</div></div></div>${deenNav()}
   <div class="grid">
     ${qadaCard}
@@ -1246,7 +1246,7 @@ function deenExtras(){
     <section class="card c6"><h2>${L("الصيام","Fasting")} <span class="right muted">${yr}</span></h2>
       ${Object.keys(FASTS).some(f => fasts[f]) ? `<div class="metrics" style="margin-bottom:12px">${Object.keys(FASTS).map(f=>`<div class="metric"><span class="l">${fastL(f)}</span><span class="big num">${fasts[f]||0}</span></div>`).join("")}</div>`
       : `<div class="empty" style="margin-bottom:12px">${L("لسه مفيش صيام مسجّل في السنة دي.","No fasts recorded this year yet.")}</div>`}
-      <div class="row" style="margin-bottom:12px"><div class="metric"><span class="l">${L("أيام قضاء متبقية","Qada fasts still owed")}</span><span class="big num">${owed}</span></div><span class="spacer"></span>
+      <div class="row" style="margin-bottom:12px"><div class="metric"><span class="l">${L("أيام صيام قضاء متبقية","Qada fast days still owed")}</span><span class="big num">${owed}</span></div><span class="spacer"></span>
         <button class="btn sm" data-act="fast-owed" data-d="1">${L("فاتني يوم","I missed a day")}</button><button class="btn sm ghost" data-act="fast-owed" data-d="-1">${L("تراجع","Undo")}</button></div>
       <p class="small muted" style="margin:0 0 12px">${L("كل يوم قضاء تسجله في صفحة اليوم يُخصم من هذا العدد.","Logging a qada fast on Today takes one off this count.")}</p>
       <h3>${L("أيام الصيام القادمة","Coming fasting days")}</h3><div class="list">${nextFast.map(x=>`<div class="item"><span class="num small" style="min-width:96px">${esc(fmtDay(x.dk,{weekday:"short",day:"numeric",month:"short"}))}</span><div class="t small">${esc(x.n)}</div></div>`).join("") || `<div class="empty">${L("لا توجد أيام صيام سنة خلال الأسابيع الثلاثة القادمة.","No sunnah fasting days in the next three weeks.")}</div>`}</div></section>

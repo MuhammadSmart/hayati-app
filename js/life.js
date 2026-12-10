@@ -13,8 +13,7 @@
   function viewLife(){
     const v = (typeof APP_VERSION !== "undefined") ? APP_VERSION : "";
     return `<div class="daybar"><div><h1>${L("حياتي","My Life")}</h1><div class="sub">${L("خططك وتابعك ومراجعتك وإعدادات التطبيق في مكان واحد","Your plans, tracking, review and the app's settings in one place")}</div></div></div>
-    ${group("plan","خطط","Plan","أدواري وأهدافي وشغلي وناسي","Roles, goals, work and people",[
-      rowLink("#roles","أدواري","My roles"),
+    ${group("plan","خطط","Plan","أهدافي وشغلي وناسي","Goals, work, and people",[
       rowLink("#work","الشغل والمهام","Work and tasks"),
       rowLink("#people","الناس والأهداف","People and goals"),
       rowLink("#work-courses","دورات مجالي","Courses in my field")])}
