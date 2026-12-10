@@ -229,7 +229,9 @@
 
   /* Question-form items ask something the person is expected to answer. In deliberate practice they are the point; arriving
      unasked in discovery they teach nothing, because an unknown answer is a guess (Issue #38). */
-  const ASK_TYPES = ["quiz", "truefalse", "flashcard", "puzzle"];
+  /* 2026-12-10: qquiz joins the list. A generated Quran question is a question like any other, so discovery never hands one to
+     someone unasked; the challenges tab asks them on purpose, and review asks them again when they are due. */
+  const ASK_TYPES = ["quiz", "truefalse", "flashcard", "puzzle", "qquiz"];
   /* why an item is excluded, or null when it may be shown. The order is the pipeline's order (stages 1 to 4). */
   function blocked(it, p, ctx){
     /* 1. publication and content policy */

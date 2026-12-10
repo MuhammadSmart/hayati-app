@@ -152,6 +152,14 @@ status changes in the allowlist and the gate opens for it, one entry at a time.
 What is still owed to him, in one place: the three font families, `hadith.json`, `adhkar.json`, the mushaf artwork and
 the recitation audio. Mobile 1 does not block on them beyond the gate above; Mobile 5 and later do.
 
+**10 December 2026: `hadith.json` and `adhkar.json` ship under `owner-accepted`.** The fail-closed rule above is
+unchanged: `undocumented` is still refused by every profile, an entry still has to name a licence the profile allows, and
+an entry whose licence points at a notice still has to name the `NOTICE.md §...` it rests on. What changed is the licence
+of two files, not the rule. No rights holder ever stated terms for either (tracker rows 6 and 7); the owner was shown that
+and the Play distribution risk, and decided they go back into the package: «مش هنستناه يرد رجعهم تاني». They now carry
+`owner-accepted`, a class that exists for exactly this: the terms are open, the owner accepted them knowingly, and the
+notice it points at (NOTICE.md §9) carries the date and his words. Nothing was deleted to make this work.
+
 ## 2. Mobile 1A: deterministic asset staging and packaging validation
 
 **Scope.** A Node script and an explicit allowlist that copy the shipped web files into `dist/mobile/www/`, plus a

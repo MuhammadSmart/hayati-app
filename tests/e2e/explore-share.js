@@ -57,6 +57,37 @@ const { serve, launch, settle, test, eq, ok, summary } = require('./lib');
     ok(/خمس صلوات في اليوم/.test(after), 'the explanation an answered question shows is not carried');
     eq(p.errs, []); await p.ctx.close(); });
 
+  await test('A hadith share carries the hadith, its book and its number, and a dhikr share its category', async () => {
+    const p = await open();
+    await p.evaluate(() => { need("hadith"); need("adhkar"); });
+    await p.waitForFunction(() => !!(DATA.hadith && DATA.adhkar), null, { timeout: 15000 });
+    const h = await p.evaluate(() => { const it = islamicById('isl-hadith-1'); return { t: exShareText(it), src: it.source, txt: it.t }; });
+    ok(h.t.includes(h.txt), 'the hadith text travels with the share');
+    ok(/رياض الصالحين \(١\)/.test(h.t), 'its number is in the share: ' + h.t.slice(-80));
+    ok(/متفق عليه|رواه/.test(h.t), 'its reference (who narrated it) is in the share: ' + h.t.slice(-80));
+    ok(h.t.includes('#item/isl-hadith-1'), 'and the link back to it');
+    ok(!/اتفرجت|شاهدت|I watched/i.test(h.t), 'the share claims nothing about the sender');
+    const d = await p.evaluate(() => { const it = islamicById('isl-dhikr-0-0'); return { t: exShareText(it), c: it.c }; });
+    ok(d.t.includes(d.c) && d.t.includes('#item/isl-dhikr-0-0'), 'a dhikr carries its category and its link: ' + d.t.slice(-90));
+    eq(p.errs, []); await p.ctx.close(); });
+
+  await test('A question generated from the corpus shares its options and its source, and no answer until it is answered', async () => {
+    const p = await open();
+    await p.evaluate(() => { need("quran"); need("hadith"); });
+    await p.waitForFunction(() => !!(DATA.quran && DATA.hadith), null, { timeout: 20000 });
+    const r = await p.evaluate(() => {
+      const w = islWhich(2, 255), b = islHadithComplete(DATA.hadith.h.filter(x => qWords(x[2]).length >= 10)[0][0]);
+      const before = exShareText(w), ans = w.quiz.options[w.quiz.answer];
+      state.exAns[w.id] = 0; const after = exShareText(w);
+      return { before, ans, after, book: exShareText(b), bookTxt: String(b.quiz.q || "").slice(0, 40), bookSource: b.source };
+    });
+    ok(r.before.includes(r.ans) === false || r.before.indexOf("الإجابة") === -1, 'the answer is not spoiled before it is answered');
+    ok(/المصدر: /.test(r.before), 'the source line is on the share: ' + r.before.slice(-120));
+    ok(r.after.includes("الإجابة: " + r.ans), 'once answered here, the answer travels with it: ' + r.after.slice(-140));
+    ok(r.book.includes(r.bookTxt), 'a hadith question carries the hadith it asks about');
+    ok(r.book.includes(r.bookSource), 'and its source');
+    eq(p.errs, []); await p.ctx.close(); });
+
   await test('The fact share carries the text as the card shows it and the source line it already carries', async () => {
     const p = await open();
     const t = await p.evaluate(() => exShareText({ id: 'f1', type: 'fact', title: 'النوم والذاكرة', body: 'النوم العميق يثبّت ما تعلمته.', source: 'Nature Reviews' }));

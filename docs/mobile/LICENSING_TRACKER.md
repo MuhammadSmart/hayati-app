@@ -124,6 +124,9 @@ and meet), **requested** (sent, no reply), **not requested**, **blocked**.
 
 ## 6. Riyad al-Salihin hadith (`hadith.json`)
 
+- **2026-12-10: owner-accepted.** sunnah.com never replied. The owner was shown this position and the Play distribution
+  risk and decided the file ships: «مش هنستناه يرد رجعهم تاني». Allowlist licence `owner-accepted`, notice NOTICE.md §9.
+
 - Source: `sunnah.com`, through a hadith-json mirror that carries no licence file.
 - Rights holder: sunnah.com for their edition and numbering; the underlying work is classical.
 - Verified recipient: sunnah.com's published contact route. Its about page has a section on reproduction, copying and
@@ -136,6 +139,10 @@ and meet), **requested** (sent, no reply), **not requested**, **blocked**.
 - Alternatives: Quran Foundation's hadith references through Content Sync; or a hadith source with published terms.
 
 ## 7. Hisn al-Muslim adhkar (`adhkar.json`)
+
+- **2026-12-10: owner-accepted.** The rights holder is still unidentified. The owner was shown this position and the Play
+  distribution risk and decided the file ships: «مش هنستناه يرد رجعهم تاني». Allowlist licence `owner-accepted`, notice
+  NOTICE.md §9.
 
 - Source: `github.com/rn0x/Adhkar-json`, which has no licence file and is archived.
 - Rights holder: the compiler, Sa'id ibn Ali ibn Wahf al-Qahtani, and the publisher of the printed edition. Not established.

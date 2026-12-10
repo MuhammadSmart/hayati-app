@@ -23,19 +23,25 @@ const TOOL_ID = 'tools/mobile/stage.mjs'; // what a marker has to say it was wri
 export const SEGMENT = /^[A-Za-z0-9._@+-]+$/;
 const RESERVED = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\.|$)/i;
 
-export const LICENCES = ['project', 'documented', 'conditional', 'undocumented'];
+/* `owner-accepted` (2026-12-10): the terms are still unresolved with the rights holder, the owner was told so and read
+   the distribution risk, and he decided the bundled hadith and adhkar ship anyway. His words: «مش هنستناه يرد رجعهم
+   تاني» (don't wait for a reply, put them back). It is not `documented` (nothing is documented) and not `undocumented`
+   (that one is refused everywhere, which would be the same silent removal he overruled). Every profile may carry it
+   because his decision was about the package he runs and the one he publishes; the notice it points at carries his
+   words and the date, so the decision travels with the file instead of living in this comment. */
+export const LICENCES = ['project', 'documented', 'conditional', 'undocumented', 'owner-accepted'];
 export const PROFILES = {
   // internal: a build for the owner's own device, stamped incomplete in its manifest. It may carry a conditional
   // asset, and a conditional asset is never allowed into upload or release, because those are distribution
   // (owner's ruling, 2026-12-09).
-  internal: ['project', 'documented', 'conditional'],
-  local: ['project', 'documented', 'conditional'],
+  internal: ['project', 'documented', 'conditional', 'owner-accepted'],
+  local: ['project', 'documented', 'conditional', 'owner-accepted'],
   // engineering: the same package as internal, kept as its own name because personal and public builds are two
   // different things. It is what a CI job builds to prove the conditional-asset path still compiles, it is stamped
   // incomplete, and nothing it produces may be published: no artifact upload, no release.
-  engineering: ['project', 'documented', 'conditional'],
-  upload: ['project', 'documented'],
-  release: ['project', 'documented'],
+  engineering: ['project', 'documented', 'conditional', 'owner-accepted'],
+  upload: ['project', 'documented', 'owner-accepted'],
+  release: ['project', 'documented', 'owner-accepted'],
 };
 /* The profiles whose output is an incomplete test build. The manifest says so in the file the app reads, and nothing
    carrying that stamp may be published. */
@@ -266,7 +272,7 @@ export function checkLicence(entry) {
   const ref = entry.noticeRef;
   if (typeof ref !== 'string' || !ref.trim()) return 'noticeRef is empty';
   if (entry.licence === 'project' && !/^project\b/.test(ref)) return `a project entry must say "project: …", not ${JSON.stringify(ref)}`;
-  if ((entry.licence === 'documented' || entry.licence === 'conditional') && !/^NOTICE\.md §\S+/.test(ref)) return `a ${entry.licence} entry must point at "NOTICE.md §…", not ${JSON.stringify(ref)}`;
+  if (['documented', 'conditional', 'owner-accepted'].includes(entry.licence) && !/^NOTICE\.md §\S+/.test(ref)) return `a ${entry.licence} entry must point at "NOTICE.md §…", not ${JSON.stringify(ref)}`;
   if (entry.licence === 'undocumented' && ref !== 'none') return 'an undocumented entry must say noticeRef "none"';
   if (entry.profiles !== undefined) {
     if (!Array.isArray(entry.profiles) || !entry.profiles.length) return 'profiles must be a non-empty array when it is present';
