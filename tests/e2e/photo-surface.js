@@ -24,7 +24,7 @@ const { populated } = require('../fixtures/populated');
     eq(g.store, 'function,function,function,object', 'the photo store it sat on is untouched: idbWrite, idbAll, loadPhoto, IDB');
     ok(g.cache, 'and its cache is still there, because the backup import writes into it');
 
-    const routes = ['today', 'life', 'explore', 'roles', 'settings', 'pause', 'feed'];
+    const routes = ['today', 'life', 'explore', 'help', 'settings', 'pause', 'feed'];
     const found = [];
     for (const r of routes){
       await p.goto(url + '#' + r, { waitUntil: 'load' }); await settle(p, 900);

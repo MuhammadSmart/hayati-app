@@ -1,5 +1,7 @@
-// Hayati 3.2 — the thirteen behaviours the 3.2 brief named, checked against the build that is live
-// (the 3.2 implementation on main), not against a parallel one. Synthetic data only, no network.
+// Hayati 3.2 — the thirteen behaviours the 3.2 brief named, checked against the build that is live, not against a
+// parallel one. Synthetic data only, no network. The roles page went in 2026-12-10.30 (issue #126): its three page tests
+// left with it, and what stays here is the part that still holds — role records already stored keep travelling through a
+// backup and a restore, and the engine's role-aware ranking still ranks only inside the chosen interests.
 const { serve, launch, test, eq, ok, summary } = require('./lib');
 const { populated } = require('../fixtures/populated');
 const { execFileSync } = require('child_process');
@@ -20,67 +22,9 @@ const ROOT = path.resolve(__dirname, '../..');
     await ctx.addInitScript(x => { if (!localStorage.getItem('hayati-v1')) localStorage.setItem('hayati-v1', x); }, JSON.stringify(d));
     const p = await ctx.newPage(); p.errs = []; p.ctx = ctx;
     p.on('pageerror', e => p.errs.push(e.message));
-    await p.goto(url + '#' + (opts.route || 'roles')); await p.waitForTimeout(opts.wait || 1300); return p;
+    await p.goto(url + '#' + (opts.route || 'today')); await p.waitForTimeout(opts.wait || 1300); return p;
   };
   const S = (p, fn, arg) => p.evaluate(fn, arg);
-
-  await test('roles: created, edited, paused, archived and restored, and each one keeps its own vision and goals', async () => {
-    const p = await mk({ roles: { r1: role({ name: 'أب', tpl: 'father', tag: 'parent', vision: 'أسمعهم قبل ما أتكلم' }), r2: role({ name: 'مهندس', tpl: 'engineer', tag: 'worker', order: 2, vision: 'أتعلّم كل شهر' }) } });
-    eq(await p.locator('.role-card').count(), 2, 'two roles on the page');
-    await S(p, () => { rolePut('r1', { vision: 'أسمعهم وأسأل قبل ما أحكم' }); });
-    await p.waitForTimeout(150);
-    eq(await S(p, () => state.roles.r1.vision), 'أسمعهم وأسأل قبل ما أحكم', 'the edit is saved');
-    eq(await S(p, () => state.roles.r2.vision), 'أتعلّم كل شهر', 'the other role is untouched');
-    await S(p, () => { state.roleOpen = 'r1'; render(); }); await p.waitForTimeout(300);
-    await p.evaluate(() => document.querySelectorAll('#main details').forEach(d => { d.open = true; })); await p.waitForTimeout(200);
-    const clickAct = async sel => { await S(p, q => { const el = document.querySelector(q); if (el) el.click(); }, sel); await p.waitForTimeout(250); };
-    await clickAct('[data-act=role-status][data-s=paused]');
-    eq(await S(p, () => state.roles.r1.status), 'paused', 'paused');
-    await S(p, () => { state.roleOpen = 'r1'; render(); }); await p.waitForTimeout(200);
-    await clickAct('[data-act=role-status][data-s=archived]');
-    eq(await S(p, () => state.roles.r1.status), 'archived', 'archived');
-    await clickAct('[data-act=role-status][data-s=active]');
-    eq(await S(p, () => state.roles.r1.status), 'active', 'restored');
-    eq(await S(p, () => state.roles.r1.vision), 'أسمعهم وأسأل قبل ما أحكم', 'its vision survived pause/archive/restore');
-    eq(p.errs, []); await p.ctx.close();
-  });
-
-  await test('one activity serves two roles without a second copy of the record or of its progress', async () => {
-    const p = await mk({
-      data: d => { d.tasks.t9 = { id: 't9', title: 'مكالمة مع الوالدة', status: 'todo', created: 1, prio: 'normal' }; },
-      roles: { r1: role({ name: 'أب', tpl: 'father', tag: 'parent', links: [{ k: 'task', id: 't9' }] }), r2: role({ name: 'ابن', tpl: 'son', tag: 'child', order: 2, links: [{ k: 'task', id: 't9' }] }) }
-    });
-    eq(await S(p, () => Object.keys(state.tasks).filter(k => k === 't9').length), 1, 'one task record, not two');
-    await S(p, () => { state.tasks.t9.status = 'done'; state.tasks.t9.doneAt = '2026-12-05'; put('tasks/t9', state.tasks.t9); });
-    await p.waitForTimeout(150);
-    const both = await S(p, () => rolesArr().map(r => roleWeek(r, weekStart(todayKey())).done.length));
-    eq(both, [1, 1], 'both roles count the same finished task, from the one record');
-    await p.ctx.close();
-  });
-
-  await test('the weekly review is built from real records, an empty week says so, and any week can be reviewed', async () => {
-    const p = await mk({
-      settings: { rolesWeekly: true },
-      data: d => { d.tasks.t9 = { id: 't9', title: 'مكالمة مع الوالدة', status: 'done', doneAt: '2026-12-05', created: 1 }; d.reviews = { '2026-11-28': { week: '2026-11-28', roles: { r1: 'أقعد معاهم مرة زيادة' } } }; },
-      roles: { r1: role({ name: 'أب', tpl: 'father', tag: 'parent', links: [{ k: 'task', id: 't9' }] }), r2: role({ name: 'نفسي', tpl: 'self', order: 2 }) }
-    });
-    const t = await p.locator('#main').innerText();
-    ok(t.includes('مكالمة مع الوالدة'), 'the review shows what was really recorded this week');
-    ok(t.includes('مفيش تسجيلات الأسبوع ده'), 'a role with nothing says so plainly');
-    ok(!/تقصير|فشل|قصّرت/.test(t.replace('مش تقصير', '').replace('وده عادي', '')), 'no judging language');
-    ok(t.includes('5 ديسمبر') && t.includes('11 ديسمبر'), 'the range is shown');
-    await p.click('[data-act=role-rv-week][data-d="-7"]'); await p.waitForTimeout(400);
-    const prev = await S(p, () => ({ ws: roleReviewWeek(), range: document.querySelector('.rv-range').textContent, txt: document.querySelector('#role-review').innerText }));
-    eq(prev.ws, '2026-11-28', 'the arrow moves to last week');
-    ok(prev.range.includes('28 نوفمبر') && prev.range.includes('4 ديسمبر'), 'last week\'s range');
-    const prevPriority = await S(p, () => (document.querySelector('textarea[data-ws="2026-11-28"]') || {}).value);
-    eq(prevPriority, 'أقعد معاهم مرة زيادة', 'last week\'s saved priority is still there');
-    ok(!prev.txt.includes('الجاي'), '"coming up" is not shown for a past week');
-    eq(await p.locator('[data-act=role-rv-week][data-d="7"]').isDisabled(), false, 'and you can come back forward');
-    await p.click('[data-act=role-rv-now]'); await p.waitForTimeout(300);
-    eq(await S(p, () => roleReviewWeek()), '2026-12-05', '"this week" returns to the current week');
-    await p.ctx.close();
-  });
 
   await test('a role lifts relevant content and says why, without ever widening what is allowed', async () => {
     const p = await mk({ route: 'explore', wait: 2600 });
@@ -213,7 +157,7 @@ const ROOT = path.resolve(__dirname, '../..');
     await p.ctx.close();
   });
 
-  await test('roles, goals, preferences and consumption history all survive a backup and a restore', async () => {
+  await test('stored role records, goals, preferences and consumption history all survive a backup and a restore', async () => {
     const p = await mk({ roles: { r1: role({ name: 'أب', tpl: 'father', tag: 'parent', vision: 'أسمعهم' }) } });
     const backup = await S(p, async () => {
       state.roles.r1.vision = 'أسمعهم قبل ما أتكلم';
@@ -230,6 +174,7 @@ const ROOT = path.resolve(__dirname, '../..');
     eq(after.vision, 'أسمعهم قبل ما أتكلم', 'the role and its vision are back');
     eq(after.review, 'أقعد معاهم', 'the weekly priority is back');
     eq(after.interests, ['islam', 'arabic', 'science'], 'the chosen interests are back');
+    eq(await S(p2, () => typeof viewRoles), 'undefined', 'although the roles page itself is gone');
     eq(p2.errs, []); await p2.ctx.close(); await p.ctx.close();
   });
 
@@ -237,9 +182,9 @@ const ROOT = path.resolve(__dirname, '../..');
     const out = execFileSync('node', [path.join(ROOT, 'tools/content/validate.mjs')], { cwd: ROOT, encoding: 'utf8' });
     ok(/OK/i.test(out) || out.trim().length > 0, 'content validates');
     const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    ok(/js\/roles\.js/.test(sw), 'the service worker precaches the roles script');
+    ok(!/js\/roles\.js/.test(sw), 'the roles script is out of the shell cache');
     const app = fs.readFileSync(path.join(ROOT, 'js/app.js'), 'utf8');
-    ok(/needRoles/.test(app), 'and roles load on demand through needRoles()');
+    ok(!/needRoles/.test(app), 'and nothing loads a roles script on demand any more');
     ok(!/2026-12-05\.9"/.test(fs.readFileSync(path.join(ROOT, 'js/app.js'), 'utf8')), 'the version was bumped with the cache');
   });
 

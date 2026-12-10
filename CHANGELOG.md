@@ -1,3 +1,45 @@
+## 2026-12-10.30 (الأدوار goes)
+
+The owner saw the أدواري page still reachable and said: «مش عايز أي حاجة ليها علاقة بالأدواااااااار». That is wider than
+.23, which took the أدواري row out of حياتي and left the page and its other doors standing. So the feature goes, and
+everything that led to it, named it, or belonged to it.
+
+What left:
+
+- **The page.** `js/roles.js` in full: the roles list, a role's page (vision, goals, milestones, commitments, linked
+  records, reflections, role content), the setup, the role settings, and the weekly role review. Its route is out of
+  `VIEWS`, its lazy load is gone (`needRoles`, `hasRoles`, the preload link, the render gate in `js/shell.js`, the
+  «جرّب تاني» retry action), and it is out of the shell cache.
+- **Every door.** The أدواري tab in the desktop sidebar, the «أدواري» group in التخصيص, the «أدواري» card on اليوم (and
+  its entry in the card list, so the customizer no longer offers it), and the Explore role filter («لدور من أدوارك») with
+  the empty-state lines that named it.
+- **Copy and style.** Every string that named roles left with the screen that showed it, and so did the CSS that only
+  those screens used.
+- **Tests.** The roles suite is replaced by `tests/e2e/roles-removed.js`, which bites on the code before this change:
+  it fails if the route, the sidebar tab, the hub row, the Today card, the customizer entry or the Explore filter comes
+  back, and it checks the promise below. The three page tests in `phase10` left with the page; the app-level role-content
+  half of the history test in `discovery` left with role content; the engine's own role tests stay, because the engine
+  still has role tags. The route-coverage check in `phase3b` keeps its job and stops naming a door that no longer exists;
+  the group check in `life-hub` still names التخصيص's groups one by one, now three of them.
+
+What this does to a device that already stored roles: **nothing is deleted.** `roles` stays in the app's state, in `COLS`,
+in localStorage and in the backup, so the records, their notes and their links are still there, and a restore still
+carries them. They have no screen any more, and no screen reads or writes them. An old `#roles` link or bookmark lands on
+اليوم, the way `#album` does since .25. `phase10` proves the backup path with a stored role in it.
+
+Kept on purpose, and named here rather than removed:
+
+- the published content still carries `roleTags`, and the Explore engine still knows how to rank by them. Nothing supplies
+  roles to it any more, so it ranks nothing by them; taking the tags out means editing the content packages, the
+  validator and the video review tool, which is its own decision.
+- `js/projections.js` still counts role notes and role commitments, and the reflection engine still reads stored roles for
+  its cues. Both are invisible, both only see data that already exists.
+- `AGENTS.md` and the `docs/` written for 3.2 still describe the roles script and screen. They are history except for
+  `AGENTS.md`, which is the file every agent reads first and which the owner has to approve a change to; it says
+  `js/roles.js` loads on demand and is in the shell cache, and that is no longer true.
+
+The screenshots behind this are in `docs/roles-removal/`: اليوم and التخصيص before and after, the أدواري page before, the
+`#roles` link after, and the desktop sidebar on both sides.
 ## 2026-12-10.47
 Reels: the in-app mark, landed on the tiles and on the player. Two 1px gold rules three pixels apart, sitting in the outer 5px
 of a clip's own frame, so they never cover the picture, a face, a caption or the channel watermark. The gold is the app's
