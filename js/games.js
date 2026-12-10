@@ -316,7 +316,8 @@ const G_VALID = {
   memory: r => typeof r.theme === "string" && Object.prototype.hasOwnProperty.call(HG.MEMORY, r.theme) && Array.isArray(r.deck) && r.deck.length >= 2
     && r.deck.every(c => typeof c === "string" && /^\d{1,2}[ab]$/.test(c) && parseInt(c, 10) < HG.MEMORY[r.theme].pairs.length)
     && [r.open, r.matched].every(a => Array.isArray(a) && a.every(i => Number.isInteger(i) && i >= 0 && i < r.deck.length)) && Number.isInteger(r.moves),
-  logic: r => Array.isArray(r.round) && r.round.every(x => typeof x === "string") && Number.isInteger(r.i) && r.i >= 0 && isO(r.ans) && (r.off === undefined || Number.isInteger(r.off)),
+  logic: r => Array.isArray(r.round) && r.round.every(x => typeof x === "string") && Number.isInteger(r.i) && r.i >= 0 && isO(r.ans) && (r.off === undefined || Number.isInteger(r.off))
+    && (r.tier === undefined || [1, 2, 3].includes(r.tier)),
   nonogram: r => typeof r.pid === "string" && typeof r.b === "string" && /^[uefx]+$/.test(r.b) && (r.done === undefined || typeof r.done === "boolean"),
   hanoi: r => Number.isInteger(r.round) && r.round >= 0 && r.round < 3 && Array.isArray(r.pegs) && r.pegs.length === 3
     && r.pegs.every(p => Array.isArray(p) && p.every(d => Number.isInteger(d) && d >= 1 && d <= [3, 4, 5][r.round]))
@@ -611,17 +612,45 @@ function viewMemory(g){
 }
 
 /* ---------------- logic ---------------- */
-function logicStart(){
-  const r = gRec("logic") || {}, off = r.off || 0, round = roundFrom(HG.LOGIC, off, LOGIC_ROUND, 303);
-  gSave("logic", {kind: "logic", round, i: 0, ans: {}, off: (off + round.length) % HG.LOGIC.length}); state.game = {k: "logic"};
+/* the bank is content now: generated and re-proved by tools/games/puzzles/*.mjs and loaded on first use. The twenty
+   hand-written items stay as the fallback, so the game still plays offline and before the pack arrives. */
+let LOGIC_BANK = HG.LOGIC, LOGIC_META = null, LOGIC_LOAD = null, LOGIC_BY = null;
+const logicItem = id => { if (!LOGIC_BY) LOGIC_BY = new Map(LOGIC_BANK.map(x => [x.id, x])); return LOGIC_BY.get(id) || null; };
+const logicFetch = () => LOGIC_LOAD || (LOGIC_LOAD = fetch("content/games/logic-pack.json", {cache: "no-cache"})
+  .then(r => r.ok ? r.json() : null).then(j => {
+    const list = j && Array.isArray(j.puzzles) ? j.puzzles.filter(p => p && typeof p.id === "string" && typeof p.q === "string" && p.q.trim()
+      && Array.isArray(p.o) && p.o.length >= 3 && Number.isInteger(p.a) && p.a >= 0 && p.a < p.o.length && typeof p.e === "string") : [];
+    if (!list.length) return null;
+    LOGIC_BANK = list.map(p => ({id: p.id, q: [p.q, p.qe || ""], seq: p.seq, options: p.o, answer: p.a, ex: [p.e, p.ee || ""], t: p.t, f: p.f}));
+    LOGIC_BY = null;
+    LOGIC_META = {families: Array.isArray(j.families) ? j.families : [], tiers: j.totals || {}};
+    return LOGIC_META;
+  }).catch(() => null));
+const logicTier = r => (r && [1, 2, 3].includes(r.tier) ? r.tier : 0);
+const LOGIC_TIERS = [[1, "سهل", "Easy"], [2, "متوسط", "Medium"], [3, "صعب", "Hard"], [0, "من الكل", "Mixed"]];
+const logicCount = t => (LOGIC_META && LOGIC_META.tiers ? (t ? LOGIC_META.tiers[t] : LOGIC_META.tiers.all) : 0) || 0;
+function logicStart(tier){
+  const r = gRec("logic") || {}, t = [1, 2, 3].includes(tier) ? tier : 0;
+  const pool = t ? LOGIC_BANK.filter(x => x.t === t) : LOGIC_BANK;
+  if (!pool.length) return;
+  const off = (r.off || 0) % pool.length, round = roundFrom(pool, off, LOGIC_ROUND, 303 + t);
+  gSave("logic", {kind: "logic", tier: t, round, i: 0, ans: {}, off: (off + round.length) % pool.length});
+  state.game = {k: "logic"};
 }
-const logicItem = id => HG.LOGIC.find(x => x.id === id);
+function logicPicker(current){
+  return `<div class="g-levels">${LOGIC_TIERS.map(([t, ar, en]) => `<button type="button" class="g-level" data-act="g-l-new" data-t="${t}" aria-pressed="${current === t}"><b>${L(ar, en)}</b><span>${L(`${logicCount(t)} سؤالًا`, `${logicCount(t)} questions`)}</span></button>`).join("")}</div>`;
+}
 function viewLogic(g){
   const r = gRec("logic"), head = gHead(L("تحدّي منطق", "Logic challenges"), L(`جولات قصيرة من ${LOGIC_ROUND} أسئلة، ولكل سؤال شرح.`, `Short rounds of ${LOGIC_ROUND} questions, each with an explanation.`));
-  if (!r || !Array.isArray(r.round) || !r.round.every(logicItem)) return `${head}<div class="g-row"><button type="button" class="btn primary" data-act="g-l-new">${L("ابدأ", "Start")}</button></div>`;
+  if (!LOGIC_META){ logicFetch().then(m => { if (m && state.game && state.game.k === "logic") render(); }); }
+  const ready = !!LOGIC_META;
+  if (!r || !Array.isArray(r.round) || !r.round.every(logicItem)){
+    /* before the bank arrives the Start button still works: it deals from the twenty built-in items, whose ids the pack keeps */
+    return `${head}${ready ? logicPicker(0) : `<div class="g-row"><button type="button" class="btn primary" data-act="g-l-new" data-t="0">${L("ابدأ", "Start")}</button></div>`}`;
+  }
   if (r.i >= r.round.length){
     const right = r.round.filter(id => r.ans[id] === logicItem(id).answer).length;
-    return `${head}${gDone(L(`انتهت الجولة: ${right} من ${r.round.length} صحيحة.`, `Round finished: ${right} of ${r.round.length} right.`), "g-l-new", L("جولة أخرى", "Another round"))}`;
+    return `${head}${gDone(L(`انتهت الجولة: ${right} من ${r.round.length} صحيحة.`, `Round finished: ${right} of ${r.round.length} right.`), "g-l-new", L("جولة أخرى", "Another round"))}${ready ? logicPicker(logicTier(r)) : ""}`;
   }
   const id = r.round[r.i], it = logicItem(id), ans = r.ans[id], done = ans != null;
   const seq = it.seq ? `<p class="g-seq" dir="ltr">${it.seq.map(x => `<span>${esc(x)}</span>`).join("")}<span class="g-gap">?</span></p>` : "";
@@ -932,7 +961,7 @@ if (typeof ACT !== "undefined") Object.assign(ACT, {
     gSave("memory", r); render();
   },
   /* logic */
-  "g-l-new": () => { logicStart(); render(); },
+  "g-l-new": el => { logicStart(el && el.dataset ? +el.dataset.t : 0); render(); },
   "g-l-ans": el => { const r = gRec("logic"); if (!r || !Array.isArray(r.round) || r.i >= r.round.length) return; const id = r.round[r.i]; if (r.ans[id] != null) return;
     gSave("logic", Object.assign({}, r, {ans: Object.assign({}, r.ans, {[id]: +el.dataset.i})})); render(); },
   "g-l-next": () => { const r = gRec("logic"); if (!r) return; gSave("logic", Object.assign({}, r, {i: r.i + 1})); render(); window.scrollTo(0, 0); }

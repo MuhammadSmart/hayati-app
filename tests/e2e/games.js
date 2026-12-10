@@ -122,11 +122,23 @@ const JS = path.join(ROOT, 'js/games.js'), CSS = path.join(ROOT, 'css/games.css'
     ok(await p.locator('#games').innerText().then(t => !/[0-9]+:[0-9]{2}/.test(t)), 'no timer');
     await p.click('[data-act=g-m-again]'); eq(await p.evaluate(() => [state.games.memory.moves, state.games.memory.matched.length]), [0, 0]); eq(p.errs, []); await p.ctx.close(); });
 
-  await test('logic: a round of five with explanations and a calm end', async () => {
-    const p = await mk({ lang: 'en' }); await open(p, 'logic'); await p.click('[data-act=g-l-new]');
-    for (let k = 0; k < 5; k++){ const ans = await p.evaluate(() => { const r = state.games.logic; return HG.LOGIC.find(x => x.id === r.round[r.i]).answer; });
-      await p.locator('.g-opt').nth(ans).click(); ok(await p.locator('.g-fb.ok').isVisible(), 'explanation after answering'); await p.click('[data-act=g-l-next]'); }
-    ok((await p.locator('.g-end').innerText()).includes('5 of 5'), 'round summary'); eq(p.errs, []); await p.ctx.close(); });
+  await test('logic: a medium round of five from the shipped pack, with explanations and a calm end', async () => {
+    const p = await mk({ lang: 'en' }); await open(p, 'logic');
+    /* the bank is content: once it arrives the picker offers the tiers, and every answer is read from the pack itself */
+    await p.waitForSelector('[data-act=g-l-new][data-t="2"]');
+    const bank = await p.evaluate(async () => (await (await fetch('content/games/logic-pack.json')).json()).puzzles.map(x => ({ id: x.id, a: x.a, t: x.t })));
+    const by = new Map(bank.map(x => [x.id, x]));
+    ok(bank.length >= 400, 'the pack holds ' + bank.length + ' puzzles');
+    await p.click('[data-act=g-l-new][data-t="2"]');
+    const round = await p.evaluate(() => state.games.logic.round);
+    eq(round.length, 5, 'five questions'); ok(round.every(id => by.get(id) && by.get(id).t === 2), 'every question is a medium one from the pack');
+    for (let k = 0; k < 5; k++){
+      const id = await p.evaluate(() => state.games.logic.round[state.games.logic.i]);
+      await p.locator('.g-opt').nth(by.get(id).a).click(); ok(await p.locator('.g-fb.ok').isVisible(), 'explanation after answering'); await p.click('[data-act=g-l-next]');
+    }
+    ok((await p.locator('.g-end').innerText()).includes('5 of 5'), 'round summary');
+    ok(await p.locator('[data-act=g-l-new][data-t="3"]').isVisible(), 'the tier picker comes back after a round');
+    eq(p.errs, []); await p.ctx.close(); });
 
   await test('360 px wide: no sideways scroll on any game screen; touch targets', async () => {
     const p = await mk({ w: 360 }); ok(await noSideways(p), 'hub');

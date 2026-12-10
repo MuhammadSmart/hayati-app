@@ -1,3 +1,21 @@
+## 2026-12-10.13 (the logic game gets a real bank: 501 puzzles, every answer proved by a solver)
+
+The logic challenge used to draw from twenty hand-written items. It now plays from a generated bank of 501 puzzles
+across nineteen families, and the bank is built, not typed: `tools/games/puzzles/generate.mjs` builds it from a fixed
+seed, and `tools/games/puzzles/solve.mjs` works every answer out again from the premises alone and fails the build if
+one disagrees. The families are separate kinds of thinking, not one puzzle reskinned: number and letter sequences,
+comparison chains, seating rows, a two-attribute deduction grid, balance chains, two-pan scales, water jugs, odd-one-out
+words and numbers, verbal analogies, word and letter work, directions, arithmetic traps, counting arrangements,
+overlapping sets, truth-and-lies, clocks and weekdays, letter codes, plus the twenty originals kept under their own ids
+so a saved round still resolves.
+
+Each puzzle carries a difficulty tier and a short reason in both languages. The game adds a tier picker (easy, medium,
+hard, or everything), keeps the round mechanic and the saved record, and falls back to the twenty built-in items when
+the pack has not loaded, so the game still plays offline. The pack is 320.5 KB, 41.3 KB gzipped, warmed with the other
+game content and allowlisted for the mobile build.
+
+The version pair moves to `2026-12-10.13` / `hayati-shell-v115`, above main's `.11` / `v113`.
+
 ## 2026-12-10.11 (the prayer card tells one time, and recording a prayer is one button)
 
 **The next-prayer line and its tile are one time (#78).** After Isha the card counted down to tomorrow's Fajr but printed
