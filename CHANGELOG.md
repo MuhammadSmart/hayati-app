@@ -1,13 +1,17 @@
 ## 2026-12-10.09 (the Videos filters tell the truth about what they will show)
 
-Three faults on one screen. A speaker chip's number counted the pool before the topic filter, so a chip could advertise
-five clips and the grid below it show none; the number is now counted inside the same narrowing the grid uses, and picking
-a speaker keeps the topic in force so a tap always shows what the chip promised. A speaker selection outlived its own
-chip: switching to «اتفرجت عليها» could leave a filter on screen that had no chip to tap off, so the selection is cleared
-when its chip is not drawn. The empty line named a scholar in cases where the scholar was not the reason; it now says what
-is true, naming a scholar only when a scholar is the reason, and naming the topic when the topic emptied the grid.
+A speaker chip counted the pool before the topic filter, so a chip could advertise ninety-four clips and the grid below it
+show five. The speaker row is now built inside the topic in force and every number is counted the same way, so a chip's
+number is the number of tiles tapping it shows. A chip that would show nothing is not offered at all: it was a filter that
+could only empty the grid, and tapping it left a topic in force with no chip to tap off.
+
+A filter also cannot outlive its own chip. Switching to «اتفرجت عليها» rebuilds both rows from the watched pool, so a
+selection whose chip is no longer drawn is cleared, speaker and topic alike, instead of leaving the grid filtered by
+something that is not on screen and cannot be tapped off. The empty line names a scholar only when a scholar is the reason,
+and says the interests or the watched reason when that is what emptied the pool.
 
 The version pair moves to `2026-12-10.09` / `hayati-shell-v111`, above main's `.07` / `v109` and above the paused `.08`.
+
 
 ## 2026-12-10.07 (a clip's tile is its own shape, a frame is measured once, and a share sends a card)
 
