@@ -47,7 +47,7 @@ export function attributionRefusal(it){
 
 /* ---------- long-form series (issue #36, Phase B) ----------
    A series is a complete ordered set of long lectures from one verified source. It is published only after the owner
-   approved that exact series on tools/review/series.html, it plays nothing inside the app (every lesson is an external
+   approved it as a whole or named its scholar, it plays nothing inside the app (every lesson is an external
    link), and the completeness label has to be earned: "complete" is refused when the source is still adding lessons. */
 export const SERIES_COMPLETENESS = Object.keys(SERIES_POLICY.completeness);
 export const SERIES_LEVELS = SERIES_POLICY.levels;
@@ -64,10 +64,12 @@ export function seriesRefusal(it){
   if (!it || it.type !== "series") return null;
   const x = it.series || {};
   if (!SHIPPED.includes(it.publicationStatus)) return null;   // a candidate in the review queue is not published
-  if (x.reviewStatus !== "approved") return "a series is published only after the owner approved it on tools/review/series.html";
-  const a = x.ownerApproval || {}, miss = SERIES_CHECKS.filter(k => !a.checks || a.checks[k] !== true);
-  if (miss.length) return "owner approval without the course-level check: " + miss.join(", ");
-  if (!str(a.by, 2, 80) || !ISO.test(a.at || "")) return "owner approval needs the owner's name and the date";
+  if (x.reviewStatus !== "approved") return "a series is published only on the owner's authorization for its scholar";
+  /* the owner's standing rule (2026-12-10): naming a scholar is the decision. The record carries his words and the date;
+     nothing is put to him for approval and no review state is claimed. */
+  const a = x.authorization || {};
+  if (!str(a.by, 2, 80) || !ISO.test(a.at || "")) return "a published series records the owner's authorization: who and when";
+  if (!Array.isArray(a.words) || !a.words.length || !a.words.every(w => str(w, 5, 400))) return "a published series carries the owner's own words as the source of the authorization";
   const hits = seriesBoundaryHits(it);
   if (hits.length && !(it.series.editorialException && str(it.series.editorialException.note, 20, 400) && it.series.editorialException.clearedBy === "owner")) return "outside the editorial boundary: " + hits.join(", ");
   return null;

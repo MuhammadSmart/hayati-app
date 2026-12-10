@@ -1,10 +1,10 @@
 {
   "format": "hayati-content",
   "schemaVersion": 2,
-  "contentVersion": "2026-12-10.3",
-  "generatedAt": "2026-12-10T19:30:06Z",
-  "items": 570,
-  "published": 570,
+  "contentVersion": "2026-12-10.4",
+  "generatedAt": "2026-12-10T20:10:54Z",
+  "items": 574,
+  "published": 574,
   "packages": [
     {
       "id": "arabic",
@@ -129,9 +129,9 @@
     {
       "id": "programming",
       "file": "content/packages/programming.json",
-      "version": "2026-12-05.3",
-      "sha256": "f2bcf6bb04141074",
-      "itemsHash": "8f696dfbb9e845f5",
+      "version": "2026-12-10.1",
+      "sha256": "e0286ee70a5ee0b2",
+      "itemsHash": "ca334a6f79f72afb",
       "count": 57,
       "published": 57,
       "categories": {
@@ -154,12 +154,14 @@
     {
       "id": "series",
       "file": "content/packages/series.json",
-      "version": "2026-12-10.1",
-      "sha256": "0e8c096a12e23c6a",
-      "itemsHash": "4f53cda18c2baa0c",
-      "count": 0,
-      "published": 0,
-      "categories": {}
+      "version": "2026-12-10.3",
+      "sha256": "f3ef58fc8e29d017",
+      "itemsHash": "d74deac2cfa03488",
+      "count": 4,
+      "published": 4,
+      "categories": {
+        "islam": 4
+      }
     },
     {
       "id": "videos",
@@ -211,7 +213,7 @@
   ],
   "featured": {
     "file": "content/featured.json",
-    "sha256": "f0d4cfed922fcbea",
+    "sha256": "eaf7280468e8a129",
     "count": 286
   }
 }

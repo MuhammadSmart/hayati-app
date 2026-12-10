@@ -28,7 +28,7 @@ function published(n, extra = {}){
       attribution: { basis: 'playlist-title', playlistTitle: `سلسلة تجريبية ${n} | د. أحمد عبد المنعم`, evidence: 'كل درس ردّ بسجل oEmbed الخاص به على نفس القناة، وعنوان قائمة التشغيل يسمّي المتحدث.' },
       lessonCount: L.length, totalSeconds: total, lessons: L,
       verification: { checkedAt: '2026-12-10', method: 'قراءة قائمة التشغيل من قناة المصدر ثم سؤال كل درس عن سجله الخاص', lessonsAnswered: L.length, playback: 'unverified', notVerified: 'مفيش درس اتشاف ومفيش وصف اتقرأ، فمافيش أهداف تعليمية مدعيّة.' },
-      reviewStatus: 'approved', ownerApproval: { by: 'owner', at: '2026-12-10', checks: Object.fromEntries(CHECKS.map(k => [k, true])), note: 'راجعتها على قائمة التشغيل وهي كده بالترتيب', lessonsWatched: false }
+      reviewStatus: 'approved', authorization: { by: 'owner', at: '2026-12-10', words: ['أنا موافق عليهم بس مش شرط نكتب ده'], basis: 'الشيخ اللي بيتسمّى هو الإذن: صاحب التطبيق سمّى الشيوخ وقال إنه واثق فيهم.' }
     }
   };
 }
@@ -36,7 +36,7 @@ function published(n, extra = {}){
 function pending(n, extra = {}){
   const it = published(n, extra);
   it.publicationStatus = 'review'; it.verificationStatus = 'needs-review'; delete it.publishedAt;
-  it.series.reviewStatus = 'pending'; it.series.ownerApproval = null;
+  it.series.reviewStatus = 'pending'; it.series.authorization = null;
   return it;
 }
 const h16 = s => crypto.createHash('sha256').update(s).digest('hex').slice(0, 16);

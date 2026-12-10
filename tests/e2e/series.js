@@ -22,30 +22,33 @@ const E = require('../../js/explore-engine.js');
     await p.goto(url + '#' + (opts.route || 'deen-series')); await settle(p, opts.wait || 2200); return p;
   };
 
-  await test('engine: a series shows only after the owner approved that exact series, and never in a set, Today or a search', async () => {
+  await test('engine: a series shows on the owner naming its scholar, and never in a set, Today or a search', async () => {
     const A = S.published(1), P = S.pending(2);
     ok(E.isContentPublishable(A, { mode: 'direct' }), 'an approved series opens from its own page');
     ok(!E.isContentPublishable(A, { mode: 'discover' }), 'and is never offered in automatic discovery');
     ok(!E.isContentPublishable(P, { mode: 'direct' }) && !E.isContentPublishable(P, { mode: 'discover' }), 'a pending series never shows, not even from a link');
-    for (const k of S.CHECKS){ const it = S.published(3); it.series.ownerApproval.checks[k] = false; ok(!E.isContentPublishable(it, { mode: 'direct' }), `owner approval without ${k} is refused`); }
-    const noBy = S.published(4); noBy.series.ownerApproval.by = ''; ok(!E.isContentPublishable(noBy, { mode: 'direct' }), 'an approval without the owner named is refused');
-    const noDate = S.published(5); noDate.series.ownerApproval.at = null; ok(!E.isContentPublishable(noDate, { mode: 'direct' }), 'an approval without a date is refused');
+    const noBy = S.published(4); noBy.series.authorization.by = ''; ok(!E.isContentPublishable(noBy, { mode: 'direct' }), 'an authorization without the owner named is refused');
+    const noDate = S.published(5); noDate.series.authorization.at = null; ok(!E.isContentPublishable(noDate, { mode: 'direct' }), 'an authorization without a date is refused');
+    const noWords = S.published(9); noWords.series.authorization.words = []; ok(!E.isContentPublishable(noWords, { mode: 'direct' }), 'an authorization without his own words is refused');
+    const noAuth = S.published(10); noAuth.series.authorization = null; ok(!E.isContentPublishable(noAuth, { mode: 'direct' }), 'a series with no authorization at all is refused');
     const noLessons = S.published(6); noLessons.series.lessons = []; noLessons.series.lessonCount = 0; ok(!E.isContentPublishable(noLessons, { mode: 'direct' }), 'a series without lessons is refused');
     const embed = S.published(7); embed.series.lessons[0].watchUrl = 'https://www.youtube.com/embed/x'; ok(!E.isContentPublishable(embed, { mode: 'direct' }), 'a lesson that is not a link to the channel page is refused');
     const badTrack = S.published(8); badTrack.series.track = 'aqidah'; ok(!E.isContentPublishable(badTrack, { mode: 'direct' }), 'a track outside the policy is refused');
   });
 
-  await test('the page is reachable from Learn and tells the truth when no series is approved yet', async () => {
+  await test('the page is reachable from Learn and lists the real catalogue', async () => {
     const p = await mk({ route: 'learn' });
     eq(await p.locator('a[href="#deen-series"]').count(), 1, 'Learn carries one door to أساسيات المسلم');
     await p.click('a[href="#deen-series"]'); await settle(p, 1500);
     eq(p.url().endsWith('#deen-series'), true, 'the door opens the catalogue');
     const txt = await p.locator('main').innerText();
-    ok(/السلاسل لسه تحت المراجعة|still under review/.test(txt), 'an empty catalogue says the series are still under review, it does not invent one');
-    ok(/مفيش سلسلة بتظهر هنا قبل|No series appears here before/.test(txt), 'and says plainly that nothing shows before the owner approves it');
-    ok(!/سلسلة تجريبية|series-test/.test(txt), 'no unapproved title leaks into the page');
-    eq(await p.locator('.series-card').count(), 0, 'no series card');
-    eq(await p.locator('main iframe').count(), 0, 'and no player of any kind');
+    for (const t of ['تفسير سورة الملك', 'تفسير سورة الأعلى', 'تفسير سورة المجادلة', 'تفسير وتدبر سورة الإنسان'])
+      ok(txt.includes(t), `the catalogue lists ${t}`);
+    eq(await p.locator('.series-card').count(), 4, 'four series');
+    ok(!/مكتملة|Complete\b|متحقق|verified|مراجع|review/i.test(txt), 'and claims nothing about review or completeness');
+    eq(await p.locator('main iframe').count(), 0, 'no player of any kind');
+    const links = await p.locator('.series-card a[target=_blank]').evaluateAll(as => as.map(a => a.getAttribute('rel')));
+    ok(links.length >= 17 && links.every(r => /noopener/.test(r) && /noreferrer/.test(r)), 'every lesson and playlist link opens safely outside the app: ' + links.length);
     eq(p.errs.length, 0, 'no page errors: ' + p.errs.join(' | '));
   });
 
@@ -58,12 +61,13 @@ const E = require('../../js/explore-engine.js');
     const txt = await p.locator('main').innerText();
     ok(!/لسه ما اتراجعتش/.test(txt), 'the pending one is not on the page');
     ok(/القلب والسلوك/.test(txt) && /القرآن/.test(txt), 'each series sits under its own track');
-    ok(/مكتملة|Complete/.test(txt) && /مستمرة|Ongoing/.test(txt), 'the completeness label is the one the source earns');
+    ok(!/مكتملة|Complete\b/.test(txt), 'the page claims no completeness anywhere');
     /* the tracks follow the policy order, so pick the card by its title rather than by position */
     const card = p.locator('.series-card', { hasText: A.title });
     await card.locator('summary').click(); await settle(p, 500);
     const links = card.locator('.series-lessons a');
     eq(await links.count(), 4, 'every lesson is listed');
+    ok(/اللستة مرقّمة/.test(await card.innerText()), 'the card shows the note about the list itself');
     const order = await card.locator('.series-lessons a').evaluateAll(as => as.map(a => a.getAttribute('href')));
     eq(order, A.series.lessons.map(l => l.watchUrl), 'in the order the source published them');
     for (const i of [0, 1, 2, 3]){
@@ -97,24 +101,6 @@ const E = require('../../js/explore-engine.js');
     const wide = await p.evaluate(() => { const m = document.querySelector('main'); return { sw: m.scrollWidth, cw: m.clientWidth }; });
     ok(wide.sw <= wide.cw + 2, `no sideways scroll at 320 px (${wide.sw} > ${wide.cw})`);
     eq(p.errs.length, 0, 'no page errors: ' + p.errs.join(' | '));
-  });
-
-  await test('the review page the owner uses lists the candidates with their lessons and refuses a half approval', async () => {
-    const p = await mk({ route: '' , wait: 800 });
-    await p.goto(url + 'tools/review/series.html'); await settle(p, 1200);
-    const txt = await p.locator('body').innerText();
-    ok(/مراجعة السلاسل/.test(txt), 'the page opens');
-    ok(/مفيش درس اتشاف|الموافقة هنا/.test(txt), 'and says the approval is course level, with no lesson watched');
-    ok((await p.locator('section[data-id]').count()) >= 1, 'it lists the candidates from content/review/series.json');
-    const first = p.locator('section[data-id]').first();
-    await first.locator('[data-act=approve]').click(); await settle(p, 300);
-    let msg = null; p.once('dialog', async d => { msg = d.message(); await d.dismiss(); });
-    await first.locator('[data-act=approve]').click(); await p.waitForTimeout(300);
-    ok(msg && /اسم المراجِع|الملاحظة|الشروط/.test(msg), 'approval without a reviewer and the checks is refused in the page: ' + msg);
-    const pending = await p.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('hayati-series-review') || '{"d":{}}').d).length);
-    eq(pending, 0, 'and nothing is recorded');
-    const hrefs = await p.locator('section[data-id] a[target=_blank]').evaluateAll(as => as.map(a => a.getAttribute('rel')));
-    ok(hrefs.length > 0 && hrefs.every(r => r === 'noopener'), 'every lesson link on the review page opens safely');
   });
 
   console.log(summary());

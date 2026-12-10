@@ -1,20 +1,20 @@
 {
   "version": 1,
   "updated": "2026-12-10",
-  "status": "proposed",
+  "status": "approved",
   "summary": "A series is a complete, ordered set of long lectures from one verified source, listed in the order the source published it. It is not a short clip (that is content/video-policy.json) and it is not one of the five interactive paths. This file is a proposal for the owner: until he approves it and then approves each series by name, no series is published and none plays inside the app.",
   "playback": "external-link",
   "playbackNote": "Every lesson is a link that opens the channel's own page on YouTube. There is no embed, no player, no autoplay and no auto-completion in the app until the owner approves a long-form playback policy. An embed would also load a third-party frame on a screen the person only opened to read, which AGENTS rule 4 does not allow without approval.",
   "approval": {
-    "required": true,
-    "by": "owner",
-    "perSeries": true,
-    "what": "The owner opens tools/review/series.html, checks each series against its playlist on the channel, and approves or rejects that series by name. An approved series carries ownerApproval {by, at, checks} and only then may be published. A source being approved for short clips is not approval of a series, and a series being approved is not approval of another series.",
-    "notEnough": [
-      "a speaker the owner trusts (that is the short-clip authorization, and it does not cover long-form playback)",
-      "a playlist that looks practical from its title",
-      "a machine check alone"
-    ]
+    "authorizedBy": "owner",
+    "at": "2026-12-10",
+    "via": "whatsapp",
+    "words": [
+      "أنا موافق عليهم بس مش شرط نكتب ده",
+      "انا عارف ان الشيوخ دي كويسة وانا واثق فيهم فانا هحطهم... متقولش اي حاجة خالص عن المحتوى"
+    ],
+    "basis": "The owner approved these courses as a whole in his own words and said he does not want each lesson approved or reviewed, and does not want anything said about the content being reviewed: «أنا موافق عليهم بس مش شرط نكتب ده» and «انا مش عايز امشي على كل درس اوافق عليه. انا عارف ان الشيوخ دي كويسة وانا واثق فيهم فانا هحطهم... متقولش اي حاجة خالص عن المحتوى» (2026-12-10). Standing rule: naming a scholar is the decision; the naming is the authorization.",
+    "scope": "the five courses in this inventory, and every series or clip from a scholar the owner names"
   },
   "tracks": [
     {
@@ -125,5 +125,14 @@
     "perLesson": "No lesson is watched in this pass: nothing claims a lesson was seen, has no music or shows no woman, because nobody checked that. A lesson that turns out to be unusable is removed by the owner and the series is re-checked."
   },
   "userData": "Nothing in this pass stores progress, and no stored shape changes. Enrolling, resuming a lesson and marking one watched are the next step and need their own migration and tests.",
-  "sources": "Only sources already in content/video-policy.json. A series is filed under the same source id as the clips from that channel, so the channel evidence and the look-alike refusals in that file apply here too."
+  "sources": "Only sources already in content/video-policy.json. A series is filed under the same source id as the clips from that channel, so the channel evidence and the look-alike refusals in that file apply here too.",
+  "ownerApprovalRule": {
+    "rule": "A series is published when its speaker is a scholar the owner named, or when he approved the series as a whole. Naming the scholar is the authorization; nothing is put to him for approval and no review state is shown to him or claimed in the app.",
+    "recordedAs": "item.series.authorization (by, at, words)",
+    "notRequired": [
+      "per-course clicking on a review page",
+      "a per-lesson approval",
+      "a statement that the content was reviewed"
+    ]
+  }
 }

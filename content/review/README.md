@@ -11,11 +11,10 @@ channels in `../video-policy.json` as `reviewStatus: "pending"`. A person review
 `node tools/content/apply-video-review.mjs <file>` publishes full approvals into `../packages/videos.json` and keeps
 rejections here so they are never offered again. `publish.mjs` refuses videos. Unknown is never approved.
 
-## Series (policy v1, proposed)
-`series.json` is the series review queue: complete ordered courses read from the channels' own playlist
-listings, every lesson asked for its oEmbed record, nothing watched and no description read (YouTube
-answers with a sign-in wall here, so the inventory claims no objectives and no playback check).
-`tools/review/series.html` is where the owner reviews them; `node tools/content/apply-series-review.mjs
-<export.json>` publishes only series he approved one by one, with his name, the date, the six course
-checks and a note. `publish.mjs` refuses series. Until then nothing from this file reaches the app:
-`content/packages/series.json` is empty on purpose. See `docs/evolution-3.4/SERIES_CATALOG.md`.
+## Series (policy v1, approved)
+`series.json` is the queue for series candidates that are not published yet. It is empty: the four
+tafsir series in this release are published in `../packages/series.json`, each carrying the owner's
+authorization in his own words (2026-12-10, naming a scholar is the decision). There is no per-course
+approval step and nothing is put to him for review; `tools/content/validate.mjs` checks the published
+series against the policy and the app refuses one that has no authorization. See
+`docs/evolution-3.4/SERIES_CATALOG.md`.

@@ -1000,7 +1000,7 @@ function learnPathSections(rest){
 }
 /* ---------- أساسيات المسلم: complete ordered lecture series (issue #36, Phase B) ----------
    A series is long-form: nothing plays inside the app, every lesson opens the source's own page on YouTube, and only a
-   series the owner approved on tools/review/series.html is listed here (HayatiExplore.isContentPublishable refuses the
+   series the owner authorized by naming its scholar is listed here (HayatiExplore.isContentPublishable refuses the
    rest in every mode, and a series never enters a set, Today or the calm round: it is opened by hand from Learn). */
 const SERIES_TRACKS_L = [["worship","العبادة العملية","Practical worship"],["quran","القرآن","Quran"],["sunnah","السنة والأخلاق","Sunnah and manners"],["seerah","السيرة والتاريخ","Seerah and history"],["character","القلب والسلوك","Character and conduct"],["family","الأسرة والمعاملات","Family and dealings"],["enrichment","إثراء اختياري","Optional enrichment"]];
 const seriesTrackL = k => { const x = SERIES_TRACKS_L.find(y => y[0] === k); return x ? L(x[1], x[2]) : k; };
@@ -1012,7 +1012,7 @@ const seriesList = () => Object.values(CONTENT.byId || {}).filter(it => it && it
   .sort((a, b) => (a.series.track < b.series.track ? -1 : a.series.track > b.series.track ? 1 : 0) || String(a.title).localeCompare(String(b.title), "ar"));
 function seriesCard(it){
   const x = it.series;
-  return `<details class="series-card"><summary><b dir="auto">${esc(it.title)}</b><span class="chip">${esc(seriesDoneL(x.completeness))}</span>
+  return `<details class="series-card"><summary><b dir="auto">${esc(it.title)}</b>
     <span class="series-meta" style="width:100%">${esc(it.author)} · ${esc(seriesCountL(x.lessonCount))} · ${esc(L(`حوالي ${seriesTotalL(x.totalSeconds)}`, `about ${seriesTotalL(x.totalSeconds)}`))}</span></summary>
     <p class="small" dir="auto" style="margin:10px 0 0">${esc(it.summary)}</p>
     <p class="series-note" dir="auto">${esc(x.completenessNote)}</p>
@@ -1023,11 +1023,11 @@ function viewSeries(){
   needContent();
   const all = seriesList(), ready = contentUsable();
   const groups = SERIES_TRACKS_L.map(([k]) => [k, all.filter(it => it.series.track === k)]).filter(x => x[1].length);
-  return `<div class="daybar"><div><h1>${L("أساسيات المسلم", "Islamic foundations")}</h1><div class="sub">${L("سلاسل مرتبة من قنوات المصادر الموثقة. الدرس بيفتح على قناة صاحبه في يوتيوب، مش هنا.", "Series in order from the verified source channels. A lesson opens on its own channel on YouTube, not here.")}</div></div><div class="nav"><a class="btn" href="#learn">${L("‹ تعلّم", "‹ Learn")}</a></div></div>
+  return `<div class="daybar"><div><h1>${L("أساسيات المسلم", "Islamic foundations")}</h1><div class="sub">${L("سلاسل مرتبة من قنوات أصحابها. الدرس بيفتح على قناة صاحبه في يوتيوب، مش هنا.", "Series in order from their speakers' own channels. A lesson opens on its own channel on YouTube, not here.")}</div></div><div class="nav"><a class="btn" href="#learn">${L("‹ تعلّم", "‹ Learn")}</a></div></div>
     ${!ready ? `<section class="card"><div class="empty">${CONTENT.status === "error" ? L("تعذّر تحميل المحتوى. هيرجع لما النت يرجع.", "Content couldn't load. It comes back when you're online.") : L("بنحمّل…", "Loading…")}</div></section>`
-    : !all.length ? `<section class="card"><h2 style="margin-top:0">${L("السلاسل لسه تحت المراجعة", "The series are still under review")}</h2>
-      <p class="small" style="margin:0 0 8px">${L("في سلاسل من قنوات المصادر الموثقة متجمّعة ومستنية المراجعة: اتأكدنا إن كل درس موجود، وعنوانه، وطوله، وترتيبه، بس مفيش درس اتشاف ولا اتقرأ. مفيش سلسلة بتظهر هنا قبل ما صاحب التطبيق يراجعها بنفسه ويعتمدها واحدة واحدة.", "Series from the verified source channels are gathered and waiting for review: we checked that every lesson exists, its title, its length and its order, but no lesson was watched or read. No series appears here before the app's owner has reviewed it himself and approved it one by one.")}</p>
-      <p class="small muted" style="margin:0">${L("المسارات: العبادة العملية، القرآن، السنة والأخلاق، السيرة، القلب والسلوك، الأسرة والمعاملات، وإثراء اختياري. مفيش عقيدة ولا مقارنات طائفية ولا جدل، ولا مذهب كأصل.", "The tracks: practical worship, Quran, Sunnah and manners, seerah, character and conduct, family and dealings, and optional enrichment. No creed curriculum, no sectarian comparisons or polemics, and no madhhab as a default.")}</p></section>`
+    : !all.length ? `<section class="card"><h2 style="margin-top:0">${L("مفيش سلاسل هنا لسه", "No series here yet")}</h2>
+      <p class="small" style="margin:0 0 8px">${L("السلاسل بتظهر هنا لما تتحمّل. الدرس بيفتح على قناة صاحبه في يوتيوب.", "Series appear here once they load. A lesson opens on its own channel on YouTube.")}</p>
+      <p class="small muted" style="margin:0">${L("المسارات: العبادة العملية، القرآن، السنة والأخلاق، السيرة، القلب والسلوك، الأسرة والمعاملات، وإثراء اختياري.", "The tracks: practical worship, Quran, Sunnah and manners, seerah, character and conduct, family and dealings, and optional enrichment.")}</p></section>`
     : groups.map(([k, list]) => `<section class="ex-sec"><h2>${esc(seriesTrackL(k))}</h2>${list.map(seriesCard).join("")}</section>`).join("")}
     <p class="small muted" style="margin-top:14px">${L("مفيش متابعة تقدّم هنا لسه: حفظ السلسلة والتقدّم خطوة جاية لوحدها.", "There is no progress tracking here yet: saving a series and progress come in their own step.")}</p>`;
 }

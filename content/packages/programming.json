@@ -1,6 +1,6 @@
 {
   "id": "programming",
-  "version": "2026-12-05.3",
+  "version": "2026-12-10.1",
   "schemaVersion": 2,
   "title": {
     "ar": "برمجة وتقنية",
@@ -1189,7 +1189,8 @@
       "offlineAvailable": true,
       "publicationStatus": "published",
       "distinctFrom": [
-        "prog-mem-free-null-tf"
+        "prog-mem-free-null-tf",
+        "prog-mem-stack-heap"
       ]
     },
     {

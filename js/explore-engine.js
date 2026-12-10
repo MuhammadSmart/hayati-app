@@ -116,9 +116,9 @@
   }
   const SPECIALIST_TAGS = new Set(["parenting", "discipline", "treatment", "diagnosis", "medication", "dosage", "symptoms", "investing", "investment", "debt", "loans", "insurance"]);
   const humanReviewed = it => !!it && ((it.verificationStatus === "editorial-checked" && !!it.review && !!it.review.by && !!it.review.date) || (it.type === "video" && clipReviewed(it)));
-  /* Long-form series (issue #36, Phase B; content/series-policy.json). A series is shown only when the owner approved that
-     exact series on tools/review/series.html and the record carries every course-level check; it never plays inside the
-     app, so a series without external lesson links is refused. The tracks and the version are mirrored here and compared
+  /* Long-form series (issue #36, Phase B; content/series-policy.json). A series is shown when the owner named its scholar
+     or approved it as a whole, recorded with his words; it never plays inside the app, so a series without external
+     lesson links is refused. The tracks and the version are mirrored here and compared
      with the policy file by tools/content/validate.mjs, so the app and the build cannot drift apart. */
   const SERIES_POLICY = {version: 1, playback: "external-link",
     tracks: ["worship", "quran", "sunnah", "seerah", "character", "family", "enrichment"],
@@ -127,9 +127,11 @@
     const x = it && it.series; if (!x) return false;
     if (!SERIES_POLICY.tracks.includes(x.track)) return false;
     if (x.reviewStatus !== "approved") return false;
-    const a = x.ownerApproval;
+    /* the owner's rule: naming the scholar is the authorization, recorded with his words and the date. Nothing is asked of
+       him per course and no review state is shown or claimed in the app. */
+    const a = x.authorization;
     if (!a || typeof a.by !== "string" || !a.by.trim() || !/^\d{4}-\d{2}-\d{2}$/.test(a.at || "")) return false;
-    if (!SERIES_POLICY.courseChecks.every(k => a.checks && a.checks[k] === true)) return false;
+    if (!Array.isArray(a.words) || !a.words.length) return false;
     const L = Array.isArray(x.lessons) ? x.lessons : [];
     if (!L.length) return false;
     /* every lesson opens on the channel's own page; there is no embed and nothing to play here */

@@ -1,11 +1,12 @@
-## 2026-12-10.30
-Learn: أساسيات المسلم, a series catalog frame (issue #36 Phase B). A series is a complete ordered course from a source channel, not a playlist: every lesson is an external link on the channel's own page and nothing plays inside the app.
-Policy and schema: `content/series-policy.json` v1 (proposed) with seven tracks, completeness labels (complete, partial, ongoing), the editorial boundary as a scanned term list, duration limits and the six course-level checks; `content/packages/series.json` (empty) for approved series.
-Inventory: `content/review/series.json`, five courses and 81 lessons read from the channels' own playlist listings, every lesson answered oEmbed 200 with its channel as author. تفسير سورة البقرة is labelled partial (it stops at al-Baqarah 177 of 286) and مجالس الأدب المفرد ongoing (the channel keeps adding).
-Gating: a series renders only after the owner approves that exact series (name, date, six checks, note) and only as a direct link; it never enters discovery, Today or a search. No series is published in this release.
-Review: `tools/review/series.html` and `tools/content/apply-series-review.mjs`, which refuses half approvals and claimed viewings.
-Honest limits: no lesson was watched and no description was read (YouTube answers with a sign-in wall), so the inventory claims no objectives and marks playback unverified. No in-app progress tracking.
-Tests: tests/e2e/series.js (5 checks). Cache v132.
+## 2026-12-10.31
+Learn: أساسيات المسلم, the series catalog (issue #36 Phase B). Four tafsir series, 17 lessons, from إنه القرآن: الملك (5), الأعلى (3), المجادلة (3), الإنسان (6). Every lesson is an external link to the channel's own page; nothing plays inside the app, and no series is ever suggested in discovery, Today or a search.
+Authorization: the owner named these scholars and approved their material as a whole on 2026-12-10, in his own words. `content/series-policy.json` is approved and records those words; every published series carries them. Naming a scholar is the decision, so there is no per-course approval step and no review queue.
+Plain copy: the Learn door says the series come from their speakers' own channels in order, and the page says a lesson opens on YouTube. Nothing claims a series is complete, verified or reviewed, and there is no completeness chip.
+Policy and schema: seven tracks, completeness labels kept in the data for the build, the editorial boundary as a scanned term list, duration limits.
+Not included: the five long courses from the first inventory (20-45 minute lectures, not short series), and the topics with no source content (الصلاة، الطهور والوضوء، الصيام، أصول الفقه، الثبات).
+Honest limits: no lesson was watched and no description was read (YouTube answers with a sign-in wall here), so playback stays unverified and no objectives are claimed.
+Tests: tests/e2e/series.js (4 checks). Cache v133.
+
 ## 2026-12-10.29 (Writing the word right: hamza, the last alif, and the ta)
 
 The next bounded Arabic batch, three lessons in `prototype/lessons.json`: همزة الوصل والقطع, آخر الفعل between «دعا» and

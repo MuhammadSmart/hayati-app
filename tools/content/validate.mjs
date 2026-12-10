@@ -8,6 +8,9 @@ import { fileURLToPath } from "node:url";
 import { loadAll, featuredFrom, sha, DIR, ROOT, VIDEO_POLICY, SERIES_POLICY, SERIES_TRACKS, SERIES_COMPLETENESS, SERIES_EXCLUDED, checkItem, ROLE_TAGS, engineRoleTags } from "./lib.mjs";
 export { TYPES, CATEGORIES } from "./lib.mjs";
 
+/* a warning is printed, never fatal: it flags something a person should look at */
+const warn = m => console.log("WARN " + m);
+
 export function validate(){
   const r = loadAll(), err = m => r.errors.push(m);
   /* the app enforces the same video policy (js/explore-engine.js VIDEO_POLICY): its sources, channels and checks must match the policy file */
@@ -63,7 +66,7 @@ export function validate(){
     else { const ids = new Set();
       q.items.forEach(it => { if (it && it.id){ if (ids.has(it.id)) err(`content/review/series.json: ${it.id} is listed twice`); ids.add(it.id); }
         checkItem(it, "review/series.json", err, { shipped: false });
-        if (it && it.publicationStatus === "published") err(`content/review/series.json: ${it.id} is published; an approved series moves to content/packages/series.json with tools/content/apply-series-review.mjs`);
+        if (it && it.publicationStatus === "published") err(`content/review/series.json: ${it.id} is published; an authorized series moves to content/packages/series.json`);
         if (it && it.type !== "series") err(`content/review/series.json: ${it.id} is not a series`);
         const hits = it && it.series ? SERIES_EXCLUDED.filter(t => [it.title, it.summary, it.series.playlistTitle].concat((it.series.lessons || []).map(l => l.title)).join(" | ").includes(t)) : [];
         if (hits.length && !(it.series.editorialException && it.series.editorialException.clearedBy === "owner")) err(`content/review/series.json: ${it.id} carries ${hits.join(", ")}, outside the owner's editorial boundary: do not offer it for review unless he cleared it in writing`);
