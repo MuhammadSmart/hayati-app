@@ -1,9 +1,9 @@
-## 2026-12-10.34
+## 2026-12-10.36
 Learn: أساسيات المسلم, the series catalog frame (issue #36 Phase B), with the catalog empty. The owner's rule is that the app carries only 1-to-10-minute videos, and no series from these scholars fits: every lesson is a 10-62 minute lecture. The four tafsir series built earlier in this branch were removed rather than kept as a placeholder, and nothing was stretched to fit.
 Length rule: `content/series-policy.json` sets a lesson at 60-600 s and the whole series at two hours. The build refuses a longer lesson and the app refuses it too, so a long series cannot reach a user even if the content file is edited by hand.
 Authorization: the policy is approved on the owner's own words (2026-12-10, naming a scholar is the decision). A published series carries that record; there is no per-course approval step and no review queue, and the tooling that enforced one is gone.
 Copy: the Learn door says the series come from their speakers' own channels in order; the page says a lesson opens on YouTube and that there is nothing here yet. No completeness chip, and no claim that anything was reviewed or verified.
-Tests: tests/e2e/series.js (4 checks, including the 10-minute ceiling and the empty catalogue). Cache v137.
+Tests: tests/e2e/series.js (4 checks, including the 10-minute ceiling and the empty catalogue). Cache v139.
 ## 2026-12-10.31 (The writing lessons, corrected where the review was right)
 
 Three corrections to the writing batch, all of them content rather than layout.
