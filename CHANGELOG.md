@@ -1,3 +1,14 @@
+## 2026-12-10.22 (One home per thing: حياتي and الإعدادات stop repeating each other)
+
+Each row that repeated a destination now has one door. حياتي no longer carries the backup download and import, because
+الإعدادات «بياناتك» owns them, and its App group is Settings, Personalization and Help.
+
+الإعدادات keeps only what has no other door: «بياناتك» (backup, import, install) and «عن التطبيق» (sources, the version
+line and the storage line). Four rows left it: the language card, because the header's English/العربية button is on every
+screen; «اهتماماتي والمواضيع» and «إعدادات الاستكشاف», because both open استكشف, whose own page carries the level, the
+reminder time, the calmer-picks switch, the night lock and the reset; «التخصيص: المواضيع وكروت اليوم», because the
+customization card on اليوم owns it; and «المساعدة والأسئلة», because حياتي has the row and the page is unchanged.
+
 ## 2026-12-10.21 (One home per thing: العبادات stops being a second اليوم and a second المراجعة)
 
 العبادات carried its own copy of three things that already live elsewhere.

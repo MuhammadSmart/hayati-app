@@ -47,7 +47,8 @@ const PAGES = [
   ['explore', 'Explore', 'explore', '[data-act="ex-pick"]', 1],
   ['learn', 'Learn', 'learn', '[data-act="ex-path"]', 1],
   ['games', 'Games', 'games', '[data-act="g-open"]', 2],
-  ['life', 'Life', 'life', '[data-act="backup"]', 1],
+  /* #22: the backup rows moved to Settings, so the marker for Life is its own App group's Settings door */
+  ['life', 'Life', 'life', '#life-app a[href="#settings"]', 1],
   ['reflect', 'Reflect', 'reflect', '[data-act="rv-week"]', 1],
   ['money', 'Money', 'money', '[data-act="mon"]', 1],
   ['gym', 'Gym', 'gym', '[data-act="wk-start"]', 1]
