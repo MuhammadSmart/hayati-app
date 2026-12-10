@@ -11,6 +11,75 @@ shows both for a reader who does not want to guess. Nothing is marked before a t
 This branch is separate from #124, which stays the three-lesson review batch, and the version pair moves to .29 / v131 so
 the two open pull requests stay monotonic. Nothing here is published, linked from the app, or merged.
 
+## 2026-12-10.28 (The first three Arabic lessons)
+
+The Arabic pilot starts with three lessons in `prototype/lessons.json`, word types first, then the two sentence lessons:
+أنواع الكلمة, الجملة الاسمية, الجملة الفعلية. Each one carries a goal, an explanation, a drawn figure, a practical
+example, a takeaway, and a question the reader answers by tapping one of three options.
+
+The check is tappable now. A lesson whose `check` carries `options` renders them as buttons: a tap marks the pick right or
+wrong and shows why in the same place, and the right answer stays reachable after a wrong one. A check without `options`
+keeps the old reveal button, so every lesson written before this renders exactly as it did.
+
+Three editorial corrections came out of the review of the first draft, and each one has a test that fails if it returns:
+
+- The nominal lesson used to call the whole of «البيتُ الكبيرُ قريبٌ» the مبتدأ. It now says البيتُ is the مبتدأ, الكبيرُ a
+  نعت that describes it, and قريبٌ the خبر, and the rule is stated for a simple two-word sentence instead of "the first
+  name is always the مبتدأ".
+- The word-types lesson used to show «كتبَ الطالبُ في» as a sentence, though «في» has nothing to govern. The figure is now
+  the complete «ذهبَ الطالبُ إلى المدرسةِ», a marker is called a clue rather than a condition («مريمُ» is a noun with
+  neither «ال» nor a tanwin), a word without a marker is not thereby a particle, and the verb markers are separated by
+  tense (تاء الفاعل for the past, السين and «سوف» for the present, «قد» for both, «لم» for the present, none of them for
+  the imperative).
+- The verbal lesson used to read as if every verb takes a مفعول به. It now says «خرجَ» and «نامَ» finish with the فاعل,
+  «كتبَ» and «شربَ» need an object, and the lesson is scoped to a simple active clause rather than every verbal sentence.
+
+Word types now comes first, because naming a word's type is what lets a reader name the parts of a sentence; the pilot
+keeps the ids the curriculum map gives it (`ar-b1-word-types` is still the word-types lesson) so the coverage matrix still
+points at the right lesson.
+
+Two smaller things changed in the same file. The «مثال افتراضي» badge now sits only on a lesson that sets
+`visual.hypothetical`. It used to print above any `visual.note`, which put it over notes that are caveats rather than
+hypothetical examples (l8, l4, l5, l6 and the new verbal lesson). l1 and l2 are the two that really are hypothetical
+examples, so they are the two that now carry the flag.
+
+A second read found four more. The word-types example said «كتابٌ» was مرفوع بالتنوين, but a tanwin is not a case
+marker: the noun is مرفوع بالضمة and carries a tanwin beside it, and that is what the example says now. The right option
+is no longer first in all three exercises, the wrong options are the same length as the right one, the first exercise
+drops the diptote term, and the verbal question asks plainly whether «خرجَ الولدُ» is complete instead of asking what the
+reader thinks of it.
+
+Every string a lesson carries is now escaped before it reaches an attribute or an element. The answer and the reason
+travel as data attributes, so an apostrophe or a bracket in a lesson's own words used to cut the attribute in half. A test
+serves a lesson whose text holds quotes, brackets and a script tag, picks an option, and checks that the page shows the
+words as text and that nothing in the lesson opened an element of its own; without the escape it fails on the truncated
+attribute.
+
+The nominal lesson is now the interactive pilot the owner asked to see. Its figure asks the learner to name the parts by
+tapping them: «الطالبُ» answers that it is the مبتدأ, «ناجحٌ» that it is the خبر, and «المجتهدُ» answers that it is a نعت, a
+description, and leaves the sentence open. When both pillars are found the rule line is drawn under the sentence, and a
+second example, «البيتُ الكبيرُ قريبٌ», asks the same question where the description is easy to mistake for the predicate.
+
+Nothing is printed under the question before a tap. A `display:flex` on the rule beat the `hidden` attribute, so the
+answer sat on the page from the start; a test now measures that the rule has no height and no label is showing until the
+taps are made. The words are 44px buttons with real text labels, «شوف الأسماء كلها» opens every label at once for a reader
+who does not want to tap, and under reduced motion the label and the rule appear with no transition at all.
+
+The other two lessons now ask the question their own concept needs, not the nominal lesson's question again.
+
+The word-types lesson is a sorting figure: the complete sentence «ذهبَ الطالبُ إلى المدرسةِ» sits as four words, and the
+learner taps a word and then its type. A wrong column takes nothing and answers with the word's own clue (««إلى» مش اسم»),
+a right one takes it and says what decided it, and «شوف التصنيف الصح» sorts the rest for a reader who does not want to
+play. The verbal lesson is a slot builder: the learner picks «خرجَ» and two parts arrive, picks «كتبَ» and three do, and the
+comparison is the lesson, so "not every verb needs an object" is something the learner sees rather than a sentence the page
+asserts. Both use 44px targets, both keep their labels as real text, and reduced motion removes the arrival transitions
+without removing the taps.
+
+Nothing about the app changes. `prototype/` is still not linked from any screen, and these three are the review copy the
+owner asked to see before the remaining fifteen lessons are written. Nothing is published twice either: `nahw-basics`
+already teaches these three topics in the app, and folding that path into the course is a decision for the owner, not
+something this branch does.
+
 ## 2026-12-10.27 (The photo card that had nobody left to open it)
 
 `photoCard()` is removed, with the two handlers only it could reach: `photo-add` (its file input) and `photo-del` (its

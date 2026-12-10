@@ -120,7 +120,116 @@
     apply(1);
     return { go: apply, stop, get step(){ return k; } };
   }
-  /* 8. choose: two spellings of the same word, and the test that decides between them. The learner taps a form; the right
+  /* 8. pick: the learner names the parts of a sentence by tapping them. The figure carries the question, the taps carry the
+     answer, and the only motion is the label arriving and the rule that ties the two pillars together. Nothing is hidden
+     from a reader who does not want to tap: «شوف الأسماء كلها» opens every label at once, and with reduced motion the label
+     and the rule appear with no transition at all. */
+  function pick(d) {
+    const sents = (d.sentences || []).map((s, si) => {
+      const words = (s.words || []).map((w, i) => `<button type="button" class="pk-w" data-s="${si}" data-i="${i}" data-role="${esc(w.role || "")}"${w.say ? ` data-say="${esc(w.say)}"` : ""} aria-pressed="false"><span class="pk-t">${esc(w.text)}</span><span class="pk-lab" hidden>${esc(w.role || "")}</span></button>`).join(" ");
+      return `<div class="pk-sent" data-s="${si}">
+        <p class="pk-cap">${esc(s.caption || "")}</p>
+        <p class="pk-line" dir="${d.dir === "ltr" ? "ltr" : "rtl"}">${words}</p>
+        <p class="pk-rule" hidden><span class="pk-rule-line" aria-hidden="true"></span><span class="pk-rule-txt">${esc(s.done || "")}</span></p>
+        <p class="pk-say" aria-live="polite"></p></div>`;
+    }).join("");
+    return `<figure class="lv lv-pick" data-pattern="pick">
+      ${d.prompt ? `<p class="pk-prompt">${esc(d.prompt)}</p>` : ""}
+      ${sents}
+      <div class="pk-ctl"><button type="button" class="pk-all" data-pk="all">${esc(d.allLabel || "شوف الأسماء كلها")}</button></div>
+      ${d.note ? `<p class="lv-note">${esc(d.note)}</p>` : ""}</figure>`;
+  }
+  /* the taps answer the figure's own question: a pillar (مبتدأ or خبر) counts toward the rule, anything else answers with its
+     own line and leaves the sentence open, so a wrong tap teaches instead of only saying no */
+  function mountPick(fig) {
+    if (!fig || !fig.querySelector) return null;
+    const sents = [...fig.querySelectorAll(".pk-sent")], found = sents.map(() => new Set());
+    const reveal = b => { const lab = b.querySelector(".pk-lab"); if (lab) lab.hidden = false; b.classList.add("on"); b.setAttribute("aria-pressed", "true"); };
+    const settle = si => {
+      const s = sents[si]; if (!s || !(found[si].has("مبتدأ") && found[si].has("خبر"))) return;
+      s.classList.add("pk-found"); const r = s.querySelector(".pk-rule"); if (r) r.hidden = false;
+      const say = s.querySelector(".pk-say"); if (say) say.textContent = "";
+    };
+    const openAll = () => { fig.querySelectorAll(".pk-w").forEach(reveal); sents.forEach((s, i) => { found[i].add("مبتدأ"); found[i].add("خبر"); settle(i); }); fig.classList.add("pk-all"); };
+    fig.addEventListener("click", e => {
+      if (e.target.closest("[data-pk='all']")) { openAll(); return; }
+      const b = e.target.closest(".pk-w"); if (!b) return;
+      const si = +b.dataset.s, role = b.dataset.role; reveal(b);
+      const say = sents[si] && sents[si].querySelector(".pk-say");
+      if (role === "مبتدأ" || role === "خبر") { found[si].add(role); if (say) say.textContent = b.dataset.say || ""; settle(si); }
+      else { b.classList.add("no"); if (say) say.textContent = b.dataset.say || ""; }
+    });
+    return { openAll, done: si => sents[si] && sents[si].classList.contains("pk-found") };
+  }
+  /* 9. sort: the learner puts each word under its type. The tap that carries the teaching is the second one, because a
+     word's type is a claim you check against its clue, not a label you read off it. Nothing is pre-filled, «شوف التصنيف
+     الصح» finishes it for a reader who does not want to play, and reduced motion drops the slide with the transition. */
+  function sort(d) {
+    const cols = (d.columns || []).map((c, i) => `<div class="st-col"><button type="button" class="st-col-btn" data-col="${i}" data-type="${esc(c.type || "")}">${esc(c.type || "")}</button><p class="st-hint">${esc(c.hint || "")}</p><ul class="st-drop" data-drop="${i}"></ul></div>`).join("");
+    const words = (d.words || []).map((w, i) => `<button type="button" class="st-w" data-i="${i}" data-type="${esc(w.type || "")}" data-clue="${esc(w.clue || "")}" aria-pressed="false">${esc(w.text)}</button>`).join(" ");
+    return `<figure class="lv lv-sort" data-pattern="sort" data-done="${esc(d.done || "")}">
+      ${d.prompt ? `<p class="st-prompt">${esc(d.prompt)}</p>` : ""}
+      <p class="st-bank" dir="${d.dir === "ltr" ? "ltr" : "rtl"}">${words}</p>
+      <div class="st-cols">${cols}</div>
+      <p class="st-say" aria-live="polite"></p>
+      <div class="st-ctl"><button type="button" class="st-all" data-st="all">${esc(d.allLabel || "شوف التصنيف الصح")}</button></div>
+      ${d.note ? `<p class="lv-note">${esc(d.note)}</p>` : ""}</figure>`;
+  }
+  function mountSort(fig) {
+    if (!fig || !fig.querySelector) return null;
+    const words = [...fig.querySelectorAll(".st-w")], say = fig.querySelector(".st-say");
+    let picked = null, sorted = 0;
+    const drop = (w, colIdx) => {
+      const ul = fig.querySelector(`[data-drop="${colIdx}"]`); if (!ul || !w) return false;
+      const li = document.createElement("li");
+      li.textContent = w.textContent; li.dataset.clue = w.dataset.clue || ""; ul.appendChild(li);
+      requestAnimationFrame(() => li.classList.add("st-in"));
+      w.disabled = true; w.classList.add("st-done"); w.setAttribute("aria-pressed", "false"); sorted++;
+      return true;
+    };
+    fig.addEventListener("click", e => {
+      if (e.target.closest("[data-st='all']")) {
+        words.forEach(w => { if (w.disabled) return; const i = [...fig.querySelectorAll(".st-col-btn")].findIndex(b => b.dataset.type === w.dataset.type); drop(w, i); });
+        if (say) say.textContent = fig.dataset.done || ""; picked = null; return;
+      }
+      const w = e.target.closest(".st-w");
+      if (w && !w.disabled) { words.forEach(x => { x.classList.remove("st-sel"); x.setAttribute("aria-pressed", "false"); }); w.classList.add("st-sel"); w.setAttribute("aria-pressed", "true"); picked = w; if (say) say.textContent = ""; return; }
+      const b = e.target.closest(".st-col-btn"); if (!b) return;
+      if (!picked) { if (say) say.textContent = "اختار كلمة الأول، وبعدين نوعها."; return; }
+      if (picked.dataset.type === b.dataset.type) { const clue = picked.dataset.clue || ""; const t = picked.textContent; drop(picked, b.dataset.col); if (say) say.textContent = "صح. «" + t + "» " + clue; picked = null; }
+      else { if (say) say.textContent = "«" + picked.textContent + "» مش " + b.dataset.type + ". " + (picked.dataset.clue || ""); }
+    });
+    return { sorted: () => sorted };
+  }
+  /* 10. slots: the learner picks a verb and watches the sentence's parts get built, so the difference between a verb that
+     stops at its actor and one that needs an object is something the learner finds by comparing, not something the page
+     asserts. Every verb carries its own parts and its own line; nothing is animated that is not a part arriving. */
+  function slots(d) {
+    const verbs = (d.verbs || []).map((v, i) => `<button type="button" class="sl-v" data-v="${i}" aria-pressed="false">${esc(v.label || "")}</button>`).join(" ");
+    return `<figure class="lv lv-slots" data-pattern="slots">
+      ${d.prompt ? `<p class="sl-prompt">${esc(d.prompt)}</p>` : ""}
+      <div class="sl-verbs">${verbs}</div>
+      <div class="sl-body" dir="${d.dir === "ltr" ? "ltr" : "rtl"}"></div>
+      <p class="sl-say" aria-live="polite"></p>
+      ${d.note ? `<p class="lv-note">${esc(d.note)}</p>` : ""}</figure>`;
+  }
+  function mountSlots(fig) {
+    if (!fig || !fig.querySelector) return null;
+    const data = fig.__slots || [], body = fig.querySelector(".sl-body"), say = fig.querySelector(".sl-say");
+    let tried = 0;
+    fig.addEventListener("click", e => {
+      const b = e.target.closest(".sl-v"); if (!b) return;
+      const v = data[+b.dataset.v]; if (!v) return;
+      fig.querySelectorAll(".sl-v").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+      body.innerHTML = (v.slots || []).map((s, i) => `<div class="sl-slot" data-role="${esc(s.role || "")}" style="--i:${i}"><b>${esc(s.role || "")}</b><span>${esc(s.text || "")}</span></div>`).join("");
+      const slots = [...body.querySelectorAll(".sl-slot")]; requestAnimationFrame(() => slots.forEach(el => el.classList.add("sl-in")));
+      if (say) say.textContent = v.say || "";
+      if (b.dataset.v != null) tried |= 1 << (+b.dataset.v);
+      if (tried === (1 << data.length) - 1 && say) say.textContent = (v.say || "") + " " + (fig.dataset.done || "");
+    });
+    return { tried: () => tried };
+  }
+  /* 11. choose: two spellings of the same word, and the test that decides between them. The learner taps a form; the right
      one answers with the test that settles it, the wrong one answers with why it is written that way. Nothing is marked
      before a tap, and «شوف الإجابة والتفسير» finishes it for a reader who does not want to guess. */
   function choose(d) {
@@ -154,13 +263,22 @@
     });
     return {};
   }
-  const PATTERNS = { beforeAfter, accumulate, annotate, flow, dialogue, causeEffect, scene, choose };
+  const PATTERNS = { beforeAfter, accumulate, annotate, flow, dialogue, causeEffect, scene, pick, sort, slots, choose };
   /* which patterns can play a short sequence; everything else is static by design */
   const ANIMATED = { annotate: true, accumulate: true, beforeAfter: true, scene: true };
 
   function render(v) {
     if (!v || !PATTERNS[v.pattern]) return "";
     return PATTERNS[v.pattern](v);
+  }
+  /* the figures that answer taps carry their own data on the element, so a mount never has to find the lesson again */
+  function mount(fig, v) {
+    if (!fig || !v) return null;
+    if (v.pattern === "pick") return mountPick(fig);
+    if (v.pattern === "sort") return mountSort(fig);
+    if (v.pattern === "slots") { fig.__slots = v.verbs || []; fig.dataset.done = v.done || ""; return mountSlots(fig); }
+    if (v.pattern === "choose") return mountChoose(fig, v);
+    return null;
   }
   function play(el) {
     if (!el || !ANIMATED[el.dataset.pattern]) return null;
@@ -171,6 +289,6 @@
     const timer = setTimeout(stop, Math.min(4000, tok.length * 90 + 400));
     return () => { clearTimeout(timer); stop(); };
   }
-  const api = { render, play, mountScene, mountChoose, PATTERNS, ANIMATED };
+  const api = { render, play, mount, mountScene, mountPick, mountSort, mountSlots, mountChoose, PATTERNS, ANIMATED };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.HayatiLearnVisuals = api;
 })(typeof window !== "undefined" ? window : globalThis);
