@@ -518,12 +518,6 @@
       "noticeRef": "project: authored for Hayati, no third-party terms"
     },
     {
-      "path": "js/roles.js",
-      "class": "A",
-      "licence": "project",
-      "noticeRef": "project: authored for Hayati, no third-party terms"
-    },
-    {
       "path": "js/shell.js",
       "class": "A",
       "licence": "project",

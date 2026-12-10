@@ -387,9 +387,7 @@ AFTER_RENDER.push(main => {
 const exCalm = () => { const p = exPrefs(); if (p.calm === "off") return false; try { const t = prayerTimes(todayKey()); return new Date() >= t.isha || isNight(); } catch(e){ return false; } };
 function exCtx(extra){ const p = exPrefs(); return Object.assign({seed: state.exSeed || 1, minutes: state.exTime ?? p.time, intent: (state.exIntent ?? p.intent) === "surprise" ? null : (state.exIntent ?? p.intent),
   calm: exCalm(), online: navigator.onLine, history: state.library || {}, known: exKnown(), now: Date.now(), only: state.exOnly || null, exclude: (state.exSession && state.exSession.ids) || [],
-  mode: "set", role: exRoleFilter(), roles: typeof rolesRankCtx === "function" ? rolesRankCtx() : [], goalWords: typeof rolesGoalWords === "function" ? rolesGoalWords() : []}, extra || {}); }
-/* the role filter in Explore (3.2): the chosen role's content tags, while that role is still active */
-function exRoleFilter(){ if (!state.exRole || typeof roleById !== "function") return null; const r = roleById(state.exRole); return r && r.status === "active" ? roleTagsFor(r) : null; }
+  mode: "set"}, extra || {}); }
 /* items picked for today (the pick of the day, Today's two discoveries) stay the same all day, even after they were seen.
    They are re-checked against stages 1 to 3 on every use, so removing an interest or a policy change takes effect at once.
    Kept in localStorage only (hayati-daily): it is a cache, not data, and is never backed up.
@@ -421,7 +419,7 @@ function exDaily(slot, pool, prof, ctx, pick, live){
    (blocked() reports "already-seen" before it looks at knowledge, so that is checked here). The set's own items do not count as already shown,
    and the time, topic, intent and role filters it was built with are not applied again. Within a visit nothing moves. */
 function exRecheckSet(){
-  const prof = exProfile(), ctx = exCtx({exclude: [], minutes: 0, intent: null, only: null, role: null, online: true});
+  const prof = exProfile(), ctx = exCtx({exclude: [], minutes: 0, intent: null, only: null, online: true});
   state.exSet.visit = state.visit;
   const known = ctx.known, redundant = it => !!known && known.size > 0 && HayatiExplore.knowledgeOf(it).every(k => known.has(k));
   state.exSet.ids = state.exSet.ids.filter(id => { const it = exGet(id), why = it ? HayatiExplore.blocked(it, prof, ctx) : null; return !why || (why === "already-seen" && !redundant(it)); });
@@ -510,7 +508,7 @@ function exCard(it, opts = {}){
 function readerView(){
   const it = exGet(state.exRead);
   if (!it){ if (!contentUsable() && CONTENT.status !== "error") return `<div class="empty">${L("بنحمّل…", "Loading…")}</div>`; state.exRead = null; return `<div class="empty">${L("المقال ده مش متاح دلوقتي.", "This article isn't available right now.")}</div>`; }
-  const lib = libOf(it.id) || {}, rprof = exProfile(), rctx = exCtx({minutes: 0, intent: null, only: null, role: null, exclude: [it.id]});
+  const lib = libOf(it.id) || {}, rprof = exProfile(), rctx = exCtx({minutes: 0, intent: null, only: null, exclude: [it.id]});
   const rel = (it.relatedItems || []).map(id => exGet(id, "discover")).filter(x => x && !HayatiExplore.blocked(x, rprof, rctx)).slice(0, 4);
   return `<article class="reader" id="reader" ${exDir(it)}><button type="button" class="btn ghost" data-act="ex-close">${L("‹ رجوع", "‹ Back")}</button>
     <div class="ex-kick"><span class="ex-cat k-${esc(it.category)}">${esc(exCatL(it.category))}</span><span>${L("مقال", "Article")}</span><span>${exDur(it.estimatedDuration)}</span></div>
@@ -602,7 +600,7 @@ function exEnd(){
 /* unfinished articles, videos and interactive widgets that still pass interests, filters and knowledge: opened or started, not finished (HayatiExplore.resumable) */
 function exResumeList(n){
   const lib = state.library || {}, items = Object.keys(lib).filter(id => lib[id] && ["opened", "started", "progress"].includes(lib[id].st)).map(id => exGet(id)).filter(Boolean);
-  return HayatiExplore.resumable(items, exProfile(), exCtx({minutes: 0, intent: null, only: null, role: null, exclude: [], online: navigator.onLine})).slice(0, n);
+  return HayatiExplore.resumable(items, exProfile(), exCtx({minutes: 0, intent: null, only: null, exclude: [], online: navigator.onLine})).slice(0, n);
 }
 function exResumeRow(it){
   const lib = libOf(it.id) || {}, vid = it.type === "video", wg = it.type === "interactive" && lib.wg, steps = it.widget && Array.isArray(it.widget.steps) ? it.widget.steps.length : 0;
@@ -644,13 +642,12 @@ function exControls(){
     <div class="ex-ctl-row"><span class="lbl">${L("معاك قد إيه؟", "How much time?")}</span><div class="ex-chips">${EX_TIMES.map(([v, a, e]) => `<button type="button" class="ex-chip" data-act="ex-time" data-v="${v}" aria-pressed="${(tm || 0) === v}">${v && v !== 1 && v !== 5 ? L(`${a} د`, e) : L(a, e)}</button>`).join("")}</div></div>
     <div class="ex-ctl-row"><span class="lbl">${L("عايز إيه؟", "In the mood for?")}</span><div class="ex-chips">${EX_INTENTS.map(([v, a, e]) => `<button type="button" class="ex-chip" data-act="ex-intent" data-v="${v}" aria-pressed="${it === v}">${L(a, e)}</button>`).join("")}</div></div>
     <div class="ex-ctl-row"><span class="lbl">${L("الموضوع", "Topic")}</span><div class="ex-chips"><button type="button" class="ex-chip" data-act="ex-only" data-c="" aria-pressed="${!state.exOnly}">${L("كله", "All")}</button>${prof.interests.map(c => `<button type="button" class="ex-chip" data-act="ex-only" data-c="${c}" aria-pressed="${state.exOnly === c}">${esc(exCatL(c))}</button>`).join("")}<button type="button" class="ex-chip ghost" data-act="ex-interests">${L("✎ اهتماماتك", "✎ Interests")}</button></div></div>
-    ${typeof rolesActive === "function" && rolesActive().length ? `<div class="ex-ctl-row"><span class="lbl">${L("لدور من أدوارك", "For one of your roles")}</span><div class="ex-chips"><button type="button" class="ex-chip" data-act="ex-role" data-id="" aria-pressed="${!state.exRole}">${L("كل الأدوار", "Any role")}</button>${rolesActive().map(r => `<button type="button" class="ex-chip" data-act="ex-role" data-id="${esc(r.id)}" aria-pressed="${state.exRole === r.id}">${esc(r.name)}</button>`).join("")}</div></div>` : ""}</section>`;
+    </section>`;
 }
 /* one line that says what the filters are set to, so the sheet can stay closed */
 function exFilterSummary(){
   const p = exPrefs(), tm = state.exTime ?? p.time, it = state.exIntent ?? p.intent, t = EX_TIMES.find(x => x[0] === (tm || 0)), m = EX_INTENTS.find(x => x[0] === it);
-  const role = state.exRole && typeof roleById === "function" ? roleById(state.exRole) : null;
-  return [t ? (t[0] && t[0] !== 1 && t[0] !== 5 ? L(`${t[1]} د`, t[2]) : L(t[1], t[2])) : "", m ? L(m[1], m[2]) : "", state.exOnly ? exCatL(state.exOnly) : "", role ? role.name : ""].filter(Boolean).join(" · ");
+  return [t ? (t[0] && t[0] !== 1 && t[0] !== 5 ? L(`${t[1]} د`, t[2]) : L(t[1], t[2])) : "", m ? L(m[1], m[2]) : "", state.exOnly ? exCatL(state.exOnly) : ""].filter(Boolean).join(" · ");
 }
 function exHeader(){
   const tab = state.exTab || "for";
@@ -663,7 +660,7 @@ function exHeader(){
 /* the pick of the day: one longer or richer item, the same all day, never repeated in the set below */
 function exFeatured(){
   const pool = exAll().filter(it => ["article", "interactive"].includes(it.type)); if (!pool.length) return null;
-  const ctx = exCtx({seed: +todayKey().replace(/-/g, "") + 3, minutes: 0, intent: null, only: null, role: null, exclude: []});
+  const ctx = exCtx({seed: +todayKey().replace(/-/g, "") + 3, minutes: 0, intent: null, only: null, exclude: []});
   return exDaily("feat", pool, exProfile(), ctx, r => r.slice(0, 1), true)[0] || null;
 }
 function exFeaturedCard(it){
@@ -680,7 +677,7 @@ function exSetHtml(items){
 function exEmpty(pool, opts = {}){
   const prof = exProfile(), ctx = exCtx(opts.ctx || {}), e = HayatiExplore.eligibility(pool, prof, ctx), n = k => e[k] || 0;
   if (!prof.interests.length) return exAskInterests();
-  const filt = n("filter") + n("role-filter") + n("too-long") + n("unknown-duration") + n("not-a-video") + n("offline"), used = n("consumed") + n("already-seen") + n("known-information") + n("already-in-session"), ask = n("question-form");
+  const filt = n("filter") + n("too-long") + n("unknown-duration") + n("not-a-video") + n("offline"), used = n("consumed") + n("already-seen") + n("known-information") + n("already-in-session"), ask = n("question-form");
   /* everything left here is a question or a card: discovery explains, practice asks, so say which door it is behind */
   if (ask && !used && !e.ok && !n("outside-subject")) return `<section class="ex-end ex-empty"><div class="ex-end-t">${L("الباقي هنا أسئلة وبطاقات", "What's left here is questions and cards")}</div><p>${L(`الاستكشاف بيشرح المعلومة على طول. الـ${toArDigits(ask)} سؤال والبطاقة اللي فاضلين مستنيينك في التعلّم والمراجعة، عشان تجاوبهم وإنت جاهز.`, `Discovery explains the idea straight away. The ${ask} question${ask === 1 ? "" : "s"} and cards left are waiting in Learn and review, to answer when you're ready.`)}</p>
     <div class="row" style="gap:8px;justify-content:center;flex-wrap:wrap"><button type="button" class="btn primary" data-act="ex-challenge" data-k="quran">${L("ابدأ أسئلة قرآنية", "Start Quran questions")}</button><a class="btn" href="#library">${L("المراجعة في مكتبتك", "Review in your library")}</a><a class="btn" href="#learn">${L("التعلّم", "Learn")}</a></div></section>`;
@@ -693,12 +690,12 @@ function exEmpty(pool, opts = {}){
   /* The end of a set is never a dead end (owner decision, 2026-12-10: «أنا عايز دي متكونش بتخلص»). What is left here is
      said plainly, and every door that leads somewhere stays open: the rest of the corpus, everything the app holds, the
      items already seen, more interests, and the library with its review. Nothing on this screen says the content stops. */
-  const why = filt && (state.exOnly || state.exRole || ctx.minutes || ctx.intent) ? L("الفلاتر اللي اخترتها (الموضوع أو الدور أو الوقت أو المزاج) ضيّقت الاختيار. جرّب تشيل فلتر.", "Your filters (topic, role, time or mood) narrowed it down. Try removing one.")
+  const why = filt && (state.exOnly || ctx.minutes || ctx.intent) ? L("الفلاتر اللي اخترتها (الموضوع أو الوقت أو المزاج) ضيّقت الاختيار. جرّب تشيل فلتر.", "Your filters (topic, time or mood) narrowed it down. Try removing one.")
     : L(`شفت كل اللي هنا في اهتماماتك${used ? ` (${toArDigits(used)} حاجة شفتها أو معلومتها اتكررت قبل كده)` : ""}. وفاضل كتير لسه ما وصلكش.`, `You've been through what's here for your interests${used ? ` (${used} items seen or repeating something you know)` : ""}. Plenty is still ahead.`);
   const left = islLeft(), more = left ? `<button type="button" class="btn primary" data-act="ex-grow">${L(`افتح ${toArDigits(left)} كمان من المصحف والحديث`, `Open ${left} more from the Quran and the hadith`)}</button>` : "";
-  return `<section class="ex-end ex-empty"><div class="ex-end-t">${filt && (state.exOnly || state.exRole) ? L("مفيش حاجة بالفلاتر دي", "Nothing with these filters") : L("خلصت المجموعة اللي هنا", "You've finished what's here")}</div><p>${why}</p>
-    <div class="row" style="gap:8px;justify-content:center;flex-wrap:wrap">${state.exOnly || state.exRole ? `<button type="button" class="btn primary" data-act="ex-clear-filters">${L("شيل الفلاتر", "Clear filters")}</button>` : more}
-      <button type="button" class="btn ${!left && !state.exOnly && !state.exRole ? "primary" : ""}" data-act="ex-browse" data-k="all">${L("افتح كل حاجة", "Open everything")}</button>
+  return `<section class="ex-end ex-empty"><div class="ex-end-t">${filt && state.exOnly ? L("مفيش حاجة بالفلاتر دي", "Nothing with these filters") : L("خلصت المجموعة اللي هنا", "You've finished what's here")}</div><p>${why}</p>
+    <div class="row" style="gap:8px;justify-content:center;flex-wrap:wrap">${state.exOnly ? `<button type="button" class="btn primary" data-act="ex-clear-filters">${L("شيل الفلاتر", "Clear filters")}</button>` : more}
+      <button type="button" class="btn ${!left && !state.exOnly ? "primary" : ""}" data-act="ex-browse" data-k="all">${L("افتح كل حاجة", "Open everything")}</button>
       <button type="button" class="btn" data-act="ex-browse" data-k="seen">${L("هات حاجة شفتها قبل كده", "Show me something I've seen")}</button>
       <button type="button" class="btn" data-act="ex-interests">${L("ضيف اهتمامات", "Add interests")}</button>
       <a class="btn" href="#library">${L("مكتبتك والمراجعة", "Your library and review")}</a></div>
@@ -709,7 +706,7 @@ function exAskInterests(){
 }
 /* New: what was published most recently and never opened. Finite pages, each one asked for. */
 function exNewTab(){
-  const prof = exProfile(), ctx = exCtx({mode: "browse", minutes: 0, intent: null, only: null, role: null, exclude: []});
+  const prof = exProfile(), ctx = exCtx({mode: "browse", minutes: 0, intent: null, only: null, exclude: []});
   if (!prof.interests.length) return `<section class="ex-sec">${exAskInterests()}</section>`;
   const all = CONTENT.items.filter(it => !HayatiExplore.blocked(it, prof, ctx)).sort((a, b) => String(b.publishedAt || "").localeCompare(String(a.publishedAt || "")) || a.id.localeCompare(b.id));
   const n = state.exNewN || EX_PAGE, shown = all.slice(0, n);
@@ -827,7 +824,7 @@ function exChallengeTab(){
 function exVideoPool(watched, opts){
   const vids = exAll().filter(it => it.type === "video");
   if (watched) return vids.filter(it => HayatiExplore.isConsumed(libOf(it.id), it));
-  const prof = exProfile(), ctx = exCtx({mode: "browse", minutes: 0, intent: null, only: null, role: null, exclude: [], online: true, recommend: !(opts && opts.recommend === false)});
+  const prof = exProfile(), ctx = exCtx({mode: "browse", minutes: 0, intent: null, only: null, exclude: [], online: true, recommend: !(opts && opts.recommend === false)});
   return vids.filter(it => !HayatiExplore.blocked(it, prof, ctx));
 }
 function exVideosTab(){
@@ -983,11 +980,11 @@ function viewLearn(){
       ${hifz ? `<button type="button" class="ex-col c-quran" data-act="ex-hifz"><b>${L("راجع حفظك", "Revise your hifz")}</b><span>${L("كمّل الآية من السور اللي بتحفظها", "Complete ayahs from the surahs you memorize")}</span></button>` : `<button type="button" class="ex-col c-quran" data-act="ex-preset" data-only="islam" data-intent="challenge" data-time="5"><b>${L("أسئلة من القرآن", "Quran questions")}</b><span>${L("من أي سورة؟ كام آية؟ كمّل الآية", "Which surah? How many ayahs? Complete it")}</span></button>`}
       <a class="ex-col c-learn" href="#deen-courses"><b>${L("دوراتك", "Your courses")}</b><span>${active ? L(`${active} دورة شغّالة`, `${active} active`) : L("تابع دورة من برّه التطبيق", "Track a course from outside the app")}</span></a></div></section>`;
 }
-/* 3.2: suggested paths are those in the person's interests, roles first; every other path stays one tap away (explicit) */
+/* 3.2: suggested paths are those in the person's interests; every other path stays one tap away (explicit). Roles ranked
+   these paths until 2026-12-10.30; the roles feature is gone, so the person's interests are the whole rule now. */
 function learnPathSections(rest){
-  const ints = exProfile().interests, roles = typeof rolesRankCtx === "function" ? rolesRankCtx() : [];
-  const fit = p => roles.reduce((a, r) => a + (HayatiExplore.roleTagsOf({category: p.category, roleTags: p.roleTags}).tags.includes(r.tag) ? r.w : 0), 0);
-  const sug = rest.filter(p => ints.includes(p.category) && p.done < p.items.length).sort((a, b) => fit(b) - fit(a)), other = rest.filter(p => !sug.includes(p));
+  const ints = exProfile().interests;
+  const sug = rest.filter(p => ints.includes(p.category) && p.done < p.items.length), other = rest.filter(p => !sug.includes(p));
   /* #87: the paths are the screen. On a fresh install nothing is picked yet, so there is nothing to suggest from, and the
      empty state used to hide the paths themselves behind it. The paths are listed instead; the hint to pick interests
      stays as a line above them. An empty state is kept for the case where there is genuinely no path to show. */
@@ -1078,7 +1075,7 @@ function picksCard(){
 /* two picks for the day, the same all day: one to interact with, one to read. From the featured index (every short published item), or the library when it is loaded. */
 function todayDiscoveries(){
   const pool0 = todayPool(); if (!pool0.items.length) return [];
-  const ctx = exCtx({seed: +todayKey().replace(/-/g, ""), minutes: 5, intent: null, only: null, role: null, exclude: []}), prof = exProfile();
+  const ctx = exCtx({seed: +todayKey().replace(/-/g, ""), minutes: 5, intent: null, only: null, exclude: []}), prof = exProfile();
   const pool = pool0.items.filter(it => exOk(it) && it.type !== "article");
   return exDaily("picks", pool, prof, ctx, all => { const met = exExposedKeys(), ranked = all.filter(it => !HayatiExplore.knowledgeOf(it).some(k => met.has(k)));
     const a = ranked.find(it => ["quiz", "truefalse", "puzzle", "code"].includes(it.type)), b = ranked.find(it => ["fact", "flashcard"].includes(it.type) && (!a || it.category !== a.category) && (!a || !HayatiExplore.knowledgeOf(it).some(k => HayatiExplore.knowledgeOf(a).includes(k))));
@@ -1132,7 +1129,7 @@ function vidUnique(list){
 function watchIds(){
   const vids = exVideoPool(state.exVidWatched).filter(vidFilter);
   if (state.exVidWatched) return vidUnique(vids).map(x => x.id);
-  const ctx = exCtx({seed: +todayKey().replace(/-/g, ""), minutes: 0, intent: "watch", only: null, role: null, exclude: [], mode: "browse", online: true});
+  const ctx = exCtx({seed: +todayKey().replace(/-/g, ""), minutes: 0, intent: "watch", only: null, exclude: [], mode: "browse", online: true});
   return vidDiverse(vidUnique(HayatiExplore.rank(vids, exProfile(), ctx).map(x => x.it))).map(x => x.id);
 }
 /* what is still ahead is revalidated against what the person knows now, not only when the queue was built: finishing a clip
@@ -1792,8 +1789,7 @@ Object.assign(ACT, {
     exNewSet(); if (state.view !== "explore") location.hash = "#explore"; else { render(); window.scrollTo(0, 0); } },
   "ex-next": () => { exNewSet(); render(); const s = document.querySelector(".ex-set"); if (s) s.scrollIntoView({block: "start"}); },
   "ex-reset-session": () => { state.exSession = null; exNewSet(); render(); },
-  "ex-clear-filters": () => { state.exOnly = null; state.exRole = null; exNewSet(); render(); },
-  "ex-role": el => { state.exRole = el.dataset.id || null; state.exQ = ""; exNewSet(); render(); },
+  "ex-clear-filters": () => { state.exOnly = null; exNewSet(); render(); },
   "ex-add-interest": el => { const c = el.dataset.c, cur = exInterests() || []; if (!EX_CATS.some(x => x[0] === c)) return; saveExPrefs({interests: cur.includes(c) ? cur : cur.concat([c]), hidden: (exPrefs().hidden || []).filter(x => x !== c)}); state.watch = null; exNewSet(); toast(L(`«${exCatL(c)}» اتضافت لاهتماماتك.`, `“${exCatL(c)}” added to your interests.`)); render(); },
   "ex-vid-watched": () => { state.exVidWatched = !state.exVidWatched; state.exVidN = EX_PAGE; state.watch = null; render(); },
   "ex-open": el => { const id = el.dataset.id, it = exFind(id); state.exOpen = state.exOpen || new Set(); state.exOpen.add(id); if (it && it.type === "ayah") need("tafsir"); if (it) libTouch(id, it.type === "flashcard" ? "started" : "opened"); render(); },

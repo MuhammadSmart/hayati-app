@@ -79,15 +79,13 @@ const PKG = id => JSON.parse(fs.readFileSync(path.join(ROOT, 'content/packages',
       eq(ks.length, new Set(ks).size, 'one set never holds two items that teach the same thing (seed ' + seed + ')');
       ok(!(set.includes(horse) && set.includes(quiz)), 'the lesson and its own quiz are not in the same set'); } });
 
-  await test('one history across sections: consuming an item removes it from new sets, role content and Today; it stays in history, search and replay', async () => {
-    const p = await mk({ roles: { r1: { name: 'أب', tpl: 'father', tag: 'parent', order: 1, status: 'active', links: [], notes: [], created: 1 } } });
+  await test('one history across sections: consuming an item removes it from new sets and Today; it stays in history, search and replay', async () => {
+    const p = await mk();
     await S(p, () => { needContent(); }); await p.waitForTimeout(800);
     await p.goto(url + '#item/fam-bids'); await p.waitForTimeout(800); await S(p, () => ACT['ex-open']({ dataset: { id: 'fam-bids' } })); await p.waitForTimeout(200);
     const rec = await S(p, () => state.library['fam-bids']); ok(rec && rec.c && rec.st === 'opened', 'opening records consumption: ' + JSON.stringify(rec)); eq(rec.k, ['gottman-bids'], 'with its knowledge ids');
     const known = await S(p, () => [...exKnown()]); ok(known.includes('gottman-bids'), 'known information is shared by every section');
     for (let i = 0; i < 6; i++){ const ids = await S(p, () => { exNewSet(); return state.exSession.ids; }); ok(!ids.includes('fam-bids'), 'never in a new set'); }
-    await S(p, () => { state.roleRecs = null; }); await p.goto(url + '#roles'); await S(p, () => { state.roleOpen = 'r1'; render(); }); await p.waitForTimeout(300);
-    ok(!(await S(p, () => state.roleRecs.r1)).includes('fam-bids'), 'not in role content');
     const today = await S(p, () => todayDiscoveries().map(x => x.id)); ok(!today.includes('fam-bids'), 'not in Today\'s picks');
     await p.goto(url + '#library'); await S(p, () => { state.libTab = 'history'; render(); }); await p.waitForTimeout(200);
     ok((await p.locator('#main').innerText()).includes(await S(p, () => exGet('fam-bids').title)), 'listed in the history');

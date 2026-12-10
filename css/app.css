@@ -431,21 +431,8 @@ button,.btn{border-radius:var(--r-sm)}
 #timeline .tl{gap:0}
 @media (max-width:420px){.metrics>.metric:last-child:nth-child(odd){grid-column:1/-1}}
 
-/* My roles (Hayati 3.2): calm cards, no scores, no streaks */
-.roles-list{display:grid;gap:10px;margin-bottom:12px}
-.role-card{padding:14px 16px}
-.role-card.muted-card{opacity:.8}
-.role-name{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:start;display:flex;gap:8px;align-items:center;min-height:36px}
-.role-name b{font-size:17px}
-.role-vision{margin:6px 0 4px;color:var(--ink-2)}
-.role-goal{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px;background:var(--surface-2)}
-.role-week{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
-.role-week:first-of-type{border-top:0;margin-top:0;padding-top:0}
-.role-week h3{margin:0 0 6px;font-size:16px}
-.role-week ul,.card ul.small{margin:4px 0 8px;padding-inline-start:20px}
-.role-week textarea,.card textarea[data-change="role-vision"]{width:100%}
-.roles-today .role-row .t b{margin-inline-end:6px}
-.role-dot{width:10px;height:10px;border-radius:50%;background:var(--line);flex:none;margin:0 7px}
+/* the roles screens went in 2026-12-10.30; this one rule was shared with them and stays for the cards that use it */
+.card ul.small{margin:4px 0 8px;padding-inline-start:20px}
 
 /* ---- Quran Journey C: the paper mushaf stage (owner brief 2026-12-08) ---- */
 .mpaper{color:#3A2A0C;display:flex;flex-direction:column;gap:4px;margin-top:10px;padding:8px 8px 4px;border-radius:14px;background:var(--paper);border:1px solid var(--paper-edge);box-shadow:0 1px 2px rgba(60,40,10,.10),0 14px 30px -22px rgba(60,40,10,.55)}

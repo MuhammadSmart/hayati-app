@@ -111,8 +111,6 @@
       arN(cards, "كارت واحد مفعّل", "كارتين مفعّلين", "%n كروت مفعّلة", "%n كارت مفعّل"),
       (cards === 1 ? "1 card switched on" : `${cards} cards switched on`), [
       `<button type="button" class="btn life-row" data-act="cust-open">${L("اختار كروت اليوم ورتّبها", "Choose and reorder Today's cards")}</button>`])}
-    ${group("p-roles", "أدواري", "Roles", "بتظهر في اليوم لما تضيفها", "They show on Today once you add them", [
-      rowLink("#roles", "أدواري", "My roles")])}
     ${group("p-lang", "اللغة والمظهر", "Language and look", "المظهر بيتبع إعداد الجهاز", "The look follows your device", [
       `<button type="button" class="btn life-row" data-act="lang">${L("اللغة", "Language")}: ${lang}</button>`])}
     ${typeof todayCustomizer === "function" ? todayCustomizer() : ""}
