@@ -1,4 +1,15 @@
 
+
+## 2026-12-10.17 (the mushaf address bar names the ayah on screen, or none)
+
+#92 made the address name the ayah the reader is on, but the reader can move to a page without naming an ayah: turning the
+page, or jumping through the page field, the surah picker or the juz picker. The address kept the last ayah it named while a
+different page was on screen, so copying it shared an ayah nobody was looking at. It now falls back to plain `#mushaf` as
+soon as the page shown is not the named ayah's page, while a named ayah that is on screen still names itself. The change is a
+replace rather than a push, so turning pages does not fill the history with addresses nobody typed.
+
+The version pair moves to `2026-12-10.17` / `hayati-shell-v119`, above main's `.14` / `v116`.
+
 ## 2026-12-10.16 (a date field reads day, month, year in Arabic)
 
 Every date field in the app was a native date control, and a native control prints in the device's locale, not the app's
