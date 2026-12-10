@@ -172,15 +172,17 @@ for (const profile of profiles) {
       if (hash === 'mushaf' || hash === 'adhkar') {
         /* Whether the package carries the pages decides which behaviour is correct: with the pages it must show a
            page, without them it must say the data is unavailable rather than go blank. */
+        const carriesPath = hash === 'adhkar' ? 'adhkar.json' : 'mushaf/';
         const carries = entry.manifest && Array.isArray(entry.manifest.files)
-          ? entry.manifest.files.some(f => String(f.path).startsWith('mushaf/'))
+          ? entry.manifest.files.some(f => String(f.path).startsWith(carriesPath))
           : Boolean(entry.refusedConditional);
-        const shown2 = await page.evaluate(() => {
+        const shown2 = await page.evaluate(sel => {
           const main = document.querySelector('#main') || document.body;
-          return { says: /تعذّر/.test(main.innerText), imgs: [...main.querySelectorAll('img')].filter(i => (i.currentSrc || i.src) && i.complete && i.naturalWidth > 0).length };
-        });
-        if (hash === 'mushaf' && carries)
-          record(profile, `${label} shows a page, not the unavailable state`, shown2.imgs > 0 && !shown2.says, `${shown2.imgs} image(s), says-unavailable ${shown2.says}`);
+          return { says: /تعذّر/.test(main.innerText), hits: main.querySelectorAll(sel).length,
+            imgs: [...main.querySelectorAll('img')].filter(i => (i.currentSrc || i.src) && i.complete && i.naturalWidth > 0).length };
+        }, probe);
+        if (carries)
+          record(profile, `${label} shows its data, not the unavailable state`, !shown2.says && (hash === 'mushaf' ? shown2.imgs > 0 : shown2.hits >= least), `${shown2.hits} match, ${shown2.imgs} image(s), says-unavailable ${shown2.says}`);
         else
           record(profile, `${label} says its data is unavailable instead of going blank`, shown2.says);
       }

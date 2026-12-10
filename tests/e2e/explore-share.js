@@ -76,10 +76,10 @@ const { serve, launch, settle, test, eq, ok, summary } = require('./lib');
     await p.evaluate(() => { need("quran"); need("hadith"); });
     await p.waitForFunction(() => !!(DATA.quran && DATA.hadith), null, { timeout: 20000 });
     const r = await p.evaluate(() => {
-      const w = questionAt(0), b = questionAt(questionIndex().total - 1);
+      const w = islWhich(2, 255), b = islHadithComplete(DATA.hadith.h.filter(x => qWords(x[2]).length >= 10)[0][0]);
       const before = exShareText(w), ans = w.quiz.options[w.quiz.answer];
       state.exAns[w.id] = 0; const after = exShareText(w);
-      return { before, ans, after, book: exShareText(b), bookTxt: String(b.t || "").slice(0, 40), bookSource: b.source };
+      return { before, ans, after, book: exShareText(b), bookTxt: String(b.quiz.q || "").slice(0, 40), bookSource: b.source };
     });
     ok(r.before.includes(r.ans) === false || r.before.indexOf("الإجابة") === -1, 'the answer is not spoiled before it is answered');
     ok(/المصدر: /.test(r.before), 'the source line is on the share: ' + r.before.slice(-120));

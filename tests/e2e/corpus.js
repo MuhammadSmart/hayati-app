@@ -78,36 +78,47 @@ const { populated } = require('../fixtures/populated');
     ok(await p.evaluate(() => state.exCorpusOff === HayatiQuran.JUZ_START[1] - 1), 'and juz 2 opens on 2:142');
     eq(p.errs, []); await p.ctx.close(); });
 
-  await test('a generated question never reaches discovery, and every challenge question is answerable', async () => {
+  await test('a question is only asked about what the person has already been through, and only from its text', async () => {
     const p = await mk(); await load(p);
+    const cap = await p.evaluate(() => questionCapacity());
+    ok(cap.which === 6236, 'one which-surah question per ayah: ' + cap.which);
+    ok(cap.complete > 4000, 'complete-the-ayah needs a surah with three long ayahs: ' + cap.complete);
+    ok(cap.hcomplete > 1000, 'complete-the-hadith needs a hadith of ten words or more: ' + cap.hcomplete + ' of ' + cap.hadith);
     const r = await p.evaluate(() => {
-      const all = exAll(), qq = all.filter(x => x.type === "qquiz").length;
-      const direct = exGet("isl-ayah-2-255") ? "opens" : "missing";
-      const sample = { n: 0, badOptions: 0, badAnswer: 0, noExplain: 0, noSource: 0, noQ: 0, bookNoText: 0 };
-      for (let i = 0; i < questionIndex().total; i += 37){
-        const it = questionAt(i); if (!it) continue; sample.n++;
-        const o = it.quiz || {};
-        if (!Array.isArray(o.options) || o.options.length < 2 || o.options.length > 4) sample.badOptions++;
-        if (!(o.answer >= 0 && o.answer < (o.options || []).length)) sample.badAnswer++;
-        /* the card builds the line that says where the answer is from this same data: a hadith question carries it on the
-           item, the Quran ones carry the surah and ayah number it is written from */
-        if (!o.explain && !(it.s && (it.a || it.qk === "count"))) sample.noExplain++; if (!it.source) sample.noSource++; if (!o.q) sample.noQ++;
-        if (it.qk === "book" && !String(it.t || "").trim()) sample.bookNoText++;
-      }
+      /* nothing seen yet: the honest fallback is the set he was just shown, never a corpus slice */
+      const fallback = { fresh: questionSource().fresh, quran: myQuestions("quran").length, hadith: myQuestions("hadith").length };
+      state.exSet = { ids: [] }; state.library = {}; state.libVer = (state.libVer || 0) + 1;
+      const empty = { quran: myQuestions("quran").length, hadith: myQuestions("hadith").length, ids: challengeIds("quran", 10).length };
+      exNewSet();
+      state.exSet = { ids: [] }; state.library = { "isl-ayah-2-255": { s: 1 } }; state.libVer = (state.libVer || 0) + 1;
+      const bookmarkOnly = myQuestions("quran").length;
+      const H = DATA.hadith.h, long = H.filter(x => qWords(x[2]).length >= 10).slice(0, 2).map(x => "isl-hadith-" + x[0]);
+      state.library = { "isl-ayah-2-255": { st: "seen" }, "isl-ayah-1-1": { st: "opened" }, "isl-ayah-112-1": { st: "done" } };
+      long.forEach(id => { state.library[id] = { st: "seen" }; });
+      state.libVer = (state.libVer || 0) + 1;
+      const q = myQuestions("quran"), h = myQuestions("hadith");
+      const fams = [...new Set(q.concat(h).map(x => x.qk))];
+      const src = new Set();
+      q.forEach(x => src.add("isl-ayah-" + x.s + "-" + x.a)); h.forEach(x => src.add("isl-hadith-" + x.n));
+      const bad = q.concat(h).filter(x => !Array.isArray(x.quiz.options) || x.quiz.options.length < 2 || !(x.quiz.answer >= 0 && x.quiz.answer < x.quiz.options.length) || !x.source);
       const kinds = { quran: challengeIds("quran", 10), hadith: challengeIds("hadith", 10), logic: challengeIds("logic", 10) };
-      return { qq, direct, sample, total: questionIndex().total, kinds,
-        opens: Object.fromEntries(Object.entries(kinds).map(([k, ids]) => [k, ids.filter(id => exGet(id)).length])),
-        logicTypes: kinds.logic.map(id => (exGet(id) || {}).type) };
+      return { fallback, empty, bookmarkOnly, q: q.length, h: h.length, fams, src: [...src].sort(), bad: bad.length, long,
+        kinds, opens: [kinds.quran.filter(id => exGet(id)).length, kinds.hadith.filter(id => exGet(id)).length, kinds.logic.filter(id => exGet(id)).length],
+        logicTypes: kinds.logic.map(id => (exGet(id) || {}).type),
+        dropped: [islamicById("isl-hq-book-1"), islamicById("isl-qq-count-2")].filter(Boolean).length,
+        pool: exAll().filter(x => x.type === "qquiz").length };
     });
-    eq(r.qq, 0, 'no generated question is in the recommendation pool: the person is never handed a question they cannot answer');
-    eq(r.direct, 'opens', 'a generated question still opens when asked for by name');
-    ok(r.total >= 12368, 'the question index holds the whole corpus: ' + r.total);
-    eq([r.sample.badOptions, r.sample.badAnswer, r.sample.noExplain, r.sample.noSource, r.sample.noQ, r.sample.bookNoText], [0, 0, 0, 0, 0, 0],
-      'every sampled question has its options, a valid answer, an explanation and a source (' + r.sample.n + ' checked)');
-    eq([r.kinds.quran.length, r.kinds.hadith.length, r.kinds.logic.length], [10, 10, 10], 'ten questions a challenge');
-    eq(r.kinds.quran.filter((x, i) => r.kinds.quran.indexOf(x) !== i).length, 0, 'no repeats inside one challenge');
-    eq(r.opens, { quran: 10, hadith: 10, logic: 10 }, 'every id a challenge hands out opens');
-    ok(r.logicTypes.every(t => t === 'puzzle'), 'the logic challenge draws only puzzles, so it needs no religious knowledge: ' + r.logicTypes.join(','));
+    ok(r.fallback.quran > 0 && r.fallback.hadith === 0, 'the cards on screen are what a first session can draw from, and only those: ' + JSON.stringify(r.fallback));
+    eq(r.empty, { quran: 0, hadith: 0, ids: 0 }, 'with nothing seen and nothing on screen there is nothing to ask about, and no challenge starts');
+    eq(r.bookmarkOnly, 0, 'a bookmark is not a sighting: saving an ayah does not unlock questions about it');
+    eq(r.src, ['isl-ayah-1-1', 'isl-ayah-112-1', 'isl-ayah-2-255'].concat(r.long).sort(), 'every question comes from an item in the history, and nothing else');
+    ok(r.q >= 4 && r.h >= 2, 'three ayahs and two hadith produce ' + r.q + ' Quran questions and ' + r.h + ' hadith questions');
+    eq(r.fams.sort(), ['complete', 'hcomplete', 'which'], 'three families, all built from the text that was read');
+    eq(r.dropped, 0, 'the book-of-Riyad and how-many-ayahs questions are gone for good');
+    eq(r.bad, 0, 'every question has its options, a valid answer and a source');
+    eq(r.pool, 0, 'and none of them reaches discovery');
+    eq(r.opens, [r.kinds.quran.length, r.kinds.hadith.length, 10], 'every id a challenge hands out opens');
+    ok(r.logicTypes.every(t => t === 'puzzle'), 'the logic challenge draws only puzzles, so it needs no religious knowledge');
     eq(p.errs, []); await p.ctx.close(); });
 
   await test('the pool grows instead of ending: 600, then another 600, and the door says how much is left', async () => {
@@ -143,25 +154,30 @@ const { populated } = require('../fixtures/populated');
     ok(await p.locator('.ex-set .ex-card').count() >= 1, 'and there is something to read after it');
     eq(p.errs, []); await p.ctx.close(); });
 
-  await test('a hadith question shows the hadith it asks about, and opens it when asked', async () => {
+  await test('a hadith question is about the hadith the person read, and opens it when asked', async () => {
     const p = await mk(); await load(p);
-    await p.evaluate(() => { state.exTab = 'challenge'; render(); }); await settle(p, 400);
-    const tiles = await p.evaluate(() => Array.from(document.querySelectorAll('.ex-tile')).map(x => [x.dataset.k, x.innerText.replace(/\n/g, ' | ')]));
-    eq(tiles.map(t => t[0]), ['quran', 'hadith', 'logic'], 'three kinds of challenge');
-    ok(/١١٠٣٣|11033/.test(tiles[0][1]), 'the Quran tile counts the real questions: ' + tiles[0][1]);
-    ok(/١٣٣٥/.test(tiles[1][1]), 'the hadith tile counts the real questions: ' + tiles[1][1]);
+    const seed = await p.evaluate(() => {
+      const x = DATA.hadith.h.filter(y => qWords(y[2]).length >= 10)[0];
+      state.library = { ["isl-hadith-" + x[0]]: { st: "seen", c: 1 } }; state.libVer = (state.libVer || 0) + 1;
+      state.exTab = 'challenge'; render();
+      return "isl-hadith-" + x[0];
+    });
+    await settle(p, 400);
+    const tiles = await p.evaluate(() => Array.from(document.querySelectorAll('.ex-tile')).map(x => [x.dataset.k || '', x.innerText.replace(/\n/g, ' | ')]));
+    ok(tiles.some(t => t[0] === 'hadith' && /١ سؤال/.test(t[1])), 'the hadith tile counts the one hadith that was read: ' + JSON.stringify(tiles));
+    ok(tiles.some(t => t[0] === 'quran' && /لسه ما شفتش آيات/.test(t[1])), 'the Quran tile says there is no ayah behind it yet');
     await p.click('.ex-tile[data-k=hadith]'); await settle(p, 500);
-    const first = await p.evaluate(() => { const c = document.querySelector('.ex-set .ex-card'); return { txt: c.innerText, id: state.exChallenge.ids[0], q: c.querySelector('[data-act=ex-ans]') ? 1 : 0, opts: c.querySelectorAll('[data-act=ex-ans]').length }; });
-    ok(/رياض الصالحين/.test(first.txt), 'the hadith, its book and its reference are on the card: ' + first.txt.replace(/\n/g, ' | ').slice(0, 160));
-    ok(/الحديث ده من أي كتاب/.test(first.txt), 'and the question it asks');
+    const first = await p.evaluate(() => { const c = document.querySelector('.ex-set .ex-card'), it = exGet(state.exChallenge.ids[0]); return { txt: c.innerText, id: "isl-hadith-" + it.n, opts: c.querySelectorAll('[data-act=ex-ans]').length }; });
+    eq(first.id, seed, 'the question is the hadith that was read');
+    ok(/كمّل الحديث/.test(first.txt), 'it asks for the rest of the hadith: ' + first.txt.replace(/\n/g, ' | ').slice(0, 120));
+    ok(!/من أي كتاب/.test(first.txt), 'and never which book it is from');
     ok(first.opts >= 2, 'the options are there: ' + first.opts);
     await p.click('.ex-set .ex-card [data-act=ex-ans] >> nth=0'); await settle(p, 400);
     const after = await p.evaluate(() => { const c = document.querySelector('.ex-set .ex-card'); return { txt: c.innerText, show: c.querySelector('[data-act=ex-show]') ? c.querySelector('[data-act=ex-show]').dataset.id : "" }; });
-    ok(/الإجابة|صح|غلط/.test(after.txt), 'answering shows the verdict and the source: ' + after.txt.replace(/\n/g, ' | ').slice(-160));
-    ok(/^isl-hadith-\d+$/.test(after.show), 'the hadith itself is one tap away: ' + after.show);
+    ok(/رياض الصالحين/.test(after.txt), 'answering names the hadith and its reference: ' + after.txt.replace(/\n/g, ' | ').slice(-140));
+    eq(after.show, seed, 'and the hadith itself is one tap away');
     await p.click(`.ex-set .ex-card [data-act=ex-show][data-id="${after.show}"]`); await settle(p, 700);
-    eq(await p.evaluate(() => state.exShow), after.show, 'opening it shows the hadith itself');
-    ok(/رياض الصالحين/.test(await p.locator('#main').innerText()), 'and the hadith page names its book');
+    eq(await p.evaluate(() => state.exShow), seed, 'opening it shows the hadith itself');
     eq(p.errs, []); await p.ctx.close(); });
 
   await test('the corpus browser pages in order and says where you are', async () => {

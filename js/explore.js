@@ -59,13 +59,6 @@ function islWhich(s, a){
   return Object.assign({}, ISL_BASE, {id, type: "qquiz", qk: "which", s, a, tags: ["quran", "surah"], knowledge: [`q:${s}:${a}`], estimatedDuration: 35, title: `من أي سورة؟ (${a})`, summary: t.slice(0, 100),
     quiz: {q: t, options: opts.map(x => "سورة " + SURAH_AR[x-1]), answer: opts.indexOf(s)}, source: "مصحف المدينة (tanzil.net)"});
 }
-function islCount(s){
-  if (!AYAHS[s-1]) return null;
-  const id = `isl-qq-count-${s}`, r = idRng(id), n = AYAHS[s-1], set = new Set([n]); let g = 0; while (set.size < 4 && g++ < 60){ const d = n + (Math.floor(r() * 15) - 7); if (d > 2) set.add(d); }
-  const opts = shuffleR(r, [...set]);
-  return Object.assign({}, ISL_BASE, {id, type: "qquiz", qk: "count", s, tags: ["quran", "surah"], knowledge: [`qc:${s}`], estimatedDuration: 25, title: `عدد آيات سورة ${SURAH_AR[s-1]}`, summary: `كم آية في سورة ${SURAH_AR[s-1]}؟`,
-    quiz: {q: `كم آية في سورة ${SURAH_AR[s-1]}؟`, options: opts.map(String), answer: opts.indexOf(n)}, source: "مصحف المدينة (tanzil.net)"});
-}
 function islComplete(s, a){
   const Q = DATA.quran && DATA.quran.s, sur = Q && Q[s-1], t = sur && sur.a[a-1]; if (!t) return null;
   const w = qWords(t); if (w.length < 6) return null;
@@ -75,17 +68,23 @@ function islComplete(s, a){
   return Object.assign({}, ISL_BASE, {id, type: "qquiz", qk: "complete", s, a, tags: ["quran", "hifz"], knowledge: [`q:${s}:${a}`], difficulty: 2, estimatedDuration: 40, title: `أكمل الآية · سورة ${SURAH_AR[s-1]}`, summary: head,
     quiz: {q: head + " …", options: opts, answer: opts.indexOf(tail(w))}, source: "مصحف المدينة (tanzil.net)"});
 }
-/* A hadith question: which book of Riyad as-Salihin the hadith is from. The answer is the file's own book field, never
-   typed by hand, and the three wrong options are other books that are really in the file. */
-function islHadithBook(n){
+/* A hadith question built from the hadith text itself: half of it is shown and the other half has to be recognised among
+   three other endings. Nothing here is metadata: the person read this hadith in Explore, and the answer is the wording they
+   read. (The book-of-Riyad question that used to live here is gone: nobody carries the book divisions in their head, and
+   answering it proved nothing about what was read. Owner decision, 2026-12-10: «لا مش عايز أسئلة زي دي ... عايزين سؤال
+   أسهل، وسؤال يكون عدا على المستخدم قبل كدة في استكشف».) */
+function islHadithComplete(n){
   const H = DATA.hadith && DATA.hadith.h; if (!H) return null;
   const x = H.find(y => +y[0] === +n); if (!x) return null;
-  const books = [...new Set(H.map(y => y[1]))].filter(Boolean); if (books.length < 4) return null;
-  const id = `isl-hq-book-${n}`, r = idRng(id);
-  const opts = shuffleR(r, [x[1]].concat(shuffleR(r, books.filter(b => b !== x[1])).slice(0, 3)));
-  return Object.assign({}, ISL_BASE, {id, type: "qquiz", qk: "book", n: +n, t: x[2], ref: x[3], tags: ["hadith", "riyad"], knowledge: [`h:${n}`],
-    estimatedDuration: Math.max(45, Math.round(x[2].length / 5)), title: `رياض الصالحين (${n})`, summary: x[2].slice(0, 120),
-    quiz: {q: "الحديث ده من أي كتاب في رياض الصالحين؟", options: opts, answer: opts.indexOf(x[1]), explain: `«${x[1]}» · ${x[3]}`},
+  const w = qWords(x[2]); if (w.length < 10) return null;
+  const cut = Math.ceil(w.length / 2), head = w.slice(0, cut).join(" "), tail = w.slice(cut).join(" ");
+  const others = H.filter(y => +y[0] !== +n).map(y => qWords(y[2])).filter(o => o.length >= 10 && Math.abs(o.length - w.length) <= 10).slice(0, 60);
+  if (others.length < 2) return null;
+  const id = `isl-hq-complete-${n}`, r = idRng(id);
+  const opts = shuffleR(r, [tail].concat(shuffleR(r, others).slice(0, 3).map(o => o.slice(Math.ceil(o.length / 2)).join(" "))));
+  return Object.assign({}, ISL_BASE, {id, type: "qquiz", qk: "hcomplete", n: +n, tags: ["hadith", "riyad"], knowledge: [`h:${n}`], estimatedDuration: 45,
+    title: `كمّل الحديث · رياض الصالحين (${n})`, summary: head,
+    quiz: {q: head + " …", options: opts, answer: opts.indexOf(tail), explain: `رياض الصالحين (${n}) · ${x[3]}`},
     source: `رياض الصالحين (${n}) · ${x[3]}`});
 }
 function islamicById(id){
@@ -94,9 +93,8 @@ function islamicById(id){
   if ((m = /^isl-hadith-(\d+)$/.exec(id))) return DATA.hadith ? islHadith(DATA.hadith.h.find(x => +x[0] === +m[1])) : null;
   if ((m = /^isl-dhikr-(\d+)-(\d+)$/.exec(id))) return islDhikr(+m[1], +m[2]);
   if ((m = /^isl-qq-which-(\d+)-(\d+)$/.exec(id))) return islWhich(+m[1], +m[2]);
-  if ((m = /^isl-qq-count-(\d+)$/.exec(id))) return islCount(+m[1]);
   if ((m = /^isl-qq-complete-(\d+)-(\d+)$/.exec(id))) return islComplete(+m[1], +m[2]);
-  if ((m = /^isl-hq-book-(\d+)$/.exec(id))) return islHadithBook(+m[1]);
+  if ((m = /^isl-hq-complete-(\d+)$/.exec(id))) return islHadithComplete(+m[1]);
   return null;
 }
 /* ---------- the corpus (owner decision, 2026-12-10: Explore may not run out) ----------
@@ -106,7 +104,8 @@ function islamicById(id){
        fixed daily sample;
      - in order: corpusItem() walks one section in its own sequence (mushaf order for the Quran, Riyad order for hadith,
        category order for adhkar) for the «القرآن والحديث» tab;
-     - in challenges: questionAt() builds the questions generated from the same text, each tied to its ayah or hadith.
+     - in challenges: myQuestions() builds the questions from the items this person has already passed through, each tied to
+     its ayah or hadith and answerable from the text they read.
    Ids are computed up front; a card is built by islamicById() only when it is shown, so nothing is built twice. */
 const EX_ISL_BATCH = 600;
 let ISL = {key: null, items: [], byId: {}, order: null, open: 1};
@@ -170,30 +169,51 @@ function corpusWhere(sec, i){
 /* ---------- the questions generated from the corpus (challenges) ----------
    Every question is built from the same verified text and its answer is checkable: the ayah opens in the mushaf, and a hadith
    question shows the hadith, its book and its reference with the answer. Nothing here is typed by hand. */
-let QIDX = {key: "", complete: [], total: 0};
-function questionIndex(){
-  const key = (DATA.quran ? "q" : "") + (DATA.hadith ? "h" : "");
-  if (QIDX.key === key) return QIDX;
+/* ---------- the questions the person can be asked ----------
+   Only about an item they have already passed through in Explore (owner decision, 2026-12-10: «سؤال يكون عدا على المستخدم
+   قبل كدة في استكشف»). That is what makes the answer fair, and it is why the count on the tile is the person's own history
+   and not the size of the corpus. A bookmark is not a sighting: only a card that was seen, opened or finished counts. */
+const sighted = rec => !!rec && (rec.st === "seen" || rec.st === "opened" || rec.st === "done" || !!rec.v || !!rec.l);
+let MYQ = {key: "", quran: [], hadith: []};
+function myQuestions(kind){
+  const src = questionSource(), lib = state.library || {};
+  const key = (state.libVer || 0) + "#" + src.ids.length + "#" + (src.fresh ? "f" : "h") + "#" + kind;
+  if (MYQ.key === key) return MYQ[kind === "hadith" ? "hadith" : "quran"];
+  const quran = [], hadith = [];
+  for (const id of src.ids){
+    if (!src.fresh && !sighted(lib[id])) continue;
+    let m;
+    if ((m = /^isl-ayah-(\d+)-(\d+)$/.exec(id))){ const w = islWhich(+m[1], +m[2]); if (w) quran.push(w); const c = islComplete(+m[1], +m[2]); if (c) quran.push(c); }
+    else if ((m = /^isl-hadith-(\d+)$/.exec(id))){ const h = islHadithComplete(+m[1]); if (h) hadith.push(h); }
+  }
+  MYQ = {key, quran, hadith};
+  return kind === "hadith" ? hadith : quran;
+}
+/* What a challenge may draw from. First the person's own sightings in Explore; on a fresh install (nothing seen yet) the
+   cards of the set he was just shown, which is the honest fallback: those are on his screen, so they are the things he has
+   been through. Never a random slice of the corpus. */
+function questionSource(){
+  const seen = Object.keys(state.library || {}).filter(id => sighted(state.library[id]) && /^isl-(ayah|hadith)-/.test(id));
+  if (seen.length) return { ids: seen, fresh: false };
+  const ids = ((state.exSet && state.exSet.ids) || []).filter(id => /^isl-(ayah|hadith)-/.test(id));
+  return { ids, fresh: true };
+}
+/* A question is worth more when the card was opened or finished than when it was only on screen, and more when it was
+   touched recently. The weight only decides the order of the draw; every item stays reachable. */
+function questionWeight(id){
+  const rec = (state.library || {})[id] || {}, strong = rec.st === "opened" || rec.st === "done";
+  const at = [rec.c, rec.l].find(x => typeof x === "number" && x > 1e11) || 0;
+  const fresh = at && (Date.now() - at) < 3 * 864e5;
+  return (strong ? 2 : 1) + (fresh ? 1 : 0);
+}
+/* how much the corpus could supply per family, for the audit (not what this person can be asked) */
+function questionCapacity(){
   const complete = [], Q = DATA.quran ? DATA.quran.s : [];
-  /* «complete the ayah» needs a surah with at least three long ayahs: the other two options come from the same surah */
-  for (let s = 1; s <= Q.length; s++){ const long = Q[s - 1].a.map((t, j) => [j + 1, qWords(t).length]).filter(x => x[1] >= 6); if (long.length < 3) continue; long.forEach(x => complete.push([s, x[0]])); }
-  const qn = DATA.quran ? QURAN_TOTAL() : 0, hn = DATA.hadith ? DATA.hadith.h.length : 0;
-  QIDX = {key, complete, total: qn + complete.length + (DATA.quran ? 114 : 0) + hn};
-  return QIDX;
+  for (let s2 = 1; s2 <= Q.length; s2++){ const long = Q[s2 - 1].a.map((t, j) => [j + 1, qWords(t).length]).filter(x => x[1] >= 6); if (long.length < 3) continue; long.forEach(x => complete.push([s2, x[0]])); }
+  const H = DATA.hadith ? DATA.hadith.h : [];
+  const hc = H.filter(x => qWords(x[2]).length >= 10).length;
+  return { which: DATA.quran ? QURAN_TOTAL() : 0, complete: complete.length, hcomplete: hc, hadith: H.length };
 }
-function questionAt(i){
-  const ix = questionIndex(); if (!(i >= 0 && i < ix.total)) return null;
-  const qn = QURAN_TOTAL();
-  if (i < qn){ const p = ayahAt(i + 1); return p ? islWhich(p[0], p[1]) : null; }
-  let k = i - qn;
-  if (k < ix.complete.length){ const p = ix.complete[k]; return islComplete(p[0], p[1]); }
-  k -= ix.complete.length;
-  if (k < 114) return islCount(k + 1);
-  k -= 114;
-  const h = DATA.hadith && DATA.hadith.h[k];
-  return h ? islHadithBook(+h[0]) : null;
-}
-const questionCount = (kind) => { const ix = questionIndex(), qn = QURAN_TOTAL() + ix.complete.length + 114; return kind === "hadith" ? Math.max(0, ix.total - qn) : qn; };
 /* The owner's own clips (settings.videos). Adding a clip is the owner's approval of it (owner decision, 2026-12-05: he is
    never asked to approve clips one by one), so every own clip carries an approved record for HayatiExplore.videoAllowed;
    older entries saved with the old checklist (x.rv) keep its date, older ones saved without it play too. Their length was
@@ -254,7 +274,7 @@ function exShareText(it){
      the answer only when the person answered it here, then its source, so the receiver can check it */
   if (it.type === "qquiz" && it.quiz){
     const o = it.quiz, a = state.exAns[it.id], lines = [];
-    if (it.qk === "book" && it.t) lines.push(exPlain(it.t), "");
+    if (it.qk === "hcomplete" && it.quiz.q) lines.push(exPlain(it.quiz.q), "");
     lines.push(exPlain(o.q));
     o.options.forEach((x, i) => lines.push(`${i + 1}. ${exPlain(x)}`));
     if (a !== undefined){ lines.push("", L("الإجابة: ", "Answer: ") + exPlain(o.options[o.answer])); if (o.explain) lines.push(exPlain(o.explain)); }
@@ -428,7 +448,7 @@ function exMcq(it, o, lab){
 function exCard(it, opts = {}){
   const t = EX_TYPE[it.type] || ["", ""], open = state.exOpen && state.exOpen.has(it.id), lib = libOf(it.id) || {};
   /* a hadith question is a question about a hadith, not about the Quran: its label says so */
-  const tl = it.type === "qquiz" && it.qk === "book" ? ["سؤال حديث", "Hadith question"] : t;
+  const tl = it.type === "qquiz" && it.qk === "hcomplete" ? ["سؤال حديث", "Hadith question"] : t;
   const kick = `<div class="ex-kick"><span class="ex-cat k-${esc(it.category)}">${esc(exCatL(it.category))}</span><span>${L(tl[0], tl[1])}</span><span>${exDur(it.estimatedDuration || 60)}</span>${it.type === "video" ? `<span class="chip">${L("محتاج نت", "Online only")}</span>` : ""}${lib.st === "done" ? `<span class="chip good">${L("خلصته", "Done")}</span>` : ""}</div>`;
   const title = `<h3 class="ex-t" ${exDir(it)}>${esc(it.title)}</h3>`, Q = DATA.quran && DATA.quran.s;
   let body = "", cls = "";
@@ -459,12 +479,12 @@ function exCard(it, opts = {}){
   else if (it.type === "dhikr"){ cls = "ex-calm"; body = `<div class="fc-ar fc-dhikr" dir="rtl" lang="ar">${esc(it.t)}</div><div class="fc-ref">${L(`حصن المسلم · ${it.c}`, `Hisn al-Muslim · ${it.c}`)}</div>`; }
   else if (it.type === "qquiz"){ cls = "ex-paper"; const a = state.exAns[it.id];
     /* the hadith question shows the hadith it asks about, its number and its reference (never its book: that is the answer) */
-    const q = it.qk === "book"
-      ? `<div class="fc-hadith" dir="rtl" lang="ar">${esc(String(it.t || "").replace(/^وعن /, "عن "))}</div><div class="fc-ref">${L(`رياض الصالحين (${toArDigits(it.n)}) · ${it.ref}`, `Riyad as-Salihin ${it.n} · ${it.ref}`)}</div><div class="ex-q" style="margin-top:10px">${esc(it.quiz.q)}</div>`
-      : it.qk === "count" ? `<div class="ex-q ex-big">${esc(it.quiz.q)}</div>` : `<div class="small muted">${it.qk === "which" ? L("الآية دي من أي سورة؟", "Which surah is this ayah from?") : L("كمّل الآية:", "Complete the ayah:")}</div><div class="ex-quran" dir="rtl" lang="ar">${esc(it.quiz.q)}</div>`;
-    const explain = it.qk === "book" ? "" : it.qk === "which" ? `سورة ${SURAH_AR[it.s-1]}، الآية ${toArDigits(it.a)}.` : it.qk === "count" ? `سورة ${SURAH_AR[it.s-1]} ${toArDigits(AYAHS[it.s-1])} آية.` : `الآية ${toArDigits(it.a)} من سورة ${SURAH_AR[it.s-1]}.`;
+    const q = it.qk === "hcomplete"
+      ? `<div class="small muted">${L("كمّل الحديث:", "Complete the hadith:")}</div><div class="fc-hadith" dir="rtl" lang="ar">${esc(it.quiz.q)}</div>`
+      : `<div class="small muted">${it.qk === "which" ? L("الآية دي من أي سورة؟", "Which surah is this ayah from?") : L("كمّل الآية:", "Complete the ayah:")}</div><div class="ex-quran" dir="rtl" lang="ar">${esc(it.quiz.q)}</div>`;
+    const explain = it.qk === "which" ? `سورة ${SURAH_AR[it.s-1]}، الآية ${toArDigits(it.a)}.` : it.qk === "hcomplete" ? "" : `الآية ${toArDigits(it.a)} من سورة ${SURAH_AR[it.s-1]}.`;
     /* the answer is checked against its source: the ayah in the mushaf, or the hadith itself */
-    const open = it.qk === "book" ? `<button type="button" class="btn sm" data-act="ex-show" data-id="isl-hadith-${it.n}">${L("افتح الحديث", "Open the hadith")}</button>`
+    const open = it.qk === "hcomplete" ? `<button type="button" class="btn sm" data-act="ex-show" data-id="isl-hadith-${it.n}">${L("افتح الحديث", "Open the hadith")}</button>`
       : it.a ? `<button type="button" class="btn sm" data-act="q-go" data-s="${it.s}" data-a="${it.a}">${L("افتحها في المصحف", "Open in the mushaf")}</button>` : "";
     body = q + exMcq(Object.assign({}, it, {language: "ar"}), Object.assign({}, it.quiz, {explain: explain || it.quiz.explain})) + (a !== undefined ? open : ""); }
   else if (it.type === "interactive"){ cls = "ex-int"; body = needWidgets() && typeof widgetCard === "function" ? widgetCard(it) : title + `<p class="muted">${esc(it.summary || "")}</p>`; } /* js/widgets.js loads on demand (3.2) */
@@ -741,20 +761,33 @@ function exCorpusTab(){
    Questions generated from the corpus, and the logic puzzles. A question is only ever asked where the person came to answer
    it: nothing here reaches discovery (ASK_TYPES in js/explore-engine.js). Each Quran question opens its ayah in the mushaf,
    and each hadith question shows the hadith, its book and its reference with the answer, so the answer is checkable. */
-function challengeIds(kind, n){
-  const ix = questionIndex();
-  if (kind === "logic"){ const pool = CONTENT.items.filter(it => it.type === "puzzle" && exOk(it)); return shuffleR(rng((state.exSeed || 1) + 37), pool).slice(0, n).map(it => it.id); }
-  const qn = QURAN_TOTAL() + ix.complete.length + 114;
-  const from = kind === "hadith" ? qn : 0, to = kind === "hadith" ? ix.total : qn, size = Math.max(0, to - from);
-  if (!size) return [];
-  const r = rng((state.exSeed || 1) + (kind === "hadith" ? 23 : 11)), picked = new Set(), want = Math.min(n, size);
-  for (let g = 0; g < want * 6 && picked.size < want; g++) picked.add(from + Math.floor(r() * size));
-  const out = [];
-  for (const i of picked){ if (out.length >= want) break; const it = questionAt(i); if (it) out.push(it.id); }
+/* weighted draw without replacement: the strong and recent sightings come up first, and the order still moves with the
+   seed so the same person does not get the same five every time */
+function drawWeighted(pool, want, r){
+  const left = pool.slice(), out = [];
+  while (out.length < want && left.length){
+    const w = left.map(x => questionWeight("isl-" + (x.qk === "hcomplete" ? "hadith-" + x.n : "ayah-" + x.s + "-" + x.a)));
+    const total = w.reduce((a, b) => a + b, 0); let t = r() * total, i = 0;
+    while (i < left.length - 1 && t > w[i]){ t -= w[i]; i++; }
+    out.push(left[i]); left.splice(i, 1);
+  }
   return out;
 }
+/* A session: "mix" takes from both kinds in the proportion the person actually has (so someone who only read Quran is never
+   asked a hadith question), "quran" and "hadith" stay to their own kind, "logic" is the puzzles, which carry their own text. */
+function challengeIds(kind, n){
+  if (kind === "logic"){ const pool = CONTENT.items.filter(it => it.type === "puzzle" && exOk(it)); return shuffleR(rng((state.exSeed || 1) + 37), pool).slice(0, n).map(it => it.id); }
+  const q = myQuestions("quran"), h = myQuestions("hadith"), r = rng((state.exSeed || 1) + (kind === "hadith" ? 23 : kind === "quran" ? 11 : 41));
+  let wantQ, wantH;
+  if (kind === "hadith"){ wantQ = 0; wantH = n; }
+  else if (kind === "quran"){ wantQ = n; wantH = 0; }
+  else { const both = q.length + h.length; wantQ = both ? Math.round(n * q.length / both) : 0; wantH = Math.min(n - wantQ, h.length); wantQ = Math.min(n - wantH, q.length); }
+  const out = drawWeighted(q, Math.min(wantQ, q.length), r).concat(drawWeighted(h, Math.min(wantH, h.length), r));
+  return shuffleR(r, out).map(x => x.id);
+}
 function exChallengeTab(){
-  const quranN = questionCount("quran"), hadithN = questionCount("hadith"), logicN = CONTENT.items.filter(it => it.type === "puzzle" && exOk(it)).length;
+  const quranN = myQuestions("quran").length, hadithN = myQuestions("hadith").length, logicN = CONTENT.items.filter(it => it.type === "puzzle" && exOk(it)).length;
+  const src = questionSource(), mixN = quranN + hadithN;
   if (state.exChallenge){
     const items = state.exChallenge.ids.map(id => exGet(id)).filter(Boolean);
     const done = items.filter(it => state.exAns[it.id] !== undefined).length, right = items.filter(it => state.exAns[it.id] === 1).length;
@@ -764,10 +797,15 @@ function exChallengeTab(){
       ${items.length && done === items.length ? `<section class="ex-end"><div class="ex-end-t">${L(`خلصت التحدي · ${toArDigits(right)} صح من ${toArDigits(items.length)}`, `Challenge done · ${right} right of ${items.length}`)}</div>
         <div class="row" style="gap:8px;justify-content:center;flex-wrap:wrap"><button type="button" class="btn primary" data-act="ex-challenge" data-k="${esc(state.exChallenge.k)}">${L("تحدي تاني", "Another challenge")}</button><a class="btn" href="#library">${L("المراجعة", "Review")}</a></div></section>` : ""}</section>`;
   }
-  const card = (k, title, count) => `<button type="button" class="ex-tile" data-act="ex-challenge" data-k="${k}"><b>${title}</b><span>${L(`${toArDigits(count)} سؤال · حوالي ٥ دقايق`, `${count} questions · about 5 min`)}</span></button>`;
+  const card = (k, title, count, emptyText, own) => count
+    ? `<button type="button" class="ex-tile" data-act="ex-challenge" data-k="${k}"><b>${title}</b><span>${own ? L(`${toArDigits(count)} لغز · حوالي ٥ دقايق`, `${count} puzzles · about 5 min`) : L(`${toArDigits(count)} سؤال من اللي شفته · حوالي ٥ دقايق`, `${count} questions from what you've seen · about 5 min`)}</span></button>`
+    : `<div class="ex-tile off" data-k="${k}"><b>${title}</b><span>${emptyText}</span></div>`;
+  const none = !mixN;
   return `<section class="ex-sec"><h2>${L("تحديات", "Challenges")}</h2>
-    <p class="small muted" style="margin:0 0 10px">${L("أسئلة من نفس المصادر الموثقة اللي جوه التطبيق، وكل إجابة بتظهر مع مصدرها عشان تتأكدها. والألغاز لوحدها، مش محتاجة معرفة دينية.", "Questions from the same verified sources inside the app, and every answer comes with its source so you can check it. The puzzles are separate and need no religious knowledge.")}</p>
-    <div class="ex-tiles">${card("quran", L("أسئلة قرآنية", "Quran questions"), quranN)}${card("hadith", L("أسئلة الحديث", "Hadith questions"), hadithN)}${card("logic", L("ألغاز ومنطق", "Puzzles and logic"), logicN)}</div>
+    <p class="small muted" style="margin:0 0 10px">${L("الأسئلة دي عن حاجات عدّت عليك في استكشف: آية قريتها أو حديث شفته، والإجابة بتظهر مع مصدرها عشان تتأكدها. والألغاز لوحدها، مش محتاجة معرفة دينية.", "These questions are about what you have already been through in Explore: an ayah you read or a hadith you saw, and every answer comes with its source so you can check it. The puzzles are separate and need no religious knowledge.")}</p>
+    ${none ? `<div class="empty">${L("لسه ما شفتش حاجة تتسأل عنها. افتح استكشف، واقرأ آية أو حديث، وأول ما تعدّي عليك هتلاقي أسئلتها هنا.", "Nothing to be asked about yet. Open Explore, read an ayah or a hadith, and the questions about them appear here.")}<div class="row" style="justify-content:center;margin-top:10px"><button type="button" class="btn primary" data-act="ex-tab-for">${L("افتح استكشف", "Open Explore")}</button></div></div>` : ""}
+    <div class="ex-tiles">${mixN ? card("mix", L("تحدي من اللي شفته", "A challenge from what you've seen"), mixN, "") : ""}${card("quran", L("أسئلة قرآنية", "Quran questions"), quranN, L("لسه ما شفتش آيات", "No ayahs seen yet"))}${card("hadith", L("أسئلة الحديث", "Hadith questions"), hadithN, L("لسه ما شفتش أحاديث", "No hadith seen yet"))}${card("logic", L("ألغاز ومنطق", "Puzzles and logic"), logicN, L("مفيش ألغاز", "No puzzles"), true)}</div>
+    ${src.fresh && mixN ? `<p class="small muted" style="margin:10px 0 0">${L("الأسئلة دي من المجموعة اللي شفتها دلوقتي. اللي هتقراه بعد كده هو اللي هيجيله أسئلة.", "These are from the set you were just shown. What you read from now on is what gets questions.")}</p>` : ""}
     <div class="row" style="margin-top:12px"><a class="btn" href="#learn">${L("الأسئلة المستحقة للمراجعة", "Questions due for review")}</a></div></section>`;
 }
 
@@ -1804,6 +1842,7 @@ Object.assign(ACT, {
   "ex-corpus-page": el => { const d = +el.dataset.d || 0; state.exCorpusOff = Math.max(0, (state.exCorpusOff || 0) + d * EX_PAGE); state.exCorpusN = EX_PAGE; render(); window.scrollTo(0, 0); },
   "ex-challenge": el => { state.exChallenge = {k: el.dataset.k, ids: challengeIds(el.dataset.k, el.dataset.k === "logic" ? 5 : 10)}; state.exAns = {}; state.exOpen = new Set(); render(); window.scrollTo(0, 0); },
   "ex-challenge-end": () => { state.exChallenge = null; render(); },
+  "ex-tab-for": () => { state.exChallenge = null; state.exTab = "for"; render(); window.scrollTo(0, 0); },
   "ex-new-more": () => { state.exNewN = (state.exNewN || EX_PAGE) + EX_PAGE; render(); },
   "ex-vid-topic": el => { state.exVidTopic = el.dataset.k || ""; state.exVidN = EX_PAGE; state.watch = null; render(); },
   /* picking a speaker keeps the topic in force: the two filters narrow the same grid, and a chip whose number was counted
