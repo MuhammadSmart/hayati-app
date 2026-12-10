@@ -17,26 +17,25 @@ const H = { "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit
 const wait = ms => new Promise(r => setTimeout(r, ms)), today = new Date().toISOString().slice(0, 10);
 const chanOf = new Map(POLICY.sources.flatMap(s => s.channels.map(c => [c.id, { source: s, channel: c }])));
 
-/* suggested topics and role tags from the title only: a hint for the reviewer, who confirms or changes them */
+/* suggested topics from the title only: a hint for the reviewer, who confirms or changes them */
 const RULES = [
-  [/زوج|زواج|الزوجة|خطوب|الخطيب|شريك/, "family", ["spouse"]],
-  [/أبنا|ابنك|أولاد|اولاد|تربية|الطفل|أطفال|بنتك|ابنتك/, "parenting", ["parent"]],
-  [/والدي|الأم|الام\b|أمك|امك|أبوك|ابوك|بر |البر|أهل|الأسرة|العائلة/, "family", ["child", "family"]],
-  [/قرآن|القرآن|آية|اية|سورة|تدبر/, "quran", ["worshipper"]],
-  [/حوار|تواصل|كلام|الكلمة|النقاش|الاستماع|تتكلم/, "communication", ["self", "family"]],
-  [/غضب|حزن|مشاعر|قلق|خوف|اكتئاب|ضيق|هم |الهم/, "emotions", ["self"]],
-  [/أخلاق|اخلاق|خلق|الصدق|الأمانة|التواضع|الكبر|الحياء/, "character", ["self"]],
-  [/مسؤولي|مسئولي|المسؤول|العمل|الوقت|رزق/, "responsibility", ["self", "worker"]],
-  [/نفسك|الذات|ذاتك|الثقة|تطوير|عادة|عادات/, "self", ["self"]],
-  [/صديق|أصحاب|اصحاب|الصحبة|رفيق/, "character", ["friend"]],
+  [/زوج|زواج|الزوجة|خطوب|الخطيب|شريك/, "family"],
+  [/أبنا|ابنك|أولاد|اولاد|تربية|الطفل|أطفال|بنتك|ابنتك/, "parenting"],
+  [/والدي|الأم|الام\b|أمك|امك|أبوك|ابوك|بر |البر|أهل|الأسرة|العائلة/, "family"],
+  [/قرآن|القرآن|آية|اية|سورة|تدبر/, "quran"],
+  [/حوار|تواصل|كلام|الكلمة|النقاش|الاستماع|تتكلم/, "communication"],
+  [/غضب|حزن|مشاعر|قلق|خوف|اكتئاب|ضيق|هم |الهم/, "emotions"],
+  [/أخلاق|اخلاق|خلق|الصدق|الأمانة|التواضع|الكبر|الحياء/, "character"],
+  [/مسؤولي|مسئولي|المسؤول|العمل|الوقت|رزق/, "responsibility"],
+  [/نفسك|الذات|ذاتك|الثقة|تطوير|عادة|عادات/, "self"],
+  [/صديق|أصحاب|اصحاب|الصحبة|رفيق/, "character"],
   [/الله|صلاة|الصلاة|توبة|ذنب|الجنة|النار|دعاء|ذكر|إيمان|ايمان|الموت|القبر|رمضان|النبي|سنة/, "islam", ["worshipper"]]
 ];
 function suggest(title){
-  const topics = [], roles = new Set();
-  for (const [re, t, r] of RULES) if (re.test(title)){ if (!topics.includes(t)) topics.push(t); r.forEach(x => roles.add(x)); }
+  const topics = [];
+  for (const [re, t] of RULES) if (re.test(title)){ if (!topics.includes(t)) topics.push(t); }
   if (!topics.length) topics.push("meaning");
-  if (!roles.size) roles.add("self");
-  return { topics: topics.slice(0, 3), roleTags: [...roles].slice(0, 3) };
+  return { topics: topics.slice(0, 3) };
 }
 const clean = t => t.replace(/#[^\s#]+/g, "").replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{203C}\u{2049}]/gu, "").replace(/\s+/g, " ").replace(/[|\-–—\s]+$/, "").trim();
 
@@ -144,7 +143,7 @@ for (const v of ids){
     difficulty: 1, estimatedDuration: r.len, offlineAvailable: false, relatedItems: [], createdAt: today, updatedAt: today,
     publicationStatus: "review", verificationStatus: "needs-review",
     video: { youtube: v, channel: channel.name, channelId: r.channelId, speaker: source.id, sourceChannel: channel.handle,
-      sourceUrl: `https://www.youtube.com/watch?v=${v}`, durationSeconds: r.len, topic: s.topics[0], topics: s.topics, roleTags: s.roleTags,
+      sourceUrl: `https://www.youtube.com/watch?v=${v}`, durationSeconds: r.len, topic: s.topics[0], topics: s.topics,
       musicFree: null, noFemaleAppearance: null, thumbnailChecked: null, reviewStatus: "pending", reviewedAt: null, reviewedBy: null,
       publishedAt: r.published, checkedAt: today, checkedHow: how, suggested: true }
   });

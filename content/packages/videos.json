@@ -1,6 +1,6 @@
 {
   "id": "videos",
-  "version": "2026-12-10.2",
+  "version": "2026-12-10.3",
   "schemaVersion": 2,
   "title": {
     "ar": "مقاطع مختارة",
@@ -42,11 +42,6 @@
           "family",
           "emotions",
           "islam"
-        ],
-        "roleTags": [
-          "child",
-          "family",
-          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -105,9 +100,6 @@
         "topics": [
           "family"
         ],
-        "roleTags": [
-          "spouse"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -164,9 +156,6 @@
         "topic": "meaning",
         "topics": [
           "meaning"
-        ],
-        "roleTags": [
-          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -225,9 +214,6 @@
         "topics": [
           "meaning"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -284,9 +270,6 @@
         "topic": "meaning",
         "topics": [
           "meaning"
-        ],
-        "roleTags": [
-          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -345,9 +328,6 @@
         "topics": [
           "meaning"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -404,9 +384,6 @@
         "topic": "meaning",
         "topics": [
           "meaning"
-        ],
-        "roleTags": [
-          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -465,9 +442,6 @@
         "topics": [
           "meaning"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -524,9 +498,6 @@
         "topic": "islam",
         "topics": [
           "islam"
-        ],
-        "roleTags": [
-          "worshipper"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -585,9 +556,6 @@
         "topics": [
           "meaning"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -645,9 +613,6 @@
         "topics": [
           "meaning"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -704,9 +669,6 @@
         "topic": "islam",
         "topics": [
           "islam"
-        ],
-        "roleTags": [
-          "worshipper"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -766,11 +728,6 @@
           "family",
           "emotions"
         ],
-        "roleTags": [
-          "child",
-          "family",
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -827,9 +784,6 @@
         "topic": "meaning",
         "topics": [
           "meaning"
-        ],
-        "roleTags": [
-          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -889,10 +843,6 @@
           "emotions",
           "islam"
         ],
-        "roleTags": [
-          "self",
-          "worshipper"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -949,9 +899,6 @@
         "topic": "meaning",
         "topics": [
           "meaning"
-        ],
-        "roleTags": [
-          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -1010,9 +957,6 @@
         "topics": [
           "parenting"
         ],
-        "roleTags": [
-          "parent"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -1069,9 +1013,6 @@
         "topic": "meaning",
         "topics": [
           "meaning"
-        ],
-        "roleTags": [
-          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -1130,9 +1071,6 @@
         "topics": [
           "meaning"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -1189,9 +1127,6 @@
         "topic": "islam",
         "topics": [
           "islam"
-        ],
-        "roleTags": [
-          "worshipper"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -1250,9 +1185,6 @@
         "topics": [
           "islam"
         ],
-        "roleTags": [
-          "worshipper"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -1309,9 +1241,6 @@
         "topic": "meaning",
         "topics": [
           "meaning"
-        ],
-        "roleTags": [
-          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -1370,9 +1299,6 @@
         "topics": [
           "meaning"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -1429,10 +1355,6 @@
         "topic": "responsibility",
         "topics": [
           "responsibility"
-        ],
-        "roleTags": [
-          "self",
-          "worker"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -1492,10 +1414,6 @@
           "emotions",
           "islam"
         ],
-        "roleTags": [
-          "self",
-          "worshipper"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -1552,9 +1470,6 @@
         "topic": "meaning",
         "topics": [
           "meaning"
-        ],
-        "roleTags": [
-          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -1613,9 +1528,6 @@
         "topics": [
           "meaning"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -1672,9 +1584,6 @@
         "topic": "meaning",
         "topics": [
           "meaning"
-        ],
-        "roleTags": [
-          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -1733,9 +1642,6 @@
         "topics": [
           "meaning"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -1793,9 +1699,6 @@
         "topics": [
           "family"
         ],
-        "roleTags": [
-          "spouse"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -1851,9 +1754,6 @@
         "durationSeconds": 57,
         "topic": "self",
         "topics": [
-          "self"
-        ],
-        "roleTags": [
           "self"
         ],
         "musicFree": true,
@@ -1913,9 +1813,6 @@
         "topics": [
           "meaning"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -1972,9 +1869,6 @@
         "topic": "meaning",
         "topics": [
           "meaning"
-        ],
-        "roleTags": [
-          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -2033,9 +1927,6 @@
         "topics": [
           "meaning"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -2092,9 +1983,6 @@
         "topic": "islam",
         "topics": [
           "islam"
-        ],
-        "roleTags": [
-          "worshipper"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -2153,9 +2041,6 @@
         "topics": [
           "meaning"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -2212,9 +2097,6 @@
         "topic": "meaning",
         "topics": [
           "meaning"
-        ],
-        "roleTags": [
-          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -2273,10 +2155,6 @@
         "topics": [
           "responsibility"
         ],
-        "roleTags": [
-          "self",
-          "worker"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -2333,9 +2211,6 @@
         "topic": "meaning",
         "topics": [
           "meaning"
-        ],
-        "roleTags": [
-          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -2394,9 +2269,6 @@
         "topics": [
           "meaning"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -2453,9 +2325,6 @@
         "topic": "meaning",
         "topics": [
           "meaning"
-        ],
-        "roleTags": [
-          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -2514,9 +2383,6 @@
         "topics": [
           "meaning"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -2573,9 +2439,6 @@
         "topic": "meaning",
         "topics": [
           "meaning"
-        ],
-        "roleTags": [
-          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -2634,9 +2497,6 @@
         "topics": [
           "meaning"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -2693,9 +2553,6 @@
         "topic": "meaning",
         "topics": [
           "meaning"
-        ],
-        "roleTags": [
-          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -2754,9 +2611,6 @@
         "topics": [
           "meaning"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -2813,9 +2667,6 @@
         "topic": "meaning",
         "topics": [
           "meaning"
-        ],
-        "roleTags": [
-          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -2874,9 +2725,6 @@
         "topics": [
           "parenting"
         ],
-        "roleTags": [
-          "parent"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -2933,9 +2781,6 @@
         "topic": "meaning",
         "topics": [
           "meaning"
-        ],
-        "roleTags": [
-          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -2994,9 +2839,6 @@
         "topics": [
           "meaning"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -3053,9 +2895,6 @@
         "topic": "meaning",
         "topics": [
           "meaning"
-        ],
-        "roleTags": [
-          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -3114,9 +2953,6 @@
         "topics": [
           "islam"
         ],
-        "roleTags": [
-          "worshipper"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -3173,9 +3009,6 @@
         "topic": "meaning",
         "topics": [
           "meaning"
-        ],
-        "roleTags": [
-          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -3234,9 +3067,6 @@
         "topics": [
           "meaning"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -3293,9 +3123,6 @@
         "topic": "meaning",
         "topics": [
           "meaning"
-        ],
-        "roleTags": [
-          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -3354,9 +3181,6 @@
         "topics": [
           "meaning"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -3413,9 +3237,6 @@
         "topic": "parenting",
         "topics": [
           "parenting"
-        ],
-        "roleTags": [
-          "parent"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -3474,9 +3295,6 @@
         "topics": [
           "meaning"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -3533,9 +3351,6 @@
         "topic": "meaning",
         "topics": [
           "meaning"
-        ],
-        "roleTags": [
-          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -3594,9 +3409,6 @@
         "topics": [
           "meaning"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -3653,9 +3465,6 @@
         "topic": "emotions",
         "topics": [
           "emotions"
-        ],
-        "roleTags": [
-          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -3714,9 +3523,6 @@
         "topics": [
           "meaning"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -3773,9 +3579,6 @@
         "topic": "meaning",
         "topics": [
           "meaning"
-        ],
-        "roleTags": [
-          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -3834,9 +3637,6 @@
         "topics": [
           "islam"
         ],
-        "roleTags": [
-          "worshipper"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -3893,9 +3693,6 @@
         "topic": "meaning",
         "topics": [
           "meaning"
-        ],
-        "roleTags": [
-          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -3954,9 +3751,6 @@
         "topics": [
           "quran"
         ],
-        "roleTags": [
-          "worshipper"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -4013,9 +3807,6 @@
         "topic": "meaning",
         "topics": [
           "meaning"
-        ],
-        "roleTags": [
-          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -4074,9 +3865,6 @@
         "topics": [
           "meaning"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -4133,9 +3921,6 @@
         "topic": "islam",
         "topics": [
           "islam"
-        ],
-        "roleTags": [
-          "worshipper"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -4194,9 +3979,6 @@
         "topics": [
           "meaning"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -4253,9 +4035,6 @@
         "topic": "meaning",
         "topics": [
           "meaning"
-        ],
-        "roleTags": [
-          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -4314,9 +4093,6 @@
         "topics": [
           "meaning"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -4373,9 +4149,6 @@
         "topic": "meaning",
         "topics": [
           "meaning"
-        ],
-        "roleTags": [
-          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -4434,9 +4207,6 @@
         "topics": [
           "meaning"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -4493,9 +4263,6 @@
         "topic": "meaning",
         "topics": [
           "meaning"
-        ],
-        "roleTags": [
-          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -4554,9 +4321,6 @@
         "topics": [
           "meaning"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -4613,9 +4377,6 @@
         "topic": "meaning",
         "topics": [
           "meaning"
-        ],
-        "roleTags": [
-          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -4674,9 +4435,6 @@
         "topics": [
           "meaning"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -4733,9 +4491,6 @@
         "topic": "meaning",
         "topics": [
           "meaning"
-        ],
-        "roleTags": [
-          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -4794,9 +4549,6 @@
         "topics": [
           "meaning"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -4853,9 +4605,6 @@
         "topic": "islam",
         "topics": [
           "islam"
-        ],
-        "roleTags": [
-          "worshipper"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -4914,9 +4663,6 @@
         "topics": [
           "meaning"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -4973,9 +4719,6 @@
         "topic": "meaning",
         "topics": [
           "meaning"
-        ],
-        "roleTags": [
-          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -5034,9 +4777,6 @@
         "topics": [
           "meaning"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -5093,9 +4833,6 @@
         "topic": "meaning",
         "topics": [
           "meaning"
-        ],
-        "roleTags": [
-          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -5156,11 +4893,6 @@
           "emotions",
           "responsibility"
         ],
-        "roleTags": [
-          "child",
-          "family",
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -5217,9 +4949,6 @@
         "topic": "islam",
         "topics": [
           "islam"
-        ],
-        "roleTags": [
-          "worshipper"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -5278,9 +5007,6 @@
         "topics": [
           "meaning"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -5337,9 +5063,6 @@
         "topic": "islam",
         "topics": [
           "islam"
-        ],
-        "roleTags": [
-          "worshipper"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -5398,9 +5121,6 @@
         "topics": [
           "islam"
         ],
-        "roleTags": [
-          "worshipper"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -5457,9 +5177,6 @@
         "topic": "meaning",
         "topics": [
           "meaning"
-        ],
-        "roleTags": [
-          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -5518,9 +5235,6 @@
         "topics": [
           "character"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -5577,9 +5291,6 @@
         "topic": "character",
         "topics": [
           "character"
-        ],
-        "roleTags": [
-          "friend"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -5638,9 +5349,6 @@
         "topics": [
           "meaning"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -5696,9 +5404,6 @@
         "durationSeconds": 32,
         "topic": "self",
         "topics": [
-          "self"
-        ],
-        "roleTags": [
           "self"
         ],
         "musicFree": true,
@@ -5758,9 +5463,6 @@
         "topics": [
           "islam"
         ],
-        "roleTags": [
-          "worshipper"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -5818,9 +5520,6 @@
         "topics": [
           "meaning"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -5877,9 +5576,6 @@
         "topic": "meaning",
         "topics": [
           "meaning"
-        ],
-        "roleTags": [
-          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -5939,11 +5635,6 @@
           "family",
           "emotions"
         ],
-        "roleTags": [
-          "child",
-          "family",
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -6000,9 +5691,6 @@
         "topic": "meaning",
         "topics": [
           "meaning"
-        ],
-        "roleTags": [
-          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -6061,9 +5749,6 @@
         "topics": [
           "emotions"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -6120,10 +5805,6 @@
         "topic": "communication",
         "topics": [
           "communication"
-        ],
-        "roleTags": [
-          "self",
-          "family"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -6182,9 +5863,6 @@
         "topics": [
           "meaning"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -6242,9 +5920,6 @@
         "topics": [
           "islam"
         ],
-        "roleTags": [
-          "worshipper"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -6300,9 +5975,6 @@
         "durationSeconds": 38,
         "topic": "self",
         "topics": [
-          "self"
-        ],
-        "roleTags": [
           "self"
         ],
         "musicFree": true,
@@ -6362,9 +6034,6 @@
         "topics": [
           "islam"
         ],
-        "roleTags": [
-          "worshipper"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -6421,9 +6090,6 @@
         "topic": "parenting",
         "topics": [
           "parenting"
-        ],
-        "roleTags": [
-          "parent"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -6482,9 +6148,6 @@
         "topics": [
           "meaning"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -6541,9 +6204,6 @@
         "topic": "meaning",
         "topics": [
           "meaning"
-        ],
-        "roleTags": [
-          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -6603,10 +6263,6 @@
           "parenting",
           "islam"
         ],
-        "roleTags": [
-          "parent",
-          "worshipper"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -6664,9 +6320,6 @@
         "topics": [
           "meaning"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -6723,9 +6376,6 @@
         "topic": "meaning",
         "topics": [
           "meaning"
-        ],
-        "roleTags": [
-          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -6785,11 +6435,6 @@
           "responsibility",
           "islam"
         ],
-        "roleTags": [
-          "self",
-          "worker",
-          "worshipper"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -6845,10 +6490,6 @@
         "durationSeconds": 47,
         "topic": "family",
         "topics": [
-          "family"
-        ],
-        "roleTags": [
-          "child",
           "family"
         ],
         "musicFree": true,
@@ -6908,9 +6549,6 @@
         "topics": [
           "meaning"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -6967,9 +6605,6 @@
         "topic": "meaning",
         "topics": [
           "meaning"
-        ],
-        "roleTags": [
-          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -7028,9 +6663,6 @@
         "topics": [
           "islam"
         ],
-        "roleTags": [
-          "worshipper"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -7087,9 +6719,6 @@
         "topic": "parenting",
         "topics": [
           "parenting"
-        ],
-        "roleTags": [
-          "parent"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -7150,10 +6779,6 @@
           "character",
           "islam"
         ],
-        "roleTags": [
-          "worshipper",
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -7210,9 +6835,6 @@
         "topic": "meaning",
         "topics": [
           "meaning"
-        ],
-        "roleTags": [
-          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -7271,9 +6893,6 @@
         "topics": [
           "islam"
         ],
-        "roleTags": [
-          "worshipper"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -7330,9 +6949,6 @@
         "topic": "meaning",
         "topics": [
           "meaning"
-        ],
-        "roleTags": [
-          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -7391,9 +7007,6 @@
         "topics": [
           "meaning"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -7450,9 +7063,6 @@
         "topic": "islam",
         "topics": [
           "islam"
-        ],
-        "roleTags": [
-          "worshipper"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -7512,11 +7122,6 @@
           "family",
           "islam"
         ],
-        "roleTags": [
-          "child",
-          "family",
-          "worshipper"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -7573,9 +7178,6 @@
         "topic": "meaning",
         "topics": [
           "meaning"
-        ],
-        "roleTags": [
-          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -7634,9 +7236,6 @@
         "topics": [
           "meaning"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -7693,9 +7292,6 @@
         "topic": "islam",
         "topics": [
           "islam"
-        ],
-        "roleTags": [
-          "worshipper"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -7754,9 +7350,6 @@
         "topics": [
           "meaning"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -7812,9 +7405,6 @@
         "durationSeconds": 59,
         "topic": "self",
         "topics": [
-          "self"
-        ],
-        "roleTags": [
           "self"
         ],
         "musicFree": true,
@@ -7874,10 +7464,6 @@
         "topics": [
           "family"
         ],
-        "roleTags": [
-          "child",
-          "family"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -7934,9 +7520,6 @@
         "topic": "meaning",
         "topics": [
           "meaning"
-        ],
-        "roleTags": [
-          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -7995,9 +7578,6 @@
         "topics": [
           "islam"
         ],
-        "roleTags": [
-          "worshipper"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -8054,9 +7634,6 @@
         "topic": "meaning",
         "topics": [
           "meaning"
-        ],
-        "roleTags": [
-          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -8115,9 +7692,6 @@
         "topics": [
           "meaning"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -8174,9 +7748,6 @@
         "topic": "islam",
         "topics": [
           "islam"
-        ],
-        "roleTags": [
-          "worshipper"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -8235,9 +7806,6 @@
         "topics": [
           "meaning"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -8295,9 +7863,6 @@
         "topics": [
           "meaning"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -8354,9 +7919,6 @@
         "topic": "islam",
         "topics": [
           "islam"
-        ],
-        "roleTags": [
-          "worshipper"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -8416,11 +7978,6 @@
           "family",
           "emotions"
         ],
-        "roleTags": [
-          "child",
-          "family",
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -8478,9 +8035,6 @@
         "topics": [
           "emotions",
           "character"
-        ],
-        "roleTags": [
-          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -8540,11 +8094,6 @@
           "family",
           "quran"
         ],
-        "roleTags": [
-          "child",
-          "family",
-          "worshipper"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -8601,9 +8150,6 @@
         "topic": "meaning",
         "topics": [
           "meaning"
-        ],
-        "roleTags": [
-          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -8662,9 +8208,6 @@
         "topics": [
           "quran"
         ],
-        "roleTags": [
-          "worshipper"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -8721,9 +8264,6 @@
         "topic": "quran",
         "topics": [
           "quran"
-        ],
-        "roleTags": [
-          "worshipper"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -8782,9 +8322,6 @@
         "topics": [
           "meaning"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -8841,9 +8378,6 @@
         "topic": "quran",
         "topics": [
           "quran"
-        ],
-        "roleTags": [
-          "worshipper"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -8902,9 +8436,6 @@
         "topics": [
           "meaning"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -8961,9 +8492,6 @@
         "topic": "meaning",
         "topics": [
           "meaning"
-        ],
-        "roleTags": [
-          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -9022,9 +8550,6 @@
         "topics": [
           "meaning"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -9081,9 +8606,6 @@
         "topic": "quran",
         "topics": [
           "quran"
-        ],
-        "roleTags": [
-          "worshipper"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -9142,9 +8664,6 @@
         "topics": [
           "quran"
         ],
-        "roleTags": [
-          "worshipper"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -9201,9 +8720,6 @@
         "topic": "meaning",
         "topics": [
           "meaning"
-        ],
-        "roleTags": [
-          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -9262,9 +8778,6 @@
         "topics": [
           "emotions"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -9321,9 +8834,6 @@
         "topic": "islam",
         "topics": [
           "islam"
-        ],
-        "roleTags": [
-          "worshipper"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -9382,9 +8892,6 @@
         "topics": [
           "islam"
         ],
-        "roleTags": [
-          "worshipper"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -9441,9 +8948,6 @@
         "topic": "islam",
         "topics": [
           "islam"
-        ],
-        "roleTags": [
-          "worshipper"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -9503,9 +9007,6 @@
           "quran",
           "islam"
         ],
-        "roleTags": [
-          "worshipper"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -9564,11 +9065,6 @@
           "family",
           "islam"
         ],
-        "roleTags": [
-          "child",
-          "family",
-          "worshipper"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -9625,9 +9121,6 @@
         "topic": "islam",
         "topics": [
           "islam"
-        ],
-        "roleTags": [
-          "worshipper"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -9686,9 +9179,6 @@
         "topics": [
           "meaning"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -9746,9 +9236,6 @@
         "topics": [
           "meaning"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -9805,9 +9292,6 @@
         "topic": "emotions",
         "topics": [
           "emotions"
-        ],
-        "roleTags": [
-          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -9867,11 +9351,6 @@
           "family",
           "islam"
         ],
-        "roleTags": [
-          "child",
-          "family",
-          "worshipper"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -9928,9 +9407,6 @@
         "topic": "quran",
         "topics": [
           "quran"
-        ],
-        "roleTags": [
-          "worshipper"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -9989,9 +9465,6 @@
         "topics": [
           "meaning"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -10048,9 +9521,6 @@
         "topic": "islam",
         "topics": [
           "islam"
-        ],
-        "roleTags": [
-          "worshipper"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -10109,9 +9579,6 @@
         "topics": [
           "meaning"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -10168,9 +9635,6 @@
         "topic": "quran",
         "topics": [
           "quran"
-        ],
-        "roleTags": [
-          "worshipper"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -10229,9 +9693,6 @@
         "topics": [
           "meaning"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -10288,10 +9749,6 @@
         "topic": "responsibility",
         "topics": [
           "responsibility"
-        ],
-        "roleTags": [
-          "self",
-          "worker"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -10350,9 +9807,6 @@
         "topics": [
           "meaning"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -10409,9 +9863,6 @@
         "topic": "meaning",
         "topics": [
           "meaning"
-        ],
-        "roleTags": [
-          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -10470,9 +9921,6 @@
         "topics": [
           "meaning"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -10529,9 +9977,6 @@
         "topic": "islam",
         "topics": [
           "islam"
-        ],
-        "roleTags": [
-          "worshipper"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -10590,9 +10035,6 @@
         "topics": [
           "meaning"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -10649,9 +10091,6 @@
         "topic": "meaning",
         "topics": [
           "meaning"
-        ],
-        "roleTags": [
-          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -10710,9 +10149,6 @@
         "topics": [
           "meaning"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -10769,9 +10205,6 @@
         "topic": "quran",
         "topics": [
           "quran"
-        ],
-        "roleTags": [
-          "worshipper"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -10830,9 +10263,6 @@
         "topics": [
           "meaning"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -10889,9 +10319,6 @@
         "topic": "meaning",
         "topics": [
           "meaning"
-        ],
-        "roleTags": [
-          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -10950,9 +10377,6 @@
         "topics": [
           "meaning"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -11008,10 +10432,6 @@
         "durationSeconds": 46,
         "topic": "family",
         "topics": [
-          "family"
-        ],
-        "roleTags": [
-          "child",
           "family"
         ],
         "musicFree": true,
@@ -11071,9 +10491,6 @@
         "topics": [
           "meaning"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -11130,9 +10547,6 @@
         "topic": "meaning",
         "topics": [
           "meaning"
-        ],
-        "roleTags": [
-          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -11191,9 +10605,6 @@
         "topics": [
           "quran"
         ],
-        "roleTags": [
-          "worshipper"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -11251,9 +10662,6 @@
         "topics": [
           "meaning"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -11309,10 +10717,6 @@
         "durationSeconds": 53,
         "topic": "family",
         "topics": [
-          "family"
-        ],
-        "roleTags": [
-          "child",
           "family"
         ],
         "musicFree": true,
@@ -11372,10 +10776,6 @@
         "topics": [
           "communication"
         ],
-        "roleTags": [
-          "self",
-          "family"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -11431,9 +10831,6 @@
         "durationSeconds": 55,
         "topic": "self",
         "topics": [
-          "self"
-        ],
-        "roleTags": [
           "self"
         ],
         "musicFree": true,
@@ -11493,10 +10890,6 @@
         "topics": [
           "communication"
         ],
-        "roleTags": [
-          "self",
-          "family"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -11552,9 +10945,6 @@
         "durationSeconds": 57,
         "topic": "self",
         "topics": [
-          "self"
-        ],
-        "roleTags": [
           "self"
         ],
         "musicFree": true,
@@ -11614,9 +11004,6 @@
         "topics": [
           "meaning"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -11673,9 +11060,6 @@
         "topic": "meaning",
         "topics": [
           "meaning"
-        ],
-        "roleTags": [
-          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -11734,9 +11118,6 @@
         "topics": [
           "meaning"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -11793,9 +11174,6 @@
         "topic": "meaning",
         "topics": [
           "meaning"
-        ],
-        "roleTags": [
-          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -11854,9 +11232,6 @@
         "topics": [
           "meaning"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -11914,9 +11289,6 @@
         "topics": [
           "meaning"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -11972,9 +11344,6 @@
         "durationSeconds": 62,
         "topic": "self",
         "topics": [
-          "self"
-        ],
-        "roleTags": [
           "self"
         ],
         "musicFree": true,
@@ -12036,10 +11405,6 @@
           "self",
           "islam"
         ],
-        "roleTags": [
-          "worshipper",
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -12096,9 +11461,6 @@
         "topic": "emotions",
         "topics": [
           "emotions"
-        ],
-        "roleTags": [
-          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -12157,9 +11519,6 @@
         "topics": [
           "meaning"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -12216,9 +11575,6 @@
         "topic": "meaning",
         "topics": [
           "meaning"
-        ],
-        "roleTags": [
-          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -12277,9 +11633,6 @@
         "topics": [
           "islam"
         ],
-        "roleTags": [
-          "worshipper"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -12335,9 +11688,6 @@
         "durationSeconds": 77,
         "topic": "self",
         "topics": [
-          "self"
-        ],
-        "roleTags": [
           "self"
         ],
         "musicFree": true,
@@ -12397,9 +11747,6 @@
         "topics": [
           "meaning"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -12456,9 +11803,6 @@
         "topic": "meaning",
         "topics": [
           "meaning"
-        ],
-        "roleTags": [
-          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -12517,9 +11861,6 @@
         "topics": [
           "emotions"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -12575,10 +11916,6 @@
         "durationSeconds": 105,
         "topic": "family",
         "topics": [
-          "family"
-        ],
-        "roleTags": [
-          "child",
           "family"
         ],
         "musicFree": true,
@@ -12638,9 +11975,6 @@
         "topics": [
           "meaning"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -12697,9 +12031,6 @@
         "topic": "meaning",
         "topics": [
           "meaning"
-        ],
-        "roleTags": [
-          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -12758,9 +12089,6 @@
         "topics": [
           "meaning"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -12817,9 +12145,6 @@
         "topic": "meaning",
         "topics": [
           "meaning"
-        ],
-        "roleTags": [
-          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -12878,9 +12203,6 @@
         "topics": [
           "meaning"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -12937,9 +12259,6 @@
         "topic": "meaning",
         "topics": [
           "meaning"
-        ],
-        "roleTags": [
-          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -12998,9 +12317,6 @@
         "topics": [
           "meaning"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -13057,9 +12373,6 @@
         "topic": "meaning",
         "topics": [
           "meaning"
-        ],
-        "roleTags": [
-          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -13118,9 +12431,6 @@
         "topics": [
           "meaning"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -13177,9 +12487,6 @@
         "topic": "meaning",
         "topics": [
           "meaning"
-        ],
-        "roleTags": [
-          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -13238,9 +12545,6 @@
         "topics": [
           "meaning"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -13297,9 +12601,6 @@
         "topic": "meaning",
         "topics": [
           "meaning"
-        ],
-        "roleTags": [
-          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -13358,9 +12659,6 @@
         "topics": [
           "meaning"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -13417,9 +12715,6 @@
         "topic": "meaning",
         "topics": [
           "meaning"
-        ],
-        "roleTags": [
-          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -13478,9 +12773,6 @@
         "topics": [
           "meaning"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -13537,9 +12829,6 @@
         "topic": "meaning",
         "topics": [
           "meaning"
-        ],
-        "roleTags": [
-          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -13598,9 +12887,6 @@
         "topics": [
           "meaning"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -13657,9 +12943,6 @@
         "topic": "character",
         "topics": [
           "character"
-        ],
-        "roleTags": [
-          "friend"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -13718,9 +13001,6 @@
         "topics": [
           "meaning"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -13777,9 +13057,6 @@
         "topic": "meaning",
         "topics": [
           "meaning"
-        ],
-        "roleTags": [
-          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -13838,10 +13115,6 @@
         "topics": [
           "communication"
         ],
-        "roleTags": [
-          "self",
-          "family"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -13898,9 +13171,6 @@
         "topic": "meaning",
         "topics": [
           "meaning"
-        ],
-        "roleTags": [
-          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -13959,9 +13229,6 @@
         "topics": [
           "meaning"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -14018,10 +13285,6 @@
         "topic": "communication",
         "topics": [
           "communication"
-        ],
-        "roleTags": [
-          "self",
-          "family"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -14080,9 +13343,6 @@
         "topics": [
           "meaning"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -14139,9 +13399,6 @@
         "topic": "meaning",
         "topics": [
           "meaning"
-        ],
-        "roleTags": [
-          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -14200,9 +13457,6 @@
         "topics": [
           "meaning"
         ],
-        "roleTags": [
-          "self"
-        ],
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -14259,9 +13513,6 @@
         "topic": "character",
         "topics": [
           "character",
-          "self"
-        ],
-        "roleTags": [
           "self"
         ],
         "musicFree": null,
@@ -14340,9 +13591,6 @@
           "character",
           "islam"
         ],
-        "roleTags": [
-          "worshipper"
-        ],
         "musicFree": null,
         "noFemaleAppearance": null,
         "thumbnailChecked": null,
@@ -14418,9 +13666,6 @@
         "topics": [
           "self",
           "islam"
-        ],
-        "roleTags": [
-          "worshipper"
         ],
         "musicFree": null,
         "noFemaleAppearance": null,
@@ -14498,9 +13743,6 @@
           "quran",
           "islam"
         ],
-        "roleTags": [
-          "worshipper"
-        ],
         "musicFree": null,
         "noFemaleAppearance": null,
         "thumbnailChecked": null,
@@ -14576,9 +13818,6 @@
         "topics": [
           "quran",
           "islam"
-        ],
-        "roleTags": [
-          "worshipper"
         ],
         "musicFree": null,
         "noFemaleAppearance": null,
@@ -14656,9 +13895,6 @@
           "quran",
           "islam"
         ],
-        "roleTags": [
-          "worshipper"
-        ],
         "musicFree": null,
         "noFemaleAppearance": null,
         "thumbnailChecked": null,
@@ -14734,9 +13970,6 @@
         "topics": [
           "quran",
           "islam"
-        ],
-        "roleTags": [
-          "worshipper"
         ],
         "musicFree": null,
         "noFemaleAppearance": null,
@@ -14814,9 +14047,6 @@
           "quran",
           "islam"
         ],
-        "roleTags": [
-          "worshipper"
-        ],
         "musicFree": null,
         "noFemaleAppearance": null,
         "thumbnailChecked": null,
@@ -14892,9 +14122,6 @@
         "topics": [
           "islam",
           "character"
-        ],
-        "roleTags": [
-          "worshipper"
         ],
         "musicFree": null,
         "noFemaleAppearance": null,
@@ -14972,9 +14199,6 @@
           "quran",
           "islam"
         ],
-        "roleTags": [
-          "worshipper"
-        ],
         "musicFree": null,
         "noFemaleAppearance": null,
         "thumbnailChecked": null,
@@ -15050,9 +14274,6 @@
         "topics": [
           "islam",
           "family"
-        ],
-        "roleTags": [
-          "worshipper"
         ],
         "musicFree": null,
         "noFemaleAppearance": null,
@@ -15130,9 +14351,6 @@
           "islam",
           "character"
         ],
-        "roleTags": [
-          "worshipper"
-        ],
         "musicFree": null,
         "noFemaleAppearance": null,
         "thumbnailChecked": null,
@@ -15208,9 +14426,6 @@
         "topics": [
           "islam",
           "self"
-        ],
-        "roleTags": [
-          "worshipper"
         ],
         "musicFree": null,
         "noFemaleAppearance": null,

@@ -12,7 +12,6 @@
     "summary": {"type": "string", "maxLength": 260},
     "body": {"type": "string"},
     "category": {"enum": ["programming", "tech", "arabic", "science", "health", "history", "geography", "general", "personal", "finance", "logic", "language", "video", "islam", "family", "career"]},
-    "roleTags": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"enum": ["self", "worshipper", "spouse", "parent", "child", "family", "friend", "worker", "learner", "community"]}, "description": "Hayati 3.2: optional; the life roles the item serves (ranking and the role filter, never eligibility)"},
     "knowledge": {"type": "array", "minItems": 1, "maxItems": 12, "uniqueItems": true, "items": {"type": "string", "pattern": "^[a-z0-9][a-z0-9:._-]{1,60}$"}, "description": "Hayati 3.2: stable knowledge ids; items that teach the same thing share one, and once it is known the app does not recommend it again"},
     "distinctFrom": {"type": "array", "items": {"type": "string"}, "description": "Hayati 3.2: ids of similar-looking items that teach something different (resolves a semantic-duplicate flag)"},
     "tags": {"type": "array", "minItems": 1, "items": {"type": "string", "maxLength": 30}},

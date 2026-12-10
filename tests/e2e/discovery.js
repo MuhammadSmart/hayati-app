@@ -1,5 +1,5 @@
-// Hayati 3.2 discovery: strict interest filtering, semantic anti-repetition, role-based ranking, the pipeline order
-// (publication → interests → filters → history → roles → context), honest empty states, explicit access that stays open,
+// Hayati 3.2 discovery: strict interest filtering, semantic anti-repetition, the pipeline order
+// (publication → interests → filters → history → context), honest empty states, explicit access that stays open,
 // the daily corner, and the publishing-time duplicate check. Synthetic profiles; the shipped content packages are read as is.
 const path = require('path'), fs = require('fs'), { pathToFileURL } = require('url');
 const { serve, launch, test, eq, ok, summary } = require('./lib');
@@ -23,13 +23,13 @@ const PKG = id => JSON.parse(fs.readFileSync(path.join(ROOT, 'content/packages',
   const S = (p, fn, arg) => p.evaluate(fn, arg);
   /* synthetic items for the engine */
   const it = (id, category, o = {}) => Object.assign({ id, type: 'fact', title: id, category, tags: [], language: 'ar', difficulty: 1, estimatedDuration: 60, source: 'test', publicationStatus: 'published', verificationStatus: 'editorial-unreviewed' }, o);
-  const POOL = [it('p-1', 'programming', { roleTags: ['worker'] }), it('p-2', 'programming'), it('t-1', 'tech', { tags: ['programming'], roleTags: ['worker'] }), it('g-1', 'general', { tags: ['programming'] }),
-    it('f-1', 'family', { roleTags: ['parent'] }), it('f-2', 'family', { roleTags: ['spouse'] }), it('f-3', 'family'), it('f-4', 'family', { type: 'quiz', quiz: {} }), it('s-1', 'science'), it('s-2', 'science', { type: 'puzzle' }), it('l-1', 'logic', { type: 'puzzle' })];
+  const POOL = [it('p-1', 'programming'), it('p-2', 'programming'), it('t-1', 'tech', { tags: ['programming'] }), it('g-1', 'general', { tags: ['programming'] }),
+    it('f-1', 'family'), it('f-2', 'family'), it('f-3', 'family'), it('f-4', 'family', { type: 'quiz', quiz: {} }), it('s-1', 'science'), it('s-2', 'science', { type: 'puzzle' }), it('l-1', 'logic', { type: 'puzzle' })];
 
-  await test('strict interests in the engine: outside topics never come back, whatever roles, tags, intent, seed or variety say', async () => {
+  await test('strict interests in the engine: outside topics never come back, whatever tags, intent, seed or variety say', async () => {
     const prof = { interests: ['family', 'science'] };
-    for (let seed = 1; seed <= 40; seed++) for (const intent of [null, 'relax', 'learn', 'play', 'read']) for (const roles of [[], [{ tag: 'worker', w: 1, name: 'مهندس' }]]){
-      const out = E.collection(POOL, prof, { seed, intent, roles, minutes: 0, history: {}, now: 0 }, 6);
+    for (let seed = 1; seed <= 40; seed++) for (const intent of [null, 'relax', 'learn', 'play', 'read']){
+      const out = E.collection(POOL, prof, { seed, intent, minutes: 0, history: {}, now: 0 }, 6);
       ok(out.every(x => ['family', 'science'].includes(x.category)), `seed ${seed} ${intent}: ${out.map(x => x.id)}`); }
     eq(E.blocked(POOL[2], prof, {}), 'outside-interests', 'a secondary tag ("programming" on a tech item) never bypasses the category');
     eq(E.blocked(POOL[3], prof, {}), 'outside-interests', 'nor on a general item');
@@ -37,25 +37,24 @@ const PKG = id => JSON.parse(fs.readFileSync(path.join(ROOT, 'content/packages',
     eq(E.blocked(POOL[4], { interests: [] }, {}), 'no-interests'); eq(E.blocked(POOL[4], {}, {}), 'no-interests', 'a missing list is not "everything"');
     const e = E.eligibility(POOL, prof, {}); eq([e.ok, e['outside-interests'], e['question-form']], [4, 4, 3], 'honest counts per reason, and the question-form items counted as such'); });
 
-  await test('the pipeline order: publication, then interests, then filters, then history; roles and context only rank', async () => {
+  await test('the pipeline order: publication, then interests, then filters, then history; context only ranks', async () => {
     const prof = { interests: ['family'] }, hist = { 'f-1': { st: 'done', c: 1 } };
     eq(E.blocked(it('x', 'programming', { publicationStatus: 'draft' }), prof, {}), 'not-published', 'publication first');
     eq(E.blocked(it('x', 'programming'), prof, { only: 'family', history: { x: { st: 'done' } } }), 'outside-interests', 'interests before filters and history');
     eq(E.blocked(POOL[4], prof, { only: 'science', history: hist }), 'filter', 'filters before history');
-    eq(E.blocked(POOL[4], prof, { role: ['spouse'], history: hist }), 'role-filter', 'the role filter is a user filter');
-    eq(E.blocked(POOL[4], prof, { history: hist }), 'consumed', 'history last');
-    eq(E.blocked(POOL[4], prof, { roles: [{ tag: 'worker', w: 1 }] }), null, 'roles never exclude'); });
+    eq(E.blocked(POOL[4], prof, { history: hist }), 'consumed', 'history last'); });
 
-  await test('role relevance ranks within the interests, is bounded, and steps aside when relaxing', async () => {
-    const prof = { interests: ['family', 'science', 'logic'] }, role = [{ tag: 'parent', w: 1, name: 'أب' }];
-    let withR = 0, without = 0;
-    for (let seed = 1; seed <= 60; seed++){ const a = E.collection(POOL, prof, { seed, roles: role, minutes: 0 }, 3), b = E.collection(POOL, prof, { seed, minutes: 0 }, 3);
-      withR += a.some(x => x.id === 'f-1') ? 1 : 0; without += b.some(x => x.id === 'f-1') ? 1 : 0; }
-    ok(withR > without, `the parent item is picked more often with the role (${withR} vs ${without} of 60)`);
-    ok(without > 0, 'and it is not invisible without it');
-    for (let seed = 1; seed <= 20; seed++) eq(E.collection(POOL, prof, { seed, intent: 'relax', roles: role, minutes: 0 }, 3).map(x => x.id), E.collection(POOL, prof, { seed, intent: 'relax', minutes: 0 }, 3).map(x => x.id), 'relax: roles do not push work or duties');
-    const why = E.explain(POOL[4], prof, { roles: role }).map(x => x.en).join(' | '); ok(/Fits your role: أب/.test(why), '"why this?" names the role: ' + why);
-    eq(E.roleTagsOf(it('x', 'career')), { tags: ['worker'], derived: true }, 'a category gives a cautious default role tag'); });
+  /* 2026-12-10.51: the role ranking, the role filter and the role tags left the engine with the roles feature (issue #130).
+     This test replaces the one that measured the ranking: it fails on the code before the change. */
+  await test('the engine has no role vocabulary left, and a ctx that names one changes nothing', async () => {
+    eq([typeof E.roleTagsOf, typeof E.ROLE_TAGS, typeof E.CAT_ROLES].join(','), 'undefined,undefined,undefined', 'no role tags, no vocabulary');
+    const prof = { interests: ['family', 'science'] };
+    for (let seed = 1; seed <= 20; seed++){
+      const plain = E.collection(POOL, prof, { seed, minutes: 0 }, 3).map(x => x.id);
+      eq(E.collection(POOL, prof, { seed, minutes: 0, roles: [{ tag: 'parent', w: 1, name: 'أب' }], goalWords: ['family'] }, 3).map(x => x.id), plain, 'a ctx that still names roles or goal words ranks exactly the same');
+      eq(E.blocked(POOL[4], prof, { role: ['spouse'] }), null, 'and a role filter does not filter');
+    }
+    ok(!/role/i.test(E.explain(POOL[4], prof, { roles: [{ tag: 'parent', w: 1, name: 'أب' }] }).map(x => x.en).join(' | ')), 'and "why this?" never names a role'); });
 
   await test('anti-repetition: consumed never returns; recommended or prefetched is not consumed; known information is skipped, deeper items still show', async () => {
     eq(E.isConsumed(null, it('a', 'family', { type: 'article' })), false, 'never shown: not consumed');
@@ -156,11 +155,11 @@ const PKG = id => JSON.parse(fs.readFileSync(path.join(ROOT, 'content/packages',
     p = await mk({ route: 'today', explore: { interests: ['science'] }, settings: { todayHidden: [] } });
     ok((await S(p, () => dailyCard())).includes('ركن اليوم من'), 'no matching interest: the corner explains instead of showing content'); eq(p.errs, []); await p.ctx.close(); });
 
-  await test('publishing workflow: role tags, knowledge ids and semantic duplicates are checked before anything ships', async () => {
+  await test('publishing workflow: knowledge ids and semantic duplicates are checked before anything ships', async () => {
     const lib = await import(pathToFileURL(path.join(ROOT, 'tools/content/lib.mjs')).href), V = await import(pathToFileURL(path.join(ROOT, 'tools/content/validate.mjs')).href);
     const base = PKG('family').find(x => x.id === 'fam-soft-startup'), errs = [], chk = o => { const e = []; lib.checkItem(Object.assign({}, base, o), 'test', m => e.push(m)); return e; };
     eq(chk({}), [], 'a real item passes');
-    ok(chk({ roleTags: ['boss'] }).some(m => /roleTags/.test(m)), 'unknown role tag refused'); ok(chk({ roleTags: [] }).some(m => /roleTags/.test(m)), 'empty role tags refused');
+    ok(!chk({ roleTags: ['boss'] }).some(m => /roleTags/.test(m)), 'a role tag is not even a field any more, so it cannot be refused');
     ok(chk({ knowledge: ['Has Spaces'] }).some(m => /knowledge/.test(m)), 'malformed knowledge id refused'); ok(chk({ knowledge: ['a1', 'a1'] }).some(m => /knowledge/.test(m)), 'repeated knowledge id refused');
     ok(chk({ category: 'family' }).length === 0 && chk({ category: 'career' }).length === 0, 'the new categories exist');
     const a = it('x-a', 'family', { body: 'وجد الباحث أن الأزواج الذين يبدؤون النقاش بهدوء ويصفون الموقف لا الشخص ينهون خلافاتهم بسلام أكثر، وأن الدقائق الأولى تتنبأ بمسار النقاش كله.', summary: 'البداية الهادئة للنقاش.' });
@@ -171,11 +170,11 @@ const PKG = id => JSON.parse(fs.readFileSync(path.join(ROOT, 'content/packages',
     pairs = lib.semanticPairs([Object.assign({}, a, { distinctFrom: ['x-b'] }), b, c]); eq(pairs[0].resolved && pairs[0].declared, true, 'or by declaring them distinct');
     const en = it('x-en', 'family', { language: 'en', body: 'Couples who start calmly end conflicts better.', source: 'Carrère & Gottman, Family Process 38(3) (1999)' });
     pairs = lib.semanticPairs([Object.assign({}, a, { source: 'Carrère & Gottman, Family Process 38(3) (1999); other' }), en]); eq(pairs.map(x => x.why), ['same source in two languages'], 'a translation citing the same source is flagged');
-    eq(lib.engineRoleTags(), lib.ROLE_TAGS, 'the app and the validator share one role vocabulary');
+    ok(lib.engineRoleTags === undefined && lib.ROLE_TAGS === undefined, 'the role vocabulary left the pipeline');
     const r = V.validate(); eq(r.errors, [], 'the shipped content passes'); ok(r.semantic.length > 40 && r.semantic.every(x => x.resolved), `every flagged pair in the shipped content is resolved (${r.semantic.length})`);
     const pub = r.items.filter(x => x.publicationStatus === 'published');
     ok(pub.filter(x => x.category === 'family').length >= 20 && pub.filter(x => x.category === 'career').length >= 15, 'role content for family and work exists');
-    ok(pub.filter(x => ['family', 'career'].includes(x.category)).every(x => x.verificationStatus === 'editorial-unreviewed' && Array.isArray(x.roleTags) && Array.isArray(x.knowledge) && x.source.length > 10), 'new items are labelled unreviewed, tagged and sourced');
+    ok(pub.filter(x => ['family', 'career'].includes(x.category)).every(x => x.verificationStatus === 'editorial-unreviewed' && Array.isArray(x.knowledge) && !('roleTags' in x) && x.source.length > 10), 'new items are labelled unreviewed, tagged and sourced');
     ok(pub.filter(x => x.type !== 'video').every(x => !lib.RELIGIOUS.some(re => re.test(lib.textOf(x)))), 'no religious text in editorial content'); });
 
   const s = summary(); console.log(`\n${s.pass} passed, ${s.fail} failed`); await browser.close(); server.close(); process.exit(s.fail ? 1 : 0);

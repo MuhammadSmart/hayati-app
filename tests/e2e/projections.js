@@ -42,12 +42,16 @@ const ts = (k, hCairo = 12) => Date.UTC(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.s
     const s = D.summarize(a.concat(a)); eq(s.recorded.expense, { count: 1, total: 50, unit: 'EGP' }); eq(s.recorded.income.total, 1000);
     eq(new Set(ids(a)).size, a.length, 'ids are unique');
   });
-  await test('No double counting: a role links to its commitments, which count once as commitments; family check-ins are relationships', () => {
+  /* 2026-12-10.51 (issue #130): roles are gone, so a stored role record is not read at all. Check-ins still count once a day. */
+  await test('No double counting: a check-in counts once a day; a stored role record is not read at all any more', () => {
     const snap = { goals: { g1: { id: 'g1', circle: 'self', checkins: ['2026-12-06', '2026-12-06', '2026-12-07'] }, g2: { id: 'g2', circle: 'family', checkins: ['2026-12-06'] } },
       roles: { r1: { id: 'r1', tag: 'worker', goals: ['g1'], notes: [{ d: '2026-12-06', t: 'A synthetic note' }] } } };
-    const e = D.events(snap); eq(e.filter(x => x.kind === 'commitment').length, 2, 'the same day twice is one check-in');
-    eq(e.filter(x => x.kind === 'relationship').length, 1); eq(e.filter(x => x.kind === 'role-note').length, 1);
-    eq(D.dayFacts(snap, '2026-12-06').commitments, 1); eq(D.dayFacts(snap, '2026-12-06').checkins, 1);
+    const e = D.events(snap); eq(e.filter(x => x.kind === 'commitment').length, 0, 'roles no longer make commitments');
+    eq(e.filter(x => x.kind === 'relationship').length, 3, 'each check-in day is one relationship event');
+    eq(e.filter(x => x.kind === 'role-note').length, 0, 'a stored role note produces nothing');
+    eq(e.filter(x => x.src === 'roles').length, 0, 'nothing is read from the roles collection');
+    eq(D.dayFacts(snap, '2026-12-06').checkins, 2, 'two goals checked in that day: two check-ins, not four');
+    eq(D.dayFacts(snap, '2026-12-06').commitments, undefined, 'the commitment count left dayFacts with the roles');
   });
   await test('Exposure vs consumption: a preview seen on Today is an exposure, an opened item is started, only a finished item is consumed', () => {
     const k = '2026-12-06', t = ts(k);

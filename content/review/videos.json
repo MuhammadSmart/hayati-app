@@ -33,9 +33,6 @@
    "topics": [
     "meaning"
    ],
-   "roleTags": [
-    "self"
-   ],
    "musicFree": null,
    "noFemaleAppearance": null,
    "thumbnailChecked": null,
@@ -81,9 +78,6 @@
    "topic": "meaning",
    "topics": [
     "meaning"
-   ],
-   "roleTags": [
-    "self"
    ],
    "musicFree": null,
    "noFemaleAppearance": null,
@@ -132,9 +126,6 @@
    "topics": [
     "meaning"
    ],
-   "roleTags": [
-    "self"
-   ],
    "musicFree": null,
    "noFemaleAppearance": null,
    "thumbnailChecked": null,
@@ -180,10 +171,6 @@
    "durationSeconds": 367,
    "topic": "family",
    "topics": [
-    "family"
-   ],
-   "roleTags": [
-    "child",
     "family"
    ],
    "musicFree": null,
@@ -233,9 +220,6 @@
    "topics": [
     "meaning"
    ],
-   "roleTags": [
-    "self"
-   ],
    "musicFree": null,
    "noFemaleAppearance": null,
    "thumbnailChecked": null,
@@ -282,9 +266,6 @@
    "topic": "meaning",
    "topics": [
     "meaning"
-   ],
-   "roleTags": [
-    "self"
    ],
    "musicFree": null,
    "noFemaleAppearance": null,
@@ -333,9 +314,6 @@
    "topics": [
     "meaning"
    ],
-   "roleTags": [
-    "self"
-   ],
    "musicFree": null,
    "noFemaleAppearance": null,
    "thumbnailChecked": null,
@@ -382,9 +360,6 @@
    "topic": "meaning",
    "topics": [
     "meaning"
-   ],
-   "roleTags": [
-    "self"
    ],
    "musicFree": null,
    "noFemaleAppearance": null,
@@ -433,9 +408,6 @@
    "topics": [
     "meaning"
    ],
-   "roleTags": [
-    "self"
-   ],
    "musicFree": null,
    "noFemaleAppearance": null,
    "thumbnailChecked": null,
@@ -483,9 +455,6 @@
    "topics": [
     "meaning"
    ],
-   "roleTags": [
-    "self"
-   ],
    "musicFree": null,
    "noFemaleAppearance": null,
    "thumbnailChecked": null,
@@ -531,10 +500,6 @@
    "durationSeconds": 147,
    "topic": "family",
    "topics": [
-    "family"
-   ],
-   "roleTags": [
-    "child",
     "family"
    ],
    "musicFree": null,

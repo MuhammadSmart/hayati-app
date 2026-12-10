@@ -1,8 +1,8 @@
 {
   "format": "hayati-content",
   "schemaVersion": 2,
-  "contentVersion": "2026-12-10.2",
-  "generatedAt": "2026-12-10T01:08:28Z",
+  "contentVersion": "2026-12-10.3",
+  "generatedAt": "2026-12-10T20:00:28Z",
   "items": 570,
   "published": 570,
   "packages": [
@@ -21,9 +21,9 @@
     {
       "id": "career",
       "file": "content/packages/career.json",
-      "version": "2026-12-05.3",
-      "sha256": "32356662e14b62a2",
-      "itemsHash": "affa977bf9d3fa35",
+      "version": "2026-12-10.1",
+      "sha256": "8e9af10deac85a68",
+      "itemsHash": "ff4ac663460c9b9e",
       "count": 17,
       "published": 17,
       "categories": {
@@ -33,9 +33,9 @@
     {
       "id": "family",
       "file": "content/packages/family.json",
-      "version": "2026-12-05.4",
-      "sha256": "7aef8871539fb8b0",
-      "itemsHash": "3f353702cf3d80f8",
+      "version": "2026-12-10.1",
+      "sha256": "58b63208c315105a",
+      "itemsHash": "deda0dd453cbd7b2",
       "count": 23,
       "published": 23,
       "categories": {
@@ -69,9 +69,9 @@
     {
       "id": "growth",
       "file": "content/packages/growth.json",
-      "version": "2026-12-05.3",
-      "sha256": "c9bd7b413eed9311",
-      "itemsHash": "02c3406d41f06e17",
+      "version": "2026-12-10.1",
+      "sha256": "0df6e60d2cd3ccfe",
+      "itemsHash": "8fe95b6b2807a832",
       "count": 28,
       "published": 28,
       "categories": {
@@ -154,9 +154,9 @@
     {
       "id": "videos",
       "file": "content/packages/videos.json",
-      "version": "2026-12-10.2",
-      "sha256": "26410895c49f9176",
-      "itemsHash": "293c9d00988c7f96",
+      "version": "2026-12-10.3",
+      "sha256": "581033d5568d1c90",
+      "itemsHash": "e911c320cec9a8d1",
       "count": 249,
       "published": 249,
       "categories": {
@@ -201,7 +201,7 @@
   ],
   "featured": {
     "file": "content/featured.json",
-    "sha256": "f0d4cfed922fcbea",
+    "sha256": "ebcfb8589bfd4608",
     "count": 286
   }
 }

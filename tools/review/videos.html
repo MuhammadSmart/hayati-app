@@ -75,7 +75,7 @@ function render(){
   document.getElementById("list").innerHTML = list.map(card).join("") || `<div class="card muted">مفيش مقاطع هنا.</div>`;
 }
 function card(it){
-  const v = it.video, d = dec(it.id) || {}, c = d.checks || {}, tp = d.topics || v.topics || [], rl = d.roleTags || v.roleTags || [], id = esc(it.id);
+  const v = it.video, d = dec(it.id) || {}, c = d.checks || {}, tp = d.topics || v.topics || [], id = esc(it.id);
   const spk = (POLICY.sources.find(s => s.id === v.speaker) || {speaker: {ar: v.speaker}}).speaker.ar;
   const attr = (POLICY.sources.find(s => s.id === v.speaker) || {}).attribution;
   const TS = (POLICY.approval || {}).trustedSource || {}, isTrusted = (TS.scope || []).includes(v.speaker), tc = (d.tchecks || {});
@@ -93,7 +93,7 @@ function card(it){
       <div>
         <fieldset><legend>الشروط (كلها لازم)</legend>${Object.keys(POLICY.requiredChecks).map(k => `<label><input type="checkbox" data-chk="${k}" ${c[k] ? "checked" : ""}> ${esc(CHECK_AR[k] || POLICY.requiredChecks[k])}</label>`).join("")}</fieldset>
         <fieldset><legend>المواضيع</legend><div class="tags">${POLICY.topics.map(t => `<label><input type="checkbox" data-topic="${t}" ${tp.includes(t) ? "checked" : ""}> ${esc(TOPIC_AR[t] || t)}</label>`).join("")}</div></fieldset>
-        <fieldset><legend>أدوار الحياة</legend><div class="tags">${POLICY.roleTags.map(t => `<label><input type="checkbox" data-role="${t}" ${rl.includes(t) ? "checked" : ""}> ${esc(ROLE_AR[t] || t)}</label>`).join("")}</div></fieldset>
+        
         ${isTrusted ? `<fieldset><legend>موافقة بمصدر موثوق (تفويض المالك 2026-12-09)</legend>
           <div class="small muted" style="margin:0 0 6px">${esc(TS.basis || "")}</div>
           ${(TS.automatedChecks || []).map(k => `<label><input type="checkbox" data-tchk="${k}" ${tc[k] ? "checked" : ""}> ${esc(TCHECK_AR[k] || k)}</label>`).join("")}
@@ -106,7 +106,7 @@ function card(it){
 function read(sec){
   const q = s => [...sec.querySelectorAll(s)], checks = Object.fromEntries(q("[data-chk]").map(x => [x.dataset.chk, x.checked]));
   const tchecks = Object.fromEntries(q("[data-tchk]").map(x => [x.dataset.tchk, x.checked]));
-  return {checks, tchecks, topics: q("[data-topic]:checked").map(x => x.dataset.topic), roleTags: q("[data-role]:checked").map(x => x.dataset.role), note: sec.querySelector("[data-note]").value.trim()};
+  return {checks, tchecks, topics: q("[data-topic]:checked").map(x => x.dataset.topic), note: sec.querySelector("[data-note]").value.trim()};
 }
 document.addEventListener("click", e => {
   const p = e.target.closest("[data-play]"); if (p){ const id = p.dataset.play, it = ITEMS.find(x => x.id === id);
