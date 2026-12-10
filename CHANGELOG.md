@@ -1,3 +1,18 @@
+## 2026-12-10.35
+Clips: a catalog grouped by subject (issue #36). Every clip the app already carries, laid out by the subject each clip
+carries in its own title, at `#clips` and linked from the Videos tab and the Learn page. Subjects with the most clips come
+first, and every subject has a name in both languages rather than its raw key.
+One rule decides what is in it: the video policy's. The engine asks `videoAllowed` before the page sees anything, so a clip
+waiting on a check cannot reach the page by a link, a search or a stale cache.
+The two scholars the owner named on 2026-12-10 (إياد قنيبي، أحمد السيد) are in the policy, and their condition - no music,
+no women on screen - is enforced by exclusion: a clip renders only with a screen record showing no woman in the frames
+looked at and no music in the audio analysed, naming the method and what it covered. The frames a screen looked at are kept
+per clip under `docs/evolution-3.4/clip-screen/`, and `tools/content/screen-check.mjs` checks a record against the files it
+names. No clip of theirs is in the catalog: the audio half cannot be established here, and the record says so rather than
+assuming it.
+Empty state: `content/clip-catalog.json` carries the words the page shows and the reason, and `content:validate` fails if the
+page stops carrying them unchanged. Cache v138.
+
 ## 2026-12-10.31 (The writing lessons, corrected where the review was right)
 
 Three corrections to the writing batch, all of them content rather than layout.
