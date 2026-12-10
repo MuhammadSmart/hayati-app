@@ -298,22 +298,55 @@ function muhasabahState(day){
   if (muhasabahLegacy(day)) return "legacy";
   return "none";
 }
+/* ---------- #90: the tap-only reflection card ----------
+   The owner's ruling: it is not called «المحاسبة», nothing in it may imply he stopped to judge himself, and it must not ask
+   anyone to type. Three lines, taps only, «أخرى» the single escape hatch. The mood read the rest of the app charts now comes
+   from «حالك إيه», mapped onto the same 1..5 scale the removed scale wrote, so the weekly average and the 30-day chart keep
+   real answers instead of a permanent zero. */
+const MH_G = [["health","الصحة","Health"],["family","الأهل","Family"],["work","الشغل","Work"],["friends","أصحابي","Friends"],
+  ["rizq","الرزق","Provision"],["sitr","الستر","Being covered"],["time","وقت فاضي","Free time"],["ilm","علم","Knowledge"],
+  ["sleep","نوم كويس","Good sleep"],["calm","راحة البال","Peace of mind"]];
+const MH_T = [["fajr","أصحى للفجر","Wake for Fajr"],["gym","أتمرن","Exercise"],["work","أخلّص شغل مؤجّل","Finish delayed work"],
+  ["visit","أزور حد","Visit someone"],["read","أقرأ","Read"],["sleep","أنام بدري","Sleep early"],["save","أوفّر","Save"],
+  ["tidy","أرتّب حاجة","Tidy something"],["walk","أمشي","Walk"],["call","أكلّم صاحبي","Call a friend"]];
+const MH_FEEL = [["rested","مرتاح","Good",5],["ok","عادي","Okay",3],["tired","تعبان","Tired",1]];
+const mhGet = day => { const m = (state.days[day] || {}).mh || {}; return { g: Array.isArray(m.g) ? m.g.slice() : [], t: Array.isArray(m.t) ? m.t.slice() : [], feel: m.feel || "", go: m.go || "", to: m.to || "" }; };
+function setDayMh(day, m){
+  const d = getDay(day); d.mh = { g: m.g.slice(), t: m.t.slice(), feel: m.feel, go: m.go || "", to: m.to || "" };
+  /* حالك إيه is the one source for the mood read the review and the analytics chart: the same 1..5 scale the removed scale
+     wrote, so nothing downstream changes and no number is invented. Cleared when the choice is cleared. */
+  const f = MH_FEEL.find(x => x[0] === m.feel);
+  d.reflect = Object.assign({}, d.reflect || {});
+  if (f) d.reflect.mood = f[3]; else delete d.reflect.mood;
+  if (!Object.keys(d.reflect).length) delete d.reflect;
+  saveDay(day, d); render();
+}
+function mhLine(day, f, label, opts, cap, m){
+  const picked = m[f], full = picked.length >= cap;
+  const chip = ([v, ar, en]) => `<button type="button" class="btn sm${picked.includes(v) ? " on" : ""}" data-act="mh-${f}" data-v="${v}" data-day="${day}" aria-pressed="${picked.includes(v)}"${!picked.includes(v) && full ? " disabled" : ""}>${picked.includes(v) ? "✓ " : ""}${L(ar, en)}</button>`;
+  const others = picked.filter(v => v.startsWith("x:")).map(v => `<button type="button" class="btn sm on" data-act="mh-${f}" data-v="${v}" data-day="${day}" aria-pressed="true">✓ ${esc(v.slice(2))}</button>`).join("");
+  const other = `<button type="button" class="btn sm ghost" data-act="mh-other" data-f="${f}" data-day="${day}" aria-expanded="${state.mhOther === f}">${L("أخرى", "Other")}</button>`;
+  const input = state.mhOther === f ? `<label class="small muted" style="display:block;margin-top:8px">${L("اكتبها", "Write it")}
+    <input id="mh-other-${f}" type="text" maxlength="40" data-change="mh-other-add" data-f="${f}" data-day="${day}" style="margin-top:4px"></label>` : "";
+  return `<div class="mh-line"><div class="row small"><span>${label}</span><span class="spacer"></span><span class="chip${full ? " good" : ""}">${picked.length} ${L("من", "of")} ${cap}</span></div>
+    <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px">${opts.map(chip).join("")}${others}${full ? "" : other}</div>${input}</div>`;
+}
+function mhTapCard(day, opts = {}){
+  const m = mhGet(day), feel = MH_FEEL.map(([v, ar, en]) => `<button type="button" class="btn sm${m.feel === v ? " on" : ""}" data-act="mh-feel" data-v="${v}" data-day="${day}" aria-pressed="${m.feel === v}">${L(ar, en)}</button>`).join("");
+  return `<div class="mh-tap stack">
+    ${mhLine(day, "g", L("اختار 5 حاجات انت ممتن لها", "Pick 5 things you're grateful for"), MH_G, 5, m)}
+    ${mhLine(day, "t", L("اختار 3 حاجات نفسك تعملها بكرة", "Pick 3 things you want to do tomorrow"), MH_T, 3, m)}
+    <div class="mh-line"><div class="row small"><span>${L("حالك إيه؟", "How are you?")}</span></div><div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px">${feel}</div></div>
+  </div>${opts.after || ""}`;
+}
 function muhasabahCard(){
-  const ev = eveningWindow(), st = muhasabahState(ev.day), saved = st === "saved";
-  /* one action row: the way out sits beside the action it belongs to, not on a line of its own */
+  const ev = eveningWindow(), st = muhasabahState(ev.day), m = mhGet(ev.day);
   const later = `<button class="linkbtn" type="button" data-act="mh-later">${L("لاحقًا", "Later")}</button>`;
-  const row = (main, extra = "") => `<div class="row mh-actions" style="gap:10px;align-items:center;justify-content:flex-start;flex-wrap:wrap;margin-top:10px">${main}${extra}</div>`;
-  const entry = saved
-    ? `<button type="button" class="wf-entry" data-act="wakfa-open"><span><b>${L("وقفتك محفوظة", "Your pause is saved")}</b> · ${L("تقدر تعدّلها أو تسيبها كده", "edit it or leave it")}</span><span class="go">${L("عرض/تعديل", "View/Edit")}</span></button>`
-    : st === "legacy"
-    ? `<p class="small muted" style="margin:0">${L("عندك ملاحظة محفوظة النهارده. وقفتك الإرشادية لسه متاحة لو حبيت.", "You already saved a note today. The guided pause is still there if you want it.")}</p>
-       ${row(`<button class="btn sm" type="button" data-act="wakfa-open">${L("ابدأ الوقفة الإرشادية", "Start the guided pause")}</button>`, later)}`
-    : st === "draft"
-    ? row(`<button type="button" class="wf-entry" style="flex:1 1 200px" data-act="wakfa-open"><span><b>${L("وقفتك لسه مكملتش", "Your pause isn't finished")}</b> · ${L("إجاباتك محفوظة على الجهاز", "your answers are kept on this device")}</span><span class="go">${L("كمّل", "Continue")}</span></button>`, later)
-    : `<p style="margin:0">${L("خد دقيقة تراجع فيها يومك. ما الذي أحسنت فيه؟ وما الذي تحب أن تحسّنه غدًا؟", "Take a minute to look back on your day. What did you do well? What would you like to do better tomorrow?")}</p>
-       ${row(`<button class="btn primary" type="button" data-act="wakfa-open">${L("ابدأ المحاسبة", "Start")}</button>`, later)}`;
-  return `<section class="card c12 mh-card" id="muhasabah-card"><h2>${L("وقفة قبل النوم", "A pause before sleep")} <span class="right muted">${L("محاسبة اليوم", "Looking back on today")}</span></h2>
-    ${entry.replace(/data-act="wakfa-open"/g, `data-act="wakfa-open" data-day="${ev.day}"`)}</section>`;
+  const done = m.g.length || m.t.length || m.feel;
+  /* the title is his words, the two halves weigh the same, and it is not called a reckoning */
+  return `<section class="card c12 mh-card" id="muhasabah-card"><h2>${L("يومك كان إزاي، وبكرة عايزه إزاي؟", "How was your day, and how do you want tomorrow?")}</h2>
+    ${mhTapCard(ev.day, { after: `<div class="row mh-actions" style="gap:10px;align-items:center;margin-top:10px">${done ? `<span class="small muted">${L("محفوظ", "Saved")}</span>` : ""}${later}</div>` })}
+  </section>`;
 }
 let lastEvening = null, pendingEvening = false;
 const activeEditor = () => { const a = document.activeElement; return !!a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable); };
@@ -329,6 +362,23 @@ function flushEvening(){
 document.addEventListener("focusout", () => { setTimeout(() => { if (!activeEditor()) flushEvening(); }, 0); });
 Object.assign(ACT, {
   "mh-later": () => { saveSettings({ muhasabahDismissed: { day: eveningWindow().day } }); render(); },
+  /* #90: every tap saves at once. There is no save button and nothing to submit. Tapping past a cap is ignored rather than
+     swapping an answer out, so a full line never silently loses one. */
+  "mh-g": el => { const day = el.dataset.day, v = el.dataset.v, m = mhGet(day), i = m.g.indexOf(v);
+    if (i >= 0) m.g.splice(i, 1); else if (m.g.length < 5) m.g.push(v); setDayMh(day, m); },
+  "mh-t": el => { const day = el.dataset.day, v = el.dataset.v, m = mhGet(day), i = m.t.indexOf(v);
+    if (i >= 0) m.t.splice(i, 1); else if (m.t.length < 3) m.t.push(v); setDayMh(day, m); },
+  "mh-feel": el => { const day = el.dataset.day, v = el.dataset.v, m = mhGet(day); m.feel = m.feel === v ? "" : v; setDayMh(day, m); },
+  "mh-other": el => { state.mhOther = state.mhOther === el.dataset.f ? null : el.dataset.f; render(); },
+});
+Object.assign(CHANGE, {
+  /* «أخرى» is the one escape hatch: it opens a small field only when it is tapped, and what is written there is one more
+     answer in the same line, capped the same way */
+  "mh-other-add": el => { const day = el.dataset.day, f = el.dataset.f, txt = String(el.value || "").trim().slice(0, 40);
+    if (!txt) { state.mhOther = null; render(); return; }
+    const m = mhGet(day), cap = f === "g" ? 5 : 3, v = "x:" + txt;
+    if (!m[f].includes(v) && m[f].length < cap) m[f].push(v);
+    state.mhOther = null; setDayMh(day, m); },
 });
 
 /* ---------- the page ---------- */
