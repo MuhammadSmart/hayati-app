@@ -1,3 +1,14 @@
+## 2026-12-10.23 (Two labels that said the wrong thing)
+
+حياتي's خطط group no longer carries «أدواري». The roles page is unchanged, and its door is التخصيص: the «أدواري» group there opens it. On اليوم the «أدواري» card
+shows only the roles you added, and a profile with no roles has no card at all, so the row in حياتي was a second door to
+the same page.
+The group's line now names what is left in it: أهدافي وشغلي وناسي.
+
+العبادات's two qada counters now name their unit, because they were never counting the same thing: «صلوات قضاء متبقية»
+counts missed prayers you have not made up yet, and «أيام صيام قضاء متبقية» counts missed fasting days. Both counters and
+both actions stay. The English labels say the same: "Qada prayers still owed" and "Qada fast days still owed".
+
 ## 2026-12-10.22 (One home per thing: حياتي and الإعدادات stop repeating each other)
 
 Each row that repeated a destination now has one door. حياتي no longer carries the backup download and import, because

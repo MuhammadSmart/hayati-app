@@ -18,8 +18,11 @@ const { serve, launch, test, eq, ok, summary } = require('./lib');
   await test('More sheet reaches every route that is not a primary destination', async () => {
     // 2A: My Life replaced the flat More sheet, so reachability is checked across the real screens:
     // every route must be linked from one of them, not only listed in a hub.
+    // التخصيص is one of those screens: it carries the «أدواري» row (js/life.js:119-120), and it is the door that works
+    // for a profile with no roles yet, because اليوم's roles card only draws once at least one role is shown
+    // (js/roles.js:87-88). Today is scanned too, so the card path is covered for profiles that have roles.
     const p = await mk(); const seen = new Set();
-    for (const h of ['life', 'explore', 'prayers', 'today', 'library', 'learn', 'watch', 'games', 'quick', 'feed', 'pause', 'settings', 'help', 'roles', 'gym', 'money', 'album', 'reflect', 'work', 'people', 'work-courses', 'deen-courses', 'quran', 'mushaf', 'adhkar']) {
+    for (const h of ['life', 'explore', 'prayers', 'today', 'library', 'learn', 'watch', 'games', 'quick', 'feed', 'pause', 'settings', 'personalize', 'help', 'roles', 'gym', 'money', 'album', 'reflect', 'work', 'people', 'work-courses', 'deen-courses', 'quran', 'mushaf', 'adhkar']) {
       await p.evaluate(x => { location.hash = '#' + x; }, h); await p.waitForTimeout(220);
       const links = await p.evaluate(() => [...document.querySelectorAll('#main a[href^="#"], #main [data-act="sheet-go"]')].map(e => (e.getAttribute('href') || e.dataset.h || '').slice(1)));
       links.forEach(l => seen.add(l));
