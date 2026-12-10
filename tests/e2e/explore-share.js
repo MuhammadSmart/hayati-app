@@ -57,6 +57,16 @@ const { serve, launch, settle, test, eq, ok, summary } = require('./lib');
     ok(/خمس صلوات في اليوم/.test(after), 'the explanation an answered question shows is not carried');
     eq(p.errs, []); await p.ctx.close(); });
 
+  /* #102: the card shows «المصدر: ...» for a quiz the same way it does for a fact, so the share carries it too, and a quiz
+     that has no source adds no empty label */
+  await test('#102: the quiz share carries the source line its card carries, and nothing when there is none', async () => {
+    const p = await open();
+    const withSrc = await p.evaluate(() => exShareText({ id: 'q3', type: 'quiz', source: 'صحيح البخاري', quiz: { q: 'كم عدد الصلوات؟', options: ['ثلاث', 'خمس'], answer: 1 } }));
+    ok(/المصدر: صحيح البخاري/.test(withSrc), 'the source line is missing from the quiz share: ' + withSrc);
+    const noSrc = await p.evaluate(() => exShareText({ id: 'q4', type: 'quiz', quiz: { q: 'كم عدد الصلوات؟', options: ['ثلاث', 'خمس'], answer: 1 } }));
+    ok(!/المصدر/.test(noSrc), 'a quiz with no source grew an empty label: ' + noSrc);
+    eq(p.errs, []); await p.ctx.close(); });
+
   await test('A hadith share carries the hadith, its book and its number, and a dhikr share its category', async () => {
     const p = await open();
     await p.evaluate(() => { need("hadith"); need("adhkar"); });

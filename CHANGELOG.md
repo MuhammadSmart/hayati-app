@@ -2,6 +2,15 @@
 
 
 
+
+## 2026-12-10.20 (A shared quiz keeps the source line its card shows)
+
+The quiz card shows «المصدر: ...» under its question, and the share of that question dropped it, so a quiz that named where it
+came from lost its attribution the moment it was sent. It now carries the source line in the same wording the card uses, in
+both languages, and a question with no source adds nothing rather than an empty label. The ayah, clip, hadith and dhikr shares
+are unchanged: their attribution is their reference, their speaker, their book and number, and their category, and the card
+shows no other source line for them.
+
 ## 2026-12-10.19 (The evening reflection is taps only, and it is not a reckoning)
 
 The card at the end of the day asked for two 1 to 5 ratings and three boxes to write in, and it was titled «المحاسبة». It is
@@ -98,16 +107,6 @@ package they add 632,745 bytes of JSON, about 123 KB compressed.
 The version pair moves to `2026-12-10.14` / `hayati-shell-v116`, above main's `.13` / `v115`.
 
 ## 2026-12-10.13 (the logic game gets a real bank: 501 puzzles, every answer proved by a solver)
-
-The logic challenge used to draw from twenty hand-written items. It now plays from a generated bank of 501 puzzles
-across nineteen families, and the bank is built, not typed: `tools/games/puzzles/generate.mjs` builds it from a fixed
-seed, and `tools/games/puzzles/solve.mjs` works every answer out again from the premises alone and fails the build if
-one disagrees. The families are separate kinds of thinking, not one puzzle reskinned: number and letter sequences,
-comparison chains, seating rows, a two-attribute deduction grid, balance chains, two-pan scales, water jugs, odd-one-out
-words and numbers, verbal analogies, word and letter work, directions, arithmetic traps, counting arrangements,
-overlapping sets, truth-and-lies, clocks and weekdays, letter codes, plus the twenty originals kept under their own ids
-so a saved round still resolves.
-
 Each puzzle carries a difficulty tier and a short reason in both languages. The game adds a tier picker (easy, medium,
 hard, or everything), keeps the round mechanic and the saved record, and falls back to the twenty built-in items when
 the pack has not loaded, so the game still plays offline. The pack is 320.5 KB, 41.3 KB gzipped, warmed with the other
