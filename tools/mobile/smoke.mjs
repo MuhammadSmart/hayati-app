@@ -43,7 +43,7 @@ const PAGES = [
   ['prayers', 'Prayers', 'prayers', '[data-act="qada"]', 1],
   ['quran', 'Quran', 'quran', '[data-act="surah-open"]', 1],
   ['mushaf', 'Mushaf', 'mushaf', '[data-act="m-read"]', 1],
-  ['adhkar', 'Adhkar', 'adhkar', '[data-act="retry"]', 1],
+  ['adhkar', 'Adhkar', 'adhkar', '[data-act="dua-open"]', 1],
   ['explore', 'Explore', 'explore', '[data-act="ex-pick"]', 1],
   ['learn', 'Learn', 'learn', '[data-act="ex-path"]', 1],
   ['games', 'Games', 'games', '[data-act="g-open"]', 2],
@@ -57,7 +57,7 @@ const PAGES = [
    licence-cleared files only, so a flow whose data is excluded was exercised in its unavailable state, not its content. */
 const UNVERIFIED = [
   'The upload profile leaves out the 604 conditional mushaf pages, so the mushaf screen was exercised in its unavailable state, not with its pages',
-  'Adhkar and hadith text are excluded (undocumented), so those views render their retry state, not the lists',
+  'Adhkar and hadith text now ship under the owner-accepted class, so the Adhkar page is asserted on its chapter list; the hadith are reached through Explore, which this run opens at its front page only',
   'This is the web package in Chrome, not an Android build; nothing here speaks to an APK'
 ];
 
