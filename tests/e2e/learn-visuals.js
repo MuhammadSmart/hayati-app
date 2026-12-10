@@ -8,7 +8,7 @@ const LESSONS = JSON.parse(fs.readFileSync(path.join(ROOT, 'prototype/lessons.js
 (async () => {
   await test('every pattern in the prototype renders a complete figure, and all six patterns are exercised', async () => {
     const used = new Set(LESSONS.map(l => l.visual.pattern));
-    eq([...used].sort(), ['accumulate', 'annotate', 'beforeAfter', 'causeEffect', 'dialogue', 'flow', 'scene'], 'every pattern is shown, including the illustrated scene');
+    eq([...used].sort(), ['accumulate', 'annotate', 'beforeAfter', 'causeEffect', 'dialogue', 'flow', 'pick', 'scene', 'slots', 'sort'], 'every pattern is shown, including the illustrated scene, the tap-to-name figure, the sort and the slot builder');
     for (const l of LESSONS){
       const html = V.render(l.visual);
       ok(html && html.includes(`data-pattern="${l.visual.pattern}"`), l.title + ' renders');
@@ -34,6 +34,209 @@ const LESSONS = JSON.parse(fs.readFileSync(path.join(ROOT, 'prototype/lessons.js
     eq(Object.keys(V.ANIMATED).sort(), ['accumulate', 'annotate', 'beforeAfter', 'scene'], 'only the revealing patterns can play');
     for (const l of LESSONS){ const html = V.render(l.visual); const text = html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(); ok(text.length > 20, l.title + ' says something without any motion: ' + text.slice(0, 60)); }
     eq(V.play(null), null, 'nothing to play, nothing starts');
+  });
+
+  await test('the Arabic pilot opens with three lessons, each with a figure, a real exercise and a stated reason', async () => {
+    const pilot = LESSONS.filter(l => ['ar-a1-nominal', 'ar-a2-verbal', 'ar-b1-word-types'].includes(l.id)).sort((a, b) => a.order - b.order);
+    eq(pilot.map(l => l.id), ['ar-b1-word-types', 'ar-a1-nominal', 'ar-a2-verbal'], 'the three lessons exist, word types first, then the two sentence lessons');
+    eq(LESSONS.slice(-3).map(l => l.id), pilot.map(l => l.id), 'the page shows them in that order, because the page renders the file order');
+    for (const l of pilot){
+      ok(l.title && l.goal && l.explain && l.example && l.takeaway, l.id + ' carries every field a lesson needs');
+      ok(V.render(l.visual).includes('data-pattern='), l.id + ' has a figure, not a paragraph');
+      const c = l.check || {};
+      ok(Array.isArray(c.options) && c.options.length >= 3, l.id + ' asks with at least three options');
+      ok(Number.isInteger(c.correct) && c.correct >= 0 && c.correct < c.options.length, l.id + ' names exactly one right option');
+      ok(c.why && c.why.length > 20, l.id + ' says why the answer is right');
+      eq(c.a, c.options[c.correct], l.id + ' states the same answer it marks correct');
+      eq(new Set(c.options).size, c.options.length, l.id + ' has no duplicate option');
+    }
+    const page = fs.readFileSync(path.join(ROOT, 'prototype/index.html'), 'utf8');
+    ok(/data-pick/.test(page) && /data-correct/.test(page), 'the page renders the options and answers a choice');
+
+    // The three things the editorial review found, each held by a check that fails if it comes back.
+    const words = pilot.find(l => l.id === 'ar-b1-word-types');
+    const particle = words.visual.words.findIndex(w => w.type === 'حرف');
+    ok(particle >= 0, 'the word-types figure holds a particle');
+    ok(particle < words.visual.words.length - 1, 'the particle in the sample sentence has a word after it, so the sample is a complete sentence, not «كتب الطالب في»');
+    ok(words.visual.words.some(w => w.text === 'المدرسةِ'), 'and the word the particle governs is there too');
+    ok(/مش شرط|دليل مش شرط/.test(words.explain + words.visual.note), 'the word-types lesson calls a marker a clue, not a condition');
+    ok(/مش دليل إن الكلمة حرف/.test(words.visual.note), 'the word-types lesson says a word without a marker is not automatically a particle');
+    ok(/الماضي/.test(words.explain) && /المضارع/.test(words.explain), 'the word-types lesson separates the verb markers by tense');
+    const nominal = pilot.find(l => l.id === 'ar-a1-nominal');
+    ok(/نعت/.test(nominal.example), 'the nominal example names the describing word نعت instead of calling the whole phrase the subject');
+    ok(/مش «البيت الكبير» كله|نعت/.test(nominal.takeaway), 'the nominal takeaway keeps the adjective out of the subject');
+    const verbal = pilot.find(l => l.id === 'ar-a2-verbal');
+    ok(/مش كل فعل محتاج مفعول/.test(verbal.explain), 'the verbal lesson does not imply every verb takes an object');
+    ok(/لازم|متعدية/.test(verbal.visual.note + verbal.explain), 'the verbal lesson names the verbs that need no object');
+    ok(new Set(pilot.map(l => l.check.correct)).size > 1, 'the right option is not always in the same place, got ' + pilot.map(l => l.check.correct).join(','));
+    ok(!/ممنوع من الصرف/.test(words.check.why + words.explain), 'the first exercise stays away from the diptote term');
+    ok(!/مرفوع بالتنوين/.test(words.example), 'tanwin is not called the case marker');
+    ok(/مرفوع بالضمة/.test(words.example) && /تنوين/.test(words.example), 'the example names the damma as the case and the tanwin beside it');
+  });
+
+  await test('the nominal lesson asks the learner to name the parts: a tap answers, a wrong tap teaches, and the pillars get the rule', async () => {
+    const { serve, launch, settle } = require('./lib');
+    const nominal = LESSONS.find(l => l.id === 'ar-a1-nominal');
+    eq(nominal.visual.pattern, 'pick', 'the nominal lesson uses the tap figure');
+    eq(nominal.visual.sentences.length, 2, 'it carries two examples: the simple sentence and the one with a description');
+    for (const s of nominal.visual.sentences){
+      const roles = s.words.map(w => w.role).sort();
+      eq(roles, ['خبر', 'مبتدأ', 'نعت'], 'each example holds one مبتدأ, one خبر and one نعت: ' + s.caption);
+      ok(s.words.every(w => w.say), 'every word answers with its own line');
+    }
+    const browser = await launch(); const { server, url } = await serve(0, ROOT);
+    const drive = async (reducedMotion) => {
+      const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion });
+      const p = await ctx.newPage(); await p.goto(url + '/prototype/index.html#/lesson/ar-a1-nominal'); await settle(p, 900);
+      const fig = p.locator('figure.lv-pick').first();
+      const first = fig.locator('.pk-sent').first();
+      const w = first.locator('.pk-w');
+      const initial = await fig.evaluate(e => ({
+        rules: [...e.querySelectorAll('.pk-rule')].map(r => Math.round(r.getBoundingClientRect().height)),
+        labels: [...e.querySelectorAll('.pk-lab')].filter(l => l.getBoundingClientRect().height > 0).length
+      }));
+      const box = await w.first().boundingBox();
+      await w.nth(1).click(); await settle(p, 400);           // the نعت: it answers, and the sentence stays open
+      const afterTrap = { say: await first.locator('.pk-say').textContent(), found: await first.evaluate(e => e.classList.contains('pk-found')),
+        hidden: await w.nth(1).locator('.pk-lab').evaluate(e => e.hidden) };
+      await w.nth(0).click(); await settle(p, 400);           // المبتدأ
+      const midFound = await first.evaluate(e => e.classList.contains('pk-found'));
+      await w.nth(2).click(); await settle(p, 700);           // الخبر completes it
+      const done = await first.evaluate(e => e.classList.contains('pk-found'));
+      const rule = await first.locator('.pk-rule').evaluate(e => ({ hidden: e.hidden, text: e.textContent }));
+      const line = await first.locator('.pk-rule-line').evaluate(e => getComputedStyle(e).transform);
+      const lab = await w.nth(0).locator('.pk-lab').evaluate(e => ({ hidden: e.hidden, text: e.textContent }));
+      const transition = await w.nth(0).locator('.pk-lab').evaluate(e => getComputedStyle(e).transitionDuration);
+      await fig.locator('[data-pk="all"]').click(); await settle(p, 300);
+      const allShown = await fig.evaluate(e => [...e.querySelectorAll('.pk-w .pk-lab')].every(l => !l.hidden));
+      const targets = await fig.evaluate(e => [...e.querySelectorAll('.pk-w, .pk-all')].map(b => b.getBoundingClientRect().height));
+      await ctx.close();
+      return { initial, afterTrap, midFound, done, rule, line, lab, transition, allShown, box, targets };
+    };
+    const move = await drive('no-preference');
+    ok(move.initial.rules.every(h => h === 0), 'before a tap the rule is not on the page: the answer is not printed under the question, got ' + move.initial.rules.join(','));
+    eq(move.initial.labels, 0, 'before a tap no label is showing');
+    ok(/نعت/.test(move.afterTrap.say), 'tapping the description answers with what it is: ' + move.afterTrap.say);
+    eq(move.afterTrap.found, false, 'tapping the description does not complete the sentence');
+    eq(move.afterTrap.hidden, false, 'the description still gets its own label');
+    eq(move.midFound, false, 'one pillar alone is not the rule');
+    eq(move.done, true, 'both pillars complete the sentence');
+    eq(move.rule.hidden, false, 'the rule line appears when both are found');
+    ok(/مبتدأ/.test(move.rule.text) && /خبر/.test(move.rule.text), 'the rule names both pillars: ' + move.rule.text);
+    eq(move.lab.text, 'مبتدأ', 'the label the learner revealed is the word\'s own name');
+    eq(move.lab.hidden, false, 'and it stays visible');
+    ok(move.line !== 'none', 'the rule line is drawn by a transform, so it can move: ' + move.line);
+    ok(move.targets.every(h => h >= 44), 'every tap target is at least 44px tall, got ' + move.targets.join(','));
+    eq(move.allShown, true, '«شوف الأسماء كلها» opens every label for a reader who does not want to tap');
+
+    const still = await drive('reduce');
+    eq(still.transition, '0s', 'reduced motion: the label arrives with no transition, got ' + still.transition);
+    eq(still.done, true, 'reduced motion: the taps still work');
+    eq(still.allShown, true, 'reduced motion: and so does the show-all control');
+    await browser.close(); server.close();
+  });
+
+  await test('each lesson asks the question its own concept needs: sort the words, or build the sentence and compare', async () => {
+    const { serve, launch, settle } = require('./lib');
+    const words = LESSONS.find(l => l.id === 'ar-b1-word-types'), verbal = LESSONS.find(l => l.id === 'ar-a2-verbal');
+    eq(words.visual.pattern, 'sort', 'word types is a sorting figure, not the nominal tap figure');
+    eq(verbal.visual.pattern, 'slots', 'the verbal lesson is a slot builder, not the same widget again');
+    eq([...words.visual.words.map(w => w.type)].sort(), ['اسم', 'اسم', 'فعل', 'حرف'].sort(), 'the words to sort cover all three types');
+    ok(words.visual.words.every(w => w.clue), 'every word carries the clue that decides it');
+    eq(verbal.visual.verbs.length, 2, 'two verbs to compare');
+    eq(verbal.visual.verbs.map(v => v.slots.length), [2, 3], 'one verb builds two parts and one builds three');
+
+    const browser = await launch(); const { server, url } = await serve(0, ROOT);
+    const run = async (id, reducedMotion, fn) => {
+      const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion });
+      const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
+      await p.goto(url + '/prototype/index.html#/lesson/' + id); await settle(p, 900);
+      const out = await fn(p); out.errs = errs; await ctx.close(); return out;
+    };
+    const sortRun = await run('ar-b1-word-types', 'no-preference', async p => {
+      const fig = p.locator('figure.lv-sort').first();
+      const start = await fig.evaluate(e => ({ dropped: e.querySelectorAll('.st-drop li').length, say: e.querySelector('.st-say').textContent }));
+      await fig.locator('.st-w').nth(2).click(); await settle(p, 150);          // «إلى», a particle
+      await fig.locator('.st-col-btn').nth(0).click(); await settle(p, 250);     // dropped under اسم: wrong
+      const wrong = await fig.evaluate(e => ({ dropped: e.querySelectorAll('.st-drop li').length, say: e.querySelector('.st-say').textContent }));
+      await fig.locator('.st-col-btn').nth(2).click(); await settle(p, 350);     // under حرف: right
+      const right = await fig.evaluate(e => ({ dropped: e.querySelectorAll('.st-drop li').length, say: e.querySelector('.st-say').textContent, inClass: e.querySelectorAll('.st-drop li.st-in').length }));
+      const targets = await fig.evaluate(e => [...e.querySelectorAll('.st-w, .st-col-btn, .st-all')].map(b => Math.round(b.getBoundingClientRect().height)));
+      await fig.locator('[data-st="all"]').click(); await settle(p, 300);
+      const all = await fig.evaluate(e => ({ dropped: e.querySelectorAll('.st-drop li').length, say: e.querySelector('.st-say').textContent }));
+      return { start, wrong, right, all, targets };
+    });
+    eq(sortRun.start.dropped, 0, 'nothing is sorted before a tap');
+    eq(sortRun.wrong.dropped, 0, 'a wrong column takes nothing: ' + sortRun.wrong.say);
+    ok(/مش حرف|مش اسم/.test(sortRun.wrong.say), 'a wrong column says why, in the word\'s own clue');
+    eq(sortRun.right.dropped, 1, 'the right column takes the word');
+    ok(sortRun.right.inClass >= 1, 'and the word lands with its arrival animation');
+    ok(/صح/.test(sortRun.right.say), 'the drop says what decided it: ' + sortRun.right.say);
+    eq(sortRun.all.dropped, 4, 'show-all sorts every word');
+    ok(sortRun.all.say.length > 10, 'and closes with the lesson\'s own line');
+    ok(sortRun.targets.every(h => h >= 44), 'every sort target is at least 44px tall, got ' + sortRun.targets.join(','));
+    eq(sortRun.errs.length, 0, 'no page errors while sorting');
+
+    const slotRun = await run('ar-a2-verbal', 'no-preference', async p => {
+      const fig = p.locator('figure.lv-slots').first();
+      const start = await fig.evaluate(e => ({ slots: e.querySelectorAll('.sl-slot').length, say: e.querySelector('.sl-say').textContent }));
+      await fig.locator('.sl-v').nth(0).click(); await settle(p, 400);
+      const two = await fig.evaluate(e => ({ n: e.querySelectorAll('.sl-slot').length, roles: [...e.querySelectorAll('.sl-slot b')].map(b => b.textContent), say: e.querySelector('.sl-say').textContent }));
+      await fig.locator('.sl-v').nth(1).click(); await settle(p, 500);
+      const three = await fig.evaluate(e => ({ n: e.querySelectorAll('.sl-slot').length, roles: [...e.querySelectorAll('.sl-slot b')].map(b => b.textContent), say: e.querySelector('.sl-say').textContent }));
+      return { start, two, three };
+    });
+    eq(slotRun.start.slots, 0, 'no sentence is built before a verb is chosen');
+    eq(slotRun.two.n, 2, '«خرجَ» builds two parts');
+    eq(slotRun.two.roles, ['فعل', 'فاعل'], 'and they are the verb and its actor');
+    eq(slotRun.three.n, 3, '«كتبَ» builds three');
+    eq(slotRun.three.roles, ['فعل', 'فاعل', 'مفعول به'], 'with the object the verb needs');
+    ok(/مش كل فعل محتاج مفعول/.test(slotRun.three.say), 'after both, the comparison is the lesson: ' + slotRun.three.say);
+    eq(slotRun.errs.length, 0, 'no page errors while building');
+
+    const still = await run('ar-a2-verbal', 'reduce', async p => {
+      const fig = p.locator('figure.lv-slots').first();
+      await fig.locator('.sl-v').nth(1).click(); await settle(p, 300);
+      return { transition: await fig.locator('.sl-slot').first().evaluate(e => getComputedStyle(e).transitionDuration), n: await fig.locator('.sl-slot').count() };
+    });
+    eq(still.transition, '0s', 'reduced motion: the parts arrive with no transition, got ' + still.transition);
+    eq(still.n, 3, 'reduced motion: and every part still arrives');
+    await browser.close(); server.close();
+  });
+
+  await test('a lesson\'s own words cannot become markup, in an element or in an attribute', async () => {
+    const { serve, launch, settle } = require('./lib');
+    const browser = await launch(); const { server, url } = await serve(0, ROOT);
+    const hostile = {
+      q: 'سؤال فيه "علامة" و<b>وسم</b>',
+      options: ['خيار ب', 'خيار "أ" <i>مائل</i>', 'خيار ج'],
+      correct: 1,
+      a: 'خيار "أ" <i>مائل</i>',
+      why: 'السبب فيه "اقتباس" و<script>bad()</script> و& أمبيرساند'
+    };
+    const payload = JSON.parse(JSON.stringify(LESSONS));
+    const target = payload[payload.length - 1];
+    target.check = hostile;
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const p = await ctx.newPage();
+    await p.route('**/lessons.json', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(payload) }));
+    await p.goto(url + '/prototype/index.html#/lesson/' + target.id); await settle(p, 900);
+    const box = p.locator('article.lesson .check');
+    await box.locator('[data-pick="1"]').click(); await settle(p, 200);
+    const got = await p.evaluate(() => {
+      const b = document.querySelector('article.lesson .check');
+      return { a: b.dataset.a, why: b.dataset.why, ans: b.querySelector('.ans').textContent,
+        injected: b.querySelectorAll('i, script').length,
+        bold: b.querySelectorAll('b').length,
+        option: b.querySelector('[data-pick="1"]').textContent };
+    });
+    eq(got.a, hostile.a, 'the answer attribute holds the lesson\'s exact words, quotes and all');
+    eq(got.why, hostile.why, 'the reason attribute holds the lesson\'s exact words, script and all');
+    ok(got.ans.includes(hostile.why), 'the reason is shown as text, not as markup');
+    eq(got.injected, 0, 'nothing in the lesson opened an element of its own');
+    eq(got.bold, 1, 'the only bold element is the question the page draws itself');
+    eq(got.option, hostile.options[1], 'an option keeps its quotes and brackets as text');
+    await browser.close(); server.close();
   });
 
   await test('the prototype is not part of the app: no shipped file links to it, and it is not in the content store', async () => {

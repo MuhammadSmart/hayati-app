@@ -108,3 +108,53 @@
 @media (prefers-reduced-motion: reduce) {
   .sc-svg [data-from] { transition: none; }
   }
+
+/* 8. pick: a sentence whose parts the learner names by tapping them */
+.lv-pick .pk-prompt { margin: 0 0 8px; font-size: 15px; color: var(--ink-2, #4a4a4a); }
+.lv-pick .pk-sent { border-top: 1px solid var(--line, #e3ddd2); padding: 10px 0 4px; }
+.lv-pick .pk-sent:first-of-type { border-top: 0; }
+.lv-pick .pk-cap { margin: 0 0 6px; font-size: 12px; color: var(--ink-3, #6b6b6b); }
+.lv-pick .pk-line { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; align-items: flex-end; }
+.lv-pick .pk-w { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 6px 10px; border: 1px solid var(--line, #e3ddd2); border-radius: 10px; background: var(--surface, #fff); color: var(--ink, #1f1f1f); font: inherit; font-size: 19px; line-height: 1.3; cursor: pointer; }
+.lv-pick .pk-w .pk-lab { margin-top: 2px; font-size: 12px; color: var(--mosque, #14514a); opacity: 0; transform: translateY(-4px); transition: opacity .3s ease, transform .3s ease; }
+.lv-pick .pk-w.on { border-color: var(--mosque, #14514a); background: var(--mosque-soft, #e7f0ee); }
+.lv-pick .pk-w.on .pk-lab { opacity: 1; transform: none; }
+.lv-pick .pk-w.no { border-color: #b4532a; background: var(--gold-soft, #fbf3df); }
+.lv-pick .pk-rule { display: flex; align-items: center; gap: 8px; margin: 8px 0 0; }
+.lv-pick .pk-rule[hidden], .lv-pick .pk-lab[hidden] { display: none; }
+.lv-pick .pk-rule-line { flex: 1 1 auto; height: 3px; border-radius: 2px; background: var(--mosque, #14514a); transform: scaleX(0); transform-origin: right center; transition: transform .5s ease; }
+.lv-pick .pk-sent.pk-found .pk-rule-line { transform: scaleX(1); }
+.lv-pick .pk-rule-txt { flex: 0 1 auto; font-size: 13px; color: var(--ink-2, #4a4a4a); }
+.lv-pick .pk-say { margin: 6px 0 0; font-size: 14px; color: var(--ink-2, #4a4a4a); min-height: 20px; }
+.lv-pick .pk-ctl { margin-top: 8px; }
+.lv-pick .pk-all { min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line, #e3ddd2); background: var(--surface, #fff); color: var(--ink, #1f1f1f); font: inherit; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .lv-pick .pk-w .pk-lab, .lv-pick .pk-rule-line { transition: none; } }
+
+/* 9. sort: put each word under its type */
+.lv-sort .st-prompt { margin: 0 0 8px; font-size: 15px; color: var(--ink-2, #4a4a4a); }
+.lv-sort .st-bank { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
+.lv-sort .st-w { min-height: 44px; min-width: 44px; padding: 6px 12px; border: 1px solid var(--line, #e3ddd2); border-radius: 10px; background: var(--surface, #fff); color: var(--ink, #1f1f1f); font: inherit; font-size: 19px; cursor: pointer; }
+.lv-sort .st-w.st-sel { border-color: var(--mosque, #14514a); background: var(--mosque-soft, #e7f0ee); }
+.lv-sort .st-w.st-done { opacity: .45; border-style: dashed; }
+.lv-sort .st-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.lv-sort .st-col { border: 1px solid var(--line, #e3ddd2); border-radius: 12px; padding: 8px; background: var(--surface-2, #f7f4ee); }
+.lv-sort .st-col-btn { width: 100%; min-height: 44px; border-radius: 10px; border: 1px solid var(--line, #e3ddd2); background: var(--surface, #fff); color: var(--ink, #1f1f1f); font: inherit; font-weight: 600; cursor: pointer; }
+.lv-sort .st-hint { margin: 6px 0; font-size: 11px; color: var(--ink-3, #6b6b6b); line-height: 1.35; }
+.lv-sort .st-drop { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.lv-sort .st-drop li { font-size: 17px; color: var(--mosque, #14514a); background: var(--mosque-soft, #e7f0ee); border-radius: 8px; padding: 4px 8px; text-align: center; opacity: 0; transform: translateY(-8px); transition: opacity .3s ease, transform .3s ease; }
+.lv-sort .st-drop li.st-in { opacity: 1; transform: none; }
+.lv-sort .st-say { margin: 8px 0 0; font-size: 14px; color: var(--ink-2, #4a4a4a); min-height: 20px; }
+.lv-sort .st-all { min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line, #e3ddd2); background: var(--surface, #fff); color: var(--ink, #1f1f1f); font: inherit; cursor: pointer; }
+
+/* 10. slots: pick a verb, watch the sentence's parts arrive */
+.lv-slots .sl-prompt { margin: 0 0 8px; font-size: 15px; color: var(--ink-2, #4a4a4a); }
+.lv-slots .sl-verbs { display: flex; gap: 8px; margin: 0 0 10px; }
+.lv-slots .sl-v { min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--line, #e3ddd2); background: var(--surface, #fff); color: var(--ink, #1f1f1f); font: inherit; font-size: 19px; cursor: pointer; }
+.lv-slots .sl-v[aria-pressed="true"] { border-color: var(--mosque, #14514a); background: var(--mosque-soft, #e7f0ee); }
+.lv-slots .sl-body { display: flex; flex-wrap: wrap; gap: 8px; min-height: 62px; }
+.lv-slots .sl-slot { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 78px; min-height: 56px; padding: 6px 10px; border: 1px solid var(--mosque, #14514a); border-radius: 12px; background: var(--mosque-soft, #e7f0ee); opacity: 0; transform: scale(.94); transition: opacity .28s ease, transform .28s ease; transition-delay: calc(var(--i, 0) * 120ms); }
+.lv-slots .sl-slot.sl-in { opacity: 1; transform: none; }
+.lv-slots .sl-slot b { font-size: 11px; color: var(--ink-3, #6b6b6b); font-weight: 600; }
+.lv-slots .sl-slot span { font-size: 19px; }
+.lv-slots .sl-say { margin: 8px 0 0; font-size: 14px; color: var(--ink-2, #4a4a4a); min-height: 20px; }
+@media (prefers-reduced-motion: reduce) { .lv-sort .st-drop li, .lv-slots .sl-slot { transition: none; transition-delay: 0s; } }
