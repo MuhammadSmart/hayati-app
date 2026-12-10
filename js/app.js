@@ -5,7 +5,7 @@ const APP_MODE = !!window.HAYATI_APP;
    downloaded marks in shell.js. sw.js names the same cache in MUSHAF_CACHE and serves the pages from it; a literal that
    drifted from that name would put a downloaded page in a cache the worker never reads and wipes on the next activation. */
 const MUSHAF_CACHE_NAME = "hayati-mushaf-1441";
-const APP_VERSION = "2026-12-10.15";
+const APP_VERSION = "2026-12-10.16";
 window.__HAYATI_BUILD__ = APP_VERSION;
 
 /* Tafsir al-Muyassar is QuranEnc's arabic_moyassar dataset. Their published conditions (quoted in NOTICE.md §4) ask
@@ -112,6 +112,11 @@ const weekStart = k => addDays(k, -((dow(k)+1)%7)); // weeks start on Saturday
 const monthKey = k => k.slice(0,7);
 const diffDays = (a,b) => Math.round((keyDate(b)-keyDate(a))/86400000);
 const fmtDay = (k,o) => keyDate(k).toLocaleDateString(loc(),Object.assign({timeZone:TZ},o));
+/* The native date control prints in the device's locale, not the app's language: on a phone set to English it shows
+   12/05/2026 in the middle of an Arabic screen, which reads as the wrong date (#84). The input keeps the picking, the form's
+   own name and its validation; the text the person reads is ours, day then month then year in Arabic, and English keeps its
+   own order. Same pattern as the day picker on Today: a transparent input laid over our own label. */
+const dfLabel = v => v ? esc(fmtDay(v,{day:"numeric",month:"long",year:"numeric"})) : esc(L("اختار تاريخ","Pick a date"));
 /* times are always shown on a 12-hour clock: 5:04 ص / 5:04 AM */
 const fmtTime = d => LANG==="en" ? d.toLocaleTimeString("en-US",{timeZone:TZ,hour:"numeric",minute:"2-digit",hour12:true}) : d.toLocaleTimeString("ar-EG-u-nu-latn",{timeZone:TZ,hour:"numeric",minute:"2-digit",hour12:true});
 /* a stored "HH:MM" (or a whole hour, 0-24) on the same 12-hour clock, for settings lists */
@@ -1309,7 +1314,7 @@ function viewQuran(){
       <div class="bar gold" style="margin:10px 0"><i style="width:${pct(s.readingPage-1,604)}%"></i></div>
       <div class="row small"><label for="q-page" class="muted">${L("أنا في صفحة","I'm on page")}</label><input id="q-page" type="number" min="1" max="604" style="width:80px" data-change="q-page" value="${s.readingPage}">
         <label for="q-goal" class="muted">${L("الورد اليومي","Daily goal")}</label><input id="q-goal" type="number" min="1" max="604" style="width:70px" data-change="q-goal" value="${s.quranGoal}"><span class="muted">${L("صفحات","pages")}</span></div>
-      <div class="row small" style="margin-top:8px"><label for="k-target" class="muted">${L("عايز أختم يوم","I want to finish by")}</label><input id="k-target" type="date" data-change="khatma-target" value="${s.khatmaTarget||""}" min="${todayKey()}">${s.khatmaTarget?`<button class="btn sm ghost" data-act="khatma-target-clear">${L("إلغاء","Clear")}</button>`:""}</div>
+      <div class="row small" style="margin-top:8px"><label for="k-target" class="muted">${L("عايز أختم يوم","I want to finish by")}</label><span class="dpick dfield"><span class="dfield-v">${dfLabel(s.khatmaTarget||"")}</span><span class="dpick-ic" aria-hidden="true">▾</span><input id="k-target" type="date" class="dpick-in" data-change="khatma-target" value="${s.khatmaTarget||""}" min="${todayKey()}"></span>${s.khatmaTarget?`<button class="btn sm ghost" data-act="khatma-target-clear">${L("إلغاء","Clear")}</button>`:""}</div>
       <div style="margin-top:6px">${khatmaLine()}</div>
       <p class="small muted" style="margin:10px 0 0">${L("الصفحات التي تسجلها في صفحة اليوم تحرّك العلامة. عند صفحة 604 تُحسب ختمة وتبدأ من جديد.","Pages you log on Today move this bookmark forward. At page 604 a khatma is counted and it starts again.")}</p></section>
     <section class="card c7"><h2>${L("الصفحات المقروءة، آخر 30 يومًا","Pages read, last 30 days")} <span class="right muted">${L(`هذا الشهر: ${month} · الورد ${s.quranGoal} يوميًا`, `${month} this month · goal ${s.quranGoal}/day`)}</span></h2>
@@ -1402,7 +1407,7 @@ function viewWork(){
       <form class="inline" data-form="task-add" style="margin-bottom:12px">
         <input type="text" id="task-title" name="title" placeholder="${L("مونتاج فيديو البرجر للعميل","Edit the burger reel for the client")}" aria-label="${L("المهمة","Task")}" required>
         <select id="task-prio" name="prio" aria-label="${L("الأولوية","Priority")}"><option value="normal">${L("عادية","Normal")}</option><option value="high">${L("مهمة","High")}</option><option value="low">${L("غير عاجلة","Low")}</option></select>
-        <input type="date" id="task-due" name="due" aria-label="${L("الموعد","Due date")}">
+        <span class="dpick dfield"><span class="dfield-v">${dfLabel("")}</span><span class="dpick-ic" aria-hidden="true">▾</span><input type="date" class="dpick-in" id="task-due" name="due" aria-label="${L("الموعد","Due date")}" value=""></span>
         <input type="number" id="task-est" name="est" min="0" step="0.5" placeholder="${L("ساعات","Hours")}" aria-label="${L("الساعات المقدرة","Estimated hours")}" style="width:90px">
         <input type="text" id="task-why" name="why" maxlength="150" placeholder="${L("ليه؟ النية (اختياري)","Why? the intention (optional)")}" aria-label="${L("النية","Intention")}">
         <button class="btn primary">${L("إضافة مهمة","Add task")}</button></form>
@@ -1415,7 +1420,7 @@ function viewWork(){
         <div class="stack" style="gap:4px;margin-top:10px"><span class="small muted">${L("مواعيد الشغل (عشان «الآن» في صفحة اليوم)","Work hours (for Now on Today)")}</span>${workHoursRow("wk-hours")}</div></section>
       <section class="card"><h2>${L("الإنجازات","Achievements")}</h2>
         <form class="stack" data-form="win-add" style="margin-bottom:10px"><input type="text" id="win-text" name="text" placeholder="${L("العميل وافق على فيديو الكيكة","Client approved the cake video")}" aria-label="${L("الإنجاز","Achievement")}" required>
-          <div class="row"><select id="win-tag" name="tag" aria-label="${L("النوع","Type")}">${Object.entries(WIN_TAGS).map(([v,l])=>`<option value="${v}">${L(l[0],l[1])}</option>`).join("")}</select><input type="date" id="win-date" name="date" value="${k}" aria-label="${L("التاريخ","Date")}"><button class="btn primary">${L("إضافة","Add")}</button></div></form>
+          <div class="row"><select id="win-tag" name="tag" aria-label="${L("النوع","Type")}">${Object.entries(WIN_TAGS).map(([v,l])=>`<option value="${v}">${L(l[0],l[1])}</option>`).join("")}</select><span class="dpick dfield"><span class="dfield-v">${dfLabel(k)}</span><span class="dpick-ic" aria-hidden="true">▾</span><input type="date" class="dpick-in" id="win-date" name="date" value="${k}" aria-label="${L("التاريخ","Date")}"></span><button class="btn primary">${L("إضافة","Add")}</button></div></form>
         <div class="list">${wins.slice(0,15).map(w=>{const armed=state.armed==="wins/"+w.id, tg = WIN_TAGS[w.tag]; return `<div class="item"><div class="t">${esc(w.text)}<div class="small muted">${esc(fmtDay(w.date,{day:"numeric",month:"short",year:"numeric"}))} · ${esc(tg?L(tg[0],tg[1]):(w.tag||""))}</div></div><button class="btn sm ${armed?"danger":"ghost"}" data-act="del" data-path="wins/${w.id}" aria-label="${L("حذف","Delete")}">${armed?L("حذف؟","Delete?"):"×"}</button></div>`;}).join("") || `<div class="empty">${L("اكتب ما نجحت فيه، كبيرًا كان أو صغيرًا.","Write down what went well, big or small.")}</div>`}</div></section>
     </div>
   </div>`;
@@ -1464,7 +1469,7 @@ function viewMoney(){
   const F = state.txF || (state.txF = {date:"", cat:""}); if (F.date && monthKey(F.date) !== m) F.date = "";
   const fOn = !!(F.date || F.cat), fCats = [...new Set(st.tx.map(t => t.cat).concat(F.cat ? [F.cat] : []))];
   const sorted = st.tx.filter(t => (!F.date || t.date === F.date) && (!F.cat || t.cat === F.cat)).sort((a,b2)=>b2.date.localeCompare(a.date) || (b2.created||0)-(a.created||0));
-  const filterBar = st.tx.length ? `<div class="row tx-filter"><input type="date" id="tf-date" data-change="tx-fdate" value="${F.date}" max="${k}" aria-label="${L("فلتر بالتاريخ","Filter by date")}" title="${L("فلتر بالتاريخ","Filter by date")}">
+  const filterBar = st.tx.length ? `<div class="row tx-filter"><span class="dpick dfield"><span class="dfield-v">${dfLabel(F.date)}</span><span class="dpick-ic" aria-hidden="true">▾</span><input type="date" class="dpick-in" id="tf-date" data-change="tx-fdate" value="${F.date}" max="${k}" aria-label="${L("فلتر بالتاريخ","Filter by date")}" title="${L("فلتر بالتاريخ","Filter by date")}"></span>
       <select id="tf-cat" data-change="tx-fcat" aria-label="${L("فلتر بالفئة","Filter by category")}"><option value="">${L("كل الفئات","All categories")}</option>${fCats.map(c => `<option value="${esc(c)}" ${c === F.cat ? "selected" : ""}>${esc(catLabel(c))}</option>`).join("")}</select>
       ${fOn ? `<button class="btn sm ghost" data-act="tx-fclear">${L("مسح الفلتر ×","Clear filters ×")}</button><span class="small muted">${L(`${sorted.length} من ${st.tx.length}`, `${sorted.length} of ${st.tx.length}`)}</span>` : ""}</div>` : "";
   let lastD = "", txRows = "";
@@ -1475,7 +1480,7 @@ function viewMoney(){
       txRows += `<form class="item tx-edit" data-form="tx-edit" data-id="${t.id}" data-m="${m}">
         <input type="number" id="te-amt" name="amt" min="0.01" step="0.01" value="${t.amt}" required aria-label="${L("المبلغ بالجنيه","Amount in EGP")}" style="width:110px">
         <select id="te-cat" name="cat" aria-label="${L("الفئة","Category")}">${opts.map(c => `<option value="${esc(c)}" ${c === t.cat ? "selected" : ""}>${esc(catLabel(c))}</option>`).join("")}</select>
-        <input type="date" id="te-date" name="date" value="${t.date}" max="${k}" required aria-label="${L("التاريخ","Date")}">
+        <span class="dpick dfield"><span class="dfield-v">${dfLabel(t.date)}</span><span class="dpick-ic" aria-hidden="true">▾</span><input type="date" class="dpick-in" id="te-date" name="date" value="${t.date}" max="${k}" required aria-label="${L("التاريخ","Date")}"></span>
         <input type="text" id="te-note" name="note" value="${esc(t.note || "")}" maxlength="200" placeholder="${L("ملاحظة","Note")}" aria-label="${L("ملاحظة","Note")}" style="flex:1 1 180px">
         <div class="row" style="gap:6px"><button class="btn sm primary">${L("حفظ","Save")}</button><button type="button" class="btn sm ghost" data-act="tx-cancel">${L("إلغاء","Cancel")}</button></div></form>`;
       continue; }
@@ -1506,7 +1511,7 @@ function viewMoney(){
         <div class="row"><div class="seg"><button type="button" data-act="tx-type" data-v="exp" aria-pressed="${state.txType==="exp"}">${L("مصروف","Expense")}</button><button type="button" data-act="tx-type" data-v="inc" aria-pressed="${state.txType==="inc"}">${L("دخل","Income")}</button></div>
           <input type="number" id="tx-amt" name="amt" min="0.01" step="0.01" placeholder="250" aria-label="${L("المبلغ بالجنيه","Amount in EGP")}" required style="width:120px">
           <select id="tx-cat-${state.txType}" name="cat" aria-label="${L("الفئة","Category")}">${cats2.map(c=>`<option value="${c}">${catLabel(c)}</option>`).join("")}</select></div>
-        <div class="row"><input type="text" id="tx-note" name="note" placeholder="${state.txType==="inc"?L("فلوس فيديو الكيكة","Payment for the cake video"):L("خضار من السوق","Vegetables from the market")}" aria-label="${L("ملاحظة","Note")}" style="flex:1 1 200px"><input type="date" id="tx-date" name="date" value="${defDate}" aria-label="${L("التاريخ","Date")}"><button class="btn primary">${state.txType==="inc"?L("إضافة دخل","Add income"):L("إضافة مصروف","Add expense")}</button></div>
+        <div class="row"><input type="text" id="tx-note" name="note" placeholder="${state.txType==="inc"?L("فلوس فيديو الكيكة","Payment for the cake video"):L("خضار من السوق","Vegetables from the market")}" aria-label="${L("ملاحظة","Note")}" style="flex:1 1 200px"><span class="dpick dfield"><span class="dfield-v">${dfLabel(defDate)}</span><span class="dpick-ic" aria-hidden="true">▾</span><input type="date" class="dpick-in" id="tx-date" name="date" value="${defDate}" aria-label="${L("التاريخ","Date")}"></span><button class="btn primary">${state.txType==="inc"?L("إضافة دخل","Add income"):L("إضافة مصروف","Add expense")}</button></div>
       </form>
       <h3 style="margin-top:16px">${esc(monthName(m))}</h3>
       ${filterBar}
@@ -2287,7 +2292,7 @@ function contactsSection(){
     <form class="inline" data-form="contact-add" style="margin-bottom:12px"><input type="text" id="ct-name" name="name" required placeholder="${L("ماما","Mum")}" aria-label="${L("الاسم","Name")}" style="flex:1 1 140px">
       <select id="ct-rel" name="rel" aria-label="${L("الدائرة","Circle")}"><option value="family">${L("العيلة","Family")}</option><option value="friends">${L("الأصدقاء","Friends")}</option></select>
       <select id="ct-every" name="every" aria-label="${L("أتواصل كل","Keep in touch every")}">${[[3,"كل 3 أيام","every 3 days"],[7,"كل أسبوع","every week"],[14,"كل أسبوعين","every 2 weeks"],[30,"كل شهر","every month"],[90,"كل 3 شهور","every 3 months"]].map(([v,a,e])=>`<option value="${v}" ${v===14?"selected":""}>${L(a,e)}</option>`).join("")}</select>
-      <label class="small muted" for="ct-bday">${L("عيد الميلاد","Birthday")}</label><input type="date" id="ct-bday" name="bday" aria-label="${L("عيد الميلاد (اختياري)","Birthday (optional)")}">
+      <label class="small muted" for="ct-bday">${L("عيد الميلاد","Birthday")}</label><span class="dpick dfield"><span class="dfield-v">${dfLabel("")}</span><span class="dpick-ic" aria-hidden="true">▾</span><input type="date" class="dpick-in" id="ct-bday" name="bday" aria-label="${L("عيد الميلاد (اختياري)","Birthday (optional)")}" value=""></span>
       <button class="btn primary">${L("إضافة","Add")}</button></form>
     <div class="list">${list.map(c => { const armed = state.armed === "contacts/"+c.id, bd = c.bday ? nextYearly(c.bday, t) : null;
       return `<div class="item"><div class="t"><b>${esc(c.name)}</b> <span class="chip ${c.rel==="family"?"gold":"accent"}">${c.rel==="family"?L("العيلة","Family"):L("الأصدقاء","Friends")}</span>
@@ -2299,7 +2304,7 @@ function contactsSection(){
 function occasionsSection(){
   const list = eventsArr().filter(e=>e.kind==="occasion"), t = todayKey();
   return `<section class="card c12"><h2>${L("مناسبات","Occasions")}</h2>
-    <form class="inline" data-form="occ-add" style="margin-bottom:10px"><input type="text" id="oc-title" name="title" required placeholder="${L("عيد جوازنا","Our anniversary")}" aria-label="${L("المناسبة","Occasion")}" style="flex:1 1 180px"><input type="date" id="oc-date" name="date" required aria-label="${L("التاريخ","Date")}">
+    <form class="inline" data-form="occ-add" style="margin-bottom:10px"><input type="text" id="oc-title" name="title" required placeholder="${L("عيد جوازنا","Our anniversary")}" aria-label="${L("المناسبة","Occasion")}" style="flex:1 1 180px"><span class="dpick dfield"><span class="dfield-v">${dfLabel("")}</span><span class="dpick-ic" aria-hidden="true">▾</span><input type="date" class="dpick-in" id="oc-date" name="date" required aria-label="${L("التاريخ","Date")}" value=""></span>
       <select id="oc-rep" name="repeat" aria-label="${L("التكرار","Repeat")}"><option value="yearly">${L("كل سنة","Every year")}</option><option value="once">${L("مرة واحدة","Once")}</option></select><button class="btn">${L("إضافة","Add")}</button></form>
     <div class="list">${list.map(e => { const o = eventOcc(e, t), armed = state.armed === "events/"+e.id;
       return `<div class="item"><div class="t">${esc(e.title)}<div class="small muted">${o?esc(fmtDay(o.k,{weekday:"long",day:"numeric",month:"long"})):""}${o&&o.k>=t?` · ${inDays(diffDays(t,o.k))}`:""}</div></div><button class="btn sm ${armed?"danger":"ghost"}" data-act="del" data-path="events/${e.id}" aria-label="${L("حذف","Delete")}">${armed?L("حذف؟","Delete?"):"×"}</button></div>`; }).join("") || `<div class="empty">${L("أعياد جواز، ذكريات، مواعيد مهمة…","Anniversaries, memorable days, important dates…")}</div>`}</div></section>`;
@@ -2330,7 +2335,7 @@ function debtsSection(){
     <div class="metrics" style="margin-bottom:12px"><div class="metric"><span class="l">${L("ليك عند الناس","Others owe you")}</span><span class="big num" style="font-size:22px;color:var(--good)">${fmtMoney(lent)}</span></div><div class="metric"><span class="l">${L("عليك للناس","You owe")}</span><span class="big num" style="font-size:22px;color:${borrowed?"var(--warn)":"inherit"}">${fmtMoney(borrowed)}</span></div></div>
     <form class="inline" data-form="debt-add" style="margin-bottom:10px"><select id="db-dir" name="dir" aria-label="${L("النوع","Type")}"><option value="lent">${L("سلّفت حد","I lent")}</option><option value="borrowed">${L("اتسلّفت من حد","I borrowed")}</option></select>
       <input type="text" id="db-who" name="who" required placeholder="${L("الاسم","Name")}" aria-label="${L("الاسم","Name")}" style="flex:1 1 130px"><input type="number" id="db-amt" name="amount" min="0.01" step="0.01" required placeholder="${L("المبلغ","Amount")}" aria-label="${L("المبلغ بالجنيه","Amount in EGP")}" style="width:110px">
-      <label class="small muted" for="db-due">${L("الميعاد","Due")}</label><input type="date" id="db-due" name="due" aria-label="${L("ميعاد السداد (اختياري)","Due date (optional)")}"><input type="text" id="db-note" name="note" placeholder="${L("ملاحظة","Note")}" aria-label="${L("ملاحظة","Note")}" style="flex:1 1 120px"><button class="btn">${L("إضافة","Add")}</button></form>
+      <label class="small muted" for="db-due">${L("الميعاد","Due")}</label><span class="dpick dfield"><span class="dfield-v">${dfLabel("")}</span><span class="dpick-ic" aria-hidden="true">▾</span><input type="date" class="dpick-in" id="db-due" name="due" aria-label="${L("ميعاد السداد (اختياري)","Due date (optional)")}" value=""></span><input type="text" id="db-note" name="note" placeholder="${L("ملاحظة","Note")}" aria-label="${L("ملاحظة","Note")}" style="flex:1 1 120px"><button class="btn">${L("إضافة","Add")}</button></form>
     <div class="list">${open.map(row).join("") || `<div class="empty">${L("مفيش ديون مفتوحة. الحمد لله.","No open debts. Alhamdulillah.")}</div>`}</div>
     ${closed.length?`<details style="margin-top:10px"><summary>${L("اتسددت مؤخرًا","Recently settled")}</summary><div class="list">${closed.map(row).join("")}</div></details>`:""}</section>`;
 }
