@@ -1,4 +1,5 @@
 
+
 ## 2026-12-10.17 (the mushaf address bar names the ayah on screen, or none)
 
 #92 made the address name the ayah the reader is on, but the reader can move to a page without naming an ayah: turning the
@@ -8,6 +9,17 @@ soon as the page shown is not the named ayah's page, while a named ayah that is 
 replace rather than a push, so turning pages does not fill the history with addresses nobody typed.
 
 The version pair moves to `2026-12-10.17` / `hayati-shell-v119`, above main's `.14` / `v116`.
+
+## 2026-12-10.16 (a date field reads day, month, year in Arabic)
+
+Every date field in the app was a native date control, and a native control prints in the device's locale, not the app's
+language: a phone set to English showed 12/05/2026 in the middle of an Arabic screen, which reads as the wrong date. The
+visible text of those fields is now ours, day then month then year in Arabic and unchanged in English, laid over a
+transparent input that keeps the picking, the form's own name and its validation. Nine fields: the transaction date and its
+filter, the transaction edit date, a task due date, a win date, a khatma target, a contact birthday, an occasion date and a
+debt due date. The day picker on Today already worked this way.
+
+The version pair moves to `2026-12-10.16` / `hayati-shell-v118`, above main's `.14` / `v116`.
 
 ## 2026-12-10.15 (the logic game gets a real bank: 501 puzzles, played without rounds, every answer proved by a solver)
 
