@@ -33,8 +33,34 @@ chain stays one implementation and the link always travels even when the image d
 every clip surface asking YouTube for the frame, the card's shape and hierarchy, the frame being drawn onto it, and the
 caption always carrying the link.
 
+**A clip, a quiz and a fact can be shared too (#91).** The ayah was the first surface; the other three now go through the
+same builder and sit in the same action row on the card, so there is one placement and one fallback chain (`shareText()` in
+`js/pause.js`: the system share sheet, the clipboard, then `wa.me`). A clip carries its approved title, who it is by, its
+length and the way back to it, and never says the sender watched it. A quiz carries the question and its options with no
+answer, and the answer only when the person has already answered it here, so a share cannot spoil the question. A fact
+carries the text the card shows and the source line it already carries. The ayah's own share moved out of its private row
+into the card's action row, so all four are in one place, and the control is a 44px target with its own label.
+
+**The address bar names the ayah the reader is showing.** Opening an ayah while the reader was already open used to leave
+the old ayah in the address, so copying it shared the wrong one; a tapped ayah in the text moved the highlight without
+moving the address. Both now write the ayah the reader is on. `tests/e2e/explore-share.js` covers the four texts, the two
+fallbacks and the placement; `tests/e2e/mushaf-link.js` covers the address following the reader.
+
+**Sharing an ayah (#91, ayah surface).** Explore could copy a link and nothing more. The ayah card now carries a «شارك» /
+"Share" control that uses the same `shareText()` the pause cards use, so the fallback chain (Web Share, then clipboard,
+then `wa.me`) is not written twice. `exShareText()` (`js/explore.js`) builds the text: the ayah in ﴿ ﴾, the surah and ayah
+number, and the `#mushaf/<surah>/<ayah>` link that opens that ayah. The tafsir is left out, since it would bury the ayah,
+and nothing in the text claims the sender read or watched anything.
+
+The English translation of the ayah is not in the share: `quran.json` ships the Arabic text and the surah names, not a
+translation, so in English the reference is written in English and the ayah stays Arabic. Adding a translation is a data
+decision, not a formatting one.
+
+The clip, quiz and fact surfaces are still to do; the mechanism and the button placement are the same for all four.
+
 The version pair moves to `2026-12-10.07` / `hayati-shell-v109`, above the `v107` and `v108` that the two branches under
 this one take, so the stack merges bottom up and every pair stays above main at the moment it lands.
+
 ## 2026-12-10.04 (the prayer card leads, the home keeps only what it is for, and the weather is a choice)
 
 The home is the prayer card, the free-time card and «النهاردة», with the evening pause as the last thing on it. The prayer
@@ -60,37 +86,6 @@ The version pair is `2026-12-10.04` / `hayati-shell-v106`, above every branch op
 `v104`, #99 `v105`), which leaves `v107` free for the covers branch. `js/weather.js` is added to the mobile allowlist and
 stays off the critical precache on purpose: every call site guards it, and `assetNetworkFirst()` saves it on first load.
 
-
-## 2026-12-10.03 (an ayah can be shared from Explore)
-
-**A clip, a quiz and a fact can be shared too (#91).** The ayah was the first surface; the other three now go through the
-same builder and sit in the same action row on the card, so there is one placement and one fallback chain (`shareText()` in
-`js/pause.js`: the system share sheet, the clipboard, then `wa.me`). A clip carries its approved title, who it is by, its
-length and the way back to it, and never says the sender watched it. A quiz carries the question and its options with no
-answer, and the answer only when the person has already answered it here, so a share cannot spoil the question. A fact
-carries the text the card shows and the source line it already carries. The ayah's own share moved out of its private row
-into the card's action row, so all four are in one place, and the control is a 44px target with its own label.
-
-**The address bar names the ayah the reader is showing.** Opening an ayah while the reader was already open used to leave
-the old ayah in the address, so copying it shared the wrong one; a tapped ayah in the text moved the highlight without
-moving the address. Both now write the ayah the reader is on. `tests/e2e/explore-share.js` covers the four texts, the two
-fallbacks and the placement; `tests/e2e/mushaf-link.js` covers the address following the reader.
-
-
-**Sharing an ayah (#91, ayah surface).** Explore could copy a link and nothing more. The ayah card now carries a «شارك» /
-"Share" control that uses the same `shareText()` the pause cards use, so the fallback chain (Web Share, then clipboard,
-then `wa.me`) is not written twice. `exShareText()` (`js/explore.js`) builds the text: the ayah in ﴿ ﴾, the surah and ayah
-number, and the `#mushaf/<surah>/<ayah>` link that opens that ayah. The tafsir is left out, since it would bury the ayah,
-and nothing in the text claims the sender read or watched anything.
-
-The English translation of the ayah is not in the share: `quran.json` ships the Arabic text and the surah names, not a
-translation, so in English the reference is written in English and the ayah stays Arabic. Adding a translation is a data
-decision, not a formatting one.
-
-The clip, quiz and fact surfaces are still to do; the mechanism and the button placement are the same for all four.
-
-The shell cache moves to `hayati-shell-v105` for the same reason as the entry below: it has to sit above every open
-branch's name so the PRs can merge in either order.
 
 ## 2026-12-09.13 (the 1441 mushaf and the tafsir change now ship in one main)
 
