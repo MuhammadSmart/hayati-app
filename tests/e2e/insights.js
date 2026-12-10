@@ -363,17 +363,19 @@ function allowed(id, m) {
 
   await test('Track stays the default: the tracking pages show the switch and load no dashboard file; Today is untouched', async () => {
     const p = await mk({}, F.rich(TODAY), '#prayers');
-    ok(await p.$('.ins-switch [data-d="track"][aria-pressed="true"]'), 'Track is pressed on Worship'); ok(!(await p.$('.ix-page')));
+    /* #21: العبادات is the tracking page and carries no switch; the dashboard is reached from المراجعة */
+    ok(!(await p.$('#main .ins-switch')), 'no switch on Worship any more'); ok(!(await p.$('.ix-page')));
+    await p.goto(srv.url + '#reflect'); await settle(p, 900); ok(await p.$('a[href="#prayers/insights"]'), 'المراجعة carries the door to عباداتي');
     await p.goto(srv.url + '#gym'); await settle(p, 800); ok(await p.$('.ins-switch [data-id="fitness"][data-d="track"][aria-pressed="true"]'), 'and on Fitness');
     await p.goto(srv.url + '#today'); await settle(p, 800); ok(!(await p.$('#main .ins-switch, #main .ix-page')), 'nothing of it on Today');
     eq(dashFiles(p), [], 'no dashboard file requested'); eq(p.errs, []); await p.ctx.close(); });
 
   await test('Switching to Insights loads the dashboard files once, remembers the mode across a reload, and switches back', async () => {
-    const p = await mk(); await click(p, '.ins-switch [data-d="insights"]'); await p.waitForSelector('.ix-page[data-area="worship"]');
+    const p = await mk({}, F.rich(TODAY), '#prayers/insights'); await p.waitForSelector('.ix-page[data-area="worship"]');
     eq(dashFiles(p).sort(), ['/css/insights.css', '/js/charts.js', '/js/insights-engine.js', '/js/insights.js'], 'the four files, js/projections.js already there or loaded with them');
-    eq((await prefs(p)).worship.mode, 'insights'); ok((await txt(p, '#live')).length > 0, 'the change is announced');
+    eq((await prefs(p)).worship.mode, 'insights');
     await p.reload(); await p.waitForSelector('.ix-page[data-area="worship"]'); ok(await p.$('.ins-switch [data-d="insights"][aria-pressed="true"]'));
-    await click(p, '.ins-switch [data-d="track"]'); ok(!(await p.$('.ix-page'))); eq((await prefs(p)).worship.mode, 'track'); eq(p.errs, []); await p.ctx.close(); });
+    await click(p, '.ins-switch [data-d="track"]'); ok(!(await p.$('.ix-page'))); eq((await prefs(p)).worship.mode, 'track'); ok((await txt(p, '#live')).length > 0, 'the change back to track is announced'); eq(p.errs, []); await p.ctx.close(); });
 
   await test('Deep links: #gym/insights and #prayers/track open that mode and leave the usual route in the address bar', async () => {
     const p = await mk({}, F.rich(TODAY), '#gym/insights'); await p.waitForSelector('.ix-page[data-area="fitness"]'); eq(await p.evaluate(() => location.hash), '#gym');
@@ -539,7 +541,7 @@ function allowed(id, m) {
     const p = await mk({ reducedMotion: 'no-preference' }); await p.evaluate(() => navigator.serviceWorker.ready);
     await p.waitForFunction(async () => { const n = (await caches.keys()).filter(k => k.startsWith('hayati-shell-')).sort().pop(); if (!n) return false; const c = await caches.open(n); return !!(await c.match('js/insights.js')) && !!(await c.match('css/insights.css')); }, null, { timeout: 15000 });
     await p.ctx.setOffline(true); await p.reload(); await settle(p, 1000);
-    await click(p, '.ins-switch [data-d="insights"]'); await p.waitForSelector('.ix-page[data-area="worship"]', { timeout: 8000 });
+    await p.goto(srv.url + '#prayers/insights'); await p.waitForSelector('.ix-page[data-area="worship"]', { timeout: 8000 });
     await p.goto(srv.url + '#gym'); await p.waitForSelector('.ix-page[data-area="fitness"]').catch(() => 0); await click(p, '.ins-switch [data-id="fitness"][data-d="insights"]');
     await p.waitForSelector('.ix-page[data-area="fitness"]'); eq(p.errs, []); await p.ctx.setOffline(false); await p.ctx.close(); });
 

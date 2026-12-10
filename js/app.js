@@ -1236,7 +1236,6 @@ function deenExtras(){
   return `
     ${yearHeatCard()}
     <section class="card c6"><h2>${L("السنن","Sunnah prayers")} <span class="right muted">${L("آخر 30 يومًا","last 30 days")}</span></h2>
-      <div class="toggles" style="margin:0 0 12px">${SUNNAH.map(x => `<button class="btn sm ${((state.days[k]||{}).sunnah||{})[x.k] ? "on" : ""}" data-act="sunnah" data-k="${x.k}" aria-pressed="${!!((state.days[k]||{}).sunnah||{})[x.k]}">${L(x.ar, x.en)}</button>`).join("")}</div>
       ${SUNNAH.some(x => cnt(x.k)) ? `<div class="metrics" style="margin-bottom:12px">
         <div class="metric"><span class="l">${L("السنن الرواتب (12 ركعة)","Regular sunnah (12 rak'ah)")}</span><span class="big num">${pct(rawDone,150)}%</span><span class="small muted">${L(`${rawDone} من 150`, `${rawDone} of 150`)}</span></div>
         <div class="metric"><span class="l">${L("الوتر","Witr")}</span><span class="big num">${cnt("witr")}</span><span class="small muted">${L("ليلة من آخر 30","nights of the last 30")}</span></div></div>
@@ -1912,15 +1911,6 @@ function offlineCard(){
     <div class="row">${st}</div>
     ${OFFL.fail?`<p class="small" style="color:var(--bad,#b3261e);margin:8px 0 0">${L("التحميل وقف. اتأكد من النت وحاول تاني، اللي اتحمّل قبل كدة متحفظ.","Saving stopped. Check your connection and try again. Files already saved are kept.")}</p>`:""}</section>`;
 }
-/* #21: the adhkar record lived behind a row on the اليوم prayer card. Its home is here, on the tab that owns adhkar. */
-function adhkarTodayCard(){
-  const ad = (state.days[todayKey()] || {}).adhkar || {};
-  const b = (k, ar, en) => `<button class="btn sm ${ad[k] ? "primary" : ""}" data-act="adhkar" data-k="${k}" aria-pressed="${!!ad[k]}">${L(ar, en)}</button>`;
-  return `<section class="card c12"><h2>${L("أذكار اليوم","Today's adhkar")}</h2><div class="row" style="gap:8px;flex-wrap:wrap">
-    ${b("morning", "الصباح", "Morning")}${b("evening", "المساء", "Evening")}${b("sleep", "النوم", "Before sleep")}
-    <button class="btn sm" data-act="listen-adhkar" data-n="أذكار الصباح والمساء">${L("▶ استمع","▶ Listen")}</button></div>
-    <p class="small muted" style="margin:10px 0 0">${L("نفس التسجيل اللي في صفحة اليوم، من مكان واحد.","The same record as on Today, from one place.")}</p></section>`;
-}
 function viewAdhkar(){
   need("adhkar");
   const head = `<div class="daybar"><div><h1>${L("الأذكار والأدعية","Adhkar and duas")}</h1><div class="sub">${L("من كتاب حصن المسلم · اضغط على الذكر لتعدّه","From Hisn al-Muslim · tap a dhikr to count it")}</div></div></div>${deenNav()}`;
@@ -1953,7 +1943,7 @@ function viewAdhkar(){
   const quick = ADHKAR_QUICK.map(n=>cats.findIndex(c=>c.c===n)).filter(i=>i>=0);
   const favIdx = fav.map(n=>cats.findIndex(c=>c.c===n)).filter(i=>i>=0);
   return head + `<div class="grid">
-    ${tasbihCard(true, true)}${adhkarTodayCard()}${myDuasCard()}
+    ${tasbihCard(true, true)}${myDuasCard()}
     ${offlineCard()}
     ${favIdx.length?`<section class="card c12"><h2>${L("المفضلة","Favorites")}</h2><div class="catlist">${favIdx.map(i=>catBtn(i, false)).join("")}</div></section>`:""}
     <section class="card c12"><h2>${L("الأكثر استخدامًا","Most used")}</h2><div class="catlist">${quick.map(i=>catBtn(i, false)).join("")}</div></section>
