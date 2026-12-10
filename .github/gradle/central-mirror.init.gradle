@@ -1,0 +1,32 @@
+// Maven Central answers GitHub-hosted runners with HTTP 429 "Too Many Requests" often enough to break this build:
+// on 2026-12-10 both attempts of run 48589262146 failed in the first second of dependency resolution, with
+// "Received status code 429 from server: Too Many Requests" for kotlin-stdlib, kotlin-gradle-plugin, guava, asm and
+// twelve more, and Gradle then disabled the repository for the rest of that resolution.
+//
+// Maven Central enforces consumption limits on high-volume traffic (https://central.sonatype.org/faq/429-error/), and
+// on a hosted runner the limit lands on a shared egress address. Google publishes the same artifacts at the mirror
+// below; JetBrains recommends it for this failure (https://support.jetbrains.com/hc/en-us/articles/40043409905170).
+//
+// This file is passed with --init-script from the workflow only. android/build.gradle is untouched, so a local build
+// resolves exactly as it did before, straight from Maven Central. Only Maven Central URLs are redirected: google()
+// keeps serving AGP and AndroidX, which the mirror does not carry.
+def mirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+
+def redirect = { repos ->
+    repos.withType(MavenArtifactRepository).configureEach { repo ->
+        def u = repo.url.toString()
+        if (u.startsWith('https://repo.maven.apache.org/maven2') || u.startsWith('https://repo1.maven.org/maven2')) {
+            repo.url = mirror
+            logger.lifecycle("central-mirror: ${repo.name} -> ${mirror}")
+        }
+    }
+}
+
+settingsEvaluated { settings ->
+    redirect(settings.pluginManagement.repositories)
+    redirect(settings.dependencyResolutionManagement.repositories)
+}
+allprojects { p ->
+    redirect(p.buildscript.repositories)
+    redirect(p.repositories)
+}
