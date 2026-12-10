@@ -1152,22 +1152,16 @@ function bodyCard(){
 
 function reflectCard(){
   const k = state.day, r = (state.days[k]||{}).reflect||{}, isFri = dow(todayKey())===5, ws = weekStart(todayKey()), reviewed = !!state.reviews[ws];
-  const scale = (f, label) => `<div class="row small"><span class="muted" style="min-width:48px">${label}</span><div class="seg">${MOODS_EN.map((m,i)=>`<button data-act="reflect-n" data-f="${f}" data-v="${i+1}" aria-pressed="${r[f]===i+1}" title="${moodL(i)}" aria-label="${i+1} – ${label}: ${moodL(i)}">${i+1}</button>`).join("")}</div><span class="muted">${r[f]?moodL(r[f]-1):""}</span></div>`;
-  const ta = (f, label, ph) => `<label class="c4 stack" style="gap:4px" for="rf-${f}"><span class="lbl">${label}</span><textarea id="rf-${f}" data-change="reflect" data-f="${f}" placeholder="${ph}">${esc(r[f]||"")}</textarea></label>`;
+  /* #90: the two 1..5 scales and the three free-text boxes are gone. The card is the same tap-only card Today shows, and
+     «حالك إيه» is the one source for the mood read this page charts. */
   const wk = wkAnswered(r) ? wkParts(r) : null, wkBits = wk ? [wk.feel, wk.moments.length ? wk.moments.join("، ") : "", wk.next ? L(`بكرة: ${wk.next}`, `Tomorrow: ${wk.next}`) : ""].filter(Boolean) : [];
   const entry = k > todayKey() ? "" : wk
     ? `<button type="button" class="wf-entry" data-act="wakfa-open" aria-label="${L("وقفة النهارده، اتسجلت. عدّلها", "Today's pause, saved. Edit it")}"><span><b>${L("وقفتك", "Your pause")}</b> · ${esc(wkBits.join(" · ") || L("فيها ملاحظة", "a note"))}</span><span class="go">${L("عدّل", "Edit")}</span></button>`
     : wakfaDraftOn(k)
     ? `<button type="button" class="wf-entry" data-act="wakfa-open"><span><b>${L("وقفتك لسه مكملتش", "Your pause isn't finished")}</b> · ${L("إجاباتك محفوظة على الجهاز", "your answers are kept on this device")}</span><span class="go">${L("كمّل", "Continue")}</span></button>`
     : `<button type="button" class="wf-entry" data-act="wakfa-open"><span><b>${L("وقفة النهارده", "Today's pause")}</b> · ${L("دقيقة تراجع فيها يومك", "a minute to look back on your day")}</span><span class="go">${L("ابدأ", "Start")}</span></button>`;
-  return `<section class="card c8"><h2>${L("المحاسبة","Muhasabah")} <span class="right muted">${L("سطرين قبل النوم","a few lines before you sleep")}</span></h2>
-    ${entry}<div class="stack">
-      <div class="row" style="gap:16px">${scale("mood",L("المزاج","Mood"))}${scale("energy",L("الطاقة","Energy"))}</div>
-      <div class="grid" style="gap:10px">
-        ${ta("good", L("ما أحسنت فيه اليوم","What went well"), L("صليت الفجر في المسجد","Prayed Fajr in the mosque"))}
-        ${ta("improve", L("ما سأحسّنه غدًا","What I'll do better tomorrow"), L("أنام قبل 11","Sleep before 11"))}
-        ${ta("grateful", L("الحمد لله على","Alhamdulillah for"), L("الغداء مع الوالدين","Lunch with my parents"))}
-      </div>
+  return `<section class="card c8"><h2>${L("يومك كان إزاي، وبكرة عايزه إزاي؟", "How was your day, and how do you want tomorrow?")}</h2>
+    ${entry}${typeof mhTapCard === "function" ? mhTapCard(k) : ""}
       ${isFri && !reviewed ? `<div class="row"><span class="hint" style="flex:1">${L("اليوم الجمعة. خذ خمس دقائق لمراجعة أسبوعك.","It's Friday. Take five minutes to review your week.")}</span><a class="btn primary" href="#reflect">${L("مراجعة الأسبوع","Weekly review")}</a></div>` : ""}
     </div></section>`;
 }

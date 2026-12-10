@@ -2,6 +2,7 @@
 
 
 
+
 ## 2026-12-10.20 (A shared quiz keeps the source line its card shows)
 
 The quiz card shows «المصدر: ...» under its question, and the share of that question dropped it, so a quiz that named where it
@@ -9,6 +10,15 @@ came from lost its attribution the moment it was sent. It now carries the source
 both languages, and a question with no source adds nothing rather than an empty label. The ayah, clip, hadith and dhikr shares
 are unchanged: their attribution is their reference, their speaker, their book and number, and their category, and the card
 shows no other source line for them.
+
+## 2026-12-10.19 (The evening reflection is taps only, and it is not a reckoning)
+
+The card at the end of the day asked for two 1 to 5 ratings and three boxes to write in, and it was titled «المحاسبة». It is
+now three lines of taps: pick 5 things you are grateful for, pick 3 things you want to do tomorrow, and say how you are.
+Every tap saves at once, there is no button to submit, and a line that is full says so instead of quietly swapping an answer
+out. «أخرى» is the one place to write something of your own, and it opens only when it is tapped. «حالك إيه» is also the one
+source for the mood the weekly review and the 30-day chart read, on the same 1 to 5 scale the removed scale wrote, so those
+charts keep real answers instead of a permanent zero.
 
 ## 2026-12-10.18 (an empty card says so once instead of drawing empty shells)
 
