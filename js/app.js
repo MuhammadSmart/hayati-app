@@ -5,7 +5,7 @@ const APP_MODE = !!window.HAYATI_APP;
    downloaded marks in shell.js. sw.js names the same cache in MUSHAF_CACHE and serves the pages from it; a literal that
    drifted from that name would put a downloaded page in a cache the worker never reads and wipes on the next activation. */
 const MUSHAF_CACHE_NAME = "hayati-mushaf-1441";
-const APP_VERSION = "2026-12-10.24";
+const APP_VERSION = "2026-12-10.25";
 window.__HAYATI_BUILD__ = APP_VERSION;
 
 /* Tafsir al-Muyassar is QuranEnc's arabic_moyassar dataset. Their published conditions (quoted in NOTICE.md §4) ask
@@ -203,7 +203,7 @@ const nf = v => (Math.round(v*100)/100).toLocaleString("en-US",{maximumFractionD
 /* ---------- state + storage ---------- */
 const state = {days:{}, tasks:{}, wins:{}, goals:{}, money:{}, reviews:{}, courses:{}, contacts:{}, events:{}, debts:{}, ygoals:{}, library:{}, games:{}, roles:{}, qsessions:{}, qplans:{}, settings:{}, goalYear:null, mode:"loading", reviewWeek:null,
   view:"today", day:todayKey(), openPrayer:null, openSurah:null, hifzFilter:"all", hifzSearch:"",
-  progEx:null, armed:null, stale:false, moneyMonth:todayKey().slice(0,7), txType:"exp", budgetsOpen:false, adhOpen:false, sunOpen:false, metaOpen:false, fastOpen:false, albumMonth:null,
+  progEx:null, armed:null, stale:false, moneyMonth:todayKey().slice(0,7), txType:"exp", budgetsOpen:false, adhOpen:false, sunOpen:false, metaOpen:false, fastOpen:false,
   juzDl:null, allDl:null, importData:null, mushafPage:null, mushafLink:null, ayaOpen:false, mFocus:false, mushafMode:(()=>{ try { return localStorage.getItem("hayati-mmode") === "text" ? "text" : "page"; } catch(e){ return "page"; } })(), selAya:null, hitAya:null, qSearch:"", qSearchRes:null, duaCat:null, duaCatName:null, duaSearch:""};
 /* library (Hayati 3.0): saved, read and answered content. games (3.1): saved game progress and results.
    roles (3.2): life roles with vision, links to existing goals, commitments, tasks and courses, and reflections.
@@ -898,22 +898,10 @@ function readPhoto(file, cb){
 }
 function photoCard(){
   const k = state.day, url = IDB.cache[k], armed = state.armed === "photo/"+k;
-  return `<section class="card c4 md6"><h2>${L("صورة اليوم","Photo of the day")} <span class="right"><a class="btn sm ghost" href="#album">${L("الألبوم","Album")}</a></span></h2>
-    ${url ? `<button class="shot" data-act="photo-go" aria-label="${L("افتح الألبوم","Open the album")}"><img src="${url}" alt="${esc(fmtDay(k,{day:"numeric",month:"long"}))}"></button>` : `<label class="shot add" for="photo-in">＋ <span class="small">${L("صوّر لحظة من يومك","capture a moment of your day")}</span></label>`}
+  return `<section class="card c4 md6"><h2>${L("صورة اليوم","Photo of the day")}</h2>
+    ${url ? `<div class="shot"><img src="${url}" alt="${esc(fmtDay(k,{day:"numeric",month:"long"}))}"></div>` : `<label class="shot add" for="photo-in">＋ <span class="small">${L("صوّر لحظة من يومك","capture a moment of your day")}</span></label>`}
     <input type="file" id="photo-in" accept="image/*" data-change="photo-add" hidden>
     <div class="row small" style="margin-top:8px">${url?`<label class="btn sm ghost" for="photo-in" style="cursor:pointer">${L("غيّرها","Replace")}</label><button class="btn sm ${armed?"danger":"ghost"}" data-act="photo-del" data-k="${k}">${armed?L("تأكيد الحذف؟","Delete?"):L("حذف","Remove")}</button>`:""}<span class="muted">${L("الصور على جهازك بس","photos stay on this device")}</span></div></section>`;
-}
-function viewAlbum(){
-  const m = state.albumMonth || monthKey(todayKey()), isCur = m === monthKey(todayKey());
-  const [y,mo] = m.split("-").map(Number), n = monthLen(y,mo), t = todayKey();
-  const cells = [];
-  for (let d=1; d<=n; d++){ const k = ymd(y,mo,d), url = IDB.cache[k];
-    cells.push(url ? `<button class="cell" data-act="open-day" data-k="${k}" aria-label="${esc(fmtDay(k,{day:"numeric",month:"long"}))}"><img src="${url}" alt="" loading="lazy"><span class="n">${d}</span></button>` : `<div class="cell empty"></div>`); }
-  return `<div class="daybar"><div><h1>${L("ألبوم الإنجاز","Achievement album")}</h1><div class="sub">${L("صورة واحدة من كل يوم","one photo from each day")}</div></div>
-    <div class="nav"><button class="iconbtn" data-act="alb-mon" data-d="-1" aria-label="${L("الشهر السابق","Previous month")}">${prevArrow()}</button>${isCur?"":`<button class="iconbtn" data-act="alb-now">${L("هذا الشهر","This month")}</button>`}
-      <button class="iconbtn" data-act="alb-mon" data-d="1" aria-label="${L("الشهر التالي","Next month")}" ${disabledAttr(isCur)}>${nextArrow()}</button></div></div>
-  <div class="grid"><section class="card c12"><h2>${esc(monthName(m))}</h2><div class="alb">${cells.join("")}</div>
-    <p class="small muted" style="margin:12px 0 0">${L("الصور محفوظة على الجهاز ده بس ومش بتدخل في ملف النسخة الاحتياطية.","Photos stay on this device and aren't part of the backup file.")}</p></section></div>`;
 }
 
 /* ---------- days with Allah: the last 26 weeks, colored by the day score ---------- */
@@ -2450,8 +2438,8 @@ const needRoles = () => needScript("js/roles.js", () => typeof viewRoles === "fu
 const needWidgets = () => needScript("js/widgets.js", () => typeof widgetCard === "function");
 /* stored roles: start the download now, in parallel with the shell scripts (preload only; it runs from needRoles, after them) */
 try { const t = localStorage.getItem(LS_KEY); if (t && t.includes('"roles":{"')){ const l = document.createElement("link"); l.rel = "preload"; l.as = "script"; l.href = "js/roles.js"; document.head.appendChild(l); } } catch(e){}
-const VIEWS = {roles:()=>`<div class="daybar"><div><h1>${L("أدواري","My roles")}</h1></div></div><section class="card"><p style="margin:0 0 10px">${L("صفحة الأدوار ما اتحمّلتش. بياناتك محفوظة زي ما هي.","The roles page didn't load. Your data is safe.")}</p><button type="button" class="btn" data-act="roles-retry">${L("جرّب تاني","Try again")}</button></section>`, today:()=>viewToday(), prayers:()=>insMode("worship")==="insights"?insightsPage("worship"):viewPrayers(), quran:viewQuran, gym:()=>insMode("fitness")==="insights"?insightsPage("fitness"):viewGym(), work:viewWork, people:viewPeople, money:()=>insMode("finance")==="insights"?insightsPage("finance"):viewMoney(), reflect:viewReflect, mushaf:viewMushaf, adhkar:viewAdhkar, "deen-courses":()=>insMode("learning")==="insights"?insightsPage("learning"):viewCourses("deen"), "work-courses":()=>insMode("learning")==="insights"?insightsPage("learning"):viewCourses("work"), pause:()=>viewPause(), feed:()=>viewFeed(), quick:()=>viewQuick(), album:viewAlbum};
-const PARENT = {pause:"pause", feed:"explore", watch:"explore", games:"explore", quick:"today", mushaf:"quran", adhkar:"prayers", "deen-courses":"prayers", "work-courses":"work", album:"today"};
+const VIEWS = {roles:()=>`<div class="daybar"><div><h1>${L("أدواري","My roles")}</h1></div></div><section class="card"><p style="margin:0 0 10px">${L("صفحة الأدوار ما اتحمّلتش. بياناتك محفوظة زي ما هي.","The roles page didn't load. Your data is safe.")}</p><button type="button" class="btn" data-act="roles-retry">${L("جرّب تاني","Try again")}</button></section>`, today:()=>viewToday(), prayers:()=>insMode("worship")==="insights"?insightsPage("worship"):viewPrayers(), quran:viewQuran, gym:()=>insMode("fitness")==="insights"?insightsPage("fitness"):viewGym(), work:viewWork, people:viewPeople, money:()=>insMode("finance")==="insights"?insightsPage("finance"):viewMoney(), reflect:viewReflect, mushaf:viewMushaf, adhkar:viewAdhkar, "deen-courses":()=>insMode("learning")==="insights"?insightsPage("learning"):viewCourses("deen"), "work-courses":()=>insMode("learning")==="insights"?insightsPage("learning"):viewCourses("work"), pause:()=>viewPause(), feed:()=>viewFeed(), quick:()=>viewQuick()};
+const PARENT = {pause:"pause", feed:"explore", watch:"explore", games:"explore", quick:"today", mushaf:"quran", adhkar:"prayers", "deen-courses":"prayers", "work-courses":"work"};
 let renderQueued = false;
 
 
