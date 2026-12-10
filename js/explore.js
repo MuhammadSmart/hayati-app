@@ -138,7 +138,12 @@ function islamicItems(){
   const order = islOrder(), key = order.key + "#" + ISL.open;
   if (ISL.key === key) return ISL.items;
   const take = Math.min(order.length, EX_ISL_BATCH * ISL.open), items = [];
-  for (let i = 0; i < take; i++){ const it = islamicById(order[i]); if (it) items.push(it); }
+  /* the batch strides across the whole ring instead of taking a contiguous run of it: today's rotation put a 600-item run
+     entirely inside the Quran (575 ayahs and 25 adhkar, no hadith at all), so a set could not offer a hadith until the pool
+     had grown past the Quran. The stride keeps every section in the pool from the first batch, and the step falls to 1 as the
+     pool grows, so the whole corpus is still reached. */
+  const step = Math.max(1, Math.floor(order.length / take));
+  for (let i = 0; i < take; i++){ const it = islamicById(order[i * step]); if (it) items.push(it); }
   ISL = Object.assign(ISL, {key, items, byId: Object.fromEntries(items.map(x => [x.id, x]))});
   return items;
 }
@@ -237,7 +242,10 @@ const exOk = (it, mode) => !!it && HayatiExplore.isContentPublishable(it, {mode:
    several times per render, and the corpus pool is a few hundred items now instead of a few dozen. */
 let EX_ALL = {key: "", items: []};
 function exAll(){
-  const key = [CONTENT.status, CONTENT.items.length, ISL.key, (state.library && state.libVer) || 0, (S().videos || []).length].join("|");
+  /* the on-device corpus is in the pool, so a file that has not arrived yet is part of the key: without it the empty
+     pool computed before quran.json landed was cached under the same key and returned forever, and a person whose content
+     failed to load got no cards at all instead of the Quran, hadith and adhkar that ship with the app. */
+  const key = [CONTENT.status, CONTENT.items.length, !!DATA.quran, !!DATA.hadith, !!DATA.adhkar, ISL.key, (state.library && state.libVer) || 0, (S().videos || []).length].join("|");
   if (EX_ALL.key === key) return EX_ALL.items;
   const items = CONTENT.items.concat(islamicItems(), videoItems()).filter(it => exOk(it));
   EX_ALL = {key, items};
