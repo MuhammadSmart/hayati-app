@@ -1,3 +1,13 @@
+## 2026-12-10.27 (The photo card that had nobody left to open it)
+
+`photoCard()` is removed, with the two handlers only it could reach: `photo-add` (its file input) and `photo-del` (its
+Remove button). `readPhoto`, `idbPut` and `idbDel` went with them because nothing else called them, and so did the `.shot`
+styles and the write queue `IDBQ`, which only `idbPut` could fill.
+
+Nothing changes on any screen: since .25 took the album, no screen rendered this card, so no door, no input and no picture
+disappears from a page. What stays is the photo store itself. `hayati-photos` still opens at boot, the backup file still
+carries `photos`, and an import still restores them. Removing the card touches no stored photo.
+
 ## 2026-12-10.26 (عندي كام دقيقة goes)
 
 The «عندي كام دقيقة؟» screen is removed: the screen and its `#quick` route, its row in حياتي, the «عندي 5 دقايق» button in
