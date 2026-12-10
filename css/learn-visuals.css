@@ -158,3 +158,15 @@
 .lv-slots .sl-slot span { font-size: 19px; }
 .lv-slots .sl-say { margin: 8px 0 0; font-size: 14px; color: var(--ink-2, #4a4a4a); min-height: 20px; }
 @media (prefers-reduced-motion: reduce) { .lv-sort .st-drop li, .lv-slots .sl-slot { transition: none; transition-delay: 0s; } }
+
+/* 11. choose: two spellings, and the test that decides between them */
+.lv-choose .ch-prompt { margin: 0 0 8px; font-size: 15px; color: var(--ink-2, #4a4a4a); }
+.lv-choose .ch-item { border-top: 1px solid var(--line, #e3ddd2); padding: 10px 0; }
+.lv-choose .ch-item:first-of-type { border-top: 0; }
+.lv-choose .ch-q { margin: 0 0 6px; font-size: 15px; }
+.lv-choose .ch-opts { display: flex; gap: 8px; margin: 0; }
+.lv-choose .ch-o { min-height: 44px; min-width: 96px; padding: 6px 14px; border: 1px solid var(--line, #e3ddd2); border-radius: 10px; background: var(--surface, #fff); color: var(--ink, #1f1f1f); font: inherit; font-size: 20px; cursor: pointer; }
+.lv-choose .ch-o.ch-ok { border-color: var(--mosque, #14514a); background: var(--mosque-soft, #e7f0ee); font-weight: 600; }
+.lv-choose .ch-o.ch-no { border-color: #b4532a; background: var(--gold-soft, #fbf3df); text-decoration: line-through; }
+.lv-choose .ch-say { margin: 6px 0 0; font-size: 14px; color: var(--ink-2, #4a4a4a); min-height: 20px; }
+.lv-choose .ch-all { min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line, #e3ddd2); background: var(--surface, #fff); color: var(--ink, #1f1f1f); font: inherit; cursor: pointer; }

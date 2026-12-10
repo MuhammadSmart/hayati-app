@@ -8,7 +8,7 @@ const LESSONS = JSON.parse(fs.readFileSync(path.join(ROOT, 'prototype/lessons.js
 (async () => {
   await test('every pattern in the prototype renders a complete figure, and all six patterns are exercised', async () => {
     const used = new Set(LESSONS.map(l => l.visual.pattern));
-    eq([...used].sort(), ['accumulate', 'annotate', 'beforeAfter', 'causeEffect', 'dialogue', 'flow', 'pick', 'scene', 'slots', 'sort'], 'every pattern is shown, including the illustrated scene, the tap-to-name figure, the sort and the slot builder');
+    eq([...used].sort(), ['accumulate', 'annotate', 'beforeAfter', 'causeEffect', 'choose', 'dialogue', 'flow', 'pick', 'scene', 'slots', 'sort'], 'every pattern is shown, including the illustrated scene, the tap-to-name figure, the sort, the slot builder and the spelling choice');
     for (const l of LESSONS){
       const html = V.render(l.visual);
       ok(html && html.includes(`data-pattern="${l.visual.pattern}"`), l.title + ' renders');
@@ -39,7 +39,7 @@ const LESSONS = JSON.parse(fs.readFileSync(path.join(ROOT, 'prototype/lessons.js
   await test('the Arabic pilot opens with three lessons, each with a figure, a real exercise and a stated reason', async () => {
     const pilot = LESSONS.filter(l => ['ar-a1-nominal', 'ar-a2-verbal', 'ar-b1-word-types'].includes(l.id)).sort((a, b) => a.order - b.order);
     eq(pilot.map(l => l.id), ['ar-b1-word-types', 'ar-a1-nominal', 'ar-a2-verbal'], 'the three lessons exist, word types first, then the two sentence lessons');
-    eq(LESSONS.slice(-3).map(l => l.id), pilot.map(l => l.id), 'the page shows them in that order, because the page renders the file order');
+    eq(LESSONS.filter(l => l.id.startsWith('ar-')).map(l => l.id), LESSONS.filter(l => l.id.startsWith('ar-')).slice().sort((a, b) => a.order - b.order).map(l => l.id), 'the arabic track renders in the order its lessons carry, because the page renders the file order');
     for (const l of pilot){
       ok(l.title && l.goal && l.explain && l.example && l.takeaway, l.id + ' carries every field a lesson needs');
       ok(V.render(l.visual).includes('data-pattern='), l.id + ' has a figure, not a paragraph');
@@ -372,6 +372,50 @@ const LESSONS = JSON.parse(fs.readFileSync(path.join(ROOT, 'prototype/lessons.js
     const light = await lum('light'), dark = await lum('dark');
     ok(light >= 4.5, 'light theme contrast ' + light);
     ok(dark >= 4.5, 'dark theme contrast ' + dark);
+    await browser.close(); server.close();
+  });
+
+  await test('the writing batch asks which letter to write, and answers with the test that decides it', async () => {
+    const { serve, launch, settle } = require('./lib');
+    const ids = ['ar-d1-hamza', 'ar-d2-final-alif', 'ar-d3-ta-marbuta'];
+    const batch = LESSONS.filter(l => ids.includes(l.id)).sort((a, b) => a.order - b.order);
+    eq(batch.map(l => l.id), ids, 'the three writing lessons exist, in order');
+    for (const l of batch){
+      eq(l.visual.pattern, 'choose', l.id + ' uses the spelling choice');
+      ok(l.visual.items.length >= 2, l.id + ' asks about at least two words');
+      for (const it of l.visual.items){
+        eq(it.forms.filter(f => f.right).length, 1, l.id + ' has exactly one right spelling per word');
+        ok(it.forms.every(f => (f.right ? f.why : f.whyWrong)), l.id + ' says why each form is or is not right');
+      }
+      ok(l.check && l.check.options.length >= 3, l.id + ' closes with a question');
+      eq(l.check.a, l.check.options[l.check.correct], l.id + ' states the same answer it marks correct');
+    }
+    eq(batch.map(l => l.check.correct), [0, 1, 2], 'the right option is not in the same place three times');
+
+    const browser = await launch(); const { server, url } = await serve(0, ROOT);
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
+    await p.goto(url + '/prototype/index.html#/lesson/ar-d1-hamza'); await settle(p, 900);
+    const fig = p.locator('figure.lv-choose').first();
+    const before = await fig.evaluate(e => ({ marked: e.querySelectorAll('.ch-ok').length, says: [...e.querySelectorAll('.ch-say')].map(s => s.textContent) }));
+    await fig.locator('.ch-item').first().locator('.ch-o').nth(1).click(); await settle(p, 250);   // «إبن», wrong
+    const wrong = await fig.evaluate(e => ({ no: e.querySelectorAll('.ch-no').length, ok: e.querySelectorAll('.ch-ok').length, say: e.querySelector('.ch-say').textContent }));
+    await fig.locator('.ch-item').first().locator('.ch-o').nth(0).click(); await settle(p, 250);   // «ابن», right
+    const right = await fig.evaluate(e => ({ ok: e.querySelectorAll('.ch-ok').length, say: e.querySelector('.ch-say').textContent }));
+    await fig.locator('[data-ch="all"]').click(); await settle(p, 250);
+    const all = await fig.evaluate(e => ({ ok: e.querySelectorAll('.ch-ok').length, says: [...e.querySelectorAll('.ch-say')].filter(s => s.textContent.length > 10).length }));
+    const targets = await fig.evaluate(e => [...e.querySelectorAll('.ch-o, .ch-all')].map(b => Math.round(b.getBoundingClientRect().height)));
+    eq(before.marked, 0, 'nothing is marked before a tap');
+    ok(before.says.every(s => !s), 'and nothing explains the answer before a tap');
+    eq(wrong.ok, 0, 'the wrong spelling is not marked right');
+    eq(wrong.no, 1, 'it is marked as the one that is not written');
+    ok(/همزة قطع/.test(wrong.say), 'and the line says why that spelling is wrong: ' + wrong.say);
+    eq(right.ok, 1, 'the right spelling is marked');
+    ok(/همزة وصل/.test(right.say), 'and the line gives the test: ' + right.say);
+    eq(all.ok, 2, 'show-all marks one right form per word');
+    eq(all.says, 2, 'and explains both words');
+    ok(targets.every(h => h >= 44), 'every spelling target is at least 44px tall, got ' + targets.join(','));
+    eq(errs.length, 0, 'no page errors');
     await browser.close(); server.close();
   });
 
