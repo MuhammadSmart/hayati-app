@@ -165,6 +165,10 @@
       var l = LESSONS.filter(function (x) { return x.id === view.querySelector("article.lesson").dataset.lesson; })[0];
       f.__slots = (l && l.visual && l.visual.verbs) || []; f.dataset.done = (l && l.visual && l.visual.done) || ""; V.mountSlots(f);
     });
+    view.querySelectorAll("figure.lv-choose").forEach(function (f) {
+      var art = view.querySelector("article.lesson"), l = LESSONS.filter(function (x) { return x.id === (art && art.dataset.lesson); })[0];
+      V.mountChoose(f, (l && l.visual) || {});
+    });
     applyTheme();
   }
 
