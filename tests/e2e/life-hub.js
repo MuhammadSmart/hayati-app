@@ -81,7 +81,9 @@ const { populated } = require('../fixtures/populated');
     await p.click('[data-act="bnav"][data-id="life"]'); await settle(p, 400);
     await p.click('.life-group a.life-row[href="#settings"]'); await settle(p, 500);
     eq(await p.evaluate(() => location.hash), '#settings');
-    ok(await p.evaluate(() => !!document.querySelector('#life-s-lang') && !!document.querySelector('#life-s-data') && !!document.querySelector('#life-s-about')), 'language, data and about are here');
+    ok(await p.evaluate(() => !!document.querySelector('#life-s-data') && !!document.querySelector('#life-s-about')), 'data and about are here');
+    /* #22: the language card left Settings; the header button on every screen owns the language */
+    ok(await p.evaluate(() => !document.querySelector('#life-s-lang')), 'no language card in Settings any more');
     ok(await p.evaluate(() => !!document.querySelector('#main [data-act="backup"]')), 'backup stays one tap away');
     /* the version shown must be the one js/app.js declares, so a release bump cannot pass unnoticed or fail a test */
     const declared = (require('fs').readFileSync(require('path').join(__dirname, '../../js/app.js'), 'utf8').match(/const APP_VERSION = "([^"]+)"/) || [])[1];
@@ -97,7 +99,10 @@ const { populated } = require('../fixtures/populated');
     eq(await p.evaluate(() => location.hash), '#personalize');
     ok(await p.evaluate(() => { const c = document.getElementById('cust-panel'); return !!c && !c.hasAttribute('hidden'); }), 'the Today customizer opens from here');
     await p.goto(url + '#settings'); await settle(p, 700);
-    ok(await p.evaluate(() => !!document.querySelector('#main a[href="#personalize"]')), 'Settings links to the personalization centre');
+    /* #22: Settings stopped repeating the row; حياتي is the one door to the personalization centre */
+    ok(await p.evaluate(() => !document.querySelector('#main a[href="#personalize"]')), 'Settings no longer repeats the personalization row');
+    await p.goto(url + '#life'); await settle(p, 700);
+    ok(await p.evaluate(() => !!document.querySelector('#main a[href="#personalize"]')), 'حياتي carries that door');
     eq(p.errs, []); await p.ctx.close(); });
 
   await test('review 5: the intro comes after setup, never on top of it, and never while data is loading', async () => {
@@ -222,10 +227,12 @@ const { populated } = require('../fixtures/populated');
     ok(ar.some(x => /كارت/.test(x)) || ar.some(x => /كروت/.test(x)), 'the card count is there');
     ok(!ar.some(x => /1 مواضيع|1 كروت/.test(x)), 'no fixed singular: ' + JSON.stringify(ar));
     await p.goto(url + '#settings'); await settle(p, 800);
-    const langSettings = await p.evaluate(() => { const b = document.querySelector('#life-s-lang [data-act="lang"]'); return b ? b.textContent.trim() : null; });
+    ok(await p.evaluate(() => !document.querySelector('#life-s-lang')), 'Settings carries no language row');
+    const langSettings = await p.evaluate(() => { const b = document.getElementById('langbtn'); return b ? b.textContent.trim() : null; });
     await p.goto(url + '#personalize'); await settle(p, 800);
-    const langPers = await p.evaluate(() => { const b = document.querySelector('#life-p-lang [data-act="lang"]'); return b ? b.textContent.trim() : null; });
-    eq(langSettings, langPers, 'both screens name the same language');
+    const langPers = await p.evaluate(() => { const b = document.getElementById('langbtn'); return b ? b.textContent.trim() : null; });
+    ok(langSettings, 'the header button is there');
+    eq(langSettings, langPers, 'the header button names the same language on both screens');
     eq(p.errs, []); await p.ctx.close(); });
 
   await test('Help answers the basics and links back', async () => {

@@ -35,13 +35,10 @@
     ${group("reflect","راجع","Reflect","أسبوعي وسنتي","Weekly and yearly",[
       rowLink("#reflect","المراجعة والتقدم","Review and progress"),
       rowLink("#feed","الجولة الهادية","The calm round")])}
-    ${group("app","التطبيق","App","الإعدادات والنسخ والمساعدة","Settings, backup and help",[
+    ${group("app","التطبيق","App","الإعدادات والتخصيص والمساعدة","Settings, personalization and help",[
       rowLink("#settings","الإعدادات","Settings"),
       rowLink("#personalize","التخصيص","Personalization"),
-      rowAct("backup","تنزيل نسخة احتياطية","Download backup"),
-      rowAct("import-open","استيراد نسخة احتياطية","Import a backup"),
       rowLink("#help","المساعدة","Help")])}
-    <input type="file" id="life-import" accept="application/json,.json" data-change="import-file" hidden>
     <p class="muted life-ver" dir="ltr">v${v}</p>`;
   }
 
@@ -55,13 +52,7 @@
   }
 
   function viewSettings(){
-    const lang = (typeof LANG !== "undefined" && LANG === "en") ? "العربية" : "English";
     return `<div class="daybar"><div><h1>${L("الإعدادات","Settings")}</h1><div class="sub">${L("كل ما يخصّ التطبيق في مكان واحد","Everything about the app in one place")}</div></div></div>
-    ${group("s-lang","اللغة والمظهر","Language and look","","",[
-      `<button type="button" class="btn life-row" data-act="lang">${L("اللغة","Language")}: ${lang}</button>`])}
-    ${group("s-content","المحتوى والاهتمامات","Content and interests","ما يظهر لك في استكشف واليوم","What shows in Explore and Today",[
-      rowLink("#explore","اهتماماتي والمواضيع","My interests and topics"),
-      rowLink("#explore","إعدادات الاستكشاف (الوقت، القفل الليلي)","Explore settings (time, night lock)")])}
     ${group("s-data","بياناتك","Your data","محفوظة على جهازك، وتقدر تنزّل نسخة","Stored on your device, and you can keep a copy",[
       rowAct("backup","تنزيل نسخة احتياطية","Download backup"),
       rowAct("import-open","استيراد نسخة احتياطية","Import a backup"),
@@ -70,8 +61,6 @@
     <input type="file" id="life-import" accept="application/json,.json" data-change="import-file" hidden>
     ${group("s-about","عن التطبيق","About","","",[
       rowLink("#sources","المصادر والحقوق","Sources and rights"),
-      rowLink("#personalize","التخصيص: المواضيع وكروت اليوم","Personalization: subjects and Today's cards"),
-      rowLink("#help","المساعدة والأسئلة","Help and common questions"),
       `<p class="muted life-ver" dir="ltr">${L("إصدار","v")} ${typeof APP_VERSION !== "undefined" ? APP_VERSION : ""} · ${L("بيشتغل من غير نت","works offline")}</p>
       <p class="muted small" id="storage-state">${storageStateLine()}</p>`])}`;
   }

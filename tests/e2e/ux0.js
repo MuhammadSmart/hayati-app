@@ -191,7 +191,8 @@ const TODAY = '2026-12-05', NOON = new Date('2026-12-05T10:30:00Z');
       eq(page.errs, []); await page.ctx.close();
     }
     const en = await mk({}, populated(TODAY), '#settings');
-    await en.locator('#life-s-lang [data-act="lang"]').click(); await en.waitForTimeout(400);
+    /* #22: the language lives in the header button now, on every screen, not in a Settings card */
+    await en.locator('#langbtn').click(); await en.waitForTimeout(400);
     eq(await en.evaluate(() => document.documentElement.lang), 'en', 'the language did not switch');
     await en.locator('#life-s-about a[href="#sources"]').click(); await en.waitForTimeout(400);
     const txt = await en.locator('#main').innerText();
