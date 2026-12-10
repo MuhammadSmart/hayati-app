@@ -86,8 +86,11 @@ const base = (over = {}) => Object.assign({ live: true, off: false, hour: 13, sl
     await p.ctx.close(); const q = await mk({}, (() => { const d = populated('2026-12-04'); d.settings.lang = 'en'; d.days['2026-12-04'].quran.read = 0; return d; })()); const p2 = q; const en = await q.textContent('#now'); ok(/left of today|Closing|Focus|Log your|Prayer time|fresh|calm/.test(en), 'english: ' + en.slice(0, 120)); eq(q.errs, []); await q.ctx.close(); });
   await test('Empty states one layer down (#97): no bar draws at zero, and an empty Sunnah or Fasting card says it once', async () => {
     const p = await mk({});
-    const zeroBars = () => p.evaluate(() => [...document.querySelectorAll('.bar')].filter(x => getComputedStyle(x).display !== 'none'
-      && /^0%$/.test(((x.querySelector('i') || {}).style || {}).width || '')).length);
+    /* #97: a zero bar is not drawn. It keeps its box so the first count does not shift the card, so the test asks whether it
+       is visible, not whether its element exists. */
+    const zeroBars = () => p.evaluate(() => [...document.querySelectorAll('.bar')].filter(x => { const cs = getComputedStyle(x);
+      return cs.display !== 'none' && cs.visibility !== 'hidden' && cs.opacity !== '0'
+        && /^0%$/.test(((x.querySelector('i') || {}).style || {}).width || ''); }).length);
     await p.goto(url + '#prayers'); await p.waitForTimeout(900);
     eq(await zeroBars(), 0, 'a bar is still drawn at zero on the worship page');
     const txt = await p.locator('#main').innerText();
