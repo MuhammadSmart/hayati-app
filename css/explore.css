@@ -9,6 +9,11 @@
 .ex-ctl-row{min-width:0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .ex-ctl-row>.lbl{min-width:96px;font-weight:600;font-size:13px;color:var(--ink-2)}
 .ex-chips{display:flex;gap:6px;flex-wrap:wrap}
+/* the Videos filters keep to one row each and scroll sideways: with a tall tile, a wrapped filter stack leaves no room
+   for a single clip on the screen the tab opens to */
+.ex-chips.one-row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-14px;padding:2px 14px}
+.ex-chips.one-row::-webkit-scrollbar{display:none}
+.ex-chips.one-row .ex-chip{flex:0 0 auto}
 .ex-chip{border:1px solid var(--line);background:var(--surface);color:var(--ink-2);border-radius:999px;padding:6px 13px;font-size:13.5px;min-height:36px;cursor:pointer}
 .ex-chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .ex-chip.ghost{border-style:dashed}
