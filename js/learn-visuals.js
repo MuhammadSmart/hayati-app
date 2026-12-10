@@ -120,7 +120,41 @@
     apply(1);
     return { go: apply, stop, get step(){ return k; } };
   }
-  const PATTERNS = { beforeAfter, accumulate, annotate, flow, dialogue, causeEffect, scene };
+  /* 8. choose: two spellings of the same word, and the test that decides between them. The learner taps a form; the right
+     one answers with the test that settles it, the wrong one answers with why it is written that way. Nothing is marked
+     before a tap, and «شوف الإجابة والتفسير» finishes it for a reader who does not want to guess. */
+  function choose(d) {
+    const items = (d.items || []).map((it, i) => {
+      const opts = (it.forms || []).map((f, j) => `<button type="button" class="ch-o" data-i="${i}" data-j="${j}" aria-pressed="false">${esc(f.text || "")}</button>`).join("");
+      return `<div class="ch-item" data-i="${i}"><p class="ch-q">${esc(it.q || "")}</p><p class="ch-opts">${opts}</p><p class="ch-say" aria-live="polite"></p></div>`;
+    }).join("");
+    return `<figure class="lv lv-choose" data-pattern="choose">
+      ${d.prompt ? `<p class="ch-prompt">${esc(d.prompt)}</p>` : ""}
+      ${items}
+      <div class="ch-ctl"><button type="button" class="ch-all" data-ch="all">${esc(d.allLabel || "شوف الإجابة والتفسير")}</button></div>
+      ${d.note ? `<p class="lv-note">${esc(d.note)}</p>` : ""}</figure>`;
+  }
+  function mountChoose(fig, data) {
+    if (!fig || !data) return null;
+    const items = data.items || [];
+    fig.addEventListener("click", e => {
+      if (e.target.closest("[data-ch='all']")) {
+        fig.querySelectorAll(".ch-item").forEach((el, i) => {
+          const it = items[i] || {}; (it.forms || []).forEach((f, j) => { const b = el.querySelector(`[data-j="${j}"]`); if (b) { b.classList.toggle("ch-ok", !!f.right); b.setAttribute("aria-pressed", "false"); } });
+          const say = el.querySelector(".ch-say"), right = (it.forms || []).find(f => f.right); if (say && right) say.textContent = right.why || "";
+        });
+        return;
+      }
+      const b = e.target.closest(".ch-o"); if (!b) return;
+      const item = b.closest(".ch-item"), i = +b.dataset.i, j = +b.dataset.j, it = items[i] || {}, form = (it.forms || [])[j];
+      if (!form) return;
+      item.querySelectorAll(".ch-o").forEach(o => { o.classList.remove("ch-ok", "ch-no"); o.setAttribute("aria-pressed", "false"); });
+      b.classList.add(form.right ? "ch-ok" : "ch-no"); b.setAttribute("aria-pressed", "true");
+      const say = item.querySelector(".ch-say"); if (say) say.textContent = form.right ? (form.why || "") : (form.whyWrong || "");
+    });
+    return {};
+  }
+  const PATTERNS = { beforeAfter, accumulate, annotate, flow, dialogue, causeEffect, scene, choose };
   /* which patterns can play a short sequence; everything else is static by design */
   const ANIMATED = { annotate: true, accumulate: true, beforeAfter: true, scene: true };
 
@@ -137,6 +171,6 @@
     const timer = setTimeout(stop, Math.min(4000, tok.length * 90 + 400));
     return () => { clearTimeout(timer); stop(); };
   }
-  const api = { render, play, mountScene, PATTERNS, ANIMATED };
+  const api = { render, play, mountScene, mountChoose, PATTERNS, ANIMATED };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.HayatiLearnVisuals = api;
 })(typeof window !== "undefined" ? window : globalThis);

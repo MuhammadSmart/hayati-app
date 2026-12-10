@@ -1,3 +1,16 @@
+## 2026-12-10.29 (Writing the word right: hamza, the last alif, and the ta)
+
+The next bounded Arabic batch, three lessons in `prototype/lessons.json`: همزة الوصل والقطع, آخر الفعل between «دعا» and
+«رمى», and «مدرسة» against «مدرسه». Each one is about which letter to write, and each one carries the same kind of test the
+learner can run by hand: put a word before it, add تاء الفاعل, add a pronoun.
+
+The figure for these is a choice with the test attached. The learner taps the spelling they think is right; the right form
+answers with the test that settles it, the wrong form answers with why it is written that way, and «شوف الإجابة والتفسير»
+shows both for a reader who does not want to guess. Nothing is marked before a tap.
+
+This branch is separate from #124, which stays the three-lesson review batch, and the version pair moves to .29 / v131 so
+the two open pull requests stay monotonic. Nothing here is published, linked from the app, or merged.
+
 ## 2026-12-10.27 (The photo card that had nobody left to open it)
 
 `photoCard()` is removed, with the two handlers only it could reach: `photo-add` (its file input) and `photo-del` (its

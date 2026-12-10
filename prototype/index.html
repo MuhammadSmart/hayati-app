@@ -139,6 +139,10 @@
     else if ((m = h.match(/^#\/review\/(.+)$/))) { view.innerHTML = reviewView(m[1]); crumb.textContent = " · " + T("مراجعة", "review"); }
     else { view.innerHTML = courseView(); crumb.textContent = ""; }
     view.querySelectorAll("figure.lv-scene").forEach(function (f) { V.mountScene(f); });
+    view.querySelectorAll("figure.lv-choose").forEach(function (f) {
+      var art = view.querySelector("article.lesson"), l = LESSONS.filter(function (x) { return x.id === (art && art.dataset.lesson); })[0];
+      V.mountChoose(f, (l && l.visual) || {});
+    });
     applyTheme();
   }
 
