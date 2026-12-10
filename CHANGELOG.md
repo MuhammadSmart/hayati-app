@@ -1,9 +1,14 @@
 ## 2026-12-10.07 (clips are a tall grid, a frame is measured once, and a share sends a card)
 
-**The clips grid is 9:16 (owner's pick, 10 December).** Every clip is a tall tile. A clip whose own picture is a portrait
-video fills the tile with that picture, throwing away only the blurred copy YouTube puts either side of it; a clip whose
-picture is an ordinary 16:9 graphic shows whole on the deep field. Nothing is zoomed, stretched or cropped, and a clip
-whose kind has not been measured shows whole, so an unknown kind can never end up cropped.
+**A clip's tile is the shape of its own picture.** The grid was a column of identical tall tiles, and 81 of the 249 clips are
+wide frames: in a 9:16 tile a wide picture fills 97 px of 308, so most of those tiles was empty field and a third of the
+library looked like empty boxes. A portrait clip keeps the tall tile and fills it with its own picture, throwing away only
+the blurred copy YouTube puts either side; a wide clip gets a tile the height of its frame, so every tile is filled by its
+own picture. The two columns pack by the shortest one, and the tiles are placed by hand on a single list so the order in the
+document is still the order on the page for a screen reader. Nothing is zoomed, stretched or cropped, and a clip whose kind
+has not been measured keeps the tall tile and shows whole, so an unknown kind can never end up cropped. The duration badge
+stays on the tall tile; on a short tile it would sit over the clip's own burned-in corner, so the length moves into the
+caption line there.
 
 **The frame kind is measured when the content is built, not in the browser.** `tools/content/measure-frames.mjs`, run by
 `npm run content:measure-frames`, finds the sharp picture's edge once per clip and stores `video.frame` ("portrait" or

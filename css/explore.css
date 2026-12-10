@@ -208,7 +208,9 @@ nav.tabs .tabgrp{display:none}
 .ex-retry{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .c-game{--c:var(--good)}
 /* videos tab: a finite grid of posters; tapping opens the viewer */
-.ex-vgrid{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.ex-vgrid{display:grid;column-gap:12px;row-gap:0;grid-auto-rows:4px;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+/* a wide clip is a short tile: the grid packs the two columns by the shortest one and each tile is placed by
+   clipPackGrid(), so the document keeps the order on screen while every tile is filled by its own picture */
 @media (min-width:700px){.ex-vgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (min-width:1100px){.ex-vgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .ex-vtile{display:flex;flex-direction:column;gap:4px;text-align:start;border:0;background:none;padding:0;color:inherit;cursor:pointer;min-width:0}
@@ -219,6 +221,10 @@ nav.tabs .tabgrp{display:none}
 .ex-vthumb img{width:100%;height:100%;object-fit:contain;display:block}
 .ex-vthumb[data-fit="fill"] img{object-fit:cover}
 .ex-vdur{position:absolute;inset-inline-end:6px;bottom:6px;background:rgba(0,0,0,.72);color:#fff;font-size:11.5px;padding:2px 6px;border-radius:6px}
+.ex-vthumb[data-fit="whole"]{aspect-ratio:16/9}
+/* a short tile is a quarter the height, so the badge would cover the clip's own burned-in footer: it moves to the top
+   edge and shrinks instead of sitting over the picture's bottom */
+.ex-vthumb[data-fit="whole"] .ex-vdur{top:4px;bottom:auto;font-size:9.5px;padding:1px 4px;inset-inline-end:4px}
 /* the vertical viewer */
 /* Reels (3.3): one clip fills the frame, scroll-snap moves between them, and the info bar is a solid surface under the
    video so the title and controls stay readable over any clip. The video itself keeps its own proportions (the YouTube

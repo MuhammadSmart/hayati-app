@@ -564,7 +564,7 @@ function exVideoPool(watched, opts){
   return vids.filter(it => !HayatiExplore.blocked(it, prof, ctx));
 }
 function exVideosTab(){
-  clipWireFrames(); setTimeout(chipsWire, 0);
+  clipWireFrames(); setTimeout(chipsWire, 0); setTimeout(clipPackGrid, 0);
   const prof = exProfile(); if (!prof.interests.length) return `<section class="ex-sec">${exAskInterests()}</section>`;
   if (!prof.interests.includes("video")) return `<section class="ex-sec"><div class="empty">${L("المقاطع مش من اهتماماتك، فمش بنقترح منها. تقدر تضيفها في أي وقت.", "Clips aren't among your interests, so none are suggested. You can add them any time.")}<div class="row" style="justify-content:center;margin-top:10px"><button type="button" class="btn primary" data-act="ex-add-interest" data-c="video">${L("ضيف المقاطع لاهتماماتك", "Add clips to your interests")}</button></div></div></section>`;
   const watched = state.exVidWatched, nWatched = exVideoPool(true).length;
@@ -582,7 +582,7 @@ function exVideosTab(){
   return `<section class="ex-sec">
     <div class="ex-chips one-row" data-sel="${esc(sp || "")}" role="group" aria-label="${L("المتحدث", "Speaker")}" style="margin-bottom:8px">${chip("", L("الكل", "All"), null)}${spks.map(k => chip(k, vidSpeakerL(k), cnt(k))).join("")}${nWatched ? `<button type="button" class="ex-chip" data-act="ex-vid-watched" aria-pressed="${!!watched}">${L("اتفرجت عليها", "Watched")} <span class="muted">${toArDigits(nWatched)}</span></button>` : ""}</div>
     ${topics.length > 1 ? `<div class="ex-chips one-row" data-sel="${esc(f || "")}" role="group" aria-label="${L("الموضوع", "Topic")}" style="margin-bottom:12px"><button type="button" class="ex-chip" data-act="ex-vid-topic" data-k="" aria-pressed="${!f}">${L("كل المواضيع", "All topics")}</button>${topics.map(t => `<button type="button" class="ex-chip" data-act="ex-vid-topic" data-k="${esc(t)}" aria-pressed="${f === t}">${esc(vidTopicL(t))}</button>`).join("")}</div>` : ""}
-    ${shown.length ? `<div class="ex-vgrid">${shown.map(v => `<button type="button" class="ex-vtile" data-act="watch-open" data-id="${esc(v.id)}" data-seen="${esc(v.id)}"><span class="ex-vthumb" data-fit="${clipFitOf(v)}"><img src="${clipThumb(v, v.video.frameSize || "hqdefault")}" alt="" loading="lazy" decoding="async" data-fb="${esc(v.video.youtube)}" data-size="${esc(v.video.frameSize || "hqdefault")}"><span class="ex-vdur">${exDur(v.estimatedDuration)}</span></span><b ${exDir(v)}>${esc(v.title)}</b><span class="small muted">${esc(vidSpeakerL(vSpeaker(v)) || v.video.channel || "")}</span></button>`).join("")}</div>
+    ${shown.length ? `<div class="ex-vgrid">${shown.map(v => `<button type="button" class="ex-vtile" data-act="watch-open" data-id="${esc(v.id)}" data-seen="${esc(v.id)}"><span class="ex-vthumb" data-fit="${clipFitOf(v)}"><img src="${clipThumb(v, v.video.frameSize || "hqdefault")}" alt="" loading="lazy" decoding="async" data-fb="${esc(v.video.youtube)}" data-size="${esc(v.video.frameSize || "hqdefault")}">${clipFitOf(v) === "fill" ? `<span class="ex-vdur">${exDur(v.estimatedDuration)}</span>` : ""}</span><b ${exDir(v)}>${esc(v.title)}</b><span class="small muted">${esc(vidSpeakerL(vSpeaker(v)) || v.video.channel || "")}${clipFitOf(v) === "whole" ? ` · ${esc(exDur(v.estimatedDuration))}` : ""}</span></button>`).join("")}</div>
       ${list.length > n ? `<div class="row" style="justify-content:center;margin-top:12px"><button type="button" class="btn" data-act="ex-vid-more">${L(`اعرض ${Math.min(EX_PAGE, list.length - n)} كمان`, `Show ${Math.min(EX_PAGE, list.length - n)} more`)}</button></div>` : ""}` : `<div class="empty">${empty}</div>`}</section>`;
 }
 function exGamesTab(){
@@ -936,6 +936,28 @@ function clipNextFrame(img){
   const at = clipThumbSizes.indexOf(img.dataset.size || "maxresdefault"), next = clipThumbSizes[at + 1];
   if (!next) return;
   img.dataset.size = next; img.src = clipThumb({ video: { youtube: img.dataset.fb } }, next);
+}
+/* Two columns of tiles that are not the same height: a portrait clip is a tall tile and a wide clip is a short one, so a
+   plain grid leaves the short tile's row full of empty field. The tiles are placed by hand instead, each in the column that
+   is currently shortest, on a single list in the document, so the order a screen reader reads is the order on the page. */
+function clipPackGrid(){
+  document.querySelectorAll(".ex-vgrid").forEach(g => {
+    const tiles = Array.from(g.children).filter(t => t.classList && t.classList.contains("ex-vtile"));
+    if (!tiles.length) return;
+    tiles.forEach(t => { t.style.gridColumn = ""; t.style.gridRowStart = ""; t.style.gridRowEnd = ""; });
+    const cols = (getComputedStyle(g).gridTemplateColumns || "").split(" ").filter(Boolean).length || 1;
+    const UNIT = 4, GAP = 12;
+    const heights = tiles.map(t => t.getBoundingClientRect().height);
+    const used = new Array(cols).fill(0);
+    tiles.forEach((t, i) => {
+      let c = 0; for (let k = 1; k < cols; k++) if (used[k] < used[c] - 0.5) c = k;
+      const span = Math.max(1, Math.ceil((heights[i] + GAP) / UNIT));
+      t.style.gridColumn = String(c + 1);
+      t.style.gridRowStart = String(Math.round(used[c] / UNIT) + 1);
+      t.style.gridRowEnd = "span " + span;
+      used[c] += heights[i] + GAP;
+    });
+  });
 }
 function clipWireFrames(){
   if (CLIPKIND.wired) return;
