@@ -1,4 +1,4 @@
-## 2026-12-10.35
+## 2026-12-10.37
 Clips: a catalog grouped by subject (issue #36). Every clip the app already carries, laid out by the subject each clip
 carries in its own title, at `#clips` and linked from the Videos tab and the Learn page. Subjects with the most clips come
 first, and every subject has a name in both languages rather than its raw key.
@@ -11,7 +11,7 @@ per clip under `docs/evolution-3.4/clip-screen/`, and `tools/content/screen-chec
 names. No clip of theirs is in the catalog: the audio half cannot be established here, and the record says so rather than
 assuming it.
 Empty state: `content/clip-catalog.json` carries the words the page shows and the reason, and `content:validate` fails if the
-page stops carrying them unchanged. Cache v138.
+page stops carrying them unchanged. Cache v140.
 
 ## 2026-12-10.31 (The writing lessons, corrected where the review was right)
 
