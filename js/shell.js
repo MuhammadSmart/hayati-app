@@ -150,7 +150,12 @@ const goMushaf = (p, sel) => { state.mushafPage = clamp(p,1,604); state.selAya =
      address shares whichever ayah happened to be there before */
   if (state.view !== "mushaf"){ state.ayaOpen = !!sel; location.hash = "#mushaf"; }
   else if (sel){ const h = `#mushaf/${sel[0]}/${sel[1]}`; if (location.hash === h) render(); else location.hash = h; }
-  else { state.ayaOpen = false; render(); } };
+  else { state.ayaOpen = false;
+    /* #101: the address names what is on screen. A page turned, a surah picked or a juz jumped to is not the ayah the
+       address still named, so it falls back to the plain reader rather than sharing an ayah that is not shown. Replaced,
+       not pushed: turning pages should not fill the history with addresses nobody typed. */
+    if (location.hash.startsWith("#mushaf/")){ try { history.replaceState(null, "", "#mushaf"); } catch (e){} }
+    render(); } };
 const setHeaderVar = () => { const h = document.querySelector("header.top"); if (h) document.documentElement.style.setProperty("--hdr", h.offsetHeight + "px"); };
 
 /* ---------- bottom navigation and action sheet (Phase 3) ---------- */
