@@ -63,12 +63,18 @@
 .g-explain p{margin:4px 0 0;line-height:1.7}
 .g-line{font-family:ui-monospace,Consolas,monospace;font-size:14px;text-align:left;color:var(--ink-2)}
 .g-ctl{margin-top:6px}
+/* the way past a puzzle he does not know: quiet, one tap, still a full touch target */
+.g-skip{margin-top:4px;justify-content:flex-start}
+.g-row .g-skip-btn{min-height:44px;padding:6px 2px;border-color:transparent;background:none;color:var(--ink-3);text-decoration:underline;font-size:14px}
 
 /* sudoku */
 .g-levels{display:grid;gap:8px;grid-template-columns:minmax(0,1fr);margin:0 0 12px}
 @media (min-width:520px){.g-levels{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}}
 .g-level{display:flex;flex-direction:column;gap:2px;align-items:flex-start;text-align:start;min-height:56px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:inherit;cursor:pointer;font:inherit}
-.g-level span{color:var(--ink-3);font-size:13px}
+.g-level span{color:var(--ink-2);font-size:13px}
+/* the level in force is outlined, and its count is drawn at full contrast in both themes */
+.g-level[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.g-level[aria-pressed="true"] span{color:var(--ink)}
 .g-level[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
 .g-grid{direction:ltr;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));width:100%;max-width:468px;margin:0 auto;border:2px solid var(--ink);border-radius:6px;overflow:hidden;background:var(--surface);touch-action:manipulation}
 @media (max-width:420px){.g-grid{width:calc(100% + 24px);max-width:none;margin-inline:-12px}}
