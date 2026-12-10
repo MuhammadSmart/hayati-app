@@ -1,4 +1,5 @@
 
+
 ## 2026-12-10.19 (The evening reflection is taps only, and it is not a reckoning)
 
 The card at the end of the day asked for two 1 to 5 ratings and three boxes to write in, and it was titled «المحاسبة». It is
@@ -7,6 +8,17 @@ Every tap saves at once, there is no button to submit, and a line that is full s
 out. «أخرى» is the one place to write something of your own, and it opens only when it is tapped. «حالك إيه» is also the one
 source for the mood the weekly review and the 30-day chart read, on the same 1 to 5 scale the removed scale wrote, so those
 charts keep real answers instead of a permanent zero.
+
+## 2026-12-10.16 (a date field reads day, month, year in Arabic)
+
+Every date field in the app was a native date control, and a native control prints in the device's locale, not the app's
+language: a phone set to English showed 12/05/2026 in the middle of an Arabic screen, which reads as the wrong date. The
+visible text of those fields is now ours, day then month then year in Arabic and unchanged in English, laid over a
+transparent input that keeps the picking, the form's own name and its validation. Nine fields: the transaction date and its
+filter, the transaction edit date, a task due date, a win date, a khatma target, a contact birthday, an occasion date and a
+debt due date. The day picker on Today already worked this way.
+
+The version pair moves to `2026-12-10.16` / `hayati-shell-v118`, above main's `.14` / `v116`.
 
 ## 2026-12-10.15 (the logic game gets a real bank: 501 puzzles, played without rounds, every answer proved by a solver)
 
