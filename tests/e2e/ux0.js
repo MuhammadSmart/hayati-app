@@ -65,7 +65,15 @@ const TODAY = '2026-12-05', NOON = new Date('2026-12-05T10:30:00Z');
   for (const [scheme, data] of [['light', null], ['light', populated(TODAY)], ['dark', populated(TODAY)]]) {
     await test(`H-01: status options at least 4.5:1 and 44 px tall (${scheme}, ${data ? 'logged' : 'empty'})`, async () => {
       const page = await mk({ colorScheme: scheme }, data); await openPicker(page);
-      const r = await contrastOf(page, '#hero .popts .btn'); eq(r.length, 5, 'five options');
+      /* #81 changed the control on purpose: the four status options sit in one row with exactly one primary, and the
+         destructive «امسح التسجيل» is set apart under a rule, offered only when there is a record to clear. The check is
+         the same one (readable and 44 px) over both rows, plus the shape the issue asked for. */
+      const r = await contrastOf(page, '#hero .popts .btn');
+      const main = await contrastOf(page, '#hero .popts-main .btn'), del = await contrastOf(page, '#hero .popts-del .btn');
+      eq(main.length, 4, 'four status options in the main row');
+      eq(del.length, data ? 1 : 0, data ? 'the destructive action is set apart, once there is a record' : 'nothing destructive is offered when nothing is recorded');
+      eq(r.length, main.length + del.length, 'no option sits outside those two rows');
+      eq(await page.evaluate(() => document.querySelectorAll('#hero .popts-main .btn.primary').length), 1, 'exactly one primary action');
       for (const x of r) { ok(x.ratio >= 4.5, `${x.t} is ${x.ratio.toFixed(2)}:1`); ok(x.h >= 44, `${x.t} is ${x.h}px tall`); }
       eq(await axeSerious(page, '#hero'), []); eq(page.errs, []); await page.ctx.close();
     });
