@@ -116,9 +116,37 @@
   }
   const SPECIALIST_TAGS = new Set(["parenting", "discipline", "treatment", "diagnosis", "medication", "dosage", "symptoms", "investing", "investment", "debt", "loans", "insurance"]);
   const humanReviewed = it => !!it && ((it.verificationStatus === "editorial-checked" && !!it.review && !!it.review.by && !!it.review.date) || (it.type === "video" && clipReviewed(it)));
+  /* Long-form series (issue #36, Phase B; content/series-policy.json). A series is shown when the owner named its scholar
+     or approved it as a whole, recorded with his words; it never plays inside the app, so a series without external
+     lesson links is refused. The tracks and the version are mirrored here and compared
+     with the policy file by tools/content/validate.mjs, so the app and the build cannot drift apart. */
+  const SERIES_POLICY = {version: 1, playback: "external-link",
+    /* the owner's hard rule (2026-12-10): the app carries only 1-to-10-minute videos, so a series lesson is 60 to 600 s */
+    minLessonSeconds: 60, maxLessonSeconds: 600,
+    tracks: ["worship", "quran", "sunnah", "seerah", "character", "family", "enrichment"],
+    courseChecks: ["playlistOpened", "sequenceComplete", "completenessLabelRight", "attributionOk", "editorialScopeOk", "suitableForApp"]};
+  function seriesAllowed(it){
+    const x = it && it.series; if (!x) return false;
+    if (!SERIES_POLICY.tracks.includes(x.track)) return false;
+    if (x.reviewStatus !== "approved") return false;
+    /* the owner's rule: naming the scholar is the authorization, recorded with his words and the date. Nothing is asked of
+       him per course and no review state is shown or claimed in the app. */
+    const a = x.authorization;
+    if (!a || typeof a.by !== "string" || !a.by.trim() || !/^\d{4}-\d{2}-\d{2}$/.test(a.at || "")) return false;
+    if (!Array.isArray(a.words) || !a.words.length) return false;
+    const L = Array.isArray(x.lessons) ? x.lessons : [];
+    if (!L.length) return false;
+    /* every lesson opens on the channel's own page; there is no embed and nothing to play here */
+    /* and nothing longer than ten minutes, whatever the source: the app carries only 1-to-10-minute videos */
+    return L.every(l => l && /^[\w-]{11}$/.test(l.youtube || "") && l.watchUrl === `https://www.youtube.com/watch?v=${l.youtube}`
+      && Number.isInteger(l.seconds) && l.seconds >= SERIES_POLICY.minLessonSeconds && l.seconds <= SERIES_POLICY.maxLessonSeconds);
+  }
   function isContentPublishable(it, ctx){
     if (!it || typeof it.id !== "string" || !it.id || typeof it.title !== "string" || !it.title || !it.type || !it.category) return false;
     if (it.type === "video" && !videoAllowed(it)) return false;
+    /* a series is a catalogue the person opens by hand from Learn: it is never suggested in a set, never on Today and never
+       in the calm round, so only the direct path may reach it */
+    if (it.type === "series" && !(seriesAllowed(it) && ctx && ctx.mode === "direct")) return false;
     if (!(ctx && ctx.mode === "direct") && specialistGuidance(it) && !humanReviewed(it)) return false;
     const v = it.verificationStatus || "editorial-unreviewed";
     if (!SHOWABLE_VERIFY.includes(v)) return false;

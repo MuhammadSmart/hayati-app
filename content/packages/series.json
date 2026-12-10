@@ -1,0 +1,11 @@
+{
+  "id": "series",
+  "version": "2026-12-10.4",
+  "schemaVersion": 2,
+  "title": {
+    "ar": "أساسيات المسلم",
+    "en": "Islamic foundations"
+  },
+  "items": [],
+  "note": "Empty on purpose: the app carries only 1-to-10-minute videos (the owner's rule, 2026-12-10). The four tafsir series that were here had 10-62 minute lessons, so they were removed rather than kept as a placeholder. A series appears here only when every lesson is 60-600 seconds."
+}

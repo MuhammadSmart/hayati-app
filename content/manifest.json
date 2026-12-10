@@ -1,8 +1,8 @@
 {
   "format": "hayati-content",
   "schemaVersion": 2,
-  "contentVersion": "2026-12-10.2",
-  "generatedAt": "2026-12-10T01:08:28Z",
+  "contentVersion": "2026-12-10.5",
+  "generatedAt": "2026-12-10T20:18:27Z",
   "items": 570,
   "published": 570,
   "packages": [
@@ -129,9 +129,9 @@
     {
       "id": "programming",
       "file": "content/packages/programming.json",
-      "version": "2026-12-05.3",
-      "sha256": "f2bcf6bb04141074",
-      "itemsHash": "8f696dfbb9e845f5",
+      "version": "2026-12-10.1",
+      "sha256": "e0286ee70a5ee0b2",
+      "itemsHash": "ca334a6f79f72afb",
       "count": 57,
       "published": 57,
       "categories": {
@@ -150,6 +150,16 @@
       "categories": {
         "science": 28
       }
+    },
+    {
+      "id": "series",
+      "file": "content/packages/series.json",
+      "version": "2026-12-10.4",
+      "sha256": "68f3e4110e828180",
+      "itemsHash": "4f53cda18c2baa0c",
+      "count": 0,
+      "published": 0,
+      "categories": {}
     },
     {
       "id": "videos",
@@ -201,7 +211,7 @@
   ],
   "featured": {
     "file": "content/featured.json",
-    "sha256": "f0d4cfed922fcbea",
+    "sha256": "eaf7280468e8a129",
     "count": 286
   }
 }

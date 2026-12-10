@@ -1,0 +1,138 @@
+{
+  "version": 1,
+  "updated": "2026-12-10",
+  "status": "approved",
+  "summary": "A series is a complete, ordered set of long lectures from one verified source, listed in the order the source published it. It is not a short clip (that is content/video-policy.json) and it is not one of the five interactive paths. This file is a proposal for the owner: until he approves it and then approves each series by name, no series is published and none plays inside the app.",
+  "playback": "external-link",
+  "playbackNote": "Every lesson is a link that opens the channel's own page on YouTube. There is no embed, no player, no autoplay and no auto-completion in the app until the owner approves a long-form playback policy. An embed would also load a third-party frame on a screen the person only opened to read, which AGENTS rule 4 does not allow without approval.",
+  "approval": {
+    "authorizedBy": "owner",
+    "at": "2026-12-10",
+    "via": "whatsapp",
+    "words": [
+      "أنا موافق عليهم بس مش شرط نكتب ده",
+      "انا عارف ان الشيوخ دي كويسة وانا واثق فيهم فانا هحطهم... متقولش اي حاجة خالص عن المحتوى"
+    ],
+    "basis": "The owner approved these courses as a whole in his own words and said he does not want each lesson approved or reviewed, and does not want anything said about the content being reviewed: «أنا موافق عليهم بس مش شرط نكتب ده» and «انا مش عايز امشي على كل درس اوافق عليه. انا عارف ان الشيوخ دي كويسة وانا واثق فيهم فانا هحطهم... متقولش اي حاجة خالص عن المحتوى» (2026-12-10). Standing rule: naming a scholar is the decision; the naming is the authorization.",
+    "scope": "the five courses in this inventory, and every series or clip from a scholar the owner names"
+  },
+  "tracks": [
+    {
+      "id": "worship",
+      "ar": "العبادة العملية",
+      "en": "Practical worship"
+    },
+    {
+      "id": "quran",
+      "ar": "القرآن",
+      "en": "Quran"
+    },
+    {
+      "id": "sunnah",
+      "ar": "السنة والأخلاق النبوية",
+      "en": "Sunnah and prophetic manners"
+    },
+    {
+      "id": "seerah",
+      "ar": "السيرة والتاريخ",
+      "en": "Seerah and history"
+    },
+    {
+      "id": "character",
+      "ar": "القلب والسلوك",
+      "en": "Character and conduct"
+    },
+    {
+      "id": "family",
+      "ar": "الأسرة والمعاملات",
+      "en": "Family and everyday dealings"
+    },
+    {
+      "id": "enrichment",
+      "ar": "إثراء اختياري",
+      "en": "Optional enrichment"
+    }
+  ],
+  "levels": [
+    "beginner",
+    "intermediate",
+    "advanced"
+  ],
+  "completeness": {
+    "complete": "The source published the series as a numbered set that ends where it says it ends, every lesson of it is in the list, and nothing is private or missing.",
+    "ongoing": "The source is still adding lessons, so the list is what exists today. It is shown as ongoing and never as a finished course.",
+    "partial": "The series stops before its own subject is finished (a tafsir that reaches ayah 177 of 286). It is shown as partial with the point it stops at."
+  },
+  "editorialBoundary": {
+    "rule": "Practical learning only. No aqidah or creed curriculum, no sectarian comparisons or polemics, no madhhab as a default and no disputed fiqh presented as binding. A speaker's wider views do not qualify or disqualify a whole series, and a series that mixes practical lessons with excluded material is never labelled complete.",
+    "excludedTerms": [
+      "العقيدة",
+      "عقيدة",
+      "التوحيد",
+      "أصول الدين",
+      "الرد على",
+      "الجدل",
+      "الملل والنحل",
+      "تكفير",
+      "تبديع",
+      "بدعة",
+      "الفرق الإسلامية",
+      "الشيعة",
+      "السنة والشيعة",
+      "الطريقة الصوفية",
+      "السلفية",
+      "الأشعرية",
+      "الماتريدية",
+      "مذهبي",
+      "المذاهب"
+    ],
+    "excludedReason": "A title or summary that carries one of these words is a creed or polemic subject on its face; the build refuses it, and a series that genuinely needs the word (for example a manners lesson that quotes it) has to be cleared by the owner in writing and recorded in series.editorialException. The list holds only unambiguous terms: «الفرق» alone is the ordinary word for «the difference», so it is not on it."
+  },
+  "duration": {
+    "minLessonSeconds": 60,
+    "maxLessonSeconds": 600,
+    "maxSeriesSeconds": 7200,
+    "note": "The owner's hard rule (2026-12-10): the app carries only 1-to-10-minute videos, so a series lesson is 60 to 600 seconds and nothing longer is listed. A series itself stays short: 2 hours is the ceiling for the whole thing."
+  },
+  "review": {
+    "courseChecks": [
+      {
+        "id": "playlistOpened",
+        "ar": "فتحت قائمة التشغيل على القناة والدروس بالترتيب اللي فوق"
+      },
+      {
+        "id": "sequenceComplete",
+        "ar": "اللستة هي السلسلة كلها زي ما المصدر نشرها: مفيش درس ناقص ولا خاص (private)"
+      },
+      {
+        "id": "completenessLabelRight",
+        "ar": "الليبل (مكتملة / مستمرة / ناقصة) بيوصفها صح"
+      },
+      {
+        "id": "attributionOk",
+        "ar": "المتحدث المكتوب هو اللي في السلسلة فعلًا"
+      },
+      {
+        "id": "editorialScopeOk",
+        "ar": "الموضوع تعلّم عملي جوه الحدود: مفيش عقيدة ولا مقارنات طائفية ولا جدل ولا مذهب كأصل"
+      },
+      {
+        "id": "suitableForApp",
+        "ar": "السلسلة دي مكانها التطبيق فعلًا"
+      }
+    ],
+    "courseLevel": "The approval is course level: the six checks above, recorded with the owner's name and the date. No lesson is watched in this pass, and the record says so.",
+    "perLesson": "No lesson is watched in this pass: nothing claims a lesson was seen, has no music or shows no woman, because nobody checked that. A lesson that turns out to be unusable is removed by the owner and the series is re-checked."
+  },
+  "userData": "Nothing in this pass stores progress, and no stored shape changes. Enrolling, resuming a lesson and marking one watched are the next step and need their own migration and tests.",
+  "sources": "Only sources already in content/video-policy.json. A series is filed under the same source id as the clips from that channel, so the channel evidence and the look-alike refusals in that file apply here too.",
+  "ownerApprovalRule": {
+    "rule": "A series is published when its speaker is a scholar the owner named, or when he approved the series as a whole. Naming the scholar is the authorization; nothing is put to him for approval and no review state is shown to him or claimed in the app.",
+    "recordedAs": "item.series.authorization (by, at, words)",
+    "notRequired": [
+      "per-course clicking on a review page",
+      "a per-lesson approval",
+      "a statement that the content was reviewed"
+    ]
+  }
+}

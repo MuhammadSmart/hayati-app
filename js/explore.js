@@ -981,7 +981,8 @@ function viewLearn(){
     <section class="ex-sec"><h2>${L("خمس دقايق؟", "Five minutes?")}</h2><div class="ex-cols">
       <button type="button" class="ex-col c-puz" data-act="ex-preset" data-only="" data-intent="challenge" data-time="5"><b>${L("اختبر نفسك", "Test yourself")}</b><span>${L("أسئلة سريعة من اهتماماتك", "Quick questions from your interests")}</span></button>
       ${hifz ? `<button type="button" class="ex-col c-quran" data-act="ex-hifz"><b>${L("راجع حفظك", "Revise your hifz")}</b><span>${L("كمّل الآية من السور اللي بتحفظها", "Complete ayahs from the surahs you memorize")}</span></button>` : `<button type="button" class="ex-col c-quran" data-act="ex-preset" data-only="islam" data-intent="challenge" data-time="5"><b>${L("أسئلة من القرآن", "Quran questions")}</b><span>${L("من أي سورة؟ كام آية؟ كمّل الآية", "Which surah? How many ayahs? Complete it")}</span></button>`}
-      <a class="ex-col c-learn" href="#deen-courses"><b>${L("دوراتك", "Your courses")}</b><span>${active ? L(`${active} دورة شغّالة`, `${active} active`) : L("تابع دورة من برّه التطبيق", "Track a course from outside the app")}</span></a></div></section>`;
+      <a class="ex-col c-learn" href="#deen-courses"><b>${L("دوراتك", "Your courses")}</b><span>${active ? L(`${active} دورة شغّالة`, `${active} active`) : L("تابع دورة من برّه التطبيق", "Track a course from outside the app")}</span></a>
+      <a class="ex-col c-quran" href="#deen-series"><b>${L("أساسيات المسلم", "Islamic foundations")}</b><span>${L("سلاسل من قنوات المصادر، بالترتيب", "Series from the source channels, in order")}</span></a></div></section>`;
 }
 /* 3.2: suggested paths are those in the person's interests, roles first; every other path stays one tap away (explicit) */
 function learnPathSections(rest){
@@ -996,6 +997,39 @@ function learnPathSections(rest){
     <div class="path-cards">${other.map(exPathCard).join("")}</div></section>`;
   return `<section class="ex-sec"><h2>${L("مسارات مقترحة لك", "Paths for you")}</h2>${sug.length ? `<div class="path-cards">${sug.map(exPathCard).join("")}</div>` : `<div class="empty">${ints.length ? L("مفيش مسارات جديدة في اهتماماتك.", "No new paths in your interests.") : L("اختار اهتماماتك عشان نقترح مسارات.", "Pick your interests to get path suggestions.")}</div>`}</section>
     ${other.length ? `<details class="ex-sec"><summary><b>${L(`كل المسارات (${toArDigits(other.length)})`, `All paths (${other.length})`)}</b></summary><div class="path-cards" style="margin-top:10px">${other.map(exPathCard).join("")}</div></details>` : ""}`;
+}
+/* ---------- أساسيات المسلم: complete ordered lecture series (issue #36, Phase B) ----------
+   A series is long-form: nothing plays inside the app, every lesson opens the source's own page on YouTube, and only a
+   series the owner authorized by naming its scholar is listed here (HayatiExplore.isContentPublishable refuses the
+   rest in every mode, and a series never enters a set, Today or the calm round: it is opened by hand from Learn). */
+const SERIES_TRACKS_L = [["worship","العبادة العملية","Practical worship"],["quran","القرآن","Quran"],["sunnah","السنة والأخلاق","Sunnah and manners"],["seerah","السيرة والتاريخ","Seerah and history"],["character","القلب والسلوك","Character and conduct"],["family","الأسرة والمعاملات","Family and dealings"],["enrichment","إثراء اختياري","Optional enrichment"]];
+const seriesTrackL = k => { const x = SERIES_TRACKS_L.find(y => y[0] === k); return x ? L(x[1], x[2]) : k; };
+const seriesDoneL = c => c === "complete" ? L("مكتملة", "Complete") : c === "ongoing" ? L("مستمرة، المصدر لسه بيضيف", "Ongoing") : L("ناقصة، وقفت في نص الموضوع", "Unfinished");
+const seriesCountL = n => n === 1 ? L("درس واحد", "1 lesson") : n === 2 ? L("درسان", "2 lessons") : n <= 10 ? L(`${toArDigits(n)} دروس`, `${n} lessons`) : L(`${toArDigits(n)} درسًا`, `${n} lessons`);
+const seriesTotalL = s => { const h = Math.floor(s / 3600), m = Math.round((s % 3600) / 60); return h ? L(`${toArDigits(h)} س ${toArDigits(m)} د`, `${Math.round(s / 60)} min`) : L(`${toArDigits(m)} دقيقة`, `${m} min`); };
+const seriesDur = s => !(s > 0) ? L("المدة مش معروفة", "length unknown") : s >= 3600 ? L(`${Math.floor(s / 3600)} س ${Math.round((s % 3600) / 60)} د`, `${Math.floor(s / 3600)} h ${Math.round((s % 3600) / 60)} min`) : L(`${Math.round(s / 60)} د`, `${Math.round(s / 60)} min`);
+const seriesList = () => Object.values(CONTENT.byId || {}).filter(it => it && it.type === "series" && it.series)
+  .sort((a, b) => (a.series.track < b.series.track ? -1 : a.series.track > b.series.track ? 1 : 0) || String(a.title).localeCompare(String(b.title), "ar"));
+function seriesCard(it){
+  const x = it.series;
+  return `<details class="series-card"><summary><b dir="auto">${esc(it.title)}</b>
+    <span class="series-meta" style="width:100%">${esc(it.author)} · ${esc(seriesCountL(x.lessonCount))} · ${esc(L(`حوالي ${seriesTotalL(x.totalSeconds)}`, `about ${seriesTotalL(x.totalSeconds)}`))}</span></summary>
+    <p class="small" dir="auto" style="margin:10px 0 0">${esc(it.summary)}</p>
+    <p class="series-note" dir="auto">${esc(x.completenessNote)}</p>
+    <ol class="series-lessons">${x.lessons.map(l => `<li><a href="${esc(l.watchUrl)}" target="_blank" rel="noopener noreferrer"><span class="n">${toArDigits(l.n)}</span><span dir="auto">${esc(l.title)}</span><span class="d">${esc(seriesDur(l.seconds))}</span></a></li>`).join("")}</ol>
+    <p class="series-note">${L("كل درس بيفتح على قناة المصدر في يوتيوب. مفيش تشغيل جوه التطبيق، ومفيش تشغيل تلقائي.", "Every lesson opens on the source's own channel on YouTube. Nothing plays inside the app and nothing starts by itself.")} <a href="${esc(x.playlistUrl)}" target="_blank" rel="noopener noreferrer">${L("قائمة التشغيل عند المصدر", "The source's playlist")}</a></p></details>`;
+}
+function viewSeries(){
+  needContent();
+  const all = seriesList(), ready = contentUsable();
+  const groups = SERIES_TRACKS_L.map(([k]) => [k, all.filter(it => it.series.track === k)]).filter(x => x[1].length);
+  return `<div class="daybar"><div><h1>${L("أساسيات المسلم", "Islamic foundations")}</h1><div class="sub">${L("سلاسل مرتبة من قنوات أصحابها. الدرس بيفتح على قناة صاحبه في يوتيوب، مش هنا.", "Series in order from their speakers' own channels. A lesson opens on its own channel on YouTube, not here.")}</div></div><div class="nav"><a class="btn" href="#learn">${L("‹ تعلّم", "‹ Learn")}</a></div></div>
+    ${!ready ? `<section class="card"><div class="empty">${CONTENT.status === "error" ? L("تعذّر تحميل المحتوى. هيرجع لما النت يرجع.", "Content couldn't load. It comes back when you're online.") : L("بنحمّل…", "Loading…")}</div></section>`
+    : !all.length ? `<section class="card"><h2 style="margin-top:0">${L("مفيش سلاسل هنا لسه", "No series here yet")}</h2>
+      <p class="small" style="margin:0 0 8px">${L("السلاسل بتظهر هنا لما تتحمّل. الدرس بيفتح على قناة صاحبه في يوتيوب.", "Series appear here once they load. A lesson opens on its own channel on YouTube.")}</p>
+      <p class="small muted" style="margin:0">${L("المسارات: العبادة العملية، القرآن، السنة والأخلاق، السيرة، القلب والسلوك، الأسرة والمعاملات، وإثراء اختياري.", "The tracks: practical worship, Quran, Sunnah and manners, seerah, character and conduct, family and dealings, and optional enrichment.")}</p></section>`
+    : groups.map(([k, list]) => `<section class="ex-sec"><h2>${esc(seriesTrackL(k))}</h2>${list.map(seriesCard).join("")}</section>`).join("")}
+    <p class="small muted" style="margin-top:14px">${L("مفيش متابعة تقدّم هنا لسه: حفظ السلسلة والتقدّم خطوة جاية لوحدها.", "There is no progress tracking here yet: saving a series and progress come in their own step.")}</p>`;
 }
 /* hifz revision: "complete the ayah" from the surahs the person memorizes (quran.json text) */
 function hifzSet(){
