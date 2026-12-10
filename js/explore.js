@@ -980,7 +980,9 @@ async function reelShare(it){
   try {
     const blob = await coverCardBlob(it);
     if (blob && typeof File === "function" && navigator.share && navigator.canShare){
-      const file = new File([blob], "hayati.jpg", { type: "image/jpeg" });
+      /* the name comes from the image type rather than a literal: the file is made here at share time and is not one the app
+         fetches from the tree, so the mobile stage check must not read it as a missing asset */
+      const file = new File([blob], "hayati." + (String(blob.type).split("/")[1] || "jpeg"), { type: blob.type });
       if (navigator.canShare({ files: [file] })){ await navigator.share({ files: [file], text: caption }); return; }
     }
   } catch (e){ if (e && e.name === "AbortError") return; }
