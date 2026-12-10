@@ -343,9 +343,15 @@ function muhasabahCard(){
   const ev = eveningWindow(), st = muhasabahState(ev.day), m = mhGet(ev.day);
   const later = `<button class="linkbtn" type="button" data-act="mh-later">${L("لاحقًا", "Later")}</button>`;
   const done = m.g.length || m.t.length || m.feel;
+  /* the guided pause is a feature that stays: it is a quiet link beside «لاحقًا», never the big button it used to be, so the
+     card still leads with the three taps and the longer flow is still one tap away for anyone who wants it */
+  const pause = `<button class="linkbtn" type="button" data-act="wakfa-open" data-day="${ev.day}">${wakfaDraftOn(ev.day)
+    ? L("كمّل وقفتك", "Continue your pause") : L("الوقفة الكاملة", "The full pause")}</button>`;
+  const legacy = muhasabahLegacy(ev.day) ? `<div class="small muted">${L("ملاحظة محفوظة", "A note is saved")}</div>` : "";
   /* the title is his words, the two halves weigh the same, and it is not called a reckoning */
   return `<section class="card c12 mh-card" id="muhasabah-card"><h2>${L("يومك كان إزاي، وبكرة عايزه إزاي؟", "How was your day, and how do you want tomorrow?")}</h2>
-    ${mhTapCard(ev.day, { after: `<div class="row mh-actions" style="gap:10px;align-items:center;margin-top:10px">${done ? `<span class="small muted">${L("محفوظ", "Saved")}</span>` : ""}${later}</div>` })}
+    ${mhTapCard(ev.day, { after: `<div class="row mh-actions" style="gap:10px;align-items:center;margin-top:10px">${done ? `<span class="small muted">${L("محفوظ", "Saved")}</span>` : ""}${pause}${later}</div>` })}
+    ${legacy}
   </section>`;
 }
 let lastEvening = null, pendingEvening = false;
