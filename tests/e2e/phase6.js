@@ -104,6 +104,21 @@ const base = (over = {}) => Object.assign({ live: true, off: false, hour: 13, sl
     ok(/1\/30/.test(await p.locator('#main').innerText()), 'a recorded sunnah does not draw its row');
     eq(p.errs, []); await p.ctx.close(); });
 
+  await test('Dates (#84): a date field reads day, month, year in Arabic and keeps its own order in English', async () => {
+    const p = await mk({}, populated('2026-12-04'));
+    await p.goto(url + '#money'); await p.waitForTimeout(800);
+    const shown = await p.evaluate(() => [...document.querySelectorAll('.dfield .dfield-v')].map(x => x.textContent.trim()));
+    ok(shown.length >= 2, 'date fields on the money screen: ' + JSON.stringify(shown));
+    ok(shown.every(t => !/^\d{1,2}\/\d{1,2}\/\d{2,4}$/.test(t)), 'no field reads month/day/year: ' + JSON.stringify(shown));
+    ok(shown.every(t => /^\d{1,2}\s+\S+\s+\d{4}$/.test(t) || t === 'اختار تاريخ'), 'day, then month, then year: ' + JSON.stringify(shown));
+    /* the device here is en-US on purpose: the native control would print 12/05/2026 in both languages */
+    const both = await p.evaluate(() => { const keep = LANG, out = {};
+      LANG = 'ar'; out.ar = dfLabel('2026-12-05'); LANG = 'en'; out.en = dfLabel('2026-12-05'); LANG = keep; return out; });
+    eq(both.ar, '5 ديسمبر 2026'); eq(both.en, '5 December 2026');
+    await p.evaluate(() => { location.hash = 'today'; }); await p.waitForTimeout(500);
+    ok(await p.locator('#day-pick').count() === 1, 'the day picker still picks a date');
+    eq(p.errs, []); await p.ctx.close(); });
+
   await browser.close(); server.close();
   const { summary } = require('./lib'); const s = summary(); console.log(`\n${s.pass} passed, ${s.fail} failed`); process.exit(s.fail ? 1 : 0);
 })();

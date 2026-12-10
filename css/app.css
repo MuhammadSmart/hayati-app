@@ -616,3 +616,10 @@ body.sheet-open .mbar,body.sheet-open .mfoot{display:none}
    drawn and whatever label sits beside it stays, so a card can still say what it is about without drawing a shell. It keeps
    its box, invisible, so the first count arriving does not shift the card under the finger that just tapped it. */
 .bar:has(> i[style*="width:0%"]), .bar:has(> i[style*="width: 0%"]){visibility:hidden}
+
+/* a date field whose visible text is ours (#84): the native control prints in the device's locale, so an Arabic screen on
+   an English phone showed 12/05/2026. The label sits in a box the size of the control it replaced, and the transparent
+   input over it keeps the picking. */
+.dfield{border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:44px;background:var(--surface);color:var(--ink)}
+.dfield .dfield-v{font:inherit;color:inherit;white-space:nowrap}
+.dfield .dpick-ic{color:var(--ink-3)}
