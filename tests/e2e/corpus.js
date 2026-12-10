@@ -86,7 +86,11 @@ const { populated } = require('../fixtures/populated');
     ok(cap.hcomplete > 1000, 'complete-the-hadith needs a hadith of ten words or more: ' + cap.hcomplete + ' of ' + cap.hadith);
     const r = await p.evaluate(() => {
       /* nothing seen yet: the honest fallback is the set he was just shown, never a corpus slice */
-      const fallback = { fresh: questionSource().fresh, quran: myQuestions("quran").length, hadith: myQuestions("hadith").length };
+      /* the set on screen, not its composition: a hadith card is a fair source now that the pool spans the whole corpus,
+         so the invariant to hold is that every question comes from a card he was shown, never from a corpus slice. */
+      const onScreen = new Set(state.exSet.ids);
+      const fallback = { fresh: questionSource().fresh, quran: myQuestions("quran").length, hadith: myQuestions("hadith").length,
+        hadithFromSet: myQuestions("hadith").every(x => onScreen.has("isl-hadith-" + x.n)), quranFromSet: myQuestions("quran").every(x => onScreen.has("isl-ayah-" + x.s + "-" + x.a)) };
       state.exSet = { ids: [] }; state.library = {}; state.libVer = (state.libVer || 0) + 1;
       const empty = { quran: myQuestions("quran").length, hadith: myQuestions("hadith").length, ids: challengeIds("quran", 10).length };
       exNewSet();
@@ -108,7 +112,7 @@ const { populated } = require('../fixtures/populated');
         dropped: [islamicById("isl-hq-book-1"), islamicById("isl-qq-count-2")].filter(Boolean).length,
         pool: exAll().filter(x => x.type === "qquiz").length };
     });
-    ok(r.fallback.quran > 0 && r.fallback.hadith === 0, 'the cards on screen are what a first session can draw from, and only those: ' + JSON.stringify(r.fallback));
+    ok(r.fallback.quran > 0 && r.fallback.hadithFromSet && r.fallback.quranFromSet, 'the cards on screen are what a first session can draw from, and only those: ' + JSON.stringify(r.fallback));
     eq(r.empty, { quran: 0, hadith: 0, ids: 0 }, 'with nothing seen and nothing on screen there is nothing to ask about, and no challenge starts');
     eq(r.bookmarkOnly, 0, 'a bookmark is not a sighting: saving an ayah does not unlock questions about it');
     eq(r.src, ['isl-ayah-1-1', 'isl-ayah-112-1', 'isl-ayah-2-255'].concat(r.long).sort(), 'every question comes from an item in the history, and nothing else');
