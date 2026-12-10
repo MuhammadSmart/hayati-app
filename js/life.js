@@ -45,6 +45,15 @@
     <p class="muted life-ver" dir="ltr">v${v}</p>`;
   }
 
+  /* #75: the footer carried the storage state on every screen. It is stated once, here, instead of vanishing with it. */
+  function storageStateLine(){
+    const m = typeof state !== "undefined" ? state.mode : "";
+    if (typeof APP_MODE !== "undefined" && APP_MODE) return L("محفوظة على الجهاز ده · بتشتغل من غير نت", "Stored on this device · works offline");
+    if (m === "db") return L("متزامنة مع حساب Claude · خاصة بك وحدك", "Synced to your Claude account · private to you");
+    if (m === "loading") return L("جارٍ التحميل…", "Loading…");
+    return L("محفوظة في هذا المتصفح", "Stored in this browser");
+  }
+
   function viewSettings(){
     const lang = (typeof LANG !== "undefined" && LANG === "en") ? "العربية" : "English";
     return `<div class="daybar"><div><h1>${L("الإعدادات","Settings")}</h1><div class="sub">${L("كل ما يخصّ التطبيق في مكان واحد","Everything about the app in one place")}</div></div></div>
@@ -63,7 +72,8 @@
       rowLink("#sources","المصادر والحقوق","Sources and rights"),
       rowLink("#personalize","التخصيص: المواضيع وكروت اليوم","Personalization: subjects and Today's cards"),
       rowLink("#help","المساعدة والأسئلة","Help and common questions"),
-      `<p class="muted life-ver" dir="ltr">${L("إصدار","v")} ${typeof APP_VERSION !== "undefined" ? APP_VERSION : ""} · ${L("بيشتغل من غير نت","works offline")}</p>`])}`;
+      `<p class="muted life-ver" dir="ltr">${L("إصدار","v")} ${typeof APP_VERSION !== "undefined" ? APP_VERSION : ""} · ${L("بيشتغل من غير نت","works offline")}</p>
+      <p class="muted small" id="storage-state">${storageStateLine()}</p>`])}`;
   }
 
   function viewHelp(){
@@ -92,6 +102,7 @@
     ${card("الحديث والأذكار","Hadith and adhkar","رياض الصالحين للإمام النووي، عن sunnah.com. الأذكار من حصن المسلم.","Riyad as-Salihin by Imam al-Nawawi, from sunnah.com. The adhkar are from Hisn al-Muslim.")}
     ${card("إعراب القرآن وأسباب النزول والتدبر","I'rab, occasions of revelation and reflections","من Quranpedia، والكتاب وصاحبه مذكورين في الشاشة اللي بتعرضهم.","From Quranpedia, and the book and its author are named on the screen that shows them.", ext("https://quranpedia.net","quranpedia.net"))}
     ${card("الخطوط","The fonts",`خطوط التطبيق ${fonts}، وكلها تحت رخصة SIL OFL 1.1.`,`The app's fonts are ${fonts}, all under the SIL Open Font License 1.1.`)}
+    ${card("الطقس","The weather","درجة الحرارة اللي في كارت الصلاة جاية من Open-Meteo، وبياناتهم تحت رخصة Creative Commons Attribution 4.0. إحداثيات المدينة اللي إنت مختارها هي اللي بتتبعت في الطلب، ومفيش أي حاجة عنك بتتبعت.","The temperature on the prayer card comes from Open-Meteo, whose data are under the Creative Commons Attribution 4.0 licence. The coordinates of the city you picked are what the request carries, and nothing about you is sent.", ext("https://open-meteo.com/en/license","Open-Meteo · CC BY 4.0"))}
     ${card("Quran Foundation","Quran Foundation","سألنا Quran Foundation عن استخدام صور المصحف والخطوط، وردّوا في ٩ ديسمبر ٢٠٢٦. ملخّص الرد وشروطه مسجّل في ملف NOTICE في المستودع، ومفيش هنا ادعاء بموافقة أو ترخيص مش مسجّل. الرد نفسه مش منشور.","We asked Quran Foundation about using the mushaf images and the fonts, and they replied on 9 December 2026. A summary of the reply and its conditions is recorded in the repository's NOTICE file. Nothing here claims a permission or a licence that is not recorded there. The correspondence itself is not published.", ext("https://github.com/MuhammadSmart/hayati-app/blob/main/NOTICE.md","NOTICE.md"))}
     <p><a class="btn" href="#settings">${L("رجوع للإعدادات","Back to Settings")}</a></p>`;
   }
@@ -120,6 +131,7 @@
       rowLink("#roles", "أدواري", "My roles")])}
     ${group("p-lang", "اللغة والمظهر", "Language and look", "المظهر بيتبع إعداد الجهاز", "The look follows your device", [
       `<button type="button" class="btn life-row" data-act="lang">${L("اللغة", "Language")}: ${lang}</button>`])}
+    ${typeof todayCustomizer === "function" ? todayCustomizer() : ""}
     <p class="muted life-ver">${L("التذكيرات لسه مش موجودة في التطبيق، فمفيش حاجة تتظبط هنا.", "Reminders are not in the app yet, so there is nothing to set here.")}</p>`;
   }
 

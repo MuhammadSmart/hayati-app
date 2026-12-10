@@ -135,7 +135,14 @@ const { populated } = require('../fixtures/populated');
     const roles = { r1: role({ name: 'ابن', tpl: 'son', order: 1, links: [{ k: 'goal', id: 'gw' }] }), r2: role({ name: 'مهندس', tpl: 'engineer', order: 2, links: [{ k: 'task', id: 't2' }] }),
       r3: role({ name: 'نفسي', tpl: 'self', order: 3 }), r4: role({ name: 'عبد لله', tpl: 'worship', order: 4 }) };
     let p = await mk({ roles, route: 'today', data: d => Object.assign(d.goals, goals) });
-    ok(await p.locator('#roles-today').isVisible(), 'shown on Today by default');
+    /* #74 and the owner's decision: the roles card is not on the home by default. It is switched on from
+       Personalization, and this test covers the card itself, so it turns it on first. */
+    eq(await p.locator('#roles-today').count(), 0, 'not on Today by default');
+    await p.evaluate(() => { location.hash = '#personalize'; }); await p.waitForTimeout(800);
+    await p.evaluate(() => { state.custToday = true; render(); }); await p.waitForTimeout(300);
+    await p.click('[data-act="cust-card"][data-id="roles"]'); await p.waitForTimeout(300);
+    await p.goto(url + '#today'); await p.waitForTimeout(1200);
+    ok(await p.locator('#roles-today').isVisible(), 'shown on Today once it is switched on');
     eq(await p.locator('#roles-today .role-row').count(), 3, 'three roles at most');
     const rows = await p.locator('#roles-today .role-row').allInnerTexts();
     ok(rows[0].includes('Call my mother') && rows[1].includes('Reply to the landlord'), 'the next step for each role: ' + JSON.stringify(rows));
@@ -150,7 +157,8 @@ const { populated } = require('../fixtures/populated');
     eq(await p.locator('#roles-today').count(), 0, 'the whole card can be hidden'); eq(p.errs, []); await p.ctx.close();
     p = await mk({ route: 'today' }); eq(await p.locator('#roles-today').count(), 0, 'no roles, no card'); eq(p.errs, []); await p.ctx.close();
     p = await mk({ roles, route: 'today', settings: { todayOrder: ['priorities', 'timeline', 'quran'] } });
-    eq(await S(p, () => { const o = todayOrder(); return o.indexOf('roles') - o.indexOf('priorities'); }), 1, 'a saved order gets the new card right after the priorities');
+    /* #74: priorities moved to Work, so the card roles used to follow is the contextual one that took its place */
+    eq(await S(p, () => { const o = todayOrder(); return o.indexOf('roles') - o.indexOf('context'); }), 1, 'a saved order that names priorities puts roles right after the contextual card');
     await p.ctx.close(); });
 
   await test('role content goes through the same pipeline: interests only, nothing consumed, role tags first', async () => {
@@ -197,7 +205,8 @@ const { populated } = require('../fixtures/populated');
     let p = await mk({ route: 'today' }); watch(p); await p.reload(); await settle(p, 900);
     eq(p.rolesReq, 0, 'a profile without roles never downloads js/roles.js'); eq(await S(p, () => document.querySelectorAll('link[rel=preload][href="js/roles.js"]').length), 0, 'not even a preload');
     eq(await S(p, () => typeof viewRoles), 'undefined', 'nor parses it');
-    ok(await p.locator('#main .card').count() > 3, 'Today renders as before'); eq(await p.locator('#roles-today').count(), 0);
+    /* the home is the prayer card, the free-time card and the contextual card since #74, so "renders as before" is three */
+    ok(await p.locator('#main .card').count() >= 2, 'Today still renders its own cards without roles'); eq(await p.locator('#roles-today').count(), 0);
     await p.goto(url + '#roles'); await settle(p, 600);
     eq(p.rolesReq, 1, 'opening the Roles page loads it once'); ok(await p.locator('[data-act=role-setup-open]').isVisible(), 'and shows the page with one action to add a role'); eq(p.errs, []); await p.ctx.close();
     const roles = { r1: role({ name: 'أب', tpl: 'father', tag: 'parent', order: 1 }) };
@@ -209,14 +218,16 @@ const { populated } = require('../fixtures/populated');
     p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
     await p.goto(url + '#today'); await settle(p, 1200);
     const shown = await S(p, () => window.__shown); ok(shown.length > 0, 'Today was shown');
-    eq(shown.filter(x => !x.roles || !x.loaded), [], 'with roles, every visible Today has the roles card: none is shown before js/roles.js runs (no late jump)');
+    /* #74 and the owner's decision: the roles card is off on the home by default, so it is never drawn and cannot
+       jump when js/roles.js arrives. The claim this line can still make is that none is drawn at all. */
+    eq(shown.filter(x => x.roles), [], 'no roles card is drawn on Today by default, so nothing jumps when js/roles.js arrives');
     eq(await S(p, () => !!document.querySelector('link[rel=preload][href="js/roles.js"]')), true, 'stored roles start the download early (preload)');
     await p.goto(url + '#explore'); await settle(p, 500);
     eq(await S(p, () => exCtx().roles.map(x => x.tag).sort()), ['family', 'parent'], 'so the first Explore set is ranked with the roles'); eq(p.errs, []); await p.close();
     p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
     await p.route('**/js/roles.js', r => r.abort());
     await p.goto(url + '#today'); await settle(p, 1200);
-    ok(await p.locator('#main .card').count() > 3, 'if js/roles.js cannot load, Today still renders (without the roles card)');
+    ok(await p.locator('#main .card').count() >= 2, 'if js/roles.js cannot load, Today still renders its own cards');
     await p.goto(url + '#roles'); await settle(p, 400);
     ok(/ما اتحمّلتش/.test(await text(p)), 'the Roles page says it did not load'); ok(await p.locator('[data-act=roles-retry]').isVisible(), 'with a retry');
     await p.unroute('**/js/roles.js'); await p.click('[data-act=roles-retry]'); await settle(p, 600);

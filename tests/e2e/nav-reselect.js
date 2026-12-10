@@ -34,10 +34,12 @@ const T = '2026-12-05T13:10:00Z';
     eq(p.errs, []); await p.ctx.close(); });
 
   await test('The page keeps what was typed in it while it scrolls back', async () => {
-    const p = await mk();
+    /* #74 moved the priorities card, and with it #today-task, to the Work page, so the typed-then-reselected page is
+       Work and its own subnav tab: the hash does not change on that reselect either, which is the case under test. */
+    const p = await mk({ route: 'work' });
     await p.fill('#today-task', 'مراجعة سورة البقرة');
     await scrollDown(p, 700);
-    await p.click('[data-act="bnav"][data-id="today"]');
+    await p.click('.subnav a[href="#work"]');
     eq(await settled(p), 0, 'back at the top');
     const kept = await p.evaluate(() => { const i = document.getElementById('today-task'); return i ? i.value : null; });
     eq(kept, 'مراجعة سورة البقرة', 'the typed task survived');
@@ -71,10 +73,12 @@ const T = '2026-12-05T13:10:00Z';
     eq(p.errs, []); await p.ctx.close(); });
 
   await test('On a wide screen the current sidebar tab returns the page to the top too', async () => {
-    const p = await mk({ viewport: { width: 1280, height: 900 } });
+    /* #74/#75: the home is three cards now and no longer fills a 900 px screen, so the wide-screen reselect is
+       checked on My Life, which does scroll at that size. The claim is the same one. */
+    const p = await mk({ viewport: { width: 1280, height: 900 }, route: 'life' });
     await scrollDown(p, 600);
     ok((await y(p)) > 400, 'the page is still scrolled when the tab is tapped');
-    await p.evaluate(() => document.querySelector('#tabs a[href="#today"]').click());
+    await p.evaluate(() => document.querySelector('#tabs a[href="#life"]').click());
     eq(await settled(p), 0, 'the page is back at the top');
     eq(p.errs, []); await p.ctx.close(); });
 

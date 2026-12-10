@@ -14,7 +14,8 @@ const TODAY = '2026-12-05', NOON = new Date('2026-12-05T10:30:00Z');
     await page.goto(url + hash); await page.waitForTimeout(600); return page;
   };
   const stored = page => page.evaluate(() => localStorage.getItem('hayati-v1') || '');
-  const addPriority = async (page, text) => { await page.locator('#today-task').fill(text); await page.locator('#today-task').press('Enter'); };
+  /* #74: the priorities card, and #today-task with it, is on the Work page now */
+  const addPriority = async (page, text) => { await page.evaluate(() => { location.hash = '#work'; }); await page.waitForTimeout(700); await page.locator('#today-task').fill(text); await page.locator('#today-task').press('Enter'); };
 
   // ---- H-29: an edit made just before the page is hidden or closed must not be lost ----
   await test('H-29: an edit is written to storage as soon as the page is hidden, inside the save delay', async () => {
@@ -152,7 +153,8 @@ const TODAY = '2026-12-05', NOON = new Date('2026-12-05T10:30:00Z');
   });
   // ---- H-26: the Quran card shows its number once, with the right plural ----
   await test('H-26: Quran card number shown once; من 4 صفحات', async () => {
-    const page = await mk({}, populated(TODAY));
+    /* #74: the Quran card is on the Quran page, not on the home */
+    const page = await mk({}, populated(TODAY), '#quran');
     eq(await page.locator('#quran-card .qr-main .stepper .v').count(), 0, 'no second number');
     ok((await page.locator('#quran-card .qr-n').innerText()).includes('من 4 صفحات'));
     await page.locator('#quran-card .qr-main [data-act="q-read"][data-d="1"]').click(); await page.waitForTimeout(200);
