@@ -112,12 +112,13 @@ const TODAY = '2026-12-05', NOON = new Date('2026-12-05T10:30:00Z');
     eq(page.errs, []); await page.ctx.close();
   });
   // ---- H-10, H-11: equal grid columns on a phone; one name for Worship ----
-  await test('H-10, H-11: 30 equal day columns at 390 px; العبادات in the title and the desktop tab', async () => {
+  await test('H-11: العبادات in the title and the desktop tab, and the 30-day grid is not there a second time', async () => {
     const page = await mk({}, populated(TODAY), '#prayers');
-    const w = await page.evaluate(() => [...document.querySelectorAll('.heat tbody tr:first-child td.c')].map(td => td.getBoundingClientRect().width));
-    eq(w.length, 30); ok(Math.max(...w) - Math.min(...w) < 1, 'widths ' + Math.min(...w).toFixed(1) + '..' + Math.max(...w).toFixed(1));
+    /* #21: the 30-day grid left this page. Its numbers live in المراجعة, so what this test now holds is that the page does
+       not carry a second copy of them: no .heat grid and none of the four counters that duplicated «أسبوعك بالأرقام». */
+    eq(await page.evaluate(() => document.querySelectorAll('.heat').length), 0, 'no 30-day grid on العبادات');
+    ok(!/أيام سجّلت فيها الخمس|أي صلاة تحتاج/.test(await page.locator('#main').innerText()), 'no second copy of the numbers');
     eq((await page.locator('h1').first().innerText()).trim(), 'العبادات');
-    ok(await page.evaluate(() => [...document.querySelectorAll('.heat thead th')].every(th => th.textContent.trim())), 'every header cell has text');
     await page.ctx.close();
     const d = await mk({ viewport: { width: 1280, height: 800 } }, populated(TODAY), '#today');
     ok((await d.locator('a[href="#prayers"]').first().innerText()).includes('العبادات'), 'desktop tab'); await d.ctx.close();
