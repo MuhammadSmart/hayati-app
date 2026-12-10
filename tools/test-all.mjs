@@ -26,13 +26,13 @@ const ALL = fs.readdirSync(E2E).filter(f => f.endsWith('.js') && f !== 'lib.js')
 // A file that matches nothing under js/, css/ or tests/ runs everything, so a new module is never skipped silently.
 const EVERYTHING = ['tests/e2e/lib.js', 'tests/fixtures/', 'index.html', 'js/boot.js', 'manifest.webmanifest'];
 const MAP = [
-  [/^js\/(explore|explore-engine)\.js$|^css\/explore\.css$/, ['explore', 'discovery', 'videos', 'reels', 'reels-player', 'reel-cover', 'explore-share', 'followup-checks', 'phase10', 'phase11', 'content', 'live-fixes', 'ux0', 'today-layout', 'quran-journey']],
-  [/^js\/content-store\.js$|^content\/|^tools\/content\//, ['content', 'explore', 'discovery', 'videos', 'widgets', 'phase10', 'phase11', 'ux0', 'today-layout']],
+  [/^js\/(explore|explore-engine)\.js$|^css\/explore\.css$/, ['explore', 'discovery', 'videos', 'series', 'reels', 'reels-player', 'reel-cover', 'explore-share', 'followup-checks', 'phase10', 'phase11', 'content', 'live-fixes', 'ux0', 'today-layout', 'quran-journey']],
+  [/^js\/content-store\.js$|^content\/|^tools\/content\//, ['content', 'explore', 'discovery', 'videos', 'series', 'widgets', 'phase10', 'phase11', 'ux0', 'today-layout']],
   [/^js\/context-engine\.js$/, ['discovery', 'phase5', 'phase6', 'phase10']],
   [/^js\/quran-core\.js$|^quran\.json$|^tools\/quran\//, ['quran-core', 'quran-journey', 'quran-plan', 'quran-planner', 'projections', 'phase2', 'insights', 'reflect']],
   [/^js\/quran-plan\.js$/, ['quran-plan', 'quran-planner', 'quran-journey', 'phase2']],
   [/^js\/pause\.js$/, ['videos', 'reels', 'reels-player', 'followup-checks', 'roles', 'phase10', 'phase3b', 'live-fixes', 'today-layout', 'quran-journey']],
-  [/^js\/shell\.js$/, ['nav-reselect', 'live-fixes', 'keyboard', 'toast-scroll', 'phase1', 'phase3b', 'ux0', 'life-hub', 'reels', 'axe', 'insights', 'insights-fl', 'quran-journey', 'reader-confirm', 'mushaf-link', 'prayer-home']],
+  [/^js\/shell\.js$/, ['nav-reselect', 'live-fixes', 'keyboard', 'toast-scroll', 'phase1', 'phase3b', 'ux0', 'life-hub', 'reels', 'axe', 'series', 'insights', 'insights-fl', 'quran-journey', 'reader-confirm', 'mushaf-link', 'prayer-home']],
   [/^js\/interaction\.js$|^css\/interaction\.css$/, ['phase1', 'toast-scroll', 'keyboard', 'live-fixes', 'phase9', 'life-hub']],
   [/^js\/today\.js$|^css\/today\.css$/, ['phase4', 'phase5', 'phase6', 'phase7', 'ux0', 'axe', 'today-layout', 'explore', 'reflect', 'insights', 'insights-fl', 'prayer-home']],
   [/^js\/record\.js$/, ['phase3', 'phase5', 'phase6', 'phase7', 'roles', 'reflect', 'insights-fl']],
@@ -44,7 +44,7 @@ const MAP = [
   [/^js\/games\.js$|^css\/games\.css$|^tools\/games\//, ['games']],
   [/^js\/widgets\.js$|^css\/widgets\.css$/, ['widgets']],
   [/^js\/weather\.js$/, ['weather', 'today-layout', 'life-hub', 'phase2']],
-  [/^js\/app\.js$/,  ['phase2', 'phase6', 'phase8', 'phase9', 'ux0', 'reflect', 'insights', 'insights-fl', 'quran-journey', 'quran-planner', 'reader-confirm', 'credit-tafsir', 'credit-tafsir-card']],
+  [/^js\/app\.js$/,  ['phase2', 'phase6', 'phase8', 'phase9', 'ux0', 'reflect', 'series', 'insights', 'insights-fl', 'quran-journey', 'quran-planner', 'reader-confirm', 'credit-tafsir', 'credit-tafsir-card']],
   [/^tafsir\.json$|^quran\/tafsir-muyassar-quranenc\.source\.json$/, ['credit-tafsir', 'credit-tafsir-card', 'quran-journey']],
   [/^sw\.js$/, ['phase2', 'phase8', 'fonts', 'reflect', 'insights', 'insights-fl']],
   [/^css\/(app|fonts)\.css$|^fonts\//, ['axe', 'fonts', 'ux0']],
@@ -52,7 +52,7 @@ const MAP = [
 ];
 // Seconds per suite from a full parallel run (2026-12-06, 6 at a time, after settle()). Only used to split work evenly (--shard) and to start
 // the slowest first; a suite missing here counts as 60 s. Refresh after a big change in a suite's length.
-const SECS = { 'credit-tafsir': 30, 'credit-tafsir-card': 30, insights: 115, 'insights-fl': 58, widgets: 85, explore: 63, 'life-hub': 58, content: 52, games: 50, roles: 38, reels: 48, phase10: 44, axe: 43, phase5: 41,
+const SECS = { 'series': 30, 'credit-tafsir': 30, 'credit-tafsir-card': 30, insights: 115, 'insights-fl': 58, widgets: 85, explore: 63, 'life-hub': 58, content: 52, games: 50, roles: 38, reels: 48, phase10: 44, axe: 43, phase5: 41,
   videos: 34, discovery: 33, ux0: 33, 'reels-player': 29, 'toast-scroll': 28, phase2: 25, phase6: 24, phase3b: 24, 'live-fixes': 20, run: 19,
   phase1: 19, phase8: 17, reflect: 75, projections: 2, 'followup-checks': 17, 'today-layout': 30, phase4: 15, phase11: 12, phase9: 12, phase3: 11, phase7: 9, fonts: 5, keyboard: 4 };
 const ALWAYS = ['run']; // loads the app and checks that data survives: cheap, and the one thing that must never break

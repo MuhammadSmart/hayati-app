@@ -9,7 +9,7 @@ const ENGINE = createRequire(import.meta.url)("../../js/explore-engine.js");
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 export const DIR = join(ROOT, "content");
 export const SCHEMA_VERSION = 2;
-export const TYPES = ["fact", "article", "quiz", "truefalse", "flashcard", "puzzle", "code", "video", "interactive"];
+export const TYPES = ["fact", "article", "quiz", "truefalse", "flashcard", "puzzle", "code", "video", "interactive", "series"];
 export const CATEGORIES = ["programming", "tech", "arabic", "science", "health", "history", "geography", "general", "personal", "finance", "logic", "language", "video", "islam", "family", "career"];
 /* Hayati 3.2: the life roles an item can serve (optional roleTags), the same list as ROLE_TAGS in js/explore-engine.js (checked) */
 export const ROLE_TAGS = ["self", "worshipper", "spouse", "parent", "child", "family", "friend", "worker", "learner", "community"];
@@ -24,6 +24,10 @@ export const WIDGETS = ["pointer", "stack", "sort", "binary", "irab", "timeline"
 /* video policy v2: the approved sources, the review checks and the vocabularies live in content/video-policy.json */
 export const VIDEO_POLICY = JSON.parse(readFileSync(join(DIR, "video-policy.json"), "utf8"));
 export const VIDEO_TOPICS = VIDEO_POLICY.topics;
+/* long-form series (issue #36, Phase B): the tracks, the editorial boundary, the completeness labels and the owner-approval
+   rule live in content/series-policy.json; this file enforces them, js/explore-engine.js mirrors the parts the app needs */
+export const SERIES_POLICY = JSON.parse(readFileSync(join(DIR, "series-policy.json"), "utf8"));
+export const SERIES_TRACKS = SERIES_POLICY.tracks.map(t => t.id);
 /* مكاني is a centre's channel, not one person's, so a clip is attributed to Dr Abdulrahman Thaker Al-Hashimi only where
    its own title names him. The listing the collector reads carries an id, a title and a length and nothing else, so the
    title is the only field there is to read; a clip whose title names nobody is held, never approved. If a description ever
@@ -38,6 +42,35 @@ export function attributionRefusal(it){
   const v = (it && it.video) || {};
   if (v.speaker !== ATTRIBUTION_SOURCE || !SHIPPED.includes(it.publicationStatus)) return null;
   return attributionOf(it.title).held ? "مكاني clip whose title names nobody: hold it for attribution, do not publish it" : null;
+}
+
+
+/* ---------- long-form series (issue #36, Phase B) ----------
+   A series is a complete ordered set of long lectures from one verified source. It is published only after the owner
+   approved that exact series on tools/review/series.html, it plays nothing inside the app (every lesson is an external
+   link), and the completeness label has to be earned: "complete" is refused when the source is still adding lessons. */
+export const SERIES_COMPLETENESS = Object.keys(SERIES_POLICY.completeness);
+export const SERIES_LEVELS = SERIES_POLICY.levels;
+export const SERIES_EXCLUDED = SERIES_POLICY.editorialBoundary.excludedTerms;
+const SERIES_CHECKS = SERIES_POLICY.review.courseChecks.map(c => c.id);
+/* the owner's editorial boundary, checked on what a person would read: the title, the summary, the playlist title and
+   every lesson title. A hit is refused unless the owner cleared that exact series in writing. */
+export function seriesBoundaryHits(it){
+  const x = (it && it.series) || {};
+  const hay = [it && it.title, it && it.summary, x.playlistTitle].concat((x.lessons || []).map(l => l && l.title)).filter(Boolean).join(" | ");
+  return SERIES_EXCLUDED.filter(t => hay.includes(t));
+}
+export function seriesRefusal(it){
+  if (!it || it.type !== "series") return null;
+  const x = it.series || {};
+  if (!SHIPPED.includes(it.publicationStatus)) return null;   // a candidate in the review queue is not published
+  if (x.reviewStatus !== "approved") return "a series is published only after the owner approved it on tools/review/series.html";
+  const a = x.ownerApproval || {}, miss = SERIES_CHECKS.filter(k => !a.checks || a.checks[k] !== true);
+  if (miss.length) return "owner approval without the course-level check: " + miss.join(", ");
+  if (!str(a.by, 2, 80) || !ISO.test(a.at || "")) return "owner approval needs the owner's name and the date";
+  const hits = seriesBoundaryHits(it);
+  if (hits.length && !(it.series.editorialException && str(it.series.editorialException.note, 20, 400) && it.series.editorialException.clearedBy === "owner")) return "outside the editorial boundary: " + hits.join(", ");
+  return null;
 }
 
 const VIDEO_CHECKS = Object.keys(VIDEO_POLICY.requiredChecks), REVIEW_STATES = ["pending", "approved", "rejected"];
@@ -64,7 +97,7 @@ export function checkItem(it, where, err, { shipped = true } = {}){
   if (!["ar", "en"].includes(it.language)) e("language ar|en");
   if (![1, 2, 3].includes(it.difficulty)) e("difficulty 1|2|3");
   const d = it.estimatedDuration;
-  if (it.type === "video" ? !(d === null || (Number.isInteger(d) && d > 0 && d <= 3600)) : !(Number.isInteger(d) && d >= 10 && d <= 1800)) e(it.type === "video" ? "estimatedDuration: real seconds or null when unknown (never a guess)" : "estimatedDuration: whole seconds 10-1800");
+  if (it.type === "video" ? !(d === null || (Number.isInteger(d) && d > 0 && d <= 3600)) : it.type === "series" ? !(Number.isInteger(d) && d > 0 && d <= SERIES_POLICY.duration.maxSeriesSeconds) : !(Number.isInteger(d) && d >= 10 && d <= 1800)) e(it.type === "video" ? "estimatedDuration: real seconds or null when unknown (never a guess)" : it.type === "series" ? `estimatedDuration: the whole series in seconds (1-${SERIES_POLICY.duration.maxSeriesSeconds})` : "estimatedDuration: whole seconds 10-1800");
   if (!str(it.source, 3, 300)) e("source required");
   if (!str(it.author, 2, 80)) e("author required");
   if (!str(it.license, 3, 160)) e("license required");
@@ -132,6 +165,41 @@ export function checkItem(it, where, err, { shipped = true } = {}){
       if (v.durationSeconds > preferredMax && !str(v.reviewNote, 10, 400)) e(`a clip over ${preferredMax} s needs video.reviewNote saying why the length is worth it`);
     } else if (live) e("only a clip with reviewStatus approved can be published: unknown is never approved");
   }
+  if (it.type === "series"){
+    const x = it.series || {}, src = VIDEO_POLICY.sources.find(s => s.id === x.sourceId);
+    if (!SERIES_TRACKS.includes(x.track)) e("series.track must be one of " + SERIES_TRACKS.join("|"));
+    if (!SERIES_LEVELS.includes(x.level) || it.difficulty !== { beginner: 1, intermediate: 2, advanced: 3 }[x.level]) e("series.level (beginner|intermediate|advanced) and difficulty must agree");
+    if (!SERIES_COMPLETENESS.includes(x.completeness) || !str(x.completenessNote, 20, 400)) e("series.completeness (complete|ongoing|partial) and the note that earns it are required");
+    if (!src) e("series.sourceId must be a source in content/video-policy.json: " + VIDEO_POLICY.sources.map(s => s.id).join("|"));
+    else if (!src.channels.some(c => c.id === x.channelId)) e(`series.channelId must be one of ${x.sourceId}'s verified channels`);
+    if (!/^PL[\w-]{10,}$/.test(x.playlistId || "") || x.playlistUrl !== `https://www.youtube.com/playlist?list=${x.playlistId}`) e("series.playlistId and series.playlistUrl (the channel's own playlist) are required");
+    if (!str(x.playlistTitle, 2, 200)) e("series.playlistTitle: the playlist's own title, as the source published it");
+    /* the attribution rule for مكاني, which is a centre's channel and not one person's: the series may only be filed under
+       him where the playlist's own title names him */
+    const a = x.attribution || {};
+    if (!str(a.evidence, 20, 400)) e("series.attribution.evidence: how the speaker in this series was identified");
+    if (x.sourceId === ATTRIBUTION_SOURCE && !(a.basis === "playlist-title" && THAKER.test(x.playlistTitle || ""))) e("a مكاني series is filed under Dr Abdulrahman Thaker Al-Hashimi only where the playlist's own title names him");
+    const L = Array.isArray(x.lessons) ? x.lessons : [], { minLessonSeconds, maxLessonSeconds } = SERIES_POLICY.duration;
+    if (!L.length) e("series.lessons: the ordered lesson list is the point of a series");
+    if (L.some((l, i) => !l || l.n !== i + 1 || !/^[\w-]{11}$/.test(l.youtube || "") || !str(l.title, 2, 200) || !Number.isInteger(l.seconds) || l.seconds < minLessonSeconds || l.seconds > maxLessonSeconds || l.watchUrl !== `https://www.youtube.com/watch?v=${l.youtube}`)) e(`series.lessons: every lesson needs n = its place (1, 2, 3…), an 11-char youtube id, a title, its length in ${minLessonSeconds}-${maxLessonSeconds} s and the watch URL that matches the id`);
+    else {
+      if (new Set(L.map(l => l.youtube)).size !== L.length) e("series.lessons: the same video is listed twice");
+      const total = L.reduce((n, l) => n + l.seconds, 0);
+      if (x.lessonCount !== L.length) e("series.lessonCount must equal the number of lessons");
+      if (x.totalSeconds !== total || it.estimatedDuration !== total) e("series.totalSeconds and estimatedDuration must be the sum of the lesson lengths, not an estimate");
+    }
+    if (x.completeness === "complete" && !(L.length >= 1)) e("a complete series still needs its lessons");
+    if (it.offlineAvailable) e("a series is online-only (offlineAvailable must be false)");
+    if (!REVIEW_STATES.includes(x.reviewStatus)) e("series.reviewStatus: pending | approved | rejected");
+    const v = x.verification || {};
+    if (!ISO.test(v.checkedAt || "") || !str(v.method, 30, 600)) e("series.verification: checkedAt (date) and the method that verified the listing are required");
+    if (v.lessonsAnswered !== L.length) e("series.verification.lessonsAnswered must be the number of lessons that answered their own record");
+    if (!["unverified", "verified"].includes(v.playback)) e("series.verification.playback: unverified | verified (nothing here plays inside the app)");
+    if (v.playback === "verified") e("no series playback has been verified: every lesson is an external link until the owner approves a long-form playback policy");
+    if (!str(v.notVerified, 20, 600)) e("series.verification.notVerified: say plainly what was not checked");
+    const no = seriesRefusal(it); if (no) e(no);
+    if (SHIPPED.includes(it.publicationStatus) && it.verificationStatus !== "curated") e("a published series is curated: its source and its lesson list were verified");
+  }
   /* 3.2: optional role tags, knowledge ids and declared distinctness (the targets of distinctFrom are checked in loadAll) */
   if (it.roleTags !== undefined && (!Array.isArray(it.roleTags) || !it.roleTags.length || !it.roleTags.every(t => ROLE_TAGS.includes(t)) || new Set(it.roleTags).size !== it.roleTags.length)) e("roleTags: 1+ distinct of " + ROLE_TAGS.join("|"));
   if (it.knowledge !== undefined && (!Array.isArray(it.knowledge) || !it.knowledge.length || it.knowledge.length > 12 || !it.knowledge.every(k => typeof k === "string" && KEY.test(k)) || new Set(it.knowledge).size !== it.knowledge.length)) e("knowledge: 1-12 distinct ids (lowercase letters, digits, : . _ -)");
@@ -139,7 +207,7 @@ export function checkItem(it, where, err, { shipped = true } = {}){
   if (it.path && (!ID.test(it.path.id || "") || !Number.isInteger(it.path.order) || it.path.order < 1)) e("path.id and path.order (1+) required");
   /* 3.2: specialised content cannot sit in a general category (strict interests filter on the category) */
   { const sp = ENGINE.specialized(it); if (sp) e(`this is ${sp} content (code, a code widget, programming tags or a language in the title) filed under "${it.category}": set category to "${sp}" so strict interests keep it away from people who did not choose it`); }
-  if (it.type !== "video" && RELIGIOUS.some(re => re.test(textOf(it)))) e("religious quotation in editorial content: religious text must come from the verified datasets, never from a package");
+  if (!["video", "series"].includes(it.type) && RELIGIOUS.some(re => re.test(textOf(it)))) e("religious quotation in editorial content: religious text must come from the verified datasets, never from a package");
 }
 
 const readJSON = (f, err) => { try { return { raw: readFileSync(f, "utf8"), data: JSON.parse(readFileSync(f, "utf8")) }; } catch (x){ err(`${f.replace(ROOT, "")}: invalid JSON (${x.message})`); return null; } };
@@ -252,7 +320,7 @@ export function engineRoleTags(){ const m = /const ROLE_TAGS = \[([^\]]*)\]/.exe
 
 /* a separately cached index for Today: the short published items (no articles, no videos) and the path list, so Today never loads the library */
 export function featuredFrom(items, paths){
-  const pool = items.filter(it => it.publicationStatus === "published" && it.verificationStatus !== "needs-review" && !["article", "video"].includes(it.type) && it.estimatedDuration <= 120);
+  const pool = items.filter(it => it.publicationStatus === "published" && it.verificationStatus !== "needs-review" && !["article", "video", "series"].includes(it.type) && it.estimatedDuration <= 120);
   /* every short published item (.26): Today's two daily discoveries never repeat an item, so a capped index (it was two
      "do" and two "read" items per topic, 54 in all) ran out within a week. Cached with the app and fetched again only when
      the content changes. */

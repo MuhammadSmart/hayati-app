@@ -116,9 +116,31 @@
   }
   const SPECIALIST_TAGS = new Set(["parenting", "discipline", "treatment", "diagnosis", "medication", "dosage", "symptoms", "investing", "investment", "debt", "loans", "insurance"]);
   const humanReviewed = it => !!it && ((it.verificationStatus === "editorial-checked" && !!it.review && !!it.review.by && !!it.review.date) || (it.type === "video" && clipReviewed(it)));
+  /* Long-form series (issue #36, Phase B; content/series-policy.json). A series is shown only when the owner approved that
+     exact series on tools/review/series.html and the record carries every course-level check; it never plays inside the
+     app, so a series without external lesson links is refused. The tracks and the version are mirrored here and compared
+     with the policy file by tools/content/validate.mjs, so the app and the build cannot drift apart. */
+  const SERIES_POLICY = {version: 1, playback: "external-link",
+    tracks: ["worship", "quran", "sunnah", "seerah", "character", "family", "enrichment"],
+    courseChecks: ["playlistOpened", "sequenceComplete", "completenessLabelRight", "attributionOk", "editorialScopeOk", "suitableForApp"]};
+  function seriesAllowed(it){
+    const x = it && it.series; if (!x) return false;
+    if (!SERIES_POLICY.tracks.includes(x.track)) return false;
+    if (x.reviewStatus !== "approved") return false;
+    const a = x.ownerApproval;
+    if (!a || typeof a.by !== "string" || !a.by.trim() || !/^\d{4}-\d{2}-\d{2}$/.test(a.at || "")) return false;
+    if (!SERIES_POLICY.courseChecks.every(k => a.checks && a.checks[k] === true)) return false;
+    const L = Array.isArray(x.lessons) ? x.lessons : [];
+    if (!L.length) return false;
+    /* every lesson opens on the channel's own page; there is no embed and nothing to play here */
+    return L.every(l => l && /^[\w-]{11}$/.test(l.youtube || "") && l.watchUrl === `https://www.youtube.com/watch?v=${l.youtube}`);
+  }
   function isContentPublishable(it, ctx){
     if (!it || typeof it.id !== "string" || !it.id || typeof it.title !== "string" || !it.title || !it.type || !it.category) return false;
     if (it.type === "video" && !videoAllowed(it)) return false;
+    /* a series is a catalogue the person opens by hand from Learn: it is never suggested in a set, never on Today and never
+       in the calm round, so only the direct path may reach it */
+    if (it.type === "series" && !(seriesAllowed(it) && ctx && ctx.mode === "direct")) return false;
     if (!(ctx && ctx.mode === "direct") && specialistGuidance(it) && !humanReviewed(it)) return false;
     const v = it.verificationStatus || "editorial-unreviewed";
     if (!SHOWABLE_VERIFY.includes(v)) return false;

@@ -1,8 +1,8 @@
 {
   "format": "hayati-content",
   "schemaVersion": 2,
-  "contentVersion": "2026-12-10.2",
-  "generatedAt": "2026-12-10T01:08:28Z",
+  "contentVersion": "2026-12-10.3",
+  "generatedAt": "2026-12-10T19:30:06Z",
   "items": 570,
   "published": 570,
   "packages": [
@@ -150,6 +150,16 @@
       "categories": {
         "science": 28
       }
+    },
+    {
+      "id": "series",
+      "file": "content/packages/series.json",
+      "version": "2026-12-10.1",
+      "sha256": "0e8c096a12e23c6a",
+      "itemsHash": "4f53cda18c2baa0c",
+      "count": 0,
+      "published": 0,
+      "categories": {}
     },
     {
       "id": "videos",

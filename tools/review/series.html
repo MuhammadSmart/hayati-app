@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>مراجعة السلاسل · حياتي</title>
+<!-- Owner's series review page (issue #36, Phase B). Serve the repo locally (python -m http.server 8790 --bind 127.0.0.1)
+     and open http://127.0.0.1:8790/tools/review/series.html. Reads content/review/series.json and content/series-policy.json.
+     Decisions stay in this browser (localStorage) until you export them; then:
+     node tools/content/apply-series-review.mjs <exported file> && npm run content:build && npm run content:validate
+     Nothing here publishes by itself, nothing is sent anywhere, and no lesson plays inside the app. -->
+<style>
+  :root{--bg:#F2F4F0;--card:#fff;--ink:#16211d;--muted:#5b6762;--green:#0E7563;--red:#a3271b;--line:#d9dfdb}
+  *{box-sizing:border-box} body{margin:0;font:16px/1.6 system-ui,"Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--ink)}
+  header{position:sticky;top:0;z-index:2;background:var(--card);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  header h1{font-size:18px;margin:0 0 0 auto} main{max-width:1000px;margin:0 auto;padding:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+  label{display:flex;gap:10px;align-items:flex-start;padding:6px 0;min-height:40px;cursor:pointer} input[type=checkbox]{width:22px;height:22px;flex:none;margin-top:2px}
+  fieldset{border:1px solid var(--line);border-radius:10px;margin:0 0 10px;padding:8px 12px} legend{font-weight:600;padding:0 4px}
+  button.b{font:inherit;border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 14px;min-height:44px;cursor:pointer}
+  button.ok{background:var(--green);color:#fff;border-color:var(--green)} button.no{background:var(--red);color:#fff;border-color:var(--red)}
+  .muted{color:var(--muted)} .small{font-size:13px} .chip{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:0 10px;font-size:13px;margin-inline-start:6px}
+  .st-approve{border-inline-start:6px solid var(--green)} .st-reject{border-inline-start:6px solid var(--red)}
+  textarea,input[type=text]{font:inherit;width:100%;border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+  header input[type=text]{width:160px;min-height:40px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  ol.lessons{margin:6px 0 0;padding-inline-start:22px} ol.lessons li{margin:0 0 4px} ol.lessons a{color:var(--green);text-decoration:none} ol.lessons a:hover{text-decoration:underline}
+  .warn{color:#a3271b}
+</style>
+</head>
+<body>
+<header>
+  <h1>مراجعة السلاسل</h1>
+  <label class="small" style="min-height:0">اسم المراجِع <input type="text" id="who" autocomplete="off"></label>
+  <select id="flt" aria-label="عرض" style="min-height:40px"><option value="todo">لسه ما اتراجعتش</option><option value="all">الكل</option><option value="approve">موافق عليها</option><option value="reject">مرفوضة</option></select>
+  <span id="count" class="small muted"></span>
+  <button class="b" id="export">نزّل القرارات (JSON)</button>
+</header>
+<main>
+  <div class="card small">
+    <b>القاعدة:</b> السلسلة ما تتنشرش غير لما تفتح قائمة التشغيل على القناة وتتأكد إن الدروس كلها موجودة وبالترتيب،
+    وإن ليبل «مكتملة / مستمرة / ناقصة» بيوصفها صح. الموافقة هنا <b>على مستوى السلسلة</b>: مفيش درس اتشاف، والسجل بيسجل كده.
+    مفيش حاجة بتشتغل جوه التطبيق: كل درس لينك بيفتح على يوتيوب.
+  </div>
+  <div id="list"></div>
+</main>
+<script>
+"use strict";
+const KEY = "hayati-series-review", store = JSON.parse(localStorage.getItem(KEY) || '{"who":"","d":{}}');
+const save = () => localStorage.setItem(KEY, JSON.stringify(store));
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const TRACK_AR = {worship: "العبادة العملية", quran: "القرآن", sunnah: "السنة والأخلاق النبوية", seerah: "السيرة والتاريخ",
+  character: "القلب والسلوك", family: "الأسرة والمعاملات", enrichment: "إثراء اختياري"};
+const LEVEL_AR = {beginner: "مبتدئ", intermediate: "متوسط", advanced: "متقدم"};
+const DONE_AR = {complete: "مكتملة", ongoing: "مستمرة (المصدر لسه بيضيف)", partial: "ناقصة (وقفت في نص الموضوع)"};
+const CHECK_AR = {playlistOpened: "فتحت قائمة التشغيل على القناة والدروس بالترتيب اللي فوق",
+  sequenceComplete: "اللستة هي السلسلة كلها زي ما المصدر نشرها: مفيش درس ناقص ولا خاص (private)",
+  completenessLabelRight: "الليبل (مكتملة / مستمرة / ناقصة) بيوصفها صح",
+  attributionOk: "المتحدث اللي مكتوب هو اللي في السلسلة فعلًا",
+  editorialScopeOk: "الموضوع تعلّم عملي جوه الحدود: مفيش عقيدة ولا مقارنات طائفية ولا جدل ولا مذهب كأصل",
+  suitableForApp: "السلسلة دي مكانها التطبيق فعلًا"};
+let ITEMS = [], POLICY = null;
+const fmtDur = s => { if (!(s > 0)) return "؟"; const h = Math.floor(s / 3600), m = Math.round((s % 3600) / 60); return h ? `${h} س ${m} د` : `${m} د`; };
+const dec = id => store.d[id] || null;
+function card(it){
+  const x = it.series, d = dec(it.id) || {}, c = d.checks || {}, id = esc(it.id);
+  const src = (POLICY ? null : null);
+  return `<section class="card ${d.decision ? "st-" + d.decision : ""}" data-id="${id}">
+    <div class="row" style="justify-content:space-between"><b dir="auto">${esc(it.title)}</b><span><span class="chip">${esc(TRACK_AR[x.track] || x.track)}</span><span class="chip">${esc(LEVEL_AR[x.level] || x.level)}</span><span class="chip">${esc(DONE_AR[x.completeness] || x.completeness)}</span></span></div>
+    <div class="small muted" dir="auto">${esc(it.author)} · ${esc(x.channelName)} · ${x.lessonCount} درس · حوالي ${fmtDur(x.totalSeconds)}
+      · <a href="${esc(x.playlistUrl)}" target="_blank" rel="noopener">افتح قائمة التشغيل</a></div>
+    <p class="small" dir="auto" style="margin:8px 0">${esc(it.summary)}</p>
+    <p class="small muted" dir="auto" style="margin:0 0 8px">${esc(x.completenessNote)}</p>
+    <details><summary class="small"><b>الدروس بالترتيب (${x.lessonCount})</b></summary>
+      <ol class="lessons" dir="auto">${x.lessons.map(l => `<li><a href="${esc(l.watchUrl)}" target="_blank" rel="noopener">${esc(l.title)}</a> <span class="small muted">${fmtDur(l.seconds)}</span></li>`).join("")}</ol></details>
+    <p class="small muted" style="margin:8px 0">التحقق (${esc(x.verification.checkedAt)}):</p>
+    <p class="small muted" dir="ltr" style="margin:0 0 6px;text-align:left;unicode-bidi:isolate">${esc(x.verification.method)}</p>
+    <p class="small muted" style="margin:0 0 6px">اللي ما اتأكدش:</p>
+    <p class="small muted" dir="ltr" style="margin:0;text-align:left;unicode-bidi:isolate">${esc(x.verification.notVerified)}</p>
+    <fieldset><legend>شروط السلسلة (كلها لازم)</legend>
+      ${(POLICY ? POLICY.review.courseChecks.map(x => x.id) : Object.keys(CHECK_AR)).map(k => `<label><input type="checkbox" data-chk="${esc(k)}" ${c[k] ? "checked" : ""}> ${esc((POLICY && (POLICY.review.courseChecks.find(x => x.id === k) || {}).ar) || CHECK_AR[k] || k)}</label>`).join("")}
+      <div class="small warn" style="margin-top:6px">مفيش درس اتشاف: السجل هيسجل إن الموافقة على مستوى السلسلة، ومش هيدّعي إن حد شاف أي درس.</div>
+    </fieldset>
+    <label style="display:block">ملاحظة (لازم مع الموافقة والرفض)<textarea data-note rows="2" dir="auto">${esc(d.note || "")}</textarea></label>
+    <div class="row"><button class="b ok" data-act="approve">موافق عليها، تتنشر</button><button class="b no" data-act="reject">ارفضها</button>${d.decision ? `<button class="b" data-act="clear">امسح القرار</button>` : ""}</div>
+  </section>`;
+}
+function render(){
+  const f = document.getElementById("flt").value;
+  const list = ITEMS.filter(it => f === "all" || (f === "todo" ? !dec(it.id) : (dec(it.id) || {}).decision === f));
+  const n = k => Object.values(store.d).filter(x => x.decision === k).length;
+  document.getElementById("count").textContent = `${ITEMS.length} سلسلة · موافقة ${n("approve")} · رفض ${n("reject")} · فاضل ${ITEMS.filter(it => !dec(it.id)).length}`;
+  document.getElementById("list").innerHTML = list.map(card).join("") || `<div class="card muted">مفيش سلاسل هنا.</div>`;
+}
+function read(sec){
+  const q = s => [...sec.querySelectorAll(s)];
+  return {checks: Object.fromEntries(q("[data-chk]").map(x => [x.dataset.chk, x.checked])), note: sec.querySelector("[data-note]").value.trim()};
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const sec = b.closest("[data-id]"), id = sec.dataset.id, r = read(sec);
+  if (b.dataset.act === "clear"){ delete store.d[id]; save(); render(); return; }
+  if (!store.who.trim()){ alert("اكتب اسم المراجِع فوق الأول."); return; }
+  if (b.dataset.act === "approve"){
+    const miss = (POLICY ? POLICY.review.courseChecks.map(x => x.id) : Object.keys(r.checks)).filter(k => !r.checks[k]);
+    if (miss.length){ alert("لازم كل الشروط تكون متعلّمة. لو مش متأكد من شرط، ما توافقش."); return; }
+    if (r.note.length < 10){ alert("اكتب في الملاحظة إيه اللي راجعته على قائمة التشغيل."); return; }
+  }
+  if (b.dataset.act === "reject" && r.note.length < 3){ alert("اكتب سبب الرفض في الملاحظة."); return; }
+  store.d[id] = Object.assign(r, {decision: b.dataset.act, lessonsWatched: false, at: new Date().toISOString().slice(0, 10)}); save(); render();
+});
+document.getElementById("who").addEventListener("input", e => { store.who = e.target.value; save(); });
+document.getElementById("flt").addEventListener("change", render);
+document.getElementById("export").addEventListener("click", () => {
+  const decisions = Object.entries(store.d).map(([id, d]) => Object.assign({id}, d));
+  if (!decisions.length){ alert("مفيش قرارات لسه."); return; }
+  const blob = new Blob([JSON.stringify({format: "hayati-series-review", policyVersion: POLICY.version, reviewer: store.who.trim(), exportedAt: new Date().toISOString(), decisions}, null, 2)], {type: "application/json"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `series-review-${new Date().toISOString().slice(0, 10)}.json`; a.click(); URL.revokeObjectURL(a.href);
+});
+(async () => {
+  document.getElementById("who").value = store.who || "";
+  POLICY = await (await fetch("../../content/series-policy.json", {cache: "no-cache"})).json();
+  ITEMS = (await (await fetch("../../content/review/series.json", {cache: "no-cache"})).json()).items.filter(it => it.type === "series" && it.series.reviewStatus === "pending");
+  render();
+})().catch(e => { document.getElementById("list").innerHTML = `<div class="card">ما قدرتش أقرأ قايمة السلاسل: ${esc(e.message)}. لازم الصفحة تتفتح من سيرفر محلي (python -m http.server).</div>`; });
+</script>
+</body>
+</html>

@@ -283,3 +283,20 @@ nav.tabs .tabgrp{display:none}
 
 /* own clips: the add form */
 .vid-add .inline{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+
+/* ---------- أساسيات المسلم: the curated long-form series (issue #36, Phase B) ----------
+   A series is a catalogue the person opens by hand: no player here, every lesson is a link to the channel's own page. */
+.series-card{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);padding:14px;margin:0 0 12px}
+.series-card>summary{cursor:pointer;list-style:none;min-height:44px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline}
+.series-card>summary::-webkit-details-marker{display:none}
+.series-card>summary::after{content:"‹";margin-inline-start:auto;opacity:.5;transform:rotate(-90deg);transition:transform .15s}
+.series-card[open]>summary::after{transform:rotate(90deg)}
+.series-card>summary b{font-size:17px}
+.series-meta{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px;color:var(--muted);margin:6px 0 0}
+.series-note{font-size:13px;color:var(--muted);margin:8px 0 0}
+.series-lessons{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:2px}
+.series-lessons a{display:grid;grid-template-columns:2.2em 1fr auto;gap:8px;align-items:baseline;padding:10px 6px;min-height:44px;border-radius:8px;color:inherit;text-decoration:none}
+.series-lessons a:hover,.series-lessons a:focus-visible{background:var(--surface-2)}
+.series-lessons .n{color:var(--muted);font-variant-numeric:tabular-nums}
+.series-lessons .d{font-size:12.5px;color:var(--muted);white-space:nowrap}
+.series-track{font-size:13px;color:var(--muted);margin:18px 0 8px;font-weight:600}

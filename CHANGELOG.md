@@ -1,3 +1,12 @@
+## 2026-12-10.29
+Learn: أساسيات المسلم, a series catalog frame (issue #36 Phase B). A series is a complete ordered course from a source channel, not a playlist: every lesson is an external link on the channel's own page and nothing plays inside the app.
+Policy and schema: `content/series-policy.json` v1 (proposed) with seven tracks, completeness labels (complete, partial, ongoing), the editorial boundary as a scanned term list, duration limits and the six course-level checks; `content/packages/series.json` (empty) for approved series.
+Inventory: `content/review/series.json`, five courses and 81 lessons read from the channels' own playlist listings, every lesson answered oEmbed 200 with its channel as author. تفسير سورة البقرة is labelled partial (it stops at al-Baqarah 177 of 286) and مجالس الأدب المفرد ongoing (the channel keeps adding).
+Gating: a series renders only after the owner approves that exact series (name, date, six checks, note) and only as a direct link; it never enters discovery, Today or a search. No series is published in this release.
+Review: `tools/review/series.html` and `tools/content/apply-series-review.mjs`, which refuses half approvals and claimed viewings.
+Honest limits: no lesson was watched and no description was read (YouTube answers with a sign-in wall), so the inventory claims no objectives and marks playback unverified. No in-app progress tracking.
+Tests: tests/e2e/series.js (5 checks). Cache v131.
+
 ## 2026-12-10.28 (The first three Arabic lessons)
 
 The Arabic pilot starts with three lessons in `prototype/lessons.json`, word types first, then the two sentence lessons:
