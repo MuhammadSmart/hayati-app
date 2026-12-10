@@ -1,11 +1,11 @@
 ## 2026-12-10.04 (the prayer card leads, the home keeps only what it is for, and the weather is a choice)
 
-The home is rebuilt around the prayer card. It leads at night as well as in the day (owner's decision, 9 December), it is
-260 px on a 390x844 phone, the prayer's name owns the row with the countdown under it, and the weather chip sits beside
-it. The bottom of the home carries what #74's decision keeps (أهم 3 حاجات, يومك بالترتيب, the Quran card, المراجعة والحفظ)
-plus تخصيص اليوم, and the roles card is off the home unless it is switched on from Personalization: the approved frame does
-not show it and #74's keep-list does not name it. The footer is empty, so backup, import and install are rows in Settings
-and the storage line sits under the version there. The date itself is the day picker.
+The home is the prayer card, the free-time card and «النهاردة», with the evening pause as the last thing on it. The prayer
+card leads at night as well as in the day (owner's decision, 9 December), it is 260 px on a 390x844 phone, the prayer's
+name owns the row with the countdown under it, and the weather chip sits beside it. أهم 3 حاجات and يومك بالترتيب are on
+Work, the Quran card and المراجعة والحفظ on the Quran page, and تخصيص اليوم in Personalization, per #74; the roles card is
+off the home unless it is switched on there. The footer is empty, so backup, import and install are rows in Settings and
+the storage line sits under the version there. The date itself is the day picker.
 
 The weather chip is an explicit choice. Nothing is asked and nothing is drawn until the person taps «بيّن الطقس في …» on
 the Worship page, and a city change is not consent: a native select fires no change when the option already selected is
