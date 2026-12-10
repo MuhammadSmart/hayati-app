@@ -1,4 +1,4 @@
-## 2026-12-10.30 (The writing lessons, corrected where the review was right)
+## 2026-12-10.31 (The writing lessons, corrected where the review was right)
 
 Three corrections to the writing batch, all of them content rather than layout.
 
