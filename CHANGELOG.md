@@ -1,4 +1,4 @@
-## 2026-12-10.02 (a link to an ayah opens that ayah)
+## 2026-12-10.06 (a link to an ayah opens that ayah)
 
 **A shared ayah opens on its own page (#92).** The reader understood only a bare `#mushaf`, and the page it opened lived
 in memory: `goMushaf()` set `state.mushafPage` and then wrote `#mushaf`, so a link carried no ayah and a receiver landed on
@@ -24,33 +24,33 @@ green. `tests/e2e/reader-confirm.js` had the same defect. Both now end with the 
 throw before the tail exits 1. The other 51 suites already exit on their counts, which was checked suite by suite rather
 than assumed.
 
-The shell cache moves to `hayati-shell-v104`, above the `v103` another open branch carries, so the two can merge in either
+The shell cache moves to `hayati-shell-v108`, above the `v107` the branch underneath this one takes, so the stack merges bottom up and this pair is above main at the moment it lands. The two can merge in either
 order and neither leaves an installed device holding a cache name that is not newer than the one it already has.
 
-## 2026-12-10.01 (screens that say what they are: the roles page, Learn's paths, and the analytics tab)
+## 2026-12-10.04 (the prayer card leads, the home keeps only what it is for, and the weather is a choice)
 
-Three screens showed a form or an empty state where their own content belongs, and the version pair moves to
-`2026-12-10.01` / `hayati-shell-v102` because shipped scripts changed.
+The home is the prayer card, the free-time card and «النهاردة», with the evening pause as the last thing on it. The prayer
+card leads at night as well as in the day (owner's decision, 9 December), it is 260 px on a 390x844 phone, the prayer's
+name owns the row with the countdown under it, and the weather chip sits beside it. أهم 3 حاجات and يومك بالترتيب are on
+Work, the Quran card and المراجعة والحفظ on the Quran page, and تخصيص اليوم in Personalization, per #74; the roles card is
+off the home unless it is switched on there. The footer is empty, so backup, import and install are rows in Settings and
+the storage line sits under the version there. The date itself is the day picker.
 
-**«أدواري» is not an onboarding form (#88).** With no roles, the page used to open straight into the template picker, so a
-person who has not set roles up met a form and nothing else. The page now shows the roles that exist, and with none it
-carries one action, «ضيف أول دور» / "Add your first role". The setup form opens only when that action is taken, and
-«مش دلوقتي» still works inside it. `tests/e2e/roles.js` is changed as a deliberate intent change: the first visit asserts
-the action, not the form.
+The weather chip is an explicit choice. Nothing is asked and nothing is drawn until the person taps «بيّن الطقس في …» on
+the Worship page, and a city change is not consent: a native select fires no change when the option already selected is
+chosen again, and a fresh install already reads Giza, so inferring it left people stuck on "pick your city first". The
+reading is kept on the device for one hour, drawn while it is fresh including offline, and it can never grow the card.
+The two documents that described it were wrong and now say what it does: `NOTICE.md` §8 and
+`docs/mobile/OFFLINE_CONTENT.md` §10 name the city, the temperature, the apparent temperature, the weather code and the
+time it was read, and say that nothing else about the person is kept or sent.
 
-**Learn lists its paths (#87).** `learnPathSections()` (`js/explore.js`) put the interest-filtered paths first and
-everything else inside a collapsed "all paths" section. On a fresh install nothing is picked yet, so there was nothing to
-suggest and the section showed «اختار اهتماماتك» while the paths themselves stayed hidden behind it. When there is nothing
-to suggest, the paths are listed with a line above them saying what picking interests does; an empty state is kept only for
-the case where there is no path to show at all.
+A «وقت التركيز» suggestion now lands where its card lives: the engine names the page that owns the card, so «ابدأ المهمة»
+on the home goes to Work and scrolls the priorities card into view instead of scrolling to an element the home no longer
+has.
 
-**The analytics tab appears with the first record (#86).** The «الإحصائيات والتحليلات» / Insights button was on every
-category page from the first visit, and the dashboard behind it had nothing to analyse. `insHasData()` (`js/app.js`) reads
-the same records the dashboards read (a prayer status, sunnah, a fast, adhkar, Quran pages or ayahs, a workout, a rest day,
-a money transaction, a recorded lesson), and the button is drawn only when one of them exists. The scan is deliberately broader than each dashboard's own start condition, so no tab is hidden while its dashboard has something to draw; a weight is counted because it is a recorded health event, not because the fitness dashboard reads it. A stored zero
-counts as a record, as it does in the dashboards. The charts behind that tab had the same problem one layer down: with
-nothing recorded, the worship page drew four zero cards, a 30-day grid with no cell filled and five bars at 0%. Those give
-way to the dashboards' own first-use words, and come back on the first record.
+The version pair is `2026-12-10.04` / `hayati-shell-v106`, above every branch open around this one (#96 `v102`, #98
+`v104`, #99 `v105`), which leaves `v107` free for the covers branch. `js/weather.js` is added to the mobile allowlist and
+stays off the critical precache on purpose: every call site guards it, and `assetNetworkFirst()` saves it on first load.
 
 ## 2026-12-09.13 (the 1441 mushaf and the tafsir change now ship in one main)
 
@@ -106,6 +106,16 @@ plainly that the edition is identified while the provenance of the digital copy 
 The link keeps the text colour and an underline, so it reads the same in both themes instead of inheriting the muted
 colour and the opacity of the line it sits in.
 
+## 2026-12-09.10 (How to play: the rule behind each mechanic, said in steps rather than in taps)
+
+Each game screen now carries «كيف تُلعب؟». The nonogram's tutorial is four steps and names the rule that makes a square
+certain rather than the order of taps: runs are listed in order with a gap between them, a number longer than half the line
+covers the middle, crossing out follows from the row having no room for more, and rows and columns meet so one certain
+square opens another. The Tower of Hanoi tutorial is seven steps: the recursion is stated once (move the two smaller discs
+aside, the largest home, the smaller ones on top) and then each of the seven moves is named. KenKen's is four steps and says
+the cage arithmetic out loud: what «6+», «24×», «1−» and «2÷» each mean, which cage has only one reading, and how a number
+that has nowhere else to go in its row or column is settled. The last step of each tutorial is the game itself.
+
 ## 2026-12-09.09 (KenKen: arithmetic as a constraint rather than a drill, with every cage proved to have one answer)
 
 The third and last mechanic of the games batch (issue #37) is in, under الألعاب: a Latin square cut into cages, each cage
@@ -118,16 +128,6 @@ tools/games/kenken.mjs. A puzzle is thrown away unless a search finds exactly on
 column and every cage, and that grid is the one the cages were cut from. The solver in js/games-kenken.js is pure, with no
 DOM and no storage, so the same code that draws the board proves the file. A separate brute force that enumerates every
 Latin square and filters by cage agrees with the solver on all 14.
-## 2026-12-09.10 (How to play: the rule behind each mechanic, said in steps rather than in taps)
-
-Each game screen now carries «كيف تُلعب؟». The nonogram's tutorial is four steps and names the rule that makes a square
-certain rather than the order of taps: runs are listed in order with a gap between them, a number longer than half the line
-covers the middle, crossing out follows from the row having no room for more, and rows and columns meet so one certain
-square opens another. The Tower of Hanoi tutorial is seven steps: the recursion is stated once (move the two smaller discs
-aside, the largest home, the smaller ones on top) and then each of the seven moves is named. KenKen's is four steps and says
-the cage arithmetic out loud: what «6+», «24×», «1−» and «2÷» each mean, which cage has only one reading, and how a number
-that has nowhere else to go in its row or column is settled. The last step of each tutorial is the game itself.
-
 ## 2026-12-09.08 (Tower of Hanoi: three rounds, and a nudge that is proved to be on the shortest path)
 
 The second mechanic of the games batch (issue #37) is in, under الألعاب: three rounds of three, four and five discs. Tap a
@@ -171,18 +171,6 @@ out-of-scope series with the reason recorded, and held 1 for attribution because
 and embedding are still unverified for the 13: YouTube answered this machine with a captcha on every watch page, so each
 record carries availability listing and playback unverified, and a later check that finds one removed drops it.
 
-## 2026-12-09.01 (Three more clip sources, and a first queue for the review page)
-Issue #36, Phase A. The short-clips catalog can now take clips from three more sources the owner named: Dr Ahmad Abdel
-Moneim (إنه القرآن), Sheikh Ahmad Al-Nufais and Dr Abdulrahman Thaker Al-Hashimi (فقه النفس/ مكاني), each on its verified
-channel, with the evidence and the look-alike channels that are not used recorded in content/video-policy.json. Nothing
-about the review rules moved: a clip still publishes only after a person watched all of it on the review page, unknown is
-still never approval, and the 236 approved clips are untouched. The app now holds a source and its channel as one fact, so
-a clip cannot be attributed to one scholar while sitting on another one's channel. The speaker chips list the sources that
-have a clip rather than a fixed three, so adding a source needs no code change and an empty source is not a dead filter.
-Two sources are institutions rather than one voice, and the review page says so above each clip. The collector gained
---per-speaker and --source, checks the two posters the review page shows, and falls back to the channel's own video grid
-for a clip's length when YouTube refuses the watch page; every item collected that way says so in checkedHow. The first
-queue holds 24 pending candidates (11 + 11 + 2), none of them published.
 ## 2026-12-09.05 (Explore explains; practice asks)
 In psychology, science, history and self-development, discovery no longer hands people questions they are unlikely to
 answer. A quiz, a true/false, a flashcard or a riddle is knowledge practice, and it arrives when it is asked for: in
@@ -216,6 +204,18 @@ and the panel is reached from the ayah itself: in the text reading mode a tap se
 تفسير, which opens the panel on exactly that ayah. One test walks that path with real clicks, and another holds the
 reader to it: a tap on the leaf opens nothing and turns no page.
 
+## 2026-12-09.01 (Three more clip sources, and a first queue for the review page)
+Issue #36, Phase A. The short-clips catalog can now take clips from three more sources the owner named: Dr Ahmad Abdel
+Moneim (إنه القرآن), Sheikh Ahmad Al-Nufais and Dr Abdulrahman Thaker Al-Hashimi (فقه النفس/ مكاني), each on its verified
+channel, with the evidence and the look-alike channels that are not used recorded in content/video-policy.json. Nothing
+about the review rules moved: a clip still publishes only after a person watched all of it on the review page, unknown is
+still never approval, and the 236 approved clips are untouched. The app now holds a source and its channel as one fact, so
+a clip cannot be attributed to one scholar while sitting on another one's channel. The speaker chips list the sources that
+have a clip rather than a fixed three, so adding a source needs no code change and an empty source is not a dead filter.
+Two sources are institutions rather than one voice, and the review page says so above each clip. The collector gained
+--per-speaker and --source, checks the two posters the review page shows, and falls back to the channel's own video grid
+for a clip's length when YouTube refuses the watch page; every item collected that way says so in checkedHow. The first
+queue holds 24 pending candidates (11 + 11 + 2), none of them published.
 ## 2026-12-08.74 (The reader confirms what it shows, and the audit reaches every screen)
 Second review round on #35. Reading confirmation now validates against the leaves the reader is actually showing, so a
 spread entered at an even page (212) or the last spread (603-604) records both leaves instead of being silently rejected.
@@ -1086,52 +1086,6 @@ The owner's follow-up brief of 2026-12-06, six items, same branch and PR (#1), n
 - Tests: new `tests/e2e/followup-checks.js` (7 tests: player-event accounting, autoplay-blocked, subject filter, queue dedup and revalidation, the gate across formats, unknown and hidden subjects, and the queue/DOM sync after a revalidation). `tests/e2e/reels.js`, `tests/e2e/videos.js` and `tests/e2e/explore.js` now name the clip subjects their fixtures use, because the format alone no longer qualifies. followup 5/5, reels 15/15, videos 10/10, explore 16/16.
 - Limits: this machine has no network, so no real YouTube playback was observed; the player's reports are delivered by the test harness exactly as the iframe API delivers them, and swipe, autoplay fallback, background pause and resume position were verified against that simulated player only. Single facts, quizzes and flashcards in health, finance and family still flow (gating them would empty the family category, which nobody asked for); that remains the open scope question for the owner.
 
-## 2026-12-05.14 (3.3: Reels viewer, Phase 0 closeout, review labels removed; local branch claude/ux-consolidation, not deployed)
-The owner's 3.3 brief. Branch rules kept: one branch (claude/ux-consolidation), one PR (#1), no merge, no deploy. No stored data shape changed.
-- **Videos are a Reels viewer.** One clip fills the frame; a swipe, a wheel turn, the arrow keys or the up/down buttons move to the next one; the clip in view is the only player and every other slide keeps its poster. The info bar under the clip holds the title, speaker, source, progress and the controls (play/pause, sound, save, share, less like this). The back button, the counter and the clip controls act on the live player, so nothing restarts when you use them.
-- **Autoplay and continuous scrolling, on this screen only.** The brief asks for the clip in view to start by itself. AGENTS.md rule 9 still forbids autoplay and endless feeds everywhere else; the viewer is the single named exception and the end of the queue is a real end card, not a loop. When the browser refuses autoplay with sound, the slide offers a tap-to-play button instead of a dead frame.
-- **Nothing is recycled.** The queue is the same eligible, varied, unseen list as before; the last slide says there is nothing new and offers a way back. An interest change rebuilds the queue at once, and without the clips interest the viewer says why instead of showing an empty screen.
-- **The review labels are gone (brief, section 7).** "اتراجع كامل" and "وافق عليه صاحب التطبيق" no longer appear anywhere: not in the viewer, not in the Videos tab, not on the clips card. How a clip was approved stays in the content and in the review tool; it is no longer shown to the person. The clips card now shows one line, how many clips are available.
-- **Missed prayers ask before they count as qada.** Recording a missed prayer opens a confirm step ("هل صليتها بعدين؟") so a missed prayer is not silently turned into a make-up; the answer decides whether it goes to qada or is dropped.
-- **Saved changes survive a closing tab.** Photo and IndexedDB writes wait for the transaction to complete and report a failure instead of pretending to save; a queued write is drained when the database opens.
-- **Specialist content needs guidance, not a guess.** Health, finance and family items carry specialist guidance and are only shown where that guidance is on screen (17 of 557 items: family 9, finance 6, health 2). Direct links still open.
-- **Service worker and version.** APP_VERSION 2026-12-05.14, cache hayati-shell-v28.
-- Tests: new `tests/e2e/reels.js` (15 tests). Updated `tests/e2e/videos.js`, `tests/e2e/ux0.js` (D-1 now asserts the labels are gone, H-18 the new count line) and `tests/e2e/explore.js` (the viewer plays the clip in view). reels 15/15, videos 10/10, ux0 15/15, explore 16/16, and the rest of the suite as listed in the PR.
-
-## 2026-12-05.13 (UX consolidation, phase 0: local branch claude/ux-consolidation, not deployed)
-Fixes from the independent UI/UX audit (H-xx numbers); the plan and decisions are in the audit response. No stored data shape changed.
-- **Changes are saved when the page is hidden or closed (H-29).** A change made shortly before you switched apps or closed the tab could be lost if the browser discarded the page during the 500 ms save delay. Pending changes are now written as soon as the page is hidden, and changes made while it is hidden are written at once.
-- **Prayer-status options are readable in the light theme (H-01).** The options under the hero ("في المسجد", "في وقتها", ...) had 1.2:1 contrast and 29 px targets; now at least 7.8:1 in both themes, 44 px tall.
-- **Calm round end card in dark mode (H-02).** The primary button was the same colour as the card (1.03:1); now it has full contrast.
-- **Accessibility (H-24).** Rating buttons' accessible names start with their visible number; the week strip's day buttons are named by their visible text; the light-theme warning colour is #945600 (5:1); the calm round has a page heading. axe now reports no critical or serious nodes in the states it used to miss (open picker, end card, review, late night).
-- **30-day prayer grid (H-10).** Equal columns, day numbers every five days instead of a squashed row of 30.
-- **One name for Worship (H-11).** The page heading and the navigation now say the same thing.
-- **Sheets (H-27, part of H-12).** The More and record sheets have a sticky header with a visible close button; the separate Close button at the bottom is gone.
-- **Clip labels say who approved them (D-1, H-18).** A clip shows "Fully reviewed" (watched end to end on the review page) or "Approved by the app's owner" (owner attestation), with the date. The clip count on the courses page is computed from the clips that can actually play, and waits for the content to load instead of showing 0.
-- **Bedtime copy follows the setting (H-03).** The text only says Explore is closed until Fajr when the night lock is on; otherwise it says picks get calmer and offers a button that turns the lock on.
-- **Small fixes.** The More tile says what it opens (H-04); workout keys such as "push" show in Arabic on the gym page (H-16); the Quran card shows its count once (the stepper no longer repeats it), with the right Arabic plural (H-26).
-- Tests: new `tests/e2e/ux0.js` (15 tests; all fail on the previous build and pass on this one). APP_VERSION 2026-12-05.13, cache v27.
-
-## 2026-12-05.12 (3.2 focused quality improvements, local build, not deployed)
-- **Videos: per-clip review is now required (policy v3).** A clip plays only with `reviewMethod: review-page` and `endedSeen: true`; a source approval or batch owner statement is not enough. All 236 clips that were approved by one batch statement moved back to `content/review/videos.json` as pending (ids unchanged, earlier approval kept in `video.priorApproval`). The Videos tab shows an honest empty state until clips are reviewed one by one on `tools/review/videos.html`. `apply-video-review.mjs` refuses batch statements and approvals never played to the end.
-- **Specialized content cannot bypass interests.** Programming content filed under tech/general/other (type code, code, pointer/stack/binary widgets, programming tags) now needs the programming interest. Fixed `tech-wg-binary-byte` (now programming) and `hist-quiz-ada-lovelace` (tag removed). The validator fails misfiled programming.
-- **Opening is not consuming.** Articles count as consumed at 85% read plus real reading time; videos at 80% of their length; practice items when answered; short facts when read. Unfinished articles and videos can be resumed (scroll position, "continued where you stopped", a Continue list, a library "in progress" tab, an "I finished it" button on the watch page) and are not offered again as new. Finished items never return.
-- **Semantic duplicates.** Shared knowledge ids added where the same idea was filed twice (Kana sisters, emergency fund, algorithm and algebra origins, retrieval practice, inshaa spelling); 16 reviewed pairs marked `distinctFrom`. The validator now audits items with no knowledge id at a lower similarity threshold (errors from 0.22, warnings from 0.15) and flags duplicate clips.
-- **Role content.** Five new items: curse of knowledge (Newton 1990), AAP effective discipline statement (2018, reaffirmed 2024), novelty and couples (Aron et al. 2000), pre-mortem (Klein 2007), reflection and learning (Di Stefano et al.). All editorial-unreviewed and labelled as such.
-- **Service worker.** Install awaits only the critical shell. Optional files (Quran, hadith, adhkar, tafsir, fonts, games) and Explore content are warmed afterwards on a page message and copied from the older cache on upgrade. Offline still works. APP_VERSION 2026-12-05.12, cache v26.
-- Tests: new `tests/e2e/phase11.js`; updated the video fixture, one discovery assertion and one stale explore assertion.
-
-## 2026-12-05.11 (fix on top of .10)
-- **A row's title and its small label no longer touch.** In the commitments and linked rows on a role page, the cadence or due-date label sat 3px from the title and its descenders ran into the Arabic title's letters; at 360 and 390 it read as text on text. The label is now an `inline-block` with a 6px inline-start gap (`.meta`), so the gap is 6-9.5px in Arabic and English at both widths, and the label drops to its own line when it doesn't fit instead of crowding the title.
-- **A done row's strike-through stops at the label.** The label is an atomic inline, so the row's `line-through` no longer crosses it: a finished commitment reads as "title struck out, cadence not", instead of the cadence looking crossed out too.
-- APP_VERSION 2026-12-05.11, cache v25.
-
-## 2026-12-05.10 (additions on top of 3.2)
-Built on the 3.2 that is already live; nothing from it was replaced.
-- **Weekly review, any week.** The review now has ‹ › arrows, a Saturday-to-Friday date range and a "this week" button, and a priority is saved against the week you were looking at, so last week's intention is still there when you look back. "Coming up" only appears for the current week: for a past week it would have listed things that are already done.
-- **Right-to-left inside English.** Task, goal, course, milestone, tracker and reflection lines in the review are wrapped in `<bdi>`, so an Arabic title inside an English sentence no longer scrambles the order of the text around it.
-- **Wording.** "1 lesson(s)" is now "1 lesson" / "2 lessons"; a goal check-in reads "(2 times)" instead of "(2×)"; the goal +/- buttons use the same Arabic-Indic digits as the rest of the app in Arabic.
-
 ## 2026-12-05.9 (Hayati 3.2, "Life Roles & Personalized Discovery")
 Roles you live by, and discovery that respects your interests and never repeats itself.
 - **My roles (`#roles`, js/roles.js).**
@@ -1225,6 +1179,54 @@ Tests: phase8 reads the current APP_VERSION and SHELL_CACHE from the repo instea
 ## 2026-12-05.2
 Fonts: the fonts/ folder (20 woff2 files: Amiri 400/700, Amiri Quran 400, IBM Plex Sans Arabic 400 to 700, OFL, from Google Fonts with the same names and unicode ranges as css/fonts.css) is now in the repo, so the live site stops getting 404s and shows the intended typefaces. Cache v16. No code or data changes.
 
+## 2026-12-05.14 (3.3: Reels viewer, Phase 0 closeout, review labels removed; local branch claude/ux-consolidation, not deployed)
+The owner's 3.3 brief. Branch rules kept: one branch (claude/ux-consolidation), one PR (#1), no merge, no deploy. No stored data shape changed.
+- **Videos are a Reels viewer.** One clip fills the frame; a swipe, a wheel turn, the arrow keys or the up/down buttons move to the next one; the clip in view is the only player and every other slide keeps its poster. The info bar under the clip holds the title, speaker, source, progress and the controls (play/pause, sound, save, share, less like this). The back button, the counter and the clip controls act on the live player, so nothing restarts when you use them.
+- **Autoplay and continuous scrolling, on this screen only.** The brief asks for the clip in view to start by itself. AGENTS.md rule 9 still forbids autoplay and endless feeds everywhere else; the viewer is the single named exception and the end of the queue is a real end card, not a loop. When the browser refuses autoplay with sound, the slide offers a tap-to-play button instead of a dead frame.
+- **Nothing is recycled.** The queue is the same eligible, varied, unseen list as before; the last slide says there is nothing new and offers a way back. An interest change rebuilds the queue at once, and without the clips interest the viewer says why instead of showing an empty screen.
+- **The review labels are gone (brief, section 7).** "اتراجع كامل" and "وافق عليه صاحب التطبيق" no longer appear anywhere: not in the viewer, not in the Videos tab, not on the clips card. How a clip was approved stays in the content and in the review tool; it is no longer shown to the person. The clips card now shows one line, how many clips are available.
+- **Missed prayers ask before they count as qada.** Recording a missed prayer opens a confirm step ("هل صليتها بعدين؟") so a missed prayer is not silently turned into a make-up; the answer decides whether it goes to qada or is dropped.
+- **Saved changes survive a closing tab.** Photo and IndexedDB writes wait for the transaction to complete and report a failure instead of pretending to save; a queued write is drained when the database opens.
+- **Specialist content needs guidance, not a guess.** Health, finance and family items carry specialist guidance and are only shown where that guidance is on screen (17 of 557 items: family 9, finance 6, health 2). Direct links still open.
+- **Service worker and version.** APP_VERSION 2026-12-05.14, cache hayati-shell-v28.
+- Tests: new `tests/e2e/reels.js` (15 tests). Updated `tests/e2e/videos.js`, `tests/e2e/ux0.js` (D-1 now asserts the labels are gone, H-18 the new count line) and `tests/e2e/explore.js` (the viewer plays the clip in view). reels 15/15, videos 10/10, ux0 15/15, explore 16/16, and the rest of the suite as listed in the PR.
+
+## 2026-12-05.13 (UX consolidation, phase 0: local branch claude/ux-consolidation, not deployed)
+Fixes from the independent UI/UX audit (H-xx numbers); the plan and decisions are in the audit response. No stored data shape changed.
+- **Changes are saved when the page is hidden or closed (H-29).** A change made shortly before you switched apps or closed the tab could be lost if the browser discarded the page during the 500 ms save delay. Pending changes are now written as soon as the page is hidden, and changes made while it is hidden are written at once.
+- **Prayer-status options are readable in the light theme (H-01).** The options under the hero ("في المسجد", "في وقتها", ...) had 1.2:1 contrast and 29 px targets; now at least 7.8:1 in both themes, 44 px tall.
+- **Calm round end card in dark mode (H-02).** The primary button was the same colour as the card (1.03:1); now it has full contrast.
+- **Accessibility (H-24).** Rating buttons' accessible names start with their visible number; the week strip's day buttons are named by their visible text; the light-theme warning colour is #945600 (5:1); the calm round has a page heading. axe now reports no critical or serious nodes in the states it used to miss (open picker, end card, review, late night).
+- **30-day prayer grid (H-10).** Equal columns, day numbers every five days instead of a squashed row of 30.
+- **One name for Worship (H-11).** The page heading and the navigation now say the same thing.
+- **Sheets (H-27, part of H-12).** The More and record sheets have a sticky header with a visible close button; the separate Close button at the bottom is gone.
+- **Clip labels say who approved them (D-1, H-18).** A clip shows "Fully reviewed" (watched end to end on the review page) or "Approved by the app's owner" (owner attestation), with the date. The clip count on the courses page is computed from the clips that can actually play, and waits for the content to load instead of showing 0.
+- **Bedtime copy follows the setting (H-03).** The text only says Explore is closed until Fajr when the night lock is on; otherwise it says picks get calmer and offers a button that turns the lock on.
+- **Small fixes.** The More tile says what it opens (H-04); workout keys such as "push" show in Arabic on the gym page (H-16); the Quran card shows its count once (the stepper no longer repeats it), with the right Arabic plural (H-26).
+- Tests: new `tests/e2e/ux0.js` (15 tests; all fail on the previous build and pass on this one). APP_VERSION 2026-12-05.13, cache v27.
+
+## 2026-12-05.12 (3.2 focused quality improvements, local build, not deployed)
+- **Videos: per-clip review is now required (policy v3).** A clip plays only with `reviewMethod: review-page` and `endedSeen: true`; a source approval or batch owner statement is not enough. All 236 clips that were approved by one batch statement moved back to `content/review/videos.json` as pending (ids unchanged, earlier approval kept in `video.priorApproval`). The Videos tab shows an honest empty state until clips are reviewed one by one on `tools/review/videos.html`. `apply-video-review.mjs` refuses batch statements and approvals never played to the end.
+- **Specialized content cannot bypass interests.** Programming content filed under tech/general/other (type code, code, pointer/stack/binary widgets, programming tags) now needs the programming interest. Fixed `tech-wg-binary-byte` (now programming) and `hist-quiz-ada-lovelace` (tag removed). The validator fails misfiled programming.
+- **Opening is not consuming.** Articles count as consumed at 85% read plus real reading time; videos at 80% of their length; practice items when answered; short facts when read. Unfinished articles and videos can be resumed (scroll position, "continued where you stopped", a Continue list, a library "in progress" tab, an "I finished it" button on the watch page) and are not offered again as new. Finished items never return.
+- **Semantic duplicates.** Shared knowledge ids added where the same idea was filed twice (Kana sisters, emergency fund, algorithm and algebra origins, retrieval practice, inshaa spelling); 16 reviewed pairs marked `distinctFrom`. The validator now audits items with no knowledge id at a lower similarity threshold (errors from 0.22, warnings from 0.15) and flags duplicate clips.
+- **Role content.** Five new items: curse of knowledge (Newton 1990), AAP effective discipline statement (2018, reaffirmed 2024), novelty and couples (Aron et al. 2000), pre-mortem (Klein 2007), reflection and learning (Di Stefano et al.). All editorial-unreviewed and labelled as such.
+- **Service worker.** Install awaits only the critical shell. Optional files (Quran, hadith, adhkar, tafsir, fonts, games) and Explore content are warmed afterwards on a page message and copied from the older cache on upgrade. Offline still works. APP_VERSION 2026-12-05.12, cache v26.
+- Tests: new `tests/e2e/phase11.js`; updated the video fixture, one discovery assertion and one stale explore assertion.
+
+## 2026-12-05.11 (fix on top of .10)
+- **A row's title and its small label no longer touch.** In the commitments and linked rows on a role page, the cadence or due-date label sat 3px from the title and its descenders ran into the Arabic title's letters; at 360 and 390 it read as text on text. The label is now an `inline-block` with a 6px inline-start gap (`.meta`), so the gap is 6-9.5px in Arabic and English at both widths, and the label drops to its own line when it doesn't fit instead of crowding the title.
+- **A done row's strike-through stops at the label.** The label is an atomic inline, so the row's `line-through` no longer crosses it: a finished commitment reads as "title struck out, cadence not", instead of the cadence looking crossed out too.
+- APP_VERSION 2026-12-05.11, cache v25.
+
+## 2026-12-05.10 (additions on top of 3.2)
+Built on the 3.2 that is already live; nothing from it was replaced.
+- **Weekly review, any week.** The review now has ‹ › arrows, a Saturday-to-Friday date range and a "this week" button, and a priority is saved against the week you were looking at, so last week's intention is still there when you look back. "Coming up" only appears for the current week: for a past week it would have listed things that are already done.
+- **Right-to-left inside English.** Task, goal, course, milestone, tracker and reflection lines in the review are wrapped in `<bdi>`, so an Arabic title inside an English sentence no longer scrambles the order of the text around it.
+- **Wording.** "1 lesson(s)" is now "1 lesson" / "2 lessons"; a goal check-in reads "(2 times)" instead of "(2×)"; the goal +/- buttons use the same Arabic-Indic digits as the rest of the app in Arabic.
+
+## 2026-12-05.1 (unreleased, not pushed)
+Quick record persistence lifecycle for all forms, historical Quran goal in Today, balanced desktop columns, "Now" suggestions, folded timeline. See docs/evolution-2.2/.
 ## 2026-12-04.7 (Hayati 2.1, UX refinement)
 Today: focused by default (priorities, timeline, Quran, pause) with Balanced and Everything one tap away; one strong object per screen (next prayer), then top three, then one timeline that no longer repeats the prayers; historical days show what was finished that day with no add form and no overdue noise; reorder by keyboard arrows with focus kept and a spoken announcement; two balanced lanes from 900 px and a readable single column on tablets.
 Quick Add became real recording forms (prayer, Quran, task, expense, workout, reflection) that save for the day you are viewing and close without leaving the page, including when the related cards are hidden.
@@ -1257,5 +1259,3 @@ Accessibility: gold token darkened for contrast, focusable scrollable heat map, 
 Tests: tests/e2e (32 checks) and axe run.
 Known: heat map, best-day and streak still use the legacy dayScore total; LCP about 6 s lab; desktop sidebar, timeline, personalization, Pause revisions, design system doc, module split not done yet.
 
-## 2026-12-05.1 (unreleased, not pushed)
-Quick record persistence lifecycle for all forms, historical Quran goal in Today, balanced desktop columns, "Now" suggestions, folded timeline. See docs/evolution-2.2/.

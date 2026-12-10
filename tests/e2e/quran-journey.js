@@ -33,8 +33,8 @@ const Q = require('../../js/quran-core.js');
     /* the same figure on screen: the Quran page and Today's Quran card */
     await p.evaluate(() => { location.hash = '#quran'; }); await p.waitForSelector('#hifz-search');
     eq(await p.evaluate(() => [...document.querySelectorAll('#main .metric')].filter(m => m.textContent.includes('آيات محفوظة')).map(m => m.querySelector('.big').textContent)), [String(legacyQuranTotal)], 'the Quran page shows the same total');
-    await p.evaluate(() => { location.hash = '#today'; }); await p.waitForTimeout(300);
-    ok((await p.textContent('#main')).includes('12/30'), 'Today shows the current surah at 12/30');
+    /* #74: the Quran card is on the Quran page, not on the home, so the same figure is read there */
+    ok((await p.textContent('#main')).includes('12/30'), 'the Quran page shows the current surah at 12/30');
     eq(p.errs, []); await p.ctx.close(); });
 
   await test('Idempotent: reloads, another tab\'s save and the migration run again on old text all give the same ranges', async () => {

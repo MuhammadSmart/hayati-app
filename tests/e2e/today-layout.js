@@ -23,9 +23,12 @@ const { populated } = require('../fixtures/populated');
 
   await test('the prayer card is about a quarter of the screen, and everything it held is one tap away', async () => {
     const p = await open(await ctxAt('2026-12-06T14:20:00Z'));
-    const h = await p.evaluate(() => Math.round(document.querySelector('#hero').getBoundingClientRect().height)); ok(h <= 220, 'prayer card height ' + h + ' px (was 368)');
+    /* frame seven (owner-approved): the card carries the weather chip and the larger prayer name, so the quarter-of-the-screen bound moves to a third */
+    const h = await p.evaluate(() => Math.round(document.querySelector('#hero').getBoundingClientRect().height)); ok(h <= 285, 'prayer card height ' + h + ' px (was 368 before .26)');
     eq(await p.locator('#hero .ptile').count(), 5, 'five prayers');
-    ok(await p.evaluate(() => { const n = document.querySelector('#np-name').getBoundingClientRect(), t = document.querySelector('#np-in').getBoundingClientRect(); return Math.abs(n.bottom - t.bottom) < 12; }), 'the countdown sits on the line of the prayer name');
+    /* frame seven: the name owns the row and the countdown sits directly under it, in the same column */
+    ok(await p.evaluate(() => { const n = document.querySelector('#np-name').getBoundingClientRect(), t = document.querySelector('#np-in').getBoundingClientRect();
+      return t.top >= n.bottom - 6 && t.top - n.bottom < 40 && Math.abs(t.right - n.right) < 24; }), 'the countdown sits under the prayer name, in its column');
     ok(!(await p.locator('#hero .hero-meta').isVisible()), 'sunrise and method folded');
     await p.click('#meta-details summary'); ok(await p.locator('#hero .hero-meta').isVisible(), 'one tap shows sunrise and the method');
     for (const id of ['adh-details', 'sun-details']) ok(await p.locator(`#${id} summary`).isVisible(), id + ' is one tap away');
@@ -63,6 +66,8 @@ const { populated } = require('../fixtures/populated');
   await test('the free-time card is pinned under the prayer card: no preset, saved order or hidden list moves or hides it, and every other card stays customizable', async () => {
     const p = await open(await ctxAt('2026-12-06T14:20:00Z', d => { d.settings.todayOrder = ['priorities', 'quran', 'free', 'context']; d.settings.todayHidden = ['free', 'pause', 'gym']; }));
     eq((await cardOrder(p)).slice(0, 2), ['hero', 'free'], 'a saved order and a hidden list that name it do not move or hide it');
+    /* #74: the customizer is on Personalization now */
+    await p.evaluate(() => { location.hash = '#personalize'; }); await settle(p, 800);
     await p.evaluate(() => { state.custToday = true; render(); }); await settle(p, 300);
     const row = await p.evaluate(() => { const box = document.querySelector('[data-act="cust-card"][data-id="free"]'), li = box.closest('li'), next = li.nextElementSibling;
       return { checked: box.checked, disabled: box.disabled, moves: li.querySelectorAll('[data-act="cust-move"]').length, nextUp: next.querySelector('[data-act="cust-move"][data-d="-1"]').disabled }; });
@@ -70,15 +75,18 @@ const { populated } = require('../fixtures/populated');
     eq(await p.evaluate(() => [moveTodayCard('free', 1), moveTodayCard(todayOrder()[1], -1)]), [null, null], 'moves that would displace it are refused');
     for (const preset of ['full', 'balanced', 'focused']) {
       await p.click(`[data-act="cust-preset"][data-p="${preset}"]`); await settle(p, 400);
-      eq((await cardOrder(p)).slice(0, 2), ['hero', 'free'], preset + ' keeps it first');
+      eq(await p.evaluate(() => todayOrder()[0]), 'free', preset + ' keeps it first');
     }
     /* the other cards: hide one, move one, and it all survives a reload */
-    await p.click('[data-act="cust-card"][data-id="quran"]'); await settle(p, 400);
-    ok(!(await cardOrder(p)).includes('quran-card'), 'another card can still be hidden');
-    const before = await p.evaluate(() => todayOrder()); await p.click('[data-act="cust-move"][data-id="priorities"][data-d="1"]'); await settle(p, 400);
-    const after = await p.evaluate(() => todayOrder()); ok(after.indexOf('priorities') === before.indexOf('priorities') + 1, 'another card can still be moved: ' + JSON.stringify(after.slice(0, 4)));
+    /* a card that is in the customizer and currently shown: play */
+    await p.click('[data-act="cust-preset"][data-p="full"]'); await settle(p, 400);
+    await p.click('[data-act="cust-card"][data-id="play"]'); await settle(p, 400);
+    ok(!(await p.evaluate(() => todayShown())).includes('play'), 'another card can still be hidden');
+    const before = await p.evaluate(() => todayOrder()); await p.click('[data-act="cust-move"][data-id="context"][data-d="1"]'); await settle(p, 400);
+    const after = await p.evaluate(() => todayOrder()); ok(after.indexOf('context') === before.indexOf('context') + 1, 'another card can still be moved: ' + JSON.stringify(after.slice(0, 4)));
     await p.reload(); await settle(p, 2000);
-    const o = await cardOrder(p); eq(o.slice(0, 2), ['hero', 'free'], 'after a reload'); ok(!o.includes('quran-card'), 'the hidden card stays hidden');
+    await p.evaluate(() => { location.hash = '#today'; }); await settle(p, 1200);
+    const o = await cardOrder(p); eq(o.slice(0, 2), ['hero', 'free'], 'after a reload'); ok(!(await p.evaluate(() => todayShown())).includes('play'), 'the hidden card stays hidden');
     ok(!(await p.evaluate(() => state.settings.todayHidden.includes('free'))), 'it is never saved as hidden'); eq(p.errs, []); await p.ctx.close(); });
 
   await test('in-app navigation: a discovery seen on Today is not drawn again after another page and back, without a reload; a redraw in the same visit keeps it', async () => {
@@ -139,6 +147,28 @@ const { populated } = require('../fixtures/populated');
     }
     /* discovery no longer offers question-form items (Issue #38), so a day's picks come from a smaller pool */
     ok(seen.size >= 6, 'new items every day: ' + seen.size); eq(p.errs, []); await ctx.close(); });
+
+  await test('the evening review has exactly one entry on the home, in the evening and at night (#73)', async () => {
+    /* #73 removed the extra review entry points from the home, so the count is the thing to assert, not a single button */
+    const p = await open(await ctxAt('2026-12-06T20:40:00Z', d => { d.settings.sleepAt = '23:00'; }));
+    eq(await p.evaluate(() => eveningWindow().on), true, 'the evening window is open');
+    eq(await p.evaluate(() => document.querySelectorAll('#main [data-act="wakfa-open"]').length), 1, 'exactly one way into the evening review');
+    eq(await p.evaluate(() => document.querySelectorAll('#main #muhasabah-card').length), 1, 'and it is the promoted card');
+    const n = await open(await ctxAt('2026-12-06T21:30:00Z', d => { d.settings.sleepAt = '23:00'; }));
+    eq(await n.evaluate(() => document.querySelectorAll('#main [data-act="wakfa-open"]').length), 1, 'the night layout has exactly one too, not two');
+    eq(p.errs, []); eq(n.errs, []);
+    await p.ctx.close(); await n.ctx.close(); });
+
+  await test('a Now suggestion that points at a card the home no longer has takes the person to the page that owns it', async () => {
+    const p = await open(await ctxAt('2026-12-06T09:00:00Z'));
+    await p.evaluate(() => { HayatiContext.rank = () => [{ id: 'priorities', ar: { title: 'وقت التركيز', why: 'شغل', cta: 'ابدأ المهمة' }, en: { title: 'Focus time', why: 'work hours', cta: 'Start the task' }, explain: { ar: 'ساعات العمل', en: 'working hours' }, action: { type: 'scroll', target: 'priorities', view: 'work' } }]; render(); });
+    await settle(p, 400);
+    eq(await p.locator('#now [data-act="now-go"]').count(), 1, 'the suggestion offers its action');
+    await p.click('#now [data-act="now-go"]'); await settle(p, 900);
+    eq(await p.evaluate(() => location.hash), '#work', 'it goes to the page that owns the card');
+    ok(await p.evaluate(() => !!document.getElementById('priorities')), 'the card is there');
+    ok(await p.evaluate(() => { const e = document.getElementById('priorities').getBoundingClientRect(); return e.top < innerHeight && e.bottom > 0; }), 'and it is scrolled into view');
+    eq(p.errs, []); await p.ctx.close(); });
 
   await browser.close(); server.close(); const s = summary(); console.log(`\n${s.pass} passed, ${s.fail} failed`); process.exit(s.fail ? 1 : 0);
 })();

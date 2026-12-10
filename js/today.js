@@ -8,13 +8,11 @@ const TODAY_CARDS = [
      minute that used to be the separate pause card. Always shown and never moved (TODAY_PINNED); every other card stays
      yours to show, hide and reorder. */
   ["free", "عايز تمسك الموبايل؟", "Picking up your phone?", () => freeCard(), true],
-  /* 2A (H-05, H-17): one contextual card holds the Now suggestion and today's discoveries */
+  /* #73: the contextual card («النهاردة») keeps its place. Its evening entry («ختام اليوم») is gone from the
+     engine, so it can no longer double the review «وقفة قبل النوم» on the same screen. */
   ["context", "النهاردة", "Today's shortlist", () => contextCard()],
   ["play", "تسلية مفيدة", "Play & Discover", () => typeof gamesTodayTile === "function" ? gamesTodayTile() : ""],
-  ["priorities", "أولويات اليوم", "Priorities", () => prioritiesCard(), true],
   ["roles", "أدواري", "My roles", () => typeof rolesTodayCard === "function" ? rolesTodayCard() : ""],
-  ["timeline", "يومك بالترتيب", "Your day", () => timelineCard()],
-  ["quran", "القرآن", "Quran", () => quranCard()],
   ["plan", "الالتزام بالخطة", "Plan", () => scoreCard()], ["daily", "معلومة اليوم", "Daily fact", () => dailyCard()],
   ["garden", "الحديقة", "Garden", () => gardenCard()], ["deen", "الدين", "Deen", () => deenCard()], ["gym", "الجيم", "Gym", () => gymCard()],
   ["challenge", "التحدي", "Challenge", () => challengeCard()], ["work", "الشغل", "Work", () => workCard()], ["people", "الناس", "People", () => peopleCard()],
@@ -23,8 +21,8 @@ const TODAY_CARDS = [
   ["reflect", "تأمل اليوم", "Reflection", () => reflectCard()], ["body", "الجسم", "Body", () => bodyCard()]];
 const TODAY_PRESETS = {
   /* .26: the free-time card (with the calm minute inside it) is in every preset, first */
-  focused: ["free", "context", "priorities", "roles", "timeline", "quran"],
-  balanced: ["free", "context", "priorities", "roles", "timeline", "quran", "play", "plan", "deen", "gym", "work", "money", "upcoming", "reflect"],
+  focused: ["free", "context"],
+  balanced: ["free", "context", "play", "plan", "deen", "gym", "work", "money", "upcoming", "reflect"],
   full: TODAY_CARDS.map(c => c[0])};
 const todayLocked = id => (TODAY_CARDS.find(c => c[0] === id) || [])[4] === true;
 const TODAY_PINNED = "free"; /* first card under the prayer card in every preset and every saved order */
@@ -49,11 +47,11 @@ function todayOrder(){
   const saved = raw.map(id => TODAY_LEGACY[id] || id).filter((id, i, a) => all.includes(id) && a.indexOf(id) === i);
   const rest = all.filter(id => !saved.includes(id));
   const out = saved.concat(rest);
-  /* the merged card belongs under the prayer card even for a saved order that predates it */
-  if (rest.includes("context")){ out.splice(out.indexOf("context"), 1); out.unshift("context"); }
   /* .26: and the free-time card above everything, whatever a saved order says */
   out.splice(out.indexOf(TODAY_PINNED), 1); out.unshift(TODAY_PINNED);
-  if (rest.includes("roles") && saved.includes("priorities")){ out.splice(out.indexOf("roles"), 1); out.splice(out.indexOf("priorities") + 1, 0, "roles"); } /* 3.2: next to the priorities */
+  /* 3.2 + #74: the priorities card lives on the Work page now, so for a saved order that still names it, roles keeps
+     the place it used to sit in: straight after the contextual card that follows the pinned free-time card */
+  if (rest.includes("roles") && raw.includes("priorities")){ out.splice(out.indexOf("roles"), 1); out.splice(out.indexOf("context") + 1, 0, "roles"); }
   return out;
 }
 /* legacy ids (now, picks, discover) in a saved hidden list are kept on every save, so a partial hide survives an unrelated change.
@@ -69,7 +67,6 @@ function moveTodayCard(id, d){
 }
 
 /* ---------- the day on screen ---------- */
-const todayWide = () => window.matchMedia("(min-width:900px)").matches;
 
 function heroCard(){
   const k = state.day, isToday = k === todayKey(), t = prayerTimes(k), d = state.days[k] || {}, p = d.prayers || {}, ad = d.adhkar || {};
@@ -81,9 +78,13 @@ function heroCard(){
   const opts = openP ? `<div class="popts" role="group" aria-label="${L("تسجيل صلاة", "Log")} ${esc(pName(openP))}">
       ${Object.keys(PSTATUS).map(s => `<button class="btn sm ${p[openP.k] === s ? "primary" : ""}" data-act="prayer-set" data-p="${openP.k}" data-s="${s}">${psL(s)}</button>`).join("")}
       <button class="btn sm ghost" data-act="prayer-set" data-p="${openP.k}" data-s="">${L("مسح", "Clear")}</button></div>` : "";
+  /* the line and the tile take the time from the same object (t), so 5:07 and 5:06 can never appear together:
+     when nextPrayer() has rolled to tomorrow, the clock time shown is still the one on the fajr tile above it */
+  const npT = np ? fmtTime(t[np.p.k]) : "";
+  const wx = (typeof HayatiWeather !== "undefined") ? HayatiWeather.chip() : "";
   const head = np
-    ? `<div class="hero-next"><span class="hero-k">${L("الصلاة القادمة", "Next prayer")}</span><div class="hero-line"><span class="hero-name ${LANG === "ar" ? "arf" : ""}" id="np-name">${pName(np.p)}</span>
-        <span class="hero-in" id="np-in">${L("بعد", "in")} ${untilText(np.at - new Date())} · ${fmtTime(np.at)}</span></div></div>`
+    ? `<div class="hero-next"><span class="hero-k">${L("الصلاة القادمة", "Next prayer")}</span><div class="hero-row"><div class="hero-line"><span class="hero-name ${LANG === "ar" ? "arf" : ""}" id="np-name">${pName(np.p)}</span>
+        <span class="hero-in" id="np-in">${L("بعد", "in")} ${untilText(np.at - new Date())} · ${npT}</span></div>${wx}</div></div>`
     : `<div class="hero-next"><span class="hero-k">${L("صلوات يوم", "Prayers on")}</span><span class="hero-name">${esc(fmtDay(k, {weekday: "long", day: "numeric", month: "long"}))}</span></div>`;
   const adhk = [ad.morning ? L("الصباح", "Morning") : "", ad.evening ? L("المساء", "Evening") : "", ad.sleep ? L("النوم", "Before sleep") : ""].filter(Boolean);
   const sunN = Object.keys(d.sunnah || {}).length;
@@ -324,25 +325,20 @@ function todayFlow(noReflect){
 }
 function viewToday(){
   const f = weekFocus(), live = state.day === todayKey(), night = live && isNight();
-  const rec = `<button class="btn primary rec-btn" type="button" data-act="rec-open">+ ${L("تسجيل", "Record")}</button>`;
-  /* #40: the evening window promotes one calm card right under the prayer hero, and only on the day it asks about.
-     At/after bedtime the night layout already carries the Muhasabah card, so the promoted one never doubles it.
-     The window can end after midnight, when the reflection day (nightKey) is the day that ended and the page is already
-     showing the new calendar day: both of those mean the page is on the day the window asks about. Comparing state.day to
-     todayKey() alone dropped the card for the last half hour before a bedtime after midnight. */
+  /* Frame seven (2026-12-09): the home is the prayer card, the free-time card, and one review card at the end.
+     The evening pause is the only review entry on the page, it is always the last thing on it, and the header sits
+     tight under the date: the day-arrows row is gone, because the date itself is the picker. */
   const ev = eveningWindow(), onReflectionDay = state.day === ev.day || (state.day === todayKey() && ev.day === nightKey());
-  const promote = ev.on && !night && onReflectionDay && muhasabahState(ev.day) !== "dismissed";
+  const showMh = ev.on && !night && onReflectionDay && muhasabahState(ev.day) !== "dismissed";
+  /* the night layout is untouched: it owns its own pause entry, so the promoted card steps aside for it.
+     The prayer card leads at night too (owner, 2026-12-09): the sleep card and the reflection come after it. */
   const top = night ? nightCard() + reflectCard() : "";
-  /* setup sits under the prayer card, so the one strong object is still the next prayer */
-  const hero = heroCard() + (promote ? muhasabahCard() : "") + setupCard() + (typeof introCard === "function" ? introCard() : ""), items = todayFlow(night || (promote && muhasabahState(ev.day) !== "legacy"));
-  let body;
-  if (todayWide()){
-    /* one column-flow container: the browser balances the two columns from real rendered heights, and DOM order is the reading and Tab order */
-    body = `<div class="cols">${hero}${items.map(x => x.html).join("")}</div>`;
-  } else body = `<div class="flow">${hero}${items.map(x => x.html).join("")}</div>`;
-  return dayBar(null, rec) + (f ? `<div class="focus">${L("هدف هذا الأسبوع", "This week's focus")}: <b>${esc(f)}</b></div>` : "") + (top ? `<div class="flow top-cards">${top}</div>` : "") + body + `<div class="flow" style="margin-top:14px">${todayCustomizer()}</div>`;
+  const hero = heroCard() + setupCard() + (typeof introCard === "function" ? introCard() : "");
+  const items = todayFlow(showMh && muhasabahState(ev.day) !== "legacy");
+  const body = `<div class="flow">${hero}${top}${items.map(x => x.html).join("")}</div>`;
+  const mh = showMh ? `<div class="flow home-mh" style="margin-top:14px">${muhasabahCard()}</div>` : "";
+  return `<div class="home-head">${dayBar(null, "", true)}</div>` + (f ? `<div class="focus">${L("هدف هذا الأسبوع", "This week's focus")}: <b>${esc(f)}</b></div>` : "") + body + mh;
 }
-
 const setupFinish = () => { saveSettings({setupDone: true}); state.introFocus = true; render(); toast(L("تمام! تقدر تغيّر الحاجات دي من صفحاتها في أي وقت.", "Done! You can change any of this on its own page at any time.")); };
 Object.assign(ACT, {
   "setup-new": () => { state.setupNew = true; render(); },
@@ -358,7 +354,7 @@ Object.assign(ACT, {
       if (!el) return; el.scrollIntoView({ block: "start" });
       /* the first switch you can use: the pinned card's switch is disabled (.26) */
       const first = el.querySelector('input[type="checkbox"]:not(:disabled)') || el.querySelector("input:not(:disabled), select, button:not([data-act='cust-toggle'])"); if (first) first.focus(); };
-    if (location.hash !== "#today"){ location.hash = "#today"; setTimeout(() => { render(); land(); }, 60); }
+    if (location.hash !== "#personalize"){ location.hash = "#personalize"; setTimeout(() => { render(); land(); }, 60); }
     else { render(); land(); }
   },
   "cust-preset": el => setTodayShown(TODAY_PRESETS[el.dataset.p] || TODAY_PRESETS.full, true),
@@ -419,7 +415,16 @@ Object.assign(ACT, {
     if (a.type === "record") openRecord(a.form);
     else if (a.type === "explore"){ const it = exGet(a.id); if (!it) return; if (it.type === "article"){ state.exRead = it.id; libTouch(it.id, "opened"); } else state.exShow = it.id; location.hash = "#explore"; }
     else if (a.type === "adhkar"){ state.duaCatName = "أذكار الصباح والمساء"; state.duaCat = null; location.hash = "#adhkar"; }
-    else if (a.type === "scroll"){ const e = document.getElementById(a.target); if (e){ e.scrollIntoView({block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}); const f = e.querySelector("button, input, summary"); if (f) f.focus({preventScroll: true}); } }
+    else if (a.type === "scroll"){
+      /* #74 moved cards off the home, so a target may live on another page now. Go to the page that owns it, then
+         scroll: on the home the priorities card is gone, and scrolling to an element that is not there opened nothing. */
+      const land = () => { const e = document.getElementById(a.target); if (!e) return false; e.scrollIntoView({block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}); const f = e.querySelector("button, input, summary"); if (f) f.focus({preventScroll: true}); return true; };
+      if (!land()){
+        const view = a.view || "work";
+        if (location.hash !== "#" + view) location.hash = "#" + view;
+        setTimeout(() => { if (!land()) setTimeout(land, 250); }, 60);
+      }
+    }
   },
   "now-next": el => { nowSkip.push(el.dataset.id); render(); nowFocus(); },
   "now-later": el => { nowSet({nowDismissed: HayatiContext.dismiss(nowStore(), el.dataset.id, Date.now(), "snooze").dismissed}); nowFocus(); },

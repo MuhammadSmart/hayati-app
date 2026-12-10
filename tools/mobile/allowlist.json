@@ -530,6 +530,12 @@
       "noticeRef": "project: authored for Hayati, no third-party terms"
     },
     {
+      "path": "js/weather.js",
+      "class": "A",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati, no third-party terms"
+    },
+    {
       "path": "js/widgets.js",
       "class": "A",
       "licence": "project",
