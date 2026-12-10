@@ -261,7 +261,7 @@ const { populated } = require('../fixtures/populated');
 
   await test('nothing regressed on the screens the hub links to', async () => {
     const p = await mk();
-    for (const h of ['today', 'explore', 'life', 'settings', 'help', 'roles', 'gym', 'money', 'reflect', 'work', 'people', 'library', 'feed', 'quick', 'pause']) {
+    for (const h of ['today', 'explore', 'life', 'settings', 'help', 'roles', 'gym', 'money', 'reflect', 'work', 'people', 'library', 'feed', 'pause']) {
       await p.goto(url + '#' + h); await settle(p, 700);
       ok(await p.evaluate(() => !!document.querySelector('#main h1, #main .daybar, #main section')), 'renders ' + h);
     }

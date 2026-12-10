@@ -54,13 +54,41 @@ const { populated } = require('../fixtures/populated');
     const r = await p.evaluate(b => ({ tiles: [...document.querySelectorAll('#free .dc-go, #free .free-quick a')].map(t => { const x = t.getBoundingClientRect(); return { t: t.innerText.replace(/\s+/g, ' ').trim(), ok: x.top >= 0 && x.bottom <= b && x.left >= 0 && x.right <= innerWidth }; }),
       sideways: (() => { const g = document.querySelector('#free .dc-grid'); return g.scrollWidth > g.clientWidth + 1; })(), oldPause: !!document.querySelector('.pz-entry') }), bottom);
     eq(r.tiles.filter(t => t.ok).length, r.tiles.length, 'off screen: ' + JSON.stringify(r.tiles.filter(t => !t.ok).map(t => t.t)));
-    ok(r.tiles.length >= 9, 'six ways in plus calm minute, 5 minutes and the feed: ' + r.tiles.length); ok(!r.sideways, 'nothing to swipe sideways'); ok(!r.oldPause, 'the old pause card is gone');
-    ok(r.tiles.some(t => /دقيقة هدوء/.test(t.t)) && r.tiles.some(t => /عندي 5 دقايق/.test(t.t)) && r.tiles.some(t => /الفيد الصحي/.test(t.t)), 'calm minute, 5 minutes and the healthy feed');
+    ok(r.tiles.length >= 8, 'six ways in plus the calm minute and the feed: ' + r.tiles.length); ok(!r.sideways, 'nothing to swipe sideways'); ok(!r.oldPause, 'the old pause card is gone');
+    ok(r.tiles.some(t => /دقيقة هدوء/.test(t.t)) && r.tiles.some(t => /الفيد الصحي/.test(t.t)), 'calm minute and the healthy feed');
+    /* 2026-12-10.26: #quick is removed, so the card no longer carries a «عندي 5 دقايق» door to it */
+    ok(!r.tiles.some(t => /عندي 5 دقايق/.test(t.t)), 'no five-minutes door once the quick screen is gone');
     await p.click('#free .free-quick a[href="#pause"]'); await settle(p, 800); eq(await p.evaluate(() => location.hash), '#pause');
     /* at night the feed is not offered */
     const n = await open(await ctxAt('2026-12-06T21:30:00Z'));
     eq(await n.locator('#free a[href="#feed"]').count(), 0, 'no feed at night'); ok(await n.locator('#free a[href="#pause"]').count() === 1, 'the calm minute stays');
     eq(p.errs.concat(n.errs), []); await p.ctx.close(); await n.ctx.close(); });
+
+  /* 2026-12-10.26: the quick screen is removed. The pause flow used to offer «عندي 5 دقايق», which logged a resist and
+     then opened #quick. The choice is gone with the screen, and this proves what is left: no offered choice asks for the
+     quick route, and every choice that is still offered opens something (a route change or the done card) after its
+     resist is logged. It fails on the code before the change, where «عندي 5 دقايق» was one of the five choices. */
+  await test('the pause choices no longer offer the quick screen, and every choice that logs a resist still opens something', async () => {
+    const p = await open(await ctxAt('2026-12-06T14:20:00Z'), 'pause');
+    const offered = await p.evaluate(() => { const out = {}; const trigs = [null].concat(TRIGGERS.map(t => t[0]));
+      for (const t of trigs){ state.pz = { step: 'choose', trig: t }; out[t || 'none'] = pauseOptions().map(o => o.k); } return out; });
+    ok(!Object.values(offered).some(ks => ks.includes('quick')), 'no choice asks for the quick route: ' + JSON.stringify(offered));
+    const rows = [];
+    for (const k of offered.none) {
+      await p.evaluate(() => { location.hash = '#today'; }); await settle(p, 300);
+      await p.evaluate(() => { location.hash = '#pause'; }); await settle(p, 900);
+      await p.evaluate(() => { if (state.pz){ state.pz.step = 'choose'; state.pz.trig = null; } render(); }); await settle(p, 200);
+      const before = await p.evaluate(() => urgeOf(todayKey()).ok || 0);
+      await p.evaluate(k => { const b = [...document.querySelectorAll('[data-act="pz-do"]')].find(x => x.dataset.k === k); if (b) b.click(); }, k);
+      await settle(p, 700);
+      const after = await p.evaluate(() => ({ hash: location.hash, ok: urgeOf(todayKey()).ok || 0, step: state.pz && state.pz.step }));
+      const opened = after.hash !== '#pause' || after.step === 'done';
+      rows.push({ k, hash: after.hash, step: after.step, resist: after.ok - before });
+      ok(opened, 'choice ' + k + ' opens something: ' + JSON.stringify(after));
+      ok(!(after.ok > before) || opened, 'a resist is only logged by a choice that opens something: ' + k);
+    }
+    ok(rows.length >= 3, 'choices exercised: ' + JSON.stringify(rows));
+    eq(p.errs, []); await p.ctx.close(); });
 
   const cardOrder = p => p.evaluate(() => [...document.querySelectorAll('#main section.card')].map(s => s.id).filter(Boolean));
   await test('the free-time card is pinned under the prayer card: no preset, saved order or hidden list moves or hides it, and every other card stays customizable', async () => {

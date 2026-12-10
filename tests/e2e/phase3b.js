@@ -22,7 +22,7 @@ const { serve, launch, test, eq, ok, summary } = require('./lib');
     // for a profile with no roles yet, because اليوم's roles card only draws once at least one role is shown
     // (js/roles.js:87-88). Today is scanned too, so the card path is covered for profiles that have roles.
     const p = await mk(); const seen = new Set();
-    for (const h of ['life', 'explore', 'prayers', 'today', 'library', 'learn', 'watch', 'games', 'quick', 'feed', 'pause', 'settings', 'personalize', 'help', 'roles', 'gym', 'money', 'reflect', 'work', 'people', 'work-courses', 'deen-courses', 'quran', 'mushaf', 'adhkar']) {
+    for (const h of ['life', 'explore', 'prayers', 'today', 'library', 'learn', 'watch', 'games', 'feed', 'pause', 'settings', 'personalize', 'help', 'roles', 'gym', 'money', 'reflect', 'work', 'people', 'work-courses', 'deen-courses', 'quran', 'mushaf', 'adhkar']) {
       await p.evaluate(x => { location.hash = '#' + x; }, h); await p.waitForTimeout(220);
       const links = await p.evaluate(() => [...document.querySelectorAll('#main a[href^="#"]')].map(e => (e.getAttribute('href') || '').slice(1)));
       links.forEach(l => seen.add(l));

@@ -120,17 +120,17 @@ const Q = require('../../js/quran-core.js');
     eq(r, [[1, 13], [1, 13], [[1, 15]], [3, 15]], 'the gap is filled first; with no current surah only the day total moves');
     eq(p.errs, []); await p.ctx.close(); });
 
-  await test('Passages that do not start at ayah 1: Pause, Quick Add and Explore use only ayahs actually held; the revision schedule names the parts', async () => {
+  /* 2026-12-10.26: the «عندي ٥ دقايق» screen is gone, so its Quick Add half of this check went with it; the pause deck
+     and the Explore hifz cards are the two surfaces left that pick ayahs. */
+  await test('Passages that do not start at ayah 1: Pause and Explore use only ayahs actually held; the revision schedule names the parts', async () => {
     const p = await open(null);
     await p.evaluate(() => { quranWrite(() => HayatiQuran.union(HayatiQuran.range(2, 255, 2, 257), HayatiQuran.range(67, 1, 67, 5), HayatiQuran.range(67, 7))); saveSettings({ hifzCurrent: 67 }); need('quran'); need('adhkar'); need('hadith'); });
     await p.waitForFunction(() => DATA.quran && DATA.adhkar && DATA.hadith, null, { timeout: 30000 });
     const held = { 2: [255, 256, 257], 67: [1, 2, 3, 4, 5, 7] };
     const r = await p.evaluate(() => {
       const picks = [];
-      for (let i = 0; i < 40; i++){ startQuick(5); if (state.quick.rev) picks.push([state.quick.rev.s, state.quick.rev.a]); }
       for (let i = 0; i < 20; i++) buildDeck().cards.filter(c => c.type === 'hifz').forEach(c => picks.push([c.s, c.a]));
       for (let i = 0; i < 10; i++) hifzSet().forEach(x => picks.push([x.s, x.a]));
-      state.quick = null;
       return { picks, next: quranNext(67), counts: S().hifz, rev: revisionCard(), units: revisionPlan().groups.flat().map(unitLabel) };
     });
     ok(r.picks.length > 40, 'enough picks: ' + r.picks.length); eq(r.picks.filter(([s, a]) => !(held[s] || []).includes(a)), [], 'every picked ayah is one actually held');
