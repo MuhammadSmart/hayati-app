@@ -419,5 +419,43 @@ const LESSONS = JSON.parse(fs.readFileSync(path.join(ROOT, 'prototype/lessons.js
     await browser.close(); server.close();
   });
 
+  await test('every writing item carries the grammar test that decides it, not only two spellings', async () => {
+    const strip = s => s.replace(/[\u064B-\u0652\u0670]/g, '');
+    const items = id => LESSONS.find(l => l.id === id).visual.items;
+
+    for (const it of items('ar-d1-hamza')){
+      const right = it.forms.find(f => f.right), wrong = it.forms.find(f => !f.right);
+      eq(right.text.replace(/[أإآ]/g, 'ا'), wrong.text.replace(/[أإآ]/g, 'ا'), right.text + ': the two forms are one word, and only the hamza differs');
+      ok(/قالَ|جاءَ/.test(right.why), right.text + ': the reason puts a word before it, because that is the test that decides a وصل from a قطع');
+    }
+
+    for (const it of items('ar-d2-final-alif')){
+      const right = it.forms.find(f => f.right);
+      const shown = strip(right.why).match(/«([^»]+)»/);
+      ok(shown, right.text + ': the reason shows the form with the تاء on it, which is the test');
+      const form = shown[1];
+      ok(form.startsWith(right.text.slice(0, -1)), right.text + ': «' + form + '» is the same verb, so the تاء was added to this word and not to another');
+      if (right.text.endsWith('ا')) ok(/و/.test(form), right.text + ': the reason shows the واو, so the end is written «ا», got «' + form + '»');
+      if (right.text.endsWith('ى')) ok(/ي/.test(form), right.text + ': the reason shows the ياء, so the end is written «ى», got «' + form + '»');
+    }
+
+    for (const it of items('ar-d3-ta-marbuta')){
+      const right = it.forms.find(f => f.right), wrong = it.forms.find(f => !f.right);
+      eq(strip(right.text).slice(0, -1), strip(wrong.text).slice(0, -1), right.text + ': the two forms are one word, and only the last letter differs');
+      const quoted = [...strip(right.why).matchAll(/«([^»]+)»/g)].map(m => m[1]);
+      const withPronoun = quoted.find(f => f.endsWith('ه'));
+      ok(withPronoun, right.text + ': the reason shows the word with the pronoun on it, which is the test');
+      const body = withPronoun.slice(0, -1);
+      const expected = right.text.endsWith('ة') ? right.text.slice(0, -1) + 'ت' : right.text;
+      eq(body, expected, right.text + ': the pronoun is added to the word itself, so «' + withPronoun + '» still holds the whole word');
+    }
+
+    const hamzaCheck = LESSONS.find(l => l.id === 'ar-d1-hamza').check;
+    const lens = hamzaCheck.options.map(o => o.length);
+    ok(Math.min(...lens) >= 25, 'no option is a throwaway: ' + lens.join(','));
+    ok(Math.max(...lens) - Math.min(...lens) <= 8, 'the options are about the same length: ' + lens.join(','));
+    eq(hamzaCheck.options[hamzaCheck.correct], hamzaCheck.a, 'the option it marks is the answer it states');
+  });
+
   const s = summary(); console.log(`\nlearn-visuals: ${s.pass} pass, ${s.fail} fail`); process.exit(s.fail ? 1 : 0);
 })();
