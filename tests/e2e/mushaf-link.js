@@ -116,6 +116,27 @@ const { serve, launch, settle, test, eq, ok, summary } = require('./lib');
     eq(await p.evaluate(() => location.hash), '#mushaf/2/255', 'the address kept the old ayah after an in-app open');
     eq(p.errs, []); await ctx.close(); });
 
+  await test('#101: the address falls back to plain #mushaf when the reader leaves the named ayah', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    await ctx.addInitScript(() => { try { localStorage.setItem('hayati-mmode', 'text'); } catch (e) {} });
+    const p = await ctx.newPage(); p.ctx = ctx; p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
+    await p.goto(url + '#mushaf/2/255'); await settle(p, 2200);
+    eq(await p.evaluate(() => location.hash), '#mushaf/2/255', 'the named ayah is in the address to start with');
+    /* turning the page with the arrow: the reader now shows another page, so the address may not keep naming that ayah */
+    await p.keyboard.press('ArrowLeft'); await settle(p, 900);
+    eq(await p.evaluate(() => location.hash), '#mushaf', 'the address still names an ayah that is not on screen after a page turn');
+    eq(await p.evaluate(() => !!state.selAya), false, 'an ayah is still selected after the page turn');
+    /* the same through the page field, from a named ayah again */
+    await p.evaluate(() => goMushaf(2, [2, 255])); await settle(p, 1200);
+    eq(await p.evaluate(() => location.hash), '#mushaf/2/255', 'the named ayah is back in the address');
+    /* the surah picker, the juz picker and the page field all call goMushaf(p) with no ayah; this is that call */
+    await p.evaluate(() => goMushaf(50)); await settle(p, 900);
+    eq(await p.evaluate(() => location.hash), '#mushaf', 'the address still names an ayah after a jump that names no ayah');
+    /* and the named ayah still names itself while the reader stays on it */
+    await p.evaluate(() => goMushaf(2, [2, 255])); await settle(p, 1200);
+    eq(await p.evaluate(() => location.hash), '#mushaf/2/255', 'a named ayah that is on screen must stay named');
+    eq(p.errs, []); await ctx.close(); });
+
   server.close(); await browser.close();
   const s = summary(); console.log(`\n${s.pass} passed, ${s.fail} failed`);
   process.exit(s.fail ? 1 : 0);
