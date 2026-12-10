@@ -1,5 +1,6 @@
 
 
+
 ## 2026-12-10.19 (The evening reflection is taps only, and it is not a reckoning)
 
 The card at the end of the day asked for two 1 to 5 ratings and three boxes to write in, and it was titled «المحاسبة». It is
@@ -8,6 +9,16 @@ Every tap saves at once, there is no button to submit, and a line that is full s
 out. «أخرى» is the one place to write something of your own, and it opens only when it is tapped. «حالك إيه» is also the one
 source for the mood the weekly review and the 30-day chart read, on the same 1 to 5 scale the removed scale wrote, so those
 charts keep real answers instead of a permanent zero.
+
+## 2026-12-10.17 (the mushaf address bar names the ayah on screen, or none)
+
+#92 made the address name the ayah the reader is on, but the reader can move to a page without naming an ayah: turning the
+page, or jumping through the page field, the surah picker or the juz picker. The address kept the last ayah it named while a
+different page was on screen, so copying it shared an ayah nobody was looking at. It now falls back to plain `#mushaf` as
+soon as the page shown is not the named ayah's page, while a named ayah that is on screen still names itself. The change is a
+replace rather than a push, so turning pages does not fill the history with addresses nobody typed.
+
+The version pair moves to `2026-12-10.17` / `hayati-shell-v119`, above main's `.14` / `v116`.
 
 ## 2026-12-10.16 (a date field reads day, month, year in Arabic)
 
