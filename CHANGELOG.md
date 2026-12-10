@@ -1,7 +1,7 @@
-## 2026-12-10.07 (screens that say what they are: the roles page, Learn's paths, and the analytics tab)
+## 2026-12-10.05 (screens that say what they are: the roles page, Learn's paths, and the analytics tab)
 
 Three screens showed a form or an empty state where their own content belongs, and the version pair moves to
-`2026-12-10.07` / `hayati-shell-v109` because shipped scripts changed.
+`2026-12-10.05` / `hayati-shell-v107` because shipped scripts changed.
 
 **«أدواري» is not an onboarding form (#88).** With no roles, the page used to open straight into the template picker, so a
 person who has not set roles up met a form and nothing else. The page now shows the roles that exist, and with none it
