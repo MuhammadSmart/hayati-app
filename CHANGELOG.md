@@ -56,7 +56,6 @@ The English translation of the ayah is not in the share: `quran.json` ships the 
 translation, so in English the reference is written in English and the ayah stays Arabic. Adding a translation is a data
 decision, not a formatting one.
 
-The clip, quiz and fact surfaces are still to do; the mechanism and the button placement are the same for all four.
 
 The version pair moves to `2026-12-10.07` / `hayati-shell-v109`, above the `v107` and `v108` that the two branches under
 this one take, so the stack merges bottom up and every pair stays above main at the moment it lands.
