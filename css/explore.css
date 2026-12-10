@@ -200,8 +200,11 @@ nav.tabs .tabgrp{display:none}
 @media (min-width:1100px){.ex-vgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .ex-vtile{display:flex;flex-direction:column;gap:4px;text-align:start;border:0;background:none;padding:0;color:inherit;cursor:pointer;min-width:0}
 .ex-vtile b{font-size:14px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.ex-vthumb{position:relative;display:block;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:var(--surface-2)}
-.ex-vthumb img{width:100%;height:100%;object-fit:cover;display:block}
+.ex-vthumb{position:relative;display:block;aspect-ratio:9/16;border-radius:10px;overflow:hidden;background:#0B2A23}
+/* a portrait clip fills the tall tile with its own picture, so YouTube's blurred side fill is the only thing thrown away;
+   a frame that is a 16:9 graphic rather than a portrait shows whole on the deep field and is never zoomed or cut */
+.ex-vthumb img{width:100%;height:100%;object-fit:contain;display:block}
+.ex-vthumb[data-fit="fill"] img{object-fit:cover}
 .ex-vdur{position:absolute;inset-inline-end:6px;bottom:6px;background:rgba(0,0,0,.72);color:#fff;font-size:11.5px;padding:2px 6px;border-radius:6px}
 /* the vertical viewer */
 /* Reels (3.3): one clip fills the frame, scroll-snap moves between them, and the info bar is a solid surface under the

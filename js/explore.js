@@ -564,6 +564,7 @@ function exVideoPool(watched, opts){
   return vids.filter(it => !HayatiExplore.blocked(it, prof, ctx));
 }
 function exVideosTab(){
+  clipWireFrames();
   const prof = exProfile(); if (!prof.interests.length) return `<section class="ex-sec">${exAskInterests()}</section>`;
   if (!prof.interests.includes("video")) return `<section class="ex-sec"><div class="empty">${L("المقاطع مش من اهتماماتك، فمش بنقترح منها. تقدر تضيفها في أي وقت.", "Clips aren't among your interests, so none are suggested. You can add them any time.")}<div class="row" style="justify-content:center;margin-top:10px"><button type="button" class="btn primary" data-act="ex-add-interest" data-c="video">${L("ضيف المقاطع لاهتماماتك", "Add clips to your interests")}</button></div></div></section>`;
   const watched = state.exVidWatched, nWatched = exVideoPool(true).length;
@@ -581,7 +582,7 @@ function exVideosTab(){
   return `<section class="ex-sec">
     <div class="ex-chips" role="group" aria-label="${L("المتحدث", "Speaker")}" style="margin-bottom:8px">${chip("", L("الكل", "All"), null)}${spks.map(k => chip(k, vidSpeakerL(k), cnt(k))).join("")}${nWatched ? `<button type="button" class="ex-chip" data-act="ex-vid-watched" aria-pressed="${!!watched}">${L("اتفرجت عليها", "Watched")} <span class="muted">${toArDigits(nWatched)}</span></button>` : ""}</div>
     ${topics.length > 1 ? `<div class="ex-chips" role="group" aria-label="${L("الموضوع", "Topic")}" style="margin-bottom:12px"><button type="button" class="ex-chip" data-act="ex-vid-topic" data-k="" aria-pressed="${!f}">${L("كل المواضيع", "All topics")}</button>${topics.map(t => `<button type="button" class="ex-chip" data-act="ex-vid-topic" data-k="${esc(t)}" aria-pressed="${f === t}">${esc(vidTopicL(t))}</button>`).join("")}</div>` : ""}
-    ${shown.length ? `<div class="ex-vgrid">${shown.map(v => `<button type="button" class="ex-vtile" data-act="watch-open" data-id="${esc(v.id)}" data-seen="${esc(v.id)}"><span class="ex-vthumb"><img src="https://i.ytimg.com/vi/${esc(v.video.youtube)}/mqdefault.jpg" alt="" loading="lazy"><span class="ex-vdur">${exDur(v.estimatedDuration)}</span></span><b ${exDir(v)}>${esc(v.title)}</b><span class="small muted">${esc(vidSpeakerL(vSpeaker(v)) || v.video.channel || "")}</span></button>`).join("")}</div>
+    ${shown.length ? `<div class="ex-vgrid">${shown.map(v => `<button type="button" class="ex-vtile" data-act="watch-open" data-id="${esc(v.id)}" data-seen="${esc(v.id)}"><span class="ex-vthumb" data-fit="${clipFitOf(v)}"><img src="${clipThumb(v, "maxresdefault")}" alt="" loading="lazy" decoding="async" crossorigin="anonymous" data-fb="${esc(v.video.youtube)}"><span class="ex-vdur">${exDur(v.estimatedDuration)}</span></span><b ${exDir(v)}>${esc(v.title)}</b><span class="small muted">${esc(vidSpeakerL(vSpeaker(v)) || v.video.channel || "")}</span></button>`).join("")}</div>
       ${list.length > n ? `<div class="row" style="justify-content:center;margin-top:12px"><button type="button" class="btn" data-act="ex-vid-more">${L(`اعرض ${Math.min(EX_PAGE, list.length - n)} كمان`, `Show ${Math.min(EX_PAGE, list.length - n)} more`)}</button></div>` : ""}` : `<div class="empty">${empty}</div>`}</section>`;
 }
 function exGamesTab(){
@@ -888,6 +889,35 @@ function reelResume(it){ const id = it.id, lib = libOf(id) || {}, d = it.estimat
 const reelLink = it => "https://youtu.be/" + ((it && it.video && it.video.youtube) || "");
 const clipThumb = (it, size) => "https://i.ytimg.com/vi/" + ((it && it.video && it.video.youtube) || "") + "/" + (size || "hqdefault") + ".jpg";
 const clipTopic = it => vidTopicL(vTopic(it)) || L("مقطع", "Clip");
+/* A tall tile shows a portrait clip's own picture and a 16:9 graphic whole, and which one a clip is comes from its
+   thumbnail. It is measured once per clip and kept; a clip that has not been measured yet shows whole, so an unknown kind
+   can never end up cropped. */
+const CLIPKIND = { map: new Map(), wired: false };
+const clipThumbSizes = ["maxresdefault", "sddefault", "hqdefault", "mqdefault"];
+const clipFitOf = it => CLIPKIND.map.get((it && it.video && it.video.youtube) || "") === "portrait" ? "fill" : "whole";
+/* the tile asks for the largest frame YouTube has and steps down the chain when a video has none of a size */
+function clipWireFrames(){
+  if (CLIPKIND.wired) return;
+  CLIPKIND.wired = true;
+  document.addEventListener("error", e => {
+    const img = e.target;
+    if (!img || img.tagName !== "IMG" || !img.dataset || !img.dataset.fb) return;
+    const at = clipThumbSizes.indexOf(img.dataset.size || "maxresdefault"), next = clipThumbSizes[at + 1];
+    if (!next) return;
+    img.dataset.size = next; img.src = clipThumb({ video: { youtube: img.dataset.fb } }, next);
+  }, true);
+  document.addEventListener("load", e => {
+    const img = e.target;
+    if (!img || img.tagName !== "IMG" || !img.dataset || !img.dataset.fb) return;
+    const id = img.dataset.fb;
+    if (CLIPKIND.map.has(id)) return;
+    let kind = "wide";
+    try { const fb = clipFrameBox(img); kind = fb.sharp ? "portrait" : "wide"; } catch (err){ kind = "wide"; }
+    CLIPKIND.map.set(id, kind);
+    const thumb = img.closest && img.closest(".ex-vthumb");
+    if (thumb) thumb.dataset.fit = kind === "portrait" ? "fill" : "whole";
+  }, true);
+}
 /* the card is a phone-shaped still: the thumbnail across the top, then the clip's own title as the largest line on it */
 const CLIPCARD = { w: 1080, h: 1350, last: null };
 function cardLines(g, text, max, n){
