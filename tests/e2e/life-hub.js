@@ -242,9 +242,26 @@ const { populated } = require('../fixtures/populated');
     eq(await p.evaluate(() => location.hash), '#life');
     eq(p.errs, []); await p.ctx.close(); });
 
+  /* 2026-12-10.25: الألبوم is removed. The screen, its row in حياتي and both ways into it from اليوم are gone, and an
+     old #album link falls back to اليوم instead of drawing an empty screen. The door check fails on the code before the
+     removal (حياتي carried the row); the fallback check is a guard for old links and bookmarks. */
+  await test('الألبوم is gone: no route, no door, and an old #album link lands on Today', async () => {
+    const p = await mk();
+    eq(await p.evaluate(() => Object.keys(VIEWS).includes('album')), false, 'no album route');
+    const doors = [];
+    for (const h of ['today', 'life', 'explore', 'settings', 'personalize', 'help']) {
+      await p.evaluate(x => { location.hash = '#' + x; }, h); await settle(p, 500);
+      const n = await p.evaluate(() => document.querySelectorAll('#main a[href="#album"], #main [data-act="photo-go"], #main [data-act="alb-mon"], #main [data-act="alb-now"]').length);
+      if (n) doors.push(h + ':' + n);
+    }
+    eq(doors, [], 'nothing points at the album');
+    await p.evaluate(() => { location.hash = '#album'; }); await settle(p, 700);
+    eq(await p.evaluate(() => state.view), 'today', 'an old #album link lands on Today');
+    eq(p.errs, []); await p.ctx.close(); });
+
   await test('nothing regressed on the screens the hub links to', async () => {
     const p = await mk();
-    for (const h of ['today', 'explore', 'life', 'settings', 'help', 'roles', 'gym', 'money', 'album', 'reflect', 'work', 'people', 'library', 'feed', 'quick', 'pause']) {
+    for (const h of ['today', 'explore', 'life', 'settings', 'help', 'roles', 'gym', 'money', 'reflect', 'work', 'people', 'library', 'feed', 'quick', 'pause']) {
       await p.goto(url + '#' + h); await settle(p, 700);
       ok(await p.evaluate(() => !!document.querySelector('#main h1, #main .daybar, #main section')), 'renders ' + h);
     }

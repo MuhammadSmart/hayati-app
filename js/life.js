@@ -20,7 +20,6 @@
     ${group("track","تابع","Track","جسمي وفلوسي وذكرياتي","Health, money and memories",[
       rowLink("#gym","الجيم والصحة","Gym and health"),
       rowLink("#money","الفلوس","Money"),
-      rowLink("#album","الألبوم","Album"),
       rowLink("#watch","مقاطع مفيدة","Worthwhile clips"),
       rowLink("#quick","عندي كام دقيقة؟","How many minutes do I have?"),
       rowLink("#games","الألعاب","Games")])}

@@ -1,3 +1,19 @@
+## 2026-12-10.25 (الألبوم goes)
+
+الألبوم is removed: the month grid screen (`#album`), its row in حياتي, and the two ways into it from اليوم, the «الألبوم»
+link in the صورة اليوم card header and the tap on the photo itself. The route now falls back to اليوم, so an old link or a
+bookmark lands there instead of on an empty screen. The album's own style block went with it.
+
+Nothing is deleted from the device. Photos stay in the device's photo store and are still included in the backup file.
+
+One thing has to be said plainly, because it decides what this costs: `photoCard()`, the صورة اليوم card that takes,
+replaces and removes today's photo, is rendered by no screen. It has no caller, before this change and after it. So the
+album was the app's only photo surface, and from this version there is none: the photos are still stored and still backed
+up, but no screen shows them and none can add one. The card's code is left exactly as it was, because deleting it is a
+separate decision.
+
+The album's closing line said the photos «مش بتدخل في ملف النسخة الاحتياطية». That was wrong, and it left with the screen.
+
 ## 2026-12-10.24 (One door each for مكتبتي and وقفة, and the old More list goes)
 
 The legacy flat «المزيد» sheet is deleted, with its 19-entry list. Nothing opened it: the bottom bar's تسجيل button was the
