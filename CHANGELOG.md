@@ -1,3 +1,11 @@
+## 2026-12-10.20 (A shared quiz keeps the source line its card shows)
+
+The quiz card shows «المصدر: ...» under its question, and the share of that question dropped it, so a quiz that named where it
+came from lost its attribution the moment it was sent. It now carries the source line in the same wording the card uses, in
+both languages, and a question with no source adds nothing rather than an empty label. The ayah, clip, hadith and dhikr shares
+are unchanged: their attribution is their reference, their speaker, their book and number, and their category, and the card
+shows no other source line for them.
+
 ## 2026-12-10.15 (the logic game gets a real bank: 501 puzzles, played without rounds, every answer proved by a solver)
 
 
