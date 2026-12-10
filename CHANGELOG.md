@@ -1,3 +1,30 @@
+## 2026-12-10.10 (the prayer card tells one time, and recording a prayer is one button)
+
+**The next-prayer line and its tile are one time (#78).** After Isha the card counted down to tomorrow's Fajr but printed
+today's Fajr time, so the line said 5:07 while the Fajr tile beside it said 5:06: two times for one prayer, one minute
+apart, on the card a person trusts for prayer times. The line now prints the time of the day it counts down to, the tile of
+that same prayer prints the same string from the same value, and the tile says «غدًا», because tomorrow's Fajr has not come
+and cannot be logged yet. A new test walks every day of a year across all five calculation methods, at a time before Fajr
+and after Isha, and asserts the line, the tile and an independent recomputation all agree.
+
+**Recording a prayer is one primary action (#81).** The control offered five buttons of equal weight, one of them
+destructive, and none of them the ordinary thing to press. It now has one primary button — the recorded state when there is
+one, otherwise «في وقتها» — the other statuses beside it as secondary, and «امسح التسجيل» under a rule at the end of the
+control, which needs a second press to confirm. A header above the buttons names the prayer and its recorded state, so the
+state reads without reading the buttons.
+
+**The prayer name and the status line (#79).** The name keeps the frame's 44px in Arabic, and the Latin name takes 32px
+instead of shrinking to 26px on a phone. The status line under it was already 12px at full opacity after the frame-seven
+work; a test now measures both at 390px, in both languages and both themes, so the name's approved size and a 4.5:1 status
+text are held in place rather than assumed.
+
+**The weather block keeps the card's height (#80).** The chip, the warm line at 10 degrees on the feels-like figure and the
+empty state are the frame's. A test now asserts that the cold, warm and missing states render at the same card height at
+390px, that the chip is the only place a temperature appears, that the 10 degree feels-like threshold decides the warm line,
+and that the city picker is what the block reads.
+
+The version pair moves to `2026-12-10.10` / `hayati-shell-v112`, above main's `.08` / `v110`.
+
 ## 2026-12-10.08 (the clip grid re-packs when the window changes width)
 
 The grid packs its columns by the shortest one and the tiles are placed by hand, so rotating to landscape or widening the

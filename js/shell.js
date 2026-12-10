@@ -529,7 +529,12 @@ const ACT = {
   "day": el => { const n = addDays(state.day, +el.dataset.d); if (n <= todayKey()){ state.day = n; state.openPrayer = null; render(); } },
   "day-today": () => { state.day = todayKey(); render(); },
   "goto-day": el => { state.day = el.dataset.k; render(); window.scrollTo(0,0); },
-  "prayer-open": el => { state.openPrayer = state.openPrayer===el.dataset.p ? null : el.dataset.p; render(); },
+  "prayer-open": el => { state.openPrayer = state.openPrayer===el.dataset.p ? null : el.dataset.p; state.armed = null; render(); },
+  /* #81: the destructive action is separated and confirmed. The first press only arms it; the second one clears the record. */
+  "prayer-clear": el => { const id = "prayer/" + el.dataset.p, k = state.day;
+    if (state.armed !== id){ state.armed = id; render(); return; }
+    state.armed = null; const day = getDay(k), pk = el.dataset.p; day.prayers = day.prayers||{}; delete day.prayers[pk]; state.openPrayer = null;
+    if (typeof qadaDrop === "function") qadaDrop(k, pk); saveDay(k, day); },
   "prayer-set": el => { const k = state.day, day = getDay(k), pk = el.dataset.p, st = el.dataset.s; day.prayers = day.prayers||{};
     if (st) day.prayers[pk] = st; else delete day.prayers[pk]; state.openPrayer = null; saveDay(k, day);
     /* 3.3: a missed prayer is not turned into a qada debt without an explicit answer; a prayer that is no longer missed
