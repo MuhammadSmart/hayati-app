@@ -1,7 +1,8 @@
 ## 2026-12-10.23 (Two labels that said the wrong thing)
 
-حياتي's خطط group no longer carries «أدواري». The roles page is unchanged and still opens from the «أدواري» card on
-اليوم, which is the card that shows the roles you chose to appear; the row in حياتي was a second door to the same page.
+حياتي's خطط group no longer carries «أدواري». The roles page is unchanged, and its door is التخصيص: the «أدواري» group there opens it. On اليوم the «أدواري» card
+shows only the roles you added, and a profile with no roles has no card at all, so the row in حياتي was a second door to
+the same page.
 The group's line now names what is left in it: أهدافي وشغلي وناسي.
 
 العبادات's two qada counters now name their unit, because they were never counting the same thing: «صلوات قضاء متبقية»
