@@ -43,7 +43,8 @@ const MAP = [
   [/^js\/roles\.js$/, ['roles', 'discovery', 'phase10']],
   [/^js\/games\.js$|^css\/games\.css$|^tools\/games\//, ['games']],
   [/^js\/widgets\.js$|^css\/widgets\.css$/, ['widgets']],
-  [/^js\/app\.js$/, ['phase2', 'phase6', 'phase8', 'phase9', 'ux0', 'reflect', 'insights', 'insights-fl', 'quran-journey', 'quran-planner', 'reader-confirm', 'credit-tafsir', 'credit-tafsir-card']],
+  [/^js\/weather\.js$/, ['weather', 'today-layout', 'life-hub', 'phase2']],
+  [/^js\/app\.js$/,  ['phase2', 'phase6', 'phase8', 'phase9', 'ux0', 'reflect', 'insights', 'insights-fl', 'quran-journey', 'quran-planner', 'reader-confirm', 'credit-tafsir', 'credit-tafsir-card']],
   [/^tafsir\.json$|^quran\/tafsir-muyassar-quranenc\.source\.json$/, ['credit-tafsir', 'credit-tafsir-card', 'quran-journey']],
   [/^sw\.js$/, ['phase2', 'phase8', 'fonts', 'reflect', 'insights', 'insights-fl']],
   [/^css\/(app|fonts)\.css$|^fonts\//, ['axe', 'fonts', 'ux0']],
@@ -122,10 +123,18 @@ function runSuite(name, tag = '') {
     p.stdout.on('data', keep); p.stderr.on('data', keep);
     const kill = setTimeout(() => { keep(`\n[timed out after ${TIMEOUT / 60000} min]\n`); p.kill('SIGKILL'); }, TIMEOUT);
     p.on('close', code => {
-      clearTimeout(kill); out.end();
+      clearTimeout(kill);
       const m = [...text.matchAll(/(\d+) pass(?:ed)?, (\d+) fail(?:ed)?/g)].pop();
       const fails = text.split('\n').filter(l => l.startsWith('FAIL ')).map(l => l.slice(5, 200));
-      res({ name, code, secs: Math.round((Date.now() - t0) / 1000), counts: m ? `${m[1]} passed, ${m[2]} failed` : '', fails, log, text });
+      /* A suite that prints failures and still exits 0 has a tail that forgot to set the exit code
+         (reader-confirm did, and so did mushaf-link on another branch). Judge it on its own counts,
+         not on its exit status, so a missing process.exit can never pass for green again. */
+      const counted = m ? Number(m[2]) : 0;
+      const red = counted || fails.length;
+      const bad = code === 0 && red > 0;
+      if (bad) keep(`\n[exit 0 but ${red} failing: judged red on what it printed]\n`);
+      out.end();
+      res({ name, code: bad ? 1 : code, secs: Math.round((Date.now() - t0) / 1000), counts: m ? `${m[1]} passed, ${m[2]} failed` : '', fails, log, text });
     });
   });
 }

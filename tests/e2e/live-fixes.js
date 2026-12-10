@@ -22,8 +22,10 @@ const V = require('../fixtures/videos');
 
   await test('a page you switch to opens at the top; coming back puts you where you were', async () => {
     const p = await mk();
-    await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight)); await p.waitForTimeout(300);
-    const y0 = await y(p); ok(y0 > 300, 'Today scrolled down: ' + y0);
+    /* a fixed offset rather than the bottom: the home is three cards since #74/#75, so its maximum scroll is smaller
+       than the page used to be and a remembered bottom offset could not be restored exactly */
+    await p.evaluate(() => window.scrollTo(0, 250)); await p.waitForTimeout(300);
+    const y0 = await y(p); ok(y0 > 200, 'Today scrolled down: ' + y0);
     await go(p, '#life'); eq(await y(p), 0, 'My Life opens at the top, not at the old position');
     await p.evaluate(() => window.scrollTo(0, 400)); await p.waitForTimeout(300); const yl = await y(p);
     await go(p, '#today'); ok(Math.abs(await y(p) - y0) < 40, `back on Today at the old place (${await y(p)} vs ${y0})`);

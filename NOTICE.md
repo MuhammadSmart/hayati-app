@@ -207,3 +207,19 @@ are in `docs/quran/tafsir-quranenc-vs-tanzil.md`.
 
 If you hold rights in the artwork, the geometry or the panel data and want something corrected, credited differently
 or removed, open an issue at <https://github.com/MuhammadSmart/hayati-app/issues>.
+
+## 8. The weather chip (Open-Meteo)
+
+The prayer card on the home shows the current temperature. That number is not bundled: `js/weather.js` calls
+<https://api.open-meteo.com/v1/forecast> at runtime, with the latitude and longitude of the city picked on the
+Worship page, and nothing else about the person. The reading that comes back is kept on the device for one hour,
+under the storage key `hayati-weather-v1`, so the chip can show the last reading without asking Open-Meteo again;
+it holds the city key, the temperature, the apparent temperature, a weather code and the time it was read, and
+nothing else about the person. It is never sent anywhere. After the hour it is stale and is not drawn.
+
+Open-Meteo's data are licensed CC BY 4.0 (<https://open-meteo.com/en/license>), which requires attribution, a
+link to the licence, and a link next to the location shown. The credit and the licence link are on the Sources
+screen (`#sources`, `viewSources` in `js/life.js`), and `docs/mobile/OFFLINE_CONTENT.md` records the call as one
+of the app's network dependencies. The chip itself carries no link: it is a small element inside the prayer
+card, and the licence's "link next to any location" condition is the one item here that is met by a credit one
+tap away rather than beside the number.
