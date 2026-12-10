@@ -27,6 +27,31 @@ than assumed.
 The shell cache moves to `hayati-shell-v108`, above the `v107` the branch underneath this one takes, so the stack merges bottom up and this pair is above main at the moment it lands. The two can merge in either
 order and neither leaves an installed device holding a cache name that is not newer than the one it already has.
 
+## 2026-12-10.05 (screens that say what they are: the roles page, Learn's paths, and the analytics tab)
+
+Three screens showed a form or an empty state where their own content belongs, and the version pair moves to
+`2026-12-10.05` / `hayati-shell-v107` because shipped scripts changed.
+
+**«أدواري» is not an onboarding form (#88).** With no roles, the page used to open straight into the template picker, so a
+person who has not set roles up met a form and nothing else. The page now shows the roles that exist, and with none it
+carries one action, «ضيف أول دور» / "Add your first role". The setup form opens only when that action is taken, and
+«مش دلوقتي» still works inside it. `tests/e2e/roles.js` is changed as a deliberate intent change: the first visit asserts
+the action, not the form.
+
+**Learn lists its paths (#87).** `learnPathSections()` (`js/explore.js`) put the interest-filtered paths first and
+everything else inside a collapsed "all paths" section. On a fresh install nothing is picked yet, so there was nothing to
+suggest and the section showed «اختار اهتماماتك» while the paths themselves stayed hidden behind it. When there is nothing
+to suggest, the paths are listed with a line above them saying what picking interests does; an empty state is kept only for
+the case where there is no path to show at all.
+
+**The analytics tab appears with the first record (#86).** The «الإحصائيات والتحليلات» / Insights button was on every
+category page from the first visit, and the dashboard behind it had nothing to analyse. `insHasData()` (`js/app.js`) reads
+the same records the dashboards read (a prayer status, sunnah, a fast, adhkar, Quran pages or ayahs, a workout, a rest day,
+a weight, a money transaction, a recorded lesson), and the button is drawn only when one of them exists. A stored zero
+counts as a record, as it does in the dashboards. The charts behind that tab had the same problem one layer down: with
+nothing recorded, the worship page drew four zero cards, a 30-day grid with no cell filled and five bars at 0%. Those give
+way to the dashboards' own first-use words, and come back on the first record.
+
 ## 2026-12-10.04 (the prayer card leads, the home keeps only what it is for, and the weather is a choice)
 
 The home is the prayer card, the free-time card and «النهاردة», with the evening pause as the last thing on it. The prayer
@@ -85,6 +110,7 @@ that the credit in the app carries the version the file records. `node tools/qur
 all 114 suras and refuses to write unless every response still hashes to the pinned value. Both were run: the refetch
 matched on all 114, and a one-word edit to a spot-checked verse fails the test. Neither edition was compared with the
 printed book, and the wording differences were counted and sampled, not read one by one.
+
 ## 2026-12-09.11 (The sources are on a screen you can reach, and every line says whose it is)
 
 The credits used to exist only at the end of a calm round, so a person had to finish a round to see them. They are now
@@ -128,6 +154,7 @@ tools/games/kenken.mjs. A puzzle is thrown away unless a search finds exactly on
 column and every cage, and that grid is the one the cages were cut from. The solver in js/games-kenken.js is pure, with no
 DOM and no storage, so the same code that draws the board proves the file. A separate brute force that enumerates every
 Latin square and filters by cage agrees with the solver on all 14.
+
 ## 2026-12-09.08 (Tower of Hanoi: three rounds, and a nudge that is proved to be on the shortest path)
 
 The second mechanic of the games batch (issue #37) is in, under الألعاب: three rounds of three, four and five discs. Tap a
@@ -181,6 +208,7 @@ related recommendations and role suggestions all follow it. Question-form items 
 library, search and history, and a pick kept from before is dropped and replaced rather than shown. When a topic holds
 nothing but questions, the screen says exactly that and points at Learn and review; it never widens the interests to fill
 the space. Nothing was deleted, no progress was touched, and no type was flipped.
+
 ## 2026-12-09.04 (A pause before sleep, an hour before bedtime)
 Muhasabah was easy to miss: the card only appeared once the app decided it was night, so most evenings it was found by
 accident or not at all. For the hour before the bedtime set in settings, one calm card now sits right under the prayer
@@ -191,6 +219,7 @@ bedtime you set, never a rounded hour: 23:00 opens at 22:00, 23:30 at 22:30, and
 evening before, asking about the day that is ending rather than the new date. At bedtime the night layout keeps the card,
 so it never appears twice. The lead time is a Today setting (off, 30, 60, 90 minutes; 60 by default). Opening the card,
 or rating the mood alone, never counts as finishing it. Nothing is pushed, nothing is forced, no streak, no score.
+
 ## 2026-12-09.03 (The tap goes, and the geometry with it)
 Quran Foundation answered the licence question: the geometry database the page tap was resolved against, and the per-ayah
 rectangles derived from it, are their Content under their Developer Terms, and may not be bundled or kept in a public
@@ -216,6 +245,7 @@ Two sources are institutions rather than one voice, and the review page says so 
 --per-speaker and --source, checks the two posters the review page shows, and falls back to the channel's own video grid
 for a clip's length when YouTube refuses the watch page; every item collected that way says so in checkedHow. The first
 queue holds 24 pending candidates (11 + 11 + 2), none of them published.
+
 ## 2026-12-08.74 (The reader confirms what it shows, and the audit reaches every screen)
 Second review round on #35. Reading confirmation now validates against the leaves the reader is actually showing, so a
 spread entered at an even page (212) or the last spread (603-604) records both leaves instead of being silently rejected.
@@ -348,6 +378,7 @@ source is still named in the app is the panel itself, under each tab, where the 
 reflection and the tafsir each print the book, author and edition they came from; that is per-item attribution for the
 text, not a provenance line, and it stays. tools/quran-panel/README.md keeps its build commands and points at
 NOTICE.md for everything else. APP_VERSION .66, SHELL_CACHE v80.
+
 ## 2026-12-08.65 (The leaf stays whole)
 The text-frame crop from .64 is out at the owner's call: the page keeps its own paper margin and the paper below the
 text, and nothing is cut, zoomed or panned. The measured trade-off stands and is recorded here so it is not re-litigated
@@ -358,6 +389,7 @@ by accident: the print's ink covers a 991x1626 rectangle of the 1024x1656 page (
 Everything else from .64 stays: the book scrolls the tapped ayah above the open sheet, the sheet title drops its page
 number instead of ellipsising, and the reader bar names the juz in words opposite the surah name. APP_VERSION .65,
 SHELL_CACHE v79.
+
 ## 2026-12-08.64 (The tapped ayah stays in sight, the header stops cutting words, and the leaf is read to its text frame)
 Three fixes on the reader. The panel no longer covers the ayah it was opened for: the book pads itself by the sheet's
 own height, so on a short screen it can scroll the leaf up, and the tapped ayah is placed just above the sheet. At 320
@@ -376,6 +408,7 @@ page do). The frame shows that rectangle, so the text starts at the top bar inst
 is a display crop: the stored page keeps every pixel, the crop is four numbers in CSS, and the tap map and the highlight
 both read through it. The gain is small and honest: at 390 the leaf goes from 390x631 to 390x640, +1.4% of text size.
 APP_VERSION .64, SHELL_CACHE v78.
+
 ## 2026-12-08.63 (The page starts under the top bar, not in the middle of the stage)
 The full-screen reader centred the leaf in the book box, so on a 390x844 phone the paper began 106px down with 104px
 of empty paper above the first line, and the same gap sat under the page. The leaf now starts at the top of the box,
@@ -388,6 +421,7 @@ the panel is open. At 320 the page is exactly the box height, so there is no air
 
 The ayah highlight now sits clear of the sheet at 390: the tapped line is at 389-456px with the sheet starting at 518px,
 where before it was at the sheet's own edge. APP_VERSION .63, SHELL_CACHE v77.
+
 ## 2026-12-08.62 (The tap now asks the print itself where each ayah sits)
 The line map is gone. It asked the reader to find a line, then a share of that line, and it could only say where an
 ayah was when the leaf's ink happened to agree with it: 2,277 of 13,818 runs, 0 of 604 pages. Every tap now asks a real
@@ -405,6 +439,7 @@ word. Credits on the mushaf screen now name the Complex for the artwork and the 
 `quran/lines.json` and the ink pass in the builder are deleted; `tests/e2e/ayah-hit.js` is replaced by
 `tests/e2e/ayah-boxes.js` (rectangles inside the page and inside 1024x1656, a tap resolves the rectangle's own ayah,
 the two taps resolve to different ayat, bare paper opens nothing). APP_VERSION .62, SHELL_CACHE v76.
+
 ## 2026-12-08.61 (The verified map now has to earn every line, and the numbers say so)
 The line map claimed more than it had checked. A line carrying a single ayah was marked verified without comparing
 anything: the ink was found, so the span was trusted, and a line where no ink was found at all passed on the truthiness
@@ -419,11 +454,13 @@ The line map is now v3, so a cached copy of the old v2 shape is refused by the r
 rules. The delayed tap retry carries the same generation guard as the page turn: it captures the page it started on and
 the current tap number, and drops itself if the reader has moved, turned a page, or opened a sheet in the meantime.
 APP_VERSION .61, SHELL_CACHE v75.
+
 ## 2026-12-08.60 (The ayah arrows read the way they move)
 The panel's pair is mirrored: left to right it is now close, then ‹ for the previous ayah, then › for the next one, so
 the glyph matches the press. Both stay 44x44. The keyboard guard is narrowed to the arrow keys, so Escape and Tab keep
 working whatever has focus, and the ayah-panel test taps a verified line (11:104 on page 233) instead of an unverified
 one, which by the fail-closed rule opens nothing. APP_VERSION .60, SHELL_CACHE v74.
+
 ## 2026-12-08.59 (A tap on the cut takes the side your finger is on)
 The chooser sheet from .58 is gone: the owner rejected it. A tap on the line between two ayat now opens the verified
 ayah under the finger straight away, with no question, and the panel's own prev/next ayah arrows move to the other side
@@ -431,6 +468,7 @@ ayah under the finger straight away, with no question, and the panel's own prev/
 the text. Adds tests/e2e/mushaf-race.js: two quick turns count twice and never a third time, a jump during the animation
 lands on the jump target and stays, a swipe still in flight does not land after the reader has moved, and the arrow keys
 leave an editable field alone. APP_VERSION .59, SHELL_CACHE v73.
+
 ## 2026-12-08.58 (A tap on the line between two ayat asks which one)
 The line map now says, per run, whether the scan itself fixes that word: a run is verified only when its ink segments
 line up one for one with its words, every gap between them is at least 2px, and the line is not a decorated opening, a
@@ -442,6 +480,7 @@ pending page turn after the view has moved: the transition carries a generation,
 change or a re-render cancels it. The line map is prefetched with the page and the ayah text is loaded before the
 candidate rows fill in. Verified so far: 5,809 of 13,818 runs (5,142 of 8,820 lines, 3 of 604 pages fully verified);
 everything else falls back to the text. APP_VERSION .58, SHELL_CACHE v72.
+
 ## 2026-12-08.57 (Reader bar targets back to 44)
 The full-screen bar buttons had shrunk to 40px and the panel's close and arrow buttons to 38px, with the paper-stage test
 relaxed to match. Both are back to 44x44 and the test asserts 44 again. Measured at 320, 360 and 390 wide: six bar items,
@@ -1227,6 +1266,7 @@ Built on the 3.2 that is already live; nothing from it was replaced.
 
 ## 2026-12-05.1 (unreleased, not pushed)
 Quick record persistence lifecycle for all forms, historical Quran goal in Today, balanced desktop columns, "Now" suggestions, folded timeline. See docs/evolution-2.2/.
+
 ## 2026-12-04.7 (Hayati 2.1, UX refinement)
 Today: focused by default (priorities, timeline, Quran, pause) with Balanced and Everything one tap away; one strong object per screen (next prayer), then top three, then one timeline that no longer repeats the prayers; historical days show what was finished that day with no add form and no overdue noise; reorder by keyboard arrows with focus kept and a spoken announcement; two balanced lanes from 900 px and a readable single column on tablets.
 Quick Add became real recording forms (prayer, Quran, task, expense, workout, reflection) that save for the day you are viewing and close without leaving the page, including when the related cards are hidden.
@@ -1258,4 +1298,3 @@ Privacy/performance: fonts (IBM Plex Sans Arabic, Amiri, Amiri Quran) are bundle
 Accessibility: gold token darkened for contrast, focusable scrollable heat map, themed link buttons.
 Tests: tests/e2e (32 checks) and axe run.
 Known: heat map, best-day and streak still use the legacy dayScore total; LCP about 6 s lab; desktop sidebar, timeline, personalization, Pause revisions, design system doc, module split not done yet.
-
