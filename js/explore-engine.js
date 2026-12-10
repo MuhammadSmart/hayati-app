@@ -38,12 +38,12 @@
      Only the three approved sources, or the owner's own clips that the owner reviewed the same way. Unknown (null) is never
      approved. Whole videos only: an embed with start/end can still be scrubbed outside the segment. Applies in every mode,
      so a saved link to a removed or unreviewed clip does not play either. */
-  const VIDEO_POLICY = {version: 3,
-    speakers: ["amjad-samir", "yasser-alhazimi", "fahem-podcast", "ahmad-abdelmoneim", "ahmad-alnufais", "abdulrahman-thaker"],
-    channels: ["UC_FFy2YxiElNMba-t-6VwTA", "UCoFflcHXUS78RlNMQJDbNGw", "UC5Tdzct1NlgjX1CsmnGuWGg", "UCuIayeub56xP83u7u-_d-SQ", "UCHsCmuI9Tc3a5YDA1Zll74Q", "UCCy0qwIz722Gi2MtjYlrQeg", "UCTY0UNILf_OBsWF2WEv0mLQ", "UC2hgUdruvEzm4-sxTWrP2zg"],
+  const VIDEO_POLICY = {version: 5,
+    speakers: ["amjad-samir", "yasser-alhazimi", "fahem-podcast", "ahmad-abdelmoneim", "ahmad-alnufais", "abdulrahman-thaker", "eyad-qunaibi", "ahmad-alsayed"],
+    channels: ["UC_FFy2YxiElNMba-t-6VwTA", "UCoFflcHXUS78RlNMQJDbNGw", "UC5Tdzct1NlgjX1CsmnGuWGg", "UCuIayeub56xP83u7u-_d-SQ", "UCHsCmuI9Tc3a5YDA1Zll74Q", "UCCy0qwIz722Gi2MtjYlrQeg", "UCTY0UNILf_OBsWF2WEv0mLQ", "UC2hgUdruvEzm4-sxTWrP2zg", "UCahYlNszeMy_PHffYvgAOHg", "UC7AbKZa30XPMInZIsViiBOQ"],
     /* source and channel are one fact: with more than one source, "an approved speaker" and "an approved channel" apart
        would let a clip be attributed to one scholar while sitting on another one's channel */
-    pairs: ["amjad-samir:UC_FFy2YxiElNMba-t-6VwTA", "amjad-samir:UCoFflcHXUS78RlNMQJDbNGw", "yasser-alhazimi:UC5Tdzct1NlgjX1CsmnGuWGg", "fahem-podcast:UCuIayeub56xP83u7u-_d-SQ", "fahem-podcast:UCHsCmuI9Tc3a5YDA1Zll74Q", "ahmad-abdelmoneim:UCCy0qwIz722Gi2MtjYlrQeg", "ahmad-alnufais:UCTY0UNILf_OBsWF2WEv0mLQ", "abdulrahman-thaker:UC2hgUdruvEzm4-sxTWrP2zg"],
+    pairs: ["amjad-samir:UC_FFy2YxiElNMba-t-6VwTA", "amjad-samir:UCoFflcHXUS78RlNMQJDbNGw", "yasser-alhazimi:UC5Tdzct1NlgjX1CsmnGuWGg", "fahem-podcast:UCuIayeub56xP83u7u-_d-SQ", "fahem-podcast:UCHsCmuI9Tc3a5YDA1Zll74Q", "ahmad-abdelmoneim:UCCy0qwIz722Gi2MtjYlrQeg", "ahmad-alnufais:UCTY0UNILf_OBsWF2WEv0mLQ", "abdulrahman-thaker:UC2hgUdruvEzm4-sxTWrP2zg", "eyad-qunaibi:UCahYlNszeMy_PHffYvgAOHg", "ahmad-alsayed:UC7AbKZa30XPMInZIsViiBOQ"],
     checks: ["musicFree", "noFemaleAppearance", "thumbnailChecked", "fullClipWatched", "beneficial", "titleAccurate", "contextIntact"],
     minSeconds: 30, maxSeconds: 900,
     /* the owner's trusted authorization (2026-12-09, content/video-policy.json approval.trustedSource): for these
@@ -51,7 +51,11 @@
        to say so. It never sets a viewing check true, so nothing claims the clip was seen, heard or found free of music. */
     trustedSources: ["ahmad-abdelmoneim", "ahmad-alnufais", "abdulrahman-thaker"],
     trustedSourceAuthorizedAt: "2026-12-09",
-    trustedChecks: ["sourceVerified", "speakerVerified", "durationChecked", "titleChecked", "topicChecked", "duplicateChecked", "editorialScopeChecked"]};
+    trustedChecks: ["sourceVerified", "speakerVerified", "durationChecked", "titleChecked", "topicChecked", "duplicateChecked", "editorialScopeChecked"],
+    /* the owner named these scholars (2026-12-10): their own channel needs no per-clip review by him, but the no-music and
+       no-women condition he set is enforced by exclusion - a clip with no screen record, or one the pipeline could not
+       clear, does not render. */
+    namedScholars: ["eyad-qunaibi", "ahmad-alsayed"]};
   /* the review record alone: a person watched this clip and recorded every check. Kept apart from the source and length
      rules so the specialist gate (below) can count a reviewed clip as human-reviewed in every format. */
   function clipReviewed(it){
@@ -67,6 +71,13 @@
     if (attested) return true;
     /* the owner's trusted authorization: the three sources it names only, the automated checks recorded, and an
        explicit statement that nobody watched it. A trusted clip may not claim any viewing check. */
+    if (v.reviewMethod === "screened"){
+      const sc = v.screen;
+      if (!VIDEO_POLICY.namedScholars.includes(v.speaker)) return false;
+      if (!sc || sc.womanSeen !== false || sc.musicDetected !== false) return false;
+      if (!Number.isInteger(sc.framesChecked) || sc.framesChecked < 6 || typeof sc.method !== "string" || !sc.method) return false;
+      return !!sc.at;
+    }
     if (v.reviewMethod === "trusted"){
       const t = v.trustedSourceApproval;
       if (!VIDEO_POLICY.trustedSources.includes(v.speaker)) return false;
