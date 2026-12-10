@@ -145,42 +145,46 @@ const { populated } = require('../fixtures/populated');
   });
 
   /* ---------- #81: one primary action, the rest secondary, the destructive one separated and confirmed ---------- */
-  await test('#81: recording a prayer has exactly one primary action, and the destructive one is set apart and confirmed', async () => {
+  await test('#81: recording a prayer has exactly one primary action, and the recorded status tapped again clears it', async () => {
     const ctx = await ctxAt('2026-12-06T09:10:00Z');
     const p = await open(ctx);
     const status = p_ => p_.evaluate(() => document.querySelector('#hero .ptile[data-p="maghrib"] .st').innerText.trim());
     const readPopts = () => p.evaluate(() => {
-      const main = document.querySelector('.popts-main'), del = document.querySelector('.popts-del'), h = document.querySelector('.popts-h');
-      return { open: !!document.querySelector('.popts'), header: h ? h.innerText.replace(/\s+/g, ' ').trim() : null,
-        main: main ? [...main.querySelectorAll('.btn')].map(b => ({ t: b.innerText.trim(), primary: b.classList.contains('primary') })) : [],
-        del: del ? [...del.querySelectorAll('.btn')].map(b => b.innerText.trim()) : [],
-        clearInMain: !!(main && main.querySelector('[data-act="prayer-clear"]')) };
+      const box = document.querySelector('.popts'), hint = document.querySelector('.popts-hint');
+      return { open: !!box, hint: hint ? hint.innerText.replace(/\s+/g, ' ').trim() : null,
+        btns: box ? [...box.querySelectorAll('.btn')].map(b => ({ t: b.innerText.trim(), primary: b.classList.contains('primary'), act: b.dataset.act })) : [],
+        clearAnywhere: !!document.querySelector('[data-act="prayer-clear"]') };
     });
     const unrecorded = await status(p);
     await p.click('[data-act="prayer-open"][data-p="maghrib"]'); await settle(p, 400);
     let s = await readPopts();
-    eq(s.main.filter(b => b.primary).length, 1, 'exactly one primary button');
-    eq(s.main.find(b => b.primary).t, '\u0641\u064a \u0648\u0642\u062a\u0647\u0627', 'the primary is the ordinary case when nothing is recorded');
-    eq(s.main.length, 4, 'four statuses and no fifth equal-weight button: ' + JSON.stringify(s.main.map(b => b.t)));
-    eq(s.del, [], 'nothing destructive is offered when there is no record to destroy');
-    eq(s.clearInMain, false, 'the destructive action is not in the main row');
-    ok(/\u0645\u0634 \u0645\u062a\u0633\u062c\u0644\u0629/.test(s.header), 'the header names the prayer and says it is not logged: ' + s.header);
+    const ordinary = s.btns.find(b => b.primary).t;
+    eq(s.btns.length, 4, 'four statuses and nothing else: ' + JSON.stringify(s.btns.map(b => b.t)));
+    eq(s.btns.filter(b => b.primary).length, 1, 'exactly one primary button');
+    eq(s.btns.every(b => b.act === 'prayer-set'), true, 'every button is a status, there is no other action');
+    eq(s.clearAnywhere, false, 'no clear-record control anywhere');
+    eq(s.hint, null, 'no undo line while nothing is recorded');
     await p.click('[data-act="prayer-set"][data-p="maghrib"][data-s="mosque"]'); await settle(p, 500);
-    eq(await status(p), '\u0641\u064a \u0627\u0644\u0645\u0633\u062c\u062f', 'the tile shows the recorded state without opening anything');
+    const recorded = await status(p);
+    ok(recorded !== unrecorded, 'the tile shows the recorded state without opening anything: ' + recorded);
     await p.click('[data-act="prayer-open"][data-p="maghrib"]'); await settle(p, 400);
     s = await readPopts();
-    eq(s.main.filter(b => b.primary).length, 1, 'still exactly one primary button');
-    eq(s.main.find(b => b.primary).t, '\u2713 \u0641\u064a \u0627\u0644\u0645\u0633\u062c\u062f', 'the primary is the recorded state, marked');
-    ok(/\u0641\u064a \u0627\u0644\u0645\u0633\u062c\u062f/.test(s.header), 'the header says the recorded state: ' + s.header);
-    eq(s.del.length, 1, 'the destructive action appears once there is a record');
-    ok(/\u0627\u0645\u0633\u062d/.test(s.del[0]), 'and it is the clear action: ' + s.del[0]);
-    await p.click('[data-act="prayer-clear"][data-p="maghrib"]'); await settle(p, 400);
+    eq(s.btns.length, 4, 'still four statuses, nothing below them');
+    eq(s.btns.filter(b => b.primary).length, 1, 'still exactly one primary');
+    const marked = s.btns.find(b => b.primary).t;
+    ok(marked.startsWith('\u2713 ') && marked.includes(recorded), 'the primary is the recorded state, marked: ' + marked);
+    ok(s.hint && /\u0645\u0633\u062d/.test(s.hint), 'one quiet line says the same status tapped again clears it: ' + s.hint);
+    /* a different status replaces the record rather than clearing it */
+    await p.click('[data-act="prayer-set"][data-p="maghrib"][data-s="late"]'); await settle(p, 400);
+    ok((await status(p)) !== unrecorded, 'another status replaces the record');
+    /* the recorded status tapped again is the undo, and the tile visibly goes back */
+    await p.click('[data-act="prayer-open"][data-p="maghrib"]'); await settle(p, 400);
+    await p.click('[data-act="prayer-set"][data-p="maghrib"][data-s="late"]'); await settle(p, 500);
+    eq(await status(p), unrecorded, 'tapping the recorded status again clears the record and the tile says so');
+    await p.click('[data-act="prayer-open"][data-p="maghrib"]'); await settle(p, 400);
     s = await readPopts();
-    eq(await status(p), '\u0641\u064a \u0627\u0644\u0645\u0633\u062c\u062f', 'one press only arms the destructive action, the record is still there');
-    ok(/\u0645\u062a\u0623\u0643\u062f/.test(s.del[0]), 'and the button asks for confirmation: ' + s.del[0]);
-    await p.click('[data-act="prayer-clear"][data-p="maghrib"]'); await settle(p, 500);
-    eq(await status(p), unrecorded, 'the second press clears the record and the tile goes back to ' + unrecorded);
-    eq(await p.evaluate(() => !!document.querySelector('.popts')), false, 'and the control closes');
+    eq(s.hint, null, 'the undo line goes away with the record');
+    eq(s.btns.find(b => b.primary).t, ordinary, 'the primary is back to the ordinary case');
     eq(p.errs, []); await ctx.close();
   });
 

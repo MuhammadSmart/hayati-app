@@ -529,17 +529,15 @@ const ACT = {
   "day": el => { const n = addDays(state.day, +el.dataset.d); if (n <= todayKey()){ state.day = n; state.openPrayer = null; render(); } },
   "day-today": () => { state.day = todayKey(); render(); },
   "goto-day": el => { state.day = el.dataset.k; render(); window.scrollTo(0,0); },
-  "prayer-open": el => { state.openPrayer = state.openPrayer===el.dataset.p ? null : el.dataset.p; state.armed = null; render(); },
-  /* #81: the destructive action is separated and confirmed. The first press only arms it; the second one clears the record. */
-  "prayer-clear": el => { const id = "prayer/" + el.dataset.p, k = state.day;
-    if (state.armed !== id){ state.armed = id; render(); return; }
-    state.armed = null; const day = getDay(k), pk = el.dataset.p; day.prayers = day.prayers||{}; delete day.prayers[pk]; state.openPrayer = null;
-    if (typeof qadaDrop === "function") qadaDrop(k, pk); saveDay(k, day); },
-  "prayer-set": el => { const k = state.day, day = getDay(k), pk = el.dataset.p, st = el.dataset.s; day.prayers = day.prayers||{};
-    if (st) day.prayers[pk] = st; else delete day.prayers[pk]; state.openPrayer = null; saveDay(k, day);
+  "prayer-open": el => { state.openPrayer = state.openPrayer===el.dataset.p ? null : el.dataset.p; render(); },
+  "prayer-set": el => { const k = state.day, day = getDay(k), pk = el.dataset.p, st = el.dataset.s, had = (day.prayers||{})[pk]; day.prayers = day.prayers||{};
+    /* #81: tapping the status that is already recorded clears it. That is the only undo there is, so no delete control is
+       shown anywhere; the state on the tile changing back is what tells the person it happened. */
+    const undo = !!st && had === st;
+    if (st && !undo) day.prayers[pk] = st; else delete day.prayers[pk]; state.openPrayer = null; saveDay(k, day);
     /* 3.3: a missed prayer is not turned into a qada debt without an explicit answer; a prayer that is no longer missed
        stops being owed */
-    if (st === "missed" && typeof askQada === "function") askQada(k, pk); else if (st !== "missed" && typeof qadaDrop === "function") qadaDrop(k, pk); },
+    if (!undo && st === "missed" && typeof askQada === "function") askQada(k, pk); else if (typeof qadaDrop === "function") qadaDrop(k, pk); },
   "adhkar": el => { const k = state.day, day = getDay(k); day.adhkar = day.adhkar||{}; day.adhkar[el.dataset.k] = !day.adhkar[el.dataset.k]; saveDay(k, day); },
   "day-off": el => { const k = state.day, day = getDay(k); if (day.off) delete day.off; else day.off = true; saveDay(k, day); },
   "sunnah": el => { const k = state.day, day = getDay(k); day.sunnah = day.sunnah||{}; day.sunnah[el.dataset.k] = !day.sunnah[el.dataset.k]; if (!day.sunnah[el.dataset.k]) delete day.sunnah[el.dataset.k]; saveDay(k, day); },

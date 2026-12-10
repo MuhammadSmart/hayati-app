@@ -77,14 +77,10 @@ main .card.hero{background:radial-gradient(120% 140% at 100% 0%,var(--night-2),v
 /* The picker sits on the hero's dark surface in both themes (the light theme used to give it the pale --surface-2
    behind white text, 1.2:1). Options are 44 px targets; hover keeps the white text. */
 /* #81: one primary action, the rest secondary, and the destructive one set apart under a rule and confirmed */
-.hero .popts{margin-top:10px;background:rgba(0,0,0,.24);border:1px solid rgba(255,255,255,.14);display:flex;flex-direction:column;gap:8px;padding:10px}
-.hero .popts-h{margin:0;font-size:13px;line-height:1.5;color:rgba(244,238,221,.9)}
-.hero .popts-h b{color:#fff;font-weight:700}
+.hero .popts{margin-top:8px;background:rgba(0,0,0,.24);border:1px solid rgba(255,255,255,.14);display:flex;flex-direction:column;gap:6px;padding:8px 10px}
 .hero .popts-main{display:flex;flex-wrap:wrap;gap:6px}
 .hero .popts-main .btn.primary{font-weight:700;box-shadow:0 0 0 2px rgba(244,238,221,.4)}
-.hero .popts-del{margin-top:2px;padding-top:8px;border-top:1px solid rgba(255,255,255,.16);display:flex;justify-content:flex-end}
-.hero .popts-del .btn{background:transparent;border-color:rgba(255,255,255,.28);color:rgba(244,238,221,.92);font-size:13px}
-.hero .popts-del .btn.danger,.hero .popts-del .btn.danger:hover{background:#8F2018;border-color:#8F2018;color:#fff;font-weight:700}
+.hero .popts-hint{margin:0;font-size:12.5px;line-height:1.35;color:rgba(244,238,221,.78)}
 .hero .popts .btn{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.3);color:#fff;min-height:44px;padding-inline:14px;font-size:14px}
 .hero .popts .btn:hover{background:rgba(255,255,255,.2);color:#fff}
 .hero .popts .btn.ghost{background:transparent}

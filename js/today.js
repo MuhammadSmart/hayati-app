@@ -88,14 +88,12 @@ function heroCard(){
      secondary, and the destructive «امسح التسجيل» set apart under a rule and confirmed on a second press. The header
      names the prayer and its recorded state, so the state reads without reading the buttons. */
   const cur = openP ? (p[openP.k] || "") : "", primary = cur || "ontime", secondary = Object.keys(PSTATUS).filter(s => s !== primary);
-  const armed = !!openP && state.armed === "prayer/" + openP.k;
   const opts = openP ? `<div class="popts" role="group" aria-label="${L("تسجيل صلاة", "Log")} ${esc(pName(openP))}">
-      <p class="popts-h" id="popts-state">${esc(pName(openP))} · <b>${cur ? psL(cur) : L("مش متسجلة", "Not logged")}</b></p>
       <div class="popts-main">
         <button class="btn sm primary" data-act="prayer-set" data-p="${openP.k}" data-s="${primary}" aria-pressed="${cur === primary}">${cur === primary ? "✓ " : ""}${psL(primary)}</button>
         ${secondary.map(s => `<button class="btn sm" data-act="prayer-set" data-p="${openP.k}" data-s="${s}">${psL(s)}</button>`).join("")}
       </div>
-      ${cur ? `<div class="popts-del"><button class="btn sm ${armed ? "danger" : ""}" data-act="prayer-clear" data-p="${openP.k}">${armed ? L("متأكد؟ امسح التسجيل", "Sure? Clear the record") : L("امسح التسجيل", "Clear the record")}</button></div>` : ""}
+      ${cur ? `<p class="popts-hint">${L("دوس تاني على نفس الحالة تمسحها", "Tap the same status again to clear it")}</p>` : ""}
     </div>` : "";
   const wx = (typeof HayatiWeather !== "undefined") ? HayatiWeather.chip() : "";
   const head = np
