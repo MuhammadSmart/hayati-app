@@ -928,16 +928,21 @@ function chipsWire(){
   }
   document.querySelectorAll(".ex-chips.one-row").forEach(chipRowState);
 }
+/* YouTube answers a size a video does not have with a 404 that still carries a 120x90 placeholder JPEG, so the browser
+   fires load rather than error and the chain below would never run. A frame narrower than this is a miss, and the next
+   size down is tried; the last size in the chain is 320 wide, so a real frame always clears it. */
+const CLIPMINW = 320;
+function clipNextFrame(img){
+  const at = clipThumbSizes.indexOf(img.dataset.size || "maxresdefault"), next = clipThumbSizes[at + 1];
+  if (!next) return;
+  img.dataset.size = next; img.src = clipThumb({ video: { youtube: img.dataset.fb } }, next);
+}
 function clipWireFrames(){
   if (CLIPKIND.wired) return;
   CLIPKIND.wired = true;
-  document.addEventListener("error", e => {
-    const img = e.target;
-    if (!img || img.tagName !== "IMG" || !img.dataset || !img.dataset.fb) return;
-    const at = clipThumbSizes.indexOf(img.dataset.size || "maxresdefault"), next = clipThumbSizes[at + 1];
-    if (!next) return;
-    img.dataset.size = next; img.src = clipThumb({ video: { youtube: img.dataset.fb } }, next);
-  }, true);
+  const tile = e => { const img = e.target; return img && img.tagName === "IMG" && img.dataset && img.dataset.fb ? img : null; };
+  document.addEventListener("error", e => { const img = tile(e); if (img) clipNextFrame(img); }, true);
+  document.addEventListener("load", e => { const img = tile(e); if (img && img.naturalWidth && img.naturalWidth < CLIPMINW) clipNextFrame(img); }, true);
 }
 /* the card is a phone-shaped still: the thumbnail across the top, then the clip's own title as the largest line on it */
 const CLIPCARD = { w: 1080, h: 1350, last: null };

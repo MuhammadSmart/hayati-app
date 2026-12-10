@@ -17,6 +17,9 @@ import { chromium } from "playwright-core";
 import { DIR } from "./lib.mjs";
 
 const SIZES = ["maxresdefault", "sddefault", "hqdefault", "mqdefault"];
+/* a size a video does not have answers with a 120x90 placeholder that still loads, so a frame narrower than this is a miss
+   and the next size down is tried. The last size is 320 wide, so a real frame always clears it. */
+const MINW = 320;
 const only = process.argv.includes("--all") ? null : "missing";
 
 const mf = JSON.parse(readFileSync(join(DIR, "manifest.json"), "utf8"));
@@ -29,6 +32,7 @@ async function measure(page, url){ return page.evaluate((u) => new Promise(res =
   const done = v => res(v);
   img.onerror = () => done(null);
   img.onload = () => {
+    if (img.width < MINW) return done(null);
     try {
       const W = 120, H = Math.max(8, Math.round(W * img.height / img.width));
       const c = document.createElement("canvas"); c.width = W; c.height = H;
