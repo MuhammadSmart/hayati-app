@@ -294,6 +294,9 @@ function exShareText(it){
     const o = it.quiz, a = state.exAns[it.id], lines = [exPlain(o.q)];
     o.options.forEach((x, i) => lines.push(`${i + 1}. ${exPlain(x)}`));
     if (a !== undefined){ lines.push("", L("الإجابة: ", "Answer: ") + exPlain(o.options[o.answer])); if (o.explain) lines.push(exPlain(o.explain)); }
+    /* #102: the card shows the source line for a quiz exactly as it does for a fact, so the share carries it too, in the same
+       wording. An item with no source adds nothing rather than an empty label. */
+    if (it.source) lines.push("", L("المصدر: ", "Source: ") + it.source);
     lines.push("", link); return lines.join("\n");
   }
   /* the fact: the text as the card shows it, the source line it already carries, and the link */
