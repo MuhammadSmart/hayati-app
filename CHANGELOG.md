@@ -1,15 +1,20 @@
 ## 2026-12-10.21 (One home per thing: العبادات stops being a second اليوم and a second المراجعة)
 
-The worship page carried its own copy of three things that already live elsewhere. The times block printed الفجر through
-العشاء and فجر الغد, which the prayer card on اليوم prints and logs against; that block is now «إعدادات الصلاة» and keeps
-only the settings it owns, the city, the method, the asr school, the time adjustment and the weather switch, with one line
-saying where the times and the logging are. The four counters, the 30-day grid and the per-prayer bars are gone too, because
-«أسبوعك بالأرقام» in المراجعة is the one place they live.
+العبادات carried its own copy of three things that already live elsewhere.
+
+The times block printed the day's times beside the prayer card on اليوم that prints the same times and logs against them.
+It is now «إعدادات الصلاة» and keeps only the settings it owns, the city, the method, the asr school, the time adjustment
+and the weather switch, with one line saying where the times and the logging are.
+
+The four counters, the 30-day grid and the per-prayer bars are gone too: «أسبوعك بالأرقام» in المراجعة is the one place
+they live.
+
+The analytics switch is gone from العبادات as well, and «عباداتي» gains a real door in المراجعة: a row under
+«أسبوعك بالأرقام», the numbers that page feeds, reading «التفاصيل والرسوم في صفحة عباداتي» with «عباداتي ↗».
 
 What stays on العبادات is what has no other home: the qada control, which is an action and not a number, the sunnah and
-fasting cards, the Fridays and the days with Allah. المراجعة is untouched.
-
-
+fasting cards, the Fridays and the days with Allah. اليوم is unchanged: its prayer card keeps its adhkar and sunnah rows
+and the toggles behind them.
 
 
 
