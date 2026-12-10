@@ -100,7 +100,8 @@ const { serve, launch, settle, test, eq, ok, summary } = require('./lib');
   await test('Changing city while it is on fetches the new city and draws its reading', async () => {
     const { c, p, errs } = await ctx('prayers');
     await p.click('[data-act="weather-pick"]'); await settle(p, 300);
-    await p.evaluate(() => { window.__hits = []; window.fetch = u => { window.__hits.push(String(u)); return Promise.resolve({ ok: true, json: () => Promise.resolve({ current: { temperature_2m: 21.4, apparent_temperature: 20.6, weather_code: 2 } }) }); }; });
+    /* a real fetch resolves after a moment: resolving at once would hide a page that never re-renders */
+    await p.evaluate(() => { window.__hits = []; window.fetch = u => { window.__hits.push(String(u)); return new Promise(res => setTimeout(() => res({ ok: true, json: () => Promise.resolve({ current: { temperature_2m: 21.4, apparent_temperature: 20.6, weather_code: 2 } }) }), 120)); }; });
     const next = await p.evaluate(() => { const other = PRAYER_CITIES[1]; const s = document.getElementById('p-city'); s.value = other[0]; s.dispatchEvent(new Event('change', { bubbles: true })); return { key: other[0], lat: other[3] }; });
     await settle(p, 500);
     const hits = await p.evaluate(() => window.__hits);
@@ -112,7 +113,8 @@ const { serve, launch, settle, test, eq, ok, summary } = require('./lib');
 
   await test('The row updates when the reading arrives, on the Worship page where it is shown', async () => {
     const { c, p, errs } = await ctx('prayers');
-    await p.evaluate(() => { window.fetch = () => Promise.resolve({ ok: true, json: () => Promise.resolve({ current: { temperature_2m: 19.2, apparent_temperature: 18.4, weather_code: 3 } }) }); });
+    /* the same shape as a real call: it lands after the tap, so only a render that waits for it can show the row */
+    await p.evaluate(() => { window.fetch = () => new Promise(res => setTimeout(() => res({ ok: true, json: () => Promise.resolve({ current: { temperature_2m: 19.2, apparent_temperature: 18.4, weather_code: 3 } }) }), 120)); });
     ok(/Not shown until|مش بيظهر لحد ما/.test(await p.locator('#main').innerText()), 'before the tap the row says it is not showing');
     await p.click('[data-act="weather-pick"]'); await settle(p, 900);
     const row = await p.locator('#main').innerText();
