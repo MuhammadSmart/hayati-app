@@ -317,7 +317,7 @@ const G_VALID = {
     && r.deck.every(c => typeof c === "string" && /^\d{1,2}[ab]$/.test(c) && parseInt(c, 10) < HG.MEMORY[r.theme].pairs.length)
     && [r.open, r.matched].every(a => Array.isArray(a) && a.every(i => Number.isInteger(i) && i >= 0 && i < r.deck.length)) && Number.isInteger(r.moves),
   logic: r => Array.isArray(r.round) && r.round.every(x => typeof x === "string") && Number.isInteger(r.i) && r.i >= 0 && isO(r.ans) && (r.off === undefined || Number.isInteger(r.off))
-    && (r.tier === undefined || [1, 2, 3].includes(r.tier)),
+    && (r.tier === undefined || [0, 1, 2, 3].includes(r.tier)),
   nonogram: r => typeof r.pid === "string" && typeof r.b === "string" && /^[uefx]+$/.test(r.b) && (r.done === undefined || typeof r.done === "boolean"),
   hanoi: r => Number.isInteger(r.round) && r.round >= 0 && r.round < 3 && Array.isArray(r.pegs) && r.pegs.length === 3
     && r.pegs.every(p => Array.isArray(p) && p.every(d => Number.isInteger(d) && d >= 1 && d <= [3, 4, 5][r.round]))
@@ -537,7 +537,7 @@ function needWords(){
     WORDS.data = {root: (d.root || []).filter(okRoot), missing: (d.missing || []).filter(okMiss)}; WORDS.status = WORDS.data.root.length && WORDS.data.missing.length ? "ready" : "error";
   }).catch(() => { WORDS.status = "error"; }).finally(() => scheduleRender());
 }
-const WORD_ROUND = 6, LOGIC_ROUND = 5;
+const WORD_ROUND = 6;
 const wordItem = (mode, id) => WORDS.data && WORDS.data[mode] && WORDS.data[mode].find(x => x.id === id);
 /* the next round: the following items in a fixed shuffled order, so every item comes up before any repeats */
 function roundFrom(list, off, n, seed){ const order = HG.shuffled(HG.mulberry(seed), list.map(x => x.id)), out = []; for (let k = 0; k < Math.min(n, order.length); k++) out.push(order[(off + k) % order.length]); return out; }
@@ -613,7 +613,9 @@ function viewMemory(g){
 
 /* ---------------- logic ---------------- */
 /* the bank is content now: generated and re-proved by tools/games/puzzles/*.mjs and loaded on first use. The twenty
-   hand-written items stay as the fallback, so the game still plays offline and before the pack arrives. */
+   hand-written items stay as the fallback, so the game still plays offline and before the pack arrives.
+   There is no round and no end: a sitting is one shuffled queue of the level's puzzles, it is dealt again when it runs
+   out, and he stops when he decides to. Nothing on the screen counts how far he has got. */
 let LOGIC_BANK = HG.LOGIC, LOGIC_META = null, LOGIC_LOAD = null, LOGIC_BY = null;
 const logicItem = id => { if (!LOGIC_BY) LOGIC_BY = new Map(LOGIC_BANK.map(x => [x.id, x])); return LOGIC_BY.get(id) || null; };
 const logicFetch = () => LOGIC_LOAD || (LOGIC_LOAD = fetch("content/games/logic-pack.json", {cache: "no-cache"})
@@ -629,35 +631,59 @@ const logicFetch = () => LOGIC_LOAD || (LOGIC_LOAD = fetch("content/games/logic-
 const logicTier = r => (r && [1, 2, 3].includes(r.tier) ? r.tier : 0);
 const LOGIC_TIERS = [[1, "سهل", "Easy"], [2, "متوسط", "Medium"], [3, "صعب", "Hard"], [0, "من الكل", "Mixed"]];
 const logicCount = t => (LOGIC_META && LOGIC_META.tiers ? (t ? LOGIC_META.tiers[t] : LOGIC_META.tiers.all) : 0) || 0;
+const logicPool = t => (t ? LOGIC_BANK.filter(x => x.t === t) : LOGIC_BANK);
+const logicDeal = (t, seed) => HG.shuffled(HG.mulberry(seed), logicPool(t).map(x => x.id));
 function logicStart(tier){
   const r = gRec("logic") || {}, t = [1, 2, 3].includes(tier) ? tier : 0;
-  const pool = t ? LOGIC_BANK.filter(x => x.t === t) : LOGIC_BANK;
-  if (!pool.length) return;
-  const off = (r.off || 0) % pool.length, round = roundFrom(pool, off, LOGIC_ROUND, 303 + t);
-  gSave("logic", {kind: "logic", tier: t, round, i: 0, ans: {}, off: (off + round.length) % pool.length});
+  if (!logicPool(t).length) return;
+  /* changing level keeps his place in the level he left, so coming back does not start it over */
+  const saved = isO(r.saved) ? Object.assign({}, r.saved) : {};
+  if (Array.isArray(r.round) && r.round.length && [1, 2, 3].includes(r.tier) && r.tier !== t) saved[r.tier] = {round: r.round, i: r.i || 0, ans: isO(r.ans) ? r.ans : {}};
+  const back = isO(saved[t]) && Array.isArray(saved[t].round) && saved[t].round.length ? saved[t] : null;
+  const n = (r.sessions || 0) + 1;
+  gSave("logic", {kind: "logic", tier: t, paused: false, sessions: n, saved,
+    round: back ? back.round : logicDeal(t, 303 + t + n * 977), i: back ? back.i || 0 : 0, ans: back && isO(back.ans) ? back.ans : {}});
   state.game = {k: "logic"};
 }
+/* move to the next puzzle; when the queue runs out the level is dealt again, and the answers given are cleared with it */
+function logicAdvance(r){
+  let next = Object.assign({}, r, {i: (r.i || 0) + 1});
+  if (next.i >= next.round.length){
+    const more = logicDeal(r.tier, 4001 + next.round.length + (r.sessions || 0)), ans = Object.assign({}, r.ans);
+    for (const id of more) delete ans[id];
+    next = Object.assign({}, next, {round: next.round.concat(more), ans});
+  }
+  gSave("logic", next); render(); window.scrollTo(0, 0);
+}
+/* the puzzle he is on, or nothing when there is no sitting in progress */
+function logicNow(r){
+  if (!r || r.paused || !Array.isArray(r.round) || !r.round.length) return null;
+  const i = Number.isInteger(r.i) && r.i >= 0 && r.i < r.round.length ? r.i : 0, it = logicItem(r.round[i]);
+  return it ? {i, it} : null;
+}
 function logicPicker(current){
-  return `<div class="g-levels">${LOGIC_TIERS.map(([t, ar, en]) => `<button type="button" class="g-level" data-act="g-l-new" data-t="${t}" aria-pressed="${current === t}"><b>${L(ar, en)}</b><span>${L(`${logicCount(t)} سؤالًا`, `${logicCount(t)} questions`)}</span></button>`).join("")}</div>`;
+  return `<div class="g-levels">${LOGIC_TIERS.map(([t, ar, en]) => `<button type="button" class="g-level" data-act="g-l-new" data-t="${t}" aria-pressed="${current === t}"><b>${L(ar, en)}</b><span>${L(`${logicCount(t)} سؤالًا`, `${logicCount(t)} puzzles`)}</span></button>`).join("")}</div>`;
 }
 function viewLogic(g){
-  const r = gRec("logic"), head = gHead(L("تحدّي منطق", "Logic challenges"), L(`جولات قصيرة من ${LOGIC_ROUND} أسئلة، ولكل سؤال شرح.`, `Short rounds of ${LOGIC_ROUND} questions, each with an explanation.`));
-  if (!LOGIC_META){ logicFetch().then(m => { if (m && state.game && state.game.k === "logic") render(); }); }
-  const ready = !!LOGIC_META;
-  if (!r || !Array.isArray(r.round) || !r.round.every(logicItem)){
+  const r = gRec("logic"), head = gHead(L("تحدّي منطق", "Logic challenges"),
+    L("سؤال منطق بعد سؤال، ولكل سؤال شرح. تكمّل زي ما تحب، وتوقّف وقت ما تحب.", "Logic puzzles one after another, each with an explanation. Go on as long as you like, and stop whenever you like."));
+  if (!LOGIC_META) logicFetch().then(m => { if (m && state.game && state.game.k === "logic") render(); });
+  const ready = !!LOGIC_META, now = logicNow(r), picker = ready ? logicPicker(logicTier(r)) : "";
+  if (!now){
     /* before the bank arrives the Start button still works: it deals from the twenty built-in items, whose ids the pack keeps */
-    return `${head}${ready ? logicPicker(0) : `<div class="g-row"><button type="button" class="btn primary" data-act="g-l-new" data-t="0">${L("ابدأ", "Start")}</button></div>`}`;
+    const start = ready ? "" : `<div class="g-row"><button type="button" class="btn primary" data-act="g-l-new" data-t="0">${L("ابدأ", "Start")}</button></div>`;
+    const resume = r && Array.isArray(r.round) && r.round.length && logicItem(r.round[r.i]) ? `<div class="g-row"><button type="button" class="btn primary" data-act="g-l-continue">${L("كمّل من حيث وقفت", "Pick up where you left off")}</button></div>` : "";
+    const leave = r && r.paused ? `<p class="g-count">${L("وقفت هنا. كل حاجة محفوظة.", "You stopped here. Everything is kept.")}</p>` : "";
+    return `${head}${start}${resume}${leave}${picker}`;
   }
-  if (r.i >= r.round.length){
-    const right = r.round.filter(id => r.ans[id] === logicItem(id).answer).length;
-    return `${head}${gDone(L(`انتهت الجولة: ${right} من ${r.round.length} صحيحة.`, `Round finished: ${right} of ${r.round.length} right.`), "g-l-new", L("جولة أخرى", "Another round"))}${ready ? logicPicker(logicTier(r)) : ""}`;
-  }
-  const id = r.round[r.i], it = logicItem(id), ans = r.ans[id], done = ans != null;
+  const { it, i } = now, id = r.round[i], ans = r.ans[id], done = ans != null;
   const seq = it.seq ? `<p class="g-seq" dir="ltr">${it.seq.map(x => `<span>${esc(x)}</span>`).join("")}<span class="g-gap">?</span></p>` : "";
   const opts = it.options.map((o, k) => `<button type="button" class="ex-opt g-opt ${done ? (k === it.answer ? "right" : k === ans ? "wrong" : "") : ""}" data-act="g-l-ans" data-i="${k}" ${done ? 'aria-disabled="true"' : ""}><span class="ex-l">${k + 1}</span><span ${Array.isArray(o) ? "" : 'dir="ltr"'}>${esc(gTx(o))}</span></button>`).join("");
   const fb = done ? `<div class="ex-fb g-fb ${ans === it.answer ? "ok" : "no"}" role="status"><b>${ans === it.answer ? L("صحيح.", "Right.") : L("ليست هذه.", "Not quite.")}</b> ${esc(gTx(it.ex))}</div>
-    <div class="g-row"><button type="button" class="btn primary" data-act="g-l-next">${r.i + 1 < r.round.length ? L("التالي", "Next") : L("النتيجة", "Finish")}</button></div>` : "";
-  return `${head}<div class="g-quiz"><p class="g-count">${L(`${r.i + 1} من ${r.round.length}`, `${r.i + 1} of ${r.round.length}`)}</p><p class="g-q">${esc(gTx(it.q))}</p>${seq}<div class="ex-opts">${opts}</div>${fb}</div>`;
+    <div class="g-row"><button type="button" class="btn primary" data-act="g-l-next">${L("التالي", "Next")}</button></div>`
+    : `<div class="g-row g-skip"><button type="button" class="btn ghost g-skip-btn" data-act="g-l-skip">${L("مش عارف، عدّي", "Not sure, skip")}</button></div>`;
+  return `${head}<div class="g-quiz"><p class="g-q">${esc(gTx(it.q))}</p>${seq}<div class="ex-opts">${opts}</div>${fb}
+    <div class="g-row g-ctl"><button type="button" class="btn ghost" data-act="g-l-stop">${L("وقّف هنا", "Stop here")}</button></div></div>${picker}`;
 }
 
 /* ---------------- nonogram ---------------- */
@@ -961,10 +987,15 @@ if (typeof ACT !== "undefined") Object.assign(ACT, {
     gSave("memory", r); render();
   },
   /* logic */
-  "g-l-new": el => { logicStart(el && el.dataset ? +el.dataset.t : 0); render(); },
+  "g-l-new": el => { logicStart(el && el.dataset ? +el.dataset.t : 0); render(); window.scrollTo(0, 0); },
+  /* stopping is not abandoning: the screen stays on the game, everything is kept, and one tap picks it up again */
+  "g-l-stop": () => { const r = gRec("logic"); if (!r) return; gSave("logic", Object.assign({}, r, {paused: true})); render(); window.scrollTo(0, 0); },
+  "g-l-continue": () => { const r = gRec("logic"); if (!r) return; gSave("logic", Object.assign({}, r, {paused: false})); state.game = {k: "logic"}; render(); },
   "g-l-ans": el => { const r = gRec("logic"); if (!r || !Array.isArray(r.round) || r.i >= r.round.length) return; const id = r.round[r.i]; if (r.ans[id] != null) return;
     gSave("logic", Object.assign({}, r, {ans: Object.assign({}, r.ans, {[id]: +el.dataset.i})})); render(); },
-  "g-l-next": () => { const r = gRec("logic"); if (!r) return; gSave("logic", Object.assign({}, r, {i: r.i + 1})); render(); window.scrollTo(0, 0); }
+  "g-l-next": () => { const r = gRec("logic"); if (r && Array.isArray(r.round)) logicAdvance(r); },
+  /* a skip moves on without an answer: nothing goes into the record, and the answer is never shown */
+  "g-l-skip": () => { const r = gRec("logic"); if (r && Array.isArray(r.round) && r.ans[r.round[r.i]] == null) logicAdvance(r); },
 });
 if (typeof VIEWS !== "undefined") Object.assign(VIEWS, {games: () => viewGames()});
 /* keyboard for sudoku: digits, erase, arrows (the grid is always left-to-right), N for notes */

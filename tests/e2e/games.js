@@ -122,22 +122,43 @@ const JS = path.join(ROOT, 'js/games.js'), CSS = path.join(ROOT, 'css/games.css'
     ok(await p.locator('#games').innerText().then(t => !/[0-9]+:[0-9]{2}/.test(t)), 'no timer');
     await p.click('[data-act=g-m-again]'); eq(await p.evaluate(() => [state.games.memory.moves, state.games.memory.matched.length]), [0, 0]); eq(p.errs, []); await p.ctx.close(); });
 
-  await test('logic: a medium round of five from the shipped pack, with explanations and a calm end', async () => {
+  await test('logic: a continuous run of medium puzzles, a skip, and a way to stop', async () => {
     const p = await mk({ lang: 'en' }); await open(p, 'logic');
-    /* the bank is content: once it arrives the picker offers the tiers, and every answer is read from the pack itself */
+    /* the bank is content: once it arrives the picker offers the levels, and every answer is read from the pack itself */
     await p.waitForSelector('[data-act=g-l-new][data-t="2"]');
     const bank = await p.evaluate(async () => (await (await fetch('content/games/logic-pack.json')).json()).puzzles.map(x => ({ id: x.id, a: x.a, t: x.t })));
     const by = new Map(bank.map(x => [x.id, x]));
     ok(bank.length >= 400, 'the pack holds ' + bank.length + ' puzzles');
     await p.click('[data-act=g-l-new][data-t="2"]');
-    const round = await p.evaluate(() => state.games.logic.round);
-    eq(round.length, 5, 'five questions'); ok(round.every(id => by.get(id) && by.get(id).t === 2), 'every question is a medium one from the pack');
-    for (let k = 0; k < 5; k++){
+    const queue = await p.evaluate(() => state.games.logic.round);
+    ok(queue.length > 5, 'a sitting is an open queue, not a round of five (' + queue.length + ' dealt)');
+    ok(queue.every(id => by.get(id) && by.get(id).t === 2), 'every puzzle is a medium one from the pack');
+    /* he asked for no round and no counter: nothing on the screen counts how far he has got, and there is no finish line */
+    ok(!/\d+\s*(of|من)\s*\d+/.test(await p.locator('#games').innerText()), 'no progress line');
+    eq(await p.locator('.g-end').count(), 0, 'no end card');
+    const seen = [];
+    for (let k = 0; k < 3; k++){
       const id = await p.evaluate(() => state.games.logic.round[state.games.logic.i]);
+      seen.push(id);
       await p.locator('.g-opt').nth(by.get(id).a).click(); ok(await p.locator('.g-fb.ok').isVisible(), 'explanation after answering'); await p.click('[data-act=g-l-next]');
     }
-    ok((await p.locator('.g-end').innerText()).includes('5 of 5'), 'round summary');
-    ok(await p.locator('[data-act=g-l-new][data-t="3"]').isVisible(), 'the tier picker comes back after a round');
+    eq(new Set(seen).size, 3, 'three different puzzles, one after another');
+    /* a skip: one tap moves on, the answer stays hidden, and nothing goes into the record */
+    const before = await p.evaluate(() => ({ id: state.games.logic.round[state.games.logic.i], n: Object.keys(state.games.logic.ans).length }));
+    await p.click('[data-act=g-l-skip]');
+    const after = await p.evaluate(() => { const r = state.games.logic; return { id: r.round[r.i], n: Object.keys(r.ans).length, skipped: r.ans[r.round[r.i - 1]] }; });
+    ok(after.id !== before.id, 'the skip moves to the next puzzle');
+    eq(after.n, before.n, 'the skipped puzzle is not written into the record');
+    eq(after.skipped, undefined, 'and it is not counted as a wrong answer');
+    eq(await p.locator('.g-fb').count(), 0, 'the skipped answer is not revealed');
+    ok(await p.locator('.g-opt').first().isEnabled(), 'the next puzzle is answerable straight away');
+    /* the way out does not feel like abandoning anything: it keeps his place and the level picker stays */
+    const here = await p.evaluate(() => state.games.logic.round[state.games.logic.i]);
+    await p.click('[data-act=g-l-stop]');
+    ok(await p.locator('[data-act=g-l-continue]').isVisible(), 'stopping offers to pick up where he left off');
+    ok(await p.locator('[data-act=g-l-new][data-t="2"]').isVisible(), 'the level picker is still on the screen');
+    await p.click('[data-act=g-l-continue]');
+    eq(await p.evaluate(() => state.games.logic.round[state.games.logic.i]), here, 'and it comes back to the same puzzle');
     eq(p.errs, []); await p.ctx.close(); });
 
   await test('360 px wide: no sideways scroll on any game screen; touch targets', async () => {
@@ -147,7 +168,7 @@ const JS = path.join(ROOT, 'js/games.js'), CSS = path.join(ROOT, 'css/games.css'
     const num = await p.evaluate(() => { const r = document.querySelector('.g-num').getBoundingClientRect(); return Math.min(r.height, 99); }); ok(num >= 44, 'number pad height ' + num);
     await open(p, 'memory'); await p.click('[data-act=g-m-theme][data-t=elements]'); await p.click('[data-act=g-m-new][data-s="16"]'); ok(await noSideways(p), 'memory 4x4');
     await open(p, 'words'); await p.waitForTimeout(400); await p.click('[data-act=g-w-new][data-m=missing]'); ok(await noSideways(p), 'words');
-    await open(p, 'logic'); await p.click('[data-act=g-l-new]'); ok(await noSideways(p), 'logic');
+    await open(p, 'logic'); await p.click('[data-act=g-l-new][data-t="0"]'); ok(await noSideways(p), 'logic');
     const small = await p.evaluate(() => [...document.querySelectorAll('#games button')].filter(b => b.offsetParent && b.getBoundingClientRect().height < 44).map(b => b.className)); eq(small, [], 'buttons at least 44px tall');
     eq(p.errs, []); await p.ctx.close(); });
 
@@ -162,7 +183,7 @@ const JS = path.join(ROOT, 'js/games.js'), CSS = path.join(ROOT, 'css/games.css'
       await open(p, 'sudoku'); await p.click('[data-act=g-s-new][data-l=easy]'); await p.click('[data-id=c3]'); await scan('sudoku');
       await open(p, 'words'); await p.waitForTimeout(400); await p.click('[data-act=g-w-new][data-m=root]'); await p.locator('.g-opt').first().click(); await scan('words');
       await open(p, 'memory'); await p.click('[data-act=g-m-theme][data-t=words]'); await p.click('[data-act=g-m-new][data-s="12"]'); await p.click('[data-id=m0]'); await scan('memory');
-      await open(p, 'logic'); await p.click('[data-act=g-l-new]'); await p.locator('.g-opt').first().click(); await scan('logic');
+      await open(p, 'logic'); await p.click('[data-act=g-l-new][data-t="0"]'); await p.locator('.g-opt').first().click(); await scan('logic');
       await p.ctx.close();
     }
     eq(found, [], 'axe'); });
