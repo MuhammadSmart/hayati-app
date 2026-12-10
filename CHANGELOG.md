@@ -92,34 +92,6 @@ The clip, quiz and fact surfaces are still to do; the mechanism and the button p
 The shell cache moves to `hayati-shell-v105` for the same reason as the entry below: it has to sit above every open
 branch's name so the PRs can merge in either order.
 
-## 2026-12-10.02 (a link to an ayah opens that ayah)
-
-**A shared ayah opens on its own page (#92).** The reader understood only a bare `#mushaf`, and the page it opened lived
-in memory: `goMushaf()` set `state.mushafPage` and then wrote `#mushaf`, so a link carried no ayah and a receiver landed on
-whatever page their own session last remembered. The link form is now `#mushaf/<surah>/<ayah>`. `route()` (`js/shell.js`)
-reads it and keeps the full hash, so the link can be shared again from the address bar and Back and Forward walk the ayah
-views. The page is resolved from `quran.json` (`s.p`, the ayah-to-page map) rather than from `PAGE_META`, which knows only
-a page's surah: on a cold open the reader shows its loading card until the text arrives, then opens the page. The linked
-page wins over the remembered reading page, so a session left on another page cannot open that other page first. In text
-mode the ayah is highlighted and scrolled into view; on the printed page, which carries no ayah-level markup, the reader
-bar names the ayah instead. A plain `#mushaf` behaves exactly as before, and an ayah that does not exist falls back to the
-reader rather than to an empty screen. `tests/e2e/mushaf-link.js` covers the cold open, the wrong-previous-page session,
-both modes, Back and Forward, the out-of-range ayah and the plain route.
-
-Any `#mushaf/…` link now falls back to the reader instead of to Today: the route used to accept three digits and nothing
-else, so a malformed link matched no route and the person landed on Today with the reader never drawn. A plain `#mushaf` is the reader at the remembered page and names no ayah, so the ayah an earlier link named is
-cleared on arrival; «افتحها في المصحف» opens its ayah in memory and then writes the plain route, so it says so through
-`state.ayaOpen` and keeps its name.
-
-**Two suites could not fail (#92).** `tests/e2e/mushaf-link.js` ended with a bare `summary()`, which returns the counts and
-exits 0, and `tools/test-all.mjs` judges a suite by its exit code: CI printed "5 passed, 2 failed" and called the suite
-green. `tests/e2e/reader-confirm.js` had the same defect. Both now end with the exit their own counts call for, and a
-throw before the tail exits 1. The other 51 suites already exit on their counts, which was checked suite by suite rather
-than assumed.
-
-The shell cache moves to `hayati-shell-v104`, above the `v103` another open branch carries, so the two can merge in either
-order and neither leaves an installed device holding a cache name that is not newer than the one it already has.
-
 ## 2026-12-09.13 (the 1441 mushaf and the tafsir change now ship in one main)
 
 Main carries the 1441 Hafs mushaf from #71, so this branch is merged onto it and the version pair moves to
