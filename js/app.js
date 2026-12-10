@@ -1201,7 +1201,7 @@ function viewPrayers(){
      30-day grid and the per-prayer bars all had a second home here. They are gone from العبادات and stay in المراجعة.
      The qada control stays because it is an action, not a number: there is no other place to record a made-up fast. */
   const qadaCard = `<section class="card c12"><div class="row" style="gap:8px;align-items:center"><span class="small muted">${L("صلوات قضاء متبقية","Qada still owed")}</span><span class="num" style="font-weight:600">${owed}</span><span class="spacer"></span><button class="btn sm" data-act="qada" data-d="1">${L("قضيت صلاة","I made one up")}</button><button class="btn sm ghost" data-act="qada" data-d="-1">${L("تراجع","Undo")}</button></div></section>`;
-  return `<div class="daybar"><div><h1>${L("العبادات","Worship")}</h1><div class="sub">${L("الصلاة والسنن والصيام والجمعة · سجّلها من صفحة اليوم","Salah, sunnah, fasting and Jumu'ah · log them on Today")}</div></div></div>${deenNav()}
+  return `<div class="daybar"><div><h1>${L("العبادات","Worship")}</h1><div class="sub">${L("الصلاة والسنن والصيام والجمعة · سجّلها من صفحة اليوم","Salah, sunnah, fasting and Jumu'ah · log them on Today")}</div></div></div>${insSwitch("worship")}${deenNav()}
   <div class="grid">
     ${qadaCard}
     <section class="card c12"><h2>${L("إعدادات الصلاة","Prayer settings")}</h2>
