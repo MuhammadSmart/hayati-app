@@ -4,6 +4,26 @@ Length rule: `content/series-policy.json` sets a lesson at 60-600 s and the whol
 Authorization: the policy is approved on the owner's own words (2026-12-10, naming a scholar is the decision). A published series carries that record; there is no per-course approval step and no review queue, and the tooling that enforced one is gone.
 Copy: the Learn door says the series come from their speakers' own channels in order; the page says a lesson opens on YouTube and that there is nothing here yet. No completeness chip, and no claim that anything was reviewed or verified.
 Tests: tests/e2e/series.js (4 checks, including the 10-minute ceiling and the empty catalogue). Cache v134.
+## 2026-12-10.31 (The writing lessons, corrected where the review was right)
+
+Three corrections to the writing batch, all of them content rather than layout.
+
+The ta lesson's second item asked the learner to choose between «كتابه» and «كتابة». Both are real words, and «كتابُه» is
+كتاب plus the pronoun ه, so the item never showed a word that ends in هاء at all. It is now «وجه» against «وجة»: the هاء
+stays in «وجهُه», and the misspelling shows a تاء that a pronoun would turn into ت. The lesson's explain and example follow
+it.
+
+The alif lesson said the تاء shows which letter is written, without saying where that holds. It holds for a verb whose last
+sound is a long ألف, and the explain, the note and the takeaway say so now. The takeaway's broken clause is rewritten.
+
+Two smaller ones. The ta lesson's closing question used the name «فاطمة», where a common noun does the same job, so it asks
+about «زهرة» and «زهرتُه». And the hamza lesson's closing options ran from 17 to 38 characters, with a throwaway third, so
+they are three believable answers of about the same length.
+
+A new test asserts the grammar each item teaches, not only its shape: the hamza pair must be one word with a different
+hamza and the reason must put a word before it; the alif reason must show the تاء form and the letter that appears in it;
+and the ta/هاء reason must show the word with the pronoun on it, still whole. That last one fails on «كتابُه», which is how
+the first error got through.
 
 ## 2026-12-10.29 (Writing the word right: hamza, the last alif, and the ta)
 
