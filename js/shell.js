@@ -57,6 +57,21 @@ function render(){
 function route(){ let h = location.hash.slice(1), show = null; const prev = state.view;
   if (h === "more") h = "life"; /* 2A: the old More hub is now My Life; the link keeps working */
   if (h.startsWith("item/")){ try { show = decodeURIComponent(h.slice(5)).slice(0, 120); } catch (e){} h = "explore"; }
+  /* #mushaf/<surah>/<ayah> opens the reader at that ayah (#92). The hash is left as it is, so the link stays shareable
+     and Back/Forward walk the ayah views; the page itself is resolved by viewMushaf once quran.json is here, because the
+     ayah-to-page map lives in the text data and not in PAGE_META. An out-of-range ayah falls through to plain #mushaf. */
+  const ml = h.match(/^mushaf\/(\d+)\/(\d+)$/);
+  let ayaLink = false;
+  if (ml){ const ms = +ml[1], ma = +ml[2];
+    if (ms >= 1 && ms <= 114 && ma >= 1 && ma <= AYAHS[ms-1]){ state.mushafLink = [ms, ma]; state.mushafPage = null; state.selAya = [ms, ma]; ayaLink = true; }
+    h = "mushaf";
+  } else if (h.startsWith("mushaf/")){ state.mushafLink = null; h = "mushaf"; } /* any other ayah link is still a request for the reader, never a dead end */
+  else if (h !== "mushaf") state.mushafLink = null;
+  /* a plain #mushaf is the reader at the remembered page and names no ayah: the ayah an earlier link or tap named does not
+     outlive the arrival. goMushaf() opens an ayah in memory and then writes plain #mushaf, so it says so through
+     state.ayaOpen, which is consumed here. */
+  if (h === "mushaf" && !ayaLink && !state.ayaOpen){ state.selAya = null; state.hitAya = null; }
+  state.ayaOpen = false;
   /* 3B: #prayers/insights, #gym/track, #money/insights, #deen-courses/track…: open the page in that mode (remembered like a tap on the switch) */
   const im = h.match(/^(prayers|gym|money|deen-courses|work-courses)\/(insights|track)$/); if (im){ h = im[1]; setInsPref(INS_ROUTES[im[1]], {mode: im[2]}); try { history.replaceState(null, "", "#" + h); } catch (e){} }
   state.view = VIEWS[h] ? h : "today"; state.openPrayer = null; state.armed = null;
@@ -130,7 +145,12 @@ function quickDone(silent, stay){
   if (!silent) toast(L("ما شاء الله ✓ اتحسبت","Masha'Allah ✓ counted"));
   if (!stay) state.quick = null; render();
 }
-const goMushaf = (p, sel) => { state.mushafPage = clamp(p,1,604); state.selAya = sel || null; state.hitAya = sel || null; if (state.view !== "mushaf") location.hash = "#mushaf"; else { render(); } };
+const goMushaf = (p, sel) => { state.mushafPage = clamp(p,1,604); state.selAya = sel || null; state.hitAya = sel || null;
+  /* the address bar names the ayah the reader is showing, including when the reader is already open: otherwise a copied
+     address shares whichever ayah happened to be there before */
+  if (state.view !== "mushaf"){ state.ayaOpen = !!sel; location.hash = "#mushaf"; }
+  else if (sel){ const h = `#mushaf/${sel[0]}/${sel[1]}`; if (location.hash === h) render(); else location.hash = h; }
+  else { state.ayaOpen = false; render(); } };
 const setHeaderVar = () => { const h = document.querySelector("header.top"); if (h) document.documentElement.style.setProperty("--hdr", h.offsetHeight + "px"); };
 
 /* ---------- bottom navigation and action sheet (Phase 3) ---------- */
@@ -464,7 +484,11 @@ const ACT = {
     for (const b of bs){ if (MUSHAF.ready[b]) continue; try { await mushafBundle(b); state.juzDl.done++; } catch(e){ state.juzDl.err = true; break; } render(); }
     render();
   },
-  "aya": el => { const s = +el.dataset.s, a = +el.dataset.a; state.selAya = state.selAya && state.selAya[0]===s && state.selAya[1]===a ? null : [s,a]; state.hitAya = null; render(); },
+  "aya": el => { const s = +el.dataset.s, a = +el.dataset.a; state.selAya = state.selAya && state.selAya[0]===s && state.selAya[1]===a ? null : [s,a]; state.hitAya = null;
+    /* a tapped ayah is the ayah the address names, so a copied address shares that one. replace, not push: a tap is not a
+       navigation, and Back still walks the links the person followed */
+    try { history.replaceState(null, "", state.selAya ? `#mushaf/${s}/${a}` : "#mushaf"); } catch (e){}
+    render(); },
   "aya-hifz": () => { if (!state.selAya) return; const [s,a] = state.selAya; setHifz(s, a); toast(L(`تم: حفظت ${a} آية من سورة ${SURAH_AR[s-1]}`, `Saved: ${a} ayahs of ${SURAH_TR[s-1]} memorized`)); },
   "aya-copy": () => { if (!state.selAya || !DATA.quran) return; const [s,a] = state.selAya, txt = `${DATA.quran.s[s-1].a[a-1]} ﴿${toArDigits(a)}﴾ [${SURAH_AR[s-1]}: ${a}]`;
     try { navigator.clipboard.writeText(txt).then(()=>toast(L("تم نسخ الآية","Ayah copied")), ()=>toast(L("لم يتم النسخ","Couldn't copy"))); } catch(e){ toast(L("لم يتم النسخ","Couldn't copy")); } },

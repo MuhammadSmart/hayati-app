@@ -9,6 +9,19 @@
 .ex-ctl-row{min-width:0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .ex-ctl-row>.lbl{min-width:96px;font-weight:600;font-size:13px;color:var(--ink-2)}
 .ex-chips{display:flex;gap:6px;flex-wrap:wrap}
+/* the Videos filters keep to one row each and scroll sideways: with a tall tile, a wrapped filter stack leaves no room
+   for a single clip on the screen the tab opens to */
+.ex-chips.one-row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:0}
+.ex-chips.one-row::-webkit-scrollbar{display:none}
+.ex-chips.one-row .ex-chip{flex:0 0 auto}
+/* the row scrolls inside the page margin, so a chip is never sliced by the glass; the edge that still holds chips fades
+   out, so the row reads as scrollable rather than as a chip cut in half */
+html[dir="rtl"] .ex-chips.one-row[data-overflow="end"]{mask-image:linear-gradient(to left,#000 calc(100% - 26px),transparent);-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 26px),transparent)}
+html[dir="rtl"] .ex-chips.one-row[data-overflow="start"]{mask-image:linear-gradient(to right,#000 calc(100% - 26px),transparent);-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 26px),transparent)}
+html[dir="rtl"] .ex-chips.one-row[data-overflow="both"]{mask-image:linear-gradient(to right,transparent,#000 26px,#000 calc(100% - 26px),transparent);-webkit-mask-image:linear-gradient(to right,transparent,#000 26px,#000 calc(100% - 26px),transparent)}
+html[dir="ltr"] .ex-chips.one-row[data-overflow="end"]{mask-image:linear-gradient(to right,#000 calc(100% - 26px),transparent);-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 26px),transparent)}
+html[dir="ltr"] .ex-chips.one-row[data-overflow="start"]{mask-image:linear-gradient(to left,#000 calc(100% - 26px),transparent);-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 26px),transparent)}
+html[dir="ltr"] .ex-chips.one-row[data-overflow="both"]{mask-image:linear-gradient(to left,transparent,#000 26px,#000 calc(100% - 26px),transparent);-webkit-mask-image:linear-gradient(to left,transparent,#000 26px,#000 calc(100% - 26px),transparent)}
 .ex-chip{border:1px solid var(--line);background:var(--surface);color:var(--ink-2);border-radius:999px;padding:6px 13px;font-size:13.5px;min-height:36px;cursor:pointer}
 .ex-chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .ex-chip.ghost{border-style:dashed}
@@ -74,6 +87,8 @@
 .ex-a{border:0;background:none;color:var(--ink-3);font-size:13px;padding:6px 2px;min-height:34px;cursor:pointer}
 .ex-a:hover{color:var(--ink)}
 .ex-a[aria-pressed="true"]{color:var(--gold);font-weight:600}
+/* the share is a real target on a phone, so it is 44px in both directions while the rest of the row stays quiet */
+.ex-a.ex-share{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center}
 .ex-menu{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
 .ex-why{margin:0;padding-inline-start:1.1em;color:var(--ink-2)}
 
@@ -193,14 +208,23 @@ nav.tabs .tabgrp{display:none}
 .ex-retry{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .c-game{--c:var(--good)}
 /* videos tab: a finite grid of posters; tapping opens the viewer */
-.ex-vgrid{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.ex-vgrid{display:grid;column-gap:12px;row-gap:0;grid-auto-rows:4px;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+/* a wide clip is a short tile: the grid packs the two columns by the shortest one and each tile is placed by
+   clipPackGrid(), so the document keeps the order on screen while every tile is filled by its own picture */
 @media (min-width:700px){.ex-vgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (min-width:1100px){.ex-vgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .ex-vtile{display:flex;flex-direction:column;gap:4px;text-align:start;border:0;background:none;padding:0;color:inherit;cursor:pointer;min-width:0}
 .ex-vtile b{font-size:14px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.ex-vthumb{position:relative;display:block;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:var(--surface-2)}
-.ex-vthumb img{width:100%;height:100%;object-fit:cover;display:block}
+.ex-vthumb{position:relative;display:block;aspect-ratio:9/16;border-radius:10px;overflow:hidden;background:#0B2A23}
+/* a portrait clip fills the tall tile with its own picture, so YouTube's blurred side fill is the only thing thrown away;
+   a frame that is a 16:9 graphic rather than a portrait shows whole on the deep field and is never zoomed or cut */
+.ex-vthumb img{width:100%;height:100%;object-fit:contain;display:block}
+.ex-vthumb[data-fit="fill"] img{object-fit:cover}
 .ex-vdur{position:absolute;inset-inline-end:6px;bottom:6px;background:rgba(0,0,0,.72);color:#fff;font-size:11.5px;padding:2px 6px;border-radius:6px}
+.ex-vthumb[data-fit="whole"]{aspect-ratio:16/9}
+/* a short tile is a quarter the height, so the badge would cover the clip's own burned-in footer: it moves to the top
+   edge and shrinks instead of sitting over the picture's bottom */
+.ex-vthumb[data-fit="whole"] .ex-vdur{top:4px;bottom:auto;font-size:9.5px;padding:1px 4px;inset-inline-end:4px}
 /* the vertical viewer */
 /* Reels (3.3): one clip fills the frame, scroll-snap moves between them, and the info bar is a solid surface under the
    video so the title and controls stay readable over any clip. The video itself keeps its own proportions (the YouTube
