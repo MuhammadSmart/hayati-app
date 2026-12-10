@@ -2,7 +2,8 @@
 // sudoku generator (valid, unique, deterministic), Arabic word data (structure), logic answers (recomputed), memory pairs.
 // Usage: node tools/games/verify.mjs   → prints a summary and "games OK", exits 1 on any failure.
 import { createRequire } from "node:module";
-import { readFileSync } from "node:fs";
+import { readFileSync, existsSync } from "node:fs";
+import { spawnSync } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -202,6 +203,24 @@ for (const it of G.LOGIC){
 }
 console.log(`  ${G.LOGIC.length} items, ${recomputed} answers recomputed`);
 if (G.LOGIC.length < 20) err("need 20 logic items");
+
+/* ---------- 5b. the generated logic pack ---------- */
+/* the bank the logic game now plays from: built by tools/games/puzzles/generate.mjs, re-solved by solve.mjs, which
+   works every answer out again from the premises alone and fails here if one disagrees */
+console.log("logic pack");
+const PACK_PATH = join(ROOT, "content", "games", "logic-pack.json");
+if (!existsSync(PACK_PATH)) err("content/games/logic-pack.json is missing: run node tools/games/puzzles/generate.mjs");
+else {
+  const pack = JSON.parse(readFileSync(PACK_PATH, "utf8"));
+  const items = Array.isArray(pack.puzzles) ? pack.puzzles : [];
+  if (items.length < 400) err(`the pack holds ${items.length} puzzles, expected at least 400`);
+  for (const t of [1, 2, 3]) if (!(pack.totals && pack.totals[t] >= 100)) err(`tier ${t} holds ${pack.totals && pack.totals[t]}, expected at least 100`);
+  const fams = new Set(items.map(x => x.f));
+  if (fams.size < 15) err(`the pack draws on ${fams.size} families, expected at least 15`);
+  const run = spawnSync(process.execPath, [join(ROOT, "tools", "games", "puzzles", "solve.mjs"), "--quiet"], {encoding: "utf8"});
+  if (run.status !== 0) err(`the pack does not re-solve from its premises:\n${(run.stdout || "") + (run.stderr || "")}`);
+  else console.log(`  ${items.length} puzzles in ${fams.size} families, every answer re-solved from its premises`);
+}
 
 /* ---------- 6. memory ---------- */
 console.log("memory");

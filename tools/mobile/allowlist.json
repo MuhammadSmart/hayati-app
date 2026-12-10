@@ -44,6 +44,12 @@
       "noticeRef": "project: authored for Hayati"
     },
     {
+      "path": "content/games/logic-pack.json",
+      "class": "B",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati"
+    },
+    {
       "path": "content/manifest.json",
       "class": "B",
       "licence": "project",

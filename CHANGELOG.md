@@ -1,4 +1,4 @@
-## 2026-12-10.12 (Explore stops running out: the whole corpus, in order, and challenges that can be checked)
+## 2026-12-10.14 (Explore stops running out: the whole corpus, in order, and challenges that can be checked)
 
 The pool Explore drew from was 570 bundled items plus a daily sample of about 147 Islamic cards, and the day it ran dry it
 said so and stopped. It no longer has an end. The 6,236 ayahs with their tafsir, the 1,335 hadith and the 267 adhkar that
@@ -24,7 +24,26 @@ allowlist licence, `owner-accepted`, which still has to name the `NOTICE.md Â§â€
 and his words), so the fail-closed rule is unchanged and nothing was deleted from the guard to make it work. In the
 package they add 632,745 bytes of JSON, about 123 KB compressed.
 
-The version pair moves to `2026-12-10.12` / `hayati-shell-v114`, above main's `.11` / `v113`.
+The version pair moves to `2026-12-10.14` / `hayati-shell-v116`, above main's `.13` / `v115`.
+
+## 2026-12-10.13 (the logic game gets a real bank: 501 puzzles, every answer proved by a solver)
+
+The logic challenge used to draw from twenty hand-written items. It now plays from a generated bank of 501 puzzles
+across nineteen families, and the bank is built, not typed: `tools/games/puzzles/generate.mjs` builds it from a fixed
+seed, and `tools/games/puzzles/solve.mjs` works every answer out again from the premises alone and fails the build if
+one disagrees. The families are separate kinds of thinking, not one puzzle reskinned: number and letter sequences,
+comparison chains, seating rows, a two-attribute deduction grid, balance chains, two-pan scales, water jugs, odd-one-out
+words and numbers, verbal analogies, word and letter work, directions, arithmetic traps, counting arrangements,
+overlapping sets, truth-and-lies, clocks and weekdays, letter codes, plus the twenty originals kept under their own ids
+so a saved round still resolves.
+
+Each puzzle carries a difficulty tier and a short reason in both languages. The game adds a tier picker (easy, medium,
+hard, or everything), keeps the round mechanic and the saved record, and falls back to the twenty built-in items when
+the pack has not loaded, so the game still plays offline. The pack is 320.5 KB, 41.3 KB gzipped, warmed with the other
+game content and allowlisted for the mobile build.
+
+The version pair moves to `2026-12-10.13` / `hayati-shell-v115`, above main's `.11` / `v113`.
+
 ## 2026-12-10.11 (the prayer card tells one time, and recording a prayer is one button)
 
 **The next-prayer line and its tile are one time (#78).** After Isha the card counted down to tomorrow's Fajr but printed
