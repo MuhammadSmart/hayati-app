@@ -1258,12 +1258,16 @@ function deenExtras(){
   return `
     ${yearHeatCard()}
     <section class="card c6"><h2>${L("السنن","Sunnah prayers")} <span class="right muted">${L("آخر 30 يومًا","last 30 days")}</span></h2>
-      <div class="metrics" style="margin-bottom:12px">
+      ${SUNNAH.some(x => cnt(x.k)) ? `<div class="metrics" style="margin-bottom:12px">
         <div class="metric"><span class="l">${L("السنن الرواتب (12 ركعة)","Regular sunnah (12 rak'ah)")}</span><span class="big num">${pct(rawDone,150)}%</span><span class="small muted">${L(`${rawDone} من 150`, `${rawDone} of 150`)}</span></div>
         <div class="metric"><span class="l">${L("الوتر","Witr")}</span><span class="big num">${cnt("witr")}</span><span class="small muted">${L("ليلة من آخر 30","nights of the last 30")}</span></div></div>
-      <div class="stack">${SUNNAH.map(x=>{ const c = cnt(x.k); return `<div><div class="row small"><span>${L(x.ar,x.en)}</span><span class="spacer"></span><span class="num muted">${c}/30</span></div><div class="bar"><i style="width:${pct(c,30)}%"></i></div></div>`; }).join("")}</div></section>
+      <div class="stack">${SUNNAH.map(x=>{ const c = cnt(x.k); return `<div><div class="row small"><span>${L(x.ar,x.en)}</span><span class="spacer"></span><span class="num muted">${c}/30</span></div><div class="bar"><i style="width:${pct(c,30)}%"></i></div></div>`; }).join("")}</div>`
+      /* #97: eight rows of 0/30 with eight empty bars is a row of empty shells, not information. Nothing recorded in the
+         last thirty days is said once, in words. */
+      : `<div class="empty">${L("لسه مفيش سنن مسجّلة في آخر 30 يوم. أول ما تسجّل واحدة هتظهر هنا.","No sunnah recorded in the last 30 days yet. The first one you log shows here.")}</div>`}</section>
     <section class="card c6"><h2>${L("الصيام","Fasting")} <span class="right muted">${yr}</span></h2>
-      <div class="metrics" style="margin-bottom:12px">${Object.keys(FASTS).map(f=>`<div class="metric"><span class="l">${fastL(f)}</span><span class="big num">${fasts[f]||0}</span></div>`).join("")}</div>
+      ${Object.keys(FASTS).some(f => fasts[f]) ? `<div class="metrics" style="margin-bottom:12px">${Object.keys(FASTS).map(f=>`<div class="metric"><span class="l">${fastL(f)}</span><span class="big num">${fasts[f]||0}</span></div>`).join("")}</div>`
+      : `<div class="empty" style="margin-bottom:12px">${L("لسه مفيش صيام مسجّل في السنة دي.","No fasts recorded this year yet.")}</div>`}
       <div class="row" style="margin-bottom:12px"><div class="metric"><span class="l">${L("أيام قضاء متبقية","Qada fasts still owed")}</span><span class="big num">${owed}</span></div><span class="spacer"></span>
         <button class="btn sm" data-act="fast-owed" data-d="1">${L("فاتني يوم","I missed a day")}</button><button class="btn sm ghost" data-act="fast-owed" data-d="-1">${L("تراجع","Undo")}</button></div>
       <p class="small muted" style="margin:0 0 12px">${L("كل يوم قضاء تسجله في صفحة اليوم يُخصم من هذا العدد.","Logging a qada fast on Today takes one off this count.")}</p>

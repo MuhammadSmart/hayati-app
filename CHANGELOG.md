@@ -1,6 +1,7 @@
 
 
 
+
 ## 2026-12-10.19 (The evening reflection is taps only, and it is not a reckoning)
 
 The card at the end of the day asked for two 1 to 5 ratings and three boxes to write in, and it was titled «المحاسبة». It is
@@ -9,6 +10,20 @@ Every tap saves at once, there is no button to submit, and a line that is full s
 out. «أخرى» is the one place to write something of your own, and it opens only when it is tapped. «حالك إيه» is also the one
 source for the mood the weekly review and the 30-day chart read, on the same 1 to 5 scale the removed scale wrote, so those
 charts keep real answers instead of a permanent zero.
+
+## 2026-12-10.18 (an empty card says so once instead of drawing empty shells)
+
+#86 stopped the dashboards and the worship page from drawing zero-filled charts. One layer down the same thing was still on
+the page: on a fresh install the Sunnah card drew eight rows of 0/30 with eight zero-width bars, the Fasting card printed
+four zero counters, the learning paths drew five empty bars and the work page drew one. A bar at zero width reads as a
+failed week, not as "nothing recorded yet".
+
+A bar is now never drawn at zero: the track is not drawn at all and its label stays, so a card still says what it is about
+without drawing a shell. The Sunnah and Fasting cards give way to one line in words when nothing has been recorded, because
+a row of empty counters is not information. A zero that is a real answer keeps its counter: the qada fasts still owed stays
+as it is, and so do the work page's counts of an empty week.
+
+The version pair moves to `2026-12-10.18` / `hayati-shell-v120`, above main's `.14` / `v116`.
 
 ## 2026-12-10.17 (the mushaf address bar names the ayah on screen, or none)
 
