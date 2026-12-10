@@ -56,6 +56,9 @@ export function validate(){
     const pb = eng.match(/playback:\s*"([^"]+)"/);
     if (!pb || pb[1] !== SERIES_POLICY.playback) err(`js/explore-engine.js SERIES_POLICY.playback differs from content/series-policy.json (${SERIES_POLICY.playback})`);
     if (SERIES_POLICY.playback !== "external-link") err("series-policy.json playback must stay external-link until the owner approves a long-form playback policy");
+    /* the owner's 1-to-10-minute rule: the app refuses a longer lesson, so the build and the app must agree on the ceiling */
+    const mn = eng.match(/minLessonSeconds:\s*(\d+)/), mx = eng.match(/maxLessonSeconds:\s*(\d+)/);
+    if (!mn || +mn[1] !== SERIES_POLICY.duration.minLessonSeconds || !mx || +mx[1] !== SERIES_POLICY.duration.maxLessonSeconds) err("js/explore-engine.js SERIES_POLICY lesson length differs from content/series-policy.json");
     if (SERIES_POLICY.status !== "proposed") warn("content/series-policy.json is no longer marked proposed: the owner approved it");
   } catch (x){ err("could not compare the app's series policy with content/series-policy.json: " + x.message); }
   /* every series candidate in the review queue is checked as an item, so a broken lesson list is caught before the owner

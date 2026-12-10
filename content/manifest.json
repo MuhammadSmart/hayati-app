@@ -1,10 +1,10 @@
 {
   "format": "hayati-content",
   "schemaVersion": 2,
-  "contentVersion": "2026-12-10.4",
-  "generatedAt": "2026-12-10T20:10:54Z",
-  "items": 574,
-  "published": 574,
+  "contentVersion": "2026-12-10.5",
+  "generatedAt": "2026-12-10T20:18:27Z",
+  "items": 570,
+  "published": 570,
   "packages": [
     {
       "id": "arabic",
@@ -154,14 +154,12 @@
     {
       "id": "series",
       "file": "content/packages/series.json",
-      "version": "2026-12-10.3",
-      "sha256": "f3ef58fc8e29d017",
-      "itemsHash": "d74deac2cfa03488",
-      "count": 4,
-      "published": 4,
-      "categories": {
-        "islam": 4
-      }
+      "version": "2026-12-10.4",
+      "sha256": "68f3e4110e828180",
+      "itemsHash": "4f53cda18c2baa0c",
+      "count": 0,
+      "published": 0,
+      "categories": {}
     },
     {
       "id": "videos",

@@ -9,7 +9,7 @@ const vid = n => ('TstSrs' + String(n).padStart(5, '0')).slice(0, 11);
 const source = 'ahmad-abdelmoneim';
 const channel = VIDEOS.sources.find(s => s.id === source).channels[0];
 function lessons(n, count){
-  return Array.from({ length: count }, (_, i) => ({ n: i + 1, title: `الدرس ${i + 1} من السلسلة ${n}`, youtube: vid(n * 100 + i), seconds: 1800 + i * 60, watchUrl: `https://www.youtube.com/watch?v=${vid(n * 100 + i)}` }));
+  return Array.from({ length: count }, (_, i) => ({ n: i + 1, title: `الدرس ${i + 1} من السلسلة ${n}`, youtube: vid(n * 100 + i), seconds: 120 + i * 60, watchUrl: `https://www.youtube.com/watch?v=${vid(n * 100 + i)}` }));
 }
 /* an approved, published series: the owner approved it and every course-level check is recorded */
 function published(n, extra = {}){

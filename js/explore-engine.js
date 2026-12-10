@@ -121,6 +121,8 @@
      lesson links is refused. The tracks and the version are mirrored here and compared
      with the policy file by tools/content/validate.mjs, so the app and the build cannot drift apart. */
   const SERIES_POLICY = {version: 1, playback: "external-link",
+    /* the owner's hard rule (2026-12-10): the app carries only 1-to-10-minute videos, so a series lesson is 60 to 600 s */
+    minLessonSeconds: 60, maxLessonSeconds: 600,
     tracks: ["worship", "quran", "sunnah", "seerah", "character", "family", "enrichment"],
     courseChecks: ["playlistOpened", "sequenceComplete", "completenessLabelRight", "attributionOk", "editorialScopeOk", "suitableForApp"]};
   function seriesAllowed(it){
@@ -135,7 +137,9 @@
     const L = Array.isArray(x.lessons) ? x.lessons : [];
     if (!L.length) return false;
     /* every lesson opens on the channel's own page; there is no embed and nothing to play here */
-    return L.every(l => l && /^[\w-]{11}$/.test(l.youtube || "") && l.watchUrl === `https://www.youtube.com/watch?v=${l.youtube}`);
+    /* and nothing longer than ten minutes, whatever the source: the app carries only 1-to-10-minute videos */
+    return L.every(l => l && /^[\w-]{11}$/.test(l.youtube || "") && l.watchUrl === `https://www.youtube.com/watch?v=${l.youtube}`
+      && Number.isInteger(l.seconds) && l.seconds >= SERIES_POLICY.minLessonSeconds && l.seconds <= SERIES_POLICY.maxLessonSeconds);
   }
   function isContentPublishable(it, ctx){
     if (!it || typeof it.id !== "string" || !it.id || typeof it.title !== "string" || !it.title || !it.type || !it.category) return false;

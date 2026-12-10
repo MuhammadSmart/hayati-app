@@ -34,21 +34,21 @@ const E = require('../../js/explore-engine.js');
     const noLessons = S.published(6); noLessons.series.lessons = []; noLessons.series.lessonCount = 0; ok(!E.isContentPublishable(noLessons, { mode: 'direct' }), 'a series without lessons is refused');
     const embed = S.published(7); embed.series.lessons[0].watchUrl = 'https://www.youtube.com/embed/x'; ok(!E.isContentPublishable(embed, { mode: 'direct' }), 'a lesson that is not a link to the channel page is refused');
     const badTrack = S.published(8); badTrack.series.track = 'aqidah'; ok(!E.isContentPublishable(badTrack, { mode: 'direct' }), 'a track outside the policy is refused');
+    /* the owner's hard rule (2026-12-10): the app carries only 1-to-10-minute videos, so a series lesson may not be longer */
+    const long = S.published(11); long.series.lessons[0].seconds = 601; long.series.totalSeconds = long.series.lessons.reduce((n, l) => n + l.seconds, 0); long.estimatedDuration = long.series.totalSeconds;
+    ok(!E.isContentPublishable(long, { mode: 'direct' }), 'a lesson longer than 10 minutes is refused');
   });
 
-  await test('the page is reachable from Learn and lists the real catalogue', async () => {
+  await test('the page is reachable from Learn, and with nothing that fits the length rule it says so', async () => {
     const p = await mk({ route: 'learn' });
     eq(await p.locator('a[href="#deen-series"]').count(), 1, 'Learn carries one door to أساسيات المسلم');
     await p.click('a[href="#deen-series"]'); await settle(p, 1500);
     eq(p.url().endsWith('#deen-series'), true, 'the door opens the catalogue');
     const txt = await p.locator('main').innerText();
-    for (const t of ['تفسير سورة الملك', 'تفسير سورة الأعلى', 'تفسير سورة المجادلة', 'تفسير وتدبر سورة الإنسان'])
-      ok(txt.includes(t), `the catalogue lists ${t}`);
-    eq(await p.locator('.series-card').count(), 4, 'four series');
+    ok(/مفيش سلاسل هنا لسه|No series here yet/.test(txt), 'an empty catalogue says there is nothing here yet, it does not invent a series');
+    eq(await p.locator('.series-card').count(), 0, 'no series card');
     ok(!/مكتملة|Complete\b|متحقق|verified|مراجع|review/i.test(txt), 'and claims nothing about review or completeness');
-    eq(await p.locator('main iframe').count(), 0, 'no player of any kind');
-    const links = await p.locator('.series-card a[target=_blank]').evaluateAll(as => as.map(a => a.getAttribute('rel')));
-    ok(links.length >= 17 && links.every(r => /noopener/.test(r) && /noreferrer/.test(r)), 'every lesson and playlist link opens safely outside the app: ' + links.length);
+    eq(await p.locator('main iframe').count(), 0, 'and no player of any kind');
     eq(p.errs.length, 0, 'no page errors: ' + p.errs.join(' | '));
   });
 

@@ -1,11 +1,9 @@
-## 2026-12-10.31
-Learn: أساسيات المسلم, the series catalog (issue #36 Phase B). Four tafsir series, 17 lessons, from إنه القرآن: الملك (5), الأعلى (3), المجادلة (3), الإنسان (6). Every lesson is an external link to the channel's own page; nothing plays inside the app, and no series is ever suggested in discovery, Today or a search.
-Authorization: the owner named these scholars and approved their material as a whole on 2026-12-10, in his own words. `content/series-policy.json` is approved and records those words; every published series carries them. Naming a scholar is the decision, so there is no per-course approval step and no review queue.
-Plain copy: the Learn door says the series come from their speakers' own channels in order, and the page says a lesson opens on YouTube. Nothing claims a series is complete, verified or reviewed, and there is no completeness chip.
-Policy and schema: seven tracks, completeness labels kept in the data for the build, the editorial boundary as a scanned term list, duration limits.
-Not included: the five long courses from the first inventory (20-45 minute lectures, not short series), and the topics with no source content (الصلاة، الطهور والوضوء، الصيام، أصول الفقه، الثبات).
-Honest limits: no lesson was watched and no description was read (YouTube answers with a sign-in wall here), so playback stays unverified and no objectives are claimed.
-Tests: tests/e2e/series.js (4 checks). Cache v133.
+## 2026-12-10.32
+Learn: أساسيات المسلم, the series catalog frame (issue #36 Phase B), with the catalog empty. The owner's rule is that the app carries only 1-to-10-minute videos, and no series from these scholars fits: every lesson is a 10-62 minute lecture. The four tafsir series built earlier in this branch were removed rather than kept as a placeholder, and nothing was stretched to fit.
+Length rule: `content/series-policy.json` sets a lesson at 60-600 s and the whole series at two hours. The build refuses a longer lesson and the app refuses it too, so a long series cannot reach a user even if the content file is edited by hand.
+Authorization: the policy is approved on the owner's own words (2026-12-10, naming a scholar is the decision). A published series carries that record; there is no per-course approval step and no review queue, and the tooling that enforced one is gone.
+Copy: the Learn door says the series come from their speakers' own channels in order; the page says a lesson opens on YouTube and that there is nothing here yet. No completeness chip, and no claim that anything was reviewed or verified.
+Tests: tests/e2e/series.js (4 checks, including the 10-minute ceiling and the empty catalogue). Cache v134.
 
 ## 2026-12-10.29 (Writing the word right: hamza, the last alif, and the ta)
 

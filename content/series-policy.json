@@ -89,10 +89,10 @@
     "excludedReason": "A title or summary that carries one of these words is a creed or polemic subject on its face; the build refuses it, and a series that genuinely needs the word (for example a manners lesson that quotes it) has to be cleared by the owner in writing and recorded in series.editorialException. The list holds only unambiguous terms: «الفرق» alone is the ordinary word for «the difference», so it is not on it."
   },
   "duration": {
-    "minLessonSeconds": 30,
-    "maxLessonSeconds": 21600,
-    "maxSeriesSeconds": 300000,
-    "note": "Long lectures are the point of a series, so the short-clip limits (30 to 900 s) do not apply here. A lesson longer than six hours is refused as a listing error."
+    "minLessonSeconds": 60,
+    "maxLessonSeconds": 600,
+    "maxSeriesSeconds": 7200,
+    "note": "The owner's hard rule (2026-12-10): the app carries only 1-to-10-minute videos, so a series lesson is 60 to 600 seconds and nothing longer is listed. A series itself stays short: 2 hours is the ceiling for the whole thing."
   },
   "review": {
     "courseChecks": [
