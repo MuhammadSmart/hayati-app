@@ -1,4 +1,4 @@
-## 2026-12-10.10 (Explore stops running out: the whole corpus, in order, and challenges that can be checked)
+## 2026-12-10.12 (Explore stops running out: the whole corpus, in order, and challenges that can be checked)
 
 The pool Explore drew from was 570 bundled items plus a daily sample of about 147 Islamic cards, and the day it ran dry it
 said so and stopped. It no longer has an end. The 6,236 ayahs with their tafsir, the 1,335 hadith and the 267 adhkar that
@@ -24,7 +24,36 @@ allowlist licence, `owner-accepted`, which still has to name the `NOTICE.md §�
 and his words), so the fail-closed rule is unchanged and nothing was deleted from the guard to make it work. In the
 package they add 632,745 bytes of JSON, about 123 KB compressed.
 
-The version pair moves to `2026-12-10.10` / `hayati-shell-v112`, above main's `.09` / `v111`.
+The version pair moves to `2026-12-10.12` / `hayati-shell-v114`, above main's `.11` / `v113`.
+## 2026-12-10.11 (the prayer card tells one time, and recording a prayer is one button)
+
+**The next-prayer line and its tile are one time (#78).** After Isha the card counted down to tomorrow's Fajr but printed
+today's Fajr time, so the line said 5:07 while the Fajr tile beside it said 5:06: two times for one prayer, one minute
+apart, on the card a person trusts for prayer times. The line now prints the time of the day it counts down to, the tile of
+that same prayer prints the same string from the same value, and the tile says «غدًا», because tomorrow's Fajr has not come
+and cannot be logged yet. A new test walks every day of a year across all five calculation methods, at a time before Fajr
+and after Isha, and asserts the line, the tile and an independent recomputation all agree.
+
+**Recording a prayer is one primary action (#81).** The control offered five buttons of equal weight, one of them
+destructive, and none of them the ordinary thing to press. It now has one primary button — the recorded state when there is
+one, otherwise «في وقتها» — with the other three statuses beside it as secondary, and nothing else: the owner does not want a
+clear-record button on the card at all. Undo is invisible instead: tapping the status that is already recorded clears it, and
+while a record exists one quiet line under the control says «دوس تاني على نفس الحالة تمسحها». The tile goes visibly back to
+«لم تُسجَّل», so a second tap shows its own effect instead of wiping a record silently. The four statuses sit on one row at
+390px, 75x44 each with the primary in the first position and filled cream, so no button is left alone on a second line. With
+Maghrib recorded on a 390px phone the card is 353px, against 386px before the change.
+
+**The prayer name and the status line (#79).** The name keeps the frame's 44px in Arabic, and the Latin name takes 32px
+instead of shrinking to 26px on a phone. The status line under it was already 12px at full opacity after the frame-seven
+work; a test now measures both at 390px, in both languages and both themes, so the name's approved size and a 4.5:1 status
+text are held in place rather than assumed.
+
+**The weather block keeps the card's height (#80).** The chip, the warm line at 10 degrees on the feels-like figure and the
+empty state are the frame's. A test now asserts that the cold, warm and missing states render at the same card height at
+390px, that the chip is the only place a temperature appears, that the 10 degree feels-like threshold decides the warm line,
+and that the city picker is what the block reads.
+
+The version pair moves to `2026-12-10.11` / `hayati-shell-v113`, above main's `.09` / `v111` (PR #104).
 
 ## 2026-12-10.09 (the Videos filters tell the truth about what they will show)
 
