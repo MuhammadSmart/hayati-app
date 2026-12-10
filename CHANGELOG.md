@@ -29,6 +29,18 @@ bar names the ayah instead. A plain `#mushaf` behaves exactly as before, and an 
 reader rather than to an empty screen. `tests/e2e/mushaf-link.js` covers the cold open, the wrong-previous-page session,
 both modes, Back and Forward, the out-of-range ayah and the plain route.
 
+The link reads any number of digits, and any other `#mushaf/…` link falls back to the reader instead of to Today: the route
+used to accept three digits, so a four-digit ayah matched nothing and the person landed on Today with the reader never
+drawn. A plain `#mushaf` is the reader at the remembered page and names no ayah, so the ayah an earlier link named is
+cleared on arrival; «افتحها في المصحف» opens its ayah in memory and then writes the plain route, so it says so through
+`state.ayaOpen` and keeps its name.
+
+**Two suites could not fail (#92).** `tests/e2e/mushaf-link.js` ended with a bare `summary()`, which returns the counts and
+exits 0, and `tools/test-all.mjs` judges a suite by its exit code: CI printed "5 passed, 2 failed" and called the suite
+green. `tests/e2e/reader-confirm.js` had the same defect. Both now end with the exit their own counts call for, and a
+throw before the tail exits 1. The other 51 suites already exit on their counts, which was checked suite by suite rather
+than assumed.
+
 The shell cache moves to `hayati-shell-v104`, above the `v103` another open branch carries, so the two can merge in either
 order and neither leaves an installed device holding a cache name that is not newer than the one it already has.
 

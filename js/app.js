@@ -199,7 +199,7 @@ const nf = v => (Math.round(v*100)/100).toLocaleString("en-US",{maximumFractionD
 const state = {days:{}, tasks:{}, wins:{}, goals:{}, money:{}, reviews:{}, courses:{}, contacts:{}, events:{}, debts:{}, ygoals:{}, library:{}, games:{}, roles:{}, qsessions:{}, qplans:{}, settings:{}, goalYear:null, mode:"loading", reviewWeek:null,
   view:"today", day:todayKey(), openPrayer:null, openSurah:null, hifzFilter:"all", hifzSearch:"",
   progEx:null, armed:null, stale:false, moneyMonth:todayKey().slice(0,7), txType:"exp", budgetsOpen:false, adhOpen:false, sunOpen:false, metaOpen:false, fastOpen:false, albumMonth:null,
-  juzDl:null, allDl:null, importData:null, mushafPage:null, mushafLink:null, mFocus:false, mushafMode:(()=>{ try { return localStorage.getItem("hayati-mmode") === "text" ? "text" : "page"; } catch(e){ return "page"; } })(), selAya:null, hitAya:null, qSearch:"", qSearchRes:null, duaCat:null, duaCatName:null, duaSearch:""};
+  juzDl:null, allDl:null, importData:null, mushafPage:null, mushafLink:null, ayaOpen:false, mFocus:false, mushafMode:(()=>{ try { return localStorage.getItem("hayati-mmode") === "text" ? "text" : "page"; } catch(e){ return "page"; } })(), selAya:null, hitAya:null, qSearch:"", qSearchRes:null, duaCat:null, duaCatName:null, duaSearch:""};
 /* library (Hayati 3.0): saved, read and answered content. games (3.1): saved game progress and results.
    roles (3.2): life roles with vision, links to existing goals, commitments, tasks and courses, and reflections.
    qsessions (Quran Journey A): dated Quran sessions with their exact passages (docs/quran-journey/A-SPEC.md).
