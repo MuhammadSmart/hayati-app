@@ -26,6 +26,10 @@
   .take { margin:10px 0 0; padding:10px 12px; border-radius:10px; background:var(--mosque-soft); font-size:15px; }
   .check { margin-top:12px; font-size:14px; }
   .check button { min-height:44px; padding:0 12px; border-radius:10px; border:1px solid var(--line); background:var(--surface-2); color:var(--ink); font:inherit; cursor:pointer; }
+  .check .opts { display:flex; flex-direction:column; gap:8px; margin-top:8px; }
+  .check .opts button { text-align:start; }
+  .check .opts button.ok { border-color:var(--mosque); background:var(--mosque-soft); font-weight:600; }
+  .check .opts button.no { border-color:#b4532a; }
   .ans { margin-top:8px; font-size:14px; color:var(--ink-2); }
   .skip { position:absolute; inset-inline-start:-9999px; }
   .skip:focus { inset-inline-start:8px; top:8px; background:var(--surface); padding:8px; border-radius:8px; }
@@ -72,6 +76,10 @@
   var KEY = "hayati-learn-preview";
   var state = { done: [], last: "", lang: "ar", theme: "" };
   try { var raw = localStorage.getItem(KEY); if (raw) state = Object.assign(state, JSON.parse(raw)); } catch (e) {}
+  /* Everything a lesson carries is data, not markup: quotes, angle brackets and ampersands are escaped before they
+     reach an attribute or an element, so a lesson cannot break the page or plant an element of its own. */
+  var ESC = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+  function esc(v){ return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) { return ESC[c]; }); }
   function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
   var T = function (ar, en) { return state.lang === "en" ? en : ar; };
 
@@ -105,17 +113,29 @@
     return html;
   }
 
+  /* A lesson's check is an exercise, not a reveal: the options are the lesson's own words, one of them is right, and
+     the explanation appears only after a choice. The correct index travels in a data attribute so the click handler can
+     answer without a lookup. The answer and the reason travel as attributes too, so they are escaped like every other
+     field: an apostrophe or a bracket in a lesson's own words must not end an attribute or open an element. */
+  function checkView(l){
+    var c = l.check || {};
+    if (!c.options || !c.options.length) return '<div class="check"><b>' + esc(c.q) + '</b><div><button type="button" data-ans="1">' + T("شوف الإجابة", "Show the answer") + '</button></div><p class="ans" hidden>' + esc(c.a) + ' — ' + esc(c.why) + '</p></div>';
+    return '<div class="check" data-correct="' + (+c.correct || 0) + '" data-a="' + esc(c.a) + '" data-why="' + esc(c.why) + '"><b>' + esc(c.q) + '</b>'
+      + '<div class="opts">' + c.options.map(function (o, i) { return '<button type="button" data-pick="' + i + '" aria-pressed="false">' + esc(o) + '</button>'; }).join("") + '</div>'
+      + '<p class="ans" hidden></p></div>';
+  }
+
   function lessonView(id){
     var i = LESSONS.map(function (l) { return l.id; }).indexOf(id); if (i < 0) return '<p>' + T("الدرس مش موجود", "No such lesson") + '</p>';
     var l = LESSONS[i], next = LESSONS[i + 1];
-    return '<article class="lesson" data-lesson="' + l.id + '"><h1>' + l.title + '</h1><p class="goal">' + l.goal + '</p>'
-      + '<p class="explain">' + l.explain + '</p>'
+    return '<article class="lesson" data-lesson="' + esc(l.id) + '"><h1>' + esc(l.title) + '</h1><p class="goal">' + esc(l.goal) + '</p>'
+      + '<p class="explain">' + esc(l.explain) + '</p>'
       + V.render(l.visual)
       + (V.ANIMATED[l.visual.pattern] && l.visual.pattern !== "scene" ? '<div class="lv-play"><button type="button" data-play="' + l.visual.pattern + '">' + T("شغّل الحركة", "Play the motion") + '</button></div>' : '')
-      + (l.visual.note ? '<p class="hyp">' + T("مثال افتراضي", "Hypothetical example") + '</p>' : '')
-      + '<p class="ex">' + l.example + '</p>'
-      + '<p class="take">' + l.takeaway + '</p>'
-      + '<div class="check"><b>' + l.check.q + '</b><div><button type="button" data-ans="1">' + T("شوف الإجابة", "Show the answer") + '</button></div><p class="ans" hidden>' + l.check.a + ' — ' + l.check.why + '</p></div>'
+      + (l.visual.hypothetical ? '<p class="hyp">' + T("مثال افتراضي", "Hypothetical example") + '</p>' : '')
+      + '<p class="ex">' + esc(l.example) + '</p>'
+      + '<p class="take">' + esc(l.takeaway) + '</p>'
+      + checkView(l)
       + '<div class="nav"><button class="btn" type="button" data-complete="' + l.id + '">' + (done(l.id) ? T("خلصت ✓", "Completed ✓") : T("خلّصت الدرس", "Mark complete")) + '</button>'
       + (next ? '<a class="btn ghost" href="#/lesson/' + next.id + '">' + T("الدرس اللي بعده", "Next lesson") + '</a>' : '<a class="btn ghost" href="#/course">' + T("رجوع للدورة", "Back to the course") + '</a>')
       + '</div></article>';
@@ -126,7 +146,7 @@
     var doneLessons = m.lessons.filter(function (l) { return done(l.id); });
     return '<h1>' + T("مراجعة: ", "Review: ") + m.title + '</h1>'
       + (doneLessons.length ? '<p class="goal">' + T("أسئلة من دروس خلصتها، من غير ما ترجع للشرح.", "Questions from the lessons you finished, without going back to the explanation.") + '</p>'
-        + doneLessons.map(function (l) { return '<div class="check"><b>' + l.check.q + '</b><div><button type="button" data-ans="1">' + T("شوف الإجابة", "Show the answer") + '</button></div><p class="ans" hidden>' + l.check.a + ' — ' + l.check.why + '</p></div>'; }).join("")
+        + doneLessons.map(checkView).join("")
         : '<p class="goal">' + T("مفيش دروس خلصتها في الوحدة دي لسه.", "No finished lessons in this module yet.") + '</p>')
       + '<div class="nav"><a class="btn ghost" href="#/course">' + T("رجوع للدورة", "Back to the course") + '</a></div>';
   }
@@ -139,10 +159,23 @@
     else if ((m = h.match(/^#\/review\/(.+)$/))) { view.innerHTML = reviewView(m[1]); crumb.textContent = " · " + T("مراجعة", "review"); }
     else { view.innerHTML = courseView(); crumb.textContent = ""; }
     view.querySelectorAll("figure.lv-scene").forEach(function (f) { V.mountScene(f); });
+    view.querySelectorAll("figure.lv-pick").forEach(function (f) { V.mountPick(f); });
+    view.querySelectorAll("figure.lv-sort").forEach(function (f) { V.mountSort(f); });
+    view.querySelectorAll("figure.lv-slots").forEach(function (f) {
+      var l = LESSONS.filter(function (x) { return x.id === view.querySelector("article.lesson").dataset.lesson; })[0];
+      f.__slots = (l && l.visual && l.visual.verbs) || []; f.dataset.done = (l && l.visual && l.visual.done) || ""; V.mountSlots(f);
+    });
     applyTheme();
   }
 
   document.addEventListener("click", function (e) {
+    var pk = e.target.closest("[data-pick]");
+    if (pk) { var box = pk.closest(".check"), right = +pk.dataset.pick === +box.dataset.correct;
+      box.querySelectorAll("[data-pick]").forEach(function (o) { o.classList.remove("ok", "no"); o.setAttribute("aria-pressed", "false"); });
+      pk.classList.add(right ? "ok" : "no"); pk.setAttribute("aria-pressed", "true");
+      var pa = box.querySelector(".ans"); pa.hidden = false;
+      pa.textContent = (right ? T("صح. ", "Correct. ") : T("الإجابة الصح: ", "The right answer: ") + box.dataset.a + ". ") + box.dataset.why;
+      return; }
     var b = e.target.closest("[data-ans]"); if (b) { var p = b.closest(".check").querySelector(".ans"); p.hidden = !p.hidden; b.textContent = p.hidden ? T("شوف الإجابة", "Show the answer") : T("اخفي الإجابة", "Hide the answer"); return; }
     var pl = e.target.closest("[data-play]"); if (pl) { var fig = pl.closest(".lesson").querySelector("figure.lv"); V.play(fig); return; }
     var c = e.target.closest("[data-complete]"); if (c) { var id = c.dataset.complete; if (!done(id)) state.done.push(id); state.last = id; save(); render(); return; }
