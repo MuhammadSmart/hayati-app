@@ -1,18 +1,17 @@
-## 2026-12-10.05 (clip covers drawn in the app, and a share card)
-
-**A clip's cover is drawn from the clip, not fetched from YouTube.** Every clip surface showed the YouTube thumbnail: a
-face from the clip, fetched from `i.ytimg.com`, missing on a plane and unrelated to what the app knows about the clip. The
-cover is now drawn in the app the way the app icon is drawn, from the clip's own data: the topic word in Amiri over the
-deep tone for that topic, inside the double gold rule and the arch. Nothing is fetched, so the cover is there offline, and
-no face and no frame of the clip is ever shown. The viewer's poster, the clip card's poster and the clips grid all use it,
-and the viewer's poster no longer `contain`s a 16:9 frame but covers its stage. `tests/e2e/reel-cover.js` covers the drawn
-cover, the topic word, the two tones, and that no clip surface asks YouTube for an image.
+## 2026-12-10.05 (sharing a clip sends a card)
 
 **Sharing a clip sends a card.** The viewer's share button copied a link. It now shares a still card, drawn on a canvas:
-the app's name, the topic, the clip's title, who it is by and its length, and the real `youtu.be` link, so the card can be
-read without opening anything. Where the browser can send files the card goes as an image with the link in the caption;
-where it cannot, the same caption goes through `shareText()`, so the fallback chain stays one implementation and the link
-always travels even when the image does not.
+the clip's own YouTube frame across the top, then the app's name, the clip's topic, its title, who it is by and its length,
+and the real `youtu.be` link, so the card can be read without opening anything. The title is the largest line on the card,
+the topic appears once, and a title too long for the card is set smaller and, if it still does not fit, ends in an ellipsis
+rather than running into the rule under it. The frame is drawn when it loads; offline, or for a clip whose frame does not
+load, the card is drawn on the deep field with the same title and link, so a share never comes out empty. Where the browser
+can send files the card goes as an image with the link in the caption; where it cannot, the same caption goes through
+`shareText()`, so the fallback chain stays one implementation and the link always travels even when the image does not.
+
+The clip's poster is unchanged: the grid tile, the clip card and the viewer poster ask `i.ytimg.com` for the clip's own
+frame, as they did before. `tests/e2e/reel-cover.js` covers that every clip surface still asks YouTube for the frame, the
+card's shape and hierarchy, the frame being drawn onto it, and that the caption always carries the link.
 
 The version pair moves to `2026-12-10.05` / `hayati-shell-v107`, above the `v106` that another open branch takes, so the two can merge in either order.
 
