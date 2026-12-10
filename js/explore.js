@@ -902,6 +902,7 @@ const clipFitOf = it => it && it.video && it.video.frame === "portrait" ? "fill"
 /* a filter row that scrolls sideways: the edge that still holds chips is marked so it can fade, and the chip in force is
    brought into view after a pick, so choosing a scholar at the far end of the row does not leave the choice off screen */
 const CHIPROW = { wired: false };
+const REPACK = { t: 0, w: 0, cols: 0 };
 function chipRowState(row){
   if (!row || !row.classList || !row.classList.contains("one-row")) return;
   const max = row.scrollWidth - row.clientWidth, pos = Math.abs(row.scrollLeft);
@@ -924,7 +925,16 @@ function chipsWire(){
   if (!CHIPROW.wired){
     CHIPROW.wired = true;
     document.addEventListener("scroll", e => { const t = e.target; if (t && t.classList && t.classList.contains("one-row")) chipRowState(t); }, true);
-    window.addEventListener("resize", () => document.querySelectorAll(".ex-chips.one-row").forEach(chipRowState));
+    /* a rotation or a wider window changes the column count, and the tiles are placed by hand, so the packing has to be
+       computed again. It waits for the resize to settle and only runs when the grid width or the column count changed. */
+    const repack = () => { clearTimeout(REPACK.t); REPACK.t = setTimeout(() => {
+      const g = document.querySelector(".ex-vgrid"); if (!g) return;
+      const w = Math.round(g.getBoundingClientRect().width);
+      const cols = (getComputedStyle(g).gridTemplateColumns || "").split(" ").filter(Boolean).length;
+      if (w === REPACK.w && cols === REPACK.cols) return;
+      REPACK.w = w; REPACK.cols = cols; clipPackGrid();
+    }, 150); };
+    window.addEventListener("resize", () => { document.querySelectorAll(".ex-chips.one-row").forEach(chipRowState); repack(); });
   }
   document.querySelectorAll(".ex-chips.one-row").forEach(chipRowState);
 }

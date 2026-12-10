@@ -28,6 +28,27 @@ const { serve, launch, settle, test, eq, ok, summary } = require('./lib');
     eq(r.drawn, 0, 'a grid tile still shows an image the app drew');
     eq(p.errs, []); await p.ctx.close(); });
 
+  await test('The grid re-packs when the window gets wider, so the new column is not left empty', async () => {
+    const p = await open();
+    await p.evaluate(async () => {
+      needContent(); for (let i = 0; i < 60 && !contentUsable(); i++) await new Promise(r => setTimeout(r, 200));
+      saveExPrefs({ interests: ['video', 'islam', 'personal', 'family'] });
+      state.exTab = 'videos'; state.exVidTopic = ''; state.exVidN = 40; render();
+    });
+    await settle(p, 1200);
+    const narrow = await p.evaluate(() => [...document.querySelectorAll('.ex-vtile')].filter(t => t.style.gridColumn).length);
+    await p.setViewportSize({ width: 900, height: 844 });
+    await settle(p, 900);
+    const wide = await p.evaluate(() => {
+      const tiles = [...document.querySelectorAll('.ex-vtile')];
+      return { tiles: tiles.length, placed: tiles.filter(t => t.style.gridColumn).length,
+        cols: [...new Set(tiles.map(t => t.style.gridColumn))].filter(Boolean).sort() };
+    });
+    ok(narrow > 0, 'the grid was not packed at phone width, so this proves nothing');
+    eq(wide.placed, wide.tiles, 'a tile was left unplaced after the resize');
+    ok(wide.cols.includes('3'), 'the third column is empty after the resize: columns in use ' + wide.cols.join(','));
+    eq(p.errs, []); await p.ctx.close(); });
+
   await test('The viewer poster and the clip card show the clip\'s own frame', async () => {
     const p = await open();
     const r = await p.evaluate((src) => { const it = eval('(' + src + ')'); return { slide: reelSlide(it, 0), card: exCard(it) }; }, CLIP);
