@@ -71,6 +71,8 @@ for (const file of files){
     if (!r){ failed++; console.log(`  no frame  ${id}`); continue; }
     const frame = r.sharp ? "portrait" : "wide";
     if (it.video.frame !== frame){ it.video.frame = frame; changed = true; }
+    /* the size that actually loaded is stored too, so the app asks for a frame that exists instead of guessing */
+    if (it.video.frameSize !== used){ it.video.frameSize = used; changed = true; }
     measured++;
     console.log(`  ${frame.padEnd(8)} ${id}  ${r.w}x${r.h} sharp=${r.frac.toFixed(2)} via ${used}`);
   }

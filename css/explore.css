@@ -11,9 +11,17 @@
 .ex-chips{display:flex;gap:6px;flex-wrap:wrap}
 /* the Videos filters keep to one row each and scroll sideways: with a tall tile, a wrapped filter stack leaves no room
    for a single clip on the screen the tab opens to */
-.ex-chips.one-row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-14px;padding:2px 14px}
+.ex-chips.one-row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:0}
 .ex-chips.one-row::-webkit-scrollbar{display:none}
 .ex-chips.one-row .ex-chip{flex:0 0 auto}
+/* the row scrolls inside the page margin, so a chip is never sliced by the glass; the edge that still holds chips fades
+   out, so the row reads as scrollable rather than as a chip cut in half */
+html[dir="rtl"] .ex-chips.one-row[data-overflow="end"]{mask-image:linear-gradient(to left,#000 calc(100% - 26px),transparent);-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 26px),transparent)}
+html[dir="rtl"] .ex-chips.one-row[data-overflow="start"]{mask-image:linear-gradient(to right,#000 calc(100% - 26px),transparent);-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 26px),transparent)}
+html[dir="rtl"] .ex-chips.one-row[data-overflow="both"]{mask-image:linear-gradient(to right,transparent,#000 26px,#000 calc(100% - 26px),transparent);-webkit-mask-image:linear-gradient(to right,transparent,#000 26px,#000 calc(100% - 26px),transparent)}
+html[dir="ltr"] .ex-chips.one-row[data-overflow="end"]{mask-image:linear-gradient(to right,#000 calc(100% - 26px),transparent);-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 26px),transparent)}
+html[dir="ltr"] .ex-chips.one-row[data-overflow="start"]{mask-image:linear-gradient(to left,#000 calc(100% - 26px),transparent);-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 26px),transparent)}
+html[dir="ltr"] .ex-chips.one-row[data-overflow="both"]{mask-image:linear-gradient(to left,transparent,#000 26px,#000 calc(100% - 26px),transparent);-webkit-mask-image:linear-gradient(to left,transparent,#000 26px,#000 calc(100% - 26px),transparent)}
 .ex-chip{border:1px solid var(--line);background:var(--surface);color:var(--ink-2);border-radius:999px;padding:6px 13px;font-size:13.5px;min-height:36px;cursor:pointer}
 .ex-chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .ex-chip.ghost{border-style:dashed}

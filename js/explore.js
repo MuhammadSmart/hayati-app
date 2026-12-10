@@ -564,7 +564,7 @@ function exVideoPool(watched, opts){
   return vids.filter(it => !HayatiExplore.blocked(it, prof, ctx));
 }
 function exVideosTab(){
-  clipWireFrames();
+  clipWireFrames(); setTimeout(chipsWire, 0);
   const prof = exProfile(); if (!prof.interests.length) return `<section class="ex-sec">${exAskInterests()}</section>`;
   if (!prof.interests.includes("video")) return `<section class="ex-sec"><div class="empty">${L("المقاطع مش من اهتماماتك، فمش بنقترح منها. تقدر تضيفها في أي وقت.", "Clips aren't among your interests, so none are suggested. You can add them any time.")}<div class="row" style="justify-content:center;margin-top:10px"><button type="button" class="btn primary" data-act="ex-add-interest" data-c="video">${L("ضيف المقاطع لاهتماماتك", "Add clips to your interests")}</button></div></div></section>`;
   const watched = state.exVidWatched, nWatched = exVideoPool(true).length;
@@ -580,9 +580,9 @@ function exVideosTab(){
       : L("مفيش مقاطع جديدة هنا دلوقتي.", "No new clips here right now.") + (nWatched ? " " + L("المقاطع اللي شفتها تحت «اتفرجت عليها».", "The ones you watched are under “Watched”.") : ""))
     : sp && !list.length ? L(`مفيش مقاطع جديدة من ${vidSpeakerL(sp)} دلوقتي.`, `No new clips from ${vidSpeakerL(sp)} right now.`) : L("مفيش مقاطع هنا دلوقتي.", "No clips here right now.");
   return `<section class="ex-sec">
-    <div class="ex-chips one-row" role="group" aria-label="${L("المتحدث", "Speaker")}" style="margin-bottom:8px">${chip("", L("الكل", "All"), null)}${spks.map(k => chip(k, vidSpeakerL(k), cnt(k))).join("")}${nWatched ? `<button type="button" class="ex-chip" data-act="ex-vid-watched" aria-pressed="${!!watched}">${L("اتفرجت عليها", "Watched")} <span class="muted">${toArDigits(nWatched)}</span></button>` : ""}</div>
-    ${topics.length > 1 ? `<div class="ex-chips one-row" role="group" aria-label="${L("الموضوع", "Topic")}" style="margin-bottom:12px"><button type="button" class="ex-chip" data-act="ex-vid-topic" data-k="" aria-pressed="${!f}">${L("كل المواضيع", "All topics")}</button>${topics.map(t => `<button type="button" class="ex-chip" data-act="ex-vid-topic" data-k="${esc(t)}" aria-pressed="${f === t}">${esc(vidTopicL(t))}</button>`).join("")}</div>` : ""}
-    ${shown.length ? `<div class="ex-vgrid">${shown.map(v => `<button type="button" class="ex-vtile" data-act="watch-open" data-id="${esc(v.id)}" data-seen="${esc(v.id)}"><span class="ex-vthumb" data-fit="${clipFitOf(v)}"><img src="${clipThumb(v, "maxresdefault")}" alt="" loading="lazy" decoding="async" data-fb="${esc(v.video.youtube)}"><span class="ex-vdur">${exDur(v.estimatedDuration)}</span></span><b ${exDir(v)}>${esc(v.title)}</b><span class="small muted">${esc(vidSpeakerL(vSpeaker(v)) || v.video.channel || "")}</span></button>`).join("")}</div>
+    <div class="ex-chips one-row" data-sel="${esc(sp || "")}" role="group" aria-label="${L("المتحدث", "Speaker")}" style="margin-bottom:8px">${chip("", L("الكل", "All"), null)}${spks.map(k => chip(k, vidSpeakerL(k), cnt(k))).join("")}${nWatched ? `<button type="button" class="ex-chip" data-act="ex-vid-watched" aria-pressed="${!!watched}">${L("اتفرجت عليها", "Watched")} <span class="muted">${toArDigits(nWatched)}</span></button>` : ""}</div>
+    ${topics.length > 1 ? `<div class="ex-chips one-row" data-sel="${esc(f || "")}" role="group" aria-label="${L("الموضوع", "Topic")}" style="margin-bottom:12px"><button type="button" class="ex-chip" data-act="ex-vid-topic" data-k="" aria-pressed="${!f}">${L("كل المواضيع", "All topics")}</button>${topics.map(t => `<button type="button" class="ex-chip" data-act="ex-vid-topic" data-k="${esc(t)}" aria-pressed="${f === t}">${esc(vidTopicL(t))}</button>`).join("")}</div>` : ""}
+    ${shown.length ? `<div class="ex-vgrid">${shown.map(v => `<button type="button" class="ex-vtile" data-act="watch-open" data-id="${esc(v.id)}" data-seen="${esc(v.id)}"><span class="ex-vthumb" data-fit="${clipFitOf(v)}"><img src="${clipThumb(v, v.video.frameSize || "hqdefault")}" alt="" loading="lazy" decoding="async" data-fb="${esc(v.video.youtube)}" data-size="${esc(v.video.frameSize || "hqdefault")}"><span class="ex-vdur">${exDur(v.estimatedDuration)}</span></span><b ${exDir(v)}>${esc(v.title)}</b><span class="small muted">${esc(vidSpeakerL(vSpeaker(v)) || v.video.channel || "")}</span></button>`).join("")}</div>
       ${list.length > n ? `<div class="row" style="justify-content:center;margin-top:12px"><button type="button" class="btn" data-act="ex-vid-more">${L(`اعرض ${Math.min(EX_PAGE, list.length - n)} كمان`, `Show ${Math.min(EX_PAGE, list.length - n)} more`)}</button></div>` : ""}` : `<div class="empty">${empty}</div>`}</section>`;
 }
 function exGamesTab(){
@@ -899,6 +899,35 @@ const CLIPKIND = { wired: false };
 const clipThumbSizes = ["maxresdefault", "sddefault", "hqdefault", "mqdefault"];
 const clipFitOf = it => it && it.video && it.video.frame === "portrait" ? "fill" : "whole";
 /* the tile asks for the largest frame YouTube has and steps down the chain when a video has none of a size */
+/* a filter row that scrolls sideways: the edge that still holds chips is marked so it can fade, and the chip in force is
+   brought into view after a pick, so choosing a scholar at the far end of the row does not leave the choice off screen */
+const CHIPROW = { wired: false };
+function chipRowState(row){
+  if (!row || !row.classList || !row.classList.contains("one-row")) return;
+  const max = row.scrollWidth - row.clientWidth, pos = Math.abs(row.scrollLeft);
+  row.dataset.overflow = max <= 2 ? "" : pos <= 2 ? "end" : pos >= max - 2 ? "start" : "both";
+  const on = row.querySelector('.ex-chip[aria-pressed="true"]'), sel = row.dataset.sel || "";
+  if (on && sel && row.dataset.shown !== sel){
+    row.dataset.shown = sel;
+    /* the chip in force is brought into the row by the shortest move, so a pick at the far end of the row leaves the
+       choice on screen with the row's start edge still where the person left it */
+    const r = row.getBoundingClientRect(), c = on.getBoundingClientRect();
+    let delta = 0;
+    if (c.left < r.left) delta = c.left - r.left;
+    else if (c.right > r.right) delta = c.right - r.right;
+    if (delta) row.scrollLeft += delta;
+    const m2 = row.scrollWidth - row.clientWidth, p2 = Math.abs(row.scrollLeft);
+    row.dataset.overflow = m2 <= 2 ? "" : p2 <= 2 ? "end" : p2 >= m2 - 2 ? "start" : "both";
+  }
+}
+function chipsWire(){
+  if (!CHIPROW.wired){
+    CHIPROW.wired = true;
+    document.addEventListener("scroll", e => { const t = e.target; if (t && t.classList && t.classList.contains("one-row")) chipRowState(t); }, true);
+    window.addEventListener("resize", () => document.querySelectorAll(".ex-chips.one-row").forEach(chipRowState));
+  }
+  document.querySelectorAll(".ex-chips.one-row").forEach(chipRowState);
+}
 function clipWireFrames(){
   if (CLIPKIND.wired) return;
   CLIPKIND.wired = true;
