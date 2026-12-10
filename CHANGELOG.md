@@ -1,7 +1,7 @@
-## 2026-12-10.07 (clips are a tall grid, a frame is measured once, and a share sends a card)
+## 2026-12-10.07 (a clip's tile is its own shape, a frame is measured once, and a share sends a card)
 
 **A clip's tile is the shape of its own picture.** The grid was a column of identical tall tiles, and 81 of the 249 clips are
-wide frames: in a 9:16 tile a wide picture fills 97 px of 308, so most of those tiles was empty field and a third of the
+wide frames: in a 9:16 tile a wide picture fills 97 px of 308, so most of each of those tiles was empty field and a third of the
 library looked like empty boxes. A portrait clip keeps the tall tile and fills it with its own picture, throwing away only
 the blurred copy YouTube puts either side; a wide clip gets a tile the height of its frame, so every tile is filled by its
 own picture. The two columns pack by the shortest one, and the tiles are placed by hand on a single list so the order in the
