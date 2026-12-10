@@ -1,3 +1,28 @@
+## 2026-12-10.05 (screens that say what they are: the roles page, Learn's paths, and the analytics tab)
+
+Three screens showed a form or an empty state where their own content belongs, and the version pair moves to
+`2026-12-10.05` / `hayati-shell-v107` because shipped scripts changed.
+
+**«أدواري» is not an onboarding form (#88).** With no roles, the page used to open straight into the template picker, so a
+person who has not set roles up met a form and nothing else. The page now shows the roles that exist, and with none it
+carries one action, «ضيف أول دور» / "Add your first role". The setup form opens only when that action is taken, and
+«مش دلوقتي» still works inside it. `tests/e2e/roles.js` is changed as a deliberate intent change: the first visit asserts
+the action, not the form.
+
+**Learn lists its paths (#87).** `learnPathSections()` (`js/explore.js`) put the interest-filtered paths first and
+everything else inside a collapsed "all paths" section. On a fresh install nothing is picked yet, so there was nothing to
+suggest and the section showed «اختار اهتماماتك» while the paths themselves stayed hidden behind it. When there is nothing
+to suggest, the paths are listed with a line above them saying what picking interests does; an empty state is kept only for
+the case where there is no path to show at all.
+
+**The analytics tab appears with the first record (#86).** The «الإحصائيات والتحليلات» / Insights button was on every
+category page from the first visit, and the dashboard behind it had nothing to analyse. `insHasData()` (`js/app.js`) reads
+the same records the dashboards read (a prayer status, sunnah, a fast, adhkar, Quran pages or ayahs, a workout, a rest day,
+a weight, a money transaction, a recorded lesson), and the button is drawn only when one of them exists. A stored zero
+counts as a record, as it does in the dashboards. The charts behind that tab had the same problem one layer down: with
+nothing recorded, the worship page drew four zero cards, a 30-day grid with no cell filled and five bars at 0%. Those give
+way to the dashboards' own first-use words, and come back on the first record.
+
 ## 2026-12-10.04 (the prayer card leads, the home keeps only what it is for, and the weather is a choice)
 
 The home is the prayer card, the free-time card and «النهاردة», with the evening pause as the last thing on it. The prayer

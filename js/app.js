@@ -5,7 +5,7 @@ const APP_MODE = !!window.HAYATI_APP;
    downloaded marks in shell.js. sw.js names the same cache in MUSHAF_CACHE and serves the pages from it; a literal that
    drifted from that name would put a downloaded page in a cache the worker never reads and wipes on the next activation. */
 const MUSHAF_CACHE_NAME = "hayati-mushaf-1441";
-const APP_VERSION = "2026-12-10.04";
+const APP_VERSION = "2026-12-10.05";
 window.__HAYATI_BUILD__ = APP_VERSION;
 
 /* Tafsir al-Muyassar is QuranEnc's arabic_moyassar dataset. Their published conditions (quoted in NOTICE.md §4) ask
@@ -914,6 +914,10 @@ function viewAlbum(){
 /* ---------- days with Allah: the last 26 weeks, colored by the day score ---------- */
 function yearHeatCard(){
   const t = todayKey(), ws = weekStart(t), start = addDays(ws, -7*25);
+  /* #86: a 26-week grid with no recorded day is a zero-filled series, so it gives way to one honest line and returns
+     with the first record. The words are the ones the worship dashboard uses for its first use. */
+  const anyRec = Object.keys(state.days || {}).some(k => recordedCount(k) > 0);
+  if (!anyRec) return `<section class="card c12"><h2>${L("أيام الله","Days with Allah")}</h2><div class="empty"><b>${L("لسه مفيش تسجيلات عبادة هنا","No worship records here yet")}</b><div class="small muted" style="margin-top:6px">${L("أول ما تسجّل صلاة أو قراءة قرآن أو أذكار، هتلاقي هنا صورة هادية لخطواتك. مفيش أرقام بتحكم عليك، بس اللي سجّلته.","Once you record a prayer, some Quran reading or your adhkar, a calm picture of your steps appears here. No numbers that judge you, only what you recorded.")}</div></div></section>`;
   let cols = "";
   for (let w=0; w<26; w++){ let cells = "";
     for (let d=0; d<7; d++){ const k = addDays(start, w*7+d), fut = k>t;
@@ -1200,12 +1204,18 @@ function viewPrayers(){
     for (const x of PRAYERS){ const st = p[x.k]; if (!st) continue; if (st==="missed") missedAll++;
       if (diffDays(dk,k) < 30 && dk <= k){ logged++; per[x.k].logged++; if (st==="mosque"||st==="ontime"){ good++; per[x.k].good++; } if (st==="mosque") mosque++; } } }
   const owed = qadaOwed();
+  /* #86: with nothing recorded the page drew four zero cards, a 30-day grid with no cell filled and five bars at 0%.
+     A zero-filled series reads as a bad month rather than as no data, so the block gives way to the same words the
+     worship dashboard uses for its own first use, and comes back on the first record because the page re-renders. */
+  const hasRec = insHasData("worship");
+  const firstUse = `<section class="card c12"><h2>${L("آخر 30 يومًا","Last 30 days")}</h2><div class="empty"><b>${L("لسه مفيش تسجيلات عبادة هنا","No worship records here yet")}</b><div class="small muted" style="margin-top:6px">${L("أول ما تسجّل صلاة أو قراءة قرآن أو أذكار، هتلاقي هنا صورة هادية لخطواتك. مفيش أرقام بتحكم عليك، بس اللي سجّلته.","Once you record a prayer, some Quran reading or your adhkar, a calm picture of your steps appears here. No numbers that judge you, only what you recorded.")}</div></div>
+    <div class="row" style="gap:8px;margin-top:12px;align-items:center"><span class="small muted">${L("صلوات قضاء متبقية","Qada still owed")}</span><span class="num">${owed}</span><span class="spacer"></span><button class="btn sm" data-act="qada" data-d="1">${L("قضيت صلاة","I made one up")}</button><button class="btn sm ghost" data-act="qada" data-d="-1">${L("تراجع","Undo")}</button></div></section>`;
   const grid = `<div class="heat" tabindex="0" role="region" aria-label="${L("آخر 30 يومًا","Last 30 days")}"><table><thead><tr><th><span class="sr">${L("الصلاة","Prayer")}</span></th>${days.map((d,i)=>`<th class="num"><span class="${i%5===4||i===29?"":"sr"}">${parseKey(d).d}</span></th>`).join("")}</tr></thead><tbody>
     ${PRAYERS.map(x=>`<tr><th>${pName(x)}</th>${days.map(d=>{const st=((state.days[d]||{}).prayers||{})[x.k]; return `<td class="c ${st||""}" title="${esc(fmtDay(d,{day:"numeric",month:"short"}))} · ${pName(x)}: ${st?psL(st):L("لم تُسجَّل","not logged")}"></td>`;}).join("")}</tr>`).join("")}</tbody></table></div>`;
   const t = prayerTimes(k), tm = prayerTimes(addDays(k,1));
   return `<div class="daybar"><div><h1>${L("العبادات","Worship")}</h1><div class="sub">${L("الصلاة والسنن والصيام والجمعة · سجّلها من صفحة اليوم","Salah, sunnah, fasting and Jumu'ah · log them on Today")}</div></div></div>${insSwitch("worship")}${deenNav()}
   <div class="grid">
-    <section class="card c12"><div class="metrics">
+    ${hasRec ? `<section class="card c12"><div class="metrics">
       <div class="metric"><span class="l">${L("أيام سجّلت فيها الخمس","Days with all five recorded")}</span><span class="big num">${lastNDays(30).filter(allFive).length}</span><span class="small muted">${L("من آخر 30 يومًا","of the last 30 days")}</span></div>
       <div class="metric"><span class="l">${L("في وقتها أو في المسجد","On time or in mosque")}</span><span class="big num">${pct(good,logged)}%</span><span class="small muted">${L(`${good} من ${logged} مسجلة`, `${good} of ${logged} logged`)}</span></div>
       <div class="metric"><span class="l">${L("في المسجد","In the mosque")}</span><span class="big num">${mosque}</span><span class="small muted">${L("صلاة خلال 30 يومًا","prayers in 30 days")}</span></div>
@@ -1215,7 +1225,7 @@ function viewPrayers(){
       <div class="legend" style="margin-top:10px"><span><i style="background:var(--mosque)"></i>${psL("mosque")}</span><span><i style="background:var(--good)"></i>${psL("ontime")}</span><span><i style="background:var(--warn)"></i>${psL("late")}</span><span><i style="background:var(--bad)"></i>${psL("missed")}</span><span><i style="background:var(--surface-2)"></i>${L("لم تُسجَّل","Not logged")}</span></div></section>
     <section class="card c4"><h2>${L("أي صلاة تحتاج اهتمامًا","Which prayer needs work")}</h2><div class="stack">
       ${PRAYERS.map(x=>{const r=per[x.k]; return `<div><div class="row small"><span style="font-family:var(--ar);font-size:18px">${x.ar}</span>${LANG==="en"?`<span>${x.en}</span>`:""}<span class="spacer"></span><span class="num muted">${r.logged?pct(r.good,r.logged)+L("% في وقتها","% on time"):L("لا بيانات","no data")}</span></div><div class="bar"><i style="width:${pct(r.good,r.logged)}%"></i></div></div>`;}).join("")}
-    </div></section>
+    </div></section>` : firstUse}
     <section class="card c12"><h2>${L("مواقيت ","Times in ")}${esc(cityName())} <span class="right muted">${L("حساب فلكي، قد يختلف دقيقة أو اثنتين عن جدول مسجدك","calculated, may differ by a minute or two from your mosque's timetable")}</span></h2>
       ${prayerSettingsRow()}
       <div class="metrics">${["fajr","sunrise","dhuhr","asr","maghrib","isha"].map(p=>`<div class="metric"><span class="l">${p==="sunrise"?L("الشروق","Sunrise"):pName(PRAYERS.find(x=>x.k===p))}</span><span class="num" style="font-size:18px;font-weight:600">${fmtTime(t[p])}</span></div>`).join("")}
@@ -2373,12 +2383,34 @@ function insCleanPrefs(text){
   return JSON.stringify(out);
 }
 const insMode = area => (insPref(area).mode === "insights" ? "insights" : "track");
+/* #86: a dashboard with nothing recorded has nothing to analyse, so its tab is not offered yet. The dashboards themselves
+   already say "nothing recorded yet" instead of drawing (js/insights.js, ixFirstUse), and their first record is exactly
+   what makes them worth opening. This is a cheap scan of the same records the dashboards read (js/projections.js,
+   dayEvents/events) because those files load on demand and must not be pulled in just to decide whether to draw a tab:
+   a prayer status, sunnah, a fast, adhkar, Quran pages/ayahs, a workout or a rest day, a weight, a money transaction, or
+   a recorded lesson. A stored zero counts as a record, exactly as it does there. */
+function insHasData(area){
+  const days = state.days || {}, vals = Object.values(days), obj = v => !!v && typeof v === "object" && !Array.isArray(v);
+  const anyDay = f => vals.some(d => obj(d) && f(d));
+  if (area === "worship") return anyDay(d => {
+    const p = obj(d.prayers) ? d.prayers : {}, sn = obj(d.sunnah) ? d.sunnah : {}, ad = obj(d.adhkar) ? d.adhkar : {};
+    return PRAYERS.some(x => ["mosque", "ontime", "late", "missed"].includes(p[x.k])) ||
+      Object.keys(sn).some(s => sn[s] === true) || (typeof d.fast === "string" && !!d.fast) ||
+      Object.keys(ad).some(a => !!ad[a]) ||
+      (obj(d.quran) && ["read", "rev", "newA"].some(f => Number.isFinite(+d.quran[f])));
+  });
+  if (area === "fitness") return anyDay(d => (obj(d.workout) && Array.isArray(d.workout.ex) && d.workout.ex.length > 0) || d.rest === true || +d.weight > 0);
+  if (area === "finance") return Object.values(state.money || {}).some(m => obj(m) && Array.isArray(m.tx) && m.tx.some(t => obj(t) && +t.amt > 0 && typeof t.date === "string"));
+  if (area === "learning") return Object.values(state.courses || {}).some(c => obj(c) && Array.isArray(c.log) && c.log.length > 0);
+  return false;
+}
 /* the switch between the two modes, the same on both, right under the page title */
 function insSwitch(area){
-  const m = insMode(area), b = (v, ic, ar, en) => `<button type="button" data-act="ins-mode" data-id="${area}" data-d="${v}" aria-pressed="${m === v}">${ic}<span>${L(ar, en)}</span></button>`;
+  const m = insMode(area), has = insHasData(area), b = (v, ic, ar, en) => `<button type="button" data-act="ins-mode" data-id="${area}" data-d="${v}" aria-pressed="${m === v}">${ic}<span>${L(ar, en)}</span></button>`;
+  /* #86: one button until there is data, two after it (the dashboards' own first-use line is what the person sees instead) */
   return `<div class="ins-switch" role="group" aria-label="${L("طريقة العرض", "View")}">
     ${b("track", `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h9"/></svg>`, "التسجيل والمتابعة", "Track")}
-    ${b("insights", `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V11M10 20V5M16 20v-6M21 20H3"/></svg>`, "الإحصائيات والتحليلات", "Insights")}</div>`;
+    ${has ? b("insights", `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V11M10 20V5M16 20v-6M21 20H3"/></svg>`, "الإحصائيات والتحليلات", "Insights") : ""}</div>`;
 }
 /* the dashboards' files load on demand, all at once and in order (async = false), the first time Insights opens; they are in
    the shell cache (sw.js CRITICAL), so they open offline too. Until they are there, the page shows its frame. */

@@ -99,7 +99,9 @@ function viewRoles(){
   if (state.roleOpen){ const r = roleById(state.roleOpen); if (r) return roleDetail(r); state.roleOpen = null; }
   const all = rolesArr(), act = all.filter(r => r.status === "active" || !r.status), paused = all.filter(r => r.status === "paused"), arch = all.filter(r => r.status === "archived");
   const head = `<div class="daybar"><div><h1>${L("أدواري", "My roles")}</h1><div class="sub">${L("الأدوار اللي بتعيشها، ورؤيتك وأهدافك في كل دور. التقدم هنا عن أهدافك إنت، مش حكم عليك كأب أو زوج أو مسلم، واليوم اللي مفيهوش تسجيل مش تقصير.", "The roles you live, with your vision and goals for each. Progress here is about your own goals, never a verdict on you as a parent, spouse or Muslim, and a day without records is not a shortcoming.")}</div></div></div>`;
-  if (!all.length) return head + rolesSetup(!!S().rolesSkip);
+  /* #88: the form is not the page. With no roles the page carries the roles that exist (none) and one action to add the
+     first; the setup form appears only when that action is taken. */
+  if (!all.length) return head + rolesSetup(true);
   const card = (r, i, list) => { const w = roleWeek(r, weekStart(todayKey())), goals = roleLinks(r, "ygoal").filter(id => state.ygoals[id]).length, commits = roleLinks(r, "goal").filter(id => state.goals[id]).length;
     const facts = [goals ? L(`${toArDigits(goals)} ${goals === 1 ? "هدف" : "أهداف"}`, `${goals} goal${goals === 1 ? "" : "s"}`) : "", commits ? L(`${toArDigits(commits)} ${commits === 1 ? "التزام" : "التزامات"}`, `${commits} commitment${commits === 1 ? "" : "s"}`) : "", w.done.length ? L(`${toArDigits(w.done.length)} اتسجّل الأسبوع ده`, `${w.done.length} recorded this week`) : ""].filter(Boolean);
     return `<div class="card role-card ${r.status === "active" || !r.status ? "" : "muted-card"}"><div class="row"><button type="button" class="role-name" data-act="role-open" data-id="${esc(r.id)}"><b>${esc(roleName(r))}</b>${r.status === "paused" ? ` <span class="chip">${L("متوقف مؤقتًا", "Paused")}</span>` : r.status === "archived" ? ` <span class="chip">${L("في الأرشيف", "Archived")}</span>` : ""}</button><span class="spacer"></span>
@@ -115,7 +117,7 @@ function viewRoles(){
 /* optional first setup: pick any templates (or none), or write your own */
 function rolesSetup(skipped){
   const pick = state.roleTplPick || new Set();
-  if (skipped && !state.roleSetupOpen) return `<section class="card"><p style="margin:0 0 10px">${L("مفيش أدوار لسه. الأدوار اختيارية، وتقدر تبدأها وقت ما تحب.", "No roles yet. Roles are optional; start whenever you like.")}</p><button type="button" class="btn primary" data-act="role-setup-open">${L("ابدأ أدواري", "Set up my roles")}</button></section>`;
+  if (skipped && !state.roleSetupOpen) return `<section class="card role-empty"><h2>${L("مفيش أدوار لسه", "No roles yet")}</h2><p style="margin:0 0 10px">${L("الأدوار اختيارية، وتقدر تبدأها وقت ما تحب.", "Roles are optional; start whenever you like.")}</p><button type="button" class="btn primary" data-act="role-setup-open">${L("ضيف أول دور", "Add your first role")}</button></section>`;
   return `<section class="card role-setup" id="role-setup"><h2>${L("إيه الأدوار اللي بتعيشها؟", "Which roles do you live?")}</h2>
     <p class="small muted" style="margin:0 0 10px">${L("اختار اللي يناسبك (تقدر تغيّر الأسامي بعدين)، أو اكتب دورك بنفسك. ده اختياري تمامًا.", "Pick what fits (you can rename them later), or write your own. Entirely optional.")}</p>
     <div class="ex-chips">${ROLE_TPLS.map(t => `<button type="button" class="ex-chip" data-act="role-tpl" data-k="${t.k}" aria-pressed="${pick.has(t.k)}">${L(t.ar, t.en)}</button>`).join("")}</div>
