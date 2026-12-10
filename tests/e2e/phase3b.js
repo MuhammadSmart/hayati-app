@@ -19,7 +19,7 @@ const { serve, launch, test, eq, ok, summary } = require('./lib');
     // 2A: My Life replaced the flat More sheet, so reachability is checked across the real screens:
     // every route must be linked from one of them, not only listed in a hub.
     // التخصيص is one of those screens: it carries the subjects, the Today cards and the language rows. Today is scanned
-    // too, because a card on اليوم is a door as well. The roles row and card that used to be here went in 2026-12-10.30
+    // too, because a card on اليوم is a door as well. The roles row and card that used to be here went in 2026-12-10.32
     // (issue #126); this check is unchanged in what it proves: every route in VIEWS is reachable from a screen.
     const p = await mk(); const seen = new Set();
     for (const h of ['life', 'explore', 'prayers', 'today', 'library', 'learn', 'watch', 'games', 'feed', 'pause', 'settings', 'personalize', 'help', 'gym', 'money', 'reflect', 'work', 'people', 'work-courses', 'deen-courses', 'quran', 'mushaf', 'adhkar']) {

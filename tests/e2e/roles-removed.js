@@ -1,4 +1,4 @@
-// 2026-12-10.30 — the roles surface is gone (issue #126; owner, 2026-12-10: «مش عايز أي حاجة ليها علاقة بالأدواااااااار»).
+// 2026-12-10.32 — the roles surface is gone (issue #126; owner, 2026-12-10: «مش عايز أي حاجة ليها علاقة بالأدواااااااار»).
 // The first assertions bite on the code before the change: the route exists, the desktop sidebar has the tab, حياتي →
 // التخصيص has the row, Today has the card, Explore has the role filter. The storage checks are the promise the change
 // makes: nothing is deleted from a device, and the backup still carries what was there.

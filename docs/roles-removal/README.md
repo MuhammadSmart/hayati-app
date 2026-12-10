@@ -1,4 +1,4 @@
-# Removing the roles surface (2026-12-10.30, issue #126)
+# Removing the roles surface (2026-12-10.32, issue #126)
 
 Owner decision, 2026-12-10: after seeing the أدواري page still reachable, «مش عايز أي حاجة ليها علاقة بالأدواااااااار».
 

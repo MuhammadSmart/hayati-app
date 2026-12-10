@@ -1,5 +1,5 @@
 // Hayati 3.2 — the thirteen behaviours the 3.2 brief named, checked against the build that is live, not against a
-// parallel one. Synthetic data only, no network. The roles page went in 2026-12-10.30 (issue #126): its three page tests
+// parallel one. Synthetic data only, no network. The roles page went in 2026-12-10.32 (issue #126): its three page tests
 // left with it, and what stays here is the part that still holds — role records already stored keep travelling through a
 // backup and a restore, and the engine's role-aware ranking still ranks only inside the chosen interests.
 const { serve, launch, test, eq, ok, summary } = require('./lib');
