@@ -1,7 +1,7 @@
 /* Weather for the prayer card (frame seven, 2026-12-09).
    One reading, kept on the device, and nothing else. Three rules decide everything here:
-   1. Nothing is asked on the home. The block exists only after the person has actually picked their city in Settings,
-      so a defaulted city never puts weather on the page for a place nobody chose.
+   1. Nothing is asked on the home. The block exists only after the person has actually switched it on, on the Worship
+      page next to the city, so a defaulted city never puts weather on the page for a place nobody chose.
    2. Offline first. The reading is cached in localStorage and only shown while it is fresh; when it is missing, stale or
       from another city, the block draws nothing at all: no placeholder, no spinner, no dash.
    3. The block can never grow the prayer card. It is a small chip next to the prayer name, shorter than the name block,
@@ -9,7 +9,7 @@
 (function(){
   const KEY = "hayati-weather-v1";
   const FRESH_MS = 60 * 60 * 1000;   /* a reading older than an hour is not shown at all */
-  const COLD_C = 10;                 /* feels-like at or below this gets the warm line; adjustable in Settings */
+  const COLD_C = 10;                 /* feels-like at or below this gets the warm line; adjustable on the Worship page */
   const GLYPH = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="flex:0 0 auto">'
     + '<path d="M13.4 2.4a7.3 7.3 0 0 0 8.3 8.8 7.7 7.7 0 0 1-8.3-8.8z" fill="rgba(255,255,255,.6)"/>'
     + '<path d="M7 20.6a4.7 4.7 0 0 1-.5-9.36 6.2 6.2 0 0 1 11.9 1.22 4 4 0 0 1-.62 8.14H7z" fill="#fff"/></svg>';
@@ -65,11 +65,18 @@
   /* the settings line: says what the block will do, and why it is not showing */
   function settingsRow(){
     const c = city(), w = now(), th = threshold();
-    const state_txt = !c.picked ? L("مش بيظهر: اختار مدينتك الأول", "Not shown: pick your city first")
+    const state_txt = !c.picked ? L("مش بيظهر لحد ما تشغّله", "Not shown until you switch it on")
       : w ? L(`${w.t}° دلوقتي في ${c.ar}`, `${w.t}° in ${c.en} right now`)
       : L("مفيش قراءة حديثة، فالكارت مش بيعرض حاجة", "No fresh reading, so the card shows nothing");
+    /* The switch is the consent, and it names the city it will show. It cannot be the city select: a native select
+       fires no change event when someone re-chooses the option already selected, so a person who keeps the city they
+       have (a fresh install already reads Giza) could never turn the chip on. */
+    const toggle = '<button type="button" class="btn sm" data-act="weather-pick">'
+      + (c.picked ? L("شيله من الكارت", "Hide it from the card") : L(`بيّن الطقس في ${c.ar}`, `Show the weather for ${c.en}`))
+      + '</button>';
     return '<div class="row small" style="gap:8px;flex-wrap:wrap;margin-top:10px">'
       + '<span>' + L("الطقس في كارت الصلاة", "Weather on the prayer card") + ': <b>' + state_txt + '</b></span>'
+      + toggle
       + '<span class="spacer"></span>'
       + '<label class="row small" style="gap:6px">' + L("البس تقيل عند", "Dress warm at") + ' <select data-change="weather-cold" aria-label="' + L("حد البرد", "Cold threshold") + '">'
       + [6, 8, 10, 12, 14, 16].map(v => '<option value="' + v + '"' + (v === th ? " selected" : "") + '>' + v + '°</option>').join("")

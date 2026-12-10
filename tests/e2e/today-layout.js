@@ -148,5 +148,27 @@ const { populated } = require('../fixtures/populated');
     /* discovery no longer offers question-form items (Issue #38), so a day's picks come from a smaller pool */
     ok(seen.size >= 6, 'new items every day: ' + seen.size); eq(p.errs, []); await ctx.close(); });
 
+  await test('the evening review has exactly one entry on the home, in the evening and at night (#73)', async () => {
+    /* #73 removed the extra review entry points from the home, so the count is the thing to assert, not a single button */
+    const p = await open(await ctxAt('2026-12-06T20:40:00Z', d => { d.settings.sleepAt = '23:00'; }));
+    eq(await p.evaluate(() => eveningWindow().on), true, 'the evening window is open');
+    eq(await p.evaluate(() => document.querySelectorAll('#main [data-act="wakfa-open"]').length), 1, 'exactly one way into the evening review');
+    eq(await p.evaluate(() => document.querySelectorAll('#main #muhasabah-card').length), 1, 'and it is the promoted card');
+    const n = await open(await ctxAt('2026-12-06T21:30:00Z', d => { d.settings.sleepAt = '23:00'; }));
+    eq(await n.evaluate(() => document.querySelectorAll('#main [data-act="wakfa-open"]').length), 1, 'the night layout has exactly one too, not two');
+    eq(p.errs, []); eq(n.errs, []);
+    await p.ctx.close(); await n.ctx.close(); });
+
+  await test('a Now suggestion that points at a card the home no longer has takes the person to the page that owns it', async () => {
+    const p = await open(await ctxAt('2026-12-06T09:00:00Z'));
+    await p.evaluate(() => { HayatiContext.rank = () => [{ id: 'priorities', ar: { title: 'وقت التركيز', why: 'شغل', cta: 'ابدأ المهمة' }, en: { title: 'Focus time', why: 'work hours', cta: 'Start the task' }, explain: { ar: 'ساعات العمل', en: 'working hours' }, action: { type: 'scroll', target: 'priorities', view: 'work' } }]; render(); });
+    await settle(p, 400);
+    eq(await p.locator('#now [data-act="now-go"]').count(), 1, 'the suggestion offers its action');
+    await p.click('#now [data-act="now-go"]'); await settle(p, 900);
+    eq(await p.evaluate(() => location.hash), '#work', 'it goes to the page that owns the card');
+    ok(await p.evaluate(() => !!document.getElementById('priorities')), 'the card is there');
+    ok(await p.evaluate(() => { const e = document.getElementById('priorities').getBoundingClientRect(); return e.top < innerHeight && e.bottom > 0; }), 'and it is scrolled into view');
+    eq(p.errs, []); await p.ctx.close(); });
+
   await browser.close(); server.close(); const s = summary(); console.log(`\n${s.pass} passed, ${s.fail} failed`); process.exit(s.fail ? 1 : 0);
 })();

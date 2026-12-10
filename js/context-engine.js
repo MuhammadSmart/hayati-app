@@ -64,7 +64,7 @@
       if (ctx.off || !p || ctx.hour < w[0] || ctx.hour >= w[1]) return null;
       return {id: "focus-task", prio: 55, ctx: "work",
         ar: {title: "وقت التركيز", why: p.t, cta: "ابدأ المهمة"}, en: {title: "Focus time", why: p.t, cta: "Start the task"},
-        action: {type: "scroll", target: "priorities"}, explain: {ar: "ساعات العمل ولديك أولوية مفتوحة.", en: "Working hours and you have an open priority."}};
+        action: {type: "scroll", target: "priorities", view: "work"}, explain: {ar: "ساعات العمل ولديك أولوية مفتوحة.", en: "Working hours and you have an open priority."}};
     },
     /* #73: «وقفة قبل النوم» is the home's one evening-review entry. The engine used to propose «ختام اليوم» here,
        which led into the same review a second time on the same screen, so the rule is gone rather than reworded. */

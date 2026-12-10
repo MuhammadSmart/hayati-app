@@ -32,7 +32,6 @@ main .card:first-of-type{background:var(--surface);border-color:var(--line)}
 /* layout */
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .flow{display:flex;flex-direction:column;gap:14px}
-.flow.top-cards{margin-bottom:14px}
 .cols{column-count:2;column-gap:18px}
 .cols>*{break-inside:avoid;margin:0 0 18px;display:block}
 .flow>.card{grid-column:auto}

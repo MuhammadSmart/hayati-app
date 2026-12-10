@@ -67,7 +67,6 @@ function moveTodayCard(id, d){
 }
 
 /* ---------- the day on screen ---------- */
-const todayWide = () => window.matchMedia("(min-width:900px)").matches;
 
 function heroCard(){
   const k = state.day, isToday = k === todayKey(), t = prayerTimes(k), d = state.days[k] || {}, p = d.prayers || {}, ad = d.adhkar || {};
@@ -416,7 +415,16 @@ Object.assign(ACT, {
     if (a.type === "record") openRecord(a.form);
     else if (a.type === "explore"){ const it = exGet(a.id); if (!it) return; if (it.type === "article"){ state.exRead = it.id; libTouch(it.id, "opened"); } else state.exShow = it.id; location.hash = "#explore"; }
     else if (a.type === "adhkar"){ state.duaCatName = "أذكار الصباح والمساء"; state.duaCat = null; location.hash = "#adhkar"; }
-    else if (a.type === "scroll"){ const e = document.getElementById(a.target); if (e){ e.scrollIntoView({block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}); const f = e.querySelector("button, input, summary"); if (f) f.focus({preventScroll: true}); } }
+    else if (a.type === "scroll"){
+      /* #74 moved cards off the home, so a target may live on another page now. Go to the page that owns it, then
+         scroll: on the home the priorities card is gone, and scrolling to an element that is not there opened nothing. */
+      const land = () => { const e = document.getElementById(a.target); if (!e) return false; e.scrollIntoView({block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}); const f = e.querySelector("button, input, summary"); if (f) f.focus({preventScroll: true}); return true; };
+      if (!land()){
+        const view = a.view || "work";
+        if (location.hash !== "#" + view) location.hash = "#" + view;
+        setTimeout(() => { if (!land()) setTimeout(land, 250); }, 60);
+      }
+    }
   },
   "now-next": el => { nowSkip.push(el.dataset.id); render(); nowFocus(); },
   "now-later": el => { nowSet({nowDismissed: HayatiContext.dismiss(nowStore(), el.dataset.id, Date.now(), "snooze").dismissed}); nowFocus(); },

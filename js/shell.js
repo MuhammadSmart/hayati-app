@@ -567,6 +567,12 @@ const ACT = {
       if (APP_MODE || !downloads){ downloadText(`hayati-backup-${todayKey()}.json`, data); toast(L(`تم تنزيل النسخة (${Object.keys(o.photos).length} صورة)`, `Backup downloaded (${Object.keys(o.photos).length} photos)`)); return; }
       await downloads.save({filename:`hayati-backup-${todayKey()}.json`, data}); } catch(e){ if (e && e.code !== "dismissed" && e.code !== "declined") toast(L("لم يتم حفظ النسخة الاحتياطية.","The backup wasn't saved.")); } },
 };
+/* the weather switch is a tap, not a change: a native select fires nothing when the same option is chosen again, so the
+   consent to show the chip lives on its own button (see js/weather.js) */
+Object.assign(ACT, {
+  "weather-pick": () => { const on = !!(state.settings && state.settings.weatherCityPicked); saveSettings({weatherCityPicked: !on}); if (!on && typeof HayatiWeather !== "undefined") HayatiWeather.refresh(); render(); }
+});
+
 const CHANGE = {
   "pick-day": el => { const v = el.value; if (/^\d{4}-\d{2}-\d{2}$/.test(v) && v <= todayKey() && v !== state.day){ state.day = v; state.openPrayer = null; render(); } },
   "tx-fdate": el => { const v = el.value, F = state.txF || (state.txF = {date:"", cat:""}); F.date = /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : ""; if (F.date) state.moneyMonth = monthKey(F.date); render(); },
@@ -585,8 +591,9 @@ const CHANGE = {
   "wk-min": el => editWorkout(w => { const v = parseInt(el.value,10); if (isNaN(v)) delete w.min; else w.min = clamp(v,0,600); }),
   "set": el => editWorkout(w => { const v = parseFloat(el.value); w.ex[+el.dataset.i].s[+el.dataset.j][+el.dataset.f] = isNaN(v) ? 0 : clamp(v,0,2000); }),
   "su-goal": el => { const v = parseInt(el.value,10); if (!isNaN(v)) setQuranGoal(clamp(v,1,604)); },
-  /* choosing the city is the one-time act the weather block waits for: it never guesses from the device location */
-  "p-city": el => { if (PRAYER_CITIES.some(x => x[0] === el.value)){ saveSettings({prayer:Object.assign({}, state.settings.prayer, {city:el.value}), weatherCityPicked:true}); if (typeof HayatiWeather !== "undefined") HayatiWeather.refresh(); } render(); },
+  /* choosing a city never turns the weather on by itself: the switch in the weather row is the consent (see js/weather.js).
+     Changing city while it is on does fetch the new city's reading. */
+  "p-city": el => { if (PRAYER_CITIES.some(x => x[0] === el.value)){ saveSettings({prayer:Object.assign({}, state.settings.prayer, {city:el.value})}); if (typeof HayatiWeather !== "undefined" && state.settings.weatherCityPicked) HayatiWeather.refresh(); } render(); },
   "weather-cold": el => { const v = parseInt(el.value,10); if (v >= -20 && v <= 40) saveSettings({weatherCold: v}); render(); },
   "p-method": el => { if (PRAYER_METHODS[el.value]) saveSettings({prayer:Object.assign({}, state.settings.prayer, {method:el.value})}); render(); },
   "p-adj": el => { const k = el.dataset.k, v = Math.max(-30, Math.min(30, Math.round(Number(el.value) || 0))); const adj = Object.assign({}, (state.settings.prayer || {}).adj, {[k]: v}); saveSettings({prayer:Object.assign({}, state.settings.prayer, {adj})}); render(); },

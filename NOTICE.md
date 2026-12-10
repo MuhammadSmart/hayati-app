@@ -211,8 +211,11 @@ or removed, open an issue at <https://github.com/MuhammadSmart/hayati-app/issues
 ## 8. The weather chip (Open-Meteo)
 
 The prayer card on the home shows the current temperature. That number is not bundled: `js/weather.js` calls
-<https://api.open-meteo.com/v1/forecast> at runtime, with the latitude and longitude of the city picked in
-Settings, and nothing else about the person. The response is held in memory for the session; nothing is stored.
+<https://api.open-meteo.com/v1/forecast> at runtime, with the latitude and longitude of the city picked on the
+Worship page, and nothing else about the person. The reading that comes back is kept on the device for one hour,
+under the storage key `hayati-weather-v1`, so the chip can show the last reading without asking Open-Meteo again;
+it holds the temperature, the apparent temperature, a weather code and the time it was read, and nothing else
+about the person. It is never sent anywhere. After the hour it is stale and is not drawn.
 
 Open-Meteo's data are licensed CC BY 4.0 (<https://open-meteo.com/en/license>), which requires attribution, a
 link to the licence, and a link next to the location shown. The credit and the licence link are on the Sources

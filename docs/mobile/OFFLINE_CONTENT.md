@@ -255,7 +255,9 @@ that mechanical.
 ## 10. What the weather chip fetches
 
 The prayer card shows a temperature. `js/weather.js` calls `https://api.open-meteo.com/v1/forecast` with the
-latitude and longitude of the city chosen in Settings, and draws nothing if the call fails. It is a live
-network call with no offline fallback and nothing cached to disk: without a connection the chip is simply
-absent. The chosen city's coordinates are the only thing sent, and they are sent to a third party
-(Open-Meteo) that is not ours. Rights and attribution: `NOTICE.md` §8.
+latitude and longitude of the city chosen on the Worship page, and draws nothing if the call fails. The reading
+is kept on the device for one hour under the storage key `hayati-weather-v1` (temperature, apparent temperature,
+weather code, the time it was read), so offline the chip shows the last reading while it is still fresh and draws
+nothing at all once it is older than that. Nothing else is cached for it, and it is only written when the person
+has switched the chip on. The chosen city's coordinates are the only thing sent, and they are sent to a third
+party (Open-Meteo) that is not ours. Rights and attribution: `NOTICE.md` §8.
