@@ -538,7 +538,6 @@ const ACT = {
   "chal-cancel": () => { if (!arm("chal")) return; state.armed = null; saveSettings({challenge:null}); },
   "chal-finish": () => { const s = S(); if (!s.challenge) return; saveSettings({challenge:null, challengeLog:(s.challengeLog||[]).concat({id:s.challenge.id, end:todayKey()}).slice(-50)}); toast(L("ما شاء الله ✓","Masha'Allah ✓")); },
   "focus-done": el => { const w = el.dataset.w, r = clone(state.reviews[w]) || {week:w}, v = +el.dataset.v; if (r.focusResult === v) delete r.focusResult; else r.focusResult = v; put("reviews/"+w, r); },
-  "photo-del": el => { const k = el.dataset.k; if (!arm("photo/"+k)) return; state.armed = null; idbDel(k); },
   "reflect-n": el => { const k = state.day, day = getDay(k), f = el.dataset.f, v = +el.dataset.v; day.reflect = day.reflect||{}; if (day.reflect[f] === v) delete day.reflect[f]; else day.reflect[f] = v; saveDay(k, day); },
   "rv-week": el => { const n = addDays(state.reviewWeek || weekStart(todayKey()), +el.dataset.d); if (n <= weekStart(todayKey())){ state.reviewWeek = n; render(); window.scrollTo(0,0); } },
   "rv-now": () => { state.reviewWeek = null; render(); },
@@ -591,8 +590,6 @@ const CHANGE = {
   "day-field": el => { const f = el.dataset.f; if (f !== "niyya" && f !== "tomorrow") return; const k = el.dataset.k || todayKey(), day = getDay(k), v = el.value.trim().slice(0,200); if (v) day[f] = v; else delete day[f]; saveDay(k, day); },
   "top3": el => { const k = state.day, day = getDay(k), t = (day.top3 || []).concat([{}, {}, {}]).slice(0, 3), i = +el.dataset.i; t[i] = Object.assign({}, t[i], {t: el.value.trim().slice(0,150)}); day.top3 = t; saveDay(k, day); },
   "top3-next": el => { const k = addDays(nightKey(), 1), day = getDay(k), t = (day.top3 || []).concat([{}, {}, {}]).slice(0, 3), i = +el.dataset.i; t[i] = Object.assign({}, t[i], {t: el.value.trim().slice(0,150), done:false}); day.top3 = t; saveDay(k, day); },
-  "photo-add": el => { const f = el.files && el.files[0], k = state.day; el.value = ""; if (!f || !/^image\//.test(f.type)) return;
-    readPhoto(f, url => { idbPut(k, url).then(ok => toast(ok ? L("اتحفظت صورة اليوم ✓", "Photo saved ✓") : L("الصورة ما اتحفظتش. ممكن المساحة على الجهاز تكون مليانة.", "The photo wasn't saved. The device storage may be full."))); }); },
   "sleep-at": el => { if (/^\d{2}:\d{2}$/.test(el.value)) saveSettings({sleepAt: el.value}); },
   /* #40: the lead time is a Today preference, and the card has to appear or go at once */
   "mh-lead": el => { const v = +el.value; if ([0, 30, 60, 90].includes(v)){ saveSettings({muhasabahLeadMins: v}); render(); } },

@@ -5,7 +5,7 @@ const APP_MODE = !!window.HAYATI_APP;
    downloaded marks in shell.js. sw.js names the same cache in MUSHAF_CACHE and serves the pages from it; a literal that
    drifted from that name would put a downloaded page in a cache the worker never reads and wipes on the next activation. */
 const MUSHAF_CACHE_NAME = "hayati-mushaf-1441";
-const APP_VERSION = "2026-12-10.26";
+const APP_VERSION = "2026-12-10.27";
 window.__HAYATI_BUILD__ = APP_VERSION;
 
 /* Tafsir al-Muyassar is QuranEnc's arabic_moyassar dataset. Their published conditions (quoted in NOTICE.md §4) ask
@@ -854,15 +854,13 @@ function challengeCard(){
 
 /* ---------- photo of the day: one photo a day, kept on this device in IndexedDB ---------- */
 const IDB = {db:null, cache:{}, opening:false};
-const IDBQ = [];   /* photo writes asked for before the database was open (they used to be dropped silently) */
 function idbOpen(){
   if (IDB.db || IDB.opening) return; IDB.opening = true;
   try { const rq = indexedDB.open("hayati-photos", 1);
     rq.onupgradeneeded = () => { rq.result.createObjectStore("photos"); };
     rq.onsuccess = () => { IDB.db = rq.result; IDB.opening = false;
-      try { IDB.db.transaction("photos").objectStore("photos").getAllKeys().onsuccess = e => { (e.target.result||[]).forEach(loadPhoto); }; } catch(e){}
-      while (IDBQ.length){ const [k, url, done] = IDBQ.shift(); idbWriteOne(k, url).then(done); } };
-    rq.onerror = () => { IDB.opening = false; while (IDBQ.length){ const [k, , done] = IDBQ.shift(); if (IDB.cache[k]){ delete IDB.cache[k]; scheduleRender(); } done(false); } };
+      try { IDB.db.transaction("photos").objectStore("photos").getAllKeys().onsuccess = e => { (e.target.result||[]).forEach(loadPhoto); }; } catch(e){} };
+    rq.onerror = () => { IDB.opening = false; };
   } catch(e){ IDB.opening = false; }
 }
 /* One photo, one transaction, and the promise settles on the transaction's own completion: a quota failure removes the
@@ -877,32 +875,6 @@ function idbWriteOne(k, url){
   });
 }
 function loadPhoto(k){ if (!IDB.db) return; try { IDB.db.transaction("photos").objectStore("photos").get(k).onsuccess = e => { const v = e.target.result; if (v){ IDB.cache[k] = v; scheduleRender(); } }; } catch(e){} }
-function idbPut(k, url){
-  IDB.cache[k] = url; scheduleRender();
-  return new Promise(res => {
-    const fail = () => { if (IDB.cache[k] === url){ delete IDB.cache[k]; scheduleRender(); } res(false); };
-    if (!IDB.db){ IDBQ.push([k, url, r => r ? res(true) : fail()]); idbOpen(); return; }
-    idbWriteOne(k, url).then(ok => ok ? res(true) : fail());
-  });
-}
-function idbDel(k){ delete IDB.cache[k]; if (IDB.db){ try { const tx = IDB.db.transaction("photos","readwrite"); tx.objectStore("photos").delete(k); } catch(e){} } scheduleRender(); }
-function readPhoto(file, cb){
-  let url; try { url = URL.createObjectURL(file); } catch(e){ return; }
-  const img = new Image();
-  img.onload = () => { try { const M = 1000, sc = Math.min(1, M/Math.max(img.width, img.height));
-    const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(img.width*sc)); c.height = Math.max(1, Math.round(img.height*sc));
-    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); cb(c.toDataURL("image/jpeg", 0.82));
-  } catch(e){ URL.revokeObjectURL(url); } };
-  img.onerror = () => { URL.revokeObjectURL(url); toast(L("الصورة دي مش بتتقري. جرّب صورة تانية.","Couldn't read that photo. Try another.")); };
-  img.src = url;
-}
-function photoCard(){
-  const k = state.day, url = IDB.cache[k], armed = state.armed === "photo/"+k;
-  return `<section class="card c4 md6"><h2>${L("صورة اليوم","Photo of the day")}</h2>
-    ${url ? `<div class="shot"><img src="${url}" alt="${esc(fmtDay(k,{day:"numeric",month:"long"}))}"></div>` : `<label class="shot add" for="photo-in">＋ <span class="small">${L("صوّر لحظة من يومك","capture a moment of your day")}</span></label>`}
-    <input type="file" id="photo-in" accept="image/*" data-change="photo-add" hidden>
-    <div class="row small" style="margin-top:8px">${url?`<label class="btn sm ghost" for="photo-in" style="cursor:pointer">${L("غيّرها","Replace")}</label><button class="btn sm ${armed?"danger":"ghost"}" data-act="photo-del" data-k="${k}">${armed?L("تأكيد الحذف؟","Delete?"):L("حذف","Remove")}</button>`:""}<span class="muted">${L("الصور على جهازك بس","photos stay on this device")}</span></div></section>`;
-}
 
 /* ---------- days with Allah: the last 26 weeks, colored by the day score ---------- */
 function yearHeatCard(){
