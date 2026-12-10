@@ -50,7 +50,9 @@
       if (!Number.isFinite(t)) return false;
       const rec = {city: c.key, at: Date.now(), t: t, feels: Number.isFinite(feels) ? feels : t, code: +cur.weather_code || 0};
       try { localStorage.setItem(KEY, JSON.stringify(rec)); } catch (e){}
-      if (state.view === "today" && typeof scheduleRender === "function") scheduleRender();
+      /* the row on the Worship page says whether a reading exists, so the page is redrawn whatever view we are on,
+         not only when the home is the one showing the chip */
+      if (typeof scheduleRender === "function") scheduleRender();
       return true;
     } catch (e){ return false; } finally { busy = false; }
   }

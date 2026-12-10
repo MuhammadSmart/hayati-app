@@ -10,6 +10,8 @@ const { serve, launch, settle, test, eq, ok, summary } = require('./lib');
     p.on('pageerror', e => errs.push(String(e)));
     p.on('request', r => { if (/open-meteo/.test(r.url())) hits.push(r.url()); });
     await p.goto(url + '#' + hash); await settle(p, 500);
+    /* every test starts with no network: a test that wants a reading stubs a successful fetch itself */
+    await p.evaluate(() => { window.fetch = () => Promise.reject(new Error('offline in this test')); });
     return { c, p, errs, hits };
   };
   const seed = (p, o) => p.evaluate(x => { if (x === null) localStorage.removeItem('hayati-weather-v1'); else localStorage.setItem('hayati-weather-v1', JSON.stringify(x)); }, o);
@@ -81,6 +83,41 @@ const { serve, launch, settle, test, eq, ok, summary } = require('./lib');
     await forCity(p, { feels: 11 }); eq(await warm(), false, 'one degree above it, it does not');
     await p.evaluate(() => { saveSettings({ weatherCold: 16 }); render(); }); await settle(p, 200);
     await forCity(p, { feels: 15 }); eq(await warm(), true, 'the threshold the person set is the one used');
+    eq(errs, []); await c.close(); });
+
+  await test('The switch turns it off again: the flag clears, the chip goes and the label comes back', async () => {
+    const { c, p, errs } = await ctx('prayers');
+    await p.click('[data-act="weather-pick"]'); await settle(p, 300);
+    await offline(p);
+    await forCity(p, { t: 24, feels: 24 });
+    ok(/24°/.test(await p.evaluate(() => HayatiWeather.chip())), 'on, and drawing the reading');
+    await p.click('[data-act="weather-pick"]'); await settle(p, 400);
+    eq(await p.evaluate(() => !!state.settings.weatherCityPicked), false, 'the flag is cleared');
+    eq(await p.evaluate(() => HayatiWeather.chip()), '', 'the chip is gone');
+    ok(/Show the weather|بيّن الطقس/.test(await p.locator('[data-act="weather-pick"]').innerText()), 'and the switch offers to show it again');
+    eq(errs, []); await c.close(); });
+
+  await test('Changing city while it is on fetches the new city and draws its reading', async () => {
+    const { c, p, errs } = await ctx('prayers');
+    await p.click('[data-act="weather-pick"]'); await settle(p, 300);
+    await p.evaluate(() => { window.__hits = []; window.fetch = u => { window.__hits.push(String(u)); return Promise.resolve({ ok: true, json: () => Promise.resolve({ current: { temperature_2m: 21.4, apparent_temperature: 20.6, weather_code: 2 } }) }); }; });
+    const next = await p.evaluate(() => { const other = PRAYER_CITIES[1]; const s = document.getElementById('p-city'); s.value = other[0]; s.dispatchEvent(new Event('change', { bubbles: true })); return { key: other[0], lat: other[3] }; });
+    await settle(p, 500);
+    const hits = await p.evaluate(() => window.__hits);
+    eq(hits.length, 1, 'one call for the new city');
+    ok(hits[0].includes('latitude=' + next.lat), 'and it is the new city coordinates: ' + hits[0].slice(0, 90));
+    eq(await p.evaluate(() => JSON.parse(localStorage.getItem('hayati-weather-v1')).city), next.key, 'the reading is stored for the new city');
+    ok(/21°/.test(await p.evaluate(() => HayatiWeather.chip())), 'and the chip draws it');
+    eq(errs, []); await c.close(); });
+
+  await test('The row updates when the reading arrives, on the Worship page where it is shown', async () => {
+    const { c, p, errs } = await ctx('prayers');
+    await p.evaluate(() => { window.fetch = () => Promise.resolve({ ok: true, json: () => Promise.resolve({ current: { temperature_2m: 19.2, apparent_temperature: 18.4, weather_code: 3 } }) }); });
+    ok(/Not shown until|مش بيظهر لحد ما/.test(await p.locator('#main').innerText()), 'before the tap the row says it is not showing');
+    await p.click('[data-act="weather-pick"]'); await settle(p, 900);
+    const row = await p.locator('#main').innerText();
+    ok(/19°/.test(row), 'after the reading arrives the row shows it: ' + row.slice(0, 160));
+    ok(!/No fresh reading|مفيش قراءة حديثة/.test(row), 'and the state line agrees with the button beside it');
     eq(errs, []); await c.close(); });
 
   await browser.close(); server.close();
