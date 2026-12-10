@@ -84,6 +84,23 @@ const base = (over = {}) => Object.assign({ live: true, off: false, hour: 13, sl
     const before = await p.evaluate(() => JSON.stringify(state.days[todayKey()])); const txt = await p.textContent('#now'); ok(/متبقي لك/.test(txt), 'quran remaining shown: ' + txt.slice(0, 80));
     await p.click('#now [data-act=now-go]'); ok(await p.locator('#sheet-bg.open .rec-form').count() === 1, 'quran form opened'); eq(await p.evaluate(() => JSON.stringify(state.days[todayKey()])), before); await p.keyboard.press('Escape');
     await p.ctx.close(); const q = await mk({}, (() => { const d = populated('2026-12-04'); d.settings.lang = 'en'; d.days['2026-12-04'].quran.read = 0; return d; })()); const p2 = q; const en = await q.textContent('#now'); ok(/left of today|Closing|Focus|Log your|Prayer time|fresh|calm/.test(en), 'english: ' + en.slice(0, 120)); eq(q.errs, []); await q.ctx.close(); });
+  await test('Empty states one layer down (#97): no bar draws at zero, and an empty Sunnah or Fasting card says it once', async () => {
+    const p = await mk({});
+    const zeroBars = () => p.evaluate(() => [...document.querySelectorAll('.bar')].filter(x => getComputedStyle(x).display !== 'none'
+      && /^0%$/.test(((x.querySelector('i') || {}).style || {}).width || '')).length);
+    await p.goto(url + '#prayers'); await p.waitForTimeout(900);
+    eq(await zeroBars(), 0, 'a bar is still drawn at zero on the worship page');
+    const txt = await p.locator('#main').innerText();
+    ok(/لسه مفيش سنن مسجّلة/.test(txt), 'the empty Sunnah card does not say so in words: ' + txt.slice(0, 160));
+    ok(!/0\/30/.test(txt), 'the Sunnah card still prints its eight 0/30 rows');
+    ok(/لسه مفيش صيام مسجّل/.test(txt), 'the empty Fasting card does not say so in words');
+    for (const r of ['learn', 'work']){ await p.goto(url + '#' + r); await p.waitForTimeout(900); eq(await zeroBars(), 0, 'a bar is still drawn at zero on #' + r); }
+    /* a recorded sunnah still draws its rows and its bars: the empty state is not the card's only state */
+    await p.evaluate(() => { const k = todayKey(); put('days/' + k, { sunnah: { fajr: 1 }, fast: 'sunnah' }); });
+    await p.goto(url + '#prayers'); await p.waitForTimeout(900);
+    ok(/1\/30/.test(await p.locator('#main').innerText()), 'a recorded sunnah does not draw its row');
+    eq(p.errs, []); await p.ctx.close(); });
+
   await browser.close(); server.close();
   const { summary } = require('./lib'); const s = summary(); console.log(`\n${s.pass} passed, ${s.fail} failed`); process.exit(s.fail ? 1 : 0);
 })();

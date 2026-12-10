@@ -611,3 +611,7 @@ body.sheet-open .mbar,body.sheet-open .mfoot{display:none}
 .asheet-pl{font-size:13px;color:var(--ink)}
 .asheet-pm{font-size:11px;color:var(--ink-2)}
 @media (max-width:360px){.asheet-chip{padding:6px 10px;font-size:12px}.asheet-aya{font-size:15px}.asheet{max-height:78vh}}
+
+/* a bar never draws at zero (#97): an empty track reads as a failed week, not as "nothing recorded yet". The track is not
+   drawn at all and whatever label sits beside it stays, so a card can still say what it is about without drawing a shell. */
+.bar:has(> i[style*="width:0%"]), .bar:has(> i[style*="width: 0%"]){display:none}
