@@ -99,7 +99,18 @@ main .card.hero{background:radial-gradient(120% 140% at 100% 0%,var(--night-2),v
 .hero .btn{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.22);color:#fff}
 .hero .btn.primary{background:#F4EEDD;color:#0B4437;border-color:#F4EEDD}
 .hero .btn.on{background:#F4EEDD;color:#0B4437}
-.hero .toggles .btn{background:rgba(255,255,255,.08)}
+/* #125: the sunnah toggles are a grid, not a wrapping row. On the owner's phone the labels sat on top of each other
+   (2026-12-10). A wrapping row lets a toggle end up narrower than its label, and the label then lands on the next
+   toggle's box; equal columns give every label its own room: two to a row on a phone, so the longest label keeps more
+   than half its cell free even for a platform that draws text larger than it lays it out, four from 700 px up so the
+   card stays short. A label that still cannot fit is clipped inside its own cell, never over the cell beside it. */
+.hero .toggles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+@media (min-width:700px){.hero .toggles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.hero .toggles .btn{background:rgba(255,255,255,.08);justify-content:center;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-inline:8px}
+/* A recorded sunnah wears the pale green the prayer tiles wear for a recorded prayer. The paper cards' accent pair
+   (--accent on --accent-soft) was the intent here, but on the night hero it measured 1.1:1: the label was there and
+   unreadable. #0E3F33 on #EAF4EC is 10.0:1, the same pair .ptile.mosque uses. */
+.hero .toggles .btn.on,.hero .toggles .btn.on:hover{background:#EAF4EC;border-color:#EAF4EC;color:#0E3F33}
 
 /* three priorities */
 .prio h2{display:flex}

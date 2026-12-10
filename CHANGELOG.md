@@ -1,3 +1,26 @@
+## 2026-12-10.29 (The sunnah toggles, readable when recorded)
+
+He installed a debug build of main on his own phone and sent a screenshot of the سجل السنن fold: the labels sat on top
+of each other, and a recorded one turned green and could not be read. Both were in the same three rules.
+
+A recorded sunnah was drawn dark on dark. `.hero .btn.on` paints a recorded toggle cream with dark ink, and
+`.hero .toggles .btn`, added later in the same file with the same specificity, took the background away and left the
+colour: `#0F6552` on the night card in the light theme measured 1.26:1, the dark theme's `#46C3A6` measured 3.92:1. The
+recorded state now wears the pale green the prayer tiles wear for a recorded prayer (`#EAF4EC` with `#0E3F33`, 10.0:1),
+so a recorded sunnah looks like a recorded prayer.
+
+The toggles are a grid instead of a wrapping row: two to a row on a phone, four from 700 px up. A cell is 145 px at
+360 px and the longest label is 73 px, so the label keeps more than half its cell free, which is what a platform that
+draws text larger than it lays it out needs. A label that still cannot fit is clipped inside its own cell rather than
+landing on the toggle beside it.
+
+I could not reproduce the overlap itself in Chrome: at 320, 360, 390 and 900 px, in both themes and in both states,
+every label fits inside its own toggle before and after this change. What reproduces is the contrast, and that is
+measured before and after in `docs/fixes/sunan-toggles/`, with the screenshots he can compare against his phone.
+
+`tests/e2e/sunan-toggles.js` holds both properties at those four widths and both themes: every label fits its own
+toggle, no two toggles overlap, no toggle leaves the card, and every label clears 4.5:1 recorded and not recorded.
+
 ## 2026-12-10.28 (The first three Arabic lessons)
 
 The Arabic pilot starts with three lessons in `prototype/lessons.json`, word types first, then the two sentence lessons:
