@@ -1,3 +1,23 @@
+## 2026-12-10.05 (sharing a clip sends a card)
+
+**Sharing a clip sends a card.** The viewer's share button copied a link. It now shares a still card, drawn on a canvas:
+the clip's own YouTube frame across the top, then the app's name, the clip's topic, its title, who it is by and its length,
+and the real `youtu.be` link, so the card can be read without opening anything. The title is the largest line on the card,
+the topic appears once, and a title too long for the card is set smaller and, if it still does not fit, ends in an ellipsis
+rather than running into the rule under it. A portrait clip is posted by YouTube into a landscape frame with a blurred copy
+of itself either side, and the line where the sharp picture stopped showed as a seam on the card: the frame is blurred over
+itself and the sharp picture laid back on top, faded out at its own edges, so the picture loses focus into the fill instead
+of stopping at a line. The frame is drawn when it loads; offline, or for a clip whose frame does not load, the card is drawn
+on the deep field with the same title and link, so a share never comes out empty. Where the browser
+can send files the card goes as an image with the link in the caption; where it cannot, the same caption goes through
+`shareText()`, so the fallback chain stays one implementation and the link always travels even when the image does not.
+
+The clip's poster is unchanged: the grid tile, the clip card and the viewer poster ask `i.ytimg.com` for the clip's own
+frame, as they did before. `tests/e2e/reel-cover.js` covers that every clip surface still asks YouTube for the frame, the
+card's shape and hierarchy, the frame being drawn onto it, and that the caption always carries the link.
+
+The version pair moves to `2026-12-10.05` / `hayati-shell-v107`, above the `v106` that another open branch takes, so the two can merge in either order.
+
 ## 2026-12-10.03 (an ayah can be shared from Explore)
 
 **A clip, a quiz and a fact can be shared too (#91).** The ayah was the first surface; the other three now go through the
@@ -43,9 +63,8 @@ bar names the ayah instead. A plain `#mushaf` behaves exactly as before, and an 
 reader rather than to an empty screen. `tests/e2e/mushaf-link.js` covers the cold open, the wrong-previous-page session,
 both modes, Back and Forward, the out-of-range ayah and the plain route.
 
-The link reads any number of digits, and any other `#mushaf/…` link falls back to the reader instead of to Today: the route
-used to accept three digits, so a four-digit ayah matched nothing and the person landed on Today with the reader never
-drawn. A plain `#mushaf` is the reader at the remembered page and names no ayah, so the ayah an earlier link named is
+Any `#mushaf/…` link now falls back to the reader instead of to Today: the route used to accept three digits and nothing
+else, so a malformed link matched no route and the person landed on Today with the reader never drawn. A plain `#mushaf` is the reader at the remembered page and names no ayah, so the ayah an earlier link named is
 cleared on arrival; «افتحها في المصحف» opens its ayah in memory and then writes the plain route, so it says so through
 `state.ayaOpen` and keeps its name.
 

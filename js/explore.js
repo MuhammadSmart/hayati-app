@@ -564,6 +564,7 @@ function exVideoPool(watched, opts){
   return vids.filter(it => !HayatiExplore.blocked(it, prof, ctx));
 }
 function exVideosTab(){
+  clipWireFrames(); setTimeout(chipsWire, 0);
   const prof = exProfile(); if (!prof.interests.length) return `<section class="ex-sec">${exAskInterests()}</section>`;
   if (!prof.interests.includes("video")) return `<section class="ex-sec"><div class="empty">${L("المقاطع مش من اهتماماتك، فمش بنقترح منها. تقدر تضيفها في أي وقت.", "Clips aren't among your interests, so none are suggested. You can add them any time.")}<div class="row" style="justify-content:center;margin-top:10px"><button type="button" class="btn primary" data-act="ex-add-interest" data-c="video">${L("ضيف المقاطع لاهتماماتك", "Add clips to your interests")}</button></div></div></section>`;
   const watched = state.exVidWatched, nWatched = exVideoPool(true).length;
@@ -579,9 +580,9 @@ function exVideosTab(){
       : L("مفيش مقاطع جديدة هنا دلوقتي.", "No new clips here right now.") + (nWatched ? " " + L("المقاطع اللي شفتها تحت «اتفرجت عليها».", "The ones you watched are under “Watched”.") : ""))
     : sp && !list.length ? L(`مفيش مقاطع جديدة من ${vidSpeakerL(sp)} دلوقتي.`, `No new clips from ${vidSpeakerL(sp)} right now.`) : L("مفيش مقاطع هنا دلوقتي.", "No clips here right now.");
   return `<section class="ex-sec">
-    <div class="ex-chips" role="group" aria-label="${L("المتحدث", "Speaker")}" style="margin-bottom:8px">${chip("", L("الكل", "All"), null)}${spks.map(k => chip(k, vidSpeakerL(k), cnt(k))).join("")}${nWatched ? `<button type="button" class="ex-chip" data-act="ex-vid-watched" aria-pressed="${!!watched}">${L("اتفرجت عليها", "Watched")} <span class="muted">${toArDigits(nWatched)}</span></button>` : ""}</div>
-    ${topics.length > 1 ? `<div class="ex-chips" role="group" aria-label="${L("الموضوع", "Topic")}" style="margin-bottom:12px"><button type="button" class="ex-chip" data-act="ex-vid-topic" data-k="" aria-pressed="${!f}">${L("كل المواضيع", "All topics")}</button>${topics.map(t => `<button type="button" class="ex-chip" data-act="ex-vid-topic" data-k="${esc(t)}" aria-pressed="${f === t}">${esc(vidTopicL(t))}</button>`).join("")}</div>` : ""}
-    ${shown.length ? `<div class="ex-vgrid">${shown.map(v => `<button type="button" class="ex-vtile" data-act="watch-open" data-id="${esc(v.id)}" data-seen="${esc(v.id)}"><span class="ex-vthumb"><img src="https://i.ytimg.com/vi/${esc(v.video.youtube)}/mqdefault.jpg" alt="" loading="lazy"><span class="ex-vdur">${exDur(v.estimatedDuration)}</span></span><b ${exDir(v)}>${esc(v.title)}</b><span class="small muted">${esc(vidSpeakerL(vSpeaker(v)) || v.video.channel || "")}</span></button>`).join("")}</div>
+    <div class="ex-chips one-row" data-sel="${esc(sp || "")}" role="group" aria-label="${L("المتحدث", "Speaker")}" style="margin-bottom:8px">${chip("", L("الكل", "All"), null)}${spks.map(k => chip(k, vidSpeakerL(k), cnt(k))).join("")}${nWatched ? `<button type="button" class="ex-chip" data-act="ex-vid-watched" aria-pressed="${!!watched}">${L("اتفرجت عليها", "Watched")} <span class="muted">${toArDigits(nWatched)}</span></button>` : ""}</div>
+    ${topics.length > 1 ? `<div class="ex-chips one-row" data-sel="${esc(f || "")}" role="group" aria-label="${L("الموضوع", "Topic")}" style="margin-bottom:12px"><button type="button" class="ex-chip" data-act="ex-vid-topic" data-k="" aria-pressed="${!f}">${L("كل المواضيع", "All topics")}</button>${topics.map(t => `<button type="button" class="ex-chip" data-act="ex-vid-topic" data-k="${esc(t)}" aria-pressed="${f === t}">${esc(vidTopicL(t))}</button>`).join("")}</div>` : ""}
+    ${shown.length ? `<div class="ex-vgrid">${shown.map(v => `<button type="button" class="ex-vtile" data-act="watch-open" data-id="${esc(v.id)}" data-seen="${esc(v.id)}"><span class="ex-vthumb" data-fit="${clipFitOf(v)}"><img src="${clipThumb(v, v.video.frameSize || "hqdefault")}" alt="" loading="lazy" decoding="async" data-fb="${esc(v.video.youtube)}" data-size="${esc(v.video.frameSize || "hqdefault")}"><span class="ex-vdur">${exDur(v.estimatedDuration)}</span></span><b ${exDir(v)}>${esc(v.title)}</b><span class="small muted">${esc(vidSpeakerL(vSpeaker(v)) || v.video.channel || "")}</span></button>`).join("")}</div>
       ${list.length > n ? `<div class="row" style="justify-content:center;margin-top:12px"><button type="button" class="btn" data-act="ex-vid-more">${L(`اعرض ${Math.min(EX_PAGE, list.length - n)} كمان`, `Show ${Math.min(EX_PAGE, list.length - n)} more`)}</button></div>` : ""}` : `<div class="empty">${empty}</div>`}</section>`;
 }
 function exGamesTab(){
@@ -880,6 +881,230 @@ function reelPool(){ return ((state.watch && state.watch.ids) || []).map(id => e
 function reelResume(it){ const id = it.id, lib = libOf(id) || {}, d = it.estimatedDuration || 0;
   if (REEL.pos[id] != null) return REEL.pos[id];
   return d && lib.p >= 5 && lib.p < 95 && lib.st !== "done" ? Math.round(d * lib.p / 100) : 0; }
+/* ---------- sharing a clip ----------
+   A clip's poster is YouTube's own thumbnail, as it always was: the grid tile, the clip card and the viewer poster all ask
+   i.ytimg.com for the frame. Nothing here draws a cover. The share card is the one thing made in the app: a still image
+   built on the clip's own thumbnail, carrying the app's name, the clip's topic, its title, who it is by, how long it is and
+   the real youtu.be link, so the card can be read without opening anything and the link in the caption opens it. */
+const reelLink = it => "https://youtu.be/" + ((it && it.video && it.video.youtube) || "");
+const clipThumb = (it, size) => "https://i.ytimg.com/vi/" + ((it && it.video && it.video.youtube) || "") + "/" + (size || "hqdefault") + ".jpg";
+const clipTopic = it => vidTopicL(vTopic(it)) || L("مقطع", "Clip");
+/* A tall tile shows a portrait clip's own picture and a 16:9 graphic whole, and which one a clip is comes from its
+   thumbnail. It is measured once per clip and kept; a clip that has not been measured yet shows whole, so an unknown kind
+   can never end up cropped. */
+/* the kind is measured once when the content package is built (tools/content/measure-frames.mjs) and stored on the item,
+   so the browser reads it instead of scanning pixels: `video.frame` is "portrait" or "wide", and anything else, including a
+   clip measured before this field existed, shows whole rather than being cropped */
+const CLIPKIND = { wired: false };
+const clipThumbSizes = ["maxresdefault", "sddefault", "hqdefault", "mqdefault"];
+const clipFitOf = it => it && it.video && it.video.frame === "portrait" ? "fill" : "whole";
+/* the tile asks for the largest frame YouTube has and steps down the chain when a video has none of a size */
+/* a filter row that scrolls sideways: the edge that still holds chips is marked so it can fade, and the chip in force is
+   brought into view after a pick, so choosing a scholar at the far end of the row does not leave the choice off screen */
+const CHIPROW = { wired: false };
+function chipRowState(row){
+  if (!row || !row.classList || !row.classList.contains("one-row")) return;
+  const max = row.scrollWidth - row.clientWidth, pos = Math.abs(row.scrollLeft);
+  row.dataset.overflow = max <= 2 ? "" : pos <= 2 ? "end" : pos >= max - 2 ? "start" : "both";
+  const on = row.querySelector('.ex-chip[aria-pressed="true"]'), sel = row.dataset.sel || "";
+  if (on && sel && row.dataset.shown !== sel){
+    row.dataset.shown = sel;
+    /* the chip in force is brought into the row by the shortest move, so a pick at the far end of the row leaves the
+       choice on screen with the row's start edge still where the person left it */
+    const r = row.getBoundingClientRect(), c = on.getBoundingClientRect();
+    let delta = 0;
+    if (c.left < r.left) delta = c.left - r.left;
+    else if (c.right > r.right) delta = c.right - r.right;
+    if (delta) row.scrollLeft += delta;
+    const m2 = row.scrollWidth - row.clientWidth, p2 = Math.abs(row.scrollLeft);
+    row.dataset.overflow = m2 <= 2 ? "" : p2 <= 2 ? "end" : p2 >= m2 - 2 ? "start" : "both";
+  }
+}
+function chipsWire(){
+  if (!CHIPROW.wired){
+    CHIPROW.wired = true;
+    document.addEventListener("scroll", e => { const t = e.target; if (t && t.classList && t.classList.contains("one-row")) chipRowState(t); }, true);
+    window.addEventListener("resize", () => document.querySelectorAll(".ex-chips.one-row").forEach(chipRowState));
+  }
+  document.querySelectorAll(".ex-chips.one-row").forEach(chipRowState);
+}
+function clipWireFrames(){
+  if (CLIPKIND.wired) return;
+  CLIPKIND.wired = true;
+  document.addEventListener("error", e => {
+    const img = e.target;
+    if (!img || img.tagName !== "IMG" || !img.dataset || !img.dataset.fb) return;
+    const at = clipThumbSizes.indexOf(img.dataset.size || "maxresdefault"), next = clipThumbSizes[at + 1];
+    if (!next) return;
+    img.dataset.size = next; img.src = clipThumb({ video: { youtube: img.dataset.fb } }, next);
+  }, true);
+}
+/* the card is a phone-shaped still: the thumbnail across the top, then the clip's own title as the largest line on it */
+const CLIPCARD = { w: 1080, h: 1350, last: null };
+function cardLines(g, text, max, n){
+  const words = String(text || "").split(/\s+/).filter(Boolean), out = []; let cur = "";
+  for (const word of words){ const next = cur ? cur + " " + word : word; if (g.measureText(next).width > max && cur){ out.push(cur); cur = word; } else cur = next; }
+  if (cur) out.push(cur);
+  return out.slice(0, n);
+}
+/* the thumbnail is drawn when it is there and skipped when it is not: offline, or a clip whose frame does not load, still
+   leaves a card with the title and the link on it rather than no card at all */
+/* A portrait clip is posted into a landscape frame with a blurred copy of itself filling the sides, and the line where the
+   sharp picture stops is visible on a card. The sharp picture is found by the strongest vertical edge either side of the
+   middle; where there is no such edge the frame is an ordinary landscape shot and the whole 16:9 picture is used. */
+function clipFrameBox(img){
+  const box = { sx: 0, sy: 0, sw: img.width, sh: Math.round(img.width * 9 / 16), sharp: false };
+  if (box.sh > img.height){ box.sh = img.height; box.sw = Math.round(img.height * 16 / 9); }
+  box.sx = Math.round((img.width - box.sw) / 2); box.sy = Math.round((img.height - box.sh) / 2);
+  try {
+    const W = 120, H = Math.max(8, Math.round(W * img.height / img.width));
+    const c = document.createElement("canvas"); c.width = W; c.height = H;
+    const g = c.getContext("2d"); g.drawImage(img, 0, 0, W, H);
+    const px = g.getImageData(0, 0, W, H).data;
+    const col = x => { let t = 0; for (let y = 0; y < H; y++){ const i = (y * W + x) * 4; t += (px[i] * 299 + px[i + 1] * 587 + px[i + 2] * 114) / 1000; } return t / H; };
+    const d = []; for (let x = 1; x < W - 1; x++) d.push(Math.abs(col(x) - col(x + 1)));
+    const sorted = d.slice().sort((a, b) => a - b), med = sorted[Math.floor(sorted.length / 2)] || 0;
+    const edge = Math.max(med * 6, 8);
+    let left = -1, right = -1;
+    for (let x = 1; x < Math.floor(W * 0.45); x++) if (d[x - 1] > edge){ left = x; break; }
+    for (let x = W - 2; x > Math.ceil(W * 0.55); x--) if (d[x - 1] > edge){ right = x; break; }
+    const frac = (right - left) / W;
+    if (left > 0 && right > left && frac > 0.18 && frac < 0.75){
+      const k = img.width / W;
+      box.sharp = true; box.sharpX = Math.round(left * k); box.sharpW = Math.round((right - left) * k);
+    }
+  } catch (e){}
+  return box;
+}
+function clipCardCanvas(it, img){
+  const cv = document.createElement("canvas"); cv.width = CLIPCARD.w; cv.height = CLIPCARD.h;
+  const g = cv.getContext("2d"), w = cv.width, h = cv.height, u = Math.min(w, h);
+  const gold = "#E2B45E", cream = "#F6F1E6", soft = "rgba(246,241,230,.74)", deep = "#0B2A23";
+  const SANS = `"IBM Plex Sans Arabic", sans-serif`, AMIRI = `"Amiri", "IBM Plex Sans Arabic", serif`;
+  g.fillStyle = deep; g.fillRect(0, 0, w, h);
+  const photo = Math.round(h * 0.44);
+  if (img && img.width && img.height){
+    /* YouTube's hqdefault is a 4:3 frame with the 16:9 picture letterboxed inside it, so the black bars are cropped off
+       before it is scaled: a frame that keeps them leaves a dark band across the top and bottom of the card */
+    const fb = clipFrameBox(img);
+    g.save(); g.beginPath(); g.rect(0, 0, w, photo); g.clip();
+    const s = Math.max(w / fb.sw, photo / fb.sh), dw = fb.sw * s, dh = fb.sh * s, dx = (w - dw) / 2, dy = (photo - dh) / 2;
+    g.drawImage(img, fb.sx, fb.sy, fb.sw, fb.sh, dx, dy, dw, dh);
+    /* the frame is blurred over itself and the sharp picture is laid back on top, faded out at its own edges, so the
+       picture loses focus into the blurred fill instead of stopping at a hard vertical line */
+    if (fb.sharp && typeof g.filter === "string"){
+      const x0 = dx + (fb.sharpX - fb.sx) * s, x1 = x0 + fb.sharpW * s;
+      const tmp = document.createElement("canvas"); tmp.width = w; tmp.height = photo;
+      tmp.getContext("2d").drawImage(cv, 0, 0, w, photo, 0, 0, w, photo);
+      g.filter = "blur(" + Math.round(u * 0.013) + "px)"; g.drawImage(tmp, 0, 0); g.filter = "none";
+      const sharp = document.createElement("canvas"); sharp.width = w; sharp.height = photo;
+      const sg = sharp.getContext("2d");
+      sg.drawImage(img, fb.sharpX, fb.sy, fb.sharpW, fb.sh, x0, dy, fb.sharpW * s, dh);
+      sg.globalCompositeOperation = "destination-in";
+      const ramp = Math.round(u * 0.037), mask = sg.createLinearGradient(0, 0, w, 0);
+      mask.addColorStop(0, "rgba(0,0,0,0)");
+      mask.addColorStop(Math.min(1, x0 / w), "rgba(0,0,0,0)");
+      mask.addColorStop(Math.min(1, (x0 + ramp) / w), "rgba(0,0,0,1)");
+      mask.addColorStop(Math.max(0, (x1 - ramp) / w), "rgba(0,0,0,1)");
+      mask.addColorStop(Math.min(1, x1 / w), "rgba(0,0,0,0)");
+      mask.addColorStop(1, "rgba(0,0,0,0)");
+      sg.fillStyle = mask; sg.fillRect(0, 0, w, photo);
+      g.drawImage(sharp, 0, 0);
+    }
+    g.restore();
+  }
+  /* the frame fades into the card well before its bottom edge, so there is no seam where the photo stops and the field
+     starts, and the title sits on the field rather than on a busy part of the photo */
+  const fade = g.createLinearGradient(0, h * 0.22, 0, photo * 0.94);
+  fade.addColorStop(0, "rgba(11,42,35,0)"); fade.addColorStop(.62, "rgba(11,42,35,.85)"); fade.addColorStop(1, deep);
+  g.fillStyle = fade; g.fillRect(0, h * 0.22, w, photo * 0.94 - h * 0.22);
+  g.fillStyle = deep; g.fillRect(0, photo * 0.94, w, photo - photo * 0.94 + 1);
+  g.textAlign = "center"; g.textBaseline = "middle"; g.direction = "rtl";
+  const appSize = Math.round(u * 0.046), topicSize = Math.round(u * 0.052), metaSize = Math.round(u * 0.032);
+  const maxTitle = Math.round(u * 0.076);
+  /* the title is the largest thing on the card, and a long one is set smaller until the whole block fits the field above
+     the footer, so a three-line title never runs into the rule under it */
+  const topicGap = u * 0.026, titleGap = u * 0.030, metaGap = u * 0.022;
+  const fieldTop = photo + u * 0.030, fieldBottom = h * 0.785, avail = fieldBottom - fieldTop;
+  const minTitle = Math.round(u * 0.062);
+  let titleSize = maxTitle, lines = [], step = 0, blockH = 0;
+  for (;;){
+    g.font = `700 ${titleSize}px ${SANS}`; lines = cardLines(g, it.title, w * 0.80, 3); step = Math.round(titleSize * 1.14);
+    blockH = appSize * 1.24 + topicGap + topicSize * 1.2 + titleGap + (lines.length - 1) * step + titleSize + metaGap + metaSize;
+    if (blockH <= avail || titleSize <= minTitle) break;
+    titleSize = Math.max(minTitle, Math.round(titleSize * 0.96));
+  }
+  if (blockH > avail){ /* the longest titles lose their tail to an ellipsis rather than the card's shape */
+    g.font = `700 ${minTitle}px ${SANS}`;
+    const cut = cardLines(g, it.title, w * 0.80, 3).slice(0, 2);
+    cut[1] = String(cut[1] || "").replace(/\s*\S+$/, "") + "…";
+    lines = cut; titleSize = minTitle; step = Math.round(titleSize * 1.14);
+    blockH = appSize * 1.24 + topicGap + topicSize * 1.2 + titleGap + step + titleSize + metaGap + metaSize;
+  }
+  /* the block is centred in the field between the frame and the footer, so a short title and a long one both sit right */
+  let cur = fieldTop + Math.max(0, (fieldBottom - fieldTop - blockH) / 2);
+  const appYc = cur + appSize * 0.62; cur = appYc + appSize * 0.62 + topicGap;
+  const topicYc = cur + topicSize * 0.62; cur = topicYc + topicSize * 0.62 + titleGap;
+  const titleTop = cur + titleSize * 0.62; cur = titleTop + (lines.length - 1) * step + titleSize * 0.62 + metaGap;
+  const metaY = cur + metaSize * 0.62;
+  /* the app's name sits on the field under the frame, not on the frame: a thumbnail carries its own burned-in lettering and
+     nothing put over it stays legible */
+  g.fillStyle = gold; g.font = `700 ${appSize}px ${AMIRI}`;
+  g.fillText(L("حياتي", "Hayati"), w / 2, appYc);
+  /* the topic, once, as the clip's family above its title */
+  g.fillStyle = gold; g.font = `700 ${topicSize}px ${AMIRI}`;
+  g.fillText(clipTopic(it), w / 2, topicYc);
+  g.fillStyle = cream; g.font = `700 ${titleSize}px ${SANS}`;
+  lines.forEach((line, i) => g.fillText(line, w / 2, titleTop + i * step));
+  const spk = vidSpeakerL(vSpeaker(it)) || (it.video && it.video.channel) || "";
+  const meta = [spk, exDur(it.estimatedDuration)].filter(Boolean).join(" · ");
+  g.fillStyle = soft; g.font = `400 ${metaSize}px ${SANS}`;
+  g.fillText(meta, w / 2, metaY);
+  g.strokeStyle = "rgba(226,180,94,.45)"; g.lineWidth = Math.max(1, u * 0.0025);
+  g.beginPath(); g.moveTo(w * 0.16, h * 0.845); g.lineTo(w * 0.84, h * 0.845); g.stroke();
+  g.fillStyle = gold; g.font = `400 ${Math.round(u * 0.034)}px ui-monospace, ${SANS}`;
+  g.direction = "ltr"; /* the link is Latin, and the arrow belongs before it */
+  g.fillText("▶ " + reelLink(it).replace(/^https?:\/\//, ""), w / 2, h * 0.895);
+  g.direction = "rtl";
+  g.fillStyle = soft; g.font = `400 ${Math.round(u * 0.030)}px ${SANS}`;
+  g.fillText(L("شوف المقطع كامل على يوتيوب", "Watch the whole clip on YouTube"), w / 2, h * 0.940);
+  CLIPCARD.last = { topic: clipTopic(it), title: it.title, lines: lines, speaker: spk, meta: meta, link: reelLink(it),
+    sizes: { app: appSize, topic: topicSize, title: titleSize, meta: metaSize }, hasPhoto: !!(img && img.width) };
+  return cv;
+}
+function clipThumbImage(it){
+  return new Promise(res => {
+    try {
+      const img = new Image();
+      /* the frame is drawn onto a canvas, so it has to come back with CORS or the canvas cannot be exported; i.ytimg.com
+         answers with `access-control-allow-origin: *`, and a frame that does not load just leaves the card without it */
+      img.crossOrigin = "anonymous";
+      const done = ok => { res(ok ? img : null); };
+      img.onload = () => done(true); img.onerror = () => done(false);
+      setTimeout(() => done(img.complete && img.width > 0), 4000);
+      img.src = clipThumb(it, "hqdefault");
+    } catch (e){ res(null); }
+  });
+}
+function clipCardBlob(it, img){
+  return new Promise(res => { try { clipCardCanvas(it, img).toBlob(b => res(b), "image/jpeg", 0.92); } catch (e){ res(null); } });
+}
+/* the share: the card goes as an image where the browser can send files, and the caption always carries the real link; with
+   no share sheet the same text goes through shareText(), so the fallback chain stays one implementation */
+async function reelShare(it){
+  const link = reelLink(it), caption = L(`من «حياتي» · ${clipTopic(it)}`, `From Hayati · ${clipTopic(it)}`) + "\n" + link;
+  try {
+    const blob = await clipCardBlob(it, await clipThumbImage(it));
+    if (blob && typeof File === "function" && navigator.share && navigator.canShare){
+      /* the name comes from the image type rather than a literal: the file is made here at share time and is not one the app
+         fetches from the tree, so the mobile stage check must not read it as a missing asset */
+      const file = new File([blob], "hayati." + (String(blob.type).split("/")[1] || "jpeg"), { type: blob.type });
+      if (navigator.canShare({ files: [file] })){ await navigator.share({ files: [file], text: caption }); return; }
+    }
+  } catch (e){ if (e && e.name === "AbortError") return; }
+  await shareText(caption);
+}
+
 function reelSlide(it, i){
   const v = it.video.youtube, id = esc(it.id), lib = libOf(it.id) || {}, spk = vidSpeakerL(vSpeaker(it)) || it.video.channel || "";
   return `<article class="reel" data-i="${i}" data-id="${id}" aria-roledescription="${L("مقطع", "clip")}" aria-label="${esc(it.title)}">
@@ -898,7 +1123,7 @@ function reelSlide(it, i){
         <button type="button" class="reel-btn play" data-act="reel-toggle" data-i="${i}" aria-label="${L("تشغيل أو إيقاف", "Play or pause")}" aria-pressed="false"><span aria-hidden="true">▶</span></button>
         <button type="button" class="reel-btn" data-act="reel-mute" aria-label="${L("الصوت", "Sound")}" aria-pressed="false"><span aria-hidden="true">🔊</span></button>
         <button type="button" class="reel-btn" data-act="ex-save" data-id="${id}" aria-pressed="${!!lib.s}" aria-label="${L("احفظ المقطع", "Save this clip")}"><span aria-hidden="true">${lib.s ? "★" : "☆"}</span></button>
-        <button type="button" class="reel-btn" data-act="reel-share" data-id="${id}" aria-label="${L("انسخ رابط المقطع", "Copy the clip link")}"><span aria-hidden="true">↗</span></button>
+        <button type="button" class="reel-btn" data-act="reel-share" data-id="${id}" aria-label="${L("شارك المقطع", "Share the clip")}"><span aria-hidden="true">↗</span></button>
         <button type="button" class="reel-btn" data-act="reel-less" data-id="${id}" aria-label="${L("أقل من النوع ده", "Less like this")}"><span aria-hidden="true">✕</span></button>
         <span class="reel-say small" aria-live="polite"></span>
       </div>
@@ -1320,7 +1545,7 @@ Object.assign(ACT, {
   "reel-next": () => reelGo(1),
   "reel-tap": () => { if (!REEL.iframe) return; REEL.ready = false; REEL.err = null; reelTap(false); REEL.iframe.src = watchSrc(REEL.v, false);
     REEL.playing = true; reelMark(true); clearTimeout(REEL.watchdog); REEL.watchdog = setTimeout(() => { if (REEL.iframe && !REEL.ready) reelTap(true); }, 2600); },
-  "reel-share": el => { ACT["ex-link"](el); },
+  "reel-share": el => { const it = exGet(el.dataset.id); if (it) reelShare(it); },
   "reel-less": el => { const id = el.dataset.id; ACT["ex-fb"]({dataset: {id, k: "less"}}); if (state.watch) state.watch.ids = state.watch.ids.filter(x => x !== id);
     REEL.keep = false; reelRelease(); toast(L("أقل من النوع ده. مش هيتكرر عليك لوحده.", "Less like this. It won't come back by itself.")); render(); },
   "watch-broken": el => { const id = el.dataset.id; libSet(id, {x: 1, st: (libOf(id) || {}).st || "seen", v: (libOf(id) || {}).v || 0}); const no = exPrefs().no || [];
