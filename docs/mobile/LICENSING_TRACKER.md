@@ -172,6 +172,17 @@ and meet), **requested** (sent, no reply), **not requested**, **blocked**.
 - Blockers: no terms read, no reply, and the feature does not work offline as built.
 - Alternatives: Quran Foundation audio through Content Sync, which carries its own recitation records and conditions.
 
+## 10. Weather (Open-Meteo, called at runtime)
+
+- Source: `api.open-meteo.com`, at runtime, nothing bundled.
+- Rights holder: Open-Meteo.
+- Granted: CC BY 4.0 (`https://open-meteo.com/en/license`), which requires attribution, a link to the licence and
+  a link next to the location shown.
+- Attribution: on the Sources screen (`#sources` in `js/life.js`), with the licence link; also in `NOTICE.md` §8.
+- Blockers: none for rights. The chip itself does not link, so the "next to the location" condition rests on the
+  Sources entry.
+- Alternatives: none needed; the call is optional and the chip simply does not draw if it fails.
+
 ---
 
 ## Submissions

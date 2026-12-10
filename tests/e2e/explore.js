@@ -54,14 +54,15 @@ const ROOT = path.resolve(__dirname, '../..');
 
   await test('review 1: the merged card can be switched off from the customizer, and it stays off', async () => {
     const p = await mk();
+    /* #74: the customizer is on Personalization, so the switch is thrown there and read back on Today */
+    await p.evaluate(() => { location.hash = '#personalize'; }); await settle(p, 800);
     await p.evaluate(() => { state.custToday = true; render(); });
     await settle(p, 300);
     await p.click('[data-act="cust-card"][data-id="context"]');
     await settle(p, 400);
-    eq(await p.evaluate(() => !!document.querySelector('#context')), false, 'unchecking it removes the card');
-    eq(await p.evaluate(() => (state.settings.todayHidden || []).includes('context')), true, 'and the choice is saved');
+    eq(await p.evaluate(() => (state.settings.todayHidden || []).includes('context')), true, 'the choice is saved');
     await p.goto(url + '#today'); await settle(p, 900);
-    eq(await p.evaluate(() => !!document.querySelector('#context')), false, 'still off after a reload');
+    eq(await p.evaluate(() => !!document.querySelector('#context')), false, 'unchecking it removes the card, and it is still off after a reload');
     eq(p.errs, []); await p.ctx.close(); });
 
   await test('review 2: a saved list that hid one old block keeps that block out, and the others still show', async () => {
@@ -79,12 +80,14 @@ const ROOT = path.resolve(__dirname, '../..');
     const d = populated('2026-12-05'); d.settings.todayHidden = ['now', 'gym'];
     const p = await mk({ data: d });
     ok(!(await p.evaluate(() => !!document.querySelector('#context #now'))), 'Now starts hidden');
+    /* #74: the customizer is on Personalization; play is the unrelated card to toggle (quran moved to its own page) */
+    await p.evaluate(() => { location.hash = '#personalize'; }); await settle(p, 800);
     await p.evaluate(() => { state.custToday = true; render(); }); await settle(p, 300);
-    await p.click('[data-act="cust-card"][data-id="quran"]'); await settle(p, 400);
+    await p.click('[data-act="cust-card"][data-id="play"]'); await settle(p, 400);
     ok(await p.evaluate(() => state.settings.todayHidden.includes('now')), '"now" is still saved');
-    ok(!(await p.evaluate(() => !!document.querySelector('#context #now'))), 'and Now stays hidden');
     await p.click('[data-act="cust-card"][data-id="context"]'); await settle(p, 400);
     await p.click('[data-act="cust-card"][data-id="context"]'); await settle(p, 400);
+    await p.goto(url + '#today'); await settle(p, 900);
     const ids = await p.evaluate(() => [...document.querySelectorAll('#context .ctx-b')].map(x => x.id));
     ok(ids.includes('now') && ids.includes('picks'), 'both show after off and on: ' + JSON.stringify(ids)); ok(await p.evaluate(() => !!document.querySelector('#free #discover')), 'the ways in stay in their own card');
     eq(p.errs, []); await p.ctx.close(); });
@@ -107,7 +110,8 @@ const ROOT = path.resolve(__dirname, '../..');
     const p = await mk({ data: d });
     const ids = await p.evaluate(() => [...document.querySelectorAll('#main section.card')].map(s => s.id).filter(Boolean));
     ok(ids.includes('context'), 'the merged card is drawn');
-    eq(ids[ids.indexOf('priorities') + 1], 'context', 'it keeps the first position the old blocks had');
+    /* priorities moved to the Work page (#74), so the position is read from the pinned card that is still here */
+    eq(ids[ids.indexOf('free') + 1], 'context', 'it keeps the first position the old blocks had');
     eq(new Set(ids).size, ids.length, 'no card is drawn twice');
     ok(await p.evaluate(() => !!document.querySelector('#free #discover .dc-go')), 'the ways in sit in their own card above it (.26)');
     eq(p.errs, []); await p.ctx.close(); });

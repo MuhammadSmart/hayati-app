@@ -221,7 +221,9 @@ const ROOT = path.resolve(__dirname, '../..');
       return await buildBackup();
     });
     const p2 = await mk({ roles: {}, interests: ['science'] });
-    await p2.locator('#import-file').setInputFiles({ name: 'backup.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(backup)) });
+    /* #75: the footer, and the #import-file input inside it, is gone; Settings carries #life-import */
+    await p2.evaluate(() => { location.hash = '#settings'; }); await p2.waitForTimeout(700);
+    await p2.locator('#life-import').setInputFiles({ name: 'backup.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(backup)) });
     await p2.waitForTimeout(600);
     await p2.click('[data-act=import-replace]'); await p2.waitForTimeout(900);
     const after = await S(p2, () => ({ vision: (state.roles.r1 || {}).vision, review: ((state.reviews['2026-11-28'] || {}).roles || {}).r1, interests: (state.settings.explore || {}).interests }));

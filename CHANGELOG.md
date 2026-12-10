@@ -1,7 +1,7 @@
-## 2026-12-10.01 (screens that say what they are: the roles page, Learn's paths, and the analytics tab)
+## 2026-12-10.07 (screens that say what they are: the roles page, Learn's paths, and the analytics tab)
 
 Three screens showed a form or an empty state where their own content belongs, and the version pair moves to
-`2026-12-10.01` / `hayati-shell-v102` because shipped scripts changed.
+`2026-12-10.07` / `hayati-shell-v109` because shipped scripts changed.
 
 **«أدواري» is not an onboarding form (#88).** With no roles, the page used to open straight into the template picker, so a
 person who has not set roles up met a form and nothing else. The page now shows the roles that exist, and with none it
@@ -22,6 +22,31 @@ a weight, a money transaction, a recorded lesson), and the button is drawn only 
 counts as a record, as it does in the dashboards. The charts behind that tab had the same problem one layer down: with
 nothing recorded, the worship page drew four zero cards, a 30-day grid with no cell filled and five bars at 0%. Those give
 way to the dashboards' own first-use words, and come back on the first record.
+
+## 2026-12-10.04 (the prayer card leads, the home keeps only what it is for, and the weather is a choice)
+
+The home is the prayer card, the free-time card and «النهاردة», with the evening pause as the last thing on it. The prayer
+card leads at night as well as in the day (owner's decision, 9 December), it is 260 px on a 390x844 phone, the prayer's
+name owns the row with the countdown under it, and the weather chip sits beside it. أهم 3 حاجات and يومك بالترتيب are on
+Work, the Quran card and المراجعة والحفظ on the Quran page, and تخصيص اليوم in Personalization, per #74; the roles card is
+off the home unless it is switched on there. The footer is empty, so backup, import and install are rows in Settings and
+the storage line sits under the version there. The date itself is the day picker.
+
+The weather chip is an explicit choice. Nothing is asked and nothing is drawn until the person taps «بيّن الطقس في …» on
+the Worship page, and a city change is not consent: a native select fires no change when the option already selected is
+chosen again, and a fresh install already reads Giza, so inferring it left people stuck on "pick your city first". The
+reading is kept on the device for one hour, drawn while it is fresh including offline, and it can never grow the card.
+The two documents that described it were wrong and now say what it does: `NOTICE.md` §8 and
+`docs/mobile/OFFLINE_CONTENT.md` §10 name the city, the temperature, the apparent temperature, the weather code and the
+time it was read, and say that nothing else about the person is kept or sent.
+
+A «وقت التركيز» suggestion now lands where its card lives: the engine names the page that owns the card, so «ابدأ المهمة»
+on the home goes to Work and scrolls the priorities card into view instead of scrolling to an element the home no longer
+has.
+
+The version pair is `2026-12-10.04` / `hayati-shell-v106`, above every branch open around this one (#96 `v102`, #98
+`v104`, #99 `v105`), which leaves `v107` free for the covers branch. `js/weather.js` is added to the mobile allowlist and
+stays off the critical precache on purpose: every call site guards it, and `assetNetworkFirst()` saves it on first load.
 
 ## 2026-12-09.13 (the 1441 mushaf and the tafsir change now ship in one main)
 

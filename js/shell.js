@@ -47,8 +47,11 @@ function render(){
   setHeaderVar();
   if (state.view === "mushaf") hydrateMushaf();
   AFTER_RENDER.forEach(f => { try { f(main); } catch (e){} });
+  if (state.view === "today" && typeof HayatiWeather !== "undefined"){ try { HayatiWeather.refresh(); } catch (e){} }
   window.scrollTo(0, sy);
-  document.getElementById("foot").innerHTML = APP_MODE ? `<span>${L("محفوظة على الجهاز ده · بتشتغل من غير نت","Stored on this device · works offline")} · <span dir="ltr">${L("إصدار","v")} ${APP_VERSION}</span></span><button class="btn sm" data-act="backup">${L("تنزيل نسخة احتياطية","Download backup")}</button><label class="btn sm" for="import-file" style="cursor:pointer">${L("استيراد نسخة احتياطية","Import a backup")}</label><input type="file" id="import-file" accept="application/json,.json" data-change="import-file" hidden>${installPrompt?`<button class="btn sm primary" data-act="install">${L("ثبّت التطبيق","Install the app")}</button>`:""}` : `<span>${state.mode==="db"?L("متزامنة مع حساب Claude · خاصة بك وحدك","Synced to your Claude account · private to you"):state.mode==="loading"?L("جارٍ التحميل…","Loading…"):L("محفوظة في هذا المتصفح","Stored in this browser")}</span>${downloads?`<button class="btn sm" data-act="backup">${L("تنزيل نسخة احتياطية","Download backup")}</button>`:""}`;
+  /* #75: no screen renders a footer. Its three actions (backup, import, install) and its status line (version and
+     storage state) live in Settings, so the same three actions are not repeated under every screen's content. */
+  document.getElementById("foot").innerHTML = "";
 }
 /* direct links: #item/<id> opens one Explore item (3.1). The item still has to pass isContentPublishable in direct mode. */
 function route(){ let h = location.hash.slice(1), show = null; const prev = state.view;
@@ -564,6 +567,12 @@ const ACT = {
       if (APP_MODE || !downloads){ downloadText(`hayati-backup-${todayKey()}.json`, data); toast(L(`تم تنزيل النسخة (${Object.keys(o.photos).length} صورة)`, `Backup downloaded (${Object.keys(o.photos).length} photos)`)); return; }
       await downloads.save({filename:`hayati-backup-${todayKey()}.json`, data}); } catch(e){ if (e && e.code !== "dismissed" && e.code !== "declined") toast(L("لم يتم حفظ النسخة الاحتياطية.","The backup wasn't saved.")); } },
 };
+/* the weather switch is a tap, not a change: a native select fires nothing when the same option is chosen again, so the
+   consent to show the chip lives on its own button (see js/weather.js) */
+Object.assign(ACT, {
+  "weather-pick": () => { const on = !!(state.settings && state.settings.weatherCityPicked); saveSettings({weatherCityPicked: !on}); if (!on && typeof HayatiWeather !== "undefined") HayatiWeather.refresh(); render(); }
+});
+
 const CHANGE = {
   "pick-day": el => { const v = el.value; if (/^\d{4}-\d{2}-\d{2}$/.test(v) && v <= todayKey() && v !== state.day){ state.day = v; state.openPrayer = null; render(); } },
   "tx-fdate": el => { const v = el.value, F = state.txF || (state.txF = {date:"", cat:""}); F.date = /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : ""; if (F.date) state.moneyMonth = monthKey(F.date); render(); },
@@ -582,7 +591,10 @@ const CHANGE = {
   "wk-min": el => editWorkout(w => { const v = parseInt(el.value,10); if (isNaN(v)) delete w.min; else w.min = clamp(v,0,600); }),
   "set": el => editWorkout(w => { const v = parseFloat(el.value); w.ex[+el.dataset.i].s[+el.dataset.j][+el.dataset.f] = isNaN(v) ? 0 : clamp(v,0,2000); }),
   "su-goal": el => { const v = parseInt(el.value,10); if (!isNaN(v)) setQuranGoal(clamp(v,1,604)); },
-  "p-city": el => { if (PRAYER_CITIES.some(x => x[0] === el.value)) saveSettings({prayer:Object.assign({}, state.settings.prayer, {city:el.value})}); render(); },
+  /* choosing a city never turns the weather on by itself: the switch in the weather row is the consent (see js/weather.js).
+     Changing city while it is on does fetch the new city's reading. */
+  "p-city": el => { if (PRAYER_CITIES.some(x => x[0] === el.value)){ saveSettings({prayer:Object.assign({}, state.settings.prayer, {city:el.value})}); if (typeof HayatiWeather !== "undefined" && state.settings.weatherCityPicked) HayatiWeather.refresh(); } render(); },
+  "weather-cold": el => { const v = parseInt(el.value,10); if (v >= -20 && v <= 40) saveSettings({weatherCold: v}); render(); },
   "p-method": el => { if (PRAYER_METHODS[el.value]) saveSettings({prayer:Object.assign({}, state.settings.prayer, {method:el.value})}); render(); },
   "p-adj": el => { const k = el.dataset.k, v = Math.max(-30, Math.min(30, Math.round(Number(el.value) || 0))); const adj = Object.assign({}, (state.settings.prayer || {}).adj, {[k]: v}); saveSettings({prayer:Object.assign({}, state.settings.prayer, {adj})}); render(); },
   "p-asr": el => { if (el.value === "standard" || el.value === "hanafi") saveSettings({prayer:Object.assign({}, state.settings.prayer, {asr:el.value})}); render(); },

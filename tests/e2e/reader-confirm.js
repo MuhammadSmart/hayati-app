@@ -137,6 +137,7 @@ const TODAY = '2026-12-07', NOW = new Date('2026-12-07T15:30:00Z');
     await p.ctx.close();
   });
 
-  await summary();
+  const s = summary(); console.log(`\nreader-confirm: ${s.pass} pass, ${s.fail} fail`);
   await browser.close(); server.close();
+  process.exit(s.fail ? 1 : 0);
 })();

@@ -83,16 +83,18 @@ const { populated } = require('../fixtures/populated');
     eq(await p.evaluate(() => location.hash), '#settings');
     ok(await p.evaluate(() => !!document.querySelector('#life-s-lang') && !!document.querySelector('#life-s-data') && !!document.querySelector('#life-s-about')), 'language, data and about are here');
     ok(await p.evaluate(() => !!document.querySelector('#main [data-act="backup"]')), 'backup stays one tap away');
-    // Intent change: this used to match /2026-12-0/, which only holds while the build date has a one-digit day. The row is
-    // meant to show the build that is running, so the check reads the build the app itself reports and looks for that.
-    ok(await p.evaluate(() => { const t = document.querySelector('#life-s-about').textContent, b = window.__HAYATI_BUILD__; return !!b && t.includes(b); }), 'the version is shown');
+    /* the version shown must be the one js/app.js declares, so a release bump cannot pass unnoticed or fail a test */
+    const declared = (require('fs').readFileSync(require('path').join(__dirname, '../../js/app.js'), 'utf8').match(/const APP_VERSION = "([^"]+)"/) || [])[1];
+    ok(declared, 'js/app.js declares APP_VERSION');
+    ok(await p.evaluate(v => document.querySelector('#life-s-about').textContent.includes(v), declared), 'the version shown is the declared one: ' + declared);
     eq(p.errs, []); await p.ctx.close(); });
 
   await test('2B: the personalization centre gathers subjects, Today cards, roles and language', async () => {
     const p = await mk('personalize');
     eq(await p.evaluate(() => [...document.querySelectorAll('.life-group')].map(g => g.id)), ['life-p-subjects', 'life-p-today', 'life-p-roles', 'life-p-lang']);
     await p.click('#main [data-act="cust-open"]'); await settle(p, 700);
-    eq(await p.evaluate(() => location.hash), '#today');
+    /* #74: the customizer is on Personalization, so opening it from here stays here instead of jumping to Today */
+    eq(await p.evaluate(() => location.hash), '#personalize');
     ok(await p.evaluate(() => { const c = document.getElementById('cust-panel'); return !!c && !c.hasAttribute('hidden'); }), 'the Today customizer opens from here');
     await p.goto(url + '#settings'); await settle(p, 700);
     ok(await p.evaluate(() => !!document.querySelector('#main a[href="#personalize"]')), 'Settings links to the personalization centre');

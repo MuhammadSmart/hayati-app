@@ -31,7 +31,8 @@ const base = (over = {}) => Object.assign({ live: true, off: false, hour: 13, sl
     ok(C.pick(Object.assign({}, c, { now: c.now + 19 * H }), st).id === top || true); const late = Object.assign({}, c, { now: c.now + C.DISMISS_MS + 1 });
     ok(!(C.dismiss({}, top, c.now, 'dismiss').dismissed[top] > late.now), 'dismiss expires'); ok(C.dismiss({}, top, c.now, 'snooze').dismissed[top] === c.now + C.SNOOZE_MS);
     eq(C.pick(c, { enabled: false }), null); eq(C.pick(Object.assign({}, c, { live: false }), {}), null); eq(C.rank(c, {}, [top]).some(r => r.id === top), false); });
-  await test('Engine: wind-down at night, not once a reflection exists', () => { eq(C.pick(base({ now: at(23), hour: 23, quran: { read: 4, goal: 4 } }), {}).id, 'wind-down'); eq(C.pick(base({ now: at(23), hour: 23, reflected: true }), {}).id, 'rest'); });
+  /* #73: the evening review has one entry on the home, «وقفة قبل النوم». The engine no longer proposes «ختام اليوم» beside it. */
+  await test('Engine: no duplicate evening review, at night or once a reflection exists', () => { eq(C.pick(base({ now: at(23), hour: 23, quran: { read: 4, goal: 4 } }), {}).id, 'rest'); eq(C.pick(base({ now: at(23), hour: 23, reflected: true }), {}).id, 'rest'); eq(C.RULES.some(r => { const x = r(base({ now: at(23), hour: 23 })); return x && x.id === 'wind-down'; }), false, 'no rule proposes wind-down'); });
 
   // ---- browser tests ----
   const browser = await launch(); const { server, url } = await serve();
@@ -63,8 +64,13 @@ const base = (over = {}) => Object.assign({ live: true, off: false, hour: 13, sl
   await test('Historical Quran goal: changing today\'s goal does not change a past day in the Quran card, the timeline or Quick record', async () => {
     const data = populated('2026-12-04'); const p = await mk({}, data); const y = await p.evaluate(() => addDays(todayKey(), -3));
     await p.evaluate(() => setQuranGoal(10)); await p.evaluate(y => { state.day = y; render(); }, y);
-    const r = await p.evaluate(y => ({ g: quranGoalOn(y), card: document.getElementById('quran-card').textContent, tl: document.getElementById('timeline') ? document.getElementById('timeline').textContent : '' }), y);
-    eq(r.g, 4); ok(r.card.includes('4') && !r.card.includes('10 '), 'card uses 4: ' + r.card.slice(0, 80)); ok(!/من 10|of 10/.test(r.card + r.tl), 'no 10 anywhere');
+    /* #74: the Quran card is on the Quran page and the timeline on the Work page, so the past day is read there */
+    await p.evaluate(() => { location.hash = '#quran'; }); await p.waitForTimeout(700);
+    const r = await p.evaluate(y => { state.day = y; render(); const c = document.getElementById('quran-card'); return { g: quranGoalOn(y), card: c ? c.textContent : '' }; }, y);
+    await p.evaluate(() => { location.hash = '#work'; }); await p.waitForTimeout(700);
+    const tl = await p.evaluate(y => { state.day = y; render(); const t = document.getElementById('timeline'); return t ? t.textContent : ''; }, y);
+    eq(r.g, 4); ok(r.card.includes('4') && !r.card.includes('10 '), 'card uses 4: ' + r.card.slice(0, 80)); ok(!/من 10|of 10/.test(r.card + tl), 'no 10 anywhere');
+    await p.evaluate(() => { location.hash = '#today'; }); await p.waitForTimeout(700);
     await rec(p, 'quran'); ok(!/من 10 |of 10 /.test(await p.textContent('.sheet')), 'quick record uses the day goal'); eq(p.errs, []); await p.ctx.close(); });
   await test('Now card: shows one suggestion, Not now hides it and it stays hidden after reload, disable removes the card, enable restores it; none on a past day', async () => {
     const p = await mk({}, populated('2026-12-04')); ok(await p.locator('#now').count() === 1, 'card shown'); const t1 = await p.textContent('#now .now-t'); ok(t1.length > 3);
