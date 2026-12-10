@@ -90,7 +90,7 @@ function heroCard(){
   const cur = openP ? (p[openP.k] || "") : "", primary = cur || "ontime", secondary = Object.keys(PSTATUS).filter(s => s !== primary);
   const opts = openP ? `<div class="popts" role="group" aria-label="${L("تسجيل صلاة", "Log")} ${esc(pName(openP))}">
       <div class="popts-main">
-        <button class="btn sm primary" data-act="prayer-set" data-p="${openP.k}" data-s="${primary}" aria-pressed="${cur === primary}">${cur === primary ? "✓ " : ""}${psL(primary)}</button>
+        <button class="btn sm primary" data-act="prayer-set" data-p="${openP.k}" data-s="${primary}" aria-pressed="${cur === primary}">${psL(primary)}</button>
         ${secondary.map(s => `<button class="btn sm" data-act="prayer-set" data-p="${openP.k}" data-s="${s}">${psL(s)}</button>`).join("")}
       </div>
       ${cur ? `<p class="popts-hint">${L("دوس تاني على نفس الحالة تمسحها", "Tap the same status again to clear it")}</p>` : ""}

@@ -12,8 +12,9 @@ destructive, and none of them the ordinary thing to press. It now has one primar
 one, otherwise «في وقتها» — with the other three statuses beside it as secondary, and nothing else: the owner does not want a
 clear-record button on the card at all. Undo is invisible instead: tapping the status that is already recorded clears it, and
 while a record exists one quiet line under the control says «دوس تاني على نفس الحالة تمسحها». The tile goes visibly back to
-«لم تُسجَّل», so a second tap shows its own effect instead of wiping a record silently. With Maghrib recorded on a 390px
-phone the card is 403px, against 386px before the change; the 17px is that line.
+«لم تُسجَّل», so a second tap shows its own effect instead of wiping a record silently. The four statuses sit on one row at
+390px, 75x44 each with the primary in the first position and filled cream, so no button is left alone on a second line. With
+Maghrib recorded on a 390px phone the card is 353px, against 386px before the change.
 
 **The prayer name and the status line (#79).** The name keeps the frame's 44px in Arabic, and the Latin name takes 32px
 instead of shrinking to 26px on a phone. The status line under it was already 12px at full opacity after the frame-seven
