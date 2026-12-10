@@ -1,5 +1,19 @@
 ## 2026-12-10.03 (an ayah can be shared from Explore)
 
+**A clip, a quiz and a fact can be shared too (#91).** The ayah was the first surface; the other three now go through the
+same builder and sit in the same action row on the card, so there is one placement and one fallback chain (`shareText()` in
+`js/pause.js`: the system share sheet, the clipboard, then `wa.me`). A clip carries its approved title, who it is by, its
+length and the way back to it, and never says the sender watched it. A quiz carries the question and its options with no
+answer, and the answer only when the person has already answered it here, so a share cannot spoil the question. A fact
+carries the text the card shows and the source line it already carries. The ayah's own share moved out of its private row
+into the card's action row, so all four are in one place, and the control is a 44px target with its own label.
+
+**The address bar names the ayah the reader is showing.** Opening an ayah while the reader was already open used to leave
+the old ayah in the address, so copying it shared the wrong one; a tapped ayah in the text moved the highlight without
+moving the address. Both now write the ayah the reader is on. `tests/e2e/explore-share.js` covers the four texts, the two
+fallbacks and the placement; `tests/e2e/mushaf-link.js` covers the address following the reader.
+
+
 **Sharing an ayah (#91, ayah surface).** Explore could copy a link and nothing more. The ayah card now carries a «شارك» /
 "Share" control that uses the same `shareText()` the pause cards use, so the fallback chain (Web Share, then clipboard,
 then `wa.me`) is not written twice. `exShareText()` (`js/explore.js`) builds the text: the ayah in ﴿ ﴾, the surah and ayah

@@ -101,6 +101,21 @@ const { serve, launch, settle, test, eq, ok, summary } = require('./lib');
     ok(await p.evaluate(() => !!document.querySelector('.mpaper-aya')), 'the ayah an in-app open named was dropped on the way to the reader');
     eq(p.errs, []); await ctx.close(); });
 
+  await test('Opening an ayah from inside the reader moves the address bar to that ayah', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    await ctx.addInitScript(() => { try { localStorage.setItem('hayati-mmode', 'text'); } catch (e) {} });
+    const p = await ctx.newPage(); p.ctx = ctx; p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
+    await p.goto(url + '#mushaf/2/255'); await settle(p, 2200);
+    /* a tap on another ayah in the text: the reader shows it, so the address has to name it too */
+    const tapped = await p.evaluate(() => { const el = [...document.querySelectorAll('.aya')].find(x => x.dataset.s === '2' && x.dataset.a === '256'); if (!el) return null; el.click(); return { s: el.dataset.s, a: el.dataset.a }; });
+    ok(tapped, 'the text the reader is showing carries no ayah to tap, so this proves nothing');
+    await settle(p, 900);
+    eq(await p.evaluate(() => location.hash), '#mushaf/2/256', 'the address still names the ayah that was there before the tap');
+    /* and an in-app open of another ayah while the reader is already open moves it too */
+    await p.evaluate(() => goMushaf(42, [2, 255])); await settle(p, 1400);
+    eq(await p.evaluate(() => location.hash), '#mushaf/2/255', 'the address kept the old ayah after an in-app open');
+    eq(p.errs, []); await ctx.close(); });
+
   server.close(); await browser.close();
   const s = summary(); console.log(`\n${s.pass} passed, ${s.fail} failed`);
   process.exit(s.fail ? 1 : 0);

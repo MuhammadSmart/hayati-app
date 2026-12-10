@@ -124,8 +124,16 @@ function videoItems(){
    links, notes) also opens archived ones, so nothing the person saved disappears. Drafts, review and rejected never show. */
 const exOk = (it, mode) => !!it && HayatiExplore.isContentPublishable(it, {mode: mode || "discover"});
 const exAll = () => CONTENT.items.concat(islamicItems(), videoItems()).filter(it => exOk(it));
-/* the text each type carries when it is shared (#91). Only the ayah is built here; the clip, quiz and fact surfaces are
-   still to do. Nothing about the sender is claimed: no "I watched", no framing the item does not already carry. */
+/* the text each type carries when it is shared (#91): one builder per surface, one link form, and the words around the
+   item follow the app's language. The ayah carries its own text, because the receiver has to be able to read it without
+   opening anything; the tafsir stays out, since it would bury the ayah. The quiz carries no answer until the person has
+   answered it themselves, so a share cannot spoil the question. Nothing about the sender is claimed: no "I watched", no
+   framing the item does not already carry. */
+const exPlain = s => String(s == null ? "" : s).replace(/`/g, "");
+function exShareLabel(it){
+  return it.type === "ayah" ? L("شارك الآية", "Share the ayah") : it.type === "video" ? L("شارك المقطع", "Share the clip")
+    : it.type === "quiz" ? L("شارك السؤال", "Share the question") : L("شارك المعلومة", "Share the fact");
+}
 function exShareText(it){
   if (!it) return "";
   const link = location.origin + location.pathname + "#item/" + encodeURIComponent(it.id);
@@ -135,6 +143,18 @@ function exShareText(it){
     const mushaf = location.origin + location.pathname + `#mushaf/${it.s}/${it.a}`;
     return `﴿${text}﴾\n[${ref}]\n${mushaf}`;
   }
+  /* the clip: its approved title, who it is by, how long it runs, and the way back to it. Its content is never described
+     beyond the title the owner approved, and the sender's own watching is never implied. */
+  if (it.type === "video" && it.video) return `${it.title}\n${it.video.channel} · ${exDur(it.estimatedDuration)}\n${link}`;
+  /* the quiz: the question and its options, and the answer only when the person has already answered it here */
+  if (it.type === "quiz" && it.quiz){
+    const o = it.quiz, a = state.exAns[it.id], lines = [exPlain(o.q)];
+    o.options.forEach((x, i) => lines.push(`${i + 1}. ${exPlain(x)}`));
+    if (a !== undefined){ lines.push("", L("الإجابة: ", "Answer: ") + exPlain(o.options[o.answer])); if (o.explain) lines.push(exPlain(o.explain)); }
+    lines.push("", link); return lines.join("\n");
+  }
+  /* the fact: the text as the card shows it, the source line it already carries, and the link */
+  if (it.type === "fact"){ const parts = [exPlain(it.title), exPlain(it.body)]; if (it.source) parts.push(L("المصدر: ", "Source: ") + it.source); parts.push(link); return parts.filter(Boolean).join("\n\n"); }
   return "";
 }
 function exGet(id, mode){
@@ -277,7 +297,9 @@ const exLink = id => location.origin + location.pathname + "#item/" + encodeURIC
 function exActs(it, opts){
   const saved = !!(libOf(it.id) || {}).s, why = state.exWhy === it.id, menu = state.exMenu === it.id, id = esc(it.id);
   const mi = (act, k, ar, en) => `<button type="button" class="ex-mi" data-act="${act}"${k ? ` data-k="${k}"` : ""} data-id="${id}">${L(ar, en)}</button>`;
-  return `<div class="ex-acts"><button type="button" class="ex-a" data-act="ex-save" data-id="${id}" aria-pressed="${saved}">${saved ? "★" : "☆"} ${saved ? L("محفوظ", "Saved") : L("احفظ", "Save")}</button>
+  /* one share, one placement: the card's own action row, never its primary action (#91) */
+  const share = ["ayah", "video", "quiz", "fact"].includes(it.type) ? `<button type="button" class="ex-a ex-share" data-act="ex-share" data-id="${id}" aria-label="${esc(exShareLabel(it))}">${L("شارك", "Share")}</button>` : "";
+  return `<div class="ex-acts"><button type="button" class="ex-a" data-act="ex-save" data-id="${id}" aria-pressed="${saved}">${saved ? "★" : "☆"} ${saved ? L("محفوظ", "Saved") : L("احفظ", "Save")}</button>${share}
     <button type="button" class="ex-a ex-more" data-act="ex-menu" data-id="${id}" aria-expanded="${menu}" aria-label="${L("خيارات أكتر", "More options")}"><span aria-hidden="true">⋯</span></button></div>
     ${menu ? `<div class="ex-menu" role="group" aria-label="${L("خيارات", "Options")}">${opts.noFeedback ? "" : mi("ex-fb", "more", "زي ده أكتر", "More like this") + mi("ex-fb", "less", "أقل من النوع ده", "Less like this") + mi("ex-fb", "no", "مش مهتم بده", "Not interested") + mi("ex-fb", "hide", `خبّي «${exCatL(it.category)}»`, `Hide “${exCatL(it.category)}”`)}${mi("ex-why", "", "ليه ده؟", "Why this?")}${mi("ex-link", "", "انسخ الرابط", "Copy link")}${mi("ex-report", "", "فيه غلط؟ بلّغ", "Report a problem")}</div>` : ""}
     ${why ? `<ul class="ex-why small">${HayatiExplore.explain(it, exProfile(), exCtx()).map(x => `<li>${esc(L(x.ar, x.en))}</li>`).join("")}</ul>` : ""}`;
@@ -315,7 +337,7 @@ function exCard(it, opts = {}){
     const tx = Q[it.s-1].a.slice(it.a-1, it.b).map((x, j) => `${esc(x)} <span class="aya-n">﴿${toArDigits(it.a + j)}﴾</span>`).join(" ");
     const tf = open ? (DATA.tafsir ? `<div class="fc-tafsir" dir="rtl"><b>${L("التفسير الميسر", "Al-Muyassar")}:</b> ${DATA.tafsir.t[it.s-1].slice(it.a-1, it.b).map(esc).join(" ")}</div><div class="fc-ref small" dir="rtl">${esc(tafsirCredit())}</div>` : `<div class="small muted">${DATA.err.tafsir ? L("تعذّر تحميل التفسير.", "Couldn't load the tafsir.") : L("جارٍ تحميل التفسير…", "Loading the tafsir…")}</div>`) : "";
     body = `<div class="ex-quran" dir="rtl" lang="ar">${tx}</div><div class="fc-ref">${L(`سورة ${SURAH_AR[it.s-1]} · ${toArDigits(it.a)}${it.b > it.a ? "–" + toArDigits(it.b) : ""}`, `${SURAH_TR[it.s-1]} ${it.s}:${it.a}${it.b > it.a ? "–" + it.b : ""}`)}</div>${tf}
-      <div class="row">${open ? "" : `<button type="button" class="btn sm" data-act="ex-open" data-id="${esc(it.id)}">${L("التفسير الميسر", "Tafsir")}</button>`}<button type="button" class="btn sm" data-act="q-go" data-s="${it.s}" data-a="${it.a}">${L("افتحها في المصحف", "Open in the mushaf")}</button><button type="button" class="btn sm ghost" data-act="ex-share" data-id="${esc(it.id)}" aria-label="${L("شارك الآية", "Share the ayah")}">${L("شارك", "Share")}</button></div>`; }
+      <div class="row">${open ? "" : `<button type="button" class="btn sm" data-act="ex-open" data-id="${esc(it.id)}">${L("التفسير الميسر", "Tafsir")}</button>`}<button type="button" class="btn sm" data-act="q-go" data-s="${it.s}" data-a="${it.a}">${L("افتحها في المصحف", "Open in the mushaf")}</button></div>`; }
   else if (it.type === "hadith"){ cls = "ex-calm"; body = `<div class="fc-hadith" dir="rtl" lang="ar">${esc(it.t.replace(/^وعن /, "عن "))}</div><div class="fc-ref">${L(`رياض الصالحين (${toArDigits(it.n)}) · ${it.ref}`, `Riyad as-Salihin ${it.n} · ${it.ref}`)}</div>`; }
   else if (it.type === "dhikr"){ cls = "ex-calm"; body = `<div class="fc-ar fc-dhikr" dir="rtl" lang="ar">${esc(it.t)}</div><div class="fc-ref">${L(`حصن المسلم · ${it.c}`, `Hisn al-Muslim · ${it.c}`)}</div>`; }
   else if (it.type === "qquiz"){ cls = "ex-paper"; const a = state.exAns[it.id];

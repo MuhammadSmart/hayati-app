@@ -74,6 +74,8 @@
 .ex-a{border:0;background:none;color:var(--ink-3);font-size:13px;padding:6px 2px;min-height:34px;cursor:pointer}
 .ex-a:hover{color:var(--ink)}
 .ex-a[aria-pressed="true"]{color:var(--gold);font-weight:600}
+/* the share is a real target on a phone, so it is 44px in both directions while the rest of the row stays quiet */
+.ex-a.ex-share{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center}
 .ex-menu{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
 .ex-why{margin:0;padding-inline-start:1.1em;color:var(--ink-2)}
 
