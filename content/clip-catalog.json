@@ -1,0 +1,27 @@
+{
+  "id": "clip-catalog",
+  "version": 1,
+  "updated": "2026-12-10",
+  "admission": "A clip appears in the catalog only when content/video-policy.json allows it in full: an approved source and speaker, a length between 60 and 600 seconds, published, and, for a scholar the owner named on 2026-12-10, a screen record showing no woman in the frames looked at and no music in the audio analysed. The app applies the same rule before the page sees a clip (HayatiExplore.clipsByTopic calls videoAllowed), so the page cannot show one the policy refuses, by a link, a search or a stale cache.",
+  "grouping": "By video.topic, the subject the collector sets from the clip's own title. Subjects with the most clips come first; clips inside a subject are ordered by title.",
+  "appEmptyState": {
+    "ar": "مفيش مقاطع هنا لسه. بنحط المقطع لما نتأكد منه، واللي مش متأكدين منه ما بينزلش.",
+    "en": "Nothing here yet. A clip goes in once we are sure of it, and what we are not sure of stays out."
+  },
+  "emptyReason": {
+    "when": "The catalog shows its empty line when no clip in the library passes the admission rule above. The line is these words, and content:validate checks that js/explore.js carries them unchanged.",
+    "today": "The catalog carries the clips already in the library, grouped by subject. It carries nothing from the two scholars the owner named on 2026-12-10 (إياد قنيبي، أحمد السيد): their channels are in the policy, but a clip of theirs needs the screen check, and the audio half of that check cannot be established from the environment this was built in. The video cannot be downloaded (yt-dlp asks for a sign-in), YouTube's own sampled frames return 403 without a signed token, and an AudioContext in the cloud browser hangs the page. The visual half can be shown: the cloud browser plays a clip, and seeking plus a screenshot gives the real frame at any timestamp, which is what docs/evolution-3.4/clip-screen records. A check that covers only the picture is not the condition, so those clips stay out until an audio check exists.",
+    "clipsAlreadyInTheApp": "Untouched. They rest on the owner's own statement of 2026-12-05 that he had watched and approved them, not on a claim this pipeline made."
+  },
+  "notIncluded": [
+    {
+      "source": "eyad-qunaibi",
+      "reason": "Named by the owner on 2026-12-10 and in the policy, but no clip passes the screen check yet: the audio half cannot be established here."
+    },
+    {
+      "source": "ahmad-alsayed",
+      "reason": "Named by the owner on 2026-12-10 and in the policy, but no clip passes the screen check yet: the audio half cannot be established here."
+    }
+  ],
+  "screenEvidence": "docs/evolution-3.4/clip-screen/<youtube id>/ keeps the frames a screen looked at plus screen.json (timestamps, coverage, method, date, what it could not establish). tools/content/screen-check.mjs checks that a record matches the files it names."
+}

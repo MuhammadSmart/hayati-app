@@ -866,10 +866,31 @@ function exVideosTab(){
     : sp && !list.length ? L(`مفيش مقاطع من ${vidSpeakerL(sp)} هنا دلوقتي.`, `No clips from ${vidSpeakerL(sp)} here right now.`)
     : L("مفيش مقاطع هنا دلوقتي.", "No clips here right now.");
   return `<section class="ex-sec">
+    <div class="row" style="justify-content:flex-end;margin-bottom:8px"><a class="btn sm ghost" href="#clips">${L("كتالوج المقاطع بالموضوع", "Clip catalog by subject")}</a></div>
     <div class="ex-chips one-row" data-sel="${esc(sp || "")}" role="group" aria-label="${L("المتحدث", "Speaker")}" style="margin-bottom:8px">${chip("", L("الكل", "All"), null)}${spks.map(k => chip(k, vidSpeakerL(k), cnt(k))).join("")}${nWatched ? `<button type="button" class="ex-chip" data-act="ex-vid-watched" aria-pressed="${!!watched}">${L("اتفرجت عليها", "Watched")} <span class="muted">${toArDigits(nWatched)}</span></button>` : ""}</div>
     ${topics.length > 1 ? `<div class="ex-chips one-row" data-sel="${esc(f || "")}" role="group" aria-label="${L("الموضوع", "Topic")}" style="margin-bottom:12px"><button type="button" class="ex-chip" data-act="ex-vid-topic" data-k="" aria-pressed="${!f}">${L("كل المواضيع", "All topics")}</button>${topics.map(t => `<button type="button" class="ex-chip" data-act="ex-vid-topic" data-k="${esc(t)}" aria-pressed="${f === t}">${esc(vidTopicL(t))}</button>`).join("")}</div>` : ""}
     ${shown.length ? `<div class="ex-vgrid">${shown.map(v => `<button type="button" class="ex-vtile" data-act="watch-open" data-id="${esc(v.id)}" data-seen="${esc(v.id)}"><span class="ex-vthumb" data-fit="${clipFitOf(v)}"><img src="${clipThumb(v, v.video.frameSize || "hqdefault")}" alt="" loading="lazy" decoding="async" data-fb="${esc(v.video.youtube)}" data-size="${esc(v.video.frameSize || "hqdefault")}">${clipFitOf(v) === "fill" ? `<span class="ex-vdur">${exDur(v.estimatedDuration)}</span>` : ""}</span><b ${exDir(v)}>${esc(v.title)}</b><span class="small muted">${esc(vidSpeakerL(vSpeaker(v)) || v.video.channel || "")}${clipFitOf(v) === "whole" ? ` · ${esc(exDur(v.estimatedDuration))}` : ""}</span></button>`).join("")}</div>
       ${list.length > n ? `<div class="row" style="justify-content:center;margin-top:12px"><button type="button" class="btn" data-act="ex-vid-more">${L(`اعرض ${Math.min(EX_PAGE, list.length - n)} كمان`, `Show ${Math.min(EX_PAGE, list.length - n)} more`)}</button></div>` : ""}` : `<div class="empty">${empty}</div>`}</section>`;
+}
+/* ---------- Clip catalog (#36) ----------
+   The catalog is not a second feed: it is the same clips the app already carries, laid out by the subject each clip
+   carries in its own title, so a subject can be opened on purpose instead of waited for. Two rules hold it:
+     - a clip the video policy refuses is not here at all. The engine filters before the page sees anything, so a clip
+       waiting on a check cannot be shown by this screen, by a link or by a search;
+     - nothing about how a clip was approved is shown. The page says what a clip is, never how it got here.
+   The empty line is the file's own words (content/clip-catalog.json appEmptyState), kept identical by content:validate. */
+const CLIP_CATALOG_EMPTY = ["مفيش مقاطع هنا لسه. بنحط المقطع لما نتأكد منه، واللي مش متأكدين منه ما بينزلش.", "Nothing here yet. A clip goes in once we are sure of it, and what we are not sure of stays out."];
+function clipCatalogGroups(){ return HayatiExplore.clipsByTopic(exAll()); }
+function clipCatalogTile(v){
+  return `<button type="button" class="ex-vtile" data-act="watch-open" data-id="${esc(v.id)}" data-seen="${esc(v.id)}"><span class="ex-vthumb" data-fit="${clipFitOf(v)}"><img src="${clipThumb(v, v.video.frameSize || "hqdefault")}" alt="" loading="lazy" decoding="async" data-fb="${esc(v.video.youtube)}" data-size="${esc(v.video.frameSize || "hqdefault")}">${clipFitOf(v) === "fill" ? `<span class="ex-vdur">${exDur(v.estimatedDuration)}</span>` : ""}</span><b ${exDir(v)}>${esc(v.title)}</b><span class="small muted">${esc(vidSpeakerL(vSpeaker(v)) || v.video.channel || "")}${clipFitOf(v) === "whole" ? ` · ${esc(exDur(v.estimatedDuration))}` : ""}</span></button>`;
+}
+function viewClips(){
+  needContent(); clipWireFrames(); setTimeout(clipPackGrid, 0);
+  const head = `<div class="daybar"><div><h1>${L("كتالوج المقاطع", "Clip catalog")}</h1><div class="sub">${L("كل مقطع في موضوعه، والموضوع اللي فيه مقاطع أكتر بيجي الأول.", "Every clip under its subject, the subject with the most clips first.")}</div></div><div class="nav"><a class="btn" href="#explore">${L("استكشف", "Explore")}</a><a class="btn" href="#learn">${L("تعلّم", "Learn")}</a></div></div>`;
+  if (!contentUsable()) return head + `<section class="ex-sec"><div class="empty">${CONTENT.status === "error" ? L("تعذّر تحميل المقاطع. هتظهر لما النت يرجع.", "Couldn't load the clips. They appear when you're back online.") : L("بنحمّل المقاطع…", "Loading clips…")}</div></section>`;
+  const groups = clipCatalogGroups(), total = groups.reduce((a, g) => a + g.count, 0);
+  if (!total) return head + `<section class="ex-sec"><div class="empty" data-clips-empty>${L(CLIP_CATALOG_EMPTY[0], CLIP_CATALOG_EMPTY[1])}</div></section>`;
+  return head + `<section class="ex-sec" data-clips-total="${total}">${groups.map(g => `<section class="ex-sec" data-clips-topic="${esc(g.topic)}"><h2>${esc(vidTopicL(g.topic))} <span class="muted small">${toArDigits(g.count)}</span></h2><div class="ex-vgrid">${g.clips.map(clipCatalogTile).join("")}</div></section>`).join("")}</section>`;
 }
 function exGamesTab(){
   const games = typeof GAMES_LIST !== "undefined" ? GAMES_LIST : [];
@@ -981,7 +1002,7 @@ function viewLearn(){
     <section class="ex-sec"><h2>${L("خمس دقايق؟", "Five minutes?")}</h2><div class="ex-cols">
       <button type="button" class="ex-col c-puz" data-act="ex-preset" data-only="" data-intent="challenge" data-time="5"><b>${L("اختبر نفسك", "Test yourself")}</b><span>${L("أسئلة سريعة من اهتماماتك", "Quick questions from your interests")}</span></button>
       ${hifz ? `<button type="button" class="ex-col c-quran" data-act="ex-hifz"><b>${L("راجع حفظك", "Revise your hifz")}</b><span>${L("كمّل الآية من السور اللي بتحفظها", "Complete ayahs from the surahs you memorize")}</span></button>` : `<button type="button" class="ex-col c-quran" data-act="ex-preset" data-only="islam" data-intent="challenge" data-time="5"><b>${L("أسئلة من القرآن", "Quran questions")}</b><span>${L("من أي سورة؟ كام آية؟ كمّل الآية", "Which surah? How many ayahs? Complete it")}</span></button>`}
-      <a class="ex-col c-learn" href="#deen-courses"><b>${L("دوراتك", "Your courses")}</b><span>${active ? L(`${active} دورة شغّالة`, `${active} active`) : L("تابع دورة من برّه التطبيق", "Track a course from outside the app")}</span></a></div></section>`;
+      <a class="ex-col c-learn" href="#clips"><b>${L("كتالوج المقاطع", "Clip catalog")}</b><span>${L("كل مقطع في موضوعه", "Every clip under its subject")}</span></a><a class="ex-col c-learn" href="#deen-courses"><b>${L("دوراتك", "Your courses")}</b><span>${active ? L(`${active} دورة شغّالة`, `${active} active`) : L("تابع دورة من برّه التطبيق", "Track a course from outside the app")}</span></a></div></section>`;
 }
 /* 3.2: suggested paths are those in the person's interests, roles first; every other path stays one tap away (explicit) */
 function learnPathSections(rest){
@@ -1100,6 +1121,9 @@ function exExposedKeys(){
    One clip at a time, swipe or ‹ › to move, nothing plays until tapped, one player at most, paused when the page is
    hidden, removed when leaving. Consecutive clips come from different channels where the list allows it. */
 const VID_TOPICS = {quran: ["قرآن", "Quran"], islam: ["دين", "Islam"], arabic: ["لغة عربية", "Arabic"], programming: ["برمجة", "Programming"], tech: ["تكنولوجيا", "Technology"], science: ["علوم", "Science"], history: ["تاريخ", "History"], practical: ["مهارات عملية", "Practical"], curiosity: ["معلومة", "Curiosity"], lecture: ["محاضرات", "Lectures"], mine: ["مقاطعي", "My clips"],
+  /* the subjects the collector sets from a clip's own title: they are the catalog's groups, so each one needs a name in
+     both languages rather than falling back to the raw key */
+  meaning: ["معنى", "Meaning"], family: ["أسرة", "Family"], self: ["نفسك", "Yourself"], emotions: ["مشاعر", "Emotions"], character: ["أخلاق", "Character"], communication: ["تواصل", "Communication"], parenting: ["تربية", "Parenting"], responsibility: ["مسؤولية", "Responsibility"], other: ["موضوعات تانية", "Other"],
   self: ["تطوير الذات", "Personal growth"], family: ["الزواج والأسرة", "Marriage and family"], parenting: ["التربية", "Parenting"], communication: ["التواصل", "Communication"], emotions: ["النضج العاطفي", "Emotional maturity"], character: ["الأخلاق", "Character"], responsibility: ["المسؤولية", "Responsibility"], meaning: ["معنى الحياة", "Meaningful living"]};
 /* the approved sources (content/video-policy.json); "mine" is the owner's own clips */
 const VID_SPEAKERS = {"amjad-samir": ["الشيخ أمجد سمير", "Sheikh Amjad Samir"], "yasser-alhazimi": ["ياسر الحزيمي", "Yasser Al-Hazimi"], "fahem-podcast": ["بودكاست فاهم", "Fahem Podcast"], "ahmad-abdelmoneim": ["د. أحمد عبد المنعم", "Dr Ahmad Abdel Moneim"], "ahmad-alnufais": ["الشيخ أحمد النفيس", "Sheikh Ahmad Al-Nufais"], "abdulrahman-thaker": ["د. عبد الرحمن ذاكر الهاشمي", "Dr Abdulrahman Thaker Al-Hashimi"], mine: ["مقاطعي", "My clips"]};

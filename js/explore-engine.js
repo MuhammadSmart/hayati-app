@@ -379,7 +379,22 @@
   /* spaced repetition (Leitner): right answers move a card up a box, wrong answers back to box 1. Returns {box, due (days from now)}. */
   const BOX_DAYS = [1, 3, 7, 16, 35];
   function review(prev, correct){ const box = correct ? Math.min(BOX_DAYS.length, ((prev && prev.box) || 0) + 1) : 1; return {box, days: BOX_DAYS[box - 1]}; }
-  const api = {rank, collection, resumable, isResumable, bookmarkOnly, specialized, specialistGuidance, humanReviewed, SPECIALIST, videoSubject, clipReviewed, SUBJECT_OF_TOPIC, UNFINISHED, READ_PCT, READ_DWELL, WATCH_FRAC, explain, feedback, review, blocked, eligibility, score, isContentPublishable, videoAllowed, VIDEO_POLICY, isVerified, setSeconds, BUDGET, SET_SIZE, INTENT, BOX_DAYS, ISLAMIC, hash01,
+  /* The clip catalog (#36): every clip the video policy allows, grouped by the subject the clip itself carries.
+     Pure, like the rest of this file: items in, groups out, labels belong to the screen. A clip the policy refuses is
+     not in any group, so no page can show one by asking this function. */
+  function clipsByTopic(items){
+    const g = new Map();
+    (items || []).forEach(it => {
+      if (!it || it.type !== "video" || !videoAllowed(it)) return;
+      const t = String((it.video && it.video.topic) || it.topic || "").toLowerCase() || "other";
+      if (!g.has(t)) g.set(t, []);
+      g.get(t).push(it);
+    });
+    return [...g.entries()].map(([topic, clips]) => ({topic, count: clips.length,
+      clips: clips.slice().sort((a, b) => String(a.title || "").localeCompare(String(b.title || ""), "ar"))}))
+      .sort((a, b) => b.count - a.count || a.topic.localeCompare(b.topic));
+  }
+  const api = {rank, collection, resumable, isResumable, bookmarkOnly, specialized, specialistGuidance, humanReviewed, SPECIALIST, videoSubject, clipReviewed, SUBJECT_OF_TOPIC, UNFINISHED, READ_PCT, READ_DWELL, WATCH_FRAC, explain, feedback, review, blocked, eligibility, score, isContentPublishable, videoAllowed, VIDEO_POLICY, clipsByTopic, isVerified, setSeconds, BUDGET, SET_SIZE, INTENT, BOX_DAYS, ISLAMIC, hash01,
     isConsumed, libraryState, wholeOnCard, knowledgeOf, roleTagsOf, ROLE_TAGS, CAT_ROLES, wordsOf};
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.HayatiExplore = api;
 })(typeof window !== "undefined" ? window : globalThis);

@@ -42,6 +42,25 @@ export function validate(){
   /* 3.2: one role vocabulary for the app, the packages and the video policy */
   if (JSON.stringify(engineRoleTags()) !== JSON.stringify(ROLE_TAGS)) err("js/explore-engine.js ROLE_TAGS differs from tools/content/lib.mjs ROLE_TAGS");
   if (!(VIDEO_POLICY.roleTags || []).every(t => ROLE_TAGS.includes(t))) err("content/video-policy.json roleTags must be a subset of ROLE_TAGS: " + ROLE_TAGS.join("|"));
+  /* the clip catalog's own record (content/clip-catalog.json): its empty line is the app's empty line, word for word, and
+     every source it says is held back is a source the policy actually has. A catalog that quietly drops a scholar, or an
+     empty state that drifts from the file, both fail here. */
+  try {
+    const c = JSON.parse(readFileSync(join(DIR, "clip-catalog.json"), "utf8"));
+    if (c.id !== "clip-catalog") err("content/clip-catalog.json: id must be clip-catalog");
+    if (!Number.isInteger(c.version)) err("content/clip-catalog.json: version must be a number");
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(c.updated || "")) err("content/clip-catalog.json: updated must be a date");
+    if (!c.admission || String(c.admission).length < 60) err("content/clip-catalog.json: admission must state the rule a clip passes");
+    if (!c.grouping || String(c.grouping).length < 30) err("content/clip-catalog.json: grouping must say how the catalog is grouped");
+    const es = c.appEmptyState || {};
+    if (!es.ar || !es.en) err("content/clip-catalog.json: appEmptyState needs both languages");
+    const eng = readFileSync(join(ROOT, "js", "explore.js"), "utf8");
+    if (es.ar && !eng.includes(es.ar)) err("js/explore.js CLIP_CATALOG_EMPTY does not carry the Arabic empty line from content/clip-catalog.json");
+    if (es.en && !eng.includes(es.en)) err("js/explore.js CLIP_CATALOG_EMPTY does not carry the English empty line from content/clip-catalog.json");
+    if (!c.emptyReason || !c.emptyReason.when || !c.emptyReason.today) err("content/clip-catalog.json: emptyReason needs when and today");
+    (c.notIncluded || []).forEach(n => { if (!VIDEO_POLICY.sources.some(x => x.id === n.source)) err(`content/clip-catalog.json: notIncluded names ${n.source}, which is not a source in content/video-policy.json`);
+      if (!n.reason || String(n.reason).length < 30) err(`content/clip-catalog.json: notIncluded ${n.source} needs a reason`); });
+  } catch (x){ err("content/clip-catalog.json missing or invalid: " + x.message); }
   let man = null; try { man = JSON.parse(readFileSync(join(DIR, "manifest.json"), "utf8")); } catch (x){ err("content/manifest.json missing or invalid: run node tools/content/build.mjs"); }
   if (man){
     const want = r.packages.map(p => ({ id: p.id, sha256: sha(p.raw) })), have = (man.packages || []).map(p => ({ id: p.id, sha256: p.sha256 }));

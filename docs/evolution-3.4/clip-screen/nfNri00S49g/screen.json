@@ -1,0 +1,30 @@
+{
+  "youtube": "nfNri00S49g",
+  "speaker": "ahmad-alsayed",
+  "channelId": "UC7AbKZa30XPMInZIsViiBOQ",
+  "title": "الإنذار ركن أساسي من أركان الدعوة! | أحمد السيد",
+  "durationSeconds": 54,
+  "screenedAt": "2026-12-10",
+  "method": "The clip played in the cloud browser on the YouTube watch page. The player was seeked to each timestamp below, the page was screenshotted, and each frame was looked at. The frames are the files named here, at the size they were looked at.",
+  "timestamps": [
+    5,
+    25,
+    45
+  ],
+  "frames": [
+    "frame-0005.jpg",
+    "frame-0025.jpg",
+    "frame-0045.jpg"
+  ],
+  "coverage": "Three frames of a 54 s clip, one every 20 s. It shows what was on screen at those three moments and nothing between them; a cutaway shorter than the gap would not appear.",
+  "visual": {
+    "womanSeen": false,
+    "note": "Each frame shows the speaker alone with burned-in Arabic captions. Nobody else on screen."
+  },
+  "audio": {
+    "established": false,
+    "why": "No audio could be captured from this environment: the video cannot be downloaded (yt-dlp asks for a sign-in), YouTube's own sampled frames return 403, and an AudioContext in the cloud browser hangs the page."
+  },
+  "admitted": false,
+  "admittedWhy": "Only the visual half is established. The condition the owner set covers the music too, so this clip stays out of the catalog. Kept as the worked example of the procedure, not as an admission."
+}
