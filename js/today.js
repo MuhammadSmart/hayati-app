@@ -100,21 +100,10 @@ function heroCard(){
     ? `<div class="hero-next"><span class="hero-k">${L("الصلاة القادمة", "Next prayer")}</span><div class="hero-row"><div class="hero-line"><span class="hero-nm"><span class="hero-name ${LANG === "ar" ? "arf" : ""}" id="np-name">${pName(np.p)}</span>${npTomorrow ? `<span class="hero-when" id="np-when">${L("غدًا", "tomorrow")}</span>` : ""}</span>
         <span class="hero-in" id="np-in">${L("بعد", "in")} ${untilText(np.at - new Date())} · ${npT}</span></div>${wx}</div></div>`
     : `<div class="hero-next"><span class="hero-k">${L("صلوات يوم", "Prayers on")}</span><span class="hero-name">${esc(fmtDay(k, {weekday: "long", day: "numeric", month: "long"}))}</span></div>`;
-  const adhk = [ad.morning ? L("الصباح", "Morning") : "", ad.evening ? L("المساء", "Evening") : "", ad.sleep ? L("النوم", "Before sleep") : ""].filter(Boolean);
-  const sunN = Object.keys(d.sunnah || {}).length;
   /* .26: the card took half a phone screen. The name and the countdown share a line, and the sunrise line, the adhkar and
      the sunnah are one row of small toggles that open below it (the owner: "too big, make it easy on the eye") */
   return `<section class="card hero" id="hero" aria-label="${L("الصلاة", "Salah")}">${head}<div class="prayers">${tiles}</div>${opts}
     <div class="hero-mores">
-    <details id="adh-details" class="hero-more" ${state.adhOpen ? "open" : ""}><summary>${L("الأذكار", "Adhkar")}${adhk.length ? ` <span class="muted small">· ${adhk.join(" · ")} ✓</span>` : ""}</summary>
-    <div class="row" style="margin-top:8px">
-      <button class="btn sm ${ad.morning ? "primary" : ""}" data-act="adhkar" data-k="morning">${L("الصباح", "Morning")}</button>
-      <button class="btn sm ${ad.evening ? "primary" : ""}" data-act="adhkar" data-k="evening">${L("المساء", "Evening")}</button>
-      <button class="btn sm ${ad.sleep ? "primary" : ""}" data-act="adhkar" data-k="sleep">${L("النوم", "Before sleep")}</button>
-      <button class="btn sm" data-act="listen-adhkar" data-n="أذكار الصباح والمساء">${L("▶ استمع", "▶ Listen")}</button>
-      <button class="btn sm ghost" data-act="open-adhkar" data-n="أذكار الصباح والمساء">${L("اقرأ الأذكار ↗", "Read the adhkar ↗")}</button></div></details>
-    <details id="sun-details" class="hero-more" ${state.sunOpen ? "open" : ""}><summary>${L("السنن", "Sunnah prayers")}${sunN ? ` <span class="muted small">· ${sunN}/${SUNNAH.length} ✓</span>` : ""}</summary><div class="toggles" style="margin-top:8px">
-      ${SUNNAH.map(x => `<button class="btn sm ${(d.sunnah || {})[x.k] ? "on" : ""}" data-act="sunnah" data-k="${x.k}" aria-pressed="${!!(d.sunnah || {})[x.k]}">${L(x.ar, x.en)}</button>`).join("")}</div></details>
     <details id="meta-details" class="hero-more" ${state.metaOpen ? "open" : ""}><summary>${L("الشروق", "Sunrise")} ${fmtTime(t.sunrise)}</summary>
     <p class="hero-meta small muted">${L("الشروق", "Sunrise")} ${fmtTime(t.sunrise)} · ${esc(L(method.ar || cityName(), method.en || cityName()))} · ${esc(cityName())}</p></details></div></section>`;
 }

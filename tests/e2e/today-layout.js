@@ -31,7 +31,8 @@ const { populated } = require('../fixtures/populated');
       return t.top >= n.bottom - 6 && t.top - n.bottom < 40 && Math.abs(t.right - n.right) < 24; }), 'the countdown sits under the prayer name, in its column');
     ok(!(await p.locator('#hero .hero-meta').isVisible()), 'sunrise and method folded');
     await p.click('#meta-details summary'); ok(await p.locator('#hero .hero-meta').isVisible(), 'one tap shows sunrise and the method');
-    for (const id of ['adh-details', 'sun-details']) ok(await p.locator(`#${id} summary`).isVisible(), id + ' is one tap away');
+    /* #21: the adhkar and sunnah rows moved to the tabs that own them (الأذكار والأدعية and العبادات), so the card keeps sunrise only */
+    eq(await p.locator('#adh-details, #sun-details').count(), 0, 'no adhkar or sunnah row on the prayer card');
     eq(p.errs, []); await p.ctx.close(); });
 
   await test('the Today card: no coloured side bar, a short Now block, and no prayer suggestion that repeats the prayer card', async () => {
