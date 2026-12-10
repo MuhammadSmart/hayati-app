@@ -102,7 +102,13 @@ main .card.hero{background:radial-gradient(120% 140% at 100% 0%,var(--night-2),v
 .hero .btn{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.22);color:#fff}
 .hero .btn.primary{background:#F4EEDD;color:#0B4437;border-color:#F4EEDD}
 .hero .btn.on{background:#F4EEDD;color:#0B4437}
+/* #125: a recorded sunnah wears the pale green the prayer tiles wear for a recorded prayer. The paper cards' accent
+   pair (--accent on --accent-soft) was the intent here, but on the night hero it measured 1.1:1: the label was there
+   and unreadable. #0E3F33 on #EAF4EC is 10.0:1, the same pair .ptile.mosque uses. The row itself is left as it was: the
+   two-per-row grid this branch first carried broke phase1 (toggles measured 27x44 inside the closed fold), and the
+   overlap it was meant to prevent could not be reproduced at 320, 360, 390 or 900 px. */
 .hero .toggles .btn{background:rgba(255,255,255,.08)}
+.hero .toggles .btn.on,.hero .toggles .btn.on:hover{background:#EAF4EC;border-color:#EAF4EC;color:#0E3F33}
 
 /* three priorities */
 .prio h2{display:flex}

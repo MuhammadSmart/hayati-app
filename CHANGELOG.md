@@ -1,3 +1,28 @@
+## 2026-12-10.33 (The sunnah toggles, readable when recorded)
+
+He installed a debug build of main on his own phone and sent a screenshot of the سجل السنن fold: the labels sat on top
+of each other, and a recorded one turned green and could not be read. Both were in the same three rules.
+
+A recorded sunnah was drawn dark on dark. `.hero .btn.on` paints a recorded toggle cream with dark ink, and
+`.hero .toggles .btn`, added later in the same file with the same specificity, took the background away and left the
+colour: `#0F6552` on the night card in the light theme measured 1.26:1, the dark theme's `#46C3A6` measured 3.92:1. The
+recorded state now wears the pale green the prayer tiles wear for a recorded prayer (`#EAF4EC` with `#0E3F33`, 10.0:1),
+so a recorded sunnah looks like a recorded prayer.
+
+The row of toggles itself is left as it was. This branch first turned it into a two-per-row grid to stop a label
+landing on the toggle beside it, and the review found the grid broke phase1: inside the closed fold the grid gets no
+definite width and the toggles measured 27x44, under the 44 px target. The overlap it was meant to prevent could not be
+reproduced at any width, so the grid is gone and the colour is the whole fix.
+
+I could not reproduce the overlap itself in Chrome: at 320, 360, 390 and 900 px, in both themes and in both states,
+every label fits inside its own toggle before and after this change. What reproduces is the contrast, and that is
+measured before and after in `docs/fixes/sunan-toggles/`, with the screenshots he can compare against his phone.
+
+`tests/e2e/sunan-toggles.js` holds both properties at those four widths and both themes: every label fits its own
+toggle, no two toggles overlap, no toggle leaves the card, and every label clears 4.5:1 recorded and not recorded. The
+overlap check reads each toggle's vertical box as well as its horizontal one; before, it compared a height that was
+never read, so it could not fail. Proved by shifting every other toggle 24 px sideways: the check then fails and names
+the two toggles.
 ## 2026-12-10.45 (#141: on a Friday, the home page names the Friday sunan under the prayer card)
 
 On a Friday the home page carries one line right under the prayer card: «سنن الجمعة» and the five sunan the app already
