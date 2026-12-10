@@ -222,9 +222,6 @@ nav.tabs .tabgrp{display:none}
 .ex-vthumb[data-fit="fill"] img{object-fit:cover}
 .ex-vdur{position:absolute;inset-inline-end:6px;bottom:6px;background:rgba(0,0,0,.72);color:#fff;font-size:11.5px;padding:2px 6px;border-radius:6px}
 .ex-vthumb[data-fit="whole"]{aspect-ratio:16/9}
-/* a short tile is a quarter the height, so the badge would cover the clip's own burned-in footer: it moves to the top
-   edge and shrinks instead of sitting over the picture's bottom */
-.ex-vthumb[data-fit="whole"] .ex-vdur{top:4px;bottom:auto;font-size:9.5px;padding:1px 4px;inset-inline-end:4px}
 /* the vertical viewer */
 /* Reels (3.3): one clip fills the frame, scroll-snap moves between them, and the info bar is a solid surface under the
    video so the title and controls stay readable over any clip. The video itself keeps its own proportions (the YouTube

@@ -10,7 +10,17 @@ selection whose chip is no longer drawn is cleared, speaker and topic alike, ins
 something that is not on screen and cannot be tapped off. The empty line names a scholar only when a scholar is the reason,
 and says the interests or the watched reason when that is what emptied the pool.
 
-The version pair moves to `2026-12-10.09` / `hayati-shell-v111`, above main's `.07` / `v109` and above the paused `.08`.
+The version pair moves to `2026-12-10.09` / `hayati-shell-v111`, above main's `.08` / `v110`.
+
+## 2026-12-10.08 (the clip grid re-packs when the window changes width)
+
+The grid packs its columns by the shortest one and the tiles are placed by hand, so rotating to landscape or widening the
+window left the new column empty: the packing was computed once, when the tab was drawn. The resize listener now calls it
+again, debounced and only when the grid's width or its column count actually changed. A dead rule that moved a short
+tile's duration badge to the top edge is gone: a short tile renders no badge, and that rule would have put one exactly
+where the clip's own corner text sits.
+
+The version pair moves to `2026-12-10.08` / `hayati-shell-v110`, above main's `.07` / `v109`.
 
 
 ## 2026-12-10.07 (a clip's tile is its own shape, a frame is measured once, and a share sends a card)
