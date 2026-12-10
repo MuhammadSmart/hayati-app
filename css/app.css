@@ -612,6 +612,11 @@ body.sheet-open .mbar,body.sheet-open .mfoot{display:none}
 .asheet-pm{font-size:11px;color:var(--ink-2)}
 @media (max-width:360px){.asheet-chip{padding:6px 10px;font-size:12px}.asheet-aya{font-size:15px}.asheet{max-height:78vh}}
 
+/* a bar never draws at zero (#97): an empty track reads as a failed week, not as "nothing recorded yet". The track is not
+   drawn and whatever label sits beside it stays, so a card can still say what it is about without drawing a shell. It keeps
+   its box, invisible, so the first count arriving does not shift the card under the finger that just tapped it. */
+.bar:has(> i[style*="width:0%"]), .bar:has(> i[style*="width: 0%"]){visibility:hidden}
+
 /* a date field whose visible text is ours (#84): the native control prints in the device's locale, so an Arabic screen on
    an English phone showed 12/05/2026. The label sits in a box the size of the control it replaced, and the transparent
    input over it keeps the picking. */

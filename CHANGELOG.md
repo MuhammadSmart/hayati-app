@@ -1,5 +1,20 @@
 
 
+
+## 2026-12-10.18 (an empty card says so once instead of drawing empty shells)
+
+#86 stopped the dashboards and the worship page from drawing zero-filled charts. One layer down the same thing was still on
+the page: on a fresh install the Sunnah card drew eight rows of 0/30 with eight zero-width bars, the Fasting card printed
+four zero counters, the learning paths drew five empty bars and the work page drew one. A bar at zero width reads as a
+failed week, not as "nothing recorded yet".
+
+A bar is now never drawn at zero: the track is not drawn at all and its label stays, so a card still says what it is about
+without drawing a shell. The Sunnah and Fasting cards give way to one line in words when nothing has been recorded, because
+a row of empty counters is not information. A zero that is a real answer keeps its counter: the qada fasts still owed stays
+as it is, and so do the work page's counts of an empty week.
+
+The version pair moves to `2026-12-10.18` / `hayati-shell-v120`, above main's `.14` / `v116`.
+
 ## 2026-12-10.17 (the mushaf address bar names the ayah on screen, or none)
 
 #92 made the address name the ayah the reader is on, but the reader can move to a page without naming an ayah: turning the
