@@ -65,6 +65,7 @@ const { serve, launch, settle, test, eq, ok, summary } = require('./lib');
         const chip = [...document.querySelectorAll('.ex-chip[data-act="ex-vid-spk"]')].find(c => c.dataset.k === k);
         const advertised = arToNum(chip.textContent.trim());
         chip.click(); await wait(250);
+        state.exVidN = 1e4; render(); await wait(250);   // every page of the grid, not just the first 12
         out.push({ k, advertised, shown: document.querySelectorAll('.ex-vtile').length });
       }
       return { topic, out };
@@ -80,7 +81,7 @@ const { serve, launch, settle, test, eq, ok, summary } = require('./lib');
       const wait = ms => new Promise(r => setTimeout(r, ms));
       needContent(); for (let i = 0; i < 60 && !contentUsable(); i++) await wait(200);
       saveExPrefs({ interests: ['video', 'islam', 'personal', 'family'] });
-      const vids = exAll().filter(it => it.type === 'video');
+      const vids = exAll().filter(it => it.type === 'video' && clipInView(it));   // the tab opens on 1 to 10 minutes
       libTouch(vids[0].id, 'done');                       // one watched clip, so the Watched chip is on screen
       const spkOf = vSpeaker(vids[0]);
       state.exTab = 'videos'; state.exVidTopic = ''; state.exVidSpk = ''; state.exVidWatched = false; state.exVidN = 40; render(); await wait(300);
