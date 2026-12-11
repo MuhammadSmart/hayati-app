@@ -1,3 +1,19 @@
+## 2026-12-10.49 (رأس مالي: the name, and his lines)
+
+The app's display name is «رأس مالي» — "Ras Mali" in the English copy — everywhere a person reads it: the page title, the
+home-screen name on iOS and on Android, the manifest, the brand line in the header, the private-mode screen, the welcome
+card, the "a minute with" sheet, the backup warning, the share caption and the name drawn on the share card.
+
+The name only. The application id `com.muhammadsmart.hayati`, the storage key `hayati-v1`, the `hayati-shell-` caches, the
+`hayati-backup` format, the repository and every `Hayati*` module keep "hayati": a new id or a new data key would be a
+different app with empty data for anyone who already has one installed.
+
+The life tab keeps its own name «حياتي». It is a feature of the app, not the app, and a test now fails if it is renamed.
+
+His lines. «وقتك أثمن ما تملك.» is the one line under the name, in About and in the manifest description. The welcome
+card carries one of his other lines a day, never all of them at once. «تصفّح يضيف إليك، لا يأخذ منك» sits at the top of
+Explore, where browsing is what the screen is about, and it also comes round in the welcome rotation. The English pairs
+are translations of his Arabic.
 ## 2026-12-10.46 (The sunnah toggles, readable when recorded)
 
 He installed a debug build of main on his own phone and sent a screenshot of the سجل السنن fold: the labels sat on top

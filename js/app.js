@@ -5,7 +5,26 @@ const APP_MODE = !!window.HAYATI_APP;
    downloaded marks in shell.js. sw.js names the same cache in MUSHAF_CACHE and serves the pages from it; a literal that
    drifted from that name would put a downloaded page in a cache the worker never reads and wipes on the next activation. */
 const MUSHAF_CACHE_NAME = "hayati-mushaf-1441";
-const APP_VERSION = "2026-12-10.46";
+const APP_VERSION = "2026-12-10.49";
+/* The app's display name. «رأس مالي» is the name a person reads, and it is a rename of the name only: the application id
+   (com.muhammadsmart.hayati), the storage key (hayati-v1), the cache prefixes (hayati-shell-), the backup format
+   (hayati-backup), the repository and every Hayati* module keep "hayati". A new id or a new data key would be a different
+   app with empty data for anyone who already has one installed. The life tab «حياتي» is a feature of the app, not its
+   name, and keeps its name (js/app.js NAV, js/shell.js BNAV). */
+const APP_NAME = ["رأس مالي", "Ras Mali"];
+/* his one line under the name, and his other lines, one at a time on the welcome card */
+const APP_TAGLINE = ["وقتك أثمن ما تملك.", "Your time is the most valuable thing you own."];
+/* the line that belongs to browsing, and only there: it says something about what the screen is for */
+const APP_BROWSE = ["تصفّح يضيف إليك، لا يأخذ منك.", "Browsing should add to you, not take from you."];
+const APP_SLOGANS = [
+  ["استثمر وقتك، مش بس فلوسك.", "Invest your time, not only your money."],
+  ["رأس مالك الحقيقي هو عمرك.", "Your real capital is your life."],
+  ["كل دقيقة لها قيمة.", "Every minute counts."],
+  ["وقتك رأس مالك، فاحسن استثماره.", "Your time is your capital, so invest it well."],
+  APP_BROWSE
+];
+/* the slogan the welcome card carries: one a day, the same all day, so the card says one thing instead of five */
+const appSlogan = () => { const k = todayKey(); let h = 7; for (let i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) >>> 0; return APP_SLOGANS[h % APP_SLOGANS.length]; };
 window.__HAYATI_BUILD__ = APP_VERSION;
 
 /* Tafsir al-Muyassar is QuranEnc's arabic_moyassar dataset. Their published conditions (quoted in NOTICE.md §4) ask
@@ -30,7 +49,7 @@ const NAV_DISCOVER = [["explore","استكشف","Explore"],["learn","تعلّم"
 function applyLang(){
   const r = document.documentElement; r.lang = LANG; r.dir = LANG === "ar" ? "rtl" : "ltr";
   document.getElementById("tabs").innerHTML = `<span class="tabgrp">${L("حياتك اليومية","Daily life")}</span>` + NAV.map(([h,a,e])=>`<a href="#${h}">${L(a,e)}</a>`).join("") + `<span class="tabgrp tabsep">${L("اكتشف","Discover")}</span>` + NAV_DISCOVER.map(([h,a,e])=>`<a href="#${h}">${L(a,e)}</a>`).join("");
-  document.getElementById("brand").innerHTML = `<span class="ar">حياتي</span>${LANG==="en"?`<span class="en">Hayati</span>`:""}`;
+  document.getElementById("brand").innerHTML = `<span class="ar">${APP_NAME[0]}</span>${LANG==="en"?`<span class="en">${APP_NAME[1]}</span>`:""}`;
   const b = document.getElementById("langbtn"); b.textContent = L("English","عربي"); b.setAttribute("aria-label", L("Switch to English","التبديل إلى العربية"));
 }
 const prevArrow = () => L("›","‹"), nextArrow = () => L("‹","›");
@@ -2225,7 +2244,7 @@ function upcomingCard(){
 function contactsSection(){
   const list = contactsArr().map(c=>Object.assign({cd: contactDue(c)}, c)).sort((a,b)=>(b.cd.over-a.cd.over) || ((b.cd.days??9999)-(a.cd.days??9999)));
   const t = todayKey();
-  return `<section class="card c12"><h2>${L("ناس مهمين","People who matter")} <span class="right muted">${L("الصفحة تفكّرك لو طوّلت عليهم","Hayati reminds you when it's been too long")}</span></h2>
+  return `<section class="card c12"><h2>${L("ناس مهمين","People who matter")} <span class="right muted">${L("الصفحة تفكّرك لو طوّلت عليهم","Ras Mali reminds you when it's been too long")}</span></h2>
     <form class="inline" data-form="contact-add" style="margin-bottom:12px"><input type="text" id="ct-name" name="name" required placeholder="${L("ماما","Mum")}" aria-label="${L("الاسم","Name")}" style="flex:1 1 140px">
       <select id="ct-rel" name="rel" aria-label="${L("الدائرة","Circle")}"><option value="family">${L("العيلة","Family")}</option><option value="friends">${L("الأصدقاء","Friends")}</option></select>
       <select id="ct-every" name="every" aria-label="${L("أتواصل كل","Keep in touch every")}">${[[3,"كل 3 أيام","every 3 days"],[7,"كل أسبوع","every week"],[14,"كل أسبوعين","every 2 weeks"],[30,"كل شهر","every month"],[90,"كل 3 شهور","every 3 months"]].map(([v,a,e])=>`<option value="${v}" ${v===14?"selected":""}>${L(a,e)}</option>`).join("")}</select>
@@ -2299,7 +2318,7 @@ function goalsSection(){
         <div class="row small" style="margin:6px 0"><span class="num"><b style="font-size:20px">${nf(v)}</b> <span class="muted">/ ${nf(tg)}</span></span><span class="chip">${L(GOAL_METRICS[g.metric]?.[0]||"",GOAL_METRICS[g.metric]?.[1]||"")}</span><span class="spacer"></span>${g.metric==="manual"?`<button class="btn sm" data-act="ygoal-val" data-id="${g.id}" data-d="1">+1</button><button class="btn sm ghost" data-act="ygoal-val" data-id="${g.id}" data-d="-1">−</button>`:""}</div>
         <div class="bar"><i style="width:${Math.min(100,pct(v,tg))}%;${v>=tg?"background:var(--good)":""}"></i></div>
         <div class="list" style="margin-top:8px">${steps.map((s,i)=>`<div class="item small ${s.done?"done":""}"><button class="check ${s.done?"on":""}" data-act="ygoal-step" data-id="${g.id}" data-i="${i}" aria-label="${L("تم","Done")}"></button><div class="t">${esc(s.t)}</div><button class="btn sm ghost" data-act="ygoal-step-del" data-id="${g.id}" data-i="${i}" aria-label="${L("حذف","Delete")}">×</button></div>`).join("")}</div>
-        <form class="inline" data-form="ygoal-step-add" data-id="${g.id}" style="margin-top:6px"><input type="text" id="ys-${g.id}" name="t" required placeholder="${L("خطوة: سورة الملك في يناير","Step: Al-Mulk in January")}" aria-label="${L("خطوة جديدة","New step")}"><button class="btn sm">${L("إضافة خطوة","Add step")}</button></form></div>`; }).join("") || `<div class="c12 empty">${L("3 لـ 5 أهداف كبيرة للسنة. اختار «آيات محفوظة» أو «صفحات قرآن» أو «دروس» والتقدم هيتحسب لوحده من باقي الصفحة.","3 to 5 big goals for the year. Pick \"Ayahs memorized\", \"Quran pages\" or \"Lessons\" and progress is measured automatically from the rest of Hayati.")}</div>`}</div></section>`;
+        <form class="inline" data-form="ygoal-step-add" data-id="${g.id}" style="margin-top:6px"><input type="text" id="ys-${g.id}" name="t" required placeholder="${L("خطوة: سورة الملك في يناير","Step: Al-Mulk in January")}" aria-label="${L("خطوة جديدة","New step")}"><button class="btn sm">${L("إضافة خطوة","Add step")}</button></form></div>`; }).join("") || `<div class="c12 empty">${L("3 لـ 5 أهداف كبيرة للسنة. اختار «آيات محفوظة» أو «صفحات قرآن» أو «دروس» والتقدم هيتحسب لوحده من باقي الصفحة.","3 to 5 big goals for the year. Pick \"Ayahs memorized\", \"Quran pages\" or \"Lessons\" and progress is measured automatically from the rest of Ras Mali.")}</div>`}</div></section>`;
 }
 
 /* ---------- category dashboards (Phase 3B) ---------- */

@@ -55,8 +55,9 @@
       (typeof installPrompt !== "undefined" && installPrompt) ? rowAct("install","ثبّت التطبيق","Install the app") : ""])}
     <input type="file" id="life-import" accept="application/json,.json" data-change="import-file" hidden>
     ${group("s-about","عن التطبيق","About","","",[
+      `<p class="muted small" id="app-about-line"><b>${L(APP_NAME[0], APP_NAME[1])}</b> · ${L(APP_TAGLINE[0], APP_TAGLINE[1])}</p>`,
       rowLink("#sources","المصادر والحقوق","Sources and rights"),
-      `<p class="muted life-ver" dir="ltr">${L("إصدار","v")} ${typeof APP_VERSION !== "undefined" ? APP_VERSION : ""} · ${L("بيشتغل من غير نت","works offline")}</p>
+      `<p class="muted life-ver">${L("إصدار","v")} <span class="num">${typeof APP_VERSION !== "undefined" ? APP_VERSION : ""}</span> · ${L("بيشتغل من غير نت","works offline")}</p>
       <p class="muted small" id="storage-state">${storageStateLine()}</p>`])}`;
   }
 
@@ -136,7 +137,7 @@
     if (!introNew()) return "";
     const step = Math.min(state.introStep || 0, 2);
     const steps = [
-      { t: ["حياتي", "Hayati"], b: ["يومك، عبادتك، وشغلك في مكان واحد. اللي محتاج تعمله النهاردة هنا في «اليوم»، واللي تقدر تعمله في وقتك الفاضي في «استكشف».", "Your day, your worship and your work in one place. What needs doing today is here in Today, and what you can do with free time is in Explore."] },
+      { t: [APP_NAME[0], APP_NAME[1]], b: ["يومك، عبادتك، وشغلك في مكان واحد. اللي محتاج تعمله النهاردة هنا في «اليوم»، واللي تقدر تعمله في وقتك الفاضي في «استكشف».", "Your day, your worship and your work in one place. What needs doing today is here in Today, and what you can do with free time is in Explore."] },
       { t: ["اختار مواضيعك", "Pick your subjects"], b: ["إحنا بنعرض بس من المواضيع اللي إنت اختارتها، ومفيش حاجة بتتخمّن عنك. تقدر تختار دلوقتي أو تسيبها لوقت تاني.", "We only show what you choose, and nothing is guessed for you. Pick now, or leave it for later."] },
       { t: ["خمس تابات", "Five tabs"], b: ["اليوم · استكشف · تسجيل · العبادات · حياتي. «تسجيل» بيسجّل صلاة أو مصروف أو تمرين في لمسة، و«حياتي» فيها خططك وتابعك ومراجعتك وإعدادات التطبيق.", "Today · Explore · Record · Worship · My life. Record logs a prayer, an expense or a workout in one tap, and My Life holds your plans, tracking, review and the app's settings."] },
     ];

@@ -4,6 +4,11 @@ Status: proposal for owner review. Phase: Mobile 0 (documentation only, nothing 
 Baseline this document is written against: `main` = `21224ac` (`2026-12-09.10`, `hayati-shell-v98`).
 Verification date for every external source cited here: 2026-12-09.
 
+**The name.** The app's display name is «رأس مالي» (Latin: "Ras Mali"). It is the name only: the application id
+`com.muhammadsmart.hayati`, the storage key `hayati-v1`, the `hayati-shell-` cache prefixes, the `hayati-backup` format,
+the repository and every `Hayati*` namespace keep "hayati", because a new id or a new data key would be a different app
+with empty data for anyone who already has one installed. `HayatiPlatform` and the other namespace names are unaffected.
+
 This document answers one question: what is the smallest change to Hayati that lets the same code run
 as an installed Android app, without giving up the no-build web app or the local-first data model.
 Repository evidence is cited by file and symbol. Anything I could not verify is marked as an

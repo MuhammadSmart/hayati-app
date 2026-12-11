@@ -80,7 +80,7 @@ const it = (id, category, o = {}) => Object.assign({ id, type: 'fact', title: id
     const dt = Date.now() - t0; ok(dt < 5500, 'activated while quran.json was still pending: ' + dt + ' ms');
     const has = async f => p.evaluate(async f => { for (const n of await caches.keys()){ if (!n.startsWith('hayati-shell-')) continue; if (await (await caches.open(n)).match(f)) return true; } return false; }, f);
     ok(await has('index.html'), 'the shell is cached'); await p.waitForTimeout(8500);
-    ok(await has('quran.json'), 'warming saved quran.json afterwards'); await ctx.setOffline(true); await p.reload(); await p.waitForTimeout(600); ok((await p.title()) === 'حياتي', 'offline reload works');
+    ok(await has('quran.json'), 'warming saved quran.json afterwards'); await ctx.setOffline(true); await p.reload(); await p.waitForTimeout(600); ok((await p.title()) === 'رأس مالي', 'offline reload works');
     await ctx.close(); await browser.close(); proxy.close(); real.server.close();
   });
   const s = summary(); console.log(`\nphase11: ${s.pass} pass, ${s.fail} fail`); process.exit(s.fail ? 1 : 0);
