@@ -1,3 +1,14 @@
+## 2026-12-10.35 (the corpus batch carries all three sections, not 600 ayahs in a row)
+
+The corpus is one ring and a set draws 600 items from it, but the ring was built by concatenating the Quran, then the
+hadith, then the adhkar. The Quran alone is 6,236 items, so on most dates a whole batch of 600 was ayahs and nothing else:
+a person could read for an hour without meeting a hadith, and the Explore test that expects a hadith in the set failed on
+exactly that. The three sections are now woven in proportion, so any window carries its share of each (about 477 ayahs,
+102 hadith and 20 adhkar per batch), the date rotation still moves where it starts, and the whole corpus is still reached
+by the same growth door.
+
+The version pair moves to `2026-12-10.35` / `hayati-shell-v137`, above main's `.31` / `v133` and above the pairs the other open branches hold, so this branch never claims a pair another review is already green on.
+
 ## 2026-12-10.31 (The writing lessons, corrected where the review was right)
 
 Three corrections to the writing batch, all of them content rather than layout.
