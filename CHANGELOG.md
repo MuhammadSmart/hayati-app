@@ -1,3 +1,16 @@
+## 2026-12-11.59 (two checks that failed only at night)
+
+From 22:00 UTC the e2e checks failed on `main` and on PR #151, on two checks that depend on the hour. The owner
+asked for them to be fixed: «صلّحهم».
+
+- **The evening pause's chips are 44 px wide.** In the hour before bed, اليوم shows «وقفة قبل النوم» with its chips, and the
+  shortest of them were 43 px wide, under the 44 px touch target that `phase1` checks. Every small button (`.btn.sm`) now
+  has a 44 px minimum width, as the icon buttons already had.
+- **The feed's door is checked at midday.** At night the healthy feed is hidden on purpose, so the `phase3b` check that
+  every route has a door now runs on a fixed midday clock, the way other suites already fix their clock.
+
+Nothing else changes. The version pair is 2026-12-11.59 / hayati-shell-v162.
+
 ## 2026-12-11.58 (الفلوس goes)
 
 The owner asked whether the app needs money tracking at all, decided it goes, and chose the whole page: «الصفحة كلها».
