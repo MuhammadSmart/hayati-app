@@ -1452,8 +1452,9 @@ async function reelShare(it){
 function reelSlide(it, i){
   const v = it.video.youtube, id = esc(it.id), lib = libOf(it.id) || {}, spk = vidSpeakerL(vSpeaker(it)) || it.video.channel || "";
   return `<article class="reel" data-i="${i}" data-id="${id}" aria-roledescription="${L("مقطع", "clip")}" aria-label="${esc(it.title)}">
-    <div class="reel-stage" data-stage="${i}">
+    <div class="reel-stage" data-stage="${i}" data-fit="${clipFitOf(it)}">
       <img class="reel-poster" src="https://i.ytimg.com/vi/${esc(v)}/hqdefault.jpg" alt="" loading="lazy" decoding="async">
+      <span class="reel-mark" aria-hidden="true"></span>
       <button type="button" class="reel-tap" data-act="reel-tap" data-i="${i}" hidden><span class="reel-tap-i" aria-hidden="true">▶</span><span>${L("اضغط للتشغيل", "Tap to play")}</span></button>
       <div class="reel-bad" hidden><p>${L("المقطع مش متاح دلوقتي. يمكن اتحذف أو مش بيسمح بالتشغيل جوه تطبيق تاني.", "This clip isn't available right now. It may have been removed or not allowed to play inside another app.")}</p>
         <button type="button" class="btn sm" data-act="watch-broken" data-id="${id}">${L("اتخطاه", "Skip it")}</button></div>
