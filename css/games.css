@@ -160,6 +160,14 @@
 .g-kk-num{min-width:44px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font:700 16px/1 var(--ui);cursor:pointer}
 .g-kk-num.clear{font-weight:600;font-size:13px;padding:0 10px}
 @media (max-width:380px){.g-kk-cell{width:38px;height:38px}.g-kk-val{font-size:16px}}
+/* mastermind: past guesses with their two numbers in words, then the guess being built; digits stay left-to-right */
+.g-mm-log{list-style:none;margin:0 0 8px;padding:0;display:flex;flex-direction:column;gap:6px}
+.g-mm-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.g-mm-code{display:inline-flex;gap:4px}
+.g-mm-d{display:grid;place-items:center;width:36px;height:36px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font:700 17px/1 var(--ui);color:var(--ink)}
+.g-mm-clue{color:var(--ink-2);font-size:14px}
+.g-mm-cur{margin:6px 0}
+.g-mm-cur .g-mm-d{width:44px;height:44px;border-width:2px;border-color:var(--ink-3)}
 /* tutorials: a labelled step list, with a small picture only where the picture carries the point */
 .g-tut-open{margin-top:8px;align-self:flex-start}
 .g-tut{max-width:560px;margin:0 auto 8px}

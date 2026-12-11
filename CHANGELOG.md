@@ -1,3 +1,18 @@
+## 2026-12-10.55 (Mastermind: the first mechanic of Batch 2, with every code proved findable)
+The first mechanic of Batch 2 (issue #37) is in, under الألعاب as «الكود السرّي»: a hidden code of digits, and after each
+guess two numbers, how many digits are in the right place and how many more are in the code but elsewhere. Three rounds:
+3 digits from 1 to 4, then 4 from 1 to 5, then 4 from 1 to 6; a digit may repeat, and each round allows ten guesses.
+The digits are numbers, not colours, and the two answers are written in words.
+«لمسة» puts a code that fits every answer so far into the guess and says how many codes are still possible. After ten
+guesses the round ends and names the code, and «كود جديد» starts another code in the same round. The round, the code, the
+guesses and the guess being built are kept in `state.games.mastermind` and resume after a reload; a malformed record is
+treated as absent.
+`js/games-mastermind.js` holds the rules as pure functions with no DOM and no storage. `tools/games/verify.mjs` checks
+the clue against an independent count for every pair of codes in every round, and plays every code of every round by
+always guessing the first code that fits: each is found within ten guesses (at most 6, 8 and 9 in the three rounds).
+«كيف تُلعب؟» has four steps, one of them a worked clue.
+Not done here: Batch 2's maze, 2048 and sliding tiles, which wait for the owner's word.
+
 ## 2026-12-10.54 (Explore in four sections)
 Explore has four tabs, in this order: «لك», «معرفة», «فيديوهات» and «تحديات» (owner, 2026-12-11). The tabs «جديد»,
 «القرآن والحديث», «ألعاب», «تعلّم», «الدين» and «المحفوظات» are gone, and any other tab name opens «لك».

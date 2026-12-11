@@ -59,7 +59,19 @@
     ]
   };
 
-  const TUTORIALS = { nonogram: NONOGRAM, hanoi: HANOI, kenken: KENKEN };
+  /* one worked clue on the first round's code 2 1 3, then the rule that makes every next guess a deduction */
+  const MASTERMIND = {
+    ar: "الكود السرّي", en: "Mastermind",
+    titleAr: "كيف تُلعب الكود السرّي", titleEn: "How to play Mastermind",
+    steps: [
+      { ar: "الكود أرقام مخفية، وقد يتكرّر الرقم. بعد كل محاولة تأخذ رقمين فقط: كم رقمًا في مكانه الصحيح، وكم رقمًا آخر موجود في الكود في مكان مختلف. لا يُقال لك أيّ الأرقام هي.", en: "The code is hidden digits, and a digit may repeat. After each guess you get two numbers only: how many digits are in the right place, and how many more are in the code but elsewhere. You are not told which digits they are." },
+      { ar: "مثال: الكود ٢١٣ والمحاولة ١١٢. الـ١ الثاني في مكانه، فهذا «١ في مكانه». والـ٢ موجود في الكود في مكان آخر، فهذا «١ في مكان آخر». الـ١ الأول لا يُحسب مرّتين، لأن الكود فيه ١ واحد فقط.", en: "Example: the code is 213 and the guess is 112. The second 1 is in place, so that is «1 in place». The 2 is in the code but elsewhere, so that is «1 elsewhere». The first 1 is not counted twice, because the code holds only one 1." },
+      { ar: "الإجابة «٠ في مكانه · ٠ في مكان آخر» ليست خسارة: هي تحذف كل أرقام المحاولة من الكود دفعة واحدة، وقد تكون أنفع إجابة في الجولة.", en: "The answer «0 in place · 0 elsewhere» is not a loss: it removes every digit of that guess from the code at once, and can be the most useful answer of the round." },
+      { ar: "القاعدة التي تكفي: اجعل كل محاولة جديدة كودًا كان سيعطي نفس الإجابات التي أخذتها. الكود الذي لا يوافقها لا يمكن أن يكون السرّ. «لمسة» تقترح كودًا يوافقها كلها وتقول كم كودًا ما زال ممكنًا.", en: "The rule that is enough: make every new guess a code that would have given the same answers you got. A code that does not fit them cannot be the secret. «A nudge» offers a code that fits them all and says how many codes are still possible." }
+    ]
+  };
+
+  const TUTORIALS = { nonogram: NONOGRAM, hanoi: HANOI, kenken: KENKEN, mastermind: MASTERMIND };
 
   /* the small picture a step may carry: a pattern per row, '?' for "certain once you count" and 'x' for crossed out */
   const rowsOf = step => (step && step.rows) || [];

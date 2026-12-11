@@ -232,5 +232,39 @@ for (const [k, th] of Object.entries(G.MEMORY)){
   console.log(`  ${k}: ${th.pairs.length} pairs`);
 }
 
+/* ---------- 7. mastermind ---------- */
+/* the clue is checked against a second, independent count (all shared digits minus the exact ones), on every pair of codes
+   in every round; then every secret of every round is played out by always guessing the first code that fits every clue
+   so far, which is what the nudge offers, and must be found within the guess limit */
+console.log("mastermind");
+{
+  const MM = require(join(ROOT, "js", "games-mastermind.js"));
+  for (const {len, sym} of MM.ROUNDS){
+    const codes = MM.allCodes(len, sym);
+    if (codes.length !== Math.pow(sym, len) || new Set(codes).size !== codes.length) err(`mastermind ${len}x${sym}: ${codes.length} codes, expected ${Math.pow(sym, len)} distinct`);
+    const tally = c => { const t = Array(sym + 1).fill(0); for (const ch of c) t[+ch]++; return t; }, T = new Map(codes.map(c => [c, tally(c)]));
+    let bad = 0;
+    for (const a of codes) for (const b of codes){
+      const ta = T.get(a), tb = T.get(b); let shared = 0, exact = 0;
+      for (let d = 1; d <= sym; d++) shared += Math.min(ta[d], tb[d]);
+      for (let i = 0; i < len; i++) if (a[i] === b[i]) exact++;
+      const r = MM.score(a, b);
+      if (r.exact !== exact || r.near !== shared - exact){ if (bad++ < 3) err(`mastermind ${len}x${sym}: clue for ${a} / ${b} is ${r.exact},${r.near}, expected ${exact},${shared - exact}`); }
+    }
+    let worst = 0;
+    for (const secret of codes){
+      const history = []; let found = false;
+      for (let turn = 1; turn <= MM.MAX; turn++){
+        const g = MM.nudge(len, sym, history);
+        if (!g){ err(`mastermind ${len}x${sym}: no code fits the clues for ${secret}`); break; }
+        const r = MM.score(secret, g); history.push({guess: g, exact: r.exact, near: r.near});
+        if (r.exact === len){ found = true; worst = Math.max(worst, turn); break; }
+      }
+      if (!found) err(`mastermind ${len}x${sym}: ${secret} is not found within ${MM.MAX} guesses`);
+    }
+    console.log(`  ${len} digits from 1 to ${sym}: ${codes.length} codes, every clue checked, every code found in at most ${worst} of ${MM.MAX} guesses`);
+  }
+}
+
 console.log(`\n${errors.length ? `${errors.length} problem(s)` : "games OK"} (${((Date.now() - t0) / 1000).toFixed(1)} s)`);
 process.exit(errors.length ? 1 : 0);

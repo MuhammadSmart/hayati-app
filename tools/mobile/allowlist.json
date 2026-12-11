@@ -440,6 +440,12 @@
       "noticeRef": "project: authored for Hayati, no third-party terms"
     },
     {
+      "path": "js/games-mastermind.js",
+      "class": "A",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati, no third-party terms"
+    },
+    {
       "path": "js/games-nonogram.js",
       "class": "A",
       "licence": "project",
