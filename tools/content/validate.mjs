@@ -5,7 +5,7 @@
 import { readFileSync, existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { loadAll, featuredFrom, sha, DIR, ROOT, VIDEO_POLICY, ROLE_TAGS, engineRoleTags } from "./lib.mjs";
+import { loadAll, featuredFrom, sha, DIR, ROOT, VIDEO_POLICY } from "./lib.mjs";
 export { TYPES, CATEGORIES } from "./lib.mjs";
 
 export function validate(){
@@ -39,9 +39,6 @@ export function validate(){
   try { const eng = readFileSync(join(ROOT, "js", "explore-engine.js"), "utf8"), v = eng.match(/VIDEO_POLICY = \{version:\s*(\d+)/);
     if (!v || +v[1] !== VIDEO_POLICY.version) err(`js/explore-engine.js VIDEO_POLICY.version (${v ? v[1] : "missing"}) differs from content/video-policy.json (${VIDEO_POLICY.version})`);
   } catch (x){}
-  /* 3.2: one role vocabulary for the app, the packages and the video policy */
-  if (JSON.stringify(engineRoleTags()) !== JSON.stringify(ROLE_TAGS)) err("js/explore-engine.js ROLE_TAGS differs from tools/content/lib.mjs ROLE_TAGS");
-  if (!(VIDEO_POLICY.roleTags || []).every(t => ROLE_TAGS.includes(t))) err("content/video-policy.json roleTags must be a subset of ROLE_TAGS: " + ROLE_TAGS.join("|"));
   /* the clip catalog's own record (content/clip-catalog.json): its empty line is the app's empty line, word for word, and
      every source it says is held back is a source the policy actually has. A catalog that quietly drops a scholar, or an
      empty state that drifts from the file, both fail here. */

@@ -203,18 +203,6 @@
     "responsibility",
     "meaning"
   ],
-  "roleTags": [
-    "self",
-    "worshipper",
-    "spouse",
-    "parent",
-    "child",
-    "family",
-    "friend",
-    "worker",
-    "learner",
-    "community"
-  ],
   "approval": {
     "methods": [
       "review-page",

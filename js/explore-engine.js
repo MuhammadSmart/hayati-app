@@ -1,16 +1,15 @@
 /* Hayati explore engine ("استكشف"). Pure and deterministic: no DOM, no storage, no network, no clock.
    It ranks content for one finite collection. Everything arrives in arguments, so tests can replay any situation.
 
-   item    = {id, type, category, tags[], roleTags[]?, knowledge[]?, difficulty 1-3, estimatedDuration s, verificationStatus}
+   item    = {id, type, category, tags[], knowledge[]?, difficulty 1-3, estimatedDuration s, verificationStatus}
    profile = {interests:[cat], cats:{cat:-3..3}, tags:{tag:-3..3}, hidden:[cat], no:[id], level:1-3}
    ctx     = {seed, minutes: 1|5|10|15|30|null, intent: learn|relax|interesting|read|watch|challenge|surprise|null,
               calm: bool (evening), online: bool, history: {id: {st, l (last ms), v, c, k, e, s, sn}}, known: Set of knowledge keys,
-              now: ms, only: cat|null, role: [roleTag]|null, exclude:[id], mode: "set"|"browse",
-              roles: [{tag, w, name}] (active roles, for ranking), goalWords: [word] (active goals, for ranking)}
+              now: ms, only: cat|null, exclude:[id], mode: "set"|"browse", goalWords: [word] (active goals, for ranking)}
    Not optimised for clicks or time spent: relevance, novelty, variety, fit to the time the user has, and quality.
 
    Hayati 3.2: ONE pipeline for every automatic recommendation (sets, Today, Now, the clip viewer, the Videos tab, related
-   items, role suggestions, the calm round's clip). Stages 1 to 4 are eligibility filters; ranking (5, 6) only orders what passed:
+   items, the calm round's clip). Stages 1 to 4 are eligibility filters; ranking (5, 6) only orders what passed:
      1. publication and content policy (isContentPublishable, video policy v2)
      2. selected interests (a hard filter on the category: no interests = nothing), hidden topics, "not interested"
      3. the person's own filters (topic, role, time, mood, tab, online)
@@ -227,14 +226,6 @@
   /* stable knowledge identifiers: items that teach the same thing share a key; a deeper item adds a key of its own, so it
      stays eligible while it still has something new. Without declared keys an item is its own piece of knowledge. */
   const knowledgeOf = it => it && Array.isArray(it.knowledge) && it.knowledge.length ? it.knowledge : it ? [it.id] : [];
-  /* role tags: declared on the item (roleTags), or a cautious default from the category (weighted half in ranking) */
-  const ROLE_TAGS = ["self", "worshipper", "spouse", "parent", "child", "family", "friend", "worker", "learner", "community"];
-  const CAT_ROLES = {islam: ["worshipper", "learner"], personal: ["self"], family: ["family"], career: ["worker"], programming: ["worker", "learner"], tech: ["worker", "learner"],
-    finance: ["self", "family"], health: ["self"], arabic: ["learner"], language: ["learner"], science: ["learner"], history: ["learner"], geography: ["learner"]};
-  function roleTagsOf(it){
-    const own = (it && (Array.isArray(it.roleTags) ? it.roleTags : it.video && Array.isArray(it.video.roleTags) ? it.video.roleTags : null)) || null;
-    return own && own.length ? {tags: own.filter(t => ROLE_TAGS.includes(t)), derived: false} : {tags: CAT_ROLES[it && it.category] || [], derived: true};
-  }
   const normWord = w => String(w || "").toLowerCase().replace(/[\u064B-\u065F\u0670]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/^(وال|بال|فال|لل|ال)/, "");
   const wordsOf = t => String(t || "").split(/[^\p{L}\p{N}]+/u).map(normWord).filter(w => w.length >= 4);
 
@@ -267,7 +258,6 @@
     if ((p.no || []).includes(it.id)) return "not-interested";
     /* 3. the person's own filters */
     if (ctx.only && it.category !== ctx.only) return "filter";
-    if (Array.isArray(ctx.role) && ctx.role.length && !roleTagsOf(it).tags.some(t => ctx.role.includes(t))) return "role-filter";
     if (it.type === "video" && ctx.online === false) return "offline";
     const b = BUDGET[ctx.minutes]; if (b){ const d = dur(it); if (d === null) return "unknown-duration"; if (d > b * SLACK) return "too-long"; }
     if (ctx.intent === "watch" && it.type !== "video") return "not-a-video";
@@ -294,17 +284,8 @@
     for (const it of items || []){ const r = blocked(it, p, c) || "ok"; out[r] = (out[r] || 0) + 1; }
     return out;
   }
-  /* role and goal relevance: a bounded nudge, never more than a strong topic preference, and none when relaxing */
-  function roleBoost(it, ctx){
-    if (!Array.isArray(ctx.roles) || !ctx.roles.length || ctx.intent === "relax") return 0;
-    const r = roleTagsOf(it), f = r.derived ? 0.5 : 1;
-    let s = 0; for (const x of ctx.roles) if (r.tags.includes(x.tag)) s += (x.w || 1) * 0.5 * f;
-    if (Array.isArray(ctx.goalWords) && ctx.goalWords.length){ const w = new Set(wordsOf([it.title, (it.tags || []).join(" ")].join(" "))); if (ctx.goalWords.some(g => w.has(g))) s += 0.3; }
-    return Math.min(0.8, s);
-  }
   function score(it, p, ctx){
     let s = 1;
-    s += roleBoost(it, ctx);
     s += clamp((p.cats || {})[it.category] || 0, -3, 3) * 0.4;
     s += clamp((it.tags || []).reduce((a, t) => a + ((p.tags || {})[t] || 0), 0), -3, 3) * 0.35;
     if (ctx.intent && INTENT[ctx.intent]) s *= INTENT[ctx.intent][it.type] ?? 0.5;
@@ -355,8 +336,6 @@
   function explain(it, profile, ctx){
     const p = profile || {}, c = ctx || {}, r = [], h = historyOf(c, it.id);
     if ((p.interests || []).includes(it.category)) r.push({ar: "من اهتماماتك", en: "One of your interests"});
-    const rt = roleTagsOf(it).tags, roles = (c.roles || []).filter(x => rt.includes(x.tag) && x.name);
-    if (roles.length && c.intent !== "relax") r.push({ar: `مناسب لدورك: ${roles.slice(0, 2).map(x => x.name).join("، ")}`, en: `Fits your role: ${roles.slice(0, 2).map(x => x.name).join(", ")}`});
     const liked = (it.tags || []).filter(t => ((p.tags || {})[t] || 0) > 0); if (liked.length) r.push({ar: `قلت «عايز زي ده» لحاجات عن ${liked.slice(0, 2).join("، ")}`, en: `You asked for more about ${liked.slice(0, 2).join(", ")}`});
     if (((p.cats || {})[it.category] || 0) > 0) r.push({ar: "طلبت حاجات أكتر من الموضوع ده", en: "You asked for more of this topic"});
     if (BUDGET[c.minutes] && dur(it)) r.push({ar: `يخلص في حدود ${c.minutes === 1 ? "دقيقة" : c.minutes <= 10 ? c.minutes + " دقايق" : c.minutes + " دقيقة"}`, en: `Fits in ${c.minutes} min`});
@@ -395,6 +374,6 @@
       .sort((a, b) => b.count - a.count || a.topic.localeCompare(b.topic));
   }
   const api = {rank, collection, resumable, isResumable, bookmarkOnly, specialized, specialistGuidance, humanReviewed, SPECIALIST, videoSubject, clipReviewed, SUBJECT_OF_TOPIC, UNFINISHED, READ_PCT, READ_DWELL, WATCH_FRAC, explain, feedback, review, blocked, eligibility, score, isContentPublishable, videoAllowed, VIDEO_POLICY, clipsByTopic, isVerified, setSeconds, BUDGET, SET_SIZE, INTENT, BOX_DAYS, ISLAMIC, hash01,
-    isConsumed, libraryState, wholeOnCard, knowledgeOf, roleTagsOf, ROLE_TAGS, CAT_ROLES, wordsOf};
+    isConsumed, libraryState, wholeOnCard, knowledgeOf, wordsOf};
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.HayatiExplore = api;
 })(typeof window !== "undefined" ? window : globalThis);

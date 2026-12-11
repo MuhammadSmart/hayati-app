@@ -1,4 +1,4 @@
-## 2026-12-10.48
+## 2026-12-10.53 (#36: the clip catalog)
 Clips: a catalog grouped by subject (issue #36). Every clip the app already carries, laid out by the subject each clip
 carries in its own title, at `#clips` and linked from the Videos tab and the Learn page. Subjects with the most clips come
 first, and every subject has a name in both languages rather than its raw key.
@@ -12,7 +12,113 @@ per clip under `docs/evolution-3.4/clip-screen/`, and `tools/content/screen-chec
 names. No clip of theirs is in the catalog: the audio half cannot be established here, and the record says so rather than
 assuming it.
 Empty state: `content/clip-catalog.json` carries the words the page shows and the reason, and `content:validate` fails if the
-page stops carrying them unchanged. Cache v140.
+page stops carrying them unchanged. Cache v156.
+
+## 2026-12-10.52 (#93: the hadith card, the first new shape)
+
+The first of the ten shapes in #93, and only it. Owner decisions, 2026-12-11: the videos tab and the #watch queue stay
+video-only, and nothing shows twice, so the hadith card stays where hadith already shows and does not join Knowledge.
+
+- **Where.** Unchanged: Quran & hadith, Islam and For you, as before. The Knowledge list takes no hadith, because the
+  same hadith would then show in a third place. The ranking is unchanged.
+- **No narrator line.** The card shows the hadith exactly as `hadith.json` carries it, with no separate narrator line,
+  because the text already opens with its narrator («عن ابن عمر رضي الله عنهما …»).
+- **Text, source and grading.** Unchanged, and exactly as `hadith.json` carries them. The dataset has no separate
+  grading field, so the card shows the row's own reference string («متفق عليه», «حديث حسن رواه الترمذي») and nothing
+  else.
+- **44px.** The card's save, share and ⋯ buttons and every item in its ⋯ menu, «أقل من النوع ده» included, are at least
+  44px tall (`css/app.css`, scoped to the hadith card). The menu items are `.ex-mi` rather than `.ex-a`, so they needed
+  their own rule, and the test measures them with the menu open.
+- **The shape record.** `content/schemas/hadith-card.schema.json` has its fields. `content/shapes/hadith-card.json`
+  has the rendering spec (four beats, no timing, nothing plays), one worked example (row 1 of `hadith.json`) and the
+  review record: who, when and what. It stays pending until a person reviews it. The automated check is recorded
+  apart, and it is not that review.
+
+Tests: `hadith-card` checks that the example is row 1 field for field and that its fields are the schema's. It checks
+that the Knowledge pool has no hadith, religious item or clip, that the Islam tab keeps the hadith, and that the #watch
+queue is clips only. And it checks that the card shows the row's reference unchanged, has no player, and has every
+action and every menu item at 44px or more with the menu open, in light and dark.
+
+## 2026-12-10.51 (ما تبقّى من الأدوار)
+
+.30 took the أدواري page and every door to it. This takes what was left behind it, in the engine, the content and the
+tools: nothing in the app reads a role any more, and nothing that ships carries a role tag.
+
+What left:
+
+- **The content.** `roleTags` is gone from every item in the four packages (career 17, family 23, growth 5, videos 249),
+  from `content/featured.json`, `content/review/videos.json` and `content/video-policy.json`, and out of
+  `content/schemas/item.schema.json`, so a new item cannot carry one.
+- **The engine.** `js/explore-engine.js` no longer has `ROLE_TAGS`, `CAT_ROLES` or `roleTagsOf`; the role filter, the
+  role boost and the «دورك» line in the explanation are gone, so a role can neither let an item in nor move it up. The
+  chosen interests remain the whole rule, which is what the discovery tests now check.
+- **The pause.** `js/reflect.js` loses `FAMILY_ROLES` and the two role cues; the questions are ranked by the day's own
+  records, the chosen moments and the interests, never by a role.
+- **The projections.** `js/projections.js` no longer reads a role note or a role-made commitment. A check-in is a
+  relationship, counted once a day, from its goal; `dayFacts().commitments` left with the roles.
+- **The pipeline.** `tools/content/lib.mjs` (and `validate`, `report`, `collect-videos`, `apply-video-review`,
+  `tools/review/videos.html`) drop the role vocabulary: `engineRoleTags` is gone and a video review suggests topics, not
+  roles.
+
+What stays: the stored `roles` collection itself, untouched. It is still backed up and restored, and the app simply
+never reads it. Nothing is migrated and nothing is deleted.
+
+Tests: `discovery` checks the pipeline carries no role vocabulary and that a role tag is no longer a field; `phase10`
+replaces its two role-ranking tests with one that fails on the code before this change (a role tag changes nothing, the
+interests still refuse programming); `projections` replaces its role-note test with one that proves a stored role record
+produces no event and no fact.
+
+
+## 2026-12-10.50 (الأدوار goes)
+
+The owner saw the أدواري page still reachable and said: «مش عايز أي حاجة ليها علاقة بالأدواااااااار». That is wider than
+.23, which took the أدواري row out of حياتي and left the page and its other doors standing. So the feature goes, and
+everything that led to it, named it, or belonged to it.
+
+What left:
+
+- **The page.** `js/roles.js` in full: the roles list, a role's page (vision, goals, milestones, commitments, linked
+  records, reflections, role content), the setup, the role settings, and the weekly role review. Its route is out of
+  `VIEWS`, its lazy load is gone (`needRoles`, `hasRoles`, the preload link, the render gate in `js/shell.js`, the
+  «جرّب تاني» retry action), and it is out of the shell cache.
+- **Every door.** The أدواري tab in the desktop sidebar, the «أدواري» group in التخصيص, the «أدواري» card on اليوم (and
+  its entry in the card list, so the customizer no longer offers it), and the Explore role filter («لدور من أدوارك») with
+  the empty-state lines that named it.
+- **Copy and style.** Every string that named roles left with the screen that showed it, and so did the CSS that only
+  those screens used.
+- **Tests.** The roles suite is replaced by `tests/e2e/roles-removed.js`, which bites on the code before this change:
+  it fails if the route, the sidebar tab, the hub row, the Today card, the customizer entry or the Explore filter comes
+  back, and it checks the promise below. The three page tests in `phase10` left with the page; the app-level role-content
+  half of the history test in `discovery` left with role content; the engine's own role tests stay, because the engine
+  still has role tags. The route-coverage check in `phase3b` keeps its job and stops naming a door that no longer exists;
+  the group check in `life-hub` still names التخصيص's groups one by one, now three of them.
+
+What this does to a device that already stored roles: **nothing is deleted.** `roles` stays in the app's state, in `COLS`,
+in localStorage and in the backup, so the records, their notes and their links are still there, and a restore still
+carries them. They have no screen any more, and no screen reads or writes them. An old `#roles` link or bookmark lands on
+اليوم, the way `#album` does since .25. `phase10` proves the backup path with a stored role in it.
+
+Kept on purpose, and named here rather than removed:
+
+- the published content still carries `roleTags`, and the Explore engine still knows how to rank by them. Nothing supplies
+  roles to it any more, so it ranks nothing by them; taking the tags out means editing the content packages, the
+  validator and the video review tool, which is its own decision.
+- `js/projections.js` still counts role notes and role commitments, and the reflection engine still reads stored roles for
+  its cues. Both are invisible, both only see data that already exists.
+- `AGENTS.md` and the `docs/` written for 3.2 still describe the roles script and screen. They are history except for
+  `AGENTS.md`, which is the file every agent reads first and which the owner has to approve a change to; it says
+  `js/roles.js` loads on demand and is in the shell cache, and that is no longer true.
+
+The screenshots behind this are in `docs/roles-removal/`: اليوم and التخصيص before and after, the أدواري page before, the
+`#roles` link after, and the desktop sidebar on both sides.
+## 2026-12-10.47
+Reels: the in-app mark, landed on the tiles and on the player. Two 1px gold rules three pixels apart, sitting in the outer 5px
+of a clip's own frame, so they never cover the picture, a face, a caption or the channel watermark. The gold is the app's
+existing reel-progress #E8C77E; the thin dark underlay under the tile rule is there because plain gold disappeared into the
+two brightest thumbnails.
+The player frames the clip and not the stage box: `video.frame` already says portrait or wide, so the frame is 9/16 or 16/9,
+and the poster before playback fills the same box so the rules never sit around black bands. The accepted cost is that the
+player's picture height now follows the clip's ratio. Cache v145.
 
 ## 2026-12-10.46 (The sunnah toggles, readable when recorded)
 
@@ -68,7 +174,6 @@ The filled style now marks the recorded status and nothing else. With nothing re
 none is pressed, «في وقتها» still first. Once a status is recorded it is filled, and tapping it again clears it, as before.
 
 The version pair moves to `2026-12-10.41` / `hayati-shell-v144`, above the pairs the open branches hold (up to `.40` / `v143`).
-
 ## 2026-12-10.35 (the corpus batch carries all three sections, not 600 ayahs in a row)
 
 The corpus is one ring and a set draws 600 items from it, but the ring was built by concatenating the Quran, then the

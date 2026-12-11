@@ -39,29 +39,28 @@ const HayatiReflect = (function(){
        cues   it fits these best: worship, learning, work, people, health (a record of that kind that day), did (any record
               that day), moments (moments chosen in this pause)
        needs  it assumes one of these and is never asked without it ("of what you did today…" needs a record that day)
-     strong = recorded in the app that day (or chosen in this pause); weak = what the person cares about (roles, interests),
-     which never claims anything happened. Score: a strong cue 3 ("did" 2, it is the vaguer one), a weak cue 1, none 0.
+     strong = recorded in the app that day (or chosen in this pause); weak = what the person cares about (their chosen
+     interests), which never claims anything happened. Score: a strong cue 3 ("did" 2, it is the vaguer one), a weak cue 1, none 0.
      The question is picked among the best-scoring ones for the mood, deterministically by day, never one asked in the last
      two days when another fits, and the question a saved answer was given to is kept when that answer is edited. */
-  const FAMILY_ROLES = ["parent", "spouse", "child", "family"];
   const LEARN_CATS = ["science", "tech", "programming", "history", "arabic", "language", "general", "personal", "geography", "career"];
   const CUE_FACTS = {
     worship: f => f.quranPages > 0 || (!!f.prayers && f.prayers.recorded - f.prayers.missed > 0) || f.sunnah > 0 || (Array.isArray(f.adhkar) && f.adhkar.length > 0),
     learning: f => f.lessons > 0 || f.exploreConsumed > 0,
     work: f => f.tasksDone > 0 || f.wins > 0 || f.prioritiesDone > 0,
-    people: f => f.checkins > 0 || f.commitments > 0,
+    people: f => f.checkins > 0,
     health: f => !!f.workout || f.restDay === true
   };
   const CUE_WEAK = {
-    worship: (r, i) => r.has("worshipper") || i.has("islam"),
-    learning: (r, i) => r.has("learner") || [...i].some(x => LEARN_CATS.includes(x)),
-    work: (r, i, c) => !c.noWork && (r.has("worker") || i.has("career")),
-    people: (r, i) => [...r].some(x => FAMILY_ROLES.includes(x) || x === "friend" || x === "community") || i.has("family"),
-    health: (r, i) => i.has("health")
+    worship: (i) => i.has("islam"),
+    learning: (i) => [...i].some(x => LEARN_CATS.includes(x)),
+    work: (i, c) => !c.noWork && i.has("career"),
+    people: (i) => i.has("family"),
+    health: (i) => i.has("health")
   };
   function cuesOf(c){
-    const f = c.facts || {}, roles = new Set(c.roles || []), ints = new Set(c.interests || []), strong = new Set(), weak = new Set();
-    Object.keys(CUE_FACTS).forEach(k => { if (CUE_FACTS[k](f)) strong.add(k); else if (CUE_WEAK[k](roles, ints, c)) weak.add(k); });
+    const f = c.facts || {}, ints = new Set(c.interests || []), strong = new Set(), weak = new Set();
+    Object.keys(CUE_FACTS).forEach(k => { if (CUE_FACTS[k](f)) strong.add(k); else if (CUE_WEAK[k](ints, c)) weak.add(k); });
     if (strong.size) strong.add("did");
     if ((c.moments || []).some(m => typeof m === "string" && m !== "none")) strong.add("moments");
     return {strong, weak};
@@ -88,11 +87,11 @@ const HayatiReflect = (function(){
   }
   /* a moment chosen today makes the matching step for tomorrow come first */
   const MOMENT_NEXT = {quran: "quran", prayer: "quran", family: "family", friends: "connect", helped: "connect", learned: "learn", health: "health", rest: "rest"};
-  /* ctx = {date, feel, facts (HayatiData.dayFacts), roles: [role tags], interests: [explore categories], noWork,
+  /* ctx = {date, feel, facts (HayatiData.dayFacts), interests: [explore categories], noWork,
             moments: [moment ids chosen in this pause], keep: {mq, nq} (the questions a saved answer was given to),
             history: [{date, feel, moments, next, mq, nq}] for the days before ctx.date, newest first} */
   function questions(content, ctx){
-    const c = ctx || {}, f = c.facts || {}, roles = new Set(c.roles || []), ints = new Set(c.interests || []);
+    const c = ctx || {}, f = c.facts || {}, ints = new Set(c.interests || []);
     const hist = (c.history || []).filter(h => h && h.date < c.date).slice(0, 14), since = addDaysK(c.date, -2);
     const recent = k => new Set(hist.filter(h => h.date >= since && typeof h[k] === "string").map(h => h[k]));
     const mood = c.feel || "", cues = cuesOf(c), keep = c.keep || {}, chosen = (c.moments || []).filter(m => typeof m === "string");
@@ -104,15 +103,15 @@ const HayatiReflect = (function(){
     const prayed = f.prayers ? f.prayers.recorded - f.prayers.missed : 0;
     const mScore = o => {
       let s = core.includes(o.id) ? 2 : 0;
-      if (o.id === "quran"){ if (f.quranPages > 0) s += 3; if (roles.has("worshipper")) s += .5; }
-      if (o.id === "prayer"){ if (prayed >= 3) s += 2.5; if (roles.has("worshipper")) s += 1; }
-      if (o.id === "learned"){ if (f.lessons || f.exploreConsumed) s += 3; if (roles.has("learner")) s += 1; if ([...ints].some(x => LEARN_CATS.includes(x))) s += .5; if (mood === "excited") s += .5; }
-      if (o.id === "work"){ if (f.tasksDone || f.wins || f.prioritiesDone) s += 3; if (roles.has("worker")) s += 1; if (c.noWork) s -= 2.5; }
-      if (o.id === "family"){ if ([...roles].some(r => FAMILY_ROLES.includes(r))) s += 1; if (f.checkins) s += 1; if (ints.has("family")) s += .5; }
-      if (o.id === "friends"){ if (roles.has("friend")) s += 2.5; }
+      if (o.id === "quran"){ if (f.quranPages > 0) s += 3; }
+      if (o.id === "prayer"){ if (prayed >= 3) s += 2.5; }
+      if (o.id === "learned"){ if (f.lessons || f.exploreConsumed) s += 3; if ([...ints].some(x => LEARN_CATS.includes(x))) s += .5; if (mood === "excited") s += .5; }
+      if (o.id === "work"){ if (f.tasksDone || f.wins || f.prioritiesDone) s += 3; if (c.noWork) s -= 2.5; }
+      if (o.id === "family"){ if (f.checkins) s += 1; if (ints.has("family")) s += .5; }
+      if (o.id === "friends"){ }
       if (o.id === "health"){ if (f.workout || f.restDay) s += 2.5; if (ints.has("health")) s += 1; }
       if (o.id === "rest"){ if (mood === "tired" || mood === "hard") s += 1; if (mood === "calm") s += .5; }
-      if (o.id === "helped"){ if (roles.has("community")) s += 1; }
+      if (o.id === "helped"){ }
       return s + Math.min(1.2, (used[o.id] || 0) * .4);
     };
     /* the six most relevant moments, plus any moment already chosen: an answer never disappears because the ranking moved */
@@ -122,10 +121,7 @@ const HayatiReflect = (function(){
     const nScore = o => {
       let s = fromMoments[o.id] || 0;
       if (o.id === "rest" && (mood === "tired" || mood === "hard")) s += 2;
-      if (o.id === "learn"){ if (mood === "excited") s += 1; if (roles.has("learner")) s += 1; }
-      if (o.id === "family" && [...roles].some(r => FAMILY_ROLES.includes(r))) s += 1;
-      if (o.id === "connect" && (roles.has("friend") || roles.has("community"))) s += 1;
-      if (o.id === "quran" && roles.has("worshipper")) s += .5;
+      if (o.id === "learn"){ if (mood === "excited") s += 1; }
       if (o.id === "health" && ints.has("health")) s += .5;
       if ((nUsed[o.id] || 0) >= 2) s += 1;
       return s;
@@ -188,18 +184,16 @@ function wfSaveDraft(){
 function wfDropDraft(k){ const all = wfDrafts(); delete all[k]; try { if (Object.keys(all).length) localStorage.setItem(WF_DRAFT, JSON.stringify({v: 1, d: all})); else localStorage.removeItem(WF_DRAFT); } catch (e){} }
 const wfSaved = k => HayatiReflect.clean(((state.days[k] || {}).reflect) || {}, DATA.reflection);
 const wfReturning = () => !!S().wakfaIntro || Object.values(state.days || {}).some(d => d && d.reflect && (d.reflect.feel || d.reflect.moments || d.reflect.next));
-function wfSnapshot(){ return {days: state.days, tasks: state.tasks, wins: state.wins, goals: state.goals, money: state.money, courses: state.courses, library: state.library, roles: state.roles, reviews: state.reviews, ygoals: state.ygoals, settings: S()}; }
+function wfSnapshot(){ return {days: state.days, tasks: state.tasks, wins: state.wins, goals: state.goals, money: state.money, courses: state.courses, library: state.library, reviews: state.reviews, ygoals: state.ygoals, settings: S()}; }
 /* Explore items as Explore itself finds them, so the day's facts read each library record with its item (js/explore.js) */
 const wfItems = () => (typeof exLookup === "function" ? exLookup : null);
 function wfCtx(){
   const k = WF.k, facts = typeof HayatiData !== "undefined" ? HayatiData.dayFacts(wfSnapshot(), k, {items: wfItems()}) : null;
-  const roles = []; Object.values(state.roles || {}).forEach(r => { if (!r || typeof r !== "object" || r.status === "archived" || r.status === "paused") return;
-    const t = typeof roleTagsFor === "function" ? roleTagsFor(r) : [r.tag]; (t || []).forEach(x => { if (typeof x === "string") roles.push(x); }); });
   const ex = (S().explore || {}), interests = Array.isArray(ex.interests) ? ex.interests : [];
   const history = Object.keys(state.days || {}).filter(d => d < k).sort().reverse().slice(0, 14).map(d => Object.assign({date: d}, HayatiReflect.clean((state.days[d] || {}).reflect, DATA.reflection)));
   /* editing a saved pause: its answers stay under the questions they were given to */
   const keep = WF.edit && WF.saved ? {mq: WF.saved.mq, nq: WF.saved.nq} : null;
-  return {date: k, feel: WF.a.feel || "", facts, roles, interests, noWork: S().workHours === false, history, moments: WF.a.moments || [], keep};
+  return {date: k, feel: WF.a.feel || "", facts, interests, noWork: S().workHours === false, history, moments: WF.a.moments || [], keep};
 }
 
 /* ---------- 3. small helpers ---------- */

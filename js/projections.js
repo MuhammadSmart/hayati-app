@@ -3,7 +3,7 @@
    number is computed from the current snapshot each time, so an edit or a deletion shows up on the next call.
    Loaded on demand with the daily reflection (js/reflect.js) and loadable in node for tests.
 
-   snapshot = the app's collections ({days, tasks, wins, goals, money, courses, library, roles, reviews, ygoals, qsessions, settings});
+   snapshot = the app's collections ({days, tasks, wins, goals, money, courses, library, reviews, ygoals, qsessions, settings});
               any of them may be missing (old backups) and broken records are skipped.
 
    One event per recorded fact, with a stable id (the same record gives the same id on every call, so nothing is counted
@@ -113,11 +113,11 @@
         const tid = String(t.id || ""); if (!tid || ids.has(tid)) return; ids.add(tid); /* the same transaction twice in a month doc is one transaction */
         out.push(ev({id: `tx:${tid}`, kind: t.t === "inc" ? "income" : "expense", area: "finance", src: "money", ref: `money/${m}#${tid}`, date: t.date, value: Math.round(t.amt * 100) / 100, unit: "EGP", recorded: true, meta: {cat: typeof t.cat === "string" ? t.cat : "Other"}})); });
     });
-    /* goals with check-ins: family and friends, and the recurring commitments of roles (circle "self"). A role only LINKS
-       to these records, so they are counted here once and never again through the role. */
+    /* goals with check-ins: family and friends. (Roles used to LINK to these too; roles are gone, 2026-12-10.51, so each
+       goal is counted here once.) */
     const goals = isObj(s.goals) ? s.goals : {};
     Object.keys(goals).forEach(id => { const g = goals[id]; if (!isObj(g) || !Array.isArray(g.checkins)) return;
-      [...new Set(g.checkins.filter(c => typeof c === "string" && DAY_RE.test(c)))].forEach(c => out.push(ev({id: `checkin:${id}:${c}`, kind: g.circle === "self" ? "commitment" : "relationship", area: g.circle === "self" ? "roles" : "relationships", src: "goals", ref: "goals/" + id, date: c, value: 1, unit: "check-in", recorded: true, meta: {circle: g.circle || ""}}))); });
+      [...new Set(g.checkins.filter(c => typeof c === "string" && DAY_RE.test(c)))].forEach(c => out.push(ev({id: `checkin:${id}:${c}`, kind: "relationship", area: "relationships", src: "goals", ref: "goals/" + id, date: c, value: 1, unit: "check-in", recorded: true, meta: {circle: g.circle || ""}}))); });
     /* course lessons: one event per log entry, so two lessons on one day are two events (…:1, …:2). meta.cat is the course's
        category ("deen" religious, "work" in the field, "" when unknown), added in Phase 3B for the Learning dashboard. */
     const courses = isObj(s.courses) ? s.courses : {};
@@ -142,10 +142,6 @@
         /* sn (.29): when an item that was saved first was actually seen; f is then the time of the save */
         const dk = dayKeyOf(num(r.sn) || num(r.f) || num(r.l)); if (dk) out.push(ev(Object.assign({id: `exposure:${id}`, kind: "explore-exposure", date: dk, exposure: true, meta: {preview: !!r.e}}, base)));
       }
-    });
-    const roles = isObj(s.roles) ? s.roles : {};
-    Object.keys(roles).forEach(id => { const r = roles[id]; if (!isObj(r) || !Array.isArray(r.notes)) return;
-      r.notes.forEach((n, i) => { if (isObj(n) && typeof n.d === "string" && DAY_RE.test(n.d) && typeof n.t === "string" && n.t.trim()) out.push(ev({id: `rolenote:${id}:${i}`, kind: "role-note", area: "roles", src: "roles", ref: `roles/${id}#notes.${i}`, date: n.d, value: 1, unit: "note", recorded: true})); });
     });
     const reviews = isObj(s.reviews) ? s.reviews : {};
     Object.keys(reviews).filter(k => DAY_RE.test(k)).forEach(ws => { const r = reviews[ws]; if (isObj(r) && Object.keys(r).length) out.push(ev({id: `review:${ws}`, kind: "weekly-review", area: "reflection", src: "reviews", ref: "reviews/" + ws, date: ws, value: 1, unit: "review", recorded: true})); });
@@ -186,7 +182,7 @@
       tasksDone: cnt("task-done"), prioritiesDone: list.filter(e => e.kind === "priority" && e.recorded).length || null, wins: cnt("win"),
       workout: w ? {minutes: w.value, name: w.meta.name} : null, restDay: by("rest-day").length > 0,
       lessons: cnt("lesson"), exploreConsumed: cnt("explore-consumed"), exploreStarted: cnt("explore-started"), exploreExposures: cnt("explore-exposure"),
-      checkins: cnt("relationship"), commitments: cnt("commitment"), expenses: cnt("expense"),
+      checkins: cnt("relationship"), expenses: cnt("expense"),
       feeling: (by("feeling")[0] || {}).value || null};
   }
   /* A year goal's progress, with exactly the numbers the Goals card shows (goalValue in js/app.js):

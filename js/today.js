@@ -12,7 +12,6 @@ const TODAY_CARDS = [
      engine, so it can no longer double the review «وقفة قبل النوم» on the same screen. */
   ["context", "النهاردة", "Today's shortlist", () => contextCard()],
   ["play", "تسلية مفيدة", "Play & Discover", () => typeof gamesTodayTile === "function" ? gamesTodayTile() : ""],
-  ["roles", "أدواري", "My roles", () => typeof rolesTodayCard === "function" ? rolesTodayCard() : ""],
   ["plan", "الالتزام بالخطة", "Plan", () => scoreCard()], ["daily", "معلومة اليوم", "Daily fact", () => dailyCard()],
   ["garden", "الحديقة", "Garden", () => gardenCard()], ["deen", "الدين", "Deen", () => deenCard()], ["gym", "الجيم", "Gym", () => gymCard()],
   ["challenge", "التحدي", "Challenge", () => challengeCard()], ["work", "الشغل", "Work", () => workCard()], ["people", "الناس", "People", () => peopleCard()],
@@ -49,9 +48,6 @@ function todayOrder(){
   const out = saved.concat(rest);
   /* .26: and the free-time card above everything, whatever a saved order says */
   out.splice(out.indexOf(TODAY_PINNED), 1); out.unshift(TODAY_PINNED);
-  /* 3.2 + #74: the priorities card lives on the Work page now, so for a saved order that still names it, roles keeps
-     the place it used to sit in: straight after the contextual card that follows the pinned free-time card */
-  if (rest.includes("roles") && raw.includes("priorities")){ out.splice(out.indexOf("roles"), 1); out.splice(out.indexOf("context") + 1, 0, "roles"); }
   return out;
 }
 /* legacy ids (now, picks, discover) in a saved hidden list are kept on every save, so a partial hide survives an unrelated change.

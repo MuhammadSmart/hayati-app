@@ -1,6 +1,6 @@
 {
   "id": "growth",
-  "version": "2026-12-05.3",
+  "version": "2026-12-10.1",
   "schemaVersion": 2,
   "title": {
     "ar": "تطوير الذات",
@@ -747,9 +747,6 @@
         "emotions",
         "wellbeing"
       ],
-      "roleTags": [
-        "self"
-      ],
       "knowledge": [
         "self-compassion"
       ],
@@ -779,9 +776,6 @@
         "goals",
         "motivation",
         "habits"
-      ],
-      "roleTags": [
-        "self"
       ],
       "knowledge": [
         "fresh-start-effect"
@@ -823,9 +817,6 @@
         "emotions",
         "wellbeing"
       ],
-      "roleTags": [
-        "self"
-      ],
       "knowledge": [
         "expressive-writing"
       ],
@@ -860,10 +851,6 @@
         "walking",
         "thinking"
       ],
-      "roleTags": [
-        "self",
-        "worker"
-      ],
       "knowledge": [
         "walking-creativity"
       ],
@@ -893,10 +880,6 @@
         "nature",
         "wellbeing",
         "health"
-      ],
-      "roleTags": [
-        "self",
-        "family"
       ],
       "knowledge": [
         "nature-120-min"

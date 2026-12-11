@@ -11,8 +11,6 @@ export const DIR = join(ROOT, "content");
 export const SCHEMA_VERSION = 2;
 export const TYPES = ["fact", "article", "quiz", "truefalse", "flashcard", "puzzle", "code", "video", "interactive"];
 export const CATEGORIES = ["programming", "tech", "arabic", "science", "health", "history", "geography", "general", "personal", "finance", "logic", "language", "video", "islam", "family", "career"];
-/* Hayati 3.2: the life roles an item can serve (optional roleTags), the same list as ROLE_TAGS in js/explore-engine.js (checked) */
-export const ROLE_TAGS = ["self", "worshipper", "spouse", "parent", "child", "family", "friend", "worker", "learner", "community"];
 /* stable knowledge ids: two items that teach the same thing share one, so the app never recommends that information twice */
 const KEY = /^[a-z0-9][a-z0-9:._-]{1,60}$/;
 export const VERIFY = ["editorial-unreviewed", "editorial-checked", "needs-review", "curated", "rejected"];
@@ -104,7 +102,6 @@ export function checkItem(it, where, err, { shipped = true } = {}){
     if (!Number.isInteger(v.durationSeconds) || v.durationSeconds < min || v.durationSeconds > max) e(`video.durationSeconds: measured seconds, ${min}-${max}`);
     else if (it.estimatedDuration !== v.durationSeconds) e("estimatedDuration must equal video.durationSeconds");
     if (!Array.isArray(v.topics) || !v.topics.length || !v.topics.every(t => VIDEO_TOPICS.includes(t)) || v.topic !== v.topics[0]) e("video.topics: 1+ of " + VIDEO_TOPICS.join("|") + ", and video.topic = topics[0]");
-    if (!Array.isArray(v.roleTags) || !v.roleTags.every(t => VIDEO_POLICY.roleTags.includes(t))) e("video.roleTags: any of " + VIDEO_POLICY.roleTags.join("|"));
     if (v.start != null || v.end != null) e("excerpts (video.start/end) are not allowed: the player cannot keep playback inside the segment");
     if (!REVIEW_STATES.includes(v.reviewStatus)) e("video.reviewStatus: pending | approved | rejected");
     const live = ["published", "approved"].includes(it.publicationStatus);
@@ -145,8 +142,7 @@ export function checkItem(it, where, err, { shipped = true } = {}){
       if (v.durationSeconds > preferredMax && !str(v.reviewNote, 10, 400)) e(`a clip over ${preferredMax} s needs video.reviewNote saying why the length is worth it`);
     } else if (live) e("only a clip with reviewStatus approved can be published: unknown is never approved");
   }
-  /* 3.2: optional role tags, knowledge ids and declared distinctness (the targets of distinctFrom are checked in loadAll) */
-  if (it.roleTags !== undefined && (!Array.isArray(it.roleTags) || !it.roleTags.length || !it.roleTags.every(t => ROLE_TAGS.includes(t)) || new Set(it.roleTags).size !== it.roleTags.length)) e("roleTags: 1+ distinct of " + ROLE_TAGS.join("|"));
+  /* 3.2: optional knowledge ids and declared distinctness (the targets of distinctFrom are checked in loadAll) */
   if (it.knowledge !== undefined && (!Array.isArray(it.knowledge) || !it.knowledge.length || it.knowledge.length > 12 || !it.knowledge.every(k => typeof k === "string" && KEY.test(k)) || new Set(it.knowledge).size !== it.knowledge.length)) e("knowledge: 1-12 distinct ids (lowercase letters, digits, : . _ -)");
   if (it.distinctFrom !== undefined && (!Array.isArray(it.distinctFrom) || !it.distinctFrom.every(x => typeof x === "string" && x !== it.id))) e("distinctFrom: ids of other items");
   if (it.path && (!ID.test(it.path.id || "") || !Number.isInteger(it.path.order) || it.path.order < 1)) e("path.id and path.order (1+) required");
@@ -260,8 +256,6 @@ export function knowledgeAudit(items){
   }
   return out;
 }
-/* the ROLE_TAGS list in the app must match the one here (the engine is plain JS, read as text) */
-export function engineRoleTags(){ const m = /const ROLE_TAGS = \[([^\]]*)\]/.exec(readFileSync(join(ROOT, "js/explore-engine.js"), "utf8")); return m ? m[1].split(",").map(x => x.trim().replace(/^"|"$/g, "")).filter(Boolean) : null; }
 
 /* a separately cached index for Today: the short published items (no articles, no videos) and the path list, so Today never loads the library */
 export function featuredFrom(items, paths){

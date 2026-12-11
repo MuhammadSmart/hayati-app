@@ -1,6 +1,6 @@
 {
   "id": "family",
-  "version": "2026-12-05.4",
+  "version": "2026-12-10.1",
   "schemaVersion": 2,
   "title": {
     "ar": "الأسرة والعلاقات",
@@ -18,10 +18,6 @@
         "marriage",
         "conflict",
         "gottman"
-      ],
-      "roleTags": [
-        "spouse",
-        "family"
       ],
       "knowledge": [
         "gottman-four-horsemen",
@@ -66,10 +62,6 @@
         "conflict",
         "gottman"
       ],
-      "roleTags": [
-        "spouse",
-        "family"
-      ],
       "knowledge": [
         "gottman-contempt-predictor"
       ],
@@ -99,10 +91,6 @@
         "marriage",
         "communication",
         "conflict"
-      ],
-      "roleTags": [
-        "spouse",
-        "family"
       ],
       "knowledge": [
         "gottman-soft-startup"
@@ -134,11 +122,6 @@
         "marriage",
         "connection",
         "gottman"
-      ],
-      "roleTags": [
-        "spouse",
-        "family",
-        "friend"
       ],
       "knowledge": [
         "gottman-bids"
@@ -175,10 +158,6 @@
         "conflict",
         "gottman"
       ],
-      "roleTags": [
-        "spouse",
-        "family"
-      ],
       "knowledge": [
         "gottman-5-to-1"
       ],
@@ -209,10 +188,6 @@
         "marriage",
         "conflict",
         "acceptance"
-      ],
-      "roleTags": [
-        "spouse",
-        "family"
       ],
       "knowledge": [
         "gottman-perpetual-problems"
@@ -255,11 +230,6 @@
         "communication",
         "positive-psychology"
       ],
-      "roleTags": [
-        "spouse",
-        "family",
-        "friend"
-      ],
       "knowledge": [
         "capitalization-acr"
       ],
@@ -293,10 +263,6 @@
         "conflict",
         "gottman"
       ],
-      "roleTags": [
-        "spouse",
-        "family"
-      ],
       "knowledge": [
         "gottman-repair"
       ],
@@ -328,11 +294,6 @@
         "conflict",
         "emotions"
       ],
-      "roleTags": [
-        "spouse",
-        "family",
-        "parent"
-      ],
       "knowledge": [
         "gottman-flooding"
       ],
@@ -363,9 +324,6 @@
         "parenting",
         "discipline",
         "child-development"
-      ],
-      "roleTags": [
-        "parent"
       ],
       "knowledge": [
         "baumrind-styles"
@@ -408,10 +366,6 @@
         "praise",
         "motivation"
       ],
-      "roleTags": [
-        "parent",
-        "learner"
-      ],
       "knowledge": [
         "praise-effort-vs-ability"
       ],
@@ -441,9 +395,6 @@
         "parenting",
         "early-childhood",
         "language"
-      ],
-      "roleTags": [
-        "parent"
       ],
       "knowledge": [
         "serve-and-return"
@@ -475,9 +426,6 @@
         "parenting",
         "reading",
         "early-childhood"
-      ],
-      "roleTags": [
-        "parent"
       ],
       "knowledge": [
         "aap-read-aloud"
@@ -519,9 +467,6 @@
         "screens",
         "early-childhood"
       ],
-      "roleTags": [
-        "parent"
-      ],
       "knowledge": [
         "who-screen-under5"
       ],
@@ -556,9 +501,6 @@
         "sleep",
         "health"
       ],
-      "roleTags": [
-        "parent"
-      ],
       "knowledge": [
         "aasm-child-sleep"
       ],
@@ -592,9 +534,6 @@
         "emotions",
         "gottman"
       ],
-      "roleTags": [
-        "parent"
-      ],
       "knowledge": [
         "gottman-emotion-coaching"
       ],
@@ -626,10 +565,6 @@
         "parenting",
         "nutrition"
       ],
-      "roleTags": [
-        "parent",
-        "family"
-      ],
       "knowledge": [
         "family-meals-3pw"
       ],
@@ -660,12 +595,6 @@
         "health",
         "loneliness"
       ],
-      "roleTags": [
-        "family",
-        "friend",
-        "child",
-        "self"
-      ],
       "knowledge": [
         "holt-lunstad-2010"
       ],
@@ -695,12 +624,6 @@
         "relationships",
         "happiness",
         "longevity"
-      ],
-      "roleTags": [
-        "family",
-        "spouse",
-        "friend",
-        "self"
       ],
       "knowledge": [
         "harvard-adult-development"
@@ -742,11 +665,6 @@
         "relationships",
         "positive-psychology"
       ],
-      "roleTags": [
-        "child",
-        "family",
-        "self"
-      ],
       "knowledge": [
         "gratitude-visit"
       ],
@@ -775,12 +693,6 @@
         "communication",
         "relationships",
         "psychology"
-      ],
-      "roleTags": [
-        "parent",
-        "spouse",
-        "friend",
-        "self"
       ],
       "knowledge": [
         "curse-of-knowledge-tapping"
@@ -812,9 +724,6 @@
         "discipline",
         "child-development"
       ],
-      "roleTags": [
-        "parent"
-      ],
       "knowledge": [
         "aap-effective-discipline"
       ],
@@ -845,9 +754,6 @@
         "marriage",
         "relationships",
         "psychology"
-      ],
-      "roleTags": [
-        "spouse"
       ],
       "knowledge": [
         "novelty-couples-aron"

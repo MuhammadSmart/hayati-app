@@ -7,9 +7,6 @@ let BOOTED = false;
 function render(){
   if (!BOOTED) return;
   const main = document.getElementById("main");
-  /* 3.2: js/roles.js is loaded on demand (needRoles in app.js). With roles stored, wait for it (render runs again when it is
-     there) and keep the screen drawn before the data hidden meanwhile, so the first visible screen has the data and the roles. */
-  if ((state.view === "roles" || hasRoles()) && !needRoles()){ main.style.visibility = "hidden"; return; }
   main.style.visibility = "";
   syncLangFromSettings();
   const navView = PARENT[state.view] || state.view;
@@ -80,7 +77,6 @@ function route(){ let h = location.hash.slice(1), show = null; const prev = stat
   /* the tools sheet is the mushaf's: leaving the reader closes it rather than leaving it over another page */
   if (state.view !== "mushaf"){ const bg = document.getElementById("sheet-bg"); if (bg && bg.classList.contains("open") && bg.querySelector(".msheet")) closeSheet(); }
   if (state.view === "pause" && prev !== "pause") newPause();
-  if (prev === "roles" && state.view !== "roles"){ state.roleOpen = null; state.roleRecs = null; } /* 3.2: leaving the Roles page closes an open role */
   if (state.view === "feed" && state.feedDeck && (state.feedDeck.logged || state.feedDeck.day !== todayKey())) state.feedDeck = null;
   if (prev !== state.view && ["explore", "learn", "library", "watch"].includes(prev) && typeof exLeave === "function") exLeave();
   if (show){ state.exShow = show; state.exRead = null; }
@@ -505,7 +501,6 @@ const ACT = {
   "qr-dl": el => qrDownload(el.dataset.pgs.split(",").map(Number)),
   "daily-sec": el => { state.dailySec = el.dataset.v; render(); },
   "daily-show": el => { state.dailyShow = +el.dataset.i; render(); },
-  "roles-retry": () => { delete LAZY["js/roles.js"]; render(); },
   "daily-replay": el => { const ds = Object.assign({}, S().dailySeen || {}); delete ds[el.dataset.v]; saveSettings({dailySeen: ds}); }, /* 3.2: replay only when asked */
   "daily-say": el => { try { const u = new SpeechSynthesisUtterance(el.dataset.w); u.lang = "en-US"; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch(e){} },
   "dhikr-play": el => adhkarPlay(+el.dataset.ci, el.dataset.j == null ? null : +el.dataset.j),
