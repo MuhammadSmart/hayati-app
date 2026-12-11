@@ -12,8 +12,9 @@ What left:
 - **Every door.** The الفلوس tab in the desktop sidebar, the الفلوس row in حياتي, the الفلوس card on اليوم (and its entry
   in the card list and the «متوازنة» layout), «مصروف» in Quick record with its fast-entry chips, and a bill's «دفعت ✓»
   on اليوم.
-- **What other screens said about money.** Coming up and the day's timeline no longer list bills or debts, the reflection
-  summaries no longer say what was spent or earned, and the daily facts (`js/projections.js`) no longer count transactions.
+- **What other screens said about money.** Coming up and the day's timeline no longer list bills or debts, the weekly review
+  («مراجعة الأسبوع» on `#reflect`) no longer shows what was spent or earned, neither in its week's numbers nor on each
+  day's line, and the daily facts (`js/projections.js`) no longer count transactions.
 - **Copy and style.** The money words, categories and amounts left with the screens that showed them, and so did the CSS
   that only those screens used.
 - **Tests.** `tests/e2e/money-removed.js` bites on the code before this change: it fails if the route, a door, the Today
