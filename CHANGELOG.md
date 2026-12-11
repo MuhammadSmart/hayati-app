@@ -5,21 +5,23 @@ video-only, and nothing shows twice, so the hadith card stays where hadith alrea
 
 - **Where.** Unchanged: Quran & hadith, Islam and For you, as before. The Knowledge list takes no hadith, because the
   same hadith would then show in a third place. The ranking is unchanged.
-- **The narrator line.** A new `hadithNarrator()` reads the opening «عن … رضي الله عنه» of the text verbatim and shows it
-  as «الراوي: …» above the hadith. It never composes one: 1,032 of the 1,335 rows open that way, and the rest get no line.
+- **No narrator line.** The card shows the hadith exactly as `hadith.json` carries it, with no separate narrator line,
+  because the text already opens with its narrator («عن ابن عمر رضي الله عنهما …»).
 - **Text, source and grading.** Unchanged, and exactly as `hadith.json` carries them. The dataset has no separate
   grading field, so the card shows the row's own reference string («متفق عليه», «حديث حسن رواه الترمذي») and nothing
   else.
-- **44px.** The card's save, share and «less of this» actions are 44px tall (`css/app.css`, scoped to the hadith card).
+- **44px.** The card's save, share and ⋯ buttons and every item in its ⋯ menu, «أقل من النوع ده» included, are at least
+  44px tall (`css/app.css`, scoped to the hadith card). The menu items are `.ex-mi` rather than `.ex-a`, so they needed
+  their own rule, and the test measures them with the menu open.
 - **The shape record.** `content/schemas/hadith-card.schema.json` has its fields. `content/shapes/hadith-card.json`
-  has the rendering spec (five beats, no timing, nothing plays), one worked example (row 1 of `hadith.json`) and the
+  has the rendering spec (four beats, no timing, nothing plays), one worked example (row 1 of `hadith.json`) and the
   review record: who, when and what. It stays pending until a person reviews it. The automated check is recorded
   apart, and it is not that review.
 
 Tests: `hadith-card` checks that the example is row 1 field for field and that its fields are the schema's. It checks
-that every narrator line among all 1,335 rows is a verbatim piece of its own text. It checks that the Knowledge pool has
-no hadith, religious item or clip, that the Islam tab keeps the hadith, and that the #watch queue is clips only. And it checks that the card shows
-the row's reference unchanged, has no player and has 44px actions, in light and dark.
+that the Knowledge pool has no hadith, religious item or clip, that the Islam tab keeps the hadith, and that the #watch
+queue is clips only. And it checks that the card shows the row's reference unchanged, has no player, and has every
+action and every menu item at 44px or more with the menu open, in light and dark.
 
 ## 2026-12-10.51 (ما تبقّى من الأدوار)
 

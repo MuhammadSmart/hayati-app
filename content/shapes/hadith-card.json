@@ -22,21 +22,16 @@
    },
    {
     "beat": 2,
-    "onScreen": "the narrator line «الراوي: <narrator>», only when the text opens with it",
-    "source": "narrator"
-   },
-   {
-    "beat": 3,
     "onScreen": "the hadith text, Arabic, right to left, in the Arabic face",
     "source": "text"
    },
    {
-    "beat": 4,
+    "beat": 3,
     "onScreen": "«رياض الصالحين (<n>) · <ref>», the book number and the reference with any grading it carries",
     "source": "n, ref"
    },
    {
-    "beat": 5,
+    "beat": 4,
     "onScreen": "save, share and «less of this» actions, each at least 44px tall",
     "source": "the app's card actions"
    }
@@ -54,9 +49,7 @@
   "book": "كتاب الأدب",
   "text": "وعن ابن عمر رضي الله عنهما أن رسول الله صلى الله عليه وسلم مر على رجل من الأنصار وهو يعظ أخاه في الحياء، فقال رسول الله صلى الله عليه وسلم: \"دعه فإن الحياء من الإيمان\"",
   "ref": "متفق عليه",
-  "narrator": "ابن عمر رضي الله عنهما",
   "rendered": {
-   "narrator": "الراوي: ابن عمر رضي الله عنهما",
    "text": "عن ابن عمر رضي الله عنهما أن رسول الله صلى الله عليه وسلم مر على رجل من الأنصار وهو يعظ أخاه في الحياء، فقال رسول الله صلى الله عليه وسلم: \"دعه فإن الحياء من الإيمان\"",
    "source": "رياض الصالحين (١) · متفق عليه"
   }
@@ -68,7 +61,6 @@
   "reviewedAt": null,
   "humanChecks": [
    "the example's text, number and reference read against the printed Riyad as-Salihin",
-   "the narrator line names the narrator the text names",
    "nothing on the card states a grading the row does not carry"
   ],
   "automatedCheck": {
@@ -76,7 +68,6 @@
    "at": "2026-12-11",
    "what": [
     "the example equals row 1 of hadith.json field for field",
-    "every narrator line the app shows is a verbatim substring of its own text",
     "the card shows the row's reference string unchanged and no other grading",
     "the card is never in the Knowledge list, the videos tab or the #watch queue",
     "its actions are at least 44px tall, in light and dark"

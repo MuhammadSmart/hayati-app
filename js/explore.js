@@ -49,12 +49,6 @@ function islAyah(s, a){
 function islHadith(x){
   return x && Object.assign({}, ISL_BASE, {id: `isl-hadith-${x[0]}`, type: "hadith", n: x[0], t: x[2], ref: x[3], tags: ["hadith", "riyad"], knowledge: [`h:${x[0]}`], estimatedDuration: Math.max(30, Math.round(x[2].length / 5)), title: `رياض الصالحين (${x[0]})`, summary: x[2].slice(0, 120), source: `رياض الصالحين (${x[0]}) · ${x[3]}`});
 }
-/* the narrator line of a hadith card (#93): the opening «عن … رضي الله عنه» exactly as the text carries it, or nothing.
-   Never composed and never guessed: a hadith whose text does not open that way (about a fifth, «وعنها قالت…») gets no line. */
-function hadithNarrator(t){
-  const m = /^و?عن ([^:"“«]{2,70}?رض[يى] الله عنه(?:ما|ا|م)?)/.exec(t || "");
-  return m && !/ قال| أن |،\s*$/.test(m[1]) ? m[1] : "";
-}
 function islDhikr(ci, ii){
   const c = DATA.adhkar && DATA.adhkar.cats[ci], it = c && c.i[ii]; if (!it) return null;
   return Object.assign({}, ISL_BASE, {id: `isl-dhikr-${ci}-${ii}`, type: "dhikr", c: c.c, t: it.t, tags: ["dhikr"], knowledge: [`d:${Math.floor(HayatiExplore.hash01(1, it.t) * 1e9)}`], estimatedDuration: 30, title: c.c, summary: it.t.slice(0, 120), source: `حصن المسلم · ${c.c}`});
@@ -507,8 +501,10 @@ function exCard(it, opts = {}){
     const tf = open ? (DATA.tafsir ? `<div class="fc-tafsir" dir="rtl"><b>${L("التفسير الميسر", "Al-Muyassar")}:</b> ${DATA.tafsir.t[it.s-1].slice(it.a-1, it.b).map(esc).join(" ")}</div><div class="fc-ref small" dir="rtl">${esc(tafsirCredit())}</div>` : `<div class="small muted">${DATA.err.tafsir ? L("تعذّر تحميل التفسير.", "Couldn't load the tafsir.") : L("جارٍ تحميل التفسير…", "Loading the tafsir…")}</div>`) : "";
     body = `<div class="ex-quran" dir="rtl" lang="ar">${tx}</div><div class="fc-ref">${L(`سورة ${SURAH_AR[it.s-1]} · ${toArDigits(it.a)}${it.b > it.a ? "–" + toArDigits(it.b) : ""}`, `${SURAH_TR[it.s-1]} ${it.s}:${it.a}${it.b > it.a ? "–" + it.b : ""}`)}</div>${tf}
       <div class="row">${open ? "" : `<button type="button" class="btn sm" data-act="ex-open" data-id="${esc(it.id)}">${L("التفسير الميسر", "Tafsir")}</button>`}<button type="button" class="btn sm" data-act="q-go" data-s="${it.s}" data-a="${it.a}">${L("افتحها في المصحف", "Open in the mushaf")}</button></div>`; }
-  else if (it.type === "hadith"){ cls = "ex-calm"; const nar = hadithNarrator(it.t);
-    body = `${nar ? `<div class="fc-narr" dir="rtl" lang="ar"><span>${L("الراوي", "Narrator")}:</span> ${esc(nar)}</div>` : ""}<div class="fc-hadith" dir="rtl" lang="ar">${esc(it.t.replace(/^وعن /, "عن "))}</div><div class="fc-ref">${L(`رياض الصالحين (${toArDigits(it.n)}) · ${it.ref}`, `Riyad as-Salihin ${it.n} · ${it.ref}`)}</div>`; }
+  else if (it.type === "hadith"){ cls = "ex-calm";
+    /* the hadith exactly as the dataset carries it: its own text already opens with the narrator, so there is no
+       separate narrator line above it */
+    body = `<div class="fc-hadith" dir="rtl" lang="ar">${esc(it.t.replace(/^وعن /, "عن "))}</div><div class="fc-ref">${L(`رياض الصالحين (${toArDigits(it.n)}) · ${it.ref}`, `Riyad as-Salihin ${it.n} · ${it.ref}`)}</div>`; }
   else if (it.type === "dhikr"){ cls = "ex-calm"; body = `<div class="fc-ar fc-dhikr" dir="rtl" lang="ar">${esc(it.t)}</div><div class="fc-ref">${L(`حصن المسلم · ${it.c}`, `Hisn al-Muslim · ${it.c}`)}</div>`; }
   else if (it.type === "qquiz"){ cls = "ex-paper"; const a = state.exAns[it.id];
     /* the hadith question shows the hadith it asks about, its number and its reference (never its book: that is the answer) */
