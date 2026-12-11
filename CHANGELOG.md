@@ -12,7 +12,7 @@ the clue against an independent count for every pair of codes in every round, an
 always guessing the first code that fits: each is found within ten guesses (at most 6, 8 and 9 in the three rounds).
 «كيف تُلعب؟» has four steps, one of them a worked clue.
 The hint button in the nonogram, the Tower of Hanoi and KenKen also says «تلميح» now, not «لمسة» (owner, 2026-12-11).
-«كيف تُلعب؟» is at least 44px tall on every game screen; it was the one button there below that.
+«كيف تُلعب؟» is at least 44px tall on every game screen; the new screen's size check found it shorter.
 Not done here: Batch 2's maze, 2048 and sliding tiles, which wait for the owner's word.
 
 ## 2026-12-10.54 (Explore in four sections)
