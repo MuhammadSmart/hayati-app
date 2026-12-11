@@ -35,11 +35,12 @@ const ts = (k, hCairo = 12) => Date.UTC(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.s
     eq(D.dayFacts(snap, '2026-12-08').tasksDone, null);
     const s = D.summarize(D.events(snap)); eq(s.recorded['quran-read'], { count: 1, total: 0, unit: 'page' });
   });
-  await test('No double counting: stable ids, a duplicated transaction counts once, repeated calls give the same events', () => {
+  /* 2026-12-11.58: the money page is gone, so a stored transaction is not read at all; it stays in storage and backups. */
+  await test('No double counting: stable ids, repeated calls give the same events; a stored transaction is not read at all any more', () => {
     const tx = { id: 'x1', t: 'exp', amt: 50, cat: 'Food', date: '2026-12-06' };
-    const snap = { money: { '2026-12': { month: '2026-12', tx: [tx, Object.assign({}, tx), { id: 'x2', t: 'inc', amt: 1000, cat: 'Salary', date: '2026-12-01' }] } } };
-    const a = D.events(snap), b = D.events(snap); eq(ids(a), ids(b)); eq(ids(a), ['tx:x2', 'tx:x1']);
-    const s = D.summarize(a.concat(a)); eq(s.recorded.expense, { count: 1, total: 50, unit: 'EGP' }); eq(s.recorded.income.total, 1000);
+    const snap = { courses: { c: { log: ['2026-12-06', '2026-12-06'] } }, money: { '2026-12': { month: '2026-12', tx: [tx, { id: 'x2', t: 'inc', amt: 1000, cat: 'Salary', date: '2026-12-01' }] } } };
+    const a = D.events(snap), b = D.events(snap); eq(ids(a), ids(b)); eq(ids(a), ['lesson:c:2026-12-06:1', 'lesson:c:2026-12-06:2'], 'no transaction among the events');
+    const s = D.summarize(a.concat(a)); ok(!s.recorded.expense && !s.recorded.income, 'no expense or income summed'); eq(D.dayFacts(snap, '2026-12-06').expenses, undefined);
     eq(new Set(ids(a)).size, a.length, 'ids are unique');
   });
   /* 2026-12-10.51 (issue #130): roles are gone, so a stored role record is not read at all. Check-ins still count once a day. */
@@ -85,9 +86,9 @@ const ts = (k, hCairo = 12) => Date.UTC(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.s
     eq(s.recorded.reflection.count, 1, 'writing the reflection itself is a record'); eq(D.dayFacts(snap, '2026-12-06').feeling, 'calm');
   });
   await test('Edits and deletions show on the next call: nothing is copied into a second store', () => {
-    const snap = { days: { '2026-12-06': { date: '2026-12-06', quran: { read: 4 } } }, money: { '2026-12': { tx: [{ id: 'x1', t: 'exp', amt: 20, date: '2026-12-06' }] } } };
+    const snap = { days: { '2026-12-06': { date: '2026-12-06', quran: { read: 4 } } } };
     eq(D.dayFacts(snap, '2026-12-06').quranPages, 4); snap.days['2026-12-06'].quran.read = 10; eq(D.dayFacts(snap, '2026-12-06').quranPages, 10);
-    snap.money['2026-12'].tx = []; eq(D.dayFacts(snap, '2026-12-06').expenses, null); delete snap.days['2026-12-06']; eq(D.dayFacts(snap, '2026-12-06').quranPages, null);
+    delete snap.days['2026-12-06']; eq(D.dayFacts(snap, '2026-12-06').quranPages, null);
   });
   await test('Old backups and broken records: missing collections, nulls and bad dates are skipped, never thrown', () => {
     eq(D.events(null), []); eq(D.events({}), []); eq(D.events({ days: [] }), []);
@@ -188,13 +189,12 @@ const ts = (k, hCairo = 12) => Date.UTC(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.s
       eq(f.workout, d.workout ? { minutes: d.workout.min, name: d.workout.name } : null, k + ' workout');
       eq(f.tasksDone, Object.values(P.tasks).filter(t => t.status === 'done' && t.doneAt === k).length || null, k + ' tasks');
       eq(f.prioritiesDone, (d.top3 || []).filter(x => x.done).length || null, k + ' priorities');
-      eq(f.expenses, (P.money[TODAY.slice(0, 7)].tx.filter(x => x.t === 'exp' && x.date === k).length) || null, k + ' expenses');
     }
     const e = D.events(P), s = D.summarize(e);
     eq(s.recorded['quran-read'].total, Object.values(P.days).reduce((a, d) => a + d.quran.read, 0), 'pages in all');
     eq(s.planned['task-planned'].count, Object.values(P.tasks).filter(t => t.status !== 'done').length, 'open tasks are plans');
     eq(s.recorded.workout.count, Object.values(P.days).filter(d => d.workout).length);
-    eq(e.filter(x => x.kind === 'income').map(x => x.value), [9000]);
+    eq(e.filter(x => x.src === 'money'), [], 'the stored transactions are not events any more');
   });
   const s = summary(); console.log(`\n${s.pass} passed, ${s.fail} failed`); process.exit(s.fail ? 1 : 0);
 })();

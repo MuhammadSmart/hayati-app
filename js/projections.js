@@ -3,7 +3,7 @@
    number is computed from the current snapshot each time, so an edit or a deletion shows up on the next call.
    Loaded on demand with the daily reflection (js/reflect.js) and loadable in node for tests.
 
-   snapshot = the app's collections ({days, tasks, wins, goals, money, courses, library, reviews, ygoals, qsessions, settings});
+   snapshot = the app's collections ({days, tasks, wins, goals, courses, library, reviews, ygoals, qsessions, settings});
               any of them may be missing (old backups) and broken records are skipped.
 
    One event per recorded fact, with a stable id (the same record gives the same id on every call, so nothing is counted
@@ -106,13 +106,6 @@
     });
     const wins = isObj(s.wins) ? s.wins : {};
     Object.keys(wins).forEach(id => { const w = wins[id]; if (isObj(w) && typeof w.date === "string" && DAY_RE.test(w.date)) out.push(ev({id: `win:${id}`, kind: "win", area: "work", src: "wins", ref: "wins/" + id, date: w.date, value: 1, unit: "win", recorded: true, meta: {tag: typeof w.tag === "string" ? w.tag : ""}})); });
-    const money = isObj(s.money) ? s.money : {};
-    Object.keys(money).forEach(m => { const doc = money[m]; if (!isObj(doc) || !Array.isArray(doc.tx)) return;
-      const ids = new Set();
-      doc.tx.forEach(t => { if (!isObj(t) || !(num(t.amt) > 0) || typeof t.date !== "string" || !DAY_RE.test(t.date)) return;
-        const tid = String(t.id || ""); if (!tid || ids.has(tid)) return; ids.add(tid); /* the same transaction twice in a month doc is one transaction */
-        out.push(ev({id: `tx:${tid}`, kind: t.t === "inc" ? "income" : "expense", area: "finance", src: "money", ref: `money/${m}#${tid}`, date: t.date, value: Math.round(t.amt * 100) / 100, unit: "EGP", recorded: true, meta: {cat: typeof t.cat === "string" ? t.cat : "Other"}})); });
-    });
     /* goals with check-ins: family and friends. (Roles used to LINK to these too; roles are gone, 2026-12-10.51, so each
        goal is counted here once.) */
     const goals = isObj(s.goals) ? s.goals : {};
@@ -182,7 +175,7 @@
       tasksDone: cnt("task-done"), prioritiesDone: list.filter(e => e.kind === "priority" && e.recorded).length || null, wins: cnt("win"),
       workout: w ? {minutes: w.value, name: w.meta.name} : null, restDay: by("rest-day").length > 0,
       lessons: cnt("lesson"), exploreConsumed: cnt("explore-consumed"), exploreStarted: cnt("explore-started"), exploreExposures: cnt("explore-exposure"),
-      checkins: cnt("relationship"), expenses: cnt("expense"),
+      checkins: cnt("relationship"),
       feeling: (by("feeling")[0] || {}).value || null};
   }
   /* A year goal's progress, with exactly the numbers the Goals card shows (goalValue in js/app.js):

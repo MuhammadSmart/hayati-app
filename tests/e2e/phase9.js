@@ -5,10 +5,10 @@ const { serve, launch, test, eq, ok, summary } = require('./lib');
   const mkc = async () => { const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'Africa/Cairo' }); await ctx.clock.setFixedTime(new Date('2026-12-04T11:30:00Z')); return ctx; };
   const open = async ctx => { const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); await p.goto(url + '#today'); await p.waitForTimeout(500); return p; };
   const rec = async (p, type) => { await p.click('#bnav [data-id=add]'); await p.click(`.sheet [data-act=rec-type][data-t=${type}]`); };
-  await test('Undo: reverses a saved expense and stores the reversal; refuses when the data changed after', async () => {
-    const ctx = await mkc(), p = await open(ctx); await rec(p, 'expense'); await p.fill('.sheet input[name=amt]', '40'); await p.click('.sheet button[type=submit]'); await p.waitForTimeout(400);
+  await test('Undo: reverses a saved task and stores the reversal; refuses when the data changed after', async () => {
+    const ctx = await mkc(), p = await open(ctx); await rec(p, 'task'); await p.fill('.sheet input[name=title]', 'Synthetic forty'); await p.click('.sheet button[type=submit]'); await p.waitForTimeout(400);
     ok(await p.locator('#toast .toast-undo').count() === 1, 'undo offered'); await p.click('#toast .toast-undo'); await p.waitForTimeout(500);
-    eq(await p.evaluate(() => (state.money[todayKey().slice(0, 7)] || { tx: [] }).tx.length), 0); ok(!(await p.evaluate(() => localStorage.getItem('hayati-v1'))).includes('"amt":40'), 'removed from storage');
+    eq(await p.evaluate(() => Object.values(state.tasks).filter(t => t.title === 'Synthetic forty').length), 0); ok(!(await p.evaluate(() => localStorage.getItem('hayati-v1'))).includes('Synthetic forty'), 'removed from storage');
     await rec(p, 'quran'); await p.check('.sheet input[name=n][value="2"]'); await p.click('.sheet button[type=submit]'); await p.waitForTimeout(400);
     await p.evaluate(() => setQuran('read', 1)); await p.waitForTimeout(600); await p.evaluate(() => document.querySelector('#toast .toast-undo') && document.querySelector('#toast .toast-undo').click()); await p.waitForTimeout(500);
     eq(await p.evaluate(() => state.days[todayKey()].quran.read), 3); ok(/فمش هينفع|can't be undone/.test(await p.textContent('#toast')), 'refused'); eq(p.errs, []); await ctx.close(); });

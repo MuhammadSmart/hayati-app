@@ -12,9 +12,8 @@
    Periods: week (Saturday to Friday, the app's week), calendar month, calendar year; all days are Cairo days.
    Comparisons use the same calendar window of the previous period (Sat–Mon against the previous Sat–Mon), and only
    when both windows have records of that measure; a decrease is never turned into a message.
-   Phase 3B.3 adds finance() (money/<month>.tx, in piastres; budgets and savings goals are today's snapshot) and learning()
-   (courses/<id>.log lessons; a course's done/total is its current progress). Snapshots are returned apart from the period's
-   figures and the dashboards label them so. */
+   Phase 3B.3 adds learning() (courses/<id>.log lessons; a course's done/total is its current progress). Snapshots are
+   returned apart from the period's figures and the dashboards label them so. */
 (function(root){
   const D = root.HayatiData || (typeof require === "function" ? require("./projections.js") : null);
   const isObj = v => !!v && typeof v === "object" && !Array.isArray(v);
@@ -255,69 +254,8 @@
     return {reached, whole};
   }
 
-  /* ---------- finance ---------- */
-  /* Money is added up in piastres (integer minor units: EGP × 100), so totals never drift; the UI divides by 100 to show it.
-     Only what was recorded: a day without an expense record is unknown, never "spent nothing". */
-  const FIN_KINDS = ["income", "expense"];
-  const pia = v => Math.round(v * 100);
   /* a share of a target as a whole percent, rounded, but 100 only once the target is reached: 199 of 200 reads 99, never 100 */
   const pctTo = (n, t) => (n >= t ? 100 : Math.min(99, Math.round(n * 100 / t)));
-  const catOf = e => (e.meta && typeof e.meta.cat === "string" && e.meta.cat ? e.meta.cat : "Other");
-  /* opt = {kind, anchor, today} */
-  function finance(snap, opt){
-    const o = isObj(opt) ? opt : {}, today = o.today, p = period(o.kind, o.anchor || today, today);
-    const s = isObj(snap) ? snap : {}, set = isObj(s.settings) ? s.settings : {};
-    /* one event per transaction id (HayatiData.events keeps the first of a repeated id), up to today only */
-    const all = D.events(s, {to: today}).filter(e => e.area === "finance" && FIN_KINDS.includes(e.kind));
-    const since = firstDate(all, FIN_KINDS), hist = recordDays(all, FIN_KINDS);
-    const inP = all.filter(e => e.date >= p.start && e.date <= p.end), isInc = e => e.kind === "income", isExp = e => e.kind === "expense";
-    const sum = l => l.reduce((a, e) => a + pia(e.value), 0), incL = inP.filter(isInc), expL = inP.filter(isExp), income = sum(incL), expense = sum(expL);
-    /* buckets: the days of a week or a month, the months of a year; a kind with no record in the bucket is null (unknown) */
-    const buckets = p.buckets.map(b => { const l = inP.filter(e => e.date >= b.start && e.date <= b.end), i = l.filter(isInc), x = l.filter(isExp);
-      return {key: b.key, start: b.start, end: b.end, inc: i.length ? sum(i) : null, exp: x.length ? sum(x) : null, nInc: i.length, nExp: x.length, n: l.length,
-        days: new Set(l.map(e => e.date)).size, state: b.start > today ? "future" : l.length ? "rec" : (!since || b.end < since) ? "before" : "none"}; });
-    /* the stored categories as they are (custom and legacy names included), largest first; each with its transactions */
-    const group = l => { const m = new Map(), tot = sum(l);
-      l.forEach(e => { const k = catOf(e), c = m.get(k) || {key: k, amount: 0, count: 0, tx: []}; c.amount += pia(e.value); c.count++; c.tx.push({id: e.id.slice(3), ref: e.ref, date: e.date, amount: pia(e.value)}); m.set(k, c); });
-      return [...m.values()].sort((a, b) => b.amount - a.amount || b.count - a.count || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0))
-        .map(c => Object.assign(c, {pct: tot ? Math.round(c.amount * 100 / tot) : 0, tx: c.tx.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : b.amount - a.amount))})); };
-    /* budgets (settings.budgets) are today's monthly amounts and keep no history. They are compared with one month only: the
-       period's month when the period is a month (a past month against today's budgets, and labelled so), otherwise the
-       current month up to today. They are never divided into weeks or multiplied into years. */
-    const bm = p.kind === "month" ? p.start.slice(0, 7) : today.slice(0, 7), b0 = `${bm}-01`, b1 = D.monthRange(b0).end, bEnd = b1 < today ? b1 : today;
-    /* Category names are stored text (custom, legacy and imported names included, such as "constructor" or "__proto__"), so they
-       are only ever Map keys here, never properties of a plain object. A category with no expense record in the month has no
-       spending to report: spent and remaining are null ("nothing recorded"), never 0 and a full budget left. Recorded amounts are
-       always above zero (HayatiData drops a transaction of 0), so a recorded category always has spent > 0. remaining and over
-       are worked out from the recorded transactions only; they are not money the person actually has. */
-    const bset = isObj(set.budgets) ? set.budgets : {}, spent = new Map();
-    let monthExp = 0, monthInc = 0;
-    all.forEach(e => { if (e.date < b0 || e.date > bEnd) return; if (isInc(e)){ monthInc++; return; }
-      if (isExp(e)){ monthExp++; const k = catOf(e), c = spent.get(k) || {amount: 0, count: 0}; c.amount += pia(e.value); c.count++; spent.set(k, c); } });
-    const rows = Object.entries(bset).filter(([, v]) => Number.isFinite(+v) && +v > 0).map(([c, v]) => { const bud = pia(+v), r = spent.get(c), sp = r ? r.amount : null;
-      return {cat: c, budget: bud, spent: sp, count: r ? r.count : 0, remaining: sp === null ? null : Math.max(0, bud - sp), over: sp === null ? 0 : Math.max(0, sp - bud)}; })
-      .sort((a, b) => (b.spent || 0) - (a.spent || 0) || b.budget - a.budget || (a.cat < b.cat ? -1 : a.cat > b.cat ? 1 : 0));
-    const unset = [...spent.keys()].filter(c => !rows.some(r => r.cat === c)).map(c => ({cat: c, spent: spent.get(c).amount, count: spent.get(c).count})).sort((a, b) => b.spent - a.spent || (a.cat < b.cat ? -1 : 1));
-    const recRows = rows.filter(r => r.spent !== null);
-    /* recorded: how many budgeted categories have expense records in the month; spent is null when none has */
-    const budgets = {month: bm, current: bm === today.slice(0, 7), from: b0, to: bEnd, rows, unset, total: rows.reduce((a, r) => a + r.budget, 0),
-      recorded: recRows.length, spent: recRows.length ? recRows.reduce((a, r) => a + r.spent, 0) : null, unsetSpent: unset.reduce((a, r) => a + r.spent, 0),
-      expCount: monthExp, incCount: monthInc};
-    /* savings goals (settings.savings) hold the amount saved now, with no dated history: a snapshot of today, shown apart
-       from the period. Cash flow, lower spending or charity are never counted as savings. pct rounds like the Money page,
-       but reads 100 only once the goal is reached. */
-    const savings = (Array.isArray(set.savings) ? set.savings : []).filter(g => isObj(g) && Number.isFinite(+g.target) && +g.target > 0).map(g => {
-      const target = pia(+g.target), saved = Math.max(0, pia(Number.isFinite(+g.saved) ? +g.saved : 0));
-      return {id: String(g.id || ""), name: typeof g.name === "string" ? g.name.slice(0, 60) : "", saved, target, remaining: Math.max(0, target - saved), pct: pctTo(saved, target), reached: saved >= target}; });
-    /* the only comparison: days with records, against the same window of the previous period (never amounts: spending less is
-       not better by itself, and more income is not a merit) */
-    const w = windows(p), dIn = win => (w ? new Set(all.filter(e => inWin(e, win)).map(e => e.date)).size : 0), dCur = dIn(w && w.cur), dPrev = dIn(w && w.prev);
-    const recDays = new Set(inP.map(e => e.date));
-    return {area: "finance", period: p, since, historyDays: hist.length, recordedDays: recDays.size, pastDays: p.last ? span(p.start, p.last).length : 0, empty: !inP.length,
-      income, expense, net: income - expense, incCount: incL.length, expCount: expL.length, txCount: inP.length, buckets, cats: group(expL), sources: group(incL), budgets, savings,
-      milestone: milestone(all, p), compare: w ? compare(dCur, dPrev, dCur > 0 && dPrev > 0 && !!since && since <= w.prev.start) : {valid: false}, window: w,
-      returning: returning(hist, p), first: !!since && since >= p.start && since <= p.end && hist.length <= 2};
-  }
 
   /* ---------- learning ---------- */
   /* Lessons are the dated entries of courses/<id>.log (one event each, several on one day stay several). The `done` counter
@@ -383,14 +321,12 @@
     rest: [["يوم راحة واحد", "يومين راحة", "أيام راحة", "يوم راحة"], ["rest day", "rest days"]], week: [["أسبوع واحد", "أسبوعين", "أسابيع", "أسبوع"], ["week", "weeks"]],
     kg: [["كجم", "كجم", "كجم", "كجم"], ["kg", "kg"]], rep: [["عدة واحدة", "عدتين", "عدات", "عدة"], ["rep", "reps"]],
     session: [["حصة واحدة", "حصتين", "حصص", "حصة"], ["session", "sessions"]], set: [["مجموعة واحدة", "مجموعتين", "مجموعات", "مجموعة"], ["set", "sets"]],
-    tx: [["معاملة واحدة", "معاملتين", "معاملات", "معاملة"], ["transaction", "transactions"]], lesson: [["درس واحد", "درسين", "دروس", "درس"], ["lesson", "lessons"]],
+    lesson: [["درس واحد", "درسين", "دروس", "درس"], ["lesson", "lessons"]],
     course: [["دورة واحدة", "دورتين", "دورات", "دورة"], ["course", "courses"]]};
   const fmt = n => (Math.round(n * 100) / 100).toLocaleString("en-US", {maximumFractionDigits: 2});
   function arN(n, w){ const f = W[w][0]; if (w === "kg") return `${fmt(n)} كجم`; if (n === 1) return f[0]; if (n === 2) return f[1]; return `${fmt(n)} ${n >= 3 && n <= 10 ? f[2] : f[3]}`; }
   function enN(n, w){ const f = W[w][1]; return `${fmt(n)} ${n === 1 ? f[0] : f[1]}`; }
   const both = (n, w) => ({ar: arN(n, w), en: enN(n, w)});
-  /* an amount in piastres as Egyptian pounds; a negative amount keeps its sign, with no colour or word of judgment */
-  function egp(pi){ const v = fmt(Math.abs(pi) / 100), s = pi < 0 ? "−" : ""; return {ar: `${s}${v} ج.م`, en: `${s}EGP ${v}`}; }
   const AR_MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
   const EN_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   const AR_DAYS = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"], EN_DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -507,21 +443,6 @@
       {ar: "بهدوء وبانتظام، الصورة بتكمل.", en: "Calmly and regularly, the picture fills in."}, {ar: "كل حصة مسجّلة بتحكي جزء من مشوارك.", en: "Every logged session tells part of your story."}],
     emptyPeriod: [{ar: "مفيش تسجيلات في الفترة دي. الأيام الفاضية معناها إن مفيش تسجيل، مش أكتر.", en: "Nothing recorded in this period. An empty day only means nothing was recorded."}],
 
-    /* ---- finance facts: amounts as recorded, never a judgment of the amounts or of the person; savings are today's ---- */
-    finNet: [f => ({ar: `صافي المسجّل ${f.when.ar}: ${f.inc.ar} دخل ناقص ${f.exp.ar} مصروف = ${f.net.ar}.`, en: `Net recorded ${f.when.en}: ${f.inc.en} income minus ${f.exp.en} expenses = ${f.net.en}.`}),
-      f => ({ar: `${f.when.ar} سجّلت دخل ${f.inc.ar} ومصروف ${f.exp.ar}، والفرق ${f.net.ar}.`, en: `${cap(f.when.en)} you recorded ${f.inc.en} in income and ${f.exp.en} in expenses; the difference is ${f.net.en}.`})],
-    finExp: [f => ({ar: `المصروف المسجّل ${f.when.ar}: ${f.amt.ar} في ${f.n.ar}.`, en: `Recorded expenses ${f.when.en}: ${f.amt.en} across ${f.n.en}.`})],
-    finInc: [f => ({ar: `الدخل المسجّل ${f.when.ar}: ${f.amt.ar} في ${f.n.ar}.`, en: `Recorded income ${f.when.en}: ${f.amt.en} across ${f.n.en}.`})],
-    finTx: [f => ({ar: `سجّلت ${f.n.ar} في ${f.days.ar} ${f.when.ar}.`, en: `You recorded ${f.n.en} on ${f.days.en} ${f.when.en}.`}),
-      f => ({ar: `${f.when.ar}: ${f.n.ar} متسجّلة في ${f.days.ar}.`, en: `${cap(f.when.en)}: ${f.n.en} recorded on ${f.days.en}.`})],
-    finDaysUp: [f => ({ar: `سجّلت معاملات في ${f.diff.ar} أكتر من ${f.prev.ar}.`, en: `You recorded transactions on ${f.diff.en} more than ${f.prev.en}.`})],
-    finTopCat: [f => ({ar: `أكبر فئة في المصروف المسجّل ${f.when.ar}: ${f.cat.ar}، ${f.amt.ar} (${f.pct}% من المصروف).`, en: `Largest category in recorded expenses ${f.when.en}: ${f.cat.en}, ${f.amt.en} (${f.pct}% of expenses).`}),
-      f => ({ar: `${f.cat.ar} كانت أكبر فئة ${f.when.ar}: ${f.amt.ar} من ${f.tot.ar}.`, en: `${f.cat.en} was the largest category ${f.when.en}: ${f.amt.en} of ${f.tot.en}.`})],
-    finOneCat: [f => ({ar: `كل المصروف المسجّل ${f.when.ar} في فئة واحدة: ${f.cat.ar}.`, en: `All recorded expenses ${f.when.en} are in one category: ${f.cat.en}.`})],
-    finGoalLeft: [f => ({ar: `فاضل ${f.left.ar} على هدف «${f.name}»، لحد النهارده.`, en: `${f.left.en} to go for “${f.name}”, as of today.`}),
-      f => ({ar: `هدف «${f.name}» وصل لـ${f.pct}% النهارده: ${f.saved.ar} من ${f.target.ar}.`, en: `“${f.name}” is at ${f.pct}% today: ${f.saved.en} of ${f.target.en}.`})],
-    finGoalDone: [f => ({ar: `هدف «${f.name}» وصل للمبلغ اللي حددته: ${f.target.ar}.`, en: `“${f.name}” has reached the amount you set: ${f.target.en}.`})],
-    finMilestone: [f => ({ar: `المعاملة رقم ${f.n} في سجلك اتسجلت يوم ${f.day.ar}.`, en: `Transaction number ${f.n} in your log was recorded on ${f.day.en}.`})],
     /* ---- learning facts: lessons from the course logs; current progress is labelled as now ---- */
     lessons: [f => ({ar: `سجّلت ${f.n.ar} ${f.when.ar}.`, en: `You recorded ${f.n.en} ${f.when.en}.`}),
       f => ({ar: `${f.when.ar}: ${f.n.ar} في ${f.c.ar}.`, en: `${cap(f.when.en)}: ${f.n.en} across ${f.c.en}.`})],
@@ -534,27 +455,6 @@
     lWeeksMet: [f => ({ar: `أسابيع فيها ${f.goal.ar} أو أكتر (هدفك الأسبوعي الحالي): ${f.n.ar}.`, en: `Weeks with ${f.goal.en} or more (your current weekly goal): ${f.n.en}.`})],
     lessonMilestone: [f => ({ar: `الدرس رقم ${f.n} في سجلك اتسجل يوم ${f.day.ar}.`, en: `Lesson number ${f.n} in your log was recorded on ${f.day.en}.`})],
 
-    /* ---- finance encouragement: about recording and clarity, never about spending less or earning more ---- */
-    mFirst: [{ar: "أول معاملة مسجّلة. من هنا الصورة تبدأ توضح.", en: "A first transaction on record. The picture starts here."}, {ar: "بداية هادية، وكل تسجيل بعدها بيخلي الصورة أوضح.", en: "A calm start; each record after it makes the picture clearer."},
-      {ar: "أول خطوة في متابعة فلوسك، وده كفاية كبداية.", en: "A first step in following your money, and that's enough to begin with."}],
-    mBack: [{ar: "أهلًا بيك تاني. نكمّل التسجيل من هنا.", en: "Welcome back. Recording carries on from here."}, {ar: "حلو إنك رجعت تسجّل دخلك ومصروفك.", en: "Good to see you recording your income and spending again."},
-      {ar: "مفيش داعي تعوّض اللي فات؛ نبدأ من النهارده.", en: "No need to fill in the gap; we start from today."}],
-    mLimited: [{ar: "كام تسجيل كمان والصورة هتبان أوضح.", en: "A few more records and the picture will show more clearly."}, {ar: "التسجيلات الأولى دي أول خطوط الصورة.", en: "These first records are the first lines of the picture."},
-      {ar: "مع الوقت، الأرقام دي هتحكي حكاية أوضح.", en: "In time, these numbers will tell a clearer story."}],
-    mSmall: [{ar: "تسجيل واحد برضه بيوضّح حاجة.", en: "One record still makes something clearer."}, {ar: "كل معاملة بتسجلها بتكمّل الصورة.", en: "Every transaction you record fills in the picture."},
-      {ar: "خطوة صغيرة، وليها مكانها هنا.", en: "A small step, with its place here."}],
-    mSteady: [{ar: "تسجيلك المنتظم بيرسم صورة واضحة لفلوسك.", en: "Regular recording draws a clear picture of your money."}, {ar: "الانتظام ده بيخلي الأرقام تحكي بوضوح.", en: "That regularity lets the numbers speak clearly."},
-      {ar: "يوم ورا يوم، صورة فلوسك بتوضح.", en: "Day after day, the picture of your money gets clearer."}],
-    mGoal: [{ar: "هدف حطيته بنفسك واكتمل. مبروك.", en: "A goal you set yourself is complete. Congratulations."}, {ar: "حلو تشوف هدف من أهدافك مكتمل.", en: "Nice to see one of your goals complete."},
-      {ar: "الأهداف الواضحة بتتحقق خطوة خطوة، وأهو واحد منها.", en: "Clear goals come together step by step, and here is one."}],
-    mMilestone: [{ar: "رقم جديد في سجلك، وكل تسجيل قبله ليه نصيب فيه.", en: "A new number in your log; every record before it played a part."}, {ar: "علامة جديدة في رحلة التسجيل.", en: "A new marker on your recording journey."},
-      {ar: "السجل بيكبر، والصورة بتوضح معاه.", en: "The log grows, and the picture with it."}],
-    mProgress: [{ar: "كل مبلغ بتضيفه لهدفك بيقرّبه.", en: "Every amount you add brings your goal closer."}, {ar: "هدفك ماشي خطوة خطوة.", en: "Your goal is moving step by step."},
-      {ar: "التقدم الهادي نحو هدف واضح ليه قيمته.", en: "Calm progress toward a clear goal has its worth."}],
-    mGeneral: [{ar: "الأرقام هنا للوضوح، مش للحكم.", en: "The numbers here are for clarity, not judgment."}, {ar: "كل تسجيل بيخلي الصورة أوضح.", en: "Every record makes the picture clearer."},
-      {ar: "اعرف فلوسك راحت فين، من غير ما تحكم على نفسك.", en: "See where your money went, without judging yourself."}, {ar: "الصورة الواضحة بتسهّل أي قرار جاي.", en: "A clear picture makes any next decision easier."}],
-    mEmpty: [{ar: "مفيش معاملات مسجّلة في الفترة دي. ده معناه إن مفيش تسجيل، مش أكتر.", en: "No transactions recorded in this period. That only means nothing was recorded."},
-      {ar: "الفترة دي فاضية في السجل، ولما تسجّل هتظهر هنا.", en: "This period is empty in your log; when you record, it shows here."}],
     /* ---- learning encouragement ---- */
     lFirst: [{ar: "أول درس مسجّل، وأول صفحة في حكايتك.", en: "A first lesson on record, the first page of your story."}, {ar: "بداية حلوة. كل درس جاي هيضيف للصورة.", en: "A good start. Every lesson from here adds to it."},
       {ar: "من أول درس، العلم بيبدأ يتراكم.", en: "From the first lesson, knowledge starts to build up."}],
@@ -597,16 +497,8 @@
       if (m.period.kind === "week" && m.prayers.performed + m.quran.recordedDays + m.adhkar.anyDays <= 3) return "small";
       return "general";
     }
-    /* money and lessons are not daily by nature: steady means records on half the period's days so far (at least 3) */
+    /* lessons are not daily by nature: steady means records on half the period's days so far (at least 3) */
     const half = m.pastDays >= 3 && m.recordedDays / m.pastDays >= 0.5, now = m.period.status === "incomplete";
-    /* a savings goal has no date of being reached (it is today's snapshot), so its words live in the savings card
-       (sections.savingsEnc), never as the period's headline */
-    if (m.area === "finance"){
-      if (m.milestone) return "milestone";
-      if (half) return "steady";
-      if (m.period.kind === "week" && m.txCount <= 2) return "small";
-      return "general";
-    }
     if (m.area === "learning"){
       if (m.milestone) return "milestone";
       if (m.goal && ((m.goal.done !== null && m.goal.done > 0 && m.goal.done >= m.goal.perWeek) || m.goal.weeksReached > 0)) return "goal";
@@ -625,7 +517,6 @@
   }
   const ENC = {worship: {first: "wFirst", back: "wBack", empty: "emptyPeriod", limited: "wLimited", goal: "wGoal", steady: "wSteady", small: "wSmall", general: "wGeneral"},
     fitness: {first: "fFirst", back: "fBack", empty: "emptyPeriod", limited: "fLimited", pb: "fPb", goal: "fGoal", rest: "fRest", steady: "fSteady", small: "fSmall", general: "fGeneral"},
-    finance: {first: "mFirst", back: "mBack", empty: "mEmpty", limited: "mLimited", milestone: "mMilestone", goal: "mGoal", steady: "mSteady", small: "mSmall", progress: "mProgress", general: "mGeneral"},
     learning: {first: "lFirst", back: "lBack", empty: "lEmpty", limited: "lLimited", milestone: "lMilestone", goal: "lGoal", steady: "lSteady", small: "lSmall", progress: "lProgress", general: "lGeneral"}};
 
   /* Insights for a model from worship() or fitness():
@@ -662,31 +553,6 @@
       sections.adhkar = ad.bothDays > 0 ? fact("adhkarBoth", "adhkar-both", {days: both(ad.bothDays, "day")}, ad.bothDays)
         : ad.morningDays || ad.eveningDays ? (() => { const k = ad.morningDays >= ad.eveningDays ? "morning" : "evening", n = k === "morning" ? ad.morningDays : ad.eveningDays;
           return fact("adhkarOne", "adhkar-one", {set: {ar: SETS[k][0], en: SETS[k][1]}, days: both(n, "day")}, k + n); })() : null;
-    } else if (m.area === "finance"){
-      const cat = isObj(opt) && typeof opt.catLabel === "function" ? opt.catLabel : k => ({ar: k, en: k});
-      const two = m.incCount > 0 && m.expCount > 0, c0 = m.cats[0], c1 = m.cats[1];
-      /* focus: the net of what was recorded, when both sides are recorded and it is above zero; otherwise the transactions
-         recorded. A zero or negative net still shows (a chip, the chart, the flow card), just not as the headline. */
-      spotlight = two && m.net > 0 ? {id: "net", value: m.net, unit: "egp", label: {ar: "صافي المسجّل (الدخل − المصروف)", en: "Net recorded (income − expenses)"}}
-        : m.txCount ? {id: "tx", value: m.txCount, unit: "tx", label: {ar: "معاملات سجّلتها", en: "Transactions recorded"}} : null;
-      const netF = id => fact("finNet", id, {inc: egp(m.income), exp: egp(m.expense), net: egp(m.net), when: wh}, m.net);
-      const txF = id => fact("finTx", id, {n: both(m.txCount, "tx"), days: both(m.recordedDays, "day"), when: wh}, m.txCount);
-      const top = c0 && c1 && c0.amount > c1.amount ? fact("finTopCat", "top-cat", {cat: cat(c0.key), amt: egp(c0.amount), tot: egp(m.expense), pct: c0.pct, when: wh}, c0.key + c0.amount)
-        : c0 && !c1 && m.expCount > 1 ? fact("finOneCat", "one-cat", {cat: cat(c0.key), when: wh}, c0.key) : null;
-      if (m.milestone) hero.push(fact("finMilestone", "milestone", {n: m.milestone.n, day: dayName(m.milestone.date)}, m.milestone.n));
-      if (m.compare.valid && m.compare.dir === "up") hero.push(fact("finDaysUp", "days-up", {diff: both(m.compare.diff, "day"), prev: prevPhrase(p, m.window.partial)}, m.compare.diff));
-      /* the top category or course is its own card's headline; the hero does not repeat it */
-      if (m.txCount && hero.length < 2 && spotlight.id !== "tx") hero.push(txF("tx"));
-      if (two && hero.length < 2 && spotlight.id !== "net") hero.push(netF("net"));
-      sections.flow = two ? netF("net-flow") : m.expCount ? fact("finExp", "exp", {amt: egp(m.expense), n: both(m.expCount, "tx"), when: wh}, m.expense)
-        : m.incCount ? fact("finInc", "inc", {amt: egp(m.income), n: both(m.incCount, "tx"), when: wh}, m.income) : null;
-      sections.dist = top;
-      /* savings are today's amounts: said as "as of today", whatever period is on screen */
-      const done = m.savings.find(g => g.reached), open = m.savings.filter(g => !g.reached && g.saved > 0).sort((a, b) => b.pct - a.pct || a.remaining - b.remaining)[0];
-      sections.savings = done ? fact("finGoalDone", "goal-done", {name: done.name, target: egp(done.target)}, done.id)
-        : open ? fact("finGoalLeft", "goal-left", {name: open.name, left: egp(open.remaining), pct: open.pct, saved: egp(open.saved), target: egp(open.target)}, open.id + open.saved) : null;
-      sections.savingsEnc = done ? enc("mGoal", "goal-enc") : open ? enc("mProgress", "progress-enc") : null;
-      sections.record = m.txCount ? txF("tx-rec") : null;
     } else if (m.area === "learning"){
       const g = m.goal, curWeek = p.kind === "week" && p.status === "incomplete", c0 = m.courses[0], c1 = m.courses[1];
       const met = !!(g && g.done !== null && g.done > 0 && g.done >= g.perWeek);
@@ -733,6 +599,6 @@
     return {spotlight, hero: hero.slice(0, 2), encourage, situation: sit, sections};
   }
 
-  const api = {version: 3, KINDS, PRAYERS, PERFORMED, METRICS, MILESTONES, period, shift, canStep, windows, compare, worship, fitness, finance, learning, insights, situation, when, dayName, arN, enN, egp, hash, LIB, ENC, diffDays};
+  const api = {version: 3, KINDS, PRAYERS, PERFORMED, METRICS, MILESTONES, period, shift, canStep, windows, compare, worship, fitness, learning, insights, situation, when, dayName, arN, enN, hash, LIB, ENC, diffDays};
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.HayatiInsights = api;
 })(typeof window !== "undefined" ? window : globalThis);

@@ -15,13 +15,13 @@ const TODAY_CARDS = [
   ["plan", "الالتزام بالخطة", "Plan", () => scoreCard()], ["daily", "معلومة اليوم", "Daily fact", () => dailyCard()],
   ["garden", "الحديقة", "Garden", () => gardenCard()], ["deen", "الدين", "Deen", () => deenCard()], ["gym", "الجيم", "Gym", () => gymCard()],
   ["challenge", "التحدي", "Challenge", () => challengeCard()], ["work", "الشغل", "Work", () => workCard()], ["people", "الناس", "People", () => peopleCard()],
-  ["money", "الفلوس", "Money", () => moneyCard()], ["courses", "الكورسات", "Courses", () => coursesCard()],
+  ["courses", "الكورسات", "Courses", () => coursesCard()],
   ["upcoming", "الجاي والتسبيح", "Upcoming and tasbih", () => { const up = upcomingCard(); return up + tasbihCard(!up, false); }],
   ["reflect", "تأمل اليوم", "Reflection", () => reflectCard()], ["body", "الجسم", "Body", () => bodyCard()]];
 const TODAY_PRESETS = {
   /* .26: the free-time card (with the calm minute inside it) is in every preset, first */
   focused: ["free", "context"],
-  balanced: ["free", "context", "play", "plan", "deen", "gym", "work", "money", "upcoming", "reflect"],
+  balanced: ["free", "context", "play", "plan", "deen", "gym", "work", "upcoming", "reflect"],
   full: TODAY_CARDS.map(c => c[0])};
 const todayLocked = id => (TODAY_CARDS.find(c => c[0] === id) || [])[4] === true;
 const TODAY_PINNED = "free"; /* first card under the prayer card in every preset and every saved order */
@@ -153,7 +153,7 @@ function dayTimeline(k){
     tasksArr().filter(x => x.status !== "done" && x.due && x.due <= k && !skip.has(x.id)).forEach(x => all.push({kind: "task", id: x.id, title: x.title, over: x.due < k, ord: 1}));
   }
   tasksArr().filter(x => x.status === "done" && x.doneAt === k).forEach(x => all.push({kind: "task", id: x.id, title: x.title, done: true, ord: 1}));
-  if (live) upcomingItems().filter(x => x.k && x.k <= k && x.type !== "contact" && x.type !== "debt").forEach(x => all.push({kind: "due", item: x, title: x.title, over: x.k < k, ord: 0}));
+  if (live) upcomingItems().filter(x => x.k && x.k <= k && x.type !== "contact").forEach(x => all.push({kind: "due", item: x, title: x.title, over: x.k < k, ord: 0}));
   const w = d.workout; if (w && (w.ex || []).length) all.push({kind: "workout", title: wkLabel(w.name), meta: w.min ? L(`${w.min} دقيقة`, `${w.min} min`) : "", done: true, ord: 2}); else if (d.rest) all.push({kind: "rest", title: L("يوم راحة", "Rest day"), done: true, ord: 2});
   const qn = quranOf(k).read, goal = quranGoalOn(k); if ((qn || live) && !todayShown().includes("quran")) all.push({kind: "quran", title: L("القرآن", "Quran"), meta: L(`${qn} من ${goal} صفحة`, `${qn} of ${goal} pages`), done: qn >= goal, ord: 3});
   all.sort((a, b) => a.ord - b.ord);
@@ -168,7 +168,6 @@ function timelineCard(){
   const allRows = all.map(x => {
     let act = "";
     if (x.kind === "task") act = `<button class="check ${x.done ? "on" : ""}" data-act="task-toggle" data-id="${x.id}" aria-pressed="${!!x.done}" aria-label="${x.done ? L("إلغاء الإنجاز", "Mark not done") : L("تم", "Done")}: ${esc(x.title)}"></button>`;
-    else if (x.kind === "due" && x.item.type === "bill") act = `<button class="btn sm" data-act="bill-paid" data-id="${x.item.id}" data-occ="${x.item.occ}">${L("دفعت ✓", "Paid ✓")}</button>`;
     else act = `<span class="tl-mark ${x.done ? "on" : ""}" aria-hidden="true">${x.done ? "✓" : ""}</span>`;
     return `<li class="tl-it k-${x.kind} ${x.done ? "done" : ""}"><span class="tl-k">${kindLabel[x.kind]}</span><span class="tl-t">${esc(x.title)}${x.meta ? ` <span class="muted small">· ${esc(x.meta)}</span>` : ""}${x.over ? ` <span class="chip bad">${L("متأخرة", "Overdue")}</span>` : ""}</span>${act}</li>`; }).join("");
   const row = x => `<li class="tl-it k-${x.kind} ${x.next ? "next" : ""} ${x.past ? "past" : ""}"><span class="tl-tm num">${esc(fmtTime(x.at))}</span><span class="tl-t">${x.title}${x.next ? ` <span class="chip">${L("الجاي", "Next")}</span>` : ""}</span>${x.kind === "prayer" ? (x.st && x.st !== "missed" ? `<span class="tl-mark on" aria-label="${psL(x.st)}">✓</span>` : x.st ? `<span class="chip">${psL(x.st)}</span>` : `<span class="tl-mark" aria-hidden="true"></span>`) : ""}</li>`;
@@ -184,7 +183,7 @@ function timelineCard(){
 /* ---------- first run: shown once, on an empty profile, to fit the app to the person's day ---------- */
 const SLEEP_TIMES = ["21:00", "21:30", "22:00", "22:30", "23:00", "23:30", "00:00", "00:30", "01:00"];
 const SETUP_LAYOUTS = [["focused", "مركّزة", "Focused", "الأهم بس", "Only the essentials"],
-  ["balanced", "متوازنة", "Balanced", "+ الجيم والشغل والفلوس والمحاسبة", "+ gym, work, money and muhasabah"],
+  ["balanced", "متوازنة", "Balanced", "+ الجيم والشغل والمحاسبة", "+ gym, work and muhasabah"],
   ["full", "كاملة", "Everything", "كل الكروت", "Every card"]];
 const hh = h => fmtHM(h);
 /* work hours, shared by the setup card and the Work page. Off means "I don't work": Now never suggests focus time. */

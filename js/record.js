@@ -2,7 +2,7 @@
    Works the same when the related Today card is hidden: the entry is stored, and the sheet says where it went. Loaded after shell.js. */
 const REC_TYPES = [
   ["prayer", "صلاة", "Prayer", "prayer"], ["quran", "قرآن", "Quran", "quran"], ["task", "مهمة", "Task", "priorities"],
-  ["expense", "مصروف", "Expense", "money"], ["workout", "تمرين", "Workout", "gym"], ["reflect", "تأمل", "Reflection", "reflect"]];
+  ["workout", "تمرين", "Workout", "gym"], ["reflect", "تأمل", "Reflection", "reflect"]];
 let recState = null;
 
 function recDayNote(){
@@ -40,10 +40,6 @@ function recForm(type){
     return `<label class="stack" style="gap:4px"><span class="lbl">${L("المهمة","Task")}</span><input type="text" name="title" id="rec-first" maxlength="200" required placeholder="${L("اتصل بالبنك","Call the bank")}"></label>
       <div class="stack" style="gap:4px"><span class="lbl">${L("الأولوية","Priority")}</span>${radio("prio", [["high", "مهمة", "Important"], ["normal", "عادية", "Normal"]], "high")}</div>
       ${k !== todayKey() ? `<p class="small muted" style="margin:0">${L("المهام الجديدة بتتضاف لليوم الحالي.","New tasks are added to today.")}</p>` : ""}${msg}`;
-  }
-  if (type === "expense"){
-    return `<div class="row" style="gap:10px;flex-wrap:wrap"><label class="stack" style="gap:4px;flex:1 1 120px"><span class="lbl">${L("المبلغ (جنيه)","Amount (EGP)")}</span><input type="number" name="amt" id="rec-first" inputmode="decimal" min="0.01" step="0.01" required placeholder="150"></label>
-      <label class="stack" style="gap:4px;flex:2 1 160px"><span class="lbl">${L("الفئة","Category")}</span><select name="cat">${EXP_CATS.map(c => `<option value="${c}">${catLabel(c)}</option>`).join("")}</select></label></div>${msg}`;
   }
   if (type === "workout"){
     const w = day.workout || {};
@@ -116,7 +112,7 @@ function askQada(k, p){
   recState = {type: "qada", k, p}; recPaint();
 }
 function recHint(type){
-  const id = (REC_TYPES.find(x => x[0] === type) || [])[3], names = {quran: L("القرآن","Quran"), money: L("الفلوس","Money"), gym: L("الجيم","Gym"), reflect: L("التأمل","Reflection")};
+  const id = (REC_TYPES.find(x => x[0] === type) || [])[3], names = {quran: L("القرآن","Quran"), gym: L("الجيم","Gym"), reflect: L("التأمل","Reflection")};
   if (!id || !names[id] || state.view !== "today" || todayShown().includes(id)) return "";
   return L(` · كارت ${names[id]} مخفي من اليوم، لكن اتحفظ`, ` · the ${names[id]} card is hidden on Today, but it is saved`);
 }
@@ -185,12 +181,6 @@ async function recSave(f){
     const tid = uid();
     if (!(await persistChange(["tasks/" + tid], () => put("tasks/" + tid, {title: title.slice(0, 200), status: "todo", prio: v("prio") === "normal" ? "normal" : "high", due: todayKey(), created: Date.now()})))) return recNotSaved(f);
     return recDone(type, L("اتضافت المهمة لليوم","Task added to today"));
-  }
-  if (type === "expense"){
-    const amt = parseFloat(v("amt")); if (!(amt > 0)) return recFail(f, L("اكتب مبلغًا أكبر من صفر.","Enter an amount above zero."));
-    const date = k <= todayKey() ? k : todayKey(), m = monthKey(date);
-    if (!(await persistChange(["money/" + m], () => addTx({id: uid(), t: "exp", amt: Math.round(amt * 100) / 100, cat: EXP_CATS.includes(v("cat")) ? v("cat") : "Other", date, created: Date.now()})))) return recNotSaved(f);
-    return recDone(type, L(`اتسجّل مصروف ${fmtMoney(Math.round(amt * 100) / 100)}`, `${fmtMoney(Math.round(amt * 100) / 100)} expense saved`));
   }
   if (type === "workout"){
     const name = Object.keys(WORKOUTS).includes(v("name")) ? v("name") : "Push", min = parseInt(v("min"), 10), day = getDay(k);

@@ -30,7 +30,7 @@ const { serve, launch, test, eq, ok, summary } = require('./lib');
     await p.selectOption('#su-sleep', '22:30'); await p.selectOption('#su-work-from', '10'); await p.selectOption('#su-work-to', '18'); await p.waitForTimeout(200);
     eq(await p.evaluate(() => [state.settings.sleepAt, workHours()]), ['22:30', [10, 18]]);
     await p.click('[data-act="su-layout"][data-p="balanced"]'); await p.click('[data-act="su-gym"][data-v="0"]'); await p.waitForTimeout(200);
-    r = await p.evaluate(() => ({ shown: todayShown(), noGym: state.settings.noGym })); ok(r.shown.includes('money') && !r.shown.includes('gym') && r.noGym, 'balanced without gym: ' + r.shown);
+    r = await p.evaluate(() => ({ shown: todayShown(), noGym: state.settings.noGym })); ok(r.shown.includes('work') && !r.shown.includes('money') && !r.shown.includes('gym') && r.noGym, 'balanced without gym: ' + r.shown);
     await p.click('[data-act="su-gym"][data-v="3"]'); await p.waitForTimeout(200); r = await p.evaluate(() => ({ shown: todayShown(), g: S().gymGoal })); ok(r.shown.includes('gym') && r.g === 3, 'gym back with goal 3');
     await p.check('#su-work-none'); await p.waitForTimeout(200); eq(await p.evaluate(() => [workHours(), nowContext().workHours]), [null, [0, 0]], 'not working: no focus hours');
     await p.click('[data-act="setup-done"]'); await p.waitForTimeout(200); eq(await p.locator('#setup').count(), 0); eq(await p.evaluate(() => state.settings.setupDone), true); eq(p.errs, []); await p.ctx.close();

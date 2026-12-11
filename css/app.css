@@ -170,12 +170,7 @@ form.inline input[type=text]{flex:1 1 180px}
 .entry:first-child{border-top:0}
 .entry p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .lbl{font-size:13px;font-weight:600;color:var(--ink-3)}
-.amt{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
-.amt.in{color:var(--good)} .amt.out{color:var(--ink)}
 .dayhead{font-size:13px;color:var(--ink-3);padding:10px 0 2px;font-weight:600}
-.budgets{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px 14px;margin-top:10px}
-.budgets label{display:flex;align-items:center;gap:8px;font-size:14px;justify-content:space-between}
-.budgets input{width:96px}
 details summary{cursor:pointer;color:var(--ink-2);font-weight:500;font-size:14px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:9px 14px;border-radius:10px;font-size:14px;z-index:50}
 .private{max-width:440px;margin:80px auto;text-align:center}
@@ -326,16 +321,13 @@ footer.foot{padding-block:10px 30px;color:var(--ink-3);font-size:13px;display:fl
 .yheat .c.l3{background:var(--good)}
 .yheat .c.l4{background:var(--gold)}
 .yheat .c.fut{opacity:.35;cursor:default}
-/* date picker, quick expense, transaction edit, week rows */
+/* date picker, week rows */
 .dpick{position:relative;display:inline-flex;align-items:center;gap:6px;cursor:pointer;border-radius:8px}
 .dpick-ic{display:inline-grid;place-items:center;color:var(--ink-3)}
 .dpick-in{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0;margin:0;min-width:0}
 .dpick:focus-within{outline:2px solid var(--accent);outline-offset:4px}
 .mob-only{display:none}
 .qdate{white-space:nowrap}
-.tx-filter{gap:8px;margin:6px 0 4px}
-.tx-filter select,.tx-filter input{min-width:0}
-form.item.tx-edit{flex-wrap:wrap;background:var(--surface-2);border-radius:10px;padding:10px;border-top:0;margin:4px 0}
 .wkdays{display:grid}
 .wkday{display:flex;align-items:center;gap:10px;width:100%;padding:10px 2px;border:0;border-top:1px solid var(--line);background:none;font:inherit;color:inherit;text-align:start;cursor:pointer}
 .wkday:hover{background:var(--surface-2)}

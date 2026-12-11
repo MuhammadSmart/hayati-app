@@ -6,8 +6,7 @@
    name, so a point can be chosen by touch, mouse or keyboard (arrow keys move inside a chart: js/insights.js). A chart's
    detail panel (detail()) says what the chosen point holds, and table() gives the same numbers as a table.
    Point states, drawn differently everywhere: rec, zero, none (no record: unknown), future, before (no history yet).
-   Version 3 (Phase 3B.3) adds pairs(), two amounts per point for income beside expenses (with a one-series view), and
-   milestone ticks on progress().
+   Version 3 (Phase 3B.3) adds milestone ticks on progress().
    Loaded on demand with the dashboards; loadable in node for tests. */
 (function(root){
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
@@ -43,24 +42,6 @@
     }).join("");
     const axis = items.map((it, i) => `<span${i % every ? ` class="sr"` : ""}>${esc(it.x)}</span>`).join("");
     return `<div class="ix-chart ix-barchart${n > 12 ? " is-dense" : ""}" style="--n:${n}"><div class="ix-plot"><div class="ix-grid" aria-hidden="true"><i></i><i></i><i></i></div>${goal}
-      <div class="ix-bars" role="group" aria-label="${esc(o.label)}" data-chart="${esc(o.id)}">${cols}</div></div>
-      <div class="ix-bx" aria-hidden="true">${axis}</div></div>`;
-  }
-
-  /* two amounts side by side over time (income and expenses): {id, label, items: [{key, x, a: n|null, b: n|null, state, aria}], sel, every, scale: v => text}
-     Both share one axis. null is "not recorded" and has no fill, which is not a recorded zero; a point that is not "rec" draws
-     its state once (none, future, before), like bars(). scale writes the axis top, so the heights can be read. */
-  function pairs(o){
-    /* show: "a" or "b" draws one series on its own scale (still from zero, so still truthful), e.g. expenses beside one large income */
-    const items = o.items || [], show = o.show === "a" || o.show === "b" ? o.show : "", ks = show ? [show] : ["a", "b"];
-    const vals = items.flatMap(i => ks.map(k => i[k])).filter(v => typeof v === "number");
-    const max = niceMax(Math.max(0, ...vals)), every = o.every || 1, n = items.length;
-    const fill = (v, cls) => `<span class="ix-bf ${cls}${typeof v === "number" ? "" : " is-nil"}" style="--v:${typeof v === "number" ? clampPct(v, max) : 0}%"></span>`;
-    const cols = items.map((it, i) => `<button type="button" class="ix-bar ix-pair is-${esc(it.state)}" data-act="ins-sel" data-id="${esc(o.id)}" data-d="${esc(it.key)}" aria-pressed="${pressed(o.sel, it.key)}" tabindex="${tab(o.sel, it.key, i)}" aria-label="${esc(it.aria)}">
-        ${it.state === "rec" ? ks.map(k => fill(it[k], "is-" + k)).join("") : `<span class="ix-bf"></span>`}</button>`).join("");
-    const axis = items.map((it, i) => `<span${i % every ? ` class="sr"` : ""}>${esc(it.x)}</span>`).join("");
-    const top = o.scale && vals.length ? `<span class="ix-ys" aria-hidden="true">${esc(o.scale(max))}</span>` : "";
-    return `<div class="ix-chart ix-barchart ix-pairs${show ? " is-one" : ""}${n > 12 ? " is-dense" : ""}" style="--n:${n}"><div class="ix-plot"><div class="ix-grid" aria-hidden="true"><i></i><i></i><i></i></div>${top}
       <div class="ix-bars" role="group" aria-label="${esc(o.label)}" data-chart="${esc(o.id)}">${cols}</div></div>
       <div class="ix-bx" aria-hidden="true">${axis}</div></div>`;
   }
@@ -197,6 +178,6 @@
   /* parts of a whole as one bar: {parts: [{cls, value}]} */
   function stack(o){ const parts = (o.parts || []).filter(p => p.value > 0); return parts.length ? `<div class="ix-stack" aria-hidden="true">${parts.map(p => `<i class="${esc(p.cls)}" style="flex:${p.value} 1 0"></i>`).join("")}</div>` : ""; }
 
-  const api = {version: 3, esc, niceMax, metric, bars, pairs, line, donut, ring, progress, heat, calendar, timeline, periodBar, insight, empty, detail, table, spotlight, dots, minibars, spark, stack};
+  const api = {version: 3, esc, niceMax, metric, bars, line, donut, ring, progress, heat, calendar, timeline, periodBar, insight, empty, detail, table, spotlight, dots, minibars, spark, stack};
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.HayatiCharts = api;
 })(typeof window !== "undefined" ? window : globalThis);

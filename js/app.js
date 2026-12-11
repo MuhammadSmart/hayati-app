@@ -5,7 +5,7 @@ const APP_MODE = !!window.HAYATI_APP;
    downloaded marks in shell.js. sw.js names the same cache in MUSHAF_CACHE and serves the pages from it; a literal that
    drifted from that name would put a downloaded page in a cache the worker never reads and wipes on the next activation. */
 const MUSHAF_CACHE_NAME = "hayati-mushaf-1441";
-const APP_VERSION = "2026-12-11.56";
+const APP_VERSION = "2026-12-11.58";
 window.__HAYATI_BUILD__ = APP_VERSION;
 
 /* Tafsir al-Muyassar is QuranEnc's arabic_moyassar dataset. Their published conditions (quoted in NOTICE.md §4) ask
@@ -25,7 +25,7 @@ try { const l = localStorage.getItem("hayati-lang"); if (l === "en" || l === "ar
 const L = (ar, en) => LANG === "en" ? en : ar;
 const loc = () => LANG === "en" ? "en-GB" : "ar-EG-u-nu-latn";
 /* two groups on wide screens: daily life, then discovery (a separator and a group label in the sidebar) */
-const NAV = [["today","اليوم","Today"],["prayers","العبادات","Worship"],["quran","القرآن","Quran"],["gym","الجيم","Gym"],["work","الشغل","Work"],["people","الناس","People"],["money","الفلوس","Money"],["reflect","المراجعة","Reflect"],["life","حياتي","My Life"]];
+const NAV = [["today","اليوم","Today"],["prayers","العبادات","Worship"],["quran","القرآن","Quran"],["gym","الجيم","Gym"],["work","الشغل","Work"],["people","الناس","People"],["reflect","المراجعة","Reflect"],["life","حياتي","My Life"]];
 const NAV_DISCOVER = [["explore","استكشف","Explore"],["learn","تعلّم","Learn"],["library","مكتبتي","Library"],["pause","وقفة","Pause"]];
 function applyLang(){
   const r = document.documentElement; r.lang = LANG; r.dir = LANG === "ar" ? "rtl" : "ltr";
@@ -64,12 +64,6 @@ const wkLabel = n => n ? (WORKOUTS[n] ? L(WORKOUTS[n], n) : n) : L("تمرين",
 /* A quick-logged workout stores its type key ("Push") as the first exercise name; show it localised (display only) */
 const exLabel = n => WORKOUTS[n] ? wkLabel(n) : n;
 const WIN_TAGS = {Project:["مشروع","Project"], Client:["عميل","Client"], Skill:["مهارة","Skill"], Milestone:["إنجاز كبير","Milestone"], Other:["أخرى","Other"]};
-const CAT_AR = {"Groceries":"بقالة وخضار","Eating out":"أكل بره","Transport":"مواصلات","Bills and rent":"فواتير وإيجار","Home":"البيت","Family":"العيلة","Health":"صحة","Gym":"جيم","Clothes":"لبس","Education":"تعليم","Work tools":"أدوات شغل","Charity":"صدقة","Gifts":"هدايا","Fun":"ترفيه","Other":"أخرى",
-  "Salary":"مرتب","Clients":"عملاء","Business":"مشروع","Gift":"هدية","Other income":"دخل آخر"};
-/* own keys only: a stored or imported category such as "constructor" must never pick up an Object.prototype member */
-const catLabel = c => L(Object.prototype.hasOwnProperty.call(CAT_AR, c) ? CAT_AR[c] : c, c);
-const EXP_CATS = ["Groceries","Eating out","Transport","Bills and rent","Home","Family","Health","Gym","Clothes","Education","Work tools","Charity","Gifts","Fun","Other"];
-const INC_CATS = ["Salary","Clients","Business","Gift","Other income"];
 const SUNNAH = [{k:"fajr",ar:"سنة الفجر",en:"Fajr 2"},{k:"dhuhrB",ar:"قبلية الظهر",en:"Dhuhr 4 before"},{k:"dhuhrA",ar:"بعدية الظهر",en:"Dhuhr 2 after"},{k:"maghrib",ar:"سنة المغرب",en:"Maghrib 2"},{k:"isha",ar:"سنة العشاء",en:"Isha 2"},{k:"witr",ar:"الوتر",en:"Witr"},{k:"duha",ar:"الضحى",en:"Duha"},{k:"qiyam",ar:"قيام الليل",en:"Qiyam"}];
 const RAWATIB = ["fajr","dhuhrB","dhuhrA","maghrib","isha"];
 const FASTS = {ramadan:["رمضان","Ramadan"], qada:["قضاء","Qada"], sunnah:["سنة","Sunnah"], nafl:["تطوع","Voluntary"]};
@@ -99,7 +93,7 @@ const hMonth = m => m ? L(HIJRI_AR[m-1], HIJRI_EN[m-1]) : "";
 const EVENTS = [{m:9,d:1,ar:"بداية رمضان",en:"Ramadan begins"},{m:10,d:1,ar:"عيد الفطر",en:"Eid al-Fitr"},{m:12,d:1,ar:"العشر الأوائل من ذي الحجة",en:"First ten days of Dhul Hijjah"},{m:12,d:9,ar:"يوم عرفة",en:"Day of Arafah"},{m:12,d:10,ar:"عيد الأضحى",en:"Eid al-Adha"},{m:1,d:1,ar:"رأس السنة الهجرية",en:"Islamic New Year"},{m:1,d:10,ar:"عاشوراء",en:"Ashura"}];
 const PAGE_META = [[1,[1]],[1,[2]],[1,[2]],[1,[2]],[1,[2]],[1,[2]],[1,[2]],[1,[2]],[1,[2]],[1,[2]],[1,[2]],[1,[2]],[1,[2]],[1,[2]],[1,[2]],[1,[2]],[1,[2]],[1,[2]],[1,[2]],[1,[2]],[1,[2]],[2,[2]],[2,[2]],[2,[2]],[2,[2]],[2,[2]],[2,[2]],[2,[2]],[2,[2]],[2,[2]],[2,[2]],[2,[2]],[2,[2]],[2,[2]],[2,[2]],[2,[2]],[2,[2]],[2,[2]],[2,[2]],[2,[2]],[2,[2]],[3,[2]],[3,[2]],[3,[2]],[3,[2]],[3,[2]],[3,[2]],[3,[2]],[3,[2]],[3,[3]],[3,[3]],[3,[3]],[3,[3]],[3,[3]],[3,[3]],[3,[3]],[3,[3]],[3,[3]],[3,[3]],[3,[3]],[3,[3]],[3,[3]],[4,[3]],[4,[3]],[4,[3]],[4,[3]],[4,[3]],[4,[3]],[4,[3]],[4,[3]],[4,[3]],[4,[3]],[4,[3]],[4,[3]],[4,[3]],[4,[3]],[4,[4]],[4,[4]],[4,[4]],[4,[4]],[4,[4]],[5,[4]],[5,[4]],[5,[4]],[5,[4]],[5,[4]],[5,[4]],[5,[4]],[5,[4]],[5,[4]],[5,[4]],[5,[4]],[5,[4]],[5,[4]],[5,[4]],[5,[4]],[5,[4]],[5,[4]],[5,[4]],[5,[4]],[5,[4]],[6,[4]],[6,[4]],[6,[4]],[6,[4]],[6,[4,5]],[6,[5]],[6,[5]],[6,[5]],[6,[5]],[6,[5]],[6,[5]],[6,[5]],[6,[5]],[6,[5]],[6,[5]],[6,[5]],[6,[5]],[6,[5]],[6,[5]],[6,[5]],[7,[5]],[7,[5]],[7,[5]],[7,[5]],[7,[5]],[7,[5]],[7,[6]],[7,[6]],[7,[6]],[7,[6]],[7,[6]],[7,[6]],[7,[6]],[7,[6]],[7,[6]],[7,[6]],[7,[6]],[7,[6]],[7,[6]],[7,[6]],[8,[6]],[8,[6]],[8,[6]],[8,[6]],[8,[6]],[8,[6]],[8,[6]],[8,[6]],[8,[6]],[8,[7]],[8,[7]],[8,[7]],[8,[7]],[8,[7]],[8,[7]],[8,[7]],[8,[7]],[8,[7]],[8,[7]],[8,[7]],[9,[7]],[9,[7]],[9,[7]],[9,[7]],[9,[7]],[9,[7]],[9,[7]],[9,[7]],[9,[7]],[9,[7]],[9,[7]],[9,[7]],[9,[7]],[9,[7]],[9,[7]],[9,[8]],[9,[8]],[9,[8]],[9,[8]],[9,[8]],[10,[8]],[10,[8]],[10,[8]],[10,[8]],[10,[8]],[10,[9]],[10,[9]],[10,[9]],[10,[9]],[10,[9]],[10,[9]],[10,[9]],[10,[9]],[10,[9]],[10,[9]],[10,[9]],[10,[9]],[10,[9]],[10,[9]],[10,[9]],[11,[9]],[11,[9]],[11,[9]],[11,[9]],[11,[9]],[11,[9]],[11,[10]],[11,[10]],[11,[10]],[11,[10]],[11,[10]],[11,[10]],[11,[10]],[11,[10]],[11,[10]],[11,[10]],[11,[10]],[11,[10]],[11,[10]],[11,[10,11]],[12,[11]],[12,[11]],[12,[11]],[12,[11]],[12,[11]],[12,[11]],[12,[11]],[12,[11]],[12,[11]],[12,[11]],[12,[11]],[12,[11]],[12,[11]],[12,[11,12]],[12,[12]],[12,[12]],[12,[12]],[12,[12]],[12,[12]],[12,[12]],[13,[12]],[13,[12]],[13,[12]],[13,[12]],[13,[12]],[13,[12]],[13,[12]],[13,[13]],[13,[13]],[13,[13]],[13,[13]],[13,[13]],[13,[13]],[13,[13,14]],[13,[14]],[13,[14]],[13,[14]],[13,[14]],[13,[14]],[13,[14]],[14,[15]],[14,[15]],[14,[15]],[14,[15]],[14,[15]],[14,[15,16]],[14,[16]],[14,[16]],[14,[16]],[14,[16]],[14,[16]],[14,[16]],[14,[16]],[14,[16]],[14,[16]],[14,[16]],[14,[16]],[14,[16]],[14,[16]],[14,[16]],[15,[17]],[15,[17]],[15,[17]],[15,[17]],[15,[17]],[15,[17]],[15,[17]],[15,[17]],[15,[17]],[15,[17]],[15,[17]],[15,[17,18]],[15,[18]],[15,[18]],[15,[18]],[15,[18]],[15,[18]],[15,[18]],[15,[18]],[15,[18]],[16,[18]],[16,[18]],[16,[18]],[16,[19]],[16,[19]],[16,[19]],[16,[19]],[16,[19]],[16,[19]],[16,[19]],[16,[19,20]],[16,[20]],[16,[20]],[16,[20]],[16,[20]],[16,[20]],[16,[20]],[16,[20]],[16,[20]],[16,[20]],[17,[21]],[17,[21]],[17,[21]],[17,[21]],[17,[21]],[17,[21]],[17,[21]],[17,[21]],[17,[21]],[17,[21]],[17,[22]],[17,[22]],[17,[22]],[17,[22]],[17,[22]],[17,[22]],[17,[22]],[17,[22]],[17,[22]],[17,[22]],[18,[23]],[18,[23]],[18,[23]],[18,[23]],[18,[23]],[18,[23]],[18,[23]],[18,[23]],[18,[24]],[18,[24]],[18,[24]],[18,[24]],[18,[24]],[18,[24]],[18,[24]],[18,[24]],[18,[24]],[18,[24,25]],[18,[25]],[18,[25]],[19,[25]],[19,[25]],[19,[25]],[19,[25]],[19,[25]],[19,[26]],[19,[26]],[19,[26]],[19,[26]],[19,[26]],[19,[26]],[19,[26]],[19,[26]],[19,[26]],[19,[26]],[19,[27]],[19,[27]],[19,[27]],[19,[27]],[19,[27]],[20,[27]],[20,[27]],[20,[27]],[20,[27,28]],[20,[28]],[20,[28]],[20,[28]],[20,[28]],[20,[28]],[20,[28]],[20,[28]],[20,[28]],[20,[28]],[20,[28]],[20,[28,29]],[20,[29]],[20,[29]],[20,[29]],[20,[29]],[20,[29]],[21,[29]],[21,[29]],[21,[29,30]],[21,[30]],[21,[30]],[21,[30]],[21,[30]],[21,[30]],[21,[30]],[21,[31]],[21,[31]],[21,[31]],[21,[31]],[21,[32]],[21,[32]],[21,[32]],[21,[33]],[21,[33]],[21,[33]],[21,[33]],[22,[33]],[22,[33]],[22,[33]],[22,[33]],[22,[33]],[22,[33]],[22,[34]],[22,[34]],[22,[34]],[22,[34]],[22,[34]],[22,[34]],[22,[34,35]],[22,[35]],[22,[35]],[22,[35]],[22,[35]],[22,[35]],[22,[35,36]],[22,[36]],[23,[36]],[23,[36]],[23,[36]],[23,[36]],[23,[37]],[23,[37]],[23,[37]],[23,[37]],[23,[37]],[23,[37]],[23,[37]],[23,[38]],[23,[38]],[23,[38]],[23,[38]],[23,[38]],[23,[38,39]],[23,[39]],[23,[39]],[23,[39]],[24,[39]],[24,[39]],[24,[39]],[24,[39]],[24,[39]],[24,[39,40]],[24,[40]],[24,[40]],[24,[40]],[24,[40]],[24,[40]],[24,[40]],[24,[40]],[24,[40]],[24,[40]],[24,[41]],[24,[41]],[24,[41]],[24,[41]],[24,[41]],[25,[41]],[25,[42]],[25,[42]],[25,[42]],[25,[42]],[25,[42]],[25,[42]],[25,[42,43]],[25,[43]],[25,[43]],[25,[43]],[25,[43]],[25,[43]],[25,[43]],[25,[44]],[25,[44]],[25,[44]],[25,[45]],[25,[45]],[25,[45]],[25,[45,46]],[26,[46]],[26,[46]],[26,[46]],[26,[46]],[26,[47]],[26,[47]],[26,[47]],[26,[47]],[26,[48]],[26,[48]],[26,[48]],[26,[48]],[26,[48,49]],[26,[49]],[26,[49]],[26,[50]],[26,[50]],[26,[50,51]],[26,[51]],[27,[51]],[27,[51,52]],[27,[52]],[27,[52]],[27,[53]],[27,[53]],[27,[53,54]],[27,[54]],[27,[54]],[27,[54,55]],[27,[55]],[27,[55]],[27,[55,56]],[27,[56]],[27,[56]],[27,[56,57]],[27,[57]],[27,[57]],[27,[57]],[27,[57]],[28,[58]],[28,[58]],[28,[58]],[28,[58,59]],[28,[59]],[28,[59]],[28,[59]],[28,[60]],[28,[60]],[28,[60,61]],[28,[61]],[28,[62]],[28,[62,63]],[28,[63]],[28,[64]],[28,[64]],[28,[65]],[28,[65]],[28,[66]],[28,[66]],[29,[67]],[29,[67]],[29,[67,68]],[29,[68]],[29,[68,69]],[29,[69]],[29,[69,70]],[29,[70]],[29,[70,71]],[29,[71]],[29,[72]],[29,[72]],[29,[73]],[29,[73,74]],[29,[74]],[29,[74,75]],[29,[75,76]],[29,[76]],[29,[76,77]],[29,[77]],[30,[78]],[30,[78,79]],[30,[79]],[30,[80]],[30,[81]],[30,[82,83]],[30,[83]],[30,[83,84]],[30,[85]],[30,[86,87]],[30,[87,88]],[30,[89]],[30,[89,90]],[30,[91,92]],[30,[92,93,94]],[30,[95,96]],[30,[97,98]],[30,[98,99,100]],[30,[100,101,102]],[30,[103,104,105]],[30,[106,107,108]],[30,[109,110,111]],[30,[112,113,114]]]; // [juz, [surahs on the page]] for pages 1..604
 const SURAH_START = [0,1,2,50,77,106,128,151,177,187,208,221,235,249,255,262,267,282,293,305,312,322,332,342,350,359,367,377,385,396,404,411,415,418,428,434,440,446,453,458,467,477,483,489,496,499,502,507,511,515,518,520,523,526,528,531,534,537,542,545,549,551,553,554,556,558,560,562,564,566,568,570,572,574,575,577,578,580,582,583,585,586,587,587,589,590,591,591,592,593,594,595,595,596,596,597,597,598,598,599,599,600,600,601,601,601,602,602,602,603,603,603,604,604,604]; // first page of each surah (index = surah number)
-const DEFAULTS = {hijriOffset:0, fastOwedAdded:0, quranGoal:4, readingPage:1, khatmas:0, hifz:{}, hifzCurrent:null, gymGoal:4, workCapacity:40, qadaMadeUp:0, budgets:{}, savings:[], favDuas:[]};
+const DEFAULTS = {hijriOffset:0, fastOwedAdded:0, quranGoal:4, readingPage:1, khatmas:0, hifz:{}, hifzCurrent:null, gymGoal:4, workCapacity:40, qadaMadeUp:0, favDuas:[]};
 
 /* ---------- date helpers (all days are Cairo calendar days) ---------- */
 const keyFmt = new Intl.DateTimeFormat("en-CA",{timeZone:TZ,year:"numeric",month:"2-digit",day:"2-digit"});
@@ -203,7 +197,7 @@ const nf = v => (Math.round(v*100)/100).toLocaleString("en-US",{maximumFractionD
 /* ---------- state + storage ---------- */
 const state = {days:{}, tasks:{}, wins:{}, goals:{}, money:{}, reviews:{}, courses:{}, contacts:{}, events:{}, debts:{}, ygoals:{}, library:{}, games:{}, roles:{}, qsessions:{}, qplans:{}, settings:{}, goalYear:null, mode:"loading", reviewWeek:null,
   view:"today", day:todayKey(), openPrayer:null, openSurah:null, hifzFilter:"all", hifzSearch:"",
-  progEx:null, armed:null, stale:false, moneyMonth:todayKey().slice(0,7), txType:"exp", budgetsOpen:false, adhOpen:false, sunOpen:false, metaOpen:false, fastOpen:false,
+  progEx:null, armed:null, stale:false, adhOpen:false, sunOpen:false, metaOpen:false, fastOpen:false,
   juzDl:null, allDl:null, importData:null, mushafPage:null, mushafLink:null, ayaOpen:false, mFocus:false, mushafMode:(()=>{ try { return localStorage.getItem("hayati-mmode") === "text" ? "text" : "page"; } catch(e){ return "page"; } })(), selAya:null, hitAya:null, qSearch:"", qSearchRes:null, duaCat:null, duaCatName:null, duaSearch:""};
 /* library (Hayati 3.0): saved, read and answered content. games (3.1): saved game progress and results.
    roles (3.2) is no longer a feature (2026-12-10.50): the collection is kept only so that a profile which stored roles
@@ -213,16 +207,16 @@ const state = {days:{}, tasks:{}, wins:{}, goals:{}, money:{}, reviews:{}, cours
    All additive: older data and backups simply have none. qplans came with schema 4, so that an older build refuses the data
    instead of saving over it without the plans. */
 /* "roles" stays in this list although the roles feature is gone (2026-12-10.50): it is stored data, kept so nothing is
-   deleted from a device and the backup still carries it. No screen reads or writes it any more. */
+   deleted from a device and the backup still carries it. No screen reads or writes it any more. "money" and "debts" (and
+   bill events in "events") stay the same way since the money page went (2026-12-11.58). */
 const COLS = ["days","tasks","wins","goals","money","reviews","courses","contacts","events","debts","ygoals","library","games","roles","qsessions","qplans"];
 const LS_KEY = "hayati-v1";
 let db = null, downloads = null;
 const pending = new Map();
 let flushTimer = null, flushing = false;
 
-/* budgets are keyed by stored category names: copied with spread (own keys kept as keys, "__proto__" included), never Object.assign */
 /* hifz is the per-surah count of declared memorization, derived from settings.quran (Quran Journey A); settings.hifz is the frozen legacy record */
-function S(){ return Object.assign({}, DEFAULTS, state.settings, {hifz:Object.assign({}, quranCounts()), budgets:{...(state.settings.budgets||{})}, savings:clone(state.settings.savings||[])}); }
+function S(){ return Object.assign({}, DEFAULTS, state.settings, {hifz:Object.assign({}, quranCounts())}); }
 function applyLocal(path, data){
   const [col,id] = path.split("/");
   if (col === "life") state.settings = data || {};
@@ -1130,32 +1124,6 @@ function reflectCard(){
     </div></section>`;
 }
 
-const fmtMoney = v => L(`${nf(v)} ج.م`, `EGP ${nf(v)}`);
-const addMonths = (m,n) => { const [y,mo] = m.split("-").map(Number); return new Date(Date.UTC(y,mo-1+n,1)).toISOString().slice(0,7); };
-const monthTx = m => ((state.money[m]||{}).tx||[]);
-const monthName = m => new Date(m+"-15T12:00:00Z").toLocaleDateString(loc(),{month:"long",year:"numeric",timeZone:"UTC"});
-function monthStats(m){
-  const tx = monthTx(m); let inc=0, exp=0; const byCat = Object.create(null); /* keyed by stored category names, so no prototype */
-  for (const t of tx){ if (t.t==="inc") inc += t.amt; else { exp += t.amt; byCat[t.cat] = (byCat[t.cat]||0)+t.amt; } }
-  return {tx, inc, exp, net:inc-exp, byCat};
-}
-function addTx(tx){ const m = monthKey(tx.date), doc = clone(state.money[m]) || {month:m, tx:[]}; doc.tx = doc.tx||[]; doc.tx.push(tx); put("money/"+m, doc); }
-function delTx(m, id){ const doc = clone(state.money[m]); if (!doc) return; doc.tx = (doc.tx||[]).filter(t=>t.id!==id); put("money/"+m, doc.tx.length ? doc : null); }
-const budgetTotal = b => Object.values(b).reduce((a,v)=>a+(+v||0),0);
-
-function moneyCard(){
-  const k = state.day, isT = k === todayKey(), m = monthKey(k), isCurM = m === monthKey(todayKey()), st = monthStats(m), b = S().budgets, bt = budgetTotal(b);
-  const dShort = fmtDay(k, {day:"numeric", month:"short"});
-  const today = st.tx.filter(t=>t.t!=="inc" && t.date===k).reduce((a,t)=>a+t.amt,0);
-  const lvl = bt ? (st.exp>bt?"bad":st.exp>bt*0.85?"warn":"good") : "";
-  return `<section class="card c4 md6"><h2>${L("الفلوس","Money")} <span class="right muted">${esc(monthName(m))}</span></h2>
-    <div class="metrics"><div class="metric"><span class="l">${isT ? L("صرفت اليوم","Spent today") : L(`صرفت يوم ${dShort}`, `Spent on ${dShort}`)}</span><span class="num" style="font-size:18px;font-weight:700">${fmtMoney(today)}</span></div>
-      <div class="metric"><span class="l">${isCurM ? L("صرفت هذا الشهر","Spent this month") : L(`صرفت في ${monthName(m)}`, `Spent in ${monthName(m)}`)}</span><span class="num" style="font-size:18px;font-weight:700">${fmtMoney(st.exp)}</span>${bt?`<span class="small muted">${L("من ميزانية","of")} ${fmtMoney(bt)}${L(""," budget")}</span>`:""}</div></div>
-    ${bt?`<div class="bar" style="margin-top:10px"><i style="width:${Math.min(100,pct(st.exp,bt))}%;background:var(--${lvl})"></i></div>`:""}
-    <form class="inline" data-form="tx-quick" data-date="${k}" style="margin-top:12px"><input type="number" id="quick-amt" name="amt" min="0.01" step="0.01" placeholder="150" aria-label="${L(`المبلغ بالجنيه ليوم ${dShort}`, `Amount in EGP for ${dShort}`)}" required style="width:100px"><span class="chip ${isT ? "" : "warn"} qdate">${L(`ليوم ${dShort}`, `for ${dShort}`)}</span>
-      <select id="quick-cat" name="cat" aria-label="${L("الفئة","Category")}">${EXP_CATS.map(c=>`<option value="${c}">${catLabel(c)}</option>`).join("")}</select><button class="btn">${L("إضافة مصروف","Add expense")}</button></form></section>`;
-}
-
 function weekFocus(){ const prev = state.reviews[addDays(weekStart(todayKey()),-7)]; return prev && prev.focus ? prev.focus : ""; }
 
 /* --- deen --- */
@@ -1390,84 +1358,6 @@ function viewPeople(){
   </div>`;
 }
 
-/* --- money (one document per month: money/YYYY-MM holds that month's transactions) --- */
-function viewMoney(){
-  const m = state.moneyMonth, k = todayKey(), st = monthStats(m), s = S(), b = s.budgets, bt = budgetTotal(b), isCur = m === monthKey(k);
-  const cats = [...new Set([...Object.keys(st.byCat), ...Object.keys(b).filter(c=>+b[c]>0)])].sort((x,y)=>(st.byCat[y]||0)-(st.byCat[x]||0));
-  const catRows = cats.map(c=>{ const sp = st.byCat[c]||0, bu = +b[c]||0, p = bu ? pct(sp,bu) : null, lvl = p==null ? "accent" : p>100 ? "bad" : p>85 ? "warn" : "good";
-    return `<div><div class="row small"><span>${esc(catLabel(c))}</span><span class="spacer"></span><span class="num">${fmtMoney(sp)}${bu?` <span class="muted">${L("من","of")} ${fmtMoney(bu)}</span>`:""}</span></div>
-      <div class="bar"><i style="width:${bu?Math.min(100,p):pct(sp,st.exp)}%;background:var(--${lvl})"></i></div></div>`; }).join("");
-  const [y,mo] = m.split("-").map(Number), nDays = new Date(Date.UTC(y,mo,0)).getUTCDate();
-  const daily = Array.from({length:nDays},(_,i)=>{ const dk = `${m}-${String(i+1).padStart(2,"0")}`; return st.tx.filter(t=>t.t!=="inc"&&t.date===dk).reduce((a,t)=>a+t.amt,0); });
-  const months = Array.from({length:6},(_,i)=>addMonths(m,i-5)), ms = months.map(monthStats);
-  const mx = Math.max(1,...ms.map(x=>Math.max(x.inc,x.exp)));
-  const six = `<div class="chart"><svg viewBox="0 0 120 90" height="100" preserveAspectRatio="none" role="img" aria-label="${L("الدخل والمصروف آخر 6 شهور","Income and spending, last 6 months")}">
-      <line x1="0" x2="120" y1="89.5" y2="89.5" stroke="var(--line)" vector-effect="non-scaling-stroke"/>
-      ${ms.map((x,i)=>{ const hi = x.inc/mx*86, he = x.exp/mx*86; return `<rect x="${i*20+3}" y="${90-hi}" width="6.5" height="${hi}" rx="1.5" fill="var(--good)"/><rect x="${i*20+10.5}" y="${90-he}" width="6.5" height="${he}" rx="1.5" fill="var(--gold)"/>`; }).join("")}</svg>
-    <div class="axis">${months.map(x=>`<span>${new Date(x+"-15T12:00:00Z").toLocaleDateString(loc(),{month:LANG==="en"?"short":"long",timeZone:"UTC"})}</span>`).join("")}</div></div>
-    <div class="legend" style="margin-top:6px"><span><i style="background:var(--good)"></i>${L("الدخل","Income")}</span><span><i style="background:var(--gold)"></i>${L("المصروف","Spent")}</span></div>`;
-  const F = state.txF || (state.txF = {date:"", cat:""}); if (F.date && monthKey(F.date) !== m) F.date = "";
-  const fOn = !!(F.date || F.cat), fCats = [...new Set(st.tx.map(t => t.cat).concat(F.cat ? [F.cat] : []))];
-  const sorted = st.tx.filter(t => (!F.date || t.date === F.date) && (!F.cat || t.cat === F.cat)).sort((a,b2)=>b2.date.localeCompare(a.date) || (b2.created||0)-(a.created||0));
-  const filterBar = st.tx.length ? `<div class="row tx-filter"><span class="dpick dfield"><span class="dfield-v">${dfLabel(F.date)}</span><span class="dpick-ic" aria-hidden="true">▾</span><input type="date" class="dpick-in" id="tf-date" data-change="tx-fdate" value="${F.date}" max="${k}" aria-label="${L("فلتر بالتاريخ","Filter by date")}" title="${L("فلتر بالتاريخ","Filter by date")}"></span>
-      <select id="tf-cat" data-change="tx-fcat" aria-label="${L("فلتر بالفئة","Filter by category")}"><option value="">${L("كل الفئات","All categories")}</option>${fCats.map(c => `<option value="${esc(c)}" ${c === F.cat ? "selected" : ""}>${esc(catLabel(c))}</option>`).join("")}</select>
-      ${fOn ? `<button class="btn sm ghost" data-act="tx-fclear">${L("مسح الفلتر ×","Clear filters ×")}</button><span class="small muted">${L(`${sorted.length} من ${st.tx.length}`, `${sorted.length} of ${st.tx.length}`)}</span>` : ""}</div>` : "";
-  let lastD = "", txRows = "";
-  for (const t of sorted){
-    if (t.date !== lastD){ lastD = t.date; txRows += `<div class="dayhead">${esc(fmtDay(t.date,{weekday:"long",day:"numeric",month:"short"}))}</div>`; }
-    const armed = state.armed === "tx/"+t.id;
-    if (state.txEdit === t.id){ const cl = t.t === "inc" ? INC_CATS : EXP_CATS, opts = cl.includes(t.cat) ? cl : [t.cat].concat(cl);
-      txRows += `<form class="item tx-edit" data-form="tx-edit" data-id="${t.id}" data-m="${m}">
-        <input type="number" id="te-amt" name="amt" min="0.01" step="0.01" value="${t.amt}" required aria-label="${L("المبلغ بالجنيه","Amount in EGP")}" style="width:110px">
-        <select id="te-cat" name="cat" aria-label="${L("الفئة","Category")}">${opts.map(c => `<option value="${esc(c)}" ${c === t.cat ? "selected" : ""}>${esc(catLabel(c))}</option>`).join("")}</select>
-        <span class="dpick dfield"><span class="dfield-v">${dfLabel(t.date)}</span><span class="dpick-ic" aria-hidden="true">▾</span><input type="date" class="dpick-in" id="te-date" name="date" value="${t.date}" max="${k}" required aria-label="${L("التاريخ","Date")}"></span>
-        <input type="text" id="te-note" name="note" value="${esc(t.note || "")}" maxlength="200" placeholder="${L("ملاحظة","Note")}" aria-label="${L("ملاحظة","Note")}" style="flex:1 1 180px">
-        <div class="row" style="gap:6px"><button class="btn sm primary">${L("حفظ","Save")}</button><button type="button" class="btn sm ghost" data-act="tx-cancel">${L("إلغاء","Cancel")}</button></div></form>`;
-      continue; }
-    txRows += `<div class="item"><span class="chip ${t.t==="inc"?"good":""}">${esc(catLabel(t.cat))}</span><div class="t small">${esc(t.note||"")}</div>
-      <span class="amt ${t.t==="inc"?"in":"out"}">${t.t==="inc"?"+":"−"}${fmtMoney(t.amt)}</span>
-      <button class="btn sm ghost" data-act="tx-edit-open" data-id="${t.id}">${L("تعديل","Edit")}</button>
-      <button class="btn sm ${armed?"danger":"ghost"}" data-act="tx-del" data-id="${t.id}" data-m="${m}" aria-label="${L("حذف","Delete")}">${armed?L("حذف؟","Delete?"):"×"}</button></div>`;
-  }
-  const cats2 = state.txType==="inc" ? INC_CATS : EXP_CATS;
-  const defDate = isCur ? k : `${m}-01`;
-  const savings = s.savings.map(g=>{ const armed = state.armed==="sv/"+g.id;
-    return `<div class="item" style="flex-wrap:wrap"><div class="t"><b>${esc(g.name)}</b><div class="small muted num">${fmtMoney(g.saved||0)} ${L("من","of")} ${fmtMoney(g.target)} · ${pct(g.saved||0,g.target)}%</div>
-      <div class="bar gold" style="margin-top:4px"><i style="width:${Math.min(100,pct(g.saved||0,g.target))}%"></i></div></div>
-      <form class="inline" data-form="sv-put" data-id="${g.id}"><input type="number" id="sv-amt-${g.id}" name="amt" step="0.01" placeholder="500" aria-label="${L("مبلغ تضيفه إلى","Amount to add to")} ${esc(g.name)}" style="width:90px" required><button class="btn sm">${L("إضافة","Add")}</button></form>
-      <button class="btn sm ${armed?"danger":"ghost"}" data-act="sv-del" data-id="${g.id}" aria-label="${L("حذف الهدف","Delete goal")}">${armed?L("حذف؟","Delete?"):"×"}</button></div>`; }).join("");
-  return `<div class="daybar"><div><h1>${L("الفلوس","Money")}</h1><div class="sub">${esc(monthName(m))} · ${L("المبالغ بالجنيه المصري","amounts in Egyptian pounds")}</div></div>
-    <div class="nav"><button class="iconbtn" data-act="mon" data-d="-1" aria-label="${L("الشهر السابق","Previous month")}">${prevArrow()}</button>${isCur?"":`<button class="iconbtn" data-act="mon-now">${L("هذا الشهر","This month")}</button>`}
-      <button class="iconbtn" data-act="mon" data-d="1" aria-label="${L("الشهر التالي","Next month")}" ${disabledAttr(isCur)}>${nextArrow()}</button></div></div>${insSwitch("finance")}
-  <div class="grid">
-    <section class="card c12"><div class="metrics">
-      <div class="metric"><span class="l">${L("الدخل","Income")}</span><span class="big num" style="font-size:24px">${fmtMoney(st.inc)}</span></div>
-      <div class="metric"><span class="l">${L("المصروف","Spent")}</span><span class="big num" style="font-size:24px">${fmtMoney(st.exp)}</span>${bt?`<span class="small muted">${L(`${pct(st.exp,bt)}% من ميزانية ${fmtMoney(bt)}`, `${pct(st.exp,bt)}% of ${fmtMoney(bt)} budget`)}</span>`:""}</div>
-      <div class="metric"><span class="l">${L("المتبقي","Left over")}</span><span class="big num" style="font-size:24px;color:${st.net<0?"var(--bad)":"var(--good)"}">${st.net<0?"−":""}${fmtMoney(Math.abs(st.net))}</span><span class="small muted">${st.inc?"":L("سجّل دخلك لترى هذا","log your income to see this")}</span></div>
-      <div class="metric"><span class="l">${L("الصدقة هذا الشهر","Charity this month")}</span><span class="big num" style="font-size:24px">${fmtMoney(st.byCat["Charity"]||0)}</span></div>
-    </div></section>
-    <section class="card c7"><h2>${L("إضافة","Add")}</h2>
-      <form class="stack" data-form="tx-add">
-        <div class="row"><div class="seg"><button type="button" data-act="tx-type" data-v="exp" aria-pressed="${state.txType==="exp"}">${L("مصروف","Expense")}</button><button type="button" data-act="tx-type" data-v="inc" aria-pressed="${state.txType==="inc"}">${L("دخل","Income")}</button></div>
-          <input type="number" id="tx-amt" name="amt" min="0.01" step="0.01" placeholder="250" aria-label="${L("المبلغ بالجنيه","Amount in EGP")}" required style="width:120px">
-          <select id="tx-cat-${state.txType}" name="cat" aria-label="${L("الفئة","Category")}">${cats2.map(c=>`<option value="${c}">${catLabel(c)}</option>`).join("")}</select></div>
-        <div class="row"><input type="text" id="tx-note" name="note" placeholder="${state.txType==="inc"?L("فلوس فيديو الكيكة","Payment for the cake video"):L("خضار من السوق","Vegetables from the market")}" aria-label="${L("ملاحظة","Note")}" style="flex:1 1 200px"><span class="dpick dfield"><span class="dfield-v">${dfLabel(defDate)}</span><span class="dpick-ic" aria-hidden="true">▾</span><input type="date" class="dpick-in" id="tx-date" name="date" value="${defDate}" aria-label="${L("التاريخ","Date")}"></span><button class="btn primary">${state.txType==="inc"?L("إضافة دخل","Add income"):L("إضافة مصروف","Add expense")}</button></div>
-      </form>
-      <h3 style="margin-top:16px">${esc(monthName(m))}</h3>
-      ${filterBar}
-      <div class="list">${txRows || (fOn ? `<div class="empty">${L("مفيش حاجة بالفلتر ده.","Nothing matches these filters.")} <button class="btn sm ghost" data-act="tx-fclear">${L("مسح الفلتر","Clear filters")}</button></div>` : "") || `<div class="empty">${L("لا شيء مسجل هذا الشهر. أضف ما تصرفه وما تكسبه بالأعلى.","Nothing logged this month. Add what you spend and earn above.")}</div>`}</div></section>
-    <div class="c5 stack" style="align-content:start">
-      <section class="card"><h2>${L("الفلوس راحت فين","Where it went")}</h2><div class="stack">${catRows || `<div class="empty">${L("المصروف حسب الفئة يظهر هنا.","Spending by category shows here.")}</div>`}</div>
-        <details id="bud-details" style="margin-top:12px" ${state.budgetsOpen?"open":""}><summary>${L("تحديد ميزانية شهرية","Set monthly budgets")}</summary><div class="budgets">${EXP_CATS.map((c,i)=>`<label for="bud-${i}">${catLabel(c)}<input id="bud-${i}" type="number" min="0" step="50" data-change="budget" data-cat="${esc(c)}" value="${b[c]||""}" placeholder="0"></label>`).join("")}</div></details></section>
-      <section class="card"><h2>${L("المصروف اليومي","Spending per day")}</h2>${barChart(daily,{h:80,color:"var(--gold)",labels:["1",String(Math.ceil(nDays/2)),String(nDays)]})}</section>
-      <section class="card"><h2>${L("آخر 6 شهور","Last 6 months")}</h2>${six}</section>
-      <section class="card"><h2>${L("أهداف الادخار","Savings goals")}</h2><div class="list">${savings || `<div class="empty">${L("ادّخر لشيء محدد: عمرة، كاميرا جديدة، صندوق طوارئ.","Save toward something: Umrah, a new camera, an emergency fund.")}</div>`}</div>
-        <form class="inline" data-form="sv-add" style="margin-top:10px"><input type="text" id="sv-name" name="name" placeholder="${L("عمرة","Umrah")}" aria-label="${L("اسم الهدف","Goal name")}" required><input type="number" id="sv-target" name="target" min="1" step="1" placeholder="${L("المبلغ المستهدف","Target")}" aria-label="${L("المبلغ المستهدف بالجنيه","Target amount in EGP")}" required style="width:130px"><button class="btn">${L("إضافة هدف","Add goal")}</button></form></section>
-    </div>
-    ${billsSection()}${debtsSection()}
-  </div>`;
-}
-
 /* --- reflect: nightly muhasabah lives in each day doc; weekly reviews in reviews/<Saturday> --- */
 function weekSummary(ws){
   const t = todayKey(), keys = Array.from({length:7},(_,i)=>addDays(ws,i)).filter(k=>k<=t), we = addDays(ws,6);
@@ -1480,10 +1370,9 @@ function weekSummary(ws){
     const sc = recordedCount(k); if (!best || sc > best.sc) best = {k, sc}; }
   let workouts = 0; for (const k of keys){ if (((state.days[k]||{}).workout?.ex||[]).length) workouts++; }
   const tasks = tasksArr().filter(x=>x.doneAt && x.doneAt>=ws && x.doneAt<=we).length, wins = winsArr().filter(w=>w.date>=ws && w.date<=we);
-  let spent = 0, earned = 0; for (const m of new Set([monthKey(ws), monthKey(we)])) for (const x of monthTx(m)) if (x.date>=ws && x.date<=we){ if (x.t==="inc") earned += x.amt; else spent += x.amt; }
   const people = peopleGoalsArr().reduce((a,g)=>a+(g.checkins||[]).filter(c=>c>=ws && c<=we).length,0);
   const lessons = coursesArr().reduce((a,c)=>a+(c.log||[]).filter(d=>d>=ws && d<=we).length,0);
-  return {lessons, n:keys.length, logged, good, five, raw, witr, fasts, read, newA, rev, workouts, tasks, wins, spent, earned, people,
+  return {lessons, n:keys.length, logged, good, five, raw, witr, fasts, read, newA, rev, workouts, tasks, wins, people,
     mood: moodN ? moodS/moodN : null, energy: enN ? enS/enN : null, best};
 }
 function daySummaryBits(k){
@@ -1492,7 +1381,6 @@ function daySummaryBits(k){
   const q = quranOf(k); if (q.read) bits.push(L(`قرآن ${q.read} ص`, `Quran ${q.read} p`)); if (q.newA) bits.push(L(`حفظ ${q.newA} آية`, `${q.newA} new ayahs`));
   if ((d.workout?.ex || []).length) bits.push(L("جيم","Gym")); else if (d.rest) bits.push(L("يوم راحة","Rest day"));
   if (d.fast) bits.push(L("صيام","Fast"));
-  const sp = monthTx(monthKey(k)).filter(t => t.date === k && t.t !== "inc").reduce((a, t) => a + t.amt, 0); if (sp) bits.push(L(`صرف ${fmtMoney(sp)}`, `Spent ${fmtMoney(sp)}`));
   const r = d.reflect || {}; if (r.good || r.improve || r.grateful || r.mood || r.energy) bits.push(L("محاسبة ✓","Muhasabah ✓"));
   if (wkAnswered(r)) bits.push(WK_MOODS[r.feel] ? wkFeel(r.feel) : L("وقفة ✓", "Pause ✓"));
   const u = urgeOf(k); if (u.ok) bits.push(L(`قاوم ${u.ok}`, `Resisted ${u.ok}`));
@@ -1530,7 +1418,6 @@ function viewReflect(){
         ${m(L("صفحات القرآن","Quran pages"), sm.read, L(`مراجعة ${sm.rev} · آيات جديدة ${sm.newA}`, `${sm.rev} revised · ${sm.newA} new ayahs`))}
         ${m(L("التمارين","Workouts"), `${sm.workouts} / ${s.gymGoal}`)}
         ${m(L("المهام المنتهية","Tasks done"), sm.tasks, L(`إنجازات: ${sm.wins.length}`, `${sm.wins.length} wins`))}
-        ${m(L("المصروف","Spent"), fmtMoney(sm.spent), sm.earned?L(`الدخل ${fmtMoney(sm.earned)}`, `earned ${fmtMoney(sm.earned)}`):"")}
         ${m(L("الأهل والأصدقاء","Family and friends"), sm.people, L("أهداف تمت","goals checked off"))}
         ${m(L("دروس سمعتها","Lessons listened"), sm.lessons, L("من الدورات","from your courses"))}
         ${m(L("المزاج","Mood"), avg(sm.mood))}
@@ -2096,10 +1983,9 @@ function coursesCard(){
         <div class="row" style="gap:6px">${url?`<a class="btn sm" href="${esc(url)}" target="_blank" rel="noopener">${L("كمّل ↗","Continue ↗")}</a>`:""}<button class="btn sm primary" data-act="course-lesson" data-id="${c.id}">${L("خلصته ✓","Done ✓")}</button></div></div>`; }).join("")}</div></section>`;
 }
 
-/* ===== extras: hifz revision, khatma by date, favorite ayahs, tasbih, my duas, contacts, occasions and bills, debts, yearly goals, Claude insights ===== */
+/* ===== extras: hifz revision, khatma by date, favorite ayahs, tasbih, my duas, contacts, occasions, yearly goals, Claude insights ===== */
 const contactsArr = () => Object.entries(state.contacts).map(([id,c])=>Object.assign({id},c));
 const eventsArr = () => Object.entries(state.events).map(([id,c])=>Object.assign({id},c));
-const debtsArr = () => Object.entries(state.debts).map(([id,c])=>Object.assign({id},c));
 const ygoalsArr = () => Object.entries(state.ygoals).map(([id,c])=>Object.assign({id},c));
 const epochDay = k => Math.round(keyDate(k).getTime() / 86400000);
 const monthLen = (y, m) => new Date(Date.UTC(y, m, 0)).getUTCDate();
@@ -2188,15 +2074,12 @@ function myDuasCard(){
         <button class="btn sm ${armed?"danger":"ghost"}" data-act="dua-del" data-id="${d.id}" aria-label="${L("حذف","Delete")}">${armed?L("حذف؟","Delete?"):"×"}</button></div>`; }).join("") || `<div class="empty">${L("اكتب دعواتك اللي مش عايز تنساها.","Write the duas you don't want to forget.")}</div>`}</div></section>`;
 }
 
-/* --- contacts, birthdays, occasions, bills --- */
+/* --- contacts, birthdays, occasions --- */
 function nextYearly(mmdd, from){ const [m, d] = mmdd.split("-").map(Number); const y = +from.slice(0,4); let k = ymd(y, m, d); if (k < from) k = ymd(y+1, m, d); return k; }
 function eventOcc(e, today){
   if (e.repeat === "once") return e.date ? {k: e.date, prev: false} : null;
   if (e.repeat === "yearly") return e.date ? {k: nextYearly(e.date, today), prev: false} : null;
   const d = clamp(+e.day || 1, 1, 31), y = +today.slice(0,4), m = +today.slice(5,7), cur = ymd(y, m, d);
-  if (e.kind === "bill"){ // an unpaid bill from this month stays on screen as overdue
-    if (cur < today && !(e.paid||[]).includes(cur)) return {k: cur, prev: true};
-  }
   if (cur >= today) return {k: cur, prev: false};
   const nm = m === 12 ? [y+1, 1] : [y, m+1]; return {k: ymd(nm[0], nm[1], d), prev: false};
 }
@@ -2208,23 +2091,22 @@ function upcomingItems(){
   }
   for (const e of eventsArr()){
     const o = eventOcc(e, t); if (!o) continue;
-    if (e.kind === "bill"){ if ((e.paid||[]).includes(o.k)) continue; if (o.k <= lim) out.push({k:o.k, type:"bill", id:e.id, occ:o.k, title:e.title, amt:+e.amount||0}); }
-    else if (o.k <= lim && o.k >= t) out.push({k:o.k, type:"occ", title:e.title});
+    if (e.kind === "bill") continue; // bills went with the money page (2026-12-11.58); old ones stay stored, unshown
+    if (o.k <= lim && o.k >= t) out.push({k:o.k, type:"occ", title:e.title});
   }
-  for (const d of debtsArr()){ if (d.closedAt || !d.due) continue; if (d.due <= lim) out.push({k:d.due, type:"debt", title: d.dir==="lent" ? L(`${d.who} يرجّعلك ${fmtMoney((+d.amount||0)-(+d.paid||0))}`, `${d.who} owes you ${fmtMoney((+d.amount||0)-(+d.paid||0))}`) : L(`ترجّع لـ${d.who} ${fmtMoney((+d.amount||0)-(+d.paid||0))}`, `Pay back ${d.who} ${fmtMoney((+d.amount||0)-(+d.paid||0))}`)}); }
   out.sort((a,b)=>a.k.localeCompare(b.k));
   const overdue = contactsArr().map(c=>Object.assign({cd: contactDue(c)}, c)).filter(c=>c.cd.over).sort((a,b)=>(b.cd.days??9999)-(a.cd.days??9999)).slice(0,3)
     .map(c=>({type:"contact", id:c.id, title: c.cd.days==null ? L(`تواصل مع ${c.name}`, `Get in touch with ${c.name}`) : L(`بقالك ${c.cd.days} يوم ما كلمتش ${c.name}`, `${c.cd.days} days since you talked to ${c.name}`)}));
   return out.concat(overdue);
 }
-const UP_ICON = {bday:["عيد ميلاد","Birthday","gold"], bill:["فاتورة","Bill","warn"], occ:["مناسبة","Occasion","accent"], debt:["دين","Debt","bad"], contact:["تواصل","Keep in touch","accent"]};
+const UP_ICON = {bday:["عيد ميلاد","Birthday","gold"], occ:["مناسبة","Occasion","accent"], contact:["تواصل","Keep in touch","accent"]};
 function upcomingCard(){
   const items = upcomingItems(); if (!items.length) return "";
   const t = todayKey();
   return `<section class="card c8"><h2>${L("قريبًا","Coming up")} <span class="right muted">${L("الأيام السبعة الجاية","next 7 days")}</span></h2><div class="list">
     ${items.map(x => { const ic = UP_ICON[x.type], when = x.k ? (x.k < t ? `<span class="chip bad">${L("متأخرة","Overdue")}</span>` : `<span class="small muted">${inDays(diffDays(t, x.k))}</span>`) : "";
-      const act = x.type==="bill" ? `<button class="btn sm" data-act="bill-paid" data-id="${x.id}" data-occ="${x.occ}">${L("دفعت ✓","Paid ✓")}</button>` : x.type==="contact" ? `<button class="btn sm" data-act="contact-done" data-id="${x.id}">${L("اتواصلت ✓","Done ✓")}</button>` : "";
-      return `<div class="item"><span class="chip ${ic[2]}">${L(ic[0],ic[1])}</span><div class="t">${esc(x.title)}${x.amt?` <span class="muted small">· ${fmtMoney(x.amt)}</span>`:""}</div>${when}${act}</div>`; }).join("")}</div></section>`;
+      const act = x.type==="contact" ? `<button class="btn sm" data-act="contact-done" data-id="${x.id}">${L("اتواصلت ✓","Done ✓")}</button>` : "";
+      return `<div class="item"><span class="chip ${ic[2]}">${L(ic[0],ic[1])}</span><div class="t">${esc(x.title)}</div>${when}${act}</div>`; }).join("")}</div></section>`;
 }
 function contactsSection(){
   const list = contactsArr().map(c=>Object.assign({cd: contactDue(c)}, c)).sort((a,b)=>(b.cd.over-a.cd.over) || ((b.cd.days??9999)-(a.cd.days??9999)));
@@ -2249,36 +2131,6 @@ function occasionsSection(){
       <select id="oc-rep" name="repeat" aria-label="${L("التكرار","Repeat")}"><option value="yearly">${L("كل سنة","Every year")}</option><option value="once">${L("مرة واحدة","Once")}</option></select><button class="btn">${L("إضافة","Add")}</button></form>
     <div class="list">${list.map(e => { const o = eventOcc(e, t), armed = state.armed === "events/"+e.id;
       return `<div class="item"><div class="t">${esc(e.title)}<div class="small muted">${o?esc(fmtDay(o.k,{weekday:"long",day:"numeric",month:"long"})):""}${o&&o.k>=t?` · ${inDays(diffDays(t,o.k))}`:""}</div></div><button class="btn sm ${armed?"danger":"ghost"}" data-act="del" data-path="events/${e.id}" aria-label="${L("حذف","Delete")}">${armed?L("حذف؟","Delete?"):"×"}</button></div>`; }).join("") || `<div class="empty">${L("أعياد جواز، ذكريات، مواعيد مهمة…","Anniversaries, memorable days, important dates…")}</div>`}</div></section>`;
-}
-function billsSection(){
-  const list = eventsArr().filter(e=>e.kind==="bill"), t = todayKey();
-  return `<section class="card c12"><h2>${L("الفواتير والاشتراكات","Bills and subscriptions")} <span class="right muted">${L("بتظهر في صفحة اليوم قبل ميعادها بأسبوع","they show on Today a week before they're due")}</span></h2>
-    <form class="inline" data-form="bill-add" style="margin-bottom:10px"><input type="text" id="bl-title" name="title" required placeholder="${L("فاتورة الكهرباء","Electricity bill")}" aria-label="${L("الفاتورة","Bill")}" style="flex:1 1 180px">
-      <input type="number" id="bl-amt" name="amount" min="0" step="0.01" placeholder="${L("المبلغ","Amount")}" aria-label="${L("المبلغ بالجنيه","Amount in EGP")}" style="width:110px">
-      <label class="small muted" for="bl-day">${L("يوم","Day")}</label><input type="number" id="bl-day" name="day" min="1" max="31" required placeholder="1" aria-label="${L("يوم الاستحقاق في الشهر","Day of the month it's due")}" style="width:70px"><span class="small muted">${L("من كل شهر","of every month")}</span>
-      <button class="btn">${L("إضافة","Add")}</button></form>
-    <div class="list">${list.map(e => { const o = eventOcc(e, t), paid = o && (e.paid||[]).includes(o.k), armed = state.armed === "events/"+e.id;
-      return `<div class="item"><div class="t">${esc(e.title)}${+e.amount?` <span class="muted small">· ${fmtMoney(+e.amount)}</span>`:""}<div class="small muted">${L(`يوم ${e.day} من كل شهر`, `day ${e.day} of every month`)}${o?` · ${L("الجاية","next")} ${esc(fmtDay(o.k,{day:"numeric",month:"short"}))}`:""}</div></div>
-        ${o&&o.prev?`<span class="chip bad">${L("متأخرة","Overdue")}</span>`:""}
-        ${o&&!paid?`<button class="btn sm" data-act="bill-paid" data-id="${e.id}" data-occ="${o.k}">${L("دفعت ✓","Paid ✓")}</button>`:`<span class="chip good">${L("مدفوعة","Paid")}</span>`}
-        <button class="btn sm ${armed?"danger":"ghost"}" data-act="del" data-path="events/${e.id}" aria-label="${L("حذف","Delete")}">${armed?L("حذف؟","Delete?"):"×"}</button></div>`; }).join("") || `<div class="empty">${L("الكهرباء، النت، الإيجار، الاشتراكات… «دفعت ✓» بيسجّلها كمصروف لوحده.","Electricity, internet, rent, subscriptions… \"Paid ✓\" logs the expense for you.")}</div>`}</div></section>`;
-}
-function debtsSection(){
-  const open = debtsArr().filter(d=>!d.closedAt).sort((a,b)=>(a.due||"9999").localeCompare(b.due||"9999")), closed = debtsArr().filter(d=>d.closedAt).sort((a,b)=>b.closedAt.localeCompare(a.closedAt)).slice(0,5);
-  const rem = d => Math.max(0, (+d.amount||0) - (+d.paid||0)), t = todayKey();
-  const lent = open.filter(d=>d.dir==="lent").reduce((a,d)=>a+rem(d),0), borrowed = open.filter(d=>d.dir==="borrowed").reduce((a,d)=>a+rem(d),0);
-  const row = d => { const armed = state.armed === "debts/"+d.id;
-    return `<div class="item" style="flex-wrap:wrap"><div class="t"><b>${esc(d.who)}</b> <span class="chip ${d.dir==="lent"?"good":"warn"}">${d.dir==="lent"?L("ليك عنده","owes you"):L("عليك له","you owe")}</span>
-      <div class="small muted">${L("الباقي","left")} ${fmtMoney(rem(d))}${+d.paid?` ${L("من","of")} ${fmtMoney(+d.amount)}`:""}${d.due?` · ${L("الميعاد","due")} ${esc(fmtDay(d.due,{day:"numeric",month:"short"}))}${d.due<t?` (${L("متأخر","overdue")})`:""}`:""}${d.note?` · ${esc(d.note)}`:""}</div></div>
-      ${d.closedAt?`<span class="chip good">${L("اتسدد ✓","Settled ✓")}</span>`:`<form class="inline" data-form="debt-pay" data-id="${d.id}"><input type="number" id="dp-${d.id}" name="amt" min="0.01" step="0.01" placeholder="${L("سداد جزء","Part payment")}" aria-label="${L("مبلغ اتسدد","Amount paid")}" style="width:110px" required><button class="btn sm">${L("سجّل","Log")}</button></form><button class="btn sm" data-act="debt-close" data-id="${d.id}">${L("اتسدد بالكامل","Fully settled")}</button>`}
-      <button class="btn sm ${armed?"danger":"ghost"}" data-act="del" data-path="debts/${d.id}" aria-label="${L("حذف","Delete")}">${armed?L("حذف؟","Delete?"):"×"}</button></div>`; };
-  return `<section class="card c12"><h2>${L("الديون والسُّلف","Debts and loans")}</h2>
-    <div class="metrics" style="margin-bottom:12px"><div class="metric"><span class="l">${L("ليك عند الناس","Others owe you")}</span><span class="big num" style="font-size:22px;color:var(--good)">${fmtMoney(lent)}</span></div><div class="metric"><span class="l">${L("عليك للناس","You owe")}</span><span class="big num" style="font-size:22px;color:${borrowed?"var(--warn)":"inherit"}">${fmtMoney(borrowed)}</span></div></div>
-    <form class="inline" data-form="debt-add" style="margin-bottom:10px"><select id="db-dir" name="dir" aria-label="${L("النوع","Type")}"><option value="lent">${L("سلّفت حد","I lent")}</option><option value="borrowed">${L("اتسلّفت من حد","I borrowed")}</option></select>
-      <input type="text" id="db-who" name="who" required placeholder="${L("الاسم","Name")}" aria-label="${L("الاسم","Name")}" style="flex:1 1 130px"><input type="number" id="db-amt" name="amount" min="0.01" step="0.01" required placeholder="${L("المبلغ","Amount")}" aria-label="${L("المبلغ بالجنيه","Amount in EGP")}" style="width:110px">
-      <label class="small muted" for="db-due">${L("الميعاد","Due")}</label><span class="dpick dfield"><span class="dfield-v">${dfLabel("")}</span><span class="dpick-ic" aria-hidden="true">▾</span><input type="date" class="dpick-in" id="db-due" name="due" aria-label="${L("ميعاد السداد (اختياري)","Due date (optional)")}" value=""></span><input type="text" id="db-note" name="note" placeholder="${L("ملاحظة","Note")}" aria-label="${L("ملاحظة","Note")}" style="flex:1 1 120px"><button class="btn">${L("إضافة","Add")}</button></form>
-    <div class="list">${open.map(row).join("") || `<div class="empty">${L("مفيش ديون مفتوحة. الحمد لله.","No open debts. Alhamdulillah.")}</div>`}</div>
-    ${closed.length?`<details style="margin-top:10px"><summary>${L("اتسددت مؤخرًا","Recently settled")}</summary><div class="list">${closed.map(row).join("")}</div></details>`:""}</section>`;
 }
 
 /* --- yearly goals: some are measured automatically from the rest of Hayati --- */
@@ -2307,15 +2159,15 @@ function goalsSection(){
 }
 
 /* ---------- category dashboards (Phase 3B) ---------- */
-/* Worship (#prayers), Fitness (#gym), Money (#money) and the two course pages (#deen-courses, #work-courses) each have two modes: «التسجيل والمتابعة» (track: the page as it always was, with its
+/* Worship (#prayers), Fitness (#gym) and the two course pages (#deen-courses, #work-courses) each have two modes: «التسجيل والمتابعة» (track: the page as it always was, with its
    fast recording) and «الإحصائيات والتحليلات» (insights: js/insights.js, drawn from the records by js/insights-engine.js).
    Both course pages open one Learning dashboard (area "learning", one remembered mode): it covers religious lessons and
    courses in the field together, and links back to each page (Phase 3B.3, docs/phase-3b/finance-learning.md).
    The mode, the period kind and the chosen exercise are remembered on this device in "hayati-insights" (a pref, so it
-   travels with backups); the period itself always starts at today. Deep links: #prayers/insights, #gym/track, #money/insights,
+   travels with backups); the period itself always starts at today. Deep links: #prayers/insights, #gym/track,
    #work-courses/track, … */
-const INS_KEY = "hayati-insights", INS_ROUTES = {prayers: "worship", gym: "fitness", money: "finance", "deen-courses": "learning", "work-courses": "learning"};
-const INS_AREAS = ["worship", "fitness", "finance", "learning"];
+const INS_KEY = "hayati-insights", INS_ROUTES = {prayers: "worship", gym: "fitness", "deen-courses": "learning", "work-courses": "learning"};
+const INS_AREAS = ["worship", "fitness", "learning"];
 function insPrefs(){ try { const o = JSON.parse(localStorage.getItem(INS_KEY) || "{}"); return isObj(o) ? o : {}; } catch (e){ return {}; } }
 const insPref = area => { const o = insPrefs()[area]; return isObj(o) ? o : {}; };
 function setInsPref(area, patch){
@@ -2339,8 +2191,7 @@ const insMode = area => (insPref(area).mode === "insights" ? "insights" : "track
    already say "nothing recorded yet" instead of drawing (js/insights.js, ixFirstUse), and their first record is exactly
    what makes them worth opening. This is a cheap scan of the same records the dashboards read (js/projections.js,
    dayEvents/events) because those files load on demand and must not be pulled in just to decide whether to draw a tab:
-   a prayer status, sunnah, a fast, adhkar, Quran pages/ayahs, a workout or a rest day, a weight, a money transaction, or
-   a recorded lesson. A stored zero counts as a record, exactly as it does there. */
+   a prayer status, sunnah, a fast, adhkar, Quran pages/ayahs, a workout or a rest day, a weight, or a recorded lesson. A stored zero counts as a record, exactly as it does there. */
 function insHasData(area){
   const days = state.days || {}, vals = Object.values(days), obj = v => !!v && typeof v === "object" && !Array.isArray(v);
   const anyDay = f => vals.some(d => obj(d) && f(d));
@@ -2352,7 +2203,6 @@ function insHasData(area){
       (obj(d.quran) && ["read", "rev", "newA"].some(f => Number.isFinite(+d.quran[f])));
   });
   if (area === "fitness") return anyDay(d => (obj(d.workout) && Array.isArray(d.workout.ex) && d.workout.ex.length > 0) || d.rest === true || +d.weight > 0);
-  if (area === "finance") return Object.values(state.money || {}).some(m => obj(m) && Array.isArray(m.tx) && m.tx.some(t => obj(t) && +t.amt > 0 && typeof t.date === "string"));
   if (area === "learning") return Object.values(state.courses || {}).some(c => obj(c) && Array.isArray(c.log) && c.log.length > 0);
   return false;
 }
@@ -2382,7 +2232,7 @@ function needInsights(){
   return false;
 }
 /* the dashboards' titles, also used while their files load */
-const insTitle = area => ({worship: L("عباداتي", "My worship"), fitness: L("رياضتي", "My fitness"), finance: L("مالي", "My money"), learning: L("تعلّمي", "My learning")}[area] || "");
+const insTitle = area => ({worship: L("عباداتي", "My worship"), fitness: L("رياضتي", "My fitness"), learning: L("تعلّمي", "My learning")}[area] || "");
 function insightsPage(area){
   if (needInsights()) return insightsView(area);
   const title = insTitle(area);
@@ -2408,7 +2258,7 @@ function needScript(src, ready){
   return false;
 }
 const needWidgets = () => needScript("js/widgets.js", () => typeof widgetCard === "function");
-const VIEWS = {today:()=>viewToday(), clips:()=>viewClips(), prayers:()=>insMode("worship")==="insights"?insightsPage("worship"):viewPrayers(), quran:viewQuran, gym:()=>insMode("fitness")==="insights"?insightsPage("fitness"):viewGym(), work:viewWork, people:viewPeople, money:()=>insMode("finance")==="insights"?insightsPage("finance"):viewMoney(), reflect:viewReflect, mushaf:viewMushaf, adhkar:viewAdhkar, "deen-courses":()=>insMode("learning")==="insights"?insightsPage("learning"):viewCourses("deen"), "work-courses":()=>insMode("learning")==="insights"?insightsPage("learning"):viewCourses("work"), pause:()=>viewPause(), feed:()=>viewFeed(), };
+const VIEWS = {today:()=>viewToday(), clips:()=>viewClips(), prayers:()=>insMode("worship")==="insights"?insightsPage("worship"):viewPrayers(), quran:viewQuran, gym:()=>insMode("fitness")==="insights"?insightsPage("fitness"):viewGym(), work:viewWork, people:viewPeople, reflect:viewReflect, mushaf:viewMushaf, adhkar:viewAdhkar, "deen-courses":()=>insMode("learning")==="insights"?insightsPage("learning"):viewCourses("deen"), "work-courses":()=>insMode("learning")==="insights"?insightsPage("learning"):viewCourses("work"), pause:()=>viewPause(), feed:()=>viewFeed(), };
 const PARENT = {pause:"pause", clips:"explore", feed:"explore", watch:"explore", games:"explore", mushaf:"quran", adhkar:"prayers", hadith:"prayers", "deen-courses":"prayers", "work-courses":"work"};
 let renderQueued = false;
 

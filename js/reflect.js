@@ -184,7 +184,7 @@ function wfSaveDraft(){
 function wfDropDraft(k){ const all = wfDrafts(); delete all[k]; try { if (Object.keys(all).length) localStorage.setItem(WF_DRAFT, JSON.stringify({v: 1, d: all})); else localStorage.removeItem(WF_DRAFT); } catch (e){} }
 const wfSaved = k => HayatiReflect.clean(((state.days[k] || {}).reflect) || {}, DATA.reflection);
 const wfReturning = () => !!S().wakfaIntro || Object.values(state.days || {}).some(d => d && d.reflect && (d.reflect.feel || d.reflect.moments || d.reflect.next));
-function wfSnapshot(){ return {days: state.days, tasks: state.tasks, wins: state.wins, goals: state.goals, money: state.money, courses: state.courses, library: state.library, reviews: state.reviews, ygoals: state.ygoals, settings: S()}; }
+function wfSnapshot(){ return {days: state.days, tasks: state.tasks, wins: state.wins, goals: state.goals, courses: state.courses, library: state.library, reviews: state.reviews, ygoals: state.ygoals, settings: S()}; }
 /* Explore items as Explore itself finds them, so the day's facts read each library record with its item (js/explore.js) */
 const wfItems = () => (typeof exLookup === "function" ? exLookup : null);
 function wfCtx(){

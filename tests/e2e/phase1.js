@@ -27,12 +27,12 @@ const { serve, launch, test, eq, ok, summary } = require('./lib');
 
   await test('Back closes an open sheet and leaves the route where it was', async () => {
     const p = await open();
-    await p.evaluate(() => { location.hash = '#money'; }); await p.waitForTimeout(600);
+    await p.evaluate(() => { location.hash = '#gym'; }); await p.waitForTimeout(600);
     await p.click('[data-act="bnav"][data-id="add"]'); await p.waitForTimeout(400);
     ok(await p.evaluate(() => document.getElementById('sheet-bg').classList.contains('open')), 'sheet open');
     await p.goBack(); await p.waitForTimeout(700);
     eq(await p.evaluate(() => document.getElementById('sheet-bg').classList.contains('open')), false, 'sheet closed by Back');
-    eq(await p.evaluate(() => location.hash), '#money', 'route unchanged');
+    eq(await p.evaluate(() => location.hash), '#gym', 'route unchanged');
     await p.ctx.close(); });
 
   await test('prayer status confirms the save and Undo restores the previous record', async () => {
@@ -65,17 +65,16 @@ const { serve, launch, test, eq, ok, summary } = require('./lib');
   await test('fast entry: chips come from history, fill the field, and never submit', async () => {
     const p = await open();
     await p.evaluate(() => {
-      const mk = todayKey().slice(0, 7);
-      state.money = { [mk]: { tx: [{ id: 'x1', t: 'exp', amt: 150, cat: 'Groceries', date: todayKey(), created: 1 }] } };
+      state.tasks = { x1: { id: 'x1', title: 'Synthetic errand', status: 'todo', created: 1 } };
       render();
     });
     await p.click('[data-act="bnav"][data-id="add"]'); await p.waitForTimeout(250);
-    await p.click('[data-act="rec-type"][data-t="expense"]'); await p.waitForTimeout(300);
+    await p.click('[data-act="rec-type"][data-t="task"]'); await p.waitForTimeout(300);
     const chips = await p.evaluate(() => [...document.querySelectorAll('.hui-chips .chip')].map(c => c.textContent));
     ok(chips.length > 0, 'chips shown from history');
-    const before = await p.evaluate(() => Object.values(state.money || {}).flatMap(m => m.tx || []).length);
+    const before = await p.evaluate(() => Object.keys(state.tasks || {}).length);
     await p.click('.hui-chips .chip'); await p.waitForTimeout(250);
-    eq(await p.evaluate(() => Object.values(state.money || {}).flatMap(m => m.tx || []).length), before, 'chip did not record anything');
+    eq(await p.evaluate(() => Object.keys(state.tasks || {}).length), before, 'chip did not record anything');
     ok(await p.evaluate(() => !!document.querySelector('.sheet form.rec-form')), 'sheet still open, field editable');
     await p.ctx.close(); });
 
