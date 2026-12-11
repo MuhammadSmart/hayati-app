@@ -327,7 +327,7 @@ const G_VALID = {
   kenken: r => typeof r.pid === "string" && typeof r.b === "string" && /^[0-9]+$/.test(r.b) && (r.done === undefined || typeof r.done === "boolean"),
   mastermind: r => { const R = HMM && Number.isInteger(r.round) && HMM.ROUNDS[r.round]; return !!R && HMM.isCode(r.secret, R.len, R.sym)
     && Array.isArray(r.guesses) && (r.done ? r.guesses.length <= HMM.MAX : r.guesses.length < HMM.MAX) && r.guesses.every(x => HMM.isCode(x, R.len, R.sym))
-    && (r.cur === undefined || (typeof r.cur === "string" && r.cur.length < R.len && HMM.isCode(r.cur, r.cur.length, R.sym))) && (r.done === undefined || typeof r.done === "boolean"); }
+    && (r.cur === undefined || (typeof r.cur === "string" && r.cur.length <= R.len && HMM.isCode(r.cur, r.cur.length, R.sym))) && (r.done === undefined || typeof r.done === "boolean"); }
 };
 const gRec = id => { const r = typeof state !== "undefined" && state.games && state.games[id]; return isO(r) && G_VALID[id] && G_VALID[id](r) ? r : null; };
 function gSave(id, rec){ put("games/" + id, Object.assign({}, rec, {updatedAt: Date.now()})); }
