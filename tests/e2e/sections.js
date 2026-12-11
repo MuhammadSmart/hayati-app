@@ -62,6 +62,6 @@ const E = require('../../js/explore-engine.js');
     eq(E.collection(short, prof, { seed: 1, minutes: 1, history: {}, now: 0, mix: true }).length, 2, 'a minute chosen and only one subject short enough: the minute is still used');
   });
 
-  summary();
   await browser.close(); server.close();
+  const s = summary(); console.log(`\n${s.pass} passed, ${s.fail} failed`); process.exit(s.fail ? 1 : 0);
 })();
