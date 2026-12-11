@@ -1,4 +1,4 @@
-## 2026-12-10.33 (The sunnah toggles, readable when recorded)
+## 2026-12-10.46 (The sunnah toggles, readable when recorded)
 
 He installed a debug build of main on his own phone and sent a screenshot of the سجل السنن fold: the labels sat on top
 of each other, and a recorded one turned green and could not be read. Both were in the same three rules.
