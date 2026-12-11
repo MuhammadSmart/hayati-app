@@ -145,7 +145,7 @@ const { populated } = require('../fixtures/populated');
   });
 
   /* ---------- #81: one primary action, the rest secondary, the destructive one separated and confirmed ---------- */
-  await test('#81: recording a prayer has exactly one primary action, and the recorded status tapped again clears it', async () => {
+  await test('#81, #115: only a recorded status is primary, and the recorded status tapped again clears it', async () => {
     const ctx = await ctxAt('2026-12-06T09:10:00Z');
     const p = await open(ctx);
     const status = p_ => p_.evaluate(() => document.querySelector('#hero .ptile[data-p="maghrib"] .st').innerText.trim());
@@ -153,7 +153,7 @@ const { populated } = require('../fixtures/populated');
       const box = document.querySelector('.popts'), hint = document.querySelector('.popts-hint');
       return { open: !!box, hint: hint ? hint.innerText.replace(/\s+/g, ' ').trim() : null,
         btns: box ? [...box.querySelectorAll('.btn')].map(b => { const r = b.getBoundingClientRect();
-          return { t: b.innerText.trim(), primary: b.classList.contains('primary'), act: b.dataset.act,
+          return { t: b.innerText.trim(), primary: b.classList.contains('primary'), act: b.dataset.act, s: b.dataset.s, pressed: b.getAttribute('aria-pressed'),
             top: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height),
             /* the label's own width against the space inside the button: a Range measures the text, not the box */
             textW: Math.round((() => { const g = document.createRange(); g.selectNodeContents(b); return g.getBoundingClientRect().width; })()),
@@ -163,9 +163,13 @@ const { populated } = require('../fixtures/populated');
     const unrecorded = await status(p);
     await p.click('[data-act="prayer-open"][data-p="maghrib"]'); await settle(p, 400);
     let s = await readPopts();
-    const ordinary = s.btns.find(b => b.primary).t;
+    const ordinary = s.btns[0].t;
     eq(s.btns.length, 4, 'four statuses and nothing else: ' + JSON.stringify(s.btns.map(b => b.t)));
-    eq(s.btns.filter(b => b.primary).length, 1, 'exactly one primary button');
+    /* #115: nothing is recorded, so nothing may look chosen: no filled button and none pressed, «في وقتها» still first */
+    eq(s.btns.filter(b => b.primary).length, 0, 'no primary while nothing is recorded: ' + JSON.stringify(s.btns.filter(b => b.primary).map(b => b.t)));
+    eq(s.btns.map(b => b.pressed), ['false', 'false', 'false', 'false'], 'no status is pressed while nothing is recorded');
+    eq(s.btns[0].s, 'ontime', 'the ordinary case still comes first');
+    eq(await p.evaluate(() => ((state.days[state.day] || {}).prayers || {}).maghrib || null), null, 'opening the sheet records nothing');
     eq(s.btns.every(b => b.act === 'prayer-set'), true, 'every button is a status, there is no other action');
     eq(new Set(s.btns.map(b => b.top)).size, 1, 'all four statuses sit on one row: tops ' + JSON.stringify(s.btns.map(b => b.top)));
     for (const b of s.btns) { ok(b.h >= 44, `${b.t} is ${b.h}px tall`); ok(b.w >= 60, `${b.t} is ${b.w}px wide`); ok(b.textW <= b.inner + 1, `${b.t} fits its button: text ${b.textW}px in ${b.inner}px`); }
@@ -179,9 +183,10 @@ const { populated } = require('../fixtures/populated');
     eq(s.btns.length, 4, 'still four statuses, nothing below them');
     eq(new Set(s.btns.map(b => b.top)).size, 1, 'still one row once a state is recorded: tops ' + JSON.stringify(s.btns.map(b => b.top)));
     for (const b of s.btns) { ok(b.h >= 44, `${b.t} is ${b.h}px tall`); ok(b.w >= 60, `${b.t} is ${b.w}px wide`); ok(b.textW <= b.inner + 1, `${b.t} fits its button: text ${b.textW}px in ${b.inner}px`); }
-    eq(s.btns.filter(b => b.primary).length, 1, 'still exactly one primary');
+    eq(s.btns.filter(b => b.primary).length, 1, 'exactly one primary once a state is recorded');
     const marked = s.btns.find(b => b.primary).t;
     eq(marked, recorded, 'the primary is the recorded state, and its fill is what marks it');
+    eq(s.btns.filter(b => b.pressed === 'true').map(b => b.t), [recorded], 'only the recorded status is pressed');
     ok(s.hint && /\u0645\u0633\u062d/.test(s.hint), 'one quiet line says the same status tapped again clears it: ' + s.hint);
     /* a different status replaces the record rather than clearing it */
     await p.click('[data-act="prayer-set"][data-p="maghrib"][data-s="late"]'); await settle(p, 400);
@@ -193,7 +198,8 @@ const { populated } = require('../fixtures/populated');
     await p.click('[data-act="prayer-open"][data-p="maghrib"]'); await settle(p, 400);
     s = await readPopts();
     eq(s.hint, null, 'the undo line goes away with the record');
-    eq(s.btns.find(b => b.primary).t, ordinary, 'the primary is back to the ordinary case');
+    eq(s.btns.filter(b => b.primary).length, 0, 'no primary once the record is cleared');
+    eq(s.btns[0].t, ordinary, 'the order is back to the ordinary case first');
     eq(p.errs, []); await ctx.close();
   });
 

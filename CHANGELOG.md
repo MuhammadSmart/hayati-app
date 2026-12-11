@@ -1,3 +1,12 @@
+## 2026-12-10.41 (#115: the prayer status sheet no longer looks chosen before anything is recorded)
+
+Tapping a prayer that had not been logged opened the four status buttons with «في وقتها» already filled, in the same style
+a recorded status uses, so the sheet said the prayer was logged when it was not. Nothing was saved; it only looked that way.
+The filled style now marks the recorded status and nothing else. With nothing recorded the four buttons read the same and
+none is pressed, «في وقتها» still first. Once a status is recorded it is filled, and tapping it again clears it, as before.
+
+The version pair moves to `2026-12-10.41` / `hayati-shell-v144`, above the pairs the open branches hold (up to `.40` / `v143`).
+
 ## 2026-12-10.35 (the corpus batch carries all three sections, not 600 ayahs in a row)
 
 The corpus is one ring and a set draws 600 items from it, but the ring was built by concatenating the Quran, then the

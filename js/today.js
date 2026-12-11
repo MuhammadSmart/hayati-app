@@ -84,14 +84,15 @@ function heroCard(){
     return `<button class="ptile ${s || ""} ${nx ? "next" : ""}" data-act="prayer-open" data-p="${x.k}" aria-expanded="${state.openPrayer === x.k}">
       <span class="ar">${x.ar}</span>${LANG === "en" ? `<span class="en">${x.en}</span>` : ""}<span class="tm">${tm}</span><span class="st">${st}</span></button>`; }).join("");
   const openP = PRAYERS.find(x => x.k === state.openPrayer);
-  /* #81: one primary action (the recorded state when there is one, otherwise «في وقتها», the ordinary case), the rest
-     secondary, and the destructive «امسح التسجيل» set apart under a rule and confirmed on a second press. The header
+  /* #81: at most one primary action (the recorded state, see #115 below), the rest secondary, and the destructive «امسح التسجيل» set apart under a rule and confirmed on a second press. The header
      names the prayer and its recorded state, so the state reads without reading the buttons. */
-  const cur = openP ? (p[openP.k] || "") : "", primary = cur || "ontime", secondary = Object.keys(PSTATUS).filter(s => s !== primary);
+  /* #115: the filled style means "this is what you recorded", so it goes only on a recorded status. With nothing
+     recorded all four read the same (none pressed), «في وقتها» still first as the ordinary case; a filled button there
+     read as already chosen for a prayer that was never logged. */
+  const cur = openP ? (p[openP.k] || "") : "", first = cur || "ontime", order = [first].concat(Object.keys(PSTATUS).filter(s => s !== first));
   const opts = openP ? `<div class="popts" role="group" aria-label="${L("تسجيل صلاة", "Log")} ${esc(pName(openP))}">
       <div class="popts-main">
-        <button class="btn sm primary" data-act="prayer-set" data-p="${openP.k}" data-s="${primary}" aria-pressed="${cur === primary}">${psL(primary)}</button>
-        ${secondary.map(s => `<button class="btn sm" data-act="prayer-set" data-p="${openP.k}" data-s="${s}">${psL(s)}</button>`).join("")}
+        ${order.map(s => `<button class="btn sm${s === cur ? " primary" : ""}" data-act="prayer-set" data-p="${openP.k}" data-s="${s}" aria-pressed="${s === cur}">${psL(s)}</button>`).join("")}
       </div>
       ${cur ? `<p class="popts-hint">${L("دوس تاني على نفس الحالة تمسحها", "Tap the same status again to clear it")}</p>` : ""}
     </div>` : "";
