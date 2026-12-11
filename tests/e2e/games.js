@@ -277,7 +277,7 @@ const JS = path.join(ROOT, 'js/games.js'), CSS = path.join(ROOT, 'css/games.css'
     eq(await p.evaluate(c => JSON.stringify(HayatiMastermind.score(c, '112')), cur), JSON.stringify({exact: 1, near: 1}), 'the nudge fits the answer so far');
     ok(await p.evaluate(() => /الأكواد الممكنة الباقية: 8/.test(document.querySelector('#games').textContent)), 'eight codes still possible');
     /* a reload keeps the guesses and the guess being built */
-    await p.reload(); await p.waitForTimeout(1200); await inject(p); await open(p, 'mastermind'); await p.waitForTimeout(300);
+    await p.evaluate(async () => { await saveNow(); }); await p.reload(); await p.waitForTimeout(1200); await inject(p); await open(p, 'mastermind'); await p.waitForTimeout(300);
     eq(await p.evaluate(() => [state.game.secret, state.game.guesses.join(','), state.game.cur]), ['213', '112', cur], 'resumed where it was');
     await p.click('[data-act="g-mm-del"]'); await p.click('[data-act="g-mm-del"]'); await p.click('[data-act="g-mm-del"]');
     for (const d of '213') await p.click(`[data-act="g-mm-d"][data-v="${d}"]`);
