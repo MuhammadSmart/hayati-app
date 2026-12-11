@@ -1,0 +1,87 @@
+{
+ "shape": "hadith-card",
+ "issue": 93,
+ "status": "implemented",
+ "schema": "content/schemas/hadith-card.schema.json",
+ "where": {
+  "ar": "قائمة «معرفة» في استكشف، جنب الحقائق والمقالات، وكمان «لك» و«الدين» و«القرآن والحديث» زي ما هي",
+  "en": "Explore's Knowledge list, beside facts and articles (owner's pick 2026-12-11: «معرفة بس»), and For you, Islam and Quran & hadith as before. Never in the videos tab or the #watch queue.",
+  "notIn": [
+   "videos tab",
+   "#watch reel queue"
+  ]
+ },
+ "spec": {
+  "timing": "none: the card is read, not played. No autoplay, no timer, no auto-advance, no streak, no engagement claim.",
+  "beats": [
+   {
+    "beat": 1,
+    "onScreen": "the kicker: category «إسلاميات», the label «حديث», the reading time",
+    "source": "fixed labels; reading time = max(30 s, text length / 5)"
+   },
+   {
+    "beat": 2,
+    "onScreen": "the narrator line «الراوي: <narrator>», only when the text opens with it",
+    "source": "narrator"
+   },
+   {
+    "beat": 3,
+    "onScreen": "the hadith text, Arabic, right to left, in the Arabic face",
+    "source": "text"
+   },
+   {
+    "beat": 4,
+    "onScreen": "«رياض الصالحين (<n>) · <ref>», the book number and the reference with any grading it carries",
+    "source": "n, ref"
+   },
+   {
+    "beat": 5,
+    "onScreen": "save, share and «less of this» actions, each at least 44px tall",
+    "source": "the app's card actions"
+   }
+  ],
+  "rules": [
+   "Arabic first; the card has no English text because the source has none, only the UI labels follow the language",
+   "light and dark come from the app's colour variables, nothing hard-coded",
+   "no invented text, no paraphrase, no grading the row does not carry"
+  ],
+  "measurement": "what can be counted is that the card was shown and opened inside the app (the library's seen/opened marks). Nothing else is claimed."
+ },
+ "example": {
+  "id": "isl-hadith-1",
+  "n": 1,
+  "book": "كتاب الأدب",
+  "text": "وعن ابن عمر رضي الله عنهما أن رسول الله صلى الله عليه وسلم مر على رجل من الأنصار وهو يعظ أخاه في الحياء، فقال رسول الله صلى الله عليه وسلم: \"دعه فإن الحياء من الإيمان\"",
+  "ref": "متفق عليه",
+  "narrator": "ابن عمر رضي الله عنهما",
+  "rendered": {
+   "narrator": "الراوي: ابن عمر رضي الله عنهما",
+   "text": "عن ابن عمر رضي الله عنهما أن رسول الله صلى الله عليه وسلم مر على رجل من الأنصار وهو يعظ أخاه في الحياء، فقال رسول الله صلى الله عليه وسلم: \"دعه فإن الحياء من الإيمان\"",
+   "source": "رياض الصالحين (١) · متفق عليه"
+  }
+ },
+ "review": {
+  "scope": "the shape and its worked example: that every field is the dataset's own and nothing is added. The text itself is hadith.json (Riyad as-Salihin, al-Nawawi, from sunnah.com via the hadith-json project), unchanged.",
+  "reviewStatus": "pending",
+  "reviewedBy": null,
+  "reviewedAt": null,
+  "humanChecks": [
+   "the example's text, number and reference read against the printed Riyad as-Salihin",
+   "the narrator line names the narrator the text names",
+   "nothing on the card states a grading the row does not carry"
+  ],
+  "automatedCheck": {
+   "by": "Claude Code, in tests/e2e/hadith-card.js",
+   "at": "2026-12-11",
+   "what": [
+    "the example equals row 1 of hadith.json field for field",
+    "every narrator line the app shows is a verbatim substring of its own text",
+    "the card shows the row's reference string unchanged and no other grading",
+    "the card is in the Knowledge list, never in the videos tab or the #watch queue",
+    "its actions are at least 44px tall, in light and dark"
+   ]
+  },
+  "note": "Unknown is never approved: this record stays pending until a person fills reviewedBy and reviewedAt. The automated check is not that review."
+ },
+ "remaining": "the other nine shapes in #93 are not built here"
+}
