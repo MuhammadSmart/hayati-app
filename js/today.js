@@ -84,14 +84,15 @@ function heroCard(){
     return `<button class="ptile ${s || ""} ${nx ? "next" : ""}" data-act="prayer-open" data-p="${x.k}" aria-expanded="${state.openPrayer === x.k}">
       <span class="ar">${x.ar}</span>${LANG === "en" ? `<span class="en">${x.en}</span>` : ""}<span class="tm">${tm}</span><span class="st">${st}</span></button>`; }).join("");
   const openP = PRAYERS.find(x => x.k === state.openPrayer);
-  /* #81: one primary action (the recorded state when there is one, otherwise «في وقتها», the ordinary case), the rest
-     secondary, and the destructive «امسح التسجيل» set apart under a rule and confirmed on a second press. The header
+  /* #81: at most one primary action (the recorded state, see #115 below), the rest secondary, and the destructive «امسح التسجيل» set apart under a rule and confirmed on a second press. The header
      names the prayer and its recorded state, so the state reads without reading the buttons. */
-  const cur = openP ? (p[openP.k] || "") : "", primary = cur || "ontime", secondary = Object.keys(PSTATUS).filter(s => s !== primary);
+  /* #115: the filled style means "this is what you recorded", so it goes only on a recorded status. With nothing
+     recorded all four read the same (none pressed), «في وقتها» still first as the ordinary case; a filled button there
+     read as already chosen for a prayer that was never logged. */
+  const cur = openP ? (p[openP.k] || "") : "", first = cur || "ontime", order = [first].concat(Object.keys(PSTATUS).filter(s => s !== first));
   const opts = openP ? `<div class="popts" role="group" aria-label="${L("تسجيل صلاة", "Log")} ${esc(pName(openP))}">
       <div class="popts-main">
-        <button class="btn sm primary" data-act="prayer-set" data-p="${openP.k}" data-s="${primary}" aria-pressed="${cur === primary}">${psL(primary)}</button>
-        ${secondary.map(s => `<button class="btn sm" data-act="prayer-set" data-p="${openP.k}" data-s="${s}">${psL(s)}</button>`).join("")}
+        ${order.map(s => `<button class="btn sm${s === cur ? " primary" : ""}" data-act="prayer-set" data-p="${openP.k}" data-s="${s}" aria-pressed="${s === cur}">${psL(s)}</button>`).join("")}
       </div>
       ${cur ? `<p class="popts-hint">${L("دوس تاني على نفس الحالة تمسحها", "Tap the same status again to clear it")}</p>` : ""}
     </div>` : "";
@@ -393,6 +394,9 @@ function todayFlow(noReflect){
   todayOrder().forEach(id => { if (!on.has(id) || (noReflect && id === "reflect")) return; const html = TODAY_CARDS.find(c => c[0] === id)[3](); if (html) items.push({id, html}); });
   return items;
 }
+/* #141: on a Friday, one line under the prayer card naming the Friday sunan from the FRIDAY set the sunan log uses.
+   A reminder, not a checklist: nothing to tap, and off Friday nothing at all. */
+const fridayRow = () => dow(state.day) !== 5 ? "" : `<p class="fri-row" id="fri-row"><b>${L("سنن الجمعة", "Friday sunan")}</b>${FRIDAY.map(x => `<span><span aria-hidden="true">${x.e}</span> ${L(x.sa, x.se)}</span>`).join("")}</p>`;
 function viewToday(){
   const f = weekFocus(), live = state.day === todayKey(), night = live && isNight();
   /* Frame seven (2026-12-09): the home is the prayer card, the free-time card, and one review card at the end.
@@ -403,7 +407,7 @@ function viewToday(){
   /* the night layout is untouched: it owns its own pause entry, so the promoted card steps aside for it.
      The prayer card leads at night too (owner, 2026-12-09): the sleep card and the reflection come after it. */
   const top = night ? nightCard() + reflectCard() : "";
-  const hero = heroCard() + setupCard() + (typeof introCard === "function" ? introCard() : "");
+  const hero = heroCard() + fridayRow() + setupCard() + (typeof introCard === "function" ? introCard() : "");
   const items = todayFlow(showMh && muhasabahState(ev.day) !== "legacy");
   const body = `<div class="flow">${hero}${top}${items.map(x => x.html).join("")}</div>`;
   const mh = showMh ? `<div class="flow home-mh" style="margin-top:14px">${muhasabahCard()}</div>` : "";

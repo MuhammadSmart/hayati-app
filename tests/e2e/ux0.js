@@ -70,7 +70,8 @@ const TODAY = '2026-12-05', NOON = new Date('2026-12-05T10:30:00Z');
          the same one (readable and 44 px) over both rows, plus the shape the issue asked for. */
       const r = await contrastOf(page, '#hero .popts .btn');
       eq(r.length, 4, 'four status options, nothing else');
-      eq(await page.evaluate(() => document.querySelectorAll('#hero .popts .btn.primary').length), 1, 'exactly one primary action');
+      /* #115: the filled style marks the recorded status only, so an unlogged prayer has none */
+      eq(await page.evaluate(() => document.querySelectorAll('#hero .popts .btn.primary').length), data ? 1 : 0, data ? 'exactly one primary: the recorded status' : 'no primary while nothing is recorded');
       eq(await page.evaluate(() => document.querySelectorAll('#hero [data-act="prayer-clear"]').length), 0, 'no clear-record control');
       for (const x of r) { ok(x.ratio >= 4.5, `${x.t} is ${x.ratio.toFixed(2)}:1`); ok(x.h >= 44, `${x.t} is ${x.h}px tall`); }
       eq(await axeSerious(page, '#hero'), []); eq(page.errs, []); await page.ctx.close();

@@ -1,7 +1,7 @@
 # The ayah panel's data
 
 Everything the ayah panel shows offline is built here. Nothing in this folder ships to the browser; the script writes
-the files under `quran/`, which the service worker precaches.
+the files under `quran/`. The app fetches a juz's files when the panel first opens on it and keeps them offline from then on (#85).
 
 ## What it builds
 

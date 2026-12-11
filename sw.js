@@ -4,7 +4,7 @@
    is fetched and cached the next time it is requested. The page is network-first (newest version when online, saved copy offline).
    Mushaf pages and fonts are cached the first time they load, then served from the device.
    User data is never stored in these caches, so deleting or replacing a cache never touches user records. */
-const SHELL_CACHE = "hayati-shell-v140";
+const SHELL_CACHE = "hayati-shell-v150";
 /* the mushaf pages are a book, not a shell asset: they change when the artwork changes, and a device that has
    already opened the reader holds the old pages in this cache. The name carries the edition, and activate() deletes any
    other hayati-mushaf cache, so a new edition reaches an existing install instead of sitting behind a cache-first hit. */
@@ -15,10 +15,14 @@ const FONT_CACHE = "hayati-fonts";
    network-first. When a new manifest arrives, entries listed by neither it nor the one before it are pruned, so the
    previous version stays available as the page's last-known-good fallback. */
 const CONTENT_CACHE = "hayati-content";
+/* #85: the ayah panel's i'rab, tadabbur and asbab (63 MB) are fetched per juz when the panel opens, never on first run.
+   They live in their own cache so a release does not drop what the reader already opened. */
+const PANEL_CACHE = "hayati-quran-panel";
+const isPanel = p => /\/quran\/((irab|tadabbur)\/\d\d|asbab)\.json$/.test(p);
 const contentEntries = m => [].concat(m && m.packages || [], m && m.paths || [], m && m.featured ? [m.featured] : []).filter(p => p && /^content\/[\w\/-]+\.json$/.test(p.file));
 const contentUrl = p => new URL(p.file + (p.sha256 ? "?v=" + p.sha256 : ""), self.registration.scope).href;
 const CRITICAL = ["./", "index.html", "manifest.webmanifest", "css/fonts.css", "css/app.css", "css/today.css", "css/explore.css", "css/widgets.css", "css/games.css", "css/interaction.css", "css/life.css", "css/reflect.css", "css/insights.css", "js/context-engine.js", "js/explore-engine.js", "js/quran-core.js", "js/quran-plan.js", "js/app.js", "js/pause.js", "js/shell.js", "js/record.js", "js/today.js", "js/content-store.js", "js/explore.js", "js/roles.js", "js/games-nonogram.js", "js/games-hanoi.js", "js/games-kenken.js", "js/games-tutorial.js", "js/games.js", "js/widgets.js", "js/interaction.js", "js/life.js", "js/boot.js", "js/projections.js", "js/insights-engine.js", "js/charts.js", "js/insights.js", "js/reflect.js", "reflection.json", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
-const OPTIONAL = ["content/games/arabic-words.json", "content/games/logic-pack.json", "quran.json", "adhkar.json", "hadith.json", "tafsir.json", "fonts/Amiri-400-arabic.woff2", "fonts/Amiri-400-latin-ext.woff2", "fonts/Amiri-400-latin.woff2", "fonts/Amiri-700-arabic.woff2", "fonts/Amiri-700-latin-ext.woff2", "fonts/Amiri-700-latin.woff2", "fonts/AmiriQuran-400-arabic.woff2", "fonts/AmiriQuran-400-latin.woff2", "fonts/IBMPlexSansArabic-400-arabic.woff2", "fonts/IBMPlexSansArabic-400-latin-ext.woff2", "fonts/IBMPlexSansArabic-400-latin.woff2", "fonts/IBMPlexSansArabic-500-arabic.woff2", "fonts/IBMPlexSansArabic-500-latin-ext.woff2", "fonts/IBMPlexSansArabic-500-latin.woff2", "fonts/IBMPlexSansArabic-600-arabic.woff2", "fonts/IBMPlexSansArabic-600-latin-ext.woff2", "fonts/IBMPlexSansArabic-600-latin.woff2", "fonts/IBMPlexSansArabic-700-arabic.woff2", "fonts/IBMPlexSansArabic-700-latin-ext.woff2", "fonts/IBMPlexSansArabic-700-latin.woff2","quran/asbab.json","quran/irab/01.json","quran/irab/02.json","quran/irab/03.json","quran/irab/04.json","quran/irab/05.json","quran/irab/06.json","quran/irab/07.json","quran/irab/08.json","quran/irab/09.json","quran/irab/10.json","quran/irab/11.json","quran/irab/12.json","quran/irab/13.json","quran/irab/14.json","quran/irab/15.json","quran/irab/16.json","quran/irab/17.json","quran/irab/18.json","quran/irab/19.json","quran/irab/20.json","quran/irab/21.json","quran/irab/22.json","quran/irab/23.json","quran/irab/24.json","quran/irab/25.json","quran/irab/26.json","quran/irab/27.json","quran/irab/28.json","quran/irab/29.json","quran/irab/30.json","quran/tadabbur/01.json","quran/tadabbur/02.json","quran/tadabbur/03.json","quran/tadabbur/04.json","quran/tadabbur/05.json","quran/tadabbur/06.json","quran/tadabbur/07.json","quran/tadabbur/08.json","quran/tadabbur/09.json","quran/tadabbur/10.json","quran/tadabbur/11.json","quran/tadabbur/12.json","quran/tadabbur/13.json","quran/tadabbur/14.json","quran/tadabbur/15.json","quran/tadabbur/16.json","quran/tadabbur/17.json","quran/tadabbur/18.json","quran/tadabbur/19.json","quran/tadabbur/20.json","quran/tadabbur/21.json","quran/tadabbur/22.json","quran/tadabbur/23.json","quran/tadabbur/24.json","quran/tadabbur/25.json","quran/tadabbur/26.json","quran/tadabbur/27.json","quran/tadabbur/28.json","quran/tadabbur/29.json","quran/tadabbur/30.json"];
+const OPTIONAL = ["content/games/arabic-words.json", "content/games/logic-pack.json", "quran.json", "adhkar.json", "hadith.json", "tafsir.json", "fonts/Amiri-400-arabic.woff2", "fonts/Amiri-400-latin-ext.woff2", "fonts/Amiri-400-latin.woff2", "fonts/Amiri-700-arabic.woff2", "fonts/Amiri-700-latin-ext.woff2", "fonts/Amiri-700-latin.woff2", "fonts/AmiriQuran-400-arabic.woff2", "fonts/AmiriQuran-400-latin.woff2", "fonts/IBMPlexSansArabic-400-arabic.woff2", "fonts/IBMPlexSansArabic-400-latin-ext.woff2", "fonts/IBMPlexSansArabic-400-latin.woff2", "fonts/IBMPlexSansArabic-500-arabic.woff2", "fonts/IBMPlexSansArabic-500-latin-ext.woff2", "fonts/IBMPlexSansArabic-500-latin.woff2", "fonts/IBMPlexSansArabic-600-arabic.woff2", "fonts/IBMPlexSansArabic-600-latin-ext.woff2", "fonts/IBMPlexSansArabic-600-latin.woff2", "fonts/IBMPlexSansArabic-700-arabic.woff2", "fonts/IBMPlexSansArabic-700-latin-ext.woff2", "fonts/IBMPlexSansArabic-700-latin.woff2"];
 
 /* Install is the critical path (3.2): only the app shell is awaited, so a slow or failing download of the big data files can never delay
    or break activation. The optional files (Quran, hadith, adhkar, tafsir, fonts, games) and the Explore content are warmed afterwards,
@@ -32,7 +36,9 @@ self.addEventListener("install", e => {
     await c.addAll(CRITICAL.map(u => new Request(u, {cache: "reload"})));
     try { for (const name of (await caches.keys()).filter(k => k.startsWith("hayati-shell-") && k !== SHELL_CACHE)){
       const old = await caches.open(name);
-      for (const u of OPTIONAL){ if (await c.match(u)) continue; const hit = await old.match(u); if (hit) await c.put(u, hit); } } } catch (x){}
+      for (const u of OPTIONAL){ if (await c.match(u)) continue; const hit = await old.match(u); if (hit) await c.put(u, hit); }
+      const pc = await caches.open(PANEL_CACHE);   // an install from before #85 kept the panel files in its shell cache
+      for (const r of await old.keys()) if (isPanel(new URL(r.url).pathname) && !(await pc.match(r))) await pc.put(r, await old.match(r)); } } catch (x){}
     await self.skipWaiting();
   })());
 });
@@ -118,6 +124,7 @@ self.addEventListener("fetch", e => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
   if (/\/mushaf\/page\d{3}\.png$/.test(url.pathname)){ e.respondWith(cacheFirst(MUSHAF_CACHE, new Request(url.origin + url.pathname), {ignoreSearch:true})); return; }
+  if (isPanel(url.pathname)){ e.respondWith(staleWhileRevalidate(PANEL_CACHE, req, {ignoreSearch:true})); return; }
   if (/\/content\/manifest\.json$/.test(url.pathname)){ e.respondWith(contentManifest(req)); return; }
   if (/\/content\/[\w\/-]+\.json$/.test(url.pathname) && url.searchParams.has("v")){ e.respondWith(cacheFirst(CONTENT_CACHE, req)); return; }
   if (req.mode === "navigate" || /\/(index\.html)?$/.test(url.pathname) && url.pathname.startsWith(new URL(self.registration.scope).pathname)){ e.respondWith(pageNetworkFirst()); return; }

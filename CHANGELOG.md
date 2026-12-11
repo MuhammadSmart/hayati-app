@@ -1,4 +1,4 @@
-## 2026-12-10.37
+## 2026-12-10.47
 Clips: a catalog grouped by subject (issue #36). Every clip the app already carries, laid out by the subject each clip
 carries in its own title, at `#clips` and linked from the Videos tab and the Learn page. Subjects with the most clips come
 first, and every subject has a name in both languages rather than its raw key.
@@ -13,6 +13,46 @@ assuming it.
 Empty state: `content/clip-catalog.json` carries the words the page shows and the reason, and `content:validate` fails if the
 page stops carrying them unchanged. Cache v140.
 
+## 2026-12-10.45 (#141: on a Friday, the home page names the Friday sunan under the prayer card)
+
+On a Friday the home page carries one line right under the prayer card: «سنن الجمعة» and the five sunan the app already
+keeps in its Friday set (الكهف، غسل، تبكير، الصلاة على النبي، دعاء), each with an emoji and its short label. It is a
+reminder, not a checklist: nothing on it is tapped, and recording stays where it was. Off Friday the line is not drawn at
+all. Friday is the day the page shows, from the same Cairo-day clock the prayer times use. The prayer card does not move,
+the cards and their order are unchanged, and «خلّيه مفيد» is untouched. No stored data changes.
+
+The version pair moves to `2026-12-10.45` / `hayati-shell-v148`, above main's `.44` / `v147` and the pairs the open branches hold (up to `.43` / `v146`).
+
+## 2026-12-10.44 (#85: the first run no longer downloads the ayah panel's 63 MB)
+
+The service worker's background download on first run carried the ayah panel's i'rab, tadabbur and asbab files, 62.8 MB
+(10.8 MB compressed) that most sessions never open. They are out of that list now. The panel already asks for one juz's
+files when it opens on an ayah; the worker now keeps them in their own cache (`hayati-quran-panel`), so a juz opened once
+reads offline from then on, also after a release. An install from before this change moves the panel files it already
+held into that cache on update, so nothing that worked offline stops working. The rest of the first-run download (Quran
+text, tafsir, hadith, adhkar, fonts, games) is unchanged at 5.6 MB.
+
+The version pair moves to `2026-12-10.44` / `hayati-shell-v147`, above the pairs the open branches hold (up to `.43` / `v146`).
+
+## 2026-12-10.41 (#115: the prayer status sheet no longer looks chosen before anything is recorded)
+
+Tapping a prayer that had not been logged opened the four status buttons with «في وقتها» already filled, in the same style
+a recorded status uses, so the sheet said the prayer was logged when it was not. Nothing was saved; it only looked that way.
+The filled style now marks the recorded status and nothing else. With nothing recorded the four buttons read the same and
+none is pressed, «في وقتها» still first. Once a status is recorded it is filled, and tapping it again clears it, as before.
+
+The version pair moves to `2026-12-10.41` / `hayati-shell-v144`, above the pairs the open branches hold (up to `.40` / `v143`).
+
+## 2026-12-10.35 (the corpus batch carries all three sections, not 600 ayahs in a row)
+
+The corpus is one ring and a set draws 600 items from it, but the ring was built by concatenating the Quran, then the
+hadith, then the adhkar. The Quran alone is 6,236 items, so on most dates a whole batch of 600 was ayahs and nothing else:
+a person could read for an hour without meeting a hadith, and the Explore test that expects a hadith in the set failed on
+exactly that. The three sections are now woven in proportion, so any window carries its share of each (about 477 ayahs,
+102 hadith and 20 adhkar per batch), the date rotation still moves where it starts, and the whole corpus is still reached
+by the same growth door.
+
+The version pair moves to `2026-12-10.35` / `hayati-shell-v137`, above main's `.31` / `v133` and above the pairs the other open branches hold, so this branch never claims a pair another review is already green on.
 ## 2026-12-10.31 (The writing lessons, corrected where the review was right)
 
 Three corrections to the writing batch, all of them content rather than layout.

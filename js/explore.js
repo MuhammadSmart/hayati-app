@@ -115,10 +115,27 @@ function ayahAt(g){ for (let s = 1; s <= 114; s++){ if (g <= AYAHS[s - 1]) retur
 const ayahNo = (s, a) => AYAHS.slice(0, s - 1).reduce((x, y) => x + y, a);
 const corpusJuz = g => { const J = typeof HayatiQuran !== "undefined" ? HayatiQuran.JUZ_START : []; let j = 1; for (let k = 0; k < J.length; k++) if (J[k] <= g) j = k + 1; return j; };
 function islCorpusIds(){
-  const out = [], total = QURAN_TOTAL();
-  if (DATA.quran) for (let g = 1; g <= total; g++){ const p = ayahAt(g); if (p) out.push(`isl-ayah-${p[0]}-${p[1]}`); }
-  if (DATA.hadith) DATA.hadith.h.forEach(x => out.push(`isl-hadith-${x[0]}`));
-  if (DATA.adhkar) DATA.adhkar.cats.forEach((c, ci) => c.i.forEach((x, ii) => out.push(`isl-dhikr-${ci}-${ii}`)));
+  /* The three sections are woven together in proportion, not concatenated: a batch of 600 is drawn from one ring, and a ring
+     that put the whole Quran first meant a person could read 600 ayahs before meeting a single hadith (the failure the
+     explore suite caught). Woven, any window carries its share of each: about 477 ayahs, 102 hadith and 20 adhkar. */
+  const ay = [], hd = [], dk = [], total = QURAN_TOTAL();
+  if (DATA.quran) for (let g = 1; g <= total; g++){ const p = ayahAt(g); if (p) ay.push(`isl-ayah-${p[0]}-${p[1]}`); }
+  if (DATA.hadith) DATA.hadith.h.forEach(x => hd.push(`isl-hadith-${x[0]}`));
+  if (DATA.adhkar) DATA.adhkar.cats.forEach((c, ci) => c.i.forEach((x, ii) => dk.push(`isl-dhikr-${ci}-${ii}`)));
+  const all = ay.length + hd.length + dk.length, out = [];
+  let i = 0, j = 0, k = 0;
+  /* Bresenham over the three: at every position take the section that is furthest behind its own share */
+  while (out.length < all){
+    const n = out.length + 1;
+    const due = (have, len) => len > have && (have + 0.5) / len <= n / all;
+    if (due(i, ay.length)) out.push(ay[i++]);
+    else if (due(j, hd.length)) out.push(hd[j++]);
+    else if (due(k, dk.length)) out.push(dk[k++]);
+    else if (i < ay.length) out.push(ay[i++]);
+    else if (j < hd.length) out.push(hd[j++]);
+    else if (k < dk.length) out.push(dk[k++]);
+    else break;
+  }
   return out;
 }
 /* the corpus in the order a set draws from it: rotated by the date, so a new day starts somewhere new, and the person's own
