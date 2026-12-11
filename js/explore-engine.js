@@ -309,27 +309,14 @@
   function collection(items, profile, ctx, n){
     const c = ctx || {}, budget = n ? 0 : (BUDGET[c.minutes] || 0), size = n || (budget ? MAX_ITEMS : SET_SIZE[0]);
     const ranked = rank(items, profile, c), out = [], cat = {}, typ = {}, kn = new Set();
-    const mixCap = !!c.mix && !c.only && (!budget || budget >= 300) && new Set(ranked.map(r => r.it.category)).size >= 3;
+    const mixCap = !!c.mix && !c.only && new Set(ranked.map(r => r.it.category)).size >= 3;
     let total = 0;
     const capOf = k => Math.max(1, Math.floor((budget ? Math.max(3, Math.min(size, Math.round(budget / 90))) : size) / 3));
     const full = () => out.length >= size || (budget && total >= budget);
-    const fits = it => !out.includes(it) && !knowledgeOf(it).some(k => kn.has(k)) && !(budget && total + (dur(it) || 60) > budget * SLACK);
-    /* filling up (few topics left): put the item where neither neighbour shares its topic, when such a place exists */
-    const spot = it => { for (let i = 0; i <= out.length; i++) if ((!out[i - 1] || out[i - 1].category !== it.category) && (!out[i] || out[i].category !== it.category)) return i; return out.length; };
-    const add = (it, at) => { out.splice(at === undefined ? out.length : at, 0, it); total += dur(it) || 60; cat[it.category] = (cat[it.category] || 0) + 1; typ[it.type] = (typ[it.type] || 0) + 1; knowledgeOf(it).forEach(k => kn.add(k)); };
-    for (const pass of [0, 1]) for (const {it} of ranked){
+    for (const pass of [0, 1, 2]) for (const {it} of ranked){
       if (full()) break;
-      /* «لك» (c.mix): after pass 0, the best item that keeps its subject at a third of the set or under, rounded up (2 of 4
-         to 6, 3 of 7 to 9), placed away from its own subject where it can be. Nothing else fills the set, so the corpus
-         cannot take what is left. With fewer than three subjects eligible, or a one-minute set, pass 1 fills as before. */
-      if (pass === 1 && mixCap){
-        for (let more = true; more && !full();){ more = false;
-          for (const r of ranked){ const x = r.it;
-            if (!fits(x) || (cat[x.category] || 0) + 1 > Math.ceil((out.length + 1) / 3)) continue;
-            add(x, spot(x)); more = true; break; } }
-        break;
-      }
-      if (out.includes(it)) continue;
+      /* a chosen time the capped «لك» set could not use even 60% of (only one subject has short items): fill it as before */
+      if (pass === 2 && !(mixCap && budget && total < budget * 0.6)) break; if (out.includes(it)) continue;
       /* never two items of one set that teach the same thing (a lesson and the question that checks it) */
       const ks = knowledgeOf(it); if (ks.some(k => kn.has(k))) continue;
       const d = dur(it) || 60;
@@ -338,7 +325,15 @@
       if (pass === 0 && budget && budget <= 600 && d > budget * 0.6 && !c.only && c.intent !== "read" && c.intent !== "watch") continue;
       const prev = out[out.length - 1], cap = capOf();
       if (pass === 0 && !c.only){ if ((cat[it.category] || 0) >= cap || (typ[it.type] || 0) >= cap + (c.intent === "watch" ? size : 0)) continue; if (prev && prev.category === it.category) continue; }
-      add(it, pass === 1 && !c.only && prev && prev.category === it.category ? spot(it) : out.length);
+      /* «لك» (c.mix): the third-per-subject cap holds to the end of the set, so the corpus cannot fill what is left. With
+         fewer than three subjects eligible there is nothing to mix with, and the set fills as before. */
+      if (pass === 1 && mixCap && (cat[it.category] || 0) >= cap) continue;
+      /* filling up (few topics left): put the item where neither neighbour shares its topic, when such a place exists */
+      let at = out.length;
+      if (pass >= 1 && !c.only && prev && prev.category === it.category){
+        for (let i = 0; i <= out.length; i++){ if ((!out[i - 1] || out[i - 1].category !== it.category) && (!out[i] || out[i].category !== it.category)){ at = i; break; } }
+      }
+      out.splice(at, 0, it); total += d; cat[it.category] = (cat[it.category] || 0) + 1; typ[it.type] = (typ[it.type] || 0) + 1; ks.forEach(k => kn.add(k));
     }
     return out;
   }

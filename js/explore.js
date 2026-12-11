@@ -989,6 +989,7 @@ function viewLearn(){
     ${learnLevels(paths)}
     ${contentUsable() ? learnPathSections(paths.filter(p => !going.includes(p))) : `<section class="ex-sec"><h2>${L("مسارات التعلّم", "Learning paths")}</h2><div class="empty">${CONTENT.status === "error" ? L("تعذّر تحميل المسارات. هتظهر لما النت يرجع.", "Couldn't load the paths. They appear when you're back online.") : L("بنحمّل المسارات…", "Loading paths…")}</div></section>`}
     <section class="ex-sec"><h2>${L("خمس دقايق؟", "Five minutes?")}</h2><div class="ex-cols">
+      <button type="button" class="ex-col c-puz" data-act="ex-preset" data-only="" data-intent="challenge" data-time="5"><b>${L("اختبر نفسك", "Test yourself")}</b><span>${L("أسئلة سريعة من اهتماماتك", "Quick questions from your interests")}</span></button>
       ${hifz ? `<button type="button" class="ex-col c-quran" data-act="ex-hifz"><b>${L("راجع حفظك", "Revise your hifz")}</b><span>${L("كمّل الآية من السور اللي بتحفظها", "Complete ayahs from the surahs you memorize")}</span></button>` : ""}
       <a class="ex-col c-learn" href="#clips"><b>${L("كتالوج المقاطع", "Clip catalog")}</b><span>${L("كل مقطع في موضوعه", "Every clip under its subject")}</span></a><a class="ex-col c-learn" href="#deen-courses"><b>${L("دوراتك", "Your courses")}</b><span>${active ? L(`${active} دورة شغّالة`, `${active} active`) : L("تابع دورة من برّه التطبيق", "Track a course from outside the app")}</span></a></div></section>`;
 }
