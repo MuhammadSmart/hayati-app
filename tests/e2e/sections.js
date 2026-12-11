@@ -58,6 +58,8 @@ const E = require('../../js/explore-engine.js');
       ok(count(E.collection(pool, prof, { seed, minutes: 0, history: {}, now: 0 })) > 2, `seed ${seed}: other sets still fill up`); }
     const two = pool.filter(x => x.category !== 'health');
     eq(E.collection(two, { interests: ['islam', 'science'] }, { seed: 1, minutes: 0, history: {}, now: 0, mix: true }).length, 6, 'two subjects: the set still fills');
+    const short = pool.map(x => Object.assign({}, x, { estimatedDuration: x.category === 'islam' ? 30 : 120 }));
+    eq(E.collection(short, prof, { seed: 1, minutes: 1, history: {}, now: 0, mix: true }).length, 2, 'a minute chosen and only one subject short enough: the minute is still used');
   });
 
   summary();

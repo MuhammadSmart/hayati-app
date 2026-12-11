@@ -5,7 +5,8 @@ The games sit at the end of «تحديات», under their own heading, and open 
 Riyad al-Salihin, in order with its book jump, moved to its own page, «الحديث» (`#hadith`), under worship next to the
 adhkar, and Life links to it. The whole Quran is no longer listed inside Explore; the mushaf under worship is unchanged.
 «لك» keeps at most a third of a set from one subject to the end of the set, when three subjects or more are eligible, so
-the Quran and hadith cannot fill what is left. With fewer subjects the set fills as before.
+the Quran and hadith cannot fill what is left. With fewer subjects, or with a time chosen that the capped set would use
+less than 60% of, the set fills as before.
 The feed has one name, «الفيد الصحي», in Life, Explore, the feed page and the night lock.
 The clip catalog's back button goes to the Videos tab.
 Learn keeps its paths and its review: the «اختبر نفسك» and «أسئلة من القرآن» tiles are gone, because the same questions

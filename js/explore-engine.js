@@ -313,8 +313,10 @@
     let total = 0;
     const capOf = k => Math.max(1, Math.floor((budget ? Math.max(3, Math.min(size, Math.round(budget / 90))) : size) / 3));
     const full = () => out.length >= size || (budget && total >= budget);
-    for (const pass of [0, 1]) for (const {it} of ranked){
-      if (full()) break; if (out.includes(it)) continue;
+    for (const pass of [0, 1, 2]) for (const {it} of ranked){
+      if (full()) break;
+      /* a chosen time the capped «لك» set could not use even 60% of (only one subject has short items): fill it as before */
+      if (pass === 2 && !(mixCap && budget && total < budget * 0.6)) break; if (out.includes(it)) continue;
       /* never two items of one set that teach the same thing (a lesson and the question that checks it) */
       const ks = knowledgeOf(it); if (ks.some(k => kn.has(k))) continue;
       const d = dur(it) || 60;
@@ -328,7 +330,7 @@
       if (pass === 1 && mixCap && (cat[it.category] || 0) >= cap) continue;
       /* filling up (few topics left): put the item where neither neighbour shares its topic, when such a place exists */
       let at = out.length;
-      if (pass === 1 && !c.only && prev && prev.category === it.category){
+      if (pass >= 1 && !c.only && prev && prev.category === it.category){
         for (let i = 0; i <= out.length; i++){ if ((!out[i - 1] || out[i - 1].category !== it.category) && (!out[i] || out[i].category !== it.category)){ at = i; break; } }
       }
       out.splice(at, 0, it); total += d; cat[it.category] = (cat[it.category] || 0) + 1; typ[it.type] = (typ[it.type] || 0) + 1; ks.forEach(k => kn.add(k));

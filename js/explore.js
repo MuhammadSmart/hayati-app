@@ -1914,5 +1914,5 @@ Object.assign(CHANGE, {
 Object.assign(FORMS, {
   "ex-search": (f) => { state.exQ = String(new FormData(f).get("q") || "").trim().slice(0, 80); render(); }
 });
-function viewHadith(){ need("hadith"); return deenNav() + (DATA.hadith ? exCorpusTab() : DATA.err.hadith ? loadingCard("hadith") : `<div class="card"><div class="empty">${L("بنحمّل الأحاديث…", "Loading the hadith…")}</div></div>`); }
+function viewHadith(){ need("hadith"); return `<div class="daybar"><div><h1>${L("الحديث", "Hadith")}</h1></div></div>${deenNav()}` + (DATA.hadith ? exCorpusTab() : DATA.err.hadith ? loadingCard("hadith") : `<div class="card"><div class="empty">${L("بنحمّل الأحاديث…", "Loading the hadith…")}</div></div>`); }
 Object.assign(VIEWS, {hadith: viewHadith, explore: () => viewExplore(), learn: () => viewLearn(), library: () => viewLibrary(), watch: () => { needContent(); return viewWatch(); }});
