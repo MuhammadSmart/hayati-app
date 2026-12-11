@@ -11,6 +11,7 @@ treated as absent.
 the clue against an independent count for every pair of codes in every round, and plays every code of every round by
 always guessing the first code that fits: each is found within ten guesses (at most 6, 8 and 9 in the three rounds).
 «كيف تُلعب؟» has four steps, one of them a worked clue.
+The hint button in the nonogram, the Tower of Hanoi and KenKen also says «تلميح» now, not «لمسة» (owner, 2026-12-11).
 Not done here: Batch 2's maze, 2048 and sliding tiles, which wait for the owner's word.
 
 ## 2026-12-10.54 (Explore in four sections)

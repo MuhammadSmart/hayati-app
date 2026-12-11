@@ -732,7 +732,7 @@ function viewNonogram(g){
     : g.msg === "stuck" ? `<div class="ex-fb g-fb" role="status"><b>${L("لا مربّع مؤكد الآن.", "Nothing is forced just yet.")}</b> ${L("جرّب صفًّا فيه رقم أكبر من نصف طوله.", "Try a line whose number is more than half its length.")}</div>` : "";
   return `${head}<p class="g-count">${L(`لغز ${p.n}×${p.n}`, `${p.n}×${p.n} puzzle`)}</p>
     <div class="g-nono" style="grid-template-columns:auto repeat(${n},minmax(0,34px))">${nonoGrid(g, p)}</div>${note}
-    <div class="g-row"><button type="button" class="btn" data-act="g-n-hint">${L("لمسة", "A nudge")}</button><button type="button" class="btn" data-act="g-n-check">${L("تحقّق", "Check")}</button><button type="button" class="btn" data-act="g-n-clear">${L("امسح", "Clear")}</button></div>`;
+    <div class="g-row"><button type="button" class="btn" data-act="g-n-hint">${L("تلميح", "A hint")}</button><button type="button" class="btn" data-act="g-n-check">${L("تحقّق", "Check")}</button><button type="button" class="btn" data-act="g-n-clear">${L("امسح", "Clear")}</button></div>`;
 }
 function nonoGrid(g, p){
   const clue = arr => `<span class="g-nono-clue">${arr.length ? arr.map(x => `<i>${x}</i>`).join("") : "<i>0</i>"}</span>`;
@@ -780,7 +780,7 @@ function viewHanoi(g){
     : g.msg === "empty" ? `<div class="ex-fb g-fb" role="status"><b>${L("هذا العمود فارغ.", "That peg is empty.")}</b></div>` : "";
   return `${head}<p class="g-count">${L(`جولة ${g.round + 1} من ${HANOI_ROUNDS.length} · ${n} أقراص · الحركات ${g.moves} · أقصر طريق ${best}`, `Round ${g.round + 1} of ${HANOI_ROUNDS.length} · ${n} discs · ${g.moves} moves · shortest ${best}`)}</p>
     <div class="g-hanoi">${pegs}</div>${note}
-    <div class="g-row"><button type="button" class="btn" data-act="g-h-hint">${L("لمسة", "A nudge")}</button><button type="button" class="btn" data-act="g-h-reset">${L("من جديد", "Start over")}</button></div>`;
+    <div class="g-row"><button type="button" class="btn" data-act="g-h-hint">${L("تلميح", "A hint")}</button><button type="button" class="btn" data-act="g-h-reset">${L("من جديد", "Start over")}</button></div>`;
 }
 
 /* ---------------- kenken ---------------- */
@@ -836,7 +836,7 @@ function viewKenKen(g){
   return `${head}<p class="g-count">${L(`لغز ${n}×${n}`, `${n}×${n} puzzle`)}</p>
     <div class="g-kk" style="grid-template-columns:repeat(${n},minmax(0,44px))">${grid.join("")}</div>${note}
     <div class="g-kk-pad">${pad}<button type="button" class="g-kk-num clear" data-act="g-k-clear">${L("امسح", "Clear")}</button></div>
-    <div class="g-row"><button type="button" class="btn" data-act="g-k-hint">${L("لمسة", "A nudge")}</button><button type="button" class="btn" data-act="g-k-check">${L("تحقّق", "Check")}</button></div>`;
+    <div class="g-row"><button type="button" class="btn" data-act="g-k-hint">${L("تلميح", "A hint")}</button><button type="button" class="btn" data-act="g-k-check">${L("تحقّق", "Check")}</button></div>`;
 }
 
 /* ---------------- mastermind ---------------- */
