@@ -27,9 +27,9 @@ subject never shows its raw key.
 
 Today, on the default 1 to 10 minutes: 126 clips in nine subjects (معنى الحياة 78, دين 15, قرآن 12, النضج العاطفي 6,
 الزواج والأسرة 6, الأخلاق 4, التربية 2, تطوير الذات 2, المسؤولية 1). Widened to every length: 249 clips in ten subjects
-(معنى الحياة 143, دين 33, قرآن 19, الزواج والأسرة 16, النضج العاطفي 9, تطوير الذات 9, التربية 6, التواصل 5, الأخلاق 5,
-المسؤولية 4). Screenshots, on the default range: `clip-catalog/phone-390.jpg`, taken 500
-wide because the browser that took it goes no narrower (the 390 width is covered by the size check in the tests), and
+(معنى الحياة 143, دين 33, قرآن 19, الزواج والأسرة 16, النضج العاطفي 9, تطوير الذات 9, التربية 6, الأخلاق 5, التواصل 5,
+المسؤولية 4). Screenshots, on the default range: `clip-catalog/phone-500.jpg`, 500 wide
+because the browser that took it goes no narrower (the 390 width is covered by the size check in the tests), and
 `clip-catalog/desktop-1366.jpg`, a 1366-wide window.
 
 ## The screen record (the two scholars the owner named)
