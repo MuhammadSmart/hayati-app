@@ -287,9 +287,11 @@ const ROOT = path.resolve(__dirname, '../..');
     await p.click('[data-act=ex-tab][data-k=videos]'); await p.waitForTimeout(300);
     const look = () => p.evaluate(() => ({ range: (document.querySelector('[data-clips-range]') || {}).dataset?.clipsRange,
       ids: [...document.querySelectorAll('.ex-vtile')].map(t => t.dataset.id), num: [...document.querySelectorAll('[data-act="clip-len"] .muted')].map(m => m.textContent),
-      spk: [...document.querySelectorAll('[data-act=ex-vid-spk][data-k="amjad-samir"] .muted')].map(m => m.textContent) }));
+      spk: [...document.querySelectorAll('[data-act=ex-vid-spk][data-k="amjad-samir"] .muted')].map(m => m.textContent),
+      h: [...document.querySelectorAll('[data-act="clip-len"]')].map(b => b.getBoundingClientRect().height) }));
     const d = await look();
     eq(d.range, '60-600', 'the range in force is on the page'); eq(d.ids, [A.id], 'only the 1 to 10 minute clip by default');
+    ok(d.h.length === 2 && d.h.every(h => h >= 44), 'both length chips are 44px or taller: ' + d.h.join(', '));
     eq(d.num, ['١'], 'one number, on the chip in force, counting what shows'); eq(d.spk, ['١'], 'the speaker count is for the range in force too');
     await p.click('[data-act="clip-len"][data-k="all"]'); await p.waitForTimeout(300);
     const w = await look();

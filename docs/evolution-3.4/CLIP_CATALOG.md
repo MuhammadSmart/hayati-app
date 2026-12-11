@@ -25,9 +25,10 @@ By `video.topic`, which the collector sets from the clip's own title. Subjects w
 inside a subject are ordered by title. The subject names live in `VID_TOPICS` in `js/explore.js`, in both languages, so a
 subject never shows its raw key.
 
-Today, on the default 1 to 10 minutes: 126 clips in nine subjects (معنى الحياة 78, دين 15, قرآن 12, مشاعر 6, أسرة 6,
-أخلاق 4, تربية 2, نفسك 2, مسؤولية 1). Widened to every length: 249 clips in ten subjects (معنى الحياة 143, دين 33, قرآن 19,
-أسرة 16, مشاعر 9, نفسك 9, تربية 6, تواصل 5, أخلاق 5, مسؤولية 4). Screenshots: `clip-catalog/phone-390.jpg`, `clip-catalog/desktop-1366.jpg`.
+Today, on the default 1 to 10 minutes: 126 clips in nine subjects (معنى الحياة 78, دين 15, قرآن 12, النضج العاطفي 6,
+الزواج والأسرة 6, الأخلاق 4, التربية 2, تطوير الذات 2, المسؤولية 1). Widened to every length: 249 clips in ten subjects
+(معنى الحياة 143, دين 33, قرآن 19, الزواج والأسرة 16, النضج العاطفي 9, تطوير الذات 9, التربية 6, التواصل 5, الأخلاق 5,
+المسؤولية 4). Screenshots: `clip-catalog/phone-390.jpg`, `clip-catalog/desktop-1366.jpg`.
 
 ## The screen record (the two scholars the owner named)
 

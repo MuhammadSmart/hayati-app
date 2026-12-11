@@ -9,12 +9,11 @@ the one pressed and the one with a number, and every count on the page is the co
 One rule decides what is in it: the video policy's. The engine asks `videoAllowed` before the page sees anything, so a clip
 waiting on a check cannot reach the page by a link, a search or a stale cache.
 The two scholars the owner named on 2026-12-10 (إياد قنيبي، أحمد السيد) are in the policy, and their condition - no women
-on screen, and no music until he decided on 2026-12-11 that clean frames are enough - is enforced by exclusion: a clip
-renders only with a screen record showing no woman in the frames
-looked at and no music in the audio analysed, naming the method and what it covered. The frames a screen looked at are kept
+on screen - is enforced by exclusion: a clip renders only with a screen record showing no woman in the frames looked at,
+naming the method and what it covered. The audio is not screened and nothing waits on it: the owner decided on 2026-12-11
+that clean frames are enough. The frames a screen looked at are kept
 per clip under `docs/evolution-3.4/clip-screen/`, and `tools/content/screen-check.mjs` checks a record against the files it
-names. No clip of theirs is in the catalog: the audio half cannot be established here, and the record says so rather than
-assuming it.
+names. No clip of theirs is in the catalog yet, because none has been frame-screened.
 Empty state: `content/clip-catalog.json` carries the words the page shows and the reason, and `content:validate` fails if the
 page stops carrying them unchanged. Cache v156.
 

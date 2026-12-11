@@ -1147,9 +1147,8 @@ function exExposedKeys(){
    One clip at a time, swipe or ‹ › to move, nothing plays until tapped, one player at most, paused when the page is
    hidden, removed when leaving. Consecutive clips come from different channels where the list allows it. */
 const VID_TOPICS = {quran: ["قرآن", "Quran"], islam: ["دين", "Islam"], arabic: ["لغة عربية", "Arabic"], programming: ["برمجة", "Programming"], tech: ["تكنولوجيا", "Technology"], science: ["علوم", "Science"], history: ["تاريخ", "History"], practical: ["مهارات عملية", "Practical"], curiosity: ["معلومة", "Curiosity"], lecture: ["محاضرات", "Lectures"], mine: ["مقاطعي", "My clips"],
-  /* the subjects the collector sets from a clip's own title: they are the catalog's groups, so each one needs a name in
-     both languages rather than falling back to the raw key */
-  meaning: ["معنى", "Meaning"], family: ["أسرة", "Family"], self: ["نفسك", "Yourself"], emotions: ["مشاعر", "Emotions"], character: ["أخلاق", "Character"], communication: ["تواصل", "Communication"], parenting: ["تربية", "Parenting"], responsibility: ["مسؤولية", "Responsibility"], other: ["موضوعات تانية", "Other"],
+  /* the catalog's group for a clip with no subject */
+  other: ["موضوعات تانية", "Other"],
   self: ["تطوير الذات", "Personal growth"], family: ["الزواج والأسرة", "Marriage and family"], parenting: ["التربية", "Parenting"], communication: ["التواصل", "Communication"], emotions: ["النضج العاطفي", "Emotional maturity"], character: ["الأخلاق", "Character"], responsibility: ["المسؤولية", "Responsibility"], meaning: ["معنى الحياة", "Meaningful living"]};
 /* the approved sources (content/video-policy.json); "mine" is the owner's own clips */
 const VID_SPEAKERS = {"amjad-samir": ["الشيخ أمجد سمير", "Sheikh Amjad Samir"], "yasser-alhazimi": ["ياسر الحزيمي", "Yasser Al-Hazimi"], "fahem-podcast": ["بودكاست فاهم", "Fahem Podcast"], "ahmad-abdelmoneim": ["د. أحمد عبد المنعم", "Dr Ahmad Abdel Moneim"], "ahmad-alnufais": ["الشيخ أحمد النفيس", "Sheikh Ahmad Al-Nufais"], "abdulrahman-thaker": ["د. عبد الرحمن ذاكر الهاشمي", "Dr Abdulrahman Thaker Al-Hashimi"], mine: ["مقاطعي", "My clips"]};
