@@ -1,3 +1,12 @@
+## 2026-12-10.47
+Reels: the in-app mark, landed on the tiles and on the player. Two 1px gold rules three pixels apart, sitting in the outer 5px
+of a clip's own frame, so they never cover the picture, a face, a caption or the channel watermark. The gold is the app's
+existing reel-progress #E8C77E; the thin dark underlay under the tile rule is there because plain gold disappeared into the
+two brightest thumbnails.
+The player frames the clip and not the stage box: `video.frame` already says portrait or wide, so the frame is 9/16 or 16/9,
+and the poster before playback fills the same box so the rules never sit around black bands. The accepted cost is that the
+player's picture height now follows the clip's ratio. Cache v145.
+
 ## 2026-12-10.46 (The sunnah toggles, readable when recorded)
 
 He installed a debug build of main on his own phone and sent a screenshot of the سجل السنن fold: the labels sat on top
@@ -52,7 +61,6 @@ The filled style now marks the recorded status and nothing else. With nothing re
 none is pressed, «في وقتها» still first. Once a status is recorded it is filled, and tapping it again clears it, as before.
 
 The version pair moves to `2026-12-10.41` / `hayati-shell-v144`, above the pairs the open branches hold (up to `.40` / `v143`).
-
 ## 2026-12-10.35 (the corpus batch carries all three sections, not 600 ayahs in a row)
 
 The corpus is one ring and a set draws 600 items from it, but the ring was built by concatenating the Quran, then the

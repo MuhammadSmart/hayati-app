@@ -215,6 +215,12 @@ nav.tabs .tabgrp{display:none}
 @media (min-width:1100px){.ex-vgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .ex-vtile{display:flex;flex-direction:column;gap:4px;text-align:start;border:0;background:none;padding:0;color:inherit;cursor:pointer;min-width:0}
 .ex-vtile b{font-size:14px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* The in-app mark: two 1px gold rules, 3px apart, in the outer 5px of the clip's own frame, so they never cover the
+   picture, a face, a caption or the channel watermark. #E8C77E is the reel-progress gold. The thin dark underlay under the
+   tile rule is not decoration: plain gold disappeared into the two brightest thumbnails, where the gold luminance (201) sits
+   close to the picture's (241). On the player the picture is letterboxed on near-black, so no underlay is needed there. */
+.ex-vthumb::before,.ex-vthumb::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;border:1px solid #E8C77E;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(6,20,16,.45)}
+.ex-vthumb::after{inset:4px;box-shadow:inset 0 0 0 1px rgba(6,20,16,.28)}
 .ex-vthumb{position:relative;display:block;aspect-ratio:9/16;border-radius:10px;overflow:hidden;background:#0B2A23}
 /* a portrait clip fills the tall tile with its own picture, so YouTube's blurred side fill is the only thing thrown away;
    a frame that is a 16:9 graphic rather than a portrait shows whole on the deep field and is never zoomed or cut */
@@ -235,7 +241,21 @@ nav.tabs .tabgrp{display:none}
 .reels-track::-webkit-scrollbar{display:none}
 .reels-track:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .reel{height:100%;box-sizing:border-box;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;position:relative;background:#08110E;color:#fff}
-.reel-stage{position:relative;flex:1 1 auto;min-height:0;background:#000;overflow:hidden}
+/* the player frames the clip's own frame, not the stage box: a portrait clip is 9/16, a wide one 16/9, and the rules sit on
+   the picture the way they sit on a tile. The stage becomes a centring grid, which changes nothing for the poster, the
+   iframe and the overlays: they are absolutely positioned and fill it either way. The height of the picture therefore
+   follows the clip's ratio, which is the accepted cost of the frame sitting on the picture rather than around it. */
+.reel-stage{position:relative;flex:1 1 auto;min-height:0;background:#000;overflow:hidden;display:grid;place-items:center}
+.reel-mark{position:relative;z-index:4;pointer-events:none;max-width:100%;max-height:100%;border-radius:6px}
+/* the poster is the same box as the mark, or the rules would sit around black bands before playback starts: it is the frame
+   the clip itself will occupy, and the thumbnail fills it the way the tile already fills a portrait tile */
+.reel-stage[data-fit] .reel-poster{inset:0;margin:auto;max-width:100%;max-height:100%;object-fit:cover}
+.reel-stage[data-fit="fill"] .reel-poster{height:100%;width:auto;aspect-ratio:9/16}
+.reel-stage[data-fit="whole"] .reel-poster{width:100%;height:auto;aspect-ratio:16/9}
+.reel-stage[data-fit="fill"] .reel-mark{height:100%;aspect-ratio:9/16}
+.reel-stage[data-fit="whole"] .reel-mark{width:100%;aspect-ratio:16/9}
+.reel-mark::before,.reel-mark::after{content:"";position:absolute;inset:0;pointer-events:none;border:1px solid #E8C77E;border-radius:inherit}
+.reel-mark::after{inset:4px}
 .reel-poster{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:contain;opacity:.92}
 .reel-frame{position:absolute;inset:0;z-index:1;width:100%;height:100%;border:0;background:#000}
 .reel-tap{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;border:0;background:rgba(4,10,8,.42);color:#fff;font:inherit;font-size:15px;cursor:pointer}
