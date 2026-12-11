@@ -20,9 +20,8 @@
     ${group("plan","خطط","Plan","أهدافي وشغلي وناسي","Goals, work, and people",[
       rowLink("#work","الشغل والمهام","Work and tasks"),
       rowLink("#people","الناس والأهداف","People and goals")])}
-    ${group("track","تابع","Track","جسمي وفلوسي وذكرياتي","Health, money and memories",[
+    ${group("track","تابع","Track","جسمي وذكرياتي","Health and memories",[
       rowLink("#gym","الجيم والصحة","Gym and health"),
-      rowLink("#money","الفلوس","Money"),
       rowLink("#watch","مقاطع مفيدة","Worthwhile clips")])}
     ${group("worship","العبادات","Worship","القرآن والمصحف والحديث","Quran, mushaf and hadith",[
       rowLink("#quran","القرآن","Quran"),
@@ -136,7 +135,7 @@
     const steps = [
       { t: ["حياتي", "Hayati"], b: ["يومك، عبادتك، وشغلك في مكان واحد. اللي محتاج تعمله النهاردة هنا في «اليوم»، واللي تقدر تعمله في وقتك الفاضي في «استكشف».", "Your day, your worship and your work in one place. What needs doing today is here in Today, and what you can do with free time is in Explore."] },
       { t: ["اختار مواضيعك", "Pick your subjects"], b: ["إحنا بنعرض بس من المواضيع اللي إنت اختارتها، ومفيش حاجة بتتخمّن عنك. تقدر تختار دلوقتي أو تسيبها لوقت تاني.", "We only show what you choose, and nothing is guessed for you. Pick now, or leave it for later."] },
-      { t: ["خمس تابات", "Five tabs"], b: ["اليوم · استكشف · تسجيل · العبادات · حياتي. «تسجيل» بيسجّل صلاة أو مصروف أو تمرين في لمسة، و«حياتي» فيها خططك وتابعك ومراجعتك وإعدادات التطبيق.", "Today · Explore · Record · Worship · My life. Record logs a prayer, an expense or a workout in one tap, and My Life holds your plans, tracking, review and the app's settings."] },
+      { t: ["خمس تابات", "Five tabs"], b: ["اليوم · استكشف · تسجيل · العبادات · حياتي. «تسجيل» بيسجّل صلاة أو مهمة أو تمرين في لمسة، و«حياتي» فيها خططك وتابعك ومراجعتك وإعدادات التطبيق.", "Today · Explore · Record · Worship · My life. Record logs a prayer, a task or a workout in one tap, and My Life holds your plans, tracking, review and the app's settings."] },
     ];
     const s = steps[step];
     return `<section class="card c12" id="welcome-card"><h2>${L("جولة سريعة في التطبيق", "A quick tour of the app")} <span class="muted small">${L(`${step + 1} من 3`, `${step + 1} of 3`)}</span></h2>

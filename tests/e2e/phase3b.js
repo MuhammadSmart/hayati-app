@@ -22,7 +22,7 @@ const { serve, launch, test, eq, ok, summary } = require('./lib');
     // too, because a card on اليوم is a door as well. The roles row and card that used to be here went in 2026-12-10.50
     // (issue #126); this check is unchanged in what it proves: every route in VIEWS is reachable from a screen.
     const p = await mk(); const seen = new Set();
-    for (const h of ['life', 'explore', 'prayers', 'today', 'library', 'learn', 'watch', 'games', 'feed', 'pause', 'settings', 'personalize', 'help', 'gym', 'money', 'reflect', 'work', 'people', 'work-courses', 'deen-courses', 'quran', 'mushaf', 'adhkar']) {
+    for (const h of ['life', 'explore', 'prayers', 'today', 'library', 'learn', 'watch', 'games', 'feed', 'pause', 'settings', 'personalize', 'help', 'gym', 'reflect', 'work', 'people', 'work-courses', 'deen-courses', 'quran', 'mushaf', 'adhkar']) {
       await p.evaluate(x => { location.hash = '#' + x; }, h); await p.waitForTimeout(220);
       const links = await p.evaluate(() => [...document.querySelectorAll('#main a[href^="#"]')].map(e => (e.getAttribute('href') || '').slice(1)));
       links.forEach(l => seen.add(l));

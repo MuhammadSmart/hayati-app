@@ -16,11 +16,11 @@ const { populated } = require('../fixtures/populated');
     const p = await mk('2026-12-04T11:30:00Z', populated('2026-12-04')); const before = await p.evaluate(() => Object.keys(state.days).length + ':' + JSON.stringify(state.tasks).length);
     const r = await p.evaluate(() => { const out = []; for (const n of [-40, -3, -1, 1, 3]) { state.day = addDays(todayKey(), n); render(); out.push(document.getElementById('hero').textContent.includes('missed') || document.getElementById('hero').textContent.includes('فاتت')); } return out; });
     eq(r, [false, false, false, false, false]); eq(await p.evaluate(() => Object.keys(state.days).length + ':' + JSON.stringify(state.tasks).length), before); eq(await p.locator('#now').count(), 0, 'no Now on another day'); eq(p.errs, []); await p.ctx.close(); });
-  await test('Future day: no prayer shows a status other than "not logged"; Quick record on a future day cannot create a future expense', async () => {
+  await test('Future day: no prayer shows a status other than "not logged"; Quick record on a future day cannot create a future task', async () => {
     const p = await mk('2026-12-04T11:30:00Z'); await p.evaluate(() => { state.day = addDays(todayKey(), 2); render(); });
     eq(await p.locator('#hero .ptile.ontime, #hero .ptile.late, #hero .ptile.missed, #hero .ptile.mosque').count(), 0);
-    await p.click('#bnav [data-id=add]'); await p.click('.sheet [data-act=rec-type][data-t=expense]'); await p.fill('.sheet input[name=amt]', '9'); await p.click('.sheet button[type=submit]'); await p.waitForTimeout(400);
-    eq(await p.evaluate(() => { const t = todayKey(), f = addDays(t, 2); return Object.values(state.money).flatMap(m => m.tx).map(x => x.date).filter(d => d > t).length + ':' + Object.values(state.money).flatMap(m => m.tx).length; }), '0:1'); eq(p.errs, []); await p.ctx.close(); });
+    await p.click('#bnav [data-id=add]'); await p.click('.sheet [data-act=rec-type][data-t=task]'); await p.fill('.sheet input[name=title]', 'Synthetic later'); await p.click('.sheet button[type=submit]'); await p.waitForTimeout(400);
+    eq(await p.evaluate(() => { const t = todayKey(), x = Object.values(state.tasks).filter(y => y.title === 'Synthetic later'); return x.filter(y => y.due > t).length + ':' + x.length; }), '0:1'); eq(p.errs, []); await p.ctx.close(); });
   await test('Legacy data: a v1 backup without Now keys restores, Now defaults on, and settings keys survive a round trip', async () => {
     const d = populated('2026-12-04'); delete d.schemaVersion; const p = await mk('2026-12-04T11:30:00Z', d);
     const r = await p.evaluate(async () => { const had = state.settings.nowEnabled; saveSettings({ nowEnabled: false, nowDismissed: { 'x': Date.now() + 1e6 } }); await saveNow(); const b = await buildBackup(); return { had, ver: b.schemaVersion, off: b.settings.nowEnabled, dis: Object.keys(b.settings.nowDismissed || {}) }; });

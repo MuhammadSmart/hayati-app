@@ -39,7 +39,7 @@ const { populated } = require('../fixtures/populated');
   await test('no door to roles on any screen: اليوم, حياتي, التخصيص, الإعدادات, المساعدة, استكشف, the sidebar, the bottom bar', async () => {
     const p = await mk('today');
     const doors = [];
-    for (const h of ['today', 'life', 'personalize', 'settings', 'help', 'explore', 'library', 'learn', 'reflect', 'prayers', 'work', 'people', 'money', 'gym', 'pause', 'feed']) {
+    for (const h of ['today', 'life', 'personalize', 'settings', 'help', 'explore', 'library', 'learn', 'reflect', 'prayers', 'work', 'people', 'gym', 'pause', 'feed']) {
       await p.evaluate(x => { location.hash = '#' + x; }, h); await settle(p, 700);
       const n = await p.evaluate(() => {
         const link = document.querySelectorAll('#main a[href="#roles"]').length;
@@ -101,7 +101,7 @@ const { populated } = require('../fixtures/populated');
 
   await test('a profile with stored roles renders every screen with no page error', async () => {
     const p = await mk('today');
-    for (const h of ['today', 'life', 'personalize', 'settings', 'help', 'explore', 'library', 'learn', 'reflect', 'work', 'people', 'money', 'gym', 'pause', 'feed', 'quran', 'mushaf', 'adhkar', 'deen-courses', 'work-courses']) {
+    for (const h of ['today', 'life', 'personalize', 'settings', 'help', 'explore', 'library', 'learn', 'reflect', 'work', 'people', 'gym', 'pause', 'feed', 'quran', 'mushaf', 'adhkar', 'deen-courses', 'work-courses']) {
       await p.goto(url + '#' + h); await settle(p, 600);
       ok(await p.evaluate(() => !!document.querySelector('#main h1, #main .daybar, #main section')), 'renders ' + h);
     }

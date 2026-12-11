@@ -1,3 +1,36 @@
+## 2026-12-11.58 (الفلوس goes)
+
+The owner asked whether the app needs money tracking at all, decided it goes, and chose the whole page: «الصفحة كلها».
+So the money page leaves with everything that led to it or belonged to it, bills and debts included.
+
+What left:
+
+- **The page.** `#money` in full: the month's income and expenses, spending by category, the daily and six-month charts,
+  the transaction list with its filters and edits, budgets, savings goals, bills and subscriptions, and debts. Its route
+  is out of `VIEWS`, and its Insights mode («مالي», the Finance dashboard) left with it: the engine's `finance()`, the
+  paired bars in `js/charts.js`, and its section of `js/insights.js` and `css/insights.css`.
+- **Every door.** The الفلوس tab in the desktop sidebar, the الفلوس row in حياتي, the الفلوس card on اليوم (and its entry
+  in the card list and the «متوازنة» layout), «مصروف» in Quick record with its fast-entry chips, and a bill's «دفعت ✓»
+  on اليوم.
+- **What other screens said about money.** Coming up and the day's timeline no longer list bills or debts, the reflection
+  summaries no longer say what was spent or earned, and the daily facts (`js/projections.js`) no longer count transactions.
+- **Copy and style.** The money words, categories and amounts left with the screens that showed them, and so did the CSS
+  that only those screens used.
+- **Tests.** `tests/e2e/money-removed.js` bites on the code before this change: it fails if the route, a door, the Today
+  card, the Quick record type or a bill in Coming up comes back, and it checks the promise below. The Finance half of
+  `insights-fl` left with the dashboard and its Learning half stays. The suites that used an expense as their sample
+  record (`phase1`, `phase5`, `phase6`, `phase7`, `phase9`) now use a task, and the route lists in `axe`, `life-hub`,
+  `phase3b` and `roles-removed` stop naming `#money`.
+
+What this does to a device that already stored money: **nothing is deleted.** `money` and `debts` stay in the app's
+state, in `COLS`, in localStorage and in the backup, and so do the bills in `events` and the budgets and savings goals in
+the settings. They have no screen any more. An old `#money` or `#money/insights` link lands on اليوم.
+
+Kept on purpose:
+
+- the banner shown before an import still counts «حركة مالية», because a backup still carries them.
+- Explore's finance content is reading material, not money tracking, and stays.
+- the docs written for the money page and Phase 3B.3 are history and are left as they are.
 ## 2026-12-11.56 (Mastermind: the first mechanic of Batch 2, with every code proved findable)
 The first mechanic of Batch 2 (issue #37) is in, under الألعاب as «الكود السرّي»: a hidden code of digits, and after each
 guess two numbers, how many digits are in the right place and how many more are in the code but elsewhere. Three rounds:

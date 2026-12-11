@@ -69,8 +69,8 @@ function route(){ let h = location.hash.slice(1), show = null; const prev = stat
      state.ayaOpen, which is consumed here. */
   if (h === "mushaf" && !ayaLink && !state.ayaOpen){ state.selAya = null; state.hitAya = null; }
   state.ayaOpen = false;
-  /* 3B: #prayers/insights, #gym/track, #money/insights, #deen-courses/track…: open the page in that mode (remembered like a tap on the switch) */
-  const im = h.match(/^(prayers|gym|money|deen-courses|work-courses)\/(insights|track)$/); if (im){ h = im[1]; setInsPref(INS_ROUTES[im[1]], {mode: im[2]}); try { history.replaceState(null, "", "#" + h); } catch (e){} }
+  /* 3B: #prayers/insights, #gym/track, #deen-courses/track…: open the page in that mode (remembered like a tap on the switch) */
+  const im = h.match(/^(prayers|gym|deen-courses|work-courses)\/(insights|track)$/); if (im){ h = im[1]; setInsPref(INS_ROUTES[im[1]], {mode: im[2]}); try { history.replaceState(null, "", "#" + h); } catch (e){} }
   state.view = VIEWS[h] ? h : "today"; state.openPrayer = null; state.armed = null;
   /* leaving the mushaf drops focus mode, so Back or a hash change cannot leave another page with its chrome hidden */
   if (state.view !== "mushaf" && state.mFocus){ state.mFocus = false; try { document.body.classList.remove("m-focus"); } catch (e){} }
@@ -374,7 +374,7 @@ const MNav = (() => {
   return { go, nextKey, cancel, stop: () => { cancel(); g = null; ptrs.clear(); if (window.MUSHAF_TAP_CANCEL) window.MUSHAF_TAP_CANCEL(); rest(false); } };
 })();
 const ACT = {
-  /* 3B: Track / Insights on Worship, Fitness, Money and the course pages; the rest of the dashboards' actions are added by js/insights.js */
+  /* 3B: Track / Insights on Worship, Fitness and the course pages; the rest of the dashboards' actions are added by js/insights.js */
   "ins-mode": el => { const area = el.dataset.id, v = el.dataset.d; if (insMode(area) === v) return; setInsPref(area, {mode: v}); render();
     const live = document.getElementById("live"); if (live) live.textContent = v === "insights" ? L("الإحصائيات والتحليلات", "Insights") : L("التسجيل والمتابعة", "Track"); },
   "ins-retry": () => { INS_LOAD = 0; render(); },
@@ -393,9 +393,6 @@ const ACT = {
   "aya-play": () => ayaPlay(),
   "m-back": () => { location.hash = "#quran"; },
   "open-day": el => { const k = el.dataset.k; if (!k || k > todayKey()) return; state.day = k; state.openPrayer = null; location.hash = "#today"; window.scrollTo(0,0); },
-  "tx-edit-open": el => { state.txEdit = el.dataset.id; state.armed = null; render(); },
-  "tx-cancel": () => { state.txEdit = null; render(); },
-  "tx-fclear": () => { state.txF = {date:"", cat:""}; render(); },
   "pz-tap": () => { const pz = state.pz; if (!pz) return; pz.count++; if (pz.count >= 100) pz.step = "choose"; render(); },
   "pz-mode": el => { const pz = state.pz; if (!pz) return; pz.mode = el.dataset.m; pz.t0 = Date.now(); render(); },
   "pz-next": () => { if (state.pz){ state.pz.step = "choose"; render(); } },
@@ -434,9 +431,6 @@ const ACT = {
   "dua-ans": el => { saveSettings({myDuas: (S().myDuas||[]).map(d => d.id===el.dataset.id ? Object.assign({}, d, {ans: d.ans ? null : todayKey()}) : d)}); },
   "dua-del": el => { const id = el.dataset.id; if (!arm("dua/"+id)) return; state.armed = null; saveSettings({myDuas: (S().myDuas||[]).filter(d=>d.id!==id)}); },
   "contact-done": el => { const c = clone(state.contacts[el.dataset.id]); if (!c) return; const k = todayKey(); c.last = k; c.log = (c.log||[]).concat(k).slice(-200); put("contacts/"+el.dataset.id, c); toast(L(`تمام، اتسجّل تواصلك مع ${c.name}`, `Logged: you talked to ${c.name}`)); },
-  "bill-paid": el => { const e = clone(state.events[el.dataset.id]); if (!e) return; const occ = el.dataset.occ; e.paid = (e.paid||[]).filter(x=>x!==occ).concat(occ).slice(-60); put("events/"+el.dataset.id, e);
-    if (+e.amount){ addTx({id:uid(), t:"exp", amt:Math.round(+e.amount*100)/100, cat:"Bills and rent", note:e.title, date:todayKey(), created:Date.now()}); toast(L(`اتسجّلت ${fmtMoney(+e.amount)} في المصروف`, `${fmtMoney(+e.amount)} logged as an expense`)); } },
-  "debt-close": el => { const d = clone(state.debts[el.dataset.id]); if (!d) return; d.paid = +d.amount||0; d.closedAt = todayKey(); put("debts/"+el.dataset.id, d); },
   "goal-year": el => { state.goalYear = +el.dataset.y; render(); },
   "ygoal-val": el => { const g = clone(state.ygoals[el.dataset.id]); if (!g) return; g.val = Math.max(0, (+g.val||0) + +el.dataset.d); put("ygoals/"+el.dataset.id, g); },
   "ygoal-step": el => { const g = clone(state.ygoals[el.dataset.id]); if (!g) return; const s = (g.steps||[])[+el.dataset.i]; if (!s) return; s.done = !s.done; if (s.done) s.d = todayKey(); else delete s.d; put("ygoals/"+el.dataset.id, g); },
@@ -562,11 +556,6 @@ const ACT = {
   "goal-check": el => { const g = clone(state.goals[el.dataset.id]); if (!g) return; const k = todayKey(), pk = goalPeriodKey(g,k); g.checkins = g.checkins||[];
     if (goalDoneNow(g)) g.checkins = g.checkins.filter(c=>goalPeriodKey(g,c)!==pk); else g.checkins.push(k);
     if (g.checkins.length > 400) g.checkins = g.checkins.slice(-400); put("goals/"+el.dataset.id, g); },
-  "mon": el => { const n = addMonths(state.moneyMonth, +el.dataset.d); if (n <= monthKey(todayKey())){ state.moneyMonth = n; render(); } },
-  "mon-now": () => { state.moneyMonth = monthKey(todayKey()); render(); },
-  "tx-type": el => { state.txType = el.dataset.v; render(); },
-  "tx-del": el => { if (!arm("tx/"+el.dataset.id)) return; state.armed = null; delTx(el.dataset.m, el.dataset.id); },
-  "sv-del": el => { if (!arm("sv/"+el.dataset.id)) return; state.armed = null; saveSettings({savings: S().savings.filter(g=>g.id!==el.dataset.id)}); },
   "del": el => { const p = el.dataset.path; if (!arm(p)) return; state.armed = null; put(p, null); },
   "backup": async () => { try { const o = await buildBackup(), data = JSON.stringify(o);
       if (APP_MODE || !downloads){ downloadText(`hayati-backup-${todayKey()}.json`, data); toast(L(`تم تنزيل النسخة (${Object.keys(o.photos).length} صورة)`, `Backup downloaded (${Object.keys(o.photos).length} photos)`)); return; }
@@ -580,8 +569,6 @@ Object.assign(ACT, {
 
 const CHANGE = {
   "pick-day": el => { const v = el.value; if (/^\d{4}-\d{2}-\d{2}$/.test(v) && v <= todayKey() && v !== state.day){ state.day = v; state.openPrayer = null; render(); } },
-  "tx-fdate": el => { const v = el.value, F = state.txF || (state.txF = {date:"", cat:""}); F.date = /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : ""; if (F.date) state.moneyMonth = monthKey(F.date); render(); },
-  "tx-fcat": el => { const F = state.txF || (state.txF = {date:"", cat:""}); F.cat = el.value; render(); },
   "day-field": el => { const f = el.dataset.f; if (f !== "niyya" && f !== "tomorrow") return; const k = el.dataset.k || todayKey(), day = getDay(k), v = el.value.trim().slice(0,200); if (v) day[f] = v; else delete day[f]; saveDay(k, day); },
   "top3": el => { const k = state.day, day = getDay(k), t = (day.top3 || []).concat([{}, {}, {}]).slice(0, 3), i = +el.dataset.i; t[i] = Object.assign({}, t[i], {t: el.value.trim().slice(0,150)}); day.top3 = t; saveDay(k, day); },
   "top3-next": el => { const k = addDays(nightKey(), 1), day = getDay(k), t = (day.top3 || []).concat([{}, {}, {}]).slice(0, 3), i = +el.dataset.i; t[i] = Object.assign({}, t[i], {t: el.value.trim().slice(0,150), done:false}); day.top3 = t; saveDay(k, day); },
@@ -630,17 +617,8 @@ const CHANGE = {
         if (!v.ok){ if (v.errors.includes("newer-version")) toast(L("النسخة دي من تطبيق أحدث. حدّث التطبيق الأول.","This backup is from a newer app version. Update the app first.")); else bad(); return; }
         state.importData = v; render(); window.scrollTo(0,0); } catch(e){ bad(); } };
     r.onerror = bad; r.readAsText(f); el.value = ""; },
-  "budget": el => { const b = S().budgets, v = parseFloat(el.value); if (isNaN(v) || v <= 0) delete b[el.dataset.cat]; else b[el.dataset.cat] = Math.round(v); saveSettings({budgets:b}); },
 };
 const FORMS = {
-  "tx-edit": f => { const id = f.dataset.id, om = f.dataset.m, doc = state.money[om], old = doc && (doc.tx || []).find(t => t.id === id);
-    if (!old){ state.txEdit = null; render(); return; }
-    const amt = parseFloat(f.amt.value); if (!(amt > 0)) return;
-    const date = /^\d{4}-\d{2}-\d{2}$/.test(f.date.value) && f.date.value <= todayKey() ? f.date.value : old.date, nm = monthKey(date);
-    const nt = Object.assign({}, old, {amt: Math.round(amt*100)/100, cat: f.cat.value, date}), note = f.note.value.trim().slice(0,200); if (note) nt.note = note; else delete nt.note;
-    state.txEdit = null;
-    if (nm === om){ const d2 = clone(doc); d2.tx = d2.tx.map(t => t.id === id ? nt : t); put("money/" + om, d2); toast(L("اتعدّل ✓","Updated ✓")); }
-    else { delTx(om, id); addTx(nt); toast(L(`اتنقل لـ ${fmtDay(date, {day:"numeric", month:"long"})}`, `Moved to ${fmtDay(date, {day:"numeric", month:"short"})}`)); } },
   "why-add": f => { const t = f.t.value.trim().slice(0,200); if (!t) return; saveSettings({why: whyList().concat({id: "w" + Date.now().toString(36), t}).slice(-20)}); f.reset(); },
   "screen-add": f => { const h = parseInt(f.h.value, 10) || 0, m = parseInt(f.m.value, 10) || 0, mins = clamp(h * 60 + m, 0, 24 * 60); if (!h && !m) return;
     const t = todayKey(), k = f.day.value === "t" ? t : addDays(t, -1), day = getDay(k); day.screen = mins; saveDay(k, day);
@@ -656,18 +634,6 @@ const FORMS = {
     if (f.due.value) t.due = f.due.value; const est = parseFloat(f.est.value); if (!isNaN(est) && est>0) t.est = round1(est); const why = (f.why && f.why.value || "").trim(); if (why) t.why = why.slice(0,150); put("tasks/"+uid(), t); f.reset(); },
   "win-add": f => { const text = f.text.value.trim(); if (!text) return; put("wins/"+uid(), {text:text.slice(0,300), tag:f.tag.value, date:f.date.value||todayKey(), created:Date.now()}); f.reset(); f.date.value = todayKey(); },
   "goal-add": f => { const title = f.title.value.trim(); if (!title) return; put("goals/"+uid(), {title:title.slice(0,200), who:f.who.value.trim().slice(0,80), circle:f.circle.value, cadence:f.cadence.value, checkins:[], created:Date.now()}); f.reset(); },
-  "tx-quick": async f => { const amt = parseFloat(f.amt.value); if (!(amt > 0)) return;
-    const date = /^\d{4}-\d{2}-\d{2}$/.test(f.dataset.date || "") && f.dataset.date <= todayKey() ? f.dataset.date : todayKey(), m = monthKey(date), before = clone(state.money[m]) || null, cat = f.cat.value;
-    addTx({id:uid(), t:"exp", amt:Math.round(amt*100)/100, cat, date, created:Date.now()});
-    const ok = await saveNow();
-    if (ok){ const i = document.getElementById("quick-amt"); if (i) i.value = ""; toast(L(`اتسجّل ليوم ${fmtDay(date, {day:"numeric", month:"long"})}`, `Saved for ${fmtDay(date, {day:"numeric", month:"short"})}`)); }
-    else { applyLocal("money/" + m, before); render(); const i = document.getElementById("quick-amt"), c = document.getElementById("quick-cat"); if (i) i.value = String(amt); if (c) c.value = cat;
-      toast(L("ما اتسجّلش المصروف. المبلغ لسه موجود، جرّب تاني.","The expense wasn't saved. The amount is still there, try again.")); } },
-  "tx-add": f => { const amt = parseFloat(f.amt.value); if (!(amt > 0)) return; const date = f.date.value && f.date.value <= todayKey() ? f.date.value : todayKey();
-    addTx({id:uid(), t:state.txType, amt:Math.round(amt*100)/100, cat:f.cat.value, note:f.note.value.trim().slice(0,120), date, created:Date.now()});
-    if (monthKey(date) !== state.moneyMonth) state.moneyMonth = monthKey(date); f.amt.value = ""; f.note.value = ""; },
-  "sv-add": f => { const name = f.name.value.trim(), target = parseFloat(f.target.value); if (!name || !(target > 0)) return; saveSettings({savings:[...S().savings, {id:uid(), name:name.slice(0,60), target:Math.round(target), saved:0}]}); f.reset(); },
-  "sv-put": f => { const amt = parseFloat(f.amt.value); if (isNaN(amt) || !amt) return; saveSettings({savings: S().savings.map(g=>g.id===f.dataset.id ? Object.assign(g,{saved:Math.max(0,Math.round(((g.saved||0)+amt)*100)/100)}) : g)}); f.reset(); },
   "q-search": f => { const raw = f.q.value.trim(); state.qSearch = raw; if (!normAr(raw)) return;
     if (!DATA.quran){ state.qSearchPending = true; state.qSearchRes = null; need("quran"); render(); return; }
     runQuranSearch(raw); render(); },
@@ -681,9 +647,6 @@ const FORMS = {
   "dua-add": f => { const t = f.t.value.trim().slice(0,2000); if (!t) return; saveSettings({myDuas: (S().myDuas||[]).concat({id:uid(), t, who:f.who.value.trim().slice(0,100), at:Date.now(), ans:null}).slice(-300)}); f.reset(); },
   "contact-add": f => { const name = f.name.value.trim().slice(0,80); if (!name) return; const b = f.bday.value; put("contacts/"+uid(), {name, rel: f.rel.value==="friends"?"friends":"family", every: clamp(parseInt(f.every.value,10)||14, 1, 365), last:null, log:[], bday: /^\d{4}-\d{2}-\d{2}$/.test(b) ? b.slice(5) : "", created:Date.now()}); f.reset(); },
   "occ-add": f => { const title = f.title.value.trim().slice(0,120), d = f.date.value; if (!title || !/^\d{4}-\d{2}-\d{2}$/.test(d)) return; const yearly = f.repeat.value !== "once"; put("events/"+uid(), {kind:"occasion", title, repeat: yearly?"yearly":"once", date: yearly ? d.slice(5) : d, created:Date.now()}); f.reset(); },
-  "bill-add": f => { const title = f.title.value.trim().slice(0,120), day = parseInt(f.day.value,10); if (!title || !(day>=1 && day<=31)) return; const amt = parseFloat(f.amount.value); put("events/"+uid(), {kind:"bill", title, repeat:"monthly", day, amount: isNaN(amt) ? 0 : Math.round(amt*100)/100, paid:[], created:Date.now()}); f.reset(); },
-  "debt-add": f => { const who = f.who.value.trim().slice(0,80), amt = parseFloat(f.amount.value); if (!who || !(amt>0)) return; const due = f.due.value; put("debts/"+uid(), {dir: f.dir.value==="borrowed"?"borrowed":"lent", who, amount: Math.round(amt*100)/100, paid:0, due: /^\d{4}-\d{2}-\d{2}$/.test(due) ? due : "", note: f.note.value.trim().slice(0,150), created:Date.now(), closedAt:null}); f.reset(); },
-  "debt-pay": f => { const d = clone(state.debts[f.dataset.id]); const amt = parseFloat(f.amt.value); if (!d || !(amt>0)) return; d.paid = Math.round(((+d.paid||0) + amt)*100)/100; if (d.paid >= (+d.amount||0)){ d.paid = +d.amount||0; d.closedAt = todayKey(); toast(L("اتسدد بالكامل ✓","Fully settled ✓")); } put("debts/"+f.dataset.id, d); f.reset(); },
   "ygoal-add": f => { const title = f.title.value.trim().slice(0,150), target = parseInt(f.target.value,10); if (!title || !(target>0)) return; put("ygoals/"+uid(), {year: +f.dataset.y, title, metric: GOAL_METRICS[f.metric.value] ? f.metric.value : "manual", target, val:0, steps:[], created:Date.now()}); f.reset(); },
   "ygoal-step-add": f => { const g = clone(state.ygoals[f.dataset.id]); const t = f.t.value.trim().slice(0,150); if (!g || !t) return; g.steps = (g.steps||[]).concat({t, done:false}).slice(-30); put("ygoals/"+f.dataset.id, g); f.reset(); },
   "ex-add": f => { const n = f.ex.value.trim().slice(0,60); if (!n) return; editWorkout(w => { w.ex.push({n, s:[[0,10]]}); }); f.reset(); },
@@ -704,7 +667,7 @@ document.addEventListener("input", e => {
   const el = e.target; if (el.tagName === "TEXTAREA" && CHANGE[el.dataset.change]){ clearTimeout(typeTimers[el.id]); const id = el.id; typeTimers[id] = setTimeout(()=>{ const cur = document.getElementById(id); if (cur && CHANGE[cur.dataset.change]) CHANGE[cur.dataset.change](cur); }, 1200); }
 });
 document.addEventListener("submit", e => { const f = e.target.closest("form[data-form]"); if (!f) return; e.preventDefault(); FORMS[f.dataset.form]?.(f); });
-document.addEventListener("toggle", e => { if (e.target.id === "bud-details") state.budgetsOpen = e.target.open; if (e.target.id === "adh-details") state.adhOpen = e.target.open; if (e.target.id === "meta-details") state.metaOpen = e.target.open; if (e.target.id === "sun-details") state.sunOpen = e.target.open; if (e.target.id === "fast-details") state.fastOpen = e.target.open; if (e.target.id === "ex-settings") state.exSettingsOpen = e.target.open; if (e.target.id === "ex-filters") state.exFiltOpen = e.target.open; }, true);
+document.addEventListener("toggle", e => { if (e.target.id === "adh-details") state.adhOpen = e.target.open; if (e.target.id === "meta-details") state.metaOpen = e.target.open; if (e.target.id === "sun-details") state.sunOpen = e.target.open; if (e.target.id === "fast-details") state.fastOpen = e.target.open; if (e.target.id === "ex-settings") state.exSettingsOpen = e.target.open; if (e.target.id === "ex-filters") state.exFiltOpen = e.target.open; }, true);
 window.addEventListener("hashchange", route);
 document.addEventListener("click", e => { const t = e.target; if (t && t.classList && t.classList.contains("dpick-in") && window.matchMedia("(pointer:fine)").matches){ try { t.showPicker(); } catch(_){} } });
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "feed") feedScrolled(e.target); }, true);

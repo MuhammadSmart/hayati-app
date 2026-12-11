@@ -31,9 +31,9 @@ const { populated } = require('../fixtures/populated');
     eq(bad, [], 'every linked row points at a real view');
     /* #72 (owner, 2026-12-11): the hub keeps only rows with no other door. Five duplicates left it
        (adhkar, deen-courses, work-courses, games, feed). مقاطع مفيدة and التخصيص stayed: a profile with no
-       content has no other door to either. This is the hub as it ships, 12 rows. */
+       content has no other door to either. The money row left with the money page (2026-12-11.58): 11 rows. */
     eq(await p.evaluate(() => [...document.querySelectorAll('.life-group a.life-row')].map(a => a.getAttribute('href'))),
-      ['#work', '#people', '#gym', '#money', '#watch', '#quran', '#mushaf', '#hadith', '#reflect', '#settings', '#personalize', '#help'], 'the hub rows, exactly');
+      ['#work', '#people', '#gym', '#watch', '#quran', '#mushaf', '#hadith', '#reflect', '#settings', '#personalize', '#help'], 'the hub rows, exactly');
     eq(p.errs, []); await p.ctx.close(); });
 
   await test('review 3: My Life is reachable at desktop width, where the bottom bar is hidden', async () => {
@@ -278,7 +278,7 @@ const { populated } = require('../fixtures/populated');
 
   await test('nothing regressed on the screens the hub links to', async () => {
     const p = await mk();
-    for (const h of ['today', 'explore', 'life', 'settings', 'help', 'gym', 'money', 'reflect', 'work', 'people', 'library', 'feed', 'pause']) {
+    for (const h of ['today', 'explore', 'life', 'settings', 'help', 'gym', 'reflect', 'work', 'people', 'library', 'feed', 'pause']) {
       await p.goto(url + '#' + h); await settle(p, 700);
       ok(await p.evaluate(() => !!document.querySelector('#main h1, #main .daybar, #main section')), 'renders ' + h);
     }

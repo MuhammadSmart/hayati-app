@@ -2,7 +2,7 @@
 // today@sun: Today with the clock fixed between Fajr and sunrise (Cairo), so the sunrise row carries the "next" chip on every run.
 const { serve, launch } = require('./lib'); const fs = require('fs'); const axeSrc = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 (async () => { const { server, url } = await serve(); const b = await launch(); const out = {}; let bad = 0;
-  for (const scheme of ['light', 'dark']) for (const r of ['today', 'prayers', 'quran', 'gym', 'work', 'people', 'money', 'reflect', 'adhkar', 'pause', 'explore', 'learn', 'library', 'watch', 'games', 'today@sun']) {
+  for (const scheme of ['light', 'dark']) for (const r of ['today', 'prayers', 'quran', 'gym', 'work', 'people', 'reflect', 'adhkar', 'pause', 'explore', 'learn', 'library', 'watch', 'games', 'today@sun']) {
     const c = await b.newContext({ viewport: { width: 390, height: 844 }, colorScheme: scheme, timezoneId: 'Africa/Cairo' }); const p = await c.newPage(); if (r === 'today@sun') await p.clock.setFixedTime(new Date('2026-12-08T03:47:00Z')); await p.goto(url + '#' + r.split('@')[0]); await p.waitForTimeout(500); await p.evaluate(axeSrc);
     const res = await p.evaluate(async () => (await axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] })).violations.map(v => ({ id: v.id, impact: v.impact, nodes: v.nodes.length, sample: v.nodes[0].target.join(' ').slice(0, 80) })));
     out[scheme + ':' + r] = res; res.forEach(v => { if (v.impact === 'critical' || v.impact === 'serious') bad += v.nodes; }); await c.close(); }

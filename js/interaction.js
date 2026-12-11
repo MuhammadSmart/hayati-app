@@ -169,16 +169,6 @@
   };
 
   /* ---------- 6. fast entry: the person's own last choices, one tap away (IDEA-017/018) ---------- */
-  function recentExpenseCats() {
-    const txs = Object.values(state.money || {}).flatMap(m => (m && m.tx) || []).filter(t => t && t.t === "exp" && t.cat);
-    const seen = []; txs.slice(-40).reverse().forEach(t => { if (!seen.includes(t.cat)) seen.push(t.cat); });
-    return seen.slice(0, 4);
-  }
-  function recentAmounts() {
-    const txs = Object.values(state.money || {}).flatMap(m => (m && m.tx) || []).filter(t => t && t.t === "exp" && t.amt > 0);
-    const seen = []; txs.slice(-30).reverse().forEach(t => { const v = Math.round(t.amt); if (!seen.includes(v)) seen.push(v); });
-    return seen.slice(0, 3);
-  }
   function recentWorkouts() {
     const days = Object.keys(state.days || {}).sort().slice(-30).reverse(), out = [];
     days.forEach(k => { const w = (state.days[k] || {}).workout; if (w && w.name && !out.includes(w.name)) out.push(w.name); });
@@ -190,13 +180,6 @@
     return seen.slice(0, 3);
   }
   function chipsFor(type) {
-    if (type === "expense") {
-      const cats = recentExpenseCats(), amts = recentAmounts();
-      if (!cats.length && !amts.length) return "";
-      return `<div class="hui-chips" role="group" aria-label="${L("اختيارات سريعة", "Quick choices")}">` +
-        cats.map(c => `<button type="button" class="chip" data-act="hui-chip" data-t="expense" data-f="cat" data-v="${esc(c)}">${esc(catLabel(c))}</button>`).join("") +
-        amts.map(v => `<button type="button" class="chip" data-act="hui-chip" data-t="expense" data-f="amt" data-v="${v}">${HUI.num(v)}</button>`).join("") + `</div>`;
-    }
     if (type === "workout") {
       const w = recentWorkouts(); if (!w.length) return "";
       return `<div class="hui-chips" role="group" aria-label="${L("آخر التمارين", "Recent workouts")}">` +
