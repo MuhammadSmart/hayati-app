@@ -1,3 +1,33 @@
+## 2026-12-10.51 (ما تبقّى من الأدوار)
+
+.30 took the أدواري page and every door to it. This takes what was left behind it, in the engine, the content and the
+tools: nothing in the app reads a role any more, and nothing that ships carries a role tag.
+
+What left:
+
+- **The content.** `roleTags` is gone from every item in the four packages (career 17, family 23, growth 5, videos 249),
+  from `content/featured.json`, `content/review/videos.json` and `content/video-policy.json`, and out of
+  `content/schemas/item.schema.json`, so a new item cannot carry one.
+- **The engine.** `js/explore-engine.js` no longer has `ROLE_TAGS`, `CAT_ROLES` or `roleTagsOf`; the role filter, the
+  role boost and the «دورك» line in the explanation are gone, so a role can neither let an item in nor move it up. The
+  chosen interests remain the whole rule, which is what the discovery tests now check.
+- **The pause.** `js/reflect.js` loses `FAMILY_ROLES` and the two role cues; the questions are ranked by the day's own
+  records, the chosen moments and the interests, never by a role.
+- **The projections.** `js/projections.js` no longer reads a role note or a role-made commitment. A check-in is a
+  relationship, counted once a day, from its goal; `dayFacts().commitments` left with the roles.
+- **The pipeline.** `tools/content/lib.mjs` (and `validate`, `report`, `collect-videos`, `apply-video-review`,
+  `tools/review/videos.html`) drop the role vocabulary: `engineRoleTags` is gone and a video review suggests topics, not
+  roles.
+
+What stays: the stored `roles` collection itself, untouched. It is still backed up and restored, and the app simply
+never reads it. Nothing is migrated and nothing is deleted.
+
+Tests: `discovery` checks the pipeline carries no role vocabulary and that a role tag is no longer a field; `phase10`
+replaces its two role-ranking tests with one that fails on the code before this change (a role tag changes nothing, the
+interests still refuse programming); `projections` replaces its role-note test with one that proves a stored role record
+produces no event and no fact.
+
+
 ## 2026-12-10.50 (الأدوار goes)
 
 The owner saw the أدواري page still reachable and said: «مش عايز أي حاجة ليها علاقة بالأدواااااااار». That is wider than

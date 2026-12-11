@@ -67,7 +67,7 @@ const it = (id, category, o = {}) => Object.assign({ id, type: 'fact', title: id
   await test('new role content: verified facts only, properly tagged, sourced, with knowledge ids, no religious text', async () => {
     const ids = ['fam-curse-of-knowledge', 'fam-aap-discipline', 'fam-novelty-couples', 'car-premortem', 'car-reflection-learning'];
     const all = fs.readdirSync(path.join(ROOT, 'content/packages')).flatMap(f => PKG(f.replace('.json', '')));
-    for (const id of ids){ const x = all.find(y => y.id === id); ok(x, id + ' exists'); ok(x.roleTags.length && x.knowledge.length && /\d{4}/.test(x.source) && x.verificationStatus === 'editorial-unreviewed' && x.offlineAvailable, id + ' fields'); ok(!/[﴿﴾]|قال رسول الله/.test(x.body), id + ' no religious text'); }
+    for (const id of ids){ const x = all.find(y => y.id === id); ok(x, id + ' exists'); ok(!('roleTags' in x) && x.knowledge.length && /\d{4}/.test(x.source) && x.verificationStatus === 'editorial-unreviewed' && x.offlineAvailable, id + ' fields'); ok(!/[﴿﴾]|قال رسول الله/.test(x.body), id + ' no religious text'); }
     eq(new Set(all.map(x => x.id)).size, all.length, 'ids stay unique');
     const kn = ids.flatMap(id => all.find(y => y.id === id).knowledge); eq(new Set(kn).size, kn.length, 'each new item teaches a different thing');
     ok(all.find(x => x.id === 'fam-curse-of-knowledge').body.includes('2.5'), 'the Newton numbers are the published ones');

@@ -29,7 +29,7 @@ for (const d of errors.length ? [] : rev.decisions){
   const it = byId.get(d.id);
   if (!it){ errors.push(`${d.id}: not in content/review/videos.json`); continue; }
   if (it.video.reviewStatus !== "pending"){ errors.push(`${d.id}: already ${it.video.reviewStatus}`); continue; }
-  const at = ISO.test(d.at || "") ? d.at : today, topics = (d.topics || []).filter(t => VIDEO_POLICY.topics.includes(t)), roles = (d.roleTags || []).filter(t => VIDEO_POLICY.roleTags.includes(t));
+  const at = ISO.test(d.at || "") ? d.at : today, topics = (d.topics || []).filter(t => VIDEO_POLICY.topics.includes(t));
   const note = String(d.note || "").trim().slice(0, 400);
   if (d.decision === "approve"){
     const miss = CHECKS.filter(k => !d.checks || d.checks[k] !== true);
@@ -43,7 +43,7 @@ for (const d of errors.length ? [] : rev.decisions){
     if (rev.method === "owner-statement"){ errors.push(`${d.id}: a batch statement is not an individual review (policy v3): approve each clip on the review page`); continue; }
     if (d.endedSeen !== true){ errors.push(`${d.id}: approval needs the clip played to its end on the review page (endedSeen), so the outro was reviewed too`); continue; }
     const method = "review-page";
-    const v = Object.assign({}, it.video, Object.fromEntries(CHECKS.map(k => [k, true])), { topics, topic: topics[0], roleTags: roles, reviewStatus: "approved", reviewedAt: at, reviewedBy: who, reviewMethod: method, endedSeen: !!d.endedSeen });
+    const v = Object.assign({}, it.video, Object.fromEntries(CHECKS.map(k => [k, true])), { topics, topic: topics[0], reviewStatus: "approved", reviewedAt: at, reviewedBy: who, reviewMethod: method, endedSeen: !!d.endedSeen });
     delete v.priorApproval;
     delete v.suggested; if (note) v.reviewNote = note; else delete v.reviewNote;
     const out = Object.assign({}, it, { video: v, publicationStatus: "published", verificationStatus: "curated", publishedAt: today, updatedAt: today });
@@ -62,7 +62,7 @@ for (const d of errors.length ? [] : rev.decisions){
     if (inPkg.has(d.id)){ errors.push(`${d.id}: already in the package`); continue; }
     if (clips.has(clipKey(it))){ errors.push(`${d.id}: the same clip as ${clips.get(clipKey(it))} (same title and length): approve one copy, reject the other as a re-upload`); continue; }
     clips.set(clipKey(it), d.id);
-    const v = Object.assign({}, it.video, Object.fromEntries(CHECKS.map(k => [k, null])), { topics, topic: topics[0], roleTags: roles,
+    const v = Object.assign({}, it.video, Object.fromEntries(CHECKS.map(k => [k, null])), { topics, topic: topics[0],
       reviewStatus: "approved", reviewedAt: at, reviewedBy: who, reviewMethod: "trusted", endedSeen: false,
       trustedSourceApproval: { authorizedBy: "owner", authorizedAt: ts.authorizedAt, basis: ts.basis,
         checks: Object.fromEntries((ts.automatedChecks || []).map(k => [k, true])), viewingPerformed: false, note },

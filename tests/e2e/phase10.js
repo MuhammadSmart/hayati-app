@@ -26,31 +26,27 @@ const ROOT = path.resolve(__dirname, '../..');
   };
   const S = (p, fn, arg) => p.evaluate(fn, arg);
 
-  await test('a role lifts relevant content and says why, without ever widening what is allowed', async () => {
+  /* 2026-12-10.51 (issue #130): the role tags and the role ranking left the engine, so the two tests that measured them
+     are replaced by one that fails on the code before the change. What still holds, and is checked here: the chosen
+     interests are the hard filter, and content outside them never gets in by any route. */
+  await test('no role can lift content any more, and the interests are still the hard filter', async () => {
     const p = await mk({ route: 'explore', wait: 2600 });
     const r = await S(p, () => {
       const it = (id, category, roleTags) => ({ id, title: 't-' + id, type: 'article', category, roleTags, verificationStatus: 'editorial-unreviewed', publicationStatus: 'published', source: 'x', estimatedDuration: 120, tags: [] });
       const pool = [it('a', 'islam', ['parent']), it('b', 'islam', []), it('c', 'programming', ['worker'])];
-      const prof = { interests: ['islam'] }, ctx = { minutes: 5, intent: null, online: true, history: {}, known: new Set(), role: ['parent'] };
-      return { fitting: HayatiExplore.blocked(pool[0], prof, ctx), other: HayatiExplore.blocked(pool[1], prof, ctx), outside: HayatiExplore.blocked(pool[2], prof, ctx),
-        boost: HayatiExplore.score(pool[0], prof, ctx) > HayatiExplore.score(pool[1], prof, ctx) };
+      const prof = { interests: ['islam'] }, ctx = { minutes: 5, intent: null, online: true, history: {}, known: new Set(), role: ['parent'], roles: [{ tag: 'parent', w: 1, name: 'أب' }] };
+      const prog = exAll().filter(i => i.category === 'programming');
+      return { fitting: HayatiExplore.blocked(pool[0], prof, ctx), same: HayatiExplore.blocked(pool[1], prof, ctx), outside: HayatiExplore.blocked(pool[2], prof, ctx),
+        equal: HayatiExplore.score(pool[0], prof, ctx) === HayatiExplore.score(Object.assign({}, pool[0], { roleTags: [] }), prof, ctx),
+        progVerdicts: [...new Set(prog.map(i => HayatiExplore.blocked(i, prof, ctx)))].sort(), prog: prog.length,
+        vocabulary: [typeof HayatiExplore.roleTagsOf, typeof HayatiExplore.ROLE_TAGS, typeof HayatiExplore.CAT_ROLES].join(',') };
     });
-    ok(!r.fitting, 'content that fits the role and the interests is allowed');
-    eq(r.other, 'role-filter', 'an item outside the role is filtered by the role filter, not by a topic change');
-    eq(r.outside, 'outside-interests', 'and nothing from outside the interests gets in, role or not');
-    ok(r.boost, 'the role only changes the order of what is already allowed');
-    await p.ctx.close();
-  });
-
-  await test('a role can never override the interests the person chose (an engineer gets no programming for free)', async () => {
-    const p = await mk({ route: 'explore', wait: 2600 });
-    const r = await S(p, () => {
-      const items = exAll().filter(i => i.category === 'programming');
-      const ctx = { minutes: 5, intent: null, online: true, history: {}, known: new Set(), role: ['worker'] };
-      return { n: items.length, verdicts: [...new Set(items.map(i => HayatiExplore.blocked(i, { interests: ['islam'] }, ctx)))] };
-    });
-    ok(r.n > 0, 'there is programming content in the library');
-    eq(r.verdicts.slice().sort(), ['outside-interests', 'question-form'], 'a worker role does not unlock it, and a question-form item is refused before the interest check');
+    ok(!r.fitting && !r.same, 'both islam items are allowed');
+    eq(r.outside, 'outside-interests', 'and the programming item is still refused, role or no role');
+    ok(r.equal, 'the same item scores the same with and without a role tag');
+    eq(r.vocabulary, 'undefined,undefined,undefined', 'the engine carries no role vocabulary');
+    ok(r.prog > 0, 'there is programming content in the library');
+    eq(r.progVerdicts, ['outside-interests', 'question-form'], 'and none of it is unlocked by a role');
     await p.ctx.close();
   });
 
@@ -87,7 +83,7 @@ const ROOT = path.resolve(__dirname, '../..');
       /* a reviewed item, and a clip that carries its subject: without both, the publish and subject checks answer
          "not-published" and "unknown-subject" before the consumption stage this test is about */
       const it = (id, type) => ({ id, title: 't-' + id, type, category: 'islam', verificationStatus: 'editorial-checked', review: { by: 'test', date: '2026-12-01' }, publicationStatus: 'published', source: 'x', estimatedDuration: 120, tags: [],
-        ...(type === 'video' ? { video: Object.assign({ youtube: 'abcdefghijk', topic: 'islam', reviewStatus: 'approved', reviewedAt: '2026-12-01', reviewedBy: 'owner', speaker: 'mine', durationSeconds: 300, roleTags: [] }, checks) } : {}) });
+        ...(type === 'video' ? { video: Object.assign({ youtube: 'abcdefghijk', topic: 'islam', reviewStatus: 'approved', reviewedAt: '2026-12-01', reviewedBy: 'owner', speaker: 'mine', durationSeconds: 300 }, checks) } : {}) });
       const art = it('art-1', 'article'), vid = it('vid-1', 'video');
       const hist = {}; hist[art.id] = { c: 1, st: 'done' }; hist[vid.id] = { c: 1, st: 'done' };
       const prof = { interests: ['islam'] }, base = { history: hist, known: new Set(), online: true };
