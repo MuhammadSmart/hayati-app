@@ -1150,7 +1150,19 @@ function watchIds(){
   const vids = exVideoPool(state.exVidWatched).filter(vidFilter);
   if (state.exVidWatched) return vidUnique(vids).map(x => x.id);
   const ctx = exCtx({seed: +todayKey().replace(/-/g, ""), minutes: 0, intent: "watch", only: null, role: null, exclude: [], mode: "browse", online: true});
-  return vidDiverse(vidUnique(HayatiExplore.rank(vids, exProfile(), ctx).map(x => x.it))).map(x => x.id);
+  return reelMix(vidDiverse(vidUnique(HayatiExplore.rank(vids, exProfile(), ctx).map(x => x.it))).map(x => x.id));
+}
+/* #93: one text card after every three clips, in turn an ayah with its tafsir, a hadith and a dhikr, taken as they are
+   from the bundled quran/tafsir, hadith and adhkar files (no new religious text). The queue stays finite. */
+const REEL_TEXT = ["ayah", "hadith", "dhikr"];
+function reelMix(ids){
+  need("quran"); need("hadith"); need("adhkar");
+  const r = +todayKey().replace(/-/g, ""), dk = DATA.adhkar ? DATA.adhkar.cats.flatMap((c, ci) => c.i.map((x, ii) => `isl-dhikr-${ci}-${ii}`)) : [];
+  const card = c => { const k = r + c, f = FEED_AYAHS[k % FEED_AYAHS.length];
+    return [DATA.quran ? `isl-ayah-${f[0]}-${f[1]}` : null, DATA.hadith ? `isl-hadith-${DATA.hadith.h[(k * 7) % DATA.hadith.h.length][0]}` : null, dk.length ? dk[(k * 13) % dk.length] : null][c % 3]; };
+  const out = []; let c = 0;
+  ids.forEach((id, j) => { out.push(id); if (j % 3 === 2){ const t = card(c++); if (t) out.push(t); } });
+  return out;
 }
 /* what is still ahead is revalidated against what the person knows now, not only when the queue was built: finishing a clip
    can make the ones behind it redundant, and those leave the queue in the same session (follow-up brief, section 3) */
@@ -1182,7 +1194,7 @@ const REEL = {i: -1, retryT: 0, target: null, iframe: null, id: null, v: null, p
   state: null, t: 0, dur: 0, tick: 0, watchdog: 0, pos: {}, seek: 0, keep: true, bound: false};
 /* how a clip was approved: internal only, for the clips page count. The review labels are gone from the interface (3.3 brief, section 7). */
 function vidApproval(it){ const v = (it && it.video) || {}; return v.reviewMethod === "review-page" && v.endedSeen === true ? "full" : v.reviewMethod === "owner-attested" ? "attested" : null; }
-function reelPool(){ return ((state.watch && state.watch.ids) || []).map(id => exGet(id)).filter(it => it && it.type === "video"); }
+function reelPool(){ return ((state.watch && state.watch.ids) || []).map(id => exGet(id)).filter(it => it && (it.type === "video" || REEL_TEXT.includes(it.type))); }
 /* the person's own position in a clip, kept for this session and restored on return (never via the embed URL: the policy
    keeps whole videos, and a start parameter would be an excerpt) */
 function reelResume(it){ const id = it.id, lib = libOf(id) || {}, d = it.estimatedDuration || 0;
@@ -1449,7 +1461,20 @@ async function reelShare(it){
   await shareText(caption);
 }
 
+function reelTextSlide(it, i){
+  const id = esc(it.id), lib = libOf(it.id) || {}, kind = {ayah: ["آية وتفسيرها", "An ayah and its tafsir"], hadith: ["حديث", "A hadith"], dhikr: ["ذكر", "A dhikr"]}[it.type];
+  if (it.type === "ayah"){ (state.exOpen = state.exOpen || new Set()).add(it.id); need("tafsir"); }
+  return `<article class="reel reel-text" data-i="${i}" data-id="${id}" aria-roledescription="${L("بطاقة", "card")}" aria-label="${esc(it.title)}">
+    <div class="reel-stage reel-card" data-stage="${i}">${exCard(it, {noActs: true, noSeen: true})}</div>
+    <div class="reel-info watch-meta"><h2 class="reel-title">${L(kind[0], kind[1])}</h2>
+      <div class="reel-row">
+        <button type="button" class="reel-btn" data-act="ex-save" data-id="${id}" aria-pressed="${!!lib.s}" aria-label="${L("احفظ", "Save")}"><span aria-hidden="true">${lib.s ? "★" : "☆"}</span></button>
+        <button type="button" class="reel-btn" data-act="ex-share" data-id="${id}" aria-label="${esc(exShareLabel(it))}"><span aria-hidden="true">↗</span></button>
+        <button type="button" class="reel-btn" data-act="reel-less" data-id="${id}" aria-label="${L("أقل من النوع ده", "Less like this")}"><span aria-hidden="true">✕</span></button>
+      </div></div></article>`;
+}
 function reelSlide(it, i){
+  if (it.type !== "video") return reelTextSlide(it, i);
   const v = it.video.youtube, id = esc(it.id), lib = libOf(it.id) || {}, spk = vidSpeakerL(vSpeaker(it)) || it.video.channel || "";
   return `<article class="reel" data-i="${i}" data-id="${id}" aria-roledescription="${L("مقطع", "clip")}" aria-label="${esc(it.title)}">
     <div class="reel-stage" data-stage="${i}">
@@ -1483,7 +1508,7 @@ function reelEnd(){
 }
 /* the queue follows the person's current interests and history: an interest added or removed while the viewer is open
    rebuilds it (3.3 brief, section 9: queued recommendations are revalidated after an interest change) */
-function reelQueueSig(){ const p = exProfile(); return [(p.interests || []).join(","), (p.hidden || []).join(","), (p.no || []).length, state.exVidWatched ? "w" : "", state.exVidSpk || "", state.exVidTopic || ""].join("|"); }
+function reelQueueSig(){ const p = exProfile(); return [(p.interests || []).join(","), (p.hidden || []).join(","), (p.no || []).length, state.exVidWatched ? "w" : "", state.exVidSpk || "", state.exVidTopic || "", DATA.quran && DATA.hadith && DATA.adhkar ? "t" : ""].join("|"); }
 /* the video format on its own is not a subject (follow-up brief, section 2): when the person turned clips on but none of their
    topics holds any, the empty screen says that instead of claiming there is nothing new */
 function vidSubjectGap(){
@@ -1590,6 +1615,7 @@ function reelActivate(i, opts){
   reelRelease();
   const it = list[i]; if (!it) return;
   const slide = tr.querySelector(`.reel[data-i="${i}"]`), stage = slide && slide.querySelector(".reel-stage"); if (!stage) return;
+  if (it.type !== "video"){ slide.classList.add("active"); Object.assign(REEL, {i, id: it.id}); state.watch.i = i; reelCount(); libTouch(it.id, "opened"); return; }
   const id = it.id, v = it.video.youtube, start = reelResume(it);
   const f = document.createElement("iframe");
   f.className = "reel-frame"; f.id = "reel-frame"; f.title = it.title;
