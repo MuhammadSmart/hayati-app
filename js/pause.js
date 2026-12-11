@@ -117,7 +117,7 @@ function pauseStats(){
       <div><b>${st}</b><span>${L("أيام ورا بعض","days in a row")}</span></div>
     </div>
     <div class="pz-week" aria-hidden="true">${days.map((k, i) => `<i class="${ok[i] ? "on" : ""}" style="--h:${Math.round(ok[i] / top * 100)}%"></i>`).join("")}</div>
-    <p class="small muted" style="margin:8px 0 0">${L(`فتحت السوشيال ${u.gave} مرة النهارده · جولات هادية ${fr}`, `Opened social ${u.gave} time(s) today · calm rounds ${fr}`)}</p>
+    <p class="small muted" style="margin:8px 0 0">${L(`فتحت السوشيال ${u.gave} مرة النهارده · جولات الفيد الصحي ${fr}`, `Opened social ${u.gave} time(s) today · healthy feed rounds ${fr}`)}</p>
     <p class="small muted" style="margin:6px 0 0">${feedPlanText()}</p>
     ${ins ? `<p class="small" style="margin:8px 0 0"><b>${L("ملاحظة:","Pattern:")}</b> ${esc(ins)}</p>` : ""}</section>`;
 }
@@ -242,12 +242,12 @@ function viewFeed(){
   need("quran"); need("adhkar"); need("hadith"); if (navigator.onLine && !S().videosOff) needContent();
   if (!DATA.quran || !DATA.adhkar || (!DATA.hadith && !DATA.err.hadith)){ const bad = DATA.err.quran ? "quran" : DATA.err.adhkar ? "adhkar" : null; return bad ? loadingCard(bad) : `<div class="card"><div class="empty">${L("بنجهّز الكروت…","Getting the cards ready…")}</div></div>`; }
   const fr = (state.days[todayKey()] || {}).feed || 0;
-  if (!state.feedDeck && isNight() && exPrefs().nightLock) return `<h1 class="sr">${L("الجولة الهادية","Calm round")}</h1><div class="feed"><section class="fcard fc-end"><div class="pz-big">${L("الفيد نايم","The feed is asleep")}</div>
+  if (!state.feedDeck && isNight() && exPrefs().nightLock) return `<h1 class="sr">${L("الفيد الصحي","The healthy feed")}</h1><div class="feed"><section class="fcard fc-end"><div class="pz-big">${L("الفيد نايم","The feed is asleep")}</div>
     <p style="margin:0;max-width:380px">${L("الفيد مقفول من وقت النوم لحد الفجر. اقرأ أذكار النوم وحط الموبايل بعيد.","The feed is closed from bedtime until Fajr. Read the adhkar before sleep and put the phone away.")}</p>
     <div class="fc-acts"><button class="btn" data-act="open-adhkar" data-n="أذكار النوم">${L("أذكار النوم","Adhkar before sleep")}</button><a class="btn ghost" href="#today">${L("ارجع لليوم","Back to today")}</a></div></section></div>`;
   if (!state.feedDeck) state.feedDeck = buildDeck();
   const d = state.feedDeck;
-  return `<h1 class="sr">${L("الجولة الهادية","Calm round")}</h1><div class="feed" id="feed" data-deck="${d.id}">${d.cards.map((c, i) => feedCard(c, i, d.cards.length)).join("")}${feedEnd()}</div>`;
+  return `<h1 class="sr">${L("الفيد الصحي","The healthy feed")}</h1><div class="feed" id="feed" data-deck="${d.id}">${d.cards.map((c, i) => feedCard(c, i, d.cards.length)).join("")}${feedEnd()}</div>`;
 }
 function feedScrolled(f){
   const d = state.feedDeck; if (!d || d.logged || f.dataset.deck !== String(d.id)) return;
@@ -370,7 +370,7 @@ function nightCard(){
     <div class="lbl" style="margin-bottom:4px">${L("أهم 3 حاجات بكرة","Tomorrow's top 3")}</div>
     <div class="stack" style="gap:6px;margin-bottom:10px">${t3.map((x,i)=>`<input type="text" id="nt-t${i}" data-change="top3-next" data-i="${i}" maxlength="150" aria-label="${L(`أولوية بكرة ${i+1}`, `Tomorrow's priority ${i+1}`)}" value="${esc(x.t||"")}" placeholder="${[L("أهم حاجة بكرة","The most important thing tomorrow"),L("التانية","The second"),L("التالتة","The third")][i]}">`).join("")}</div>
     <div class="row small"><label for="nt-sleep">${L("وضع النوم بيبدأ الساعة","Sleep mode starts at")}</label><select id="nt-sleep" data-change="sleep-at">${["21:00","21:30","22:00","22:30","23:00","23:30","00:00","00:30","01:00"].map(v => `<option value="${v}" ${v === sl ? "selected" : ""}>${fmtHM(v)}</option>`).join("")}</select></div>
-    ${locked ? "" : `<div class="row small" style="margin-top:10px"><button class="btn sm ghost nt-lock" data-act="ex-night-on">${L("اقفل الاستكشاف والجولة الهادية من وقت النوم لحد الفجر","Close Explore and the calm round from bedtime until Fajr")}</button></div>`}</section>`;
+    ${locked ? "" : `<div class="row small" style="margin-top:10px"><button class="btn sm ghost nt-lock" data-act="ex-night-on">${L("اقفل الاستكشاف والفيد الصحي من وقت النوم لحد الفجر","Close Explore and the healthy feed from bedtime until Fajr")}</button></div>`}</section>`;
 }
 
 /* share a card from the feed */

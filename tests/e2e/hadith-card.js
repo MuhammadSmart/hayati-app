@@ -50,15 +50,15 @@ const H = JSON.parse(fs.readFileSync(path.join(ROOT, 'hadith.json'), 'utf8')).h;
 
   await test('no hadith shows twice: the Knowledge list takes none, and the #watch queue stays clips only', async () => {
     const p = await mk();
-    const r = await p.evaluate(() => { const k = exTabPool('knowledge'); return { islam: k.filter(it => it.category === 'islam').map(it => it.type), vids: k.filter(it => it.type === 'video').length, isl: exTabPool('islam').filter(it => it.type === 'hadith').length, watch: watchIds().filter(id => !/^vid-/.test(id)) }; });
+    const r = await p.evaluate(() => { const k = exTabPool('knowledge'); return { islam: k.filter(it => it.category === 'islam').map(it => it.type), vids: k.filter(it => it.type === 'video').length, isl: exTabPool('for').filter(it => it.type === 'hadith').length, watch: watchIds().filter(id => !/^vid-/.test(id)) }; });
     eq(r.islam, [], 'no hadith or other religious item in Knowledge'); eq(r.vids, 0, 'and no clip');
-    ok(r.isl > 0, 'the hadith card stays in the Islam tab: ' + r.isl);
+    ok(r.isl > 0, 'the hadith card stays in «لك»: ' + r.isl);
     eq(r.watch, [], 'the reel queue holds clips only');
     eq(p.errs, []); await p.ctx.close(); });
 
   for (const dark of [false, true]) await test(`the card in ${dark ? 'dark' : 'light'}: the text, the row's reference unchanged, 44px actions and menu items, nothing plays`, async () => {
     const p = await mk({ dark });
-    await p.evaluate(() => { state.exTab = 'islam'; state.exShow = 'isl-hadith-1'; render(); }); await settle(p, 400);
+    await p.evaluate(() => { state.exTab = 'for'; state.exShow = 'isl-hadith-1'; render(); }); await settle(p, 400);
     const r = await p.evaluate(() => { const c = document.querySelector('#ex-isl-hadith-1');
       return c && { text: c.querySelector('.fc-hadith').textContent, ref: c.querySelector('.fc-ref').textContent,
         acts: [...c.querySelectorAll('button')].map(b => Math.round(b.getBoundingClientRect().height)), media: c.querySelectorAll('iframe,video,audio').length,
