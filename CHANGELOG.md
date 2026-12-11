@@ -1,3 +1,14 @@
+## 2026-12-10.44 (#85: the first run no longer downloads the ayah panel's 63 MB)
+
+The service worker's background download on first run carried the ayah panel's i'rab, tadabbur and asbab files, 62.8 MB
+(10.8 MB compressed) that most sessions never open. They are out of that list now. The panel already asks for one juz's
+files when it opens on an ayah; the worker now keeps them in their own cache (`hayati-quran-panel`), so a juz opened once
+reads offline from then on, also after a release. An install from before this change moves the panel files it already
+held into that cache on update, so nothing that worked offline stops working. The rest of the first-run download (Quran
+text, tafsir, hadith, adhkar, fonts, games) is unchanged at 5.6 MB.
+
+The version pair moves to `2026-12-10.44` / `hayati-shell-v147`, above the pairs the open branches hold (up to `.43` / `v146`).
+
 ## 2026-12-10.41 (#115: the prayer status sheet no longer looks chosen before anything is recorded)
 
 Tapping a prayer that had not been logged opened the four status buttons with «في وقتها» already filled, in the same style
