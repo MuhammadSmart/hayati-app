@@ -1,0 +1,42 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "hayati/content/hadith-card.schema.json",
+ "title": "Hadith card (#93, shape 3)",
+ "description": "The fields of one hadith card. Every field is read from hadith.json (Riyad as-Salihin) or derived from it by a fixed rule; nothing is typed by hand. The app builds the card in js/explore.js (islHadith, exCard).",
+ "type": "object",
+ "required": [
+  "id",
+  "n",
+  "book",
+  "text",
+  "ref"
+ ],
+ "additionalProperties": false,
+ "properties": {
+  "id": {
+   "type": "string",
+   "pattern": "^isl-hadith-[0-9]+$",
+   "description": "isl-hadith-<n>, stable"
+  },
+  "n": {
+   "type": "integer",
+   "minimum": 1,
+   "description": "the Riyad as-Salihin number, row[0]"
+  },
+  "book": {
+   "type": "string",
+   "minLength": 1,
+   "description": "the book heading the row carries, row[1] (used to browse in order, not shown on the card)"
+  },
+  "text": {
+   "type": "string",
+   "minLength": 1,
+   "description": "the hadith text exactly as row[2] carries it. The one display rule, already on main: a leading «وعن » is shown as «عن »"
+  },
+  "ref": {
+   "type": "string",
+   "minLength": 1,
+   "description": "row[3] exactly: who reported it and, where the row carries one, its grading (e.g. «متفق عليه», «حديث حسن رواه الترمذي»). The dataset has no separate grading field, so no grading is ever shown apart from this string"
+  }
+ }
+}

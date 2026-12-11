@@ -280,6 +280,8 @@ footer.foot{padding-block:10px 30px;color:var(--ink-3);font-size:13px;display:fl
 .fc-poster img{width:100%;height:100%;object-fit:cover;display:block}
 .fc-play{position:absolute;top:50%;left:50%;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:24px;display:grid;place-items:center;padding-inline-start:4px;box-sizing:border-box}
 .fc-hadith{font-family:var(--ar);font-size:21px;line-height:1.9;color:var(--ink)}
+.t-hadith .ex-a{min-height:44px;padding-inline:8px} /* #93: the hadith card keeps the 44px targets */
+.t-hadith .ex-mi{min-height:44px} /* #93: and so do its menu items, which are .ex-mi, not .ex-a */
 .fc-tafsir{font-size:14.5px;line-height:1.8;color:var(--ink-2);text-align:start;background:var(--surface-2);border-radius:10px;padding:10px 12px;width:100%;box-sizing:border-box}
 .fc-swipe{position:absolute;bottom:12px;left:0;right:0;font-size:12.5px;color:var(--ink-3)}
 .fc-stats{display:grid;gap:16px}
