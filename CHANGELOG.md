@@ -1,4 +1,4 @@
-## 2026-12-10.47
+## 2026-12-10.48
 Clips: a catalog grouped by subject (issue #36). Every clip the app already carries, laid out by the subject each clip
 carries in its own title, at `#clips` and linked from the Videos tab and the Learn page. Subjects with the most clips come
 first, and every subject has a name in both languages rather than its raw key.
