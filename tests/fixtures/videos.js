@@ -7,7 +7,7 @@ const CHECKS = Object.keys(POLICY.requiredChecks);
 const CH = Object.fromEntries(POLICY.sources.map(s => [s.id, s.channels[0]]));
 const vid = n => ('TstVid' + String(n).padStart(5, '0')).slice(0, 11);
 function approved(n, speaker = 'amjad-samir', extra = {}){
-  const c = CH[speaker], dur = 45 + (n % 5) * 30, topics = extra.topics || [['self', 'family', 'parenting', 'islam', 'communication'][n % 5]];
+  const c = CH[speaker], dur = 75 + (n % 5) * 30 /* inside the 1 to 10 minute default view, so a plain fixture shows without widening */, topics = extra.topics || [['self', 'family', 'parenting', 'islam', 'communication'][n % 5]];
   return {
     id: `vid-${vid(n)}`, type: 'video', category: 'video', language: 'ar', title: extra.title || `مقطع تجريبي ${n}`, summary: '', tags: ['video', speaker],
     source: `YouTube · ${c.name}`, author: speaker, license: 'test fixture', difficulty: 1, estimatedDuration: dur, offlineAvailable: false, relatedItems: [],

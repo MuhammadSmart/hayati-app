@@ -1,0 +1,30 @@
+{
+  "youtube": "nfNri00S49g",
+  "speaker": "ahmad-alsayed",
+  "channelId": "UC7AbKZa30XPMInZIsViiBOQ",
+  "title": "الإنذار ركن أساسي من أركان الدعوة! | أحمد السيد",
+  "durationSeconds": 54,
+  "screenedAt": "2026-12-10",
+  "method": "The clip played in the cloud browser on the YouTube watch page. The player was seeked to each timestamp below, the page was screenshotted, and each frame was looked at. The frames are the files named here, at the size they were looked at.",
+  "timestamps": [
+    5,
+    25,
+    45
+  ],
+  "frames": [
+    "frame-0005.jpg",
+    "frame-0025.jpg",
+    "frame-0045.jpg"
+  ],
+  "coverage": "Three frames of a 54 s clip, one every 20 s. It shows what was on screen at those three moments and nothing between them; a cutaway shorter than the gap would not appear.",
+  "visual": {
+    "womanSeen": false,
+    "note": "Each frame shows the speaker alone with burned-in Arabic captions. Nobody else on screen."
+  },
+  "audio": {
+    "screened": false,
+    "why": "Not screened, and not required: the owner decided on 2026-12-11 that clean frames are enough and the audio does not need screening."
+  },
+  "admitted": false,
+  "admittedWhy": "Three frames is below the six a record needs before it can clear a clip, so this stays out. It is the worked example of the procedure, not an admission."
+}

@@ -26,7 +26,7 @@ const ALL = fs.readdirSync(E2E).filter(f => f.endsWith('.js') && f !== 'lib.js')
 // A file that matches nothing under js/, css/ or tests/ runs everything, so a new module is never skipped silently.
 const EVERYTHING = ['tests/e2e/lib.js', 'tests/fixtures/', 'index.html', 'js/boot.js', 'manifest.webmanifest'];
 const MAP = [
-  [/^js\/(explore|explore-engine)\.js$|^css\/explore\.css$/, ['explore', 'discovery', 'videos', 'reels', 'reels-player', 'reel-cover', 'explore-share', 'followup-checks', 'phase10', 'phase11', 'content', 'live-fixes', 'ux0', 'today-layout', 'quran-journey', 'roles-removed']],
+  [/^js\/(explore|explore-engine)\.js$|^css\/explore\.css$/, ['explore', 'clips', 'discovery', 'videos', 'reels', 'reels-player', 'reel-cover', 'explore-share', 'followup-checks', 'phase10', 'phase11', 'content', 'live-fixes', 'ux0', 'today-layout', 'quran-journey', 'roles-removed']],
   [/^js\/content-store\.js$|^content\/|^tools\/content\//, ['content', 'explore', 'discovery', 'videos', 'widgets', 'phase10', 'phase11', 'ux0', 'today-layout']],
   [/^js\/context-engine\.js$/, ['discovery', 'phase5', 'phase6', 'phase10']],
   [/^js\/quran-core\.js$|^quran\.json$|^tools\/quran\//, ['quran-core', 'quran-journey', 'quran-plan', 'quran-planner', 'projections', 'phase2', 'insights', 'reflect']],
@@ -54,7 +54,7 @@ const MAP = [
 // Seconds per suite from a full parallel run (2026-12-06, 6 at a time, after settle()). Only used to split work evenly (--shard) and to start
 // the slowest first; a suite missing here counts as 60 s. Refresh after a big change in a suite's length.
 const SECS = { 'credit-tafsir': 30, 'credit-tafsir-card': 30, insights: 115, 'insights-fl': 58, widgets: 85, explore: 63, 'life-hub': 58, content: 52, games: 50, 'roles-removed': 30, reels: 48, phase10: 44, axe: 43, phase5: 41,
-  videos: 34, discovery: 33, ux0: 33, 'reels-player': 29, 'toast-scroll': 28, phase2: 25, phase6: 24, phase3b: 24, 'live-fixes': 20, run: 19,
+  videos: 34, clips: 22, discovery: 33, ux0: 33, 'reels-player': 29, 'toast-scroll': 28, phase2: 25, phase6: 24, phase3b: 24, 'live-fixes': 20, run: 19,
   phase1: 19, phase8: 17, reflect: 75, projections: 2, 'followup-checks': 17, 'today-layout': 30, phase4: 15, phase11: 12, phase9: 12, phase3: 11, phase7: 9, fonts: 5, keyboard: 4, 'sunan-toggles': 26 };
 const ALWAYS = ['run']; // loads the app and checks that data survives: cheap, and the one thing that must never break
 
@@ -192,6 +192,12 @@ let games = 0;
 try { process.stdout.write(execFileSync(process.execPath, [path.join(ROOT, 'tools/games/verify.mjs')], { cwd: ROOT, encoding: 'utf8' }).split('\n').slice(-2).join('\n')); }
 catch (e) { games = 1; process.stdout.write(String(e.stdout || '') + String(e.stderr || '')); }
 
+/* the clip screen records (issue #36): each record's frames are on disk, are real pictures and match its timestamps */
+console.log('\nscreen:check');
+let screen = 0;
+try { process.stdout.write(execFileSync(process.execPath, [path.join(ROOT, 'tools/content/screen-check.mjs')], { cwd: ROOT, encoding: 'utf8' }).split('\n').slice(-2).join('\n')); }
+catch (e) { screen = 1; process.stdout.write(String(e.stdout || '') + String(e.stderr || '')); }
+
 console.log('\ntafsir:test');
 let tafsir = 0;
 try { process.stdout.write(execFileSync(process.execPath, [path.join(ROOT, 'tools/quran/tafsir.test.mjs')], { cwd: ROOT, encoding: 'utf8' }).split('\n').slice(-2).join('\n')); }
@@ -199,7 +205,7 @@ catch (e) { tafsir = 1; process.stdout.write(String(e.stdout || '') + String(e.s
 
 const still = failed.filter(r => !retried.has(r.name) || retried.get(r.name).code !== 0);
 const flaky = failed.filter(r => retried.has(r.name) && retried.get(r.name).code === 0);
-console.log(`\n${'='.repeat(60)}\n${suites.length - failed.length}/${suites.length} suites green on the first run, ${Math.round((Date.now() - t0) / 1000)}s in all; content:validate ${validate ? 'FAILED' : 'ok'}; tafsir:test ${tafsir ? 'FAILED' : 'ok'}; games:verify ${games ? 'FAILED' : 'ok'}; mobile:stage ${mobile ? 'FAILED' : 'ok'}; mobile:smoke ${smoke ? 'FAILED' : 'ok'}; tracker:redaction ${tracker ? 'FAILED' : 'ok'}`);
+console.log(`\n${'='.repeat(60)}\n${suites.length - failed.length}/${suites.length} suites green on the first run, ${Math.round((Date.now() - t0) / 1000)}s in all; content:validate ${validate ? 'FAILED' : 'ok'}; tafsir:test ${tafsir ? 'FAILED' : 'ok'}; games:verify ${games ? 'FAILED' : 'ok'}; screen:check ${screen ? 'FAILED' : 'ok'}; mobile:stage ${mobile ? 'FAILED' : 'ok'}; mobile:smoke ${smoke ? 'FAILED' : 'ok'}; tracker:redaction ${tracker ? 'FAILED' : 'ok'}`);
 /* on GitHub Actions each failure is also an annotation: shown on the run page and readable without signing in, unlike the log */
 const note = (level, title, msg) => { if (process.env.GITHUB_ACTIONS) console.log(`::${level} title=${title.replace(/[:,\r\n]/g, ' ')}::${String(msg).slice(0, 1500).replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A')}`); };
 for (const r of flaky) { console.log(`passed on retry (first run failed under parallel load): ${r.name}: ${r.fails.join(' | ') || 'exit ' + r.code}`); note('warning', `${r.name} passed on retry`, r.fails.join('\n') || 'exit ' + r.code); }
@@ -209,7 +215,7 @@ for (const r of still) {
   note('error', `e2e ${r.name}`, last.fails.join('\n') || `exit ${last.code}\n${last.text.split('\n').slice(-15).join('\n')}`);
   if (process.env.CI) console.log(last.text.split('\n').slice(-60).join('\n'));
 }
-const red = still.length || validate || tafsir || games || mobile || smoke || tracker;
+const red = still.length || validate || tafsir || games || screen || mobile || smoke || tracker;
 if (red) console.log(`logs: ${LOGS}`); // kept to read the failure; a green run leaves nothing behind
 else { try { fs.rmSync(LOGS, { recursive: true, force: true }); } catch {} console.log('logs: removed (all green)'); }
 process.exit(red ? 1 : 0);

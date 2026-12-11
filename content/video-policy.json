@@ -1,6 +1,6 @@
 {
-  "version": 3,
-  "updated": "2026-12-09",
+  "version": 6,
+  "updated": "2026-12-11",
   "summary": "Only the sources listed here, each on its verified channel. Every clip needs its own full human review of picture, sound, intro, outro and thumbnail on the review page before it is published; a channel being approved, or a batch statement, is not that review. Unknown is never approved.",
   "perClipReview": "A new clip is published only with reviewMethod review-page and endedSeen true (the review page saw it play to the end). A batch statement never publishes a clip. Exception: the 236 clips the owner re-confirmed himself on 2026-12-05 19:15 (\"أنا شفتهم وموافق عليهم\") are published with reviewMethod owner-attested and the statement recorded in attestedBasis.",
   "sources": [
@@ -134,6 +134,45 @@
         "UCv9PIVKV04cbxXKf0cIVtVQ (Makany مكاني): links to artoflife.net, not to makany.co",
         "UCcShG6084p8PXBvXvf1R1kw (دفتر فقه النفس): no ownership badge and no link to the centre"
       ]
+    },
+    {
+      "id": "eyad-qunaibi",
+      "speaker": {
+        "ar": "د. إياد قنيبي",
+        "en": "Dr Eyad Qunaibi"
+      },
+      "channels": [
+        {
+          "id": "UCahYlNszeMy_PHffYvgAOHg",
+          "handle": "@eyadqunaibi",
+          "name": "الدكتور إياد قنيبي - القناة الرسمية",
+          "evidence": "His own channel: the verified badge is on it, 2.23M subscribers, and the description speaks in the first person about his own videos. 179 clips of 1 to 10 minutes among the latest 300 uploads. Checked 2026-12-10."
+        }
+      ],
+      "notOfficial": [
+        "UCyD5T7LrNaOOuemZoj1wAEw (backup channel, no badge)",
+        "UCf_Zd_7oIJKHDzdu2HsXbEA, UC9GD8PTjnC60D6vl1o6EHlw, UCswKB0KnZx8nXhfZovHoGYg, UCWw3N0Y62SoezCaOUugMRCw: re-upload, clip and podcast channels"
+      ]
+    },
+    {
+      "id": "ahmad-alsayed",
+      "speaker": {
+        "ar": "أحمد السيد",
+        "en": "Ahmed Al-Sayed"
+      },
+      "channels": [
+        {
+          "id": "UC7AbKZa30XPMInZIsViiBOQ",
+          "handle": "@alsayyed_ah",
+          "name": "أحمد السيد",
+          "evidence": "His own channel: the verified badge is on it, 1.32M subscribers, and the description states his project in the first person (رسالتي: إحياء منهاج النبوة). 47 clips of 1 to 10 minutes among the latest 300 uploads. Checked 2026-12-10.",
+          "attribution": "Much of this channel is political and sectarian commentary, which the editorial boundary excludes. A clip is queued only where its own title is practical learning."
+        }
+      ],
+      "notOfficial": [
+        "UC_MaSgFVxEaqXlfRPsEcKWQ (a different person, a technology channel)",
+        "UC4PjSWQ5nSyk8FoYtLB4JNQ, UCdl8eIfHcce8osDj9BztXcQ: fan and re-upload channels"
+      ]
     }
   ],
   "duration": {
@@ -200,6 +239,39 @@
         "duplicateChecked",
         "editorialScopeChecked"
       ]
+    },
+    "scholarNamed": {
+      "authorizedBy": "owner",
+      "authorizedAt": "2026-12-10",
+      "via": "whatsapp",
+      "words": [
+        "ايوه بالظبط كده يعني انا لما اقول لك ان الشيخ ده انا عايزه ما تفترضش ان انا لازم اراجعه لا هو انا واثق في الشيخ نفسه فانا ضامن الشيخ",
+        "انا عارف ان الشيوخ دي كويسة وانا واثق فيهم فانا هحطهم"
+      ],
+      "scope": [
+        "eyad-qunaibi",
+        "ahmad-alsayed"
+      ],
+      "basis": "Naming a scholar is the authorization for that scholar's own channel, in the owner's words on 2026-12-10. It covers who is speaking and whether the material is worth carrying. It carries no claim about music or about women appearing, which he attached as a condition when he named الشقيري and which therefore stands on all of this content.",
+      "requiresScreen": true,
+      "screenBasis": "frames",
+      "screenDecision": {
+        "at": "2026-12-11",
+        "reportedBy": "main",
+        "words": null,
+        "summary": "The owner decided that clean frames are enough and the audio does not need screening. Reported by main on 2026-12-11; no verbatim quote was carried, so none is recorded here.",
+        "effect": "The screen check covers the picture only. A clip enters on its frames, and nothing waits on an audio check."
+      }
     }
+  },
+  "screenCheck": {
+    "rule": "The pipeline showed, for this clip, that no woman appears on screen in the frames it sampled. The frames, the timestamps they were taken at, the coverage and the date are kept with the clip. A clip the pipeline cannot show that for stays out. Nothing claims a viewing that did not happen, and nothing claims an audio check: the owner decided on 2026-12-11 that clean frames are enough and the audio does not need screening.",
+    "record": "video.screen {at, framesChecked, womanSeen, method}",
+    "appliesTo": [
+      "eyad-qunaibi",
+      "ahmad-alsayed"
+    ],
+    "notAViewing": "Nothing in the record claims a person watched the clip: it says which frames were looked at and which audio was analysed, and what that covers.",
+    "audio": "Not screened, and not required: the owner's decision of 2026-12-11. A record may say what was heard, but it cannot be the reason a clip is out."
   }
 }

@@ -37,12 +37,12 @@
      Only the three approved sources, or the owner's own clips that the owner reviewed the same way. Unknown (null) is never
      approved. Whole videos only: an embed with start/end can still be scrubbed outside the segment. Applies in every mode,
      so a saved link to a removed or unreviewed clip does not play either. */
-  const VIDEO_POLICY = {version: 3,
-    speakers: ["amjad-samir", "yasser-alhazimi", "fahem-podcast", "ahmad-abdelmoneim", "ahmad-alnufais", "abdulrahman-thaker"],
-    channels: ["UC_FFy2YxiElNMba-t-6VwTA", "UCoFflcHXUS78RlNMQJDbNGw", "UC5Tdzct1NlgjX1CsmnGuWGg", "UCuIayeub56xP83u7u-_d-SQ", "UCHsCmuI9Tc3a5YDA1Zll74Q", "UCCy0qwIz722Gi2MtjYlrQeg", "UCTY0UNILf_OBsWF2WEv0mLQ", "UC2hgUdruvEzm4-sxTWrP2zg"],
+  const VIDEO_POLICY = {version: 6,
+    speakers: ["amjad-samir", "yasser-alhazimi", "fahem-podcast", "ahmad-abdelmoneim", "ahmad-alnufais", "abdulrahman-thaker", "eyad-qunaibi", "ahmad-alsayed"],
+    channels: ["UC_FFy2YxiElNMba-t-6VwTA", "UCoFflcHXUS78RlNMQJDbNGw", "UC5Tdzct1NlgjX1CsmnGuWGg", "UCuIayeub56xP83u7u-_d-SQ", "UCHsCmuI9Tc3a5YDA1Zll74Q", "UCCy0qwIz722Gi2MtjYlrQeg", "UCTY0UNILf_OBsWF2WEv0mLQ", "UC2hgUdruvEzm4-sxTWrP2zg", "UCahYlNszeMy_PHffYvgAOHg", "UC7AbKZa30XPMInZIsViiBOQ"],
     /* source and channel are one fact: with more than one source, "an approved speaker" and "an approved channel" apart
        would let a clip be attributed to one scholar while sitting on another one's channel */
-    pairs: ["amjad-samir:UC_FFy2YxiElNMba-t-6VwTA", "amjad-samir:UCoFflcHXUS78RlNMQJDbNGw", "yasser-alhazimi:UC5Tdzct1NlgjX1CsmnGuWGg", "fahem-podcast:UCuIayeub56xP83u7u-_d-SQ", "fahem-podcast:UCHsCmuI9Tc3a5YDA1Zll74Q", "ahmad-abdelmoneim:UCCy0qwIz722Gi2MtjYlrQeg", "ahmad-alnufais:UCTY0UNILf_OBsWF2WEv0mLQ", "abdulrahman-thaker:UC2hgUdruvEzm4-sxTWrP2zg"],
+    pairs: ["amjad-samir:UC_FFy2YxiElNMba-t-6VwTA", "amjad-samir:UCoFflcHXUS78RlNMQJDbNGw", "yasser-alhazimi:UC5Tdzct1NlgjX1CsmnGuWGg", "fahem-podcast:UCuIayeub56xP83u7u-_d-SQ", "fahem-podcast:UCHsCmuI9Tc3a5YDA1Zll74Q", "ahmad-abdelmoneim:UCCy0qwIz722Gi2MtjYlrQeg", "ahmad-alnufais:UCTY0UNILf_OBsWF2WEv0mLQ", "abdulrahman-thaker:UC2hgUdruvEzm4-sxTWrP2zg", "eyad-qunaibi:UCahYlNszeMy_PHffYvgAOHg", "ahmad-alsayed:UC7AbKZa30XPMInZIsViiBOQ"],
     checks: ["musicFree", "noFemaleAppearance", "thumbnailChecked", "fullClipWatched", "beneficial", "titleAccurate", "contextIntact"],
     minSeconds: 30, maxSeconds: 900,
     /* the owner's trusted authorization (2026-12-09, content/video-policy.json approval.trustedSource): for these
@@ -50,7 +50,11 @@
        to say so. It never sets a viewing check true, so nothing claims the clip was seen, heard or found free of music. */
     trustedSources: ["ahmad-abdelmoneim", "ahmad-alnufais", "abdulrahman-thaker"],
     trustedSourceAuthorizedAt: "2026-12-09",
-    trustedChecks: ["sourceVerified", "speakerVerified", "durationChecked", "titleChecked", "topicChecked", "duplicateChecked", "editorialScopeChecked"]};
+    trustedChecks: ["sourceVerified", "speakerVerified", "durationChecked", "titleChecked", "topicChecked", "duplicateChecked", "editorialScopeChecked"],
+    /* the owner named these scholars (2026-12-10): their own channel needs no per-clip review by him, but the no-women
+       condition is enforced by exclusion - a clip with no screen record, or one whose frames were not cleared, does not
+       render. The audio half was dropped on 2026-12-11, when he decided clean frames are enough. */
+    namedScholars: ["eyad-qunaibi", "ahmad-alsayed"]};
   /* the review record alone: a person watched this clip and recorded every check. Kept apart from the source and length
      rules so the specialist gate (below) can count a reviewed clip as human-reviewed in every format. */
   function clipReviewed(it){
@@ -66,6 +70,14 @@
     if (attested) return true;
     /* the owner's trusted authorization: the three sources it names only, the automated checks recorded, and an
        explicit statement that nobody watched it. A trusted clip may not claim any viewing check. */
+    if (v.reviewMethod === "screened"){
+      const sc = v.screen;
+      if (!VIDEO_POLICY.namedScholars.includes(v.speaker)) return false;
+      if (!sc || sc.womanSeen !== false) return false;
+      if (!Number.isInteger(sc.framesChecked) || sc.framesChecked < 6 || typeof sc.method !== "string" || !sc.method) return false;
+      if (VIDEO_POLICY.checks.some(k => v[k] === true)) return false; /* nothing here was viewed, so no viewing check may be claimed */
+      return !!sc.at;
+    }
     if (v.reviewMethod === "trusted"){
       const t = v.trustedSourceApproval;
       if (!VIDEO_POLICY.trustedSources.includes(v.speaker)) return false;
@@ -347,7 +359,22 @@
   /* spaced repetition (Leitner): right answers move a card up a box, wrong answers back to box 1. Returns {box, due (days from now)}. */
   const BOX_DAYS = [1, 3, 7, 16, 35];
   function review(prev, correct){ const box = correct ? Math.min(BOX_DAYS.length, ((prev && prev.box) || 0) + 1) : 1; return {box, days: BOX_DAYS[box - 1]}; }
-  const api = {rank, collection, resumable, isResumable, bookmarkOnly, specialized, specialistGuidance, humanReviewed, SPECIALIST, videoSubject, clipReviewed, SUBJECT_OF_TOPIC, UNFINISHED, READ_PCT, READ_DWELL, WATCH_FRAC, explain, feedback, review, blocked, eligibility, score, isContentPublishable, videoAllowed, VIDEO_POLICY, isVerified, setSeconds, BUDGET, SET_SIZE, INTENT, BOX_DAYS, ISLAMIC, hash01,
+  /* The clip catalog (#36): every clip the video policy allows, grouped by the subject the clip itself carries.
+     Pure, like the rest of this file: items in, groups out, labels belong to the screen. A clip the policy refuses is
+     not in any group, so no page can show one by asking this function. */
+  function clipsByTopic(items){
+    const g = new Map();
+    (items || []).forEach(it => {
+      if (!it || it.type !== "video" || !videoAllowed(it)) return;
+      const t = String((it.video && it.video.topic) || it.topic || "").toLowerCase() || "other";
+      if (!g.has(t)) g.set(t, []);
+      g.get(t).push(it);
+    });
+    return [...g.entries()].map(([topic, clips]) => ({topic, count: clips.length,
+      clips: clips.slice().sort((a, b) => String(a.title || "").localeCompare(String(b.title || ""), "ar"))}))
+      .sort((a, b) => b.count - a.count || a.topic.localeCompare(b.topic));
+  }
+  const api = {rank, collection, resumable, isResumable, bookmarkOnly, specialized, specialistGuidance, humanReviewed, SPECIALIST, videoSubject, clipReviewed, SUBJECT_OF_TOPIC, UNFINISHED, READ_PCT, READ_DWELL, WATCH_FRAC, explain, feedback, review, blocked, eligibility, score, isContentPublishable, videoAllowed, VIDEO_POLICY, clipsByTopic, isVerified, setSeconds, BUDGET, SET_SIZE, INTENT, BOX_DAYS, ISLAMIC, hash01,
     isConsumed, libraryState, wholeOnCard, knowledgeOf, wordsOf};
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.HayatiExplore = api;
 })(typeof window !== "undefined" ? window : globalThis);

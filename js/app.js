@@ -5,7 +5,7 @@ const APP_MODE = !!window.HAYATI_APP;
    downloaded marks in shell.js. sw.js names the same cache in MUSHAF_CACHE and serves the pages from it; a literal that
    drifted from that name would put a downloaded page in a cache the worker never reads and wipes on the next activation. */
 const MUSHAF_CACHE_NAME = "hayati-mushaf-1441";
-const APP_VERSION = "2026-12-10.52";
+const APP_VERSION = "2026-12-10.53";
 window.__HAYATI_BUILD__ = APP_VERSION;
 
 /* Tafsir al-Muyassar is QuranEnc's arabic_moyassar dataset. Their published conditions (quoted in NOTICE.md §4) ask
@@ -2408,8 +2408,8 @@ function needScript(src, ready){
   return false;
 }
 const needWidgets = () => needScript("js/widgets.js", () => typeof widgetCard === "function");
-const VIEWS = {today:()=>viewToday(), prayers:()=>insMode("worship")==="insights"?insightsPage("worship"):viewPrayers(), quran:viewQuran, gym:()=>insMode("fitness")==="insights"?insightsPage("fitness"):viewGym(), work:viewWork, people:viewPeople, money:()=>insMode("finance")==="insights"?insightsPage("finance"):viewMoney(), reflect:viewReflect, mushaf:viewMushaf, adhkar:viewAdhkar, "deen-courses":()=>insMode("learning")==="insights"?insightsPage("learning"):viewCourses("deen"), "work-courses":()=>insMode("learning")==="insights"?insightsPage("learning"):viewCourses("work"), pause:()=>viewPause(), feed:()=>viewFeed(), };
-const PARENT = {pause:"pause", feed:"explore", watch:"explore", games:"explore", mushaf:"quran", adhkar:"prayers", "deen-courses":"prayers", "work-courses":"work"};
+const VIEWS = {today:()=>viewToday(), clips:()=>viewClips(), prayers:()=>insMode("worship")==="insights"?insightsPage("worship"):viewPrayers(), quran:viewQuran, gym:()=>insMode("fitness")==="insights"?insightsPage("fitness"):viewGym(), work:viewWork, people:viewPeople, money:()=>insMode("finance")==="insights"?insightsPage("finance"):viewMoney(), reflect:viewReflect, mushaf:viewMushaf, adhkar:viewAdhkar, "deen-courses":()=>insMode("learning")==="insights"?insightsPage("learning"):viewCourses("deen"), "work-courses":()=>insMode("learning")==="insights"?insightsPage("learning"):viewCourses("work"), pause:()=>viewPause(), feed:()=>viewFeed(), };
+const PARENT = {pause:"pause", clips:"explore", feed:"explore", watch:"explore", games:"explore", mushaf:"quran", adhkar:"prayers", "deen-courses":"prayers", "work-courses":"work"};
 let renderQueued = false;
 
 

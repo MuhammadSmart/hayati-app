@@ -847,12 +847,20 @@ function exVideoPool(watched, opts){
   const prof = exProfile(), ctx = exCtx({mode: "browse", minutes: 0, intent: null, only: null, exclude: [], online: true, recommend: !(opts && opts.recommend === false)});
   return vids.filter(it => !HayatiExplore.blocked(it, prof, ctx));
 }
+/* The owner's default view (2026-12-11): the videos tab and the clip catalog open on clips of 1 to 10 minutes, and «كل
+   الأطوال» widens to everything the policy allows (VIDEO_POLICY 30 to 900 s). It is a view, not a rule: nothing outside
+   it is refused. The owner's own clips were never measured, so no length hides them. The choice lives for the session. */
+const CLIP_VIEW = [60, 600];
+const clipInView = v => !!state.clipAllLengths || vSpeaker(v) === "mine" || (v.video.durationSeconds >= CLIP_VIEW[0] && v.video.durationSeconds <= CLIP_VIEW[1]);
+/* only the chip in force carries a number, so every number on the page counts the range that is showing */
+const clipLenChips = n => `<div class="ex-chips one-row" role="group" aria-label="${L("المدة", "Length")}" data-clips-range="${state.clipAllLengths ? "all" : "60-600"}" style="margin-bottom:8px">${[["", L("من دقيقة لـ ١٠ دقايق", "1 to 10 min")], ["all", L("كل الأطوال", "All lengths")]].map(([k, label]) => { const on = !!state.clipAllLengths === !!k;
+  return `<button type="button" class="ex-chip" data-act="clip-len" data-k="${k}" aria-pressed="${on}">${label}${on ? ` <span class="muted">${toArDigits(n)}</span>` : ""}</button>`; }).join("")}</div>`;
 function exVideosTab(){
   clipWireFrames(); setTimeout(chipsWire, 0); setTimeout(clipPackGrid, 0);
   const prof = exProfile(); if (!prof.interests.length) return `<section class="ex-sec">${exAskInterests()}</section>`;
   if (!prof.interests.includes("video")) return `<section class="ex-sec"><div class="empty">${L("المقاطع مش من اهتماماتك، فمش بنقترح منها. تقدر تضيفها في أي وقت.", "Clips aren't among your interests, so none are suggested. You can add them any time.")}<div class="row" style="justify-content:center;margin-top:10px"><button type="button" class="btn primary" data-act="ex-add-interest" data-c="video">${L("ضيف المقاطع لاهتماماتك", "Add clips to your interests")}</button></div></div></section>`;
-  const watched = state.exVidWatched, nWatched = exVideoPool(true).length;
-  const all = exVideoPool(watched, { recommend: false });
+  const watched = state.exVidWatched, nWatched = exVideoPool(true).filter(clipInView).length;
+  const all = exVideoPool(watched, { recommend: false }).filter(clipInView);
   /* Two rules hold this screen together, and both are about the same thing: a filter that is in force must have a chip on
      screen, and a chip's number must be the number of tiles tapping it shows.
        - a speaker whose chip would not be drawn is cleared, so the grid is never filtered by something untappable;
@@ -883,10 +891,32 @@ function exVideosTab(){
     : sp && !list.length ? L(`مفيش مقاطع من ${vidSpeakerL(sp)} هنا دلوقتي.`, `No clips from ${vidSpeakerL(sp)} here right now.`)
     : L("مفيش مقاطع هنا دلوقتي.", "No clips here right now.");
   return `<section class="ex-sec">
+    <div class="row" style="justify-content:flex-end;margin-bottom:8px"><a class="btn sm ghost" href="#clips">${L("كتالوج المقاطع بالموضوع", "Clip catalog by subject")}</a></div>
+    ${clipLenChips(all.length)}
     <div class="ex-chips one-row" data-sel="${esc(sp || "")}" role="group" aria-label="${L("المتحدث", "Speaker")}" style="margin-bottom:8px">${chip("", L("الكل", "All"), null)}${spks.map(k => chip(k, vidSpeakerL(k), cnt(k))).join("")}${nWatched ? `<button type="button" class="ex-chip" data-act="ex-vid-watched" aria-pressed="${!!watched}">${L("اتفرجت عليها", "Watched")} <span class="muted">${toArDigits(nWatched)}</span></button>` : ""}</div>
     ${topics.length > 1 ? `<div class="ex-chips one-row" data-sel="${esc(f || "")}" role="group" aria-label="${L("الموضوع", "Topic")}" style="margin-bottom:12px"><button type="button" class="ex-chip" data-act="ex-vid-topic" data-k="" aria-pressed="${!f}">${L("كل المواضيع", "All topics")}</button>${topics.map(t => `<button type="button" class="ex-chip" data-act="ex-vid-topic" data-k="${esc(t)}" aria-pressed="${f === t}">${esc(vidTopicL(t))}</button>`).join("")}</div>` : ""}
     ${shown.length ? `<div class="ex-vgrid">${shown.map(v => `<button type="button" class="ex-vtile" data-act="watch-open" data-id="${esc(v.id)}" data-seen="${esc(v.id)}"><span class="ex-vthumb" data-fit="${clipFitOf(v)}"><img src="${clipThumb(v, v.video.frameSize || "hqdefault")}" alt="" loading="lazy" decoding="async" data-fb="${esc(v.video.youtube)}" data-size="${esc(v.video.frameSize || "hqdefault")}">${clipFitOf(v) === "fill" ? `<span class="ex-vdur">${exDur(v.estimatedDuration)}</span>` : ""}</span><b ${exDir(v)}>${esc(v.title)}</b><span class="small muted">${esc(vidSpeakerL(vSpeaker(v)) || v.video.channel || "")}${clipFitOf(v) === "whole" ? ` · ${esc(exDur(v.estimatedDuration))}` : ""}</span></button>`).join("")}</div>
       ${list.length > n ? `<div class="row" style="justify-content:center;margin-top:12px"><button type="button" class="btn" data-act="ex-vid-more">${L(`اعرض ${Math.min(EX_PAGE, list.length - n)} كمان`, `Show ${Math.min(EX_PAGE, list.length - n)} more`)}</button></div>` : ""}` : `<div class="empty">${empty}</div>`}</section>`;
+}
+/* ---------- Clip catalog (#36) ----------
+   The catalog is not a second feed: it is the same clips the app already carries, laid out by the subject each clip
+   carries in its own title, so a subject can be opened on purpose instead of waited for. Two rules hold it:
+     - a clip the video policy refuses is not here at all. The engine filters before the page sees anything, so a clip
+       waiting on a check cannot be shown by this screen, by a link or by a search;
+     - nothing about how a clip was approved is shown. The page says what a clip is, never how it got here.
+   The empty line is the file's own words (content/clip-catalog.json appEmptyState), kept identical by content:validate. */
+const CLIP_CATALOG_EMPTY = ["مفيش مقاطع هنا لسه. بنحط المقطع لما نتأكد منه، واللي مش متأكدين منه ما بينزلش.", "Nothing here yet. A clip goes in once we are sure of it, and what we are not sure of stays out."];
+function clipCatalogGroups(){ return HayatiExplore.clipsByTopic(exAll().filter(it => it.type !== "video" || clipInView(it))); }
+function clipCatalogTile(v){
+  return `<button type="button" class="ex-vtile" data-act="watch-open" data-id="${esc(v.id)}" data-seen="${esc(v.id)}"><span class="ex-vthumb" data-fit="${clipFitOf(v)}"><img src="${clipThumb(v, v.video.frameSize || "hqdefault")}" alt="" loading="lazy" decoding="async" data-fb="${esc(v.video.youtube)}" data-size="${esc(v.video.frameSize || "hqdefault")}">${clipFitOf(v) === "fill" ? `<span class="ex-vdur">${exDur(v.estimatedDuration)}</span>` : ""}</span><b ${exDir(v)}>${esc(v.title)}</b><span class="small muted">${esc(vidSpeakerL(vSpeaker(v)) || v.video.channel || "")}${clipFitOf(v) === "whole" ? ` · ${esc(exDur(v.estimatedDuration))}` : ""}</span></button>`;
+}
+function viewClips(){
+  needContent(); clipWireFrames(); setTimeout(clipPackGrid, 0);
+  const head = `<div class="daybar"><div><h1>${L("كتالوج المقاطع", "Clip catalog")}</h1><div class="sub">${L("كل مقطع في موضوعه، والموضوع اللي فيه مقاطع أكتر بيجي الأول.", "Every clip under its subject, the subject with the most clips first.")}</div></div><div class="nav"><a class="btn" href="#explore">${L("استكشف", "Explore")}</a><a class="btn" href="#learn">${L("تعلّم", "Learn")}</a></div></div>`;
+  if (!contentUsable()) return head + `<section class="ex-sec"><div class="empty">${CONTENT.status === "error" ? L("تعذّر تحميل المقاطع. هتظهر لما النت يرجع.", "Couldn't load the clips. They appear when you're back online.") : L("بنحمّل المقاطع…", "Loading clips…")}</div></section>`;
+  const groups = clipCatalogGroups(), total = groups.reduce((a, g) => a + g.count, 0);
+  if (!total) return head + `<section class="ex-sec">${clipLenChips(0)}<div class="empty" data-clips-empty>${L(CLIP_CATALOG_EMPTY[0], CLIP_CATALOG_EMPTY[1])}</div></section>`;
+  return head + `<section class="ex-sec" data-clips-total="${total}">${clipLenChips(total)}${groups.map(g => `<section class="ex-sec" data-clips-topic="${esc(g.topic)}"><h2>${esc(vidTopicL(g.topic))} <span class="muted small">${toArDigits(g.count)}</span></h2><div class="ex-vgrid">${g.clips.map(clipCatalogTile).join("")}</div></section>`).join("")}</section>`;
 }
 function exGamesTab(){
   const games = typeof GAMES_LIST !== "undefined" ? GAMES_LIST : [];
@@ -998,7 +1028,7 @@ function viewLearn(){
     <section class="ex-sec"><h2>${L("خمس دقايق؟", "Five minutes?")}</h2><div class="ex-cols">
       <button type="button" class="ex-col c-puz" data-act="ex-preset" data-only="" data-intent="challenge" data-time="5"><b>${L("اختبر نفسك", "Test yourself")}</b><span>${L("أسئلة سريعة من اهتماماتك", "Quick questions from your interests")}</span></button>
       ${hifz ? `<button type="button" class="ex-col c-quran" data-act="ex-hifz"><b>${L("راجع حفظك", "Revise your hifz")}</b><span>${L("كمّل الآية من السور اللي بتحفظها", "Complete ayahs from the surahs you memorize")}</span></button>` : `<button type="button" class="ex-col c-quran" data-act="ex-preset" data-only="islam" data-intent="challenge" data-time="5"><b>${L("أسئلة من القرآن", "Quran questions")}</b><span>${L("من أي سورة؟ كام آية؟ كمّل الآية", "Which surah? How many ayahs? Complete it")}</span></button>`}
-      <a class="ex-col c-learn" href="#deen-courses"><b>${L("دوراتك", "Your courses")}</b><span>${active ? L(`${active} دورة شغّالة`, `${active} active`) : L("تابع دورة من برّه التطبيق", "Track a course from outside the app")}</span></a></div></section>`;
+      <a class="ex-col c-learn" href="#clips"><b>${L("كتالوج المقاطع", "Clip catalog")}</b><span>${L("كل مقطع في موضوعه", "Every clip under its subject")}</span></a><a class="ex-col c-learn" href="#deen-courses"><b>${L("دوراتك", "Your courses")}</b><span>${active ? L(`${active} دورة شغّالة`, `${active} active`) : L("تابع دورة من برّه التطبيق", "Track a course from outside the app")}</span></a></div></section>`;
 }
 /* 3.2: suggested paths are those in the person's interests; every other path stays one tap away (explicit). Roles ranked
    these paths until 2026-12-10.50; the roles feature is gone, so the person's interests are the whole rule now. */
@@ -1117,9 +1147,11 @@ function exExposedKeys(){
    One clip at a time, swipe or ‹ › to move, nothing plays until tapped, one player at most, paused when the page is
    hidden, removed when leaving. Consecutive clips come from different channels where the list allows it. */
 const VID_TOPICS = {quran: ["قرآن", "Quran"], islam: ["دين", "Islam"], arabic: ["لغة عربية", "Arabic"], programming: ["برمجة", "Programming"], tech: ["تكنولوجيا", "Technology"], science: ["علوم", "Science"], history: ["تاريخ", "History"], practical: ["مهارات عملية", "Practical"], curiosity: ["معلومة", "Curiosity"], lecture: ["محاضرات", "Lectures"], mine: ["مقاطعي", "My clips"],
+  /* the catalog's group for a clip with no subject */
+  other: ["موضوعات تانية", "Other"],
   self: ["تطوير الذات", "Personal growth"], family: ["الزواج والأسرة", "Marriage and family"], parenting: ["التربية", "Parenting"], communication: ["التواصل", "Communication"], emotions: ["النضج العاطفي", "Emotional maturity"], character: ["الأخلاق", "Character"], responsibility: ["المسؤولية", "Responsibility"], meaning: ["معنى الحياة", "Meaningful living"]};
 /* the approved sources (content/video-policy.json); "mine" is the owner's own clips */
-const VID_SPEAKERS = {"amjad-samir": ["الشيخ أمجد سمير", "Sheikh Amjad Samir"], "yasser-alhazimi": ["ياسر الحزيمي", "Yasser Al-Hazimi"], "fahem-podcast": ["بودكاست فاهم", "Fahem Podcast"], "ahmad-abdelmoneim": ["د. أحمد عبد المنعم", "Dr Ahmad Abdel Moneim"], "ahmad-alnufais": ["الشيخ أحمد النفيس", "Sheikh Ahmad Al-Nufais"], "abdulrahman-thaker": ["د. عبد الرحمن ذاكر الهاشمي", "Dr Abdulrahman Thaker Al-Hashimi"], mine: ["مقاطعي", "My clips"]};
+const VID_SPEAKERS = {"amjad-samir": ["الشيخ أمجد سمير", "Sheikh Amjad Samir"], "yasser-alhazimi": ["ياسر الحزيمي", "Yasser Al-Hazimi"], "fahem-podcast": ["بودكاست فاهم", "Fahem Podcast"], "ahmad-abdelmoneim": ["د. أحمد عبد المنعم", "Dr Ahmad Abdel Moneim"], "ahmad-alnufais": ["الشيخ أحمد النفيس", "Sheikh Ahmad Al-Nufais"], "abdulrahman-thaker": ["د. عبد الرحمن ذاكر الهاشمي", "Dr Abdulrahman Thaker Al-Hashimi"], "eyad-qunaibi": ["د. إياد قنيبي", "Dr Eyad Qunaibi"], "ahmad-alsayed": ["أحمد السيد", "Ahmed Al-Sayed"], mine: ["مقاطعي", "My clips"]};
 const vSpeaker = it => (it.video && it.video.speaker) || "";
 const vidSpeakerL = k => VID_SPEAKERS[k] ? L(VID_SPEAKERS[k][0], VID_SPEAKERS[k][1]) : "";
 const vidFilter = it => (!state.exVidTopic || vTopic(it) === state.exVidTopic) && (!state.exVidSpk || vSpeaker(it) === state.exVidSpk);
@@ -1872,6 +1904,7 @@ Object.assign(ACT, {
   "ex-challenge-end": () => { state.exChallenge = null; render(); },
   "ex-tab-for": () => { state.exChallenge = null; state.exTab = "for"; render(); window.scrollTo(0, 0); },
   "ex-new-more": () => { state.exNewN = (state.exNewN || EX_PAGE) + EX_PAGE; render(); },
+  "clip-len": el => { state.clipAllLengths = el.dataset.k === "all"; state.exVidN = EX_PAGE; state.watch = null; render(); },
   "ex-vid-topic": el => { state.exVidTopic = el.dataset.k || ""; state.exVidN = EX_PAGE; state.watch = null; render(); },
   /* picking a speaker keeps the topic in force: the two filters narrow the same grid, and a chip whose number was counted
      inside the topic must show that many clips when it is tapped, not more */

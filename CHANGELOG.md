@@ -1,3 +1,22 @@
+## 2026-12-10.53 (#36: the clip catalog)
+Clips: a catalog grouped by subject (issue #36). The clips the app already carries, laid out by the subject each clip
+carries in its own title, at `#clips` and linked from the Videos tab and the Learn page. Subjects with the most clips come
+first, and every subject has a name in both languages rather than its raw key.
+Length: the catalog and the Videos tab open on clips of 1 to 10 minutes (owner decision, 2026-12-11), today 126 clips in
+nine subjects, and «كل الأطوال» on the page widens both to every length the policy allows (30 to 900 seconds), today 249
+clips in ten subjects. It is a default view, not a rule: the policy's bounds are unchanged. The length chip in force is
+the one pressed and the one with a number, and every count on the page is the count for that range.
+One rule decides what is in it: the video policy's. The engine asks `videoAllowed` before the page sees anything, so a clip
+waiting on a check cannot reach the page by a link, a search or a stale cache.
+The two scholars the owner named on 2026-12-10 (إياد قنيبي، أحمد السيد) are in the policy, and their condition - no women
+on screen - is enforced by exclusion: a clip renders only with a screen record showing no woman in the frames looked at,
+naming the method and what it covered. The audio is not screened and nothing waits on it: the owner decided on 2026-12-11
+that clean frames are enough. The frames a screen looked at are kept
+per clip under `docs/evolution-3.4/clip-screen/`, and `tools/content/screen-check.mjs` checks a record against the files it
+names. No clip of theirs is in the catalog yet, because none has been frame-screened.
+Empty state: `content/clip-catalog.json` carries the words the page shows and the reason, and `content:validate` fails if the
+page stops carrying them unchanged. Cache v156.
+
 ## 2026-12-10.52 (#93: the hadith card, the first new shape)
 
 The first of the ten shapes in #93, and only it. Owner decisions, 2026-12-11: the videos tab and the #watch queue stay
@@ -168,7 +187,6 @@ exactly that. The three sections are now woven in proportion, so any window carr
 by the same growth door.
 
 The version pair moves to `2026-12-10.35` / `hayati-shell-v137`, above main's `.31` / `v133` and above the pairs the other open branches hold, so this branch never claims a pair another review is already green on.
-
 ## 2026-12-10.31 (The writing lessons, corrected where the review was right)
 
 Three corrections to the writing batch, all of them content rather than layout.

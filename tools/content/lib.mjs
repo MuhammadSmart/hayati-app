@@ -119,6 +119,19 @@ export function checkItem(it, where, err, { shipped = true } = {}){
         if (!str(t.note, 10, 400)) e("trustedSourceApproval.note: why this clip fits the source's approved subjects");
         const claimed = VIDEO_CHECKS.filter(k => v[k] === true); if (claimed.length) e("a trusted clip may not claim a viewing check: " + claimed.join(", "));
         if (!ISO.test(v.reviewedAt || "") || !str(v.reviewedBy, 2, 80)) e("an approved video needs video.reviewedAt (date) and video.reviewedBy (who approved it)");
+      } else if (v.reviewMethod === "screened"){
+        /* the owner named the scholar (2026-12-10), so his own channel needs no per-clip review by him - but the
+           no-women condition is enforced by exclusion: the pipeline has to show it in the frames, or the clip stays out.
+           The audio half was dropped on 2026-12-11, when he decided clean frames are enough. Nothing here claims a viewing. */
+        const sn = (VIDEO_POLICY.approval || {}).scholarNamed || {};
+        if (!(sn.scope || []).includes(v.speaker)) e("video.reviewMethod screened is allowed only for the scholars the owner named on 2026-12-10: " + (sn.scope || []).join("|"));
+        const sc = v.screen || {};
+        if (sc.womanSeen !== false) e("video.screen.womanSeen must be false: no woman on screen in the sampled frames, or the clip stays out");
+        if (!Number.isInteger(sc.framesChecked) || sc.framesChecked < 6) e("video.screen.framesChecked: how many frames were looked at (6 or more)");
+        if (!str(sc.method, 20, 500)) e("video.screen.method: how the frames and the audio were checked, and what that covers");
+        if (!ISO.test(sc.at || "")) e("video.screen.at: the day the screen ran");
+        const claimedS = VIDEO_CHECKS.filter(k => v[k] === true); if (claimedS.length) e("a screened clip may not claim a viewing check: " + claimedS.join(", "));
+        if (!ISO.test(v.reviewedAt || "") || !str(v.reviewedBy, 2, 80)) e("an approved video needs video.reviewedAt (date) and video.reviewedBy (who approved it)");
       } else {
         const miss = VIDEO_CHECKS.filter(k => v[k] !== true); if (miss.length) e("approved video without every check recorded as true: " + miss.join(", "));
         if (!ISO.test(v.reviewedAt || "") || !str(v.reviewedBy, 2, 80)) e("approved video needs video.reviewedAt (date) and video.reviewedBy (the person who watched it)");

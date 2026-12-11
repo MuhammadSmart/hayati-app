@@ -1,0 +1,27 @@
+{
+  "id": "clip-catalog",
+  "version": 2,
+  "updated": "2026-12-11",
+  "admission": "A clip appears in the catalog only when content/video-policy.json allows it in full: an approved source and speaker, a length within the policy's bounds (30 to 900 seconds), published, and, for a scholar the owner named on 2026-12-10, a screen record showing no woman in the frames that were looked at. The audio is not screened: the owner decided on 2026-12-11 that clean frames are enough. The app applies the same rule before the page sees a clip (HayatiExplore.clipsByTopic calls videoAllowed), so the page cannot show one the policy refuses, by a link, a search or a stale cache. The page opens on clips of 1 to 10 minutes and can be widened to every length the policy allows; that range is a default view, not part of this rule.",
+  "grouping": "By video.topic, the subject the collector sets from the clip's own title. Subjects with the most clips come first; clips inside a subject are ordered by title.",
+  "appEmptyState": {
+    "ar": "مفيش مقاطع هنا لسه. بنحط المقطع لما نتأكد منه، واللي مش متأكدين منه ما بينزلش.",
+    "en": "Nothing here yet. A clip goes in once we are sure of it, and what we are not sure of stays out."
+  },
+  "emptyReason": {
+    "when": "The catalog shows its empty line when no clip in the library passes the admission rule above. The line is these words, and content:validate checks that js/explore.js carries them unchanged.",
+    "today": "The catalog carries the clips already in the library, grouped by subject. It carries nothing from the two scholars the owner named on 2026-12-10 (إياد قنيبي، أحمد السيد) yet, and the only reason left is that no clip of theirs has been screened: their channels are in the policy, and a clip of theirs needs the frame record described here. Nothing waits on audio any more - the owner decided on 2026-12-11 that clean frames are enough and the audio does not need screening - so a clip enters as soon as its frames are kept and clean.",
+    "clipsAlreadyInTheApp": "Untouched. They rest on the owner's own statement of 2026-12-05 that he had watched and approved them, not on a claim this pipeline made."
+  },
+  "notIncluded": [
+    {
+      "source": "eyad-qunaibi",
+      "reason": "Named by the owner on 2026-12-10 and in the policy. No clip of theirs has been frame-screened yet; nothing waits on audio."
+    },
+    {
+      "source": "ahmad-alsayed",
+      "reason": "Named by the owner on 2026-12-10 and in the policy. No clip of theirs has been frame-screened yet; nothing waits on audio."
+    }
+  ],
+  "screenEvidence": "docs/evolution-3.4/clip-screen/<youtube id>/ keeps the frames a screen looked at plus screen.json (timestamps, coverage, method, date, and what was not checked). tools/content/screen-check.mjs checks that a record matches the files it names."
+}
