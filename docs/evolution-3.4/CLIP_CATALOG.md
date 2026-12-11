@@ -70,13 +70,17 @@ about how it was approved.
 
 ## Tests
 
-`tests/e2e/clips.js`, four checks:
+`tests/e2e/clips.js`, six checks:
 
 1. the groups hold exactly the clips the policy allows, each clip in one group, biggest subject first;
-2. a screened clip with a full record plays and is in the catalog; with no record, no music result, music found, a woman
-   in the frames, too few frames or no method it is refused and absent; a scholar the owner did not name cannot take the
-   route at all;
-3. the page holds the same count the engine allows, every allowed clip has a tile, the subjects add up, every subject has
-   a name in both languages, and there are no page errors;
-4. with no admissible clip the page shows the empty line in the file's own words, and the file names the two sources held
+2. a screened clip with a full record plays and is in the catalog, and what its record says was heard changes nothing;
+   with no record, no frame result, a woman in the frames, too few frames or no method it is refused and absent; a
+   screened clip that claims a viewing check is refused; a scholar the owner did not name cannot take the route at all;
+3. the page holds the same count the engine allows for the range in force, every allowed clip in that range has a tile,
+   the subjects add up under their Arabic names, the two length chips are 44px or more each way at 390 wide, widening
+   to every length shows every allowed clip, and there are no page errors;
+4. `tools/content/screen-check.mjs` refuses a frame that is not a whole JPEG or PNG of at least 160x90, whatever its size,
+   and passes the frames kept here;
+5. a screened clip of each named scholar renders with the scholar's own name on its tile;
+6. with no admissible clip the page shows the empty line in the file's own words, and the file names the two sources held
    back and points at the screen records.

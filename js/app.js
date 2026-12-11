@@ -2409,7 +2409,7 @@ function needScript(src, ready){
 }
 const needWidgets = () => needScript("js/widgets.js", () => typeof widgetCard === "function");
 const VIEWS = {today:()=>viewToday(), clips:()=>viewClips(), prayers:()=>insMode("worship")==="insights"?insightsPage("worship"):viewPrayers(), quran:viewQuran, gym:()=>insMode("fitness")==="insights"?insightsPage("fitness"):viewGym(), work:viewWork, people:viewPeople, money:()=>insMode("finance")==="insights"?insightsPage("finance"):viewMoney(), reflect:viewReflect, mushaf:viewMushaf, adhkar:viewAdhkar, "deen-courses":()=>insMode("learning")==="insights"?insightsPage("learning"):viewCourses("deen"), "work-courses":()=>insMode("learning")==="insights"?insightsPage("learning"):viewCourses("work"), pause:()=>viewPause(), feed:()=>viewFeed(), };
-const PARENT = {pause:"pause", feed:"explore", watch:"explore", games:"explore", mushaf:"quran", adhkar:"prayers", "deen-courses":"prayers", "work-courses":"work"};
+const PARENT = {pause:"pause", clips:"explore", feed:"explore", watch:"explore", games:"explore", mushaf:"quran", adhkar:"prayers", "deen-courses":"prayers", "work-courses":"work"};
 let renderQueued = false;
 
 

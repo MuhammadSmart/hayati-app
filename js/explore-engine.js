@@ -75,6 +75,7 @@
       if (!VIDEO_POLICY.namedScholars.includes(v.speaker)) return false;
       if (!sc || sc.womanSeen !== false) return false;
       if (!Number.isInteger(sc.framesChecked) || sc.framesChecked < 6 || typeof sc.method !== "string" || !sc.method) return false;
+      if (VIDEO_POLICY.checks.some(k => v[k] === true)) return false; /* nothing here was viewed, so no viewing check may be claimed */
       return !!sc.at;
     }
     if (v.reviewMethod === "trusted"){
