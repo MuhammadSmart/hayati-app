@@ -20,7 +20,8 @@ What left:
   card, the Quick record type or a bill in Coming up comes back, and it checks the promise below. The Finance half of
   `insights-fl` left with the dashboard and its Learning half stays. The suites that used an expense as their sample
   record (`phase1`, `phase5`, `phase6`, `phase7`, `phase9`) now use a task, and the route lists in `axe`, `life-hub`,
-  `phase3b` and `roles-removed` stop naming `#money`.
+  `phase3b` and `roles-removed` stop naming `#money`, `ux0` counts 11 rows in حياتي, and the mobile smoke
+  (`tools/mobile/smoke.mjs`) no longer opens the money screen.
 
 What this does to a device that already stored money: **nothing is deleted.** `money` and `debts` stay in the app's
 state, in `COLS`, in localStorage and in the backup, and so do the bills in `events` and the budgets and savings goals in
@@ -31,6 +32,7 @@ Kept on purpose:
 - the banner shown before an import still counts «حركة مالية», because a backup still carries them.
 - Explore's finance content is reading material, not money tracking, and stays.
 - the docs written for the money page and Phase 3B.3 are history and are left as they are.
+
 ## 2026-12-11.56 (Mastermind: the first mechanic of Batch 2, with every code proved findable)
 The first mechanic of Batch 2 (issue #37) is in, under الألعاب as «الكود السرّي»: a hidden code of digits, and after each
 guess two numbers, how many digits are in the right place and how many more are in the code but elsewhere. Three rounds:
