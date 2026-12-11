@@ -1,7 +1,11 @@
 /* Phase 2A — حياتي (My Life). The grouped home for everything that is not a daily action:
    Plan, Track, Reflect and the app itself. It replaces the flat 19-item More sheet with four
    groups of real destinations, and it is the app's one Settings destination.
-   It adds no data: every row opens a screen or runs an action that already existed. */
+   It adds no data: every row opens a screen or runs an action that already existed.
+   #72 (owner's decision, 2026-12-11): the hub keeps only destinations with no duplicate entry
+   point. Five rows left it (adhkar, deen-courses, work-courses, games, feed) because the worship
+   tab, the Work screen or Today already own them. مقاطع مفيدة and التخصيص stay: a profile with no
+   content has no other door to either, so removing the row would strand the screen. */
 (function(){
   const rowLink = (href, ar, en) => `<a class="btn life-row" href="${href}">${L(ar,en)}</a>`;
   const rowAct  = (act, ar, en) => `<button type="button" class="btn life-row" data-act="${act}">${L(ar,en)}</button>`;
@@ -12,25 +16,20 @@
 
   function viewLife(){
     const v = (typeof APP_VERSION !== "undefined") ? APP_VERSION : "";
-    return `<div class="daybar"><div><h1>${L("حياتي","My Life")}</h1><div class="sub">${L("خططك وتابعك ومراجعتك وإعدادات التطبيق في مكان واحد","Your plans, tracking, review and the app's settings in one place")}</div></div></div>
+    return `<div class="daybar"><div><h1>${L("حياتي","My Life")}</h1><div class="sub">${L("حاجاتك أنت وإعدادات التطبيق في مكان واحد","Your own things and the app's settings in one place")}</div></div></div>
     ${group("plan","خطط","Plan","أهدافي وشغلي وناسي","Goals, work, and people",[
       rowLink("#work","الشغل والمهام","Work and tasks"),
-      rowLink("#people","الناس والأهداف","People and goals"),
-      rowLink("#work-courses","دورات مجالي","Courses in my field")])}
+      rowLink("#people","الناس والأهداف","People and goals")])}
     ${group("track","تابع","Track","جسمي وفلوسي وذكرياتي","Health, money and memories",[
       rowLink("#gym","الجيم والصحة","Gym and health"),
       rowLink("#money","الفلوس","Money"),
-      rowLink("#watch","مقاطع مفيدة","Worthwhile clips"),
-      rowLink("#games","الألعاب","Games")])}
-    ${group("worship","العبادات","Worship","القرآن والمصحف والأذكار ودورات العلم","Quran, mushaf, adhkar and deen courses",[
+      rowLink("#watch","مقاطع مفيدة","Worthwhile clips")])}
+    ${group("worship","العبادات","Worship","القرآن والمصحف والحديث","Quran, mushaf and hadith",[
       rowLink("#quran","القرآن","Quran"),
       rowLink("#mushaf","المصحف","Mushaf"),
-      rowLink("#adhkar","الأذكار","Adhkar"),
-      rowLink("#hadith","الحديث","Hadith"),
-      rowLink("#deen-courses","دورات العلم الشرعي","Deen courses")])}
+      rowLink("#hadith","الحديث","Hadith")])}
     ${group("reflect","راجع","Reflect","أسبوعي وسنتي","Weekly and yearly",[
-      rowLink("#reflect","المراجعة والتقدم","Review and progress"),
-      rowLink("#feed","الفيد الصحي","The healthy feed")])}
+      rowLink("#reflect","المراجعة والتقدم","Review and progress")])}
     ${group("app","التطبيق","App","الإعدادات والتخصيص والمساعدة","Settings, personalization and help",[
       rowLink("#settings","الإعدادات","Settings"),
       rowLink("#personalize","التخصيص","Personalization"),

@@ -103,7 +103,7 @@ const TODAY = '2026-12-05', NOON = new Date('2026-12-05T10:30:00Z');
     await page.locator('.bnav [data-id="life"]').click(); await page.waitForTimeout(400);
     eq(await page.evaluate(() => location.hash), '#life');
     eq(await page.locator('#main .life-group').count(), 5, 'five groups: the review added Worship, which holds the pages the More sheet used to');
-    ok(await page.locator('#main .life-row').count() >= 12, 'the destinations are here');
+    ok(await page.locator('#main .life-row').count() >= 12, 'the destinations are here (12 rows: #72 took five duplicates out)');
     eq(await page.locator('.bnav [data-id="more"]').count(), 0, 'no More tab');
     await page.locator('.bnav [data-id="add"]').click(); await page.waitForTimeout(400);
     const x = await page.locator('#sheet-bg .sheet-x').boundingBox(); ok(x && x.y >= 0 && x.y + x.height <= 800 && x.height >= 44 && x.width >= 44, 'close visible, 44 px');

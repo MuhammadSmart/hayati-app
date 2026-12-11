@@ -29,7 +29,11 @@ const { populated } = require('../fixtures/populated');
     const bad = await p.evaluate(() => [...document.querySelectorAll('.life-group a.life-row')]
       .map(a => a.getAttribute('href').slice(1)).filter(h => !VIEWS[h]));
     eq(bad, [], 'every linked row points at a real view');
-    ok(await p.evaluate(() => document.querySelectorAll('.life-group .life-row').length) >= 12, 'enough rows to cover the old sheet');
+    /* #72 (owner, 2026-12-11): the hub keeps only rows with no other door. Five duplicates left it
+       (adhkar, deen-courses, work-courses, games, feed). مقاطع مفيدة and التخصيص stayed: a profile with no
+       content has no other door to either. This is the hub as it ships, 12 rows. */
+    eq(await p.evaluate(() => [...document.querySelectorAll('.life-group a.life-row')].map(a => a.getAttribute('href'))),
+      ['#work', '#people', '#gym', '#money', '#watch', '#quran', '#mushaf', '#hadith', '#reflect', '#settings', '#personalize', '#help'], 'the hub rows, exactly');
     eq(p.errs, []); await p.ctx.close(); });
 
   await test('review 3: My Life is reachable at desktop width, where the bottom bar is hidden', async () => {
@@ -46,13 +50,22 @@ const { populated } = require('../fixtures/populated');
     eq(await p.evaluate(() => location.hash), '#life', 'and it opens the hub');
     eq(p.errs, []); await ctx.close(); });
 
-  await test('review 4: Quran, the mushaf, adhkar and deen courses are reachable on a phone', async () => {
+  await test('review 4: Quran and the mushaf stay in My Life; adhkar and deen courses are reached from worship (#72)', async () => {
     const p = await mk('life');
     const hrefs = await p.evaluate(() => [...document.querySelectorAll('.life-group a.life-row')].map(a => a.getAttribute('href')));
-    for (const h of ['#quran', '#mushaf', '#adhkar', '#deen-courses']) ok(hrefs.includes(h), 'My Life links ' + h);
+    for (const h of ['#quran', '#mushaf']) ok(hrefs.includes(h), 'My Life links ' + h);
+    for (const h of ['#adhkar', '#deen-courses', '#work-courses', '#games', '#feed']) ok(!hrefs.includes(h), 'My Life no longer repeats ' + h);
     await p.click('.life-group a.life-row[href="#mushaf"]'); await settle(p, 700);
     eq(await p.evaluate(() => location.hash), '#mushaf', 'and the mushaf opens');
     ok(await p.evaluate(() => !!document.querySelector('#main')), 'with a screen on it');
+    /* #72: the worship tab owns both of the rows that left, from a cold start and through its own doors */
+    await p.goto(url + '#today'); await settle(p, 500);
+    await p.click('[data-act="bnav"][data-id="worship"]'); await settle(p, 900);
+    for (const h of ['#adhkar', '#deen-courses']) {
+      const door = await p.$(`#main a[href="${h}"]`);
+      ok(!!door, 'the worship screen carries ' + h);
+      if (door){ await door.click(); await settle(p, 700); eq(await p.evaluate(() => location.hash), h, 'and it opens');
+        await p.click('[data-act="bnav"][data-id="worship"]'); await settle(p, 700); } }
     await p.goto(url + '#help'); await settle(p, 600);
     const help = await p.evaluate(() => document.querySelector('#main').textContent);
     ok(!/كل الصفحات موجودة في «حياتي»/.test(help), 'Help no longer claims every page is in My Life');
