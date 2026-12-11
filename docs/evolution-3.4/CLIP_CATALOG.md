@@ -10,7 +10,9 @@ every item before the page sees it, so a clip that the policy refuses cannot app
 cache. The policy asks for:
 
 - an approved source and the speaker's own channel (`content/video-policy.json` `sources`);
-- a length between 60 and 600 seconds (`minSeconds`/`maxSeconds`);
+- a length between 30 and 900 seconds, the policy's own bounds (`minSeconds`/`maxSeconds`). The page opens on clips of 1 to
+  10 minutes (60 to 600 seconds) and can be widened to every length the policy allows: that range is the default view,
+  not part of this rule;
 - published, and no segment (`start`/`end`), so the player cannot be scrubbed past the clip;
 - an approval route that fits the speaker: the owner's own statement, the trusted sources, or, for the two scholars he
   named on 2026-12-10, the screen record described below.
@@ -23,8 +25,9 @@ By `video.topic`, which the collector sets from the clip's own title. Subjects w
 inside a subject are ordered by title. The subject names live in `VID_TOPICS` in `js/explore.js`, in both languages, so a
 subject never shows its raw key.
 
-Today: 249 clips in ten subjects (معنى الحياة 143, دين 33, قرآن 19, أسرة 16, مشاعر 9, نفسك 9, تربية 6, تواصل 5, أخلاق 5,
-مسؤولية 4). Screenshots: `clip-catalog/phone-390.jpg`, `clip-catalog/desktop-1366.jpg`.
+Today, on the default 1 to 10 minutes: 126 clips in nine subjects (معنى الحياة 78, دين 15, قرآن 12, مشاعر 6, أسرة 6,
+أخلاق 4, تربية 2, نفسك 2, مسؤولية 1). Widened to every length: 249 clips in ten subjects (معنى الحياة 143, دين 33, قرآن 19,
+أسرة 16, مشاعر 9, نفسك 9, تربية 6, تواصل 5, أخلاق 5, مسؤولية 4). Screenshots: `clip-catalog/phone-390.jpg`, `clip-catalog/desktop-1366.jpg`.
 
 ## The screen record (the two scholars the owner named)
 

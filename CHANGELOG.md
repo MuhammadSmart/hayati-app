@@ -1,7 +1,11 @@
 ## 2026-12-10.53 (#36: the clip catalog)
-Clips: a catalog grouped by subject (issue #36). Every clip the app already carries, laid out by the subject each clip
+Clips: a catalog grouped by subject (issue #36). The clips the app already carries, laid out by the subject each clip
 carries in its own title, at `#clips` and linked from the Videos tab and the Learn page. Subjects with the most clips come
 first, and every subject has a name in both languages rather than its raw key.
+Length: the catalog and the Videos tab open on clips of 1 to 10 minutes (owner decision, 2026-12-11), today 126 clips in
+nine subjects, and «كل الأطوال» on the page widens both to every length the policy allows (30 to 900 seconds), today 249
+clips in ten subjects. It is a default view, not a rule: the policy's bounds are unchanged. The length chip in force is
+the one pressed and the one with a number, and every count on the page is the count for that range.
 One rule decides what is in it: the video policy's. The engine asks `videoAllowed` before the page sees anything, so a clip
 waiting on a check cannot reach the page by a link, a search or a stale cache.
 The two scholars the owner named on 2026-12-10 (إياد قنيبي، أحمد السيد) are in the policy, and their condition - no women

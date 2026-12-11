@@ -2,7 +2,7 @@
   "id": "clip-catalog",
   "version": 2,
   "updated": "2026-12-11",
-  "admission": "A clip appears in the catalog only when content/video-policy.json allows it in full: an approved source and speaker, a length between 60 and 600 seconds, published, and, for a scholar the owner named on 2026-12-10, a screen record showing no woman in the frames that were looked at. The audio is not screened: the owner decided on 2026-12-11 that clean frames are enough. The app applies the same rule before the page sees a clip (HayatiExplore.clipsByTopic calls videoAllowed), so the page cannot show one the policy refuses, by a link, a search or a stale cache.",
+  "admission": "A clip appears in the catalog only when content/video-policy.json allows it in full: an approved source and speaker, a length within the policy's bounds (30 to 900 seconds), published, and, for a scholar the owner named on 2026-12-10, a screen record showing no woman in the frames that were looked at. The audio is not screened: the owner decided on 2026-12-11 that clean frames are enough. The app applies the same rule before the page sees a clip (HayatiExplore.clipsByTopic calls videoAllowed), so the page cannot show one the policy refuses, by a link, a search or a stale cache. The page opens on clips of 1 to 10 minutes and can be widened to every length the policy allows; that range is a default view, not part of this rule.",
   "grouping": "By video.topic, the subject the collector sets from the clip's own title. Subjects with the most clips come first; clips inside a subject are ordered by title.",
   "appEmptyState": {
     "ar": "مفيش مقاطع هنا لسه. بنحط المقطع لما نتأكد منه، واللي مش متأكدين منه ما بينزلش.",
