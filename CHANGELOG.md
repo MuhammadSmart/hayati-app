@@ -1,3 +1,17 @@
+## 2026-12-10.54 (Explore in four sections)
+Explore has four tabs, in this order: «لك», «معرفة», «فيديوهات» and «تحديات» (owner, 2026-12-11). The tabs «جديد»,
+«القرآن والحديث», «ألعاب», «تعلّم», «الدين» and «المحفوظات» are gone, and any other tab name opens «لك».
+The games sit at the end of «تحديات», under their own heading, and open on `#games` as before.
+Riyad al-Salihin, in order with its book jump, moved to its own page, «الحديث» (`#hadith`), under worship next to the
+adhkar, and Life links to it. The whole Quran is no longer listed inside Explore; the mushaf under worship is unchanged.
+«لك» keeps at most a third of a set from one subject to the end of the set, when three subjects or more are eligible, so
+the Quran and hadith cannot fill what is left. With fewer subjects the set fills as before.
+The feed has one name, «الفيد الصحي», in Life, Explore, the feed page and the night lock.
+The clip catalog's back button goes to the Videos tab.
+Learn keeps its paths and its review: the «اختبر نفسك» and «أسئلة من القرآن» tiles are gone, because the same questions
+are in «تحديات». Hifz revision stays. Saved items are still in the library, linked from Explore's header.
+No storage key changes. Cache v157.
+
 ## 2026-12-10.53 (#36: the clip catalog)
 Clips: a catalog grouped by subject (issue #36). The clips the app already carries, laid out by the subject each clip
 carries in its own title, at `#clips` and linked from the Videos tab and the Learn page. Subjects with the most clips come

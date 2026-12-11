@@ -5,7 +5,7 @@ const APP_MODE = !!window.HAYATI_APP;
    downloaded marks in shell.js. sw.js names the same cache in MUSHAF_CACHE and serves the pages from it; a literal that
    drifted from that name would put a downloaded page in a cache the worker never reads and wipes on the next activation. */
 const MUSHAF_CACHE_NAME = "hayati-mushaf-1441";
-const APP_VERSION = "2026-12-10.53";
+const APP_VERSION = "2026-12-10.54";
 window.__HAYATI_BUILD__ = APP_VERSION;
 
 /* Tafsir al-Muyassar is QuranEnc's arabic_moyassar dataset. Their published conditions (quoted in NOTICE.md §4) ask
@@ -1590,7 +1590,7 @@ const loadingCard = (kind) => DATA.err[kind]
   : `<div class="card"><div class="empty">${kind==="quran"?L("جارٍ تحميل المصحف…","Loading the mushaf…"):L("جارٍ تحميل الأذكار…","Loading the adhkar…")}</div></div>`;
 const subnav = items => `<nav class="subnav">${items.map(([h,l])=>`<a href="#${h}" ${state.view===h?`aria-current="page"`:""}>${l}</a>`).join("")}</nav>`;
 const quranNav = () => subnav([["quran",L("المتابعة والحفظ","Tracking and hifz")],["mushaf",L("المصحف","Mushaf")]]);
-const deenNav = () => subnav([["prayers",L("الصلاة والصيام","Salah and fasting")],["adhkar",L("الأذكار والأدعية","Adhkar and duas")],["deen-courses",L("الدروس والدورات","Lessons and courses")]]);
+const deenNav = () => subnav([["prayers",L("الصلاة والصيام","Salah and fasting")],["adhkar",L("الأذكار والأدعية","Adhkar and duas")],["hadith",L("الحديث","Hadith")],["deen-courses",L("الدروس والدورات","Lessons and courses")]]);
 const workNav = () => subnav([["work",L("المهام والإنجازات","Tasks and wins")],["work-courses",L("دورات المجال","Courses in my field")]]);
 let QSIZE = 26; try { QSIZE = clamp(+localStorage.getItem("hayati-qsize") || 26, 18, 40); } catch(e){}
 
@@ -2409,7 +2409,7 @@ function needScript(src, ready){
 }
 const needWidgets = () => needScript("js/widgets.js", () => typeof widgetCard === "function");
 const VIEWS = {today:()=>viewToday(), clips:()=>viewClips(), prayers:()=>insMode("worship")==="insights"?insightsPage("worship"):viewPrayers(), quran:viewQuran, gym:()=>insMode("fitness")==="insights"?insightsPage("fitness"):viewGym(), work:viewWork, people:viewPeople, money:()=>insMode("finance")==="insights"?insightsPage("finance"):viewMoney(), reflect:viewReflect, mushaf:viewMushaf, adhkar:viewAdhkar, "deen-courses":()=>insMode("learning")==="insights"?insightsPage("learning"):viewCourses("deen"), "work-courses":()=>insMode("learning")==="insights"?insightsPage("learning"):viewCourses("work"), pause:()=>viewPause(), feed:()=>viewFeed(), };
-const PARENT = {pause:"pause", clips:"explore", feed:"explore", watch:"explore", games:"explore", mushaf:"quran", adhkar:"prayers", "deen-courses":"prayers", "work-courses":"work"};
+const PARENT = {pause:"pause", clips:"explore", feed:"explore", watch:"explore", games:"explore", mushaf:"quran", adhkar:"prayers", hadith:"prayers", "deen-courses":"prayers", "work-courses":"work"};
 let renderQueued = false;
 
 

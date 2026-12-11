@@ -3,7 +3,7 @@
 //
 // What these tests hold down:
 //   - the corpus is all of it (6,236 ayahs, 1,335 hadith, 267 adhkar), in a fixed order, every item carrying its source;
-//   - the order is real: position 8 is 2:1, the surah and juz jumps land on the first ayah of what they name;
+//   - the order is real: position 8 is 2:1, and the hadith page's book jump lands on the first hadith of that book;
 //   - a generated question is never handed to someone who cannot answer it: it is out of discovery, and every question
 //     in a challenge has its options, its answer index, its explanation and its source;
 //   - the pool grows instead of ending, and the end of a set says what is left and opens a door;
@@ -56,7 +56,7 @@ const { populated } = require('../fixtures/populated');
     ok(r.again, 'the order does not move between calls');
     eq(p.errs, []); await p.ctx.close(); });
 
-  await test('the surah and juz jumps land on the first ayah of what they name', async () => {
+  await test('positions read as the mushaf, and the hadith page jumps to the first hadith of a book', async () => {
     const p = await mk(); await load(p);
     const r = await p.evaluate(() => ({ juz2: HayatiQuran.JUZ_START[1] - 1, surah18: AYAHS.slice(0, 17).reduce((a, b) => a + b, 0),
       at8: corpusWhere("quran", 7), atJuz2: corpusWhere("quran", HayatiQuran.JUZ_START[1] - 1), atSurah18: corpusWhere("quran", AYAHS.slice(0, 17).reduce((a, b) => a + b, 0)), last: corpusWhere("quran", 6235) }));
@@ -65,17 +65,11 @@ const { populated } = require('../fixtures/populated');
     ok(/البقرة · ١٤٢ · الجزء ٢/.test(r.atJuz2), 'position 149 reads as Al-Baqarah 142, juz 2: ' + r.atJuz2);
     ok(/الكهف · ١ ·/.test(r.atSurah18), 'surah 18 starts at position 235: ' + r.atSurah18);
     ok(/الناس · ٦ · الجزء ٣٠/.test(r.last), 'the last position reads as An-Nas 6, juz 30: ' + r.last);
-    /* the jump itself, through the control the person taps */
-    await p.evaluate(() => { state.exTab = "corpus"; state.exCorpusSec = "quran"; state.exCorpusOff = 0; render(); });
-    await settle(p, 300);
-    await p.selectOption('[data-change=ex-corpus-surah]', '18');
-    await settle(p, 400);
-    const after = await p.evaluate(() => ({ off: state.exCorpusOff, first: document.querySelector('.ex-set .ex-card').innerText.replace(/\n/g, ' | ') }));
-    eq(after.off, r.surah18, 'surah 18 opens at its own first ayah');
-    ok(/الكهف/.test(after.first), 'and the card on top is Al-Kahf: ' + after.first.slice(0, 90));
-    await p.evaluate(() => { state.exCorpusOff = 0; render(); }); await settle(p, 200);
-    await p.selectOption('[data-change=ex-corpus-juz]', '2'); await settle(p, 400);
-    ok(await p.evaluate(() => state.exCorpusOff === HayatiQuran.JUZ_START[1] - 1), 'and juz 2 opens on 2:142');
+    /* the jump itself, through the control the person taps: the hadith page (#hadith) jumps to the first hadith of a book */
+    await p.evaluate(() => { state.exCorpusOff = 0; location.hash = '#hadith'; }); await settle(p, 400);
+    const book = await p.evaluate(() => { const bs = [...new Set(DATA.hadith.h.map(x => x[1]))]; return { name: bs[2], at: DATA.hadith.h.findIndex(x => x[1] === bs[2]) }; });
+    await p.selectOption('[data-change=ex-corpus-book]', book.name); await settle(p, 400);
+    eq(await p.evaluate(() => state.exCorpusOff), book.at, 'a book opens at its own first hadith');
     eq(p.errs, []); await p.ctx.close(); });
 
   await test('a question is only asked about what the person has already been through, and only from its text', async () => {
@@ -184,19 +178,17 @@ const { populated } = require('../fixtures/populated');
     eq(await p.evaluate(() => state.exShow), seed, 'opening it shows the hadith itself');
     eq(p.errs, []); await p.ctx.close(); });
 
-  await test('the corpus browser pages in order and says where you are', async () => {
-    const p = await mk(); await load(p);
-    await p.evaluate(() => { state.exTab = 'corpus'; state.exCorpusSec = 'quran'; state.exCorpusOff = 0; render(); }); await settle(p, 400);
+  await test('the hadith page pages Riyad al-Salihin in order and says where you are', async () => {
+    const p = await mk({ route: 'hadith' }); await load(p);
+    await p.evaluate(() => { state.exCorpusOff = 0; render(); }); await settle(p, 400);
     const p1 = await p.evaluate(() => ({ n: document.querySelectorAll('.ex-set .ex-card').length, where: (document.body.innerText.match(/[٠-٩]+–[٠-٩]+ من [٠-٩]+/) || [])[0] }));
     eq(p1.n, 12, 'twelve a page');
-    ok(/١–١٢ من ٦٢٣٦/.test(p1.where || ''), 'and it says which of how many: ' + p1.where);
+    ok(/١–١٢ من ١٣٣٥/.test(p1.where || ''), 'and it says which of how many: ' + p1.where);
     await p.click('[data-act=ex-corpus-page][data-d="1"]'); await settle(p, 400);
-    const p2 = await p.evaluate(() => ({ off: state.exCorpusOff, where: (document.body.innerText.match(/[٠-٩]+–[٠-٩]+ من [٠-٩]+/) || [])[0], first: document.querySelector('.ex-set .ex-card').id, want: 'ex-' + corpusItem("quran", 12).id }));
+    const p2 = await p.evaluate(() => ({ off: state.exCorpusOff, where: (document.body.innerText.match(/[٠-٩]+–[٠-٩]+ من [٠-٩]+/) || [])[0], first: document.querySelector('.ex-set .ex-card').id, want: 'ex-' + corpusItem("hadith", 12).id }));
     eq(p2.off, 12, 'next moves by one page');
     ok(/١٣–٢٤/.test(p2.where || ''), 'the count follows: ' + p2.where);
     eq(p2.first, p2.want, 'and the page carries on where the last one stopped');
-    await p.click('.ex-chip[data-k=hadith]'); await settle(p, 400);
-    ok(/من ١٣٣٥/.test(await p.evaluate(() => document.body.innerText)), 'switching to the hadith restarts its own count');
     eq(p.errs, []); await p.ctx.close(); });
 
   summary();

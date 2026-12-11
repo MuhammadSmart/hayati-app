@@ -26,10 +26,11 @@
       rowLink("#quran","القرآن","Quran"),
       rowLink("#mushaf","المصحف","Mushaf"),
       rowLink("#adhkar","الأذكار","Adhkar"),
+      rowLink("#hadith","الحديث","Hadith"),
       rowLink("#deen-courses","دورات العلم الشرعي","Deen courses")])}
     ${group("reflect","راجع","Reflect","أسبوعي وسنتي","Weekly and yearly",[
       rowLink("#reflect","المراجعة والتقدم","Review and progress"),
-      rowLink("#feed","الجولة الهادية","The calm round")])}
+      rowLink("#feed","الفيد الصحي","The healthy feed")])}
     ${group("app","التطبيق","App","الإعدادات والتخصيص والمساعدة","Settings, personalization and help",[
       rowLink("#settings","الإعدادات","Settings"),
       rowLink("#personalize","التخصيص","Personalization"),

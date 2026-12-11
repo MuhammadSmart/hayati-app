@@ -309,6 +309,7 @@
   function collection(items, profile, ctx, n){
     const c = ctx || {}, budget = n ? 0 : (BUDGET[c.minutes] || 0), size = n || (budget ? MAX_ITEMS : SET_SIZE[0]);
     const ranked = rank(items, profile, c), out = [], cat = {}, typ = {}, kn = new Set();
+    const mixCap = !!c.mix && !c.only && new Set(ranked.map(r => r.it.category)).size >= 3;
     let total = 0;
     const capOf = k => Math.max(1, Math.floor((budget ? Math.max(3, Math.min(size, Math.round(budget / 90))) : size) / 3));
     const full = () => out.length >= size || (budget && total >= budget);
@@ -322,6 +323,9 @@
       if (pass === 0 && budget && budget <= 600 && d > budget * 0.6 && !c.only && c.intent !== "read" && c.intent !== "watch") continue;
       const prev = out[out.length - 1], cap = capOf();
       if (pass === 0 && !c.only){ if ((cat[it.category] || 0) >= cap || (typ[it.type] || 0) >= cap + (c.intent === "watch" ? size : 0)) continue; if (prev && prev.category === it.category) continue; }
+      /* «لك» (c.mix): the third-per-subject cap holds to the end of the set, so the corpus cannot fill what is left. With
+         fewer than three subjects eligible there is nothing to mix with, and the set fills as before. */
+      if (pass === 1 && mixCap && (cat[it.category] || 0) >= cap) continue;
       /* filling up (few topics left): put the item where neither neighbour shares its topic, when such a place exists */
       let at = out.length;
       if (pass === 1 && !c.only && prev && prev.category === it.category){
