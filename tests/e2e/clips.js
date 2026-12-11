@@ -74,10 +74,10 @@ const GOOD_SCREEN = { at: '2026-12-10', framesChecked: 12, womanSeen: false,
     const chips = () => p.evaluate(() => { const r = document.querySelector('[data-clips-range]');
       return { range: r && r.getAttribute('data-clips-range'), pressed: [...document.querySelectorAll('[data-act="clip-len"][aria-pressed="true"]')].map(b => ({ k: b.dataset.k, n: (b.querySelector('.muted') || {}).textContent || '' })),
         numbered: document.querySelectorAll('[data-act="clip-len"] .muted').length, total: +(document.querySelector('[data-clips-total]') || { getAttribute: () => 0 }).getAttribute('data-clips-total'),
-        tiles: document.querySelectorAll('.ex-vtile').length, h: [...document.querySelectorAll('[data-act="clip-len"]')].map(b => b.getBoundingClientRect().height) }; });
+        tiles: document.querySelectorAll('.ex-vtile').length, h: [...document.querySelectorAll('[data-act="clip-len"]')].map(b => { const r = b.getBoundingClientRect(); return [Math.round(r.width * 10) / 10, Math.round(r.height * 10) / 10]; }) }; });
     const def = await chips();
     eq(def.range, '60-600', 'the range in force is on the page'); eq(def.pressed.length, 1, 'one length chip is pressed'); eq(def.pressed[0].k, '', 'and it is 1 to 10 minutes');
-    ok(def.h.length === 2 && def.h.every(h => h >= 44), 'both length chips are 44px or taller: ' + def.h.join(', '));
+    ok(def.h.length === 2 && def.h.every(([w, h]) => w >= 44 && h >= 44), 'both length chips are 44px or more each way at 390 wide: ' + def.h.map(x => x.join('x')).join(', '));
     eq(def.numbered, 1, 'only the chip in force carries a number'); eq(def.pressed[0].n, await p.evaluate(n => toArDigits(n), inView), 'and its number is the default count');
     await p.click('[data-act="clip-len"][data-k="all"]'); await settle(p);
     const wide = await chips();

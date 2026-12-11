@@ -25,7 +25,6 @@ html[dir="ltr"] .ex-chips.one-row[data-overflow="both"]{mask-image:linear-gradie
 .ex-chip{border:1px solid var(--line);background:var(--surface);color:var(--ink-2);border-radius:999px;padding:6px 13px;font-size:13.5px;min-height:36px;cursor:pointer}
 .ex-chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .ex-chip.ghost{border-style:dashed}
-.ex-chip[data-act="clip-len"]{min-height:44px} /* the length filter: a 44px target (#134 review) */
 .ex-search{display:flex;gap:6px;margin:0 0 14px}
 .ex-search input{flex:1 1 auto;min-width:0}
 .ex-calm-note{margin:0 0 10px;color:var(--ink-2)}
