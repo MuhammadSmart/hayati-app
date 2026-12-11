@@ -656,8 +656,7 @@ const EX_PAGE = 12;
 /* the pool a set is built from depends on the tab: everything, knowledge only, or the religious items only */
 function exTabPool(tab){
   const all = exAll();
-  /* the hadith card is the one religious shape the Knowledge list takes (#93, his pick 2026-12-11: «معرفة بس»); the rest stays out */
-  if (tab === "knowledge") return all.filter(it => (EX_KNOW_TYPES.includes(it.type) && it.category !== "islam") || it.type === "hadith");
+  if (tab === "knowledge") return all.filter(it => EX_KNOW_TYPES.includes(it.type) && it.category !== "islam");
   if (tab === "islam") return all.filter(it => it.category === "islam");
   return all;
 }

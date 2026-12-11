@@ -4,10 +4,11 @@
  "status": "implemented",
  "schema": "content/schemas/hadith-card.schema.json",
  "where": {
-  "ar": "قائمة «معرفة» في استكشف، جنب الحقائق والمقالات، وكمان «لك» و«الدين» و«القرآن والحديث» زي ما هي",
-  "en": "Explore's Knowledge list, beside facts and articles (owner's pick 2026-12-11: «معرفة بس»), and For you, Islam and Quran & hadith as before. Never in the videos tab or the #watch queue.",
+  "ar": "«القرآن والحديث» و«الدين» و«لك» في استكشف، زي ما الأحاديث بتظهر النهارده، ومش في «معرفة» عشان مايتكررش",
+  "en": "Where hadith already shows in Explore: Quran & hadith, Islam and For you. Not in Knowledge, so no hadith shows twice (owner's pick 2026-12-11). Never in the videos tab or the #watch queue.",
   "notIn": [
    "videos tab",
+   "Knowledge list",
    "#watch reel queue"
   ]
  },
@@ -77,7 +78,7 @@
     "the example equals row 1 of hadith.json field for field",
     "every narrator line the app shows is a verbatim substring of its own text",
     "the card shows the row's reference string unchanged and no other grading",
-    "the card is in the Knowledge list, never in the videos tab or the #watch queue",
+    "the card is never in the Knowledge list, the videos tab or the #watch queue",
     "its actions are at least 44px tall, in light and dark"
    ]
   },

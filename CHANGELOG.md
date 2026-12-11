@@ -1,11 +1,10 @@
 ## 2026-12-10.52 (#93: the hadith card, the first new shape)
 
 The first of the ten shapes in #93, and only it. Owner decisions, 2026-12-11: the videos tab and the #watch queue stay
-video-only, and the hadith card goes into Explore's Knowledge list («معرفة بس»), beside the facts and articles.
+video-only, and nothing shows twice, so the hadith card stays where hadith already shows and does not join Knowledge.
 
-- **Where.** `exTabPool("knowledge")` now takes the hadith card. It is the one religious item the list takes: ayahs,
-  adhkar and Quran questions stay out, and no clip joins it. The ranking is unchanged. For you, Islam and Quran & hadith
-  show the card as before.
+- **Where.** Unchanged: Quran & hadith, Islam and For you, as before. The Knowledge list takes no hadith, because the
+  same hadith would then show in a third place. The ranking is unchanged.
 - **The narrator line.** A new `hadithNarrator()` reads the opening «عن … رضي الله عنه» of the text verbatim and shows it
   as «الراوي: …» above the hadith. It never composes one: 1,032 of the 1,335 rows open that way, and the rest get no line.
 - **Text, source and grading.** Unchanged, and exactly as `hadith.json` carries them. The dataset has no separate
@@ -19,7 +18,7 @@ video-only, and the hadith card goes into Explore's Knowledge list («معرفة
 
 Tests: `hadith-card` checks that the example is row 1 field for field and that its fields are the schema's. It checks
 that every narrator line among all 1,335 rows is a verbatim piece of its own text. It checks that the Knowledge pool has
-hadith and no other religious item or clip, and that the #watch queue is clips only. And it checks that the card shows
+no hadith, religious item or clip, that the Islam tab keeps the hadith, and that the #watch queue is clips only. And it checks that the card shows
 the row's reference unchanged, has no player and has 44px actions, in light and dark.
 
 ## 2026-12-10.51 (ما تبقّى من الأدوار)

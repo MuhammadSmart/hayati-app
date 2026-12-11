@@ -1,12 +1,13 @@
 // #93, shape 3: the hadith card. Owner decisions, 2026-12-11: the videos tab and the #watch queue stay video-only; the
-// hadith card lives in Explore's Knowledge list («معرفة بس»), beside facts and articles. Text, source and grading exactly
+// hadith card stays where hadith already shows (Quran & hadith, Islam, For you) and not in Knowledge, so nothing repeats
+// (his pick 2026-12-11, after «معرفة بس»: «Take it out of Knowledge»). Text, source and grading exactly
 // as hadith.json carries them, plus the narrator line, with no invented text, no paraphrase and no grading the row lacks.
 //
 // What these tests hold down:
 //   - content/shapes/hadith-card.json: its worked example is row 1 of hadith.json, field for field, and its fields are the
 //     schema's fields; its review record names who, when and what, and stays pending until a person fills it;
 //   - the narrator line is never composed: for every one of the 1,335 rows it is empty or a verbatim piece of its own text;
-//   - the Knowledge list takes the hadith and no other religious item; the #watch queue holds clips only;
+//   - no hadith shows twice: the Knowledge list takes none, the Islam tab keeps them, the #watch queue holds clips only;
 //   - the card shows the row's reference string unchanged, no autoplay, and 44px actions in light and dark.
 const fs = require('fs'), path = require('path');
 const { serve, launch, settle, test, eq, ok, summary } = require('./lib');
@@ -54,17 +55,17 @@ const H = JSON.parse(fs.readFileSync(path.join(ROOT, 'hadith.json'), 'utf8')).h;
     eq(r.ex, SHAPE.example.narrator, 'the app derives the example\'s narrator itself');
     eq(p.errs, []); await p.ctx.close(); });
 
-  await test('the Knowledge list takes the hadith and no other religious item; the #watch queue stays clips only', async () => {
+  await test('no hadith shows twice: the Knowledge list takes none, and the #watch queue stays clips only', async () => {
     const p = await mk();
-    const r = await p.evaluate(() => { const k = exTabPool('knowledge'); return { hadith: k.filter(it => it.type === 'hadith').length, otherIslam: k.filter(it => it.category === 'islam' && it.type !== 'hadith').map(it => it.type), vids: k.filter(it => it.type === 'video').length, watch: watchIds().filter(id => !/^vid-/.test(id)) }; });
-    ok(r.hadith > 0, 'hadith cards are in the Knowledge pool: ' + r.hadith);
-    eq(r.otherIslam, [], 'no ayah, dhikr or question joins it'); eq(r.vids, 0, 'and no clip');
+    const r = await p.evaluate(() => { const k = exTabPool('knowledge'); return { islam: k.filter(it => it.category === 'islam').map(it => it.type), vids: k.filter(it => it.type === 'video').length, isl: exTabPool('islam').filter(it => it.type === 'hadith').length, watch: watchIds().filter(id => !/^vid-/.test(id)) }; });
+    eq(r.islam, [], 'no hadith or other religious item in Knowledge'); eq(r.vids, 0, 'and no clip');
+    ok(r.isl > 0, 'the hadith card stays in the Islam tab: ' + r.isl);
     eq(r.watch, [], 'the reel queue holds clips only');
     eq(p.errs, []); await p.ctx.close(); });
 
   for (const dark of [false, true]) await test(`the card in ${dark ? 'dark' : 'light'}: narrator, text, the row's reference unchanged, 44px actions, nothing plays`, async () => {
     const p = await mk({ dark });
-    await p.evaluate(() => { state.exTab = 'knowledge'; state.exShow = 'isl-hadith-1'; render(); }); await settle(p, 400);
+    await p.evaluate(() => { state.exTab = 'islam'; state.exShow = 'isl-hadith-1'; render(); }); await settle(p, 400);
     const r = await p.evaluate(() => { const c = document.querySelector('#ex-isl-hadith-1');
       return c && { narr: c.querySelector('.fc-narr').textContent, text: c.querySelector('.fc-hadith').textContent, ref: c.querySelector('.fc-ref').textContent,
         acts: [...c.querySelectorAll('button')].map(b => Math.round(b.getBoundingClientRect().height)), media: c.querySelectorAll('iframe,video,audio').length,
