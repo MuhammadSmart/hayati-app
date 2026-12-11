@@ -203,5 +203,41 @@ const { populated } = require('../fixtures/populated');
     eq(p.errs, []); await ctx.close();
   });
 
+  /* ---------- #141: the Friday sunan line under the prayer card, on Fridays only ---------- */
+  await test('#141: a Friday shows the five sunan under the prayer card, another day shows nothing, and the card stays put', async () => {
+    const axeSrc = require('fs').readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
+    const look = p => p.evaluate(() => {
+      const row = document.getElementById('fri-row'), hero = document.getElementById('hero');
+      return { row: !!row, rows: document.querySelectorAll('.fri-row').length, heroTop: hero.getBoundingClientRect().top, heroFirst: document.querySelector('#main section.card') === hero,
+        after: row ? row.previousElementSibling === hero : null, cards: [...document.querySelectorAll('#main section.card')].map(s => s.id).filter(Boolean),
+        items: row ? [...row.children].filter(c => c.tagName === 'SPAN').map(c => ({ emojiHidden: c.firstElementChild && c.firstElementChild.getAttribute('aria-hidden') === 'true', label: c.textContent.replace(c.firstElementChild ? c.firstElementChild.textContent : '', '').trim() })) : [],
+        want: FRIDAY.map(x => L(x.sa, x.se)), controls: row ? row.querySelectorAll('button, a, input').length : 0,
+        hscroll: document.documentElement.scrollWidth > document.documentElement.clientWidth };
+    });
+    for (const theme of ['light', 'dark']) {
+      /* Thursday 10 Dec and Friday 11 Dec 2026, 10:00 in Cairo */
+      const thu = await ctxAt('2026-12-10T08:00:00Z'), pt = await open(thu);
+      await pt.evaluate(t => { document.documentElement.setAttribute('data-theme', t); render(); }, theme); await settle(pt, 500);
+      const a = await look(pt);
+      eq(a.rows, 0, theme + ': Thursday: no Friday line and nothing left in its place');
+      const fri = await ctxAt('2026-12-11T08:00:00Z'), pf = await open(fri);
+      await pf.evaluate(t => { document.documentElement.setAttribute('data-theme', t); render(); }, theme); await settle(pf, 500);
+      const b = await look(pf);
+      ok(b.row, theme + ': Friday: the line is there');
+      ok(b.heroFirst && b.after, theme + ': the prayer card is still the first card and the line sits right under it');
+      eq(b.heroTop, a.heroTop, theme + ': the prayer card has not moved');
+      eq(b.cards, a.cards, theme + ': the cards and their order are the same as on Thursday');
+      eq(b.items.map(i => i.label), b.want, theme + ': the five sunan of the app\'s own Friday set, each with its text label');
+      ok(b.items.every(i => i.emojiHidden), theme + ': every emoji is hidden from screen readers, so the label carries it');
+      eq(b.controls, 0, theme + ': a reminder, nothing to tap');
+      ok(!b.hscroll && !a.hscroll, theme + ': no horizontal scroll at 390');
+      await pf.addScriptTag({ content: axeSrc });
+      const v = await pf.evaluate(async () => (await axe.run({ include: [['#fri-row']] }, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] })).violations.filter(x => x.impact === 'critical' || x.impact === 'serious').map(x => x.id));
+      eq(v, [], theme + ': axe finds nothing critical or serious on the line');
+      if (theme === 'light') await pf.screenshot({ path: require('path').join(require('os').tmpdir(), 'hayati-141-friday-390.png') });
+      eq(pt.errs, []); eq(pf.errs, []); await thu.close(); await fri.close();
+    }
+  });
+
   await browser.close(); server.close(); const s = summary(); console.log(`\n${s.pass} passed, ${s.fail} failed`); process.exit(s.fail ? 1 : 0);
 })();

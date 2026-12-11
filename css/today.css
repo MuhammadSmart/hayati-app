@@ -35,6 +35,9 @@ main .card:first-of-type{background:var(--surface);border-color:var(--line)}
 .cols{column-count:2;column-gap:18px}
 .cols>*{break-inside:avoid;margin:0 0 18px;display:block}
 .flow>.card{grid-column:auto}
+/* #141: the Friday sunan line under the prayer card; plain text with no controls, so it wraps instead of scrolling */
+.fri-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:0;padding:0 4px;font-size:13.5px;color:var(--ink-2)}
+.fri-row b{color:var(--ink);font-weight:600}
 /* .26: Now is one short line with a small label, no coloured side bar, and one row of actions */
 .now-t{margin:0 0 2px;font-size:15.5px;line-height:1.5;font-weight:700;color:var(--ink)}
 .now-k{display:inline-block;font-size:12px;font-weight:600;line-height:1.6;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:0 9px;margin-inline-end:4px;vertical-align:1px}

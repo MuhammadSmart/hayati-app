@@ -5,7 +5,7 @@ const APP_MODE = !!window.HAYATI_APP;
    downloaded marks in shell.js. sw.js names the same cache in MUSHAF_CACHE and serves the pages from it; a literal that
    drifted from that name would put a downloaded page in a cache the worker never reads and wipes on the next activation. */
 const MUSHAF_CACHE_NAME = "hayati-mushaf-1441";
-const APP_VERSION = "2026-12-10.44";
+const APP_VERSION = "2026-12-10.45";
 window.__HAYATI_BUILD__ = APP_VERSION;
 
 /* Tafsir al-Muyassar is QuranEnc's arabic_moyassar dataset. Their published conditions (quoted in NOTICE.md §4) ask
@@ -74,7 +74,7 @@ const SUNNAH = [{k:"fajr",ar:"سنة الفجر",en:"Fajr 2"},{k:"dhuhrB",ar:"ق
 const RAWATIB = ["fajr","dhuhrB","dhuhrA","maghrib","isha"];
 const FASTS = {ramadan:["رمضان","Ramadan"], qada:["قضاء","Qada"], sunnah:["سنة","Sunnah"], nafl:["تطوع","Voluntary"]};
 const fastL = f => L(FASTS[f][0], FASTS[f][1]);
-const FRIDAY = [{k:"kahf",ar:"سورة الكهف",en:"Surat Al-Kahf",sa:"الكهف",se:"Kahf"},{k:"ghusl",ar:"الغُسل",en:"Ghusl",sa:"غسل",se:"Ghusl"},{k:"early",ar:"التبكير",en:"Went early",sa:"تبكير",se:"Early"},{k:"salawat",ar:"الصلاة على النبي ﷺ",en:"Salawat on the Prophet ﷺ",sa:"الصلاة على النبي",se:"Salawat"},{k:"dua",ar:"الدعاء في آخر ساعة",en:"Dua in the last hour",sa:"دعاء",se:"Dua"}];
+const FRIDAY = [{k:"kahf",ar:"سورة الكهف",en:"Surat Al-Kahf",sa:"الكهف",se:"Kahf",e:"📖"},{k:"ghusl",ar:"الغُسل",en:"Ghusl",sa:"غسل",se:"Ghusl",e:"💧"},{k:"early",ar:"التبكير",en:"Went early",sa:"تبكير",se:"Early",e:"🕌"},{k:"salawat",ar:"الصلاة على النبي ﷺ",en:"Salawat on the Prophet ﷺ",sa:"الصلاة على النبي",se:"Salawat",e:"📿"},{k:"dua",ar:"الدعاء في آخر ساعة",en:"Dua in the last hour",sa:"دعاء",se:"Dua",e:"🤲"}];
 const MOODS_AR = ["سيئ جدًا","سيئ","عادي","جيد","ممتاز"], MOODS_EN = ["Very low","Low","Okay","Good","Great"];
 const moodL = i => L(MOODS_AR[i], MOODS_EN[i]);
 /* Phase 3A, «وقفة النهارده»: the feelings, so the card and the journal can name one before reflection.json has loaded. A feeling
