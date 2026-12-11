@@ -5,7 +5,7 @@ const APP_MODE = !!window.HAYATI_APP;
    downloaded marks in shell.js. sw.js names the same cache in MUSHAF_CACHE and serves the pages from it; a literal that
    drifted from that name would put a downloaded page in a cache the worker never reads and wipes on the next activation. */
 const MUSHAF_CACHE_NAME = "hayati-mushaf-1441";
-const APP_VERSION = "2026-12-10.47";
+const APP_VERSION = "2026-12-10.50";
 window.__HAYATI_BUILD__ = APP_VERSION;
 
 /* Tafsir al-Muyassar is QuranEnc's arabic_moyassar dataset. Their published conditions (quoted in NOTICE.md §4) ask
@@ -25,7 +25,7 @@ try { const l = localStorage.getItem("hayati-lang"); if (l === "en" || l === "ar
 const L = (ar, en) => LANG === "en" ? en : ar;
 const loc = () => LANG === "en" ? "en-GB" : "ar-EG-u-nu-latn";
 /* two groups on wide screens: daily life, then discovery (a separator and a group label in the sidebar) */
-const NAV = [["today","اليوم","Today"],["roles","أدواري","My roles"],["prayers","العبادات","Worship"],["quran","القرآن","Quran"],["gym","الجيم","Gym"],["work","الشغل","Work"],["people","الناس","People"],["money","الفلوس","Money"],["reflect","المراجعة","Reflect"],["life","حياتي","My Life"]];
+const NAV = [["today","اليوم","Today"],["prayers","العبادات","Worship"],["quran","القرآن","Quran"],["gym","الجيم","Gym"],["work","الشغل","Work"],["people","الناس","People"],["money","الفلوس","Money"],["reflect","المراجعة","Reflect"],["life","حياتي","My Life"]];
 const NAV_DISCOVER = [["explore","استكشف","Explore"],["learn","تعلّم","Learn"],["library","مكتبتي","Library"],["pause","وقفة","Pause"]];
 function applyLang(){
   const r = document.documentElement; r.lang = LANG; r.dir = LANG === "ar" ? "rtl" : "ltr";
@@ -206,11 +206,14 @@ const state = {days:{}, tasks:{}, wins:{}, goals:{}, money:{}, reviews:{}, cours
   progEx:null, armed:null, stale:false, moneyMonth:todayKey().slice(0,7), txType:"exp", budgetsOpen:false, adhOpen:false, sunOpen:false, metaOpen:false, fastOpen:false,
   juzDl:null, allDl:null, importData:null, mushafPage:null, mushafLink:null, ayaOpen:false, mFocus:false, mushafMode:(()=>{ try { return localStorage.getItem("hayati-mmode") === "text" ? "text" : "page"; } catch(e){ return "page"; } })(), selAya:null, hitAya:null, qSearch:"", qSearchRes:null, duaCat:null, duaCatName:null, duaSearch:""};
 /* library (Hayati 3.0): saved, read and answered content. games (3.1): saved game progress and results.
-   roles (3.2): life roles with vision, links to existing goals, commitments, tasks and courses, and reflections.
+   roles (3.2) is no longer a feature (2026-12-10.50): the collection is kept only so that a profile which stored roles
+   keeps its records, and a backup keeps carrying them.
    qsessions (Quran Journey A): dated Quran sessions with their exact passages (docs/quran-journey/A-SPEC.md).
    qplans (Quran Journey B): memorization, consolidation and revision plans (docs/quran-journey/B-SPEC.md).
    All additive: older data and backups simply have none. qplans came with schema 4, so that an older build refuses the data
    instead of saving over it without the plans. */
+/* "roles" stays in this list although the roles feature is gone (2026-12-10.50): it is stored data, kept so nothing is
+   deleted from a device and the backup still carries it. No screen reads or writes it any more. */
 const COLS = ["days","tasks","wins","goals","money","reviews","courses","contacts","events","debts","ygoals","library","games","roles","qsessions","qplans"];
 const LS_KEY = "hayati-v1";
 let db = null, downloads = null;
@@ -502,7 +505,8 @@ const quranOf = k => Object.assign({read:0,rev:0,newA:0}, (state.days[k]||{}).qu
 const tasksArr = () => Object.entries(state.tasks).map(([id,t])=>Object.assign({id},t));
 const winsArr = () => Object.entries(state.wins).map(([id,t])=>Object.assign({id},t));
 const goalsArr = () => Object.entries(state.goals).map(([id,t])=>Object.assign({id},t));
-/* recurring commitments of non-family roles (3.2) use circle "self": they belong to the Roles page, not to "Family and friends" */
+/* recurring commitments of non-family roles (3.2) use circle "self". Roles are gone (2026-12-10.50), but a commitment
+   made from one before that is still an ordinary goal in the "self" circle, so it stays out of "Family and friends" */
 const peopleGoalsArr = () => goalsArr().filter(g => g.circle !== "self");
 /* the juz is written out in words, the way the print names it: الجزء الأول ... الجزء الثلاثون */
 const JUZ_WORDS_AR = ["الأول","الثاني","الثالث","الرابع","الخامس","السادس","السابع","الثامن","التاسع","العاشر",
@@ -2393,8 +2397,6 @@ function insightsPage(area){
 /* 3.2: scripts that most screens don't need load on demand, after boot, instead of with the shell scripts, so they add
    nothing to startup. They stay in the shell cache (sw.js CRITICAL), so they work offline. needScript returns true once the
    script is there (or failed to load), false while it is loading; render() runs again when it arrives.
-   - js/roles.js: only when a role is stored or #roles is opened. With roles stored, render() waits for it, so Explore, Today
-     and Now rank with the roles from the first screen. A first visit or a profile without roles never downloads it.
    - js/widgets.js (3.1 explainers): only when an interactive item is drawn; until then the card shows its title and summary. */
 const LAZY = {}; /* src -> 1 loading, 2 failed */
 function needScript(src, ready){
@@ -2405,12 +2407,8 @@ function needScript(src, ready){
     setTimeout(() => { if (LAZY[src] === 1 && !ready()){ LAZY[src] = 2; render(); } }, 8000); }
   return false;
 }
-const hasRoles = () => isObj(state.roles) && Object.values(state.roles).some(isObj);
-const needRoles = () => needScript("js/roles.js", () => typeof viewRoles === "function");
 const needWidgets = () => needScript("js/widgets.js", () => typeof widgetCard === "function");
-/* stored roles: start the download now, in parallel with the shell scripts (preload only; it runs from needRoles, after them) */
-try { const t = localStorage.getItem(LS_KEY); if (t && t.includes('"roles":{"')){ const l = document.createElement("link"); l.rel = "preload"; l.as = "script"; l.href = "js/roles.js"; document.head.appendChild(l); } } catch(e){}
-const VIEWS = {roles:()=>`<div class="daybar"><div><h1>${L("أدواري","My roles")}</h1></div></div><section class="card"><p style="margin:0 0 10px">${L("صفحة الأدوار ما اتحمّلتش. بياناتك محفوظة زي ما هي.","The roles page didn't load. Your data is safe.")}</p><button type="button" class="btn" data-act="roles-retry">${L("جرّب تاني","Try again")}</button></section>`, today:()=>viewToday(), prayers:()=>insMode("worship")==="insights"?insightsPage("worship"):viewPrayers(), quran:viewQuran, gym:()=>insMode("fitness")==="insights"?insightsPage("fitness"):viewGym(), work:viewWork, people:viewPeople, money:()=>insMode("finance")==="insights"?insightsPage("finance"):viewMoney(), reflect:viewReflect, mushaf:viewMushaf, adhkar:viewAdhkar, "deen-courses":()=>insMode("learning")==="insights"?insightsPage("learning"):viewCourses("deen"), "work-courses":()=>insMode("learning")==="insights"?insightsPage("learning"):viewCourses("work"), pause:()=>viewPause(), feed:()=>viewFeed(), };
+const VIEWS = {today:()=>viewToday(), prayers:()=>insMode("worship")==="insights"?insightsPage("worship"):viewPrayers(), quran:viewQuran, gym:()=>insMode("fitness")==="insights"?insightsPage("fitness"):viewGym(), work:viewWork, people:viewPeople, money:()=>insMode("finance")==="insights"?insightsPage("finance"):viewMoney(), reflect:viewReflect, mushaf:viewMushaf, adhkar:viewAdhkar, "deen-courses":()=>insMode("learning")==="insights"?insightsPage("learning"):viewCourses("deen"), "work-courses":()=>insMode("learning")==="insights"?insightsPage("learning"):viewCourses("work"), pause:()=>viewPause(), feed:()=>viewFeed(), };
 const PARENT = {pause:"pause", feed:"explore", watch:"explore", games:"explore", mushaf:"quran", adhkar:"prayers", "deen-courses":"prayers", "work-courses":"work"};
 let renderQueued = false;
 

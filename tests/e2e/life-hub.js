@@ -91,9 +91,13 @@ const { populated } = require('../fixtures/populated');
     ok(await p.evaluate(v => document.querySelector('#life-s-about').textContent.includes(v), declared), 'the version shown is the declared one: ' + declared);
     eq(p.errs, []); await p.ctx.close(); });
 
-  await test('2B: the personalization centre gathers subjects, Today cards, roles and language', async () => {
+  /* 2026-12-10.50: the «أدواري» group left with the roles feature (issue #126). The centre gathers what is left —
+     subjects, Today's cards and the language — and this check still names them one by one, so a group that quietly
+     disappears is still caught. */
+  await test('2B: the personalization centre gathers subjects, Today cards and language', async () => {
     const p = await mk('personalize');
-    eq(await p.evaluate(() => [...document.querySelectorAll('.life-group')].map(g => g.id)), ['life-p-subjects', 'life-p-today', 'life-p-roles', 'life-p-lang']);
+    eq(await p.evaluate(() => [...document.querySelectorAll('.life-group')].map(g => g.id)), ['life-p-subjects', 'life-p-today', 'life-p-lang']);
+    eq(await p.evaluate(() => document.querySelectorAll('#main a[href="#roles"]').length), 0, 'and carries no roles row');
     await p.click('#main [data-act="cust-open"]'); await settle(p, 700);
     /* #74: the customizer is on Personalization, so opening it from here stays here instead of jumping to Today */
     eq(await p.evaluate(() => location.hash), '#personalize');
@@ -261,7 +265,7 @@ const { populated } = require('../fixtures/populated');
 
   await test('nothing regressed on the screens the hub links to', async () => {
     const p = await mk();
-    for (const h of ['today', 'explore', 'life', 'settings', 'help', 'roles', 'gym', 'money', 'reflect', 'work', 'people', 'library', 'feed', 'pause']) {
+    for (const h of ['today', 'explore', 'life', 'settings', 'help', 'gym', 'money', 'reflect', 'work', 'people', 'library', 'feed', 'pause']) {
       await p.goto(url + '#' + h); await settle(p, 700);
       ok(await p.evaluate(() => !!document.querySelector('#main h1, #main .daybar, #main section')), 'renders ' + h);
     }
