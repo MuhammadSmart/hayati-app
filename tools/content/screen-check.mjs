@@ -5,8 +5,9 @@
 
    A record is only worth anything if the frames it claims are the frames on disk, at the timestamps it names, with a
    method that says what was checked and a coverage that says what that leaves out. A record that claims an admission
-   has to have established both halves - the picture and the sound. Nothing here decides what is good content; it decides
-   whether the claim is backed by files. */
+   has to have cleared the picture. The audio is not screened and does not need to be: the owner decided on 2026-12-11
+   that clean frames are enough. Nothing here decides what is good content; it decides whether the claim is backed by
+   files. */
 import { readFileSync, existsSync, readdirSync, statSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -31,12 +32,11 @@ function checkRecord(dir, id){
   if (Array.isArray(ts)){ ts.forEach((t, i) => { if (!Number.isFinite(t) || t < 0) errors.push(`timestamp ${i} is not a number of seconds`); if (i && t <= ts[i-1]) errors.push("timestamps must be in order, with no repeats"); });
     if (Number.isFinite(r.durationSeconds) && ts.some(t => t > r.durationSeconds)) errors.push("a timestamp is past the end of the clip"); }
   if (Array.isArray(frames)) frames.forEach(f => { const p = join(dir, f); if (!existsSync(p)) errors.push(`frame ${f} is missing`); else if (statSync(p).size < 4000) errors.push(`frame ${f} is too small to be a frame`); });
-  const visual = r.visual || {}, audio = r.audio || {};
+  const visual = r.visual || {};
   if (typeof visual.womanSeen !== "boolean") errors.push("visual.womanSeen must be true or false, never assumed");
-  if (typeof audio.established !== "boolean") errors.push("audio.established must say whether the sound was actually checked");
   if (r.admitted === true){
+    if (Array.isArray(frames) && frames.length < 6) errors.push(`a record that clears a clip needs at least 6 frames, and this one has ${frames.length}`);
     if (visual.womanSeen !== false) errors.push("a record that admits a clip must have found no woman in the frames");
-    if (audio.established !== true) errors.push("a record that admits a clip must have established the audio half too");
     if (visual.note == null) errors.push("a record that admits a clip must say what the frames showed");
   } else if (r.admitted !== false) errors.push("admitted must be true or false");
   return { id, errors, admitted: r.admitted === true, frames: Array.isArray(frames) ? frames.length : 0 };

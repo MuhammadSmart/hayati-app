@@ -1,6 +1,6 @@
 {
-  "version": 5,
-  "updated": "2026-12-10",
+  "version": 6,
+  "updated": "2026-12-11",
   "summary": "Only the sources listed here, each on its verified channel. Every clip needs its own full human review of picture, sound, intro, outro and thumbnail on the review page before it is published; a channel being approved, or a batch statement, is not that review. Unknown is never approved.",
   "perClipReview": "A new clip is published only with reviewMethod review-page and endedSeen true (the review page saw it play to the end). A batch statement never publishes a clip. Exception: the 236 clips the owner re-confirmed himself on 2026-12-05 19:15 (\"أنا شفتهم وموافق عليهم\") are published with reviewMethod owner-attested and the statement recorded in attestedBasis.",
   "sources": [
@@ -265,16 +265,25 @@
         "ahmad-alsayed"
       ],
       "basis": "Naming a scholar is the authorization for that scholar's own channel, in the owner's words on 2026-12-10. It covers who is speaking and whether the material is worth carrying. It carries no claim about music or about women appearing, which he attached as a condition when he named الشقيري and which therefore stands on all of this content.",
-      "requiresScreen": true
+      "requiresScreen": true,
+      "screenBasis": "frames",
+      "screenDecision": {
+        "at": "2026-12-11",
+        "reportedBy": "main",
+        "words": null,
+        "summary": "The owner decided that clean frames are enough and the audio does not need screening. Reported by main on 2026-12-11; no verbatim quote was carried, so none is recorded here.",
+        "effect": "The screen check covers the picture only. A clip enters on its frames, and nothing waits on an audio check."
+      }
     }
   },
   "screenCheck": {
-    "rule": "The pipeline showed, for this clip: no woman on screen in the frames it sampled, and no music in the audio it analysed. A clip the pipeline cannot establish either for stays out. The record names the method and what it covered; nothing claims a viewing that did not happen.",
-    "record": "video.screen {at, framesChecked, womanSeen, musicDetected, method}",
+    "rule": "The pipeline showed, for this clip, that no woman appears on screen in the frames it sampled. The frames, the timestamps they were taken at, the coverage and the date are kept with the clip. A clip the pipeline cannot show that for stays out. Nothing claims a viewing that did not happen, and nothing claims an audio check: the owner decided on 2026-12-11 that clean frames are enough and the audio does not need screening.",
+    "record": "video.screen {at, framesChecked, womanSeen, method}",
     "appliesTo": [
       "eyad-qunaibi",
       "ahmad-alsayed"
     ],
-    "notAViewing": "Nothing in the record claims a person watched the clip: it says which frames were looked at and which audio was analysed, and what that covers."
+    "notAViewing": "Nothing in the record claims a person watched the clip: it says which frames were looked at and which audio was analysed, and what that covers.",
+    "audio": "Not screened, and not required: the owner's decision of 2026-12-11. A record may say what was heard, but it cannot be the reason a clip is out."
   }
 }

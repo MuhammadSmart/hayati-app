@@ -52,7 +52,10 @@ const it = (id, category, o = {}) => Object.assign({ id, type: 'fact', title: id
     eq(queue.filter(x => x.video.reviewStatus === 'pending').length, 1, 'one clip is still held');
     ok(queue.filter(x => x.video.reviewStatus === 'rejected').every(x => (x.video.reviewNote || '').length > 3), 'every rejection keeps its reason, and none is attributed to the owner');
     ok(queue.filter(x => x.video.reviewStatus === 'rejected').every(x => !/owner/i.test(x.video.reviewedBy)), 'rejections carry the editorial screen, not his name');
-    eq(JSON.parse(fs.readFileSync(path.join(ROOT, 'content/video-policy.json'), 'utf8')).version, 3);
+    /* the policy moved past v3 (v5 added the two scholars the owner named, v6 dropped the audio half of the screen check), so
+       this asserts the file and the app agree on the version instead of pinning a literal that every policy change breaks */
+    eq(pol.version, E.VIDEO_POLICY.version, 'the policy file and the app carry the same policy version');
+    ok(pol.version >= 3, 'and it is at least the v3 the per-clip review rules came from');
   });
   await test('validator: misfiled programming, an owner-statement approval and a missed duplicate are errors; fixing them passes', async () => {
     const L = await import(require('url').pathToFileURL(path.join(ROOT, 'tools/content/lib.mjs')).href);

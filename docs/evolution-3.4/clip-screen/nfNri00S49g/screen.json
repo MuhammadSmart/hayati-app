@@ -22,9 +22,9 @@
     "note": "Each frame shows the speaker alone with burned-in Arabic captions. Nobody else on screen."
   },
   "audio": {
-    "established": false,
-    "why": "No audio could be captured from this environment: the video cannot be downloaded (yt-dlp asks for a sign-in), YouTube's own sampled frames return 403, and an AudioContext in the cloud browser hangs the page."
+    "screened": false,
+    "why": "Not screened, and not required: the owner decided on 2026-12-11 that clean frames are enough and the audio does not need screening."
   },
   "admitted": false,
-  "admittedWhy": "Only the visual half is established. The condition the owner set covers the music too, so this clip stays out of the catalog. Kept as the worked example of the procedure, not as an admission."
+  "admittedWhy": "Three frames is below the six a record needs before it can clear a clip, so this stays out. It is the worked example of the procedure, not an admission."
 }

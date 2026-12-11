@@ -31,30 +31,29 @@ Today: 249 clips in ten subjects (معنى الحياة 143, دين 33, قرآن
 On 2026-12-10 the owner named إياد قنيبي and أحمد السيد and said he trusts the scholar himself, so their own channel needs
 no per-clip review by him. The same message set a condition: no music, and no women on screen. That condition is a
 condition on this content, and naming a scholar says nothing about it, so it is enforced by exclusion and never by claim:
-a clip goes in only if the pipeline can show it meets the condition, and a clip with no record, or a record that could
-not establish a half, stays out.
+a clip goes in only if the pipeline can show it meets the condition, and a clip with no record stays out.
 
-`reviewMethod: "screened"` on a clip means its `video.screen` record carries `womanSeen: false`, `musicDetected: false`,
-`framesChecked` (6 or more), a `method` that says how the frames and the audio were checked and what that covers, and the
-date. Both `tools/content/lib.mjs` `checkItem` and `js/explore-engine.js` refuse anything less, and a screened clip may not
-claim any viewing check.
+On 2026-12-11 he settled the other half: clean frames are enough, and the audio does not need screening. So the check is
+the picture only, and nothing waits on an audio check.
+
+`reviewMethod: "screened"` on a clip means its `video.screen` record carries `womanSeen: false`, `framesChecked` (six or
+more), a `method` that says how the frames were taken and looked at and what that covers, and the date. Both
+`tools/content/lib.mjs` `checkItem` and `js/explore-engine.js` refuse anything less, and a screened clip may not claim any
+viewing check. A record may say what was heard; it is never the reason a clip is in or out.
 
 The record is kept with its evidence: `clip-screen/<youtube id>/screen.json` plus the frames themselves, so a screened
 clip can always be shown to have been looked at rather than assumed. `tools/content/screen-check.mjs` checks that the
 record matches the files it names: every frame exists and is a real image, the timestamps and the frames match one to one
-and run in order, the method and the coverage say what was checked and what that leaves out, and a record that claims an
-admission has established both halves.
+and run in order, the method and the coverage say what was checked and what that leaves out, and a record that clears a
+clip has found no woman in its frames.
 
-### Where the audio half stands
+### Where the two scholars stand
 
-The visual half can be shown. The cloud browser plays a clip, and seeking plus a screenshot gives the real frame at any
-timestamp; `clip-screen/nfNri00S49g/` is the worked example, three frames of a 54 s clip at 0:05, 0:25 and 0:45, each
-looked at.
-
-The audio half cannot be shown from the environment this was built in: the video cannot be downloaded (yt-dlp asks for a
-sign-in), YouTube's own sampled frames return 403 without a signed token, and an AudioContext in the cloud browser hangs
-the page. So no clip from those two scholars is in the catalog yet, and `content/clip-catalog.json` records exactly that
-in `emptyReason`, along with the two sources held back.
+Nothing of theirs is in the catalog yet, and the only reason left is that no clip of theirs has been frame-screened. The
+frames can be taken: the cloud browser plays a clip, and seeking plus a screenshot gives the real frame at any timestamp.
+`clip-screen/nfNri00S49g/` is the worked example, three frames of a 54 s clip at 0:05, 0:25 and 0:45, each looked at and
+none of them showing anyone but the speaker. It stays out on the six-frame minimum, and it is the procedure's example
+rather than an admission. `content/clip-catalog.json` records the state in `emptyReason`.
 
 The clips already in the app are untouched by this: they rest on the owner's own statement of 2026-12-05 that he had
 watched and approved them, not on a claim this pipeline made.

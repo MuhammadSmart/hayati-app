@@ -18,8 +18,8 @@ const screened = (speaker, screen) => { const c = realClip(); c.id = 'vid-screen
   c.video.reviewMethod = 'screened'; c.video.screen = screen; delete c.video.fullClipWatched; delete c.video.beneficial;
   delete c.video.titleAccurate; delete c.video.contextIntact; delete c.video.musicFree; delete c.video.noFemaleAppearance;
   c.video.reviewedAt = '2026-12-10'; c.video.reviewedBy = 'owner'; return c; };
-const GOOD_SCREEN = { at: '2026-12-10', framesChecked: 12, womanSeen: false, musicDetected: false,
-  method: '12 frames, one every 5 s, seeked in the player and screenshotted; audio spectrum checked over the whole clip' };
+const GOOD_SCREEN = { at: '2026-12-10', framesChecked: 12, womanSeen: false,
+  method: '12 frames, one every 5 s, seeked in the player and screenshotted, then each one looked at' };
 
 (async () => {
   await test('the catalog groups only clips the policy allows, and every group counts what it holds', async () => {
@@ -38,8 +38,12 @@ const GOOD_SCREEN = { at: '2026-12-10', framesChecked: 12, womanSeen: false, mus
     const passed = screened('eyad-qunaibi', GOOD_SCREEN);
     ok(E.videoAllowed(passed), 'a screened clip with a full screen record plays');
     ok(E.clipsByTopic([passed]).some(g => g.clips.some(c => c.id === passed.id)), 'and it is in the catalog, under its subject');
-    for (const [why, screen] of [['no record at all', null], ['no music result', Object.assign({}, GOOD_SCREEN, { musicDetected: undefined })],
-      ['music found', Object.assign({}, GOOD_SCREEN, { musicDetected: true })], ['a woman in the frames', Object.assign({}, GOOD_SCREEN, { womanSeen: true })],
+    /* the audio is not screened and does not need to be: the owner decided on 2026-12-11 that clean frames are enough, so a
+       record that says what was heard neither helps nor hurts - the frames decide */
+    ok(E.videoAllowed(screened('eyad-qunaibi', Object.assign({}, GOOD_SCREEN, { musicDetected: true }))), 'music in the record is not the test: the frames are');
+    ok(E.videoAllowed(screened('eyad-qunaibi', Object.assign({}, GOOD_SCREEN, { audio: 'not screened' }))), 'and an unscreened audio neither helps nor blocks');
+    for (const [why, screen] of [['no record at all', null], ['no frame result', Object.assign({}, GOOD_SCREEN, { womanSeen: undefined })],
+      ['a woman in the frames', Object.assign({}, GOOD_SCREEN, { womanSeen: true })],
       ['too few frames', Object.assign({}, GOOD_SCREEN, { framesChecked: 3 })], ['no method', Object.assign({}, GOOD_SCREEN, { method: '' })]]) {
       const bad = screened('eyad-qunaibi', screen);
       eq(E.videoAllowed(bad), false, 'refused with ' + why);
