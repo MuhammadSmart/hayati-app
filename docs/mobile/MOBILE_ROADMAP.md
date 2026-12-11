@@ -6,6 +6,12 @@ it, and each one ends with evidence rather than a claim.
 The ordering follows the owner's brief. Where I propose a change inside a phase, or a different order,
 it is marked "Deviation" and the reason is given. Nothing here reorders the phases themselves.
 
+**The name.** The app's display name is «رأس مالي» (Latin: "Ras Mali"). It is the name only: the application id
+`com.muhammadsmart.hayati`, the storage key `hayati-v1`, the `hayati-shell-` cache prefixes, the `hayati-backup` format,
+the repository and every `Hayati*` namespace keep "hayati", because a new id or a new data key would be a different app
+with empty data for anyone who already has one installed. Where a phase below says "حياتي" as the app's name, read
+«رأس مالي»; where it says «حياتي» as the life tab, that is still the tab.
+
 ## 0. Why this order
 
 1. A foundation that builds and starts offline (Mobile 1) proves the architecture before any data
@@ -63,7 +69,7 @@ assets, and behaves like the web app in every way the e2e suite can check.
 **Scope.**
 - `package.json`: add `@capacitor/core`, `@capacitor/cli`, `@capacitor/android` at exact versions
   (Capacitor 9 line). Nothing else.
-- `capacitor.config.ts` (or `.json`): `appId`, `appName` "حياتي", `webDir: "dist/mobile/www"`,
+- `capacitor.config.ts` (or `.json`): `appId`, `appName` "Ras Mali" (the Android label is «رأس مالي»), `webDir: "dist/mobile/www"`,
   `server.androidScheme: "https"`, `server.hostname: "localhost"`, no `server.url`, empty
   `allowNavigation`, `android.webContentsDebuggingEnabled: false`, `loggingBehavior: "none"`,
   `includePlugins` listing only the plugins in use (none in this phase).

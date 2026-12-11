@@ -289,3 +289,4 @@ main .card.pz-fold{padding:0;overflow:hidden}
 .wx-line{font-size:11.5px;color:#E8C77E}
 /* the home header sits tight under the date: the arrows row is gone, the date itself is the picker */
 .home-head .daybar{margin-bottom:8px}
+.su-slogan{margin:-6px 0 12px;color:var(--accent);font-weight:600}

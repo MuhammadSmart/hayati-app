@@ -674,6 +674,7 @@ function exHeader(){
   return `<div class="ex-head"><h1>${L("استكشف", "Explore")}</h1>
     <form class="ex-search" data-form="ex-search" role="search"><input type="search" name="q" value="${esc(state.exQ || "")}" placeholder="${L("دوّر على موضوع أو كلمة", "Search a topic or word")}" aria-label="${L("بحث في المحتوى", "Search content")}"><button class="btn">${L("بحث", "Search")}</button>${state.exQ ? `<button type="button" class="btn ghost" data-act="ex-q-clear">${L("مسح", "Clear")}</button>` : ""}</form>
     <a class="btn sm" href="#library">${L("مكتبتي", "Library")}</a></div>
+    <p class="ex-slogan small muted">${L(APP_BROWSE[0], APP_BROWSE[1])}</p>
     <nav class="ex-tabs" aria-label="${L("أقسام الاستكشاف", "Explore sections")}">${EX_TABS.map(([k, a, e]) => `<button type="button" class="ex-tab" data-act="ex-tab" data-k="${k}" aria-pressed="${tab === k}">${L(a, e)}</button>`).join("")}</nav>
     ${["for", "knowledge", "islam"].includes(tab) ? `<details class="ex-filters" id="ex-filters" ${state.exFiltOpen ? "open" : ""}><summary><span>${L("الفلاتر", "Filters")}</span> <span class="small muted">${esc(exFilterSummary())}</span></summary>${exControls()}</details>` : ""}`;
 }
@@ -1394,7 +1395,7 @@ function clipCardCanvas(it, img){
   /* the app's name sits on the field under the frame, not on the frame: a thumbnail carries its own burned-in lettering and
      nothing put over it stays legible */
   g.fillStyle = gold; g.font = `700 ${appSize}px ${AMIRI}`;
-  g.fillText(L("حياتي", "Hayati"), w / 2, appYc);
+  g.fillText(L(APP_NAME[0], APP_NAME[1]), w / 2, appYc);
   /* the topic, once, as the clip's family above its title */
   g.fillStyle = gold; g.font = `700 ${topicSize}px ${AMIRI}`;
   g.fillText(clipTopic(it), w / 2, topicYc);
@@ -1436,13 +1437,13 @@ function clipCardBlob(it, img){
 /* the share: the card goes as an image where the browser can send files, and the caption always carries the real link; with
    no share sheet the same text goes through shareText(), so the fallback chain stays one implementation */
 async function reelShare(it){
-  const link = reelLink(it), caption = L(`من «حياتي» · ${clipTopic(it)}`, `From Hayati · ${clipTopic(it)}`) + "\n" + link;
+  const link = reelLink(it), caption = L(`من «${APP_NAME[0]}» · ${clipTopic(it)}`, `From ${APP_NAME[1]} · ${clipTopic(it)}`) + "\n" + link;
   try {
     const blob = await clipCardBlob(it, await clipThumbImage(it));
     if (blob && typeof File === "function" && navigator.share && navigator.canShare){
       /* the name comes from the image type rather than a literal: the file is made here at share time and is not one the app
          fetches from the tree, so the mobile stage check must not read it as a missing asset */
-      const file = new File([blob], "hayati." + (String(blob.type).split("/")[1] || "jpeg"), { type: blob.type });
+      const file = new File([blob], "ras-mali." + (String(blob.type).split("/")[1] || "jpeg"), { type: blob.type });
       if (navigator.canShare({ files: [file] })){ await navigator.share({ files: [file], text: caption }); return; }
     }
   } catch (e){ if (e && e.name === "AbortError") return; }

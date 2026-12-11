@@ -207,8 +207,10 @@ function applySetupLayout(){
 }
 function setupCard(){
   if (state.settings.setupDone || Object.keys(state.days).length || state.mode === "private") return "";
-  const head = `<h2>${L("أهلاً بيك في حياتي", "Welcome to Hayati")}</h2>
-    <p class="small su-why">${L("الكارت ده بيظهر مرة واحدة بس، عشان نظبط التطبيق على مواعيدك. كل حاجة هنا تقدر تغيّرها بعدين، وبياناتك بتفضل على جهازك.", "This card shows only once, to fit the app to your day. You can change all of it later, and your data stays on your device.")}</p>`;
+  const sg = appSlogan();
+  const head = `<h2>${L("أهلاً بيك في " + APP_NAME[0], "Welcome to " + APP_NAME[1])}</h2>
+    <p class="small su-why">${L("الكارت ده بيظهر مرة واحدة بس، عشان نظبط التطبيق على مواعيدك. كل حاجة هنا تقدر تغيّرها بعدين، وبياناتك بتفضل على جهازك.", "This card shows only once, to fit the app to your day. You can change all of it later, and your data stays on your device.")}</p>
+    <p class="small su-slogan" id="su-slogan">${L(sg[0], sg[1])}</p>`;
   const restore = `<label class="btn" for="su-import" style="cursor:pointer">${L("عندي نسخة احتياطية · استرجعها", "I have a backup · restore it")}</label><input type="file" id="su-import" accept="application/json,.json" data-change="import-file" hidden>`;
   const skip = `<button class="btn ghost sm" type="button" data-act="setup-skip">${L("تخطّي", "Skip")}</button>`;
   if (!state.setupNew) return `<section class="card c12 setup" id="setup">${head}

@@ -1,4 +1,4 @@
-/* «وقفة النهارده» — «دقيقة مع حياتي» (Phase 3A): an optional, short, offline reflection.
+/* «وقفة النهارده» — «دقيقة مع رأس مالي» (Phase 3A): an optional, short, offline reflection.
    Welcome → how was your day (with a response that acknowledges first, then encourages) → a meaningful moment →
    tomorrow's small step → review and save → done. Every question can be skipped, nothing advances on its own, and nothing
    here creates a task, a goal or a reminder.
@@ -376,7 +376,7 @@ function wfPaint(focus){
   const v = wfStepHtml(), i = WF_STEPS.indexOf(WF.step);
   const back = WF.step === "done" || WF.step === "welcome" || (WF.step === "mood" && !WF.sawWelcome) ? `<span class="wf-ic-sp"></span>` : `<button type="button" class="wf-ic" data-act="wf-back" aria-label="${L("رجوع", "Back")}">${WF_ICON.back}</button>`;
   bg.innerHTML = `<div class="sheet wf wf-s-${WF.step}" role="dialog" aria-modal="true" aria-labelledby="wf-h">
-    <div class="wf-top">${back}<span class="wf-brand" id="sheet-t">${L("دقيقة مع حياتي", "A minute with Hayati")}</span><button type="button" class="wf-ic" data-act="sheet-close" aria-label="${L("إغلاق", "Close")}">${WF_ICON.close}</button></div>
+    <div class="wf-top">${back}<span class="wf-brand" id="sheet-t">${L("دقيقة مع " + APP_NAME[0], "A minute with " + APP_NAME[1])}</span><button type="button" class="wf-ic" data-act="sheet-close" aria-label="${L("إغلاق", "Close")}">${WF_ICON.close}</button></div>
     ${wfProgress()}<div class="wf-scroll"><div class="wf-body wf-in ${WF.dir < 0 ? "wf-back" : ""}">${v.body}</div></div><div class="wf-foot${i >= 0 ? " wf-foot-row" : ""}">${v.foot}</div>
     <p class="sr" id="wf-live" role="status" aria-live="polite"></p></div>`;
   bg.classList.add("open");

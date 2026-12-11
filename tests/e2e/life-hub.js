@@ -23,6 +23,31 @@ const { populated } = require('../fixtures/populated');
     eq(await p.evaluate(() => location.hash), '#life');
     eq(p.errs, []); await p.ctx.close(); });
 
+  await test('the app is «رأس مالي», and the life tab keeps its own name «حياتي»', async () => {
+    const p = await mk();
+    /* the rename is the app's name only. The tab that holds plans, tracking and settings is a feature of the app, and a
+       rename of the app must never rename it: this is the assertion that fails if it ever is. */
+    eq(await p.title(), 'رأس مالي');
+    eq(await p.evaluate(() => document.getElementById('brand').textContent.trim()), 'رأس مالي');
+    eq(await p.evaluate(() => (BNAV.find(x => x[0] === 'life') || [])[1]), 'حياتي', 'the bottom-bar life tab keeps its name');
+    eq(await p.evaluate(() => (NAV.find(x => x[0] === 'life') || [])[1]), 'حياتي', 'the top tab keeps its name');
+    eq(await p.evaluate(() => document.querySelector('[data-act="bnav"][data-id="life"] span').textContent), 'حياتي', 'the label on the bar keeps its name');
+    await p.goto(url + '#life'); await settle(p, 500);
+    eq(await p.evaluate(() => document.querySelector('#main h1').textContent), 'حياتي', 'the hub heading keeps its name');
+    eq(p.errs, []); await p.ctx.close(); });
+
+  await test('the first-run welcome names «رأس مالي» and carries one of his lines, not all of them', async () => {
+    const fresh = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'Africa/Cairo' });
+    const p = await fresh.newPage(); p.errs = []; p.ctx = fresh;
+    p.on('pageerror', err => p.errs.push(err.message));
+    await p.goto(url + '#today'); await settle(p, 1400);
+    ok(await p.evaluate(() => /أهلاً بيك في رأس مالي|Welcome to Ras Mali/.test(document.getElementById('setup').textContent)), 'the welcome names the app');
+    eq(await p.evaluate(() => APP_SLOGANS.filter(x => document.getElementById('setup').textContent.includes(x[0])).length), 1, 'exactly one line, never the whole list');
+    /* the one line under the name sits in About, with the name */
+    await p.goto(url + '#settings'); await settle(p, 700);
+    ok(await p.evaluate(() => { const e = document.getElementById('app-about-line'); return !!e && e.textContent.includes('رأس مالي') && e.textContent.includes(APP_TAGLINE[0]); }), 'About carries the name and its one line');
+    eq(p.errs, []); await fresh.close(); });
+
   await test('My Life is four groups, and every row is a destination that exists', async () => {
     const p = await mk('life');
     eq(await p.evaluate(() => [...document.querySelectorAll('.life-group')].map(g => g.id)), ['life-plan', 'life-track', 'life-worship', 'life-reflect', 'life-app']);
@@ -111,7 +136,7 @@ const { populated } = require('../fixtures/populated');
     p.on('pageerror', err => p.errs.push(err.message));
     await p.goto(url + '#today'); await settle(p, 1400);
     eq(await p.evaluate(() => !!document.querySelector('#welcome-card')), false, 'a profile that has not been set up sees the setup card only');
-    ok(await p.evaluate(() => /أهلاً بيك في حياتي|Welcome to Hayati/.test(document.querySelector('#main').textContent)), 'the setup card is the one welcome on the screen');
+    ok(await p.evaluate(() => /أهلاً بيك في رأس مالي|Welcome to Ras Mali/.test(document.querySelector('#main').textContent)), 'the setup card is the one welcome on the screen');
     await p.evaluate(() => { state.mode = 'loading'; render(); });
     await settle(p, 300);
     eq(await p.evaluate(() => !!document.querySelector('#welcome-card')), false, 'review 12: nothing is shown while the data is still loading');

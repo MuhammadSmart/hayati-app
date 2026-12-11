@@ -41,13 +41,13 @@ const { execSync } = require('child_process'); const fs = require('fs');
     const names = await p.evaluate(async () => { const n = (await caches.keys()).filter(k => k.startsWith('hayati-shell-') && k !== 'hayati-shell-v1').sort().pop(); const c = await caches.open(n); return (await c.keys()).map(r => new URL(r.url).pathname); });
     for (const x of ['/index.html', '/quran.json', '/tafsir.json', '/hadith.json', '/adhkar.json']) ok(names.includes(x), 'cached ' + x);
     await p.ctx.setOffline(true); await p.reload(); await p.waitForTimeout(800);
-    ok((await p.title()) === 'حياتي', 'offline title'); eq(await p.evaluate(() => typeof prayerTimes), 'function'); await p.ctx.close(); });
+    ok((await p.title()) === 'رأس مالي', 'offline title'); eq(await p.evaluate(() => typeof prayerTimes), 'function'); await p.ctx.close(); });
 
   await test('one failing optional data file does not break service worker installation', async () => {
     const f = await serve(0, require('path').resolve(__dirname, '../..'), ['/tafsir.json']); const p = await mk(f.url);
     const ready = await p.evaluate(async () => { const r = await navigator.serviceWorker.ready; return !!r.active; }); ok(ready, 'sw active'); await p.waitForTimeout(1200);
     const names = await p.evaluate(async () => { const n = (await caches.keys()).filter(k => k.startsWith('hayati-shell-') && k !== 'hayati-shell-v1').sort().pop(); const c = await caches.open(n); return (await c.keys()).map(r => new URL(r.url).pathname); });
-    ok(names.includes('/index.html') && names.includes('/quran.json') && !names.includes('/tafsir.json'), 'partial cache: ' + names); await p.ctx.setOffline(true); await p.reload(); await p.waitForTimeout(600); ok((await p.title()) === 'حياتي'); await p.ctx.close(); f.server.close(); });
+    ok(names.includes('/index.html') && names.includes('/quran.json') && !names.includes('/tafsir.json'), 'partial cache: ' + names); await p.ctx.setOffline(true); await p.reload(); await p.waitForTimeout(600); ok((await p.title()) === 'رأس مالي'); await p.ctx.close(); f.server.close(); });
 
   await test('old shell caches and superseded mushaf editions are removed on update, fonts and user data are kept', async () => {
     const p = await mk(url); await p.evaluate(() => navigator.serviceWorker.ready);

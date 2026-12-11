@@ -18,9 +18,9 @@ function render(){
   const bn = document.getElementById("banner");
   bn.innerHTML = state.importData ? importBanner()
     : (state.undo || state.recovery) ? recoveryBanner()
-    : state.mode==="local" && !APP_MODE ? `<div class="banner">${L("الحفظ على هذا الجهاز فقط. افتح «حياتي» من حساب Claude لتتزامن بياناتك بين الموبايل والكمبيوتر.","Saving on this device only. Open Hayati from your Claude account to keep it synced between your phone and computer.")}</div>`
+    : state.mode==="local" && !APP_MODE ? `<div class="banner">${L("الحفظ على هذا الجهاز فقط. افتح «رأس مالي» من حساب Claude لتتزامن بياناتك بين الموبايل والكمبيوتر.","Saving on this device only. Open Ras Mali from your Claude account to keep it synced between your phone and computer.")}</div>`
     : state.stale ? `<div class="banner">${L("لا يمكن الوصول لبياناتك المحفوظة الآن. ما تراه قد لا يكون محدّثًا.","Can't reach your saved data yet. What you see may be out of date.")}</div>` : "";
-  if (state.mode === "private"){ main.innerHTML = `<div class="private"><div style="font-family:var(--ar);font-size:38px;color:var(--accent)">حياتي</div><h1 style="font-size:21px">${L("هذه اللوحة خاصة","This dashboard is private")}</h1><p class="muted">${L("صاحبها فقط يستطيع رؤيتها وتعديلها.","Only its owner can see and change it.")}</p></div>`; document.getElementById("foot").innerHTML=""; return; }
+  if (state.mode === "private"){ main.innerHTML = `<div class="private"><div style="font-family:var(--ar);font-size:38px;color:var(--accent)">${APP_NAME[0]}</div><h1 style="font-size:21px">${L("هذه اللوحة خاصة","This dashboard is private")}</h1><p class="muted">${L("صاحبها فقط يستطيع رؤيتها وتعديلها.","Only its owner can see and change it.")}</p></div>`; document.getElementById("foot").innerHTML=""; return; }
   const ae = document.activeElement, keep = ae && ae.id && main.contains(ae) && (ae.tagName==="INPUT"||ae.tagName==="SELECT"||ae.tagName==="TEXTAREA") ? {id:ae.id, v:ae.value, s:ae.selectionStart, e:ae.selectionEnd} : null;
   /* Keyboard focus survives a re-render: a button that acts on the view keeps focus on the same control (or its nearest match). */
   const keepAct = !keep && ae && ae.dataset && ae.dataset.act && main.contains(ae) && ae.tagName !== "BODY" ? {act: ae.dataset.act, id: ae.dataset.id, d: ae.dataset.d} : null;
@@ -628,7 +628,7 @@ const CHANGE = {
   "rev-days": el => { const v = parseInt(el.value,10); if (!isNaN(v)) saveSettings({revDays: clamp(v,2,30)}); },
   "khatma-target": el => { const v = el.value; saveSettings({khatmaTarget: /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null}); },
   "import-file": el => { const f = el.files && el.files[0]; if (!f) return;
-    const bad = () => toast(L("الملف ده مش نسخة احتياطية صالحة من «حياتي». ما اتغيرش حاجة.","That isn't a valid Hayati backup. Nothing was changed."));
+    const bad = () => toast(L("الملف ده مش نسخة احتياطية صالحة من «رأس مالي». ما اتغيرش حاجة.","That isn't a valid Ras Mali backup. Nothing was changed."));
     if (f.size > MAX_IMPORT_BYTES){ el.value = ""; bad(); return; }
     const r = new FileReader();
     r.onload = () => { try { const v = validateBackup(JSON.parse(r.result));
