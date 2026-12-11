@@ -1,3 +1,19 @@
+## 2026-12-11.55 (حياتي: five duplicate rows leave the hub)
+
+The hub keeps only destinations that have no other door (owner's decision, 2026-12-11, issue #72). Five rows leave
+حياتي: الأذكار, دورات العلم الشرعي, دورات مجالي, الألعاب, الفيد الصحي. Each one already has a standing door elsewhere,
+checked by driving the app from a cold start rather than typing an address: الأذكار and دورات العلم الشرعي open from
+العبادات, دورات مجالي from الشغل, and الألعاب and الفيد الصحي from the «خليه مفيد» card on اليوم (الفيد الصحي also from
+استكشف).
+Two of the owner's seven stayed, because removing them would have stranded the screen on a profile with no content, which
+the issue's acceptance line forbids: مقاطع مفيدة has no door at all for a fresh profile (the clips tile on اليوم and the
+clip posters in استكشف both need content the profile has not got yet), and التخصيص is opened by no other control in the
+app. Both can leave the day a standing door exists.
+What also stays is what has no second door: الفلوس, الإعدادات and المساعدة had none anywhere in the app, and القرآن and
+المصحف had only thin ones (a note inside استكشف, and a button inside the mushaf tools). الحديث stays as well: it landed
+on the hub with the Explore redesign and the owner's list did not name it.
+Nothing is deleted. Every screen the five rows opened is still there, and no stored data changes.
+
 ## 2026-12-10.54 (Explore in four sections)
 Explore has four tabs, in this order: «لك», «معرفة», «فيديوهات» and «تحديات» (owner, 2026-12-11). The tabs «جديد»,
 «القرآن والحديث», «ألعاب», «تعلّم», «الدين» and «المحفوظات» are gone, and any other tab name opens «لك».

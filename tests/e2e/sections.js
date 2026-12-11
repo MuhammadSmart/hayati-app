@@ -44,9 +44,13 @@ const E = require('../../js/explore-engine.js');
     eq(await p.$eval('.subnav a[aria-current=page]', a => a.getAttribute('href')), '#hadith', 'the worship sub tabs show the hadith page');
     eq(await p.$eval('[data-act=bnav][aria-current=page]', b => b.dataset.id), 'worship', 'the bottom bar lights worship');
     ok(/من ١٣٣٥/.test(await p.locator('#main').innerText()), 'the whole book, in order');
+    /* #72: the feed row left My Life, so the name is checked where the feed lives, and the hub no longer repeats it */
+    await p.goto(url + '#explore'); await settle(p, 900);
+    const ex = await p.locator('#main').innerText();
+    ok(ex.includes('الفيد الصحي') && !ex.includes('الجولة الهادية'), 'one name for the feed');
     await p.goto(url + '#life'); await settle(p, 600);
     const life = await p.locator('#main').innerText();
-    ok(life.includes('الفيد الصحي') && !life.includes('الجولة الهادية'), 'one name for the feed');
+    ok(!life.includes('الفيد الصحي'), 'and My Life carries no second door to it');
     eq(p.errs, []); await p.ctx.close(); });
 
   await test('«لك» keeps the per-subject cap to the end of the set: two of six with no time, one per subject at five minutes', async () => {
