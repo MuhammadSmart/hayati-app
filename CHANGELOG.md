@@ -1,18 +1,21 @@
 ## 2026-12-10.54 (Explore in four sections)
 Explore has four tabs, in this order: «لك», «معرفة», «فيديوهات» and «تحديات» (owner, 2026-12-11). The tabs «جديد»,
-«القرآن والحديث», «ألعاب», «تعلّم», «الدين» and «المحفوظات» are gone, and any other tab name opens «لك».
+«القرآن والحديث», «ألعاب», «تعلّم», «الدين» and «المحفوظات» are gone, and any other tab name opens «لك». «جديد» listed
+the newest items not opened yet; nothing orders by newest now, and those items still come in sets and in the browse list at
+the end of a set. The library is linked from Explore's header, and Learn from «تحديات».
 The games sit at the end of «تحديات», under their own heading, and open on `#games` as before.
 Riyad al-Salihin, in order with its book jump, moved to its own page, «الحديث» (`#hadith`), under worship next to the
-adhkar, and Life links to it. Explore no longer pages through the whole Quran in order; ayahs still come in «لك» sets,
-and the mushaf under worship is unchanged.
-«لك» keeps at most a third of a set from one subject to the end of the set, when three subjects or more are eligible, so
-the Quran and hadith cannot fill what is left. With fewer subjects, or with a time chosen that the capped set would use
-less than 60% of, the set fills as before.
+adhkar, and Life links to it. Explore no longer pages through the whole Quran or the adhkar in order; ayahs and adhkar
+still come in «لك» sets, the mushaf under worship is unchanged, and «الأذكار والأدعية» has the adhkar by category.
+The hadith card (#93) showed in «القرآن والحديث», «الدين» and «لك». It now shows in «لك» sets and on the «الحديث» page.
+«لك» keeps each subject at a third of the set or under, rounded up (2 of 4 to 6 cards, 3 of 7 to 9), to the end of the
+set, when three subjects or more are eligible: the rest of the time is filled from the other subjects, so the Quran and
+hadith cannot fill what is left. With fewer subjects, or a one-minute set (one or two cards), the set fills as before.
 The feed has one name, «الفيد الصحي», in Life, Explore, the feed page and the night lock.
 The clip catalog's back button goes to the Videos tab.
 Learn keeps its paths and its review: the «أسئلة من القرآن» tile is gone because «تحديات» has the Quran questions, and
 the «اختبر نفسك» tile (a quick set of questions from any interest) is gone with no copy elsewhere.
-Hifz revision stays. Saved items are still in the library, linked from Explore's header.
+Hifz revision stays.
 No storage key changes. Cache v157.
 
 ## 2026-12-10.53 (#36: the clip catalog)

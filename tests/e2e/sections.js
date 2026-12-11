@@ -49,7 +49,7 @@ const E = require('../../js/explore-engine.js');
     ok(life.includes('الفيد الصحي') && !life.includes('الجولة الهادية'), 'one name for the feed');
     eq(p.errs, []); await p.ctx.close(); });
 
-  await test('«لك» keeps a third per subject to the end of the set; with fewer than three subjects it fills as before', async () => {
+  await test('«لك» keeps each subject at a third of the set or under, rounded up, and still uses the time; fewer than three subjects or one minute fill as before', async () => {
     const it = (id, category) => ({ id, type: 'fact', title: id, category, tags: [], language: 'ar', difficulty: 1, estimatedDuration: 60, source: 'test', publicationStatus: 'published', verificationStatus: 'editorial-unreviewed' });
     const pool = [...Array(20)].map((_, i) => it('i-' + i, 'islam')).concat([it('s-1', 'science'), it('h-1', 'health')]);
     const prof = { interests: ['islam', 'science', 'health'] }, count = set => set.filter(x => x.category === 'islam').length;
@@ -58,6 +58,14 @@ const E = require('../../js/explore-engine.js');
       ok(count(E.collection(pool, prof, { seed, minutes: 0, history: {}, now: 0 })) > 2, `seed ${seed}: other sets still fill up`); }
     const two = pool.filter(x => x.category !== 'health');
     eq(E.collection(two, { interests: ['islam', 'science'] }, { seed: 1, minutes: 0, history: {}, now: 0, mix: true }).length, 6, 'two subjects: the set still fills');
+    /* the app's default, five minutes, with three subjects: the time is used, and no subject passes a third, rounded up */
+    const timed = [...Array(30)].map((_, i) => Object.assign(it('t-i-' + i, 'islam'), { estimatedDuration: 40 }))
+      .concat([...Array(10)].map((_, i) => Object.assign(it('t-s-' + i, 'science'), { estimatedDuration: 50 })), [...Array(10)].map((_, i) => Object.assign(it('t-v-' + i, 'video'), { estimatedDuration: 60 })));
+    for (let seed = 1; seed <= 20; seed++){
+      const set = E.collection(timed, { interests: ['islam', 'science', 'video'] }, { seed, minutes: 5, history: {}, now: 0, mix: true });
+      const secs = set.reduce((a, x) => a + x.estimatedDuration, 0), top = Math.max(...['islam', 'science', 'video'].map(k => set.filter(x => x.category === k).length));
+      ok(secs >= 270 && secs <= 330, `seed ${seed}: five minutes used, ${secs}s`);
+      ok(top <= Math.ceil(set.length / 3), `seed ${seed}: ${top} of ${set.length} from one subject`); }
     const short = pool.map(x => Object.assign({}, x, { estimatedDuration: x.category === 'islam' ? 30 : 120 }));
     eq(E.collection(short, prof, { seed: 1, minutes: 1, history: {}, now: 0, mix: true }).length, 2, 'a minute chosen and only one subject short enough: the minute is still used');
   });
