@@ -1,6 +1,6 @@
 {
   "id": "interactive",
-  "version": "2026-12-05.3",
+  "version": "2026-12-11.1",
   "schemaVersion": 2,
   "title": {
     "ar": "شروحات تفاعلية",
@@ -669,7 +669,8 @@
       },
       "verificationNote": "Code compiled with gcc -std=c17 -Wall -Wextra -Werror and run; every step checked against traced output; sort counts checked against a reference implementation (tests/e2e/widgets.js).",
       "distinctFrom": [
-        "prog-ptr-to-ptr"
+        "prog-ptr-to-ptr",
+        "prog-wg-ptr-basics"
       ]
     },
     {

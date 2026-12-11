@@ -1,3 +1,18 @@
+## Content 2026-12-11.1 (the 180 quick facts are published)
+
+The owner asked not to review the quick facts by hand: «مش عايز أبقى مضطر أراجع غير للقاعدة دي وانشرهم».
+So the rule changes for quick facts only, and the 180 from #150 are published. App version unchanged: content only.
+
+- **The rule.** AGENTS.md rule 8, CLAUDE.md and content/review/README.md: quick facts (tag `quick-fact`, a source link on
+  every item, no religious text) publish as `editorial-unreviewed` without a human reader. Everything else keeps the review.
+- **The facts.** 30 each into arabic, finance, growth (personal), family, programming (tech) and language, moved by
+  `tools/content/publish.mjs`. The six emptied review files are removed.
+- **Repeats.** Six facts teach what a published item already teaches, so each shares that item's knowledge id and the
+  app treats the pair as one: Pomodoro, Parkinson's law (retitled: same title as the career card), the impostor feeling,
+  Gottman's 5 to 1, WHO's 150 minutes and CDC's 7 hours of sleep.
+- **distinctFrom.** Seven pairs the duplicate check now flags but that teach different things: two hamza facts, two apology
+  facts, «ابن» vs a logic puzzle, and four older pairs in programming, interactive and science.
+
 ## 2026-12-11.58 (الفلوس goes)
 
 The owner asked whether the app needs money tracking at all, decided it goes, and chose the whole page: «الصفحة كلها».

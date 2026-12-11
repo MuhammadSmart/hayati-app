@@ -1,21 +1,21 @@
 {
   "format": "hayati-content",
   "schemaVersion": 2,
-  "contentVersion": "2026-12-10.3",
-  "generatedAt": "2026-12-10T20:00:28Z",
-  "items": 570,
-  "published": 570,
+  "contentVersion": "2026-12-11.1",
+  "generatedAt": "2026-12-11T22:17:37Z",
+  "items": 750,
+  "published": 750,
   "packages": [
     {
       "id": "arabic",
       "file": "content/packages/arabic.json",
-      "version": "2026-12-05.3",
-      "sha256": "a0256e8f16ae0d36",
-      "itemsHash": "27a7f919849fc068",
-      "count": 40,
-      "published": 40,
+      "version": "2026-12-11.1",
+      "sha256": "554be51ebd301d39",
+      "itemsHash": "4c098f1382cc601e",
+      "count": 70,
+      "published": 70,
       "categories": {
-        "arabic": 40
+        "arabic": 70
       }
     },
     {
@@ -33,25 +33,25 @@
     {
       "id": "family",
       "file": "content/packages/family.json",
-      "version": "2026-12-10.1",
-      "sha256": "58b63208c315105a",
-      "itemsHash": "deda0dd453cbd7b2",
-      "count": 23,
-      "published": 23,
+      "version": "2026-12-11.1",
+      "sha256": "0b85c2b2fa15eb69",
+      "itemsHash": "dd17937ddfbb8f13",
+      "count": 53,
+      "published": 53,
       "categories": {
-        "family": 23
+        "family": 53
       }
     },
     {
       "id": "finance",
       "file": "content/packages/finance.json",
-      "version": "2026-12-05.3",
-      "sha256": "2dd9b01698b62794",
-      "itemsHash": "d2917b6532589bfc",
-      "count": 18,
-      "published": 18,
+      "version": "2026-12-11.1",
+      "sha256": "a18bc506acd22f3c",
+      "itemsHash": "d76430c47be1beec",
+      "count": 48,
+      "published": 48,
       "categories": {
-        "finance": 18
+        "finance": 48
       }
     },
     {
@@ -69,13 +69,13 @@
     {
       "id": "growth",
       "file": "content/packages/growth.json",
-      "version": "2026-12-10.1",
-      "sha256": "0df6e60d2cd3ccfe",
-      "itemsHash": "8fe95b6b2807a832",
-      "count": 28,
-      "published": 28,
+      "version": "2026-12-11.1",
+      "sha256": "82e8d2d8bab4e710",
+      "itemsHash": "97cabb6442b334fa",
+      "count": 58,
+      "published": 58,
       "categories": {
-        "personal": 28
+        "personal": 58
       }
     },
     {
@@ -93,9 +93,9 @@
     {
       "id": "interactive",
       "file": "content/packages/interactive.json",
-      "version": "2026-12-05.3",
-      "sha256": "13728029f0fc984b",
-      "itemsHash": "a5dd2e9d1bd0246b",
+      "version": "2026-12-11.1",
+      "sha256": "9a1bc660726114ed",
+      "itemsHash": "1de4d42b8f5143da",
       "count": 10,
       "published": 10,
       "categories": {
@@ -105,13 +105,13 @@
     {
       "id": "language",
       "file": "content/packages/language.json",
-      "version": "2026-12-05.1",
-      "sha256": "28812ac228c9de19",
-      "itemsHash": "b11c38c48d64f5d1",
-      "count": 12,
-      "published": 12,
+      "version": "2026-12-11.1",
+      "sha256": "5aa31b0d4f391090",
+      "itemsHash": "3949257f42565ce2",
+      "count": 42,
+      "published": 42,
       "categories": {
-        "language": 12
+        "language": 42
       }
     },
     {
@@ -129,22 +129,22 @@
     {
       "id": "programming",
       "file": "content/packages/programming.json",
-      "version": "2026-12-05.3",
-      "sha256": "f2bcf6bb04141074",
-      "itemsHash": "8f696dfbb9e845f5",
-      "count": 57,
-      "published": 57,
+      "version": "2026-12-11.1",
+      "sha256": "230a51137c9ba27b",
+      "itemsHash": "9c6d3717da8b4ccc",
+      "count": 87,
+      "published": 87,
       "categories": {
         "programming": 48,
-        "tech": 9
+        "tech": 39
       }
     },
     {
       "id": "science",
       "file": "content/packages/science.json",
-      "version": "2026-12-05.3",
-      "sha256": "2492b1de9af180e0",
-      "itemsHash": "d259b39ff9f0f457",
+      "version": "2026-12-11.1",
+      "sha256": "d86a5f5189a9f8c2",
+      "itemsHash": "f5af2c77ce209091",
       "count": 28,
       "published": 28,
       "categories": {
@@ -201,7 +201,7 @@
   ],
   "featured": {
     "file": "content/featured.json",
-    "sha256": "ebcfb8589bfd4608",
-    "count": 286
+    "sha256": "508bf75c6ed2d7c8",
+    "count": 466
   }
 }

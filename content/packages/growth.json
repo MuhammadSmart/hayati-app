@@ -1,6 +1,6 @@
 {
   "id": "growth",
-  "version": "2026-12-10.1",
+  "version": "2026-12-11.1",
   "schemaVersion": 2,
   "title": {
     "ar": "تطوير الذات",
@@ -898,6 +898,852 @@
       "relatedItems": [
         "pers-walking-ideas"
       ]
+    },
+    {
+      "id": "pers-qf-zeigarnik",
+      "type": "fact",
+      "title": "المهمة الناقصة تظل في بالك",
+      "summary": "نتذكر ما لم ننهِه أكثر مما أنهيناه، أو هكذا لاحظت زيغارنيك.",
+      "body": "في عشرينيات القرن الماضي لاحظت عالمة النفس بلوما زيغارنيك أن النادل يتذكر الطلبات التي لم تُدفع بعد، وينساها بعد الدفع. ومن هنا جاء اسم «تأثير زيغارنيك».\n\nالدراسات اللاحقة جاءت نتائجها متضاربة، لكن الفكرة العملية مفيدة: إن كانت مهمة تشغل بالك، اكتب خطوتها التالية لترتاح منها.",
+      "category": "personal",
+      "tags": [
+        "quick-fact",
+        "focus",
+        "psychology"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "Wikipedia: Zeigarnik effect · https://en.wikipedia.org/wiki/Zeigarnik_effect",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:pers-qf-zeigarnik"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "pers-qf-pomodoro",
+      "type": "fact",
+      "title": "تقنية الطماطم: 25 دقيقة ثم استراحة",
+      "summary": "اعمل 25 دقيقة بتركيز، ثم استرح 5 دقائق.",
+      "body": "ابتكر فرانشيسكو تشيريلو هذه الطريقة أواخر الثمانينيات، وسماها «بومودورو» (طماطم بالإيطالية) نسبة لمؤقت مطبخ على شكل طماطمة.\n\nالطريقة: اختر مهمة، اضبط المؤقت 25 دقيقة، ثم خذ 5 دقائق راحة. بعد أربع جولات خذ استراحة أطول من 20 إلى 30 دقيقة.",
+      "category": "personal",
+      "tags": [
+        "quick-fact",
+        "focus",
+        "productivity"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "Wikipedia: Pomodoro Technique · https://en.wikipedia.org/wiki/Pomodoro_Technique",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:pers-qf-pomodoro",
+        "pomodoro"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "pers-qf-parkinsons-law",
+      "type": "fact",
+      "title": "قانون باركنسون: المهمة تأخذ كل الوقت الذي تعطيه لها",
+      "summary": "إن أعطيت مهمة أسبوعًا، ستأخذ غالبًا أسبوعًا.",
+      "body": "كتب سيريل باركنسون عام 1955 مقالًا ساخرًا في مجلة The Economist بدأه بجملة صارت قانونًا: «العمل يتمدد ليملأ الوقت المتاح لإنجازه».\n\nجرّب أن تعطي المهام الصغيرة موعدًا أقصر مما تظن. قد تفاجأ بأنها تكفي.",
+      "category": "personal",
+      "tags": [
+        "quick-fact",
+        "productivity",
+        "time"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "Wikipedia: Parkinson's law · https://en.wikipedia.org/wiki/Parkinson%27s_law",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:pers-qf-parkinsons-law",
+        "parkinsons-law"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "pers-qf-planning-fallacy",
+      "type": "fact",
+      "title": "لماذا نتأخر دائمًا عن خطتنا؟",
+      "summary": "نقدّر وقت المهمة بأقل مما تحتاج، حتى لو تأخرنا من قبل.",
+      "body": "هذه «مغالطة التخطيط» التي وصفها كانيمان وتفيرسكي عام 1979. في دراسة على طلاب يكتبون رسائلهم، توقعوا في المتوسط نحو 34 يومًا، واستغرقوا نحو 55. ولم ينهِ في الموعد إلا نحو 30% منهم.\n\nالعلاج: لا تسأل «كم سأحتاج؟» بل «كم استغرقت مهام مثلها من قبل؟».",
+      "category": "personal",
+      "tags": [
+        "quick-fact",
+        "planning",
+        "time",
+        "psychology"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "Wikipedia: Planning fallacy · https://en.wikipedia.org/wiki/Planning_fallacy",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:pers-qf-planning-fallacy"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "pers-qf-hofstadter",
+      "type": "fact",
+      "title": "قانون هوفستاتر: سيأخذ وقتًا أطول",
+      "summary": "كل شيء يأخذ أطول مما تتوقع، حتى لو حسبت حساب هذا القانون.",
+      "body": "صاغ دوغلاس هوفستاتر هذا القانون في كتابه «غودل، إشر، باخ» عام 1979، بصيغة تشير إلى نفسها: «يأخذ الأمر دائمًا وقتًا أطول مما تتوقع، حتى حين تأخذ قانون هوفستاتر في الحسبان».\n\nهو مزحة، لكنه تذكير مفيد بأن تترك هامشًا في كل خطة.",
+      "category": "personal",
+      "tags": [
+        "quick-fact",
+        "planning",
+        "time"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "Wikipedia: Hofstadter's law · https://en.wikipedia.org/wiki/Hofstadter%27s_law",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:pers-qf-hofstadter"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "pers-qf-spotlight-effect",
+      "type": "fact",
+      "title": "الناس لا ينتبهون لك كما تظن",
+      "summary": "نبالغ في تقدير عدد من يلاحظون مظهرنا وأخطاءنا.",
+      "body": "في تجربة عام 1999، لبس طلاب قميصًا محرجًا ودخلوا غرفة فيها زملاء. توقعوا أن كثيرين سيلاحظونه، وكان من لاحظوه فعلًا أقل بكثير.\n\nهذا «تأثير الضوء المسلط». المرة القادمة التي تحرج فيها من شيء صغير، تذكّر أن الكل مشغول بنفسه.",
+      "category": "personal",
+      "tags": [
+        "quick-fact",
+        "psychology",
+        "confidence"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "Wikipedia: Spotlight effect · https://en.wikipedia.org/wiki/Spotlight_effect",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:pers-qf-spotlight-effect"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "pers-qf-peak-end",
+      "type": "fact",
+      "title": "نتذكر الذروة والنهاية",
+      "summary": "حكمنا على تجربة يتأثر بأقوى لحظاتها وبطريقة انتهائها، لا بطولها.",
+      "body": "في تجربة عام 1993 وضع مشاركون أيديهم في ماء بارد 14 درجة لدقيقة. وفي مرة أخرى دقيقة، ثم 30 ثانية إضافية بماء أدفأ قليلًا (15 درجة). أغلبهم اختار تكرار التجربة الأطول، لأن نهايتها كانت أخف.\n\nهذه «قاعدة الذروة والنهاية». اختم يومك أو لقاءك بشيء لطيف.",
+      "category": "personal",
+      "tags": [
+        "quick-fact",
+        "psychology",
+        "memory"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "Wikipedia: Peak–end rule · https://en.wikipedia.org/wiki/Peak%E2%80%93end_rule",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:pers-qf-peak-end"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "pers-qf-serial-position",
+      "type": "fact",
+      "title": "أول القائمة وآخرها أسهل في الحفظ",
+      "summary": "نتذكر البدايات والنهايات أفضل من المنتصف.",
+      "body": "لاحظ إبنغهاوس أن من يحفظ قائمة يتذكر أولها (أثر الأولية) وآخرها (أثر الحداثة) أكثر من وسطها.\n\nإن كنت تذاكر قائمة طويلة، أعطِ المنتصف انتباهًا إضافيًا، أو غيّر ترتيبها كل مرة.",
+      "category": "personal",
+      "tags": [
+        "quick-fact",
+        "memory",
+        "learning"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "Wikipedia: Serial-position effect · https://en.wikipedia.org/wiki/Serial-position_effect",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:pers-qf-serial-position"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "pers-qf-impostor",
+      "type": "fact",
+      "title": "شعور «أنا لا أستحق مكاني»",
+      "summary": "كثير من الناجحين يشعرون بأنهم مزيفون وسيُكشفون.",
+      "body": "وصفت الباحثتان بولين كلانس وسوزان آيمز هذه الظاهرة عام 1978: أن تنسب نجاحك للحظ وتخاف أن يكتشف الناس أنك أقل مما يظنون.\n\nهي تجربة شائعة وليست تشخيصًا مرضيًا. تساعدك معرفة أنها منتشرة، وأن تكتب إنجازاتك لتراها بوضوح.",
+      "category": "personal",
+      "tags": [
+        "quick-fact",
+        "psychology",
+        "confidence"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "Wikipedia: Impostor syndrome · https://en.wikipedia.org/wiki/Impostor_syndrome",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:pers-qf-impostor",
+        "impostor-phenomenon"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "pers-qf-affect-labeling",
+      "type": "fact",
+      "title": "سمِّ شعورك لتهدأ",
+      "summary": "وصف ما تشعر به بكلمة قد يخفف حدته.",
+      "body": "في دراسة لماثيو ليبرمان وزملائه عام 2007، حين وصف المشاركون مشاعرهم بالكلمات، قلّ نشاط اللوزة الدماغية، وهي منطقة مرتبطة بالانفعال.\n\nجرّب حين تتوتر أن تقول لنفسك: «أنا قلق من اجتماع بكرة». الكلمة وحدها تصنع مسافة صغيرة.",
+      "category": "personal",
+      "tags": [
+        "quick-fact",
+        "emotions",
+        "psychology"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "Wikipedia: Affect labeling · https://en.wikipedia.org/wiki/Affect_labeling",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:pers-qf-affect-labeling"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "pers-qf-flow",
+      "type": "fact",
+      "title": "حالة التدفق: حين ينسى المرء الوقت",
+      "summary": "انغماس كامل يحدث حين يتناسب التحدي مع مهارتك.",
+      "body": "وصف عالم النفس ميهاي تشيكسنتميهاي حالة «التدفق» منذ السبعينيات. من شروطها: هدف واضح، ومعرفة فورية بأنك تتقدم، وتحدٍ ليس أسهل ولا أصعب كثيرًا من مهارتك.\n\nإن شعرت بالملل فزِد التحدي، وإن شعرت بالقلق فقسّم المهمة.",
+      "category": "personal",
+      "tags": [
+        "quick-fact",
+        "focus",
+        "psychology"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "Wikipedia: Flow (psychology) · https://en.wikipedia.org/wiki/Flow_(psychology)",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:pers-qf-flow"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "pers-qf-hedonic-treadmill",
+      "type": "fact",
+      "title": "الفرحة بالجديد لا تدوم",
+      "summary": "نعود بعد فترة لمستوى سعادتنا المعتاد، مهما تحسن الحال.",
+      "body": "سماها الباحثان بريكمان وكامبل عام 1971 «جهاز المشي للسعادة». وفي دراسة عام 1978، لم يكن الفائزون باليانصيب بعد فترة أسعد بكثير من غيرهم.\n\nلهذا قد تمنحك التجارب والعلاقات أكثر مما تمنحه مشتريات جديدة سرعان ما تعتادها.",
+      "category": "personal",
+      "tags": [
+        "quick-fact",
+        "happiness",
+        "psychology"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "Wikipedia: Hedonic treadmill · https://en.wikipedia.org/wiki/Hedonic_treadmill",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:pers-qf-hedonic-treadmill"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "pers-qf-growth-mindset",
+      "type": "fact",
+      "title": "عقلية النمو: فكرة مفيدة لا عصا سحرية",
+      "summary": "الإيمان بأن القدرة تنمو بالجهد مفيد، لكن أثره في الدراسات محدود.",
+      "body": "طرحت كارول دويك فكرة أن من يرى قدراته قابلة للنمو يتعلم من الأخطاء أكثر. لكن تجربة واسعة في مدارس إنجلترا عام 2019 لم تجد تحسنًا في الدرجات بعد تدريب عليها.\n\nودويك نفسها تقول إن أحدًا لا يملك هذه العقلية في كل شيء. استخدمها كطريقة تفكير، لا كوعد بنتيجة.",
+      "category": "personal",
+      "tags": [
+        "quick-fact",
+        "learning",
+        "psychology"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "Wikipedia: Mindset · https://en.wikipedia.org/wiki/Mindset",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:pers-qf-growth-mindset"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "pers-qf-negativity-bias",
+      "type": "fact",
+      "title": "الخبر السيئ أعلى صوتًا",
+      "summary": "نتأثر بالسلبي أكثر من الإيجابي المساوي له في القوة.",
+      "body": "كلمة نقد واحدة قد تفسد يومًا فيه عشرة مواقف جميلة. هذا «تحيز السلبية»: الأحداث السلبية تترك أثرًا أقوى في مشاعرنا وذاكرتنا.\n\nلتوازن الصورة، دوّن في آخر اليوم ثلاثة أشياء جيدة حدثت.",
+      "category": "personal",
+      "tags": [
+        "quick-fact",
+        "psychology",
+        "happiness"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "Wikipedia: Negativity bias · https://en.wikipedia.org/wiki/Negativity_bias",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:pers-qf-negativity-bias"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "pers-qf-confirmation-bias",
+      "type": "fact",
+      "title": "نبحث عما يثبت رأينا",
+      "summary": "نميل لملاحظة الأدلة التي تؤيدنا وتجاهل ما يخالفنا.",
+      "body": "في تجربة واسون الشهيرة، أُعطي المشاركون الأرقام 2-4-6 وطُلب منهم اكتشاف القاعدة. اختبر أغلبهم أمثلة تؤكد ظنهم (مثل 8-10-12) ولم يجربوا ما قد ينقضه، فلم يصلوا للقاعدة الحقيقية: أي ثلاثة أرقام متصاعدة.\n\nحين تقتنع بشيء، اسأل: ما الذي قد يثبت أنني مخطئ؟",
+      "category": "personal",
+      "tags": [
+        "quick-fact",
+        "thinking",
+        "psychology"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "Wikipedia: Confirmation bias · https://en.wikipedia.org/wiki/Confirmation_bias",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:pers-qf-confirmation-bias"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "pers-qf-pareto",
+      "type": "fact",
+      "title": "قاعدة 80/20",
+      "summary": "جزء صغير من الأسباب يصنع غالبًا معظم النتائج.",
+      "body": "لاحظ الاقتصادي فيلفريدو باريتو عام 1906 أن نحو 80% من أراضي إيطاليا يملكها نحو 20% من الناس. ثم عمّم جوزيف جوران الفكرة وسماها «مبدأ باريتو».\n\nهي قاعدة تقريبية لا قانون دقيق، لكنها تذكّرك أن تبحث عن المهام القليلة التي تصنع أكبر فرق.",
+      "category": "personal",
+      "tags": [
+        "quick-fact",
+        "productivity",
+        "priorities"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "Wikipedia: Pareto principle · https://en.wikipedia.org/wiki/Pareto_principle",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:pers-qf-pareto"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "pers-qf-ikea-effect",
+      "type": "fact",
+      "title": "ما تبنيه بيدك تراه أغلى",
+      "summary": "نقدّر الأشياء أكثر حين نشارك في صنعها.",
+      "body": "في دراسة عام 2011، كان المشاركون مستعدين لدفع نحو 63% أكثر في صندوق جمّعوه بأنفسهم مقارنة بصندوق مجمّع جاهز. وسُميت الظاهرة «تأثير إيكيا».\n\nلهذا تحب خطتك أكثر لو كتبتها بنفسك، فاجعل من حولك يشاركون في صنع القرار.",
+      "category": "personal",
+      "tags": [
+        "quick-fact",
+        "psychology",
+        "motivation"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "Wikipedia: IKEA effect · https://en.wikipedia.org/wiki/IKEA_effect",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:pers-qf-ikea-effect"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "pers-qf-dunning-kruger",
+      "type": "fact",
+      "title": "تأثير دانينغ-كروغر: الثقة لا تعني الإتقان",
+      "summary": "قد يبالغ المبتدئ في تقدير مهارته، وقد يقلل الخبير منها.",
+      "body": "في دراسة عام 1999، بالغ الأقل أداءً في تقدير مستواهم. لكن باحثين لاحقين قالوا إن جزءًا من النتيجة قد يكون أثرًا إحصائيًا، فالنقاش حولها مستمر.\n\nالدرس الآمن: اطلب رأيًا من خارجك قبل أن تحكم على مستواك.",
+      "category": "personal",
+      "tags": [
+        "quick-fact",
+        "learning",
+        "thinking"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "Wikipedia: Dunning–Kruger effect · https://en.wikipedia.org/wiki/Dunning%E2%80%93Kruger_effect",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:pers-qf-dunning-kruger"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "pers-qf-doorway-effect",
+      "type": "fact",
+      "title": "دخلت الغرفة ونسيت لماذا؟",
+      "summary": "المرور من باب قد يجعل الذاكرة تبدأ «مشهدًا» جديدًا.",
+      "body": "أجرى عالم النفس غابرييل رادفانسكي تجارب وجد فيها أن المرور عبر باب يزيد احتمال نسيان ما كنت تنوي فعله، مقارنة بقطع المسافة نفسها في الغرفة ذاتها.\n\nالحل البسيط: ارجع إلى المكان الذي خطرت لك فيه الفكرة، أو قلها بصوت عالٍ قبل أن تتحرك.",
+      "category": "personal",
+      "tags": [
+        "quick-fact",
+        "memory",
+        "psychology"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "Wikipedia: Doorway effect · https://en.wikipedia.org/wiki/Doorway_effect",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:pers-qf-doorway-effect"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "pers-qf-nhs-connect",
+      "type": "fact",
+      "title": "تواصل مع الناس من حولك",
+      "summary": "العلاقات الطيبة من أهم ما يحمي صحتك النفسية.",
+      "body": "أول خطوة من خطوات هيئة الصحة البريطانية NHS الخمس للصحة النفسية: التواصل. العلاقات تمنحك شعورًا بالانتماء وفرصة لمشاركة ما تمر به.\n\nاقتراحاتها بسيطة: خصص وقتًا للعائلة كل يوم، أو اتصل بصديق لم تكلمه منذ مدة، أو تناول الغداء مع زميل.",
+      "category": "personal",
+      "tags": [
+        "quick-fact",
+        "wellbeing",
+        "relationships"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "NHS: 5 steps to mental wellbeing · https://www.nhs.uk/mental-health/self-help/guides-tools-and-activities/five-steps-to-mental-wellbeing/",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:pers-qf-nhs-connect"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "pers-qf-nhs-active",
+      "type": "fact",
+      "title": "الحركة ليست للجسم فقط",
+      "summary": "النشاط البدني يحسّن المزاج أيضًا، لا اللياقة وحدها.",
+      "body": "ثاني خطوات NHS الخمس: كن نشيطًا. تذكر الهيئة أن الحركة ترفع تقدير الذات وتساعدك على وضع أهداف وتحقيقها.\n\nلا يلزم أن تكون رياضة شاقة. ابحث عن نشاط تستمتع به واجعله جزءًا من يومك.",
+      "category": "personal",
+      "tags": [
+        "quick-fact",
+        "wellbeing",
+        "activity"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "NHS: 5 steps to mental wellbeing · https://www.nhs.uk/mental-health/self-help/guides-tools-and-activities/five-steps-to-mental-wellbeing/",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:pers-qf-nhs-active"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "pers-qf-nhs-learn",
+      "type": "fact",
+      "title": "تعلّم شيئًا جديدًا",
+      "summary": "اكتساب مهارة جديدة يرفع الثقة ويمنحك إحساسًا بالإنجاز.",
+      "body": "ثالث خطوات NHS الخمس: تعلّم مهارات جديدة. ليس شرطًا أن تكون شهادة أو كورسًا طويلًا.\n\nمن اقتراحاتها: جرّب طبخ وصفة جديدة، أو تولَّ مهمة جديدة في عملك، أو أصلح شيئًا في البيت بنفسك.",
+      "category": "personal",
+      "tags": [
+        "quick-fact",
+        "wellbeing",
+        "learning"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "NHS: 5 steps to mental wellbeing · https://www.nhs.uk/mental-health/self-help/guides-tools-and-activities/five-steps-to-mental-wellbeing/",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:pers-qf-nhs-learn"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "pers-qf-nhs-give",
+      "type": "fact",
+      "title": "العطاء يسعدك أنت أيضًا",
+      "summary": "أفعال صغيرة من اللطف تحسّن شعورك بنفسك.",
+      "body": "رابع خطوات NHS الخمس: أعطِ الآخرين. ابتسامة، أو كلمة شكر، أو مساعدة صغيرة.\n\nتقول الهيئة إن العطاء يمنحك إحساسًا بالمعنى ويقوي علاقتك بالناس. جرّب أن تسأل أحدًا عن يومه وتسمعه فعلًا.",
+      "category": "personal",
+      "tags": [
+        "quick-fact",
+        "wellbeing",
+        "kindness"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "NHS: 5 steps to mental wellbeing · https://www.nhs.uk/mental-health/self-help/guides-tools-and-activities/five-steps-to-mental-wellbeing/",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:pers-qf-nhs-give"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "pers-qf-nhs-present",
+      "type": "fact",
+      "title": "انتبه للحظة الحاضرة",
+      "summary": "ملاحظة أفكارك ومشاعرك وما حولك تساعدك على فهم نفسك.",
+      "body": "خامس خطوات NHS الخمس: الانتباه للحظة الحالية، ويُعرف أيضًا بـ«اليقظة الذهنية».\n\nالفكرة أن تلاحظ ما تفكر فيه وتشعر به، وما يحيط بك من أصوات وروائح، بدل أن تمضي اليوم بشكل آلي.",
+      "category": "personal",
+      "tags": [
+        "quick-fact",
+        "wellbeing",
+        "focus"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "NHS: 5 steps to mental wellbeing · https://www.nhs.uk/mental-health/self-help/guides-tools-and-activities/five-steps-to-mental-wellbeing/",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:pers-qf-nhs-present"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "pers-qf-mind-wandering",
+      "type": "fact",
+      "title": "عقلك يشرد نحو نصف الوقت",
+      "summary": "في دراسة كبيرة، كان الناس يفكرون في غير ما يفعلونه 46.9% من الوقت.",
+      "body": "تابع باحثان من هارفارد، كيلينغزوورث وغيلبرت، نحو 2250 شخصًا عبر تطبيق يسألهم في أوقات عشوائية: ماذا تفعل؟ وفيم تفكر؟ وما مدى سعادتك؟\n\nكان الشرود في نحو نصف الوقت، وكان الناس عادة أقل سعادة وهم شاردون مما وهم منتبهون لما يفعلون.",
+      "category": "personal",
+      "tags": [
+        "quick-fact",
+        "focus",
+        "happiness"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "Harvard Gazette: Wandering mind not a happy mind · https://news.harvard.edu/gazette/story/2010/11/wandering-mind-not-a-happy-mind/",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:pers-qf-mind-wandering"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "pers-qf-who-150",
+      "type": "fact",
+      "title": "150 دقيقة في الأسبوع",
+      "summary": "توصي منظمة الصحة العالمية البالغين بـ150 دقيقة على الأقل من نشاط معتدل أسبوعيًا.",
+      "body": "النشاط المعتدل مثل المشي السريع. 150 دقيقة تعني نحو نصف ساعة خمسة أيام في الأسبوع.\n\nوتذكر المنظمة أن نحو 31% من البالغين في العالم لا يتحركون بالقدر الكافي.",
+      "category": "personal",
+      "tags": [
+        "quick-fact",
+        "activity",
+        "wellbeing"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "WHO: Physical activity fact sheet · https://www.who.int/news-room/fact-sheets/detail/physical-activity",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:pers-qf-who-150",
+        "health-who-150-min"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "pers-qf-who-some-better",
+      "type": "fact",
+      "title": "قليل من الحركة أفضل من لا شيء",
+      "summary": "لا تنتظر الوقت المثالي؛ أي نشاط يُحسب.",
+      "body": "تقول منظمة الصحة العالمية إن أي قدر من النشاط البدني أفضل من عدمه، وإن الزيادة التدريجية مفيدة.\n\nصعود السلم بدل المصعد، أو المشي أثناء مكالمة، خطوات صغيرة تتجمع.",
+      "category": "personal",
+      "tags": [
+        "quick-fact",
+        "activity",
+        "habits"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "WHO: Physical activity fact sheet · https://www.who.int/news-room/fact-sheets/detail/physical-activity",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:pers-qf-who-some-better"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "pers-qf-cdc-7-hours",
+      "type": "fact",
+      "title": "7 ساعات نوم على الأقل",
+      "summary": "توصي المراكز الأمريكية لمكافحة الأمراض البالغين بالنوم 7 ساعات أو أكثر كل ليلة.",
+      "body": "هذا هو الحد الأدنى الذي تذكره CDC للبالغين من 18 إلى 60 عامًا.\n\nإن كنت تنام أقل، جرّب أن تقدّم موعد نومك ربع ساعة كل بضعة أيام حتى تصل إلى ما يناسبك.",
+      "category": "personal",
+      "tags": [
+        "quick-fact",
+        "sleep",
+        "wellbeing"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "CDC: Adults sleep facts and stats · https://www.cdc.gov/sleep/data-research/facts-stats/adults-sleep-facts-and-stats.html",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:pers-qf-cdc-7-hours",
+        "health-sleep-adults"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "pers-qf-nhs-same-time",
+      "type": "fact",
+      "title": "نم واستيقظ في الوقت نفسه",
+      "summary": "الموعد الثابت يساعد جسمك على ضبط ساعته.",
+      "body": "من نصائح NHS للنوم الجيد: اذهب للفراش واستيقظ في أوقات ثابتة كل يوم، قدر الإمكان.\n\nالانتظام يجعل النوم أسهل، والاستيقاظ أقل صعوبة مع الوقت.",
+      "category": "personal",
+      "tags": [
+        "quick-fact",
+        "sleep",
+        "habits"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "NHS Every Mind Matters: Sleep · https://www.nhs.uk/every-mind-matters/mental-health-issues/sleep/",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:pers-qf-nhs-same-time"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "pers-qf-nhs-before-bed",
+      "type": "fact",
+      "title": "قبل النوم: الهاتف بعيدًا والشاي مبكرًا",
+      "summary": "تجنب الكافيين قبل النوم بست ساعات، وابعد الشاشات.",
+      "body": "من نصائح NHS للنوم: تجنّب الشاي والقهوة والمشروبات التي فيها كافيين قبل النوم بست ساعات، وتجنّب التمارين الشاقة قبل النوم بأربع ساعات.\n\nوابعد الهاتف عن السرير، واجعل الساعة الأخيرة هادئة: قراءة أو حمّام دافئ.",
+      "category": "personal",
+      "tags": [
+        "quick-fact",
+        "sleep",
+        "habits"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "NHS Every Mind Matters: Sleep · https://www.nhs.uk/every-mind-matters/mental-health-issues/sleep/",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:pers-qf-nhs-before-bed"
+      ],
+      "publishedAt": "2026-12-11"
     }
   ]
 }

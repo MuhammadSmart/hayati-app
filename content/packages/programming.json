@@ -1,6 +1,6 @@
 {
   "id": "programming",
-  "version": "2026-12-05.3",
+  "version": "2026-12-11.1",
   "schemaVersion": 2,
   "title": {
     "ar": "برمجة وتقنية",
@@ -1189,7 +1189,8 @@
       "offlineAvailable": true,
       "publicationStatus": "published",
       "distinctFrom": [
-        "prog-mem-free-null-tf"
+        "prog-mem-free-null-tf",
+        "prog-mem-stack-heap"
       ]
     },
     {
@@ -1886,7 +1887,10 @@
         "prog-algo-big-o"
       ],
       "offlineAvailable": true,
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "distinctFrom": [
+        "prog-algo-binary-search-steps"
+      ]
     },
     {
       "id": "prog-fc-bit-shifts",
@@ -2042,6 +2046,838 @@
         "c-mmio-register",
         "c-volatile-mmio"
       ]
+    },
+    {
+      "id": "tech-qf-three-random-words",
+      "type": "fact",
+      "title": "كلمة سر من ثلاث كلمات عشوائية",
+      "summary": "ثلاث كلمات لا رابط بينها تصنع كلمة سر قوية وسهلة التذكر.",
+      "body": "هيئة الأمن السيبراني البريطانية تنصح بفكرة بسيطة: اختر ثلاث كلمات عشوائية واكتبها متتالية، مثل coffeetrainfish.\n\nالمهم أن تكون الكلمات بعيدة عنك: لا اسم ابنك ولا اسم قطتك ولا فريقك المفضل، لأن هذه أول ما يجربه المحتال.",
+      "category": "tech",
+      "tags": [
+        "quick-fact",
+        "passwords",
+        "accounts"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "NCSC (UK): Three random words · https://www.ncsc.gov.uk/collection/top-tips-for-staying-secure-online/three-random-words",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:tech-qf-three-random-words"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "tech-qf-complex-not-strong",
+      "type": "fact",
+      "title": "Pa55word! ليست قوية كما تبدو",
+      "summary": "استبدال الحروف بأرقام ورموز لا يخدع أدوات التخمين.",
+      "body": "كلمة مثل Pa55word! تبدو معقدة وتقبلها مواقع كثيرة، لكنها في الحقيقة سهلة التخمين لأن المحتالين يعرفون هذه الحيل جيدًا.\n\nالطول والعشوائية أهم من الرموز. لذلك تنصح NCSC بثلاث كلمات عشوائية بدل كلمة واحدة مزخرفة.",
+      "category": "tech",
+      "tags": [
+        "quick-fact",
+        "passwords"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "NCSC (UK): Three random words · https://www.ncsc.gov.uk/collection/top-tips-for-staying-secure-online/three-random-words",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:tech-qf-complex-not-strong"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "tech-qf-common-passwords",
+      "type": "fact",
+      "title": "كلمات سر يجربها المحتال أولًا",
+      "summary": "password و123456 وqwerty وfootball من أول ما يُجرَّب.",
+      "body": "هناك كلمات سر يستخدمها ملايين الناس، فصارت أول قائمة يجربها أي مخترق: password و123456 وqwerty وfootball.\n\nلو كلمة سرك فيها شيء من هذا، غيّرها اليوم، وابدأ بحساب بريدك الإلكتروني.",
+      "category": "tech",
+      "tags": [
+        "quick-fact",
+        "passwords"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "NCSC (UK): Three random words · https://www.ncsc.gov.uk/collection/top-tips-for-staying-secure-online/three-random-words",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:tech-qf-common-passwords"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "tech-qf-email-first",
+      "type": "fact",
+      "title": "ابدأ بحماية بريدك قبل أي حساب",
+      "summary": "بريدك هو المفتاح الذي يعيد تعيين كلمات سر حساباتك الأخرى.",
+      "body": "لو نسيت كلمة سر أي موقع، يرسل لك رابط الاستعادة على البريد. معنى ذلك أن من يدخل بريدك يستطيع الدخول إلى حسابات كثيرة غيره.\n\nلهذا تنصح NCSC بأن تبدأ بالبريد: أقوى طريقة دخول متاحة، ثم التحقق بخطوتين، ثم انتقل لباقي الحسابات.",
+      "category": "tech",
+      "tags": [
+        "quick-fact",
+        "accounts",
+        "email"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "NCSC (UK): Protect your accounts · https://www.ncsc.gov.uk/collection/top-tips-for-staying-secure-online/protect-your-accounts",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:tech-qf-email-first"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "tech-qf-passkeys",
+      "type": "fact",
+      "title": "مفاتيح المرور: دخول بلا كلمة سر",
+      "summary": "مفتاح المرور (passkey) لا يُخمَّن ولا يُعاد استخدامه في موقع آخر.",
+      "body": "مفتاح المرور طريقة دخول يديرها هاتفك أو حاسوبك، فتدخل بالبصمة أو الوجه أو رمز الشاشة بدل كتابة كلمة سر.\n\nتنصح بها NCSC أينما توفرت، لأنها لا تُخمَّن ولا تعمل على المواقع المزيفة، فتحميك من صفحات الدخول المقلدة.",
+      "category": "tech",
+      "tags": [
+        "quick-fact",
+        "accounts",
+        "passkeys"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "NCSC (UK): Protect your accounts · https://www.ncsc.gov.uk/collection/top-tips-for-staying-secure-online/protect-your-accounts",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:tech-qf-passkeys"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "tech-qf-passkey-keeps-password",
+      "type": "fact",
+      "title": "تفعيل مفتاح المرور لا يحذف كلمة السر",
+      "summary": "بعد إضافة passkey قد تبقى كلمة السر القديمة صالحة للدخول.",
+      "body": "كثير من المواقع تضيف مفتاح المرور بجانب كلمة السر، لا بدلًا منها. فلو كانت كلمة السر ضعيفة، يبقى الباب مفتوحًا.\n\nالحل: إن بقيت كلمة السر، اجعلها قوية ومختلفة عن غيرها، وفعّل معها التحقق بخطوتين.",
+      "category": "tech",
+      "tags": [
+        "quick-fact",
+        "accounts",
+        "passkeys"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "NCSC (UK): Protect your accounts · https://www.ncsc.gov.uk/collection/top-tips-for-staying-secure-online/protect-your-accounts",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:tech-qf-passkey-keeps-password"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "tech-qf-no-reuse",
+      "type": "fact",
+      "title": "لماذا لا تكرر كلمة السر نفسها؟",
+      "summary": "حين يُسرَق موقع واحد، يجرب المحتالون كلمة السر نفسها على حساباتك الأخرى.",
+      "body": "تسريب بيانات منتدى صغير قد يبدو بلا أهمية، لكن المحتال يأخذ البريد وكلمة السر منه ويجربهما على بريدك وحسابات الدفع.\n\nكلمة سر مختلفة لكل حساب مهم تعني أن تسريبًا واحدًا لا يفتح لهم كل الأبواب.",
+      "category": "tech",
+      "tags": [
+        "quick-fact",
+        "passwords",
+        "accounts"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "NCSC (UK): Protect your accounts · https://www.ncsc.gov.uk/collection/top-tips-for-staying-secure-online/protect-your-accounts",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:tech-qf-no-reuse"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "tech-qf-manager-autofill",
+      "type": "fact",
+      "title": "مدير كلمات المرور يكشف المواقع المزيفة",
+      "summary": "مدير كلمات المرور لا يملأ كلمة السر عادة إلا في الموقع الحقيقي.",
+      "body": "ميزة لا ينتبه لها كثيرون: مدير كلمات المرور يحفظ كل كلمة سر مربوطة بعنوان موقعها. فإن فتحت صفحة مزيفة تشبه بنكك، لن يملأ البيانات تلقائيًا.\n\nلو لاحظت أنه لم يملأ كالمعتاد، توقف وتأكد من العنوان قبل أن تكتب شيئًا.",
+      "category": "tech",
+      "tags": [
+        "quick-fact",
+        "passwords",
+        "phishing"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "NCSC (UK): Protect your accounts · https://www.ncsc.gov.uk/collection/top-tips-for-staying-secure-online/protect-your-accounts",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:tech-qf-manager-autofill"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "tech-qf-recovery-ready",
+      "type": "fact",
+      "title": "جهّز طريق العودة قبل أن تُقفل الباب",
+      "summary": "رقم استرداد وأكواد احتياطية تعيدك لحسابك لو ضاع هاتفك.",
+      "body": "لو ضاع هاتفك أو تعطّل، قد تجد نفسك خارج حسابك. لذلك تنصح NCSC بإعداد طرق الاستعادة مسبقًا: بريد بديل، ورقم هاتف، وتطبيق مصادقة على جهاز آخر، وأكواد احتياطية محفوظة في مكان آمن.\n\nخمس دقائق الآن توفر عليك أيامًا من المحاولة لاحقًا.",
+      "category": "tech",
+      "tags": [
+        "quick-fact",
+        "accounts",
+        "recovery"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "NCSC (UK): Protect your accounts · https://www.ncsc.gov.uk/collection/top-tips-for-staying-secure-online/protect-your-accounts",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:tech-qf-recovery-ready"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "tech-qf-sign-in-with",
+      "type": "fact",
+      "title": "«الدخول بحساب Google» يجعل حسابًا واحدًا مفتاحًا لكثير",
+      "summary": "لو دخلت مواقع كثيرة بحساب واحد، فحماية هذا الحساب صارت أهم.",
+      "body": "زر «الدخول بحساب Google أو Apple» مريح، لكنه يعني أن من يملك هذا الحساب يدخل كل الخدمات المرتبطة به.\n\nلهذا احمِه بأقوى ما يمكن: مفتاح مرور، أو كلمة سر قوية مع تحقق بخطوتين.",
+      "category": "tech",
+      "tags": [
+        "quick-fact",
+        "accounts"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "NCSC (UK): Protect your accounts · https://www.ncsc.gov.uk/collection/top-tips-for-staying-secure-online/protect-your-accounts",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:tech-qf-sign-in-with"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "tech-qf-new-device-alert",
+      "type": "fact",
+      "title": "تنبيه «دخول من جهاز جديد» لا تتجاهله",
+      "summary": "إن وصلك تنبيه بدخول لم تقم به، اتبع خطوات تأمين الحساب فورًا.",
+      "body": "الخدمات الكبيرة ترسل تنبيهًا عند الدخول من جهاز جديد أو تغيير كلمة السر. إن كان هذا أنت فلا مشكلة.\n\nأما إن لم تتعرف عليه، فافتح الخدمة بنفسك (لا من رابط في رسالة)، وراجع الأجهزة المتصلة، وغيّر كلمة السر.",
+      "category": "tech",
+      "tags": [
+        "quick-fact",
+        "accounts"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "NCSC (UK): Protect your accounts · https://www.ncsc.gov.uk/collection/top-tips-for-staying-secure-online/protect-your-accounts",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:tech-qf-new-device-alert"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "tech-qf-smart-devices-update",
+      "type": "fact",
+      "title": "الكاميرا الذكية تحتاج تحديثًا مثل الهاتف",
+      "summary": "أي جهاز متصل بالإنترنت يحتاج تحديثات أمنية، حتى جرس الباب.",
+      "body": "نتذكر تحديث الهاتف وننسى كاميرا المراقبة وجرس الباب الذكي وجهاز مراقبة الرضيع. كلها متصلة بالإنترنت، وكلها قد تحمل ثغرات.\n\nفعّل التحديث التلقائي فيها إن وُجد، وإلا فراجع موقع الشركة المصنعة لمعرفة طريقة التحديث.",
+      "category": "tech",
+      "tags": [
+        "quick-fact",
+        "devices",
+        "updates"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "NCSC (UK): Protect your devices · https://www.ncsc.gov.uk/collection/top-tips-for-staying-secure-online/protect-your-devices",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:tech-qf-smart-devices-update"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "tech-qf-default-password",
+      "type": "fact",
+      "title": "غيّر كلمة السر الافتراضية أول يوم",
+      "summary": "الأجهزة الجديدة تأتي أحيانًا بكلمة سر معروفة يسهل العثور عليها.",
+      "body": "الراوتر والكاميرات وبعض الأجهزة الذكية تأتي بكلمة سر من المصنع، وكثير منها منشور على الإنترنت.\n\nقبل أن تبدأ استخدام الجهاز، غيّر كلمة السر الافتراضية بكلمة خاصة بك.",
+      "category": "tech",
+      "tags": [
+        "quick-fact",
+        "devices",
+        "passwords"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "NCSC (UK): Protect your devices · https://www.ncsc.gov.uk/collection/top-tips-for-staying-secure-online/protect-your-devices",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:tech-qf-default-password"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "tech-qf-remove-unused-apps",
+      "type": "fact",
+      "title": "التطبيق الذي لا تستخدمه باب لا تحتاجه",
+      "summary": "احذف التطبيقات والإضافات التي لا تستعملها.",
+      "body": "كل تطبيق أو إضافة متصفح يحتاج تحديثات وقد يحمل ثغرة. وما لا تستخدمه لن تنتبه لتحديثه.\n\nمرة كل فترة، مرّ على هاتفك ومتصفحك واحذف ما لم تفتحه منذ شهور. وثبّت التطبيقات من المتاجر الرسمية فقط.",
+      "category": "tech",
+      "tags": [
+        "quick-fact",
+        "devices",
+        "apps"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "NCSC (UK): Protect your devices · https://www.ncsc.gov.uk/collection/top-tips-for-staying-secure-online/protect-your-devices",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:tech-qf-remove-unused-apps"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "tech-qf-app-permissions",
+      "type": "fact",
+      "title": "من يرى صورك وموقعك؟ راجع الأذونات",
+      "summary": "تطبيقات كثيرة تطلب الكاميرا والميكروفون والموقع دون حاجة حقيقية.",
+      "body": "افتح إعدادات الخصوصية في هاتفك وانظر: أي تطبيقات تصل إلى الصور والموقع والكاميرا والميكروفون؟\n\nتطبيق آلة حاسبة لا يحتاج موقعك. أوقف ما لا معنى له، فهذا من نصائح NCSC الأساسية لحماية أجهزتك.",
+      "category": "tech",
+      "tags": [
+        "quick-fact",
+        "devices",
+        "privacy"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "NCSC (UK): Protect your devices · https://www.ncsc.gov.uk/collection/top-tips-for-staying-secure-online/protect-your-devices",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:tech-qf-app-permissions"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "tech-qf-find-my-device",
+      "type": "fact",
+      "title": "فعّل «العثور على جهازي» قبل أن يضيع",
+      "summary": "ميزة تحديد مكان الجهاز وقفله ومسحه عن بُعد تُفعَّل مسبقًا لا بعد الضياع.",
+      "body": "لو سُرق هاتفك، تستطيع أن تراه على الخريطة وتقفله وتمسح بياناته عن بُعد، لكن بشرط أن تكون الميزة مفعّلة من قبل.\n\nاذهب الآن إلى الإعدادات وتأكد أنها تعمل.",
+      "category": "tech",
+      "tags": [
+        "quick-fact",
+        "devices",
+        "lost-device"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "NCSC (UK): Protect your devices · https://www.ncsc.gov.uk/collection/top-tips-for-staying-secure-online/protect-your-devices",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:tech-qf-find-my-device"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "tech-qf-end-of-support",
+      "type": "fact",
+      "title": "جهاز لا يصله تحديث جهاز مكشوف",
+      "summary": "الشركات تتوقف عن تحديث الأجهزة القديمة، فتبقى ثغراتها الجديدة بلا إصلاح.",
+      "body": "كل جهاز له عمر دعم. بعده لا تصله تحديثات أمنية، فتبقى أي ثغرة تُكتشف مفتوحة.\n\nقبل شراء جهاز، اسأل: كم سنة ستصله التحديثات؟ وإن كان جهازك قديمًا وعليه بيانات مهمة، فكّر في استبداله.",
+      "category": "tech",
+      "tags": [
+        "quick-fact",
+        "devices",
+        "updates"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "NCSC (UK): Protect your devices · https://www.ncsc.gov.uk/collection/top-tips-for-staying-secure-online/protect-your-devices",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:tech-qf-end-of-support"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "tech-qf-selling-phone",
+      "type": "fact",
+      "title": "قبل أن تبيع هاتفك القديم",
+      "summary": "أربع خطوات: نسخة احتياطية، تسجيل خروج، إعادة ضبط، فك الربط.",
+      "body": "قبل أن تعطي هاتفك لأحد:\n- خذ نسخة احتياطية من بياناتك.\n- سجّل خروجك من حساباتك.\n- أعد ضبط المصنع بطريقة الشركة المصنعة.\n- أزل الجهاز من الحسابات والتطبيقات التي تديره.\n\nوإن اشتريت جهازًا مستعملًا، ابدأ بإعادة ضبطه وتحديثه.",
+      "category": "tech",
+      "tags": [
+        "quick-fact",
+        "devices",
+        "privacy"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "NCSC (UK): Protect your devices · https://www.ncsc.gov.uk/collection/top-tips-for-staying-secure-online/protect-your-devices",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:tech-qf-selling-phone"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "tech-qf-sync-not-backup",
+      "type": "fact",
+      "title": "المزامنة ليست نسخة احتياطية",
+      "summary": "المزامنة تنقل الحذف أيضًا، أما النسخة الاحتياطية فتحفظ ما حُذف.",
+      "body": "لو حذفت صورة بالخطأ من هاتفك، تحذفها المزامنة من السحابة ومن كل أجهزتك خلال ثوانٍ.\n\nالنسخة الاحتياطية نسخة منفصلة تبقى كما هي. لذلك تقول NCSC: لا تعتمد على المزامنة وحدها، واحتفظ بنسخة واحدة على الأقل منفصلة عن جهازك.",
+      "category": "tech",
+      "tags": [
+        "quick-fact",
+        "backup",
+        "data"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "NCSC (UK): Protect your data · https://www.ncsc.gov.uk/collection/top-tips-for-staying-secure-online/protect-your-data",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:tech-qf-sync-not-backup"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "tech-qf-test-restore",
+      "type": "fact",
+      "title": "جرّب استرجاع نسختك الاحتياطية",
+      "summary": "النسخة التي لم تجرب استرجاعها قد تخذلك وقت الحاجة.",
+      "body": "كثيرون يكتشفون يوم ضياع الهاتف أن النسخة الاحتياطية قديمة أو مربوطة بحساب نسوا كلمة سره.\n\nمرة كل فترة: افتح النسخة، وتأكد أنها حديثة، واعرف بأي حساب هي مربوطة.",
+      "category": "tech",
+      "tags": [
+        "quick-fact",
+        "backup",
+        "data"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "NCSC (UK): Protect your data · https://www.ncsc.gov.uk/collection/top-tips-for-staying-secure-online/protect-your-data",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:tech-qf-test-restore"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "tech-qf-deleted-files-window",
+      "type": "fact",
+      "title": "الملفات المحذوفة لها مهلة",
+      "summary": "بعض الخدمات تحتفظ بالمحذوفات مدة محدودة فقط، فتصرّف بسرعة.",
+      "body": "حذفت ملفًا مهمًا؟ كثير من الخدمات السحابية تضعه في سلة المحذوفات، لكن لمدة محدودة ثم يختفي نهائيًا.\n\nلهذا تنصح NCSC بالتصرف سريعًا بعد أي فقد للبيانات.",
+      "category": "tech",
+      "tags": [
+        "quick-fact",
+        "backup",
+        "data"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "NCSC (UK): Protect your data · https://www.ncsc.gov.uk/collection/top-tips-for-staying-secure-online/protect-your-data",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:tech-qf-deleted-files-window"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "tech-qf-remind-me-later",
+      "type": "fact",
+      "title": "«ذكّرني لاحقًا» ليست صديقتك",
+      "summary": "التحديثات غالبًا تسد ثغرات أمنية، فتأجيلها يتركك مكشوفًا.",
+      "body": "حين يظهر تنبيه التحديث، نضغط «ذكّرني لاحقًا» ثم ننسى. لكن الشركات تصدر التحديثات لتسد ثغرات يعرفها المحتالون.\n\nفعّل التحديث التلقائي، وابدأ بالمتصفح وبرنامج الحماية لأنهما في الواجهة دائمًا.",
+      "category": "tech",
+      "tags": [
+        "quick-fact",
+        "updates"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "CISA: Update software (Secure Our World) · https://www.cisa.gov/secure-our-world/update-software",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:tech-qf-remind-me-later"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "tech-qf-popup-call-number",
+      "type": "fact",
+      "title": "رسالة تحذير تطلب أن تتصل برقم؟ احتيال",
+      "summary": "تنبيهات الأمان الحقيقية لا تطلب منك الاتصال برقم هاتف.",
+      "body": "نافذة مفاجئة تقول إن جهازك مصاب وتطلب الاتصال «بالدعم الفني» فورًا؟ هذا أسلوب احتيال معروف، كما تشرح هيئة التجارة الأمريكية FTC.\n\nلا تتصل ولا تعطِ أحدًا وصولًا لجهازك. أغلق المتصفح، وإن قلقت فشغّل برنامج الحماية بنفسك.",
+      "category": "tech",
+      "tags": [
+        "quick-fact",
+        "scams",
+        "tech-support"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "FTC Consumer Advice: Tech support scams · https://www.consumer.ftc.gov/articles/0346-tech-support-scams",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:tech-qf-popup-call-number"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "tech-qf-tech-companies-dont-call",
+      "type": "fact",
+      "title": "الشركات التقنية لا تتصل بك بسبب «فيروس»",
+      "summary": "الشركات الحقيقية لا تتصل أو تراسلك لتخبرك بمشكلة في حاسوبك.",
+      "body": "مكالمة من «مايكروسوفت» أو «أبل» تقول إن جهازك مخترق؟ تقول FTC إن الشركات التقنية الحقيقية لا تفعل ذلك.\n\nإن احتجت مساعدة فعلًا، فاطلبها بنفسك من الدعم الرسمي أو محل حواسيب تثق به.",
+      "category": "tech",
+      "tags": [
+        "quick-fact",
+        "scams",
+        "tech-support"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "FTC Consumer Advice: Tech support scams · https://www.consumer.ftc.gov/articles/0346-tech-support-scams",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:tech-qf-tech-companies-dont-call"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "tech-qf-hard-to-reverse-payments",
+      "type": "fact",
+      "title": "بطاقات الهدايا والعملات الرقمية: علامة احتيال",
+      "summary": "من يطلب الدفع ببطاقات هدايا أو تحويل أو عملة رقمية غالبًا محتال.",
+      "body": "تلاحظ FTC أن المحتالين يطلبون الدفع بطرق يصعب استرجاعها: بطاقات هدايا، تحويل بنكي، عملات رقمية، تطبيقات دفع، أو حتى سحب نقود «لحمايتها».\n\nأي جهة تطلب منك هذا لتحل «مشكلة» في جهازك أو حسابك، توقف واسأل شخصًا تثق به.",
+      "category": "tech",
+      "tags": [
+        "quick-fact",
+        "scams"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "FTC Consumer Advice: Tech support scams · https://www.consumer.ftc.gov/articles/0346-tech-support-scams",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:tech-qf-hard-to-reverse-payments"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "tech-qf-move-money-to-protect",
+      "type": "fact",
+      "title": "لا أحد حقيقي يطلب نقل أموالك «لحمايتها»",
+      "summary": "الجهات الرسمية لا تطلب منك نقل مالك أو سحبه نقدًا لحمايته.",
+      "body": "من حيل الاحتيال: يتصل بك «موظف حكومي» برقم قضية وشارة، ويقول إن مالك في خطر ويجب نقله فورًا.\n\nتؤكد FTC أن الموظفين الحقيقيين لا يطلبون ذلك أبدًا. أنهِ المكالمة وتحدث مع قريب أو صديق تثق به.",
+      "category": "tech",
+      "tags": [
+        "quick-fact",
+        "scams"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "FTC Consumer Advice: Tech support scams · https://www.consumer.ftc.gov/articles/0346-tech-support-scams",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:tech-qf-move-money-to-protect"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "tech-qf-delivery-text",
+      "type": "fact",
+      "title": "رسالة «شحنتك متوقفة» قد تكون فخًا",
+      "summary": "رسائل الشحن ومشكلات الحساب والجوائز من أشهر رسائل الاحتيال.",
+      "body": "تذكر FTC أن الرسائل النصية المزيفة تأتي عادة بإحدى القصص: طرد متوقف، أو نشاط مريب في حسابك، أو عملية شراء لم تقم بها، أو جائزة مجانية.\n\nلا تضغط الرابط. إن كنت تنتظر شحنة فعلًا، افتح تطبيق شركة الشحن بنفسك.",
+      "category": "tech",
+      "tags": [
+        "quick-fact",
+        "scams",
+        "sms"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "FTC Consumer Advice: How to recognize and report spam text messages · https://www.consumer.ftc.gov/articles/0350-text-message-spam",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:tech-qf-delivery-text"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "tech-qf-spoofed-login",
+      "type": "fact",
+      "title": "صفحة الدخول المزيفة تسرق كلمة سرك",
+      "summary": "رابط في رسالة قد يفتح صفحة تشبه الموقع الحقيقي تمامًا.",
+      "body": "بعض الروابط تفتح صفحة نسخة طبق الأصل من موقع بنكك أو بريدك. بمجرد أن تكتب اسم المستخدم وكلمة السر، يصلان إلى المحتال.\n\nالقاعدة: لا تسجل الدخول من رابط وصلك في رسالة. اكتب العنوان بنفسك أو افتح التطبيق.",
+      "category": "tech",
+      "tags": [
+        "quick-fact",
+        "phishing",
+        "sms"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "FTC Consumer Advice: How to recognize and report spam text messages · https://www.consumer.ftc.gov/articles/0350-text-message-spam",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:tech-qf-spoofed-login"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "tech-qf-contact-known-number",
+      "type": "fact",
+      "title": "تحقق من الرسالة بطريقك أنت",
+      "summary": "إن بدت الرسالة حقيقية، تواصل مع الجهة برقم أو موقع تعرفه أنت.",
+      "body": "رسالة من «البنك» عن فاتورة متأخرة أو بطاقة تحتاج تأكيدًا؟ لا ترد عليها ولا تستخدم الرقم المكتوب فيها.\n\nتنصح FTC بأن تتصل بالجهة من رقم تعرفه مسبقًا، كالمكتوب خلف بطاقتك أو في التطبيق الرسمي.",
+      "category": "tech",
+      "tags": [
+        "quick-fact",
+        "phishing"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "FTC Consumer Advice: Protect yourself from phishing scams · https://consumer.ftc.gov/consumer-alerts/2025/04/protect-yourself-phishing-scams",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:tech-qf-contact-known-number"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "tech-qf-email-top-channel",
+      "type": "fact",
+      "title": "البريد الإلكتروني: الطريق الأول للمحتالين",
+      "summary": "بحسب FTC، كان البريد أكثر وسيلة تواصل بها المحتالون مع الناس في 2024.",
+      "body": "رسائل التصيد تتنكر غالبًا في هيئة جهة تثق بها، كالبنك أو شركة الكهرباء، وتريدك أن تضغط رابطًا أو تفتح مرفقًا.\n\nقاعدة واحدة تكفي: لا تفتح روابط أو مرفقات في رسائل لم تكن تتوقعها.",
+      "category": "tech",
+      "tags": [
+        "quick-fact",
+        "phishing",
+        "email"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "FTC Consumer Advice: Protect yourself from phishing scams · https://consumer.ftc.gov/consumer-alerts/2025/04/protect-yourself-phishing-scams",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:tech-qf-email-top-channel"
+      ],
+      "publishedAt": "2026-12-11"
     }
   ]
 }

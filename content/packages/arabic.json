@@ -1,6 +1,6 @@
 {
   "id": "arabic",
-  "version": "2026-12-05.3",
+  "version": "2026-12-11.1",
   "schemaVersion": 2,
   "title": {
     "ar": "اللغة العربية",
@@ -1432,6 +1432,863 @@
         "ar-mubtada-khabar",
         "ar-jam-mudhakkar-salim-raf"
       ]
+    },
+    {
+      "id": "ar-qf-hal",
+      "type": "fact",
+      "title": "الحال: كيف كان صاحبها وقت الفعل؟",
+      "summary": "الحال اسم نكرة منصوب يصف هيئة صاحبه لحظة وقوع الفعل.",
+      "body": "في «جاء أحمدُ مبتسمًا»، كلمة «مبتسمًا» تخبرك كيف كان أحمد وهو يجيء. هذه هي الحال: نكرة منصوبة، وصاحبها معرفة.\n\nوقد تأتي الحال جملة: «دخل الطالبُ وهو يضحك»، أو شبه جملة: «رأيتُ الهلالَ بين السحاب».",
+      "category": "arabic",
+      "tags": [
+        "quick-fact",
+        "grammar",
+        "nahw",
+        "hal"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "ويكيبيديا العربية: حال (نحو) · https://ar.wikipedia.org/wiki/حال_(نحو)",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:ar-qf-hal"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "ar-qf-tamyeez",
+      "type": "fact",
+      "title": "التمييز: كلمة تزيل الغموض",
+      "summary": "التمييز اسم نكرة منصوب يوضح كلمة مبهمة قبله.",
+      "body": "لو قلت «اشتريتُ كيلو» سيسألك السامع: كيلو ماذا؟ فتقول «اشتريتُ كيلو سكرًا». كلمة «سكرًا» تمييز أزال الإبهام.\n\nومن أشهر صوره تمييز العدد: «عندي عشرون كتابًا»، وتمييز النسبة: «زيدٌ أحسنُ خُلُقًا».",
+      "category": "arabic",
+      "tags": [
+        "quick-fact",
+        "grammar",
+        "nahw",
+        "tamyeez"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "ويكيبيديا العربية: تمييز (نحو) · https://ar.wikipedia.org/wiki/تمييز_(نحو)",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:ar-qf-tamyeez"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "ar-qf-naat",
+      "type": "fact",
+      "title": "النعت يتبع صاحبه في أربعة أشياء",
+      "summary": "النعت (الصفة) يطابق المنعوت في الإعراب والتعريف والنوع والعدد.",
+      "body": "النعت يمشي وراء منعوته خطوة بخطوة:\n- في الإعراب: قرأتُ كتابًا مفيدًا.\n- في التعريف والتنكير: الطالبةُ المجتهدةُ / طالبةٌ مجتهدةٌ.\n- في التذكير والتأنيث.\n- في الإفراد والتثنية والجمع: سلّمتُ على الضيفين الكريمين.",
+      "category": "arabic",
+      "tags": [
+        "quick-fact",
+        "grammar",
+        "nahw",
+        "naat"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "ويكيبيديا العربية: نعت · https://ar.wikipedia.org/wiki/نعت",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:ar-qf-naat"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "ar-qf-five-nouns",
+      "type": "fact",
+      "title": "الأسماء الخمسة تُعرب بالحروف",
+      "summary": "أب، أخ، حم، فو، ذو: تُرفع بالواو وتُنصب بالألف وتُجر بالياء.",
+      "body": "هذه الأسماء لها إعراب خاص حين تكون مضافة:\n- جاء أخوك (رفع بالواو).\n- زرتُ أباك (نصب بالألف).\n- سلّمتُ على حميك (جر بالياء).\n\nفإن لم تُضف، أو أُضيفت إلى ياء المتكلم مثل «أبي»، أُعربت بالحركات كبقية الأسماء.",
+      "category": "arabic",
+      "tags": [
+        "quick-fact",
+        "grammar",
+        "nahw",
+        "irab"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "ويكيبيديا العربية: الأسماء الخمسة · https://ar.wikipedia.org/wiki/الأسماء_الخمسة",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:ar-qf-five-nouns"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "ar-qf-la-nafiya",
+      "type": "fact",
+      "title": "«لا» التي تنفي الجنس كله",
+      "summary": "لا النافية للجنس تعمل عمل إنّ: تنصب اسمها وترفع خبرها.",
+      "body": "في «لا طالبَ مقصرٌ» أنت لا تنفي عن طالب واحد، بل عن كل الطلاب. لهذا سُميت النافية للجنس.\n\nشرطها أن يكون اسمها وخبرها نكرتين، وألا يسبقها حرف جر. فإن قلت «بلا شكٍّ» بطل عملها، وجُرّت الكلمة بالباء.",
+      "category": "arabic",
+      "tags": [
+        "quick-fact",
+        "grammar",
+        "nahw",
+        "la"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "ويكيبيديا العربية: لا النافية للجنس · https://ar.wikipedia.org/wiki/لا_النافية_للجنس",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:ar-qf-la-nafiya"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "ar-qf-manqus",
+      "type": "fact",
+      "title": "«قاضٍ» لا «قاضي»: الاسم المنقوص",
+      "summary": "الاسم المنقوص تُحذف ياؤه حين يُنوَّن في الرفع والجر.",
+      "body": "الاسم المنقوص آخره ياء قبلها كسرة، مثل القاضي والساعي والداعي. حين تأتي الكلمة بلا «أل» وتُنوَّن، تُحذف الياء: «هذا ساعٍ مجتهد».\n\nلكن في النصب تبقى الياء وتظهر الفتحة: «رأيتُ ساعيًا مجتهدًا».",
+      "category": "arabic",
+      "tags": [
+        "quick-fact",
+        "grammar",
+        "nahw",
+        "spelling"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "ويكيبيديا العربية: اسم منقوص · https://ar.wikipedia.org/wiki/اسم_منقوص",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:ar-qf-manqus"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "ar-qf-mafool-liajlih",
+      "type": "fact",
+      "title": "المفعول لأجله يجيب: لماذا؟",
+      "summary": "مصدر منصوب يذكر سبب الفعل.",
+      "body": "اسأل «لماذا؟» بعد الفعل، فإن جاء الجواب مصدرًا منصوبًا فهو مفعول لأجله: «ذاكرتُ رغبةً في النجاح»، «وقفتُ احترامًا لأستاذي».\n\nويجوز أن يُجر باللام: «وقفتُ لتحيةِ العَلَم».",
+      "category": "arabic",
+      "tags": [
+        "quick-fact",
+        "grammar",
+        "nahw",
+        "mafool"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "ويكيبيديا العربية: مفعول لأجله · https://ar.wikipedia.org/wiki/مفعول_لأجله",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:ar-qf-mafool-liajlih"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "ar-qf-naib-fail",
+      "type": "fact",
+      "title": "نائب الفاعل: حين لا نعرف من فعل",
+      "summary": "في المبني للمجهول يُحذف الفاعل ويرتفع المفعول مكانه.",
+      "body": "«سرق اللصُّ المالَ» تصير «سُرِقَ المالُ». حُذف الفاعل، وصار «المالُ» نائب فاعل مرفوعًا.\n\nطريقة البناء للمجهول: في الماضي يُضم أوله ويُكسر ما قبل آخره (كَتَبَ ← كُتِبَ)، وفي المضارع يُضم أوله ويُفتح ما قبل آخره (يَكسِب ← يُكسَب).",
+      "category": "arabic",
+      "tags": [
+        "quick-fact",
+        "grammar",
+        "nahw",
+        "passive"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "ويكيبيديا العربية: نائب فاعل · https://ar.wikipedia.org/wiki/نائب_فاعل",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:ar-qf-naib-fail"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "ar-qf-jam-muthakkar",
+      "type": "fact",
+      "title": "المجتهدون والمجتهدين: متى نستخدم كلًا منهما؟",
+      "summary": "جمع المذكر السالم يُرفع بالواو ويُنصب ويُجر بالياء.",
+      "body": "القاعدة بسيطة: «جاء المجتهدون» (رفع بالواو)، و«رأيتُ المجتهدين» و«مررتُ بالمجتهدين» (نصب وجر بالياء).\n\nالخطأ الشائع أن يُكتب «المجتهدين» في كل الأحوال، حتى حين تكون الكلمة فاعلًا أو مبتدأ.",
+      "category": "arabic",
+      "tags": [
+        "quick-fact",
+        "grammar",
+        "nahw",
+        "plural"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "ويكيبيديا العربية: جمع المذكر السالم · https://ar.wikipedia.org/wiki/جمع_المذكر_السالم",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:ar-qf-jam-muthakkar"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "ar-qf-hamza-middle",
+      "type": "fact",
+      "title": "الهمزة في وسط الكلمة: أقوى الحركتين تحسم",
+      "summary": "انظر إلى حركة الهمزة وحركة ما قبلها، واكتبها على ما يناسب الأقوى.",
+      "body": "ترتيب القوة: الكسرة ثم الضمة ثم الفتحة ثم السكون.\n- الكسرة تناسبها الياء: فِئة، بِئر.\n- الضمة تناسبها الواو: لؤلؤة.\n- الفتحة تناسبها الألف: سأل، مسألة.\n\nفي «سُئِلَ» الهمزة مكسورة وما قبلها مضموم، والكسرة أقوى، فتُكتب على نبرة.",
+      "category": "arabic",
+      "tags": [
+        "quick-fact",
+        "spelling",
+        "imlaa",
+        "hamza"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "ويكيبيديا العربية: الهمزة المتوسطة والمتطرفة · https://ar.wikipedia.org/wiki/الهمزة_المتوسطة_والمتطرفة",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:ar-qf-hamza-middle"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "ar-qf-hamza-end",
+      "type": "fact",
+      "title": "الهمزة في آخر الكلمة: انظر إلى ما قبلها فقط",
+      "summary": "الهمزة المتطرفة تُكتب حسب حركة الحرف الذي قبلها.",
+      "body": "في آخر الكلمة لا تهم حركة الهمزة نفسها:\n- قبلها فتحة: على ألف (الخطأ، النبأ).\n- قبلها ضمة: على واو (اللؤلؤ).\n- قبلها كسرة: على ياء (يتكئ).\n- قبلها ساكن: على السطر (الدفء، سماء، هدوء).",
+      "category": "arabic",
+      "tags": [
+        "quick-fact",
+        "spelling",
+        "imlaa",
+        "hamza"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "ويكيبيديا العربية: الهمزة المتوسطة والمتطرفة · https://ar.wikipedia.org/wiki/الهمزة_المتوسطة_والمتطرفة",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:ar-qf-hamza-end"
+      ],
+      "publishedAt": "2026-12-11",
+      "distinctFrom": [
+        "ar-qf-hamza-middle"
+      ]
+    },
+    {
+      "id": "ar-qf-semicolon",
+      "type": "fact",
+      "title": "الفاصلة المنقوطة (؛): بين السبب والنتيجة",
+      "summary": "وقفة أطول من الفاصلة وأقصر من النقطة.",
+      "body": "أشهر استعمالاتها أن تربط جملتين إحداهما سبب للأخرى أو نتيجة لها: «تأخرتُ عن الموعد؛ لأن الطريق كان مزدحمًا».\n\nوتُلصق بالكلمة التي قبلها، ثم تُترك مسافة بعدها.",
+      "category": "arabic",
+      "tags": [
+        "quick-fact",
+        "punctuation",
+        "writing"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "ويكيبيديا العربية: فاصلة منقوطة · https://ar.wikipedia.org/wiki/فاصلة_منقوطة",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:ar-qf-semicolon"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "ar-qf-tarqeem-history",
+      "type": "fact",
+      "title": "من أدخل علامات الترقيم إلى العربية؟",
+      "summary": "أحمد زكي باشا وضعها في رسالة نشرها سنة 1912م.",
+      "body": "الفاصلة وعلامة الاستفهام وأخواتهما لم تكن في الكتابة العربية القديمة بشكلها الحالي. أدخلها أحمد زكي باشا في رسالة سنة 1912م، لأن القارئ لا يعرف دائمًا أين تنتهي العبارة وأين تبدأ أخرى.\n\nومنذ ذلك الحين صارت جزءًا من كتابتنا اليومية.",
+      "category": "arabic",
+      "tags": [
+        "quick-fact",
+        "punctuation",
+        "history"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "ويكيبيديا العربية: ترقيم · https://ar.wikipedia.org/wiki/ترقيم",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:ar-qf-tarqeem-history"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "ar-qf-duali-dots",
+      "type": "fact",
+      "title": "النقاط على الحروف بدأت بأبي الأسود الدؤلي",
+      "summary": "يُنسب إلى أبي الأسود الدؤلي بدء تنقيط الحروف في العربية.",
+      "body": "تذكر المصادر أن العرب بدأوا تنقيط الحروف على يد أبي الأسود الدؤلي (ت 69هـ)، ثم استعملوا علامات مثل دائرة فيها نقطة للفصل بين الجمل.\n\nأي أن فكرة تنظيم الكتابة لتسهيل القراءة قديمة جدًا في العربية.",
+      "category": "arabic",
+      "tags": [
+        "quick-fact",
+        "history",
+        "writing"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "ويكيبيديا العربية: ترقيم · https://ar.wikipedia.org/wiki/ترقيم",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:ar-qf-duali-dots"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "ar-qf-comma",
+      "type": "fact",
+      "title": "الفاصلة (،): متى نضعها؟",
+      "summary": "بين أجزاء الكلام المتصل، وبعد المنادى، وبين الشرط وجوابه.",
+      "body": "من مواضع الفاصلة:\n- بين جمل متصلة المعنى: «ذهبتُ إلى السوق، واشتريتُ الخضار».\n- بعد المنادى: «يا محمد، تعالَ».\n- بين الشرط وجوابه حين يطول: «إن ذاكرتَ جيدًا، نجحتَ».",
+      "category": "arabic",
+      "tags": [
+        "quick-fact",
+        "punctuation",
+        "writing"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "ويكيبيديا العربية: ترقيم · https://ar.wikipedia.org/wiki/ترقيم",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:ar-qf-comma"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "ar-qf-colon",
+      "type": "fact",
+      "title": "النقطتان (:) تقولان «انتبه، التفاصيل قادمة»",
+      "summary": "تُوضعان بعد القول، وقبل الأمثلة، وقبل تفصيل الشيء وأقسامه.",
+      "body": "استعمل النقطتين:\n- بعد القول: قال المدرس: «افتحوا الكتب».\n- قبل الأمثلة: من الفواكه: التفاح والموز.\n- عند شرح معنى كلمة: الرَّوْع: الخوف.",
+      "category": "arabic",
+      "tags": [
+        "quick-fact",
+        "punctuation",
+        "writing"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "ويكيبيديا العربية: ترقيم · https://ar.wikipedia.org/wiki/ترقيم",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:ar-qf-colon"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "ar-qf-quotes",
+      "type": "fact",
+      "title": "علامة التنصيص «» لكلام غيرك",
+      "summary": "تُستعمل حين تنقل كلام شخص بنصه.",
+      "body": "إذا نقلت كلامًا كما قيل حرفيًا، ضعه بين علامتي تنصيص: قال الحكيم: «العلم في الصغر كالنقش على الحجر».\n\nوتُستعمل أيضًا لإبراز مصطلح تتحدث عنه، أو عنوان مقال حين تذكره.",
+      "category": "arabic",
+      "tags": [
+        "quick-fact",
+        "punctuation",
+        "writing"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "ويكيبيديا العربية: ترقيم · https://ar.wikipedia.org/wiki/ترقيم",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:ar-qf-quotes"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "ar-qf-punct-spacing",
+      "type": "fact",
+      "title": "لا مسافة قبل الفاصلة والنقطة",
+      "summary": "علامة الترقيم تلتصق بالكلمة قبلها، والمسافة تأتي بعدها.",
+      "body": "اكتب «مرحبًا، كيف حالك؟» لا «مرحبًا ، كيف حالك ؟».\n\nالمسافة قبل العلامة قد تجعلها تقفز وحدها إلى أول السطر التالي، وهذا يربك القارئ. وكذلك لا مسافة داخل الأقواس وعلامات التنصيص.",
+      "category": "arabic",
+      "tags": [
+        "quick-fact",
+        "punctuation",
+        "writing"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "ويكيبيديا العربية: الشائع في اللغة · https://ar.wikipedia.org/wiki/ويكيبيديا:الشائع_في_اللغة/عرض_الملاحظات_كلها",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:ar-qf-punct-spacing"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "ar-qf-ibn-alif",
+      "type": "fact",
+      "title": "عمر بن الخطاب: متى تُحذف ألف «ابن»؟",
+      "summary": "تُحذف ألف «ابن» إذا وقعت بين اسمين علمين والثاني أبو الأول.",
+      "body": "تُكتب «عمر بن الخطاب» بلا ألف، لأن «ابن» جاءت بين علمين، والثاني أبو الأول.\n\nأما في أول السطر أو بعد غير العلم فتبقى الألف: «ابن خلدون مؤرخ كبير».",
+      "category": "arabic",
+      "tags": [
+        "quick-fact",
+        "spelling",
+        "imlaa"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "ويكيبيديا العربية: الشائع في اللغة · https://ar.wikipedia.org/wiki/ويكيبيديا:الشائع_في_اللغة/عرض_الملاحظات_كلها",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:ar-qf-ibn-alif"
+      ],
+      "publishedAt": "2026-12-11",
+      "distinctFrom": [
+        "logic-father-son-ages"
+      ]
+    },
+    {
+      "id": "ar-qf-plural-no-alif",
+      "type": "fact",
+      "title": "مهندسو المشروع: بلا ألف بعد الواو",
+      "summary": "الألف الفارقة تُكتب بعد واو الجماعة في الأفعال فقط.",
+      "body": "تكتب «شاهَدوا» بألف لأن الواو هنا واو الجماعة في فعل.\n\nأما «مهندسو المشروع» و«معلمو المدرسة» فهي واو جمع المذكر السالم حُذفت نونها للإضافة، فلا ألف بعدها.",
+      "category": "arabic",
+      "tags": [
+        "quick-fact",
+        "spelling",
+        "imlaa"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "ويكيبيديا العربية: الشائع في اللغة · https://ar.wikipedia.org/wiki/ويكيبيديا:الشائع_في_اللغة/عرض_الملاحظات_كلها",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:ar-qf-plural-no-alif"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "ar-qf-badama",
+      "type": "fact",
+      "title": "«بعدما» متصلة أم «بعد ما» منفصلة؟",
+      "summary": "بعدما = بعد أن، وبعد ما = بعد الشيء الذي.",
+      "body": "«بعدما قابلته عرفتُ الحقيقة» أي بعد مقابلتي له، وتُكتب متصلة.\n\n«فهمتُ بعد ما قاله المدرس» أي بعد الكلام الذي قاله، وتُكتب منفصلة. جرّب أن تضع «الذي» مكان «ما»: إن صحّت فافصلها.",
+      "category": "arabic",
+      "tags": [
+        "quick-fact",
+        "spelling",
+        "imlaa"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "ويكيبيديا العربية: الشائع في اللغة · https://ar.wikipedia.org/wiki/ويكيبيديا:الشائع_في_اللغة/عرض_الملاحظات_كلها",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:ar-qf-badama"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "ar-qf-qatt-abadan",
+      "type": "fact",
+      "title": "«قطّ» للماضي و«أبدًا» للمستقبل",
+      "summary": "ما زرته قطّ، ولن أزوره أبدًا.",
+      "body": "«قطّ» تأتي مع النفي في الماضي: «ما رأيتُه قطّ».\n\n«أبدًا» تأتي للمستقبل: «لن أتأخر أبدًا». فإن كان كلامك عن الماضي، فالأدق: «ما رأيتُه قطّ».",
+      "category": "arabic",
+      "tags": [
+        "quick-fact",
+        "usage",
+        "style"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "ويكيبيديا العربية: الشائع في اللغة · https://ar.wikipedia.org/wiki/ويكيبيديا:الشائع_في_اللغة/عرض_الملاحظات_كلها",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:ar-qf-qatt-abadan"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "ar-qf-sawfa-lan",
+      "type": "fact",
+      "title": "«سوف لن» حشو، يكفي «لن»",
+      "summary": "«لن» تدل وحدها على المستقبل، فلا حاجة لـ«سوف» معها.",
+      "body": "«لن» حرف نفي للمستقبل، فهي تحمل معنى «سوف» بالفعل. قل «لن أسافر» لا «سوف لن أسافر».\n\nوإن أردت الإثبات فقل «سوف أسافر» أو «سأسافر».",
+      "category": "arabic",
+      "tags": [
+        "quick-fact",
+        "usage",
+        "style"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "ويكيبيديا العربية: الشائع في اللغة · https://ar.wikipedia.org/wiki/ويكيبيديا:الشائع_في_اللغة/عرض_الملاحظات_كلها",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:ar-qf-sawfa-lan"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "ar-qf-muttarid",
+      "type": "fact",
+      "title": "نمو «مطّرد» لا «مضطرد»",
+      "summary": "الكلمة من الجذر (ط ر د)، فلا ضاد فيها.",
+      "body": "تقرأ كثيرًا «نمو مضطرد»، والصواب «مطّرد» بالطاء المشددة، لأنها من «اطّرد» أي تتابع واستمر.\n\nحيلة للتذكر: الكلمة أصلها «طَرَد»، وليس فيها ضاد.",
+      "category": "arabic",
+      "tags": [
+        "quick-fact",
+        "spelling",
+        "imlaa"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "ويكيبيديا العربية: الشائع في اللغة · https://ar.wikipedia.org/wiki/ويكيبيديا:الشائع_في_اللغة/عرض_الملاحظات_كلها",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:ar-qf-muttarid"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "ar-qf-tanassut",
+      "type": "fact",
+      "title": "جهاز «تنصّت» لا «تصنّت»",
+      "summary": "الفعل «أنصت» أي استمع، ومنه التنصّت.",
+      "body": "«تصنّت» كلمة لم ترد في كلام العرب. الصواب «تنصّت» من «أنصت»، أي استمع باهتمام.\n\nفإذا قرأت «جهاز تصنّت» فاعلم أن النون والصاد تبادلتا مكانيهما.",
+      "category": "arabic",
+      "tags": [
+        "quick-fact",
+        "spelling",
+        "imlaa"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "ويكيبيديا العربية: الشائع في اللغة · https://ar.wikipedia.org/wiki/ويكيبيديا:الشائع_في_اللغة/عرض_الملاحظات_كلها",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:ar-qf-tanassut"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "ar-qf-thahab",
+      "type": "fact",
+      "title": "«الذَّهاب» بفتح الذال",
+      "summary": "مصدر «ذهب» هو الذَّهاب بالفتح، لا الذِّهاب.",
+      "body": "نقول كثيرًا «الذِّهاب» بكسر الذال، والصحيح «الذَّهاب» بفتحها: «أريد الذَّهاب إلى السوق».\n\nملاحظة صغيرة، لكنها تظهر حين تقرأ بصوت عالٍ أو تلقي كلمة.",
+      "category": "arabic",
+      "tags": [
+        "quick-fact",
+        "pronunciation",
+        "usage"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "ويكيبيديا العربية: الشائع في اللغة · https://ar.wikipedia.org/wiki/ويكيبيديا:الشائع_في_اللغة/عرض_الملاحظات_كلها",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:ar-qf-thahab"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "ar-qf-ala-hida",
+      "type": "fact",
+      "title": "«على حِدَة» بالتاء المربوطة",
+      "summary": "تُكتب «حِدَة» بتاء مربوطة، لا «حدا» ولا «حده».",
+      "body": "معنى «على حِدَة»: وحده، منفردًا. «ناقشنا كل مسألة على حِدَة».\n\nأخطاء كتابتها كثيرة: حدا، حده، حدى. والصواب واحد: حِدَة.",
+      "category": "arabic",
+      "tags": [
+        "quick-fact",
+        "spelling",
+        "imlaa"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "ويكيبيديا العربية: الشائع في اللغة · https://ar.wikipedia.org/wiki/ويكيبيديا:الشائع_في_اللغة/عرض_الملاحظات_كلها",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:ar-qf-ala-hida"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "ar-qf-abd-allah",
+      "type": "fact",
+      "title": "«عبد الله» كلمتان لا كلمة واحدة",
+      "summary": "الأسماء المركبة بالإضافة تُكتب منفصلة: عبد الله، أبو بكر.",
+      "body": "نرى أحيانًا «عبدالله» و«أبوبكر» متصلتين. القاعدة أن هذه أسماء مركبة من مضاف ومضاف إليه، فتُكتب كلمتين: «عبد الله»، «أبو بكر».\n\nوفي الأوراق الرسمية يختار الناس كتابة أسمائهم، لكن في الكتابة العامة الأصل الفصل.",
+      "category": "arabic",
+      "tags": [
+        "quick-fact",
+        "spelling",
+        "imlaa"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "ويكيبيديا العربية: الشائع في اللغة · https://ar.wikipedia.org/wiki/ويكيبيديا:الشائع_في_اللغة/عرض_الملاحظات_كلها",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:ar-qf-abd-allah"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "ar-qf-hasab",
+      "type": "fact",
+      "title": "«حَسَب» و«حَسْب»: سكون يغير المعنى",
+      "summary": "حَسَب بالفتح = بمقدار ووفق، وحَسْب بالسكون = كافٍ.",
+      "body": "«تُدفع المكافأة حَسَبَ العمل» أي بقدره وعلى مقداره، بفتح السين.\n\nأما «حَسْبُك» بالسكون فمعناها يكفيك: «حَسْبُك ما قدّمت».",
+      "category": "arabic",
+      "tags": [
+        "quick-fact",
+        "usage",
+        "pronunciation"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "ويكيبيديا العربية: الشائع في اللغة · https://ar.wikipedia.org/wiki/ويكيبيديا:الشائع_في_اللغة/عرض_الملاحظات_كلها",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:ar-qf-hasab"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "ar-qf-kullama",
+      "type": "fact",
+      "title": "لا تكرر «كلما» في الجملة",
+      "summary": "«كلما» وحدها تفيد التكرار، فلا تحتاج أن تعيدها في الجواب.",
+      "body": "قل «كلما زارني تحدثنا طويلًا»، لا «كلما زارني كلما تحدثنا».\n\nالكلمة الأولى كافية لتفيد أن الحديث يتكرر مع كل زيارة.",
+      "category": "arabic",
+      "tags": [
+        "quick-fact",
+        "usage",
+        "style"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "ويكيبيديا العربية: الشائع في اللغة · https://ar.wikipedia.org/wiki/ويكيبيديا:الشائع_في_اللغة/عرض_الملاحظات_كلها",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:ar-qf-kullama"
+      ],
+      "publishedAt": "2026-12-11"
     }
   ]
 }

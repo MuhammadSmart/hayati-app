@@ -1,6 +1,6 @@
 {
   "id": "finance",
-  "version": "2026-12-05.3",
+  "version": "2026-12-11.1",
   "schemaVersion": 2,
   "title": {
     "ar": "الفلوس",
@@ -636,6 +636,840 @@
       ],
       "offlineAvailable": true,
       "publicationStatus": "published"
+    },
+    {
+      "id": "fin-qf-pay-yourself-first",
+      "type": "fact",
+      "title": "ادفع لنفسك أولًا",
+      "summary": "حوّل مبلغ الادخار يوم القبض، قبل أن تبدأ المصاريف.",
+      "body": "الفكرة بسيطة: بدل أن تدخر ما يتبقى آخر الشهر (وغالبًا لا يتبقى شيء)، اقتطع مبلغ الادخار أول يوم يصلك فيه المرتب.\n\nتنصح هيئة حماية المستهلك المالي الأمريكية CFPB بجدولة تحويل تلقائي بعد يوم القبض مباشرة، حتى لو كان المبلغ صغيرًا.",
+      "category": "finance",
+      "tags": [
+        "quick-fact",
+        "saving",
+        "habits"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "CFPB: Looking for an easy way to save money? Make it automatic · https://www.consumerfinance.gov/about-us/blog/looking-easy-way-save-money-make-it-automatic",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:fin-qf-pay-yourself-first"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "fin-qf-start-small",
+      "type": "fact",
+      "title": "ابدأ صغيرًا وزِد لاحقًا",
+      "summary": "مبلغ صغير منتظم أفضل من مبلغ كبير لا يتكرر.",
+      "body": "تقول CFPB إن الإيداعات المنتظمة، ولو صغيرة، هي أفضل طريقة لترى مدخراتك تكبر.\n\nابدأ بمبلغ لا تشعر بغيابه، وارفعه كلما زاد دخلك أو قلّت مصاريفك.",
+      "category": "finance",
+      "tags": [
+        "quick-fact",
+        "saving",
+        "habits"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "CFPB: Looking for an easy way to save money? Make it automatic · https://www.consumerfinance.gov/about-us/blog/looking-easy-way-save-money-make-it-automatic",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:fin-qf-start-small"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "fin-qf-round-ups",
+      "type": "fact",
+      "title": "فكة المشتريات تصبح ادخارًا",
+      "summary": "بعض البنوك تقرّب ثمن كل شراء وتحوّل الفرق إلى حساب التوفير.",
+      "body": "دفعت 87.45؟ تقرّب الخدمة المبلغ إلى 88 وتحوّل الـ55 قرشًا إلى ادخارك. هذا مثال تذكره CFPB.\n\nالمبالغ صغيرة وتتجمع ببطء، لذلك تعامل معها كإضافة لخطتك لا كخطة كاملة.",
+      "category": "finance",
+      "tags": [
+        "quick-fact",
+        "saving"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "CFPB: Looking for an easy way to save money? Make it automatic · https://www.consumerfinance.gov/about-us/blog/looking-easy-way-save-money-make-it-automatic",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:fin-qf-round-ups"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "fin-qf-separate-account",
+      "type": "fact",
+      "title": "حساب توفير منفصل يصعّب الصرف",
+      "summary": "إبعاد المدخرات عن حساب المصروف يقلل الإغراء.",
+      "body": "حين تكون المدخرات في الحساب نفسه الذي تصرف منه، يسهل أن تمد يدك إليها. ينصح موقع Moneysmart الأسترالي بحساب منفصل، ويفضّل أن يكون السحب منه أقل سهولة.\n\nخطوة صغيرة، لكنها تحمي ادخارك من قرارات اللحظة.",
+      "category": "finance",
+      "tags": [
+        "quick-fact",
+        "saving"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "Moneysmart (ASIC, Australia): Simple ways to save money · https://www.moneysmart.gov.au/managing-your-money/budgeting/simple-ways-to-save-money",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:fin-qf-separate-account"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "fin-qf-restart-smaller",
+      "type": "fact",
+      "title": "توقفت عن الادخار؟ ارجع بمبلغ أصغر",
+      "summary": "لا تحاول تعويض ما فات دفعة واحدة؛ ابنِ العادة من جديد.",
+      "body": "الظروف تتغير، وقد تتوقف عن الادخار شهورًا. ينصح Moneysmart بأن تعود بمبلغ يناسب وضعك الحالي حتى لو كان أصغر.\n\nالهدف أن تعود العادة أولًا، ثم ترفع المبلغ تدريجيًا.",
+      "category": "finance",
+      "tags": [
+        "quick-fact",
+        "saving",
+        "habits"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "Moneysmart (ASIC, Australia): Simple ways to save money · https://www.moneysmart.gov.au/managing-your-money/budgeting/simple-ways-to-save-money",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:fin-qf-restart-smaller"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "fin-qf-small-steps-goal",
+      "type": "fact",
+      "title": "قسّم الهدف الكبير إلى محطات",
+      "summary": "هدف ادخار كبير يصبح أسهل حين تقسمه إلى خطوات صغيرة.",
+      "body": "«أدخر 30 ألفًا» يبدو بعيدًا. «أدخر 2500 كل شهر لمدة سنة» يبدو ممكنًا.\n\nيقول Moneysmart إن الهدف الواضح يحدد لك كم تدخر وكم سيستغرق، وإن تقسيمه إلى خطوات يسهّل الالتزام به.",
+      "category": "finance",
+      "tags": [
+        "quick-fact",
+        "saving",
+        "goals"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "Moneysmart (ASIC, Australia): Simple ways to save money · https://www.moneysmart.gov.au/managing-your-money/budgeting/simple-ways-to-save-money",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:fin-qf-small-steps-goal"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "fin-qf-smart-goals",
+      "type": "fact",
+      "title": "اجعل هدفك المالي SMART",
+      "summary": "محدد، قابل للقياس، ممكن، مهم لك، وله موعد.",
+      "body": "«أريد أن أدخر» أمنية. «أدخر 6000 لشراء لابتوب قبل سبتمبر» هدف.\n\nتنصح CFPB بأن تكون أهدافك المالية: محددة (Specific)، قابلة للقياس (Measurable)، ممكنة (Achievable)، مرتبطة بحياتك (Relevant)، ولها موعد (Time-bound).",
+      "category": "finance",
+      "tags": [
+        "quick-fact",
+        "goals",
+        "planning"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "CFPB: Get money smart, 25 tips to improve your financial well-being · https://www.consumerfinance.gov/about-us/blog/get-money-smart-25-tips-improve-your-financial-well-being",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:fin-qf-smart-goals"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "fin-qf-plan-big-purchases",
+      "type": "fact",
+      "title": "المصاريف الكبيرة لا تأتي فجأة",
+      "summary": "اكتب المناسبات والمشتريات الكبيرة القادمة وابدأ الادخار لها مبكرًا.",
+      "body": "المدارس، رمضان والعيد، تجديد رخصة السيارة: كلها معروفة مسبقًا، لكنها تصدمنا حين تأتي.\n\nتنصح CFPB بأن ترسم خريطة لأحداث السنة القادمة ومشترياتها الكبيرة، وتبدأ الادخار لكل منها من الآن.",
+      "category": "finance",
+      "tags": [
+        "quick-fact",
+        "planning",
+        "budget"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "CFPB: Get money smart, 25 tips to improve your financial well-being · https://www.consumerfinance.gov/about-us/blog/get-money-smart-25-tips-improve-your-financial-well-being",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:fin-qf-plan-big-purchases"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "fin-qf-bill-calendar",
+      "type": "fact",
+      "title": "تقويم للفواتير على الحائط",
+      "summary": "اكتب مواعيد استحقاق الفواتير في تقويم وراجعه دائمًا.",
+      "body": "الكهرباء والإنترنت والاشتراكات لكل منها موعد. حين تراها كلها في تقويم واحد، تعرف أي أسبوع سيكون ثقيلًا.\n\nهذه من نصائح CFPB البسيطة: تقويم مطبوع ومواعيد واضحة تراجعها كثيرًا.",
+      "category": "finance",
+      "tags": [
+        "quick-fact",
+        "budget",
+        "bills"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "CFPB: Get money smart, 25 tips to improve your financial well-being · https://www.consumerfinance.gov/about-us/blog/get-money-smart-25-tips-improve-your-financial-well-being",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:fin-qf-bill-calendar"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "fin-qf-due-dates-payday",
+      "type": "fact",
+      "title": "اطلب نقل موعد الفاتورة قرب يوم القبض",
+      "summary": "بعض الشركات تقبل تغيير موعد الاستحقاق ليتوافق مع مرتبك.",
+      "body": "إن كانت فاتورة تأتي قبل المرتب بأيام، تجد نفسك محشورًا كل شهر.\n\nتقترح CFPB أن تطلب من مقدمي الخدمات تغيير مواعيد الاستحقاق لتقترب من يوم القبض. السؤال لا يكلف شيئًا.",
+      "category": "finance",
+      "tags": [
+        "quick-fact",
+        "budget",
+        "bills"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "CFPB: Get money smart, 25 tips to improve your financial well-being · https://www.consumerfinance.gov/about-us/blog/get-money-smart-25-tips-improve-your-financial-well-being",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:fin-qf-due-dates-payday"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "fin-qf-income-sources",
+      "type": "fact",
+      "title": "اكتب كل مصادر دخلك",
+      "summary": "الصورة المالية الحقيقية تبدأ من معرفة كل ما يدخل.",
+      "body": "المرتب واضح، لكن ماذا عن العمل الحر، والإيجار، والمكافآت؟\n\nتنصح CFPB بتتبع كل مصادر الدخل، لأنك لا تستطيع أن تخطط لمال لا تعرف حجمه.",
+      "category": "finance",
+      "tags": [
+        "quick-fact",
+        "budget"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "CFPB: Get money smart, 25 tips to improve your financial well-being · https://www.consumerfinance.gov/about-us/blog/get-money-smart-25-tips-improve-your-financial-well-being",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:fin-qf-income-sources"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "fin-qf-compare-months",
+      "type": "fact",
+      "title": "قارن هذا الشهر بالشهر الماضي",
+      "summary": "المقارنة تكشف أين زادت المصاريف وأين يمكن التوفير.",
+      "body": "تتبع المصروف وحده مفيد، لكن المقارنة بين شهرين تجعله أوضح: لماذا زاد بند الطعام خارج البيت؟ ولماذا قلّ بند المواصلات؟\n\nتقترح CFPB هذه المقارنة لتجد ما يمكن تقليله ونقله إلى الادخار.",
+      "category": "finance",
+      "tags": [
+        "quick-fact",
+        "budget",
+        "tracking"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "CFPB: Get money smart, 25 tips to improve your financial well-being · https://www.consumerfinance.gov/about-us/blog/get-money-smart-25-tips-improve-your-financial-well-being",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:fin-qf-compare-months"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "fin-qf-balance-alerts",
+      "type": "fact",
+      "title": "فعّل تنبيه الرصيد المنخفض",
+      "summary": "تنبيه بسيط من البنك يحميك من رسوم السحب على المكشوف.",
+      "body": "معظم البنوك تتيح تنبيهًا برسالة أو إشعار حين ينزل رصيدك عن حد تختاره.\n\nتنصح CFPB بتفعيله حتى لا تفاجأ بعملية مرفوضة أو رسوم إضافية.",
+      "category": "finance",
+      "tags": [
+        "quick-fact",
+        "banking"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "CFPB: Get money smart, 25 tips to improve your financial well-being · https://www.consumerfinance.gov/about-us/blog/get-money-smart-25-tips-improve-your-financial-well-being",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:fin-qf-balance-alerts"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "fin-qf-compare-plans",
+      "type": "fact",
+      "title": "باقة الموبايل والإنترنت: قارن كل فترة",
+      "summary": "أسعار الباقات تختلف كثيرًا، والباقة القديمة قد لا تكون الأوفر.",
+      "body": "يذكر Moneysmart أن أسعار باقات الهاتف والإنترنت تتفاوت كثيرًا بين الشركات.\n\nمرة كل سنة، قارن باقتك بما هو متاح الآن. قد تجد سرعة أعلى أو سعرًا أقل.",
+      "category": "finance",
+      "tags": [
+        "quick-fact",
+        "bills",
+        "shopping"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "Moneysmart (ASIC, Australia): Simple ways to save money · https://www.moneysmart.gov.au/managing-your-money/budgeting/simple-ways-to-save-money",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:fin-qf-compare-plans"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "fin-qf-compound-interest",
+      "type": "fact",
+      "title": "الفائدة المركبة: فائدة على الفائدة",
+      "summary": "ما تكسبه من فائدة يبدأ هو نفسه في كسب فائدة.",
+      "body": "حين تدخر بفائدة مركبة، تحصل على فائدة على المبلغ الأصلي، ثم على الفائدة التي تراكمت أيضًا.\n\nيشرح بنك الاحتياطي الفيدرالي في سانت لويس أن هذا هو سر نمو المدخرات مع الوقت. والعكس صحيح: الدين غير المسدد يكبر بالطريقة نفسها.",
+      "category": "finance",
+      "tags": [
+        "quick-fact",
+        "saving",
+        "interest"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "Federal Reserve Bank of St. Louis: How does compound interest work? · https://www.stlouisfed.org/open-vault/2018/september/how-compound-interest-works",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:fin-qf-compound-interest"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "fin-qf-rule-of-72",
+      "type": "fact",
+      "title": "قاعدة 72: متى يتضاعف مالك؟",
+      "summary": "اقسم 72 على نسبة الفائدة لتعرف تقريبًا كم سنة يحتاج المبلغ ليتضاعف.",
+      "body": "بفائدة 2% يحتاج المال نحو 36 سنة ليتضاعف (72 ÷ 2). وبفائدة 12% نحو 6 سنوات فقط.\n\nهي قاعدة تقريبية، كما يوضح بنك سانت لويس الفيدرالي، لكنها سريعة جدًا للحساب في رأسك.",
+      "category": "finance",
+      "tags": [
+        "quick-fact",
+        "saving",
+        "interest"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "Federal Reserve Bank of St. Louis: How does compound interest work? · https://www.stlouisfed.org/open-vault/2018/september/how-compound-interest-works",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:fin-qf-rule-of-72"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "fin-qf-start-early",
+      "type": "fact",
+      "title": "البداية المبكرة تصنع الفرق",
+      "summary": "سنوات أكثر من النمو المركب قد تهزم مبالغ أكبر تبدأ متأخرة.",
+      "body": "في مثال بنك سانت لويس الفيدرالي: من وضع 5000 دولار سنويًا لعشر سنوات فقط بدءًا من سن 25 انتهى بمبلغ أكبر عند 65 ممن وضع المبلغ نفسه ثلاثين سنة بدءًا من 35، بافتراض عائد 8%.\n\nالدرس: الوقت أهم مما نظن. العائد الأعلى يأتي عادة بمخاطرة أعلى.",
+      "category": "finance",
+      "tags": [
+        "quick-fact",
+        "saving",
+        "interest"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "Federal Reserve Bank of St. Louis: How does compound interest work? · https://www.stlouisfed.org/open-vault/2018/september/how-compound-interest-works",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:fin-qf-start-early"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "fin-qf-free-trial-reminder",
+      "type": "fact",
+      "title": "الفترة المجانية: ضع تذكيرًا قبل نهايتها",
+      "summary": "التجربة المجانية تتحول غالبًا إلى اشتراك مدفوع تلقائيًا.",
+      "body": "أغلب العروض المجانية تطلب رقم بطاقتك، ثم تبدأ الخصم إن لم تلغِ في الموعد.\n\nتنصح FTC بأن تقرأ شروط الإلغاء قبل الاشتراك، وتضع تذكيرًا في التقويم قبل انتهاء الفترة بيومين.",
+      "category": "finance",
+      "tags": [
+        "quick-fact",
+        "subscriptions"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "FTC Consumer Advice: Getting out of free trials, auto-renewals and subscriptions · https://consumer.ftc.gov/getting-out-free-trials-auto-renewals-negative-option-subscriptions",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:fin-qf-free-trial-reminder"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "fin-qf-prechecked-boxes",
+      "type": "fact",
+      "title": "المربعات المعلَّمة مسبقًا: اقرأها قبل أن تكمل",
+      "summary": "مربع مُعلَّم مسبقًا قد يعني موافقتك على خصم متكرر أو مشاركة بياناتك.",
+      "body": "في صفحات الاشتراك تجد أحيانًا مربعات عليها علامة صح من البداية.\n\nتنبّه FTC إلى أنها قد تعني موافقتك على تجديد تلقائي أو مشاركة بياناتك. أزل العلامة عن أي شيء لا تريده.",
+      "category": "finance",
+      "tags": [
+        "quick-fact",
+        "subscriptions"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "FTC Consumer Advice: Getting out of free trials, auto-renewals and subscriptions · https://consumer.ftc.gov/getting-out-free-trials-auto-renewals-negative-option-subscriptions",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:fin-qf-prechecked-boxes"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "fin-qf-promo-price-ends",
+      "type": "fact",
+      "title": "السعر الترويجي له نهاية",
+      "summary": "قبل التجديد تأكد من السعر الجديد، فالعروض المؤقتة تنتهي.",
+      "body": "اشتراك بدأ بسعر مخفض قد يتجدد بالسعر الكامل دون أن تنتبه.\n\nتنصح FTC بمراجعة سعر التجديد، وإن لم يعجبك فاتصل بالشركة واطلب سعرًا أقل أو ألغِ الاشتراك.",
+      "category": "finance",
+      "tags": [
+        "quick-fact",
+        "subscriptions"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "FTC Consumer Advice: Getting out of free trials, auto-renewals and subscriptions · https://consumer.ftc.gov/getting-out-free-trials-auto-renewals-negative-option-subscriptions",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:fin-qf-promo-price-ends"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "fin-qf-renewal-asks-card",
+      "type": "fact",
+      "title": "إشعار تجديد يطلب بيانات بطاقتك؟ توقف",
+      "summary": "إن كنت وافقت على التجديد التلقائي، فالإشعار الحقيقي لا يطلب البطاقة من جديد.",
+      "body": "تقول FTC إن إشعار التجديد الحقيقي يخبرك بالموعد والمبلغ فقط. إن طلب منك رقم البطاقة فقد يكون احتيالًا.\n\nلا تضغط روابطه ولا تتصل بالرقم المكتوب فيه، وتحقق من الشركة بطريقك أنت.",
+      "category": "finance",
+      "tags": [
+        "quick-fact",
+        "subscriptions",
+        "scams"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "FTC Consumer Advice: Getting out of free trials, auto-renewals and subscriptions · https://consumer.ftc.gov/getting-out-free-trials-auto-renewals-negative-option-subscriptions",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:fin-qf-renewal-asks-card"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "fin-qf-meal-plan",
+      "type": "fact",
+      "title": "خطة وجبات الأسبوع تبدأ من الثلاجة",
+      "summary": "راجع ما عندك قبل أن تكتب قائمة المشتريات.",
+      "body": "ينصح Moneysmart بتخطيط وجبات الأسبوع، بما فيها الغداء والسناكس، بعد أن تفتح الثلاجة والفريزر والدولاب.\n\nهكذا تبني المنيو على ما عندك وما عليه عروض، ولا تشتري شيئًا موجودًا أصلًا.",
+      "category": "finance",
+      "tags": [
+        "quick-fact",
+        "food",
+        "shopping"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "Moneysmart (ASIC, Australia): Ways to save on food and fuel · https://moneysmart.gov.au/budgeting/ways-to-save-on-food-and-fuel",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:fin-qf-meal-plan"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "fin-qf-cook-freeze",
+      "type": "fact",
+      "title": "اطبخ كمية أكبر وجمّد الباقي",
+      "summary": "الطبخ المسبق يوفر المال ويحميك من طلب الأكل الجاهز.",
+      "body": "يقترح Moneysmart أن تطبخ مقدمًا وتجمّد الكميات الزائدة.\n\nفي اليوم المزدحم ستجد وجبة جاهزة في الفريزر بدل أن تطلب من الخارج.",
+      "category": "finance",
+      "tags": [
+        "quick-fact",
+        "food"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "Moneysmart (ASIC, Australia): Ways to save on food and fuel · https://moneysmart.gov.au/budgeting/ways-to-save-on-food-and-fuel",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:fin-qf-cook-freeze"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "fin-qf-markdown-times",
+      "type": "fact",
+      "title": "اسأل متى يخفّضون الطازج",
+      "summary": "كثير من المحلات تخفّض أسعار الخضار والمخبوزات في أوقات معينة.",
+      "body": "ينصح Moneysmart بأن تسأل المحل عن مواعيد تخفيض المنتجات الطازجة، وأن تراجع العروض قبل أن تخرج للتسوق.\n\nسؤال واحد قد يوفر لك كل أسبوع.",
+      "category": "finance",
+      "tags": [
+        "quick-fact",
+        "food",
+        "shopping"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "Moneysmart (ASIC, Australia): Ways to save on food and fuel · https://moneysmart.gov.au/budgeting/ways-to-save-on-food-and-fuel",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:fin-qf-markdown-times"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "fin-qf-bulk-share",
+      "type": "fact",
+      "title": "اشترِ الأساسيات بالجملة وقسّمها",
+      "summary": "الأرز والدقيق والشوفان أوفر بالجملة، خاصة وقت العروض.",
+      "body": "حين تكون الأساسيات عليها عرض، اشترِ كمية أكبر. وإن كانت الكمية كبيرة عليك، اقتسمها مع جار أو صديق.\n\nهذه من نصائح Moneysmart لتقليل فاتورة الطعام.",
+      "category": "finance",
+      "tags": [
+        "quick-fact",
+        "food",
+        "shopping"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "Moneysmart (ASIC, Australia): Ways to save on food and fuel · https://moneysmart.gov.au/budgeting/ways-to-save-on-food-and-fuel",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:fin-qf-bulk-share"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "fin-qf-sunk-cost",
+      "type": "fact",
+      "title": "فخ «دفعت فيه كتير»",
+      "summary": "ما أنفقته ولن يعود لا ينبغي أن يقرر خطوتك التالية.",
+      "body": "اشتريت تذكرة فيلم واكتشفت بعد نصف ساعة أنه ممل. هل تكمل لأنك دفعت؟ هذه «مغالطة التكلفة الغارقة»: الميل للاستمرار في شيء لأنك استثمرت فيه مالًا أو وقتًا.\n\nالمال المدفوع لن يعود في الحالتين. السؤال الصحيح: ما الأفضل من الآن؟",
+      "category": "finance",
+      "tags": [
+        "quick-fact",
+        "decisions",
+        "behavioral-economics"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "Wikipedia: Sunk cost · https://en.wikipedia.org/wiki/Sunk_cost",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:fin-qf-sunk-cost"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "fin-qf-decoy-effect",
+      "type": "fact",
+      "title": "الخيار الثالث الذي لا يشتريه أحد",
+      "summary": "خيار سيئ يُضاف عمدًا ليجعل خيارًا آخر يبدو صفقة.",
+      "body": "في مثال شهير: اشتراك رقمي بـ59 دولارًا، ومطبوع بـ125، ومطبوع ورقمي معًا بـ125. لم يختر أحد المطبوع وحده، لكن وجوده جعل 84% يختارون الباقة المزدوجة.\n\nحين حُذف هذا الخيار، اختار 68% الاشتراك الرقمي الأرخص. هذا «تأثير الطُّعم».",
+      "category": "finance",
+      "tags": [
+        "quick-fact",
+        "decisions",
+        "behavioral-economics",
+        "shopping"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "Wikipedia: Decoy effect · https://en.wikipedia.org/wiki/Decoy_effect",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:fin-qf-decoy-effect"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "fin-qf-mental-accounting",
+      "type": "fact",
+      "title": "توفير 5 جنيهات يبدو أكبر على سلعة رخيصة",
+      "summary": "نحكم على التوفير بالنسبة لسعر السلعة لا بقيمته الحقيقية.",
+      "body": "من أمثلة «الحسابات الذهنية» أن كثيرين يقودون 20 دقيقة لتوفير 5 دولارات على سلعة بـ15، ولا يفعلونها لتوفير 5 دولارات على سلعة بـ125.\n\nالخمسة هي نفسها في الحالتين. انتبه لهذا حين تقرر أين يستحق وقتك.",
+      "category": "finance",
+      "tags": [
+        "quick-fact",
+        "decisions",
+        "behavioral-economics"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "Wikipedia: Mental accounting · https://en.wikipedia.org/wiki/Mental_accounting",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:fin-qf-mental-accounting"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "fin-qf-anchoring-menu",
+      "type": "fact",
+      "title": "الطبق الغالي في أول المنيو ليس صدفة",
+      "summary": "الرقم الأول الذي تراه يصبح مرجعًا تقارن به كل ما بعده.",
+      "body": "هذا «تأثير الإرساء»: رقم أولي، ولو بلا علاقة، يؤثر في حكمك. قد يضع المطعم طبقًا غاليًا في أعلى القائمة لتبدو الأطباق الأخرى معقولة.\n\nوفي التفاوض، العرض الأول يرسم نقطة البداية، فلا تتركه يحدد لك كل شيء.",
+      "category": "finance",
+      "tags": [
+        "quick-fact",
+        "decisions",
+        "behavioral-economics",
+        "shopping"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "Wikipedia: Anchoring effect · https://en.wikipedia.org/wiki/Anchoring_effect",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:fin-qf-anchoring-menu"
+      ],
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "id": "fin-qf-endowment-effect",
+      "type": "fact",
+      "title": "لماذا نطلب في أشيائنا أكثر مما ندفع فيها؟",
+      "summary": "نقدّر ما نملكه أعلى من قيمته عند غيرنا.",
+      "body": "في تجربة على طلاب جامعيين، طلب من يملكون كوبًا نحو 7 دولارات لبيعه، بينما لم يزد من لا يملكونه عن 3 دولارات لشرائه.\n\nهذا «تأثير الملكية». تذكّره حين تسعّر شيئًا تبيعه مستعملًا.",
+      "category": "finance",
+      "tags": [
+        "quick-fact",
+        "decisions",
+        "behavioral-economics"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "Wikipedia: Endowment effect · https://en.wikipedia.org/wiki/Endowment_effect",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-11",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:fin-qf-endowment-effect"
+      ],
+      "publishedAt": "2026-12-11"
     }
   ]
 }

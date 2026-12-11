@@ -1,6 +1,6 @@
 {
   "id": "science",
-  "version": "2026-12-05.3",
+  "version": "2026-12-11.1",
   "schemaVersion": 2,
   "title": {
     "ar": "علوم",
@@ -125,7 +125,8 @@
       },
       "publicationStatus": "published",
       "distinctFrom": [
-        "sci-solar-nearest-planet"
+        "sci-solar-nearest-planet",
+        "sci-solar-system-tour"
       ]
     },
     {
