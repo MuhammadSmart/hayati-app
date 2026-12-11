@@ -872,7 +872,7 @@ function viewMastermind(g){
   return `${head}<p class="g-count">${L(`جولة ${g.round + 1} من ${HMM.ROUNDS.length} · المحاولة ${g.guesses.length + 1} من ${HMM.MAX}`, `Round ${g.round + 1} of ${HMM.ROUNDS.length} · guess ${g.guesses.length + 1} of ${HMM.MAX}`)}</p>
     ${board}<div class="g-mm-cur" aria-label="${esc(L(`محاولتك: ${g.cur.split("").join(" ") || "فارغة"}`, `Your guess: ${g.cur.split("").join(" ") || "empty"}`))}">${mmCode(g.cur, R.len)}</div>${note}
     <div class="g-kk-pad">${pad}<button type="button" class="g-kk-num clear" data-act="g-mm-del">${L("امسح", "Clear")}</button></div>
-    <div class="g-row"><button type="button" class="btn primary" data-act="g-mm-try"${g.cur.length === R.len ? "" : " disabled"}>${L("جرّب", "Try it")}</button><button type="button" class="btn" data-act="g-mm-hint">${L("لمسة", "A nudge")}</button><button type="button" class="btn" data-act="g-mm-reset">${L("كود جديد", "A new code")}</button></div>`;
+    <div class="g-row"><button type="button" class="btn primary" data-act="g-mm-try"${g.cur.length === R.len ? "" : " disabled"}>${L("جرّب", "Try it")}</button><button type="button" class="btn" data-act="g-mm-hint">${L("تلميح", "A hint")}</button><button type="button" class="btn" data-act="g-mm-reset">${L("كود جديد", "A new code")}</button></div>`;
 }
 
 const G_VIEW = {chess: viewChess, sudoku: viewSudoku, words: viewWords, memory: viewMemory, logic: viewLogic, nonogram: viewNonogram, hanoi: viewHanoi, kenken: viewKenKen, mastermind: viewMastermind};

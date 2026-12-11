@@ -3,7 +3,7 @@ The first mechanic of Batch 2 (issue #37) is in, under الألعاب as «ال�
 guess two numbers, how many digits are in the right place and how many more are in the code but elsewhere. Three rounds:
 3 digits from 1 to 4, then 4 from 1 to 5, then 4 from 1 to 6; a digit may repeat, and each round allows ten guesses.
 The digits are numbers, not colours, and the two answers are written in words.
-«لمسة» puts a code that fits every answer so far into the guess and says how many codes are still possible. After ten
+«تلميح» (a hint) puts a code that fits every answer so far into the guess and says how many codes are still possible. After ten
 guesses the round ends and names the code, and «كود جديد» starts another code in the same round. The round, the code, the
 guesses and the guess being built are kept in `state.games.mastermind` and resume after a reload; a malformed record is
 treated as absent.
