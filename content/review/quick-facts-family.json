@@ -1,0 +1,811 @@
+[
+  {
+    "id": "fam-qf-magic-ratio",
+    "type": "fact",
+    "title": "النسبة السحرية: 5 إلى 1",
+    "summary": "في الخلاف، يحتاج كل موقف سلبي إلى خمسة مواقف إيجابية توازنه.",
+    "body": "وجد جون غوتمان في أبحاثه على الأزواج أن العلاقات المستقرة فيها نحو خمس تفاعلات إيجابية مقابل كل تفاعل سلبي أثناء الخلاف.\n\nالإيجابي هنا بسيط: كلمة تفهّم، ابتسامة، لمسة يد، أو اعتراف بأن للطرف الآخر نقطة صحيحة.",
+    "category": "family",
+    "tags": [
+      "quick-fact",
+      "relationships",
+      "conflict"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "The Gottman Institute: The magic relationship ratio, according to science · https://www.gottman.com/blog/the-magic-relationship-ratio-according-science/",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fam-qf-magic-ratio"
+    ]
+  },
+  {
+    "id": "fam-qf-everyday-ratio",
+    "type": "fact",
+    "title": "في الأيام العادية: 20 إلى 1",
+    "summary": "خارج الخلاف، يحتاج الرصيد الإيجابي أن يكون أكبر بكثير.",
+    "body": "يذكر معهد غوتمان أن النسبة في الحياة اليومية، بعيدًا عن الخلافات، أقرب إلى 20 تفاعلًا إيجابيًا مقابل كل سلبي.\n\nفكّر فيها كرصيد في بنك: الكلمات الطيبة الصغيرة كل يوم هي ما يحمي العلاقة حين يأتي خلاف.",
+    "category": "family",
+    "tags": [
+      "quick-fact",
+      "relationships"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "The Gottman Institute: Invest in your relationship's emotional bank account · https://www.gottman.com/blog/invest-relationship-emotional-bank-account/",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fam-qf-everyday-ratio"
+    ]
+  },
+  {
+    "id": "fam-qf-summarize-their-view",
+    "type": "fact",
+    "title": "لخّص رأيه قبل أن ترد",
+    "summary": "إعادة كلام الطرف الآخر بكلماتك تُشعره بأنك فهمته، حتى لو لم توافقه.",
+    "body": "من نصائح معهد غوتمان: لخّص وجهة نظر الطرف الآخر قبل أن تعرض رأيك. مثلًا: «يعني أنت زعلان لأني اتأخرت من غير ما أقولك».\n\nالفهم لا يعني الموافقة، لكنه يهدّئ النقاش ويجعل الحل أقرب.",
+    "category": "family",
+    "tags": [
+      "quick-fact",
+      "communication",
+      "conflict"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "The Gottman Institute: The magic relationship ratio, according to science · https://www.gottman.com/blog/the-magic-relationship-ratio-according-science/",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fam-qf-summarize-their-view"
+    ]
+  },
+  {
+    "id": "fam-qf-find-what-makes-sense",
+    "type": "fact",
+    "title": "ابحث عن الجزء المعقول في كلامه",
+    "summary": "في أي خلاف، يوجد غالبًا شيء صحيح في رأي الطرف الآخر.",
+    "body": "ينصح معهد غوتمان بأن تبحث عمدًا عن أجزاء وجهة نظر شريكك التي تبدو لك منطقية.\n\nحين تبدأ ردك بـ«عندك حق في كذا»، يصبح الوصول لحل يناسبكما الاثنين أسهل بكثير.",
+    "category": "family",
+    "tags": [
+      "quick-fact",
+      "communication",
+      "conflict"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "The Gottman Institute: Manage conflict, accepting influence · https://www.gottman.com/blog/manage-conflict-accepting-influence/",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fam-qf-find-what-makes-sense"
+    ]
+  },
+  {
+    "id": "fam-qf-check-in-first",
+    "type": "fact",
+    "title": "قبل الكلام المهم: «ينفع نتكلم دلوقتي؟»",
+    "summary": "سؤال بسيط قبل حديث جاد يجعل الطرف الآخر مستعدًا لسماعك.",
+    "body": "ينصح معهد غوتمان بأن تتعود على الاستئذان قبل الأحاديث الكبيرة، حتى يترك الطرف الآخر شغله أو هاتفه ويكون حاضرًا.\n\nويضيف أن الأحاديث الجادة غالبًا تنجح أكثر في وقت مبكر من اليوم، لا آخره.",
+    "category": "family",
+    "tags": [
+      "quick-fact",
+      "communication",
+      "timing"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "The Gottman Institute: Outdated relationship myths · https://www.gottman.com/blog/outdated-relationship-myths/",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fam-qf-check-in-first"
+    ]
+  },
+  {
+    "id": "fam-qf-not-at-midnight",
+    "type": "fact",
+    "title": "الخلاف في منتصف الليل؟ أجّله للصبح",
+    "summary": "حل المشكلات متأخرًا ونحن متعبون فكرة سيئة غالبًا.",
+    "body": "يصف معهد غوتمان محاولة حل الخلافات في وقت متأخر من الليل بأنها «فكرة سيئة جدًا»، لأن طاقتنا على التفكير الهادئ تكون قد نفدت.\n\nالبديل: ذكّرا بعضكما بأنكما تحبان بعضكما، واتفقا أن تكملا الكلام في اليوم التالي.",
+    "category": "family",
+    "tags": [
+      "quick-fact",
+      "conflict",
+      "timing"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "The Gottman Institute: Outdated relationship myths · https://www.gottman.com/blog/outdated-relationship-myths/",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fam-qf-not-at-midnight"
+    ]
+  },
+  {
+    "id": "fam-qf-stress-talk",
+    "type": "fact",
+    "title": "20 دقيقة يومية تخفف الضغط",
+    "summary": "وقت منتظم تتكلمان فيه عن يومكما، لا عن علاقتكما.",
+    "body": "يقترح معهد غوتمان «حديث تخفيف الضغط»: من 20 إلى 30 دقيقة من الانتباه الكامل لبعضكما، تتكلمان فيها عن ضغوط اليوم خارج العلاقة.\n\nالمطلوب أن تسمع وتتفهم، لا أن تقيّم أو تنصح.",
+    "category": "family",
+    "tags": [
+      "quick-fact",
+      "relationships",
+      "listening"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "The Gottman Institute: Invest in your relationship's emotional bank account · https://www.gottman.com/blog/invest-relationship-emotional-bank-account/",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fam-qf-stress-talk"
+    ]
+  },
+  {
+    "id": "fam-qf-dont-fix-first",
+    "type": "fact",
+    "title": "حين يشكو لك، لا تسارع بالحل",
+    "summary": "أحيانًا يريد الآخر أن يُفهم قبل أن يسمع اقتراحًا.",
+    "body": "يقول معهد غوتمان: حين يشتكي شريكك، لا تحاول حل المشكلة فورًا. اعترف أولًا بسبب ضيقه، وتحمّل نصيبك إن كان لك دور.\n\nجملة مثل «طبيعي تكون متضايق» تفتح الباب أكثر من «طب اعمل كذا».",
+    "category": "family",
+    "tags": [
+      "quick-fact",
+      "listening",
+      "communication"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "The Gottman Institute: Invest in your relationship's emotional bank account · https://www.gottman.com/blog/invest-relationship-emotional-bank-account/",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fam-qf-dont-fix-first"
+    ]
+  },
+  {
+    "id": "fam-qf-daily-thanks",
+    "type": "fact",
+    "title": "قل «شكرًا» على الأشياء الصغيرة",
+    "summary": "لاحظ ما فعله الطرف الآخر اليوم وعبّر عن تقديرك.",
+    "body": "ينصح معهد غوتمان بأن تتذكر المحاولات الصغيرة التي قام بها شريكك خلال اليوم، ثم تشكره عليها.\n\nفنجان شاي، رسالة يطمئن فيها عليك، ترتيب شيء في البيت: الشكر يجعل هذه اللفتات تتكرر.",
+    "category": "family",
+    "tags": [
+      "quick-fact",
+      "relationships",
+      "gratitude"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "The Gottman Institute: Invest in your relationship's emotional bank account · https://www.gottman.com/blog/invest-relationship-emotional-bank-account/",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fam-qf-daily-thanks"
+    ]
+  },
+  {
+    "id": "fam-qf-ratio-journal",
+    "type": "fact",
+    "title": "اختبر نسبتك لمدة أسبوع",
+    "summary": "سجّل اللحظات الإيجابية مع من تحب لتعرف أين تقصّر.",
+    "body": "يقترح معهد غوتمان تمرينًا بسيطًا: لمدة أسبوع، دوّن كل تفاعل إيجابي مع شريكك، مهما كان صغيرًا.\n\nفي آخر الأسبوع سترى بوضوح الأيام التي قلّ فيها الإيجابي، وتعرف أين تحتاج أن تزيد.",
+    "category": "family",
+    "tags": [
+      "quick-fact",
+      "relationships",
+      "habits"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "The Gottman Institute: The magic relationship ratio, according to science · https://www.gottman.com/blog/the-magic-relationship-ratio-according-science/",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fam-qf-ratio-journal"
+    ]
+  },
+  {
+    "id": "fam-qf-common-ground",
+    "type": "fact",
+    "title": "ابدأ بما تتفقان عليه",
+    "summary": "الإشارة لنقاط الاتفاق تغيّر إحساس الخلاف كله.",
+    "body": "من نصائح معهد غوتمان في الخلاف: ابحث عن أرضية مشتركة وقلها بصوت عالٍ. مثلًا: «إحنا الاتنين عايزين الولاد يناموا بدري».\n\nحين يبدأ النقاش من هدف مشترك، يصبح الخلاف على الطريقة لا على النية.",
+    "category": "family",
+    "tags": [
+      "quick-fact",
+      "conflict",
+      "communication"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "The Gottman Institute: The magic relationship ratio, according to science · https://www.gottman.com/blog/the-magic-relationship-ratio-according-science/",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fam-qf-common-ground"
+    ]
+  },
+  {
+    "id": "fam-qf-apology-elements",
+    "type": "fact",
+    "title": "الاعتذار الجيد له ستة أجزاء",
+    "summary": "دراسة وجدت أن الاعتذار يكون أقوى كلما اكتملت عناصره.",
+    "body": "في دراسة لجامعة ولاية أوهايو على 755 شخصًا، كانت عناصر الاعتذار: التعبير عن الندم، وشرح ما حدث، والاعتراف بالمسؤولية، وإعلان التوبة، وعرض الإصلاح، وطلب السماح.\n\nكلما احتوى الاعتذار على عناصر أكثر، رآه الناس أكثر فعالية.",
+    "category": "family",
+    "tags": [
+      "quick-fact",
+      "apology",
+      "relationships"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Ohio State University News: The 6 elements of an effective apology, according to science · https://news.osu.edu/the-6-elements-of-an-effective-apology-according-to-science/",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fam-qf-apology-elements"
+    ]
+  },
+  {
+    "id": "fam-qf-apology-responsibility",
+    "type": "fact",
+    "title": "أهم كلمة في الاعتذار: «أنا غلطت»",
+    "summary": "الاعتراف بالمسؤولية هو أهم عناصر الاعتذار، وطلب السماح أقلها.",
+    "body": "في دراسة جامعة أوهايو نفسها، كان الاعتراف بالمسؤولية أهم عنصر، يليه عرض إصلاح ما حدث. وكان طلب السماح هو الأقل أثرًا.\n\nبدل «آسف لو زعلت»، جرّب: «أنا غلطت لما عملت كذا، وهصلّحها بكذا».",
+    "category": "family",
+    "tags": [
+      "quick-fact",
+      "apology",
+      "relationships"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Ohio State University News: The 6 elements of an effective apology, according to science · https://news.osu.edu/the-6-elements-of-an-effective-apology-according-to-science/",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fam-qf-apology-responsibility"
+    ]
+  },
+  {
+    "id": "fam-qf-follow-up-questions",
+    "type": "fact",
+    "title": "الأسئلة المتابِعة تجعلك محبوبًا",
+    "summary": "من يسأل «وبعدين حصل إيه؟» يبدو مهتمًا فعلًا.",
+    "body": "وجدت دراسات نشرتها جمعية العلوم النفسية APS أن الناس الذين طرحوا أسئلة أكثر في المحادثات كانوا أكثر قبولًا عند من تحدثوا معهم، خاصة الأسئلة المتابِعة التي تبني على ما قاله الآخر.\n\nالسؤال المتابِع يقول للآخر: أنا سمعتك وأريد أن أعرف أكثر.",
+    "category": "family",
+    "tags": [
+      "quick-fact",
+      "conversation",
+      "listening"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Association for Psychological Science: Asking questions increases likability · https://www.psychologicalscience.org/news/minds-business/asking-questions-increases-likability.html",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fam-qf-follow-up-questions"
+    ]
+  },
+  {
+    "id": "fam-qf-ben-franklin",
+    "type": "fact",
+    "title": "اطلب معروفًا لتكسب صديقًا",
+    "summary": "من يقدم لك خدمة قد يحبك أكثر بعدها.",
+    "body": "يُروى أن بنجامين فرانكلين أراد كسب منافس له، فطلب منه أن يعيره كتابًا نادرًا. أعاره الرجل الكتاب، وصار بعدها أكثر ودًا معه.\n\nيُسمى هذا «تأثير بنجامين فرانكلين»: طلب صغير ومهذب قد يقرّب المسافة.",
+    "category": "family",
+    "tags": [
+      "quick-fact",
+      "relationships",
+      "psychology"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Ben Franklin effect · https://en.wikipedia.org/wiki/Ben_Franklin_effect",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fam-qf-ben-franklin"
+    ]
+  },
+  {
+    "id": "fam-qf-pratfall",
+    "type": "fact",
+    "title": "غلطة صغيرة قد تجعلك أقرب للناس",
+    "summary": "الشخص الكفء يصبح محبوبًا أكثر إذا ظهر عليه خطأ بشري بسيط.",
+    "body": "في تجربة إليوت آرونسون عام 1966، صار متسابق بارع أكثر قبولًا عند المستمعين حين أوقع فنجان قهوة على نفسه.\n\nلكن الأثر ظهر مع الكفء فقط. الدرس: لا تخف من الاعتراف بأخطائك الصغيرة، بشرط أن تكون متقنًا لعملك.",
+    "category": "family",
+    "tags": [
+      "quick-fact",
+      "psychology",
+      "confidence"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Pratfall effect · https://en.wikipedia.org/wiki/Pratfall_effect",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fam-qf-pratfall"
+    ]
+  },
+  {
+    "id": "fam-qf-mehrabian-myth",
+    "type": "fact",
+    "title": "خرافة «7% فقط من التواصل كلمات»",
+    "summary": "رقم 7-38-55 الشهير يُستخدم كثيرًا في غير موضعه.",
+    "body": "دراسات ألبرت مهرابيان كانت عن موقف محدد: حين يعبّر شخص عن مشاعره، ويتعارض كلامه مع نبرته وتعبير وجهه.\n\nمهرابيان نفسه نبّه إلى أن النسب لا تنطبق على كل تواصل. الكلمات مهمة جدًا، والنبرة ولغة الجسد تكملانها.",
+    "category": "family",
+    "tags": [
+      "quick-fact",
+      "communication",
+      "myths"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Albert Mehrabian · https://en.wikipedia.org/wiki/Albert_Mehrabian",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fam-qf-mehrabian-myth"
+    ]
+  },
+  {
+    "id": "fam-qf-i-message",
+    "type": "fact",
+    "title": "قل «أنا أشعر» بدل «أنت دائمًا»",
+    "summary": "التحدث عن شعورك أقل هجومًا من اتهام الآخر.",
+    "body": "«رسالة الأنا» أسلوب نشره عالم النفس توماس غوردون: تتكلم عن مشاعرك وما يحتاجه الموقف، بدل أن تبدأ باتهام.\n\nقارن: «أنت مبتردش أبدًا» مع «أنا بقلق لما مبعرفش أوصلك». الثانية تفتح حوارًا، والأولى تفتح دفاعًا.",
+    "category": "family",
+    "tags": [
+      "quick-fact",
+      "communication",
+      "conflict"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: I-message · https://en.wikipedia.org/wiki/I-message",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fam-qf-i-message"
+    ]
+  },
+  {
+    "id": "fam-qf-bystander",
+    "type": "fact",
+    "title": "في الطوارئ: اطلب من شخص بعينه",
+    "summary": "حين يكون الطلب للجميع، يظن كل واحد أن غيره سيتصرف.",
+    "body": "هذا «تأثير المتفرج»: كلما زاد عدد الحاضرين، قلّ احتمال أن يتدخل أحد. وفي دراسة على غرف دردشة، جاء الرد أسرع حين نودي شخص باسمه (نحو 36 ثانية) مقارنة بالطلب العام (نحو 52 ثانية).\n\nلذلك قل: «أنت يا أبو قميص أزرق، اتصل بالإسعاف».",
+    "category": "family",
+    "tags": [
+      "quick-fact",
+      "psychology",
+      "safety"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Bystander effect · https://en.wikipedia.org/wiki/Bystander_effect",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fam-qf-bystander"
+    ]
+  },
+  {
+    "id": "fam-qf-who-loneliness",
+    "type": "fact",
+    "title": "الوحدة أوسع مما نظن",
+    "summary": "تقدّر منظمة الصحة العالمية أن واحدًا من كل ستة أشخاص يشعر بالوحدة.",
+    "body": "في تقرير عام 2025، ربطت منظمة الصحة العالمية الوحدة بنحو 100 وفاة كل ساعة حول العالم. والنسبة أعلى بين الشباب: من 17% إلى 21% ممن أعمارهم بين 13 و29 عامًا.\n\nرسالة قصيرة لصديق لم تكلمه منذ فترة قد تفرق معه أكثر مما تتخيل.",
+    "category": "family",
+    "tags": [
+      "quick-fact",
+      "relationships",
+      "wellbeing"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "WHO news: Social connection linked to improved health and reduced risk of early death (30 June 2025) · https://www.who.int/news/item/30-06-2025-social-connection-linked-to-improved-heath-and-reduced-risk-of-early-death",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fam-qf-who-loneliness"
+    ]
+  },
+  {
+    "id": "fam-qf-who-small-acts",
+    "type": "fact",
+    "title": "خطوات صغيرة ضد الوحدة",
+    "summary": "منظمة الصحة العالمية تقترح أفعالًا يومية بسيطة للتواصل.",
+    "body": "من اقتراحات منظمة الصحة العالمية في تقريرها عن التواصل الاجتماعي: أن تضع هاتفك جانبًا حين تكون مع الناس، وأن تحيّي جيرانك.\n\nأشياء تبدو صغيرة، لكنها تبني شبكة علاقات تحميك وتحمي من حولك.",
+    "category": "family",
+    "tags": [
+      "quick-fact",
+      "relationships",
+      "wellbeing"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "WHO news: Social connection linked to improved health and reduced risk of early death (30 June 2025) · https://www.who.int/news/item/30-06-2025-social-connection-linked-to-improved-heath-and-reduced-risk-of-early-death",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fam-qf-who-small-acts"
+    ]
+  },
+  {
+    "id": "fam-qf-liking-gap",
+    "type": "fact",
+    "title": "هو أعجبه كلامك أكثر مما تظن",
+    "summary": "بعد محادثة مع شخص جديد، نقلل من تقدير إعجابه بنا.",
+    "body": "وجدت دراسة لإريكا بوثبي وزملائها عام 2018 أن الناس بعد محادثة مع غريب يظنون أنه أحبهم أقل مما أحبهم فعلًا. وسُميت «فجوة الإعجاب».\n\nالمرة القادمة التي تخرج فيها من حديث وأنت تلوم نفسك، تذكّر أن انطباع الآخر غالبًا أفضل.",
+    "category": "family",
+    "tags": [
+      "quick-fact",
+      "conversation",
+      "confidence"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Liking gap · https://en.wikipedia.org/wiki/Liking_gap",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fam-qf-liking-gap"
+    ]
+  },
+  {
+    "id": "fam-qf-foot-in-door",
+    "type": "fact",
+    "title": "الطلب الصغير يفتح الباب للكبير",
+    "summary": "من يوافق على طلب صغير يصبح أكثر استعدادًا لطلب أكبر.",
+    "body": "في تجربة شهيرة، وافق 76% من أصحاب البيوت على وضع لافتة كبيرة في حديقتهم إذا كانوا قد وافقوا قبلها على ملصق صغير، مقابل 17% فقط لمن طُلب منهم مباشرة.\n\nاعرف هذا الأسلوب لتستخدمه بلطف، ولتنتبه حين يُستخدم معك.",
+    "category": "family",
+    "tags": [
+      "quick-fact",
+      "persuasion",
+      "psychology"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Foot-in-the-door technique · https://en.wikipedia.org/wiki/Foot-in-the-door_technique",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fam-qf-foot-in-door"
+    ]
+  },
+  {
+    "id": "fam-qf-door-in-face",
+    "type": "fact",
+    "title": "اطلب الكبير أولًا ثم تنازل",
+    "summary": "بعد رفض طلب كبير، يصبح الطلب الأصغر أسهل في القبول.",
+    "body": "في تجربة لروبرت تشالديني، طُلب من طلاب أولًا التطوع لعامين مع أحداث، فرفضوا. ثم طُلب منهم مرافقة الأحداث يومًا واحدًا لحديقة الحيوان، فوافق 50%، مقابل 17% حين طُلب الأصغر مباشرة.\n\nهذا عكس «القدم في الباب»، ويُسمى «الباب في الوجه».",
+    "category": "family",
+    "tags": [
+      "quick-fact",
+      "persuasion",
+      "psychology"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Door-in-the-face technique · https://en.wikipedia.org/wiki/Door-in-the-face_technique",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fam-qf-door-in-face"
+    ]
+  },
+  {
+    "id": "fam-qf-nvc",
+    "type": "fact",
+    "title": "التواصل اللاعنيف في أربع خطوات",
+    "summary": "ملاحظة، شعور، احتياج، طلب.",
+    "body": "طوّر مارشال روزنبرغ طريقة «التواصل اللاعنيف» بأربعة أجزاء: صف ما حدث دون حكم، ثم قل ما تشعر به، ثم ما تحتاجه، ثم اطلب طلبًا واضحًا.\n\nمثال: «لما الأطباق فضلت في الحوض لحد الصبح، اتضايقت، لأني محتاج أصحى على مطبخ نضيف. ممكن نغسلها بالليل؟».",
+    "category": "family",
+    "tags": [
+      "quick-fact",
+      "communication",
+      "conflict"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Nonviolent Communication · https://en.wikipedia.org/wiki/Nonviolent_Communication",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fam-qf-nvc"
+    ]
+  },
+  {
+    "id": "fam-qf-chameleon",
+    "type": "fact",
+    "title": "نقلّد من نحبهم دون أن نشعر",
+    "summary": "تقليد الحركات والوضعيات بشكل تلقائي يزيد الألفة بين الناس.",
+    "body": "يُسمى «تأثير الحرباء»: نميل لتقليد وضعية وحركات من نتحدث معهم دون وعي. ووجدت دراسات أن هذا التقليد الخفيف يجعل التفاعل أسلس والإعجاب أكبر.\n\nلا تحتاج أن تتعمده؛ يكفي أن تكون منتبهًا للشخص أمامك.",
+    "category": "family",
+    "tags": [
+      "quick-fact",
+      "psychology",
+      "conversation"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Chameleon effect · https://en.wikipedia.org/wiki/Chameleon_effect",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fam-qf-chameleon"
+    ]
+  },
+  {
+    "id": "fam-qf-mere-exposure",
+    "type": "fact",
+    "title": "التكرار يولّد الألفة",
+    "summary": "نميل لحب ما نراه كثيرًا، حتى لو لم نهتم به في البداية.",
+    "body": "وصف روبرت زايونك «تأثير مجرد التعرض» عام 1968. ومن القصص المرتبطة به طالب كان يحضر محاضرة وهو داخل كيس أسود؛ نفر منه زملاؤه أولًا ثم صاروا ودودين معه مع الوقت.\n\nلهذا يقرّب اللقاء المنتظم الناس، ولو كان قصيرًا.",
+    "category": "family",
+    "tags": [
+      "quick-fact",
+      "psychology",
+      "relationships"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Mere-exposure effect · https://en.wikipedia.org/wiki/Mere-exposure_effect",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fam-qf-mere-exposure"
+    ]
+  },
+  {
+    "id": "fam-qf-talk-to-strangers",
+    "type": "fact",
+    "title": "كلّم الغريب، ستستمتع أكثر مما تظن",
+    "summary": "توقعنا أن الحديث مع الغرباء ممل أو محرج غالبًا خاطئ.",
+    "body": "في دراسات نيكولاس إيبلي وجوليانا شرودر، طُلب من ركاب قطارات في شيكاغو أن يتحدثوا مع من بجانبهم. توقعوا رحلة أسوأ، لكنهم وصفوها بعدها بأنها أكثر متعة.\n\nابدأ بسؤال بسيط في الطابور أو المواصلات.",
+    "category": "family",
+    "tags": [
+      "quick-fact",
+      "conversation",
+      "happiness"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Chicago Booth: Mom was wrong, you should talk to strangers · https://www.chicagobooth.edu/media-relations-and-communications/press-releases/mom-was-wrong-you-should-talk-to-strangers",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fam-qf-talk-to-strangers"
+    ]
+  },
+  {
+    "id": "fam-qf-hold-hand",
+    "type": "fact",
+    "title": "لمسة يد وسط الخلاف",
+    "summary": "إظهار المودة أثناء النقاش يخفف التوتر.",
+    "body": "من نصائح معهد غوتمان: أظهر مودتك حتى وأنتما مختلفان. لفتة بسيطة مثل أن تمسك يد الطرف الآخر قد تهدّئ الجو.\n\nهي رسالة بلا كلام: «إحنا مختلفين، بس إحنا مع بعض».",
+    "category": "family",
+    "tags": [
+      "quick-fact",
+      "conflict",
+      "relationships"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "The Gottman Institute: The magic relationship ratio, according to science · https://www.gottman.com/blog/the-magic-relationship-ratio-according-science/",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fam-qf-hold-hand"
+    ]
+  },
+  {
+    "id": "fam-qf-open-questions",
+    "type": "fact",
+    "title": "اسأل أسئلة مفتوحة",
+    "summary": "السؤال الذي لا يُجاب بنعم أو لا يفتح الحوار.",
+    "body": "ينصح معهد غوتمان بإظهار الاهتمام بأسئلة مفتوحة، مع نظرة عين وإيماءة تقول إنك تسمع.\n\nبدل «يومك كان كويس؟» جرّب «إيه أحلى حاجة حصلت النهارده؟».",
+    "category": "family",
+    "tags": [
+      "quick-fact",
+      "conversation",
+      "listening"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "The Gottman Institute: The magic relationship ratio, according to science · https://www.gottman.com/blog/the-magic-relationship-ratio-according-science/",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fam-qf-open-questions"
+    ]
+  }
+]
