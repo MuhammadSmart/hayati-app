@@ -998,7 +998,7 @@ function viewLearn(){
       <a class="ex-col c-learn" href="#deen-courses"><b>${L("دوراتك", "Your courses")}</b><span>${active ? L(`${active} دورة شغّالة`, `${active} active`) : L("تابع دورة من برّه التطبيق", "Track a course from outside the app")}</span></a></div></section>`;
 }
 /* 3.2: suggested paths are those in the person's interests; every other path stays one tap away (explicit). Roles ranked
-   these paths until 2026-12-10.32; the roles feature is gone, so the person's interests are the whole rule now. */
+   these paths until 2026-12-10.50; the roles feature is gone, so the person's interests are the whole rule now. */
 function learnPathSections(rest){
   const ints = exProfile().interests;
   const sug = rest.filter(p => ints.includes(p.category) && p.done < p.items.length), other = rest.filter(p => !sug.includes(p));

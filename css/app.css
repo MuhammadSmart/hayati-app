@@ -431,7 +431,7 @@ button,.btn{border-radius:var(--r-sm)}
 #timeline .tl{gap:0}
 @media (max-width:420px){.metrics>.metric:last-child:nth-child(odd){grid-column:1/-1}}
 
-/* the roles screens went in 2026-12-10.32; this one rule was shared with them and stays for the cards that use it */
+/* the roles screens went in 2026-12-10.50; this one rule was shared with them and stays for the cards that use it */
 .card ul.small{margin:4px 0 8px;padding-inline-start:20px}
 
 /* ---- Quran Journey C: the paper mushaf stage (owner brief 2026-12-08) ---- */

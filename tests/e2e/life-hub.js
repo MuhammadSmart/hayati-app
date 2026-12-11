@@ -91,7 +91,7 @@ const { populated } = require('../fixtures/populated');
     ok(await p.evaluate(v => document.querySelector('#life-s-about').textContent.includes(v), declared), 'the version shown is the declared one: ' + declared);
     eq(p.errs, []); await p.ctx.close(); });
 
-  /* 2026-12-10.32: the «أدواري» group left with the roles feature (issue #126). The centre gathers what is left —
+  /* 2026-12-10.50: the «أدواري» group left with the roles feature (issue #126). The centre gathers what is left —
      subjects, Today's cards and the language — and this check still names them one by one, so a group that quietly
      disappears is still caught. */
   await test('2B: the personalization centre gathers subjects, Today cards and language', async () => {

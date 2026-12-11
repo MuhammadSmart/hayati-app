@@ -5,7 +5,7 @@ const APP_MODE = !!window.HAYATI_APP;
    downloaded marks in shell.js. sw.js names the same cache in MUSHAF_CACHE and serves the pages from it; a literal that
    drifted from that name would put a downloaded page in a cache the worker never reads and wipes on the next activation. */
 const MUSHAF_CACHE_NAME = "hayati-mushaf-1441";
-const APP_VERSION = "2026-12-10.47";
+const APP_VERSION = "2026-12-10.50";
 window.__HAYATI_BUILD__ = APP_VERSION;
 
 /* Tafsir al-Muyassar is QuranEnc's arabic_moyassar dataset. Their published conditions (quoted in NOTICE.md §4) ask
@@ -206,13 +206,13 @@ const state = {days:{}, tasks:{}, wins:{}, goals:{}, money:{}, reviews:{}, cours
   progEx:null, armed:null, stale:false, moneyMonth:todayKey().slice(0,7), txType:"exp", budgetsOpen:false, adhOpen:false, sunOpen:false, metaOpen:false, fastOpen:false,
   juzDl:null, allDl:null, importData:null, mushafPage:null, mushafLink:null, ayaOpen:false, mFocus:false, mushafMode:(()=>{ try { return localStorage.getItem("hayati-mmode") === "text" ? "text" : "page"; } catch(e){ return "page"; } })(), selAya:null, hitAya:null, qSearch:"", qSearchRes:null, duaCat:null, duaCatName:null, duaSearch:""};
 /* library (Hayati 3.0): saved, read and answered content. games (3.1): saved game progress and results.
-   roles (3.2) is no longer a feature (2026-12-10.32): the collection is kept only so that a profile which stored roles
+   roles (3.2) is no longer a feature (2026-12-10.50): the collection is kept only so that a profile which stored roles
    keeps its records, and a backup keeps carrying them.
    qsessions (Quran Journey A): dated Quran sessions with their exact passages (docs/quran-journey/A-SPEC.md).
    qplans (Quran Journey B): memorization, consolidation and revision plans (docs/quran-journey/B-SPEC.md).
    All additive: older data and backups simply have none. qplans came with schema 4, so that an older build refuses the data
    instead of saving over it without the plans. */
-/* "roles" stays in this list although the roles feature is gone (2026-12-10.32): it is stored data, kept so nothing is
+/* "roles" stays in this list although the roles feature is gone (2026-12-10.50): it is stored data, kept so nothing is
    deleted from a device and the backup still carries it. No screen reads or writes it any more. */
 const COLS = ["days","tasks","wins","goals","money","reviews","courses","contacts","events","debts","ygoals","library","games","roles","qsessions","qplans"];
 const LS_KEY = "hayati-v1";
@@ -505,7 +505,7 @@ const quranOf = k => Object.assign({read:0,rev:0,newA:0}, (state.days[k]||{}).qu
 const tasksArr = () => Object.entries(state.tasks).map(([id,t])=>Object.assign({id},t));
 const winsArr = () => Object.entries(state.wins).map(([id,t])=>Object.assign({id},t));
 const goalsArr = () => Object.entries(state.goals).map(([id,t])=>Object.assign({id},t));
-/* recurring commitments of non-family roles (3.2) use circle "self". Roles are gone (2026-12-10.32), but a commitment
+/* recurring commitments of non-family roles (3.2) use circle "self". Roles are gone (2026-12-10.50), but a commitment
    made from one before that is still an ordinary goal in the "self" circle, so it stays out of "Family and friends" */
 const peopleGoalsArr = () => goalsArr().filter(g => g.circle !== "self");
 /* the juz is written out in words, the way the print names it: الجزء الأول ... الجزء الثلاثون */
