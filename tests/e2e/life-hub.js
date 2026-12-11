@@ -29,8 +29,9 @@ const { populated } = require('../fixtures/populated');
     const bad = await p.evaluate(() => [...document.querySelectorAll('.life-group a.life-row')]
       .map(a => a.getAttribute('href').slice(1)).filter(h => !VIEWS[h]));
     eq(bad, [], 'every linked row points at a real view');
-    /* #72 (owner, 2026-12-11): the hub keeps only rows with no other door. Six duplicates left it
-       (adhkar, deen-courses, work-courses, watch, games, feed); this is the hub as it ships. */
+    /* #72 (owner, 2026-12-11): the hub keeps only rows with no other door. Five duplicates left it
+       (adhkar, deen-courses, work-courses, games, feed). مقاطع مفيدة and التخصيص stayed: a profile with no
+       content has no other door to either. This is the hub as it ships, 12 rows. */
     eq(await p.evaluate(() => [...document.querySelectorAll('.life-group a.life-row')].map(a => a.getAttribute('href'))),
       ['#work', '#people', '#gym', '#money', '#watch', '#quran', '#mushaf', '#hadith', '#reflect', '#settings', '#personalize', '#help'], 'the hub rows, exactly');
     eq(p.errs, []); await p.ctx.close(); });
