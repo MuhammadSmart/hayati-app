@@ -1,4 +1,4 @@
-## 2026-12-10.55 (Mastermind: the first mechanic of Batch 2, with every code proved findable)
+## 2026-12-11.56 (Mastermind: the first mechanic of Batch 2, with every code proved findable)
 The first mechanic of Batch 2 (issue #37) is in, under الألعاب as «الكود السرّي»: a hidden code of digits, and after each
 guess two numbers, how many digits are in the right place and how many more are in the code but elsewhere. Three rounds:
 3 digits from 1 to 4, then 4 from 1 to 5, then 4 from 1 to 6; a digit may repeat, and each round allows ten guesses.
@@ -14,6 +14,22 @@ always guessing the first code that fits: each is found within ten guesses (at m
 The hint button in the nonogram, the Tower of Hanoi and KenKen also says «تلميح» now, not «لمسة» (owner, 2026-12-11).
 «كيف تُلعب؟» is at least 44px tall on every game screen; the new screen's size check found it shorter.
 Not done here: Batch 2's maze, 2048 and sliding tiles, which wait for the owner's word.
+
+## 2026-12-11.55 (حياتي: five duplicate rows leave the hub)
+
+The hub keeps only destinations that have no other door (owner's decision, 2026-12-11, issue #72). Five rows leave
+حياتي: الأذكار, دورات العلم الشرعي, دورات مجالي, الألعاب, الفيد الصحي. Each one already has a standing door elsewhere,
+checked by driving the app from a cold start rather than typing an address: الأذكار and دورات العلم الشرعي open from
+العبادات, دورات مجالي from الشغل, and الألعاب and الفيد الصحي from the «خليه مفيد» card on اليوم (الفيد الصحي also from
+استكشف).
+Two of the owner's seven stayed, because removing them would have stranded the screen on a profile with no content, which
+the issue's acceptance line forbids: مقاطع مفيدة has no door at all for a fresh profile (the clips tile on اليوم and the
+clip posters in استكشف both need content the profile has not got yet), and التخصيص is opened by no other control in the
+app. Both can leave the day a standing door exists.
+What also stays is what has no second door: الفلوس, الإعدادات and المساعدة had none anywhere in the app, and القرآن and
+المصحف had only thin ones (a note inside استكشف, and a button inside the mushaf tools). الحديث stays as well: it landed
+on the hub with the Explore redesign and the owner's list did not name it.
+Nothing is deleted. Every screen the five rows opened is still there, and no stored data changes.
 
 ## 2026-12-10.54 (Explore in four sections)
 Explore has four tabs, in this order: «لك», «معرفة», «فيديوهات» and «تحديات» (owner, 2026-12-11). The tabs «جديد»,
