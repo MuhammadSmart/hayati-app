@@ -302,9 +302,11 @@ const GAMES_LIST = [
   {id: "logic", ar: "تحدّي منطق", en: "Logic challenges", descAr: "متتاليات واستنتاج وأنماط، مع الشرح", descEn: "Sequences, deduction and patterns, explained"},
   {id: "nonogram", ar: "نونوجرام", en: "Nonogram", descAr: "أرقام على كل صف وعمود ترسم صورة واحدة، ولغزك محفوظ", descEn: "Numbers along every row and column draw one picture; your puzzle waits for you"},
   {id: "hanoi", ar: "أبراج هانوي", en: "Tower of Hanoi", descAr: "انقل الأقراص إلى العمود الثالث، قرصًا واحدًا في كل نقلة", descEn: "Move the discs to the third peg, one at a time"},
-  {id: "kenken", ar: "كين كين", en: "KenKen", descAr: "مربّع لاتيني بأرقام وأقفاص، ولغزك محفوظ", descEn: "A Latin square with numbered cages; your puzzle waits for you"}
+  {id: "kenken", ar: "كين كين", en: "KenKen", descAr: "مربّع لاتيني بأرقام وأقفاص، ولغزك محفوظ", descEn: "A Latin square with numbered cages; your puzzle waits for you"},
+  {id: "mastermind", ar: "الكود السرّي", en: "Mastermind", descAr: "استنتج الكود من إجابتين: كم رقمًا في مكانه، وكم في مكان آخر", descEn: "Work out the code from two answers: how many digits are in place, how many elsewhere"}
 ];
 const HG = (typeof window !== "undefined" ? window : globalThis).HayatiGames;
+const HMM = (typeof window !== "undefined" ? window : globalThis).HayatiMastermind;
 /* saved records can come from an imported backup, so each is shape-checked before use; a bad one is treated as absent */
 const isO = v => !!v && typeof v === "object" && !Array.isArray(v);
 const G_VALID = {
@@ -322,7 +324,10 @@ const G_VALID = {
   hanoi: r => Number.isInteger(r.round) && r.round >= 0 && r.round < 3 && Array.isArray(r.pegs) && r.pegs.length === 3
     && r.pegs.every(p => Array.isArray(p) && p.every(d => Number.isInteger(d) && d >= 1 && d <= [3, 4, 5][r.round]))
     && r.pegs.reduce((s, p) => s.concat(p), []).length === [3, 4, 5][r.round] && (r.moves === undefined || Number.isInteger(r.moves)),
-  kenken: r => typeof r.pid === "string" && typeof r.b === "string" && /^[0-9]+$/.test(r.b) && (r.done === undefined || typeof r.done === "boolean")
+  kenken: r => typeof r.pid === "string" && typeof r.b === "string" && /^[0-9]+$/.test(r.b) && (r.done === undefined || typeof r.done === "boolean"),
+  mastermind: r => { const R = HMM && Number.isInteger(r.round) && HMM.ROUNDS[r.round]; return !!R && HMM.isCode(r.secret, R.len, R.sym)
+    && Array.isArray(r.guesses) && (r.done ? r.guesses.length <= HMM.MAX : r.guesses.length < HMM.MAX) && r.guesses.every(x => HMM.isCode(x, R.len, R.sym))
+    && (r.cur === undefined || (typeof r.cur === "string" && r.cur.length <= R.len && HMM.isCode(r.cur, r.cur.length, R.sym))) && (r.done === undefined || typeof r.done === "boolean"); }
 };
 const gRec = id => { const r = typeof state !== "undefined" && state.games && state.games[id]; return isO(r) && G_VALID[id] && G_VALID[id](r) ? r : null; };
 function gSave(id, rec){ put("games/" + id, Object.assign({}, rec, {updatedAt: Date.now()})); }
@@ -336,7 +341,7 @@ const gHead = (title, sub, tut) => `<div class="g-head">${gBack()}<h1>${esc(titl
 const gDone = (msg, againAct, againLabel, extra) => `<div class="g-end" role="status"><p>${msg}</p><div class="g-row"><button type="button" class="btn primary" data-act="${againAct}">${againLabel}</button><button type="button" class="btn" data-act="g-back">‹ ${L("الألعاب", "Games")}</button>${extra || ""}</div></div>`;
 
 /* ---------------- hub ---------------- */
-const G_ICONS = {chess: "♞︎", sudoku: "#", words: "ض", memory: "◫", logic: "∴", nonogram: "▦", hanoi: "≣", kenken: "±"};
+const G_ICONS = {chess: "♞︎", sudoku: "#", words: "ض", memory: "◫", logic: "∴", nonogram: "▦", hanoi: "≣", kenken: "±", mastermind: "⁇"};
 function gContinue(id){
   const r = gRec(id); if (!r) return "";
   if (id === "chess"){ const i = HG.PUZZLES.findIndex(p => p.id === r.cur); return i >= 0 ? L(`اللغز ${i + 1} من ${HG.PUZZLES.length}`, `Puzzle ${i + 1} of ${HG.PUZZLES.length}`) : ""; }
@@ -345,6 +350,7 @@ function gContinue(id){
   if (id === "nonogram") return r.b && !r.done ? L("كمّل اللغز", "Continue the puzzle") : "";
   if (id === "hanoi") return r.pegs && !r.done ? L("كمّل الأبراج", "Continue the towers") : "";
   if (id === "kenken") return r.b && !r.done ? L("كمّل المربّع", "Continue the square") : "";
+  if (id === "mastermind") return !r.done ? L("كمّل الكود", "Continue the code") : "";
   if ((id === "words" || id === "logic") && Array.isArray(r.round) && r.i < r.round.length) return L("كمّل الجولة", "Continue the round");
   return "";
 }
@@ -726,7 +732,7 @@ function viewNonogram(g){
     : g.msg === "stuck" ? `<div class="ex-fb g-fb" role="status"><b>${L("لا مربّع مؤكد الآن.", "Nothing is forced just yet.")}</b> ${L("جرّب صفًّا فيه رقم أكبر من نصف طوله.", "Try a line whose number is more than half its length.")}</div>` : "";
   return `${head}<p class="g-count">${L(`لغز ${p.n}×${p.n}`, `${p.n}×${p.n} puzzle`)}</p>
     <div class="g-nono" style="grid-template-columns:auto repeat(${n},minmax(0,34px))">${nonoGrid(g, p)}</div>${note}
-    <div class="g-row"><button type="button" class="btn" data-act="g-n-hint">${L("لمسة", "A nudge")}</button><button type="button" class="btn" data-act="g-n-check">${L("تحقّق", "Check")}</button><button type="button" class="btn" data-act="g-n-clear">${L("امسح", "Clear")}</button></div>`;
+    <div class="g-row"><button type="button" class="btn" data-act="g-n-hint">${L("تلميح", "A hint")}</button><button type="button" class="btn" data-act="g-n-check">${L("تحقّق", "Check")}</button><button type="button" class="btn" data-act="g-n-clear">${L("امسح", "Clear")}</button></div>`;
 }
 function nonoGrid(g, p){
   const clue = arr => `<span class="g-nono-clue">${arr.length ? arr.map(x => `<i>${x}</i>`).join("") : "<i>0</i>"}</span>`;
@@ -774,7 +780,7 @@ function viewHanoi(g){
     : g.msg === "empty" ? `<div class="ex-fb g-fb" role="status"><b>${L("هذا العمود فارغ.", "That peg is empty.")}</b></div>` : "";
   return `${head}<p class="g-count">${L(`جولة ${g.round + 1} من ${HANOI_ROUNDS.length} · ${n} أقراص · الحركات ${g.moves} · أقصر طريق ${best}`, `Round ${g.round + 1} of ${HANOI_ROUNDS.length} · ${n} discs · ${g.moves} moves · shortest ${best}`)}</p>
     <div class="g-hanoi">${pegs}</div>${note}
-    <div class="g-row"><button type="button" class="btn" data-act="g-h-hint">${L("لمسة", "A nudge")}</button><button type="button" class="btn" data-act="g-h-reset">${L("من جديد", "Start over")}</button></div>`;
+    <div class="g-row"><button type="button" class="btn" data-act="g-h-hint">${L("تلميح", "A hint")}</button><button type="button" class="btn" data-act="g-h-reset">${L("من جديد", "Start over")}</button></div>`;
 }
 
 /* ---------------- kenken ---------------- */
@@ -830,10 +836,46 @@ function viewKenKen(g){
   return `${head}<p class="g-count">${L(`لغز ${n}×${n}`, `${n}×${n} puzzle`)}</p>
     <div class="g-kk" style="grid-template-columns:repeat(${n},minmax(0,44px))">${grid.join("")}</div>${note}
     <div class="g-kk-pad">${pad}<button type="button" class="g-kk-num clear" data-act="g-k-clear">${L("امسح", "Clear")}</button></div>
-    <div class="g-row"><button type="button" class="btn" data-act="g-k-hint">${L("لمسة", "A nudge")}</button><button type="button" class="btn" data-act="g-k-check">${L("تحقّق", "Check")}</button></div>`;
+    <div class="g-row"><button type="button" class="btn" data-act="g-k-hint">${L("تلميح", "A hint")}</button><button type="button" class="btn" data-act="g-k-check">${L("تحقّق", "Check")}</button></div>`;
 }
 
-const G_VIEW = {chess: viewChess, sudoku: viewSudoku, words: viewWords, memory: viewMemory, logic: viewLogic, nonogram: viewNonogram, hanoi: viewHanoi, kenken: viewKenKen};
+/* ---------------- mastermind ---------------- */
+/* three rounds of a hidden code; each guess gets two numbers back, and the nudge offers a code that fits all of them so far */
+function mmSave(){ const g = state.game; if (!g || g.k !== "mastermind") return; gSave("mastermind", {round: g.round, secret: g.secret, guesses: g.guesses, cur: g.cur, done: !!g.done}); }
+function mmStart(round){
+  round = Math.max(0, Math.min(HMM.ROUNDS.length - 1, round));
+  const R = HMM.ROUNDS[round];
+  state.game = {k: "mastermind", round, secret: HMM.randomCode(R.len, R.sym), guesses: [], cur: "", msg: "", done: false};
+  mmSave();
+}
+const mmWon = g => g.guesses.indexOf(g.secret) >= 0;
+function mmResume(){
+  const r = gRec("mastermind");
+  if (r && !r.done){ state.game = {k: "mastermind", round: r.round, secret: r.secret, guesses: r.guesses.slice(), cur: r.cur || "", msg: "", done: false}; return; }
+  mmStart(r ? (r.guesses.indexOf(r.secret) >= 0 ? r.round + 1 : r.round) : 0);
+}
+const mmClues = g => g.guesses.map(x => Object.assign({guess: x}, HMM.score(g.secret, x)));
+const mmCode = (s, len) => `<span class="g-mm-code" dir="ltr">${Array.from({length: len}, (_, i) => `<span class="g-mm-d">${esc(s[i] || "")}</span>`).join("")}</span>`;
+function viewMastermind(g){
+  const R = HMM.ROUNDS[g.round];
+  const head = gHead(L("الكود السرّي", "Mastermind"), L(`كود من ${R.len} أرقام، كل رقم من 1 إلى ${R.sym} وقد يتكرّر. بعد كل محاولة تعرف كم رقمًا في مكانه الصحيح، وكم رقمًا آخر موجود في الكود في مكان مختلف.`, `A code of ${R.len} digits, each from 1 to ${R.sym}, and a digit may repeat. After each guess you learn how many digits are in the right place, and how many more are in the code but elsewhere.`), "mastermind");
+  const log = mmClues(g).map((c, i) => `<li class="g-mm-row" aria-label="${esc(L(`المحاولة ${i + 1}: ${c.guess.split("").join(" ")}، ${c.exact} في مكانه، ${c.near} في مكان آخر`, `Guess ${i + 1}: ${c.guess.split("").join(" ")}, ${c.exact} in place, ${c.near} elsewhere`))}">${mmCode(c.guess, R.len)}<span class="g-mm-clue" aria-hidden="true">${L(`${c.exact} في مكانه · ${c.near} في مكان آخر`, `${c.exact} in place · ${c.near} elsewhere`)}</span></li>`).join("");
+  const board = log ? `<ol class="g-mm-log">${log}</ol>` : "";
+  if (g.done){
+    const won = mmWon(g), last = g.round >= HMM.ROUNDS.length - 1;
+    const msg = won ? L(`وجدت الكود في ${g.guesses.length} من ${HMM.MAX} محاولات.`, `You found the code in ${g.guesses.length} of ${HMM.MAX} guesses.`)
+      : L(`انتهت المحاولات العشر. الكود كان ${g.secret}.`, `The ten guesses are used. The code was ${g.secret}.`);
+    return `${head}${board}${won ? gDone(msg, last ? "g-mm-first" : "g-mm-next", last ? L("من البداية", "Start again") : L("الجولة التالية", "Next round")) : gDone(msg, "g-mm-reset", L("كود جديد", "A new code"))}`;
+  }
+  const note = g.msg === "nudge" ? `<div class="ex-fb g-fb" role="status"><b>${L(`هذا كود يوافق كل الإجابات حتى الآن. الأكواد الممكنة الباقية: ${HMM.candidates(R.len, R.sym, mmClues(g)).length}.`, `This code fits every answer so far. Codes still possible: ${HMM.candidates(R.len, R.sym, mmClues(g)).length}.`)}</b></div>` : "";
+  const pad = Array.from({length: R.sym}, (_, i) => `<button type="button" class="g-kk-num" data-act="g-mm-d" data-v="${i + 1}" aria-label="${i + 1}">${i + 1}</button>`).join("");
+  return `${head}<p class="g-count">${L(`جولة ${g.round + 1} من ${HMM.ROUNDS.length} · المحاولة ${g.guesses.length + 1} من ${HMM.MAX}`, `Round ${g.round + 1} of ${HMM.ROUNDS.length} · guess ${g.guesses.length + 1} of ${HMM.MAX}`)}</p>
+    ${board}<div class="g-mm-cur" aria-label="${esc(L(`محاولتك: ${g.cur.split("").join(" ") || "فارغة"}`, `Your guess: ${g.cur.split("").join(" ") || "empty"}`))}">${mmCode(g.cur, R.len)}</div>${note}
+    <div class="g-kk-pad">${pad}<button type="button" class="g-kk-num clear" data-act="g-mm-del">${L("امسح", "Clear")}</button></div>
+    <div class="g-row"><button type="button" class="btn primary" data-act="g-mm-try"${g.cur.length === R.len ? "" : " disabled"}>${L("جرّب", "Try it")}</button><button type="button" class="btn" data-act="g-mm-hint">${L("تلميح", "A hint")}</button><button type="button" class="btn" data-act="g-mm-reset">${L("كود جديد", "A new code")}</button></div>`;
+}
+
+const G_VIEW = {chess: viewChess, sudoku: viewSudoku, words: viewWords, memory: viewMemory, logic: viewLogic, nonogram: viewNonogram, hanoi: viewHanoi, kenken: viewKenKen, mastermind: viewMastermind};
 
 /* ---------------- actions ---------------- */
 function gOpen(k, opts){
@@ -846,6 +888,7 @@ function gOpen(k, opts){
   else if (k === "nonogram"){ state.game = {k: "nonogram", hint: null, msg: ""}; nonoResume(); }
   else if (k === "hanoi"){ state.game = {k: "hanoi", hint: null, msg: ""}; hanoiResume(); }
   else if (k === "kenken"){ state.game = {k: "kenken", sel: null, wrong: [], msg: ""}; kenkResume(); }
+  else if (k === "mastermind") mmResume();
 }
 if (typeof ACT !== "undefined") Object.assign(ACT, {
   "g-open": el => { gOpen(el.dataset.k); render(); window.scrollTo(0, 0); },
@@ -877,6 +920,19 @@ if (typeof ACT !== "undefined") Object.assign(ACT, {
   "g-h-hint": () => { const g = state.game; if (!g || g.k !== "hanoi" || g.done) return; g.hint = HGH.nextMove(g.pegs, HANOI_ROUNDS[g.round]); g.sel = null; g.msg = ""; render(); },
   "g-h-reset": () => { const g = state.game; if (!g || g.k !== "hanoi") return; hanoiStart(g.round); render(); },
   "g-h-next": () => { const g = state.game; if (!g || g.k !== "hanoi") return; hanoiStart(g.round + 1); render(); window.scrollTo(0, 0); },
+  /* mastermind: digits fill the guess left to right; a full guess is answered with the two numbers and nothing more */
+  "g-mm-d": el => { const g = state.game; if (!g || g.k !== "mastermind" || g.done) return; if (g.cur.length < HMM.ROUNDS[g.round].len) g.cur += el.dataset.v; g.msg = ""; mmSave(); render(); },
+  "g-mm-del": () => { const g = state.game; if (!g || g.k !== "mastermind" || g.done) return; g.cur = g.cur.slice(0, -1); g.msg = ""; mmSave(); render(); },
+  "g-mm-try": () => {
+    const g = state.game; if (!g || g.k !== "mastermind" || g.done || g.cur.length !== HMM.ROUNDS[g.round].len) return;
+    g.guesses.push(g.cur); g.cur = ""; g.msg = "";
+    if (g.guesses[g.guesses.length - 1] === g.secret || g.guesses.length >= HMM.MAX) g.done = true;
+    mmSave(); render();
+  },
+  "g-mm-hint": () => { const g = state.game; if (!g || g.k !== "mastermind" || g.done) return; const R = HMM.ROUNDS[g.round]; g.cur = HMM.nudge(R.len, R.sym, mmClues(g)) || ""; g.msg = "nudge"; mmSave(); render(); },
+  "g-mm-reset": () => { const g = state.game; if (!g || g.k !== "mastermind") return; mmStart(g.round); render(); },
+  "g-mm-next": () => { const g = state.game; if (!g || g.k !== "mastermind") return; mmStart(g.round + 1); render(); window.scrollTo(0, 0); },
+  "g-mm-first": () => { mmStart(0); render(); window.scrollTo(0, 0); },
   /* kenken: pick a square, then a number; a number that cannot be in the solution is only named when the player asks */
   "g-k-cell": el => { const g = state.game; if (!g || g.k !== "kenken" || g.done) return; g.sel = [+el.dataset.i, +el.dataset.j]; g.msg = ""; render(); },
   "g-k-num": el => {

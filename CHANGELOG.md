@@ -1,3 +1,20 @@
+## 2026-12-11.56 (Mastermind: the first mechanic of Batch 2, with every code proved findable)
+The first mechanic of Batch 2 (issue #37) is in, under الألعاب as «الكود السرّي»: a hidden code of digits, and after each
+guess two numbers, how many digits are in the right place and how many more are in the code but elsewhere. Three rounds:
+3 digits from 1 to 4, then 4 from 1 to 5, then 4 from 1 to 6; a digit may repeat, and each round allows ten guesses.
+The digits are numbers, not colours, and the two answers are written in words.
+«تلميح» (a hint) puts a code that fits every answer so far into the guess and says how many codes are still possible. After ten
+guesses the round ends and names the code, and «كود جديد» starts another code in the same round. The round, the code, the
+guesses and the guess being built are kept in `state.games.mastermind` and resume after a reload; a malformed record is
+treated as absent.
+`js/games-mastermind.js` holds the rules as pure functions with no DOM and no storage. `tools/games/verify.mjs` checks
+the clue against an independent count for every pair of codes in every round, and plays every code of every round by
+always guessing the first code that fits: each is found within ten guesses (at most 6, 8 and 9 in the three rounds).
+«كيف تُلعب؟» has four steps, one of them a worked clue.
+The hint button in the nonogram, the Tower of Hanoi and KenKen also says «تلميح» now, not «لمسة» (owner, 2026-12-11).
+«كيف تُلعب؟» is at least 44px tall on every game screen; the new screen's size check found it shorter.
+Not done here: Batch 2's maze, 2048 and sliding tiles, which wait for the owner's word.
+
 ## 2026-12-11.55 (حياتي: five duplicate rows leave the hub)
 
 The hub keeps only destinations that have no other door (owner's decision, 2026-12-11, issue #72). Five rows leave
