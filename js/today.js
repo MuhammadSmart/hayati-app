@@ -394,6 +394,9 @@ function todayFlow(noReflect){
   todayOrder().forEach(id => { if (!on.has(id) || (noReflect && id === "reflect")) return; const html = TODAY_CARDS.find(c => c[0] === id)[3](); if (html) items.push({id, html}); });
   return items;
 }
+/* #141: on a Friday, one line under the prayer card naming the Friday sunan from the FRIDAY set the sunan log uses.
+   A reminder, not a checklist: nothing to tap, and off Friday nothing at all. */
+const fridayRow = () => dow(state.day) !== 5 ? "" : `<p class="fri-row" id="fri-row"><b>${L("سنن الجمعة", "Friday sunan")}</b>${FRIDAY.map(x => `<span><span aria-hidden="true">${x.e}</span> ${L(x.sa, x.se)}</span>`).join("")}</p>`;
 function viewToday(){
   const f = weekFocus(), live = state.day === todayKey(), night = live && isNight();
   /* Frame seven (2026-12-09): the home is the prayer card, the free-time card, and one review card at the end.
@@ -404,7 +407,7 @@ function viewToday(){
   /* the night layout is untouched: it owns its own pause entry, so the promoted card steps aside for it.
      The prayer card leads at night too (owner, 2026-12-09): the sleep card and the reflection come after it. */
   const top = night ? nightCard() + reflectCard() : "";
-  const hero = heroCard() + setupCard() + (typeof introCard === "function" ? introCard() : "");
+  const hero = heroCard() + fridayRow() + setupCard() + (typeof introCard === "function" ? introCard() : "");
   const items = todayFlow(showMh && muhasabahState(ev.day) !== "legacy");
   const body = `<div class="flow">${hero}${top}${items.map(x => x.html).join("")}</div>`;
   const mh = showMh ? `<div class="flow home-mh" style="margin-top:14px">${muhasabahCard()}</div>` : "";

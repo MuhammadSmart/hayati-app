@@ -1,3 +1,13 @@
+## 2026-12-10.45 (#141: on a Friday, the home page names the Friday sunan under the prayer card)
+
+On a Friday the home page carries one line right under the prayer card: «سنن الجمعة» and the five sunan the app already
+keeps in its Friday set (الكهف، غسل، تبكير، الصلاة على النبي، دعاء), each with an emoji and its short label. It is a
+reminder, not a checklist: nothing on it is tapped, and recording stays where it was. Off Friday the line is not drawn at
+all. Friday is the day the page shows, from the same Cairo-day clock the prayer times use. The prayer card does not move,
+the cards and their order are unchanged, and «خلّيه مفيد» is untouched. No stored data changes.
+
+The version pair moves to `2026-12-10.45` / `hayati-shell-v148`, above main's `.44` / `v147` and the pairs the open branches hold (up to `.43` / `v146`).
+
 ## 2026-12-10.44 (#85: the first run no longer downloads the ayah panel's 63 MB)
 
 The service worker's background download on first run carried the ayah panel's i'rab, tadabbur and asbab files, 62.8 MB
