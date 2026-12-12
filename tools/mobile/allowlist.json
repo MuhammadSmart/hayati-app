@@ -416,6 +416,24 @@
       "noticeRef": "project: authored for Hayati, no third-party terms"
     },
     {
+      "path": "icons/favicon-16.png",
+      "class": "A",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati, no third-party terms"
+    },
+    {
+      "path": "icons/favicon-32.png",
+      "class": "A",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati, no third-party terms"
+    },
+    {
+      "path": "icons/favicon.svg",
+      "class": "A",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati, no third-party terms"
+    },
+    {
       "path": "icons/icon-192.png",
       "class": "A",
       "licence": "project",
@@ -423,6 +441,12 @@
     },
     {
       "path": "icons/icon-512.png",
+      "class": "A",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati, no third-party terms"
+    },
+    {
+      "path": "icons/icon-maskable-512.png",
       "class": "A",
       "licence": "project",
       "noticeRef": "project: authored for Hayati, no third-party terms"
