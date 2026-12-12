@@ -1,14 +1,17 @@
 ## 2026-12-12.62 (rebrand PR 2: app icon, splash and theme colour)
 
-The owner asked for the second step of the rebrand on 12 Dec 2026. The app icon is the approved B4 symbol: `icons/`
-replaces icon-192, icon-512 and apple-touch-icon, and adds icon-maskable-512, favicon.svg, favicon-32 and favicon-16.
+The owner asked for the second step of the rebrand on 12 Dec 2026. The app icon is the new symbol from the rebrand's
+brand package, which is not in this repository: `icons/` replaces icon-192, icon-512 and apple-touch-icon, and adds icon-maskable-512, favicon.svg, favicon-32 and favicon-16.
 The web manifest uses #173C43 as its theme colour and #F5F1E7 as its background, and its maskable entry now points at
 the maskable icon instead of reusing icon-512. The page's theme colour is #173C43 in light and #0E2327 in dark, and the
 favicon links point at the new files. The service worker caches the four new icon files with the app.
 
 On Android the launcher icon, its round version and the foreground layer are replaced, the adaptive icon gains a
-monochrome layer for themed icons, and its background colour is #173C43. The splash screen is replaced in portrait and
-landscape, with a dark version for night mode. The app id and the splash setup are unchanged. The iOS assets in the brand
+monochrome layer for themed icons, and its background colour is #173C43. The splash image files are replaced in portrait and
+landscape, with a dark version for night mode, but the launch setup is unchanged: the launch theme still shows them only
+as its background (`res/values/styles.xml:20`), and Android 12 and newer draw their own launch screen, which reads
+the `windowSplashScreen*` attributes (not set in this app), not that background, so the new images may not show there. Wiring the new launch screen is left for a later step.
+The app id is unchanged. The iOS assets in the brand
 package are not copied, because the repository has no iOS project.
 
 No screen inside the app, its layout, navigation, storage or logic changed.
