@@ -1,6 +1,6 @@
 {
   "id": "growth",
-  "version": "2026-12-10.1",
+  "version": "2026-12-12.1",
   "schemaVersion": 2,
   "title": {
     "ar": "تطوير الذات",
@@ -898,6 +898,314 @@
       "relatedItems": [
         "pers-walking-ideas"
       ]
+    },
+    {
+      "id": "pers-qf-nhs-connect",
+      "type": "fact",
+      "title": "تواصل مع الناس من حولك",
+      "summary": "العلاقات الطيبة من أهم ما يحمي صحتك النفسية.",
+      "body": "أول خطوة من خطوات هيئة الصحة البريطانية NHS الخمس للصحة النفسية: التواصل. العلاقات تمنحك شعورًا بالانتماء وفرصة لمشاركة ما تمر به.\n\nاقتراحاتها بسيطة: خصص وقتًا للعائلة كل يوم، أو اتصل بصديق لم تكلمه منذ مدة، أو تناول الغداء مع زميل.",
+      "category": "personal",
+      "tags": [
+        "quick-fact",
+        "wellbeing",
+        "relationships"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "NHS: 5 steps to mental wellbeing · https://www.nhs.uk/mental-health/self-help/guides-tools-and-activities/five-steps-to-mental-wellbeing/",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-12",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:pers-qf-nhs-connect"
+      ],
+      "publishedAt": "2026-12-12"
+    },
+    {
+      "id": "pers-qf-nhs-active",
+      "type": "fact",
+      "title": "الحركة ليست للجسم فقط",
+      "summary": "النشاط البدني يحسّن المزاج أيضًا، لا اللياقة وحدها.",
+      "body": "ثاني خطوات NHS الخمس: كن نشيطًا. تذكر الهيئة أن الحركة ترفع تقدير الذات وتساعدك على وضع أهداف وتحقيقها.\n\nلا يلزم أن تكون رياضة شاقة. ابحث عن نشاط تستمتع به واجعله جزءًا من يومك.",
+      "category": "personal",
+      "tags": [
+        "quick-fact",
+        "wellbeing",
+        "activity"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "NHS: 5 steps to mental wellbeing · https://www.nhs.uk/mental-health/self-help/guides-tools-and-activities/five-steps-to-mental-wellbeing/",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-12",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:pers-qf-nhs-active"
+      ],
+      "publishedAt": "2026-12-12"
+    },
+    {
+      "id": "pers-qf-nhs-learn",
+      "type": "fact",
+      "title": "تعلّم شيئًا جديدًا",
+      "summary": "اكتساب مهارة جديدة يرفع الثقة ويمنحك إحساسًا بالإنجاز.",
+      "body": "ثالث خطوات NHS الخمس: تعلّم مهارات جديدة. ليس شرطًا أن تكون شهادة أو كورسًا طويلًا.\n\nمن اقتراحاتها: جرّب طبخ وصفة جديدة، أو تولَّ مهمة جديدة في عملك، أو أصلح شيئًا في البيت بنفسك.",
+      "category": "personal",
+      "tags": [
+        "quick-fact",
+        "wellbeing",
+        "learning"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "NHS: 5 steps to mental wellbeing · https://www.nhs.uk/mental-health/self-help/guides-tools-and-activities/five-steps-to-mental-wellbeing/",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-12",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:pers-qf-nhs-learn"
+      ],
+      "publishedAt": "2026-12-12"
+    },
+    {
+      "id": "pers-qf-nhs-give",
+      "type": "fact",
+      "title": "العطاء يسعدك أنت أيضًا",
+      "summary": "أفعال صغيرة من اللطف تحسّن شعورك بنفسك.",
+      "body": "رابع خطوات NHS الخمس: أعطِ الآخرين. ابتسامة، أو كلمة شكر، أو مساعدة صغيرة.\n\nتقول الهيئة إن العطاء يمنحك إحساسًا بالمعنى ويقوي علاقتك بالناس. جرّب أن تسأل أحدًا عن يومه وتسمعه فعلًا.",
+      "category": "personal",
+      "tags": [
+        "quick-fact",
+        "wellbeing",
+        "kindness"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "NHS: 5 steps to mental wellbeing · https://www.nhs.uk/mental-health/self-help/guides-tools-and-activities/five-steps-to-mental-wellbeing/",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-12",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:pers-qf-nhs-give"
+      ],
+      "publishedAt": "2026-12-12"
+    },
+    {
+      "id": "pers-qf-nhs-present",
+      "type": "fact",
+      "title": "انتبه للحظة الحاضرة",
+      "summary": "ملاحظة أفكارك ومشاعرك وما حولك تساعدك على فهم نفسك.",
+      "body": "خامس خطوات NHS الخمس: الانتباه للحظة الحالية، ويُعرف أيضًا بـ«اليقظة الذهنية».\n\nالفكرة أن تلاحظ ما تفكر فيه وتشعر به، وما يحيط بك من أصوات وروائح، بدل أن تمضي اليوم بشكل آلي.",
+      "category": "personal",
+      "tags": [
+        "quick-fact",
+        "wellbeing",
+        "focus"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "NHS: 5 steps to mental wellbeing · https://www.nhs.uk/mental-health/self-help/guides-tools-and-activities/five-steps-to-mental-wellbeing/",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-12",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:pers-qf-nhs-present"
+      ],
+      "publishedAt": "2026-12-12"
+    },
+    {
+      "id": "pers-qf-mind-wandering",
+      "type": "fact",
+      "title": "عقلك يشرد نحو نصف الوقت",
+      "summary": "في دراسة كبيرة، كان الناس يفكرون في غير ما يفعلونه 46.9% من الوقت.",
+      "body": "تابع باحثان من هارفارد، كيلينغزوورث وغيلبرت، نحو 2250 شخصًا عبر تطبيق يسألهم في أوقات عشوائية: ماذا تفعل؟ وفيم تفكر؟ وما مدى سعادتك؟\n\nكان الشرود في نحو نصف الوقت، وكان الناس عادة أقل سعادة وهم شاردون مما وهم منتبهون لما يفعلون.",
+      "category": "personal",
+      "tags": [
+        "quick-fact",
+        "focus",
+        "happiness"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "Harvard Gazette: Wandering mind not a happy mind · https://news.harvard.edu/gazette/story/2010/11/wandering-mind-not-a-happy-mind/",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-12",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:pers-qf-mind-wandering"
+      ],
+      "publishedAt": "2026-12-12"
+    },
+    {
+      "id": "pers-qf-who-150",
+      "type": "fact",
+      "title": "150 دقيقة في الأسبوع",
+      "summary": "توصي منظمة الصحة العالمية البالغين بـ150 دقيقة على الأقل من نشاط معتدل أسبوعيًا.",
+      "body": "النشاط المعتدل مثل المشي السريع. 150 دقيقة تعني نحو نصف ساعة خمسة أيام في الأسبوع.\n\nوتذكر المنظمة أن نحو 31% من البالغين في العالم لا يتحركون بالقدر الكافي.",
+      "category": "personal",
+      "tags": [
+        "quick-fact",
+        "activity",
+        "wellbeing"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "WHO: Physical activity fact sheet · https://www.who.int/news-room/fact-sheets/detail/physical-activity",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-12",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "health-who-150-min"
+      ],
+      "publishedAt": "2026-12-12"
+    },
+    {
+      "id": "pers-qf-who-some-better",
+      "type": "fact",
+      "title": "قليل من الحركة أفضل من لا شيء",
+      "summary": "لا تنتظر الوقت المثالي؛ أي نشاط يُحسب.",
+      "body": "تقول منظمة الصحة العالمية إن أي قدر من النشاط البدني أفضل من عدمه، وإن الزيادة التدريجية مفيدة.\n\nصعود السلم بدل المصعد، أو المشي أثناء مكالمة، خطوات صغيرة تتجمع.",
+      "category": "personal",
+      "tags": [
+        "quick-fact",
+        "activity",
+        "habits"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "WHO: Physical activity fact sheet · https://www.who.int/news-room/fact-sheets/detail/physical-activity",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-12",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:pers-qf-who-some-better"
+      ],
+      "publishedAt": "2026-12-12"
+    },
+    {
+      "id": "pers-qf-cdc-7-hours",
+      "type": "fact",
+      "title": "7 ساعات نوم على الأقل",
+      "summary": "توصي المراكز الأمريكية لمكافحة الأمراض البالغين بالنوم 7 ساعات أو أكثر كل ليلة.",
+      "body": "هذا هو الحد الأدنى الذي تذكره CDC للبالغين من 18 إلى 60 عامًا.\n\nإن كنت تنام أقل، جرّب أن تقدّم موعد نومك ربع ساعة كل بضعة أيام حتى تصل إلى ما يناسبك.",
+      "category": "personal",
+      "tags": [
+        "quick-fact",
+        "sleep",
+        "wellbeing"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "CDC: Adults sleep facts and stats · https://www.cdc.gov/sleep/data-research/facts-stats/adults-sleep-facts-and-stats.html",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-12",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "health-sleep-adults"
+      ],
+      "publishedAt": "2026-12-12"
+    },
+    {
+      "id": "pers-qf-nhs-same-time",
+      "type": "fact",
+      "title": "نم واستيقظ في الوقت نفسه",
+      "summary": "الموعد الثابت يساعد جسمك على ضبط ساعته.",
+      "body": "من نصائح NHS للنوم الجيد: اذهب للفراش واستيقظ في أوقات ثابتة كل يوم، قدر الإمكان.\n\nالانتظام يجعل النوم أسهل، والاستيقاظ أقل صعوبة مع الوقت.",
+      "category": "personal",
+      "tags": [
+        "quick-fact",
+        "sleep",
+        "habits"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "NHS Every Mind Matters: Sleep · https://www.nhs.uk/every-mind-matters/mental-health-issues/sleep/",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-12",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:pers-qf-nhs-same-time"
+      ],
+      "publishedAt": "2026-12-12"
+    },
+    {
+      "id": "pers-qf-nhs-before-bed",
+      "type": "fact",
+      "title": "قبل النوم: الهاتف بعيدًا والشاي مبكرًا",
+      "summary": "تجنب الكافيين قبل النوم بست ساعات، وابعد الشاشات.",
+      "body": "من نصائح NHS للنوم: تجنّب الشاي والقهوة والمشروبات التي فيها كافيين قبل النوم بست ساعات، وتجنّب التمارين الشاقة قبل النوم بأربع ساعات.\n\nوابعد الهاتف عن السرير، واجعل الساعة الأخيرة هادئة: قراءة أو حمّام دافئ.",
+      "category": "personal",
+      "tags": [
+        "quick-fact",
+        "sleep",
+        "habits"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "NHS Every Mind Matters: Sleep · https://www.nhs.uk/every-mind-matters/mental-health-issues/sleep/",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-12",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:pers-qf-nhs-before-bed"
+      ],
+      "publishedAt": "2026-12-12"
     }
   ]
 }

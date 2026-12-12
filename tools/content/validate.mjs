@@ -6,6 +6,7 @@ import { readFileSync, existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadAll, featuredFrom, sha, DIR, ROOT, VIDEO_POLICY } from "./lib.mjs";
+import { gateTree, gateErrors } from "./source-gate.mjs";
 export { TYPES, CATEGORIES } from "./lib.mjs";
 
 export function validate(){
@@ -68,6 +69,11 @@ export function validate(){
     else { const raw = readFileSync(fp, "utf8"); if (!man.featured || man.featured.sha256 !== sha(raw)) err("content/featured.json does not match the manifest: run node tools/content/build.mjs");
       else { const f = JSON.parse(raw), fresh = featuredFrom(r.items, r.paths); if (JSON.stringify({ videos: f.videos, items: f.items, paths: f.paths }) !== JSON.stringify(fresh)) err("content/featured.json is out of date: run node tools/content/build.mjs"); } }
   }
+  /* the source gate (issue #36 quick facts, docs/content-source-class.md): a quick fact ships only when its source
+     names a publisher in content/source-class.json. Wikipedia in any language is never a source. A rejection on an
+     item that is still in content/review is not an error: that item is held back, which is what the gate is for. */
+  try { gateErrors(gateTree()).forEach(m => err("source gate: " + m)); }
+  catch (x){ err("source gate could not run: " + x.message); }
   const counts = {}; r.items.filter(it => it.publicationStatus === "published").forEach(it => { counts[it.category] = (counts[it.category] || 0) + 1; });
   return Object.assign(r, { counts, manifest: man });
 }

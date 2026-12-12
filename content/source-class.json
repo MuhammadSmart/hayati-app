@@ -1,0 +1,28 @@
+{
+  "id": "source-class",
+  "version": 1,
+  "updated": "2026-12-12",
+  "rule": "A quick fact (tag \"quick-fact\") ships only when its source link names a publisher in the trusted list below. Wikipedia in any language is never a source. A publisher is added to this list by the owner's decision, recorded here with the class it belongs to and one line saying why it belongs: it must be a government or regulator body, a national agency, a university, a standards body or professional scientific society, an established institutional publisher, or an established reference work for language. News desks, content farms, blogs, social posts and self-published sites are never added, whatever they say. A fact whose only support is outside the class does not ship, even when the fact is true; it waits in content/review for a better source.",
+  "rejected": [
+    { "domain": "wikipedia.org", "why": "Wikipedia, in any language: not an authoritative publisher" },
+    { "domain": "englishclub.com", "why": "a commercial English-learning site, not a reference work or an institution; it waits for a Merriam-Webster or university source" }
+  ],
+  "trusted": [
+    { "domain": "consumerfinance.gov", "class": "government-regulator", "publisher": "Consumer Financial Protection Bureau (US)" },
+    { "domain": "ftc.gov", "class": "government-regulator", "publisher": "Federal Trade Commission (US), including consumer.ftc.gov" },
+    { "domain": "cisa.gov", "class": "national-agency", "publisher": "Cybersecurity and Infrastructure Security Agency (US)" },
+    { "domain": "cdc.gov", "class": "national-agency", "publisher": "Centers for Disease Control and Prevention (US)" },
+    { "domain": "ncsc.gov.uk", "class": "national-agency", "publisher": "National Cyber Security Centre (UK)" },
+    { "domain": "nhs.uk", "class": "national-agency", "publisher": "National Health Service (UK)" },
+    { "domain": "who.int", "class": "international-body", "publisher": "World Health Organization" },
+    { "domain": "moneysmart.gov.au", "class": "government-regulator", "publisher": "Moneysmart, Australian Securities and Investments Commission" },
+    { "domain": "stlouisfed.org", "class": "central-bank", "publisher": "Federal Reserve Bank of St. Louis" },
+    { "domain": "harvard.edu", "class": "university", "publisher": "Harvard University" },
+    { "domain": "osu.edu", "class": "university", "publisher": "The Ohio State University" },
+    { "domain": "uchicago.edu", "class": "university", "publisher": "University of Chicago, including Chicago Booth" },
+    { "domain": "chicagobooth.edu", "class": "university", "publisher": "University of Chicago Booth School of Business" },
+    { "domain": "psychologicalscience.org", "class": "scientific-society", "publisher": "Association for Psychological Science" },
+    { "domain": "gottman.com", "class": "institutional-publisher", "publisher": "The Gottman Institute" },
+    { "domain": "merriam-webster.com", "class": "language-reference", "publisher": "Merriam-Webster" }
+  ]
+}

@@ -187,6 +187,13 @@ catch (e) { validate = 1; process.stdout.write(String(e.stdout || '') + String(e
 /* The games: perft, every chess puzzle's forced mate proved unique, sudoku uniqueness, the word data, and every logic
    answer re-solved from its premises (tools/games/puzzles/solve.mjs). AGENTS.md names this as a gate, so it runs here
    rather than only when someone remembers to type it. */
+/* the source gate proves itself (issue #36): Wikipedia rejected, a trusted publisher accepted, and every quick fact
+   that ships passes. content:validate runs the gate itself; this run is the proof it still bites. */
+console.log('\nsource:gate:test');
+let gate = 0;
+try { process.stdout.write(execFileSync(process.execPath, [path.join(ROOT, 'tools/content/source-gate.test.mjs')], { cwd: ROOT, encoding: 'utf8' }).split('\n').slice(-2).join('\n')); }
+catch (e) { gate = 1; process.stdout.write(String(e.stdout || '') + String(e.stderr || '')); }
+
 console.log('\ngames:verify');
 let games = 0;
 try { process.stdout.write(execFileSync(process.execPath, [path.join(ROOT, 'tools/games/verify.mjs')], { cwd: ROOT, encoding: 'utf8' }).split('\n').slice(-2).join('\n')); }
@@ -205,7 +212,7 @@ catch (e) { tafsir = 1; process.stdout.write(String(e.stdout || '') + String(e.s
 
 const still = failed.filter(r => !retried.has(r.name) || retried.get(r.name).code !== 0);
 const flaky = failed.filter(r => retried.has(r.name) && retried.get(r.name).code === 0);
-console.log(`\n${'='.repeat(60)}\n${suites.length - failed.length}/${suites.length} suites green on the first run, ${Math.round((Date.now() - t0) / 1000)}s in all; content:validate ${validate ? 'FAILED' : 'ok'}; tafsir:test ${tafsir ? 'FAILED' : 'ok'}; games:verify ${games ? 'FAILED' : 'ok'}; screen:check ${screen ? 'FAILED' : 'ok'}; mobile:stage ${mobile ? 'FAILED' : 'ok'}; mobile:smoke ${smoke ? 'FAILED' : 'ok'}; tracker:redaction ${tracker ? 'FAILED' : 'ok'}`);
+console.log(`\n${'='.repeat(60)}\n${suites.length - failed.length}/${suites.length} suites green on the first run, ${Math.round((Date.now() - t0) / 1000)}s in all; content:validate ${validate ? 'FAILED' : 'ok'}; tafsir:test ${tafsir ? 'FAILED' : 'ok'}; games:verify ${games ? 'FAILED' : 'ok'}; screen:check ${screen ? 'FAILED' : 'ok'}; source:gate:test ${gate ? 'FAILED' : 'ok'}; mobile:stage ${mobile ? 'FAILED' : 'ok'}; mobile:smoke ${smoke ? 'FAILED' : 'ok'}; tracker:redaction ${tracker ? 'FAILED' : 'ok'}`);
 /* on GitHub Actions each failure is also an annotation: shown on the run page and readable without signing in, unlike the log */
 const note = (level, title, msg) => { if (process.env.GITHUB_ACTIONS) console.log(`::${level} title=${title.replace(/[:,\r\n]/g, ' ')}::${String(msg).slice(0, 1500).replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A')}`); };
 for (const r of flaky) { console.log(`passed on retry (first run failed under parallel load): ${r.name}: ${r.fails.join(' | ') || 'exit ' + r.code}`); note('warning', `${r.name} passed on retry`, r.fails.join('\n') || 'exit ' + r.code); }

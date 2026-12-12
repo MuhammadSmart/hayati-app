@@ -76,6 +76,10 @@ node tools/games/verify.mjs                           # chess puzzles legal + un
   package hash and falls back to the last-known-good copy. Change `SHELL_CACHE` only when code or shell assets change.
 - Never reuse or rename an item id. Never auto-publish AI-generated religious, medical, financial or educational content:
   it goes to `content/drafts/` and is published only after a human review (`editorial-checked` needs a review record).
+  Exception (owner, 2026-12-12): a quick fact (tag `quick-fact`, no religious text) publishes without that review because
+  an automatic source gate stands in its place: `node tools/content/source-gate.mjs` (rules in
+  `content/source-class.json`, explained in `docs/content-source-class.md`) rejects Wikipedia in every language and any
+  publisher outside the trusted class, and content:validate fails on a shipped fact that fails it.
 - Durations are measured or left `null`. Never invent a video length, a source or a test result.
 - Videos (policy v3: per-clip review-page approval with endedSeen; batch statements never publish; content/video-policy.json): only Sheikh Amjad Samir, Yasser Al-Hazimi and Fahem Podcast on their
   verified channels; a clip is published only after the owner watched all of it (no music, no women, also in the

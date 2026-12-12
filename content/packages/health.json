@@ -1,6 +1,6 @@
 {
   "id": "health",
-  "version": "2026-12-05.2",
+  "version": "2026-12-12.1",
   "schemaVersion": 2,
   "title": {
     "ar": "صحة",
@@ -33,7 +33,10 @@
         "health-activity-150"
       ],
       "offlineAvailable": true,
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "knowledge": [
+        "health-sleep-adults"
+      ]
     },
     {
       "id": "health-hydration",
