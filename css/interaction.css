@@ -21,9 +21,9 @@ a.btn { min-height: 44px; display: inline-flex; align-items: center; }
   border: 1px solid var(--line, #d9d4c8); background: var(--surface-2, #fff); color: var(--ink-2, inherit);
   cursor: pointer; display: inline-flex; align-items: center;
 }
-.chip:hover { border-color: var(--accent, #0E7563); }
-.chip:focus-visible { outline: 2px solid var(--accent, #0E7563); outline-offset: 2px; }
-.chip[aria-pressed="true"] { border-color: var(--accent, #0E7563); }
+.chip:hover { border-color: var(--accent); }
+.chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.chip[aria-pressed="true"] { border-color: var(--accent); }
 
 /* a reopened form says where the text came from, so it is never mistaken for a saved record */
 .hui-draft { margin: 0 0 6px; }

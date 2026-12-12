@@ -1,7 +1,7 @@
 /* «وقفة النهارده» (Phase 3A, js/reflect.js). Loaded on demand with the reflection. Uses the identity tokens of
    css/today.css; the few new colours below are tokens with a dark value each (DESIGN_SYSTEM.md, rules for new UI). */
 :root{
-  --wf-sand:#F3E9D6; --wf-sand-ink:#5B4A2E; --wf-sel:#E3F0E8; --wf-sel-line:#0F6552;
+  --wf-sand:#F3E9D6; --wf-sand-ink:#5B4A2E; --wf-sel:#E3F0E8; --wf-sel-line:var(--accent);
   --wf-joy:#FBF0D6; --wf-calm:#E3F0E6; --wf-ord:#EFEBE3; --wf-tired:#E6E8F2; --wf-hard:#E5ECF0; --wf-exc:#FCEBDD;
   --wf-sun:#E8A93A; --wf-sun-2:#C98A1E; --wf-petal:#F2C9A0; --wf-leaf:#3E8E6B; --wf-leaf-2:#2F6F5A; --wf-leaf-3:#8CC5A2;
   --wf-water:#5FA3B8; --wf-path:#9A8F7C; --wf-cup:#FFFDF8; --wf-cup-line:#C9B999; --wf-tea:#B07A3A;
@@ -13,7 +13,7 @@
   --wf-d-joy:#F6E1AE; --wf-d-calm:#CBE4D2; --wf-d-ord:#E2DBCC; --wf-d-tired:#D2D7EA; --wf-d-hard:#CBDCE3; --wf-d-exc:#F8D6BC;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --wf-sand:#2A2519; --wf-sand-ink:#E3D2AE; --wf-sel:#163A32; --wf-sel-line:#46C3A6;
+  --wf-sand:#2A2519; --wf-sand-ink:#E3D2AE; --wf-sel:var(--accent-soft); --wf-sel-line:var(--accent);
   --wf-joy:#2E2716; --wf-calm:#16302A; --wf-ord:#232420; --wf-tired:#1E2233; --wf-hard:#1C262C; --wf-exc:#33241A;
   --wf-sun:#E3AE4C; --wf-sun-2:#F0C46A; --wf-petal:#B98457; --wf-leaf:#5DB38C; --wf-leaf-2:#4E9D80; --wf-leaf-3:#2F6B52;
   --wf-water:#6FB4C8; --wf-path:#9C9483; --wf-cup:#2A322E; --wf-cup-line:#6E6450; --wf-tea:#C08A4A;
@@ -22,7 +22,7 @@
   --wf-book-1:#3C8C77; --wf-book-2:#8E7552; --wf-page:#E9E1CF; --wf-blob:#1E2621; --wf-pot:#9E6E4B; --wf-steam:#6E6450; --wf-heart:#E88A74; --wf-target:#E27B63;
   --wf-puff:#4B5263; --wf-crescent:#E2BE74; --wf-rule:rgba(233,240,236,.16);
   --wf-d-joy:#433822; --wf-d-calm:#214239; --wf-d-ord:#33342D; --wf-d-tired:#2B324B; --wf-d-hard:#273841; --wf-d-exc:#4A3322}}
-:root[data-theme="dark"]{--wf-sand:#2A2519;--wf-sand-ink:#E3D2AE;--wf-sel:#163A32;--wf-sel-line:#46C3A6;--wf-joy:#2E2716;--wf-calm:#16302A;--wf-ord:#232420;--wf-tired:#1E2233;--wf-hard:#1C262C;--wf-exc:#33241A;--wf-sun:#E3AE4C;--wf-sun-2:#F0C46A;--wf-petal:#B98457;--wf-leaf:#5DB38C;--wf-leaf-2:#4E9D80;--wf-leaf-3:#2F6B52;--wf-water:#6FB4C8;--wf-path:#9C9483;--wf-cup:#2A322E;--wf-cup-line:#6E6450;--wf-tea:#C08A4A;--wf-moon:#A4AEDB;--wf-star:#D8C27E;--wf-cloud:#4A5266;--wf-rain:#6F8899;--wf-roof:#90A9BB;--wf-glow:#4A3E22;--wf-sky:#2C2618;--wf-sky-sun:#C98B3A;--wf-hill:#1F3A30;--wf-sil:#3F6455;--wf-palm:#4F7F67;--wf-book-1:#3C8C77;--wf-book-2:#8E7552;--wf-page:#E9E1CF;--wf-blob:#1E2621;--wf-pot:#9E6E4B;--wf-steam:#6E6450;--wf-heart:#E88A74;--wf-target:#E27B63;--wf-puff:#4B5263;--wf-crescent:#E2BE74;--wf-rule:rgba(233,240,236,.16);--wf-d-joy:#433822;--wf-d-calm:#214239;--wf-d-ord:#33342D;--wf-d-tired:#2B324B;--wf-d-hard:#273841;--wf-d-exc:#4A3322}
+:root[data-theme="dark"]{--wf-sand:#2A2519;--wf-sand-ink:#E3D2AE;--wf-sel:var(--accent-soft);--wf-sel-line:var(--accent);--wf-joy:#2E2716;--wf-calm:#16302A;--wf-ord:#232420;--wf-tired:#1E2233;--wf-hard:#1C262C;--wf-exc:#33241A;--wf-sun:#E3AE4C;--wf-sun-2:#F0C46A;--wf-petal:#B98457;--wf-leaf:#5DB38C;--wf-leaf-2:#4E9D80;--wf-leaf-3:#2F6B52;--wf-water:#6FB4C8;--wf-path:#9C9483;--wf-cup:#2A322E;--wf-cup-line:#6E6450;--wf-tea:#C08A4A;--wf-moon:#A4AEDB;--wf-star:#D8C27E;--wf-cloud:#4A5266;--wf-rain:#6F8899;--wf-roof:#90A9BB;--wf-glow:#4A3E22;--wf-sky:#2C2618;--wf-sky-sun:#C98B3A;--wf-hill:#1F3A30;--wf-sil:#3F6455;--wf-palm:#4F7F67;--wf-book-1:#3C8C77;--wf-book-2:#8E7552;--wf-page:#E9E1CF;--wf-blob:#1E2621;--wf-pot:#9E6E4B;--wf-steam:#6E6450;--wf-heart:#E88A74;--wf-target:#E27B63;--wf-puff:#4B5263;--wf-crescent:#E2BE74;--wf-rule:rgba(233,240,236,.16);--wf-d-joy:#433822;--wf-d-calm:#214239;--wf-d-ord:#33342D;--wf-d-tired:#2B324B;--wf-d-hard:#273841;--wf-d-exc:#4A3322}
 
 /* the sheet: full screen on phones, a steady-height card on wider screens (steps never change its size) */
 .sheet.wf{display:flex;flex-direction:column;padding:0;overflow:hidden;width:min(480px,100%);height:min(780px,94vh);max-height:none;border-radius:20px;background:var(--bg)}
@@ -51,8 +51,8 @@
 .wf-foot-row .ghost{flex:none;min-width:88px;padding:0 14px}
 .wf-btn{min-height:50px;border-radius:14px;border:1.5px solid var(--accent);background:transparent;color:var(--accent);font:inherit;font-weight:700;font-size:16px;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;transition:transform .1s ease,background .15s ease}
 .wf-btn.primary{background:var(--accent);color:#fff}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .wf-btn.primary{color:#06231C}}
-:root[data-theme="dark"] .wf-btn.primary{color:#06231C}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .wf-btn.primary{color:var(--accent-ink)}}
+:root[data-theme="dark"] .wf-btn.primary{color:var(--accent-ink)}
 .wf-btn.ghost{border-color:transparent;color:var(--ink-2);min-height:44px;font-weight:600;font-size:15px}
 .wf-btn:active{transform:scale(.98)}
 .wf-btn:disabled{opacity:.55;cursor:default}

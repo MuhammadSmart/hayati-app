@@ -1,19 +1,11 @@
 /* Hayati identity layer and Today v2. Loaded after app.css, so it can refine its tokens and components.
    Idea: warm paper, deep emerald ink, brass accents. One strong object per screen (the next prayer), everything else quiet. */
-:root{
-  --bg:#F6F1E8; --surface:#FFFDF8; --surface-2:#EEE7D9; --line:#E3DACA;
-  --ink:#1B2822; --ink-2:#44524A; --ink-3:#59675E;
-  --accent:#0F6552; --accent-soft:#DFEDE5; --gold:#7E5410; --gold-soft:#F3E6C9;
-  --brass:#B8873A; --paper-ink:#F4EEDD; --night:#0B4437; --night-2:#0F5F4D;
-  --shadow-1:0 1px 1px rgba(60,45,20,.04),0 3px 10px rgba(60,45,20,.05);
-  --shadow-2:0 2px 4px rgba(60,45,20,.06),0 12px 28px rgba(60,45,20,.09);
-}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#0D1311; --surface:#151D1A; --surface-2:#1E2824; --line:#2A3631;
-  --ink:#ECEBE3; --ink-2:#B4BEB7; --ink-3:#8F9C94; --accent:#46C3A6; --accent-soft:#163A32;
-  --brass:#D8A857; --paper-ink:#F4EEDD; --night:#0A3B31; --night-2:#0E5444;
-  --shadow-1:0 1px 2px rgba(0,0,0,.35);--shadow-2:0 8px 24px rgba(0,0,0,.45)}}
-:root[data-theme="dark"]{--bg:#0D1311;--surface:#151D1A;--surface-2:#1E2824;--line:#2A3631;--ink:#ECEBE3;--ink-2:#B4BEB7;--ink-3:#8F9C94;--accent:#46C3A6;--accent-soft:#163A32;--brass:#D8A857;--night:#0A3B31;--night-2:#0E5444}
+:root{--bg:#F5F1E7; --surface:#FFFCF6; --surface-2:#EEE7D8; --line:#E0D8C6; --ink:#173C43; --ink-2:#3D5559; --ink-3:#50696B; --accent:#173C43; --accent-ink:#F5F1E7; --accent-soft:#E3EAE3; --gold:#805B1F; --gold-soft:#F5EAD3; --brass:#C8994E; --clay:#B4583A; --night:#0E2327; --night-2:#16343A; --on-night:#F5F1E7; --good:#2C7432; --good-soft:#E2F0DF; --warn:#8F5400; --warn-soft:#FAEDD6; --bad:#A93A22; --bad-soft:#F6E1DA; --mosque:#0A5A78; --mosque-soft:#D9ECF4; --focus:#173C43; --shadow-1:0 1px 1px rgba(23,60,67,.04),0 3px 10px rgba(23,60,67,.05); --shadow-2:0 2px 4px rgba(23,60,67,.06),0 12px 28px rgba(23,60,67,.09);
+  --heading:"Markazi Text","Amiri",serif; --ui:"Readex Pro","IBM Plex Sans Arabic",system-ui,sans-serif;
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px; --r-sm:10px; --r:16px; --r-lg:22px; --r-pill:999px;
+  --t-display:34px; --t-title:26px; --t-h2:17px; --t-body:15px; --t-small:13px; --t-micro:11.5px; --t-number:22px; --dur-fast:120ms; --dur:200ms; --dur-slow:320ms; --ease:cubic-bezier(.2,.7,.2,1); --ease-out:cubic-bezier(0,0,.2,1)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E2327; --surface:#132E33; --surface-2:#1B3B43; --line:#28484F; --ink:#F5F1E7; --ink-2:#C7D2CE; --ink-3:#9DB0AE; --accent:#D3A85E; --accent-ink:#0E2327; --accent-soft:#3A3220; --gold:#DDB66C; --gold-soft:#3A2F1C; --brass:#D3A85E; --clay:#E08A6C; --night:#0A1A1D; --night-2:#16343A; --on-night:#F5F1E7; --good:#7CC67F; --good-soft:#1C3420; --warn:#F0AE52; --warn-soft:#3A2A12; --bad:#F08A80; --bad-soft:#3D1E1B; --mosque:#6EC1E4; --mosque-soft:#15303B; --focus:#D3A85E; --shadow-1:0 1px 2px rgba(0,0,0,.4); --shadow-2:0 8px 24px rgba(0,0,0,.45); color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0E2327; --surface:#132E33; --surface-2:#1B3B43; --line:#28484F; --ink:#F5F1E7; --ink-2:#C7D2CE; --ink-3:#9DB0AE; --accent:#D3A85E; --accent-ink:#0E2327; --accent-soft:#3A3220; --gold:#DDB66C; --gold-soft:#3A2F1C; --brass:#D3A85E; --clay:#E08A6C; --night:#0A1A1D; --night-2:#16343A; --on-night:#F5F1E7; --good:#7CC67F; --good-soft:#1C3420; --warn:#F0AE52; --warn-soft:#3A2A12; --bad:#F08A80; --bad-soft:#3D1E1B; --mosque:#6EC1E4; --mosque-soft:#15303B; --focus:#D3A85E; --shadow-1:0 1px 2px rgba(0,0,0,.4); --shadow-2:0 8px 24px rgba(0,0,0,.45); color-scheme:dark}
 body{background:var(--bg)}
 .card{border-radius:18px;border:1px solid var(--line);box-shadow:var(--shadow-1);padding:18px}
 .card h2{font-size:14px;font-weight:700;letter-spacing:.02em;color:var(--ink-3);margin-bottom:14px}
@@ -21,7 +13,7 @@ body{background:var(--bg)}
 main .card:first-of-type{background:var(--surface);border-color:var(--line)}
 .card:hover{box-shadow:var(--shadow-1)}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink,#fff)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn.primary{color:#06231C}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn.primary{color:var(--accent-ink)}}
 .daybar{margin-bottom:18px}
 .daybar h1{font-size:28px;font-weight:700;letter-spacing:-.01em}
 .daybar .hijri{color:var(--gold);font-size:21px}
@@ -51,24 +43,24 @@ main .card:first-of-type{background:var(--surface);border-color:var(--line)}
 .linkbtn{background:none;border:0;padding:0;color:var(--gold);text-decoration:underline;font:inherit;cursor:pointer;min-height:44px}
 
 /* the next prayer: the one strong object on the page */
-main .card.hero{background:radial-gradient(120% 140% at 100% 0%,var(--night-2),var(--night) 62%);color:var(--paper-ink);border:0;box-shadow:0 10px 30px rgba(8,50,40,.28);position:relative;overflow:hidden;padding:14px 16px 12px}
+main .card.hero{background:radial-gradient(120% 140% at 100% 0%,var(--night-2),var(--night) 62%);color:var(--on-night);border:0;box-shadow:0 10px 30px rgba(8,50,40,.28);position:relative;overflow:hidden;padding:14px 16px 12px}
 .card.hero::before{content:"";position:absolute;inset:0;opacity:.055;pointer-events:none;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23fff' stroke-width='1.2'%3E%3Cpath d='M36 6l9 15 15-9-9 15 15 9-15 9 9 15-15-9-9 15-9-15-15 9 9-15-15-9 15-9-9-15 15 9z'/%3E%3C/g%3E%3C/svg%3E");background-size:72px 72px}
 .card.hero>*{position:relative}
 .hero-next{display:flex;flex-direction:column;gap:0;margin-bottom:10px}
 /* .26: compact. The name and the countdown share one line; the whole card is about a quarter of a phone screen */
 .hero-line{display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap}
-.hero-k{font-size:12.5px;letter-spacing:.04em;color:color-mix(in srgb,var(--paper-ink) 78%,transparent)}
+.hero-k{font-size:12.5px;letter-spacing:.04em;color:color-mix(in srgb,var(--on-night) 78%,transparent)}
 /* #79: the approved name size. Arabic keeps the frame's 44px; the Latin name takes the same weight of type (32px) and
    no longer shrinks to 26px on a 390px phone, so both languages read at the size he approved. */
 .hero-name{font-size:32px;line-height:1.2;font-weight:700;color:#fff}
 .hero-name.arf{font-family:var(--ar);font-size:44px;line-height:1.1}
 .hero-in{font-size:14px;color:var(--brass);color:#E8C77E;font-variant-numeric:tabular-nums}
 .hero .prayers{gap:6px}
-.hero .ptile{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:var(--paper-ink);border-radius:12px;padding:5px 2px;gap:0}
+.hero .ptile{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:var(--on-night);border-radius:12px;padding:5px 2px;gap:0}
 .hero .ptile .ar{font-size:16px;line-height:1.25}.hero .ptile .tm{font-size:12.5px}.hero .ptile .st{font-size:10.5px;min-height:15px}
 .hero .ptile .en{color:rgba(244,238,221,.75)}
-.hero .ptile .st{color:#F4EEDD;font-size:12px}
+.hero .ptile .st{color:var(--on-night);font-size:12px}
 .hero .ptile:hover{background:rgba(255,255,255,.14)}
 .hero .ptile.mosque,.hero .ptile.ontime{background:#EAF4EC;border-color:#EAF4EC;color:#0E3F33}
 .hero .ptile.mosque .st,.hero .ptile.ontime .st{color:#0E5F4B}.hero .ptile.mosque .en,.hero .ptile.ontime .en{color:#355247}
@@ -88,7 +80,7 @@ main .card.hero{background:radial-gradient(120% 140% at 100% 0%,var(--night-2),v
 .hero .popts .btn{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.3);color:#fff;min-height:44px;padding-inline:14px;font-size:14px}
 .hero .popts .btn:hover{background:rgba(255,255,255,.2);color:#fff}
 .hero .popts .btn.ghost{background:transparent}
-.hero .popts .btn.primary,.hero .popts .btn.primary:hover{background:#F4EEDD;color:#0B4437;border-color:#F4EEDD}
+.hero .popts .btn.primary,.hero .popts .btn.primary:hover{background:var(--on-night);color:var(--night);border-color:var(--on-night)}
 /* four on one row at 390px: the labels are short, so the row gives up padding, not tap height */
 .hero .popts .popts-main .btn{min-width:0;justify-content:center;white-space:nowrap;padding-inline:1px;font-size:12px}
 .hero-meta{margin:8px 0 2px;color:rgba(244,238,221,.78)}
@@ -96,12 +88,12 @@ main .card.hero{background:radial-gradient(120% 140% at 100% 0%,var(--night-2),v
 .hero-mores{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .hero-more{margin:0;border:0;padding:0}
 .hero-more[open]{flex-basis:100%;border-top:1px solid rgba(255,255,255,.14);padding-top:8px;margin-top:2px}
-.hero-more summary{color:var(--paper-ink);cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:4px;min-height:34px;padding:4px 12px;border:1px solid rgba(255,255,255,.22);border-radius:999px;font-size:13px}
+.hero-more summary{color:var(--on-night);cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:4px;min-height:34px;padding:4px 12px;border:1px solid rgba(255,255,255,.22);border-radius:999px;font-size:13px}
 .hero-more summary::-webkit-details-marker{display:none}
 .hero-more .muted{color:rgba(244,238,221,.75)}
 .hero .btn{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.22);color:#fff}
-.hero .btn.primary{background:#F4EEDD;color:#0B4437;border-color:#F4EEDD}
-.hero .btn.on{background:#F4EEDD;color:#0B4437}
+.hero .btn.primary{background:var(--on-night);color:var(--night);border-color:var(--on-night)}
+.hero .btn.on{background:var(--on-night);color:var(--night)}
 /* #125: a recorded sunnah wears the pale green the prayer tiles wear for a recorded prayer. The paper cards' accent
    pair (--accent on --accent-soft) was the intent here, but on the night hero it measured 1.1:1: the label was there
    and unreadable. #0E3F33 on #EAF4EC is 10.0:1, the same pair .ptile.mosque uses. The row itself is left as it was: the
@@ -164,7 +156,7 @@ ol.tl-list .tl-it.k-sun.next{opacity:1}
 .rec-opt input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
 .rec-opt span{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-weight:500}
 .rec-opt input:checked+span{background:var(--accent);border-color:var(--accent);color:#fff}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .rec-opt input:checked+span{color:#06231C}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .rec-opt input:checked+span{color:var(--accent-ink)}}
 .rec-opt input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
 .rec-err{color:var(--bad);margin:0}
 .rec-note{margin:-6px 0 10px}
@@ -201,31 +193,31 @@ ol.tl-list .tl-it.k-sun.next{opacity:1}
 .pz-main{min-width:0;display:flex;flex-direction:column;gap:16px}
 .pz-side{display:flex;flex-direction:column;gap:16px;min-width:0}
 @media (min-width:1000px){.pz{grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);align-items:start}.pz-dial{width:252px;height:252px}.pz-stage .pz-circle{width:206px;height:206px}.pz-left{font-size:52px}}
-main .card.pz-stage{background:radial-gradient(120% 140% at 100% 0%,var(--night-2),var(--night) 62%);color:var(--paper-ink);border:0;box-shadow:0 10px 30px rgba(8,50,40,.28);position:relative;overflow:hidden;
+main .card.pz-stage{background:radial-gradient(120% 140% at 100% 0%,var(--night-2),var(--night) 62%);color:var(--on-night);border:0;box-shadow:0 10px 30px rgba(8,50,40,.28);position:relative;overflow:hidden;
   display:grid;justify-items:center;gap:14px;text-align:center;padding:22px 18px 20px}
 .card.pz-stage::before{content:"";position:absolute;inset:0;opacity:.055;pointer-events:none;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23fff' stroke-width='1.2'%3E%3Cpath d='M36 6l9 15 15-9-9 15 15 9-15 9 9 15-15-9-9 15-9-15-15 9 9-15-15-9 15-9-9-15 15 9z'/%3E%3C/g%3E%3C/svg%3E");background-size:72px 72px}
 .pz-stage>*{position:relative}
 .pz-stage .seg{display:inline-flex;gap:2px;padding:3px;border-radius:99px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14)}
 .pz-stage .seg button{border:0;background:transparent;color:rgba(244,238,221,.88);font:inherit;font-size:14px;padding:6px 16px;border-radius:99px;cursor:pointer}
-.pz-stage .seg button.on{background:var(--paper-ink);color:#0B4437;font-weight:600}
+.pz-stage .seg button.on{background:var(--on-night);color:var(--night);font-weight:600}
 .pz-stage .seg button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .pz-dial{position:relative;width:216px;height:216px;display:grid;place-items:center;margin-top:2px}
 .pz-dial::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(#E8C77E calc(var(--p,0) * 1%),rgba(255,255,255,.13) 0);
   -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 3px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 3px))}
 .pz-stage .pz-circle{width:176px;height:176px;display:grid;place-items:center;position:relative}
-.pz-stage .pz-circle::before{content:"";position:absolute;inset:0;border-radius:50%;background:#F4EEDD;opacity:.16;animation:pz-breathe 10s ease-in-out infinite;animation-delay:var(--d,0s)}
-.pz-stage #pz-phase{position:relative;font-size:23px;font-weight:700;color:#F4EEDD;line-height:1.3}
+.pz-stage .pz-circle::before{content:"";position:absolute;inset:0;border-radius:50%;background:var(--on-night);opacity:.16;animation:pz-breathe 10s ease-in-out infinite;animation-delay:var(--d,0s)}
+.pz-stage #pz-phase{position:relative;font-size:23px;font-weight:700;color:var(--on-night);line-height:1.3}
 .pz-left{font-size:46px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;color:#fff;display:flex;align-items:baseline;gap:6px}
 .pz-left span{font-size:15px;font-weight:500;color:rgba(244,238,221,.8)}
 .pz-hint{margin:0;font-size:14px;color:rgba(244,238,221,.82);max-width:34ch}
-.pz-stage .pz-tap{width:200px;height:200px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.1);color:var(--paper-ink);display:grid;place-content:center;gap:2px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer}
+.pz-stage .pz-tap{width:200px;height:200px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.1);color:var(--on-night);display:grid;place-content:center;gap:2px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer}
 .pz-stage .pz-tap:active{transform:scale(.97)}
-.pz-stage .pz-tap .pz-ph{font-family:var(--ar);font-size:26px;line-height:1.4;color:#F4EEDD}
+.pz-stage .pz-tap .pz-ph{font-family:var(--ar);font-size:26px;line-height:1.4;color:var(--on-night)}
 .pz-stage .pz-tap b{font-size:46px;line-height:1}
 .pz-stage .pz-tap .pz-of{opacity:.8;font-size:14px}
 .pz-act{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:2px}
-.pz-stage .btn.primary{background:var(--paper-ink);border-color:var(--paper-ink);color:#0B4437;font-weight:600;min-height:44px;padding-inline:22px}
+.pz-stage .btn.primary{background:var(--on-night);border-color:var(--on-night);color:var(--night);font-weight:600;min-height:44px;padding-inline:22px}
 .pz-stage .btn.ghost{background:transparent;border-color:rgba(255,255,255,.26);color:rgba(244,238,221,.9)}
 .pz-stage .btn:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .pz-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}
@@ -281,7 +273,7 @@ main .card.pz-fold{padding:0;overflow:hidden}
 .hero-row .hero-name{display:block}
 /* #78: the name and the «غدًا» marker share one line, so the countdown under them belongs to a named day */
 .hero-nm{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
-.hero-when{display:inline-block;padding:1px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);font-size:12.5px;font-weight:600;color:#F4EEDD}
+.hero-when{display:inline-block;padding:1px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);font-size:12.5px;font-weight:600;color:var(--on-night)}
 .hero-row .hero-in{display:block;margin-top:3px;font-size:15px;line-height:1.4}
 .wx{display:flex;flex-direction:column;align-items:center;gap:4px;flex:0 0 auto;padding-top:2px}
 .wx-chip{display:inline-flex;align-items:center;gap:5px;padding:6px 11px 5px;border-radius:13px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.07);color:#fff;line-height:1}
@@ -289,3 +281,8 @@ main .card.pz-fold{padding:0;overflow:hidden}
 .wx-line{font-size:11.5px;color:#E8C77E}
 /* the home header sits tight under the date: the arrows row is gone, the date itself is the picker */
 .home-head .daybar{margin-bottom:8px}
+/* Rebrand PR 1 (owner, 12 Dec 2026): the Mushaf view, its tools sheet and its ayah panel keep their pre-rebrand colours and UI font. These are the
+   values main computed at 0c7b7e3, --paper-ink included, so its header, loading text and caption stay as they were. */
+:is(#main:has(.subnav a[href="#mushaf"][aria-current]),.sheet:has(.msheet),.sheet.asheet){--accent-ink:#FFFFFF;--accent-soft:#DFEDE5;--accent:#0F6552;--bad-soft:#F8E1DE;--bad:#B0281F;--bg:#F6F1E8;--brass:#B8873A;--gold-soft:#F3E6C9;--gold:#7E5410;--good:#2F7A34;--ink-2:#44524A;--ink-3:#59675E;--ink:#1B2822;--line:#E3DACA;--night-2:#0F5F4D;--night:#0B4437;--shadow-1:0 1px 1px rgba(60,45,20,.04),0 3px 10px rgba(60,45,20,.05);--shadow-2:0 2px 4px rgba(60,45,20,.06),0 12px 28px rgba(60,45,20,.09);--surface-2:#EEE7D9;--surface:#FFFDF8;--t-h2:16px;--ui:"IBM Plex Sans Arabic",system-ui,"Segoe UI",Tahoma,sans-serif;--warn:#945600;--paper-ink:#F4EEDD;color:var(--ink);font-family:var(--ui)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(#main:has(.subnav a[href="#mushaf"][aria-current]),.sheet:has(.msheet),.sheet.asheet){--accent-ink:#06231C;--accent-soft:#163A32;--accent:#46C3A6;--bg:#0D1311;--brass:#D8A857;--gold-soft:#3A2E17;--gold:#E2B45E;--ink-2:#B4BEB7;--ink-3:#8F9C94;--ink:#ECEBE3;--line:#2A3631;--night-2:#0E5444;--night:#0A3B31;--shadow-1:0 1px 2px rgba(0,0,0,.35);--surface-2:#1E2824;--surface:#151D1A;--t-h2:16px;--ui:"IBM Plex Sans Arabic",system-ui,"Segoe UI",Tahoma,sans-serif;--paper-ink:#F4EEDD}}
+:root[data-theme="dark"] :is(#main:has(.subnav a[href="#mushaf"][aria-current]),.sheet:has(.msheet),.sheet.asheet){--accent-ink:#06231C;--accent-soft:#163A32;--accent:#46C3A6;--bg:#0D1311;--brass:#D8A857;--gold-soft:#3A2E17;--gold:#E2B45E;--ink-2:#B4BEB7;--ink-3:#8F9C94;--ink:#ECEBE3;--line:#2A3631;--night-2:#0E5444;--night:#0A3B31;--shadow-1:0 1px 2px rgba(0,0,0,.35);--surface-2:#1E2824;--surface:#151D1A;--t-h2:16px;--ui:"IBM Plex Sans Arabic",system-ui,"Segoe UI",Tahoma,sans-serif;--paper-ink:#F4EEDD}

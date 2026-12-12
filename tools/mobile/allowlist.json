@@ -362,6 +362,54 @@
       "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
     },
     {
+      "path": "fonts/MarkaziText-600-arabic.woff2",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
+    },
+    {
+      "path": "fonts/MarkaziText-600-latin-ext.woff2",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
+    },
+    {
+      "path": "fonts/MarkaziText-600-latin.woff2",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
+    },
+    {
+      "path": "fonts/OFL-MarkaziText.txt",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
+    },
+    {
+      "path": "fonts/OFL-ReadexPro.txt",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
+    },
+    {
+      "path": "fonts/ReadexPro-arabic.woff2",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
+    },
+    {
+      "path": "fonts/ReadexPro-latin-ext.woff2",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
+    },
+    {
+      "path": "fonts/ReadexPro-latin.woff2",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
+    },
+    {
       "path": "icons/apple-touch-icon.png",
       "class": "A",
       "licence": "project",

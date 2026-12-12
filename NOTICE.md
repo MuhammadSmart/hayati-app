@@ -173,14 +173,17 @@ The Quran text the app displays is Tanzil's, verbatim, used under Tanzil's own t
 
 ## 5. The fonts
 
-The twenty WOFF2 files in `fonts/` are three families, all under the SIL Open Font License 1.1, and all identical byte
-for byte to the builds Google Fonts served on 2026-12-09:
+The twenty-six WOFF2 files in `fonts/` are five families, all under the SIL Open Font License 1.1, and all identical byte
+for byte to the builds Google Fonts served on 2026-12-09 (the first three families) and 2026-12-12 (Readex Pro and
+Markazi Text, added for the rebrand):
 
 | family | files | version read from the name table | upstream |
 |---|---|---|---|
 | Amiri | 6, weights 400 and 700 | 1.002 | Google Fonts amiri/v30, the Amiri Project Authors |
 | Amiri Quran | 2, weight 400 | 1.003 | Google Fonts amiriquran/v19, the Amiri Project Authors |
 | IBM Plex Sans Arabic | 12, weights 400 to 700 | 1.101 | Google Fonts ibmplexsansarabic/v15, IBM Corp. |
+| Readex Pro | 3, one variable font, weights 160 to 700 | 1.205 | Google Fonts readexpro/v27, the Readex Pro Project Authors |
+| Markazi Text | 3, weight 600 | 1.001 | Google Fonts markazitext/v28, the Markazi Text Project Authors |
 
 The versions are read from the font files themselves, not from the family counters Google uses, and the two Amiri
 families come from two different upstream releases (1.002 and 1.003).
@@ -188,10 +191,12 @@ families come from two different upstream releases (1.002 and 1.003).
 Two conditions follow from the licence and are met here. The copyright line travels with the fonts, and so does the
 licence text: `fonts/OFL-Amiri.txt` carries "Copyright 2010-2022 The Amiri Project Authors
 (https://github.com/aliftype/amiri)" and `fonts/OFL-IBMPlexSansArabic.txt` carries "Copyright (c) 2017 IBM Corp. with
-Reserved Font Name Plex". The reserved name means a modified build may not keep it; these files are unmodified, so the
-name stays as it is.
+Reserved Font Name Plex". `fonts/OFL-ReadexPro.txt` carries "Copyright 2018 The Readex Pro Project Authors
+(https://github.com/ThomasJockin/readexpro), with Reserved Font Name “RevReading Lexend”" and `fonts/OFL-MarkaziText.txt`
+carries "Copyright 2017 The Markazi Text Project Authors (https://github.com/BornaIz/markazitext)". A reserved name means a
+modified build may not keep it; these files are unmodified, so the names stay as they are.
 
-The font files carry no licence text of their own: name IDs 8, 11 and 13 are empty in all twenty, which is why the two
+The font files carry no licence text of their own: name IDs 8, 11 and 13 are empty in all twenty-six, which is why the four
 licence files are shipped beside them rather than relied on inside the fonts.
 
 ## 6. The tafsir changed source on 9 December 2026

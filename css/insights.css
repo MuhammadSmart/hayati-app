@@ -5,25 +5,25 @@
    series run left to right in both languages (the app's chart convention); calendars and the prayer grid follow the reading
    direction. One gradient on the screen: the hero's, a different one per category. */
 :root{
-  --ix-bar:#0F6552; --ix-bar-2:#3F8C76; --ix-sel:#0B4A3C; --ix-dash:#9A8D74; --ix-future:#F0EADF; --ix-hatch:#E3DACA;
+  --ix-bar:var(--accent); --ix-bar-2:#3F8C76; --ix-sel:#0B4A3C; --ix-dash:#9A8D74; --ix-future:#F0EADF; --ix-hatch:var(--line);
   --ix-mosque:#0A5A78; --ix-ontime:#2E8466; --ix-late:#A86E12; --ix-missed:#B4594A; --ix-missed-soft:#F7E3DE;
   --ix-rest:#3E6A3B; --ix-rest-soft:#E4EEDA; --ix-sun:#C08417; --ix-moon:#5562A0; --ix-pb:#8A5A0C;
-  --ix-hero-a:#DCEDE2; --ix-hero-f:#F6E6CF; --ix-hero-b:#FFFDF8; --ix-tile:rgba(255,253,248,.82); --ix-tile-line:rgba(27,40,34,.09);
+  --ix-hero-a:#DCEDE2; --ix-hero-f:#F6E6CF; --ix-hero-b:var(--surface); --ix-tile:rgba(255,253,248,.82); --ix-tile-line:rgba(27,40,34,.09);
   --ix-art-soft:#CFE4D6; --ix-art-panel:#F4F8F2; --ix-art-warm:#F3DDBD; --ix-ins:#F1F6F0; --ix-ins-line:#D9E7DD;
-  --ix-c1:#0F6552; --ix-c2:#2A7FA0; --ix-c3:#A8792F; --ix-c4:#7FA58A; --ix-c5:#86679A; --ix-c6:#BF6E4C;
+  --ix-c1:var(--accent); --ix-c2:#2A7FA0; --ix-c3:#A8792F; --ix-c4:#7FA58A; --ix-c5:#86679A; --ix-c6:#BF6E4C;
   --ix-pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Cpath d='M22 6l4.7 6.6 8-1.3-1.3 8L40 22l-6.6 4.7 1.3 8-8-1.3L22 38l-4.7-6.6-8 1.3 1.3-8L4 22l6.6-4.7-1.3-8 8 1.3z' fill='none' stroke='black' stroke-width='1.2'/%3E%3C/svg%3E");
   --ix-pat-f:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M6 22L22 6' stroke='black' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E");
   --ix-m-wk:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11'/%3E%3C/svg%3E");
   --ix-m-rs:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4.5 19.5c0-8.5 5.5-14 15-15 0 9.5-5.5 15-14 15z'/%3E%3C/svg%3E");
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --ix-bar:#46C3A6; --ix-bar-2:#2F8F78; --ix-sel:#8FE3CC; --ix-dash:#66736C; --ix-future:#1B2420; --ix-hatch:#2A3631;
+  --ix-bar:var(--accent); --ix-bar-2:#2F8F78; --ix-sel:#8FE3CC; --ix-dash:#66736C; --ix-future:#1B2420; --ix-hatch:var(--line);
   --ix-mosque:#6EC1E4; --ix-ontime:#4FC2A0; --ix-late:#E5AE52; --ix-missed:#E48A7C; --ix-missed-soft:#3A221F;
   --ix-rest:#9BCB8F; --ix-rest-soft:#1F3324; --ix-sun:#E8B656; --ix-moon:#A4AEDB; --ix-pb:#E8BC66;
-  --ix-hero-a:#12332A; --ix-hero-f:#2E2618; --ix-hero-b:#151D1A; --ix-tile:rgba(21,29,26,.78); --ix-tile-line:rgba(236,235,227,.09);
+  --ix-hero-a:#12332A; --ix-hero-f:#2E2618; --ix-hero-b:var(--surface); --ix-tile:rgba(21,29,26,.78); --ix-tile-line:rgba(236,235,227,.09);
   --ix-art-soft:#1C3B32; --ix-art-panel:#18261F; --ix-art-warm:#3A2F1C; --ix-ins:#18241F; --ix-ins-line:#26362F;
-  --ix-c1:#46C3A6; --ix-c2:#6EC1E4; --ix-c3:#D8A857; --ix-c4:#8FBF9C; --ix-c5:#B79BD0; --ix-c6:#E39B78}}
-:root[data-theme="dark"]{--ix-bar:#46C3A6;--ix-bar-2:#2F8F78;--ix-sel:#8FE3CC;--ix-dash:#66736C;--ix-future:#1B2420;--ix-hatch:#2A3631;--ix-mosque:#6EC1E4;--ix-ontime:#4FC2A0;--ix-late:#E5AE52;--ix-missed:#E48A7C;--ix-missed-soft:#3A221F;--ix-rest:#9BCB8F;--ix-rest-soft:#1F3324;--ix-sun:#E8B656;--ix-moon:#A4AEDB;--ix-pb:#E8BC66;--ix-hero-a:#12332A;--ix-hero-f:#2E2618;--ix-hero-b:#151D1A;--ix-tile:rgba(21,29,26,.78);--ix-tile-line:rgba(236,235,227,.09);--ix-art-soft:#1C3B32;--ix-art-panel:#18261F;--ix-art-warm:#3A2F1C;--ix-ins:#18241F;--ix-ins-line:#26362F;--ix-c1:#46C3A6;--ix-c2:#6EC1E4;--ix-c3:#D8A857;--ix-c4:#8FBF9C;--ix-c5:#B79BD0;--ix-c6:#E39B78}
+  --ix-c1:var(--accent); --ix-c2:#6EC1E4; --ix-c3:var(--brass); --ix-c4:#8FBF9C; --ix-c5:#B79BD0; --ix-c6:#E39B78}}
+:root[data-theme="dark"]{--ix-bar:var(--accent);--ix-bar-2:#2F8F78;--ix-sel:#8FE3CC;--ix-dash:#66736C;--ix-future:#1B2420;--ix-hatch:var(--line);--ix-mosque:#6EC1E4;--ix-ontime:#4FC2A0;--ix-late:#E5AE52;--ix-missed:#E48A7C;--ix-missed-soft:#3A221F;--ix-rest:#9BCB8F;--ix-rest-soft:#1F3324;--ix-sun:#E8B656;--ix-moon:#A4AEDB;--ix-pb:#E8BC66;--ix-hero-a:#12332A;--ix-hero-f:#2E2618;--ix-hero-b:var(--surface);--ix-tile:rgba(21,29,26,.78);--ix-tile-line:rgba(236,235,227,.09);--ix-art-soft:#1C3B32;--ix-art-panel:#18261F;--ix-art-warm:#3A2F1C;--ix-ins:#18241F;--ix-ins-line:#26362F;--ix-c1:var(--accent);--ix-c2:#6EC1E4;--ix-c3:var(--brass);--ix-c4:#8FBF9C;--ix-c5:#B79BD0;--ix-c6:#E39B78}
 /* Phase 3B.3: the learning blue, its hero and its pattern of notebook lines */
 :root{--ix-lrn:#2A7FA0;--ix-hero-l:#DCEAF1;--ix-art-blue:#D3E5EE;
   --ix-pat-l:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Cpath d='M0 13h26' stroke='black' stroke-width='1.1'/%3E%3C/svg%3E")}
