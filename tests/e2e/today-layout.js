@@ -220,7 +220,9 @@ const { populated } = require('../fixtures/populated');
     /* the dial adds no height in either language: the row is as tall as the name and countdown */
     for (const lang of ['ar', 'en']) { await m.evaluate(l => { LANG = l; applyLang(); render(); }, lang); await settle(m, 300);
       const h = await m.evaluate(() => [document.querySelector('#hero .hero-row').getBoundingClientRect().height, document.querySelector('#hero .hero-line').getBoundingClientRect().height]);
-      ok(Math.abs(h[0] - h[1]) <= 1, lang + ': the dial adds no height ' + JSON.stringify(h)); }
+      ok(Math.abs(h[0] - h[1]) <= 1, lang + ': the dial adds no height ' + JSON.stringify(h));
+      const b = await m.evaluate(() => { const r = document.querySelector('#sky-dial').getBoundingClientRect(); return [r.width, r.height]; });
+      ok(Math.abs(b[0] - b[1]) <= 0.5 && b[1] <= 76.5, lang + ': the dial is a circle of 76 px at most ' + JSON.stringify(b)); }
     eq(m.errs, []); await m.ctx.close();
   });
 

@@ -6,7 +6,7 @@ the bottom. Its rim takes the sky's colour at each hour, worked out from today's
 (`js/today.js:76-77`). Each prayer's window is an arc in its recorded colour; the current prayer, if not yet logged,
 is clay, and the next one is dashed (`js/today.js:81-85`, `css/today.css:288-290`). Between sunrise and Dhuhr no
 prayer is current, so an unlogged Fajr shows as past (`js/today.js:82`). The hand ends in a sun between
-sunrise and Maghrib and in a moon otherwise (`js/today.js:86-89`), and it moves with the clock
+sunrise and Maghrib and in a moon otherwise (`js/today.js:86-90`), and it moves with the clock
 (`js/shell.js:121`).
 
 - The dial is decorative and hidden from screen readers; the five tiles still carry every name, time and status

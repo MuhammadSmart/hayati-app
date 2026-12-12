@@ -278,7 +278,7 @@ main .card.pz-fold{padding:0;overflow:hidden}
 /* the sky dial beside the next prayer (js/today.js skyDial); it sits on the night surface in both themes, so its colours are fixed */
 /* the dial takes its size from the name and countdown beside it (76 px at most) and adds no height; a weather chip sits in its middle */
 .hero-side{position:relative;flex:0 0 76px;align-self:stretch}
-.sky-dial{position:absolute;top:0;inset-inline-end:0;height:100%;max-width:100%;aspect-ratio:1}
+.sky-dial{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);height:min(100%,76px);aspect-ratio:1}
 .hero-side .wx{position:absolute;inset:0;justify-content:center;gap:1px;padding:0;text-shadow:0 0 4px #0A1A1D}
 .hero-side .wx-chip{padding:0;border:0;background:none}.hero-side .wx-chip>:not(b){display:none}.hero-side .wx-chip b{font-size:15px}
 .hero-side .wx-line{font-size:9.5px;max-width:44px;text-align:center;line-height:1.1}
