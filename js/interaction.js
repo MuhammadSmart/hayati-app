@@ -152,7 +152,8 @@
       orig(el, ev);
       const after = JSON.stringify(getDay(k));
       if (after === JSON.stringify(before)) return;      /* nothing changed, nothing to announce */
-      HUI.toastUndo(text(el, k), () => restoreDay(k, before));
+      const line = doneLine(name, before, getDay(k));
+      HUI.toastUndo((line ? line + " · " : "") + text(el, k), () => restoreDay(k, before));
     };
   }
   const PRAYER_NAME = k => { const p = PRAYERS.find(x => x.k === k); return p ? L(p.ar, p.en) : k; };
@@ -194,6 +195,87 @@
   }
   const _recForm = recForm;
   recForm = function (type) { return _recForm(type) + chipsFor(type); };
+
+  /* ---------- 8. motion: the changed item pulses, its bars grow, a completing tap gets a calm line ----------
+     render() rebuilds #main, so motion runs after it on the new elements (AFTER_RENDER) and only decorates: the record is
+     saved and the DOM is final before any of it starts. Nothing here runs on the Mushaf view, and css/interaction.css
+     keeps every animation inside prefers-reduced-motion: no-preference. */
+  const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const q = v => CSS.escape(String(v));
+  const step = d => `[data-act="${q(d.act)}"][data-d="${q(d.d)}"]` + (d.n != null ? `[data-n="${q(d.n)}"]` : "");
+  const PULSE = {
+    "prayer-set": d => `.ptile[data-p="${q(d.p)}"]`,     /* the options close on set, so the tile carries the pulse */
+    "dhikr": d => `[data-act="dhikr"][data-k="${q(d.k)}"]`,
+    "top3-done": d => `[data-act="top3-done"][data-i="${q(d.i)}"]`,
+    "task-toggle": d => `[data-act="task-toggle"][data-id="${q(d.id)}"]`,
+    "adhkar": d => `[data-act="adhkar"][data-k="${q(d.k)}"]`,
+    "sunnah": d => `[data-act="sunnah"][data-k="${q(d.k)}"]`,
+    "friday": d => `[data-act="friday"][data-k="${q(d.k)}"]`,
+    "fast": d => `[data-act="fast"][data-f="${q(d.f)}"]`,
+    "q-read": step, "q-rev": step, "q-new": step, "hifz": step
+  };
+  const barKey = (i, n) => (i.parentElement.getAttribute("aria-label") || "") + "|" + n;
+  let pend = null, fresh = null;
+  document.addEventListener("click", e => {
+    const el = e.target.closest && e.target.closest("[data-act]"), f = el && !el.disabled && PULSE[el.dataset.act];
+    if (!f || state.view === "mushaf") { pend = null; return; }
+    const bars = {};
+    if (!still()) document.querySelectorAll("#main .bar > i").forEach((i, n) => { bars[barKey(i, n)] = i.style.width; });
+    pend = { sel: f(Object.assign({ act: el.dataset.act }, el.dataset)), bars, view: state.view, t: Date.now() };
+  }, true);
+
+  /* item 4: a check mark beside the heading of what is complete, worked out from the data on every render */
+  const OK = ["mosque", "ontime", "late"];
+  const prayersDone = d => PRAYERS.every(x => OK.includes((d.prayers || {})[x.k]));
+  const top3Done = d => { const t = (d.top3 || []).filter(x => x && x.t); return t.length === 3 && t.every(x => x.done); };
+  const chapter = () => (state.duaCat != null && DATA.adhkar && DATA.adhkar.cats[state.duaCat]) || null;
+  const chapterDone = () => { const c = chapter(), n = dhikrCounts(); return !!c && c.i.every((it, j) => (n[state.duaCat + "-" + j] || 0) >= it.n); };
+  function say(line) { const live = document.getElementById("live"); if (live) live.textContent = line; }
+  function doneLine(name, before, after) {
+    const kind = name === "prayer-set" ? "prayers" : name === "top3-done" ? "top3" : null;
+    const was = kind === "prayers" ? prayersDone(before) : kind === "top3" ? top3Done(before) : true;
+    const now = kind === "prayers" ? prayersDone(after) : kind === "top3" ? top3Done(after) : false;
+    if (was || !now) return "";
+    const line = kind === "prayers" ? L("الحمد لله، الصلوات الخمس متسجلة النهارده", "Alhamdulillah, all five prayers logged today")
+      : L("خلّصت أهم ٣ حاجات النهارده", "Your top 3 for today are done");
+    say(line); fresh = { k: kind, t: Date.now() };
+    return line;
+  }
+  const CHECK = k => `<svg class="hui-check" data-k="${k}" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
+  function marks(main) {
+    const add = (h, k) => { if (h && !h.querySelector(".hui-check")) h.insertAdjacentHTML("beforeend", CHECK(k)); };
+    const d = state.days[state.day] || {};
+    if (state.view === "today" && prayersDone(d)) add(main.querySelector("#hero .hero-k"), "prayers");
+    if (top3Done(d)) add(main.querySelector("#priorities > h2"), "top3");      /* the top 3 card lives on Work now */
+    if (state.view === "adhkar" && chapterDone()) { const c = main.querySelector(".dhikr"); add(c && c.closest(".card").querySelector("h2"), "adhkar"); }
+  }
+  const draw = (main, k) => { const m = main.querySelector(`.hui-check[data-k="${k}"]`); if (m) m.classList.add("hui-draw"); };
+  const _dhikr = ACT.dhikr;
+  if (typeof _dhikr === "function") ACT.dhikr = function (el, ev) {
+    const was = chapterDone(); _dhikr(el, ev);            /* render() is synchronous here, so the new check is on the page */
+    if (was || !chapterDone()) return;
+    const line = L(`خلّصت ${chapter().c}`, `${chapter().c} done`);
+    HUI.toastUndo(line, null); say(line); draw(document.getElementById("main"), "adhkar");
+  };
+
+  AFTER_RENDER.push(main => {
+    if (state.view === "mushaf") { pend = fresh = null; return; }
+    marks(main);
+    if (fresh && Date.now() - fresh.t < 1000) draw(main, fresh.k);
+    fresh = null;
+    const p = pend; pend = null;
+    if (!p || Date.now() - p.t > 1000 || p.view !== state.view) return;
+    const n = main.querySelector(p.sel), tgt = n && (n.closest(".stepper") || n);
+    if (tgt) tgt.classList.add("hui-pulse");
+    if (still()) return;
+    main.querySelectorAll(".bar > i").forEach((i, k) => {
+      const from = p.bars[barKey(i, k)], to = i.style.width;
+      if (from == null || from === to) return;
+      i.style.transition = "none"; i.style.width = from; void i.offsetWidth;    /* start from the old width */
+      i.style.transition = "width var(--dur-slow) var(--ease)"; i.style.width = to;  /* end exactly on what render() drew */
+      setTimeout(() => { i.style.transition = ""; }, 400);
+    });
+  });
 
   /* ---------- 7. actions this layer adds ---------- */
   Object.assign(ACT, {
