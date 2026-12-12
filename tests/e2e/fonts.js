@@ -14,5 +14,8 @@ const { serve, launch, test, ok, eq, summary } = require('./lib');
       return { font: cs.fontFamily, accent: cs.getPropertyValue('--accent').trim(), load: getComputedStyle(document.querySelector('.mp-load')).color,
         today: getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() }; });
     ok(/^"IBM Plex Sans Arabic"/.test(m.font), 'Mushaf UI font: ' + m.font); eq(m.accent, '#0F6552'); eq(m.load, 'rgb(244, 238, 221)');
-    ok(m.today !== '#0F6552', 'the rest of the app has the new accent: ' + m.today); await c.close(); });
+    ok(m.today !== '#0F6552', 'the rest of the app has the new accent: ' + m.today);
+    await p.evaluate(() => openAyaSheet(1, 1)); await p.waitForSelector('.sheet.asheet');
+    const a = await p.evaluate(() => { const cs = getComputedStyle(document.querySelector('.sheet.asheet')); return { font: cs.fontFamily, accent: cs.getPropertyValue('--accent').trim() }; });
+    ok(/^"IBM Plex Sans Arabic"/.test(a.font), 'ayah panel UI font: ' + a.font); eq(a.accent, '#0F6552'); await c.close(); });
   await b.close(); server.close(); const s = summary(); console.log(`${s.pass} passed, ${s.fail} failed`); process.exit(s.fail ? 1 : 0); })();
