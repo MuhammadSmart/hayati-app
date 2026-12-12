@@ -1,4 +1,4 @@
-## 2026-12-12.68 (the bottom message is a bar)
+## 2026-12-12.70 (the bottom message is a bar)
 
 The owner asked on 12 Dec 2026 to fix the look, length and wording of the bottom message (`#toast`). No other text,
 screen, route, storage or data changed, and the Mushaf page itself is untouched.
@@ -12,6 +12,14 @@ screen, route, storage or data changed, and the Mushaf page itself is untouched.
   such as the daily pause's Save.
 - When a tap completes the five prayers or the top 3, the message shows that line alone, with Undo, instead of the line
   joined to the item (`js/interaction.js:171`). The screen-reader announcement is unchanged.
+## 2026-12-12.69 (the new wordmark in the header)
+
+The owner chose a new حياتي wordmark on 12 Dec 2026: direction 18, drawn from Playpen Sans Arabic (OFL 1.1) at weight
+600, with the B4 symbol unchanged. The header mask now uses its outlines in place of the S3 wordmark
+(`css/today.css:289`). Only the mask image and the box size changed: the box is 50 × 30 px to fit the new shape
+(`css/today.css:288`). The text حياتي stays in the DOM for screen readers and still shows as text where masks are
+unsupported or in forced colours (`css/today.css:288`), and the Mushaf view keeps its old header (`css/today.css:288`).
+No font file is added; the outlines are paths inside the mask.
 
 ## 2026-12-12.67 (motion round two: no more snaps)
 
