@@ -107,6 +107,7 @@ document.addEventListener("click", e => {
 });
 let toastTimer = 0;
 function toast(msg){ const t = document.getElementById("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(()=>{ t.hidden = true; }, 3500); }
+let skyMin = 0;
 function tick(){
   /* #40: the window opens and closes while Today is open. Re-render once on the flip, and never under the user's typing. */
   const evOn = typeof eveningWindow === "function" ? eveningWindow().on : null;
@@ -114,6 +115,7 @@ function tick(){
     if (state.view === "today" && activeEditor()) pendingEvening = true;   /* keep it: flushEvening renders when the field is left */
     else { lastEvening = evOn; if (state.view === "today") scheduleRender(); }
   }
+  if (state.view === "today" && Math.floor(Date.now()/6e4) !== skyMin){ skyMin = Math.floor(Date.now()/6e4); skyPaint(); }   /* Living Sky: once a minute */
   if (state.view !== "today" || state.day !== todayKey()) return;
   const np = nextPrayer(), nameEl = document.getElementById("np-name"), inEl = document.getElementById("np-in");
   if (nameEl && nameEl.textContent !== pName(np.p)){ render(); return; }
