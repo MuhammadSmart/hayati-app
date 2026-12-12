@@ -295,6 +295,8 @@ main .card.pz-fold{padding:0;overflow:hidden}
 .card h2.ix-hero-t::before{display:none}
 /* the stats hero takes the night surface; id selector because css/insights.css loads later */
 #main .card.ix-hero{--ink:var(--on-night);--ink-2:color-mix(in srgb,var(--on-night) 84%,transparent);--ink-3:color-mix(in srgb,var(--on-night) 72%,transparent);--accent:#E8C77E;--line:rgba(255,255,255,.16);--surface:rgba(255,255,255,.06);--surface-2:rgba(255,255,255,.1);--ix-tile:rgba(255,255,255,.07);--ix-tile-line:rgba(255,255,255,.14);
+  /* the rest of the hero's colours take their dark-theme values, so labels, dots and art read on the night surface in the light theme too */
+  --accent-soft:#3A3220;--brass:#D3A85E;--gold:#DDB66C;--gold-soft:#3A2F1C;--mosque-soft:#15303B;--ix-bar:#D3A85E;--ix-bar-2:#2F8F78;--ix-sel:#8FE3CC;--ix-dash:#66736C;--ix-future:#1B2420;--ix-mosque:#6EC1E4;--ix-ontime:#4FC2A0;--ix-late:#E5AE52;--ix-missed:#E48A7C;--ix-missed-soft:#3A221F;--ix-rest:#9BCB8F;--ix-rest-soft:#1F3324;--ix-sun:#E8B656;--ix-moon:#A4AEDB;--ix-pb:#E8BC66;--ix-lrn:#6EC1E4;--ix-art-soft:#1C3B32;--ix-art-panel:#18261F;--ix-art-warm:#3A2F1C;--ix-art-blue:#173040;--ix-ins:#18241F;--ix-ins-line:#26362F;--ix-c2:#6EC1E4;--ix-c3:#D3A85E;--ix-c4:#8FBF9C;--ix-c5:#B79BD0;--ix-c6:#E39B78;
   background:radial-gradient(120% 140% at 100% 0%,var(--night-2),var(--night) 62%);border:0;color:var(--on-night);box-shadow:0 10px 30px rgba(8,50,40,.28);border-radius:var(--r-lg)}
 /* states: hover 6% and pressed 12% ink overlay (the primary button uses its own ink), focus ring offset 2, disabled 40% */
 .btn:where(:not(:is(.sheet:has(.msheet),.sheet.asheet,#main:has(.subnav a[href="#mushaf"][aria-current])) *)),.chip:where(:not(:is(.sheet:has(.msheet),.sheet.asheet,#main:has(.subnav a[href="#mushaf"][aria-current])) *)),.seg button:where(:not(:is(.sheet:has(.msheet),.sheet.asheet,#main:has(.subnav a[href="#mushaf"][aria-current])) *)),.sheet .opts button:where(:not(:is(.sheet:has(.msheet),.sheet.asheet,#main:has(.subnav a[href="#mushaf"][aria-current])) *)),.bnav button,.list>.item:where(:not(:is(.sheet:has(.msheet),.sheet.asheet,#main:has(.subnav a[href="#mushaf"][aria-current])) *)){transition:background-color var(--dur-fast) var(--ease),box-shadow var(--dur-fast) var(--ease)}
@@ -311,17 +313,18 @@ input:where(:not(:is(.sheet:has(.msheet),.sheet.asheet,#main:has(.subnav a[href=
 input:where(:not(:is(.sheet:has(.msheet),.sheet.asheet,#main:has(.subnav a[href="#mushaf"][aria-current])) *))[aria-invalid="true"],select:where(:not(:is(.sheet:has(.msheet),.sheet.asheet,#main:has(.subnav a[href="#mushaf"][aria-current])) *))[aria-invalid="true"]{border-color:var(--bad)}
 .bnav button[aria-current] svg{background:var(--accent-soft);border-radius:999px;padding:1px 12px;box-sizing:content-box}
 /* sheet 22 with shadow-2 and a handle, toast pill, banner 16 */
-.sheet:not(:has(.msheet)):not(.asheet){border-radius:var(--r-lg) var(--r-lg) 0 0;box-shadow:var(--shadow-2)}
-.sheet:not(:has(.msheet)):not(.asheet) .sheet-head::before{content:"";position:absolute;top:6px;left:50%;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:var(--line)}
+/* phones only: from 761px a sheet is a centred dialog (css/app.css:373) */
+@media (max-width:760px){.sheet:not(:has(.msheet)):not(.asheet){border-radius:var(--r-lg) var(--r-lg) 0 0;box-shadow:var(--shadow-2)}
+  .sheet:not(:has(.msheet)):not(.asheet) .sheet-head::before{content:"";position:absolute;top:6px;left:50%;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:var(--line)}}
 .toast{border-radius:var(--r-pill);padding:10px 18px;box-shadow:var(--shadow-2)}
 .banner{border-radius:var(--r);box-shadow:var(--shadow-1)}
 /* empty states: icon circle, title, help */
 .empty:where(:not(:is(.sheet:has(.msheet),.sheet.asheet,#main:has(.subnav a[href="#mushaf"][aria-current])) *)){display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;padding:14px 16px;border-radius:var(--r);font-size:var(--t-small)}
 .empty:where(:not(:is(.sheet:has(.msheet),.sheet.asheet,#main:has(.subnav a[href="#mushaf"][aria-current])) *))::before{content:"";width:32px;height:32px;border-radius:50%;background:var(--accent-soft) radial-gradient(circle,var(--brass) 0 3px,transparent 3.5px)}
 .empty:where(:not(:is(.sheet:has(.msheet),.sheet.asheet,#main:has(.subnav a[href="#mushaf"][aria-current])) *)) b{display:block;color:var(--ink);font-size:var(--t-body);font-weight:600}
-/* first paint only: the wordmark and the page fade up once; nothing moves under reduced motion */
-@media (prefers-reduced-motion:no-preference){.brand .ar{animation:hy-in var(--dur-slow) var(--ease) both} #main{animation:hy-up var(--dur-slow) var(--ease) 80ms both}}
-@keyframes hy-in{from{opacity:0;transform:scale(.94)}} @keyframes hy-up{from{opacity:0;transform:translateY(8px)}}
+/* first paint only: the wordmark fades in once (not the page: a transform on #main would move the fixed Mushaf reader); nothing moves under reduced motion */
+@media (prefers-reduced-motion:no-preference){.brand .ar{animation:hy-in var(--dur-slow) var(--ease) both}}
+@keyframes hy-in{from{opacity:0;transform:scale(.94)}}
 /* Rebrand PR 1 (owner, 12 Dec 2026): the Mushaf view, its tools sheet and its ayah panel keep their pre-rebrand colours and UI font. These are the
    values main computed at 0c7b7e3, --paper-ink included, so its header, loading text and caption stay as they were. */
 :is(#main:has(.subnav a[href="#mushaf"][aria-current]),.sheet:has(.msheet),.sheet.asheet){--accent-ink:#FFFFFF;--accent-soft:#DFEDE5;--accent:#0F6552;--bad-soft:#F8E1DE;--bad:#B0281F;--bg:#F6F1E8;--brass:#B8873A;--gold-soft:#F3E6C9;--gold:#7E5410;--good:#2F7A34;--ink-2:#44524A;--ink-3:#59675E;--ink:#1B2822;--line:#E3DACA;--night-2:#0F5F4D;--night:#0B4437;--shadow-1:0 1px 1px rgba(60,45,20,.04),0 3px 10px rgba(60,45,20,.05);--shadow-2:0 2px 4px rgba(60,45,20,.06),0 12px 28px rgba(60,45,20,.09);--surface-2:#EEE7D9;--surface:#FFFDF8;--t-h2:16px;--ui:"IBM Plex Sans Arabic",system-ui,"Segoe UI",Tahoma,sans-serif;--warn:#945600;--paper-ink:#F4EEDD;color:var(--ink);font-family:var(--ui)}
