@@ -470,6 +470,8 @@ function exMcq(it, o, lab){
   const fb = done ? `<div class="ex-fb ${a === o.answer ? "ok" : "no"}" role="status"><b>${a === o.answer ? L("✓ صح", "✓ Right") : L("✗ مش دي", "✗ Not quite")}</b>${a === o.answer ? "" : ` · ${L("الصح", "Answer")}: <span ${exDir(it)}>${esc(o.options[o.answer])}</span>`}${o.explain ? `<div ${exDir(it)}>${exInl(o.explain)}</div>` : ""}</div>` : "";
   return `<div class="ex-opts">${o.options.map(btn).join("")}</div>${fb}`;
 }
+/* the card for one item, replaced in place by its own id: the same view function renders it before and after */
+function patchCard(id){ const el = document.getElementById("ex-" + id), it = exFind(id) || exLookup(id); if (!el || !it || !window.HUI_PATCH) return null; return window.HUI_PATCH(el, exCard(it)); }
 function exCard(it, opts = {}){
   const t = EX_TYPE[it.type] || ["", ""], open = state.exOpen && state.exOpen.has(it.id), lib = libOf(it.id) || {};
   /* a hadith question is a question about a hadith, not about the Quran: its label says so */
@@ -502,8 +504,10 @@ function exCard(it, opts = {}){
       <div class="row">${open ? "" : `<button type="button" class="btn sm" data-act="ex-open" data-id="${esc(it.id)}">${L("التفسير الميسر", "Tafsir")}</button>`}<button type="button" class="btn sm" data-act="q-go" data-s="${it.s}" data-a="${it.a}">${L("افتحها في المصحف", "Open in the mushaf")}</button></div>`; }
   else if (it.type === "hadith"){ cls = "ex-calm";
     /* the hadith exactly as the dataset carries it: its own text already opens with the narrator, so there is no
-       separate narrator line above it */
-    body = `<div class="fc-hadith" dir="rtl" lang="ar">${esc(it.t.replace(/^وعن /, "عن "))}</div><div class="fc-ref">${L(`رياض الصالحين (${toArDigits(it.n)}) · ${it.ref}`, `Riyad as-Salihin ${it.n} · ${it.ref}`)}</div>`; }
+       separate narrator line above it. In the corpus list it starts as a row and opens where it sits (#interactive). */
+    const hd = `<div class="fc-hadith" dir="rtl" lang="ar">${esc(it.t.replace(/^وعن /, "عن "))}</div><div class="fc-ref">${L(`رياض الصالحين (${toArDigits(it.n)}) · ${it.ref}`, `Riyad as-Salihin ${it.n} · ${it.ref}`)}</div>`;
+    const peek = String(it.t || "").replace(/^وعن /, "").slice(0, 96);
+    body = open ? hd : `<div class="fc-ref">${L(`رياض الصالحين (${toArDigits(it.n)}) · ${it.ref}`, `Riyad as-Salihin ${it.n} · ${it.ref}`)}</div><div class="hd-peek" dir="rtl" lang="ar">${esc(peek)}${(it.t || "").length > 96 ? "…" : ""}</div><button type="button" class="btn sm ghost hd-open" data-act="ex-open" data-id="${esc(it.id)}" aria-expanded="false">${L("افتح الحديث", "Open the hadith")}</button>`; }
   else if (it.type === "dhikr"){ cls = "ex-calm"; body = `<div class="fc-ar fc-dhikr" dir="rtl" lang="ar">${esc(it.t)}</div><div class="fc-ref">${L(`حصن المسلم · ${it.c}`, `Hisn al-Muslim · ${it.c}`)}</div>`; }
   else if (it.type === "qquiz"){ cls = "ex-paper"; const a = state.exAns[it.id];
     /* the hadith question shows the hadith it asks about, its number and its reference (never its book: that is the answer) */
@@ -887,7 +891,15 @@ function exVideosTab(){
 const CLIP_CATALOG_EMPTY = ["مفيش مقاطع هنا لسه. بنحط المقطع لما نتأكد منه، واللي مش متأكدين منه ما بينزلش.", "Nothing here yet. A clip goes in once we are sure of it, and what we are not sure of stays out."];
 function clipCatalogGroups(){ return HayatiExplore.clipsByTopic(exAll().filter(it => it.type !== "video" || clipInView(it))); }
 function clipCatalogTile(v){
-  return `<button type="button" class="ex-vtile" data-act="watch-open" data-id="${esc(v.id)}" data-seen="${esc(v.id)}"><span class="ex-vthumb" data-fit="${clipFitOf(v)}"><img src="${clipThumb(v, v.video.frameSize || "hqdefault")}" alt="" loading="lazy" decoding="async" data-fb="${esc(v.video.youtube)}" data-size="${esc(v.video.frameSize || "hqdefault")}">${clipFitOf(v) === "fill" ? `<span class="ex-vdur">${exDur(v.estimatedDuration)}</span>` : ""}</span><b ${exDir(v)}>${esc(v.title)}</b><span class="small muted">${esc(vidSpeakerL(vSpeaker(v)) || v.video.channel || "")}${clipFitOf(v) === "whole" ? ` · ${esc(exDur(v.estimatedDuration))}` : ""}</span></button>`;
+  const open = state.clipOpen === v.id;
+  const btn = `<button type="button" class="ex-vtile" data-act="${open ? "clip-close" : "clip-inline"}" data-id="${esc(v.id)}" data-seen="${esc(v.id)}" aria-expanded="${open ? "true" : "false"}"><span class="ex-vthumb" data-fit="${clipFitOf(v)}"><img src="${clipThumb(v, v.video.frameSize || "hqdefault")}" alt="" loading="lazy" decoding="async" data-fb="${esc(v.video.youtube)}" data-size="${esc(v.video.frameSize || "hqdefault")}">${clipFitOf(v) === "fill" ? `<span class="ex-vdur">${exDur(v.estimatedDuration)}</span>` : ""}</span><b ${exDir(v)}>${esc(v.title)}</b><span class="small muted">${esc(vidSpeakerL(vSpeaker(v)) || v.video.channel || "")}${clipFitOf(v) === "whole" ? ` · ${esc(exDur(v.estimatedDuration))}` : ""}</span></button>`;
+  /* the clip opens under itself: the catalog keeps its place, and the full reel is still one tap away */
+  const panel = !open ? "" : `<div class="ex-vinline" data-inline="${esc(v.id)}">
+    <div class="small muted">${esc(exDur(v.estimatedDuration))} · ${esc(vidSpeakerL(vSpeaker(v)) || v.video.channel || "")}</div>
+    <p class="small" ${exDir(v)}>${esc(v.title)}</p>
+    <div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="btn sm primary" data-act="watch-open" data-id="${esc(v.id)}">${L("شغّل المقطع", "Play the clip")}</button><button type="button" class="btn sm ghost" data-act="clip-close" data-id="${esc(v.id)}">${L("اقفل", "Close")}</button></div>
+  </div>`;
+  return `<div class="ex-vwrap" id="ex-v-${esc(v.id)}">${btn}${panel}</div>`;
 }
 function viewClips(){
   needContent(); clipWireFrames(); setTimeout(clipPackGrid, 0);
@@ -1808,11 +1820,24 @@ Object.assign(ACT, {
   "ex-clear-filters": () => { state.exOnly = null; exNewSet(); render(); },
   "ex-add-interest": el => { const c = el.dataset.c, cur = exInterests() || []; if (!EX_CATS.some(x => x[0] === c)) return; saveExPrefs({interests: cur.includes(c) ? cur : cur.concat([c]), hidden: (exPrefs().hidden || []).filter(x => x !== c)}); state.watch = null; exNewSet(); toast(L(`«${exCatL(c)}» اتضافت لاهتماماتك.`, `“${exCatL(c)}” added to your interests.`)); render(); },
   "ex-vid-watched": () => { state.exVidWatched = !state.exVidWatched; state.exVidN = EX_PAGE; state.watch = null; render(); },
-  "ex-open": el => { const id = el.dataset.id, it = exFind(id); state.exOpen = state.exOpen || new Set(); state.exOpen.add(id); if (it && it.type === "ayah") need("tafsir"); if (it) libTouch(id, it.type === "flashcard" ? "started" : "opened"); render(); },
+  /* opens the card where it sits: the page is not rebuilt, so the list keeps its scroll and the button keeps focus */
+  "ex-open": el => { const id = el.dataset.id, it = exFind(id) || exLookup(id);
+    const run = () => { state.exOpen = state.exOpen || new Set(); state.exOpen.add(id); if (it && it.type === "ayah") need("tafsir"); if (it) libTouch(id, it.type === "flashcard" ? "started" : "opened"); };
+    if (window.HUI_HOLD) window.HUI_HOLD(run); else run();
+    if (!patchCard(id)) render(); },
   "ex-hint": el => { state.exHint = state.exHint || new Set(); state.exHint.add(el.dataset.id); libTouch(el.dataset.id, "started"); render(); },
   "ex-reveal": el => { const id = el.dataset.id; state.exOpen = state.exOpen || new Set(); state.exOpen.add(id); libTouch(id, "done"); render(); },
-  "ex-ans": el => { const id = el.dataset.id, it = exFind(id); state.exAns = state.exAns || {}; if (!it || state.exAns[id] !== undefined) return; const i = +el.dataset.i; state.exAns[id] = i;
-    const o = it.type === "truefalse" ? {answer: it.tf.answer ? 0 : 1} : it.type === "code" ? it.code : it.quiz; exAnswer(it, i === o.answer); render(); },
+  /* a clip tile opens under itself instead of leaving the catalog */
+  "clip-inline": el => { const id = el.dataset.id; state.clipOpen = id; const w = document.getElementById("ex-v-" + id);
+    if (!w || !window.HUI_PATCH) return render();
+    const it = exLookup(id); window.HUI_PATCH(w, clipCatalogTile(it)); const again = document.querySelector(`#ex-v-${CSS.escape(id)} [data-act="clip-close"]`); if (again) try { again.focus({ preventScroll: true }); } catch (e) {} },
+  "clip-close": el => { const id = el.dataset.id; state.clipOpen = null; const w = document.getElementById("ex-v-" + id);
+    if (!w || !window.HUI_PATCH) return render(); const it = exLookup(id); window.HUI_PATCH(w, clipCatalogTile(it)); },
+  "ex-ans": el => { const id = el.dataset.id, it = exFind(id) || exLookup(id); state.exAns = state.exAns || {}; if (!it || state.exAns[id] !== undefined) return; const i = +el.dataset.i;
+    const o = it.type === "truefalse" ? {answer: it.tf.answer ? 0 : 1} : it.type === "code" ? it.code : it.quiz;
+    const run = () => { state.exAns[id] = i; exAnswer(it, i === o.answer); };
+    if (window.HUI_HOLD) window.HUI_HOLD(run); else run();
+    if (!patchCard(id)) render(); },
   "ex-grade": el => { const id = el.dataset.id, it = exFind(id); if (!it) return; state.exAns = state.exAns || {}; state.exAns[id] = el.dataset.v === "1"; exAnswer(it, el.dataset.v === "1"); render(); },
   /* .29: saving is not seeing. The save writes the bookmark alone (before .29 it also wrote st "seen", so a saved short fact
      counted as read and known before it was ever on screen); the card's own sighting records what was seen. A record that

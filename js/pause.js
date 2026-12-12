@@ -400,7 +400,7 @@ function scrollWeekCard(ws){
     ${ins ? `<p class="small" style="margin:10px 0 0">${esc(ins)}</p>` : ""}</section>`;
 }
 
-function scheduleRender(){ if (renderQueued) return; renderQueued = true; setTimeout(()=>{ renderQueued = false; if (typeof BOOTED !== "undefined" && BOOTED) render(); }, 0); }
+function scheduleRender(){ if (window.HUI_HELD && window.HUI_HELD()) return; if (renderQueued) return; renderQueued = true; setTimeout(()=>{ renderQueued = false; if (typeof BOOTED !== "undefined" && BOOTED) render(); }, 0); }
 function syncLangFromSettings(){
   const sl = state.settings && state.settings.lang;
   if ((sl === "ar" || sl === "en") && sl !== LANG){ LANG = sl; try { localStorage.setItem("hayati-lang", LANG); } catch(e){} applyLang(); }

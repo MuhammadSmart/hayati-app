@@ -304,3 +304,13 @@ nav.tabs .tabgrp{display:none}
 
 /* own clips: the add form */
 .vid-add .inline{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+
+/* #interactive: the hadith list opens where it sits, and a clip tile opens under itself. Neither rebuilds the page, so
+   both keep the reader's scroll and focus. The peek row is the collapsed state; the inline panel sits under its tile. */
+.hd-peek{font-family:var(--ar);font-size:15px;line-height:1.7;color:var(--muted);margin:6px 0 8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hd-open{margin-top:2px}
+.ex-vwrap{display:block}
+.ex-vwrap .ex-vtile[aria-expanded="true"]{outline:2px solid var(--accent);outline-offset:2px;border-radius:12px}
+.ex-vinline{margin:6px 0 14px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card2,var(--card));animation:vin .18s ease-out}
+@keyframes vin{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){.ex-vinline{animation:none}}

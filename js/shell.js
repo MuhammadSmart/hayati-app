@@ -1,10 +1,40 @@
 /* Render loop, router, bottom navigation, sheets and the action table. Loaded after pause.js. */
 /* modules loaded later add functions here; each runs after every render with the main element (3.1: Explore's visibility history) */
+/* ---------- partial render: replace one element in place ----------
+   The page is built by re-rendering the whole main element (render()). That is fine for navigation and wrong for an
+   interaction inside a page: it loses scroll, focus and the person's place. patch() swaps exactly one element for the
+   HTML a view function returns for it, keeps the page as it was, and puts focus back on the same control when it was
+   inside the element being replaced. Nothing else about the app changes: the state still lives in `state`, the view
+   function is still the one source of truth for that card. */
+function patch(el, html){
+  const node = typeof el === "string" ? document.getElementById(el) : el;
+  if (!node) return null;
+  const a = document.activeElement, key = a && node.contains(a) ? [a.dataset.act || "", a.dataset.id || "", a.dataset.i == null ? "" : a.dataset.i].join("|") : null;
+  const tpl = document.createElement("template"); tpl.innerHTML = String(html || "").trim();
+  const fresh = tpl.content.firstElementChild; if (!fresh) return null;
+  /* keep the element where the eye left it: the replaced node can be taller or shorter, and the browser's own scroll
+     anchoring would otherwise move the page by the difference */
+  const top = node.getBoundingClientRect().top;
+  node.replaceWith(fresh);
+  const moved = fresh.getBoundingClientRect().top - top;
+  if (Math.abs(moved) > 0.5) window.scrollBy(0, moved);
+  if (key){ const again = [...fresh.querySelectorAll("[data-act]")].find(e => [e.dataset.act || "", e.dataset.id || "", e.dataset.i == null ? "" : e.dataset.i].join("|") === key);
+    if (again) try { again.focus({ preventScroll: true }); } catch (e) {} }
+  return fresh;
+}
+window.HUI_PATCH = patch;
+/* A save schedules a full re-render (put() -> scheduleRender()). When the handler has already patched the element it
+   changed, that re-render is what makes the page jump. HUI_HOLD runs the handler's state changes with rendering held,
+   so the patch is the only thing that touches the DOM. Nothing is lost: the data is still written by the same put(). */
+let RENDER_HOLD = 0;
+window.HUI_HELD = () => RENDER_HOLD > 0;
+window.HUI_HOLD = fn => { RENDER_HOLD++; try { return fn(); } finally { RENDER_HOLD = Math.max(0, RENDER_HOLD - 1); } };
 const AFTER_RENDER = [];
 /* deferred scripts run one by one, and a render queued meanwhile (setTimeout) can fire before the later modules exist:
    nothing renders until boot.js has run, after every module is defined */
 let BOOTED = false;
-function render(){
+/* every full re-render counts itself, so a test can prove an interaction did not rebuild the page */
+function render(){ window.__renders = (window.__renders || 0) + 1;
   if (!BOOTED) return;
   const main = document.getElementById("main");
   main.style.visibility = "";
