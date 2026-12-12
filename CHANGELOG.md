@@ -1,3 +1,16 @@
+## 2026-12-12.63 (rebrand PR 3: the new icons inside the app)
+
+The owner asked for the third step of the rebrand on 12 Dec 2026. The line drawings of the icons inside the app are
+replaced with the rebrand's icon set (24 grid, stroke 2, round ends), key by key: the 7 bottom-bar icons in `js/shell.js`
+(`ICONS`), the 18 statistics icons in `js/insights.js` (`IXI`) and the 9 icons of the daily pause in `js/reflect.js`
+(`WF_ICON`). Every key, call site, size and class stays, and the bottom bar's stroke is now 2 (`css/app.css:362`).
+
+The trend and list icons are drawn for Arabic, so in English they are mirrored (`css/insights.css:247`), the same way
+the pause's back and forward arrows already are (`css/reflect.css:37`). The rule sits in `css/insights.css` because
+`css/reflect.css` loads only with the pause. The games' symbols are unchanged.
+
+No screen's layout, text, navigation, storage or logic changed.
+
 ## 2026-12-12.62 (rebrand PR 2: app icon, splash and theme colour)
 
 The owner asked for the second step of the rebrand on 12 Dec 2026. The app icon is the new symbol from the rebrand's
