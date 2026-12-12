@@ -10,7 +10,8 @@ The UI font is Readex Pro, self-hosted in `fonts/` with the same three unicode r
 as its fallback. Markazi Text 600 is added and named `--heading`, but nothing uses it yet: view titles move to it in a
 later step. Amiri and Amiri Quran are unchanged. The new font files are cached offline like the old ones.
 Readex Pro is wider than Plex, so the book menu on the hadith page pushed the page 8 px past a 390 px phone; its label is
-now a flex row and the menu shrinks to fit. NOTICE.md §5 and the mobile allowlist list the new fonts and their licences.
+now a flex row and the menu shrinks to fit. NOTICE.md §5 and the mobile allowlist list the new fonts and their licences. `docs/DESIGN_SYSTEM.md` lists the new
+tokens and fonts (the owner asked for it in this PR).
 
 The Mushaf view, its tools sheet and the ayah panel opened from it keep exactly the look they had: they carry the colours and UI font that main computed
 before this change, including the `--paper-ink` colour of its loading text and caption. The header keeps «حياتي» in Arabic and
