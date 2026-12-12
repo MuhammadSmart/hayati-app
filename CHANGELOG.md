@@ -1,3 +1,20 @@
+## 2026-12-12.61 (rebrand PR 1: the approved colours and fonts)
+
+The owner approved the rebrand and asked for its first step on 12 Dec 2026. The `:root` palette blocks at the top of
+`css/today.css` are now the approved token set (ink and accent #173C43 on #F5F1E7 paper in light, gold #D3A85E on #0E2327
+in dark), with the same variable names, so every screen picks the new colours up without markup changes. The copies of the
+old palette written as hex in today.css, explore.css, reflect.css, insights.css and interaction.css now use the tokens.
+
+The UI font is Readex Pro, self-hosted in `fonts/` with the same three unicode ranges as IBM Plex Sans Arabic, which stays
+as its fallback. Markazi Text 600 is added and named `--heading`, but nothing uses it yet: view titles move to it in a
+later step. Amiri and Amiri Quran are unchanged. The new font files are cached offline like the old ones.
+Readex Pro is wider than Plex, so the book menu on the hadith page pushed the page 8 px past a 390 px phone; its label is
+now a flex row and the menu shrinks to fit. NOTICE.md §5 and the mobile allowlist list the new fonts and their licences.
+
+The Mushaf view and its tools sheet keep exactly the look they had: they carry the colours and UI font that main computed
+before this change, including the `--paper-ink` colour of its loading text and caption. The header keeps «حياتي» in Arabic and
+"Hayati" in English, as before. No layout, navigation, storage or logic changed.
+
 ## Content 2026-12-12.2 (quick facts, batch 2: 65 published, 115 waiting for a better source)
 
 The second batch of 180 quick facts goes through the source gate from #153. The owner chose this split: «افتحه».

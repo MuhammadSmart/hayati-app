@@ -274,7 +274,7 @@ nav.tabs .tabgrp{display:none}
 .reel-row{display:flex;align-items:center;gap:4px}
 .reel-btn{flex:none;width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:50%;background:rgba(255,255,255,.1);color:#fff;font:inherit;font-size:15px;cursor:pointer}
 .reel-btn[aria-pressed="true"]{background:rgba(232,199,126,.3)}
-.reel-btn.play{width:46px;height:46px;background:#F4EEDD;color:#0B4437;font-size:15px;font-weight:700}
+.reel-btn.play{width:46px;height:46px;background:var(--on-night);color:var(--night);font-size:15px;font-weight:700}
 .reel-btn[disabled]{opacity:.35;cursor:default}
 .reel-btn.sm{width:34px;height:34px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:10px}
 .reel-say{margin-inline-start:auto;color:#C3D0CA}
@@ -282,8 +282,8 @@ nav.tabs .tabgrp{display:none}
 .reel-endbox{max-width:340px}
 .reel-endt{font-size:18px;font-weight:700;margin-bottom:8px}
 .reel-end p{color:#C3D0CA;font-size:14px;line-height:1.7;margin:0 0 14px}
-.reel-end .btn{background:#F4EEDD;color:#0B4437;border-color:transparent}
-.reel-end .btn.ghost{background:transparent;color:#F4EEDD;border-color:currentColor}
+.reel-end .btn{background:var(--on-night);color:var(--night);border-color:transparent}
+.reel-end .btn.ghost{background:transparent;color:var(--on-night);border-color:currentColor}
 .watch-off{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;color:#fff}
 @media (min-width:761px){.reels-track{height:min(74vh,720px)}}
 @media (max-width:420px){.reel-info{padding-inline:10px}.reel-btn{width:38px;height:38px}}
@@ -304,3 +304,5 @@ nav.tabs .tabgrp{display:none}
 
 /* own clips: the add form */
 .vid-add .inline{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+/* the book select grew with Readex Pro (rebrand PR 1): the label is a flex row, so the select shrinks to the phone width */
+.ex-sec .row>label:has([data-change="ex-corpus-book"]){display:flex;align-items:center;gap:4px;min-width:0;max-width:100%}
