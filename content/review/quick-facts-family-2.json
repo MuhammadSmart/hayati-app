@@ -1,0 +1,821 @@
+[
+  {
+    "id": "fam-qf-halo-effect",
+    "type": "fact",
+    "title": "صفة واحدة تلوّن الصورة كلها",
+    "summary": "نرى الشخص الجذاب أذكى وألطف دون دليل.",
+    "body": "«أثر الهالة» (halo effect): انطباع جيد عن صفة واحدة يمتد إلى صفات أخرى. لاحظه ثورندايك عام 1920 حين قيّم الضباط جنودهم، فمن رأوه جيدًا في صفة رأوه جيدًا في كل شيء.\n\nحين تحكم على شخص، افصل الصفات: هل هو منظم فعلًا، أم أنه فقط لطيف؟",
+    "category": "family",
+    "tags": [
+      "quick-fact",
+      "psychology",
+      "first-impressions"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Halo effect · https://en.wikipedia.org/wiki/Halo_effect",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fam-qf-halo-effect"
+    ]
+  },
+  {
+    "id": "fam-qf-attractive-essay",
+    "type": "fact",
+    "title": "المقال نفسه، والتقييم مختلف",
+    "summary": "صورة الكاتب غيّرت الحكم على كتابته.",
+    "body": "في دراسة عام 1974 (Landy وSigall)، قيّم الناس مقالًا أفضل حين أُرفقت به صورة كاتبة جذابة، مع أن المقال واحد.\n\nإن كنت تقيّم عمل أحد، فحاول أن تقرأ العمل قبل أن تعرف صاحبه.",
+    "category": "family",
+    "tags": [
+      "quick-fact",
+      "psychology",
+      "first-impressions"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Halo effect · https://en.wikipedia.org/wiki/Halo_effect",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fam-qf-attractive-essay"
+    ]
+  },
+  {
+    "id": "fam-qf-fundamental-attribution",
+    "type": "fact",
+    "title": "هو متهور، وأنا كنت مستعجلًا",
+    "summary": "نفسر تصرف غيرنا بشخصيته، وتصرفنا بالظروف.",
+    "body": "«خطأ الإسناد الأساسي»: نبالغ في تفسير تصرفات الآخرين بطباعهم، ونتجاهل ظروفهم. في تجربة عام 1967، ظن الناس أن كاتب مقال يؤيد كاسترو يؤيده فعلًا، حتى بعد أن عرفوا أن موقفه حُدد بقرعة.\n\nحين يتأخر صديقك، جرّب أن تسأل «ماذا حدث؟» قبل «لماذا هو هكذا؟».",
+    "category": "family",
+    "tags": [
+      "quick-fact",
+      "psychology",
+      "relationships"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Fundamental attribution error · https://en.wikipedia.org/wiki/Fundamental_attribution_error",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fam-qf-fundamental-attribution"
+    ]
+  },
+  {
+    "id": "fam-qf-false-consensus",
+    "type": "fact",
+    "title": "«الكل يفكر مثلي»",
+    "summary": "نبالغ في تقدير عدد من يوافقوننا.",
+    "body": "«أثر الإجماع الزائف» (false consensus effect): في دراسة عام 1977، ظن من وافقوا على طلب أن أغلب الناس سيوافقون، وظن من رفضوا أن أغلبهم سيرفضون.\n\nقبل أن تقول «أكيد كلهم موافقين»، اسأل واحدًا أو اثنين فعلًا.",
+    "category": "family",
+    "tags": [
+      "quick-fact",
+      "psychology",
+      "communication"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: False consensus effect · https://en.wikipedia.org/wiki/False_consensus_effect",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fam-qf-false-consensus"
+    ]
+  },
+  {
+    "id": "fam-qf-transparency-illusion",
+    "type": "fact",
+    "title": "توترك لا يظهر كما تظن",
+    "summary": "نظن أن الآخرين يقرؤون مشاعرنا أكثر مما يفعلون.",
+    "body": "«وهم الشفافية» (illusion of transparency): نبالغ في تقدير قدرة الآخرين على رؤية ما نشعر به. في دراسة عام 1998، ظن المتحدثون أن توترهم واضح جدًا، ولم يلاحظه المستمعون بالقدر نفسه.\n\nوالعكس صحيح: إن أردت أن يعرف أحد ما تشعر به، فقُله بوضوح.",
+    "category": "family",
+    "tags": [
+      "quick-fact",
+      "psychology",
+      "communication"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Illusion of transparency · https://en.wikipedia.org/wiki/Illusion_of_transparency",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fam-qf-transparency-illusion"
+    ]
+  },
+  {
+    "id": "fam-qf-transparency-knowing-helps",
+    "type": "fact",
+    "title": "معرفة هذا الوهم تهدّئك",
+    "summary": "من عرفوا أن توترهم لا يظهر، تحدثوا أفضل.",
+    "body": "في دراسة عام 2003، قيل لبعض المتحدثين قبل إلقاء كلمة إن توترهم لا يظهر للجمهور كما يظنون. فكانت كلماتهم أفضل في تقييم المستمعين من الذين لم يُقل لهم ذلك.\n\nقبل عرض أو مقابلة، تذكر: الجمهور لا يرى ما تشعر به داخلك.",
+    "category": "family",
+    "tags": [
+      "quick-fact",
+      "psychology",
+      "public-speaking"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Illusion of transparency · https://en.wikipedia.org/wiki/Illusion_of_transparency",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fam-qf-transparency-knowing-helps"
+    ]
+  },
+  {
+    "id": "fam-qf-self-serving-bias",
+    "type": "fact",
+    "title": "النجاح مني، والفشل من الظروف",
+    "summary": "ننسب الخير لأنفسنا، والسوء لغيرنا.",
+    "body": "«الانحياز لخدمة الذات» (self-serving bias): ننسب نجاحنا إلى قدراتنا، وفشلنا إلى الحظ أو الظروف أو الآخرين.\n\nمثال: «نجحت لأنني ذكي»، و«رسبت لأن الامتحان كان ظالمًا». حين يخطئ مشروع، اسأل أولًا: ما الجزء الذي كان بيدي أنا؟",
+    "category": "family",
+    "tags": [
+      "quick-fact",
+      "psychology",
+      "self-awareness"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Self-serving bias · https://en.wikipedia.org/wiki/Self-serving_bias",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fam-qf-self-serving-bias"
+    ]
+  },
+  {
+    "id": "fam-qf-naive-realism",
+    "type": "fact",
+    "title": "«أنا أرى الأمور كما هي»",
+    "summary": "كل طرف يظن أنه المحايد الوحيد.",
+    "body": "«الواقعية الساذجة» (naive realism): نظن أننا نرى العالم كما هو، وأن من يخالفنا متحيز أو لا يعرف. في دراسة عام 1954، شاهد طلاب جامعتين المباراة نفسها، ورأى كل فريق أن الفريق الآخر هو الذي خالف القواعد أكثر.\n\nفي الخلاف، جرّب أن تشرح رأي الطرف الآخر بطريقة يرضى عنها.",
+    "category": "family",
+    "tags": [
+      "quick-fact",
+      "psychology",
+      "conflict"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Naïve realism (psychology) · https://en.wikipedia.org/wiki/Na%C3%AFve_realism_(psychology)",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fam-qf-naive-realism"
+    ]
+  },
+  {
+    "id": "fam-qf-cocktail-party",
+    "type": "fact",
+    "title": "تسمع اسمك وسط الضوضاء",
+    "summary": "العقل يلتقط اسمك حتى وأنت لا تنتبه.",
+    "body": "«أثر حفلة الكوكتيل»: في مكان مزدحم نركز على حديث واحد، لكن إن ذُكر اسمك في حديث آخر فغالبًا ستلتفت. درس كولن تشيري هذه الظاهرة عام 1953.\n\nلهذا يجذب الاسم الانتباه: نادِ الشخص باسمه قبل أن تقول ما تريد.",
+    "category": "family",
+    "tags": [
+      "quick-fact",
+      "psychology",
+      "attention",
+      "communication"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Cocktail party effect · https://en.wikipedia.org/wiki/Cocktail_party_effect",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fam-qf-cocktail-party"
+    ]
+  },
+  {
+    "id": "fam-qf-propinquity",
+    "type": "fact",
+    "title": "القرب يصنع الصداقة",
+    "summary": "من نراهم كثيرًا يصيرون أصدقاءنا غالبًا.",
+    "body": "في دراسة مساكن الطلاب عام 1950 (Westgate في MIT)، كوّن الناس صداقات أكثر مع جيرانهم الأقرب، ومع من يسكنون قرب السلالم وصناديق البريد، لأنهم يمرون بهم كثيرًا.\n\nإن أردت أن تقترب من أحد، فتكرار اللقاءات الصغيرة يفيد أكثر من لقاء كبير واحد.",
+    "category": "family",
+    "tags": [
+      "quick-fact",
+      "psychology",
+      "friendship"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Propinquity · https://en.wikipedia.org/wiki/Propinquity",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fam-qf-propinquity"
+    ]
+  },
+  {
+    "id": "fam-qf-reactance",
+    "type": "fact",
+    "title": "«ممنوع» تجعلنا نريده أكثر",
+    "summary": "حين نشعر أن حريتنا تُسلب، نقاوم.",
+    "body": "«المقاومة النفسية» (reactance)، كما وصفها جاك بريم عام 1966: حين نشعر أن أحدًا يقيّد اختياراتنا، نميل إلى فعل العكس.\n\nمع الأبناء والزملاء، اعرض خيارين مقبولين بدل أمر واحد، فيبقى الإحساس بالاختيار.",
+    "category": "family",
+    "tags": [
+      "quick-fact",
+      "psychology",
+      "communication"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Reactance (psychology) · https://en.wikipedia.org/wiki/Reactance_(psychology)",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fam-qf-reactance"
+    ]
+  },
+  {
+    "id": "fam-qf-egocentric-chores",
+    "type": "fact",
+    "title": "كل واحد يظن أنه يعمل أكثر",
+    "summary": "مجموع ما ينسبه الزوجان لنفسيهما يتجاوز 100%.",
+    "body": "من أمثلة «الانحياز الأناني» (egocentric bias): حين يُسأل الزوجان كلٌّ وحده عن نسبة ما يفعله من أعمال البيت، يتجاوز مجموع النسبتين غالبًا 100%.\n\nكل واحد يتذكر ما فعله هو بتفاصيله، ولا يرى كل ما فعله الآخر. قائمة مكتوبة بالمهام تنهي جدالًا طويلًا.",
+    "category": "family",
+    "tags": [
+      "quick-fact",
+      "psychology",
+      "family",
+      "marriage"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Egocentric bias · https://en.wikipedia.org/wiki/Egocentric_bias",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fam-qf-egocentric-chores"
+    ]
+  },
+  {
+    "id": "fam-qf-reciprocal-liking",
+    "type": "fact",
+    "title": "نحب من يحبنا",
+    "summary": "معرفة أن أحدًا يحبك تجعلك تميل إليه.",
+    "body": "«الإعجاب المتبادل» (reciprocal liking): نميل إلى الإعجاب بمن نعرف أنهم معجبون بنا. وجدته دراسات قديمة، منها دراسة أرونسون ووركل.\n\nعبارة صادقة مثل «أحب الحديث معك» قد تبني علاقة أكثر من أي مجهود آخر.",
+    "category": "family",
+    "tags": [
+      "quick-fact",
+      "psychology",
+      "friendship"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Reciprocal liking · https://en.wikipedia.org/wiki/Reciprocal_liking",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fam-qf-reciprocal-liking"
+    ]
+  },
+  {
+    "id": "fam-qf-devils-advocate",
+    "type": "fact",
+    "title": "اجعل للاعتراض دورًا رسميًا",
+    "summary": "شخص مكلف بالاعتراض يحمي المجموعة من التفكير الجماعي.",
+    "body": "من طرق تجنب «التفكير الجماعي» (groupthink) التي تذكرها ويكيبيديا: أن يُكلَّف شخص في كل اجتماع بدور «محامي الشيطان»، أي البحث عن عيوب الفكرة، وأن يتغير هذا الشخص من اجتماع لآخر.\n\nهكذا يصبح الاعتراض مهمة، لا موقفًا شخصيًا.",
+    "category": "family",
+    "tags": [
+      "quick-fact",
+      "psychology",
+      "teamwork",
+      "meetings"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Groupthink · https://en.wikipedia.org/wiki/Groupthink",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fam-qf-devils-advocate"
+    ]
+  },
+  {
+    "id": "fam-qf-leader-speaks-last",
+    "type": "fact",
+    "title": "القائد يتكلم آخرًا",
+    "summary": "رأي صاحب القرار أولًا يُسكت الباقين.",
+    "body": "من الدروس التي تذكرها ويكيبيديا عن التفكير الجماعي: أن يتجنب القائد إعلان رأيه في البداية. ويُذكر أن كينيدي غاب عن بعض اجتماعات أزمة الصواريخ الكوبية حتى لا يتأثر الحاضرون برأيه.\n\nفي اجتماع العائلة أو الفريق، اسمع الجميع قبل أن تقول رأيك.",
+    "category": "family",
+    "tags": [
+      "quick-fact",
+      "psychology",
+      "teamwork",
+      "leadership"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Groupthink · https://en.wikipedia.org/wiki/Groupthink",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fam-qf-leader-speaks-last"
+    ]
+  },
+  {
+    "id": "fam-qf-third-person-effect",
+    "type": "fact",
+    "title": "«الإعلانات تؤثر في الناس، لا فيّ»",
+    "summary": "نظن أن غيرنا يتأثر بالإعلام أكثر منا.",
+    "body": "«أثر الشخص الثالث»، الذي وصفه ديفيسون عام 1983: يظن الناس أن الإعلانات والأخبار المضللة تؤثر في الآخرين أكثر مما تؤثر فيهم هم.\n\nالحقيقة أننا جميعًا نتأثر. والاعتراف بهذا أول خطوة لتحمي نفسك منه.",
+    "category": "family",
+    "tags": [
+      "quick-fact",
+      "psychology",
+      "media-literacy"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Third-person effect · https://en.wikipedia.org/wiki/Third-person_effect",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fam-qf-third-person-effect"
+    ]
+  },
+  {
+    "id": "fam-qf-similarity-attraction",
+    "type": "fact",
+    "title": "نقترب ممن يشبهوننا",
+    "summary": "التشابه يجذب في البداية، والتكامل يهم لاحقًا.",
+    "body": "تقول أبحاث الانجذاب إننا نميل في البداية إلى من يشبهوننا في الآراء والاهتمامات. وتذكر ويكيبيديا أن التكامل، أي أن يكمل كل طرف الآخر، قد يصبح أهم مع طول العلاقة.\n\nالاختلاف في الطباع ليس عيبًا في العلاقة، بل قد يكون مصدر قوتها.",
+    "category": "family",
+    "tags": [
+      "quick-fact",
+      "psychology",
+      "relationships"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Interpersonal attraction · https://en.wikipedia.org/wiki/Interpersonal_attraction",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fam-qf-similarity-attraction"
+    ]
+  },
+  {
+    "id": "fam-qf-minimal-group",
+    "type": "fact",
+    "title": "قرعة واحدة تكفي لنصنع «نحن» و«هم»",
+    "summary": "حتى أتفه تقسيم يجعلنا نميل لمجموعتنا.",
+    "body": "في تجارب هنري تاجفل، قُسم الناس إلى مجموعتين بطريقة تافهة، أحيانًا برمية عملة. ومع ذلك مال كل واحد إلى إعطاء مجموعته أكثر.\n\nانتبه لهذا الميل في البيت والعمل: «فريقنا» و«فريقهم» قد يبدأ من لا شيء.",
+    "category": "family",
+    "tags": [
+      "quick-fact",
+      "psychology",
+      "groups"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Minimal group paradigm · https://en.wikipedia.org/wiki/Minimal_group_paradigm",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fam-qf-minimal-group"
+    ]
+  },
+  {
+    "id": "fam-qf-emotional-contagion",
+    "type": "fact",
+    "title": "المشاعر تنتقل كالعدوى",
+    "summary": "مزاجك يصل إلى من حولك دون أن تتكلم.",
+    "body": "«العدوى العاطفية» (emotional contagion): نلتقط مشاعر من حولنا من وجوههم وأصواتهم. وتذكر ويكيبيديا أن مشاعر القادة تنتقل إلى فرقهم بقوة أكبر.\n\nإن دخلت البيت متوترًا، فقد ينتقل توترك للجميع. دقيقة هدوء قبل الباب تفيد الكل.",
+    "category": "family",
+    "tags": [
+      "quick-fact",
+      "psychology",
+      "family",
+      "emotions"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Emotional contagion · https://en.wikipedia.org/wiki/Emotional_contagion",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fam-qf-emotional-contagion"
+    ]
+  },
+  {
+    "id": "fam-qf-hostile-attribution",
+    "type": "fact",
+    "title": "ليس كل خطأ مقصودًا",
+    "summary": "نفسر التصرف الغامض أحيانًا بنية سيئة.",
+    "body": "«انحياز الإسناد العدائي» (hostile attribution bias): الميل لتفسير تصرفات الآخرين الغامضة على أنها عدائية.\n\nمثال: يصطدم بك شخص في زحام، فتظن أنه تعمد. قبل أن ترد، اسأل نفسك: هل هناك تفسير آخر أبسط؟",
+    "category": "family",
+    "tags": [
+      "quick-fact",
+      "psychology",
+      "conflict"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Hostile attribution bias · https://en.wikipedia.org/wiki/Hostile_attribution_bias",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fam-qf-hostile-attribution"
+    ]
+  },
+  {
+    "id": "fam-qf-dunbar-number",
+    "type": "fact",
+    "title": "كم صديقًا نستطيع أن نحفظ؟",
+    "summary": "اقترح دنبار حوالي 150 علاقة مستقرة، والرقم محل جدل.",
+    "body": "اقترح عالم الأنثروبولوجيا روبن دنبار في التسعينيات أن الإنسان يستطيع الحفاظ على نحو 150 علاقة اجتماعية مستقرة، في نطاق بين 100 و250 تقريبًا.\n\nلكن الرقم مثار جدل، ودراسات أخرى وجدت أرقامًا مختلفة كثيرًا. الفكرة الأهم: علاقاتنا محدودة، فاختر من تعطيهم وقتك.",
+    "category": "family",
+    "tags": [
+      "quick-fact",
+      "psychology",
+      "friendship"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Dunbar's number · https://en.wikipedia.org/wiki/Dunbar%27s_number",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fam-qf-dunbar-number"
+    ]
+  },
+  {
+    "id": "fam-qf-inner-five",
+    "type": "fact",
+    "title": "خمسة أشخاص يأخذون معظم وقتك",
+    "summary": "الدائرة الأقرب تأخذ نحو 40% من وقتنا الاجتماعي.",
+    "body": "تذكر ويكيبيديا أن الدائرة الأقرب، نحو 5 أشخاص، تأخذ حوالي 40% من وقتنا الاجتماعي، و10 آخرين يأخذون حوالي 20%.\n\nسؤال يستحق التفكير: من هم الخمسة عندك؟ وهل يأخذون وقتك عن قصد أم بالصدفة؟",
+    "category": "family",
+    "tags": [
+      "quick-fact",
+      "psychology",
+      "friendship",
+      "family"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Dunbar's number · https://en.wikipedia.org/wiki/Dunbar%27s_number",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fam-qf-inner-five"
+    ]
+  },
+  {
+    "id": "fam-qf-small-world",
+    "type": "fact",
+    "title": "ست خطوات بينك وبين أي شخص",
+    "summary": "سلاسل قصيرة من المعارف تربط الناس.",
+    "body": "في إحدى تجارب ستانلي ميلغرام، بدأت 296 رسالة يجب أن تصل لشخص محدد عبر المعارف فقط. وصلت 64 منها، بمتوسط نحو 5.5 إلى 6 أشخاص في السلسلة.\n\nفكرة «العالم الصغير» تعني أن الشخص الذي تحتاجه قد يكون صديق صديقك. لا تتردد أن تسأل.",
+    "category": "family",
+    "tags": [
+      "quick-fact",
+      "psychology",
+      "networking"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Small-world experiment · https://en.wikipedia.org/wiki/Small-world_experiment",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fam-qf-small-world"
+    ]
+  },
+  {
+    "id": "fam-qf-social-penetration",
+    "type": "fact",
+    "title": "العلاقة كالبصلة: طبقة بعد طبقة",
+    "summary": "نقترب حين نتبادل الحديث الأعمق تدريجيًا.",
+    "body": "تشبّه «نظرية الاختراق الاجتماعي» العلاقة بالبصلة: نبدأ بأحاديث سطحية في مواضيع كثيرة، ثم نتعمق في مواضيع أقل.\n\nوالعمق يتبادله الطرفان: حين يشاركك أحد شيئًا شخصيًا، يميل إلى أن ينتظر منك مشاركة مثلها.",
+    "category": "family",
+    "tags": [
+      "quick-fact",
+      "psychology",
+      "relationships"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Social penetration theory · https://en.wikipedia.org/wiki/Social_penetration_theory",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fam-qf-social-penetration"
+    ]
+  },
+  {
+    "id": "fam-qf-social-comparison",
+    "type": "fact",
+    "title": "نقيس أنفسنا بغيرنا",
+    "summary": "المقارنة بالأعلى قد تحفز، وقد تُحبط.",
+    "body": "وصف ليون فستنغر عام 1954 «نظرية المقارنة الاجتماعية»: نقيّم أنفسنا بمقارنتها بالآخرين. المقارنة بمن هو أفضل قد تحفزنا، وقد تشعرنا بالنقص.\n\nووسائل التواصل تعرض أفضل لحظات الآخرين فقط. قارن نفسك بنفسك قبل سنة.",
+    "category": "family",
+    "tags": [
+      "quick-fact",
+      "psychology",
+      "social-media",
+      "wellbeing"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Social comparison theory · https://en.wikipedia.org/wiki/Social_comparison_theory",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fam-qf-social-comparison"
+    ]
+  },
+  {
+    "id": "fam-qf-pluralistic-ignorance",
+    "type": "fact",
+    "title": "الكل ساكت، والكل لم يفهم",
+    "summary": "نظن أننا وحدنا من يرى المشكلة، فنسكت.",
+    "body": "«الجهل الجماعي» (pluralistic ignorance): يخفي كل شخص رأيه لأنه يظن أن الآخرين يرون غير ذلك، فيظل الجميع ساكتين.\n\nمثال: في الفصل يقول المعلم «في أسئلة؟» فلا يرفع أحد يده، مع أن كثيرين لم يفهموا. كن أنت من يسأل أولًا، وغالبًا ستجد غيرك ينتظر.",
+    "category": "family",
+    "tags": [
+      "quick-fact",
+      "psychology",
+      "communication"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Pluralistic ignorance · https://en.wikipedia.org/wiki/Pluralistic_ignorance",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fam-qf-pluralistic-ignorance"
+    ]
+  },
+  {
+    "id": "fam-qf-social-facilitation",
+    "type": "fact",
+    "title": "وجود الناس يحسّن السهل ويصعّب الجديد",
+    "summary": "نتقن ما تعودناه أكثر أمام الآخرين.",
+    "body": "وجد تريبليت عام 1898 أن راكبي الدراجات يسرعون حين يتسابقون مع غيرهم أكثر مما يسرعون وحدهم. واقترح زايونك عام 1965 أن وجود الناس يحسّن أداء المهام السهلة المعتادة، ويضعفه في المهام الجديدة الصعبة.\n\nتدرّب على الجديد وحدك أولًا، ثم اعرضه أمام الناس.",
+    "category": "family",
+    "tags": [
+      "quick-fact",
+      "psychology",
+      "performance"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Social facilitation · https://en.wikipedia.org/wiki/Social_facilitation",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fam-qf-social-facilitation"
+    ]
+  },
+  {
+    "id": "fam-qf-pygmalion",
+    "type": "fact",
+    "title": "توقعاتك من غيرك قد تؤثر فيه",
+    "summary": "التوقع العالي قد يرفع الأداء، لكن الأثر محدود.",
+    "body": "في دراسة عام 1968، قيل لمعلمين إن طلابًا معينين، اختيروا عشوائيًا، سيتفوقون. في نهاية السنة تحسن أداء بعضهم أكثر من زملائهم، خاصة في الصفوف الصغيرة. يسمى هذا «أثر بيجماليون».\n\nلكن دراسات لاحقة وجدت أن الأثر صغير ومؤقت غالبًا. الخلاصة المعقولة: التوقع الإيجابي يساعد، لكنه ليس سحرًا.",
+    "category": "family",
+    "tags": [
+      "quick-fact",
+      "psychology",
+      "family",
+      "education"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Pygmalion effect · https://en.wikipedia.org/wiki/Pygmalion_effect",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fam-qf-pygmalion"
+    ]
+  },
+  {
+    "id": "fam-qf-overjustification",
+    "type": "fact",
+    "title": "المكافأة قد تقتل المتعة",
+    "summary": "حين نكافئ على شيء ممتع، قد يقل حبنا له.",
+    "body": "«أثر التبرير الزائد» (overjustification effect): مكافأة خارجية متوقعة على نشاط ممتع أصلًا قد تقلل الدافع الداخلي له، وقد يقل الاهتمام أكثر حين تتوقف المكافأة.\n\nمع الأطفال: لا تحوّل كل شيء يحبونه، كالقراءة أو الرسم، إلى صفقة مقابل جائزة.",
+    "category": "family",
+    "tags": [
+      "quick-fact",
+      "psychology",
+      "family",
+      "motivation"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Overjustification effect · https://en.wikipedia.org/wiki/Overjustification_effect",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fam-qf-overjustification"
+    ]
+  },
+  {
+    "id": "fam-qf-social-proof",
+    "type": "fact",
+    "title": "حين لا نعرف ماذا نفعل، نقلد غيرنا",
+    "summary": "تصرف الآخرين دليلنا في المواقف الغامضة.",
+    "body": "«الدليل الاجتماعي» (social proof): حين نكون غير متأكدين، ننسخ ما يفعله الآخرون. في تجربة شيريف عام 1935، قدّر الناس حركة نقطة ضوء، وحين قدّروها في مجموعة اقتربت تقديراتهم من بعضها.\n\nمفيد أحيانًا، لكن تذكر أن الآخرين قد يكونون غير متأكدين مثلك تمامًا.",
+    "category": "family",
+    "tags": [
+      "quick-fact",
+      "psychology",
+      "groups"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Social proof · https://en.wikipedia.org/wiki/Social_proof",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fam-qf-social-proof"
+    ]
+  }
+]

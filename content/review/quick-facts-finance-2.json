@@ -1,0 +1,812 @@
+[
+  {
+    "id": "fin-qf-windfall-emergency",
+    "type": "fact",
+    "title": "مبلغ مفاجئ؟ ابدأ به صندوق الطوارئ",
+    "summary": "المكافأة أو الاسترداد الضريبي فرصة لبناء احتياطي بسرعة.",
+    "body": "يقول مكتب حماية المستهلك المالي الأمريكي (CFPB) إن مبلغًا كبيرًا يأتي مرة واحدة، مثل استرداد الضريبة، قد يكون من أكبر ما يصلك في السنة.\n\nالإغراء أن تصرفه كله، لكن ادخار جزء منه فقط قد يبني لك صندوق طوارئ في يوم واحد بدل شهور.",
+    "category": "finance",
+    "tags": [
+      "quick-fact",
+      "saving",
+      "emergency-fund"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "CFPB: An essential guide to building an emergency fund · https://www.consumerfinance.gov/an-essential-guide-to-building-an-emergency-fund/",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fin-qf-windfall-emergency"
+    ]
+  },
+  {
+    "id": "fin-qf-cash-at-home",
+    "type": "fact",
+    "title": "احتياطي صغير في متناول يدك",
+    "summary": "جزء من مال الطوارئ يمكن أن يكون نقدًا قريبًا منك.",
+    "body": "من الخيارات التي يذكرها CFPB أن تحتفظ بمبلغ للطوارئ في البيت، أو مع فرد من العائلة أو صديق تثق به.\n\nالفكرة أن بعض الطوارئ تحتاج مالًا فورًا، حين لا تستطيع الوصول إلى البنك أو البطاقة. واجعله مبلغًا صغيرًا، فالمال في البيت معرض للضياع.",
+    "category": "finance",
+    "tags": [
+      "quick-fact",
+      "saving",
+      "emergency-fund"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "CFPB: An essential guide to building an emergency fund · https://www.consumerfinance.gov/an-essential-guide-to-building-an-emergency-fund/",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fin-qf-cash-at-home"
+    ]
+  },
+  {
+    "id": "fin-qf-cold-full-loads",
+    "type": "fact",
+    "title": "الغسالة: ماء بارد وحمولة كاملة",
+    "summary": "تسخين الماء من أكبر ما تستهلكه الغسالة.",
+    "body": "تنصح الحكومة الأسترالية في دليلها لتقليل فواتير الطاقة: اغسل الملابس بالماء البارد، ولا تشغّل الغسالة إلا بحمولة كاملة.\n\nغسلتان نصف ممتلئتين تكلفان تقريبًا ضعف غسلة واحدة ممتلئة.",
+    "category": "finance",
+    "tags": [
+      "quick-fact",
+      "bills",
+      "energy"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "energy.gov.au (Australian Government): Reduce your energy bills at home · https://www.energy.gov.au/households/manage-your-energy-bills/reduce-your-energy-bills-home",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fin-qf-cold-full-loads"
+    ]
+  },
+  {
+    "id": "fin-qf-heat-one-room",
+    "type": "fact",
+    "title": "دفّئ أو برّد الغرفة التي تجلس فيها فقط",
+    "summary": "أغلق الأبواب الداخلية، ولا تكيّف غرفًا فارغة.",
+    "body": "من نصائح دليل الطاقة الأسترالي: أغلق الأبواب الداخلية، ودفّئ أو برّد الغرف التي تستعملها فقط.\n\nالمكيف الذي يبرد البيت كله وأنت في غرفة واحدة يدفع ثمن هواء لا يستعمله أحد.",
+    "category": "finance",
+    "tags": [
+      "quick-fact",
+      "bills",
+      "energy"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "energy.gov.au (Australian Government): Reduce your energy bills at home · https://www.energy.gov.au/households/manage-your-energy-bills/reduce-your-energy-bills-home",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fin-qf-heat-one-room"
+    ]
+  },
+  {
+    "id": "fin-qf-standby-appliances",
+    "type": "fact",
+    "title": "الجهاز المطفأ قد يستهلك كهرباء",
+    "summary": "ضوء صغير أو ساعة على الجهاز تعني أنه ما زال يسحب طاقة.",
+    "body": "ينبه دليل الطاقة الأسترالي إلى أن الأجهزة التي فيها أضواء أو ساعات قد تستمر في استهلاك الطاقة وأنت لا تستعملها.\n\nفصل الشاشة والشواحن والأجهزة غير المستعملة من المقبس عادة صغيرة تقلل الفاتورة.",
+    "category": "finance",
+    "tags": [
+      "quick-fact",
+      "bills",
+      "energy"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "energy.gov.au (Australian Government): Reduce your energy bills at home · https://www.energy.gov.au/households/manage-your-energy-bills/reduce-your-energy-bills-home",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fin-qf-standby-appliances"
+    ]
+  },
+  {
+    "id": "fin-qf-off-peak",
+    "type": "fact",
+    "title": "الوقت يغيّر سعر الكهرباء أحيانًا",
+    "summary": "في بعض العقود، الكهرباء أرخص خارج أوقات الذروة.",
+    "body": "إن كان عقد الكهرباء عندك يسعّر حسب الوقت، فينصح دليل الطاقة الأسترالي بتجنب أوقات الذروة.\n\nتشغيل الغسالة أو غسالة الصحون في وقت أرخص لا يغير شيئًا في يومك، لكنه يغير الفاتورة. اسأل شركة الكهرباء عن نوع عقدك أولًا.",
+    "category": "finance",
+    "tags": [
+      "quick-fact",
+      "bills",
+      "energy"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "energy.gov.au (Australian Government): Reduce your energy bills at home · https://www.energy.gov.au/households/manage-your-energy-bills/reduce-your-energy-bills-home",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fin-qf-off-peak"
+    ]
+  },
+  {
+    "id": "fin-qf-thermostat-range",
+    "type": "fact",
+    "title": "درجة المكيف المناسبة",
+    "summary": "شتاءً بين 18 و20 درجة، وصيفًا بين 25 و27.",
+    "body": "يقترح دليل الطاقة الأسترالي ضبط التدفئة في الشتاء بين 18 و20 درجة مئوية، والتبريد في الصيف بين 25 و27 درجة.\n\nكثيرون يضبطون المكيف على 18 في الصيف، وهذا يكلف كثيرًا دون راحة أكبر بفرق يُذكر.",
+    "category": "finance",
+    "tags": [
+      "quick-fact",
+      "bills",
+      "energy"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "energy.gov.au (Australian Government): Reduce your energy bills at home · https://www.energy.gov.au/households/manage-your-energy-bills/reduce-your-energy-bills-home",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fin-qf-thermostat-range"
+    ]
+  },
+  {
+    "id": "fin-qf-thermostat-degree",
+    "type": "fact",
+    "title": "كل درجة إضافية لها ثمن",
+    "summary": "كل درجة تدفئة أو تبريد زائدة ترفع الاستهلاك 5 إلى 10%.",
+    "body": "بحسب دليل الطاقة الأسترالي، كل درجة إضافية في التدفئة أو التبريد ترفع استهلاك الطاقة بين 5% و10%.\n\nرفع المكيف من 22 إلى 24 في الصيف قد يوفر جزءًا ملحوظًا من الفاتورة، وأنت بالكاد تلاحظ الفرق.",
+    "category": "finance",
+    "tags": [
+      "quick-fact",
+      "bills",
+      "energy"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "energy.gov.au (Australian Government): Reduce your energy bills at home · https://www.energy.gov.au/households/manage-your-energy-bills/reduce-your-energy-bills-home",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fin-qf-thermostat-degree"
+    ]
+  },
+  {
+    "id": "fin-qf-loss-aversion",
+    "type": "fact",
+    "title": "الخسارة تؤلم أكثر مما يُسعد المكسب",
+    "summary": "نكره خسارة 100 أكثر مما نحب ربح 100.",
+    "body": "يسمي علماء الاقتصاد السلوكي هذا «النفور من الخسارة» (loss aversion): ألم الخسارة أقوى من متعة مكسب بالحجم نفسه.\n\nلهذا تنجح عبارات مثل «لا تفوّت» و«ستخسر العرض». حين تقرأها، اسأل: هل كنت سأشتريه لو لم يقل لي إنني سأخسر شيئًا؟",
+    "category": "finance",
+    "tags": [
+      "quick-fact",
+      "behavioral-economics",
+      "decisions"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Loss aversion · https://en.wikipedia.org/wiki/Loss_aversion",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fin-qf-loss-aversion"
+    ]
+  },
+  {
+    "id": "fin-qf-framing",
+    "type": "fact",
+    "title": "الطريقة التي يُعرض بها الرقم تغير قرارك",
+    "summary": "«ينجو 200» و«يموت 400» قد يكونان الرقم نفسه.",
+    "body": "في تجربة مشهورة لكانمان وتفيرسكي، اختار 72% من الناس خطة وُصفت بأنها «تنقذ 200 من 600». وحين وُصفت الخطة نفسها بأن «400 سيموتون»، تغير الاختيار، واختار 78% الخطة الأخرى.\n\nفي الشراء أيضًا: «خالٍ من الدهون بنسبة 90%» يبدو أفضل من «فيه 10% دهون»، وهما الشيء نفسه.",
+    "category": "finance",
+    "tags": [
+      "quick-fact",
+      "behavioral-economics",
+      "decisions"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Framing effect (psychology) · https://en.wikipedia.org/wiki/Framing_effect_(psychology)",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fin-qf-framing"
+    ]
+  },
+  {
+    "id": "fin-qf-choice-overload",
+    "type": "fact",
+    "title": "كثرة الخيارات قد تؤخر القرار",
+    "summary": "حين تزيد البدائل جدًا، قد لا نختار شيئًا.",
+    "body": "يسمى هذا «فرط الاختيار» (choice overload): مع كثرة البدائل يصعب المقارنة ونخاف أن نختار الأسوأ، فنؤجل أو لا نختار.\n\nلكن مراجعات للأبحاث وجدت أن الأثر يختلف كثيرًا من موقف لآخر. حيلة عملية: حدد قبل التسوق شرطين أو ثلاثة، واستبعد كل ما لا يحققها.",
+    "category": "finance",
+    "tags": [
+      "quick-fact",
+      "behavioral-economics",
+      "decisions"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Choice overload · https://en.wikipedia.org/wiki/Choice_overload",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fin-qf-choice-overload"
+    ]
+  },
+  {
+    "id": "fin-qf-default-effect",
+    "type": "fact",
+    "title": "الخيار الجاهز يختاره أغلب الناس",
+    "summary": "ما يأتي مضبوطًا مسبقًا يبقى غالبًا كما هو.",
+    "body": "«أثر الخيار الافتراضي» (default effect): نميل إلى قبول ما جاء مضبوطًا مسبقًا، مثل اشتراك يتجدد تلقائيًا أو خانة معلَّمة.\n\nاستعمل هذا لصالحك: اجعل الادخار تلقائيًا من الراتب. وراجع الخانات المعلَّمة في أي نموذج قبل أن تضغط «موافق».",
+    "category": "finance",
+    "tags": [
+      "quick-fact",
+      "behavioral-economics",
+      "decisions"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Default effect · https://en.wikipedia.org/wiki/Default_effect",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fin-qf-default-effect"
+    ]
+  },
+  {
+    "id": "fin-qf-hyperbolic-discounting",
+    "type": "fact",
+    "title": "100 بعد شهر أم 50 الآن؟",
+    "summary": "نبالغ في تفضيل ما هو «الآن» على ما هو «لاحقًا».",
+    "body": "في أمثلة «الخصم الزائد» (hyperbolic discounting)، يختار كثيرون 50 دولارًا اليوم بدل 100 بعد سنة. لكن إن صار الاختيار بين 50 بعد خمس سنوات و100 بعد ست، يختار أغلبهم الانتظار.\n\nالفرق في الحالتين سنة واحدة، لكن كلمة «الآن» تغير الحساب. لهذا يسهل الإنفاق اليوم ويصعب الادخار للغد.",
+    "category": "finance",
+    "tags": [
+      "quick-fact",
+      "behavioral-economics",
+      "saving"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Hyperbolic discounting · https://en.wikipedia.org/wiki/Hyperbolic_discounting",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fin-qf-hyperbolic-discounting"
+    ]
+  },
+  {
+    "id": "fin-qf-diderot-effect",
+    "type": "fact",
+    "title": "رداء ديدرو: شراء يجرّ شراء",
+    "summary": "شيء جديد يجعل ما حوله يبدو قديمًا.",
+    "body": "كتب الفيلسوف الفرنسي ديدرو عام 1769 عن رداء جديد فاخر أُهدي إليه، فبدأ يرى أثاث مكتبه قديمًا لا يليق به، فاستبدل قطعة بعد قطعة.\n\nهذا «أثر ديدرو»: هاتف جديد يستدعي غطاءً وسماعات وشاحنًا. قبل أن تشتري، اسأل: ماذا سيطلب مني هذا الشيء بعده؟",
+    "category": "finance",
+    "tags": [
+      "quick-fact",
+      "behavioral-economics",
+      "spending"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Diderot effect · https://en.wikipedia.org/wiki/Diderot_effect",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fin-qf-diderot-effect"
+    ]
+  },
+  {
+    "id": "fin-qf-denomination-effect",
+    "type": "fact",
+    "title": "الورقة الكبيرة أصعب في الصرف",
+    "summary": "نصرف الفكة بسهولة، ونتردد أمام الورقة الكبيرة.",
+    "body": "في دراسة عن «أثر الفئة النقدية» (denomination effect)، أنفق 63% ممن أُعطوا أربعة أرباع دولار، مقابل 26% فقط ممن أُعطوا ورقة دولار واحدة، مع أن المبلغ نفسه.\n\nالفكة تبدو «مالًا صغيرًا» فتذهب بسرعة. إن أردت أن تقلل الإنفاق، فاحمل ورقة كبيرة بدل الفكة.",
+    "category": "finance",
+    "tags": [
+      "quick-fact",
+      "behavioral-economics",
+      "spending"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Denomination effect · https://en.wikipedia.org/wiki/Denomination_effect",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fin-qf-denomination-effect"
+    ]
+  },
+  {
+    "id": "fin-qf-charm-pricing",
+    "type": "fact",
+    "title": "لماذا السعر 99 وليس 100؟",
+    "summary": "الرقم الأيسر هو ما يعلق في أذهاننا.",
+    "body": "تسمى «التسعير الساحر» (charm pricing): 4.99 بدل 5. نقرأ من اليسار، فيعلق الرقم 4 ونشعر أن السلعة أرخص بكثير، مع أن الفرق قرش واحد.\n\nتذكر ويكيبيديا أن نسبة كبيرة من أسعار التجزئة تنتهي بالرقم 9. عوّد نفسك أن تقرّب السعر للأعلى في رأسك.",
+    "category": "finance",
+    "tags": [
+      "quick-fact",
+      "behavioral-economics",
+      "shopping"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Psychological pricing · https://en.wikipedia.org/wiki/Psychological_pricing",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fin-qf-charm-pricing"
+    ]
+  },
+  {
+    "id": "fin-qf-scarcity-cookies",
+    "type": "fact",
+    "title": "«الكمية محدودة» تجعل الشيء أثمن في نظرنا",
+    "summary": "الندرة ترفع قيمة الشيء في أعيننا.",
+    "body": "في تجربة شهيرة عام 1975 (Worchel)، قيّم الناس البسكويت في وعاء فيه قطعتان فقط بأنه أشهى من البسكويت نفسه في وعاء ممتلئ.\n\nلهذا تكتب المتاجر «بقي 3 فقط». الندرة قد تكون حقيقية، لكنها لا تجعل السلعة أفضل.",
+    "category": "finance",
+    "tags": [
+      "quick-fact",
+      "behavioral-economics",
+      "shopping"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Scarcity (social psychology) · https://en.wikipedia.org/wiki/Scarcity_(social_psychology)",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fin-qf-scarcity-cookies"
+    ]
+  },
+  {
+    "id": "fin-qf-money-illusion",
+    "type": "fact",
+    "title": "زيادة الراتب مع غلاء أكبر منها",
+    "summary": "ننظر إلى الرقم ونتجاهل ما يشتريه.",
+    "body": "«وهم المال» (money illusion): نفكر في المال برقمه لا بقيمته. في تجارب، رأى الناس زيادة 2% مع تضخم 4% عادلة، ورأوا خصم 2% مع أسعار ثابتة ظالمًا، مع أن الأثر الحقيقي متقارب.\n\nالسؤال الأدق ليس «كم أخذت؟» بل «ماذا يشتري لي هذا المبلغ الآن؟».",
+    "category": "finance",
+    "tags": [
+      "quick-fact",
+      "behavioral-economics",
+      "inflation"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Money illusion · https://en.wikipedia.org/wiki/Money_illusion",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fin-qf-money-illusion"
+    ]
+  },
+  {
+    "id": "fin-qf-ostrich-effect",
+    "type": "fact",
+    "title": "لا ننظر إلى الحساب حين نتوقع خبرًا سيئًا",
+    "summary": "تجنب المعلومة المزعجة لا يغيرها.",
+    "body": "«أثر النعامة» (ostrich effect): نتجنب معلومة مفيدة لأنها قد تكون سيئة. وجدت دراسة عام 2005 أن المستثمرين يتفقدون محافظهم أكثر حين يرتفع السوق، وأقل حين ينخفض.\n\nوالأمر نفسه مع كشف الحساب أو الفواتير. موعد ثابت أسبوعي لتفقد حسابك يجعل النظرة عادة لا قرارًا.",
+    "category": "finance",
+    "tags": [
+      "quick-fact",
+      "behavioral-economics",
+      "habits"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Ostrich effect · https://en.wikipedia.org/wiki/Ostrich_effect",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fin-qf-ostrich-effect"
+    ]
+  },
+  {
+    "id": "fin-qf-gamblers-fallacy",
+    "type": "fact",
+    "title": "خسرت كثيرًا، فالفوز قادم؟ لا",
+    "summary": "الأحداث المستقلة لا «تتذكر» ما قبلها.",
+    "body": "في كازينو مونت كارلو عام 1913 وقعت الكرة على الأسود 26 مرة متتالية، وخسر كثيرون أموالهم وهم يراهنون أن الأحمر «حان دوره».\n\nهذه «مغالطة المقامر»: كل رمية مستقلة عن التي قبلها. الأمر نفسه في الحظ واليانصيب وأي لعبة احتمالات.",
+    "category": "finance",
+    "tags": [
+      "quick-fact",
+      "behavioral-economics",
+      "decisions"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Gambler's fallacy · https://en.wikipedia.org/wiki/Gambler%27s_fallacy",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fin-qf-gamblers-fallacy"
+    ]
+  },
+  {
+    "id": "fin-qf-opportunity-cost",
+    "type": "fact",
+    "title": "كل اختيار له ثمن خفي",
+    "summary": "ثمن الشيء يشمل ما كان يمكنك فعله بالمال نفسه.",
+    "body": "«تكلفة الفرصة البديلة» (opportunity cost): قيمة أفضل بديل تركته حين اخترت.\n\nحين تفكر في شراء بـ 3000، لا تسأل «هل معي المبلغ؟» فقط، بل «ما أفضل شيء آخر كنت سأفعله بـ 3000؟». أحيانًا يتغير القرار كله.",
+    "category": "finance",
+    "tags": [
+      "quick-fact",
+      "economics",
+      "decisions"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Opportunity cost · https://en.wikipedia.org/wiki/Opportunity_cost",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fin-qf-opportunity-cost"
+    ]
+  },
+  {
+    "id": "fin-qf-free-sample",
+    "type": "fact",
+    "title": "العينة المجانية ليست مجانية تمامًا",
+    "summary": "الهدية الصغيرة تولّد شعورًا برد الجميل.",
+    "body": "في تجربة Regan عام 1971، اشترى الناس تذاكر يانصيب أكثر من شخص قدم لهم مشروبًا مجانيًا قبلها، حتى لو لم يحبوه كثيرًا.\n\nهذه «المعاملة بالمثل». لهذا تقدم المتاجر التذوق المجاني. خذ العينة إن أحببت، لكن اشترِ لأنك تريد، لا لأنك محرج.",
+    "category": "finance",
+    "tags": [
+      "quick-fact",
+      "behavioral-economics",
+      "shopping"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Reciprocity (social psychology) · https://en.wikipedia.org/wiki/Reciprocity_(social_psychology)",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fin-qf-free-sample"
+    ]
+  },
+  {
+    "id": "fin-qf-bandwagon",
+    "type": "fact",
+    "title": "الكل يشتريه، فهل أحتاجه؟",
+    "summary": "انتشار الشيء ليس دليلًا على أنه مناسب لك.",
+    "body": "«أثر العربة» (bandwagon effect): نميل إلى فعل ما يفعله كثيرون. وأصل التعبير عربة الموسيقى في الاستعراضات، وقد اشتهر في السياسة الأمريكية منذ عام 1848.\n\nعبارات مثل «الأكثر مبيعًا» و«الجميع يتحدث عنه» تستعمل هذا الميل. السؤال المهم: هل يحل مشكلة عندي أنا؟",
+    "category": "finance",
+    "tags": [
+      "quick-fact",
+      "behavioral-economics",
+      "shopping"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Bandwagon effect · https://en.wikipedia.org/wiki/Bandwagon_effect",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fin-qf-bandwagon"
+    ]
+  },
+  {
+    "id": "fin-qf-shrinkflation",
+    "type": "fact",
+    "title": "السعر نفسه، والعبوة أصغر",
+    "summary": "التضخم الخفي: كمية أقل بالسعر نفسه.",
+    "body": "«الانكماش التضخمي» (shrinkflation): تقل كمية المنتج ويبقى السعر. من أمثلة ويكيبيديا: شوكولاتة توبليرون صغرت من 170 إلى 150 غرامًا ومن 400 إلى 360 غرامًا.\n\nقارن دائمًا «سعر الوحدة»، أي سعر الكيلو أو اللتر، لا سعر العبوة.",
+    "category": "finance",
+    "tags": [
+      "quick-fact",
+      "shopping",
+      "inflation"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Shrinkflation · https://en.wikipedia.org/wiki/Shrinkflation",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fin-qf-shrinkflation"
+    ]
+  },
+  {
+    "id": "fin-qf-drip-pricing",
+    "type": "fact",
+    "title": "السعر يكبر خطوة بخطوة",
+    "summary": "رسوم تظهر في آخر الطلب بعد أن تقرر الشراء.",
+    "body": "«التسعير بالتنقيط» (drip pricing): يظهر لك سعر منخفض، ثم تضاف رسوم خدمة وتوصيل وحجز في الخطوات التالية. ومن أمثلة ويكيبيديا «رسوم المنتجع» في الفنادق.\n\nقارن العروض دائمًا بالسعر النهائي في صفحة الدفع، لا بالسعر في أول صفحة.",
+    "category": "finance",
+    "tags": [
+      "quick-fact",
+      "shopping",
+      "fees"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Drip pricing · https://en.wikipedia.org/wiki/Drip_pricing",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fin-qf-drip-pricing"
+    ]
+  },
+  {
+    "id": "fin-qf-loss-leader",
+    "type": "fact",
+    "title": "لماذا الحليب في آخر السوبرماركت؟",
+    "summary": "السلع الأساسية توضع بعيدًا لتمر على غيرها.",
+    "body": "تذكر ويكيبيديا أن سلعًا أساسية مثل الحليب والموز توضع غالبًا بعيدًا عن المدخل، فتمر في طريقك على سلع أعلى ربحًا.\n\nوبعض المنتجات تباع بخسارة لتكسب الشركة لاحقًا، مثل الطابعة الرخيصة التي تشتري لها أحبارًا غالية. احسب تكلفة الاستعمال كله، لا سعر الشراء فقط.",
+    "category": "finance",
+    "tags": [
+      "quick-fact",
+      "shopping",
+      "retail"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Loss leader · https://en.wikipedia.org/wiki/Loss_leader",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fin-qf-loss-leader"
+    ]
+  },
+  {
+    "id": "fin-qf-dark-patterns",
+    "type": "fact",
+    "title": "سهل الاشتراك، صعب الإلغاء",
+    "summary": "تصميمات تدفعك لقرار لم تقصده.",
+    "body": "«الأنماط المظلمة» (dark patterns) تصميمات في المواقع والتطبيقات تدفعك لما لم تقصده. منها «فخ الصرصور»: الاشتراك بضغطة، والإلغاء رحلة طويلة. ومنها العدّاد التنازلي الذي يوحي بأن العرض سينتهي.\n\nقبل أن تشترك، ابحث كيف تلغي. إن لم تجد طريقة واضحة، فهذه معلومة مهمة.",
+    "category": "finance",
+    "tags": [
+      "quick-fact",
+      "shopping",
+      "subscriptions"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Dark pattern · https://en.wikipedia.org/wiki/Dark_pattern",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fin-qf-dark-patterns"
+    ]
+  },
+  {
+    "id": "fin-qf-bait-and-switch",
+    "type": "fact",
+    "title": "الإعلان رخيص، والموجود أغلى",
+    "summary": "تُجذب بسعر، ثم يقال لك: نفد، خذ هذا.",
+    "body": "«الطُعم والتبديل» (bait-and-switch): يعلن البائع عن سلعة بسعر منخفض جدًا، ثم يقول إنها غير متوفرة ويقترح بديلًا أغلى أو أقل جودة.\n\nإن حدث هذا، فلا تشترِ البديل فورًا. اخرج وقارن، فأنت جئت من أجل سعر محدد.",
+    "category": "finance",
+    "tags": [
+      "quick-fact",
+      "shopping",
+      "retail"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Bait-and-switch · https://en.wikipedia.org/wiki/Bait-and-switch",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fin-qf-bait-and-switch"
+    ]
+  },
+  {
+    "id": "fin-qf-lifestyle-creep",
+    "type": "fact",
+    "title": "الراتب يزيد، والمصاريف تلحقه",
+    "summary": "الكماليات تتحول إلى «ضرورات» بلا انتباه.",
+    "body": "«تضخم نمط الحياة» (lifestyle creep): كلما زاد الدخل زاد الإنفاق بالقدر نفسه، حتى تصبح الكماليات القديمة ضرورات جديدة.\n\nتقترح ويكيبيديا ميزانية وحدًا للمصاريف. حيلة بسيطة: مع كل زيادة، حوّل نصفها إلى الادخار قبل أن تعتاد عليها.",
+    "category": "finance",
+    "tags": [
+      "quick-fact",
+      "budgeting",
+      "saving"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Lifestyle creep · https://en.wikipedia.org/wiki/Lifestyle_creep",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fin-qf-lifestyle-creep"
+    ]
+  },
+  {
+    "id": "fin-qf-veblen-good",
+    "type": "fact",
+    "title": "حين يزيد الطلب لأن السعر ارتفع",
+    "summary": "بعض السلع تُشترى لأنها غالية.",
+    "body": "«سلعة فيبلن» (Veblen good): سلعة فاخرة يزيد الطلب عليها كلما ارتفع سعرها، عكس القاعدة المعتادة. وصف الاقتصادي ثورستين فيبلن هذا النمط عام 1899.\n\nالسعر العالي هنا جزء من «الرسالة». اسأل نفسك: هل أدفع مقابل الجودة، أم مقابل أن يعرف الناس أنها غالية؟",
+    "category": "finance",
+    "tags": [
+      "quick-fact",
+      "economics",
+      "spending"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Veblen good · https://en.wikipedia.org/wiki/Veblen_good",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:fin-qf-veblen-good"
+    ]
+  }
+]

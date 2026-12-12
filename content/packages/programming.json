@@ -1,6 +1,6 @@
 {
   "id": "programming",
-  "version": "2026-12-12.1",
+  "version": "2026-12-12.2",
   "schemaVersion": 2,
   "title": {
     "ar": "برمجة وتقنية",
@@ -1890,7 +1890,10 @@
         "prog-algo-big-o"
       ],
       "offlineAvailable": true,
-      "publicationStatus": "published"
+      "publicationStatus": "published",
+      "distinctFrom": [
+        "prog-algo-binary-search-steps"
+      ]
     },
     {
       "id": "prog-fc-bit-shifts",
@@ -2876,6 +2879,859 @@
       "offlineAvailable": true,
       "knowledge": [
         "qf:tech-qf-email-top-channel"
+      ],
+      "publishedAt": "2026-12-12"
+    },
+    {
+      "id": "tech-qf-boss-gift-cards",
+      "type": "fact",
+      "title": "رسالة من «مديرك» تطلب بطاقات هدايا؟",
+      "summary": "من حيل المحتالين انتحال صفة المدير وطلب شراء بطاقات هدايا بسرعة.",
+      "body": "تحذّر لجنة التجارة الفيدرالية الأمريكية (FTC) من رسائل تبدو من مديرك تطلب شراء بطاقات هدايا «لموضوع عاجل» وإرسال أرقامها.\n\nقبل أن تشتري أي شيء، اتصل بمديرك على رقمه المعروف واسأله. الطلب الحقيقي يحتمل دقيقة تأكيد.",
+      "category": "tech",
+      "tags": [
+        "quick-fact",
+        "security",
+        "scams"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "FTC: Avoiding and reporting gift card scams · https://consumer.ftc.gov/scams/gift-card-scams",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-12",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:tech-qf-boss-gift-cards"
+      ],
+      "publishedAt": "2026-12-12"
+    },
+    {
+      "id": "tech-qf-check-gift-card-package",
+      "type": "fact",
+      "title": "افحص بطاقة الهدية قبل أن تشتريها",
+      "summary": "قد يكون المحتال قرأ رقم البطاقة قبل أن تصل إليك.",
+      "body": "تقول FTC إن بعض المحتالين يحصلون على رقم البطاقة ورمزها السري وهي ما زالت معلقة في المتجر، ثم ينتظرون حتى يشحنها أحد ويسحبون رصيدها.\n\nقبل الشراء، تأكد أن الغلاف سليم وأن الرمز المخفي لم يُكشف. وإن لاحظت شيئًا غريبًا فاختر بطاقة أخرى.",
+      "category": "tech",
+      "tags": [
+        "quick-fact",
+        "security",
+        "scams",
+        "shopping"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "FTC: Avoiding and reporting gift card scams · https://consumer.ftc.gov/scams/gift-card-scams",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-12",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:tech-qf-check-gift-card-package"
+      ],
+      "publishedAt": "2026-12-12"
+    },
+    {
+      "id": "tech-qf-gift-card-discount-offer",
+      "type": "fact",
+      "title": "خصم على الإنترنت أو الهاتف إن دفعت ببطاقة هدية",
+      "summary": "عرض يطلب الدفع ببطاقة هدية علامة احتيال.",
+      "body": "من الأمثلة التي تذكرها FTC: مكالمة آلية تعدك بخصم على فاتورة التلفزيون أو الهاتف أو الإنترنت بشرط أن تدفع ببطاقة هدية.\n\nالشركات الحقيقية لا تطلب فواتيرها ببطاقات هدايا. إن سمعت هذا الشرط فأنهِ المكالمة.",
+      "category": "tech",
+      "tags": [
+        "quick-fact",
+        "security",
+        "scams"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "FTC: Avoiding and reporting gift card scams · https://consumer.ftc.gov/scams/gift-card-scams",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-12",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:tech-qf-gift-card-discount-offer"
+      ],
+      "publishedAt": "2026-12-12"
+    },
+    {
+      "id": "tech-qf-qr-parking-sticker",
+      "type": "fact",
+      "title": "رمز QR على عدّاد الموقف: انظر قبل أن تمسح",
+      "summary": "المحتالون يلصقون رموزًا مزيفة فوق الرموز الأصلية.",
+      "body": "رصدت FTC ملصقات QR مزيفة وُضعت فوق الرموز الحقيقية على عدادات مواقف السيارات، لتأخذك إلى موقع دفع مزيف.\n\nإن بدا الرمز ملصقًا فوق شيء آخر، فادفع من التطبيق الرسمي أو من الموقع الذي تكتب عنوانه بنفسك.",
+      "category": "tech",
+      "tags": [
+        "quick-fact",
+        "security",
+        "scams",
+        "qr"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "FTC: See a QR code parked somewhere? Don't scan it yet · https://www.consumer.ftc.gov/consumer-alerts/2026/09/see-qr-code-parked-somewhere-dont-scan-ityet",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-12",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:tech-qf-qr-parking-sticker"
+      ],
+      "publishedAt": "2026-12-12"
+    },
+    {
+      "id": "tech-qf-qr-preview-link",
+      "type": "fact",
+      "title": "اقرأ رابط الـ QR قبل أن تفتحه",
+      "summary": "معظم الهواتف تعرض الرابط قبل فتحه، فاستفد من هذه الثانية.",
+      "body": "تنصح FTC بأن تنظر إلى الرابط الذي يظهر بعد مسح الرمز وقبل فتحه، وأن تبحث عن أخطاء إملائية أو حروف مبدلة في اسم الموقع.\n\nاسم مثل paypa1 بدل paypal علامة كافية لتتوقف.",
+      "category": "tech",
+      "tags": [
+        "quick-fact",
+        "security",
+        "qr"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "FTC: See a QR code parked somewhere? Don't scan it yet · https://www.consumer.ftc.gov/consumer-alerts/2026/09/see-qr-code-parked-somewhere-dont-scan-ityet",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-12",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:tech-qf-qr-preview-link"
+      ],
+      "publishedAt": "2026-12-12"
+    },
+    {
+      "id": "tech-qf-qr-if-scanned",
+      "type": "fact",
+      "title": "مسحت رمز QR مزيفًا؟ ثلاث خطوات",
+      "summary": "غيّر كلمات المرور، وراجع كشف حسابك، وأبلغ عنه.",
+      "body": "إن أدخلت بياناتك في موقع وصلت إليه من رمز مشبوه، فتنصح FTC بأن تغيّر كلمات المرور التي استعملتها، وتراجع كشوف حساباتك بحثًا عن عمليات لا تعرفها، وتبلغ عن الرمز المزيف.\n\nالسرعة هنا تقلل الضرر.",
+      "category": "tech",
+      "tags": [
+        "quick-fact",
+        "security",
+        "qr"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "FTC: See a QR code parked somewhere? Don't scan it yet · https://www.consumer.ftc.gov/consumer-alerts/2026/09/see-qr-code-parked-somewhere-dont-scan-ityet",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-12",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:tech-qf-qr-if-scanned"
+      ],
+      "publishedAt": "2026-12-12"
+    },
+    {
+      "id": "tech-qf-public-wifi-usually-safe",
+      "type": "fact",
+      "title": "هل الواي فاي العام خطر دائمًا؟",
+      "summary": "تقول FTC إنه آمن عادة اليوم، لأن معظم المواقع والتطبيقات تشفّر البيانات.",
+      "body": "كان الواي فاي العام مصدر قلق كبير، لكن FTC توضح أنه صار في الغالب آمنًا لأن معظم المواقع تستعمل التشفير، وكذلك معظم التطبيقات.\n\nلكن التشفير يحمي الطريق فقط، ولا يجعل الموقع نفسه جديرًا بالثقة. انتبه دائمًا للموقع الذي تكتب فيه بياناتك.",
+      "category": "tech",
+      "tags": [
+        "quick-fact",
+        "security",
+        "wifi"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "FTC: Are public Wi-Fi networks safe? · https://consumer.ftc.gov/articles/are-public-wi-fi-networks-safe-what-you-need-know",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-12",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:tech-qf-public-wifi-usually-safe"
+      ],
+      "publishedAt": "2026-12-12"
+    },
+    {
+      "id": "tech-qf-voice-clone",
+      "type": "fact",
+      "title": "صوت قريبك على الهاتف قد يكون مزيفًا",
+      "summary": "يمكن للمحتالين اليوم تقليد صوت شخص تعرفه.",
+      "body": "تحذر FTC من مكالمات «طوارئ عائلية» يستعمل فيها المحتالون أصواتًا مستنسخة لتبدو كأنها صوت قريب في ورطة.\n\nإن جاءتك مكالمة كهذه، أغلق الخط واتصل بقريبك على رقمه الذي تعرفه.",
+      "category": "tech",
+      "tags": [
+        "quick-fact",
+        "security",
+        "scams",
+        "ai"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "FTC: Family emergency scams · https://consumer.ftc.gov/scams/family-emergency-scams",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-12",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:tech-qf-voice-clone"
+      ],
+      "publishedAt": "2026-12-12"
+    },
+    {
+      "id": "tech-qf-family-no-pressure",
+      "type": "fact",
+      "title": "قريبك الحقيقي لن يضغط عليك لتحويل المال",
+      "summary": "الضغط وطلب تحويل أو بطاقات هدايا علامة احتيال.",
+      "body": "تقول FTC إن أفراد العائلة الحقيقيين لن يضغطوا عليك لترسل المال بسرعة عبر تحويل أو بطاقات هدايا.\n\nإن سمعت «لا تخبر أحدًا» و«بسرعة» في جملة واحدة، فتوقف وتحقق من شخص آخر في العائلة.",
+      "category": "tech",
+      "tags": [
+        "quick-fact",
+        "security",
+        "scams",
+        "family"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "FTC: Family emergency scams · https://consumer.ftc.gov/scams/family-emergency-scams",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-12",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:tech-qf-family-no-pressure"
+      ],
+      "publishedAt": "2026-12-12"
+    },
+    {
+      "id": "tech-qf-talk-about-scams",
+      "type": "fact",
+      "title": "اتفق مع عائلتك قبل أن تحدث المشكلة",
+      "summary": "الحديث المسبق عن الاحتيال يجعل اكتشافه أسهل.",
+      "body": "من نصائح FTC أن تتحدث مع أسرتك عن حيل الاحتيال الشائعة قبل وقوعها، وخاصة مع كبار السن.\n\nبعض العائلات تتفق على سؤال أو كلمة لا يعرفها إلا أفرادها، يُسأل عنها عند أي مكالمة طوارئ غريبة.",
+      "category": "tech",
+      "tags": [
+        "quick-fact",
+        "security",
+        "scams",
+        "family"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "FTC: Family emergency scams · https://consumer.ftc.gov/scams/family-emergency-scams",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-12",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:tech-qf-talk-about-scams"
+      ],
+      "publishedAt": "2026-12-12"
+    },
+    {
+      "id": "tech-qf-caller-id-faked",
+      "type": "fact",
+      "title": "اسم المتصل على الشاشة يمكن تزييفه",
+      "summary": "ظهور اسم البنك أو جهة حكومية لا يثبت أنها هي.",
+      "body": "تذكر FTC أن المحتالين يتظاهرون بأنهم جهات معروفة، وأن هوية المتصل التي تظهر على الشاشة يمكن تزويرها.\n\nإن طلب منك المتصل بيانات أو مالًا، أغلق الخط واتصل بالرقم المكتوب على البطاقة أو الموقع الرسمي.",
+      "category": "tech",
+      "tags": [
+        "quick-fact",
+        "security",
+        "scams"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "FTC: How to avoid a scam · https://consumer.ftc.gov/articles/how-avoid-scam",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-12",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:tech-qf-caller-id-faked"
+      ],
+      "publishedAt": "2026-12-12"
+    },
+    {
+      "id": "tech-qf-prize-with-fee",
+      "type": "fact",
+      "title": "فزت بجائزة؟ لماذا تدفع رسومًا؟",
+      "summary": "جائزة تحتاج رسومًا لاستلامها علامة احتيال.",
+      "body": "من العلامات الأربع التي تذكرها FTC: أن يخبرك أحد بمشكلة أو بجائزة، ثم يطلب منك أن تدفع مالًا لحلها أو لاستلامها.\n\nالجائزة الحقيقية لا تطلب منك أن تدفع لتحصل عليها.",
+      "category": "tech",
+      "tags": [
+        "quick-fact",
+        "security",
+        "scams"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "FTC: How to avoid a scam · https://consumer.ftc.gov/articles/how-avoid-scam",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-12",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:tech-qf-prize-with-fee"
+      ],
+      "publishedAt": "2026-12-12"
+    },
+    {
+      "id": "tech-qf-honest-business-gives-time",
+      "type": "fact",
+      "title": "«قرر الآن» علامة خطر",
+      "summary": "الشركات الأمينة تعطيك وقتًا لتفكر.",
+      "body": "تقول FTC: الشركات الأمينة تمنحك وقتًا. أما المحتال فيضغط عليك لتتصرف فورًا، ويقول إن الفرصة ستنتهي أو إن المشكلة ستكبر.\n\nإن شعرت بالاستعجال، فهذا بالضبط الوقت المناسب لتتوقف وتسأل شخصًا تثق به.",
+      "category": "tech",
+      "tags": [
+        "quick-fact",
+        "security",
+        "scams"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "FTC: How to avoid a scam · https://consumer.ftc.gov/articles/how-avoid-scam",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-12",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:tech-qf-honest-business-gives-time"
+      ],
+      "publishedAt": "2026-12-12"
+    },
+    {
+      "id": "tech-qf-honest-orgs-dont-ask-info",
+      "type": "fact",
+      "title": "جهة تطلب بياناتك فجأة؟",
+      "summary": "الجهات الأمينة لا تتصل بك فجأة لتطلب معلوماتك الشخصية.",
+      "body": "توضح FTC أن الجهات الأمينة لن تتصل بك بشكل مفاجئ لتطلب بياناتك الشخصية أو المالية.\n\nإن احتجت فعلًا إلى تحديث شيء، فادخل بنفسك إلى الموقع أو التطبيق الرسمي، ولا تستعمل الرابط الذي وصلك.",
+      "category": "tech",
+      "tags": [
+        "quick-fact",
+        "security",
+        "scams",
+        "privacy"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "FTC: How to avoid a scam · https://consumer.ftc.gov/articles/how-avoid-scam",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-12",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:tech-qf-honest-orgs-dont-ask-info"
+      ],
+      "publishedAt": "2026-12-12"
+    },
+    {
+      "id": "tech-qf-job-pay-to-hire",
+      "type": "fact",
+      "title": "وظيفة تطلب منك أن تدفع؟",
+      "summary": "صاحب العمل الأمين لا يطلب مالًا لتحصل على الوظيفة.",
+      "body": "تقول FTC بوضوح: أصحاب العمل الأمناء لا يطلبون منك أبدًا أن تدفع لتحصل على وظيفة.\n\nرسوم «تدريب» أو «معدات» أو «تسجيل» قبل البدء علامة احتيال، مهما بدت الوظيفة مغرية.",
+      "category": "tech",
+      "tags": [
+        "quick-fact",
+        "security",
+        "scams",
+        "jobs"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "FTC: Looking for a job? Spot the scams · https://www.consumer.ftc.gov/consumer-alerts/2024/07/looking-job-spot-scams",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-12",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:tech-qf-job-pay-to-hire"
+      ],
+      "publishedAt": "2026-12-12"
+    },
+    {
+      "id": "tech-qf-job-fake-check",
+      "type": "fact",
+      "title": "شيك ثم «أرجع الباقي»",
+      "summary": "لا ترسل جزءًا من شيك وصلك إلى أي شخص.",
+      "body": "من حيل الوظائف المزيفة: يرسلون لك شيكًا، ثم يطلبون أن ترسل جزءًا منه لشراء معدات أو لشخص آخر. بعد أيام يتبين أن الشيك مزيف، ويطالبك البنك بالمبلغ كاملًا.\n\nقاعدة FTC بسيطة: لا تودع شيكًا ثم ترسل جزءًا منه لأحد.",
+      "category": "tech",
+      "tags": [
+        "quick-fact",
+        "security",
+        "scams",
+        "jobs"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "FTC: Looking for a job? Spot the scams · https://www.consumer.ftc.gov/consumer-alerts/2024/07/looking-job-spot-scams",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-12",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:tech-qf-job-fake-check"
+      ],
+      "publishedAt": "2026-12-12"
+    },
+    {
+      "id": "tech-qf-search-scam-review",
+      "type": "fact",
+      "title": "ابحث عن الاسم مع كلمة scam",
+      "summary": "بحث بسيط قد يكشف شكاوى الآخرين.",
+      "body": "قبل أن تتعامل مع شركة أو عرض عمل جديد، تنصح FTC بأن تبحث عن الاسم ومعه كلمة scam أو review أو complaint.\n\nإن وجدت قصصًا متشابهة من أشخاص آخرين، فقد وفّرت على نفسك الكثير.",
+      "category": "tech",
+      "tags": [
+        "quick-fact",
+        "security",
+        "scams"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "FTC: Looking for a job? Spot the scams · https://www.consumer.ftc.gov/consumer-alerts/2024/07/looking-job-spot-scams",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-12",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:tech-qf-search-scam-review"
+      ],
+      "publishedAt": "2026-12-12"
+    },
+    {
+      "id": "tech-qf-testimonials-not-typical",
+      "type": "fact",
+      "title": "قصص النجاح في الإعلان ليست قصتك",
+      "summary": "شهادات الإعلان قد لا تكون حقيقية أو معتادة.",
+      "body": "تذكّر FTC بأن الشهادات في الإعلانات، مثل «ربحت كذا في شهر»، قد لا تكون صحيحة، وحتى لو كانت صحيحة فقد لا تمثل ما يحدث لمعظم الناس.\n\nاسأل دائمًا: ماذا يحدث للشخص العادي، لا للمثال الأفضل؟",
+      "category": "tech",
+      "tags": [
+        "quick-fact",
+        "security",
+        "scams",
+        "ads"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "FTC: Looking for a job? Spot the scams · https://www.consumer.ftc.gov/consumer-alerts/2024/07/looking-job-spot-scams",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-12",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:tech-qf-testimonials-not-typical"
+      ],
+      "publishedAt": "2026-12-12"
+    },
+    {
+      "id": "tech-qf-research-retailer",
+      "type": "fact",
+      "title": "متجر لم تسمع به؟ ابحث عنه أولًا",
+      "summary": "دقيقتا بحث قبل الشراء من متجر جديد.",
+      "body": "ينصح المركز الوطني البريطاني للأمن السيبراني (NCSC) بأن تبحث عن المتجر قبل الشراء منه، خاصة إن كان جديدًا عليك: هل له تقييمات من مصادر مستقلة؟ هل يشتكي منه أحد؟\n\nالسعر المغري جدًا من متجر مجهول يستحق نظرة ثانية.",
+      "category": "tech",
+      "tags": [
+        "quick-fact",
+        "security",
+        "shopping"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "NCSC: Shopping online securely · https://www.ncsc.gov.uk/guidance/shopping-online-securely",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-12",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:tech-qf-research-retailer"
+      ],
+      "publishedAt": "2026-12-12"
+    },
+    {
+      "id": "tech-qf-guest-checkout",
+      "type": "fact",
+      "title": "لست مضطرًا لإنشاء حساب",
+      "summary": "الشراء كضيف يقلل البيانات التي تُحفظ عنك.",
+      "body": "من نصائح NCSC: إن كنت لن تشتري من المتجر مرة أخرى، فاختر الشراء كضيف (guest checkout) إن كان متاحًا.\n\nكل حساب جديد يعني بيانات أكثر محفوظة في مكان آخر، وكلمة مرور أخرى عليك تذكّرها.",
+      "category": "tech",
+      "tags": [
+        "quick-fact",
+        "security",
+        "shopping",
+        "privacy"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "NCSC: Shopping online securely · https://www.ncsc.gov.uk/guidance/shopping-online-securely",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-12",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:tech-qf-guest-checkout"
+      ],
+      "publishedAt": "2026-12-12"
+    },
+    {
+      "id": "tech-qf-dont-save-card",
+      "type": "fact",
+      "title": "لا تحفظ بطاقتك في كل متجر",
+      "summary": "البطاقة المحفوظة في متجر قد تتسرب إن اختُرق.",
+      "body": "تنصح NCSC بألا تحفظ بيانات بطاقتك في حساب المتجر إلا إن كنت تحتاج ذلك فعلًا.\n\nإدخالها في كل مرة يأخذ ثواني، ويعني أن بطاقتك ليست في قاعدة بيانات متجر قد يُخترق يومًا.",
+      "category": "tech",
+      "tags": [
+        "quick-fact",
+        "security",
+        "shopping"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "NCSC: Shopping online securely · https://www.ncsc.gov.uk/guidance/shopping-online-securely",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-12",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:tech-qf-dont-save-card"
+      ],
+      "publishedAt": "2026-12-12"
+    },
+    {
+      "id": "tech-qf-payment-service-hides-card",
+      "type": "fact",
+      "title": "خدمات الدفع تخفي بطاقتك عن المتجر",
+      "summary": "Apple Pay وGoogle Pay وPayPal لا تعطي المتجر رقم بطاقتك.",
+      "body": "توضح NCSC أن الدفع عبر خدمات مثل Apple Pay أو Google Pay أو PayPal يعني أن المتجر لا يرى تفاصيل بطاقتك.\n\nفإن تعرض المتجر لاختراق لاحقًا، تبقى بطاقتك بعيدة عن الخطر.",
+      "category": "tech",
+      "tags": [
+        "quick-fact",
+        "security",
+        "shopping"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "NCSC: Shopping online securely · https://www.ncsc.gov.uk/guidance/shopping-online-securely",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-12",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:tech-qf-payment-service-hides-card"
+      ],
+      "publishedAt": "2026-12-12"
+    },
+    {
+      "id": "tech-qf-never-bank-transfer-shop",
+      "type": "fact",
+      "title": "متجر يطلب تحويلًا بنكيًا مباشرًا؟",
+      "summary": "لا تدفع لمتجر إلكتروني بتحويل بنكي مباشر.",
+      "body": "تنصح NCSC بألا تدفع أبدًا لمتجر على الإنترنت بتحويل بنكي مباشر، لأن استرجاع المال صعب جدًا إن ظهر أن المتجر مزيف.\n\nاستعمل البطاقة أو خدمة دفع معروفة تمنحك حماية.",
+      "category": "tech",
+      "tags": [
+        "quick-fact",
+        "security",
+        "shopping"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "NCSC: Shopping online securely · https://www.ncsc.gov.uk/guidance/shopping-online-securely",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-12",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:tech-qf-never-bank-transfer-shop"
+      ],
+      "publishedAt": "2026-12-12"
+    },
+    {
+      "id": "tech-qf-share-only-needed",
+      "type": "fact",
+      "title": "املأ الحقول الإلزامية فقط",
+      "summary": "ليس كل حقل في نموذج الشراء ضروريًا.",
+      "body": "من نصائح NCSC: شارك فقط البيانات اللازمة لإتمام الشراء. الحقول الإلزامية عادة عليها علامة نجمة.\n\nتاريخ ميلادك أو رقم ثانٍ للهاتف لا يحتاجهما المتجر غالبًا لتوصيل طلبك.",
+      "category": "tech",
+      "tags": [
+        "quick-fact",
+        "security",
+        "shopping",
+        "privacy"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "NCSC: Shopping online securely · https://www.ncsc.gov.uk/guidance/shopping-online-securely",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-12",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:tech-qf-share-only-needed"
+      ],
+      "publishedAt": "2026-12-12"
+    },
+    {
+      "id": "tech-qf-privacy-settings",
+      "type": "fact",
+      "title": "من يرى منشوراتك؟",
+      "summary": "إعدادات الخصوصية تحدد من يرى ما تنشره.",
+      "body": "تنصح NCSC بمراجعة إعدادات الخصوصية في حسابات التواصل الاجتماعي، لتعرف من يرى منشوراتك وصورك ومعلوماتك.\n\nخذ خمس دقائق لتراجعها، فالإعدادات الافتراضية غالبًا أوسع مما تتوقع.",
+      "category": "tech",
+      "tags": [
+        "quick-fact",
+        "security",
+        "social-media",
+        "privacy"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "NCSC: Social media, how to use it safely · https://ncsc.gov.uk/guidance/social-media-how-to-use-it-safely",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-12",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:tech-qf-privacy-settings"
+      ],
+      "publishedAt": "2026-12-12"
+    },
+    {
+      "id": "tech-qf-unnecessary-details-post",
+      "type": "fact",
+      "title": "تفاصيل صغيرة تفيد المحتال",
+      "summary": "تاريخ ميلادك واسم مدرستك قد يكونان مفاتيح لحساباتك.",
+      "body": "تنصح NCSC بأن تفكر قبل نشر تفاصيل لا داعي لها: تاريخ الميلاد الكامل، واسم أول مدرسة، واسم حيوانك الأليف.\n\nهذه بالضبط أسئلة الأمان في كثير من الحسابات، ويستعملها المحتالون لانتحال شخصيتك.",
+      "category": "tech",
+      "tags": [
+        "quick-fact",
+        "security",
+        "social-media",
+        "privacy"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "NCSC: Social media, how to use it safely · https://ncsc.gov.uk/guidance/social-media-how-to-use-it-safely",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-12",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:tech-qf-unnecessary-details-post"
+      ],
+      "publishedAt": "2026-12-12"
+    },
+    {
+      "id": "tech-qf-out-of-character-post",
+      "type": "fact",
+      "title": "صديقك نشر شيئًا لا يشبهه؟",
+      "summary": "تحقق منه بطريقة أخرى قبل أن تتفاعل.",
+      "body": "إن نشر صديق أو أرسل لك شيئًا غريبًا عليه، مثل طلب مال أو رابط مريب، فتنصح NCSC بأن تتأكد منه عبر وسيلة أخرى، كمكالمة أو رسالة على تطبيق آخر.\n\nقد يكون حسابه مخترقًا وهو لا يعلم.",
+      "category": "tech",
+      "tags": [
+        "quick-fact",
+        "security",
+        "social-media"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "NCSC: Social media, how to use it safely · https://ncsc.gov.uk/guidance/social-media-how-to-use-it-safely",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-12",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:tech-qf-out-of-character-post"
+      ],
+      "publishedAt": "2026-12-12"
+    },
+    {
+      "id": "tech-qf-followers-bought",
+      "type": "fact",
+      "title": "عدد المتابعين يمكن شراؤه",
+      "summary": "كثرة المتابعين لا تثبت أن الحساب حقيقي.",
+      "body": "تذكّر NCSC بأن المتابعين يمكن شراؤهم، فلا تحكم على الحساب من عدد متابعيه.\n\nانظر إلى تاريخ إنشاء الحساب: حساب عمره أيام ويدّعي أنه جهة معروفة يستحق الشك.",
+      "category": "tech",
+      "tags": [
+        "quick-fact",
+        "security",
+        "social-media"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "NCSC: Social media, how to use it safely · https://ncsc.gov.uk/guidance/social-media-how-to-use-it-safely",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-12",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:tech-qf-followers-bought"
+      ],
+      "publishedAt": "2026-12-12"
+    },
+    {
+      "id": "tech-qf-romance-never-send",
+      "type": "fact",
+      "title": "لا ترسل مالًا لشخص لم تقابله",
+      "summary": "قاعدة FTC الثابتة في علاقات الإنترنت.",
+      "body": "من علامات احتيال العلاقات التي تذكرها FTC: أن يتعذر على الشخص لقاؤك دائمًا، ثم يطلب مالًا لعلاج أو تذكرة سفر أو تأشيرة.\n\nالقاعدة: لا ترسل مالًا ولا هدايا لشخص لم تقابله وجهًا لوجه.",
+      "category": "tech",
+      "tags": [
+        "quick-fact",
+        "security",
+        "scams"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "FTC: What to know about romance scams · https://consumer.ftc.gov/articles/what-know-about-romance-scams",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-12",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:tech-qf-romance-never-send"
+      ],
+      "publishedAt": "2026-12-12"
+    },
+    {
+      "id": "tech-qf-reverse-image-search",
+      "type": "fact",
+      "title": "ابحث بالصورة نفسها",
+      "summary": "البحث العكسي عن الصورة قد يكشف حسابًا مزيفًا.",
+      "body": "تنصح FTC بالبحث العكسي عن صورة الحساب (reverse image search) في محركات البحث.\n\nإن ظهرت الصورة نفسها باسم آخر أو بتفاصيل مختلفة، فالحساب على الأرجح ينتحل صورة شخص آخر.",
+      "category": "tech",
+      "tags": [
+        "quick-fact",
+        "security",
+        "scams"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "FTC: What to know about romance scams · https://consumer.ftc.gov/articles/what-know-about-romance-scams",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-12",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:tech-qf-reverse-image-search"
       ],
       "publishedAt": "2026-12-12"
     }

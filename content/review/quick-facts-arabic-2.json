@@ -1,0 +1,812 @@
+[
+  {
+    "id": "ar-qf-yanbaghi-lana",
+    "type": "fact",
+    "title": "«ينبغي لنا» لا «ينبغي علينا»",
+    "summary": "الفعل «ينبغي» يأتي مع اللام.",
+    "body": "يقول كثيرون: «ينبغي علينا أن نذاكر». والأصح بحسب صفحة «الشائع في اللغة»: «ينبغي لنا أن نذاكر».\n\nتذكّرها هكذا: ينبغي لك، وينبغي لهم، وينبغي للطالب.",
+    "category": "arabic",
+    "tags": [
+      "quick-fact",
+      "arabic",
+      "common-errors"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "ويكيبيديا العربية: الشائع في اللغة · https://ar.wikipedia.org/wiki/ويكيبيديا:الشائع_في_اللغة/عرض_الملاحظات_كلها",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:ar-qf-yanbaghi-lana"
+    ]
+  },
+  {
+    "id": "ar-qf-nahika-bi",
+    "type": "fact",
+    "title": "«ناهيك بـ» لا «ناهيك عن»",
+    "summary": "التعبير الصحيح يأتي بالباء.",
+    "body": "الشائع: «ناهيك عن الزحام». والأصح: «ناهيك بالزحام».\n\nمثال: «الطريق طويل، ناهيك بحرارة الجو». العبارة تعني أن ما بعدها كافٍ وحده ليدل على ما تقصد.",
+    "category": "arabic",
+    "tags": [
+      "quick-fact",
+      "arabic",
+      "common-errors"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "ويكيبيديا العربية: الشائع في اللغة · https://ar.wikipedia.org/wiki/ويكيبيديا:الشائع_في_اللغة/عرض_الملاحظات_كلها",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:ar-qf-nahika-bi"
+    ]
+  },
+  {
+    "id": "ar-qf-ghayr-al-sahih",
+    "type": "fact",
+    "title": "«غير الصحيح» لا «الغير صحيح»",
+    "summary": "«غير» لا تدخل عليها «ال».",
+    "body": "الشائع: «هذا الكلام الغير صحيح». والأصح: «هذا الكلام غير الصحيح».\n\nكلمة «غير» تكتسب التعريف من الكلمة التي بعدها، فتنقل «ال» إليها: غير المفيد، غير المتوقع.",
+    "category": "arabic",
+    "tags": [
+      "quick-fact",
+      "arabic",
+      "common-errors"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "ويكيبيديا العربية: الشائع في اللغة · https://ar.wikipedia.org/wiki/ويكيبيديا:الشائع_في_اللغة/عرض_الملاحظات_كلها",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:ar-qf-ghayr-al-sahih"
+    ]
+  },
+  {
+    "id": "ar-qf-amyiz-min",
+    "type": "fact",
+    "title": "«أميّز الصواب من الخطأ»",
+    "summary": "حرف الجر مع «ميّز» هو «من».",
+    "body": "الشائع: «أميّز الصواب عن الخطأ». والأصح بحسب صفحة الشائع في اللغة: «أميّز الصواب من الخطأ».\n\nوكذلك: «ميّز الصديق من العدو»، و«لا يميز الأبيض من الأسود».",
+    "category": "arabic",
+    "tags": [
+      "quick-fact",
+      "arabic",
+      "common-errors"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "ويكيبيديا العربية: الشائع في اللغة · https://ar.wikipedia.org/wiki/ويكيبيديا:الشائع_في_اللغة/عرض_الملاحظات_كلها",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:ar-qf-amyiz-min"
+    ]
+  },
+  {
+    "id": "ar-qf-taarraf-ila",
+    "type": "fact",
+    "title": "«تعرّفت إلى» أفصح من «تعرّفت على»",
+    "summary": "تفضّل الصفحة «إلى» مع «تعرّف».",
+    "body": "الشائع: «تعرّفت على صديق جديد». وتفضّل صفحة الشائع في اللغة: «تعرّفت إلى صديق جديد».\n\nوبالقياس نفسه تقول: «عادات متعارَفة» بدل «عادات متعارَف عليها».",
+    "category": "arabic",
+    "tags": [
+      "quick-fact",
+      "arabic",
+      "common-errors"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "ويكيبيديا العربية: الشائع في اللغة · https://ar.wikipedia.org/wiki/ويكيبيديا:الشائع_في_اللغة/عرض_الملاحظات_كلها",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:ar-qf-taarraf-ila"
+    ]
+  },
+  {
+    "id": "ar-qf-haza",
+    "type": "fact",
+    "title": "«حاز الشهادة» بلا «على»",
+    "summary": "الفعل «حاز» يتعدى بنفسه.",
+    "body": "الشائع: «حاز على الجائزة». والأصح: «حاز الجائزة»، لأن الفعل يأخذ مفعوله مباشرة بلا حرف جر.\n\nومثله: «نال الجائزة»، لا «نال على الجائزة».",
+    "category": "arabic",
+    "tags": [
+      "quick-fact",
+      "arabic",
+      "common-errors"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "ويكيبيديا العربية: الشائع في اللغة · https://ar.wikipedia.org/wiki/ويكيبيديا:الشائع_في_اللغة/عرض_الملاحظات_كلها",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:ar-qf-haza"
+    ]
+  },
+  {
+    "id": "ar-qf-ikhtisasi",
+    "type": "fact",
+    "title": "«اختصاصي» لا «أخصائي»",
+    "summary": "«اختصاصي» نسبة إلى «اختصاص».",
+    "body": "الشائع: «الأخصائي الاجتماعي». والأصح: «الاختصاصي الاجتماعي»، والجمع «اختصاصيون».\n\nتقول صفحة الشائع في اللغة إن «أخصائي» لا وجود لها في الفصحى، أما «اختصاصي» فنسبة إلى «اختصاص» وتؤدي المعنى تمامًا.",
+    "category": "arabic",
+    "tags": [
+      "quick-fact",
+      "arabic",
+      "common-errors"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "ويكيبيديا العربية: الشائع في اللغة · https://ar.wikipedia.org/wiki/ويكيبيديا:الشائع_في_اللغة/عرض_الملاحظات_كلها",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:ar-qf-ikhtisasi"
+    ]
+  },
+  {
+    "id": "ar-qf-muhim",
+    "type": "fact",
+    "title": "«أمر مهم» أفضل من «أمر هام»",
+    "summary": "«هامّ» في الأصل من «همّ» بمعنى القلق.",
+    "body": "تفضّل صفحة الشائع في اللغة «أمر مهم» على «أمر هام».\n\nالسبب: «هامّ» اسم فاعل من «همَّه الأمر» أي أقلقه وأحزنه. فـ«الأمر الهامّ» في الأصل هو الأمر المقلق، لا الأمر ذو الأهمية.",
+    "category": "arabic",
+    "tags": [
+      "quick-fact",
+      "arabic",
+      "common-errors"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "ويكيبيديا العربية: الشائع في اللغة · https://ar.wikipedia.org/wiki/ويكيبيديا:الشائع_في_اللغة/عرض_الملاحظات_كلها",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:ar-qf-muhim"
+    ]
+  },
+  {
+    "id": "ar-qf-maa-milh",
+    "type": "fact",
+    "title": "«ماء مِلْح» لا «ماء مالح»",
+    "summary": "الوصف الفصيح للماء الشديد الملوحة هو «مِلْح».",
+    "body": "الشائع: «ماء مالح». والأصح بحسب صفحة الشائع في اللغة: «ماء مِلْح»، بكسر الميم وسكون اللام.\n\nوهي الكلمة نفسها التي نسمي بها الملح الذي نضعه في الطعام.",
+    "category": "arabic",
+    "tags": [
+      "quick-fact",
+      "arabic",
+      "common-errors"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "ويكيبيديا العربية: الشائع في اللغة · https://ar.wikipedia.org/wiki/ويكيبيديا:الشائع_في_اللغة/عرض_الملاحظات_كلها",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:ar-qf-maa-milh"
+    ]
+  },
+  {
+    "id": "ar-qf-istabdala",
+    "type": "fact",
+    "title": "«استبدل»: الباء تدخل على المتروك",
+    "summary": "ما بعد الباء هو الذي تتركه.",
+    "body": "مع «استبدل» و«تبدّل»، الباء تدخل على الشيء الذي تتركه، لا على الذي تأخذه.\n\nفإن تركت القديم وأخذت الجديد تقول: «استبدلت الهاتفَ الجديد بالقديم». أما «استبدلت القديمَ بالجديد» فمعناها أنك تركت الجديد!",
+    "category": "arabic",
+    "tags": [
+      "quick-fact",
+      "arabic",
+      "common-errors"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "ويكيبيديا العربية: الشائع في اللغة · https://ar.wikipedia.org/wiki/ويكيبيديا:الشائع_في_اللغة/عرض_الملاحظات_كلها",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:ar-qf-istabdala"
+    ]
+  },
+  {
+    "id": "ar-qf-kaffa",
+    "type": "fact",
+    "title": "«الصحف كافة» لا «كافة الصحف»",
+    "summary": "«كافة» تأتي بعد الاسم.",
+    "body": "الشائع: «طالعت كافة الصحف». والأصح: «طالعت الصحف كافةً».\n\nكلمة «كافة» تأتي بعد ما تصفه، مثل: «حضر الطلاب كافةً».",
+    "category": "arabic",
+    "tags": [
+      "quick-fact",
+      "arabic",
+      "common-errors"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "ويكيبيديا العربية: الشائع في اللغة · https://ar.wikipedia.org/wiki/ويكيبيديا:الشائع_في_اللغة/عرض_الملاحظات_كلها",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:ar-qf-kaffa"
+    ]
+  },
+  {
+    "id": "ar-qf-maslaha",
+    "type": "fact",
+    "title": "«لمصلحتك» لا «لصالحك»",
+    "summary": "«صالح» تعني الشيء الجيد المناسب، لا المنفعة.",
+    "body": "الشائع: «هذا القرار لصالحك». والأصح: «هذا القرار لمصلحتك».\n\nتوضح صفحة الشائع في اللغة أن «صالح» اسم فاعل من «صلَح»، أي أن الشيء جيد ومناسب. أما الفائدة والمنفعة فكلمتها «مصلحة».",
+    "category": "arabic",
+    "tags": [
+      "quick-fact",
+      "arabic",
+      "common-errors"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "ويكيبيديا العربية: الشائع في اللغة · https://ar.wikipedia.org/wiki/ويكيبيديا:الشائع_في_اللغة/عرض_الملاحظات_كلها",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:ar-qf-maslaha"
+    ]
+  },
+  {
+    "id": "ar-qf-mudda",
+    "type": "fact",
+    "title": "«يستمر مدة أسبوعين» بلا لام",
+    "summary": "لا حاجة إلى «لـ» قبل «مدة».",
+    "body": "الشائع: «يستمر المؤتمر لمدة أسبوعين». والأصح: «يستمر المؤتمر مدة أسبوعين».\n\nكلمة «مدة» هنا تدل على الزمن بنفسها، فلا تحتاج حرف جر قبلها.",
+    "category": "arabic",
+    "tags": [
+      "quick-fact",
+      "arabic",
+      "common-errors"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "ويكيبيديا العربية: الشائع في اللغة · https://ar.wikipedia.org/wiki/ويكيبيديا:الشائع_في_اللغة/عرض_الملاحظات_كلها",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:ar-qf-mudda"
+    ]
+  },
+  {
+    "id": "ar-qf-min-kathab",
+    "type": "fact",
+    "title": "«من كثب» لا «عن كثب»",
+    "summary": "«كثَب» تعني القرب.",
+    "body": "الشائع: «نتابع الأمر عن كثب». والأصح: «نتابع الأمر من كثب»، أي من قريب.\n\nتذكّرها مع معناها: «من قُرب»، فلا تقول «عن قرب».",
+    "category": "arabic",
+    "tags": [
+      "quick-fact",
+      "arabic",
+      "common-errors"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "ويكيبيديا العربية: الشائع في اللغة · https://ar.wikipedia.org/wiki/ويكيبيديا:الشائع_في_اللغة/عرض_الملاحظات_كلها",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:ar-qf-min-kathab"
+    ]
+  },
+  {
+    "id": "ar-qf-thabata-annahu",
+    "type": "fact",
+    "title": "«ثبت أنه» لا «ثبت بأنه»",
+    "summary": "لا تضف باءً قبل «أنّ» بعد «ثبت».",
+    "body": "الشائع: «ثبت بأنه بريء». والأصح: «ثبت أنه بريء».\n\nومثله في الكتابة اليومية: «تبيّن أنه»، و«اتضح أنه»، دون باء.",
+    "category": "arabic",
+    "tags": [
+      "quick-fact",
+      "arabic",
+      "common-errors"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "ويكيبيديا العربية: الشائع في اللغة · https://ar.wikipedia.org/wiki/ويكيبيديا:الشائع_في_اللغة/عرض_الملاحظات_كلها",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:ar-qf-thabata-annahu"
+    ]
+  },
+  {
+    "id": "ar-qf-mundhu-qabla",
+    "type": "fact",
+    "title": "«منذ» أم «قبل»؟",
+    "summary": "«منذ» لما ما زال مستمرًا، و«قبل» لما انتهى.",
+    "body": "الشائع: «قابلته منذ أسبوعين». والأصح: «قابلته قبل أسبوعين»، لأن المقابلة انتهت.\n\nأما «منذ» فتعني أن الفعل ما زال مستمرًا حتى الآن: «أسكن هذا البيت منذ عشرين عامًا».",
+    "category": "arabic",
+    "tags": [
+      "quick-fact",
+      "arabic",
+      "common-errors"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "ويكيبيديا العربية: الشائع في اللغة · https://ar.wikipedia.org/wiki/ويكيبيديا:الشائع_في_اللغة/عرض_الملاحظات_كلها",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:ar-qf-mundhu-qabla"
+    ]
+  },
+  {
+    "id": "ar-qf-tawam",
+    "type": "fact",
+    "title": "«توأم» قد تعني الاثنين معًا",
+    "summary": "تقول: «توأم» و«توأمان»، وكلاهما صحيح.",
+    "body": "يظن بعض الناس أن «توأم» تعني أحد الأخوين فقط. وتذكر صفحة الشائع في اللغة أن «توأم» قد تعني الاثنين معًا، وأن «توأمان» صحيحة أيضًا.\n\nفتقول: «هذا توأمه»، و«هما توأم»، و«هما توأمان».",
+    "category": "arabic",
+    "tags": [
+      "quick-fact",
+      "arabic",
+      "common-errors"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "ويكيبيديا العربية: الشائع في اللغة · https://ar.wikipedia.org/wiki/ويكيبيديا:الشائع_في_اللغة/عرض_الملاحظات_كلها",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:ar-qf-tawam"
+    ]
+  },
+  {
+    "id": "ar-qf-hidn",
+    "type": "fact",
+    "title": "«حِضن» بكسر الحاء",
+    "summary": "الكسرة لا الضمة.",
+    "body": "الشائع على الألسنة: «حُضن» بضم الحاء. والأصح بحسب صفحة الشائع في اللغة: «حِضن» بكسرها.",
+    "category": "arabic",
+    "tags": [
+      "quick-fact",
+      "arabic",
+      "common-errors"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "ويكيبيديا العربية: الشائع في اللغة · https://ar.wikipedia.org/wiki/ويكيبيديا:الشائع_في_اللغة/عرض_الملاحظات_كلها",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:ar-qf-hidn"
+    ]
+  },
+  {
+    "id": "ar-qf-mamlu",
+    "type": "fact",
+    "title": "الإناء «مملوء» لا «مليء»",
+    "summary": "«مليء» في الفصحى تعني الغني القادر.",
+    "body": "الشائع: «الكوب مليء بالماء». والأصح: «الكوب مملوء بالماء»، ويجوز «ملآن» و«ممتلئ».\n\nأما «المليء» فتعني بحسب الصفحة: الغني القادر الذي يحسن سداد ما عليه.",
+    "category": "arabic",
+    "tags": [
+      "quick-fact",
+      "arabic",
+      "common-errors"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "ويكيبيديا العربية: الشائع في اللغة · https://ar.wikipedia.org/wiki/ويكيبيديا:الشائع_في_اللغة/عرض_الملاحظات_كلها",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:ar-qf-mamlu"
+    ]
+  },
+  {
+    "id": "ar-qf-fil-mia",
+    "type": "fact",
+    "title": "«أربعون في المائة» لا «بالمائة»",
+    "summary": "حرف الجر المناسب للنسبة هو «في».",
+    "body": "الشائع: «أربعون بالمائة من السكان». والأصح: «أربعون في المائة من السكان».\n\nالنسبة جزء من كل، فـ«في» هي الأنسب.",
+    "category": "arabic",
+    "tags": [
+      "quick-fact",
+      "arabic",
+      "common-errors"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "ويكيبيديا العربية: الشائع في اللغة · https://ar.wikipedia.org/wiki/ويكيبيديا:الشائع_في_اللغة/عرض_الملاحظات_كلها",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:ar-qf-fil-mia"
+    ]
+  },
+  {
+    "id": "ar-qf-yamuttu-ila",
+    "type": "fact",
+    "title": "«لا يمتّ إلى الحقيقة بصلة»",
+    "summary": "الفعل «يمتّ» يأتي مع «إلى».",
+    "body": "الشائع: «هذا الكلام لا يمتّ للحقيقة بصلة». والأصح: «لا يمتّ إلى الحقيقة بصلة».\n\nوالمعنى أنه لا يتصل بها بأي سبب.",
+    "category": "arabic",
+    "tags": [
+      "quick-fact",
+      "arabic",
+      "common-errors"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "ويكيبيديا العربية: الشائع في اللغة · https://ar.wikipedia.org/wiki/ويكيبيديا:الشائع_في_اللغة/عرض_الملاحظات_كلها",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:ar-qf-yamuttu-ila"
+    ]
+  },
+  {
+    "id": "ar-qf-ukhar",
+    "type": "fact",
+    "title": "«العلب الأُخَر» أو «الأخريات»",
+    "summary": "جمع «أخرى» هو «أُخَر» أو «أخريات».",
+    "body": "الشائع: «احتفظت بهذه العلبة ورميت العلب الأخرى». والأصح: «ورميت العلب الأُخَر» أو «الأخريات».\n\nلأن الموصوف جمع، فالصفة تأتي جمعًا: «أُخَر».",
+    "category": "arabic",
+    "tags": [
+      "quick-fact",
+      "arabic",
+      "common-errors"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "ويكيبيديا العربية: الشائع في اللغة · https://ar.wikipedia.org/wiki/ويكيبيديا:الشائع_في_اللغة/عرض_الملاحظات_كلها",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:ar-qf-ukhar"
+    ]
+  },
+  {
+    "id": "ar-qf-ajabani",
+    "type": "fact",
+    "title": "«أعجبني» للمدح، و«عجبت منه» للتعجب",
+    "summary": "الفعلان متقاربان، والمعنى مختلف.",
+    "body": "تقول «أعجبني الكتاب» حين يروقك ويسرّك. أما «عجبت منه» فتقولها حين تستغرب شيئًا، وغالبًا ما لا ترضاه.\n\nفـ«عجبت من تصرفه» ليست مدحًا.",
+    "category": "arabic",
+    "tags": [
+      "quick-fact",
+      "arabic",
+      "common-errors"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "ويكيبيديا العربية: الشائع في اللغة · https://ar.wikipedia.org/wiki/ويكيبيديا:الشائع_في_اللغة/عرض_الملاحظات_كلها",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:ar-qf-ajabani"
+    ]
+  },
+  {
+    "id": "ar-qf-nafsuhu",
+    "type": "fact",
+    "title": "«اللون نفسه» لا «نفس اللون»",
+    "summary": "«نفس» تأتي بعد الاسم للتوكيد.",
+    "body": "الشائع: «اشتريت نفس اللون». والأصح بحسب صفحة الشائع في اللغة: «اشتريت اللون نفسه».\n\nوكذلك «الشيء عينه» بدل «ذات الشيء».",
+    "category": "arabic",
+    "tags": [
+      "quick-fact",
+      "arabic",
+      "common-errors"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "ويكيبيديا العربية: الشائع في اللغة · https://ar.wikipedia.org/wiki/ويكيبيديا:الشائع_في_اللغة/عرض_الملاحظات_كلها",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:ar-qf-nafsuhu"
+    ]
+  },
+  {
+    "id": "ar-qf-jumada",
+    "type": "fact",
+    "title": "«جمادى الأولى» و«جمادى الآخرة»",
+    "summary": "اسم الشهر مؤنث.",
+    "body": "الشائع: «جمادى الأول» و«جمادى الآخر». والأصح: «جمادى الأولى» و«جمادى الآخِرة»، لأن «جمادى» مؤنثة.",
+    "category": "arabic",
+    "tags": [
+      "quick-fact",
+      "arabic",
+      "common-errors"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "ويكيبيديا العربية: الشائع في اللغة · https://ar.wikipedia.org/wiki/ويكيبيديا:الشائع_في_اللغة/عرض_الملاحظات_كلها",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:ar-qf-jumada"
+    ]
+  },
+  {
+    "id": "ar-qf-khadrawat",
+    "type": "fact",
+    "title": "«الخَضْراوات» لا «الخُضْرَوات»",
+    "summary": "بفتح الخاء وألف بعد الراء.",
+    "body": "الشائع: «أحب أكل الخُضروات». والأصح بحسب صفحة الشائع في اللغة: «أحب أكل الخَضْراوات».\n\nانتبه للفتحة على الخاء وللألف بعد الراء.",
+    "category": "arabic",
+    "tags": [
+      "quick-fact",
+      "arabic",
+      "common-errors"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "ويكيبيديا العربية: الشائع في اللغة · https://ar.wikipedia.org/wiki/ويكيبيديا:الشائع_في_اللغة/عرض_الملاحظات_كلها",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:ar-qf-khadrawat"
+    ]
+  },
+  {
+    "id": "ar-qf-maan",
+    "type": "fact",
+    "title": "«جئنا معًا» لا «جئنا سويًّا»",
+    "summary": "«سويّ» تعني التام المستقيم، لا المصاحبة.",
+    "body": "الشائع: «ذهبنا سويًّا». والأصح: «ذهبنا معًا».\n\nتوضح صفحة الشائع في اللغة أن «السويّ» هو التام، ولا تفيد الكلمة معنى المصاحبة.",
+    "category": "arabic",
+    "tags": [
+      "quick-fact",
+      "arabic",
+      "common-errors"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "ويكيبيديا العربية: الشائع في اللغة · https://ar.wikipedia.org/wiki/ويكيبيديا:الشائع_في_اللغة/عرض_الملاحظات_كلها",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:ar-qf-maan"
+    ]
+  },
+  {
+    "id": "ar-qf-tujad",
+    "type": "fact",
+    "title": "«توجد» أفضل من «تتواجد»",
+    "summary": "تفضّل الصفحة الفعل البسيط «يوجد».",
+    "body": "الشائع: «تتواجد هذه المادة في الطبيعة». وتفضّل صفحة الشائع في اللغة: «توجد هذه المادة في الطبيعة».\n\nالفعل الأقصر هنا أوضح وأصح.",
+    "category": "arabic",
+    "tags": [
+      "quick-fact",
+      "arabic",
+      "common-errors"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "ويكيبيديا العربية: الشائع في اللغة · https://ar.wikipedia.org/wiki/ويكيبيديا:الشائع_في_اللغة/عرض_الملاحظات_كلها",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:ar-qf-tujad"
+    ]
+  },
+  {
+    "id": "ar-qf-rawh-ruh",
+    "type": "fact",
+    "title": "الرُّوح والرَّوح: حركة تغيّر المعنى",
+    "summary": "بالضم سرّ الحياة، وبالفتح الراحة والطيب.",
+    "body": "«الرُّوح» بضم الراء هي سرّ الحياة في الإنسان. أما «الرَّوح» بفتح الراء فمعناها الراحة والطيب.\n\nفانتبه للحركة حين تقرأ بصوت عالٍ.",
+    "category": "arabic",
+    "tags": [
+      "quick-fact",
+      "arabic",
+      "common-errors"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "ويكيبيديا العربية: الشائع في اللغة · https://ar.wikipedia.org/wiki/ويكيبيديا:الشائع_في_اللغة/عرض_الملاحظات_كلها",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:ar-qf-rawh-ruh"
+    ]
+  },
+  {
+    "id": "ar-qf-kama-annaha",
+    "type": "fact",
+    "title": "«كما أنها» لا «كما وأنها»",
+    "summary": "لا يجتمع حرفا عطف.",
+    "body": "الشائع: «الخطة سهلة، كما وأنها رخيصة». والأصح: «كما أنها رخيصة».\n\nتوضح صفحة الشائع في اللغة أن «كما» هنا تفيد العطف، والواو حرف عطف، وعطفان لا يجتمعان.",
+    "category": "arabic",
+    "tags": [
+      "quick-fact",
+      "arabic",
+      "common-errors"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "ويكيبيديا العربية: الشائع في اللغة · https://ar.wikipedia.org/wiki/ويكيبيديا:الشائع_في_اللغة/عرض_الملاحظات_كلها",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:ar-qf-kama-annaha"
+    ]
+  }
+]

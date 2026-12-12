@@ -1,6 +1,6 @@
 {
   "id": "growth",
-  "version": "2026-12-12.1",
+  "version": "2026-12-12.2",
   "schemaVersion": 2,
   "title": {
     "ar": "تطوير الذات",
@@ -1204,6 +1204,234 @@
       "offlineAvailable": true,
       "knowledge": [
         "qf:pers-qf-nhs-before-bed"
+      ],
+      "publishedAt": "2026-12-12"
+    },
+    {
+      "id": "pers-qf-nhs-breathing",
+      "type": "fact",
+      "title": "تمرين تنفس لخمس دقائق",
+      "summary": "شهيق من الأنف، وزفير من الفم، مع العد حتى 5.",
+      "body": "تقترح هيئة الصحة البريطانية (NHS) تمرينًا بسيطًا للتوتر: تنفس بعمق إلى بطنك دون ضغط، شهيق من الأنف وزفير من الفم، وعدّ بهدوء من 1 إلى 5 في كل منهما.\n\nكرره 5 دقائق على الأقل، والأفضل أن يكون جزءًا من يومك.",
+      "category": "personal",
+      "tags": [
+        "quick-fact",
+        "health",
+        "stress",
+        "breathing"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "NHS: Breathing exercises for stress · https://www.nhs.uk/mental-health/self-help/guides-tools-and-activities/breathing-exercises-for-stress/",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-12",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:pers-qf-nhs-breathing"
+      ],
+      "publishedAt": "2026-12-12"
+    },
+    {
+      "id": "pers-qf-nhs-take-control",
+      "type": "fact",
+      "title": "افعل شيئًا في ما تستطيعه",
+      "summary": "الشعور بفقدان السيطرة من أكبر أسباب التوتر.",
+      "body": "تقول NHS إن الإحساس بفقدان السيطرة من الأسباب الرئيسية للتوتر، وإن فعل شيء في المشكلة، ولو صغيرًا، يمنحك قوة.\n\nاكتب ما يقلقك، ثم ضع علامة على ما تستطيع أن تفعل فيه شيئًا اليوم.",
+      "category": "personal",
+      "tags": [
+        "quick-fact",
+        "health",
+        "stress"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "NHS: 10 stress busters · https://www.nhs.uk/mental-health/self-help/guides-tools-and-activities/tips-to-reduce-stress/",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-12",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:pers-qf-nhs-take-control"
+      ],
+      "publishedAt": "2026-12-12"
+    },
+    {
+      "id": "pers-qf-nhs-me-time",
+      "type": "fact",
+      "title": "وقت لنفسك مرتين في الأسبوع",
+      "summary": "تقترح NHS أمسيتين في الأسبوع بعيدًا عن العمل.",
+      "body": "من نصائح NHS لتخفيف التوتر: خصص وقتًا لنفسك، بعيدًا عن العمل، «أمسيتين في الأسبوع» تقريبًا.\n\nاكتبه في جدولك كأنه موعد، حتى لا يأخذه العمل تلقائيًا.",
+      "category": "personal",
+      "tags": [
+        "quick-fact",
+        "health",
+        "stress"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "NHS: 10 stress busters · https://www.nhs.uk/mental-health/self-help/guides-tools-and-activities/tips-to-reduce-stress/",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-12",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:pers-qf-nhs-me-time"
+      ],
+      "publishedAt": "2026-12-12"
+    },
+    {
+      "id": "pers-qf-nhs-challenge",
+      "type": "fact",
+      "title": "تحدٍّ جديد يبني الثقة",
+      "summary": "تعلم شيء جديد يقوّي إحساسك بقدرتك.",
+      "body": "تنصح NHS بأن تضع لنفسك أهدافًا وتحديات، مثل تعلم لغة أو رياضة جديدة، لأن ذلك يبني الثقة ويساعدك على التعامل مع التوتر.\n\nاختر تحديًا صغيرًا تستطيع أن تبدأه هذا الأسبوع.",
+      "category": "personal",
+      "tags": [
+        "quick-fact",
+        "health",
+        "stress",
+        "learning"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "NHS: 10 stress busters · https://www.nhs.uk/mental-health/self-help/guides-tools-and-activities/tips-to-reduce-stress/",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-12",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:pers-qf-nhs-challenge"
+      ],
+      "publishedAt": "2026-12-12"
+    },
+    {
+      "id": "pers-qf-nhs-three-things",
+      "type": "fact",
+      "title": "ثلاثة أشياء جميلة كل مساء",
+      "summary": "اكتب في آخر اليوم ثلاثة أشياء سارت جيدًا.",
+      "body": "من نصائح NHS: حاول أن تكتب في آخر كل يوم ثلاثة أشياء سارت جيدًا، أو أشياء أنت ممتن لها.\n\nلا يلزم أن تكون كبيرة: «الشاي كان لذيذًا» تكفي.",
+      "category": "personal",
+      "tags": [
+        "quick-fact",
+        "health",
+        "stress",
+        "gratitude"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "NHS: 10 stress busters · https://www.nhs.uk/mental-health/self-help/guides-tools-and-activities/tips-to-reduce-stress/",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-12",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:pers-qf-nhs-three-things"
+      ],
+      "publishedAt": "2026-12-12"
+    },
+    {
+      "id": "pers-qf-nhs-work-smarter",
+      "type": "fact",
+      "title": "اعمل بذكاء، لا بجهد أكثر",
+      "summary": "ابدأ بما يصنع الفرق، واترك الأقل أهمية للآخر.",
+      "body": "تنصح NHS بأن تبدأ بالمهام التي تصنع أكبر فرق، وأن تقبل أنك لن تنهي كل شيء، وأن تترك الأقل أهمية للآخر.\n\nقبل أن تبدأ يومك، اختر مهمة واحدة لو أنهيتها لكان اليوم ناجحًا.",
+      "category": "personal",
+      "tags": [
+        "quick-fact",
+        "health",
+        "stress",
+        "productivity"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "NHS: 10 stress busters · https://www.nhs.uk/mental-health/self-help/guides-tools-and-activities/tips-to-reduce-stress/",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-12",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:pers-qf-nhs-work-smarter"
+      ],
+      "publishedAt": "2026-12-12"
+    },
+    {
+      "id": "pers-qf-nhs-accept",
+      "type": "fact",
+      "title": "اقبل ما لا تستطيع تغييره",
+      "summary": "وجّه طاقتك إلى ما بيدك.",
+      "body": "تقول NHS إن تغيير الموقف الصعب ليس ممكنًا دائمًا، والأفضل أن تركز على ما تتحكم فيه. مثالها: إن كانت شركتك تسرّح موظفين، فركّز على البحث عن عمل بدل القلق مما لا تملكه.\n\nسؤال يساعد: ما الخطوة التالية التي بيدي أنا؟",
+      "category": "personal",
+      "tags": [
+        "quick-fact",
+        "health",
+        "stress"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "NHS: 10 stress busters · https://www.nhs.uk/mental-health/self-help/guides-tools-and-activities/tips-to-reduce-stress/",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-12",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:pers-qf-nhs-accept"
+      ],
+      "publishedAt": "2026-12-12"
+    },
+    {
+      "id": "pers-qf-nhs-unhealthy-habits",
+      "type": "fact",
+      "title": "المسكّنات السريعة لا تحل المشكلة",
+      "summary": "التدخين والكافيين الزائد راحة قصيرة ومشكلة أطول.",
+      "body": "تحذر NHS من الاعتماد على عادات مثل التدخين والإكثار من الكافيين للتعامل مع التوتر. قد تريح قليلًا، لكنها لا تحل المشكلة وتصنع مشكلات جديدة.\n\nجرّب بديلًا قصيرًا بدلها: مشي خمس دقائق أو تمرين التنفس.",
+      "category": "personal",
+      "tags": [
+        "quick-fact",
+        "health",
+        "stress"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "NHS: 10 stress busters · https://www.nhs.uk/mental-health/self-help/guides-tools-and-activities/tips-to-reduce-stress/",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-12",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:pers-qf-nhs-unhealthy-habits"
       ],
       "publishedAt": "2026-12-12"
     }

@@ -1,17 +1,17 @@
 {
   "format": "hayati-content",
   "schemaVersion": 2,
-  "contentVersion": "2026-12-12.1",
-  "generatedAt": "2026-12-12T07:40:37Z",
-  "items": 672,
-  "published": 672,
+  "contentVersion": "2026-12-12.2",
+  "generatedAt": "2026-12-12T08:24:43Z",
+  "items": 737,
+  "published": 737,
   "packages": [
     {
       "id": "arabic",
       "file": "content/packages/arabic.json",
-      "version": "2026-12-05.3",
-      "sha256": "a0256e8f16ae0d36",
-      "itemsHash": "27a7f919849fc068",
+      "version": "2026-12-12.1",
+      "sha256": "3195293f8e896a22",
+      "itemsHash": "508a97e2fbb18816",
       "count": 40,
       "published": 40,
       "categories": {
@@ -45,13 +45,13 @@
     {
       "id": "finance",
       "file": "content/packages/finance.json",
-      "version": "2026-12-12.1",
-      "sha256": "c88be584de5db2a8",
-      "itemsHash": "ec31d18606bbc478",
-      "count": 43,
-      "published": 43,
+      "version": "2026-12-12.2",
+      "sha256": "8f726be283f282a5",
+      "itemsHash": "758318a7f6ca8a75",
+      "count": 45,
+      "published": 45,
       "categories": {
-        "finance": 43
+        "finance": 45
       }
     },
     {
@@ -69,13 +69,13 @@
     {
       "id": "growth",
       "file": "content/packages/growth.json",
-      "version": "2026-12-12.1",
-      "sha256": "1debf0762ec5771b",
-      "itemsHash": "aab266a2cd7fee17",
-      "count": 39,
-      "published": 39,
+      "version": "2026-12-12.2",
+      "sha256": "a92ccddd50942a7d",
+      "itemsHash": "f2a256e31b807104",
+      "count": 47,
+      "published": 47,
       "categories": {
-        "personal": 39
+        "personal": 47
       }
     },
     {
@@ -105,13 +105,13 @@
     {
       "id": "language",
       "file": "content/packages/language.json",
-      "version": "2026-12-12.1",
-      "sha256": "26f24a8ff2530156",
-      "itemsHash": "f825d7e658299d27",
-      "count": 29,
-      "published": 29,
+      "version": "2026-12-12.2",
+      "sha256": "007ac4357e3c15f0",
+      "itemsHash": "77d4392f1fc18a40",
+      "count": 54,
+      "published": 54,
       "categories": {
-        "language": 29
+        "language": 54
       }
     },
     {
@@ -129,22 +129,22 @@
     {
       "id": "programming",
       "file": "content/packages/programming.json",
-      "version": "2026-12-12.1",
-      "sha256": "cd65394eab8a27da",
-      "itemsHash": "e6bebd2226d0c426",
-      "count": 87,
-      "published": 87,
+      "version": "2026-12-12.2",
+      "sha256": "78949ad45fc1c3f5",
+      "itemsHash": "a6b971cebdca62d9",
+      "count": 117,
+      "published": 117,
       "categories": {
         "programming": 48,
-        "tech": 39
+        "tech": 69
       }
     },
     {
       "id": "science",
       "file": "content/packages/science.json",
-      "version": "2026-12-05.3",
-      "sha256": "2492b1de9af180e0",
-      "itemsHash": "d259b39ff9f0f457",
+      "version": "2026-12-12.1",
+      "sha256": "2572d038dd361e2c",
+      "itemsHash": "f5af2c77ce209091",
       "count": 28,
       "published": 28,
       "categories": {
@@ -201,7 +201,7 @@
   ],
   "featured": {
     "file": "content/featured.json",
-    "sha256": "ebc7313f65c85722",
-    "count": 388
+    "sha256": "7939984813201590",
+    "count": 453
   }
 }
