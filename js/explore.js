@@ -1266,7 +1266,8 @@ function clipNextFrame(img){
    is currently shortest, on a single list in the document, so the order a screen reader reads is the order on the page. */
 function clipPackGrid(){
   document.querySelectorAll(".ex-vgrid").forEach(g => {
-    const tiles = Array.from(g.children).filter(t => t.classList && t.classList.contains("ex-vtile"));
+    /* the tile now sits in a wrapper with its inline panel, so the wrapper is the grid item the packer measures */
+    const tiles = Array.from(g.children).filter(t => t.classList && (t.classList.contains("ex-vtile") || t.classList.contains("ex-vwrap")));
     if (!tiles.length) return;
     tiles.forEach(t => { t.style.gridColumn = ""; t.style.gridRowStart = ""; t.style.gridRowEnd = ""; });
     const cols = (getComputedStyle(g).gridTemplateColumns || "").split(" ").filter(Boolean).length || 1;
