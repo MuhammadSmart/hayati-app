@@ -12,6 +12,7 @@ screen, route, storage or data changed, and the Mushaf page itself is untouched.
   such as the daily pause's Save.
 - When a tap completes the five prayers or the top 3, the message shows that line alone, with Undo, instead of the line
   joined to the item (`js/interaction.js:171`). The screen-reader announcement is unchanged.
+
 ## 2026-12-12.69 (the new wordmark in the header)
 
 The owner chose a new حياتي wordmark on 12 Dec 2026: direction 18, drawn from Playpen Sans Arabic (OFL 1.1) at weight
