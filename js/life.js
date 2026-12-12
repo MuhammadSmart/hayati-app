@@ -105,7 +105,7 @@
     ${group("p-subjects", "المواضيع", "Subjects",
       nInt ? arN(nInt, "موضوع واحد مختار", "موضوعين مختارين", "%n مواضيع مختارة", "%n موضوع مختار") : "ما اخترتش مواضيع بعد، وبنعرض بس اللي إنت تختاره",
       nInt ? (nInt === 1 ? "1 subject chosen" : `${nInt} subjects chosen`) : "No subjects chosen yet, and only what you choose is shown", [
-      rowLink("#explore", "اختار مواضيعك واهتماماتك", "Pick your subjects and interests")])}
+      rowAct("ex-pick-open", "اختار مواضيعك واهتماماتك", "Pick your subjects and interests")])}
     ${group("p-today", "كروت اليوم", "Today's cards",
       arN(cards, "كارت واحد مفعّل", "كارتين مفعّلين", "%n كروت مفعّلة", "%n كارت مفعّل"),
       (cards === 1 ? "1 card switched on" : `${cards} cards switched on`), [

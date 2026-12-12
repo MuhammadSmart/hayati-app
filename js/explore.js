@@ -1832,6 +1832,11 @@ Object.assign(ACT, {
     toast(k === "more" ? L("تمام، هنجيبلك حاجات زي دي أكتر.", "Got it: more like this.") : k === "less" ? L("تمام، هتشوف من النوع ده أقل.", "Got it: less like this.") : k === "no" ? L("مش هيظهر تاني.", "It won't show again.") : L(`«${exCatL(it.category)}» اتخبّى. ترجّعه من اهتماماتك.`, `“${exCatL(it.category)}” is hidden. Bring it back in your interests.`));
     if (k === "no" || k === "hide"){ const keep = id => k === "no" ? id !== it.id : (exGet(id) || {}).category !== it.category; if (state.exSet) state.exSet.ids = state.exSet.ids.filter(keep); if (state.watch && k === "no"){ state.watch.ids = state.watch.ids.filter(keep); state.watchPlay = null; } } render(); },
   "ex-interests": () => { state.exPickOpen = true; state.exPick = null; render(); window.scrollTo(0, 0); },
+  /* the two doors that promise the picker from another screen (Personalization, and Today's daily corner) open it instead of
+     just changing the route: with a profile that already has interests, Explore draws its ordinary screen and nothing opened.
+     This sets the picker and then goes to Explore, which draws it whenever state.exPickOpen is set. */
+  "ex-pick-open": () => { state.exPickOpen = true; state.exPick = null;
+    if (state.view === "explore"){ render(); window.scrollTo(0, 0); } else location.hash = "#explore"; },
   "ex-pick": el => { const c = el.dataset.c, cur = state.exPick || (exInterests() || EX_DEFAULT).slice(); state.exPick = cur.includes(c) ? cur.filter(x => x !== c) : cur.concat([c]); render(); },
   /* takes effect at once everywhere: the set, the viewer's list, Today's pins (re-checked) and Now. Saving none is allowed:
      then nothing is suggested and the screens ask for interests. */
