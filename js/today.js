@@ -129,7 +129,7 @@ function skyBody(o, rtl){
   return `<svg class="ls-moon" width="16" height="16" viewBox="0 0 24 24" style="transform:translate(-50%,-50%) rotate(${deg}deg)"><circle cx="12" cy="12" r="10" opacity=".1"/><path d="M12 2A10 10 0 0 1 12 22A${rx} 10 0 0 ${o.moon.k < .5 ? 0 : 1} 12 2Z"/></svg>`;
 }
 /* the sun or moon and its halo dim to 55% under the name and countdown block (start side, top), so the text stays on top */
-const skyUnder = (x, y) => 1 - .45*Math.max(0, Math.min(1, (.58-x)/.08))*Math.max(0, Math.min(1, (.44-y)/.08));
+const skyUnder = (x, y) => 1 - .45*Math.max(0, Math.min(1, (.58-x)/.08))*Math.max(0, Math.min(1, (.54-y)/.08));
 function skyVars(o, rtl){
   const al = (c, a) => `color-mix(in oklab,${c},transparent ${((1 - Math.max(0, Math.min(1, a)))*100).toFixed(1)}%)`, mir = x => (rtl ? 1-x : x)*100, hu = skyUnder(o.gx, o.gy);
   return {"--z":o.z, "--m":o.m, "--h":o.h, "--f":o.far, "--mid":o.mid, "--near":o.near, "--g1":al(o.g, o.gi*.62*hu), "--g2":al(o.g, o.gi*.2*hu),
