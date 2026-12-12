@@ -36,12 +36,25 @@
       b.type = "button"; b.className = "toast-undo"; b.dataset.act = "hui-undo";
       b.textContent = L("تراجع", "Undo");
       t.append(" ", b);
-      toastTimer = setTimeout(() => { t.hidden = true; undoAction = null; }, ms || 7000);
+      toastTimer = setTimeout(() => { t.hidden = true; undoAction = null; }, ms || 5000);
     } else {
       undoAction = null;
       toastTimer = setTimeout(() => { t.hidden = true; }, ms || 3500);
     }
   };
+  /* the pointer over it or focus inside it holds the toast; leaving starts its full time again */
+  const toastEl = document.getElementById("toast");
+  if (toastEl) {
+    const hold = () => clearTimeout(toastTimer);
+    const resume = () => setTimeout(() => {
+      if (toastEl.hidden || toastEl.matches(":hover") || toastEl.contains(document.activeElement)) return;
+      const u = !!toastEl.querySelector(".toast-undo");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { toastEl.hidden = true; if (u) undoAction = null; }, u ? 5000 : 3500);
+    });
+    toastEl.addEventListener("pointerenter", hold); toastEl.addEventListener("focusin", hold);
+    toastEl.addEventListener("pointerleave", resume); toastEl.addEventListener("focusout", resume);
+  }
   HUI.undoLast = async function () {
     const fn = undoAction; undoAction = null; if (!fn) return;
     let ok = false; try { ok = await fn(); } catch (e) { ok = false; }
@@ -154,7 +167,7 @@
       const after = JSON.stringify(getDay(k));
       if (after === JSON.stringify(before)) return;      /* nothing changed, nothing to announce */
       const line = doneLine(name, before, getDay(k));
-      HUI.toastUndo((line ? line + " · " : "") + text(el, k), () => restoreDay(k, before));
+      HUI.toastUndo(line || text(el, k), () => restoreDay(k, before));
     };
   }
   const PRAYER_NAME = k => { const p = PRAYERS.find(x => x.k === k); return p ? L(p.ar, p.en) : k; };

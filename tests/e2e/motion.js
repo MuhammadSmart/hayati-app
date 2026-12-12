@@ -45,6 +45,7 @@ const PRAY_AR = 'الحمد لله، الصلوات الخمس متسجلة ال
     const t = await p.evaluate(() => ({ toast: document.getElementById('toast').textContent, undo: !!document.querySelector('#toast [data-act="hui-undo"]'), live: document.getElementById('live').textContent,
       mark: document.querySelectorAll('#hero .hero-k .hui-check').length, draw: !!document.querySelector('#hero .hui-check.hui-draw') }));
     ok(t.toast.startsWith(PRAY_AR), 'the toast starts with the line: ' + t.toast);
+    eq(t.toast.replace('تراجع', '').trim(), PRAY_AR, 'the line alone, not «line · item»'); ok(!t.toast.includes(' · '), 'no « · » in it');
     ok(t.undo, 'and keeps its Undo button'); eq(t.live, PRAY_AR, '#live holds the line');
     eq(t.mark, 1, 'one check mark beside the hero heading'); ok(t.draw, 'and it draws itself after the tap');
     await p.evaluate(() => { document.getElementById('live').textContent = ''; });
@@ -217,6 +218,43 @@ const PRAY_AR = 'الحمد لله، الصلوات الخمس متسجلة ال
       const q = await mk({ reduce: true, route, hang });
       eq(await q.evaluate(() => [!!document.querySelector('#main .empty.loading'), document.getAnimations().length]), [true, 0], `#${route}: a loading line is there and stays still`);
       eq(q.errs, []); await q.ctx.close(); } });
+
+  /* the toast is a bar: wide, wrapped inside, Undo on the same row */
+  const toastBox = p => p.evaluate(() => {
+    const t = document.getElementById('toast'), n = [...t.childNodes].find(x => x.nodeType === 3 && x.textContent.trim()), r = document.createRange();
+    r.selectNodeContents(n); const tops = [];
+    [...r.getClientRects()].forEach(c => { if (!tops.some(y => Math.abs(y - c.top) < 8)) tops.push(c.top); });
+    const b = t.querySelector('.toast-undo'), bb = b && b.getBoundingClientRect(), tb = t.getBoundingClientRect();
+    return { w: tb.width, lines: tops.length, undoInside: !b || (bb.top >= tb.top && bb.bottom <= tb.bottom + 1) };
+  });
+  await test('a long toast is a wide bar of at most two lines at 390 and 320 wide, with Undo inside it', async () => {
+    const p = await mk();
+    for (const w of [390, 320]) {
+      await p.setViewportSize({ width: w, height: 844 }); await settle(p, 200);
+      await p.evaluate(l => HUI.toastUndo(l, () => true), PRAY_AR); await p.waitForTimeout(400);
+      const a = await toastBox(p);
+      ok(a.w >= 280, `${w}: with Undo it is ${a.w}px wide`); ok(a.lines <= 2, `${w}: ${a.lines} lines`); ok(a.undoInside, `${w}: Undo sits inside the bar`);
+      await p.evaluate(l => toast(l + ' · الظهر · في وقتها'), PRAY_AR); await p.waitForTimeout(400);
+      const b = await toastBox(p);
+      ok(b.w >= 280, `${w}: a plain long message is ${b.w}px wide`); ok(b.lines <= 2, `${w}: ${b.lines} lines`);
+    }
+    eq(p.errs, []); await p.ctx.close(); });
+
+  await test('an Undo toast hides after about 5 s, and stays while the pointer is over it or Undo has focus', async () => {
+    const p = await mk();
+    const up = () => p.evaluate(() => !document.getElementById('toast').hidden);
+    await p.mouse.move(5, 5);
+    await p.evaluate(() => HUI.toastUndo('رسالة', () => true));
+    await p.waitForTimeout(4500); eq(await up(), true, 'still up at 4.5 s');
+    await p.waitForTimeout(900); eq(await up(), false, 'hidden by 5.4 s');
+    await p.evaluate(() => HUI.toastUndo('رسالة', () => true)); await p.hover('#toast');
+    await p.waitForTimeout(6000); eq(await up(), true, 'held while hovered (6 s)');
+    await p.mouse.move(5, 5); await p.waitForTimeout(4500); eq(await up(), true, 'the time starts again when the pointer leaves');
+    await p.waitForTimeout(900); eq(await up(), false, 'and it hides 5 s after leaving');
+    await p.evaluate(() => { HUI.toastUndo('رسالة', () => true); document.querySelector('#toast .toast-undo').focus(); });
+    await p.waitForTimeout(6000); eq(await up(), true, 'held while Undo has focus (6 s)');
+    await p.evaluate(() => document.activeElement.blur()); await p.waitForTimeout(5400); eq(await up(), false, 'hidden 5 s after focus leaves');
+    eq(p.errs, []); await p.ctx.close(); });
 
   const s = summary(); console.log(`\nmotion: ${s.pass} passed, ${s.fail} failed`);
   await browser.close(); server.close(); if (s.fail) process.exit(1);
