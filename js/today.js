@@ -128,19 +128,21 @@ function skyBody(o, rtl){
   const rx = (10*Math.abs(Math.cos(o.moon.ph))).toFixed(2), deg = ((rtl ? Math.PI - o.lit : o.lit)*180/Math.PI).toFixed(1);
   return `<svg class="ls-moon" width="16" height="16" viewBox="0 0 24 24" style="transform:translate(-50%,-50%) rotate(${deg}deg)"><circle cx="12" cy="12" r="10" opacity=".1"/><path d="M12 2A10 10 0 0 1 12 22A${rx} 10 0 0 ${o.moon.k < .5 ? 0 : 1} 12 2Z"/></svg>`;
 }
+/* the sun or moon and its halo dim to 55% under the name and countdown block (start side, top), so the text stays on top */
+const skyUnder = (x, y) => 1 - .45*Math.max(0, Math.min(1, (.58-x)/.08))*Math.max(0, Math.min(1, (.44-y)/.08));
 function skyVars(o, rtl){
-  const al = (c, a) => `color-mix(in oklab,${c},transparent ${((1 - Math.max(0, Math.min(1, a)))*100).toFixed(1)}%)`, mir = x => (rtl ? 1-x : x)*100;
-  return {"--z":o.z, "--m":o.m, "--h":o.h, "--f":o.far, "--mid":o.mid, "--near":o.near, "--g1":al(o.g, o.gi*.62), "--g2":al(o.g, o.gi*.2),
+  const al = (c, a) => `color-mix(in oklab,${c},transparent ${((1 - Math.max(0, Math.min(1, a)))*100).toFixed(1)}%)`, mir = x => (rtl ? 1-x : x)*100, hu = skyUnder(o.gx, o.gy);
+  return {"--z":o.z, "--m":o.m, "--h":o.h, "--f":o.far, "--mid":o.mid, "--near":o.near, "--g1":al(o.g, o.gi*.62*hu), "--g2":al(o.g, o.gi*.2*hu),
     "--hx":mir(o.gx).toFixed(1)+"%", "--hy":(o.gy*100).toFixed(1)+"%", "--st":(o.st*.85).toFixed(2), "--po":o.body === "sun" ? ".32" : ".14",
-    "--bx":mir(o.x).toFixed(1)+"%", "--by":(o.y*100).toFixed(1)+"%", "--bo":o.bo.toFixed(2), "--heat":o.heat.toFixed(2), "--glow":(.2 + .4*(o.moon.k||0)).toFixed(2)};
+    "--bx":mir(o.x).toFixed(1)+"%", "--by":(o.y*100).toFixed(1)+"%", "--bo":(o.bo*skyUnder(o.x, o.y)).toFixed(2), "--heat":o.heat.toFixed(2), "--glow":(.2 + .4*(o.moon.k||0)).toFixed(2)};
 }
 const SKY_STARS = [[30,22,1],[62,48,.7],[96,16,.9],[140,38,.6],[178,12,1.1],[214,44,.7],[252,20,.8],[288,52,.6],[320,14,1],[352,40,.7],[378,24,.9],[118,64,.5],[236,70,.5],[304,82,.5]];
 function skyHTML(){
   const o = skyScene(Date.now()), rtl = LANG === "ar", v = skyVars(o, rtl);
   return `<div class="ls" aria-hidden="true" style="${Object.entries(v).map(([p, x]) => `${p}:${x}`).join(";")}"><div class="ls-sky"></div><div class="ls-halo"></div>
-    <svg class="ls-mirror" viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice"><g class="ls-stars">${SKY_STARS.map(([x, y, r]) => `<circle cx="${x}" cy="${y+30}" r="${r}"/>`).join("")}</g><path class="ls-path" d="M28 166Q200 18 372 166"/></svg>
+    <svg class="ls-mirror" viewBox="0 0 400 300" preserveAspectRatio="none"><g class="ls-stars">${SKY_STARS.map(([x, y, r]) => `<path d="M${x} ${y+30}h0" stroke-width="${2*r}"/>`).join("")}</g><path class="ls-path" d="M28 166Q200 18 372 166"/></svg>
     <div class="ls-body ${o.body}">${skyBody(o, rtl)}</div>
-    <svg class="ls-hills ls-mirror" viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice"><path class="lf" d="M0 168C70 150 130 150 200 160S330 176 400 156V300H0Z"/><path class="lm" d="M0 190C90 172 170 182 240 186S350 178 400 188V300H0Z"/><path class="ln" d="M0 214C100 200 220 206 300 212S380 208 400 206V300H0Z"/><path class="lr" d="M0 168C70 150 130 150 200 160S330 176 400 156"/></svg>
+    <svg class="ls-hills ls-mirror" viewBox="0 0 400 300" preserveAspectRatio="none"><path class="lf" d="M0 168C70 150 130 150 200 160S330 176 400 156V300H0Z"/><path class="lm" d="M0 190C90 172 170 182 240 186S350 178 400 188V300H0Z"/><path class="ln" d="M0 214C100 200 220 206 300 212S380 208 400 206V300H0Z"/><path class="lr" d="M0 168C70 150 130 150 200 160S330 176 400 156"/></svg>
     <div class="ls-veil"></div></div>`;
 }
 /* the minute tick repaints the same layer in place, so the change is a 1.2 s fade, not a jump */

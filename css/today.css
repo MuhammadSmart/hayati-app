@@ -47,8 +47,9 @@ main .card.hero{background:radial-gradient(120% 140% at 100% 0%,var(--night-2),v
 .card.hero::before{content:"";position:absolute;inset:0;opacity:.055;pointer-events:none;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23fff' stroke-width='1.2'%3E%3Cpath d='M36 6l9 15 15-9-9 15 15 9-15 9 9 15-15-9-9 15-9-15-15 9 9-15-15-9 15-9-9-15 15 9z'/%3E%3C/g%3E%3C/svg%3E");background-size:72px 72px}
 .card.hero>*{position:relative}
-/* Living Sky: one layer under the content (isolation keeps it above the card's own background, which stays as the
-   fallback in forced colours); the star pattern above still shows over it */
+/* Living Sky: one layer under the content (isolation keeps it above the card's own background); the star pattern above
+   still shows over it. The layer's svgs stretch to the card (preserveAspectRatio none), so lines and stars keep their
+   size through non-scaling strokes */
 .card.hero{isolation:isolate}
 .card.hero>.ls{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
 .ls>*{position:absolute;inset:0}
@@ -59,7 +60,8 @@ main .card.hero{background:radial-gradient(120% 140% at 100% 0%,var(--night-2),v
 .ls-sky{background:linear-gradient(180deg,var(--z) 0%,var(--m) 36%,var(--h) 56%,var(--f) 62%)}
 .ls-halo{background:radial-gradient(170px 110px at var(--hx) var(--hy),var(--g1),var(--g2) 45%,transparent 75%)}
 .ls svg{width:100%;height:100%;display:block}
-.ls-stars{fill:#F5F1E7;opacity:var(--st)}
+.ls path{vector-effect:non-scaling-stroke}
+.ls-stars{stroke:#F5F1E7;stroke-linecap:round;opacity:var(--st)}
 .ls-path{fill:none;stroke:#C8994E;stroke-width:.8;stroke-dasharray:1.5 5;stroke-linecap:round;opacity:var(--po)}
 .ls-hills .lf{fill:var(--f)}.ls-hills .lm{fill:var(--mid)}.ls-hills .ln{fill:var(--near)}.ls-hills .lr{fill:none;stroke:#C8994E;stroke-opacity:.22;stroke-width:.8}
 .ls-body{inset:auto;left:var(--bx);top:var(--by);opacity:var(--bo);width:16px;height:16px;border-radius:50%;transform:translate(-50%,-50%)}
@@ -76,6 +78,8 @@ main .card.hero{background:radial-gradient(120% 140% at 100% 0%,var(--night-2),v
   .ls{transition:--z 1.2s ease,--m 1.2s ease,--h 1.2s ease,--f 1.2s ease,--g1 1.2s ease,--g2 1.2s ease,--hx 1.2s ease,--hy 1.2s ease}
   .ls-stars,.ls-path,.ls-hills path{transition:opacity 1.2s ease,fill 1.2s ease}.ls-body{transition:left 1.2s ease,top 1.2s ease,opacity 1.2s ease}}
 @media (forced-colors:active){.card.hero>.ls{display:none}}
+/* a tight dark edge keeps the name, countdown and weather readable over the sun, the moon or a bright sky */
+.card.hero :is(.hero-k,.hero-name,.hero-in,.wx-chip,.wx-line){text-shadow:0 0 2px rgba(6,18,22,.85),0 1px 6px rgba(6,18,22,.55)}
 .hero-next{display:flex;flex-direction:column;gap:0;margin-bottom:10px}
 /* .26: compact. The name and the countdown share one line; the whole card is about a quarter of a phone screen */
 .hero-line{display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap}

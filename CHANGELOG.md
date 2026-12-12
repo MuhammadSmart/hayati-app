@@ -7,17 +7,20 @@ changed. The Mushaf page has no prayer card, so it is untouched.
 - Seven scenes (before Fajr, Fajr, sunrise, Dhuhr, Asr, Maghrib, Isha) blend into each other on a timeline taken from
   `prayerTimes()` for yesterday, today and tomorrow, so the sky follows the city and method in settings and does not jump
   at midnight (`js/today.js:98-106`). These times are only anchors for colour; no time is calculated or shown anew.
-- The sun rises and sets behind three layered hills. Its 12 rays grow longer and stronger toward Dhuhr and are gone at
-  sunrise and Maghrib (`js/today.js:108`, `css/today.css:68`).
+- The sun rises and sets behind three layered hills, which stay a band across the lower half of the card at any width
+  (`js/today.js:143-145`). Its 12 rays grow longer and stronger toward Dhuhr and are gone at
+  sunrise and Maghrib (`js/today.js:108`, `css/today.css:70`).
 - The moon follows the Hijri day the app shows, with the Hijri offset from settings (`js/today.js:91-97`). How much of it
   is lit comes from that day, and its lit side faces the sun below the horizon, so the crescent after Maghrib leans toward
   where the sun set (`js/today.js:112-115`).
 - The card keeps its night surface in both themes; the sky is lifted a touch on the light theme and deepened on the dark
   one (`js/today.js:84-86`). A soft shade sits behind the name and countdown and under the bottom row, mirrored in Arabic
-  (`css/today.css:72-74`).
+  (`css/today.css:74-76`). Under that text block the sun or moon and its glow dim to about half, and the name,
+  countdown and weather get a thin dark edge, so they stay readable over a bright sky (`js/today.js:132-137`,
+  `css/today.css:82`).
 - The sky is redrawn at most once a minute from the Today clock tick (`js/shell.js:118`), with a 1.2 s fade that is off
-  under reduced motion (`css/today.css:75-77`). In forced colours the sky is hidden and the old card background shows
-  (`css/today.css:78`). No image, font, library or network request is added.
+  under reduced motion (`css/today.css:77-79`). In forced colours the sky is hidden and the card takes the system
+  colours (`css/today.css:80`). No image, font, library or network request is added.
 
 ## 2026-12-12.70 (the bottom message is a bar)
 
