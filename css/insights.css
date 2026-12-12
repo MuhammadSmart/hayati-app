@@ -243,6 +243,9 @@ main .card.ix-hero-learning{border-color:color-mix(in srgb,var(--ix-lrn) 26%,var
 .ix-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 10px 2px 8px;border-radius:999px;font-size:12.5px;font-weight:600;line-height:1.6}
 .ix-chip.up{background:var(--accent-soft);color:var(--accent)}
 .ix-chip svg{width:15px;height:15px;flex:none}
+/* the list icon is drawn for Arabic (marks on the start side); in English it is mirrored, like the reflect arrows (css/reflect.css:37).
+   The trend icon is not mirrored: it rises to the right in both languages, like the charts (.ix-linechart is direction:ltr) */
+[dir="ltr"] .ix-flip{transform:scaleX(-1)}
 /* a row of figures with hairlines between them, not more tiles */
 .ix-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:14px 0 0;border-block:1px solid var(--line)}
 .ix-stats > div{padding:8px 4px 8px 12px;border-inline-start:1px solid var(--line)}

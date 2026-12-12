@@ -266,15 +266,15 @@ const WF_REVIEW_ART = `<div class="wf-rv-band"><svg class="wf-hero wf-hero-rv" v
   <g class="si"><path d="M118 92V70a26 26 0 0 1 52 0v22z"/><path d="M144 38c-2 4-6 6-6 10h12c0-4-4-6-6-10z"/><rect x="141" y="44" width="6" height="6"/><rect x="186" y="40" width="9" height="52"/><path d="M186 40l4.5-12 4.5 12z"/><rect x="96" y="72" width="22" height="20"/><rect x="170" y="72" width="16" height="20"/></g>
   <g class="pm"><path d="M44 92c2-14 2-26 0-38" fill="none" stroke-width="3"/><path d="M44 54c-8-6-18-6-24 0 8-1 16 1 24 4zM44 54c8-6 18-6 24 0-8-1-16 1-24 4zM44 54c-4-8-12-12-20-10 8 2 14 6 20 12zM44 54c4-8 12-12 20-10-8 2-14 6-20 12z"/><path d="M282 92c-1-12-1-22 1-32" fill="none" stroke-width="3"/><path d="M283 60c-7-5-15-5-20 0 7-1 13 1 20 3zM283 60c7-5 15-5 20 0-7-1-13 1-20 3zM283 60c-3-7-10-10-17-8 7 2 12 5 17 10z"/></g></svg></div>`;
 const WF_ICON = {
-  bars: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-6M12 20V8M19 20V4" stroke-width="3" stroke-linecap="round"/></svg>`,
-  heart: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" stroke-width="2.2" stroke-linejoin="round"/></svg>`,
-  target: `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" stroke-width="2.2" fill="none"/><circle cx="12" cy="12" r="3.5" stroke-width="2.2" fill="none"/></svg>`,
-  back: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`,
-  fwd: `<svg viewBox="0 0 24 24" aria-hidden="true" class="wf-fwd"><path d="M19 12H5M11 6l-6 6 6 6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`,
-  pen: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z" stroke-width="2" stroke-linejoin="round" fill="none"/></svg>`,
-  check: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`,
-  info: `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke-width="2" fill="none"/><path d="M12 11v6M12 7.5v.5" stroke-width="2.2" stroke-linecap="round"/></svg>`,
-  close: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke-width="2.2" stroke-linecap="round"/></svg>`
+  bars: `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 19.5v-6M12 19.5V6.5M18 19.5v-9"/></svg>`,
+  heart: `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/></svg>`,
+  target: `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><path d="M12 10.4L13.6 12L12 13.6L10.4 12Z" fill="currentColor" stroke="none"/></svg>`,
+  back: `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`,
+  fwd: `<svg viewBox="0 0 24 24" aria-hidden="true" class="wf-fwd" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>`,
+  pen: `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 19.5l1-4.6L15.6 4.8a2.1 2.1 0 0 1 3 3L8.5 17.9z"/><path d="M13.6 6.8l3 3"/></svg>`,
+  check: `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`,
+  info: `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><path d="M12 6.4L13.4 7.8L12 9.2L10.6 7.8Z" fill="currentColor" stroke="none"/></svg>`,
+  close: `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>`
 };
 
 /* ---------- 5. the screens ---------- */
