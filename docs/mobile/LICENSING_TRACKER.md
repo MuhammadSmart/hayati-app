@@ -4,8 +4,11 @@ One row per asset or dataset the app ships or wants to ship. This file is the re
 answered and granted. Nothing here counts as permission without a reply from the rights holder, and a reply only counts
 for what it says in its own words. A plan to ask is not a permission. A licence text we read ourselves is not a reply.
 
-Last updated 2026-12-09. Seeded from the per-asset inventory produced the same day; the hashes and versions are the ones
-read from the files in this tree.
+Last updated 2026-12-12. Seeded from the per-asset inventory produced 2026-12-09; the hashes and versions are the ones
+read from the files in this tree. Changed on 2026-12-12: row 4 carries Quran Foundation's reply of 10 December, which
+says its permission covers only images served from its APIs and documented URLs and does not cover these pages; row 11
+is new and records the QCF font grant the owner approved on 10 December; the Submissions table and the list of what is
+still owed are brought up to date with both.
 
 **Standing risk, unresolved.** The 604 mushaf page images and the font files currently sit in a public repository, and
 Quran Foundation treats its content in a public repository as redistribution. The owner has been asked about this and has
@@ -64,9 +67,8 @@ and meet), **requested** (sent, no reply), **not requested**, **blocked**.
   recorded in NOTICE §2 with the archive's SHA-256. The 604 shipped pages are rasterised from it by
   `tools/mushaf/render-pages.py`, and `mushaf/pages.sha256` lists every one of them. The 604 files that arrived in commit
   `4c67e1d` on 2026-12-02 with no script and no URL were replaced, and their provenance is recorded in NOTICE §2 as
-  unverified. This row describes the tree once #71 has merged: `tools/mushaf/render-pages.py`, `mushaf/pages.sha256`, the
-  replacement files and the §2 text that quotes the Complex's usage statement are on that branch and on main, and are not
-  in this branch's own tree yet, where NOTICE §2 still records the 604 files as unrecorded provenance.
+  unverified. `tools/mushaf/render-pages.py`, `mushaf/pages.sha256`, the replacement files and the §2 text that quotes the
+  Complex's usage statement are all in this tree.
 - Rights holder: the King Fahd Complex for the Printing of the Holy Quran publishes the artwork and its usage statement.
   Quran Foundation's reply of 2026-12-09 does not say the page images are their Content: it
   says that `ayahinfo_1024.db` and the per-ayah rectangles derived from it are Quran Foundation Content, and that bundling
@@ -80,20 +82,27 @@ and meet), **requested** (sent, no reply), **not requested**, **blocked**.
   government bodies and of private and civil institutions, in paper printing, desktop and media publishing, websites and
   computer programs, inside the Kingdom of Saudi Arabia and outside it. That is a published statement and not a reply to
   us, and it does not mention derivatives: nothing in the record says a cropped, greyscale rasterisation of it may be
-  shipped inside an application, so that one point is unconfirmed. No reply has arrived from the Complex or from Quran
-  Foundation, and silence is not permission for anything the statement does not say.
+  shipped inside an application, so that one point is unconfirmed. Quran Foundation has since replied (2026-12-10), and
+  its reply does not cover these pages; the Complex replied on 2026-12-10 as well, asking for a formal letter rather than
+  answering the derivative question (see the blockers below). Silence would not be permission for anything the statement
+  does not say, and neither reply supplies that point.
 - Attribution: Quran Foundation requires a credit in a reasonably accessible place; the Complex's statement does not
   specify a credit line.
 - Restrictions: two things, kept apart. **Prohibited**: the `ayahinfo_1024.db` geometry and the rectangles derived from it,
   as a prepackaged database or in a public repository, personal projects included. **Permitted route, in their words**:
-  fonts and mushaf images may be bundled with credit to Quran Foundation while the Developer Console account stays active,
-  and the supported layout route is Content Sync, the mushafs group with page, line and word positions, synced at least
-  every 7 days and kept out of the repository.
-- Blockers: the Quran Foundation clause does not cover these pages. It covers mushaf images obtained through Quran
-  Foundation's APIs or through CDN URLs they document; these pages come from qurancomplex.gov.sa, so that provenance puts
-  them outside the clause rather than satisfying it, and no Quran Foundation permission is claimed for them. What the
-  artwork rests on is the Complex's own usage statement, quoted in NOTICE §2, and what that statement does not address is
-  the derivative this app ships. The Quran Foundation credit line is also absent from the app.
+  images served from Quran Foundation's APIs and the URLs its documentation names, and the QCF fonts under the grant in
+  row 11; the supported layout route is Content Sync, the mushafs group with page, line and word positions, synced at
+  least every 7 days and kept out of the repository. Its reply of 10 December 2026 is narrower than the 9 December one
+  was read to be: it does not cover the 1024x1656 pages this repository ships, which are rasterised from the Complex's
+  own vector edition rather than served by Quran Foundation. So the page images have **no confirmed right**, and nothing
+  here should be read as one.
+- Blockers: the Quran Foundation clause does not cover these pages, and their reply of 10 December 2026 says so in terms:
+  the permission covers only images served from their APIs and the URLs their documentation names, and these pages come
+  from qurancomplex.gov.sa. No Quran Foundation permission is claimed for them. What the artwork rests on is the Complex's
+  own usage statement, quoted in NOTICE §2, and what that statement does not address is the derivative this app ships. The
+  Complex replied on 2026-12-10, asking for a formal letter to the Secretary General; the letter was sent and delivered
+  that day, and no answer to it has arrived. So the derivative question is still unanswered, and this row does not treat
+  the request for a letter as an answer.
 - Alternatives: re-obtain the pages from a documented QF URL once they name one; or rely on the Complex's own statement
   if the Complex confirms it covers a distributed application.
 
@@ -190,6 +199,27 @@ and meet), **requested** (sent, no reply), **not requested**, **blocked**.
   Sources entry.
 - Alternatives: none needed; the call is optional and the chip simply does not draw if it fails.
 
+## 11. QCF V2 fonts (Quran Foundation)
+
+- Source: the QCF V2 font route Quran Foundation documents, for rendering the Quran in its own typeface. The files live
+  inside app builds only.
+- Rights holder: Quran Foundation.
+- Verified recipient: the address the Developer Terms publish; the grant came in their reply of 2026-12-10.
+- Request date: 2026-12-09, with the rest of the Quran Foundation questions (see Submissions).
+- Response: 2026-12-10, a grant for the fonts.
+- Granted: **granted**, with conditions, and approved by the owner on 2026-12-10.
+- Conditions, in their terms: an active Developer Console account; the credit «Quran fonts provided by Quran Foundation»
+  linking to <https://quran.foundation>; and distribution only inside your app builds, which is what makes the Play,
+  GitHub Release and public-web permission hold: the font files ship only inside the app build and never sit in the
+  public repository. Where their data is used through Content Sync, the `mushafs:1` and `quran_core:1` resources are
+  synced at least every 7 days when online, with the data kept out of the repository.
+- Attribution: the credit line above, as an accessible link.
+- Restrictions: an active Developer Console account has to be kept; files only inside builds, never in the public repo;
+  the sync condition above.
+- Blockers: the credit line is not in the app yet, which is a code change and not a permission gap. The font files are
+  not in this repository, and they must not be added to it. The account condition is the owner's to keep active.
+- Alternatives: none needed for the fonts.
+
 ---
 
 ## Submissions
@@ -207,7 +237,7 @@ site's own contact form, and the status column records only what the form confir
 |---|---|---|---|---|---|---|---|
 | Sunnah.com | Riyad al-Salihin Arabic text, offline bundling and distribution | sunnah.com/contact web form | the site publishes no email address | 2026-12-09 | submitted, form confirmed on screen (Your message has been sent) | none yet | none yet |
 | Tanzil | Tafsir al-Muyassar and Tanzil text terms | contact form opened from the Contact link on tanzil.net | the old docs contact page is deleted | 2026-12-09 | submitted, form confirmed on screen, plus an automatic acknowledgment from the service | none yet | none yet |
-| Quran Foundation | 1024x1656 Madinah mushaf page images, QCF fonts, verse highlighting method, attribution | the address published in the Developer Terms | named in the Developer Terms notices clause | 2026-12-09 | sent, delivered | none yet | none yet |
+| Quran Foundation | 1024x1656 Madinah mushaf page images, QCF fonts, verse highlighting method, attribution | the address published in the Developer Terms | named in the Developer Terms notices clause | 2026-12-09 | replied | 2026-12-09: the `ayahinfo_1024.db` geometry is their Content and may not be bundled or sit in a public repository. 2026-12-10: the permission covers only images served from their APIs and the URLs they document, so these pages are not covered; the QCF fonts are granted (row 11) | fonts: builds only, never the public repo, credit «Quran fonts provided by Quran Foundation» linking to quran.foundation, `mushafs:1` and `quran_core:1` synced at least every 7 days with the data out of the repo. Page images: no confirmed right |
 | King Fahd Complex | Madinah mushaf page images and Tafsir al-Muyassar rights | the contact route listed on qurancomplex.gov.sa/mushaf-printing | listed on qurancomplex.gov.sa/mushaf-printing | 2026-12-09 | sent, delivered | none yet | none yet |
 | Hisn al-Muslim rights holder | text, categories, repetition counts, references | no verified recipient | none | not sent | held, waiting on the owner to name the rights holder | none | none |
 
@@ -216,9 +246,14 @@ A reply is recorded in the asset row above as well, and only in the rights holde
 
 ## What is still owed before anything ships publicly
 
-1. A reply from sunnah.com, tanzil.net, the adhkar publisher, the King Fahd Complex and Quran Foundation.
-2. The credit line for Quran Foundation in the app, which the bundling clause requires and which does not exist yet.
-3. The Tanzil link, which is a code change.
-4. ~~Provenance for the 604 pages, or re-obtaining them from a documented URL.~~ Done in NOTICE §2.
-5. ~~The OFL texts and copyright lines in the package.~~ Done: `fonts/OFL-Amiri.txt` and `fonts/OFL-IBMPlexSansArabic.txt`
+1. A reply from sunnah.com, tanzil.net and the adhkar publisher, and an answer to the letter the Complex asked for on
+   2026-12-10. Quran Foundation has replied: the geometry is theirs and prohibited, the fonts are granted with conditions,
+   and the page images are not covered.
+2. The credit line for Quran Foundation in the app, in their own words: «Quran fonts provided by Quran Foundation» linking
+   to quran.foundation. It does not exist yet.
+3. A documented Quran Foundation URL for mushaf images, or the Complex's word on a distributed derivative: the page images
+   have no confirmed right as things stand.
+4. The Tanzil link, which is a code change.
+5. ~~Provenance for the 604 pages, or re-obtaining them from a documented URL.~~ Done in NOTICE §2.
+6. ~~The OFL texts and copyright lines in the package.~~ Done: `fonts/OFL-Amiri.txt` and `fonts/OFL-IBMPlexSansArabic.txt`
    ship with the fonts and each carries its copyright line.
