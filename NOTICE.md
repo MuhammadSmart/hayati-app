@@ -103,9 +103,11 @@ covers only images served from its APIs and the URLs its documentation names, an
 ships are not covered by it, because they are rasterised from the Complex's own vector edition. **The page images
 therefore have no confirmed right**: what they rest on is the Complex's published usage statement quoted above, which
 does not address a cropped, greyscale derivative shipped inside an application. The fonts are a separate grant, recorded
-in `docs/mobile/LICENSING_TRACKER.md` row 11, with its own conditions. What this file records is a summary of both
-replies and their conditions, not the correspondence itself, which is not reproduced here. Whether the Developer Console
-account exists is the repository owner's to confirm; this file records what was reported and does not assume it.
+in `docs/mobile/LICENSING_TRACKER.md` row 11, and its conditions are an active Developer Console account, the credit
+«Quran fonts provided by Quran Foundation» linking to quran.foundation, and distribution only inside the app builds, the
+font files never sitting in the public repository. Keeping that account active is the repository owner's to do, and this
+file records the condition rather than assuming the account exists. What this file records is a summary of both replies
+and their conditions, not the correspondence itself, which is not reproduced here.
 
 ## 3. The pipeline, and the Quran text
 
