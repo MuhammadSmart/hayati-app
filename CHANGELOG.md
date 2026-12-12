@@ -6,8 +6,8 @@ and its ayah panel get no motion of any kind (`css/interaction.css:43`, `js/inte
 and with reduced motion on nothing moves (`css/interaction.css:45-54`, `js/interaction.js:270`).
 
 - Press feedback: prayer tiles (the night card's too), dhikr cards, icon buttons and stepper buttons take the 12% ink
-  overlay and shrink slightly while pressed (`css/interaction.css:43-47`).
-- The item you just changed pulses once: a prayer tile, a priority or task, a dhikr card, a sunnah, fast or Friday item,
+  overlay and shrink slightly while pressed; the Insights period buttons are left as they were (`css/interaction.css:43-47`).
+- The item you just changed pulses once: a prayer tile, a task, a dhikr card, a sunnah, fast or Friday item,
   or a Quran stepper (`js/interaction.js:206-217`, `js/interaction.js:266-269`, `css/interaction.css:49-50`).
 - Progress bars outside the Mushaf grow from their old width to the new one after your tap, and end on exactly what the
   page drew (`js/interaction.js:271-277`).

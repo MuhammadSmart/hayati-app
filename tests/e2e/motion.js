@@ -118,6 +118,20 @@ const PRAY_AR = 'الحمد لله، الصلوات الخمس متسجلة ال
     eq(await still(), { anims: [], hui: 0, press: 0 }, 'the ayah panel');
     eq(errs, []); await ctx.close(); });
 
+  await test('Insights stays as it was: its period step buttons get no press motion or overlay', async () => {
+    const F = require('../fixtures/insights.js');
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'Africa/Cairo', serviceWorkers: 'block', reducedMotion: 'no-preference' });
+    await ctx.clock.setFixedTime(new Date('2026-12-07T15:30:00Z'));
+    await ctx.addInitScript(d => { if (!localStorage.getItem('hayati-v1')) { localStorage.setItem('hayati-v1', d); localStorage.setItem('hayati-insights', JSON.stringify({ worship: { mode: 'insights' } })); } }, JSON.stringify(F.rich('2026-12-07')));
+    const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
+    await p.goto(url + '#prayers'); await settle(p, 1500);
+    const b = await p.waitForSelector('.ix-step .iconbtn:not(:disabled)'), bb = await b.boundingBox();
+    await p.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2); await p.mouse.down(); await p.waitForTimeout(200);
+    const st = await b.evaluate(e => { const c = getComputedStyle(e); return { tr: /transform/.test(c.transitionProperty), tf: c.transform, bg: c.backgroundImage }; });
+    await p.mouse.up();
+    eq(st, { tr: false, tf: 'none', bg: 'none' }, 'a pressed step button looks as before');
+    eq(errs, []); await ctx.close(); });
+
   await test('reduced motion: the same taps save the same records and nothing animates', async () => {
     const p = await mk({ reduce: true });
     await logPrayer(p, 'asr', 'ontime'); await p.waitForTimeout(60);

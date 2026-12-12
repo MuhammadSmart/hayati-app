@@ -40,11 +40,11 @@ a.btn { min-height: 44px; display: inline-flex; align-items: center; }
    animation only when the person allows motion. Vertical or scale only, colours from the theme. */
 /* 1. press feedback for what PR 4 did not cover: the same 12% overlay plus a slight dip. On the night hero the overlay
    takes the tile's own text colour, so it reads on the dark tile and on a logged (light) one in both themes. */
-:is(.ptile,.dhikr,.iconbtn,.stepper button):not(:disabled):where(:not(:is(.sheet:has(.msheet),.sheet.asheet,#main:has(.subnav a[href="#mushaf"][aria-current])) *)):active{background-image:linear-gradient(color-mix(in srgb,var(--ink) 12%,transparent) 0 0)}
+:is(.ptile,.dhikr,.iconbtn,.stepper button):not(:disabled):where(:not(:is(.sheet:has(.msheet),.sheet.asheet,.ix-step,#main:has(.subnav a[href="#mushaf"][aria-current])) *)):active{background-image:linear-gradient(color-mix(in srgb,var(--ink) 12%,transparent) 0 0)}
 .hero .ptile:not(:disabled):active{background-image:linear-gradient(color-mix(in srgb,currentColor 12%,transparent) 0 0)}
 @media (prefers-reduced-motion:no-preference){
-  :is(.ptile,.dhikr,.iconbtn,.stepper button):not(:disabled):where(:not(:is(.sheet:has(.msheet),.sheet.asheet,#main:has(.subnav a[href="#mushaf"][aria-current])) *)){transition:transform var(--dur-fast) var(--ease)}
-  :is(.ptile,.dhikr,.iconbtn,.stepper button):not(:disabled):where(:not(:is(.sheet:has(.msheet),.sheet.asheet,#main:has(.subnav a[href="#mushaf"][aria-current])) *)):active{transform:scale(.97)}
+  :is(.ptile,.dhikr,.iconbtn,.stepper button):not(:disabled):where(:not(:is(.sheet:has(.msheet),.sheet.asheet,.ix-step,#main:has(.subnav a[href="#mushaf"][aria-current])) *)){transition:transform var(--dur-fast) var(--ease)}
+  :is(.ptile,.dhikr,.iconbtn,.stepper button):not(:disabled):where(:not(:is(.sheet:has(.msheet),.sheet.asheet,.ix-step,#main:has(.subnav a[href="#mushaf"][aria-current])) *)):active{transform:scale(.97)}
   /* 2. the item a tap changed pulses once, scale only, so a missed prayer gets no colour flash */
   .hui-pulse{animation:hui-pulse var(--dur-slow) var(--ease)}
   @keyframes hui-pulse{50%{transform:scale(1.04)}}
