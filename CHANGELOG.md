@@ -7,10 +7,11 @@ the maskable icon instead of reusing icon-512. The page's theme colour is #173C4
 favicon links point at the new files. The service worker caches the four new icon files with the app.
 
 On Android the launcher icon, its round version and the foreground layer are replaced, the adaptive icon gains a
-monochrome layer for themed icons, and its background colour is #173C43. The splash image files are replaced in portrait and
-landscape, with a dark version for night mode, but the launch setup is unchanged: the launch theme still shows them only
-as its background (`res/values/styles.xml:20`), and Android 12 and newer draw their own launch screen, which reads
-the `windowSplashScreen*` attributes (not set in this app), not that background, so the new images may not show there. Wiring the new launch screen is left for a later step.
+monochrome layer for themed icons, and its background colour is #173C43. The 22 splash resource files (portrait and
+landscape, light and night) are replaced with the approved artwork. The launch-screen behaviour is not changed: the launch
+theme still uses them only as its background (`res/values/styles.xml:20`), and on Android 12 and newer the launch screen
+(`windowSplashScreenBackground` and `windowSplashScreenAnimatedIcon`) is not wired and is deferred, by the owner's decision
+of 12 Dec 2026. A green `assembleDebug` is not a cold-start check.
 The app id is unchanged. The iOS assets in the brand
 package are not copied, because the repository has no iOS project.
 
