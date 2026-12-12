@@ -4,7 +4,7 @@ This repository ships several things that are not ours: the page artwork of the 
 of revelation, reflections and tafsir the panel shows. It used to ship a coordinate map of where each ayah sits on those
 pages; that map has been removed, and section 1 records why.
 This file is the single record of what each one is, where it came from, and what is and is not settled about using it.
-Nothing else in the repository restates it. Last updated 2026-12-09.
+Nothing else in the repository restates it. Last updated 2026-12-12.
 
 ## 1. The ayah coordinate map: removed
 
@@ -97,10 +97,15 @@ mushafs inside the Kingdom, and their import from abroad for the purpose of comm
 No. 136/8 of 1/2/1406 AH, reaffirmed by Royal Order No. 9/B/46356 of 28/9/1424 AH, which directs that mushafs not be
 printed inside the Kingdom other than at the Complex, and not imported from abroad for the purpose of commercial sale.
 
-Quran Foundation's reply of 9 December 2026 also covers the page images and the fonts: they may be bundled with credit,
-with an active Developer Console account. What this file records is a summary of that reply and its conditions, not the
-correspondence itself, which is not reproduced here. Whether that account exists is the repository owner's to confirm;
-this file records what was reported and does not assume it.
+Quran Foundation's reply of 9 December 2026 was read on 9 December as covering the page images and the fonts. Its reply
+of 10 December 2026 says otherwise about the images, and that later reply is the one this file records: the permission
+covers only images served from its APIs and the URLs its documentation names, and the 1024x1656 pages this repository
+ships are not covered by it, because they are rasterised from the Complex's own vector edition. **The page images
+therefore have no confirmed right**: what they rest on is the Complex's published usage statement quoted above, which
+does not address a cropped, greyscale derivative shipped inside an application. The fonts are a separate grant, recorded
+in `docs/mobile/LICENSING_TRACKER.md` row 11, with its own conditions. What this file records is a summary of both
+replies and their conditions, not the correspondence itself, which is not reproduced here. Whether the Developer Console
+account exists is the repository owner's to confirm; this file records what was reported and does not assume it.
 
 ## 3. The pipeline, and the Quran text
 
