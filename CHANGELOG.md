@@ -11,7 +11,8 @@ block at `css/today.css:284-327`; no markup, text, route, storage or logic chang
   dots, icons, art) take their dark-theme values so they read on it in the light theme too (`css/today.css:297-300`).
 - Buttons, chips, segmented controls, fields and list rows: hover 6% and pressed 12% ink overlay, fields' focus ring 2 px
   away, disabled 40%; a selected chip and segment take the accent (`css/today.css:302-313`).
-- Bottom bar: a soft background behind the current page's icon; buttons and sizes are the same (`css/today.css:314`).
+- Bottom bar: a soft background behind the current page's icon, except on the Mushaf view; buttons and sizes are the
+  same (`css/today.css:314`).
 - On phones, sheets 22 px with shadow-2 and a small handle; from 761 px a sheet stays a centred dialog with its round
   corners (`css/today.css:316-318`). The toast a pill, the banner 16 px (`css/today.css:319-320`).
 - Empty states: a small icon circle and centred text (`css/today.css:322-324`).
