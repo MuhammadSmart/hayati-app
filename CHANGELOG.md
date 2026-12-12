@@ -19,8 +19,9 @@ block at `css/today.css:284-327`; no markup, text, route, storage or logic chang
 - First paint only: the wordmark fades in once, and not at all under reduced motion (`css/today.css:326-327`). The page
   itself does not move, so the Mushaf reader stays in place on load.
 
-The Mushaf view (its header included), its tools sheet and its ayah panel are excluded from these rules and look exactly as
-before, as the owner asked in PR 1.
+The Mushaf view (its header and bottom bar included), its tools sheet and its ayah panel are excluded from these rules, as
+the owner asked in PR 1, so their visible chrome matches main on the ordinary ways in. The exclusion keys off the Mushaf
+link marked current, as PR 1 does; a route marker set from JS is left for a later PR (owner, 12 Dec 2026).
 
 ## 2026-12-12.63 (rebrand PR 3: the new icons inside the app)
 
