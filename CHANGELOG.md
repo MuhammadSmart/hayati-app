@@ -1,3 +1,25 @@
+## 2026-12-12.64 (rebrand PR 4: component polish)
+
+The owner approved the PR 4 proposals in Figma on 12 Dec 2026 and asked for them as shown. Everything is CSS, in one
+block at `css/today.css:284-327`; no markup, text, route, storage or logic changed.
+
+- Header: the S3 wordmark replaces the word حياتي through a CSS mask, and the word stays in the page for screen readers
+  (`css/today.css:288`). In English, "Hayati" stays beside it. View titles use Markazi Text 600 at 34 px (`css/today.css:290`).
+- Section headings: a short brass dash and the H2 style, Readex 17/600 (`css/today.css:292-295`).
+- The statistics hero takes the night surface of the prayer card, with brass for its label; its other colours (labels,
+  dots, icons, art) take their dark-theme values so they read on it in the light theme too (`css/today.css:297-300`).
+- Buttons, chips, segmented controls, fields and list rows: hover 6% and pressed 12% ink overlay, fields' focus ring 2 px
+  away, disabled 40%; a selected chip and segment take the accent (`css/today.css:302-313`).
+- Bottom bar: a soft background behind the current page's icon; buttons and sizes are the same (`css/today.css:314`).
+- On phones, sheets 22 px with shadow-2 and a small handle; from 761 px a sheet stays a centred dialog with its round
+  corners (`css/today.css:316-318`). The toast a pill, the banner 16 px (`css/today.css:319-320`).
+- Empty states: a small icon circle and centred text (`css/today.css:322-324`).
+- First paint only: the wordmark fades in once, and not at all under reduced motion (`css/today.css:326-327`). The page
+  itself does not move, so the Mushaf reader stays in place on load.
+
+The Mushaf view, its tools sheet and its ayah panel are excluded from these rules and look exactly as before, as the
+owner asked in PR 1.
+
 ## 2026-12-12.63 (rebrand PR 3: the new icons inside the app)
 
 The owner asked for the third step of the rebrand on 12 Dec 2026. The line drawings of the icons inside the app are
