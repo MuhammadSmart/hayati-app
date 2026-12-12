@@ -256,6 +256,14 @@ const PRAY_AR = 'الحمد لله، الصلوات الخمس متسجلة ال
     await p.evaluate(() => document.activeElement.blur()); await p.waitForTimeout(5400); eq(await up(), false, 'hidden 5 s after focus leaves');
     eq(p.errs, []); await p.ctx.close(); });
 
+  await test('the record sheet\'s save message with Undo also hides after about 5 s', async () => {
+    const p = await mk();
+    await p.evaluate(() => { lastChange = { synthetic: true }; recDone('task', 'اتضافت'); });   /* recDone only needs a pending change to offer Undo */
+    ok(await p.evaluate(() => !!document.querySelector('#toast [data-act="rec-undo"]')), 'it offers Undo');
+    await p.waitForTimeout(4500); eq(await p.evaluate(() => document.getElementById('toast').hidden), false, 'still up at 4.5 s');
+    await p.waitForTimeout(900); eq(await p.evaluate(() => document.getElementById('toast').hidden), true, 'hidden by 5.4 s');
+    eq(p.errs, []); await p.ctx.close(); });
+
   await test('a tap on an Undo toast\'s text does not hold it: it still hides after about 5 s', async () => {
     const p = await mk({ touch: true });
     await p.evaluate(l => HUI.toastUndo(l, () => true), PRAY_AR); await p.waitForTimeout(300);

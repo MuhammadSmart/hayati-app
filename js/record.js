@@ -121,7 +121,7 @@ function recDone(type, text){
   closeSheet(); recState = null; toast(text + recHint(type));
   if (!lastChange) return; const t = document.getElementById("toast"); clearTimeout(undoTimer);
   const b = document.createElement("button"); b.type = "button"; b.className = "toast-undo"; b.dataset.act = "rec-undo"; b.textContent = L("تراجع", "Undo"); t.append(" ", b);
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; lastChange = null; }, 7000);
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; lastChange = null; }, 5000);
 }
 
 /* Undo only runs when the stored documents are still exactly what the save produced; otherwise something changed since and undoing could destroy newer data. */
