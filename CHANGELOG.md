@@ -1,7 +1,9 @@
 ## 2026-12-11.59 (two checks that failed only at night)
 
-From 22:00 UTC the e2e checks failed on `main` and on PR #151, on two checks that depend on the hour. The owner
-asked for them to be fixed: «صلّحهم».
+Two e2e checks depend on the hour, and on CI, whose clock is UTC, both failed from 22:00 on `main` and on PR #151. The pause
+chips check fails once the evening pause opens, an hour before the default 23:00 bedtime by the machine's own clock. The
+feed check fails once `isNight()` starts: the app reads its day in Cairo time, so on CI that is 22:00 UTC (midnight in
+Cairo), and on a machine set to Cairo time it is 23:00. The owner asked for them to be fixed: «صلّحهم».
 
 - **The evening pause's chips are 44 px wide.** In the hour before bed, اليوم shows «وقفة قبل النوم» with its chips, and the
   shortest of them were 43 px wide, under the 44 px touch target that `phase1` checks. Every small button (`.btn.sm`) now
