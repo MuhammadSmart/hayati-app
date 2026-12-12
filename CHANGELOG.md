@@ -1,19 +1,21 @@
 ## 2026-12-12.71 (the sky dial on the prayer card)
 
 The owner picked the "sky dial" design for the Today prayer card on 13 Dec 2026. A small 24-hour dial now sits beside
-the next prayer's name and countdown (`js/today.js:124`, `css/today.css:280-281`). Noon is at the top and midnight at
+the next prayer's name and countdown (`js/today.js:124-125`, `css/today.css:280-281`). Noon is at the top and midnight at
 the bottom. Its rim takes the sky's colour at each hour, worked out from today's own prayer times
 (`js/today.js:76-77`). Each prayer's window is an arc in its recorded colour; the current prayer, if not yet logged,
-is clay, and the next one is dashed (`js/today.js:81-84`, `css/today.css:288-290`). The hand ends in a sun between
+is clay, and the next one is dashed (`js/today.js:81-85`, `css/today.css:288-290`). Between sunrise and Dhuhr no
+prayer is current, so an unlogged Fajr shows as past (`js/today.js:82`). The hand ends in a sun between
 sunrise and Maghrib and in a moon otherwise (`js/today.js:86-89`), and it moves with the clock
 (`js/shell.js:121`).
 
 - The dial is decorative and hidden from screen readers; the five tiles still carry every name, time and status
-  (`js/today.js:88`). It is hidden in forced colours (`css/today.css:295`).
-- The dial is 76 px, no taller than the name and countdown beside it, so the card keeps its height; when the weather
-  chip is on, its temperature and warm line sit in the dial's middle (`css/today.css:281-286`).
-- It shows only on today's card; other days keep their heading (`js/today.js:124`). Nothing moves, so reduced motion
-  needs nothing. No stored data, route or text changed, and the Mushaf view is untouched.
+  (`js/today.js:88`). In forced colours its drawing is hidden and its space kept (`css/today.css:295`).
+- The dial takes its height from the name and countdown beside it, 76 px at most, so the row and the card keep their
+  height in Arabic and English (`css/today.css:280-281`). When the weather chip is on, its temperature and warm line
+  sit in the dial's middle (`css/today.css:282-285`).
+- It shows only on today's card; other days keep their heading (`js/today.js:124-125`). Nothing animates, so reduced
+  motion needs nothing. No stored data, route or text changed, and the Mushaf view is untouched.
 
 ## 2026-12-12.69 (the new wordmark in the header)
 

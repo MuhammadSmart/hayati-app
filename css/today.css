@@ -276,9 +276,9 @@ main .card.pz-fold{padding:0;overflow:hidden}
 .hero-when{display:inline-block;padding:1px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);font-size:12.5px;font-weight:600;color:var(--on-night)}
 .hero-row .hero-in{display:block;margin-top:3px;font-size:15px;line-height:1.4}
 /* the sky dial beside the next prayer (js/today.js skyDial); it sits on the night surface in both themes, so its colours are fixed */
-/* no taller than the name and countdown beside it, so the card keeps its height; a weather chip sits in the dial's middle */
-.hero-side{position:relative;flex:0 0 auto}
-.sky-dial{position:relative;width:76px;aspect-ratio:1}
+/* the dial takes its size from the name and countdown beside it (76 px at most) and adds no height; a weather chip sits in its middle */
+.hero-side{position:relative;flex:0 0 76px;align-self:stretch}
+.sky-dial{position:absolute;top:0;inset-inline-end:0;height:100%;max-width:100%;aspect-ratio:1}
 .hero-side .wx{position:absolute;inset:0;justify-content:center;gap:1px;padding:0;text-shadow:0 0 4px #0A1A1D}
 .hero-side .wx-chip{padding:0;border:0;background:none}.hero-side .wx-chip>:not(b){display:none}.hero-side .wx-chip b{font-size:15px}
 .hero-side .wx-line{font-size:9.5px;max-width:44px;text-align:center;line-height:1.1}
@@ -292,7 +292,7 @@ main .card.pz-fold{padding:0;overflow:hidden}
 .sd-hand{stroke:#F5F1E7;stroke-width:1.6;stroke-linecap:round;opacity:.85}
 .sd-sun{fill:#F3CE7C;filter:drop-shadow(0 0 3px rgba(243,206,124,.85))}
 .sd-moon{fill:#F5F1E7}.sd-bite{fill:#16343A}.sd-pin{fill:#F5F1E7}
-@media (forced-colors:active){.sky-dial{display:none}}
+@media (forced-colors:active){.sky-dial>*{display:none}}
 .wx{display:flex;flex-direction:column;align-items:center;gap:4px;flex:0 0 auto;padding-top:2px}
 .wx-chip{display:inline-flex;align-items:center;gap:5px;padding:6px 11px 5px;border-radius:13px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.07);color:#fff;line-height:1}
 .wx-chip b{font-size:21px;font-weight:700;font-variant-numeric:tabular-nums}

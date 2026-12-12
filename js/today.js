@@ -79,9 +79,9 @@ function skyDial(){
   const pt = (v, r) => { const a = (v / 4 + 180) * Math.PI / 180; return [(50 + r * Math.sin(a)).toFixed(1), (50 - r * Math.cos(a)).toFixed(1)]; };
   const arc = (a, b, r) => { const [x1, y1] = pt(a, r), [x2, y2] = pt(b, r); return `M${x1} ${y1}A${r} ${r} 0 ${b - a > 720 ? 1 : 0} 1 ${x2} ${y2}`; };
   const end = {fajr: m.sunrise, dhuhr: m.asr, asr: m.maghrib, maghrib: m.isha, isha: 1440};
-  let cur = ""; PRAYERS.forEach(x => { if (m[x.k] <= now) cur = x.k; });
+  let cur = ""; PRAYERS.forEach(x => { if (m[x.k] <= now && now < end[x.k]) cur = x.k; });   /* sunrise to Dhuhr has no current prayer */
   const nxt = (PRAYERS.find(x => m[x.k] > now) || PRAYERS[0]).k;
-  const arcs = PRAYERS.map(x => { const s = p[x.k], c = s ? s : x.k === cur ? "due" : m[x.k] <= now ? "past" : x.k === nxt ? "next" : "";
+  const arcs = PRAYERS.map(x => { const s = PSTATUS[p[x.k]] ? p[x.k] : "", c = s ? s : x.k === cur ? "due" : m[x.k] <= now ? "past" : x.k === nxt ? "next" : "";
     return `<path class="sd-arc ${c}" d="${arc(m[x.k], Math.max(m[x.k] + 8, end[x.k] - 4), 35)}"/>`; }).join("");
   const [hx, hy] = pt(now, 44), day = now >= m.sunrise && now < m.maghrib;
   const ticks = [0, 360, 720, 1080].map(v => { const [a, b] = pt(v, 27), [c, d] = pt(v, 30); return `<line class="sd-tick" x1="${a}" y1="${b}" x2="${c}" y2="${d}"/>`; }).join("");

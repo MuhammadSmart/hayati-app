@@ -213,6 +213,15 @@ const { populated } = require('../fixtures/populated');
     const q = await read(n); ok(q.moon && !q.sun, 'a moon by night'); eq(q.arcs[4], 'due', 'Isha is the current prayer'); eq(n.errs, []); await n.ctx.close();
     const ctx = await ctxAt('2026-12-06T14:20:00Z'); const w = await open(ctx); await w.setViewportSize({ width: 320, height: 700 }); await settle(w, 300);
     ok((await read(w)).fits, 'nothing in the card overflows at 320 px'); eq(w.errs, []); await ctx.close();
+    /* 09:00 Cairo: Fajr's window ended at sunrise, so an unlogged Fajr is past, not current, and Dhuhr is next */
+    const m = await open(await ctxAt('2026-12-06T07:00:00Z'));
+    eq(await m.evaluate(() => { const d = state.days[todayKey()] = state.days[todayKey()] || {}; d.prayers = {}; render();
+      return [...document.querySelectorAll('#sky-dial .sd-arc')].map(a => a.getAttribute('class').replace('sd-arc', '').trim()); }), ['past', 'next', '', '', ''], 'no current prayer between sunrise and Dhuhr');
+    /* the dial adds no height in either language: the row is as tall as the name and countdown */
+    for (const lang of ['ar', 'en']) { await m.evaluate(l => { LANG = l; applyLang(); render(); }, lang); await settle(m, 300);
+      const h = await m.evaluate(() => [document.querySelector('#hero .hero-row').getBoundingClientRect().height, document.querySelector('#hero .hero-line').getBoundingClientRect().height]);
+      ok(Math.abs(h[0] - h[1]) <= 1, lang + ': the dial adds no height ' + JSON.stringify(h)); }
+    eq(m.errs, []); await m.ctx.close();
   });
 
   await browser.close(); server.close(); const s = summary(); console.log(`\n${s.pass} passed, ${s.fail} failed`); process.exit(s.fail ? 1 : 0);
