@@ -47,12 +47,13 @@
   const toastEl = document.getElementById("toast");
   if (toastEl) {
     const hasUndo = () => !!toastEl.querySelector(".toast-undo");
-    const hold = () => { if (hasUndo()) clearTimeout(toastTimer); };
-    const resume = () => setTimeout(() => {
+    /* a tap neither holds nor resumes: phones keep :hover on the last tapped element, so resume would never restart */
+    const hold = e => { if (e.pointerType !== "touch" && hasUndo()) clearTimeout(toastTimer); };
+    const resume = e => { if (e.pointerType !== "touch") setTimeout(() => {
       if (toastEl.hidden || !hasUndo() || toastEl.matches(":hover") || toastEl.contains(document.activeElement)) return;
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => { toastEl.hidden = true; undoAction = null; }, 5000);
-    });
+    }); };
     toastEl.addEventListener("pointerenter", hold); toastEl.addEventListener("focusin", hold);
     toastEl.addEventListener("pointerleave", resume); toastEl.addEventListener("focusout", resume);
   }

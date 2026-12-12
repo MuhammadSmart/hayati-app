@@ -7,7 +7,7 @@ const PRAY_AR = 'الحمد لله، الصلوات الخمس متسجلة ال
 (async () => {
   const browser = await launch(); const { server, url } = await serve();
   const mk = async (opts = {}) => {
-    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'Africa/Cairo', colorScheme: 'light', serviceWorkers: 'block', reducedMotion: opts.reduce ? 'reduce' : 'no-preference' });
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: !!opts.touch, timezoneId: 'Africa/Cairo', colorScheme: 'light', serviceWorkers: 'block', reducedMotion: opts.reduce ? 'reduce' : 'no-preference' });
     await ctx.clock.setFixedTime(new Date(opts.at || T));
     if (opts.hang) await ctx.route(opts.hang, () => {});      /* a request that never answers keeps its loading line on screen */
     const d = populated(K); d.settings.todayHidden = [];
@@ -254,6 +254,14 @@ const PRAY_AR = 'الحمد لله، الصلوات الخمس متسجلة ال
     await p.evaluate(() => { HUI.toastUndo('رسالة', () => true); document.querySelector('#toast .toast-undo').focus(); });
     await p.waitForTimeout(6000); eq(await up(), true, 'held while Undo has focus (6 s)');
     await p.evaluate(() => document.activeElement.blur()); await p.waitForTimeout(5400); eq(await up(), false, 'hidden 5 s after focus leaves');
+    eq(p.errs, []); await p.ctx.close(); });
+
+  await test('a tap on an Undo toast\'s text does not hold it: it still hides after about 5 s', async () => {
+    const p = await mk({ touch: true });
+    await p.evaluate(l => HUI.toastUndo(l, () => true), PRAY_AR); await p.waitForTimeout(300);
+    const c = await p.evaluate(() => { const n = [...document.getElementById('toast').childNodes].find(x => x.nodeType === 3 && x.textContent.trim()), r = document.createRange(); r.selectNodeContents(n); const b = r.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; });
+    await p.touchscreen.tap(c.x, c.y);
+    await p.waitForTimeout(5400); eq(await p.evaluate(() => document.getElementById('toast').hidden), true, 'hidden about 5 s after the tap');
     eq(p.errs, []); await p.ctx.close(); });
 
   const s = summary(); console.log(`\nmotion: ${s.pass} passed, ${s.fail} failed`);

@@ -7,11 +7,11 @@ screen, route, storage or data changed, and the Mushaf page itself is untouched.
   text wraps inside it (`css/today.css:320`). With Undo, the text sits at the start and Undo at the end of the same row
   (`css/today.css:322`). Colours, shadow and positions are as before.
 - A message with Undo stays 5 seconds instead of 7 (`js/interaction.js:39`); other messages still stay 3.5 seconds. While
-  the pointer is over a message with Undo or focus is inside it, it stays up, and its full 5 seconds start again when the
-  pointer or focus leaves (`js/interaction.js:45-58`). A message without Undo is not held, so it can't stay over a button
-  such as the daily pause's Save.
+  a mouse or pen pointer is over a message with Undo or focus is inside it, it stays up, and its full 5 seconds start
+  again when the pointer or focus leaves (`js/interaction.js:45-59`). A tap doesn't hold it (`js/interaction.js:51-52`).
+  A message without Undo is not held, so it can't stay over a button such as the daily pause's Save.
 - When a tap completes the five prayers or the top 3, the message shows that line alone, with Undo, instead of the line
-  joined to the item (`js/interaction.js:171`). The screen-reader announcement is unchanged.
+  joined to the item (`js/interaction.js:172`). The screen-reader announcement is unchanged.
 
 ## 2026-12-12.69 (the new wordmark in the header)
 
