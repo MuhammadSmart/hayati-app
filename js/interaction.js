@@ -87,8 +87,9 @@
   const _closeSheet = closeSheet;
   closeSheet = function () {
     if (isRecordSheet()) stashDraft();
-    const wasOpen = sheetOpen();
+    const wasOpen = sheetOpen(), ghost = wasOpen && ghostOf();
     _closeSheet();
+    if (ghost) ghost();
     if (wasOpen && sheetEntry) popSheetEntry();
   };
   const _openRecord = openRecord;
@@ -276,6 +277,34 @@
       setTimeout(() => { i.style.transition = ""; }, 400);
     });
   });
+
+  /* ---------- 9. motion round two: a closing sheet slides down, the next prayer's line fills ---------- */
+  /* closeSheet() empties the sheet at once, so an empty look-alike slides down in its place after the real close. It has no
+     text, id or data-act, so nothing that looks for the sheet can find it, and it is removed on a timer, never on animationend. */
+  function ghostOf() {
+    const b = bg(), s = b && b.querySelector(".sheet");
+    if (!s || still() || state.view === "mushaf" || document.body.matches(".m-focus,.m-full") || b.querySelector(".msheet,.asheet,.wf") || s.matches(".asheet,.wf")) return null;
+    const r = s.getBoundingClientRect(), c = getComputedStyle(s), back = getComputedStyle(b).backgroundColor;
+    return () => {
+      const g = document.createElement("div"), p = document.createElement("div");
+      g.className = "hui-ghost"; g.setAttribute("aria-hidden", "true"); g.inert = true; g.style.backgroundColor = back;
+      p.className = "hui-ghost-panel";
+      Object.assign(p.style, { left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px", backgroundColor: c.backgroundColor, borderRadius: c.borderRadius, boxShadow: c.boxShadow });
+      g.append(p); document.body.append(g);
+      setTimeout(() => g.remove(), parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--dur")) || 200);
+    };
+  }
+  /* the share of the wait between the prayer before and the next one that has passed; PRAYERS has no sunrise, so after Fajr it runs to Dhuhr */
+  function npPct() {
+    const np = nextPrayer(), k = todayKey(), t = prayerTimes(k), i = PRAYERS.findIndex(x => x.k === np.p.k);
+    const prev = np.day !== k ? t.isha : i ? t[PRAYERS[i - 1].k] : prayerTimes(addDays(k, -1)).isha;
+    return (clamp((Date.now() - prev) / (np.at - prev), 0, 1) * 100).toFixed(2) + "%";
+  }
+  AFTER_RENDER.push(main => {
+    const n = state.view === "today" && state.day === todayKey() && main.querySelector("#np-in");
+    if (n && !(n.nextElementSibling && n.nextElementSibling.matches(".hui-np"))) n.insertAdjacentHTML("afterend", `<span class="hui-np" aria-hidden="true"><i style="width:${npPct()}"></i></span>`);
+  });
+  setInterval(() => { const i = document.querySelector("#np-in + .hui-np > i"); if (i) i.style.width = npPct(); }, 30000);
 
   /* ---------- 7. actions this layer adds ---------- */
   Object.assign(ACT, {

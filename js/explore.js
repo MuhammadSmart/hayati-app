@@ -526,7 +526,7 @@ function exCard(it, opts = {}){
 /* ---------- reader (articles) ---------- */
 function readerView(){
   const it = exGet(state.exRead);
-  if (!it){ if (!contentUsable() && CONTENT.status !== "error") return `<div class="empty">${L("بنحمّل…", "Loading…")}</div>`; state.exRead = null; return `<div class="empty">${L("المقال ده مش متاح دلوقتي.", "This article isn't available right now.")}</div>`; }
+  if (!it){ if (!contentUsable() && CONTENT.status !== "error") return `<div class="empty loading">${L("بنحمّل…", "Loading…")}</div>`; state.exRead = null; return `<div class="empty">${L("المقال ده مش متاح دلوقتي.", "This article isn't available right now.")}</div>`; }
   const lib = libOf(it.id) || {}, rprof = exProfile(), rctx = exCtx({minutes: 0, intent: null, only: null, exclude: [it.id]});
   const rel = (it.relatedItems || []).map(id => exGet(id, "discover")).filter(x => x && !HayatiExplore.blocked(x, rprof, rctx)).slice(0, 4);
   return `<article class="reader" id="reader" ${exDir(it)}><button type="button" class="btn ghost" data-act="ex-close">${L("‹ رجوع", "‹ Back")}</button>
@@ -756,7 +756,7 @@ function exCorpusTab(){
   return `<section class="ex-sec">
     <h2>${L("رياض الصالحين", "Riyad as-Salihin")} <span class="small muted">${L("بالترتيب", "in order")}</span></h2>
     <div class="row small" style="gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0 12px">${exCorpusJumps(off)}</div>
-    ${items.length ? `<div class="ex-set">${items.map(it => exCard(it)).join("")}</div>` : `<div class="empty">${L("بنحمّل المحتوى…", "Loading…")}</div>`}
+    ${items.length ? `<div class="ex-set">${items.map(it => exCard(it)).join("")}</div>` : `<div class="empty loading">${L("بنحمّل المحتوى…", "Loading…")}</div>`}
     <div class="row" style="gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap">
       <button type="button" class="btn" data-act="ex-corpus-page" data-d="-1" ${off <= 0 ? "disabled" : ""}>${L("‹ اللي قبله", "‹ Previous")}</button>
       <span class="small muted">${L(`${toArDigits(off + 1)}–${toArDigits(last)} من ${toArDigits(total)}`, `${off + 1}–${last} of ${total}`)}</span>
@@ -914,7 +914,7 @@ function viewExplore(){
   const needIsl = () => { need("quran"); need("hadith"); need("adhkar"); };
   if (state.exRead){ needContent(); return readerView(); }
   if (state.exShow){ needContent(); if (String(state.exShow).startsWith("isl-")) needIsl(); const it = exGet(state.exShow);
-    return `<button type="button" class="btn ghost" data-act="ex-unshow">${L("‹ رجوع", "‹ Back")}</button>` + (it ? exCard(it) : !contentUsable() && CONTENT.status !== "error" ? `<div class="empty">${L("بنحمّل…", "Loading…")}</div>` : `<div class="empty">${L("العنصر ده مش متاح. ممكن يكون اتشال أو لسه تحت المراجعة.", "This item isn't available. It may have been removed or still be under review.")}</div>`); }
+    return `<button type="button" class="btn ghost" data-act="ex-unshow">${L("‹ رجوع", "‹ Back")}</button>` + (it ? exCard(it) : !contentUsable() && CONTENT.status !== "error" ? `<div class="empty loading">${L("بنحمّل…", "Loading…")}</div>` : `<div class="empty">${L("العنصر ده مش متاح. ممكن يكون اتشال أو لسه تحت المراجعة.", "This item isn't available. It may have been removed or still be under review.")}</div>`); }
   const p = exPrefs(), first = !Array.isArray(p.interests), none = !first && !exInterests().length;
   if (exNightLocked()) return `<div class="ex-head"><h1>${L("استكشف", "Explore")}</h1></div><section class="card"><h2>${L("وقت النوم", "Bedtime")}</h2><p>${L("اخترت إن الاستكشاف يقفل من وقت النوم لحد الفجر.", "You chose to close Explore from bedtime until Fajr.")}</p><div class="row" style="gap:8px"><button class="btn" data-act="open-adhkar" data-n="أذكار النوم">${L("أذكار النوم", "Adhkar before sleep")}</button><button class="btn ghost" data-act="ex-unlock">${L("افتحه المرة دي", "Open it this time")}</button></div></section>`;
   if (first || none || state.exPickOpen) return `<div class="ex-head"><h1>${L("استكشف", "Explore")}</h1></div>` + interestsPicker(first || none);
@@ -1915,5 +1915,5 @@ Object.assign(CHANGE, {
 Object.assign(FORMS, {
   "ex-search": (f) => { state.exQ = String(new FormData(f).get("q") || "").trim().slice(0, 80); render(); }
 });
-function viewHadith(){ need("hadith"); return `<div class="daybar"><div><h1>${L("الحديث", "Hadith")}</h1></div></div>${deenNav()}` + (DATA.hadith ? exCorpusTab() : DATA.err.hadith ? loadingCard("hadith") : `<div class="card"><div class="empty">${L("بنحمّل الأحاديث…", "Loading the hadith…")}</div></div>`); }
+function viewHadith(){ need("hadith"); return `<div class="daybar"><div><h1>${L("الحديث", "Hadith")}</h1></div></div>${deenNav()}` + (DATA.hadith ? exCorpusTab() : DATA.err.hadith ? loadingCard("hadith") : `<div class="card"><div class="empty loading">${L("بنحمّل الأحاديث…", "Loading the hadith…")}</div></div>`); }
 Object.assign(VIEWS, {hadith: viewHadith, explore: () => viewExplore(), learn: () => viewLearn(), library: () => viewLibrary(), watch: () => { needContent(); return viewWatch(); }});
