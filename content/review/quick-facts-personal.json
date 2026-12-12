@@ -699,7 +699,7 @@
     "relatedItems": [],
     "offlineAvailable": true,
     "knowledge": [
-      "qf:pers-qf-who-150"
+      "health-who-150-min"
     ]
   },
   {
@@ -753,7 +753,7 @@
     "relatedItems": [],
     "offlineAvailable": true,
     "knowledge": [
-      "qf:pers-qf-cdc-7-hours"
+      "health-sleep-adults"
     ]
   },
   {
