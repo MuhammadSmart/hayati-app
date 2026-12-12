@@ -4,7 +4,7 @@
   min-height: 44px;
 }
 .btn.sm, .seg button, .opts button { display: inline-flex; align-items: center; justify-content: center; }
-.iconbtn, .iconbtn.sm { min-width: 44px; }
+.btn.sm, .iconbtn, .iconbtn.sm { min-width: 44px; }
 .rec-opt { display: inline-flex; align-items: center; }
 .rec-seg { gap: 6px; flex-wrap: wrap; }
 .langbtn { padding-block: 0; }

@@ -1,7 +1,7 @@
 const { serve, launch, test, eq, ok, summary } = require('./lib');
 (async () => {
   const browser = await launch(); const { server, url } = await serve();
-  const mk = async (w = 390, h = 844) => { const ctx = await browser.newContext({ viewport: { width: w, height: h } }); const page = await ctx.newPage(); page.errs = []; page.on('pageerror', e => page.errs.push(e.message)); page.ctx = ctx; await page.goto(url + '#today'); await page.waitForTimeout(500); return page; };
+  const mk = async (w = 390, h = 844, at) => { const ctx = await browser.newContext({ viewport: { width: w, height: h } }); if (at) await ctx.clock.setFixedTime(new Date(at)); const page = await ctx.newPage(); page.errs = []; page.on('pageerror', e => page.errs.push(e.message)); page.ctx = ctx; await page.goto(url + '#today'); await page.waitForTimeout(500); return page; };
   await test('phone: bottom nav has 5 items, top tabs hidden, no horizontal overflow', async () => {
     const p = await mk(); eq(await p.locator('#bnav button').count(), 5); ok(!(await p.locator('#tabs').isVisible()), 'tabs hidden'); ok(await p.locator('#bnav').isVisible());
     eq(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'overflow'); const hs = await p.locator('#bnav button').evaluateAll(b => b.map(x => x.getBoundingClientRect().height)); ok(hs.every(h => h >= 44), 'targets ' + hs); await p.ctx.close(); });
@@ -21,7 +21,8 @@ const { serve, launch, test, eq, ok, summary } = require('./lib');
     // التخصيص is one of those screens: it carries the subjects, the Today cards and the language rows. Today is scanned
     // too, because a card on اليوم is a door as well. The roles row and card that used to be here went in 2026-12-10.50
     // (issue #126); this check is unchanged in what it proves: every route in VIEWS is reachable from a screen.
-    const p = await mk(); const seen = new Set();
+    // At a fixed midday: at night the healthy feed is hidden on purpose, so its door only shows in the day.
+    const p = await mk(390, 844, '2026-12-08T10:00:00Z'); const seen = new Set();
     for (const h of ['life', 'explore', 'prayers', 'today', 'library', 'learn', 'watch', 'games', 'feed', 'pause', 'settings', 'personalize', 'help', 'gym', 'reflect', 'work', 'people', 'work-courses', 'deen-courses', 'quran', 'mushaf', 'adhkar']) {
       await p.evaluate(x => { location.hash = '#' + x; }, h); await p.waitForTimeout(220);
       const links = await p.evaluate(() => [...document.querySelectorAll('#main a[href^="#"]')].map(e => (e.getAttribute('href') || '').slice(1)));
