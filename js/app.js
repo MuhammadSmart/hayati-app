@@ -5,7 +5,7 @@ const APP_MODE = !!window.HAYATI_APP;
    downloaded marks in shell.js. sw.js names the same cache in MUSHAF_CACHE and serves the pages from it; a literal that
    drifted from that name would put a downloaded page in a cache the worker never reads and wipes on the next activation. */
 const MUSHAF_CACHE_NAME = "hayati-mushaf-1441";
-const APP_VERSION = "2026-12-12.66";
+const APP_VERSION = "2026-12-12.67";
 window.__HAYATI_BUILD__ = APP_VERSION;
 
 /* Tafsir al-Muyassar is QuranEnc's arabic_moyassar dataset. Their published conditions (quoted in NOTICE.md §4) ask
@@ -1474,7 +1474,7 @@ const normAr = t => t.replace(/[ؐ-ًؚ-ٰٟۖ-ۭ࣓-ࣿـ]/g, "").replace(/[ٱ�
 const toArDigits = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
 const loadingCard = (kind) => DATA.err[kind]
   ? `<div class="card"><div class="empty">${L("تعذّر تحميل البيانات.","Couldn't load the data.")} <button class="btn sm" data-act="retry" data-k="${kind}">${L("حاول مرة أخرى","Try again")}</button></div></div>`
-  : `<div class="card"><div class="empty">${kind==="quran"?L("جارٍ تحميل المصحف…","Loading the mushaf…"):L("جارٍ تحميل الأذكار…","Loading the adhkar…")}</div></div>`;
+  : `<div class="card"><div class="empty${kind==="quran"?"":" loading"}">${kind==="quran"?L("جارٍ تحميل المصحف…","Loading the mushaf…"):L("جارٍ تحميل الأذكار…","Loading the adhkar…")}</div></div>`;
 const subnav = items => `<nav class="subnav">${items.map(([h,l])=>`<a href="#${h}" ${state.view===h?`aria-current="page"`:""}>${l}</a>`).join("")}</nav>`;
 const quranNav = () => subnav([["quran",L("المتابعة والحفظ","Tracking and hifz")],["mushaf",L("المصحف","Mushaf")]]);
 const deenNav = () => subnav([["prayers",L("الصلاة والصيام","Salah and fasting")],["adhkar",L("الأذكار والأدعية","Adhkar and duas")],["hadith",L("الحديث","Hadith")],["deen-courses",L("الدروس والدورات","Lessons and courses")]]);
@@ -2036,7 +2036,7 @@ function favAyahsCard(){
   const fav = S().favAyahs || [];
   if (fav.length) need("quran");
   const body = !fav.length ? `<div class="empty">${L("من المصحف في وضع «النص»، اضغط على أي آية ثم «⭐ احفظ الآية»، وهتتجمع هنا.","In the mushaf's Text mode, tap any ayah then \"⭐ Save ayah\", and it collects here.")}</div>`
-    : !DATA.quran ? `<div class="empty">${L("جارٍ تحميل نص الآيات…","Loading the ayahs…")}</div>`
+    : !DATA.quran ? `<div class="empty loading">${L("جارٍ تحميل نص الآيات…","Loading the ayahs…")}</div>`
     : fav.slice().reverse().map(([sn, an]) => `<div class="qres" style="cursor:default"><div class="row small"><span class="muted">${L(`سورة ${SURAH_AR[sn-1]}، الآية ${an}`, `${SURAH_TR[sn-1]} ${sn}:${an}`)}</span><span class="spacer"></span><button class="btn sm ghost" data-act="q-go" data-s="${sn}" data-a="${an}">${L("افتح","Open")}</button><button class="btn sm ghost" data-act="fav-ayah-del" data-s="${sn}" data-a="${an}" aria-label="${L("إزالة","Remove")}">×</button></div><div class="tx">${esc(DATA.quran.s[sn-1].a[an-1])} <span class="aya-n">﴿${toArDigits(an)}﴾</span></div></div>`).join("");
   return `<section class="card c6"><h2>${L("آياتي المفضلة","My saved ayahs")} <span class="right muted">${fav.length}</span></h2><div style="max-height:420px;overflow-y:auto">${body}</div></section>`;
 }

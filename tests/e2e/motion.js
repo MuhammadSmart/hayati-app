@@ -8,7 +8,8 @@ const PRAY_AR = 'الحمد لله، الصلوات الخمس متسجلة ال
   const browser = await launch(); const { server, url } = await serve();
   const mk = async (opts = {}) => {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'Africa/Cairo', colorScheme: 'light', serviceWorkers: 'block', reducedMotion: opts.reduce ? 'reduce' : 'no-preference' });
-    await ctx.clock.setFixedTime(new Date(T));
+    await ctx.clock.setFixedTime(new Date(opts.at || T));
+    if (opts.hang) await ctx.route(opts.hang, () => {});      /* a request that never answers keeps its loading line on screen */
     const d = populated(K); d.settings.todayHidden = [];
     await ctx.addInitScript(x => { if (!localStorage.getItem('hayati-v1')) localStorage.setItem('hayati-v1', x); localStorage.setItem('hayati-lang', 'ar'); }, JSON.stringify(d));
     const p = await ctx.newPage(); p.errs = [];
@@ -112,10 +113,12 @@ const PRAY_AR = 'الحمد لله، الصلوات الخمس متسجلة ال
     await p.click('[data-act="m-tools"]'); await p.waitForTimeout(700);
     ok(await p.evaluate(() => !!document.querySelector('#sheet-bg .msheet')), 'the tools sheet is open');
     eq(await still(), { anims: [], hui: 0, press: 0 }, 'the tools sheet');
-    await p.evaluate(() => closeSheet()); await p.waitForTimeout(400);
+    eq(await p.evaluate(() => { closeSheet(); return document.querySelectorAll('.hui-ghost').length; }), 0, 'closing the tools sheet leaves no ghost');
+    await p.waitForTimeout(400);
     await p.evaluate(() => { if (state.mChrome === false) setMChrome(true); openAyaSheet(2, 255, 'tafsir', 'page'); }); await p.waitForTimeout(900);
     ok(await p.evaluate(() => !!document.querySelector('#sheet-bg .asheet')), 'the ayah panel is open');
     eq(await still(), { anims: [], hui: 0, press: 0 }, 'the ayah panel');
+    eq(await p.evaluate(() => { closeSheet(); return document.querySelectorAll('.hui-ghost').length; }), 0, 'closing the ayah panel leaves no ghost');
     eq(errs, []); await ctx.close(); });
 
   await test('Insights stays as it was: its period step buttons get no press motion or overlay', async () => {
@@ -143,6 +146,77 @@ const PRAY_AR = 'الحمد لله، الصلوات الخمس متسجلة ال
     eq(await p.evaluate(() => document.querySelectorAll('#hero .hui-check').length), 1, 'the check mark just appears');
     ok((await p.evaluate(() => document.getElementById('toast').textContent)).startsWith(PRAY_AR), 'and the line is there');
     eq(p.errs, []); await p.ctx.close(); });
+
+  /* round two */
+  await test('the toast rises in, and its hidden flag flips at the same moment as before', async () => {
+    const p = await mk();
+    eq(await p.evaluate(() => { toast('x'); return document.getElementById('toast').getAnimations().map(a => a.animationName); }), ['hui-toast-in'], 'it animates in');
+    await settle(p, 400);
+    await p.evaluate(() => HUI.toastUndo('y', null, 200)); await p.waitForTimeout(260);
+    eq(await p.evaluate(() => document.getElementById('toast').hidden), true, 'toastUndo still hides it on its own timer');
+    eq(p.errs, []); await p.ctx.close(); });
+
+  await test('a closing record sheet: the real sheet closes and focus returns at once, an empty ghost slides down and is gone', async () => {
+    const p = await mk();
+    const r = await p.evaluate(() => {
+      const b = document.querySelector('[data-act="prayer-open"]'); b.focus(); openRecord('task');
+      const opened = document.getElementById('sheet-bg').classList.contains('open');
+      closeSheet();
+      const g = document.querySelector('.hui-ghost');
+      return { opened, open: document.getElementById('sheet-bg').classList.contains('open'), focus: document.activeElement === b, ghost: !!g,
+        text: g ? g.textContent : null, ids: g ? g.querySelectorAll('[id]').length + (g.id ? 1 : 0) : null, acts: g ? g.querySelectorAll('[data-act]').length : null,
+        cls: g ? [...g.querySelectorAll('*')].map(e => e.className) : null, hidden: g ? g.getAttribute('aria-hidden') : null, inert: g ? g.inert : null,
+        anims: g ? g.getAnimations({ subtree: true }).map(a => a.animationName).sort() : null };
+    });
+    eq(r, { opened: true, open: false, focus: true, ghost: true, text: '', ids: 0, acts: 0, cls: ['hui-ghost-panel'], hidden: 'true', inert: true, anims: ['hui-fade-out', 'hui-sheet-out'] });
+    eq(await p.evaluate(() => document.querySelectorAll('.sheet, .sheet-bg.open').length), 0, 'nothing that looks for the sheet finds it');
+    await p.waitForTimeout(300);
+    eq(await p.evaluate(() => document.querySelectorAll('.hui-ghost').length), 0, 'the ghost is gone after 300 ms');
+    eq(p.errs, []); await p.ctx.close(); });
+
+  const npCheck = () => { const i = document.querySelector('#np-in + .hui-np > i'); if (!i) return null;
+    const np = nextPrayer(), k = todayKey(), t = prayerTimes(k), j = PRAYERS.findIndex(x => x.k === np.p.k);
+    const prev = np.day !== k ? t.isha : j ? t[PRAYERS[j - 1].k] : prayerTimes(addDays(k, -1)).isha;
+    return { w: parseFloat(i.style.width), want: (Date.now() - prev) / (np.at - prev) * 100, next: np.p.k, tomorrow: np.day !== k, prevIsIsha: +prev === +t.isha,
+      aria: i.parentElement.getAttribute('aria-hidden') }; };
+  await test('the next-prayer line: between Dhuhr and Asr it is part full and matches the share of the wait that has passed', async () => {
+    const p = await mk({ at: '2026-12-05T11:00:00Z' });            /* 13:00 in Cairo */
+    const r = await p.evaluate(npCheck);
+    eq([r.next, r.tomorrow, r.aria], ['asr', false, 'true'], 'it counts down to Asr');
+    ok(r.w > 0 && r.w < 100, 'part full: ' + r.w); ok(Math.abs(r.w - r.want) < 0.05, `width ${r.w} matches ${r.want}`);
+    eq(p.errs, []); await p.ctx.close(); });
+
+  await test('the next-prayer line: after Isha it measures from Isha to tomorrow\'s Fajr', async () => {
+    const p = await mk({ at: '2026-12-05T19:00:00Z' });            /* 21:00 in Cairo */
+    const r = await p.evaluate(npCheck);
+    eq([r.next, r.tomorrow, r.prevIsIsha], ['fajr', true, true]);
+    ok(r.w > 0 && r.w < 100 && Math.abs(r.w - r.want) < 0.05, `width ${r.w} matches ${r.want}`);
+    eq(p.errs, []); await p.ctx.close(); });
+
+  await test('a loading line breathes; the Mushaf loading line does not get the class', async () => {
+    const p = await mk({ route: 'hadith', hang: '**/hadith.json' });
+    const r = await p.evaluate(() => { const e = document.querySelector('#main .empty.loading'); return e && { anims: document.getAnimations().filter(a => a.animationName === 'hui-breathe').length }; });
+    ok(r, 'the hadith loading line has .empty.loading'); eq(r && r.anims, 1, 'and its dot breathes');
+    eq(await p.evaluate(() => [/\bloading\b/.test(loadingCard('quran')), /\bloading\b/.test(loadingCard('adhkar'))]), [false, true], 'Loading the mushaf has no loading class');
+    eq(p.errs, []); await p.ctx.close();
+    const e = await mk({ route: 'item/motion-test-item', hang: '**/content/manifest.json' });   /* an Explore item while the content is still loading */
+    eq(await e.evaluate(() => [state.view, !!document.querySelector('#main .empty.loading'), document.getAnimations().filter(a => a.animationName === 'hui-breathe').length]), ['explore', true, 1], 'the Explore loading line breathes');
+    eq(e.errs, []); await e.ctx.close(); });
+
+  await test('reduced motion: none of the four animate and everything behaves the same', async () => {
+    const p = await mk({ reduce: true, route: 'today', at: '2026-12-05T11:00:00Z' });
+    const r = await p.evaluate(() => {
+      toast('x'); const b = document.querySelector('[data-act="prayer-open"]'); b.focus(); openRecord('task'); closeSheet();
+      return { anims: document.getAnimations().length, ghost: document.querySelectorAll('.hui-ghost').length, focus: document.activeElement === b,
+        open: document.getElementById('sheet-bg').classList.contains('open'), np: !!document.querySelector('#np-in + .hui-np > i[style*="width"]'),
+        tr: getComputedStyle(document.querySelector('.hui-np > i')).transitionDuration };
+    });
+    eq(r, { anims: 0, ghost: 0, focus: true, open: false, np: true, tr: '0s' });
+    eq(p.errs, []); await p.ctx.close();
+    for (const [route, hang] of [['hadith', '**/hadith.json'], ['item/motion-test-item', '**/content/manifest.json']]) {
+      const q = await mk({ reduce: true, route, hang });
+      eq(await q.evaluate(() => [!!document.querySelector('#main .empty.loading'), document.getAnimations().length]), [true, 0], `#${route}: a loading line is there and stays still`);
+      eq(q.errs, []); await q.ctx.close(); } });
 
   const s = summary(); console.log(`\nmotion: ${s.pass} passed, ${s.fail} failed`);
   await browser.close(); server.close(); if (s.fail) process.exit(1);

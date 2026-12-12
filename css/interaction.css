@@ -56,3 +56,27 @@ a.btn { min-height: 44px; display: inline-flex; align-items: center; }
 .hui-check{width:1em;height:1em;vertical-align:-.12em;margin-inline-start:.35em;color:var(--good)}
 .hui-check path{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1}
 #hero .hui-check{color:var(--brass)}
+
+/* Motion round two (owner, 12 Dec 2026): the last "snap" moments. Same limits: never the Mushaf, its sheets, focus or full
+   screen; every animation only when the person allows motion; vertical or opacity only; theme colours only. */
+/* 3. under the next-prayer countdown, a line fills as the prayer gets closer (the countdown text already says it) */
+.hui-np{display:block;height:2px;margin-top:6px;border-radius:1px;overflow:hidden;background:color-mix(in srgb,var(--on-night) 20%,transparent)}
+.hui-np i{display:block;height:100%;border-radius:inherit;background:var(--brass)}
+/* 2. the empty look-alike of a sheet that just closed; it never takes a tap and sits just under the toast */
+.hui-ghost{position:fixed;inset:0;z-index:49;pointer-events:none}
+.hui-ghost-panel{position:fixed}
+@media (prefers-reduced-motion:no-preference){
+  /* 1. the toast rises into place and fades out; its hidden flag still flips at once, the fade only follows it. The toast
+     centres itself with transform, so this moves the separate translate property. */
+  body:not(.m-focus,.m-full):not(:has(#main .subnav a[href="#mushaf"][aria-current])) .toast{animation:hui-toast-in var(--dur) var(--ease-out);transition:opacity var(--dur-fast) var(--ease),display var(--dur-fast) allow-discrete}
+  body:not(.m-focus,.m-full):not(:has(#main .subnav a[href="#mushaf"][aria-current])) .toast[hidden]{display:none;opacity:0}
+  @keyframes hui-toast-in{from{opacity:0;translate:0 12px}}
+  .hui-ghost{animation:hui-fade-out var(--dur) var(--ease) forwards}
+  .hui-ghost-panel{animation:hui-sheet-out var(--dur) var(--ease) forwards}
+  @keyframes hui-fade-out{to{opacity:0}}
+  @keyframes hui-sheet-out{to{translate:0 16px}}
+  .hui-np i{transition:width var(--dur-slow) var(--ease)}
+  /* 4. a loading line's dot breathes until the content replaces it; error lines and real empty states stay still */
+  .empty.loading::before{animation:hui-breathe 1.2s var(--ease) infinite alternate}
+  @keyframes hui-breathe{from{opacity:.45}}
+}
