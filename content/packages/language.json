@@ -1,6 +1,6 @@
 {
   "id": "language",
-  "version": "2026-12-05.1",
+  "version": "2026-12-12.1",
   "schemaVersion": 2,
   "title": {
     "ar": "إنجليزي",
@@ -392,6 +392,483 @@
         "back": "fewer مع الأسماء المعدودة في الجمع: fewer cars, fewer mistakes. less مع الأسماء غير المعدودة: less traffic, less time. وفي الكلام اليومي يستعمل كثيرون less مع المعدود (less people)، لكن الكتابة الرسمية والاختبارات تفضّل fewer."
       },
       "publicationStatus": "published"
+    },
+    {
+      "id": "lang-qf-its",
+      "type": "fact",
+      "title": "its أم it's؟",
+      "summary": "it's اختصار it is أو it has، وits للملكية.",
+      "body": "It's raining = It is raining.\nThe cat licked its paw = لعق القط مخلبه.\n\nالحيلة من Merriam-Webster: إن لم تصلح «it is» أو «it has» في الجملة، فاكتب its بلا فاصلة.",
+      "category": "language",
+      "tags": [
+        "quick-fact",
+        "english",
+        "spelling"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "Merriam-Webster: Top 10 commonly confused words, vol. 1 · https://www.merriam-webster.com/words-at-play/top-10-commonly-confused-words-vol-1",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-12",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:lang-qf-its"
+      ],
+      "publishedAt": "2026-12-12"
+    },
+    {
+      "id": "lang-qf-principal",
+      "type": "fact",
+      "title": "principal أم principle؟",
+      "summary": "principal مدير المدرسة، وprinciple مبدأ أو قاعدة.",
+      "body": "The principal called my parents = اتصل المدير بأهلي.\nIt's a matter of principle = مسألة مبدأ.\n\nحيلة للحفظ: the principal is your pal، وprinciple تنتهي بـ le مثل rule.",
+      "category": "language",
+      "tags": [
+        "quick-fact",
+        "english",
+        "spelling"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "Merriam-Webster: Top 10 commonly confused words, vol. 1 · https://www.merriam-webster.com/words-at-play/top-10-commonly-confused-words-vol-1",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-12",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:lang-qf-principal"
+      ],
+      "publishedAt": "2026-12-12"
+    },
+    {
+      "id": "lang-qf-stationery",
+      "type": "fact",
+      "title": "stationary أم stationery؟",
+      "summary": "stationary تعني ثابت لا يتحرك، وstationery تعني الأدوات المكتبية.",
+      "body": "The car was stationary = كانت السيارة واقفة.\nI bought some stationery = اشتريت أدوات مكتبية.\n\nحيلة: stationery فيها e مثل envelopes (الظروف).",
+      "category": "language",
+      "tags": [
+        "quick-fact",
+        "english",
+        "spelling"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "Merriam-Webster: Top 10 commonly confused words, vol. 1 · https://www.merriam-webster.com/words-at-play/top-10-commonly-confused-words-vol-1",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-12",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:lang-qf-stationery"
+      ],
+      "publishedAt": "2026-12-12"
+    },
+    {
+      "id": "lang-qf-dessert",
+      "type": "fact",
+      "title": "desert أم dessert؟",
+      "summary": "desert صحراء، وdessert الحلو بعد الأكل.",
+      "body": "The Sahara is a desert.\nWe had ice cream for dessert.\n\nوتعبير just deserts (الجزاء المستحق) يُنطق مثل desserts، لكنه من deserve (يستحق).",
+      "category": "language",
+      "tags": [
+        "quick-fact",
+        "english",
+        "spelling"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "Merriam-Webster: Commonly confused words list · https://www.merriam-webster.com/words-at-play/commonly-confused-words-list",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-12",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:lang-qf-dessert"
+      ],
+      "publishedAt": "2026-12-12"
+    },
+    {
+      "id": "lang-qf-quiet-quite",
+      "type": "fact",
+      "title": "quiet أم quite؟",
+      "summary": "quiet هادئ، وquite تعني «إلى حد كبير» أو «تمامًا».",
+      "body": "The library is quiet = المكتبة هادئة.\nThe film was quite good = الفيلم كان جيدًا جدًا.\n\nالترتيب يفرق: quiet تنتهي بـ et، وquite تنتهي بـ te.",
+      "category": "language",
+      "tags": [
+        "quick-fact",
+        "english",
+        "spelling"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "Merriam-Webster: Commonly confused words list · https://www.merriam-webster.com/words-at-play/commonly-confused-words-list",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-12",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:lang-qf-quiet-quite"
+      ],
+      "publishedAt": "2026-12-12"
+    },
+    {
+      "id": "lang-qf-personnel",
+      "type": "fact",
+      "title": "personal أم personnel؟",
+      "summary": "personal شخصي، وpersonnel تعني الموظفين.",
+      "body": "That's a personal question = سؤال شخصي.\nOnly authorized personnel = للموظفين المصرّح لهم فقط.\n\npersonnel تُنطق بنبرة على آخرها: per-so-NEL.",
+      "category": "language",
+      "tags": [
+        "quick-fact",
+        "english",
+        "vocabulary",
+        "work"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "Merriam-Webster: Commonly confused words list · https://www.merriam-webster.com/words-at-play/commonly-confused-words-list",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-12",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:lang-qf-personnel"
+      ],
+      "publishedAt": "2026-12-12"
+    },
+    {
+      "id": "lang-qf-formerly",
+      "type": "fact",
+      "title": "formally أم formerly؟",
+      "summary": "formally بشكل رسمي، وformerly سابقًا.",
+      "body": "He was formally invited = دُعي بشكل رسمي.\nThe shop was formerly a bank = المحل كان بنكًا سابقًا.\n\nformerly قريبة من former (السابق).",
+      "category": "language",
+      "tags": [
+        "quick-fact",
+        "english",
+        "vocabulary"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "Merriam-Webster: Commonly confused words list · https://www.merriam-webster.com/words-at-play/commonly-confused-words-list",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-12",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:lang-qf-formerly"
+      ],
+      "publishedAt": "2026-12-12"
+    },
+    {
+      "id": "lang-qf-device-devise",
+      "type": "fact",
+      "title": "device أم devise؟",
+      "summary": "device اسم بمعنى جهاز، وdevise فعل بمعنى يبتكر أو يخطط.",
+      "body": "My phone is my favorite device.\nThey devised a new plan = وضعوا خطة جديدة.\n\nالنطق يساعد: device بصوت s، وdevise بصوت z.",
+      "category": "language",
+      "tags": [
+        "quick-fact",
+        "english",
+        "spelling"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "Merriam-Webster: Commonly confused words list · https://www.merriam-webster.com/words-at-play/commonly-confused-words-list",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-12",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:lang-qf-device-devise"
+      ],
+      "publishedAt": "2026-12-12"
+    },
+    {
+      "id": "lang-qf-advice-advise",
+      "type": "fact",
+      "title": "advice أم advise؟",
+      "summary": "advice اسم (نصيحة)، وadvise فعل (ينصح).",
+      "body": "Can you give me some advice? = ممكن تنصحني؟\nI advise you to wait = أنصحك أن تنتظر.\n\nحيلة للحفظ: advice بحرف c اسم، وadvise بحرف s فعل، ويختلف نطقهما أيضًا.",
+      "category": "language",
+      "tags": [
+        "quick-fact",
+        "english",
+        "grammar"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "Merriam-Webster: Advise vs. advice · https://www.merriam-webster.com/grammar/advise-vs-advice-usage",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-12",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:lang-qf-advice-advise"
+      ],
+      "publishedAt": "2026-12-12"
+    },
+    {
+      "id": "lang-qf-resume",
+      "type": "fact",
+      "title": "resume أم résumé؟",
+      "summary": "resume فعل بمعنى يستأنف، وrésumé هي السيرة الذاتية.",
+      "body": "The meeting will resume at 3 = يُستأنف الاجتماع الساعة 3.\nSend me your résumé = أرسل لي سيرتك الذاتية.\n\nلاحظ العلامتين فوق حرفي e في résumé؛ هما ما يميزها عن الفعل.",
+      "category": "language",
+      "tags": [
+        "quick-fact",
+        "english",
+        "work"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "Merriam-Webster: Commonly confused words list · https://www.merriam-webster.com/words-at-play/commonly-confused-words-list",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-12",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:lang-qf-resume"
+      ],
+      "publishedAt": "2026-12-12"
+    },
+    {
+      "id": "lang-qf-peace-piece",
+      "type": "fact",
+      "title": "peace أم piece؟",
+      "summary": "peace سلام، وpiece قطعة.",
+      "body": "They signed a peace treaty.\nCan I have a piece of cake?\n\nتقول a piece of paper، وتقول peace and quiet.",
+      "category": "language",
+      "tags": [
+        "quick-fact",
+        "english",
+        "spelling"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "Merriam-Webster: Commonly confused words list · https://www.merriam-webster.com/words-at-play/commonly-confused-words-list",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-12",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:lang-qf-peace-piece"
+      ],
+      "publishedAt": "2026-12-12"
+    },
+    {
+      "id": "lang-qf-wander-wonder",
+      "type": "fact",
+      "title": "wander أم wonder؟",
+      "summary": "wander يتجول بلا هدف، وwonder يتساءل أو يتعجب.",
+      "body": "We wandered around the old city = تجولنا في المدينة القديمة.\nI wonder why he left = أتساءل لماذا رحل.\n\nwander فيها a مثل around.",
+      "category": "language",
+      "tags": [
+        "quick-fact",
+        "english",
+        "vocabulary"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "Merriam-Webster: Commonly confused words list · https://www.merriam-webster.com/words-at-play/commonly-confused-words-list",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-12",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:lang-qf-wander-wonder"
+      ],
+      "publishedAt": "2026-12-12"
+    },
+    {
+      "id": "lang-qf-role-roll",
+      "type": "fact",
+      "title": "role أم roll؟",
+      "summary": "role دور، وroll يلف أو يتدحرج، أو لفة خبز.",
+      "body": "She played a key role = لعبت دورًا مهمًا.\nThe ball rolled away = تدحرجت الكرة.\n\nفي العمل تقول role model، ولا تقول roll model.",
+      "category": "language",
+      "tags": [
+        "quick-fact",
+        "english",
+        "spelling"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "Merriam-Webster: Commonly confused words list · https://www.merriam-webster.com/words-at-play/commonly-confused-words-list",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-12",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:lang-qf-role-roll"
+      ],
+      "publishedAt": "2026-12-12"
+    },
+    {
+      "id": "lang-qf-access-excess",
+      "type": "fact",
+      "title": "access أم excess؟",
+      "summary": "access وصول أو إمكانية دخول، وexcess زيادة عن الحاجة.",
+      "body": "I don't have access to the file = ليس عندي صلاحية للملف.\nExcess baggage = وزن زائد في الشنطة.\n\nexcess قريبة من exceed (يتجاوز).",
+      "category": "language",
+      "tags": [
+        "quick-fact",
+        "english",
+        "vocabulary"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "Merriam-Webster: Commonly confused words list · https://www.merriam-webster.com/words-at-play/commonly-confused-words-list",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-12",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:lang-qf-access-excess"
+      ],
+      "publishedAt": "2026-12-12"
+    },
+    {
+      "id": "lang-qf-addition-edition",
+      "type": "fact",
+      "title": "addition أم edition؟",
+      "summary": "addition إضافة، وedition طبعة أو نسخة.",
+      "body": "A new addition to the team = عضو جديد في الفريق.\nThe second edition of the book = الطبعة الثانية من الكتاب.\n\nedition قريبة من editor (المحرر).",
+      "category": "language",
+      "tags": [
+        "quick-fact",
+        "english",
+        "vocabulary"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "Merriam-Webster: Commonly confused words list · https://www.merriam-webster.com/words-at-play/commonly-confused-words-list",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-12",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:lang-qf-addition-edition"
+      ],
+      "publishedAt": "2026-12-12"
+    },
+    {
+      "id": "lang-qf-eminent-imminent",
+      "type": "fact",
+      "title": "eminent أم imminent؟",
+      "summary": "eminent مرموق ومحترم، وimminent وشيك الحدوث.",
+      "body": "An eminent scientist = عالم مرموق.\nA storm is imminent = العاصفة على وشك أن تبدأ.\n\nimminent تبدأ بـ im مثل immediately (فورًا).",
+      "category": "language",
+      "tags": [
+        "quick-fact",
+        "english",
+        "vocabulary"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "Merriam-Webster: Commonly confused words list · https://www.merriam-webster.com/words-at-play/commonly-confused-words-list",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-12",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:lang-qf-eminent-imminent"
+      ],
+      "publishedAt": "2026-12-12"
+    },
+    {
+      "id": "lang-qf-incredulous",
+      "type": "fact",
+      "title": "incredible أم incredulous؟",
+      "summary": "incredible مذهل أو لا يُصدَّق، وincredulous غير مصدِّق.",
+      "body": "The view was incredible = المنظر كان مذهلًا.\nShe gave me an incredulous look = نظرت إليّ نظرة من لا يصدق.\n\nالأولى تصف الشيء، والثانية تصف الشخص.",
+      "category": "language",
+      "tags": [
+        "quick-fact",
+        "english",
+        "vocabulary"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "Merriam-Webster: Commonly confused words list · https://www.merriam-webster.com/words-at-play/commonly-confused-words-list",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-12",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:lang-qf-incredulous"
+      ],
+      "publishedAt": "2026-12-12"
     }
   ]
 }

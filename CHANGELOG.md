@@ -1,3 +1,37 @@
+## 2026-12-12.60 (quick facts: a source gate in place of the reader)
+
+Quick facts stop going through a human reader one by one (owner, 2026-12-12): he is heading for 1000 of them and will not
+read 1000. What stands in the reader's place is an automatic source gate, `tools/content/source-gate.mjs`, and it is wired
+into `content:validate`, so CI fails on a shipped fact whose source fails. It reads every item in `content/packages` and
+`content/review`, classifies the publisher of its source against `content/source-class.json`, and prints every rejection
+with the item id and the source string, one line each, never a count.
+
+The trusted class is written down in `content/source-class.json` and explained in `docs/content-source-class.md`:
+government and regulators (CFPB, FTC, ASIC's Moneysmart), national agencies (NCSC, NHS, CDC, CISA), the WHO, a central bank
+(St. Louis Fed), universities (Harvard, Ohio State, University of Chicago and Chicago Booth), a scientific society (APS),
+an established institutional publisher (the Gottman Institute), and a language reference (Merriam-Webster). Wikipedia in
+every language is rejected, and so is every publisher outside the class: a fact whose only support is outside it does not
+ship, even when the fact is true. A source string carrying a rejected host anywhere fails, so a Wikipedia link cannot ride
+along beside a trusted one. A publisher is added by the owner's decision, with its class and one line saying why.
+
+Published: 102 quick facts, the ones whose source passes the gate, into their packages through the new
+`tools/content/publish-gated.mjs` (family 19, finance 25, growth 11, language 17, programming 30), with the manifest and
+`featured.json` rebuilt. Held back: 78, left untouched in `content/review` and waiting for a better source rather than for
+a reader: 65 that cite Wikipedia (30 of them the Arabic grammar facts, which cite ويكيبيديا العربية only) and 13 that cite
+EnglishClub, a commercial English-learning site that is not a reference work, so it is not in the class.
+
+Four published facts repeated an existing card, and the validator's duplicate check caught them: `fam-qf-magic-ratio` with
+`fam-five-to-one`, the two apology facts with each other, `pers-qf-who-150` with `health-activity-150`, and
+`pers-qf-cdc-7-hours` with `health-sleep-adults`. They now share a knowledge id with the card that teaches the same thing,
+so the pair can never show twice in one set. `prog-mem-stack-heap` and `prog-mem-double-free` now name each other in
+`distinctFrom`, which is what they are.
+
+The docs say what is now true instead of the old claim: `AGENTS.md` rule 8, `CLAUDE.md` and `content/review/README.md` all
+say that a quick fact skips the reader because the gate stands in its place, and that everything which is not a quick fact
+keeps the human review it had.
+
+No app code changed beyond the version pair; no storage key changed. Cache v163.
+
 ## 2026-12-11.59 (two checks that failed only at night)
 
 Two e2e checks depend on the hour, and on CI, whose clock is UTC, both failed from 22:00 on `main` and on PR #151. The pause
