@@ -1,3 +1,22 @@
+## 2026-12-12.62 (rebrand PR 2: app icon, splash and theme colour)
+
+The owner asked for the second step of the rebrand on 12 Dec 2026. The app icon is the new symbol from the rebrand's
+brand package, which is not in this repository: `icons/` replaces icon-192, icon-512 and apple-touch-icon, and adds icon-maskable-512, favicon.svg, favicon-32 and favicon-16.
+The web manifest uses #173C43 as its theme colour and #F5F1E7 as its background, and its maskable entry now points at
+the maskable icon instead of reusing icon-512. The page's theme colour is #173C43 in light and #0E2327 in dark, and the
+favicon links point at the new files. The service worker caches the four new icon files with the app.
+
+On Android the launcher icon, its round version and the foreground layer are replaced, the adaptive icon gains a
+monochrome layer for themed icons, and its background colour is #173C43. The 22 splash resource files (portrait and
+landscape, light and night) are replaced with the approved artwork. The launch-screen behaviour is not changed: the launch
+theme still uses them only as its background (`res/values/styles.xml:20`), and on Android 12 and newer the launch screen
+(`windowSplashScreenBackground` and `windowSplashScreenAnimatedIcon`) is not wired and is deferred, by the owner's decision
+of 12 Dec 2026. A green `assembleDebug` is not a cold-start check.
+The app id is unchanged. The iOS assets in the brand
+package are not copied, because the repository has no iOS project.
+
+No screen inside the app, its layout, navigation, storage or logic changed.
+
 ## 2026-12-12.61 (rebrand PR 1: the approved colours and fonts)
 
 The owner approved the rebrand and asked for its first step on 12 Dec 2026. The `:root` palette blocks at the top of
