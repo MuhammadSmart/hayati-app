@@ -1,6 +1,6 @@
 {
   "id": "arabic",
-  "version": "2026-12-05.3",
+  "version": "2026-12-12.1",
   "schemaVersion": 2,
   "title": {
     "ar": "اللغة العربية",
@@ -246,7 +246,8 @@
       ],
       "distinctFrom": [
         "ar-quiz-kana-khabar",
-        "ar-quiz-zarf-sabahan"
+        "ar-quiz-zarf-sabahan",
+        "ar-quiz-inna-ism"
       ]
     },
     {

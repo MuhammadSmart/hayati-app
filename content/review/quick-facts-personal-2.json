@@ -1,0 +1,823 @@
+[
+  {
+    "id": "pers-qf-yerkes-dodson",
+    "type": "fact",
+    "title": "قليل من التوتر يفيد، وكثيره يضر",
+    "summary": "الأداء يتحسن مع الضغط إلى حد، ثم يهبط.",
+    "body": "يسمى هذا «قانون يركس ودودسون»، ويعود إلى تجارب على الفئران عام 1908: الأداء يتحسن مع ازدياد الاستثارة إلى نقطة معينة، ثم يسوء.\n\nوالنقطة تختلف حسب المهمة: المهام البسيطة تحتمل ضغطًا أكبر، والمهام الصعبة تحتاج هدوءًا أكثر.",
+    "category": "personal",
+    "tags": [
+      "quick-fact",
+      "psychology",
+      "stress",
+      "performance"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Yerkes–Dodson law · https://en.wikipedia.org/wiki/Yerkes%E2%80%93Dodson_law",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:pers-qf-yerkes-dodson"
+    ]
+  },
+  {
+    "id": "pers-qf-generation-effect",
+    "type": "fact",
+    "title": "ما تستنتجه بنفسك تتذكره أكثر",
+    "summary": "أكمل الكلمة بنفسك بدل أن تقرأها جاهزة.",
+    "body": "«أثر التوليد» (generation effect): نتذكر المعلومة أفضل حين ننتجها بأنفسنا بدل أن نقرأها. مثال من الأبحاث: «ساخن – ب...» يجعلك تولّد كلمة «بارد»، فتبقى في ذاكرتك أكثر مما لو قرأتها كاملة.\n\nعند المذاكرة، غطِّ الإجابة وحاول أن تستنتجها أولًا.",
+    "category": "personal",
+    "tags": [
+      "quick-fact",
+      "psychology",
+      "memory",
+      "learning"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Generation effect · https://en.wikipedia.org/wiki/Generation_effect",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:pers-qf-generation-effect"
+    ]
+  },
+  {
+    "id": "pers-qf-frequency-illusion",
+    "type": "fact",
+    "title": "تعلمت كلمة جديدة، فصرت تراها في كل مكان",
+    "summary": "الكلمة لم تزد، انتباهك هو الذي زاد.",
+    "body": "يسمى «وهم التكرار» أو ظاهرة «بادر-ماينهوف» (اسم أُطلق عام 1994). سمّاه عالم اللغة أرنولد زويكي «وهم التكرار» عام 2005.\n\nحين تلاحظ شيئًا لأول مرة، ينتبه له عقلك بعدها فتظنه صار أكثر انتشارًا، وهو في الحقيقة موجود بالقدر نفسه.",
+    "category": "personal",
+    "tags": [
+      "quick-fact",
+      "psychology",
+      "attention"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Frequency illusion · https://en.wikipedia.org/wiki/Frequency_illusion",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:pers-qf-frequency-illusion"
+    ]
+  },
+  {
+    "id": "pers-qf-von-restorff",
+    "type": "fact",
+    "title": "المختلف يُتذكر",
+    "summary": "الشيء الذي يبرز وسط المتشابه يبقى في الذاكرة.",
+    "body": "«أثر فون ريستورف» (1933): في قائمة من الأشياء المتشابهة، نتذكر الشيء المختلف أكثر. مثال: في قائمة قطع أثاث، تبرز كلمة «سنجاب».\n\nاستعمله في المذاكرة: ميّز النقطة الأهم بلون أو شكل مختلف، لا أن تلوّن الصفحة كلها.",
+    "category": "personal",
+    "tags": [
+      "quick-fact",
+      "psychology",
+      "memory",
+      "learning"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Von Restorff effect · https://en.wikipedia.org/wiki/Von_Restorff_effect",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:pers-qf-von-restorff"
+    ]
+  },
+  {
+    "id": "pers-qf-picture-superiority",
+    "type": "fact",
+    "title": "الصورة تبقى أطول من الكلمة",
+    "summary": "نتذكر الصور أفضل من الكلمات المكتوبة.",
+    "body": "«أثر تفوق الصورة» (picture superiority effect): الصور تُتذكر أكثر من الكلمات التي تعبر عن الشيء نفسه.\n\nلهذا يفيد أن ترسم مخططًا بسيطًا لما تتعلمه، حتى لو كان رسمك سيئًا.",
+    "category": "personal",
+    "tags": [
+      "quick-fact",
+      "psychology",
+      "memory",
+      "learning"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Picture superiority effect · https://en.wikipedia.org/wiki/Picture_superiority_effect",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:pers-qf-picture-superiority"
+    ]
+  },
+  {
+    "id": "pers-qf-hindsight-bias",
+    "type": "fact",
+    "title": "«كنت أعرف أنه سيحدث»",
+    "summary": "بعد معرفة النتيجة تبدو متوقعة أكثر مما كانت.",
+    "body": "«انحياز الإدراك المتأخر» (hindsight bias): بعد أن نعرف ما حدث، نبالغ في تقدير أننا كنا سنتوقعه. درسه باروخ فيشهوف منذ 1975.\n\nحيلة مفيدة: اكتب توقعك قبل أي نتيجة مهمة، ثم قارنه بما حدث. ستعرف حجم ما كنت تعرفه فعلًا.",
+    "category": "personal",
+    "tags": [
+      "quick-fact",
+      "psychology",
+      "decisions"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Hindsight bias · https://en.wikipedia.org/wiki/Hindsight_bias",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:pers-qf-hindsight-bias"
+    ]
+  },
+  {
+    "id": "pers-qf-survivorship-bias",
+    "type": "fact",
+    "title": "انظر إلى من لم ينجُ أيضًا",
+    "summary": "قصص الناجحين وحدها تعطي صورة ناقصة.",
+    "body": "في الحرب العالمية الثانية دُرست الطائرات العائدة لمعرفة أين تُقوّى. لاحظ الإحصائي أبراهام والد أن الأماكن غير المصابة في الطائرات العائدة هي الأهم، لأن الطائرات التي أصيبت فيها لم تعد.\n\nهذا «انحياز النجاة». حين تسمع قصة نجاح، اسأل: كم شخصًا فعل الشيء نفسه ولم ينجح؟",
+    "category": "personal",
+    "tags": [
+      "quick-fact",
+      "psychology",
+      "decisions"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Survivorship bias · https://en.wikipedia.org/wiki/Survivorship_bias",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:pers-qf-survivorship-bias"
+    ]
+  },
+  {
+    "id": "pers-qf-availability-heuristic",
+    "type": "fact",
+    "title": "ما يسهل تذكره نظنه أكثر حدوثًا",
+    "summary": "سهولة التذكر لا تعني كثرة الحدوث.",
+    "body": "في تجربة لتفيرسكي وكانمان، ظن الناس أن الكلمات الإنجليزية التي تبدأ بحرف K أكثر من التي حرفها الثالث K، والعكس هو الصحيح، لأن تذكر الكلمات من أولها أسهل.\n\nوالأمر نفسه مع الأخبار: ما نراه كثيرًا في الأخبار نظنه أكثر حدوثًا مما هو.",
+    "category": "personal",
+    "tags": [
+      "quick-fact",
+      "psychology",
+      "decisions"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Availability heuristic · https://en.wikipedia.org/wiki/Availability_heuristic",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:pers-qf-availability-heuristic"
+    ]
+  },
+  {
+    "id": "pers-qf-illusory-truth",
+    "type": "fact",
+    "title": "التكرار يجعل الكلام يبدو صحيحًا",
+    "summary": "سماع الجملة أكثر من مرة يزيد تصديقها.",
+    "body": "«أثر الحقيقة الوهمية» (illusory truth effect): وجدت دراسة عام 1977 أن الناس صدّقوا العبارات المكررة أكثر من الجديدة. ووجدت دراسة عام 2015 أن هذا يحدث أحيانًا حتى مع عبارات يعرف الناس أنها خاطئة.\n\nقبل أن تنشر خبرًا لأنك «سمعته كثيرًا»، ابحث عن مصدره.",
+    "category": "personal",
+    "tags": [
+      "quick-fact",
+      "psychology",
+      "media-literacy"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Illusory truth effect · https://en.wikipedia.org/wiki/Illusory_truth_effect",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:pers-qf-illusory-truth"
+    ]
+  },
+  {
+    "id": "pers-qf-barnum-effect",
+    "type": "fact",
+    "title": "وصف ينطبق على الجميع",
+    "summary": "العبارات العامة تبدو وكأنها كُتبت عنك.",
+    "body": "في تجربة فورر عام 1948، أعطى 39 طالبًا «تحليلًا لشخصيتهم» وهو في الحقيقة النص نفسه للجميع، منقول من كتاب أبراج. قيّموا دقته بمتوسط 4.3 من 5.\n\nهذا «أثر بارنوم»: جمل مثل «أنت تحتاج أن يحبك الناس» تنطبق على أغلب البشر.",
+    "category": "personal",
+    "tags": [
+      "quick-fact",
+      "psychology",
+      "media-literacy"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Barnum effect · https://en.wikipedia.org/wiki/Barnum_effect",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:pers-qf-barnum-effect"
+    ]
+  },
+  {
+    "id": "pers-qf-law-of-triviality",
+    "type": "fact",
+    "title": "نناقش الصغير طويلًا، والكبير بسرعة",
+    "summary": "الموضوع البسيط يأخذ وقتًا أطول لأن الكل يفهمه.",
+    "body": "ضرب باركنسون عام 1957 مثالًا ساخرًا: لجنة توافق على مفاعل بـ 10 ملايين جنيه في دقيقتين ونصف، ثم تقضي 45 دقيقة في مناقشة مظلة دراجات بـ 350 جنيهًا.\n\nهذا «قانون التفاهة». في اجتماعاتك، ابدأ بالموضوع الأهم قبل أن يستهلك الصغير الوقت.",
+    "category": "personal",
+    "tags": [
+      "quick-fact",
+      "productivity",
+      "meetings"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Law of triviality · https://en.wikipedia.org/wiki/Law_of_triviality",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:pers-qf-law-of-triviality"
+    ]
+  },
+  {
+    "id": "pers-qf-ovsiankina",
+    "type": "fact",
+    "title": "المهمة المقطوعة تشدنا لنكملها",
+    "summary": "حين يُقطع عمل، نميل إلى العودة إليه.",
+    "body": "«أثر أوفسيانكينا» (1928): نميل إلى استئناف المهمة التي قُطعت قبل أن تنتهي، كأن شيئًا يشدنا إليها.\n\nحيلة عملية: حين تتوقف، توقف في منتصف خطوة واضحة، فيصير الرجوع غدًا أسهل.",
+    "category": "personal",
+    "tags": [
+      "quick-fact",
+      "psychology",
+      "productivity"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Ovsiankina effect · https://en.wikipedia.org/wiki/Ovsiankina_effect",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:pers-qf-ovsiankina"
+    ]
+  },
+  {
+    "id": "pers-qf-self-reference",
+    "type": "fact",
+    "title": "اربط المعلومة بنفسك",
+    "summary": "ما يتعلق بك تتذكره أكثر.",
+    "body": "«أثر الإحالة إلى الذات» (self-reference effect): وجدت دراسة عام 1977 أن الكلمات تُتذكر أفضل حين يسأل الشخص نفسه «هل هذه الصفة تنطبق عليّ؟».\n\nحين تتعلم شيئًا، اسأل: أين رأيت هذا في حياتي؟ متى سأحتاجه؟",
+    "category": "personal",
+    "tags": [
+      "quick-fact",
+      "psychology",
+      "memory",
+      "learning"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Self-reference effect · https://en.wikipedia.org/wiki/Self-reference_effect",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:pers-qf-self-reference"
+    ]
+  },
+  {
+    "id": "pers-qf-status-quo",
+    "type": "fact",
+    "title": "نبقى على ما نحن عليه",
+    "summary": "التغيير يبدو أصعب حتى حين يكون أفضل.",
+    "body": "«انحياز الوضع الراهن» (status quo bias): في دراسة على عملاء شركة كهرباء، اختار 60.2% أن يبقوا على خطتهم الحالية، ولم يختر الخطة الأخرى إلا 5.7%، مع أن الخطتين عُرضتا عليهم.\n\nراجع اشتراكاتك وعاداتك مرة كل فترة، واسأل: لو كنت أبدأ اليوم، هل سأختار هذا؟",
+    "category": "personal",
+    "tags": [
+      "quick-fact",
+      "psychology",
+      "decisions"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Status quo bias · https://en.wikipedia.org/wiki/Status_quo_bias",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:pers-qf-status-quo"
+    ]
+  },
+  {
+    "id": "pers-qf-focusing-illusion",
+    "type": "fact",
+    "title": "لا شيء مهم بقدر ما تظن وأنت تفكر فيه",
+    "summary": "نبالغ في أثر شيء واحد على سعادتنا.",
+    "body": "«وهم التركيز» (focusing illusion): ظن الناس أن سكان كاليفورنيا أسعد بسبب الطقس، لكن دراسة عام 1998 وجدت أنهم ليسوا أسعد من غيرهم.\n\nحين تقول «سأكون سعيدًا لو...»، تذكر أن هذا الشيء سيكون جزءًا صغيرًا من يومك، لا كله.",
+    "category": "personal",
+    "tags": [
+      "quick-fact",
+      "psychology",
+      "happiness"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Focusing illusion · https://en.wikipedia.org/wiki/Focusing_illusion",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:pers-qf-focusing-illusion"
+    ]
+  },
+  {
+    "id": "pers-qf-levels-of-processing",
+    "type": "fact",
+    "title": "كلما فكرت في المعنى، تذكرت أكثر",
+    "summary": "المعالجة العميقة تثبت المعلومة أكثر من التكرار.",
+    "body": "وجدت تجارب كريك وتولفنغ عام 1975 أن الناس تذكروا الكلمات أفضل حين فكروا في معناها، مقارنة بالتفكير في شكل كتابتها أو في صوتها.\n\nبدل أن تكرر المعلومة، اشرحها لنفسك بكلماتك أو اضرب لها مثالًا.",
+    "category": "personal",
+    "tags": [
+      "quick-fact",
+      "psychology",
+      "memory",
+      "learning"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Levels of processing model · https://en.wikipedia.org/wiki/Levels_of_processing_model",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:pers-qf-levels-of-processing"
+    ]
+  },
+  {
+    "id": "pers-qf-empathy-gap",
+    "type": "fact",
+    "title": "لا تتسوق وأنت جائع",
+    "summary": "حالتك الآن تغير توقعك لما ستحتاجه لاحقًا.",
+    "body": "«فجوة التعاطف بين الحار والبارد» (hot-cold empathy gap): يصعب علينا تخيل كيف سنشعر في حالة غير حالتنا الآن. من الأمثلة: من يتسوق جائعًا يشتري طعامًا أكثر.\n\nخذ القرارات المهمة وأنت هادئ، لا وأنت غاضب أو متعب أو جائع.",
+    "category": "personal",
+    "tags": [
+      "quick-fact",
+      "psychology",
+      "decisions"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Hot-cold empathy gap · https://en.wikipedia.org/wiki/Hot-cold_empathy_gap",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:pers-qf-empathy-gap"
+    ]
+  },
+  {
+    "id": "pers-qf-ringelmann",
+    "type": "fact",
+    "title": "كلما كبرت المجموعة، قل جهد كل فرد",
+    "summary": "في شد الحبل، الفرد يبذل أقل حين يكثر الشركاء.",
+    "body": "لاحظ رينجلمان عام 1913 أن الفرد يشد الحبل بقوة أقل كلما زاد عدد من يشدون معه. وفي تجربة لاحقة وُضع أشخاص وهميون، فقل الجهد أيضًا، أي أن السبب ليس فقط ضعف التنسيق.\n\nفي العمل الجماعي، اجعل لكل شخص مهمة باسمه.",
+    "category": "personal",
+    "tags": [
+      "quick-fact",
+      "psychology",
+      "teamwork"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Ringelmann effect · https://en.wikipedia.org/wiki/Ringelmann_effect",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:pers-qf-ringelmann"
+    ]
+  },
+  {
+    "id": "pers-qf-choice-supportive",
+    "type": "fact",
+    "title": "بعد الاختيار، نتذكره أفضل مما كان",
+    "summary": "ننسب لاختيارنا مزايا أكثر مما كان فيه.",
+    "body": "«انحياز دعم الاختيار» (choice-supportive bias): في دراسة عام 2007، قيل لأشخاص (أحيانًا خطأً) أي خيار اختاروا، فنسبوا إليه مزايا أكثر وإلى الآخر عيوبًا أكثر.\n\nإن أردت تقييم قرار قديم بإنصاف، فارجع إلى ما كتبته وقتها، لا إلى ذاكرتك.",
+    "category": "personal",
+    "tags": [
+      "quick-fact",
+      "psychology",
+      "decisions",
+      "memory"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Choice-supportive bias · https://en.wikipedia.org/wiki/Choice-supportive_bias",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:pers-qf-choice-supportive"
+    ]
+  },
+  {
+    "id": "pers-qf-illusion-of-control",
+    "type": "fact",
+    "title": "نظن أن لنا سيطرة على الحظ",
+    "summary": "اختيار الرقم بنفسك لا يغير احتمال فوزه.",
+    "body": "«وهم السيطرة» (illusion of control): في تجربة لانجر عام 1975، رفض من اختاروا ورقة اليانصيب بأنفسهم أن يبدلوها، حتى بورقة في سحب احتمالاته أفضل. ويرمي لاعبو النرد بقوة حين يحتاجون رقمًا كبيرًا، وبرفق للرقم الصغير.\n\nحين تشعر أن «إحساسك» سيغير نتيجة عشوائية، فهذا الوهم.",
+    "category": "personal",
+    "tags": [
+      "quick-fact",
+      "psychology",
+      "decisions"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Illusion of control · https://en.wikipedia.org/wiki/Illusion_of_control",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:pers-qf-illusion-of-control"
+    ]
+  },
+  {
+    "id": "pers-qf-rhyme-as-reason",
+    "type": "fact",
+    "title": "الجملة المسجوعة تبدو أصدق",
+    "summary": "الإيقاع يجعل الكلام مقنعًا أكثر، لا صحيحًا أكثر.",
+    "body": "«أثر القافية» (rhyme-as-reason effect): وجدت دراسة عام 2000 أن الناس رأوا الأمثال المسجوعة أصدق من النسخ غير المسجوعة بالمعنى نفسه.\n\nالشعارات تستعمل هذا. حين يعجبك شعار، أعد صياغته بلا سجع واسأل: هل ما زال مقنعًا؟",
+    "category": "personal",
+    "tags": [
+      "quick-fact",
+      "psychology",
+      "media-literacy"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Rhyme-as-reason effect · https://en.wikipedia.org/wiki/Rhyme-as-reason_effect",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:pers-qf-rhyme-as-reason"
+    ]
+  },
+  {
+    "id": "pers-qf-tip-of-the-tongue",
+    "type": "fact",
+    "title": "الكلمة على طرف لساني",
+    "summary": "غالبًا تعرف أول حرف أو عدد المقاطع.",
+    "body": "وجدت دراسة براون وماكنيل عام 1966 أن من تكون الكلمة «على طرف لسانه» يعرف غالبًا جزءًا منها: أول حرف، وعدد المقاطع.\n\nووجدت أبحاث لاحقة أن معرفة أول حرف تساعد على تذكر الكلمة. جرّب أن تمر على الحروف: أ، ب، ت...",
+    "category": "personal",
+    "tags": [
+      "quick-fact",
+      "psychology",
+      "memory"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Wikipedia: Tip of the tongue · https://en.wikipedia.org/wiki/Tip_of_the_tongue",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:pers-qf-tip-of-the-tongue"
+    ]
+  },
+  {
+    "id": "pers-qf-nhs-breathing",
+    "type": "fact",
+    "title": "تمرين تنفس لخمس دقائق",
+    "summary": "شهيق من الأنف، وزفير من الفم، مع العد حتى 5.",
+    "body": "تقترح هيئة الصحة البريطانية (NHS) تمرينًا بسيطًا للتوتر: تنفس بعمق إلى بطنك دون ضغط، شهيق من الأنف وزفير من الفم، وعدّ بهدوء من 1 إلى 5 في كل منهما.\n\nكرره 5 دقائق على الأقل، والأفضل أن يكون جزءًا من يومك.",
+    "category": "personal",
+    "tags": [
+      "quick-fact",
+      "health",
+      "stress",
+      "breathing"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "NHS: Breathing exercises for stress · https://www.nhs.uk/mental-health/self-help/guides-tools-and-activities/breathing-exercises-for-stress/",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:pers-qf-nhs-breathing"
+    ]
+  },
+  {
+    "id": "pers-qf-nhs-take-control",
+    "type": "fact",
+    "title": "افعل شيئًا في ما تستطيعه",
+    "summary": "الشعور بفقدان السيطرة من أكبر أسباب التوتر.",
+    "body": "تقول NHS إن الإحساس بفقدان السيطرة من الأسباب الرئيسية للتوتر، وإن فعل شيء في المشكلة، ولو صغيرًا، يمنحك قوة.\n\nاكتب ما يقلقك، ثم ضع علامة على ما تستطيع أن تفعل فيه شيئًا اليوم.",
+    "category": "personal",
+    "tags": [
+      "quick-fact",
+      "health",
+      "stress"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "NHS: 10 stress busters · https://www.nhs.uk/mental-health/self-help/guides-tools-and-activities/tips-to-reduce-stress/",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:pers-qf-nhs-take-control"
+    ]
+  },
+  {
+    "id": "pers-qf-nhs-me-time",
+    "type": "fact",
+    "title": "وقت لنفسك مرتين في الأسبوع",
+    "summary": "تقترح NHS أمسيتين في الأسبوع بعيدًا عن العمل.",
+    "body": "من نصائح NHS لتخفيف التوتر: خصص وقتًا لنفسك، بعيدًا عن العمل، «أمسيتين في الأسبوع» تقريبًا.\n\nاكتبه في جدولك كأنه موعد، حتى لا يأخذه العمل تلقائيًا.",
+    "category": "personal",
+    "tags": [
+      "quick-fact",
+      "health",
+      "stress"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "NHS: 10 stress busters · https://www.nhs.uk/mental-health/self-help/guides-tools-and-activities/tips-to-reduce-stress/",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:pers-qf-nhs-me-time"
+    ]
+  },
+  {
+    "id": "pers-qf-nhs-challenge",
+    "type": "fact",
+    "title": "تحدٍّ جديد يبني الثقة",
+    "summary": "تعلم شيء جديد يقوّي إحساسك بقدرتك.",
+    "body": "تنصح NHS بأن تضع لنفسك أهدافًا وتحديات، مثل تعلم لغة أو رياضة جديدة، لأن ذلك يبني الثقة ويساعدك على التعامل مع التوتر.\n\nاختر تحديًا صغيرًا تستطيع أن تبدأه هذا الأسبوع.",
+    "category": "personal",
+    "tags": [
+      "quick-fact",
+      "health",
+      "stress",
+      "learning"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "NHS: 10 stress busters · https://www.nhs.uk/mental-health/self-help/guides-tools-and-activities/tips-to-reduce-stress/",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:pers-qf-nhs-challenge"
+    ]
+  },
+  {
+    "id": "pers-qf-nhs-three-things",
+    "type": "fact",
+    "title": "ثلاثة أشياء جميلة كل مساء",
+    "summary": "اكتب في آخر اليوم ثلاثة أشياء سارت جيدًا.",
+    "body": "من نصائح NHS: حاول أن تكتب في آخر كل يوم ثلاثة أشياء سارت جيدًا، أو أشياء أنت ممتن لها.\n\nلا يلزم أن تكون كبيرة: «الشاي كان لذيذًا» تكفي.",
+    "category": "personal",
+    "tags": [
+      "quick-fact",
+      "health",
+      "stress",
+      "gratitude"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "NHS: 10 stress busters · https://www.nhs.uk/mental-health/self-help/guides-tools-and-activities/tips-to-reduce-stress/",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:pers-qf-nhs-three-things"
+    ]
+  },
+  {
+    "id": "pers-qf-nhs-work-smarter",
+    "type": "fact",
+    "title": "اعمل بذكاء، لا بجهد أكثر",
+    "summary": "ابدأ بما يصنع الفرق، واترك الأقل أهمية للآخر.",
+    "body": "تنصح NHS بأن تبدأ بالمهام التي تصنع أكبر فرق، وأن تقبل أنك لن تنهي كل شيء، وأن تترك الأقل أهمية للآخر.\n\nقبل أن تبدأ يومك، اختر مهمة واحدة لو أنهيتها لكان اليوم ناجحًا.",
+    "category": "personal",
+    "tags": [
+      "quick-fact",
+      "health",
+      "stress",
+      "productivity"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "NHS: 10 stress busters · https://www.nhs.uk/mental-health/self-help/guides-tools-and-activities/tips-to-reduce-stress/",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:pers-qf-nhs-work-smarter"
+    ]
+  },
+  {
+    "id": "pers-qf-nhs-accept",
+    "type": "fact",
+    "title": "اقبل ما لا تستطيع تغييره",
+    "summary": "وجّه طاقتك إلى ما بيدك.",
+    "body": "تقول NHS إن تغيير الموقف الصعب ليس ممكنًا دائمًا، والأفضل أن تركز على ما تتحكم فيه. مثالها: إن كانت شركتك تسرّح موظفين، فركّز على البحث عن عمل بدل القلق مما لا تملكه.\n\nسؤال يساعد: ما الخطوة التالية التي بيدي أنا؟",
+    "category": "personal",
+    "tags": [
+      "quick-fact",
+      "health",
+      "stress"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "NHS: 10 stress busters · https://www.nhs.uk/mental-health/self-help/guides-tools-and-activities/tips-to-reduce-stress/",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:pers-qf-nhs-accept"
+    ]
+  },
+  {
+    "id": "pers-qf-nhs-unhealthy-habits",
+    "type": "fact",
+    "title": "المسكّنات السريعة لا تحل المشكلة",
+    "summary": "التدخين والكافيين الزائد راحة قصيرة ومشكلة أطول.",
+    "body": "تحذر NHS من الاعتماد على عادات مثل التدخين والإكثار من الكافيين للتعامل مع التوتر. قد تريح قليلًا، لكنها لا تحل المشكلة وتصنع مشكلات جديدة.\n\nجرّب بديلًا قصيرًا بدلها: مشي خمس دقائق أو تمرين التنفس.",
+    "category": "personal",
+    "tags": [
+      "quick-fact",
+      "health",
+      "stress"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "NHS: 10 stress busters · https://www.nhs.uk/mental-health/self-help/guides-tools-and-activities/tips-to-reduce-stress/",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:pers-qf-nhs-unhealthy-habits"
+    ]
+  }
+]

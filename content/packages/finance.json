@@ -1,6 +1,6 @@
 {
   "id": "finance",
-  "version": "2026-12-12.1",
+  "version": "2026-12-12.2",
   "schemaVersion": 2,
   "title": {
     "ar": "الفلوس",
@@ -1326,6 +1326,62 @@
       "offlineAvailable": true,
       "knowledge": [
         "qf:fin-qf-bulk-share"
+      ],
+      "publishedAt": "2026-12-12"
+    },
+    {
+      "id": "fin-qf-windfall-emergency",
+      "type": "fact",
+      "title": "مبلغ مفاجئ؟ ابدأ به صندوق الطوارئ",
+      "summary": "المكافأة أو الاسترداد الضريبي فرصة لبناء احتياطي بسرعة.",
+      "body": "يقول مكتب حماية المستهلك المالي الأمريكي (CFPB) إن مبلغًا كبيرًا يأتي مرة واحدة، مثل استرداد الضريبة، قد يكون من أكبر ما يصلك في السنة.\n\nالإغراء أن تصرفه كله، لكن ادخار جزء منه فقط قد يبني لك صندوق طوارئ في يوم واحد بدل شهور.",
+      "category": "finance",
+      "tags": [
+        "quick-fact",
+        "saving",
+        "emergency-fund"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "CFPB: An essential guide to building an emergency fund · https://www.consumerfinance.gov/an-essential-guide-to-building-an-emergency-fund/",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-12",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:fin-qf-windfall-emergency"
+      ],
+      "publishedAt": "2026-12-12"
+    },
+    {
+      "id": "fin-qf-cash-at-home",
+      "type": "fact",
+      "title": "احتياطي صغير في متناول يدك",
+      "summary": "جزء من مال الطوارئ يمكن أن يكون نقدًا قريبًا منك.",
+      "body": "من الخيارات التي يذكرها CFPB أن تحتفظ بمبلغ للطوارئ في البيت، أو مع فرد من العائلة أو صديق تثق به.\n\nالفكرة أن بعض الطوارئ تحتاج مالًا فورًا، حين لا تستطيع الوصول إلى البنك أو البطاقة. واجعله مبلغًا صغيرًا، فالمال في البيت معرض للضياع.",
+      "category": "finance",
+      "tags": [
+        "quick-fact",
+        "saving",
+        "emergency-fund"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 40,
+      "source": "CFPB: An essential guide to building an emergency fund · https://www.consumerfinance.gov/an-essential-guide-to-building-an-emergency-fund/",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publicationStatus": "published",
+      "updatedAt": "2026-12-12",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "knowledge": [
+        "qf:fin-qf-cash-at-home"
       ],
       "publishedAt": "2026-12-12"
     }

@@ -1,0 +1,818 @@
+[
+  {
+    "id": "lang-qf-allude-elude",
+    "type": "fact",
+    "title": "allude أم elude؟",
+    "summary": "allude يعني «يلمّح»، وelude يعني «يفلت من».",
+    "body": "allude to something: تشير إليه دون أن تسميه صراحة. He alluded to the problem = لمّح إلى المشكلة.\n\nelude: تفلت من شيء أو يفلت منك. The thief eluded the police = أفلت اللص من الشرطة. وحين لا تتذكر اسمًا تقول: The name eludes me.",
+    "category": "language",
+    "tags": [
+      "quick-fact",
+      "english",
+      "vocabulary"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Merriam-Webster: Commonly Confused Words · https://www.merriam-webster.com/words-at-play/commonly-confused-words-list",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:lang-qf-allude-elude"
+    ]
+  },
+  {
+    "id": "lang-qf-allusion-illusion",
+    "type": "fact",
+    "title": "allusion أم illusion؟",
+    "summary": "الأولى تلميح، والثانية وهم.",
+    "body": "allusion إشارة غير مباشرة إلى شيء، وتأتي من allude. His speech had an allusion to an old story.\n\nillusion شيء يبدو حقيقيًا وهو ليس كذلك، مثل optical illusion أي «خداع بصري». النطق متقارب، لكن المعنى بعيد جدًا.",
+    "category": "language",
+    "tags": [
+      "quick-fact",
+      "english",
+      "vocabulary"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Merriam-Webster: Commonly Confused Words · https://www.merriam-webster.com/words-at-play/commonly-confused-words-list",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:lang-qf-allusion-illusion"
+    ]
+  },
+  {
+    "id": "lang-qf-base-bass",
+    "type": "fact",
+    "title": "base وbass: نطق واحد تقريبًا",
+    "summary": "base قاعدة، وbass صوت غليظ أو آلة موسيقية.",
+    "body": "base تعني القاعدة أو الأساس: the base of the tower.\n\nbass حين تُنطق مثل base تعني أخفض الأصوات في الموسيقى، ومنها bass guitar. وانتبه: الكلمة نفسها bass تُنطق بطريقة أخرى (مثل pass) لتعني نوعًا من السمك.",
+    "category": "language",
+    "tags": [
+      "quick-fact",
+      "english",
+      "vocabulary",
+      "pronunciation"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Merriam-Webster: Commonly Confused Words · https://www.merriam-webster.com/words-at-play/commonly-confused-words-list",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:lang-qf-base-bass"
+    ]
+  },
+  {
+    "id": "lang-qf-bridal-bridle",
+    "type": "fact",
+    "title": "bridal أم bridle؟",
+    "summary": "bridal للعروس، وbridle لجام الحصان.",
+    "body": "bridal صفة تخص العروس أو الزفاف: a bridal dress = فستان عروس.\n\nbridle هو اللجام الذي يوضع على رأس الحصان. وكفعل: bridle at something أي ينفعل غاضبًا من شيء. حرفان مختلفان يغيران الصورة تمامًا.",
+    "category": "language",
+    "tags": [
+      "quick-fact",
+      "english",
+      "vocabulary"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Merriam-Webster: Commonly Confused Words · https://www.merriam-webster.com/words-at-play/commonly-confused-words-list",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:lang-qf-bridal-bridle"
+    ]
+  },
+  {
+    "id": "lang-qf-climactic-climatic",
+    "type": "fact",
+    "title": "climactic أم climatic؟",
+    "summary": "climactic من الذروة، وclimatic من المناخ.",
+    "body": "climactic تأتي من climax أي «الذروة»: the climactic scene = مشهد الذروة في الفيلم.\n\nclimatic تأتي من climate أي «المناخ»: climatic changes = تغيرات مناخية. الحرف c الزائد يدلك: climaCtic من climaX.",
+    "category": "language",
+    "tags": [
+      "quick-fact",
+      "english",
+      "vocabulary"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Merriam-Webster: Commonly Confused Words · https://www.merriam-webster.com/words-at-play/commonly-confused-words-list",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:lang-qf-climactic-climatic"
+    ]
+  },
+  {
+    "id": "lang-qf-collaborate-corroborate",
+    "type": "fact",
+    "title": "collaborate أم corroborate؟",
+    "summary": "الأولى تعاون، والثانية تأكيد.",
+    "body": "collaborate: تعمل مع غيرك على شيء واحد. We collaborated on the report.\n\ncorroborate: تدعم كلامًا أو تؤكده بدليل. The video corroborated his story = الفيديو أكد روايته. كلمة مفيدة في الأخبار والتحقيقات.",
+    "category": "language",
+    "tags": [
+      "quick-fact",
+      "english",
+      "vocabulary"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Merriam-Webster: Commonly Confused Words · https://www.merriam-webster.com/words-at-play/commonly-confused-words-list",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:lang-qf-collaborate-corroborate"
+    ]
+  },
+  {
+    "id": "lang-qf-currant-current",
+    "type": "fact",
+    "title": "currant أم current؟",
+    "summary": "currant فاكهة صغيرة، وcurrent تيار أو «حالي».",
+    "body": "currant نوع من الزبيب الصغير أو ثمرة توت صغيرة.\n\ncurrent لها معنيان شائعان: «حالي» مثل current events أي الأحداث الجارية، و«تيار» مثل an electric current أو a strong current في البحر.",
+    "category": "language",
+    "tags": [
+      "quick-fact",
+      "english",
+      "vocabulary"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Merriam-Webster: Commonly Confused Words · https://www.merriam-webster.com/words-at-play/commonly-confused-words-list",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:lang-qf-currant-current"
+    ]
+  },
+  {
+    "id": "lang-qf-detract-distract",
+    "type": "fact",
+    "title": "detract أم distract؟",
+    "summary": "detract تُنقص من القيمة، وdistract تشتت الانتباه.",
+    "body": "detract from something: يقلل من قيمته أو جماله. A small scratch doesn't detract from the phone's value.\n\ndistract: يشتت انتباهك. The noise distracted me. الأولى عن القيمة، والثانية عن الانتباه.",
+    "category": "language",
+    "tags": [
+      "quick-fact",
+      "english",
+      "vocabulary"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Merriam-Webster: Commonly Confused Words · https://www.merriam-webster.com/words-at-play/commonly-confused-words-list",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:lang-qf-detract-distract"
+    ]
+  },
+  {
+    "id": "lang-qf-envelop-envelope",
+    "type": "fact",
+    "title": "envelop أم envelope؟",
+    "summary": "بدون e فعل «يلف»، وبـ e اسم «ظرف».",
+    "body": "envelop (فعل، والنبرة على المقطع الثاني): يغطي أو يلف تمامًا. Fog enveloped the city = غطى الضباب المدينة.\n\nenvelope (اسم): الظرف الذي تضع فيه الرسالة. حرف e في الآخر هو الفرق بين الفعل والاسم.",
+    "category": "language",
+    "tags": [
+      "quick-fact",
+      "english",
+      "vocabulary",
+      "spelling"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Merriam-Webster: Commonly Confused Words · https://www.merriam-webster.com/words-at-play/commonly-confused-words-list",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:lang-qf-envelop-envelope"
+    ]
+  },
+  {
+    "id": "lang-qf-forth-fourth",
+    "type": "fact",
+    "title": "forth أم fourth؟",
+    "summary": "forth إلى الأمام، وfourth الرابع.",
+    "body": "forth تعني «إلى الأمام» أو «إلى الخارج»: back and forth = ذهابًا وإيابًا، وand so forth = وهكذا.\n\nfourth هو الترتيب الرابع، ومنه four. إن كان في الكلمة رقم فهي fourth.",
+    "category": "language",
+    "tags": [
+      "quick-fact",
+      "english",
+      "vocabulary",
+      "spelling"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Merriam-Webster: Commonly Confused Words · https://www.merriam-webster.com/words-at-play/commonly-confused-words-list",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:lang-qf-forth-fourth"
+    ]
+  },
+  {
+    "id": "lang-qf-hoard-horde",
+    "type": "fact",
+    "title": "hoard أم horde؟",
+    "summary": "hoard مخزون يُكدَّس، وhorde حشد كبير.",
+    "body": "hoard: كمية يجمعها شخص ويخبئها، أو الفعل نفسه: He hoards old newspapers = يكدّس الجرائد القديمة.\n\nhorde: حشد كبير من الناس، غالبًا في حركة: hordes of tourists = جموع السياح.",
+    "category": "language",
+    "tags": [
+      "quick-fact",
+      "english",
+      "vocabulary"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Merriam-Webster: Commonly Confused Words · https://www.merriam-webster.com/words-at-play/commonly-confused-words-list",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:lang-qf-hoard-horde"
+    ]
+  },
+  {
+    "id": "lang-qf-liable-libel",
+    "type": "fact",
+    "title": "liable أم libel؟",
+    "summary": "liable مسؤول قانونيًا أو معرض لشيء، وlibel تشهير مكتوب.",
+    "body": "liable: مسؤول قانونيًا عن شيء، أو معرض لحدوث شيء: You are liable for damage = أنت مسؤول عن الضرر.\n\nlibel: نشر كلام كاذب مكتوب يضر بسمعة شخص. الكلمتان من عالم القانون، لكن معناهما مختلف تمامًا.",
+    "category": "language",
+    "tags": [
+      "quick-fact",
+      "english",
+      "vocabulary"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Merriam-Webster: Commonly Confused Words · https://www.merriam-webster.com/words-at-play/commonly-confused-words-list",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:lang-qf-liable-libel"
+    ]
+  },
+  {
+    "id": "lang-qf-median-medium",
+    "type": "fact",
+    "title": "median أم medium؟",
+    "summary": "median الوسيط في الأرقام، وmedium المتوسط أو الوسيلة.",
+    "body": "median: الرقم الذي يقع في منتصف مجموعة أرقام مرتبة. وفي الطرق الأمريكية: الجزيرة الوسطى بين الاتجاهين.\n\nmedium: المقاس أو الدرجة المتوسطة (medium size)، أو الوسيلة (a medium of communication)، وجمعها media.",
+    "category": "language",
+    "tags": [
+      "quick-fact",
+      "english",
+      "vocabulary"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Merriam-Webster: Commonly Confused Words · https://www.merriam-webster.com/words-at-play/commonly-confused-words-list",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:lang-qf-median-medium"
+    ]
+  },
+  {
+    "id": "lang-qf-pedal-peddle",
+    "type": "fact",
+    "title": "pedal أم peddle؟",
+    "summary": "pedal دواسة، وpeddle بيع متجول.",
+    "body": "pedal: الدواسة في الدراجة أو السيارة، وكفعل: تدوس عليها. He pedaled up the hill.\n\npeddle: تبيع بضاعة وأنت تتنقل من مكان إلى مكان، وتُستعمل أيضًا لنشر أفكار أو إشاعات: to peddle rumors.",
+    "category": "language",
+    "tags": [
+      "quick-fact",
+      "english",
+      "vocabulary"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Merriam-Webster: Commonly Confused Words · https://www.merriam-webster.com/words-at-play/commonly-confused-words-list",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:lang-qf-pedal-peddle"
+    ]
+  },
+  {
+    "id": "lang-qf-plain-plane",
+    "type": "fact",
+    "title": "plain أم plane؟",
+    "summary": "plain بسيط أو سهل منبسط، وplane طائرة أو سطح مستوٍ.",
+    "body": "plain: بسيط وخالٍ من الزينة (plain rice)، أو واضح (plain English)، أو أرض منبسطة واسعة.\n\nplane: الطائرة اختصارًا لـ airplane، أو سطح مستوٍ في الهندسة. ركوب الطائرة دائمًا plane.",
+    "category": "language",
+    "tags": [
+      "quick-fact",
+      "english",
+      "vocabulary",
+      "spelling"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Merriam-Webster: Commonly Confused Words · https://www.merriam-webster.com/words-at-play/commonly-confused-words-list",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:lang-qf-plain-plane"
+    ]
+  },
+  {
+    "id": "lang-qf-pole-poll",
+    "type": "fact",
+    "title": "pole أم poll؟",
+    "summary": "pole عمود أو قطب، وpoll استطلاع رأي.",
+    "body": "pole: عمود طويل (a flag pole)، أو قطب الأرض (the North Pole).\n\npoll: استطلاع رأي أو تصويت: a new poll shows… وحين يقال the polls فالمقصود غالبًا مراكز الاقتراع.",
+    "category": "language",
+    "tags": [
+      "quick-fact",
+      "english",
+      "vocabulary"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Merriam-Webster: Commonly Confused Words · https://www.merriam-webster.com/words-at-play/commonly-confused-words-list",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:lang-qf-pole-poll"
+    ]
+  },
+  {
+    "id": "lang-qf-pore-pour",
+    "type": "fact",
+    "title": "pore over أم pour over؟",
+    "summary": "pore over تعني تدرس شيئًا بتركيز، وpour تعني تصب.",
+    "body": "pore over a book: تقرأه وتفحصه بعناية طويلة. She pored over the contract.\n\npour: تصب سائلًا: pour the tea. وpoor: فقير. يذكّر قاموس ميريام وبستر بأن المسام في الجلد اسمها pores، فحين تقرأ بتركيز تكون «ملتصقًا» بالصفحة.",
+    "category": "language",
+    "tags": [
+      "quick-fact",
+      "english",
+      "vocabulary"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Merriam-Webster: Top 10 Commonly Confused Words, Vol. 1 · https://www.merriam-webster.com/words-at-play/top-10-commonly-confused-words-vol-1",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:lang-qf-pore-pour"
+    ]
+  },
+  {
+    "id": "lang-qf-pray-prey",
+    "type": "fact",
+    "title": "pray أم prey؟",
+    "summary": "pray يدعو أو يصلي، وprey فريسة.",
+    "body": "pray: يدعو أو يصلي، وتقال أيضًا بمعنى «يتمنى بشدة»: I pray it doesn't rain.\n\nprey: الفريسة التي يصطادها حيوان آخر. وكفعل prey on: يفترس، أو يستغل الضعفاء: scammers prey on the elderly.",
+    "category": "language",
+    "tags": [
+      "quick-fact",
+      "english",
+      "vocabulary"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Merriam-Webster: Commonly Confused Words · https://www.merriam-webster.com/words-at-play/commonly-confused-words-list",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:lang-qf-pray-prey"
+    ]
+  },
+  {
+    "id": "lang-qf-preposition-proposition",
+    "type": "fact",
+    "title": "preposition أم proposition؟",
+    "summary": "الأولى حرف جر، والثانية اقتراح أو عرض.",
+    "body": "preposition مصطلح نحوي يعني «حرف جر» مثل in وon وat.\n\nproposition: اقتراح أو عرض أو فكرة مطروحة: a business proposition = عرض تجاري. فرق حرفين يحولك من النحو إلى عالم الأعمال.",
+    "category": "language",
+    "tags": [
+      "quick-fact",
+      "english",
+      "vocabulary"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Merriam-Webster: Commonly Confused Words · https://www.merriam-webster.com/words-at-play/commonly-confused-words-list",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:lang-qf-preposition-proposition"
+    ]
+  },
+  {
+    "id": "lang-qf-right-rite-write",
+    "type": "fact",
+    "title": "right وrite وwrite",
+    "summary": "ثلاث كلمات بنطق واحد تقريبًا وثلاثة معانٍ.",
+    "body": "right: صحيح أو يمين أو حق: the right answer، turn right، human rights.\n\nrite: طقس أو مراسم تقليدية، ومنها rite of passage أي مرحلة انتقال في الحياة.\n\nwrite: يكتب. الحرف w في أولها لا يُنطق.",
+    "category": "language",
+    "tags": [
+      "quick-fact",
+      "english",
+      "vocabulary",
+      "pronunciation"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Merriam-Webster: Commonly Confused Words · https://www.merriam-webster.com/words-at-play/commonly-confused-words-list",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:lang-qf-right-rite-write"
+    ]
+  },
+  {
+    "id": "lang-qf-statue-stature-statute",
+    "type": "fact",
+    "title": "statue وstature وstatute",
+    "summary": "تمثال، ومكانة، وقانون مكتوب.",
+    "body": "statue: تمثال، مثل Statue of Liberty.\n\nstature: الطول أو المكانة والقيمة: a man of great stature = رجل ذو مكانة كبيرة.\n\nstatute: قانون مكتوب صادر عن جهة تشريعية. ثلاث كلمات متشابهة، والمعنى في الحروف الأخيرة.",
+    "category": "language",
+    "tags": [
+      "quick-fact",
+      "english",
+      "vocabulary"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Merriam-Webster: Commonly Confused Words · https://www.merriam-webster.com/words-at-play/commonly-confused-words-list",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:lang-qf-statue-stature-statute"
+    ]
+  },
+  {
+    "id": "lang-qf-track-tract",
+    "type": "fact",
+    "title": "track أم tract؟",
+    "summary": "track مسار أو أثر، وtract مساحة من الأرض أو كتيّب.",
+    "body": "track: مسار (race track)، أو أثر (animal tracks)، أو مقطع في ألبوم. وكفعل: يتتبع، ومنه keep track of.\n\ntract: مساحة واسعة من الأرض، أو كتيّب دعائي قصير، أو جهاز في الجسم مثل the digestive tract.",
+    "category": "language",
+    "tags": [
+      "quick-fact",
+      "english",
+      "vocabulary"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Merriam-Webster: Commonly Confused Words · https://www.merriam-webster.com/words-at-play/commonly-confused-words-list",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:lang-qf-track-tract"
+    ]
+  },
+  {
+    "id": "lang-qf-waist-waste",
+    "type": "fact",
+    "title": "waist أم waste؟",
+    "summary": "waist الخصر، وwaste هدر أو نفايات.",
+    "body": "waist: منطقة الخصر في الجسم، ومنها waistband.\n\nwaste: هدر (a waste of time) أو نفايات (food waste)، وكفعل: يهدر (don't waste water). إن كان الحديث عن حزام البنطلون فهي waist.",
+    "category": "language",
+    "tags": [
+      "quick-fact",
+      "english",
+      "vocabulary",
+      "spelling"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Merriam-Webster: Commonly Confused Words · https://www.merriam-webster.com/words-at-play/commonly-confused-words-list",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:lang-qf-waist-waste"
+    ]
+  },
+  {
+    "id": "lang-qf-flaunt-flout",
+    "type": "fact",
+    "title": "flaunt أم flout؟",
+    "summary": "flaunt تتباهى بشيء، وflout تتحدى القواعد علنًا.",
+    "body": "flaunt: تعرض شيئًا بتفاخر ليراه الناس: to flaunt a new car.\n\nflout: تخالف قاعدة أو قانونًا علنًا ودون اكتراث: to flout the rules. يذكر قاموس ميريام وبستر أن أصل flout ربما من كلمة إنجليزية قديمة بمعنى «يعزف على الناي»، كأنك تسخر من القاعدة.",
+    "category": "language",
+    "tags": [
+      "quick-fact",
+      "english",
+      "vocabulary"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Merriam-Webster: Top 10 Commonly Confused Words, Vol. 1 · https://www.merriam-webster.com/words-at-play/top-10-commonly-confused-words-vol-1",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:lang-qf-flaunt-flout"
+    ]
+  },
+  {
+    "id": "lang-qf-flounder-founder",
+    "type": "fact",
+    "title": "flounder أم founder؟",
+    "summary": "الناس يتخبطون (flounder)، والسفن تغرق (founder).",
+    "body": "flounder: يتخبط أو يتعثر ويكافح دون تقدم: He floundered in his first job.\n\nfounder: تغرق السفينة أو يفشل المشروع فشلًا تامًا. وfounder اسمًا يعني «المؤسس»، وهي من الجذر نفسه الذي جاءت منه foundation أي الأساس.",
+    "category": "language",
+    "tags": [
+      "quick-fact",
+      "english",
+      "vocabulary"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "Merriam-Webster: Top 10 Commonly Confused Words, Vol. 1 · https://www.merriam-webster.com/words-at-play/top-10-commonly-confused-words-vol-1",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:lang-qf-flounder-founder"
+    ]
+  },
+  {
+    "id": "lang-qf-abbreviation-acronym",
+    "type": "fact",
+    "title": "كل acronym اختصار، لكن العكس لا",
+    "summary": "الـ acronym اختصار يُنطق ككلمة، مثل NASA.",
+    "body": "abbreviation أي شكل مختصر لكلمة أو عبارة: app من application، وDr من Doctor، وBBC التي تُقرأ حرفًا حرفًا.\n\nأما acronym فاختصار من أوائل الحروف يُنطق ككلمة واحدة مثل NASA. ولهذا تحتوي الـ acronyms غالبًا على حروف علة تسمح بنطقها.",
+    "category": "language",
+    "tags": [
+      "quick-fact",
+      "english",
+      "vocabulary"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "EnglishClub: Abbreviation or Acronym · https://www.englishclub.com/vocabulary/cw-abbreviation-acronym.php",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:lang-qf-abbreviation-acronym"
+    ]
+  },
+  {
+    "id": "lang-qf-almost-most",
+    "type": "fact",
+    "title": "almost أم most؟",
+    "summary": "almost تعني «تقريبًا»، وmost تعني «معظم».",
+    "body": "almost تعدّل الفعل أو الكمية: I almost failed = كدت أرسب. وalmost all = تقريبًا كل.\n\nmost تعني «أغلب»: Most cars have four doors. ولا تقل Almost people، بل Most people أو Almost all people.",
+    "category": "language",
+    "tags": [
+      "quick-fact",
+      "english",
+      "grammar"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "EnglishClub: Most or Almost · https://www.englishclub.com/vocabulary/cw-most-almost-all.php",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:lang-qf-almost-most"
+    ]
+  },
+  {
+    "id": "lang-qf-comprise",
+    "type": "fact",
+    "title": "comprise بدون of",
+    "summary": "قل comprises أو is comprised of، وتجنب comprises of.",
+    "body": "comprise تعني «يتكون من» وتأخذ المفعول مباشرة: This book comprises 250 pages.\n\nويمكن أن تقول بصيغة المبني للمجهول: The book is comprised of 250 pages. أما comprise of فخطأ شائع يحسن تجنبه، وإن أردت of فاستعمل consists of.",
+    "category": "language",
+    "tags": [
+      "quick-fact",
+      "english",
+      "grammar"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "EnglishClub: Comprise or Comprised of · https://www.englishclub.com/vocabulary/cw-comprise-comprised-of.php",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:lang-qf-comprise"
+    ]
+  },
+  {
+    "id": "lang-qf-dislike-unlike",
+    "type": "fact",
+    "title": "dislike أم unlike؟",
+    "summary": "dislike فعل «لا يحب»، وunlike تعني «على عكس».",
+    "body": "dislike فعل: Robert dislikes being called Robbie = روبرت لا يحب أن يناديه أحد Robbie.\n\nunlike حرف جر أو صفة بمعنى «مختلف عن»: Unlike his brother, he loves football. لا يوجد فعل اسمه unlike في الإنجليزية العادية.",
+    "category": "language",
+    "tags": [
+      "quick-fact",
+      "english",
+      "vocabulary"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "EnglishClub: Unlike or Dislike · https://www.englishclub.com/vocabulary/cw-unlike-dislike.php",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:lang-qf-dislike-unlike"
+    ]
+  },
+  {
+    "id": "lang-qf-uk-england",
+    "type": "fact",
+    "title": "هل England هي UK؟",
+    "summary": "لا. إنجلترا جزء واحد من أربعة أجزاء في المملكة المتحدة.",
+    "body": "المملكة المتحدة (UK) دولة ذات سيادة تضم أربعة أجزاء: إنجلترا واسكتلندا وويلز وأيرلندا الشمالية.\n\nأما Great Britain فهي الجزيرة التي تضم إنجلترا واسكتلندا وويلز. فلو قابلت شخصًا من اسكتلندا، فهو من الـ UK لكنه ليس من England.",
+    "category": "language",
+    "tags": [
+      "quick-fact",
+      "english",
+      "geography"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 40,
+    "source": "EnglishClub: UK or England · https://www.englishclub.com/vocabulary/cw-uk-england.php",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publicationStatus": "review",
+    "updatedAt": "2026-12-11",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "knowledge": [
+      "qf:lang-qf-uk-england"
+    ]
+  }
+]

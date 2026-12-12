@@ -1,3 +1,18 @@
+## Content 2026-12-12.2 (quick facts, batch 2: 65 published, 115 waiting for a better source)
+
+The second batch of 180 quick facts goes through the source gate from #153. The owner chose this split: «افتحه».
+
+- **Published (65).** `tools/content/publish-gated.mjs` moved the facts whose source passes the gate: 30 into programming
+  (digital safety: FTC and NCSC pages), 25 into language (Merriam-Webster), 8 into growth (NHS) and 2 into finance (CFPB).
+- **Waiting (115).** The rest stay in the six new `content/review/quick-facts-*-2.json` files: 104 cite Wikipedia (all 30
+  Arabic and all 30 communication facts among them), 6 cite energy.gov.au and 5 cite englishclub.com, which are not in the
+  trusted class. They publish with the same command once they have a trusted source.
+- **distinctFrom.** With more items, three older pairs crossed the duplicate check's line though each teaches something
+  different: «القصةَ» as an object vs the noun after «لعلّ», the big-O flashcard vs the binary-search quiz, and Jupiter vs
+  the solar-system tour.
+
+Content only: APP_VERSION and SHELL_CACHE are unchanged.
+
 ## 2026-12-12.60 (quick facts: a source gate in place of the reader)
 
 Quick facts stop going through a human reader one by one (owner, 2026-12-12): he is heading for 1000 of them and will not
