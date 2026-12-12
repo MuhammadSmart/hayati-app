@@ -5,9 +5,13 @@ replaced with the rebrand's icon set (24 grid, stroke 2, round ends), key by key
 (`ICONS`), the 18 statistics icons in `js/insights.js` (`IXI`) and the 9 icons of the daily pause in `js/reflect.js`
 (`WF_ICON`). Every key, call site, size and class stays, and the bottom bar's stroke is now 2 (`css/app.css:362`).
 
-The trend and list icons are drawn for Arabic, so in English they are mirrored (`css/insights.css:247`), the same way
-the pause's back and forward arrows already are (`css/reflect.css:37`). The rule sits in `css/insights.css` because
-`css/reflect.css` loads only with the pause. The games' symbols are unchanged.
+Four icons were refined after the owner's review on 12 Dec 2026. Explore keeps a compass: the ring with a needle shaped
+as the brand diamond, its north half filled (`js/shell.js:152`). The book icon (`IXI.book`: Quran pages, Quran reading, and other courses at `js/insights.js:515`) is an
+open book, the set's own open-book drawing (`js/insights.js:44`). The trend icon rises to the right in both languages,
+like the charts beside it, which always run left to right (`css/insights.css:296`), so it is not mirrored. The list
+icon is drawn for Arabic, with its marks on the start side, so in English it is mirrored (`css/insights.css:248`), the
+same way the pause's back and forward arrows already are (`css/reflect.css:37`). That rule sits in `css/insights.css`
+because `css/reflect.css` loads only with the pause. The games' symbols are unchanged.
 
 No screen's layout, text, navigation, storage or logic changed.
 
