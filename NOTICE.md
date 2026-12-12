@@ -199,6 +199,12 @@ modified build may not keep it; these files are unmodified, so the names stay as
 The font files carry no licence text of their own: name IDs 8, 11 and 13 are empty in all twenty-six, which is why the four
 licence files are shipped beside them rather than relied on inside the fonts.
 
+The header wordmark حياتي (owner, 12 Dec 2026) is drawn from Playpen Sans Arabic at weight 600, version 2.000, from Google
+Fonts (ofl/playpensansarabic), "Copyright 2023 The Playpen Sans Project Authors
+(https://github.com/TypeTogether/Playpen-Sans)", under the SIL Open Font License 1.1. No font file ships: the letter outlines
+were converted once into SVG paths and live inside the header mask (`css/today.css:289`), so the font is credited here and
+its licence text is not shipped.
+
 ## 6. The tafsir changed source on 9 December 2026
 
 `tafsir.json` used to be Tanzil's copy of التفسير الميسر, with `src` naming tanzil.net. It is now QuranEnc's
