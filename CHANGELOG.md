@@ -4,7 +4,8 @@ The owner approved the PR 4 proposals in Figma on 12 Dec 2026 and asked for them
 block at `css/today.css:284-327`; no markup, text, route, storage or logic changed.
 
 - Header: the S3 wordmark replaces the word حياتي through a CSS mask, and the word stays in the page for screen readers
-  (`css/today.css:288`). In English, "Hayati" stays beside it. View titles use Markazi Text 600 at 34 px (`css/today.css:290`).
+  (`css/today.css:288-289`). On the Mushaf view the header keeps the plain word, and where masks are unsupported or in
+  forced colours the word shows as text. In English, "Hayati" stays beside it. View titles use Markazi Text 600 at 34 px (`css/today.css:290`).
 - Section headings: a short brass dash and the H2 style, Readex 17/600 (`css/today.css:292-295`).
 - The statistics hero takes the night surface of the prayer card, with brass for its label; its other colours (labels,
   dots, icons, art) take their dark-theme values so they read on it in the light theme too (`css/today.css:297-300`).
@@ -17,8 +18,8 @@ block at `css/today.css:284-327`; no markup, text, route, storage or logic chang
 - First paint only: the wordmark fades in once, and not at all under reduced motion (`css/today.css:326-327`). The page
   itself does not move, so the Mushaf reader stays in place on load.
 
-The Mushaf view, its tools sheet and its ayah panel are excluded from these rules and look exactly as before, as the
-owner asked in PR 1.
+The Mushaf view (its header included), its tools sheet and its ayah panel are excluded from these rules and look exactly as
+before, as the owner asked in PR 1.
 
 ## 2026-12-12.63 (rebrand PR 3: the new icons inside the app)
 
