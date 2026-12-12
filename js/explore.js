@@ -473,7 +473,7 @@ function exMcq(it, o, lab){
 /* the card for one item, replaced in place by its own id: the same view function renders it before and after */
 function patchCard(id){ const el = document.getElementById("ex-" + id), it = exFind(id) || exLookup(id); if (!el || !it || !window.HUI_PATCH) return null; return window.HUI_PATCH(el, exCard(it)); }
 function exCard(it, opts = {}){
-  const t = EX_TYPE[it.type] || ["", ""], open = state.exOpen && state.exOpen.has(it.id), lib = libOf(it.id) || {};
+  const t = EX_TYPE[it.type] || ["", ""], open = (state.exOpen && state.exOpen.has(it.id)) || state.exShow === it.id, lib = libOf(it.id) || {};
   /* a hadith question is a question about a hadith, not about the Quran: its label says so */
   const tl = it.type === "qquiz" && it.qk === "hcomplete" ? ["سؤال حديث", "Hadith question"] : t;
   const kick = `<div class="ex-kick"><span class="ex-cat k-${esc(it.category)}">${esc(exCatL(it.category))}</span><span>${L(tl[0], tl[1])}</span><span>${exDur(it.estimatedDuration || 60)}</span>${it.type === "video" ? `<span class="chip">${L("محتاج نت", "Online only")}</span>` : ""}${lib.st === "done" ? `<span class="chip good">${L("خلصته", "Done")}</span>` : ""}</div>`;
