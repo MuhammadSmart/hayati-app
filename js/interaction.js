@@ -42,15 +42,16 @@
       toastTimer = setTimeout(() => { t.hidden = true; }, ms || 3500);
     }
   };
-  /* the pointer over it or focus inside it holds the toast; leaving starts its full time again */
+  /* the pointer over an Undo toast or focus inside it holds it; leaving starts its full time again. Only Undo toasts:
+     a plain message held under a resting pointer could sit over a button (the daily pause's Save) for good */
   const toastEl = document.getElementById("toast");
   if (toastEl) {
-    const hold = () => clearTimeout(toastTimer);
+    const hasUndo = () => !!toastEl.querySelector(".toast-undo");
+    const hold = () => { if (hasUndo()) clearTimeout(toastTimer); };
     const resume = () => setTimeout(() => {
-      if (toastEl.hidden || toastEl.matches(":hover") || toastEl.contains(document.activeElement)) return;
-      const u = !!toastEl.querySelector(".toast-undo");
+      if (toastEl.hidden || !hasUndo() || toastEl.matches(":hover") || toastEl.contains(document.activeElement)) return;
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => { toastEl.hidden = true; if (u) undoAction = null; }, u ? 5000 : 3500);
+      toastTimer = setTimeout(() => { toastEl.hidden = true; undoAction = null; }, 5000);
     });
     toastEl.addEventListener("pointerenter", hold); toastEl.addEventListener("focusin", hold);
     toastEl.addEventListener("pointerleave", resume); toastEl.addEventListener("focusout", resume);
