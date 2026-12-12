@@ -1,3 +1,13 @@
+## 2026-12-12.65 (rebrand PR 5: final QA fixes)
+
+The owner asked on 12 Dec 2026 for a final audit of the rebrand (PRs 1 to 4) and for fixes to confirmed rebrand defects
+only. The audit found two; both are CSS in `css/today.css`, and no markup, text, route, storage or logic changed.
+
+- The Explore title (استكشف / Explore) now uses Markazi Text 600 like the other view titles and the approved Figma
+  screens; its size stays 24 px (`css/today.css:291`, `css/explore.css:190`).
+- On phones, the full-screen daily pause (وقفة النهارده) keeps the square edges it had before the rebrand. The PR 4
+  sheet corners, shadow and handle now skip it (`css/today.css:318-319`, `css/reflect.css:29`). Other sheets keep them.
+
 ## 2026-12-12.64 (rebrand PR 4: component polish)
 
 The owner approved the PR 4 proposals in Figma on 12 Dec 2026 and asked for them as shown. Everything is CSS, in one
