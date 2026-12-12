@@ -1,3 +1,20 @@
+## 2026-12-12.70 (the bottom message is a bar)
+
+The owner asked on 12 Dec 2026 to fix the look, length and wording of the bottom message (`#toast`). No other text,
+screen, route, storage or data changed. The Mushaf page's own code and styles are untouched; a message shown over it
+takes the new bar shape, as it took the pill before (`css/today.css:320` has no Mushaf exception, like the old rule).
+
+- The message is a bar up to 420 px wide, 16 px in from each edge on a phone, with 16 px corners instead of a pill; long
+  text wraps inside it (`css/today.css:320`). With Undo, the text sits at the start and Undo at the end of the same row
+  (`css/today.css:322`). Colours, shadow and positions are as before.
+- A message with Undo stays 5 seconds instead of 7, both the shared Undo message (`js/interaction.js:39`) and the
+  record sheet's save message (`js/record.js:124`); other messages still stay 3.5 seconds. While
+  a mouse or pen pointer is over a message with Undo or focus is inside it, it stays up, and its full 5 seconds start
+  again when the pointer or focus leaves (`js/interaction.js:45-59`). A tap doesn't hold it (`js/interaction.js:51-52`).
+  A message without Undo is not held, so it can't stay over a button such as the daily pause's Save.
+- When a tap completes the five prayers or the top 3, the message shows that line alone, with Undo, instead of the line
+  joined to the item (`js/interaction.js:172`). The screen-reader announcement is unchanged.
+
 ## 2026-12-12.69 (the new wordmark in the header)
 
 The owner chose a new حياتي wordmark on 12 Dec 2026: direction 18, drawn from Playpen Sans Arabic (OFL 1.1) at weight

@@ -36,12 +36,27 @@
       b.type = "button"; b.className = "toast-undo"; b.dataset.act = "hui-undo";
       b.textContent = L("تراجع", "Undo");
       t.append(" ", b);
-      toastTimer = setTimeout(() => { t.hidden = true; undoAction = null; }, ms || 7000);
+      toastTimer = setTimeout(() => { t.hidden = true; undoAction = null; }, ms || 5000);
     } else {
       undoAction = null;
       toastTimer = setTimeout(() => { t.hidden = true; }, ms || 3500);
     }
   };
+  /* the pointer over an Undo toast or focus inside it holds it; leaving starts its full time again. Only Undo toasts:
+     a plain message held under a resting pointer could sit over a button (the daily pause's Save) for good */
+  const toastEl = document.getElementById("toast");
+  if (toastEl) {
+    const hasUndo = () => !!toastEl.querySelector(".toast-undo");
+    /* a tap neither holds nor resumes: phones keep :hover on the last tapped element, so resume would never restart */
+    const hold = e => { if (e.pointerType !== "touch" && hasUndo()) clearTimeout(toastTimer); };
+    const resume = e => { if (e.pointerType !== "touch") setTimeout(() => {
+      if (toastEl.hidden || !hasUndo() || toastEl.matches(":hover") || toastEl.contains(document.activeElement)) return;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { toastEl.hidden = true; undoAction = null; }, 5000);
+    }); };
+    toastEl.addEventListener("pointerenter", hold); toastEl.addEventListener("focusin", hold);
+    toastEl.addEventListener("pointerleave", resume); toastEl.addEventListener("focusout", resume);
+  }
   HUI.undoLast = async function () {
     const fn = undoAction; undoAction = null; if (!fn) return;
     let ok = false; try { ok = await fn(); } catch (e) { ok = false; }
@@ -154,7 +169,7 @@
       const after = JSON.stringify(getDay(k));
       if (after === JSON.stringify(before)) return;      /* nothing changed, nothing to announce */
       const line = doneLine(name, before, getDay(k));
-      HUI.toastUndo((line ? line + " · " : "") + text(el, k), () => restoreDay(k, before));
+      HUI.toastUndo(line || text(el, k), () => restoreDay(k, before));
     };
   }
   const PRAYER_NAME = k => { const p = PRAYERS.find(x => x.k === k); return p ? L(p.ar, p.en) : k; };
