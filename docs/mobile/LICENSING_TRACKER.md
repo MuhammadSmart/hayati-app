@@ -246,8 +246,9 @@ A reply is recorded in the asset row above as well, and only in the rights holde
 
 ## What is still owed before anything ships publicly
 
-1. A reply from sunnah.com, tanzil.net, the adhkar publisher and the King Fahd Complex. Quran Foundation has replied: the
-   geometry is theirs and prohibited, the fonts are granted with conditions, and the page images are not covered.
+1. A reply from sunnah.com, tanzil.net and the adhkar publisher, and an answer to the letter the Complex asked for on
+   2026-12-10. Quran Foundation has replied: the geometry is theirs and prohibited, the fonts are granted with conditions,
+   and the page images are not covered.
 2. The credit line for Quran Foundation in the app, in their own words: «Quran fonts provided by Quran Foundation» linking
    to quran.foundation. It does not exist yet.
 3. A documented Quran Foundation URL for mushaf images, or the Complex's word on a distributed derivative: the page images
