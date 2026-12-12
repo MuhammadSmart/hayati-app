@@ -65,6 +65,32 @@ function moveTodayCard(id, d){
 
 /* ---------- the day on screen ---------- */
 
+/* ---------- the sky dial (owner's pick, 13 Dec 2026): today as a 24-hour clock, noon at the top and midnight at the
+   bottom. The rim takes the sky's colour at each hour from today's own prayer times, each prayer's window is an arc in
+   its recorded colour, and the hand ends in a sun by day or a moon by night. Decorative only: the tiles carry the text. */
+const dayMin = d => { const [h, m] = new Intl.DateTimeFormat("en-GB", {timeZone: TZ, hour: "2-digit", minute: "2-digit", hourCycle: "h23"}).format(d).split(":"); return h * 60 + +m; };
+function skyDial(){
+  const k = todayKey(), t = prayerTimes(k), p = (state.days[k] || {}).prayers || {}, now = dayMin(new Date());
+  const m = {}; for (const x in t) m[x] = dayMin(t[x]);
+  const deg = v => Math.max(0, Math.min(1439, v)) / 4;
+  const sky = [["#0f2328", 0], ["#1d3b44", m.fajr - 60], ["#3b7177", m.fajr], ["#d9a865", m.sunrise], ["#ecd9a6", m.sunrise + 150], ["#f2e2b5", m.dhuhr],
+    ["#e1b56f", m.asr], ["#e08a6c", m.maghrib - 10], ["#8a5566", m.maghrib + 25], ["#2a3e4f", m.isha], ["#13292f", m.isha + 90], ["#0f2328", 1440]];
+  const ring = `conic-gradient(from 180deg,${sky.map(([c, v]) => `${c} ${v >= 1440 ? 360 : deg(v)}deg`).join(",")})`;
+  const pt = (v, r) => { const a = (v / 4 + 180) * Math.PI / 180; return [(50 + r * Math.sin(a)).toFixed(1), (50 - r * Math.cos(a)).toFixed(1)]; };
+  const arc = (a, b, r) => { const [x1, y1] = pt(a, r), [x2, y2] = pt(b, r); return `M${x1} ${y1}A${r} ${r} 0 ${b - a > 720 ? 1 : 0} 1 ${x2} ${y2}`; };
+  const end = {fajr: m.sunrise, dhuhr: m.asr, asr: m.maghrib, maghrib: m.isha, isha: 1440};
+  let cur = ""; PRAYERS.forEach(x => { if (m[x.k] <= now) cur = x.k; });
+  const nxt = (PRAYERS.find(x => m[x.k] > now) || PRAYERS[0]).k;
+  const arcs = PRAYERS.map(x => { const s = p[x.k], c = s ? s : x.k === cur ? "due" : m[x.k] <= now ? "past" : x.k === nxt ? "next" : "";
+    return `<path class="sd-arc ${c}" d="${arc(m[x.k], Math.max(m[x.k] + 8, end[x.k] - 4), 35)}"/>`; }).join("");
+  const [hx, hy] = pt(now, 44), day = now >= m.sunrise && now < m.maghrib;
+  const ticks = [0, 360, 720, 1080].map(v => { const [a, b] = pt(v, 27), [c, d] = pt(v, 30); return `<line class="sd-tick" x1="${a}" y1="${b}" x2="${c}" y2="${d}"/>`; }).join("");
+  return `<div class="sky-dial" id="sky-dial" aria-hidden="true"><span class="sd-ring" style="background:${ring}"></span><svg viewBox="0 0 100 100">${ticks}${arcs}
+    <line class="sd-hand" x1="50" y1="50" x2="${hx}" y2="${hy}"/>${day ? `<circle class="sd-sun" cx="${hx}" cy="${hy}" r="6"/>`
+    : `<circle class="sd-moon" cx="${hx}" cy="${hy}" r="5.5"/><circle class="sd-bite" cx="${(+hx + 2.6).toFixed(1)}" cy="${(+hy - 1.8).toFixed(1)}" r="4.8"/>`}<circle class="sd-pin" cx="50" cy="50" r="2.4"/></svg></div>`;
+}
+
+
 function heroCard(){
   const k = state.day, isToday = k === todayKey(), t = prayerTimes(k), d = state.days[k] || {}, p = d.prayers || {}, ad = d.adhkar || {};
   const np = isToday ? nextPrayer() : null, cfg = prayerCfg(), method = (PRAYER_METHODS[cfg.mk] || {});
@@ -95,7 +121,7 @@ function heroCard(){
   const wx = (typeof HayatiWeather !== "undefined") ? HayatiWeather.chip() : "";
   const head = np
     ? `<div class="hero-next"><span class="hero-k">${L("الصلاة القادمة", "Next prayer")}</span><div class="hero-row"><div class="hero-line"><span class="hero-nm"><span class="hero-name ${LANG === "ar" ? "arf" : ""}" id="np-name">${pName(np.p)}</span>${npTomorrow ? `<span class="hero-when" id="np-when">${L("غدًا", "tomorrow")}</span>` : ""}</span>
-        <span class="hero-in" id="np-in">${L("بعد", "in")} ${untilText(np.at - new Date())} · ${npT}</span></div>${wx}</div></div>`
+        <span class="hero-in" id="np-in">${L("بعد", "in")} ${untilText(np.at - new Date())} · ${npT}</span></div><div class="hero-side">${skyDial()}${wx}</div></div></div>`
     : `<div class="hero-next"><span class="hero-k">${L("صلوات يوم", "Prayers on")}</span><span class="hero-name">${esc(fmtDay(k, {weekday: "long", day: "numeric", month: "long"}))}</span></div>`;
   const adhk = [ad.morning ? L("الصباح", "Morning") : "", ad.evening ? L("المساء", "Evening") : "", ad.sleep ? L("النوم", "Before sleep") : ""].filter(Boolean);
   const sunN = Object.keys(d.sunnah || {}).length;

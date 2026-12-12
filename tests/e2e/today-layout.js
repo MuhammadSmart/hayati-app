@@ -198,5 +198,22 @@ const { populated } = require('../fixtures/populated');
     ok(await p.evaluate(() => { const e = document.getElementById('priorities').getBoundingClientRect(); return e.top < innerHeight && e.bottom > 0; }), 'and it is scrolled into view');
     eq(p.errs, []); await p.ctx.close(); });
 
+  await test('the sky dial: a prayer window per arc in its recorded colour, the hand a sun by day and a moon by night, and it fits at 320 px', async () => {
+    const read = p => p.evaluate(() => { const d = state.days[todayKey()] = state.days[todayKey()] || {}; d.prayers = {fajr: 'mosque', dhuhr: 'late'}; render();
+      return { arcs: [...document.querySelectorAll('#sky-dial .sd-arc')].map(a => a.getAttribute('class').replace('sd-arc', '').trim()),
+        sun: !!document.querySelector('#sky-dial .sd-sun'), moon: !!document.querySelector('#sky-dial .sd-moon'),
+        hidden: document.getElementById('sky-dial').getAttribute('aria-hidden'), h: Math.round(document.querySelector('#hero').getBoundingClientRect().height),
+        fits: document.querySelector('#hero').scrollWidth <= document.querySelector('#hero').clientWidth }; });
+    const p = await open(await ctxAt('2026-12-06T14:20:00Z'));   /* 16:20 Cairo: Asr has come, Maghrib is next */
+    const r = await read(p);
+    eq(r.arcs, ['mosque', 'late', 'due', 'next', ''], 'recorded colours, the current prayer due, the next one marked');
+    ok(r.sun && !r.moon, 'a sun by day'); eq(r.hidden, 'true', 'decorative: the tiles carry the text'); ok(r.h <= 285, 'the card keeps its size: ' + r.h);
+    eq(p.errs, []); await p.ctx.close();
+    const n = await open(await ctxAt('2026-12-06T21:00:00Z'));   /* 23:00 Cairo: after Isha */
+    const q = await read(n); ok(q.moon && !q.sun, 'a moon by night'); eq(q.arcs[4], 'due', 'Isha is the current prayer'); eq(n.errs, []); await n.ctx.close();
+    const ctx = await ctxAt('2026-12-06T14:20:00Z'); const w = await open(ctx); await w.setViewportSize({ width: 320, height: 700 }); await settle(w, 300);
+    ok((await read(w)).fits, 'nothing in the card overflows at 320 px'); eq(w.errs, []); await ctx.close();
+  });
+
   await browser.close(); server.close(); const s = summary(); console.log(`\n${s.pass} passed, ${s.fail} failed`); process.exit(s.fail ? 1 : 0);
 })();

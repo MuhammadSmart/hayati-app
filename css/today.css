@@ -275,6 +275,19 @@ main .card.pz-fold{padding:0;overflow:hidden}
 .hero-nm{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .hero-when{display:inline-block;padding:1px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);font-size:12.5px;font-weight:600;color:var(--on-night)}
 .hero-row .hero-in{display:block;margin-top:3px;font-size:15px;line-height:1.4}
+/* the sky dial beside the next prayer (js/today.js skyDial); it sits on the night surface in both themes, so its colours are fixed */
+.hero-side{display:flex;flex-direction:column;align-items:center;gap:6px;flex:0 0 auto}
+.sky-dial{position:relative;width:92px;aspect-ratio:1}
+.sd-ring{position:absolute;inset:0;border-radius:50%;-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 9px),#000 calc(100% - 8px));mask:radial-gradient(farthest-side,transparent calc(100% - 9px),#000 calc(100% - 8px))}
+.sky-dial svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.sd-arc{fill:none;stroke:rgba(245,241,231,.2);stroke-width:6;stroke-linecap:round}
+.sd-arc.ontime{stroke:#7CC67F}.sd-arc.mosque{stroke:#6EC1E4}.sd-arc.late{stroke:#F0AE52}.sd-arc.missed{stroke:#F08A80}
+.sd-arc.due{stroke:#E08A6C}.sd-arc.past{stroke:rgba(224,138,108,.5)}.sd-arc.next{stroke:#E8C77E;stroke-dasharray:3 3}
+.sd-tick{stroke:rgba(245,241,231,.35);stroke-width:1.2}
+.sd-hand{stroke:#F5F1E7;stroke-width:1.6;stroke-linecap:round;opacity:.85}
+.sd-sun{fill:#F3CE7C;filter:drop-shadow(0 0 3px rgba(243,206,124,.85))}
+.sd-moon{fill:#F5F1E7}.sd-bite{fill:#16343A}.sd-pin{fill:#F5F1E7}
+@media (forced-colors:active){.sky-dial{display:none}}
 .wx{display:flex;flex-direction:column;align-items:center;gap:4px;flex:0 0 auto;padding-top:2px}
 .wx-chip{display:inline-flex;align-items:center;gap:5px;padding:6px 11px 5px;border-radius:13px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.07);color:#fff;line-height:1}
 .wx-chip b{font-size:21px;font-weight:700;font-variant-numeric:tabular-nums}

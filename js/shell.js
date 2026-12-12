@@ -118,6 +118,7 @@ function tick(){
   const np = nextPrayer(), nameEl = document.getElementById("np-name"), inEl = document.getElementById("np-in");
   if (nameEl && nameEl.textContent !== pName(np.p)){ render(); return; }
   if (inEl) inEl.textContent = `${L("بعد","in")} ${untilText(np.at-new Date())} · ${fmtTime(np.at)}`;
+  const sd = document.getElementById("sky-dial"); if (sd) sd.outerHTML = skyDial();   /* the hand follows the clock */
 }
 
 /* ---------- actions ---------- */
