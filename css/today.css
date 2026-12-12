@@ -276,8 +276,13 @@ main .card.pz-fold{padding:0;overflow:hidden}
 .hero-when{display:inline-block;padding:1px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);font-size:12.5px;font-weight:600;color:var(--on-night)}
 .hero-row .hero-in{display:block;margin-top:3px;font-size:15px;line-height:1.4}
 /* the sky dial beside the next prayer (js/today.js skyDial); it sits on the night surface in both themes, so its colours are fixed */
-.hero-side{display:flex;flex-direction:column;align-items:center;gap:6px;flex:0 0 auto}
-.sky-dial{position:relative;width:92px;aspect-ratio:1}
+/* no taller than the name and countdown beside it, so the card keeps its height; a weather chip sits in the dial's middle */
+.hero-side{position:relative;flex:0 0 auto}
+.sky-dial{position:relative;width:76px;aspect-ratio:1}
+.hero-side .wx{position:absolute;inset:0;justify-content:center;gap:1px;padding:0;text-shadow:0 0 4px #0A1A1D}
+.hero-side .wx-chip{padding:0;border:0;background:none}.hero-side .wx-chip>:not(b){display:none}.hero-side .wx-chip b{font-size:15px}
+.hero-side .wx-line{font-size:9.5px;max-width:44px;text-align:center;line-height:1.1}
+.hero-side:has(.wx) .sd-pin{display:none}
 .sd-ring{position:absolute;inset:0;border-radius:50%;-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 9px),#000 calc(100% - 8px));mask:radial-gradient(farthest-side,transparent calc(100% - 9px),#000 calc(100% - 8px))}
 .sky-dial svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .sd-arc{fill:none;stroke:rgba(245,241,231,.2);stroke-width:6;stroke-linecap:round}

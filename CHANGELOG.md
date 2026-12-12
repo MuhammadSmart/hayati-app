@@ -1,15 +1,17 @@
 ## 2026-12-12.71 (the sky dial on the prayer card)
 
 The owner picked the "sky dial" design for the Today prayer card on 13 Dec 2026. A small 24-hour dial now sits beside
-the next prayer's name and countdown (`js/today.js:124`, `css/today.css:279-280`). Noon is at the top and midnight at
+the next prayer's name and countdown (`js/today.js:124`, `css/today.css:280-281`). Noon is at the top and midnight at
 the bottom. Its rim takes the sky's colour at each hour, worked out from today's own prayer times
 (`js/today.js:76-77`). Each prayer's window is an arc in its recorded colour; the current prayer, if not yet logged,
-is clay, and the next one is dashed (`js/today.js:81-84`, `css/today.css:283-285`). The hand ends in a sun between
+is clay, and the next one is dashed (`js/today.js:81-84`, `css/today.css:288-290`). The hand ends in a sun between
 sunrise and Maghrib and in a moon otherwise (`js/today.js:86-89`), and it moves with the clock
 (`js/shell.js:121`).
 
 - The dial is decorative and hidden from screen readers; the five tiles still carry every name, time and status
-  (`js/today.js:88`). It is hidden in forced colours (`css/today.css:290`).
+  (`js/today.js:88`). It is hidden in forced colours (`css/today.css:295`).
+- The dial is 76 px, no taller than the name and countdown beside it, so the card keeps its height; when the weather
+  chip is on, its temperature and warm line sit in the dial's middle (`css/today.css:281-286`).
 - It shows only on today's card; other days keep their heading (`js/today.js:124`). Nothing moves, so reduced motion
   needs nothing. No stored data, route or text changed, and the Mushaf view is untouched.
 
