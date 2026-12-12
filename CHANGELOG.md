@@ -1,3 +1,22 @@
+## 2026-12-12.66 (motion: four calm touches)
+
+The owner asked on 12 Dec 2026 for small, calm motion on top of the rebrand. It lives only in `js/interaction.js` and
+`css/interaction.css`; no feature module, markup, text, route, storage or data changed. The Mushaf view, its tools sheet
+and its ayah panel get no motion of any kind (`css/interaction.css:43`, `js/interaction.js:221`, `js/interaction.js:262`),
+and with reduced motion on nothing moves (`css/interaction.css:45-54`, `js/interaction.js:270`).
+
+- Press feedback: prayer tiles (the night card's too), dhikr cards, icon buttons and stepper buttons take the 12% ink
+  overlay and shrink slightly while pressed; the Insights period buttons are left as they were (`css/interaction.css:43-47`).
+- The item you just changed pulses once: a prayer tile, a task, a dhikr card, a sunnah, fast or Friday item,
+  or a Quran stepper (`js/interaction.js:206-217`, `js/interaction.js:266-269`, `css/interaction.css:49-50`).
+- Progress bars outside the Mushaf grow from their old width to the new one after your tap, and end on exactly what the
+  page drew (`js/interaction.js:271-277`).
+- A calm line when your own tap completes something on the day shown: all five prayers logged with a status other than
+  missed, all three priorities done, or a dhikr chapter finished. The line comes before the undo message, which keeps
+  its Undo, and is read out to screen readers; a check mark draws itself beside the card heading
+  (`js/interaction.js:155`, `js/interaction.js:228-260`, `css/interaction.css:52-58`). It is worked out from the data on
+  every render and nothing is stored; clearing a prayer or pressing Undo removes it quietly.
+
 ## 2026-12-12.65 (rebrand PR 5: final QA fixes)
 
 The owner asked on 12 Dec 2026 for a final audit of the rebrand (PRs 1 to 4) and for fixes to confirmed rebrand defects

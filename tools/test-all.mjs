@@ -33,7 +33,7 @@ const MAP = [
   [/^js\/quran-plan\.js$/, ['quran-plan', 'quran-planner', 'quran-journey', 'phase2']],
   [/^js\/pause\.js$/, ['videos', 'reels', 'reels-player', 'followup-checks', 'roles-removed', 'phase10', 'phase3b', 'live-fixes', 'today-layout', 'quran-journey', 'sections']],
   [/^js\/shell\.js$/, ['nav-reselect', 'live-fixes', 'keyboard', 'toast-scroll', 'phase1', 'phase3b', 'ux0', 'life-hub', 'roles-removed', 'reels', 'axe', 'insights', 'insights-fl', 'quran-journey', 'reader-confirm', 'mushaf-link', 'prayer-home', 'money-removed']],
-  [/^js\/interaction\.js$|^css\/interaction\.css$/, ['phase1', 'toast-scroll', 'keyboard', 'live-fixes', 'phase9', 'life-hub']],
+  [/^js\/interaction\.js$|^css\/interaction\.css$/, ['phase1', 'toast-scroll', 'keyboard', 'live-fixes', 'phase9', 'life-hub', 'motion']],
   [/^js\/today\.js$|^css\/today\.css$/, ['phase4', 'phase5', 'phase6', 'phase7', 'ux0', 'axe', 'today-layout', 'explore', 'reflect', 'insights', 'insights-fl', 'prayer-home', 'sunan-toggles', 'roles-removed', 'money-removed']],
   [/^js\/record\.js$/, ['phase3', 'phase5', 'phase6', 'phase7', 'reflect', 'insights-fl', 'money-removed']],
 

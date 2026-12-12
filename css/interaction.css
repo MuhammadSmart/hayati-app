@@ -35,3 +35,24 @@ a.btn { min-height: 44px; display: inline-flex; align-items: center; }
   main#main:has(.daybar) { padding-top: 8px; }
   .daybar { margin-bottom: 10px; }
 }
+
+/* Motion (owner, 12 Dec 2026): four calm touches, never on the Mushaf view, its tools sheet or its ayah panel, and every
+   animation only when the person allows motion. Vertical or scale only, colours from the theme. */
+/* 1. press feedback for what PR 4 did not cover: the same 12% overlay plus a slight dip. On the night hero the overlay
+   takes the tile's own text colour, so it reads on the dark tile and on a logged (light) one in both themes. */
+:is(.ptile,.dhikr,.iconbtn,.stepper button):not(:disabled):where(:not(:is(.sheet:has(.msheet),.sheet.asheet,.ix-step,#main:has(.subnav a[href="#mushaf"][aria-current])) *)):active{background-image:linear-gradient(color-mix(in srgb,var(--ink) 12%,transparent) 0 0)}
+.hero .ptile:not(:disabled):active{background-image:linear-gradient(color-mix(in srgb,currentColor 12%,transparent) 0 0)}
+@media (prefers-reduced-motion:no-preference){
+  :is(.ptile,.dhikr,.iconbtn,.stepper button):not(:disabled):where(:not(:is(.sheet:has(.msheet),.sheet.asheet,.ix-step,#main:has(.subnav a[href="#mushaf"][aria-current])) *)){transition:transform var(--dur-fast) var(--ease)}
+  :is(.ptile,.dhikr,.iconbtn,.stepper button):not(:disabled):where(:not(:is(.sheet:has(.msheet),.sheet.asheet,.ix-step,#main:has(.subnav a[href="#mushaf"][aria-current])) *)):active{transform:scale(.97)}
+  /* 2. the item a tap changed pulses once, scale only, so a missed prayer gets no colour flash */
+  .hui-pulse{animation:hui-pulse var(--dur-slow) var(--ease)}
+  @keyframes hui-pulse{50%{transform:scale(1.04)}}
+  /* 4. the check mark draws itself after the tap that completed the thing */
+  .hui-check.hui-draw path{animation:hui-draw var(--dur-slow) var(--ease-out) both}
+  @keyframes hui-draw{from{stroke-dashoffset:1}}
+}
+/* 4. the check mark beside a completed card's heading; it is worked out from the data on every render */
+.hui-check{width:1em;height:1em;vertical-align:-.12em;margin-inline-start:.35em;color:var(--good)}
+.hui-check path{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1}
+#hero .hui-check{color:var(--brass)}
