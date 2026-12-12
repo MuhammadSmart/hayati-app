@@ -3,13 +3,14 @@
 The owner asked on 12 Dec 2026 for a second round of calm motion. It lives in `js/interaction.js` and
 `css/interaction.css`, plus a `loading` class on six loading lines in `js/app.js` and `js/explore.js`; no text, route,
 storage or data changed. The Mushaf view, its tools sheet, its ayah panel, focus mode and full screen get none of it
-(`css/interaction.css:71-72`, `js/interaction.js:286`, `js/app.js:1477`), and with reduced motion on nothing moves
-(`css/interaction.css:68-82`, `js/interaction.js:286`).
+(`css/interaction.css:71-72`, `js/interaction.js:286`, `js/app.js:1477`), the full-screen daily pause still closes at
+once (`js/interaction.js:286`), and with reduced motion on nothing moves (`css/interaction.css:68-82`,
+`js/interaction.js:286`).
 
 - The toast rises 12 px into place as it appears and fades out when it hides; it hides at the same moment as before
   (`css/interaction.css:71-73`).
-- A closing sheet slides down and fades with its backdrop instead of vanishing. The real sheet still closes and gives
-  focus back at once; what moves is an empty look-alike with no text, removed after the animation time
+- A closing sheet (other than the Mushaf's and the full-screen daily pause) slides down and fades with its backdrop
+  instead of vanishing. The real sheet still closes and gives focus back at once; what moves is an empty look-alike with no text, removed after the animation time
   (`js/interaction.js:90-92`, `js/interaction.js:284-296`, `css/interaction.css:65-67`, `css/interaction.css:74-77`).
 - On Today, a thin line under the next-prayer countdown fills as the prayer gets closer: empty right after the prayer
   before it, full when the next one comes (`js/interaction.js:298-307`, `css/interaction.css:62-64`, `css/interaction.css:78`).

@@ -198,7 +198,10 @@ const PRAY_AR = 'الحمد لله، الصلوات الخمس متسجلة ال
     const r = await p.evaluate(() => { const e = document.querySelector('#main .empty.loading'); return e && { anims: document.getAnimations().filter(a => a.animationName === 'hui-breathe').length }; });
     ok(r, 'the hadith loading line has .empty.loading'); eq(r && r.anims, 1, 'and its dot breathes');
     eq(await p.evaluate(() => [/\bloading\b/.test(loadingCard('quran')), /\bloading\b/.test(loadingCard('adhkar'))]), [false, true], 'Loading the mushaf has no loading class');
-    eq(p.errs, []); await p.ctx.close(); });
+    eq(p.errs, []); await p.ctx.close();
+    const e = await mk({ route: 'item/motion-test-item', hang: '**/content/manifest.json' });   /* an Explore item while the content is still loading */
+    eq(await e.evaluate(() => [state.view, !!document.querySelector('#main .empty.loading'), document.getAnimations().filter(a => a.animationName === 'hui-breathe').length]), ['explore', true, 1], 'the Explore loading line breathes');
+    eq(e.errs, []); await e.ctx.close(); });
 
   await test('reduced motion: none of the four animate and everything behaves the same', async () => {
     const p = await mk({ reduce: true, route: 'today', at: '2026-12-05T11:00:00Z' });
@@ -210,9 +213,10 @@ const PRAY_AR = 'الحمد لله، الصلوات الخمس متسجلة ال
     });
     eq(r, { anims: 0, ghost: 0, focus: true, open: false, np: true, tr: '0s' });
     eq(p.errs, []); await p.ctx.close();
-    const q = await mk({ reduce: true, route: 'hadith', hang: '**/hadith.json' });
-    eq(await q.evaluate(() => [!!document.querySelector('#main .empty.loading'), document.getAnimations().length]), [true, 0], 'a loading line is there and stays still');
-    eq(q.errs, []); await q.ctx.close(); });
+    for (const [route, hang] of [['hadith', '**/hadith.json'], ['item/motion-test-item', '**/content/manifest.json']]) {
+      const q = await mk({ reduce: true, route, hang });
+      eq(await q.evaluate(() => [!!document.querySelector('#main .empty.loading'), document.getAnimations().length]), [true, 0], `#${route}: a loading line is there and stays still`);
+      eq(q.errs, []); await q.ctx.close(); } });
 
   const s = summary(); console.log(`\nmotion: ${s.pass} passed, ${s.fail} failed`);
   await browser.close(); server.close(); if (s.fail) process.exit(1);
