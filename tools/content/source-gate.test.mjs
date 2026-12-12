@@ -3,6 +3,7 @@
    passes, an off-list publisher is rejected, and every quick fact that ships today passes. Run: node tools/content/source-gate.test.mjs */
 import assert from "node:assert/strict";
 import { classifySource, gateTree, gateErrors } from "./source-gate.mjs";
+import { planGated } from "./publish-gated.mjs";
 import { readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -42,5 +43,23 @@ t("the trusted class lists domains, and Wikipedia is never among them", () => {
   const c = JSON.parse(readFileSync(join(ROOT, "content", "source-class.json"), "utf8"));
   assert.ok(c.trusted.length >= 10); assert.ok(c.rejected.some(r => r.domain === "wikipedia.org"));
   assert.ok(!c.trusted.some(t => /wikipedia/.test(t.domain))); });
+
+/* publish-gated can run again: the case the whole gate exists for is a held fact that later gets a better source */
+const heldFact = { id: "lang-qf-famous-infamous", source: "EnglishClub · https://www.englishclub.com/vocabulary/cw-famous-infamous.php", tags: ["quick-fact"] };
+const fixedFact = Object.assign({}, heldFact, { source: "Merriam-Webster: Commonly confused words list · https://www.merriam-webster.com/words-at-play/commonly-confused-words-list" });
+t("a held fact with a better source is planned for publishing", () => {
+  const r = planGated([heldFact, fixedFact], []);
+  assert.deepEqual(r.ok.map(i => i.id), ["lang-qf-famous-infamous"], "the fixed one publishes");
+  assert.equal(r.held.length, 1, "the EnglishClub one is still held"); });
+t("an id already in the package is skipped, not fed to publish.mjs to be refused", () => {
+  const r = planGated([fixedFact], ["lang-qf-famous-infamous"]);
+  assert.deepEqual(r.ok, [], "nothing to publish"); assert.deepEqual(r.already, ["lang-qf-famous-infamous"]); });
+t("a second run after the first publishes nothing and is not a failure", () => {
+  const first = planGated([fixedFact], []);
+  const after = ["lang-qf-famous-infamous"].concat(first.ok.map(i => i.id));
+  const second = planGated([fixedFact], after);
+  assert.equal(first.ok.length, 1); assert.equal(second.ok.length, 0, "the second run has nothing to do");
+  assert.deepEqual(second.already, ["lang-qf-famous-infamous"]); });
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

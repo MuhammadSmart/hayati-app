@@ -57,4 +57,4 @@ reference work or an institution; the thirteen facts that cite it wait for a Mer
 - A review item that fails is held back, which is the point. It is printed with its id and source and does not fail the
   build, because the queue is where a fact waits for a better source.
 
-Every rejection is printed one line per item, never only counted.
+Every rejection is printed with the item id and its source string, never only counted.

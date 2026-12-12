@@ -4,7 +4,7 @@ Quick facts stop going through a human reader one by one (owner, 2026-12-12): he
 read 1000. What stands in the reader's place is an automatic source gate, `tools/content/source-gate.mjs`, and it is wired
 into `content:validate`, so CI fails on a shipped fact whose source fails. It reads every item in `content/packages` and
 `content/review`, classifies the publisher of its source against `content/source-class.json`, and prints every rejection
-with the item id and the source string, one line each, never a count.
+with the item id and the source string, never a count.
 
 The trusted class is written down in `content/source-class.json` and explained in `docs/content-source-class.md`:
 government and regulators (CFPB, FTC, ASIC's Moneysmart), national agencies (NCSC, NHS, CDC, CISA), the WHO, a central bank
