@@ -88,6 +88,19 @@ const ROW = 'اختار مواضيعك واهتماماتك';
     ok(!!r.head, 'with its own heading');
     eq(p.errs, []); await p.ctx.close(); });
 
+  await test('no source line offers the interests picker as a bare #explore link', async () => {
+    /* this is the whole defect in one check: a link to #explore that promises interests opens nothing for a profile that
+       already has them. Every such door is an action (ex-pick-open or ex-interests), never an href. */
+    const fs = require('fs'), path = require('path'), dir = path.resolve(__dirname, '../../js');
+    const bad = [];
+    for (const f of fs.readdirSync(dir).filter(n => n.endsWith('.js'))){
+      fs.readFileSync(path.join(dir, f), 'utf8').split('\n').forEach((line, i) => {
+        if (line.includes('href="#explore"') && /اهتمامات|interests/i.test(line)) bad.push(f + ':' + (i + 1));
+      });
+    }
+    eq(bad, [], 'no bare #explore link offers the picker');
+  });
+
   summary();
   await browser.close(); server.close();
 })();
