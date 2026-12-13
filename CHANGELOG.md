@@ -1,3 +1,23 @@
+## 2026-12-13.74 (accessibility items from the rebrand audit)
+
+Five accessibility items that the rebrand QA audit (PR #161) found and that were there before the rebrand. Every fix uses
+the existing tokens; the Mushaf, the layout and the look of each control are unchanged.
+
+- 18 small buttons that were a symbol or a generic word now say what they do and to what, in both languages, for
+  example "Delete step: {title}" (`js/app.js:1213`, `js/app.js:2058-2059`, `js/app.js:2157`, `js/pause.js:232`,
+  `js/pause.js:316`). Their visible symbols stay.
+- The task box, the "I don't work" box, the link under the Top 3 card and the small link in a card heading now have a tap
+  area of at least 24px each way, and they look the same size as before (`css/app.css:66`, `css/app.css:116-118`,
+  `css/today.css:150`, `css/today.css:216`).
+- The two date fields (the day picker on Today and the khatma date) draw the focus ring on their visible box when they are
+  reached with the keyboard, in the --focus colour (`css/app.css:332-333`).
+- The count on the pressed length chip of the clips page and the future days on Reflect now meet 4.5:1 in both themes
+  (`css/explore.css:27`, `css/app.css:342-344`). The question mark on Pause's cards is hidden from screen readers and
+  only decorates, so it is left as it was.
+- The clips catalog no longer jumps while it opens: its tiles are placed before the first paint instead of on a timer
+  that could let one frame show them unplaced (`js/explore.js:1274-1276`). The thumbnails already had their space kept.
+- A new test suite, `tests/e2e/a11y-fixes.js`, checks the five items.
+
 ## 2026-12-13.73 (Living Sky: the sun rises at sunrise)
 
 The owner saw the sun fully up at 6:33 on 13 Dec 2026, 9 minutes before sunrise (6:42). Only the Living Sky layer on the

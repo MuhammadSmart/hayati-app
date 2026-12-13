@@ -63,6 +63,7 @@ main{padding-block:20px 40px}
 .src-a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 .card h2{font-size:15px;font-weight:700;color:var(--ink-2);margin:0 0 12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .card h2 .right{margin-inline-start:auto;font-weight:500;font-size:13px}
+.card h2 a.right{padding:10px 6px;margin-block:-10px;margin-inline-end:-6px} /* a taller tap area for the small heading link, same look */
 .card h3{font-size:15px;margin:0 0 8px}
 .muted{color:var(--ink-3)} .small{font-size:13px}
 .num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
@@ -112,6 +113,9 @@ form.inline input[type=text]{flex:1 1 180px}
 .check{width:22px;height:22px;border-radius:7px;border:1.5px solid var(--ink-3);background:transparent;flex:none;display:inline-flex;align-items:center;justify-content:center;padding:0}
 .check.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .check.on::after{content:"";width:6px;height:11px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+/* a 24px tap area around the same 22px box: the box is drawn inside a 1px clear border, so it looks as before */
+.item>.check{width:24px;height:24px;margin:-1px;border:1px solid transparent;border-radius:8px;background-clip:padding-box;box-shadow:inset 0 0 0 1.5px var(--ink-3)}
+.item>.check.on{border-color:transparent;box-shadow:none}
 .done .t{text-decoration:line-through;color:var(--ink-3)}
 .empty{padding:14px;border:1px dashed var(--line);border-radius:10px;color:var(--ink-3);font-size:14px}
 /* prayers */
@@ -325,7 +329,8 @@ footer.foot{padding-block:10px 30px;color:var(--ink-3);font-size:13px;display:fl
 .dpick{position:relative;display:inline-flex;align-items:center;gap:6px;cursor:pointer;border-radius:8px}
 .dpick-ic{display:inline-grid;place-items:center;color:var(--ink-3)}
 .dpick-in{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0;margin:0;min-width:0}
-.dpick:focus-within{outline:2px solid var(--accent);outline-offset:4px}
+/* the date input is an invisible layer (opacity:0), so the keyboard focus ring is drawn on the visible wrapper */
+.dpick:has(.dpick-in:focus-visible){outline:2px solid var(--focus);outline-offset:2px;border-radius:var(--r-sm)}
 .mob-only{display:none}
 .qdate{white-space:nowrap}
 .wkdays{display:grid}
@@ -334,7 +339,9 @@ footer.foot{padding-block:10px 30px;color:var(--ink-3);font-size:13px;display:fl
 .wkday .d{flex:0 0 auto;min-width:96px;white-space:nowrap;font-weight:600;font-size:14px}
 .wkday .s{flex:1;font-size:13.5px;color:var(--ink-2);min-width:0}
 .wkday .go{color:var(--ink-3)}
-.wkday.fut{cursor:default;opacity:.6}
+/* a future day is dimmed with the ink-3 token, not opacity, so its text keeps 4.5:1 in both themes */
+.wkday.fut{cursor:default}
+.wkday.fut,.wkday.fut .s{color:var(--ink-3)}
 .wkday.fut:hover{background:none}
 @media (max-width:760px){.mob-only{display:block}}
 @media (max-width:1000px) and (min-width:761px){nav.tabs a{padding:6px 7px;font-size:14px}
