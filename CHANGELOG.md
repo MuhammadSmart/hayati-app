@@ -1,3 +1,13 @@
+## 2026-12-13.73 (Living Sky: the sun rises at sunrise)
+
+The owner saw the sun fully up at 6:33 on 13 Dec 2026, 9 minutes before sunrise (6:42). Only the Living Sky layer on the
+prayer card changed; prayer times, text and layout are as before.
+
+- The sun and moon now rise from just under the far hill (`js/today.js:89`), so the sun comes up from behind it after
+  sunrise instead of sitting above it. The whole arc is a little lower; at Dhuhr the sun is at 17% of the card height.
+- The sun is shown only between sunrise and Maghrib (`js/today.js:111`). Before sunrise and after Maghrib only its glow
+  stays at the horizon.
+
 ## 2026-12-13.72 (Living Sky behind the prayer card)
 
 The owner chose Living Sky on 13 Dec 2026 from a prototype, without the sky dial. The prayer card (`#hero`) now has a
