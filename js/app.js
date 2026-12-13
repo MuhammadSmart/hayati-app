@@ -1145,7 +1145,7 @@ function viewQuran(){
       <div style="min-width:0"><div class="nm"><span class="ar">${SURAH_AR[x.no-1]}</span>${LANG==="en"?`<span class="tr">${SURAH_TR[x.no-1]}</span>`:""}${isCur?`<span class="chip gold">${L("الحالية","Current")}</span>`:""}</div><div class="bar gold"><i style="width:${pct(x.m,x.n)}%"></i></div></div>
       <span class="num small ${x.m>=x.n?"":"muted"}">${x.m>=x.n?"✓ ":""}${x.m}/${x.n}</span></div>
       ${open?`<div class="surah-open"><div class="row">${stepper("hifz",x.m,`data-n="${x.no}"`)}
-        <button class="btn sm" data-act="hifz-add" data-n="${x.no}" data-d="5" aria-label="${L(`زوّد ٥ آيات محفوظة في سورة ${SURAH_AR[x.no-1]}`, `Add 5 memorized ayahs to ${SURAH_TR[x.no-1]}`)}">+5</button>
+        <button class="btn sm" data-act="hifz-add" data-n="${x.no}" data-d="5" aria-label="${L(`زوّد 5 آيات محفوظة في سورة ${SURAH_AR[x.no-1]}`, `Add 5 memorized ayahs to ${SURAH_TR[x.no-1]}`)}">+5</button>
         <button class="btn sm" data-act="hifz-set" data-n="${x.no}" data-v="${x.n}">${L("السورة كاملة","Whole surah")}</button>
         <button class="btn sm ghost" data-act="hifz-set" data-n="${x.no}" data-v="0">${L("تصفير","Reset")}</button><span class="spacer"></span>
         <button class="btn sm ${isCur?"primary":""}" data-act="hifz-current" data-n="${x.no}">${isCur?L("السورة الحالية ✓","Current surah ✓"):L("اجعلها الحالية","Set as current")}</button></div></div>`:""}`; }).join("");
