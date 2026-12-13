@@ -53,6 +53,8 @@ function render(){
 /* direct links: #item/<id> opens one Explore item (3.1). The item still has to pass isContentPublishable in direct mode. */
 function route(){ let h = location.hash.slice(1), show = null; const prev = state.view;
   if (h === "more") h = "life"; /* 2A: the old More hub is now My Life; the link keeps working */
+  /* the Work page is gone: an old #work link lands on Today */
+  if (h === "work"){ h = "today"; try { history.replaceState(null, "", "#today"); } catch (e){} }
   if (h.startsWith("item/")){ try { show = decodeURIComponent(h.slice(5)).slice(0, 120); } catch (e){} h = "explore"; }
   /* #mushaf/<surah>/<ayah> opens the reader at that ayah (#92). The hash is left as it is, so the link stays shareable
      and Back/Forward walk the ayah views; the page itself is resolved by viewMushaf once quran.json is here, because the
@@ -411,7 +413,6 @@ const ACT = {
   "pz-trig": el => { const pz = state.pz; if (!pz) return; pz.trig = pz.trig === el.dataset.t ? null : el.dataset.t; render(); },
   "why-del": el => { const id = el.dataset.id; if (!arm("why/" + id)) return; state.armed = null; saveSettings({why: whyList().filter(w => w.id !== id)}); },
   "feed-share": el => { const d = state.feedDeck, c = d && d.cards[+el.dataset.i]; if (c) shareText(cardShareText(c)); },
-  "top3-done": el => { const k = state.day, day = getDay(k), t = (day.top3 || []).concat([{}, {}, {}]).slice(0, 3), i = +el.dataset.i; t[i] = Object.assign({}, t[i], {done: !t[i].done}); day.top3 = t; saveDay(k, day); },
   "feed-fav": el => { const s = +el.dataset.s, a = +el.dataset.a, fav = (S().favAyahs||[]).slice(), i = fav.findIndex(f=>f[0]===s&&f[1]===a); if (i >= 0) fav.splice(i,1); else { fav.push([s,a]); toast(L("اتحفظت في آياتك المفضلة ⭐","Saved to your ayahs ⭐")); } saveSettings({favAyahs: fav.slice(-500)}); },
   "feed-tafsir": el => { const d = state.feedDeck, c = d && d.cards[+el.dataset.i]; if (c){ c.tf = true; need("tafsir"); render(); } },
   "feed-play": el => { const d = state.feedDeck, c = d && d.cards[+el.dataset.i]; if (!c) return; c.play = true; saveSettings({vSeen: (S().vSeen || []).filter(x => x !== c.v).concat(c.v).slice(-300)});
@@ -433,10 +434,6 @@ const ACT = {
   "dua-ans": el => { saveSettings({myDuas: (S().myDuas||[]).map(d => d.id===el.dataset.id ? Object.assign({}, d, {ans: d.ans ? null : todayKey()}) : d)}); },
   "dua-del": el => { const id = el.dataset.id; if (!arm("dua/"+id)) return; state.armed = null; saveSettings({myDuas: (S().myDuas||[]).filter(d=>d.id!==id)}); },
   "contact-done": el => { const c = clone(state.contacts[el.dataset.id]); if (!c) return; const k = todayKey(); c.last = k; c.log = (c.log||[]).concat(k).slice(-200); put("contacts/"+el.dataset.id, c); toast(L(`تمام، اتسجّل تواصلك مع ${c.name}`, `Logged: you talked to ${c.name}`)); },
-  "goal-year": el => { state.goalYear = +el.dataset.y; render(); },
-  "ygoal-val": el => { const g = clone(state.ygoals[el.dataset.id]); if (!g) return; g.val = Math.max(0, (+g.val||0) + +el.dataset.d); put("ygoals/"+el.dataset.id, g); },
-  "ygoal-step": el => { const g = clone(state.ygoals[el.dataset.id]); if (!g) return; const s = (g.steps||[])[+el.dataset.i]; if (!s) return; s.done = !s.done; if (s.done) s.d = todayKey(); else delete s.d; put("ygoals/"+el.dataset.id, g); },
-  "ygoal-step-del": el => { const g = clone(state.ygoals[el.dataset.id]); if (!g) return; (g.steps||[]).splice(+el.dataset.i, 1); put("ygoals/"+el.dataset.id, g); },
   "m-retry": () => { document.querySelectorAll(".mp-frame.err img").forEach(i => i.removeAttribute("src")); hydrateMushaf(); },
   "m-dl-all": async () => { if (state.allDl && !state.allDl.err && state.allDl.done < state.allDl.total) return;
     const todo = Array.from({length:604}, (_,i)=>i).filter(b => !MUSHAF.ready[b]); state.allDl = {done: 604 - todo.length, total: 604, err:false}; render();
@@ -517,7 +514,6 @@ const ACT = {
        stops being owed */
     if (!undo && st === "missed" && typeof askQada === "function") askQada(k, pk); else if (typeof qadaDrop === "function") qadaDrop(k, pk); },
   "adhkar": el => { const k = state.day, day = getDay(k); day.adhkar = day.adhkar||{}; day.adhkar[el.dataset.k] = !day.adhkar[el.dataset.k]; saveDay(k, day); },
-  "day-off": el => { const k = state.day, day = getDay(k); if (day.off) delete day.off; else day.off = true; saveDay(k, day); },
   "sunnah": el => { const k = state.day, day = getDay(k); day.sunnah = day.sunnah||{}; day.sunnah[el.dataset.k] = !day.sunnah[el.dataset.k]; if (!day.sunnah[el.dataset.k]) delete day.sunnah[el.dataset.k]; saveDay(k, day); },
   "fast": el => { const k = state.day, day = getDay(k); if (day.fast === el.dataset.f) delete day.fast; else day.fast = el.dataset.f; saveDay(k, day); },
   "friday": el => { const k = state.day, day = getDay(k); day.friday = day.friday||{}; day.friday[el.dataset.k] = !day.friday[el.dataset.k]; if (!day.friday[el.dataset.k]) delete day.friday[el.dataset.k]; saveDay(k, day); },
@@ -538,6 +534,11 @@ const ACT = {
   "q-rev": el => setQuran("rev", +el.dataset.d),
   "q-new": el => setQuran("newA", +el.dataset.d),
   "water": el => { const k = state.day, day = getDay(k), n = +el.dataset.n; day.water = day.water===n ? n-1 : n; saveDay(k, day); },
+  "num-step": el => { const i = el.parentNode.querySelector("input"), st = +i.step || 1, d = +el.dataset.d;
+    const lo = i.min === "" ? -Infinity : +i.min, hi = i.max === "" ? Infinity : +i.max, ph = parseFloat(i.placeholder);
+    /* an empty field starts at its example value when it has one, otherwise at one step (or its minimum) */
+    const v = i.value === "" ? (isNaN(ph) ? Math.max(lo, d > 0 ? st : 0) : ph) : +i.value + st * d;
+    i.value = +clamp(v, lo, hi).toFixed(2); i.dispatchEvent(new Event("change", {bubbles: true})); },
   "sleep": el => { const k = state.day, day = getDay(k); day.sleep = clamp((day.sleep||0)+0.5*el.dataset.d,0,16); saveDay(k, day); },
   "rest": () => { const k = state.day, day = getDay(k); day.rest = !day.rest; saveDay(k, day); },
   "qada": el => { const s = S(); saveSettings({qadaMadeUp: Math.max(0,(s.qadaMadeUp||0)+ +el.dataset.d)}); },
@@ -553,8 +554,6 @@ const ACT = {
   "ex-del": el => { const i = +el.dataset.i; if (!arm(`ex/${i}`)) return; state.armed = null; editWorkout(w => { w.ex.splice(i,1); }); },
   "set-add": el => editWorkout(w => { const e = w.ex[+el.dataset.i]; e.s = e.s||[]; const last = e.s[e.s.length-1]; e.s.push(last ? last.slice() : [0,10]); }),
   "set-del": el => editWorkout(w => { w.ex[+el.dataset.i].s.splice(+el.dataset.j,1); }),
-  "task-toggle": el => { const t = clone(state.tasks[el.dataset.id]); if (!t) return; if (t.status==="done"){ t.status = "todo"; delete t.doneAt; } else { t.status = "done"; t.doneAt = todayKey(); } put("tasks/"+el.dataset.id, t); },
-  "task-start": el => { const t = clone(state.tasks[el.dataset.id]); if (!t) return; t.status = "doing"; put("tasks/"+el.dataset.id, t); },
   "goal-check": el => { const g = clone(state.goals[el.dataset.id]); if (!g) return; const k = todayKey(), pk = goalPeriodKey(g,k); g.checkins = g.checkins||[];
     if (goalDoneNow(g)) g.checkins = g.checkins.filter(c=>goalPeriodKey(g,c)!==pk); else g.checkins.push(k);
     if (g.checkins.length > 400) g.checkins = g.checkins.slice(-400); put("goals/"+el.dataset.id, g); },
@@ -571,9 +570,6 @@ Object.assign(ACT, {
 
 const CHANGE = {
   "pick-day": el => { const v = el.value; if (/^\d{4}-\d{2}-\d{2}$/.test(v) && v <= todayKey() && v !== state.day){ state.day = v; state.openPrayer = null; render(); } },
-  "day-field": el => { const f = el.dataset.f; if (f !== "niyya" && f !== "tomorrow") return; const k = el.dataset.k || todayKey(), day = getDay(k), v = el.value.trim().slice(0,200); if (v) day[f] = v; else delete day[f]; saveDay(k, day); },
-  "top3": el => { const k = state.day, day = getDay(k), t = (day.top3 || []).concat([{}, {}, {}]).slice(0, 3), i = +el.dataset.i; t[i] = Object.assign({}, t[i], {t: el.value.trim().slice(0,150)}); day.top3 = t; saveDay(k, day); },
-  "top3-next": el => { const k = addDays(nightKey(), 1), day = getDay(k), t = (day.top3 || []).concat([{}, {}, {}]).slice(0, 3), i = +el.dataset.i; t[i] = Object.assign({}, t[i], {t: el.value.trim().slice(0,150), done:false}); day.top3 = t; saveDay(k, day); },
   "sleep-at": el => { if (/^\d{2}:\d{2}$/.test(el.value)) saveSettings({sleepAt: el.value}); },
   /* #40: the lead time is a Today preference, and the card has to appear or go at once */
   "mh-lead": el => { const v = +el.value; if ([0, 30, 60, 90].includes(v)){ saveSettings({muhasabahLeadMins: v}); render(); } },
@@ -593,7 +589,6 @@ const CHANGE = {
   "q-page": el => { const v = parseInt(el.value,10); if (!isNaN(v)) saveSettings({readingPage: clamp(v,1,604)}); },
   "q-goal": el => { const v = parseInt(el.value,10); if (!isNaN(v)) setQuranGoal(clamp(v,1,604)); },
   "gym-goal": el => { const v = parseInt(el.value,10); if (!isNaN(v)) saveSettings({gymGoal: clamp(v,1,14)}); },
-  "capacity": el => { const v = parseInt(el.value,10); if (!isNaN(v)) saveSettings({workCapacity: clamp(v,1,120)}); },
   "prog-ex": el => { state.progEx = el.value; render(); },
   "qr-reciter": el => { if (!QR_RECITERS.some(r => r[0] === el.value)) return; qrStop(); QR_ID = el.value; try { localStorage.setItem("hayati-reciter", QR_ID); } catch(e){} render(); },
   "m-surah": el => { const n = +el.value; if (SURAH_START[n]) goMushaf(SURAH_START[n]); },
@@ -601,7 +596,6 @@ const CHANGE = {
   "m-page": el => { const p = parseInt(el.value,10); if (p >= 1 && p <= 604) goMushaf(p); },
   "m-range": el => { const p = parseInt(el.value, 10); if (p >= 1 && p <= 604 && p !== state.mushafPage) goMushaf(p); },
   "reflect": el => { const k = state.day, day = getDay(k), f = el.dataset.f, v = el.value.trim().slice(0,2000); day.reflect = day.reflect||{}; if (v) day.reflect[f] = v; else delete day.reflect[f]; saveDay(k, day); },
-  "review": el => { const ws = state.reviewWeek || weekStart(todayKey()), r = clone(state.reviews[ws]) || {week:ws}, f = el.dataset.f, v = el.value.trim().slice(0,3000); if (v) r[f] = v; else delete r[f]; put("reviews/"+ws, r); },
   "course-field": el => { const c = clone(state.courses[el.dataset.id]); if (!c) return; const f = el.dataset.f; let v = el.value;
     if (f === "total" || f === "done" || f === "weekly"){ v = parseInt(v,10); v = isNaN(v) ? 0 : clamp(v, 0, f==="weekly"?50:5000); }
     else if (f === "title"){ v = v.trim().slice(0,150); if (!v) return; }
@@ -630,11 +624,6 @@ const FORMS = {
   "vid-add": f => { const v = ytId(f.url.value), t = f.t.value.trim().slice(0,120); if (!v){ toast(L("ده مش لينك يوتيوب. انسخ لينك المقطع من زرار «مشاركة».","That isn't a YouTube link. Copy the clip's link from \"Share\".")); return; }
     const mine = (S().videos || []).filter(x => x.v !== v); saveSettings({videos: mine.concat({v, t, at: todayKey()}).slice(-300)}); f.reset(); toast(L("اتضاف للفيد ✓","Added to the feed ✓")); },
   "grat-add": f => { const t = f.t.value.trim().slice(0,300); if (!t) return; const k = todayKey(), day = getDay(k); day.grat = (day.grat||[]).concat(t).slice(-30); saveDay(k, day); f.reset(); toast(L("الحمد لله ✓","Alhamdulillah ✓")); },
-  "task-today": f => { const title = f.title.value.trim(); if (!title) return; const t = {title:title.slice(0,200), status:"todo", prio:f.prio.value === "normal" ? "normal" : "high", due:todayKey(), created:Date.now()}, why = (f.why && f.why.value || "").trim(); if (why) t.why = why.slice(0,150); put("tasks/"+uid(), t); f.reset(); },
-  "task-quick": f => { const title = f.title.value.trim(); if (!title) return; put("tasks/"+uid(), {title:title.slice(0,200), status:"todo", prio:"normal", created:Date.now()}); f.reset(); },
-  "task-add": f => { const title = f.title.value.trim(); if (!title) return; const t = {title:title.slice(0,200), status:"todo", prio:f.prio.value, created:Date.now()};
-    if (f.due.value) t.due = f.due.value; const est = parseFloat(f.est.value); if (!isNaN(est) && est>0) t.est = round1(est); const why = (f.why && f.why.value || "").trim(); if (why) t.why = why.slice(0,150); put("tasks/"+uid(), t); f.reset(); },
-  "win-add": f => { const text = f.text.value.trim(); if (!text) return; put("wins/"+uid(), {text:text.slice(0,300), tag:f.tag.value, date:f.date.value||todayKey(), created:Date.now()}); f.reset(); f.date.value = todayKey(); },
   "goal-add": f => { const title = f.title.value.trim(); if (!title) return; put("goals/"+uid(), {title:title.slice(0,200), who:f.who.value.trim().slice(0,80), circle:f.circle.value, cadence:f.cadence.value, checkins:[], created:Date.now()}); f.reset(); },
   "q-search": f => { const raw = f.q.value.trim(); state.qSearch = raw; if (!normAr(raw)) return;
     if (!DATA.quran){ state.qSearchPending = true; state.qSearchRes = null; need("quran"); render(); return; }
@@ -649,8 +638,6 @@ const FORMS = {
   "dua-add": f => { const t = f.t.value.trim().slice(0,2000); if (!t) return; saveSettings({myDuas: (S().myDuas||[]).concat({id:uid(), t, who:f.who.value.trim().slice(0,100), at:Date.now(), ans:null}).slice(-300)}); f.reset(); },
   "contact-add": f => { const name = f.name.value.trim().slice(0,80); if (!name) return; const b = f.bday.value; put("contacts/"+uid(), {name, rel: f.rel.value==="friends"?"friends":"family", every: clamp(parseInt(f.every.value,10)||14, 1, 365), last:null, log:[], bday: /^\d{4}-\d{2}-\d{2}$/.test(b) ? b.slice(5) : "", created:Date.now()}); f.reset(); },
   "occ-add": f => { const title = f.title.value.trim().slice(0,120), d = f.date.value; if (!title || !/^\d{4}-\d{2}-\d{2}$/.test(d)) return; const yearly = f.repeat.value !== "once"; put("events/"+uid(), {kind:"occasion", title, repeat: yearly?"yearly":"once", date: yearly ? d.slice(5) : d, created:Date.now()}); f.reset(); },
-  "ygoal-add": f => { const title = f.title.value.trim().slice(0,150), target = parseInt(f.target.value,10); if (!title || !(target>0)) return; put("ygoals/"+uid(), {year: +f.dataset.y, title, metric: GOAL_METRICS[f.metric.value] ? f.metric.value : "manual", target, val:0, steps:[], created:Date.now()}); f.reset(); },
-  "ygoal-step-add": f => { const g = clone(state.ygoals[f.dataset.id]); const t = f.t.value.trim().slice(0,150); if (!g || !t) return; g.steps = (g.steps||[]).concat({t, done:false}).slice(-30); put("ygoals/"+f.dataset.id, g); f.reset(); },
   "ex-add": f => { const n = f.ex.value.trim().slice(0,60); if (!n) return; editWorkout(w => { w.ex.push({n, s:[[0,10]]}); }); f.reset(); },
 };
 document.addEventListener("click", e => { const el = e.target.closest("[data-act]"); if (!el || el.disabled) return; const fn = ACT[el.dataset.act]; if (fn){ e.preventDefault(); fn(el, e); } });

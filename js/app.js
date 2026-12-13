@@ -25,7 +25,7 @@ try { const l = localStorage.getItem("hayati-lang"); if (l === "en" || l === "ar
 const L = (ar, en) => LANG === "en" ? en : ar;
 const loc = () => LANG === "en" ? "en-GB" : "ar-EG-u-nu-latn";
 /* two groups on wide screens: daily life, then discovery (a separator and a group label in the sidebar) */
-const NAV = [["today","اليوم","Today"],["prayers","العبادات","Worship"],["quran","القرآن","Quran"],["gym","الجيم","Gym"],["work","الشغل","Work"],["people","الناس","People"],["reflect","المراجعة","Reflect"],["life","حياتي","My Life"]];
+const NAV = [["today","اليوم","Today"],["prayers","العبادات","Worship"],["quran","القرآن","Quran"],["gym","الجيم","Gym"],["people","الناس","People"],["reflect","المراجعة","Reflect"],["life","حياتي","My Life"]];
 const NAV_DISCOVER = [["explore","استكشف","Explore"],["learn","تعلّم","Learn"],["library","مكتبتي","Library"],["pause","وقفة","Pause"]];
 function applyLang(){
   const r = document.documentElement; r.lang = LANG; r.dir = LANG === "ar" ? "rtl" : "ltr";
@@ -493,43 +493,6 @@ function qadaDrop(k, p){ const cur = S().qadaMissed; if (!cur || typeof cur !== 
   const q = Object.assign({}, cur); delete q[k + "|" + p]; saveSettings({qadaMissed: q}); }
 function saveDay(k, day){ day.date = k; put("days/"+k, day); }
 /* [from, to] in whole hours, default 9 to 17; null when the person said they don't work */
-function workHours(){ const w = state.settings.workHours; if (w === false) return null; return Array.isArray(w) && w.length === 2 && w.every(Number.isFinite) && w[0] < w[1] ? w : [9, 17]; }
-function saveSettings(patch){ put("life/settings", Object.assign({}, state.settings, patch)); }
-const quranOf = k => Object.assign({read:0,rev:0,newA:0}, (state.days[k]||{}).quran||{});
-const tasksArr = () => Object.entries(state.tasks).map(([id,t])=>Object.assign({id},t));
-const winsArr = () => Object.entries(state.wins).map(([id,t])=>Object.assign({id},t));
-const goalsArr = () => Object.entries(state.goals).map(([id,t])=>Object.assign({id},t));
-/* recurring commitments of non-family roles (3.2) use circle "self". Roles are gone (2026-12-10.50), but a commitment
-   made from one before that is still an ordinary goal in the "self" circle, so it stays out of "Family and friends" */
-const peopleGoalsArr = () => goalsArr().filter(g => g.circle !== "self");
-/* the juz is written out in words, the way the print names it: الجزء الأول ... الجزء الثلاثون */
-const JUZ_WORDS_AR = ["الأول","الثاني","الثالث","الرابع","الخامس","السادس","السابع","الثامن","التاسع","العاشر",
-  "الحادي عشر","الثاني عشر","الثالث عشر","الرابع عشر","الخامس عشر","السادس عشر","السابع عشر","الثامن عشر","التاسع عشر","العشرون",
-  "الحادي والعشرون","الثاني والعشرون","الثالث والعشرون","الرابع والعشرون","الخامس والعشرون","السادس والعشرون","السابع والعشرون","الثامن والعشرون","التاسع والعشرون","الثلاثون"];
-const juzWords = n => L("الجزء " + (JUZ_WORDS_AR[n-1] || n), "Juz " + n);
-const juzOf = page => { let j = 1; for (let i=0;i<30;i++) if (JUZ_START[i] <= page) j = i+1; return j; };
-const hifzTotal = h => Object.entries(h).reduce((a,[n,v])=>a+clamp(v,0,AYAHS[n-1]||0),0);
-const e1rm = (kg,reps) => kg*(1+reps/30);
-
-/* ---------- Quran Journey A: declared memorization and Quran sessions (docs/quran-journey/A-SPEC.md) ----------
-   settings.quran.mem, canonical ayah ranges (js/quran-core.js), is the only source of truth for memorization, and quranWrite() is its only
-   writer. Until it exists, the inventory is derived from the legacy settings.hifz, which nothing writes any more. Sessions are separate
-   records: nothing here derives one from the other, or from the day totals. */
-let quranMemo = {q: null, h: null, mem: [], counts: {}};
-/* the current inventory (canonical set; never mutate it) */
-function quranMem(){ const st = state.settings || {};
-  if (quranMemo.q !== st.quran || quranMemo.h !== st.hifz){ const mem = HayatiQuran.inventory(st); quranMemo = {q: st.quran, h: st.hifz, mem, counts: HayatiQuran.perSurah(mem)}; }
-  return quranMemo.mem; }
-function quranCounts(){ quranMem(); return quranMemo.counts; }
-/* fn(current set) -> next set. An unchanged set writes nothing; otherwise the previous set goes first on a list of 10 for quranUndo() */
-function quranWrite(fn){
-  const cur = quranMem(), next = HayatiQuran.normalize(fn(cur));
-  if (HayatiQuran.equals(cur, next)) return false;
-  const st = state.settings, at = new Date().toISOString(), c = HayatiQuran.cleanQuran(st.quran);
-  const base = c ? c.q : HayatiQuran.migrateSettings(Object.assign({}, st, {quran: undefined}), at).quran || {v: 1, mem: [], at, undo: []};
-  saveSettings({quran: Object.assign({}, base, {mem: next, at, undo: [{at, mem: cur}].concat(base.undo || []).slice(0, 10)})});
-  return true;
-}
 function quranUndo(){ const c = HayatiQuran.cleanQuran(state.settings.quran); if (!c || !c.q.undo.length) return false;
   const [u, ...rest] = c.q.undo; saveSettings({quran: Object.assign({}, c.q, {mem: u.mem, at: new Date().toISOString(), undo: rest})}); return true; }
 /* the surah-level controls: +d adds the first d ayahs of surah s not yet held, -d removes the last d held (for ayahs 1..N: N+d and N-d) */
@@ -734,6 +697,8 @@ function lineChart(pts, {h=120, unit=""}={}){
 const stepper = (act, val, extra="", noVal=false) => { const v = noVal ? "" : `<span class="v">${val}</span>`; return LANG==="ar"
   ? `<span class="stepper"><button data-act="${act}" data-d="1" ${extra} aria-label="زيادة">+</button>${v}<button data-act="${act}" data-d="-1" ${extra} aria-label="نقص">−</button></span>`
   : `<span class="stepper"><button data-act="${act}" data-d="-1" ${extra} aria-label="Decrease">−</button>${v}<button data-act="${act}" data-d="1" ${extra} aria-label="Increase">+</button></span>`; };
+/* a number field the person never types into: the readonly input keeps its id, name and data-change, the buttons step it */
+const numIn = input => stepper("num-step", input);
 const lastNDays = (n, end=todayKey()) => Array.from({length:n},(_,i)=>addDays(end,i-n+1));
 const disabledAttr = on => on ? `disabled style="opacity:.4"` : "";
 
@@ -781,9 +746,8 @@ function planAdherence(k, now = new Date()){
   const rows = [pr, qu];
   // optional areas appear only when the user recorded something or marked the day: never as a failure
   const gy = area("gym","الجيم","Gym"); if (d.rest){ gy.total = 1; gy.na = 1; } else if (d.workout && (d.workout.ex||[]).length){ gy.total = 1; gy.done = 1; }
-  const wk = area("work","الشغل","Work"); if (d.off){ wk.total = 1; wk.na = 1; } else if (tasksArr().some(x => x.doneAt === k) || winsArr().some(w => w.date === k)){ wk.total = 1; wk.done = 1; }
   const fa = area("people","الأهل والأصدقاء","Family and friends"); if (peopleGoalsArr().some(g => (g.checkins||[]).includes(k))){ fa.total = 1; fa.done = 1; }
-  for (const r of [gy, wk, fa]) if (r.total) rows.push(r);
+  for (const r of [gy, fa]) if (r.total) rows.push(r);
   return {rows, day:k};
 }
 function scoreCard(){
@@ -909,37 +873,7 @@ function gymCard(){
     <div class="row"><a class="btn primary" href="#gym">${w?L("عدّل التمرين","Edit workout"):L("سجّل تمرين","Log workout")}</a><button class="btn ${d.rest?"primary":""}" data-act="rest">${d.rest?L("يوم راحة ✓","Rest day ✓"):L("يوم راحة","Mark rest day")}</button></div></section>`;
 }
 
-function taskRow(t, compact){
-  const k = todayKey(), overdue = t.status!=="done" && t.due && t.due < k;
-  const chips = [t.prio==="high"?`<span class="chip bad">${L("مهم","High")}</span>`:t.prio==="low"?`<span class="chip">${L("غير عاجل","Low")}</span>`:"",
-    t.status==="doing"?`<span class="chip accent">${L("جارٍ","In progress")}</span>`:"",
-    t.due?`<span class="chip ${overdue?"bad":t.due===k?"warn":""}">${overdue?L("متأخرة · ","Overdue · "):""}${esc(fmtDay(t.due,{day:"numeric",month:"short"}))}</span>`:"",
-    t.est?`<span class="chip">${t.est}${L(" س","h")}</span>`:""].join("");
-  const armed = state.armed === "tasks/"+t.id;
-  return `<div class="item ${t.status==="done"?"done":""}"><button class="check ${t.status==="done"?"on":""}" data-act="task-toggle" data-id="${t.id}" aria-label="${L("إنهاء","Mark done")}: ${esc(t.title)}"></button>
-    <div class="t">${esc(t.title)} <span class="row" style="display:inline-flex;gap:4px">${chips}</span>${t.why?`<div class="small muted" style="margin-top:2px">${L("النية:","Intention:")} ${esc(t.why)}</div>`:""}</div>
-    ${compact?"":`${t.status==="todo"?`<button class="btn sm ghost" data-act="task-start" data-id="${t.id}">${L("ابدأ","Start")}</button>`:""}
-    <button class="btn sm ${armed?"danger":"ghost"}" data-act="del" data-path="tasks/${t.id}">${armed?L("تأكيد الحذف؟","Delete?"):L("حذف","Remove")}</button>`}</div>`;
-}
-const prioRank = {high:0, normal:1, low:2};
-const sortTasks = arr => arr.sort((a,b)=>(a.status==="doing"?0:1)-(b.status==="doing"?0:1) || prioRank[a.prio||"normal"]-prioRank[b.prio||"normal"] || (a.due||"9999").localeCompare(b.due||"9999") || (a.created||0)-(b.created||0));
 
-function workload(){
-  const open = tasksArr().filter(t=>t.status!=="done"), k = todayKey();
-  const hours = open.reduce((a,t)=>a+(+t.est||0),0), cap = S().workCapacity || 40;
-  const overdue = open.filter(t=>t.due && t.due<k).length;
-  const ws = weekStart(k), doneWeek = tasksArr().filter(t=>t.doneAt && t.doneAt>=ws).length;
-  return {open, hours, cap, overdue, doneWeek, load: pct(hours,cap)};
-}
-function workCard(){
-  if ((state.days[state.day]||{}).off) return "";
-  const wl = workload(), top = sortTasks(wl.open.slice()).slice(0,5);
-  const lvl = wl.load>100?"bad":wl.load>75?"warn":"good";
-  return `<section class="card c4 md6"><h2>${L("الشغل","Work")} <span class="right"><span class="chip ${lvl}">${L(`الضغط ${wl.load}%`, `${wl.load}% load`)}</span></span></h2>
-    <div class="small muted" style="margin-bottom:8px">${L(`مفتوحة: ${wl.open.length} · المقدّر: ${wl.hours} س · خلصت هذا الأسبوع: ${wl.doneWeek}`, `${wl.open.length} open · ${wl.hours}h estimated · ${wl.doneWeek} done this week`)}${wl.overdue?` · <b style="color:var(--bad)">${L(`متأخرة: ${wl.overdue}`, `${wl.overdue} overdue`)}</b>`:""}</div>
-    <div class="list">${top.length?top.map(t=>taskRow(t,true)).join(""):`<div class="empty">${L("لا توجد مهام مفتوحة. أضف مهمة بالأسفل.","Nothing open. Add a task below.")}</div>`}</div>
-    <form class="inline" data-form="task-quick" style="margin-top:10px"><input type="text" id="quick-task" name="title" placeholder="${L("ابعت الفاتورة للعميل","Send invoice to the client")}" aria-label="${L("مهمة جديدة","New task")}" required><button class="btn">${L("إضافة","Add")}</button></form></section>`;
-}
 
 /* ---------- Daily corner: general, not personal. Content is bundled in the page, so it works offline. One item per category per day, rotating. ---------- */
 const DAILY = {
@@ -1104,7 +1038,7 @@ function bodyCard(){
     <div><div class="row small"><span class="muted">${L("المياه","Water")}</span><span class="spacer"></span><span class="num">${L(`${water} من 8 أكواب`, `${water} of 8 glasses`)}</span></div>
       <div class="water" style="margin-top:6px">${Array.from({length:10},(_,i)=>`<button class="${i<water?"on":""}" data-act="water" data-n="${i+1}" aria-label="${i+1} ${L("أكواب","glasses")}"></button>`).join("")}</div></div>
     <div class="row"><span class="muted small">${L("النوم امبارح","Sleep last night")}</span><span class="spacer"></span>${stepper("sleep", sleep+L(" س","h"))}</div>
-    <div class="row"><label class="muted small" for="weight-in">${L("الوزن (كجم)","Body weight (kg)")}</label><span class="spacer"></span><input id="weight-in" type="number" step="0.1" min="20" max="300" style="width:96px" data-change="weight" value="${d.weight??""}" placeholder="78.5"></div>
+    <div class="row"><label class="muted small" for="weight-in">${L("الوزن (كجم)","Body weight (kg)")}</label><span class="spacer"></span>${numIn(`<input readonly id="weight-in" type="number" step="0.1" min="20" max="300" style="width:96px" data-change="weight" value="${d.weight??""}" placeholder="78.5">`)}</div>
   </div></section>`;
 }
 
@@ -1150,7 +1084,7 @@ function prayerSettingsRow(){
     ${typeof HayatiWeather !== "undefined" ? HayatiWeather.settingsRow() : ""}
     ${sel("p-method", Object.entries(PRAYER_METHODS).map(([k,v]) => [k,v.ar,v.en]), c.mk, L("طريقة الحساب","Method"))}
     ${sel("p-asr", [["standard","جمهور (ظل المثل)","Standard (shadow = 1x)"],["hanafi","حنفي (ظل المثلين)","Hanafi (shadow = 2x)"]], c.hanafi?"hanafi":"standard", L("العصر","Asr"))}
-  </div><div class="small muted" style="margin:-6px 0 10px">${L(`الفجر ${c.m.fajr}° · ${c.m.ishaMin ? "العشاء بعد المغرب بـ "+c.m.ishaMin+" دقيقة" : "العشاء "+c.m.isha+"°"} · إحداثيات تقريبية لوسط المدينة (توقيت القاهرة)`, `Fajr ${c.m.fajr}° · ${c.m.ishaMin ? "Isha "+c.m.ishaMin+" min after Maghrib" : "Isha "+c.m.isha+"°"} · approximate city-centre coordinates (Cairo time zone)`)}</div>  <div class="row" style="gap:8px;flex-wrap:wrap;margin:0 0 12px" role="group" aria-label="${L("تعديل المواقيت بالدقائق","Adjust times in minutes")}">${PRAYERS.map(x => `<label class="stack" style="gap:2px;flex:1 1 90px"><span class="lbl">${L(x.ar,x.en)} (${L("دقيقة","min")})</span><input type="number" min="-30" max="30" step="1" value="${c.adj[x.k]}" id="p-adj-${x.k}" data-change="p-adj" data-k="${x.k}" inputmode="numeric"></label>`).join("")}</div>
+  </div><div class="small muted" style="margin:-6px 0 10px">${L(`الفجر ${c.m.fajr}° · ${c.m.ishaMin ? "العشاء بعد المغرب بـ "+c.m.ishaMin+" دقيقة" : "العشاء "+c.m.isha+"°"} · إحداثيات تقريبية لوسط المدينة (توقيت القاهرة)`, `Fajr ${c.m.fajr}° · ${c.m.ishaMin ? "Isha "+c.m.ishaMin+" min after Maghrib" : "Isha "+c.m.isha+"°"} · approximate city-centre coordinates (Cairo time zone)`)}</div>  <div class="row" style="gap:8px;flex-wrap:wrap;margin:0 0 12px" role="group" aria-label="${L("تعديل المواقيت بالدقائق","Adjust times in minutes")}">${PRAYERS.map(x => `<label class="stack" style="gap:2px;flex:1 1 90px"><span class="lbl">${L(x.ar,x.en)} (${L("دقيقة","min")})</span>${numIn(`<input readonly type="number" min="-30" max="30" step="1" value="${c.adj[x.k]}" id="p-adj-${x.k}" data-change="p-adj" data-k="${x.k}" inputmode="numeric">`)}</label>`).join("")}</div>
 `;
 }
 function deenExtras(){
@@ -1220,8 +1154,8 @@ function viewQuran(){
     <section class="card c5"><h2>${L("الختمة","Khatma")}</h2>
       <div class="row" style="align-items:baseline"><span class="big num">${s.readingPage}</span><span class="muted">${L("من 604","of 604")} · ${L("الجزء","Juz")} ${juzOf(s.readingPage)}</span><span class="spacer"></span><span class="chip gold">${L(`ختمات: ${s.khatmas}`, `${s.khatmas} khatma${s.khatmas===1?"":"s"} done`)}</span></div>
       <div class="bar gold" style="margin:10px 0"><i style="width:${pct(s.readingPage-1,604)}%"></i></div>
-      <div class="row small"><label for="q-page" class="muted">${L("أنا في صفحة","I'm on page")}</label><input id="q-page" type="number" min="1" max="604" style="width:80px" data-change="q-page" value="${s.readingPage}">
-        <label for="q-goal" class="muted">${L("الورد اليومي","Daily goal")}</label><input id="q-goal" type="number" min="1" max="604" style="width:70px" data-change="q-goal" value="${s.quranGoal}"><span class="muted">${L("صفحات","pages")}</span></div>
+      <div class="row small"><label for="q-page" class="muted">${L("أنا في صفحة","I'm on page")}</label>${numIn(`<input readonly id="q-page" type="number" min="1" max="604" style="width:80px" data-change="q-page" value="${s.readingPage}">`)}
+        <label for="q-goal" class="muted">${L("الورد اليومي","Daily goal")}</label>${numIn(`<input readonly id="q-goal" type="number" min="1" max="604" style="width:70px" data-change="q-goal" value="${s.quranGoal}">`)}<span class="muted">${L("صفحات","pages")}</span></div>
       <div class="row small" style="margin-top:8px"><label for="k-target" class="muted">${L("عايز أختم يوم","I want to finish by")}</label><span class="dpick dfield"><span class="dfield-v">${dfLabel(s.khatmaTarget||"")}</span><span class="dpick-ic" aria-hidden="true">▾</span><input id="k-target" type="date" class="dpick-in" data-change="khatma-target" value="${s.khatmaTarget||""}" min="${todayKey()}"></span>${s.khatmaTarget?`<button class="btn sm ghost" data-act="khatma-target-clear">${L("إلغاء","Clear")}</button>`:""}</div>
       <div style="margin-top:6px">${khatmaLine()}</div>
       <p class="small muted" style="margin:10px 0 0">${L("الصفحات التي تسجلها في صفحة اليوم تحرّك العلامة. عند صفحة 604 تُحسب ختمة وتبدأ من جديد.","Pages you log on Today move this bookmark forward. At page 604 a khatma is counted and it starts again.")}</p></section>
@@ -1259,10 +1193,10 @@ function viewGym(){
   const editor = w ? `<div class="stack">
       <div class="row">${presetBtns("sm")}</div>
       <div class="row small"><label for="wk-custom" class="muted">${L("الاسم","Name")}</label><input id="wk-custom" type="text" data-change="wk-custom" value="${esc(w.name?wkLabel(w.name):"")}" placeholder="${L("دفع","Push")}" style="width:140px">
-        <label for="wk-min" class="muted">${L("الدقائق","Minutes")}</label><input id="wk-min" type="number" min="0" max="600" data-change="wk-min" value="${w.min??""}" placeholder="60" style="width:80px"></div>
+        <label for="wk-min" class="muted">${L("الدقائق","Minutes")}</label>${numIn(`<input readonly id="wk-min" type="number" min="0" max="600" data-change="wk-min" value="${w.min??""}" placeholder="60" style="width:80px">`)}</div>
       ${(w.ex||[]).map((e,i)=>`<div class="ex"><div class="row"><b>${esc(exLabel(e.n))}</b><span class="spacer"></span><button class="btn sm ${state.armed===`ex/${i}`?"danger":"ghost"}" data-act="ex-del" data-i="${i}">${state.armed===`ex/${i}`?L("حذف؟","Remove?"):L("حذف","Remove")}</button></div>
         <div class="sets"><div class="set small muted"><span>${L("المجموعة","Set")}</span><span>${kg}</span><span>${L("العدات","Reps")}</span><span></span></div>
-        ${(e.s||[]).map((x,j)=>`<div class="set"><span class="muted num">${j+1}</span><input type="number" step="0.5" min="0" id="kg-${i}-${j}" data-change="set" data-i="${i}" data-j="${j}" data-f="0" value="${x[0]??""}" aria-label="${L("الوزن، مجموعة","Weight, set")} ${j+1}"><input type="number" min="0" id="rp-${i}-${j}" data-change="set" data-i="${i}" data-j="${j}" data-f="1" value="${x[1]??""}" aria-label="${L("العدات، مجموعة","Reps, set")} ${j+1}"><button class="btn sm ghost" data-act="set-del" data-i="${i}" data-j="${j}" aria-label="${L(`حذف المجموعة ${j+1} من ${exLabel(e.n)}`, `Delete set ${j+1} of ${exLabel(e.n)}`)}">×</button></div>`).join("")}</div>
+        ${(e.s||[]).map((x,j)=>`<div class="set"><span class="muted num">${j+1}</span>${numIn(`<input readonly type="number" step="0.5" min="0" id="kg-${i}-${j}" data-change="set" data-i="${i}" data-j="${j}" data-f="0" value="${x[0]??""}" aria-label="${L("الوزن، مجموعة","Weight, set")} ${j+1}">`)}${numIn(`<input readonly type="number" min="0" id="rp-${i}-${j}" data-change="set" data-i="${i}" data-j="${j}" data-f="1" value="${x[1]??""}" aria-label="${L("العدات، مجموعة","Reps, set")} ${j+1}">`)}<button class="btn sm ghost" data-act="set-del" data-i="${i}" data-j="${j}" aria-label="${L(`حذف المجموعة ${j+1} من ${exLabel(e.n)}`, `Delete set ${j+1} of ${exLabel(e.n)}`)}">×</button></div>`).join("")}</div>
         <button class="btn sm" data-act="set-add" data-i="${i}">${L("إضافة مجموعة","Add set")}</button></div>`).join("")}
       <form class="inline" data-form="ex-add"><input type="text" id="ex-name" name="ex" list="ex-list" placeholder="${L("بنش برس","Bench press")}" aria-label="${L("اسم التمرين","Exercise name")}" required><button class="btn primary">${L("إضافة تمرين","Add exercise")}</button></form>
       <datalist id="ex-list">${ex.map(n=>`<option value="${esc(n)}">`).join("")}</datalist>
@@ -1282,7 +1216,7 @@ function viewGym(){
       <section class="card"><h2>${L("الالتزام","Consistency")} <span class="right muted">${L("الأسبوع يبدأ السبت","weeks start Saturday")}</span></h2>
         <div class="metrics"><div class="metric"><span class="l">${L("هذا الأسبوع","This week")}</span><span class="big num">${n}<span class="muted" style="font-size:16px"> / ${s.gymGoal}</span></span></div><div class="metric"><span class="l">${L("هذا الشهر","This month")}</span><span class="big num">${monthN}</span></div></div>
         <div style="margin-top:12px">${barChart(wkCounts,{h:70,goal:s.gymGoal,labels:[L("قبل 10 أسابيع","10 weeks ago"),"",L("هذا الأسبوع","this week")]})}</div>
-        <div class="row small" style="margin-top:8px"><label for="gym-goal" class="muted">${L("هدف الأسبوع","Weekly goal")}</label><input id="gym-goal" type="number" min="1" max="14" style="width:70px" data-change="gym-goal" value="${s.gymGoal}"><span class="muted">${L("تمارين","workouts")}</span></div></section>
+        <div class="row small" style="margin-top:8px"><label for="gym-goal" class="muted">${L("هدف الأسبوع","Weekly goal")}</label>${numIn(`<input readonly id="gym-goal" type="number" min="1" max="14" style="width:70px" data-change="gym-goal" value="${s.gymGoal}">`)}<span class="muted">${L("تمارين","workouts")}</span></div></section>
       <section class="card"><h2>${L("آخر التمارين","Recent")}</h2><div class="list">${recent.length?recent.map(dk=>{const x=state.days[dk].workout;return `<div class="item"><div class="t"><b>${esc(wkLabel(x.name))}</b> <span class="muted small">${L(`تمارين: ${x.ex.length}`, `${x.ex.length} exercises`)}</span></div><button class="btn sm ghost" data-act="goto-day" data-k="${dk}">${esc(fmtDay(dk,{weekday:"short",day:"numeric",month:"short"}))}</button></div>`;}).join(""):`<div class="empty">${L("التمارين المسجلة ستظهر هنا.","Your logged workouts will show here.")}</div>`}</div></section>
     </div>
     <section class="card c7"><h2>${L("تطور القوة","Strength progress")} <span class="right"><select id="prog-ex" data-change="prog-ex" aria-label="${L("التمرين","Exercise")}">${ex.map(e=>`<option value="${esc(e)}" ${e===prog?"selected":""}>${esc(exLabel(e))}</option>`).join("")}</select></span></h2>
@@ -1293,46 +1227,6 @@ function viewGym(){
 }
 
 /* --- work --- */
-function viewWork(){
-  const wl = workload(), all = tasksArr(), k = todayKey();
-  const doing = sortTasks(all.filter(t=>t.status==="doing")), todo = sortTasks(all.filter(t=>t.status==="todo"));
-  const done = all.filter(t=>t.status==="done" && t.doneAt && diffDays(t.doneAt,k)<=7).sort((a,b)=>b.doneAt.localeCompare(a.doneAt));
-  const weeks = Array.from({length:8},(_,i)=>addDays(weekStart(k),(i-7)*7));
-  const perWeek = weeks.map(ws=>all.filter(t=>t.doneAt && t.doneAt>=ws && t.doneAt<addDays(ws,7)).length);
-  const wins = winsArr().sort((a,b)=>(b.date||"").localeCompare(a.date||""));
-  const winsMonth = wins.filter(w=>monthKey(w.date||"")===monthKey(k)).length, winsYear = wins.filter(w=>(w.date||"").slice(0,4)===k.slice(0,4)).length;
-  const lvl = wl.load>100?"bad":wl.load>75?"warn":"good";
-  return `<div class="daybar"><div><h1>${L("الشغل","Work")}</h1><div class="sub">${L("المهام وضغط الشغل والإنجازات","Tasks, workload and wins")}</div></div></div>${workNav()}${typeof prioritiesCard === "function" ? prioritiesCard() : ""}${typeof timelineCard === "function" ? timelineCard() : ""}
-  <div class="grid">
-    <section class="card c12"><div class="metrics">
-      <div class="metric"><span class="l">${L("ضغط الشغل","Workload")}</span><span class="big num">${wl.load}%</span><div class="bar"><i style="width:${Math.min(100,wl.load)}%;background:var(--${lvl})"></i></div><span class="small muted">${L(`${wl.hours} س مفتوحة من ${wl.cap} س أسبوعيًا`, `${wl.hours}h open of ${wl.cap}h a week`)}</span></div>
-      <div class="metric"><span class="l">${L("مهام مفتوحة","Open tasks")}</span><span class="big num">${wl.open.length}</span><span class="small muted">${L(`جارٍ العمل: ${doing.length}`, `${doing.length} in progress`)}</span></div>
-      <div class="metric"><span class="l">${L("متأخرة","Overdue")}</span><span class="big num" style="color:${wl.overdue?"var(--bad)":"inherit"}">${wl.overdue}</span></div>
-      <div class="metric"><span class="l">${L("خلصت هذا الأسبوع","Done this week")}</span><span class="big num">${wl.doneWeek}</span></div>
-      <div class="metric"><span class="l">${L("إنجازات هذا الشهر","Wins this month")}</span><span class="big num">${winsMonth}</span><span class="small muted">${L(`هذه السنة: ${winsYear}`, `${winsYear} this year`)}</span></div>
-    </div></section>
-    <section class="card c8"><h2>${L("المهام","Tasks")}</h2>
-      <form class="inline" data-form="task-add" style="margin-bottom:12px">
-        <input type="text" id="task-title" name="title" placeholder="${L("مونتاج فيديو البرجر للعميل","Edit the burger reel for the client")}" aria-label="${L("المهمة","Task")}" required>
-        <select id="task-prio" name="prio" aria-label="${L("الأولوية","Priority")}"><option value="normal">${L("عادية","Normal")}</option><option value="high">${L("مهمة","High")}</option><option value="low">${L("غير عاجلة","Low")}</option></select>
-        <span class="dpick dfield"><span class="dfield-v">${dfLabel("")}</span><span class="dpick-ic" aria-hidden="true">▾</span><input type="date" class="dpick-in" id="task-due" name="due" aria-label="${L("الموعد","Due date")}" value=""></span>
-        <input type="number" id="task-est" name="est" min="0" step="0.5" placeholder="${L("ساعات","Hours")}" aria-label="${L("الساعات المقدرة","Estimated hours")}" style="width:90px">
-        <input type="text" id="task-why" name="why" maxlength="150" placeholder="${L("ليه؟ النية (اختياري)","Why? the intention (optional)")}" aria-label="${L("النية","Intention")}">
-        <button class="btn primary">${L("إضافة مهمة","Add task")}</button></form>
-      <h3>${L("جارٍ العمل عليها","In progress")}</h3><div class="list" style="margin-bottom:12px">${doing.map(t=>taskRow(t)).join("") || `<div class="empty">${L("اضغط «ابدأ» على المهمة عندما تبدأ فيها.","Press Start on a task when you begin it.")}</div>`}</div>
-      <h3>${L("للتنفيذ","To do")}</h3><div class="list" style="margin-bottom:12px">${todo.map(t=>taskRow(t)).join("") || `<div class="empty">${L("لا توجد مهام منتظرة.","No tasks waiting.")}</div>`}</div>
-      <h3>${L("خلصت في آخر 7 أيام","Done in the last 7 days")}</h3><div class="list">${done.map(t=>taskRow(t)).join("") || `<div class="empty">${L("المهام المنتهية تظهر هنا لمدة أسبوع.","Finished tasks show here for a week.")}</div>`}</div></section>
-    <div class="c4 stack" style="align-content:start">
-      <section class="card"><h2>${L("المهام المنتهية أسبوعيًا","Tasks done per week")}</h2>${barChart(perWeek,{h:80,labels:[L("قبل 8 أسابيع","8 weeks ago"),"",L("هذا الأسبوع","this week")]})}
-        <div class="row small" style="margin-top:10px"><label for="capacity" class="muted">${L("ساعات الشغل المتاحة أسبوعيًا","Hours I can work a week")}</label><input id="capacity" type="number" min="1" max="120" style="width:70px" data-change="capacity" value="${wl.cap}"></div>
-        <div class="stack" style="gap:4px;margin-top:10px"><span class="small muted">${L("مواعيد الشغل (عشان «الآن» في صفحة اليوم)","Work hours (for Now on Today)")}</span>${workHoursRow("wk-hours")}</div></section>
-      <section class="card"><h2>${L("الإنجازات","Achievements")}</h2>
-        <form class="stack" data-form="win-add" style="margin-bottom:10px"><input type="text" id="win-text" name="text" placeholder="${L("العميل وافق على فيديو الكيكة","Client approved the cake video")}" aria-label="${L("الإنجاز","Achievement")}" required>
-          <div class="row"><select id="win-tag" name="tag" aria-label="${L("النوع","Type")}">${Object.entries(WIN_TAGS).map(([v,l])=>`<option value="${v}">${L(l[0],l[1])}</option>`).join("")}</select><span class="dpick dfield"><span class="dfield-v">${dfLabel(k)}</span><span class="dpick-ic" aria-hidden="true">▾</span><input type="date" class="dpick-in" id="win-date" name="date" value="${k}" aria-label="${L("التاريخ","Date")}"></span><button class="btn primary">${L("إضافة","Add")}</button></div></form>
-        <div class="list">${wins.slice(0,15).map(w=>{const armed=state.armed==="wins/"+w.id, tg = WIN_TAGS[w.tag]; return `<div class="item"><div class="t">${esc(w.text)}<div class="small muted">${esc(fmtDay(w.date,{day:"numeric",month:"short",year:"numeric"}))} · ${esc(tg?L(tg[0],tg[1]):(w.tag||""))}</div></div><button class="btn sm ${armed?"danger":"ghost"}" data-act="del" data-path="wins/${w.id}" aria-label="${L("حذف","Delete")}: ${esc(w.text)}">${armed?L("حذف؟","Delete?"):"×"}</button></div>`;}).join("") || `<div class="empty">${L("اكتب ما نجحت فيه، كبيرًا كان أو صغيرًا.","Write down what went well, big or small.")}</div>`}</div></section>
-    </div>
-  </div>`;
-}
 
 /* --- people --- */
 function viewPeople(){
@@ -1369,10 +1263,9 @@ function weekSummary(ws){
     const r = d.reflect||{}; if (r.mood){ moodS += r.mood; moodN++; } if (r.energy){ enS += r.energy; enN++; }
     const sc = recordedCount(k); if (!best || sc > best.sc) best = {k, sc}; }
   let workouts = 0; for (const k of keys){ if (((state.days[k]||{}).workout?.ex||[]).length) workouts++; }
-  const tasks = tasksArr().filter(x=>x.doneAt && x.doneAt>=ws && x.doneAt<=we).length, wins = winsArr().filter(w=>w.date>=ws && w.date<=we);
   const people = peopleGoalsArr().reduce((a,g)=>a+(g.checkins||[]).filter(c=>c>=ws && c<=we).length,0);
   const lessons = coursesArr().reduce((a,c)=>a+(c.log||[]).filter(d=>d>=ws && d<=we).length,0);
-  return {lessons, n:keys.length, logged, good, five, raw, witr, fasts, read, newA, rev, workouts, tasks, wins, people,
+  return {lessons, n:keys.length, logged, good, five, raw, witr, fasts, read, newA, rev, workouts, people,
     mood: moodN ? moodS/moodN : null, energy: enN ? enS/enN : null, best};
 }
 function daySummaryBits(k){
@@ -1399,7 +1292,6 @@ function weekDayRows(ws){
 function viewReflect(){
   const t = todayKey(), cur = weekStart(t), ws = state.reviewWeek || cur, we = addDays(ws,6), sm = weekSummary(ws), rv = state.reviews[ws]||{}, s = S();
   const m = (l,v,sub) => `<div class="metric"><span class="l">${l}</span><span class="num" style="font-size:20px;font-weight:700">${v}</span>${sub?`<span class="small muted">${sub}</span>`:""}</div>`;
-  const ta = (f, label, ph) => `<label class="stack" style="gap:4px" for="rv-${f}"><span class="lbl">${label}</span><textarea id="rv-${f}" data-change="review" data-f="${f}" placeholder="${ph}">${esc(rv[f]||"")}</textarea></label>`;
   const days30 = lastNDays(30), moods = days30.map(k=>((state.days[k]||{}).reflect||{}).mood||0), energy = days30.map(k=>((state.days[k]||{}).reflect||{}).energy||0);
   const range30 = `${esc(fmtDay(days30[0],{day:"numeric",month:"short"}))} – ${esc(fmtDay(days30[29],{day:"numeric",month:"short"}))}`, rangeW = `${esc(fmtDay(ws,{day:"numeric",month:"short"}))} – ${esc(fmtDay(we,{day:"numeric",month:"short"}))}`;
   const entries = Array.from({length:7},(_,i)=>addDays(ws,i)).filter(k=>{ const r = (state.days[k]||{}).reflect||{}; return r.good||r.improve||r.grateful||wkAnswered(r); }).reverse();
@@ -1417,7 +1309,6 @@ function viewReflect(){
         ${m(L("الصيام","Fasts"), sm.fasts)}
         ${m(L("صفحات القرآن","Quran pages"), sm.read, L(`مراجعة ${sm.rev} · آيات جديدة ${sm.newA}`, `${sm.rev} revised · ${sm.newA} new ayahs`))}
         ${m(L("التمارين","Workouts"), `${sm.workouts} / ${s.gymGoal}`)}
-        ${m(L("المهام المنتهية","Tasks done"), sm.tasks, L(`إنجازات: ${sm.wins.length}`, `${sm.wins.length} wins`))}
         ${m(L("الأهل والأصدقاء","Family and friends"), sm.people, L("أهداف تمت","goals checked off"))}
         ${m(L("دروس سمعتها","Lessons listened"), sm.lessons, L("من الدورات","from your courses"))}
         ${m(L("المزاج","Mood"), avg(sm.mood))}
@@ -1427,21 +1318,17 @@ function viewReflect(){
       <div class="row" style="margin:14px 0 0;gap:8px;align-items:center"><span class="small muted">${L("التفاصيل والرسوم في صفحة عباداتي","The charts live on My worship")}</span><a class="btn sm ghost" href="#prayers/insights">${L("عباداتي ↗","My worship ↗")}</a></div>
       <h3 style="margin-top:16px">${L("أيام الأسبوع","Day by day")}</h3>
       ${weekDayRows(ws)}
-      ${sm.wins.length?`<h3 style="margin-top:14px">${L("إنجازات هذا الأسبوع","Wins this week")}</h3><div class="list">${sm.wins.map(w=>`<div class="item small"><div class="t">${esc(w.text)}</div></div>`).join("")}</div>`:""}</section>
-    ${goalsSection()}
+</section>
     <section class="card c7"><h2>${L("دفتر المحاسبة","Muhasabah journal")} <span class="right muted">${rangeW}</span></h2>
       ${entries.length ? entries.map(k=>{ const r = state.days[k].reflect, wk = wkAnswered(r) ? wkParts(r) : null; return `<div class="entry"><div class="row small"><b>${esc(fmtDay(k,{weekday:"long",day:"numeric",month:"short"}))}</b>${wk && wk.feel?`<span class="chip">${esc(wk.feel)}</span>`:""}${r.mood?`<span class="chip accent">${L("المزاج","Mood")} ${r.mood}</span>`:""}${r.energy?`<span class="chip gold">${L("الطاقة","Energy")} ${r.energy}</span>`:""}</div>
         ${r.good?`<p><span class="lbl">${L("أحسنت","Went well")} · </span>${esc(r.good)}</p>`:""}${r.improve?`<p><span class="lbl">${L("سأحسّن","Do better")} · </span>${esc(r.improve)}</p>`:""}${r.grateful?`<p><span class="lbl">${L("الحمد لله","Alhamdulillah")} · </span>${esc(r.grateful)}</p>`:""}
         ${wk && wk.moments.length?`<p><span class="lbl">${L("لحظات حلوة","Good moments")} · </span>${esc(wk.moments.join("، "))}</p>`:""}${wk && wk.next?`<p><span class="lbl">${L("نية بكرة","Tomorrow's intention")} · </span>${esc(wk.next)}</p>`:""}${wk && wk.note?`<p><span class="lbl">${L("ملاحظة","Note")} · </span>${esc(wk.note)}</p>`:""}</div>`; }).join("") : `<div class="empty">${L("مفيش محاسبة مكتوبة في الأسبوع ده. اكتب كل ليلة سطر أو اتنين في كارت المحاسبة في صفحة اليوم.","No muhasabah written this week. Each night, write a line or two in the Muhasabah card on Today.")}</div>`}</section>
     <section class="card c5"><h2>${L("المراجعة","Review")}</h2><div class="stack">
       <div class="row small"><span class="muted">${L("كيف كان أسبوعك؟","How was this week?")}</span><div class="seg">${MOODS_EN.map((x,i)=>`<button data-act="rv-rate" data-v="${i+1}" aria-pressed="${rv.rating===i+1}" title="${moodL(i)}" aria-label="${i+1} – ${moodL(i)}">${i+1}</button>`).join("")}</div><span class="muted">${rv.rating?moodL(rv.rating-1):""}</span></div>
-      ${ta("good", L("ما أحسنت فيه هذا الأسبوع","What went well this week"), L("صليت الفجر في وقته كل يوم","Prayed every Fajr on time"))}
-      ${ta("bad", L("ما لم يمضِ جيدًا، ولماذا","What didn't go well, and why"), L("فوّت الجيم مرتين لأني سهرت","Skipped the gym twice because I slept late"))}
       ${(()=>{ const pw = addDays(ws,-7), pr = state.reviews[pw]||{}; if (!pr.focus) return "";
         return `<div class="row small" style="align-items:center"><span class="muted">${L("وصيتك للأسبوع اللي فات:","Last week's focus:")}</span><b>${esc(pr.focus)}</b></div>
         <div class="row small"><span class="muted">${L("خلصتها؟","Did you do it?")}</span><div class="seg">${[[1,L("تمام ✓","Fully ✓")],[2,L("جزء منها","Partly")],[3,L("لسه","Not yet")]].map(([v,l])=>`<button data-act="focus-done" data-w="${pw}" data-v="${v}" aria-pressed="${pr.focusResult===v}">${l}</button>`).join("")}</div></div>`; })()}
-      ${ta("focus", L("هدفي الوحيد للأسبوع القادم","My one focus for next week"), L("النوم قبل 11 كل ليلة","Sleep by 11 every night"))}
-      <p class="small muted" style="margin:0">${L("سيظهر هدفك أعلى صفحة اليوم طوال الأسبوع القادم.","Your focus shows at the top of Today all next week.")}</p></div></section>
+</div></section>
     ${scrollWeekCard(ws)}
     <section class="card c6"><h2>${L("المزاج، آخر 30 يومًا","Mood, last 30 days")} <span class="right muted">${range30}</span></h2>${barChart(moods,{h:70,color:"var(--accent)",labels:[fmtDay(days30[0],{day:"numeric",month:"short"}),L("1 سيئ جدًا · 5 ممتاز","1 very low · 5 great"),fmtDay(days30[29],{day:"numeric",month:"short"})]})}</section>
     <section class="card c6"><h2>${L("الطاقة، آخر 30 يومًا","Energy, last 30 days")} <span class="right muted">${range30}</span></h2>${barChart(energy,{h:70,color:"var(--gold)",labels:[fmtDay(days30[0],{day:"numeric",month:"short"}),"",fmtDay(days30[29],{day:"numeric",month:"short"})]})}</section>
@@ -1478,7 +1365,6 @@ const loadingCard = (kind) => DATA.err[kind]
 const subnav = items => `<nav class="subnav">${items.map(([h,l])=>`<a href="#${h}" ${state.view===h?`aria-current="page"`:""}>${l}</a>`).join("")}</nav>`;
 const quranNav = () => subnav([["quran",L("المتابعة والحفظ","Tracking and hifz")],["mushaf",L("المصحف","Mushaf")]]);
 const deenNav = () => subnav([["prayers",L("الصلاة والصيام","Salah and fasting")],["adhkar",L("الأذكار والأدعية","Adhkar and duas")],["hadith",L("الحديث","Hadith")],["deen-courses",L("الدروس والدورات","Lessons and courses")]]);
-const workNav = () => subnav([["work",L("المهام والإنجازات","Tasks and wins")],["work-courses",L("دورات المجال","Courses in my field")]]);
 let QSIZE = 26; try { QSIZE = clamp(+localStorage.getItem("hayati-qsize") || 26, 18, 40); } catch(e){}
 
 /* ---------- Quran recitation: one ayah file per verse from everyayah.com, saved on this device the first time it plays ---------- */
@@ -1927,9 +1813,9 @@ function courseRow(c){
       <div class="row small">
         <label class="muted" for="c-url-${c.id}">${L("الرابط","Link")}</label><input type="text" id="c-url-${c.id}" data-change="course-field" data-id="${c.id}" data-f="url" value="${esc(c.url||"")}" placeholder="https://youtube.com/playlist?list=…" dir="ltr" style="flex:1 1 240px"></div>
       <div class="row small">
-        <label class="muted" for="c-total-${c.id}">${L("عدد الدروس","Lessons")}</label><input type="number" min="0" id="c-total-${c.id}" data-change="course-field" data-id="${c.id}" data-f="total" value="${tot||""}" style="width:80px">
-        <label class="muted" for="c-done-${c.id}">${L("خلصت منها","Done")}</label><input type="number" min="0" id="c-done-${c.id}" data-change="course-field" data-id="${c.id}" data-f="done" value="${done}" style="width:80px">
-        <label class="muted" for="c-weekly-${c.id}">${L("هدف أسبوعي","Weekly goal")}</label><input type="number" min="0" max="50" id="c-weekly-${c.id}" data-change="course-field" data-id="${c.id}" data-f="weekly" value="${c.weekly||""}" style="width:70px">
+        <label class="muted" for="c-total-${c.id}">${L("عدد الدروس","Lessons")}</label>${numIn(`<input readonly type="number" min="0" id="c-total-${c.id}" data-change="course-field" data-id="${c.id}" data-f="total" value="${tot||""}" style="width:80px">`)}
+        <label class="muted" for="c-done-${c.id}">${L("خلصت منها","Done")}</label>${numIn(`<input readonly type="number" min="0" id="c-done-${c.id}" data-change="course-field" data-id="${c.id}" data-f="done" value="${done}" style="width:80px">`)}
+        <label class="muted" for="c-weekly-${c.id}">${L("هدف أسبوعي","Weekly goal")}</label>${numIn(`<input readonly type="number" min="0" max="50" id="c-weekly-${c.id}" data-change="course-field" data-id="${c.id}" data-f="weekly" value="${c.weekly||""}" style="width:70px">`)}
         <select id="c-status-${c.id}" data-change="course-field" data-id="${c.id}" data-f="status" aria-label="${L("الحالة","Status")}">${Object.entries(COURSE_STATUS).map(([k,v])=>`<option value="${k}" ${c.status===k?"selected":""}>${L(v[0],v[1])}</option>`).join("")}</select></div>
       <label class="stack" style="gap:4px" for="c-notes-${c.id}"><span class="lbl">${L("الفوايد والملاحظات","Takeaways and notes")}</span><textarea id="c-notes-${c.id}" data-change="course-field" data-id="${c.id}" data-f="notes" placeholder="${c.cat==="deen"?L("فائدة من درس اليوم…","A takeaway from today's lesson…"):L("حاجة اتعلمتها وهطبقها في المونتاج…","Something I learned and will use in my edits…")}">${esc(c.notes||"")}</textarea></label>
       <div><button class="btn sm ${armed?"danger":"ghost"}" data-act="del" data-path="courses/${c.id}">${armed?L("تأكيد حذف الدورة؟","Delete this course?"):L("حذف الدورة","Delete course")}</button></div>
@@ -1944,7 +1830,7 @@ function viewCourses(cat){
   const weekGoal = by("active").reduce((a,c)=>a+(+c.weekly||0),0);
   const head = isDeen
     ? `<div class="daybar"><div><h1>${L("الدروس والدورات","Lessons and courses")}</h1><div class="sub">${L("الدروس الدينية اللي بتسمعها: شروح، تفسير، سيرة…","The religious lessons you listen to: explanations, tafsir, seerah…")}</div></div></div>${insSwitch("learning")}${deenNav()}`
-    : `<div class="daybar"><div><h1>${L("دورات المجال","Courses in my field")}</h1><div class="sub">${L("مونتاج، تصوير، صناعة محتوى، وأي حاجة تطوّر شغلك","Editing, filming, content creation, and anything that grows your work")}</div></div></div>${insSwitch("learning")}${workNav()}`;
+    : `<div class="daybar"><div><h1>${L("دورات المجال","Courses in my field")}</h1><div class="sub">${L("مونتاج، تصوير، صناعة محتوى، وأي حاجة تطوّر شغلك","Editing, filming, content creation, and anything that grows your work")}</div></div></div>${insSwitch("learning")}`;
   /* the four counts are the summary above; a section header repeats its own count only when that count is not in the
      summary (it always is), so the header carries the label and the empty state, not the number again */
   const section = (st, title, empty) => { const list = by(st); return `<section class="card c12"><h2>${title}</h2><div class="list">${list.map(courseRow).join("") || `<div class="empty">${empty}</div>`}</div></section>`; };
@@ -1960,8 +1846,8 @@ function viewCourses(cat){
         <div class="row"><input type="text" id="ca-title-${cat}" name="title" required placeholder="${isDeen?L("شرح الأربعين النووية","Explanation of the Forty Hadith"):L("كورس تلوين الفيديو","Color grading course")}" aria-label="${L("اسم الدورة","Course name")}" style="flex:2 1 220px">
           <input type="text" id="ca-by-${cat}" name="by" placeholder="${isDeen?L("اسم الشيخ","Teacher's name"):L("المدرّب أو المنصة","Teacher or platform")}" aria-label="${L("الشيخ أو المدرّب","Teacher")}" style="flex:1 1 160px"></div>
         <div class="row"><input type="text" id="ca-url-${cat}" name="url" dir="ltr" placeholder="https://youtube.com/playlist?list=…" aria-label="${L("الرابط (اختياري)","Link (optional)")}" style="flex:2 1 240px">
-          <input type="number" id="ca-total-${cat}" name="total" min="0" placeholder="${L("عدد الدروس","Lessons")}" aria-label="${L("عدد الدروس","Number of lessons")}" style="width:110px">
-          <input type="number" id="ca-weekly-${cat}" name="weekly" min="0" max="50" placeholder="${L("هدف أسبوعي","Weekly goal")}" aria-label="${L("هدف أسبوعي","Weekly goal")}" style="width:110px">
+          ${numIn(`<input readonly type="number" id="ca-total-${cat}" name="total" min="0" placeholder="${L("عدد الدروس","Lessons")}" aria-label="${L("عدد الدروس","Number of lessons")}" style="width:110px">`)}
+          ${numIn(`<input readonly type="number" id="ca-weekly-${cat}" name="weekly" min="0" max="50" placeholder="${L("هدف أسبوعي","Weekly goal")}" aria-label="${L("هدف أسبوعي","Weekly goal")}" style="width:110px">`)}
           <select id="ca-status-${cat}" name="status" aria-label="${L("الحالة","Status")}"><option value="active">${L("شغال فيها","In progress")}</option><option value="plan">${L("ناوي أبدأ","Planned")}</option></select>
           <button class="btn primary">${L("إضافة","Add")}</button></div>
       </form>
@@ -1986,7 +1872,6 @@ function coursesCard(){
 /* ===== extras: hifz revision, khatma by date, favorite ayahs, tasbih, my duas, contacts, occasions, yearly goals, Claude insights ===== */
 const contactsArr = () => Object.entries(state.contacts).map(([id,c])=>Object.assign({id},c));
 const eventsArr = () => Object.entries(state.events).map(([id,c])=>Object.assign({id},c));
-const ygoalsArr = () => Object.entries(state.ygoals).map(([id,c])=>Object.assign({id},c));
 const epochDay = k => Math.round(keyDate(k).getTime() / 86400000);
 const monthLen = (y, m) => new Date(Date.UTC(y, m, 0)).getUTCDate();
 const ymd = (y, m, d) => `${y}-${String(m).padStart(2,"0")}-${String(Math.min(d, monthLen(y, m))).padStart(2,"0")}`;
@@ -2030,7 +1915,7 @@ function revisionCard(){
   let streak = 0, d = (state.days[k]||{}).hifzRev ? k : addDays(k, -1); while ((state.days[d]||{}).hifzRev && streak < 3000){ streak++; d = addDays(d, -1); }
   return `<section class="card c6"><h2>${L("جدول مراجعة الحفظ","Hifz revision schedule")} <span class="right muted">${L(`كل محفوظك كل ${G} أيام`, `everything every ${G} days`)}</span></h2>
     <div class="list">${rows}</div>
-    <div class="row small" style="margin-top:10px"><label for="rev-days" class="muted">${L("أراجع كل محفوظي خلال","Revise everything within")}</label><input id="rev-days" type="number" min="2" max="30" style="width:70px" data-change="rev-days" value="${clamp(+s.revDays||7,2,30)}"><span class="muted">${L("أيام","days")}</span><span class="spacer"></span><span class="chip gold">${L(`أيام متتالية: ${streak}`, `${streak} days in a row`)}</span></div></section>`;
+    <div class="row small" style="margin-top:10px"><label for="rev-days" class="muted">${L("أراجع كل محفوظي خلال","Revise everything within")}</label>${numIn(`<input readonly id="rev-days" type="number" min="2" max="30" style="width:70px" data-change="rev-days" value="${clamp(+s.revDays||7,2,30)}">`)}<span class="muted">${L("أيام","days")}</span><span class="spacer"></span><span class="chip gold">${L(`أيام متتالية: ${streak}`, `${streak} days in a row`)}</span></div></section>`;
 }
 function favAyahsCard(){
   const fav = S().favAyahs || [];
@@ -2060,7 +1945,7 @@ function tasbihCard(wide, manage){
   const st = tasbihStreak();
   return `<section class="card ${wide?"c12":"c4 md6"}"><h2>${L("التسبيح اليومي","Daily dhikr")} <span class="right muted">${st?L(`كل الأهداف ${st} أيام متتالية`, `all goals ${st} days in a row`):""}</span></h2>
     <div class="metrics">${items || `<div class="empty">${L("أضف ذكر بهدف يومي.","Add a dhikr with a daily goal.")}</div>`}</div>
-    ${manage?`<form class="inline" data-form="tz-add" style="margin-top:10px"><input type="text" id="tz-text" name="t" placeholder="${L("لا حول ولا قوة إلا بالله","La hawla wa la quwwata illa billah")}" aria-label="${L("الذكر","Dhikr")}" required><input type="number" id="tz-goal" name="goal" min="1" max="10000" value="100" aria-label="${L("الهدف اليومي","Daily goal")}" style="width:90px"><button class="btn">${L("إضافة ذكر","Add dhikr")}</button></form>`
+    ${manage?`<form class="inline" data-form="tz-add" style="margin-top:10px"><input type="text" id="tz-text" name="t" placeholder="${L("لا حول ولا قوة إلا بالله","La hawla wa la quwwata illa billah")}" aria-label="${L("الذكر","Dhikr")}" required>${numIn(`<input readonly type="number" id="tz-goal" name="goal" min="1" max="10000" value="100" aria-label="${L("الهدف اليومي","Daily goal")}" style="width:90px">`)}<button class="btn">${L("إضافة ذكر","Add dhikr")}</button></form>`
       : `<div style="margin-top:8px"><a class="btn sm ghost" href="#adhkar">${L("تعديل الأذكار والأهداف","Edit dhikr and goals")}</a></div>`}</section>`;
 }
 function myDuasCard(){
@@ -2133,30 +2018,6 @@ function occasionsSection(){
       return `<div class="item"><div class="t">${esc(e.title)}<div class="small muted">${o?esc(fmtDay(o.k,{weekday:"long",day:"numeric",month:"long"})):""}${o&&o.k>=t?` · ${inDays(diffDays(t,o.k))}`:""}</div></div><button class="btn sm ${armed?"danger":"ghost"}" data-act="del" data-path="events/${e.id}" aria-label="${L("حذف","Delete")}: ${esc(e.title)}">${armed?L("حذف؟","Delete?"):"×"}</button></div>`; }).join("") || `<div class="empty">${L("أعياد جواز، ذكريات، مواعيد مهمة…","Anniversaries, memorable days, important dates…")}</div>`}</div></section>`;
 }
 
-/* --- yearly goals: some are measured automatically from the rest of Hayati --- */
-const GOAL_METRICS = {manual:["أتابعه بنفسي","I'll track it myself"], hifz:["آيات محفوظة (الإجمالي)","Ayahs memorized (total)"], pages:["صفحات قرآن في السنة","Quran pages this year"], khatma:["ختمات في السنة","Khatmas this year"], lessons:["دروس من الدورات في السنة","Course lessons this year"], fasts:["أيام صيام في السنة","Fasting days this year"]};
-function goalValue(g){
-  const y = String(g.year), inY = k => k.slice(0,4) === y;
-  if (g.metric === "hifz") return hifzTotal(S().hifz);
-  if (g.metric === "pages" || g.metric === "khatma"){ const pages = Object.keys(state.days).filter(inY).reduce((a,k)=>a+quranOf(k).read,0); return g.metric === "pages" ? pages : Math.floor(pages / 604); }
-  if (g.metric === "lessons") return coursesArr().reduce((a,c)=>a+(c.log||[]).filter(inY).length,0);
-  if (g.metric === "fasts") return Object.entries(state.days).filter(([k,d])=>inY(k) && d.fast).length;
-  return +g.val || 0;
-}
-function goalsSection(){
-  const cy = +todayKey().slice(0,4), years = new Date().getUTCMonth() >= 10 ? [cy, cy+1] : [cy], yr = state.goalYear && years.includes(state.goalYear) ? state.goalYear : (years.length > 1 ? cy+1 : cy);
-  const list = ygoalsArr().filter(g => +g.year === yr).sort((a,b)=>(a.created||0)-(b.created||0));
-  return `<section class="card c12"><h2>${L(`أهداف ${yr}`, `Goals for ${yr}`)} <span class="right">${years.length>1?`<span class="seg">${years.map(y=>`<button data-act="goal-year" data-y="${y}" aria-pressed="${y===yr}">${y}</button>`).join("")}</span>`:""}</span></h2>
-    <form class="inline" data-form="ygoal-add" data-y="${yr}" style="margin-bottom:12px"><input type="text" id="yg-title" name="title" required placeholder="${L("أحفظ جزء تبارك","Memorize Juz Tabarak")}" aria-label="${L("الهدف","Goal")}" style="flex:2 1 200px">
-      <select id="yg-metric" name="metric" aria-label="${L("طريقة القياس","How it's measured")}">${Object.entries(GOAL_METRICS).map(([k,v])=>`<option value="${k}">${L(v[0],v[1])}</option>`).join("")}</select>
-      <input type="number" id="yg-target" name="target" min="1" required placeholder="${L("الهدف بالأرقام","Target number")}" aria-label="${L("الرقم المستهدف","Target number")}" style="width:130px"><button class="btn primary">${L("إضافة هدف","Add goal")}</button></form>
-    <div class="grid" style="gap:10px">${list.map(g => { const v = goalValue(g), tg = +g.target || 1, armed = state.armed === "ygoals/"+g.id, steps = g.steps || [];
-      return `<div class="c6 card" style="background:var(--surface-2);border-color:transparent"><div class="row"><b style="flex:1">${esc(g.title)}</b><button class="btn sm ${armed?"danger":"ghost"}" data-act="del" data-path="ygoals/${g.id}" aria-label="${L("حذف","Delete")}: ${esc(g.title)}">${armed?L("حذف؟","Delete?"):"×"}</button></div>
-        <div class="row small" style="margin:6px 0"><span class="num"><b style="font-size:20px">${nf(v)}</b> <span class="muted">/ ${nf(tg)}</span></span><span class="chip">${L(GOAL_METRICS[g.metric]?.[0]||"",GOAL_METRICS[g.metric]?.[1]||"")}</span><span class="spacer"></span>${g.metric==="manual"?`<button class="btn sm" data-act="ygoal-val" data-id="${g.id}" data-d="1" aria-label="${L("زوّد واحد","Add one")}: ${esc(g.title)}">+1</button><button class="btn sm ghost" data-act="ygoal-val" data-id="${g.id}" data-d="-1" aria-label="${L("نقّص واحد","Take one off")}: ${esc(g.title)}">−</button>`:""}</div>
-        <div class="bar"><i style="width:${Math.min(100,pct(v,tg))}%;${v>=tg?"background:var(--good)":""}"></i></div>
-        <div class="list" style="margin-top:8px">${steps.map((s,i)=>`<div class="item small ${s.done?"done":""}"><button class="check ${s.done?"on":""}" data-act="ygoal-step" data-id="${g.id}" data-i="${i}" aria-label="${L("تم","Done")}"></button><div class="t">${esc(s.t)}</div><button class="btn sm ghost" data-act="ygoal-step-del" data-id="${g.id}" data-i="${i}" aria-label="${L("حذف الخطوة","Delete step")}: ${esc(s.t)}">×</button></div>`).join("")}</div>
-        <form class="inline" data-form="ygoal-step-add" data-id="${g.id}" style="margin-top:6px"><input type="text" id="ys-${g.id}" name="t" required placeholder="${L("خطوة: سورة الملك في يناير","Step: Al-Mulk in January")}" aria-label="${L("خطوة جديدة","New step")}"><button class="btn sm">${L("إضافة خطوة","Add step")}</button></form></div>`; }).join("") || `<div class="c12 empty">${L("3 لـ 5 أهداف كبيرة للسنة. اختار «آيات محفوظة» أو «صفحات قرآن» أو «دروس» والتقدم هيتحسب لوحده من باقي الصفحة.","3 to 5 big goals for the year. Pick \"Ayahs memorized\", \"Quran pages\" or \"Lessons\" and progress is measured automatically from the rest of Hayati.")}</div>`}</div></section>`;
-}
 
 /* ---------- category dashboards (Phase 3B) ---------- */
 /* Worship (#prayers), Fitness (#gym) and the two course pages (#deen-courses, #work-courses) each have two modes: «التسجيل والمتابعة» (track: the page as it always was, with its
@@ -2258,8 +2119,8 @@ function needScript(src, ready){
   return false;
 }
 const needWidgets = () => needScript("js/widgets.js", () => typeof widgetCard === "function");
-const VIEWS = {today:()=>viewToday(), clips:()=>viewClips(), prayers:()=>insMode("worship")==="insights"?insightsPage("worship"):viewPrayers(), quran:viewQuran, gym:()=>insMode("fitness")==="insights"?insightsPage("fitness"):viewGym(), work:viewWork, people:viewPeople, reflect:viewReflect, mushaf:viewMushaf, adhkar:viewAdhkar, "deen-courses":()=>insMode("learning")==="insights"?insightsPage("learning"):viewCourses("deen"), "work-courses":()=>insMode("learning")==="insights"?insightsPage("learning"):viewCourses("work"), pause:()=>viewPause(), feed:()=>viewFeed(), };
-const PARENT = {pause:"pause", clips:"explore", feed:"explore", watch:"explore", games:"explore", mushaf:"quran", adhkar:"prayers", hadith:"prayers", "deen-courses":"prayers", "work-courses":"work"};
+const VIEWS = {today:()=>viewToday(), clips:()=>viewClips(), prayers:()=>insMode("worship")==="insights"?insightsPage("worship"):viewPrayers(), quran:viewQuran, gym:()=>insMode("fitness")==="insights"?insightsPage("fitness"):viewGym(), people:viewPeople, reflect:viewReflect, mushaf:viewMushaf, adhkar:viewAdhkar, "deen-courses":()=>insMode("learning")==="insights"?insightsPage("learning"):viewCourses("deen"), "work-courses":()=>insMode("learning")==="insights"?insightsPage("learning"):viewCourses("work"), pause:()=>viewPause(), feed:()=>viewFeed(), };
+const PARENT = {pause:"pause", clips:"explore", feed:"explore", watch:"explore", games:"explore", mushaf:"quran", adhkar:"prayers", hadith:"prayers", "deen-courses":"prayers", "work-courses":"prayers"};
 let renderQueued = false;
 
 

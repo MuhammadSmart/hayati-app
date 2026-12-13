@@ -5,7 +5,7 @@
      now: ms, live: bool (the day on screen is today), off: bool (rest day),
      hour: 0-23 local hour, sleepHour: hour the evening winds down (default 22),
      prayers: [{k, at: ms, status: string|null}] for today in order, next: {k, at: ms} | null,
-     reflected: bool, quran: {read, goal}, openPriorities: [{t}], adhkar: {morning, evening, sleep}, workHours: [from, to],
+     reflected: bool, quran: {read, goal}, adhkar: {morning, evening, sleep},
      discover: {id, mins, ar, en, ctaAr, ctaEn} | undefined (one worthwhile item that fits the free time, chosen by the caller), allDone: bool
    }
    store = {dismissed: {recId: untilMs}, enabled: bool}
@@ -58,13 +58,6 @@
         ar: {title: `متبقي لك ${left} ${left === 1 ? "صفحة" : left === 2 ? "صفحتان" : left <= 10 ? "صفحات" : "صفحة"} من ورد اليوم`, why: `قرأت ${q.read} من ${q.goal}`, cta: "أكمل القراءة"},
         en: {title: `${left} page${left === 1 ? "" : "s"} left of today's goal`, why: `${q.read} of ${q.goal} read`, cta: "Continue reading"},
         action: {type: "record", form: "quran"}, explain: {ar: "ورد اليوم لم يكتمل بعد، والعدد محسوب من تسجيلك.", en: "Today's goal is not finished; the number comes from your own log."}};
-    },
-    ctx => { // focus time: working hours, a real open priority, not a rest day
-      const w = ctx.workHours || [9, 17], p = (ctx.openPriorities || [])[0];
-      if (ctx.off || !p || ctx.hour < w[0] || ctx.hour >= w[1]) return null;
-      return {id: "focus-task", prio: 55, ctx: "work",
-        ar: {title: "وقت التركيز", why: p.t, cta: "ابدأ المهمة"}, en: {title: "Focus time", why: p.t, cta: "Start the task"},
-        action: {type: "scroll", target: "priorities", view: "work"}, explain: {ar: "ساعات العمل ولديك أولوية مفتوحة.", en: "Working hours and you have an open priority."}};
     },
     /* #73: «وقفة قبل النوم» is the home's one evening-review entry. The engine used to propose «ختام اليوم» here,
        which led into the same review a second time on the same screen, so the rule is gone rather than reworded. */

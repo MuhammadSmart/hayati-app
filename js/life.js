@@ -17,9 +17,8 @@
   function viewLife(){
     const v = (typeof APP_VERSION !== "undefined") ? APP_VERSION : "";
     return `<div class="daybar"><div><h1>${L("حياتي","My Life")}</h1><div class="sub">${L("حاجاتك أنت وإعدادات التطبيق في مكان واحد","Your own things and the app's settings in one place")}</div></div></div>
-    ${group("plan","خطط","Plan","أهدافي وشغلي وناسي","Goals, work, and people",[
-      rowLink("#work","الشغل والمهام","Work and tasks"),
-      rowLink("#people","الناس والأهداف","People and goals")])}
+    ${group("plan","خطط","Plan","ناسي","My people",[
+      rowLink("#people","الناس","People")])}
     ${group("track","تابع","Track","جسمي وذكرياتي","Health and memories",[
       rowLink("#gym","الجيم والصحة","Gym and health"),
       rowLink("#watch","مقاطع مفيدة","Worthwhile clips")])}
@@ -27,7 +26,7 @@
       rowLink("#quran","القرآن","Quran"),
       rowLink("#mushaf","المصحف","Mushaf"),
       rowLink("#hadith","الحديث","Hadith")])}
-    ${group("reflect","راجع","Reflect","أسبوعي وسنتي","Weekly and yearly",[
+    ${group("reflect","راجع","Reflect","أسبوعي","Weekly",[
       rowLink("#reflect","المراجعة والتقدم","Review and progress")])}
     ${group("app","التطبيق","App","الإعدادات والتخصيص والمساعدة","Settings, personalization and help",[
       rowLink("#settings","الإعدادات","Settings"),
@@ -133,9 +132,9 @@
     if (!introNew()) return "";
     const step = Math.min(state.introStep || 0, 2);
     const steps = [
-      { t: ["حياتي", "Hayati"], b: ["يومك، عبادتك، وشغلك في مكان واحد. اللي محتاج تعمله النهاردة هنا في «اليوم»، واللي تقدر تعمله في وقتك الفاضي في «استكشف».", "Your day, your worship and your work in one place. What needs doing today is here in Today, and what you can do with free time is in Explore."] },
+      { t: ["حياتي", "Hayati"], b: ["يومك وعبادتك في مكان واحد. اللي محتاج تعمله النهاردة هنا في «اليوم»، واللي تقدر تعمله في وقتك الفاضي في «استكشف».", "Your day and your worship in one place. What needs doing today is here in Today, and what you can do with free time is in Explore."] },
       { t: ["اختار مواضيعك", "Pick your subjects"], b: ["إحنا بنعرض بس من المواضيع اللي إنت اختارتها، ومفيش حاجة بتتخمّن عنك. تقدر تختار دلوقتي أو تسيبها لوقت تاني.", "We only show what you choose, and nothing is guessed for you. Pick now, or leave it for later."], pick: true },
-      { t: ["خمس تابات", "Five tabs"], b: ["اليوم · استكشف · تسجيل · العبادات · حياتي. «تسجيل» بيسجّل صلاة أو مهمة أو تمرين في لمسة، و«حياتي» فيها خططك وتابعك ومراجعتك وإعدادات التطبيق.", "Today · Explore · Record · Worship · My life. Record logs a prayer, a task or a workout in one tap, and My Life holds your plans, tracking, review and the app's settings."] },
+      { t: ["خمس تابات", "Five tabs"], b: ["اليوم · استكشف · تسجيل · العبادات · حياتي. «تسجيل» بيسجّل صلاة أو قرآن أو تمرين في لمسة، و«حياتي» فيها خططك وتابعك ومراجعتك وإعدادات التطبيق.", "Today · Explore · Record · Worship · My life. Record logs a prayer, Quran or a workout in one tap, and My Life holds your plans, tracking, review and the app's settings."] },
     ];
     const s = steps[step];
     return `<section class="card c12" id="welcome-card"><h2>${L("جولة سريعة في التطبيق", "A quick tour of the app")} <span class="muted small">${L(`${step + 1} من 3`, `${step + 1} of 3`)}</span></h2>

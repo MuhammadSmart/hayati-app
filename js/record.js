@@ -1,7 +1,7 @@
 /* Quick record: real forms in a sheet. Each form saves for the day on screen and closes, so you never leave the page you were on.
    Works the same when the related Today card is hidden: the entry is stored, and the sheet says where it went. Loaded after shell.js. */
 const REC_TYPES = [
-  ["prayer", "صلاة", "Prayer", "prayer"], ["quran", "قرآن", "Quran", "quran"], ["task", "مهمة", "Task", "priorities"],
+  ["prayer", "صلاة", "Prayer", "prayer"], ["quran", "قرآن", "Quran", "quran"],
   ["workout", "تمرين", "Workout", "gym"], ["reflect", "تأمل", "Reflection", "reflect"]];
 let recState = null;
 
@@ -36,15 +36,10 @@ function recForm(type){
     return `<div class="stack" style="gap:4px"><span class="lbl">${L("صفحات قرأتها الآن","Pages you just read")}</span>${radio("n", [[1, "1", "1"], [2, "2", "2"], [4, "4", "4"], [5, "5", "5"], [10, "10", "10"]], 1)}</div>
       <p class="small muted" style="margin:0">${L(`النهارده ${q.read} من ${qg} · هتتحسب من صفحة ${s.readingPage}`, `Today ${q.read} of ${qg} · counting from page ${s.readingPage}`)}</p>${msg}`;
   }
-  if (type === "task"){
-    return `<label class="stack" style="gap:4px"><span class="lbl">${L("المهمة","Task")}</span><input type="text" name="title" id="rec-first" maxlength="200" required placeholder="${L("اتصل بالبنك","Call the bank")}"></label>
-      <div class="stack" style="gap:4px"><span class="lbl">${L("الأولوية","Priority")}</span>${radio("prio", [["high", "مهمة", "Important"], ["normal", "عادية", "Normal"]], "high")}</div>
-      ${k !== todayKey() ? `<p class="small muted" style="margin:0">${L("المهام الجديدة بتتضاف لليوم الحالي.","New tasks are added to today.")}</p>` : ""}${msg}`;
-  }
   if (type === "workout"){
     const w = day.workout || {};
     return `<div class="stack" style="gap:4px"><span class="lbl">${L("نوع التمرين","Type")}</span>${radio("name", Object.keys(WORKOUTS).map(n => [n, WORKOUTS[n], n]), w.name || "Push")}</div>
-      <label class="stack" style="gap:4px;max-width:180px"><span class="lbl">${L("المدة بالدقايق (اختياري)","Minutes (optional)")}</span><input type="number" name="min" inputmode="numeric" min="1" max="600" value="${w.min || ""}" placeholder="45"></label>
+      <label class="stack" style="gap:4px;max-width:180px"><span class="lbl">${L("المدة بالدقايق (اختياري)","Minutes (optional)")}</span>${numIn(`<input readonly type="number" name="min" inputmode="numeric" min="1" max="600" value="${w.min || ""}" placeholder="45">`)}</label>
       ${(w.ex || []).length ? `<p class="small muted" style="margin:0">${L("فيه تمرين مسجّل في اليوم ده. ده هيحدّث النوع والمدة بس.","A workout is already logged for this day. This only updates its type and minutes.")}</p>` : ""}${msg}`;
   }
   if (type === "reflect"){
@@ -175,12 +170,6 @@ async function recSave(f){
     const n = parseInt(v("n"), 10); if (!(n >= 1 && n <= 604)) return recFail(f, L("اختار عدد الصفحات.","Choose how many pages."));
     if (!(await persistChange(["days/" + k, "life/settings"], () => setQuran("read", n)))) return recNotSaved(f);
     return recDone(type, L(`اتسجّل ${n} صفحة`, `${n} page${n > 1 ? "s" : ""} recorded`));
-  }
-  if (type === "task"){
-    const title = (v("title") || "").trim(); if (!title) return recFail(f, L("اكتب المهمة.","Write the task."));
-    const tid = uid();
-    if (!(await persistChange(["tasks/" + tid], () => put("tasks/" + tid, {title: title.slice(0, 200), status: "todo", prio: v("prio") === "normal" ? "normal" : "high", due: todayKey(), created: Date.now()})))) return recNotSaved(f);
-    return recDone(type, L("اتضافت المهمة لليوم","Task added to today"));
   }
   if (type === "workout"){
     const name = Object.keys(WORKOUTS).includes(v("name")) ? v("name") : "Push", min = parseInt(v("min"), 10), day = getDay(k);

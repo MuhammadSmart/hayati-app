@@ -1,4 +1,4 @@
-/* Today: one next prayer, three priorities, one timeline for the whole day, and optional cards you can switch off and reorder.
+/* Today: one next prayer and optional cards you can switch off and reorder.
    Loaded after shell.js and record.js, before boot.js. Shares the global scope with app.js. */
 
 /* ---------- cards you can show, hide and reorder (kept in settings, so they travel with backups) ---------- */
@@ -14,14 +14,14 @@ const TODAY_CARDS = [
   ["play", "تسلية مفيدة", "Play & Discover", () => typeof gamesTodayTile === "function" ? gamesTodayTile() : ""],
   ["plan", "الالتزام بالخطة", "Plan", () => scoreCard()], ["daily", "معلومة اليوم", "Daily fact", () => dailyCard()],
   ["garden", "الحديقة", "Garden", () => gardenCard()], ["deen", "الدين", "Deen", () => deenCard()], ["gym", "الجيم", "Gym", () => gymCard()],
-  ["challenge", "التحدي", "Challenge", () => challengeCard()], ["work", "الشغل", "Work", () => workCard()], ["people", "الناس", "People", () => peopleCard()],
+  ["challenge", "التحدي", "Challenge", () => challengeCard()], ["people", "الناس", "People", () => peopleCard()],
   ["courses", "الكورسات", "Courses", () => coursesCard()],
   ["upcoming", "الجاي والتسبيح", "Upcoming and tasbih", () => { const up = upcomingCard(); return up + tasbihCard(!up, false); }],
   ["reflect", "تأمل اليوم", "Reflection", () => reflectCard()], ["body", "الجسم", "Body", () => bodyCard()]];
 const TODAY_PRESETS = {
   /* .26: the free-time card (with the calm minute inside it) is in every preset, first */
   focused: ["free", "context"],
-  balanced: ["free", "context", "play", "plan", "deen", "gym", "work", "upcoming", "reflect"],
+  balanced: ["free", "context", "play", "plan", "deen", "gym", "upcoming", "reflect"],
   full: TODAY_CARDS.map(c => c[0])};
 const todayLocked = id => (TODAY_CARDS.find(c => c[0] === id) || [])[4] === true;
 const TODAY_PINNED = "free"; /* first card under the prayer card in every preset and every saved order */
@@ -207,85 +207,11 @@ function heroCard(){
     <p class="hero-meta small muted">${L("الشروق", "Sunrise")} ${fmtTime(t.sunrise)} · ${esc(L(method.ar || cityName(), method.en || cityName()))} · ${esc(cityName())}</p></details></div></section>`;
 }
 
-/* ---------- three priorities ---------- */
-function priorityItems(k){
-  const day = state.days[k] || {}, all = tasksArr(), out = [];
-  (day.top3 || []).forEach((x, i) => { if (x && x.t) out.push({kind: "top", i, t: x.t, done: !!x.done}); });
-  const seen = new Set(out.map(o => o.t.trim().toLowerCase()));
-  if (k === todayKey() && !day.off){
-    sortTasks(all.filter(t => t.status !== "done" && (t.status === "doing" || t.prio === "high" || (t.due && t.due <= k)))).forEach(t => { if (!seen.has(String(t.title).trim().toLowerCase())) out.push({kind: "task", id: t.id, t: t.title, done: false, task: t}); });
-  }
-  all.filter(t => t.status === "done" && t.doneAt === k).forEach(t => out.push({kind: "task", id: t.id, t: t.title, done: true, task: t}));
-  return out;
-}
-function prioritiesCard(){
-  const k = state.day, isToday = k === todayKey(), day = state.days[k] || {}, items = priorityItems(k);
-  const open = items.filter(x => !x.done), done = items.filter(x => x.done);
-  /* A past day has nothing left to do: it shows what was finished that day instead of a bare count. */
-  const shown = open.length ? open.slice(0, 3) : (isToday ? [] : done.slice(0, 8)), more = open.length ? open.length - shown.length : 0;
-  const row = x => {
-    const chips = x.task ? [x.task.status === "doing" ? `<span class="chip accent">${L("جارٍ", "In progress")}</span>` : "", x.task.due && x.task.due < todayKey() && !x.done ? `<span class="chip bad">${L("متأخرة", "Overdue")}</span>` : ""].join("") : "";
-    const act = x.kind === "top" ? `data-act="top3-done" data-i="${x.i}"` : `data-act="task-toggle" data-id="${x.id}"`;
-    return `<li class="pr-row ${x.done ? "done" : ""}"><button class="check ${x.done ? "on" : ""}" ${act} aria-pressed="${x.done}" aria-label="${x.done ? L("إلغاء الإنجاز", "Mark not done") : L("تم", "Done")}: ${esc(x.t)}"></button><span class="pr-t">${esc(x.t)}</span>${chips}</li>`; };
-  const body = shown.length ? `<ol class="pr-list">${shown.map(row).join("")}</ol>`
-    : `<p class="pr-empty">${done.length ? L("خلّصت أهم حاجاتك. ارتاح، أو أضف حاجة.", "Your priorities are done. Rest, or add one more.") : isToday ? L("إيه أهم حاجة هتعملها النهارده؟", "What is the one thing that matters today?") : L("مفيش مهام اتسجّلت في اليوم ده.", "No tasks were recorded on this day.")}</p>`;
-  const add = isToday && !day.off ? `<form class="pr-add" data-form="task-today"><input type="hidden" name="prio" value="high"><input type="hidden" name="why" value="">
-      <input type="text" id="today-task" name="title" maxlength="200" placeholder="${L("أضف أولوية", "Add a priority")}" aria-label="${L("مهمة جديدة لليوم", "New task for today")}" required><button class="btn primary sm">${L("إضافة", "Add")}</button></form>` : "";
-  const foot = `<div class="pr-foot small muted">${done.length ? `<span>${L(`خلّصت ${done.length}`, `${done.length} done`)}</span>` : ""}${more > 0 ? `<a href="#work">${L(`${more} كمان في الشغل`, `${more} more in Work`)}</a>` : ""}
-    ${isToday ? `<button class="btn sm ghost" data-act="day-off" aria-pressed="${!!day.off}">${day.off ? L("🌴 يوم إجازة · رجّع الشغل", "🌴 Day off · back to work") : L("مفيش شغل النهاردة", "No work today")}</button>` : ""}</div>`;
-  return `<section class="card prio" id="priorities"><h2>${L("أهم 3 حاجات", "Top three")}</h2>${isToday ? morningBits(k, day) : ""}${body}${add}${foot}</section>`;
-}
-
-/* ---------- one timeline: prayers, tasks, workouts and things due ---------- */
-function dayTimeline(k){
-  const skip = new Set(priorityItems(k).filter(x => !x.done).slice(0, 3).filter(x => x.kind === "task").map(x => x.id));
-  const live = k === todayKey(), t = prayerTimes(k), d = state.days[k] || {}, p = d.prayers || {}, now = new Date(), all = [], timed = [];
-  if (live && !d.off){
-    tasksArr().filter(x => x.status !== "done" && x.due && x.due <= k && !skip.has(x.id)).forEach(x => all.push({kind: "task", id: x.id, title: x.title, over: x.due < k, ord: 1}));
-  }
-  tasksArr().filter(x => x.status === "done" && x.doneAt === k).forEach(x => all.push({kind: "task", id: x.id, title: x.title, done: true, ord: 1}));
-  if (live) upcomingItems().filter(x => x.k && x.k <= k && x.type !== "contact").forEach(x => all.push({kind: "due", item: x, title: x.title, over: x.k < k, ord: 0}));
-  const w = d.workout; if (w && (w.ex || []).length) all.push({kind: "workout", title: wkLabel(w.name), meta: w.min ? L(`${w.min} دقيقة`, `${w.min} min`) : "", done: true, ord: 2}); else if (d.rest) all.push({kind: "rest", title: L("يوم راحة", "Rest day"), done: true, ord: 2});
-  const qn = quranOf(k).read, goal = quranGoalOn(k); if ((qn || live) && !todayShown().includes("quran")) all.push({kind: "quran", title: L("القرآن", "Quran"), meta: L(`${qn} من ${goal} صفحة`, `${qn} of ${goal} pages`), done: qn >= goal, ord: 3});
-  all.sort((a, b) => a.ord - b.ord);
-  let nxt = -1;
-  const times = [["fajr", L("الفجر", "Fajr")], ["sunrise", L("الشروق", "Sunrise")], ["dhuhr", L("الظهر", "Dhuhr")], ["asr", L("العصر", "Asr")], ["maghrib", L("المغرب", "Maghrib")], ["isha", L("العشاء", "Isha")]];
-  if (live) nxt = times.findIndex(x => t[x[0]] > now);
-  times.forEach((x, i) => timed.push({kind: x[0] === "sunrise" ? "sun" : "prayer", key: x[0], title: x[1], at: t[x[0]], st: p[x[0]], next: i === nxt, past: live && t[x[0]] <= now}));
-  return {all, timed};
-}
-function timelineCard(){
-  const k = state.day, {all, timed} = dayTimeline(k), kindLabel = {task: L("مهمة", "Task"), due: L("موعد", "Due"), workout: L("تمرين", "Workout"), rest: L("راحة", "Rest"), quran: L("قرآن", "Quran")};
-  const allRows = all.map(x => {
-    let act = "";
-    if (x.kind === "task") act = `<button class="check ${x.done ? "on" : ""}" data-act="task-toggle" data-id="${x.id}" aria-pressed="${!!x.done}" aria-label="${x.done ? L("إلغاء الإنجاز", "Mark not done") : L("تم", "Done")}: ${esc(x.title)}"></button>`;
-    else act = `<span class="tl-mark ${x.done ? "on" : ""}" aria-hidden="true">${x.done ? "✓" : ""}</span>`;
-    return `<li class="tl-it k-${x.kind} ${x.done ? "done" : ""}"><span class="tl-k">${kindLabel[x.kind]}</span><span class="tl-t">${esc(x.title)}${x.meta ? ` <span class="muted small">· ${esc(x.meta)}</span>` : ""}${x.over ? ` <span class="chip bad">${L("متأخرة", "Overdue")}</span>` : ""}</span>${act}</li>`; }).join("");
-  const row = x => `<li class="tl-it k-${x.kind} ${x.next ? "next" : ""} ${x.past ? "past" : ""}"><span class="tl-tm num">${esc(fmtTime(x.at))}</span><span class="tl-t">${x.title}${x.next ? ` <span class="chip">${L("الجاي", "Next")}</span>` : ""}</span>${x.kind === "prayer" ? (x.st && x.st !== "missed" ? `<span class="tl-mark on" aria-label="${psL(x.st)}">✓</span>` : x.st ? `<span class="chip">${psL(x.st)}</span>` : `<span class="tl-mark" aria-hidden="true"></span>`) : ""}</li>`;
-  /* Only real prayer times carry a clock time. Past ones fold away on a live day so the card opens on what is next; the full day is one tap away. */
-  const pastT = timed.filter(x => x.past), nowT = timed.filter(x => !x.past);
-  const pastBlock = pastT.length ? `<li class="tl-fold"><details><summary class="small muted">${L(`ما مضى من اليوم (${pastT.length})`, `Earlier today (${pastT.length})`)}</summary><ol class="tl-list">${pastT.map(row).join("")}</ol></details></li>` : "";
-  const timedRows = pastBlock + nowT.map(row).join(""), nxtT = timed.find(x => x.next);
-  return `<section class="card tl2" id="timeline"><h2>${L("يومك بالترتيب", "Your day")}</h2>
-    ${allRows ? `<div class="tl-group-h small muted">${L("بدون موعد محدد", "No set time")}</div><ul class="tl-list" aria-label="${L("خلال اليوم", "During the day")}">${allRows}</ul>` : ""}
-    <details class="tl-times"${allRows ? "" : " open"}><summary class="tl-group-h small muted">${L("مواقيت الصلاة", "Prayer times")}</summary><ol class="tl-list" aria-label="${L("مواقيت اليوم بالترتيب", "Today's times in order")}">${timedRows}</ol></details></section>`;
-}
-
 /* ---------- first run: shown once, on an empty profile, to fit the app to the person's day ---------- */
 const SLEEP_TIMES = ["21:00", "21:30", "22:00", "22:30", "23:00", "23:30", "00:00", "00:30", "01:00"];
 const SETUP_LAYOUTS = [["focused", "مركّزة", "Focused", "الأهم بس", "Only the essentials"],
-  ["balanced", "متوازنة", "Balanced", "+ الجيم والشغل والمحاسبة", "+ gym, work and muhasabah"],
+  ["balanced", "متوازنة", "Balanced", "+ الجيم والمحاسبة", "+ gym and muhasabah"],
   ["full", "كاملة", "Everything", "كل الكروت", "Every card"]];
-const hh = h => fmtHM(h);
-/* work hours, shared by the setup card and the Work page. Off means "I don't work": Now never suggests focus time. */
-function workHoursRow(id){
-  const w = workHours(), [a, b] = w || [9, 17], dis = w ? "" : " disabled";
-  const from = Array.from({length: 23}, (_, h) => `<option value="${h}" ${h === a ? "selected" : ""}>${hh(h)}</option>`).join("");
-  const to = Array.from({length: 24}, (_, i) => i + 1).map(h => `<option value="${h}" ${h === b ? "selected" : ""}>${hh(h)}</option>`).join("");
-  return `<div class="row wh"><label for="${id}-from" class="small">${L("من", "From")}</label><select id="${id}-from" data-change="work-from"${dis}>${from}</select>
-    <label for="${id}-to" class="small">${L("لحد", "to")}</label><select id="${id}-to" data-change="work-to"${dis}>${to}</select>
-    <label class="row small wh-none"><input type="checkbox" id="${id}-none" data-change="work-none" ${w ? "" : "checked"}> ${L("مش بشتغل", "I don't work")}</label></div>`;
-}
 /* the chosen layout, without the gym card when the person said they don't go */
 function applySetupLayout(){
   const ids = (TODAY_PRESETS[state.settings.setupLayout] || TODAY_PRESETS.focused).filter(id => !(state.settings.noGym && id === "gym"));
@@ -309,7 +235,6 @@ function setupCard(){
       ${q(L("ورد القرآن (صفحات في اليوم)", "Quran goal (pages a day)"), `<select id="su-goal" data-change="su-goal">${[1, 2, 4, 5, 10, 20].map(n => `<option value="${n}" ${n === s.quranGoal ? "selected" : ""}>${n}</option>`).join("")}</select>`, "", "su-goal")}
       ${q(L("ميعاد النوم", "Bedtime"), `<select id="su-sleep" data-change="sleep-at">${SLEEP_TIMES.map(v => `<option value="${v}" ${v === sl ? "selected" : ""}>${fmtHM(v)}</option>`).join("")}</select>`,
         (exPrefs().nightLock ? L("وقتها يظهر كارت النوم ويتقفل الاستكشاف لحد الفجر.", "Then the sleep card shows and Explore closes until Fajr.") : L("وقتها يظهر كارت النوم والاختيارات تبقى أهدى لحد الفجر. قفل الاستكشاف بالليل اختياري من إعداداته.", "Then the sleep card shows and picks get calmer until Fajr. Closing Explore at night is optional, in its settings.")), "su-sleep")}
-      ${q(L("مواعيد الشغل", "Work hours"), workHoursRow("su-work"), L("في المواعيد دي «الآن» يفكّرك بأولوياتك.", "During these hours, Now points you to your priorities."))}
       ${q(L("بتروح الجيم؟", "Do you go to the gym?"), `<div class="seg" role="group" aria-label="${L("مرات الجيم في الأسبوع", "Gym sessions a week")}">${[0, 2, 3, 4, 5].map(n => `<button type="button" data-act="su-gym" data-v="${n}" aria-pressed="${n === gym}">${n ? n : L("لا", "No")}</button>`).join("")}</div>`,
         L("كام مرة في الأسبوع. «لا» تشيل كارت الجيم من صفحة اليوم.", "Times a week. “No” removes the gym card from Today."))}
       ${q(L("عايز صفحة اليوم تبان إزاي؟", "How should Today look?"), `<div class="su-layouts" role="group" aria-label="${L("شكل صفحة اليوم", "Today layout")}">${SETUP_LAYOUTS.map(x => `<button type="button" class="su-lay" data-act="su-layout" data-p="${x[0]}" aria-pressed="${x[0] === lay}"><b>${L(x[1], x[2])}</b><span class="small">${L(x[3], x[4])}</span></button>`).join("")}</div>`, "")}
@@ -538,7 +463,7 @@ function nowFree(now, t, pr, q, k){
   /* never the same item as one of today's discoveries in the card right under it */
   const pool = tp.items.filter(it => exOk(it)), ctx = exCtx({seed: +k.replace(/-/g, "") + now.getHours(), minutes, intent: null, only: null, exclude: todayDiscoveries().map(x => x.id)});
   const it = HayatiExplore.collection(pool, exProfile(), ctx, 1)[0]; if (!it) return {};
-  const past = PRAYERS.filter(x => +t[x.k] <= +now), allDone = past.every(x => pr[x.k]) && q.read >= quranGoalOn(k) && !priorityItems(k).some(x => !x.done);
+  const past = PRAYERS.filter(x => +t[x.k] <= +now), allDone = past.every(x => pr[x.k]) && q.read >= quranGoalOn(k);
   const ty = EX_TYPE[it.type];
   return {allDone, discover: {id: it.id, mins: left, ar: `${ty[0]}: ${it.title}`, en: `${ty[1]}: ${it.title}`, ctaAr: ["quiz", "truefalse", "code", "puzzle"].includes(it.type) ? "جرّبه" : it.type === "video" ? "شغّله" : "اقرأه", ctaEn: ["quiz", "truefalse", "code", "puzzle"].includes(it.type) ? "Try it" : it.type === "video" ? "Play it" : "Read it"}};
 }
@@ -549,7 +474,7 @@ function nowContext(now = new Date()){
   return {now: +now, live: state.day === k, off: !!d.off, hour, sleepHour: Math.floor(sl / 60) >= 12 ? Math.max(20, Math.floor(sl / 60) - 1) : 22,
     prayers: PRAYERS.map(x => ({k: x.k, at: +t[x.k], status: pr[x.k] || null})), next: {k: np.p.k, at: +np.at},
     quran: {read: q.read, goal: quranGoalOn(k)}, adhkar: d.adhkar || {}, reflected: !!(d.reflect && (d.reflect.mood || d.reflect.good || wkAnswered(d.reflect))),
-    openPriorities: priorityItems(k).filter(x => !x.done).map(x => ({t: x.t})), workHours: workHours() || [0, 0], ...nowFree(now, t, pr, q, k)};
+    ...nowFree(now, t, pr, q, k)};
 }
 /* .26: the prayer card right above already counts down to the next prayer and logs a prayer in one tap, so Now never
    repeats it; and with nothing worth suggesting it stays away instead of drawing a "rest" filler */
@@ -580,7 +505,7 @@ Object.assign(ACT, {
          scroll: on the home the priorities card is gone, and scrolling to an element that is not there opened nothing. */
       const land = () => { const e = document.getElementById(a.target); if (!e) return false; e.scrollIntoView({block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}); const f = e.querySelector("button, input, summary"); if (f) f.focus({preventScroll: true}); return true; };
       if (!land()){
-        const view = a.view || "work";
+        const view = a.view || "today";
         if (location.hash !== "#" + view) location.hash = "#" + view;
         setTimeout(() => { if (!land()) setTimeout(land, 250); }, 60);
       }
@@ -593,8 +518,3 @@ Object.assign(ACT, {
   "now-on": () => { nowSkip = []; nowSet({nowEnabled: true}); }
 });
 
-Object.assign(CHANGE, {
-  "work-from": el => { const v = clamp(+el.value, 0, 22), b = (workHours() || [9, 17])[1]; saveSettings({workHours: [v, Math.max(b, v + 1)]}); render(); },
-  "work-to": el => { const v = clamp(+el.value, 1, 24), a = (workHours() || [9, 17])[0]; saveSettings({workHours: [Math.min(a, v - 1), v]}); render(); },
-  "work-none": el => { saveSettings({workHours: el.checked ? false : [9, 17]}); render(); }
-});

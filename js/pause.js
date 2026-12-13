@@ -138,8 +138,7 @@ function buildDeck(){
   const personal = shuffleR(r, [].concat(
     (s.myDuas || []).filter(d => !d.ans).map(d => ({type:"dua", t:d.t, who:d.who||""})),
     overdueContacts().slice(0, 2).map(c => ({type:"contact", id:c.id})),
-    coursesArr().filter(c => (c.status || "active") === "active").map(c => ({type:"course", id:c.id})),
-    ygoalsArr().filter(g => +g.year === +k.slice(0,4)).map(g => ({type:"goal", id:g.id}))));
+    coursesArr().filter(c => (c.status || "active") === "active").map(c => ({type:"course", id:c.id}))));
   const plan = ["ayah","hadith","video","personal","dhikr","grat","ayah","hifz","personal","stat"];
   const cards = plan.map(p => p === "ayah" ? ayah() : p === "dhikr" ? dhikr() || ayah() : p === "hadith" ? hadith() || dhikr() || ayah() : p === "video" ? video() || dhikr() || ayah() : p === "hifz" ? hifz() || ayah() : p === "personal" ? personal.shift() || dhikr() || ayah() : {type:p}).filter(Boolean).slice(0, FEED_SIZE);
   if (!s.feedStart) saveSettings({feedStart: k});
@@ -189,11 +188,6 @@ function feedCard(c, i, n){
     body = kind("كمّل اللي بدأته","Keep going") + `<div class="fc-big">${esc(co.title)}</div><div class="muted">${tot ? L(`خلصت ${done} من ${tot} درس`, `${done} of ${tot} lessons done`) : L(`خلصت ${done} درس`, `${done} lessons done`)}</div>
       ${tot ? `<div class="bar" style="width:100%"><i style="width:${Math.min(100, pct(done, tot))}%"></i></div>` : ""}
       <div class="fc-acts">${url ? `<a class="btn sm" href="${esc(url)}" target="_blank" rel="noopener">${L("افتح الدرس","Open the lesson")}</a>` : ""}<button class="btn sm primary" data-act="course-lesson" data-id="${esc(c.id)}">${L("خلصت درس ✓","Finished a lesson ✓")}</button></div>`;
-  } else if (c.type === "goal"){
-    const g = state.ygoals[c.id]; if (!g) return feedCard({type:"grat"}, i, n);
-    const v = goalValue(g), tg = +g.target || 1;
-    body = kind(`هدفك في ${g.year}`, `Your goal for ${g.year}`) + `<div class="fc-big">${esc(g.title)}</div><div class="bar gold" style="width:100%"><i style="width:${Math.min(100, pct(v, tg))}%"></i></div><div class="muted">${L(`${nf(v)} من ${nf(tg)}`, `${nf(v)} of ${nf(tg)}`)}</div>
-      <div class="muted small">${L("خطوة صغيرة النهارده أحسن من ساعة سكرول.","One small step today beats an hour of scrolling.")}</div>`;
   } else if (c.type === "grat"){
     const list = (state.days[todayKey()] || {}).grat || [];
     body = kind("امتنان","Gratitude") + `<div class="fc-big">${L("اكتب حاجة واحدة حلوة في يومك، أو نعمة ممتن لها.","Write one good thing about your day, or a blessing you're grateful for.")}</div>
@@ -332,7 +326,7 @@ function screenCard(){
   const avg = wk.length ? wk.reduce((a,b) => a+b, 0) / wk.length : null, saved = s.screenBase ? wk.reduce((a, v) => a + Math.max(0, s.screenBase - v), 0) : 0;
   const y = addDays(todayKey(), -1), yv = (state.days[y] || {}).screen;
   const form = `<form class="inline" data-form="screen-add" style="margin-bottom:${wk.length ? 10 : 6}px"><select id="sc-day" name="day" aria-label="${L("اليوم","Day")}"><option value="y">${L("امبارح","Yesterday")}</option><option value="t">${L("النهارده لحد دلوقتي","Today so far")}</option></select>
-      <input type="number" id="sc-h" name="h" min="0" max="24" placeholder="${L("ساعات","Hours")}" aria-label="${L("ساعات","Hours")}" style="width:84px"><input type="number" id="sc-m" name="m" min="0" max="59" placeholder="${L("دقايق","Minutes")}" aria-label="${L("دقايق","Minutes")}" style="width:84px"><button class="btn primary">${L("سجّل","Log")}</button></form>`;
+      ${numIn(`<input readonly type="number" id="sc-h" name="h" min="0" max="24" placeholder="${L("ساعات","Hours")}" aria-label="${L("ساعات","Hours")}" style="width:84px">`)}${numIn(`<input readonly type="number" id="sc-m" name="m" min="0" max="59" placeholder="${L("دقايق","Minutes")}" aria-label="${L("دقايق","Minutes")}" style="width:84px">`)}<button class="btn primary">${L("سجّل","Log")}</button></form>`;
   const help = `<details class="pz-help"><summary><span class="q" aria-hidden="true">${L("؟","?")}</span>${L("من فين أجيب الرقم؟","Where do I find the number?")}</summary><p class="small muted" style="margin:6px 0 0">${L("من إعدادات موبايلك: Digital Wellbeing على أندرويد، أو Screen Time على الآيفون. الهدف بيقل 10% كل أسبوع لحد هدفك النهائي.","From your phone settings: Digital Wellbeing on Android, or Screen Time on iPhone. The goal drops 10% a week until it reaches your final goal.")}</p></details>`;
   const goalRow = `<div class="row small" style="margin-top:6px"><label class="muted" for="sc-floor">${L("هدفك النهائي","Final goal")}</label><select id="sc-floor" data-change="screen-floor">${[60,90,120,150,180].map(v => `<option value="${v}" ${(s.screenFloor || SCREEN_FLOOR) === v ? "selected" : ""}>${fmtMins(v)}</option>`).join("")}</select><span class="muted">${g ? L(`الهدف الأسبوع ده ${fmtMins(g)} في اليوم`, `This week: ${fmtMins(g)} a day`) : ""}</span></div>`;
   if (!wk.length) return `<section class="card pz-screen"><h2>${L("وقت الشاشة","Screen time")}</h2>
@@ -349,26 +343,13 @@ function screenCard(){
 function sleepMins(){ const [h, m] = (S().sleepAt || "23:00").split(":").map(Number); return h * 60 + m; }
 function isNight(now = new Date()){ const fajr = prayerTimes(todayKey()).fajr, mins = now.getHours() * 60 + now.getMinutes(), sl = sleepMins(); return sl < 12 * 60 ? (mins >= sl && now < fajr) : (mins >= sl || now < fajr); }
 const nightKey = () => new Date() < prayerTimes(todayKey()).fajr ? addDays(todayKey(), -1) : todayKey();
-const isMorning = (now = new Date()) => !isNight(now) && now >= prayerTimes(todayKey()).fajr && now.getHours() < 12;
-/* morning: the intention and last night's plan sit at the top of the priorities card (adhkar are in the prayer card and Now) */
-function morningBits(k, day){
-  const morning = isMorning(), plan = (state.days[addDays(k, -1)] || {}).tomorrow;
-  if (!morning && !day.niyya) return "";
-  const niy = morning ? `<label class="stack pr-niyya" for="mn-niyya"><span class="lbl">${L("نية اليوم","Today's intention")}</span><input type="text" id="mn-niyya" data-change="day-field" data-f="niyya" maxlength="200" value="${esc(day.niyya || "")}" placeholder="${L("أرضي ربنا في شغلي وأبر والديّ","Please Allah in my work and honour my parents")}"></label>`
-    : `<p class="small muted pr-niyya">${L("نيتك النهارده:","Today's intention:")} <b>${esc(day.niyya)}</b></p>`;
-  return niy + (morning && plan ? `<p class="small pr-plan">${L("خطتك من امبارح بليل:","Your plan from last night:")} <b>${esc(plan)}</b></p>` : "");
-}
 function nightCard(){
   const k = nightKey(), d = state.days[k] || {}, fajr = prayerTimes(addDays(k, 1)).fajr, sl = S().sleepAt || "23:00";
-  const t3 = ((state.days[addDays(k,1)]||{}).top3||[]).concat([{},{},{}]).slice(0,3);
   /* H-03: the night lock is optional and off by default, so the card only says "closed" when it is on */
   const locked = exPrefs().nightLock;
   return `<section class="card c12 nt-card"><h2>${L("وضع النوم","Sleep mode")} <span class="right">${locked ? L("الاستكشاف مقفول لحد الفجر","Explore is closed until Fajr") : L("اختيارات أهدى لحد الفجر","Calmer picks until Fajr")}</span></h2>
     <p style="margin:0 0 10px">${L("حط الموبايل بعيد عن السرير. السكرول قبل النوم بيسرق نومك والفجر.","Put the phone away from your bed. Scrolling before sleep steals your sleep and Fajr.")}</p>
     <div class="row" style="margin-bottom:10px"><button class="btn primary" data-act="open-adhkar" data-n="أذكار النوم">${L("أذكار النوم","Adhkar before sleep")}</button><span class="small">${L(`حط منبّه للفجر: ${fmtTime(fajr)}`, `Set an alarm for Fajr: ${fmtTime(fajr)}`)}</span></div>
-    <label class="stack" style="gap:4px;margin-bottom:10px" for="nt-tom"><span class="lbl">${L("أهم حاجة هتعملها بكرة","The most important thing tomorrow")}</span><input type="text" id="nt-tom" data-change="day-field" data-k="${k}" data-f="tomorrow" maxlength="200" value="${esc(d.tomorrow || "")}" placeholder="${L("أصلي الفجر في المسجد وأخلص التقرير","Pray Fajr in the mosque and finish the report")}"></label>
-    <div class="lbl" style="margin-bottom:4px">${L("أهم 3 حاجات بكرة","Tomorrow's top 3")}</div>
-    <div class="stack" style="gap:6px;margin-bottom:10px">${t3.map((x,i)=>`<input type="text" id="nt-t${i}" data-change="top3-next" data-i="${i}" maxlength="150" aria-label="${L(`أولوية بكرة ${i+1}`, `Tomorrow's priority ${i+1}`)}" value="${esc(x.t||"")}" placeholder="${[L("أهم حاجة بكرة","The most important thing tomorrow"),L("التانية","The second"),L("التالتة","The third")][i]}">`).join("")}</div>
     <div class="row small"><label for="nt-sleep">${L("وضع النوم بيبدأ الساعة","Sleep mode starts at")}</label><select id="nt-sleep" data-change="sleep-at">${["21:00","21:30","22:00","22:30","23:00","23:30","00:00","00:30","01:00"].map(v => `<option value="${v}" ${v === sl ? "selected" : ""}>${fmtHM(v)}</option>`).join("")}</select></div>
     ${locked ? "" : `<div class="row small" style="margin-top:10px"><button class="btn sm ghost nt-lock" data-act="ex-night-on">${L("اقفل الاستكشاف والفيد الصحي من وقت النوم لحد الفجر","Close Explore and the healthy feed from bedtime until Fajr")}</button></div>`}</section>`;
 }
