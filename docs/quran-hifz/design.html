@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hayati - Quran memorisation map: three directions</title>
+<link rel="stylesheet" href="../../css/fonts.css">
+<link rel="stylesheet" href="../../css/app.css">
+<style>
+.wrap{max-width:430px;margin:0 auto;padding:10px 12px 60px}
+.bar{display:flex;gap:6px;flex-wrap:wrap;position:sticky;top:0;z-index:20;background:var(--bg);padding:8px 0}
+.bar select,.bar button{min-height:34px;border-radius:9px;border:1px solid var(--line);background:var(--surface);padding:0 10px;font-size:12px;color:inherit}
+.bar button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+h1{font-size:19px;margin:8px 0 2px}
+.sub{font-size:12.5px;color:var(--muted);margin-bottom:10px}
+.sum{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--muted);margin:4px 0 12px}
+.sum b{color:inherit;font-size:15px;font-variant-numeric:tabular-nums}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.jz{border:1px solid var(--line);border-radius:12px;margin-bottom:6px;overflow:hidden;background:var(--surface)}
+.jzh{display:flex;align-items:center;gap:8px;width:100%;min-height:42px;padding:0 10px;border:0;background:transparent;font-size:12.5px;color:var(--muted);cursor:pointer;text-align:start}
+.jzh .jt{font-weight:600;color:var(--ink)}
+.jbar{flex:1;height:5px;border-radius:3px;background:var(--line);overflow:hidden;min-width:36px}
+.jbar i{display:block;height:100%;background:var(--gold);transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.jbody{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:0 8px 10px}
+.sc{display:flex;flex-direction:column;gap:2px;min-height:58px;padding:7px 8px;border:1px solid var(--line);border-radius:10px;background:var(--surface);cursor:pointer;text-align:start}
+.sc .nm{font-family:var(--ar);font-size:14px;line-height:1.2;font-weight:600}
+.sc .ct{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.sc .pb{width:100%;height:4px;border-radius:2px;background:var(--line);overflow:hidden;margin-top:auto}
+.sc .pb i{display:block;height:100%;width:0;background:var(--green,#0e5f4b);transition:width .55s cubic-bezier(.2,.8,.2,1)}
+.sc.full{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 15%,var(--surface))}
+.sc.full .pb i{background:var(--gold)}
+.sc.cur{box-shadow:0 0 0 2px var(--ink) inset}
+.sc.rev{outline:1.5px dashed rgba(232,199,126,.95);outline-offset:-1.5px}
+.sdet{grid-column:1/-1;border:1px solid var(--gold);border-radius:12px;padding:10px 12px;background:var(--surface)}
+.sdet .l{display:flex;justify-content:space-between;font-size:12.5px;padding:4px 0;border-top:1px solid var(--line)}
+.acts{display:flex;gap:8px;margin-top:10px}
+.acts .btn{flex:1;justify-content:center}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:11px;border:1px solid var(--line);border-radius:999px;padding:1px 7px;color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:11px;color:var(--muted);margin-top:8px}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.cont{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.cont .big{font-family:var(--ar);font-size:22px;font-weight:700}
+.door{display:flex;gap:8px;margin-top:10px}
+.door .btn{flex:1;justify-content:center}
+.revline{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;padding:6px 0;border-top:1px solid var(--line)}
+.band{display:flex;gap:2px;height:34px;align-items:stretch;margin:6px 0}
+.band .seg{position:relative;border-radius:4px;background:var(--line);overflow:hidden;flex:1}
+.band .seg i{position:absolute;inset:0;width:0;background:var(--green,#0e5f4b)}
+.band .seg.full i{width:100%;background:var(--gold)}
+.toast{position:fixed;inset-inline:12px;bottom:14px;background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;font-size:13px;opacity:0;transform:translateY(140%);transition:opacity .2s,transform .2s}
+.toast.in{opacity:1;transform:translateY(0)}
+.toast button{background:transparent;border:1px solid currentColor;border-radius:8px;color:inherit;min-height:30px;padding:0 10px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<div class="wrap">
+  <div class="bar">
+    <button data-c="A" aria-pressed="true">A atlas</button>
+    <button data-c="B" aria-pressed="false">B living mushaf</button>
+    <button data-c="C" aria-pressed="false">C journey</button>
+    <select id="lang"><option value="ar">AR</option><option value="en">EN</option></select>
+    <select id="theme"><option value="light">light</option><option value="dark">dark</option></select>
+    <select id="state"><option value="partial">partial</option><option value="empty">empty</option><option value="scattered">scattered</option><option value="full">full</option></select>
+  </div>
+  <div id="view"></div>
+</div>
+<div class="toast" id="toast"><span id="tmsg"></span><button id="tundo">undo</button></div>
+<script>
+const AYAHS=[7, 286, 200, 176, 120, 165, 206, 75, 129, 109, 123, 111, 43, 52, 99, 128, 111, 110, 98, 135, 112, 78, 118, 64, 77, 227, 93, 88, 69, 60, 34, 30, 73, 54, 45, 83, 182, 88, 75, 85, 54, 53, 89, 59, 37, 35, 38, 29, 18, 45, 60, 49, 62, 55, 78, 96, 29, 22, 24, 13, 14, 11, 11, 18, 12, 12, 30, 52, 52, 44, 28, 28, 20, 56, 40, 31, 50, 40, 46, 42, 29, 19, 36, 25, 22, 17, 19, 26, 30, 20, 15, 21, 11, 8, 8, 19, 5, 8, 8, 11, 11, 8, 3, 9, 5, 4, 7, 3, 6, 3, 5, 4, 5, 6];
+const SPANS=[[[1, 1, 7]], [[1, 1, 141], [2, 142, 252], [3, 253, 286]], [[3, 1, 92], [4, 93, 200]], [[4, 1, 23], [5, 24, 147], [6, 148, 176]], [[6, 1, 81], [7, 82, 120]], [[7, 1, 110], [8, 111, 165]], [[8, 1, 87], [9, 88, 206]], [[9, 1, 40], [10, 41, 75]], [[10, 1, 92], [11, 93, 129]], [[11, 1, 109]], [[11, 1, 5], [12, 6, 123]], [[12, 1, 52], [13, 53, 111]], [[13, 1, 43]], [[13, 1, 52]], [[14, 1, 99]], [[14, 1, 128]], [[15, 1, 111]], [[15, 1, 74], [16, 75, 110]], [[16, 1, 98]], [[16, 1, 135]], [[17, 1, 112]], [[17, 1, 78]], [[18, 1, 118]], [[18, 1, 64]], [[18, 1, 20], [19, 21, 77]], [[19, 1, 227]], [[19, 1, 55], [20, 56, 93]], [[20, 1, 88]], [[20, 1, 45], [21, 46, 69]], [[21, 1, 60]], [[21, 1, 34]], [[21, 1, 30]], [[21, 1, 30], [22, 31, 73]], [[22, 1, 54]], [[22, 1, 45]], [[22, 1, 27], [23, 28, 83]], [[23, 1, 182]], [[23, 1, 88]], [[23, 1, 31], [24, 32, 75]], [[24, 1, 85]], [[24, 1, 46], [25, 47, 54]], [[25, 1, 53]], [[25, 1, 89]], [[25, 1, 59]], [[25, 1, 37]], [[26, 1, 35]], [[26, 1, 38]], [[26, 1, 29]], [[26, 1, 18]], [[26, 1, 45]], [[26, 1, 30], [27, 31, 60]], [[27, 1, 49]], [[27, 1, 62]], [[27, 1, 55]], [[27, 1, 78]], [[27, 1, 96]], [[27, 1, 29]], [[28, 1, 22]], [[28, 1, 24]], [[28, 1, 13]], [[28, 1, 14]], [[28, 1, 11]], [[28, 1, 11]], [[28, 1, 18]], [[28, 1, 12]], [[28, 1, 12]], [[29, 1, 30]], [[29, 1, 52]], [[29, 1, 52]], [[29, 1, 44]], [[29, 1, 28]], [[29, 1, 28]], [[29, 1, 20]], [[29, 1, 56]], [[29, 1, 40]], [[29, 1, 31]], [[29, 1, 50]], [[30, 1, 40]], [[30, 1, 46]], [[30, 1, 42]], [[30, 1, 29]], [[30, 1, 19]], [[30, 1, 36]], [[30, 1, 25]], [[30, 1, 22]], [[30, 1, 17]], [[30, 1, 19]], [[30, 1, 26]], [[30, 1, 30]], [[30, 1, 20]], [[30, 1, 15]], [[30, 1, 21]], [[30, 1, 11]], [[30, 1, 8]], [[30, 1, 8]], [[30, 1, 19]], [[30, 1, 5]], [[30, 1, 8]], [[30, 1, 8]], [[30, 1, 11]], [[30, 1, 11]], [[30, 1, 8]], [[30, 1, 3]], [[30, 1, 9]], [[30, 1, 5]], [[30, 1, 4]], [[30, 1, 7]], [[30, 1, 3]], [[30, 1, 6]], [[30, 1, 3]], [[30, 1, 5]], [[30, 1, 4]], [[30, 1, 5]], [[30, 1, 6]]];
+const NAMES_AR=["ٱلْفَاتِحَةِ", "البَقَرَةِ", "آلِ عِمۡرَانَ", "النِّسَاءِ", "المَائـِدَةِ", "الأَنۡعَامِ", "الأَعۡرَافِ", "الأَنفَالِ", "التَّوۡبَةِ", "يُونُسَ", "هُودٍ", "يُوسُفَ", "الرَّعۡدِ", "إِبۡرَاهِيمَ", "الحِجۡرِ", "النَّحۡلِ", "الإِسۡرَاءِ", "الكَهۡفِ", "مَرۡيَمَ", "طه", "الأَنبِيَاءِ", "الحَجِّ", "المُؤۡمِنُونَ", "النُّورِ", "الفُرۡقَانِ", "الشُّعَرَاءِ", "النَّمۡلِ", "القَصَصِ", "العَنكَبُوتِ", "الرُّومِ", "لُقۡمَانَ", "السَّجۡدَةِ", "الأَحۡزَابِ", "سَبَإٍ", "فَاطِرٍ", "يسٓ", "الصَّافَّاتِ", "صٓ", "الزُّمَرِ", "غَافِرٍ", "فُصِّلَتۡ", "الشُّورَىٰ", "الزُّخۡرُفِ", "الدُّخَانِ", "الجَاثِيَةِ", "الأَحۡقَافِ", "مُحَمَّدٍ", "الفَتۡحِ", "الحُجُرَاتِ", "قٓ", "الذَّارِيَاتِ", "الطُّورِ", "النَّجۡمِ", "القَمَرِ", "الرَّحۡمَٰن", "الوَاقِعَةِ", "الحَدِيدِ", "المُجَادلَةِ", "الحَشۡرِ", "المُمۡتَحنَةِ", "الصَّفِّ", "الجُمُعَةِ", "المُنَافِقُونَ", "التَّغَابُنِ", "الطَّلَاقِ", "التَّحۡرِيمِ", "المُلۡكِ", "القَلَمِ", "الحَاقَّةِ", "المَعَارِجِ", "نُوحٍ", "الجِنِّ", "المُزَّمِّلِ", "المُدَّثِّرِ", "القِيَامَةِ", "الإِنسَانِ", "المُرۡسَلَاتِ", "النَّبَإِ", "النَّازِعَاتِ", "عَبَسَ", "التَّكۡوِيرِ", "الانفِطَارِ", "المُطَفِّفِينَ", "الانشِقَاقِ", "البُرُوجِ", "الطَّارِقِ", "الأَعۡلَىٰ", "الغَاشِيَةِ", "الفَجۡرِ", "البَلَدِ", "الشَّمۡسِ", "اللَّيۡلِ", "الضُّحَىٰ", "الشَّرۡحِ", "التِّينِ", "العَلَقِ", "القَدۡرِ", "البَيِّنَةِ", "الزَّلۡزَلَةِ", "العَادِيَاتِ", "القَارِعَةِ", "التَّكَاثُرِ", "العَصۡرِ", "الهُمَزَةِ", "الفِيلِ", "قُرَيۡشٍ", "المَاعُونِ", "الكَوۡثَرِ", "الكَافِرُونَ", "النَّصۡرِ", "المَسَدِ", "الإِخۡلَاصِ", "الفَلَقِ", "النَّاسِ"];
+const TOTAL=6236;
+let LANG='ar', CONCEPT='A', STATE='partial', openJuz=null, openSura=null, filter='all', undo=null;
+let H={};
+const NAMES_EN=['Al-Fatihah','Al-Baqarah','Aal-Imran','An-Nisa','Al-Maidah','Al-Anam','Al-Araf','Al-Anfal','At-Tawbah','Yunus','Hud','Yusuf','Ar-Rad','Ibrahim','Al-Hijr','An-Nahl','Al-Isra','Al-Kahf','Maryam','Ta-Ha','Al-Anbiya','Al-Hajj','Al-Muminun','An-Nur','Al-Furqan','Ash-Shuara','An-Naml','Al-Qasas','Al-Ankabut','Ar-Rum','Luqman','As-Sajdah','Al-Ahzab','Saba','Fatir','Ya-Sin','As-Saffat','Sad','Az-Zumar','Ghafir','Fussilat','Ash-Shura','Az-Zukhruf','Ad-Dukhan','Al-Jathiyah','Al-Ahqaf','Muhammad','Al-Fath','Al-Hujurat','Qaf','Adh-Dhariyat','At-Tur','An-Najm','Al-Qamar','Ar-Rahman','Al-Waqiah','Al-Hadid','Al-Mujadilah','Al-Hashr','Al-Mumtahanah','As-Saff','Al-Jumuah','Al-Munafiqun','At-Taghabun','At-Talaq','At-Tahrim','Al-Mulk','Al-Qalam','Al-Haqqah','Al-Maarij','Nuh','Al-Jinn','Al-Muzzammil','Al-Muddaththir','Al-Qiyamah','Al-Insan','Al-Mursalat','An-Naba','An-Naziat','Abasa','At-Takwir','Al-Infitar','Al-Mutaffifin','Al-Inshiqaq','Al-Buruj','At-Tariq','Al-Ala','Al-Ghashiyah','Al-Fajr','Al-Balad','Ash-Shams','Al-Layl','Ad-Duha','Ash-Sharh','At-Tin','Al-Alaq','Al-Qadr','Al-Bayyinah','Az-Zalzalah','Al-Adiyat','Al-Qariah','At-Takathir','Al-Asr','Al-Humazah','Al-Fil','Quraysh','Al-Maun','Al-Kawthar','Al-Kafirun','An-Nasr','Al-Masad','Al-Ikhlas','Al-Falaq','An-Nas'];
+const T=(ar,en)=>LANG==='en'?en:ar;
+const name=n=>LANG==='en'?NAMES_EN[n-1]:NAMES_AR[n-1];
+const isFull=n=>(H[n]||0)>=AYAHS[n-1];
+const surahsInJuz=j=>{const out=[];for(let n=1;n<=114;n++){if(SPANS[n-1].some(s=>s[0]===j))out.push(n);}return out;};
+const juzPct=j=>{let t=0,m=0;surahsInJuz(j).forEach(n=>{SPANS[n-1].filter(s=>s[0]===j).forEach(s=>{const len=s[2]-s[1]+1;t+=len;m+=Math.max(0,Math.min((H[n]||0)-s[1]+1,len));});});return t?m/t:0;};
+const curSura=()=>{let best=null;for(let n=1;n<=114;n++){if(H[n]&&!isFull(n))best=n;}return best;};
+const curJuz=()=>{const cs=curSura();if(!cs)return 30;const seg=SPANS[cs-1].find(s=>s[2]>=(H[cs]||0))||SPANS[cs-1][0];return seg[0];};
+const totalMem=()=>Object.keys(H).reduce((a,n)=>a+(H[n]||0),0);
+const fullCount=()=>Object.keys(H).filter(n=>isFull(+n)).length;
+const todayRev=()=>{const list=Object.keys(H).filter(n=>(H[n]||0)>0).map(Number).sort((a,b)=>a-b);if(!list.length)return [];const k=new Date().getDate()%Math.min(7,list.length);return list.slice(k,k+2);};
+const fmt=n=>LANG==='en'?String(n):String(n).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+function seeds(){
+  if(STATE==='empty') return {};
+  if(STATE==='scattered') return {1:7,18:9,36:40,55:30,67:20,78:40,112:4,113:5,114:6};
+  if(STATE==='full'){const o={};for(let n=1;n<=114;n++)o[n]=AYAHS[n-1];return o;}
+  return {1:7,2:60,18:9,36:20,55:12,67:30,78:40,79:46,112:4,113:5,114:6};
+}
+function cell(n){
+  const mem=H[n]||0,tot=AYAHS[n-1],p=Math.round(mem/tot*100),full=isFull(n),cur=curSura()===n,rev=todayRev().includes(n);
+  const state=full?T('محفوظة','Memorised'):mem?T('قيد الحفظ','In progress'):T('ما بدأتش','Not started');
+  const segs=SPANS[n-1].map(s=>`j${fmt(s[0])} ${fmt(s[1])}-${fmt(s[2])}`).join(' / ');
+  return `<button class="sc ${full?'full':''} ${cur?'cur':''} ${rev?'rev':''}" data-n="${n}" aria-label="${name(n)} ${state} ${fmt(mem)}/${fmt(tot)} ${segs}">
+    <span class="nm">${name(n)}</span><span class="ct">${fmt(mem)} / ${fmt(tot)}</span><span class="pb"><i style="width:${p}%"></i></span></button>`;
+}
+function detail(n){
+  const mem=H[n]||0,tot=AYAHS[n-1];
+  const segs=SPANS[n-1].map(s=>`<div class="l"><span>${T('الجزء','Juz')} ${fmt(s[0])}</span><b>${fmt(s[1])}–${fmt(s[2])}</b></div>`).join('');
+  return `<div class="sdet" data-for="${n}">
+    <div class="cont"><b style="font-family:var(--ar);font-size:16px">${name(n)}</b><span class="ct">${fmt(mem)} ${T('من','of')} ${fmt(tot)}</span></div>
+    ${segs}
+    <div class="l"><span>${T('مراجعة النهارده',"Today's revision")}</span><b>${todayRev().includes(n)?T('مجدولة','Scheduled'):T('لأ','No')}</b></div>
+    <div class="acts">
+      <button class="btn primary" type="button" data-log="${n}">${isFull(n)?T('راجع من الأول','Review from the start'):mem?T('كمّل من الآية','Continue from ayah')+' '+fmt(mem+1):T('ابدأ من أول السورة','Start this surah')}</button>
+      <button class="btn ghost" type="button">${T('افتح المصحف','Open the mushaf')}</button>
+    </div></div>`;
+}
+function juzGroup(j,open){
+  const list=surahsInJuz(j).filter(n=>filter==='all'||(filter==='mem'?isFull(n):filter==='prog'?((H[n]||0)>0&&!isFull(n)):todayRev().includes(n)));
+  if(filter!=='all'&&!list.length) return '';
+  const done=list.filter(n=>isFull(n)).length;
+  return `<div class="jz"><button class="jzh" data-j="${j}" aria-expanded="${open}"><span class="jt">${T('الجزء','Juz')} ${fmt(j)}</span>
+    <span class="jbar"><i style="width:${Math.round(juzPct(j)*100)}%"></i></span><span>${fmt(done)}/${fmt(list.length)} ${T('سورة','surahs')}</span></button>
+    ${open?`<div class="jbody">${list.map(cell).join('')}${(openSura&&list.includes(openSura))?detail(openSura):''}</div>`:''}</div>`;
+}
+function summary(){
+  return `<div class="sum"><span><b>${fmt(totalMem())}</b> ${T('آية محفوظة','ayahs memorised')}</span>
+    <span><b>${fmt(fullCount())}</b> ${T('سورة كاملة','surahs complete')}</span>
+    <span>${T('الجزء','Juz')} ${fmt(curJuz())}</span></div>`;
+}
+function conceptA(){
+  const cj=curJuz(), order=[cj].concat(Array.from({length:30},(_,i)=>i+1).filter(j=>j!==cj));
+  return `<h1>${T('خريطة الحفظ','Hifz map')}</h1><div class="sub">${T('١١٤ سورة · ٣٠ جزءًا','114 surahs · 30 juz')}</div>
+    ${summary()}
+    <div class="bar">${[['all',T('الكل','All')],['mem',T('المحفوظ','Memorised')],['prog',T('قيد الحفظ','In progress')],['rev',T('مراجعة اليوم','Today')]].map(([k,l])=>`<button data-f="${k}" aria-pressed="${filter===k}">${l}</button>`).join('')}</div>
+    ${order.map(j=>juzGroup(j, j===cj||openJuz===j)).join('')}
+    <div class="legend"><span><i style="background:var(--gold)"></i>${T('محفوظة','Memorised')}</span><span><i style="border:1px solid var(--green,#0e5f4b)"></i>${T('قيد الحفظ','In progress')}</span><span><i style="outline:1.5px dashed rgba(232,199,126,.95);outline-offset:-1.5px"></i>${T('مراجعة النهارده','Today')}</span></div>`;
+}
+function conceptB(){
+  const cj=curJuz();
+  return `<h1>${T('المصحف الحيّ','The living mushaf')}</h1><div class="sub">${T('ثلاثون حزامًا، كل حزام جزء','Thirty bands, one per juz')}</div>
+    ${summary()}
+    ${Array.from({length:30},(_,i)=>{const j=i+1,list=surahsInJuz(j);
+      return `<div class="jz" style="${j===cj?'border-color:var(--gold)':''}"><div class="jzh" style="cursor:default"><span class="jt">${T('الجزء','Juz')} ${fmt(j)}</span><span>${fmt(list.filter(n=>isFull(n)).length)}/${fmt(list.length)}</span></div>
+      <div class="band" style="padding:0 8px">${list.map(n=>{const segs=SPANS[n-1].filter(s=>s[0]===j);const tot=segs.reduce((a,s)=>a+(s[2]-s[1]+1),0);
+        const mem=segs.reduce((a,s)=>a+Math.max(0,Math.min((H[n]||0)-s[1]+1,s[2]-s[1]+1)),0);
+        return `<span class="seg ${isFull(n)?'full':''}" style="flex:${tot}" title="${name(n)}"><i style="width:${Math.round(mem/tot*100)}%"></i></span>`;}).join('')}</div></div>`;}).join('')}
+    <div class="legend"><span>${T('كل جزء حزام، وكل سورة مقطع فيه','Each juz is a band, each surah a segment in it')}</span></div>`;
+}
+function conceptC(){
+  const cs=curSura(), cj=curJuz(), rev=todayRev();
+  return `<h1>${T('رحلتك','Your journey')}</h1><div class="sub">${T('من أول ما بدأت لحد النهارده','From where you started to today')}</div>
+    ${summary()}
+    <div class="card"><div class="cont"><div><div class="chip">${T('كمّل من هنا','Continue here')}</div>
+      <div class="big">${cs?name(cs):T('خلصت كل حاجة مسجّلة','Everything recorded is complete')}</div>
+      <div class="ct">${cs?`${fmt(H[cs]||0)} ${T('من','of')} ${fmt(AYAHS[cs-1])} · ${T('الجزء','Juz')} ${fmt(cj)}`:`${fmt(fullCount())}/114`}</div></div>
+      <div style="text-align:end"><div class="ct">${T('التالي','Next')}</div><div style="font-family:var(--ar);font-size:15px">${cs?T('الآية','Ayah')+' '+fmt((H[cs]||0)+1):'—'}</div></div></div>
+      <div class="door"><button class="btn primary" type="button" ${cs?`data-log="${cs}"`:''}>${T('كمّل الحفظ','Continue memorising')}</button><button class="btn ghost" type="button">${T('افتح المصحف','Open the mushaf')}</button></div></div>
+    <div class="card"><div class="cont"><b>${T('مراجعة النهارده',"Today's revision")}</b><span class="chip">${fmt(rev.length)} ${T('سورة','surahs')}</span></div>
+      ${rev.length?rev.map(n=>`<div class="revline"><span style="font-family:var(--ar)">${name(n)}</span><span class="ct">${fmt(H[n]||0)}/${fmt(AYAHS[n-1])}</span></div>`).join(''):`<div class="revline"><span class="ct">${T('مفيش مراجعة مسجّلة النهارده','Nothing scheduled today')}</span></div>`}</div>
+    <div class="card"><b>${T('اللي حفظته','What you hold')}</b>
+      <div class="jbody" style="padding:8px 0 0">${Object.keys(H).map(Number).sort((a,b)=>a-b).map(cell).join('')||`<div class="ct">${T('مفيش حاجة مسجّلة لسه','Nothing recorded yet')}</div>`}</div>
+      ${openSura&&H[openSura]?detail(openSura):''}</div>`;
+}
+function render(){
+  document.documentElement.lang=LANG; document.documentElement.dir=LANG==='en'?'ltr':'rtl';
+  document.documentElement.dataset.theme=document.getElementById('theme').value;
+  document.getElementById('view').innerHTML = CONCEPT==='A'?conceptA():CONCEPT==='B'?conceptB():conceptC();
+}
+function toast(msg, undoFn){
+  const t=document.getElementById('toast'); document.getElementById('tmsg').textContent=msg;
+  t.classList.add('in'); undo=undoFn;
+  clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('in'),5000);
+}
+document.addEventListener('click',e=>{
+  const c=e.target.closest('[data-c]'); if(c){CONCEPT=c.dataset.c;openJuz=null;openSura=null;
+    document.querySelectorAll('[data-c]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===CONCEPT)); render(); return;}
+  const f=e.target.closest('[data-f]'); if(f){filter=f.dataset.f;render();return;}
+  const j=e.target.closest('[data-j]'); if(j){openJuz=openJuz===+j.dataset.j?null:+j.dataset.j;render();return;}
+  const lg=e.target.closest('[data-log]'); if(lg){const n=+lg.dataset.log,before=H[n]||0;
+    H[n]=Math.min(AYAHS[n-1],before+3);
+    toast(T('تسجّل','Recorded')+' '+fmt(H[n]-before)+' '+T('آية من','ayahs of')+' '+name(n),()=>{H[n]=before;render();});
+    render(); return;}
+  const s=e.target.closest('[data-n]'); if(s){const n=+s.dataset.n;openSura=openSura===n?null:n;render();}
+});
+document.getElementById('tundo').addEventListener('click',()=>{if(undo){undo();undo=null;}document.getElementById('toast').classList.remove('in');render();});
+document.getElementById('lang').addEventListener('change',e=>{LANG=e.target.value;render();});
+document.getElementById('theme').addEventListener('change',render);
+document.getElementById('state').addEventListener('change',e=>{STATE=e.target.value;H=seeds();openSura=null;render();});
+H=seeds(); render();
+</script></body></html>
