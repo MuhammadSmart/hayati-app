@@ -554,9 +554,12 @@ const ACT = {
   "ex-del": el => { const i = +el.dataset.i; if (!arm(`ex/${i}`)) return; state.armed = null; editWorkout(w => { w.ex.splice(i,1); }); },
   "set-add": el => editWorkout(w => { const e = w.ex[+el.dataset.i]; e.s = e.s||[]; const last = e.s[e.s.length-1]; e.s.push(last ? last.slice() : [0,10]); }),
   "set-del": el => editWorkout(w => { w.ex[+el.dataset.i].s.splice(+el.dataset.j,1); }),
-  "goal-check": el => { const g = clone(state.goals[el.dataset.id]); if (!g) return; const k = todayKey(), pk = goalPeriodKey(g,k); g.checkins = g.checkins||[];
-    if (goalDoneNow(g)) g.checkins = g.checkins.filter(c=>goalPeriodKey(g,c)!==pk); else g.checkins.push(k);
-    if (g.checkins.length > 400) g.checkins = g.checkins.slice(-400); put("goals/"+el.dataset.id, g); },
+  "ct-pick": () => { state.ctPick = !state.ctPick; render(); },
+  "ct-add": el => { const r = REL_PICK.find(x => x[0] === el.dataset.r); if (!r) return;
+    const base = L(r[1], r[2]), names = new Set(contactsArr().map(c => c.name)); let n = 1; while (names.has(n === 1 ? base : `${base} ${n}`)) n++;
+    const name = n === 1 ? base : `${base} ${n}`; state.ctPick = false;
+    put("contacts/"+uid(), {name, rel: r[3] || "family", every: 14, last:null, log:[], bday:"", created:Date.now()}); toast(L(`اتضاف ${name}`, `Added ${name}`)); },
+  "ct-every": el => { const c = clone(state.contacts[el.dataset.id]); if (!c) return; c.every = +el.dataset.v; put("contacts/"+el.dataset.id, c); },
   "del": el => { const p = el.dataset.path; if (!arm(p)) return; state.armed = null; put(p, null); },
   "backup": async () => { try { const o = await buildBackup(), data = JSON.stringify(o);
       if (APP_MODE || !downloads){ downloadText(`hayati-backup-${todayKey()}.json`, data); toast(L(`تم تنزيل النسخة (${Object.keys(o.photos).length} صورة)`, `Backup downloaded (${Object.keys(o.photos).length} photos)`)); return; }
@@ -604,6 +607,7 @@ const CHANGE = {
     else v = v.trim().slice(0, f==="url"?600:100);
     c[f] = v; if (f === "done" && +c.total && c.done > +c.total) c.done = +c.total; put("courses/"+el.dataset.id, c); },
   "rev-days": el => { const v = parseInt(el.value,10); if (!isNaN(v)) saveSettings({revDays: clamp(v,2,30)}); },
+  "ct-bday": el => { const c = clone(state.contacts[el.dataset.id]), v = el.value; if (!c) return; c.bday = /^\d{4}-\d{2}-\d{2}$/.test(v) ? v.slice(5) : ""; put("contacts/"+el.dataset.id, c); },
   "khatma-target": el => { const v = el.value; saveSettings({khatmaTarget: /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null}); },
   "import-file": el => { const f = el.files && el.files[0]; if (!f) return;
     const bad = () => toast(L("الملف ده مش نسخة احتياطية صالحة من «حياتي». ما اتغيرش حاجة.","That isn't a valid Hayati backup. Nothing was changed."));
@@ -624,7 +628,6 @@ const FORMS = {
   "vid-add": f => { const v = ytId(f.url.value), t = f.t.value.trim().slice(0,120); if (!v){ toast(L("ده مش لينك يوتيوب. انسخ لينك المقطع من زرار «مشاركة».","That isn't a YouTube link. Copy the clip's link from \"Share\".")); return; }
     const mine = (S().videos || []).filter(x => x.v !== v); saveSettings({videos: mine.concat({v, t, at: todayKey()}).slice(-300)}); f.reset(); toast(L("اتضاف للفيد ✓","Added to the feed ✓")); },
   "grat-add": f => { const t = f.t.value.trim().slice(0,300); if (!t) return; const k = todayKey(), day = getDay(k); day.grat = (day.grat||[]).concat(t).slice(-30); saveDay(k, day); f.reset(); toast(L("الحمد لله ✓","Alhamdulillah ✓")); },
-  "goal-add": f => { const title = f.title.value.trim(); if (!title) return; put("goals/"+uid(), {title:title.slice(0,200), who:f.who.value.trim().slice(0,80), circle:f.circle.value, cadence:f.cadence.value, checkins:[], created:Date.now()}); f.reset(); },
   "q-search": f => { const raw = f.q.value.trim(); state.qSearch = raw; if (!normAr(raw)) return;
     if (!DATA.quran){ state.qSearchPending = true; state.qSearchRes = null; need("quran"); render(); return; }
     runQuranSearch(raw); render(); },
@@ -636,8 +639,6 @@ const FORMS = {
     f.reset(); },
   "tz-add": f => { const t = f.t.value.trim().slice(0,200), goal = clamp(parseInt(f.goal.value,10)||100, 1, 10000); if (!t) return; saveSettings({tasbih: tasbihList().concat({id:uid(), t, goal})}); f.reset(); },
   "dua-add": f => { const t = f.t.value.trim().slice(0,2000); if (!t) return; saveSettings({myDuas: (S().myDuas||[]).concat({id:uid(), t, who:f.who.value.trim().slice(0,100), at:Date.now(), ans:null}).slice(-300)}); f.reset(); },
-  "contact-add": f => { const name = f.name.value.trim().slice(0,80); if (!name) return; const b = f.bday.value; put("contacts/"+uid(), {name, rel: f.rel.value==="friends"?"friends":"family", every: clamp(parseInt(f.every.value,10)||14, 1, 365), last:null, log:[], bday: /^\d{4}-\d{2}-\d{2}$/.test(b) ? b.slice(5) : "", created:Date.now()}); f.reset(); },
-  "occ-add": f => { const title = f.title.value.trim().slice(0,120), d = f.date.value; if (!title || !/^\d{4}-\d{2}-\d{2}$/.test(d)) return; const yearly = f.repeat.value !== "once"; put("events/"+uid(), {kind:"occasion", title, repeat: yearly?"yearly":"once", date: yearly ? d.slice(5) : d, created:Date.now()}); f.reset(); },
   "ex-add": f => { const n = f.ex.value.trim().slice(0,60); if (!n) return; editWorkout(w => { w.ex.push({n, s:[[0,10]]}); }); f.reset(); },
 };
 document.addEventListener("click", e => { const el = e.target.closest("[data-act]"); if (!el || el.disabled) return; const fn = ACT[el.dataset.act]; if (fn){ e.preventDefault(); fn(el, e); } });

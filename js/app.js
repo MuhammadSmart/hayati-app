@@ -492,7 +492,44 @@ function qadaSkip(k, p){ const q = Object.assign({}, qadaList()); delete q[k + "
 function qadaDrop(k, p){ const cur = S().qadaMissed; if (!cur || typeof cur !== "object" || !(k + "|" + p in cur)) return;
   const q = Object.assign({}, cur); delete q[k + "|" + p]; saveSettings({qadaMissed: q}); }
 function saveDay(k, day){ day.date = k; put("days/"+k, day); }
-/* [from, to] in whole hours, default 9 to 17; null when the person said they don't work */
+function saveSettings(patch){ put("life/settings", Object.assign({}, state.settings, patch)); }
+const quranOf = k => Object.assign({read:0,rev:0,newA:0}, (state.days[k]||{}).quran||{});
+const tasksArr = () => Object.entries(state.tasks).map(([id,t])=>Object.assign({id},t));
+const winsArr = () => Object.entries(state.wins).map(([id,t])=>Object.assign({id},t));
+const goalsArr = () => Object.entries(state.goals).map(([id,t])=>Object.assign({id},t));
+/* recurring commitments of non-family roles (3.2) use circle "self". Roles are gone (2026-12-10.50), but a commitment
+   made from one before that is still an ordinary goal in the "self" circle, so it stays out of "Family and friends" */
+const peopleGoalsArr = () => goalsArr().filter(g => g.circle !== "self");
+/* a day you kept in touch: a contact logged that day, or an old people goal checked off */
+const peopleOn = k => contactsArr().some(c => (c.log||[]).includes(k)) || peopleGoalsArr().some(g => (g.checkins||[]).includes(k));
+/* the juz is written out in words, the way the print names it: الجزء الأول ... الجزء الثلاثون */
+const JUZ_WORDS_AR = ["الأول","الثاني","الثالث","الرابع","الخامس","السادس","السابع","الثامن","التاسع","العاشر",
+  "الحادي عشر","الثاني عشر","الثالث عشر","الرابع عشر","الخامس عشر","السادس عشر","السابع عشر","الثامن عشر","التاسع عشر","العشرون",
+  "الحادي والعشرون","الثاني والعشرون","الثالث والعشرون","الرابع والعشرون","الخامس والعشرون","السادس والعشرون","السابع والعشرون","الثامن والعشرون","التاسع والعشرون","الثلاثون"];
+const juzWords = n => L("الجزء " + (JUZ_WORDS_AR[n-1] || n), "Juz " + n);
+const juzOf = page => { let j = 1; for (let i=0;i<30;i++) if (JUZ_START[i] <= page) j = i+1; return j; };
+const hifzTotal = h => Object.entries(h).reduce((a,[n,v])=>a+clamp(v,0,AYAHS[n-1]||0),0);
+const e1rm = (kg,reps) => kg*(1+reps/30);
+
+/* ---------- Quran Journey A: declared memorization and Quran sessions (docs/quran-journey/A-SPEC.md) ----------
+   settings.quran.mem, canonical ayah ranges (js/quran-core.js), is the only source of truth for memorization, and quranWrite() is its only
+   writer. Until it exists, the inventory is derived from the legacy settings.hifz, which nothing writes any more. Sessions are separate
+   records: nothing here derives one from the other, or from the day totals. */
+let quranMemo = {q: null, h: null, mem: [], counts: {}};
+/* the current inventory (canonical set; never mutate it) */
+function quranMem(){ const st = state.settings || {};
+  if (quranMemo.q !== st.quran || quranMemo.h !== st.hifz){ const mem = HayatiQuran.inventory(st); quranMemo = {q: st.quran, h: st.hifz, mem, counts: HayatiQuran.perSurah(mem)}; }
+  return quranMemo.mem; }
+function quranCounts(){ quranMem(); return quranMemo.counts; }
+/* fn(current set) -> next set. An unchanged set writes nothing; otherwise the previous set goes first on a list of 10 for quranUndo() */
+function quranWrite(fn){
+  const cur = quranMem(), next = HayatiQuran.normalize(fn(cur));
+  if (HayatiQuran.equals(cur, next)) return false;
+  const st = state.settings, at = new Date().toISOString(), c = HayatiQuran.cleanQuran(st.quran);
+  const base = c ? c.q : HayatiQuran.migrateSettings(Object.assign({}, st, {quran: undefined}), at).quran || {v: 1, mem: [], at, undo: []};
+  saveSettings({quran: Object.assign({}, base, {mem: next, at, undo: [{at, mem: cur}].concat(base.undo || []).slice(0, 10)})});
+  return true;
+}
 function quranUndo(){ const c = HayatiQuran.cleanQuran(state.settings.quran); if (!c || !c.q.undo.length) return false;
   const [u, ...rest] = c.q.undo; saveSettings({quran: Object.assign({}, c.q, {mem: u.mem, at: new Date().toISOString(), undo: rest})}); return true; }
 /* the surah-level controls: +d adds the first d ayahs of surah s not yet held, -d removes the last d held (for ayahs 1..N: N+d and N-d) */
@@ -641,7 +678,7 @@ function dayScore(k){
   const qu = Math.round(Math.min(q.read/goal,1)*15) + ((q.rev>0||q.newA>0||d.hifzRev)?5:0);
   const gy = (d.workout && (d.workout.ex||[]).length) || d.rest ? 15 : 0;
   const wk = d.off || tasksArr().some(t=>t.doneAt===k) || winsArr().some(w=>w.date===k) ? 10 : 0;
-  const fa = peopleGoalsArr().some(g=>(g.checkins||[]).includes(k)) ? 5 : 0;
+  const fa = peopleOn(k) ? 5 : 0;
   return {total:pr+qu+gy+wk+fa, pr, qu, gy, wk, fa};
 }
 /* how many things were recorded that day (a tally, not a grade; a missing record is never a failure) */
@@ -651,7 +688,7 @@ function recordedCount(k){
   if (quranOf(k).read > 0) n++;
   if ((d.workout && (d.workout.ex||[]).length) || d.rest) n++;
   if (d.off || tasksArr().some(t=>t.doneAt===k) || winsArr().some(w=>w.date===k)) n++;
-  if (peopleGoalsArr().some(g=>(g.checkins||[]).includes(k))) n++;
+  if (peopleOn(k)) n++;
   return n;
 }
 function allFive(k){ const p = (state.days[k]||{}).prayers||{}; return PRAYERS.every(x=>p[x.k] && p[x.k]!=="missed"); }
@@ -660,17 +697,6 @@ function prayerStreak(){
   let n = 0; while (allFive(k) && n < 5000){ n++; k = addDays(k,-1); } return n;
 }
 function workoutsInWeek(k){ const s = weekStart(k); let n = 0; for (let i=0;i<7;i++){ const w = (state.days[addDays(s,i)]||{}).workout; if (w && (w.ex||[]).length) n++; } return n; }
-function goalPeriodKey(g, k){ return g.cadence==="daily" ? k : g.cadence==="weekly" ? weekStart(k) : g.cadence==="monthly" ? monthKey(k) : "once"; }
-function goalDoneNow(g){ const k = todayKey(), pk = goalPeriodKey(g,k); return (g.checkins||[]).some(c=>goalPeriodKey(g,c)===pk); }
-function goalStreak(g){
-  if (g.cadence==="once") return 0;
-  const set = new Set((g.checkins||[]).map(c=>goalPeriodKey(g,c)));
-  let k = todayKey(), n = 0;
-  const step = kk => g.cadence==="daily" ? addDays(kk,-1) : g.cadence==="weekly" ? addDays(weekStart(kk),-1) : addDays(monthKey(kk)+"-01",-1);
-  if (!set.has(goalPeriodKey(g,k))) k = step(k);
-  while (set.has(goalPeriodKey(g,k)) && n < 2000){ n++; k = step(k); }
-  return n;
-}
 
 /* ---------- charts ---------- */
 function barChart(vals, {h=90, goal=null, color="var(--accent)", labels=null}={}){
@@ -746,7 +772,7 @@ function planAdherence(k, now = new Date()){
   const rows = [pr, qu];
   // optional areas appear only when the user recorded something or marked the day: never as a failure
   const gy = area("gym","الجيم","Gym"); if (d.rest){ gy.total = 1; gy.na = 1; } else if (d.workout && (d.workout.ex||[]).length){ gy.total = 1; gy.done = 1; }
-  const fa = area("people","الأهل والأصدقاء","Family and friends"); if (peopleGoalsArr().some(g => (g.checkins||[]).includes(k))){ fa.total = 1; fa.done = 1; }
+  const fa = area("people","الأهل والأصدقاء","Family and friends"); if (peopleOn(k)){ fa.total = 1; fa.done = 1; }
   for (const r of [gy, fa]) if (r.total) rows.push(r);
   return {rows, day:k};
 }
@@ -1021,16 +1047,6 @@ function dailyCard(){
   return `<section class="card c12"><h2>${L("ركن اليوم","Daily corner")} <span class="right muted small">${L("جديد كل يوم، من غير تكرار","new each day, never repeated")}</span></h2><div style="margin-bottom:10px">${seg}</div>${body}</section>`;
 }
 
-const cadLabel = g => ({daily:L("كل يوم","Every day"), weekly:L("هذا الأسبوع","This week"), monthly:L("هذا الشهر","This month"), once:L("مرة واحدة","One time")}[g.cadence]||"");
-function peopleCard(){
-  const gs = peopleGoalsArr().sort((a,b)=>goalDoneNow(a)-goalDoneNow(b));
-  const rows = gs.slice(0,5).map(g=>{ const done = goalDoneNow(g);
-    return `<div class="item ${done?"done":""}"><button class="check ${done?"on":""}" data-act="goal-check" data-id="${g.id}" aria-label="${L("تم","Done")}: ${esc(g.title)}"></button>
-      <div class="t">${esc(g.title)} <span class="chip ${g.circle==="family"?"gold":"accent"}">${g.circle==="family"?L("العيلة","Family"):L("الأصدقاء","Friends")}</span></div><span class="small muted">${cadLabel(g)}</span></div>`; }).join("");
-  return `<section class="card c4 md6"><h2>${L("الأهل والأصدقاء","Family and friends")} <span class="right muted">${L(`تم ${gs.filter(goalDoneNow).length} من ${gs.length}`, `${gs.filter(goalDoneNow).length}/${gs.length} done`)}</span></h2>
-    <div class="list">${rows || `<div class="empty">${L("أضف أهدافًا مثل «زيارة الوالدين كل جمعة» من صفحة الناس.","Add goals like \"Visit my parents every Friday\" in the People tab.")}</div>`}</div>
-    <div style="margin-top:10px"><a class="btn" href="#people">${L("كل الأهداف","All goals")}</a></div></section>`;
-}
 
 function bodyCard(){
   const k = state.day, d = state.days[k]||{}, water = d.water||0, sleep = d.sleep||0;
@@ -1230,26 +1246,8 @@ function viewGym(){
 
 /* --- people --- */
 function viewPeople(){
-  const gs = goalsArr().sort((a,b)=>(a.created||0)-(b.created||0));
-  const section = (circle, title) => { const list = gs.filter(g=>g.circle===circle);
-    return `<section class="card c6"><h2>${title} <span class="right muted">${L(`تم ${list.filter(goalDoneNow).length} من ${list.length}`, `${list.filter(goalDoneNow).length}/${list.length} done`)}</span></h2><div class="list">
-      ${list.map(g=>{ const done = goalDoneNow(g), st = goalStreak(g), last = (g.checkins||[]).slice().sort().pop(), armed = state.armed==="goals/"+g.id;
-        return `<div class="item ${done?"done":""}"><button class="check ${done?"on":""}" data-act="goal-check" data-id="${g.id}" aria-label="${L("تم","Done")}: ${esc(g.title)}"></button>
-          <div class="t">${esc(g.title)}${g.who?` <span class="muted small">· ${esc(g.who)}</span>`:""}
-            <div class="row small" style="gap:6px;margin-top:3px"><span class="chip">${cadLabel(g)}</span>${done?`<span class="chip good">${L("تم","Done")}</span>`:`<span class="chip warn">${L("لم يتم بعد","To do")}</span>`}${st>1?`<span class="chip gold">${L(`${st} مرات متتالية`, `${st} in a row`)}</span>`:""}${last?`<span class="muted">${L("آخر مرة","last")} ${esc(fmtDay(last,{day:"numeric",month:"short"}))}</span>`:""}</div></div>
-          <button class="btn sm ${armed?"danger":"ghost"}" data-act="del" data-path="goals/${g.id}" aria-label="${L("حذف","Delete")}: ${esc(g.title)}">${armed?L("حذف؟","Delete?"):"×"}</button></div>`; }).join("") || `<div class="empty">${circle==="family"?L("زيارة الوالدين كل جمعة، مكالمة أخي كل أسبوع…","Visit my parents every Friday, call my brother weekly…"):L("مقابلة صديق كل شهر، السؤال عن صديق يمر بوقت صعب…","Meet a friend every month, check in on someone who's going through a hard time…")}</div>`}
-    </div></section>`; };
-  return `<div class="daybar"><div><h1>${L("الأهل والأصدقاء","Family and friends")}</h1><div class="sub">${L("أهداف تُنجزها كل يوم أو أسبوع أو شهر","Goals you check off each day, week or month")}</div></div></div>
-  <div class="grid">
-    <section class="card c12"><h2>${L("هدف جديد","New goal")}</h2>
-      <form class="inline" data-form="goal-add"><input type="text" id="goal-title" name="title" placeholder="${L("زيارة الوالدين","Visit my parents")}" aria-label="${L("الهدف","Goal")}" required>
-        <input type="text" id="goal-who" name="who" placeholder="${L("بابا وماما","Mum and Dad")}" aria-label="${L("مع مين (اختياري)","Who (optional)")}" style="flex:0 1 160px">
-        <select id="goal-circle" name="circle" aria-label="${L("الدائرة","Circle")}"><option value="family">${L("العيلة","Family")}</option><option value="friends">${L("الأصدقاء","Friends")}</option></select>
-        <select id="goal-cad" name="cadence" aria-label="${L("كل قد إيه","How often")}"><option value="weekly">${L("كل أسبوع","Every week")}</option><option value="daily">${L("كل يوم","Every day")}</option><option value="monthly">${L("كل شهر","Every month")}</option><option value="once">${L("مرة واحدة","One time")}</option></select>
-        <button class="btn primary">${L("إضافة هدف","Add goal")}</button></form></section>
-    ${section("family",L("العيلة","Family"))}${section("friends",L("الأصدقاء","Friends"))}
-    ${contactsSection()}${occasionsSection()}
-  </div>`;
+  return `<div class="daybar"><div><h1>${L("الناس","People")}</h1><div class="sub">${L("الناس اللي مش عايز تبعد عنهم","The people you don't want to drift from")}</div></div></div>
+  <div class="grid">${contactsSection()}</div>`;
 }
 
 /* --- reflect: nightly muhasabah lives in each day doc; weekly reviews in reviews/<Saturday> --- */
@@ -1263,7 +1261,7 @@ function weekSummary(ws){
     const r = d.reflect||{}; if (r.mood){ moodS += r.mood; moodN++; } if (r.energy){ enS += r.energy; enN++; }
     const sc = recordedCount(k); if (!best || sc > best.sc) best = {k, sc}; }
   let workouts = 0; for (const k of keys){ if (((state.days[k]||{}).workout?.ex||[]).length) workouts++; }
-  const people = peopleGoalsArr().reduce((a,g)=>a+(g.checkins||[]).filter(c=>c>=ws && c<=we).length,0);
+  const people = keys.filter(peopleOn).length;
   const lessons = coursesArr().reduce((a,c)=>a+(c.log||[]).filter(d=>d>=ws && d<=we).length,0);
   return {lessons, n:keys.length, logged, good, five, raw, witr, fasts, read, newA, rev, workouts, people,
     mood: moodN ? moodS/moodN : null, energy: enN ? enS/enN : null, best};
@@ -1309,7 +1307,7 @@ function viewReflect(){
         ${m(L("الصيام","Fasts"), sm.fasts)}
         ${m(L("صفحات القرآن","Quran pages"), sm.read, L(`مراجعة ${sm.rev} · آيات جديدة ${sm.newA}`, `${sm.rev} revised · ${sm.newA} new ayahs`))}
         ${m(L("التمارين","Workouts"), `${sm.workouts} / ${s.gymGoal}`)}
-        ${m(L("الأهل والأصدقاء","Family and friends"), sm.people, L("أهداف تمت","goals checked off"))}
+        ${m(L("الأهل والأصدقاء","Family and friends"), sm.people, L("أيام اتواصلت فيها","days you kept in touch"))}
         ${m(L("دروس سمعتها","Lessons listened"), sm.lessons, L("من الدورات","from your courses"))}
         ${m(L("المزاج","Mood"), avg(sm.mood))}
         ${m(L("الطاقة","Energy"), avg(sm.energy))}
@@ -1993,29 +1991,27 @@ function upcomingCard(){
       const act = x.type==="contact" ? `<button class="btn sm" data-act="contact-done" data-id="${x.id}">${L("اتواصلت ✓","Done ✓")}</button>` : "";
       return `<div class="item"><span class="chip ${ic[2]}">${L(ic[0],ic[1])}</span><div class="t">${esc(x.title)}</div>${when}${act}</div>`; }).join("")}</div></section>`;
 }
+/* who you can add, as a tap: [key, Arabic, English, circle]. A second pick of the same one becomes «أخويا 2». */
+const REL_PICK = [["mom","أمي","My mother"],["dad","أبويا","My father"],["bro","أخويا","My brother"],["sis","أختي","My sister"],["husband","جوزي","My husband"],["wife","مراتي","My wife"],
+  ["son","ابني","My son"],["dau","بنتي","My daughter"],["gpa","جدي","My grandfather"],["gma","جدتي","My grandmother"],["unc-f","عمي","My uncle (father's side)"],["unc-m","خالي","My uncle (mother's side)"],
+  ["aunt-f","عمتي","My aunt (father's side)"],["aunt-m","خالتي","My aunt (mother's side)"],["friend","صاحب","A friend (he)","friends"],["friend-f","صاحبة","A friend (she)","friends"],
+  ["nb","جار","A neighbour (he)","friends"],["nb-f","جارة","A neighbour (she)","friends"]];
+const CT_EVERY = [[7,"كل أسبوع","Every week"],[14,"كل أسبوعين","Every 2 weeks"],[30,"كل شهر","Every month"]];
+const CT_HOW = [["call","اتصلت","Called"],["visit","زرت","Visited"],["msg","بعت رسالة","Messaged"],["dua","دعيت له","Made du'a"]];
 function contactsSection(){
   const list = contactsArr().map(c=>Object.assign({cd: contactDue(c)}, c)).sort((a,b)=>(b.cd.over-a.cd.over) || ((b.cd.days??9999)-(a.cd.days??9999)));
-  const t = todayKey();
-  return `<section class="card c12"><h2>${L("ناس مهمين","People who matter")} <span class="right muted">${L("الصفحة تفكّرك لو طوّلت عليهم","Hayati reminds you when it's been too long")}</span></h2>
-    <form class="inline" data-form="contact-add" style="margin-bottom:12px"><input type="text" id="ct-name" name="name" required placeholder="${L("ماما","Mum")}" aria-label="${L("الاسم","Name")}" style="flex:1 1 140px">
-      <select id="ct-rel" name="rel" aria-label="${L("الدائرة","Circle")}"><option value="family">${L("العيلة","Family")}</option><option value="friends">${L("الأصدقاء","Friends")}</option></select>
-      <select id="ct-every" name="every" aria-label="${L("أتواصل كل","Keep in touch every")}">${[[3,"كل 3 أيام","every 3 days"],[7,"كل أسبوع","every week"],[14,"كل أسبوعين","every 2 weeks"],[30,"كل شهر","every month"],[90,"كل 3 شهور","every 3 months"]].map(([v,a,e])=>`<option value="${v}" ${v===14?"selected":""}>${L(a,e)}</option>`).join("")}</select>
-      <label class="small muted" for="ct-bday">${L("عيد الميلاد","Birthday")}</label><span class="dpick dfield"><span class="dfield-v">${dfLabel("")}</span><span class="dpick-ic" aria-hidden="true">▾</span><input type="date" class="dpick-in" id="ct-bday" name="bday" aria-label="${L("عيد الميلاد (اختياري)","Birthday (optional)")}" value=""></span>
-      <button class="btn primary">${L("إضافة","Add")}</button></form>
-    <div class="list">${list.map(c => { const armed = state.armed === "contacts/"+c.id, bd = c.bday ? nextYearly(c.bday, t) : null;
-      return `<div class="item"><div class="t"><b>${esc(c.name)}</b> <span class="chip ${c.rel==="family"?"gold":"accent"}">${c.rel==="family"?L("العيلة","Family"):L("الأصدقاء","Friends")}</span>
-        <div class="small muted">${c.cd.days==null?L("لسه ما سجلتش تواصل","No contact logged yet"):L(`آخر تواصل من ${c.cd.days} يوم`, `last contact ${c.cd.days} days ago`)} · ${L(`كل ${+c.every||14} يوم`, `every ${+c.every||14} days`)}${bd?` · ${L("عيد الميلاد","birthday")} ${esc(fmtDay(bd,{day:"numeric",month:"long"}))}`:""}</div></div>
+  const t = todayKey(), every = c => +c.every || 14;
+  return `<section class="card c12"><h2>${L("ناسك","Your people")} <span class="right muted">${L("الصفحة تفكّرك لو طوّلت عليهم","Hayati reminds you when it's been too long")}</span></h2>
+    <div style="margin-bottom:12px"><button class="btn primary" type="button" data-act="ct-pick" aria-expanded="${!!state.ctPick}">${L("ضيف حد","Add someone")}</button>
+      ${state.ctPick ? `<div class="row" role="group" aria-label="${L("مين؟","Who?")}" style="gap:6px;flex-wrap:wrap;margin-top:10px">${REL_PICK.map(r => `<button type="button" class="btn sm" data-act="ct-add" data-r="${r[0]}">${L(r[1], r[2])}</button>`).join("")}</div>` : ""}</div>
+    <div class="list">${list.map(c => { const armed = state.armed === "contacts/"+c.id, bd = c.bday ? nextYearly(c.bday, t) : null, bv = c.bday ? "2000-"+c.bday : "";
+      return `<div class="item"><div class="t"><b>${esc(c.name)}</b>
+        <div class="small muted">${c.cd.days==null?L("لسه ما سجلتش تواصل","No contact logged yet"):L(`آخر تواصل من ${c.cd.days} يوم`, `last contact ${c.cd.days} days ago`)}${bd?` · ${L("عيد الميلاد","birthday")} ${esc(fmtDay(bd,{day:"numeric",month:"long"}))}`:""}</div>
+        <div class="toggles small" role="group" aria-label="${L("أتواصل كل","Keep in touch")}" style="margin-top:6px">${CT_EVERY.map(([v,a,e]) => `<button type="button" class="btn sm${every(c) === v ? " on" : ""}" data-act="ct-every" data-id="${c.id}" data-v="${v}" aria-pressed="${every(c) === v}">${L(a,e)}</button>`).join("")}</div>
+        <div class="row small" style="gap:6px;margin-top:6px"><label class="muted" for="ct-bday-${c.id}">${L("عيد الميلاد","Birthday")}</label><span class="dpick dfield"><span class="dfield-v">${bv ? esc(fmtDay(bv,{day:"numeric",month:"long"})) : dfLabel("")}</span><span class="dpick-ic" aria-hidden="true">▾</span><input type="date" class="dpick-in" id="ct-bday-${c.id}" data-change="ct-bday" data-id="${c.id}" aria-label="${L("عيد الميلاد (اختياري)","Birthday (optional)")}" value="${bv}"></span></div>
+        <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">${CT_HOW.map(([h,a,e]) => `<button type="button" class="btn sm" data-act="contact-done" data-id="${c.id}" data-how="${h}">${L(a,e)}</button>`).join("")}</div></div>
         ${c.cd.over?`<span class="chip warn">${L("وقت تتواصل","Time to reach out")}</span>`:`<span class="chip good">✓</span>`}
-        <button class="btn sm" data-act="contact-done" data-id="${c.id}">${L("اتواصلت النهارده","Talked today")}</button>
-        <button class="btn sm ${armed?"danger":"ghost"}" data-act="del" data-path="contacts/${c.id}" aria-label="${L("حذف","Delete")}: ${esc(c.name)}">${armed?L("حذف؟","Delete?"):"×"}</button></div>`; }).join("") || `<div class="empty">${L("أضف الناس اللي مش عايز تبعد عنهم: الوالدين، الإخوات، صحابك المقربين… وأعياد ميلادهم هتظهر في صفحة اليوم.","Add the people you don't want to drift from: parents, siblings, close friends… Their birthdays show up on Today.")}</div>`}</div></section>`;
-}
-function occasionsSection(){
-  const list = eventsArr().filter(e=>e.kind==="occasion"), t = todayKey();
-  return `<section class="card c12"><h2>${L("مناسبات","Occasions")}</h2>
-    <form class="inline" data-form="occ-add" style="margin-bottom:10px"><input type="text" id="oc-title" name="title" required placeholder="${L("عيد جوازنا","Our anniversary")}" aria-label="${L("المناسبة","Occasion")}" style="flex:1 1 180px"><span class="dpick dfield"><span class="dfield-v">${dfLabel("")}</span><span class="dpick-ic" aria-hidden="true">▾</span><input type="date" class="dpick-in" id="oc-date" name="date" required aria-label="${L("التاريخ","Date")}" value=""></span>
-      <select id="oc-rep" name="repeat" aria-label="${L("التكرار","Repeat")}"><option value="yearly">${L("كل سنة","Every year")}</option><option value="once">${L("مرة واحدة","Once")}</option></select><button class="btn">${L("إضافة","Add")}</button></form>
-    <div class="list">${list.map(e => { const o = eventOcc(e, t), armed = state.armed === "events/"+e.id;
-      return `<div class="item"><div class="t">${esc(e.title)}<div class="small muted">${o?esc(fmtDay(o.k,{weekday:"long",day:"numeric",month:"long"})):""}${o&&o.k>=t?` · ${inDays(diffDays(t,o.k))}`:""}</div></div><button class="btn sm ${armed?"danger":"ghost"}" data-act="del" data-path="events/${e.id}" aria-label="${L("حذف","Delete")}: ${esc(e.title)}">${armed?L("حذف؟","Delete?"):"×"}</button></div>`; }).join("") || `<div class="empty">${L("أعياد جواز، ذكريات، مواعيد مهمة…","Anniversaries, memorable days, important dates…")}</div>`}</div></section>`;
+        <button class="btn sm ${armed?"danger":"ghost"}" data-act="del" data-path="contacts/${c.id}" aria-label="${L("حذف","Delete")}: ${esc(c.name)}">${armed?L("حذف؟","Delete?"):"×"}</button></div>`; }).join("") || `<div class="empty">${L("ضيف الناس اللي مش عايز تبعد عنهم، وأعياد ميلادهم هتظهر في صفحة اليوم.","Add the people you don't want to drift from; their birthdays show on Today.")}</div>`}</div></section>`;
 }
 
 

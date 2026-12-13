@@ -14,7 +14,7 @@ const TODAY_CARDS = [
   ["play", "تسلية مفيدة", "Play & Discover", () => typeof gamesTodayTile === "function" ? gamesTodayTile() : ""],
   ["plan", "الالتزام بالخطة", "Plan", () => scoreCard()], ["daily", "معلومة اليوم", "Daily fact", () => dailyCard()],
   ["garden", "الحديقة", "Garden", () => gardenCard()], ["deen", "الدين", "Deen", () => deenCard()], ["gym", "الجيم", "Gym", () => gymCard()],
-  ["challenge", "التحدي", "Challenge", () => challengeCard()], ["people", "الناس", "People", () => peopleCard()],
+  ["challenge", "التحدي", "Challenge", () => challengeCard()],
   ["courses", "الكورسات", "Courses", () => coursesCard()],
   ["upcoming", "الجاي والتسبيح", "Upcoming and tasbih", () => { const up = upcomingCard(); return up + tasbihCard(!up, false); }],
   ["reflect", "تأمل اليوم", "Reflection", () => reflectCard()], ["body", "الجسم", "Body", () => bodyCard()]];
