@@ -31,6 +31,9 @@ const MAP = [
   [/^js\/context-engine\.js$/, ['discovery', 'phase5', 'phase6', 'phase10']],
   [/^js\/quran-core\.js$|^quran\.json$|^tools\/quran\//, ['quran-core', 'quran-journey', 'quran-plan', 'quran-planner', 'projections', 'phase2', 'insights', 'reflect']],
   [/^js\/quran-plan\.js$/, ['quran-plan', 'quran-planner', 'quran-journey', 'phase2']],
+  /* the memorisation view model and its generated asset: the same suites as the quran data they are derived from */
+  [/^js\/hifz-model\.js$|^quran-bounds\.json$|^tools\/quran\/(build-hifz-bounds|hifz-model\.test)\.mjs$/, ['quran-core', 'quran-journey', 'quran-plan', 'quran-planner', 'projections', 'phase2', 'insights', 'reflect']],
+
   [/^js\/pause\.js$/, ['videos', 'reels', 'reels-player', 'followup-checks', 'roles-removed', 'phase10', 'phase3b', 'live-fixes', 'today-layout', 'quran-journey', 'sections', 'a11y-fixes']],
   [/^js\/shell\.js$/, ['nav-reselect', 'live-fixes', 'keyboard', 'toast-scroll', 'phase1', 'phase3b', 'ux0', 'life-hub', 'roles-removed', 'reels', 'axe', 'insights', 'insights-fl', 'quran-journey', 'reader-confirm', 'mushaf-link', 'prayer-home', 'money-removed']],
   [/^js\/interaction\.js$|^css\/interaction\.css$/, ['phase1', 'toast-scroll', 'keyboard', 'live-fixes', 'phase9', 'life-hub', 'motion']],
