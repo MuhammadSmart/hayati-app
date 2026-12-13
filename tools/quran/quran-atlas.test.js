@@ -148,5 +148,19 @@ const full = {}; AYAHS.forEach((n, i) => { full[i + 1] = n; });
     ok(/const UI = \{/.test(src), "its open/filter state is a module constant");
   });
 
+  await test('the live planner names only what moved, with the fill and the count the cell must show', () => {
+    const a = derive({ 2: 50 }), b = derive({ 2: 55 });
+    const up = A.cellUpdates(a, b, ctx());
+    eq(up.length, 1, "one surah moved, so one cell is named");
+    eq([up[0].n, up[0].mem, up[0].total, up[0].label], [2, 55, 286, "55/286"], "al-Baqara at 55 of 286");
+    ok(up[0].fill === Math.round(55 / 286 * 100), `its fill comes from the count (${up[0].fill})`);
+    ok(/in progress, 55 of 286 ayahs/.test(up[0].aria), "and its spoken label moves with it");
+    eq(A.cellUpdates(a, a, ctx()), [], "nothing moved, nothing is rewritten");
+    const down = A.cellUpdates(b, a, ctx());
+    eq([down[0].mem, down[0].fill], [50, Math.round(50 / 286 * 100)], "a decrease comes back as a smaller fill, so an undo is visible");
+    const whole = A.cellUpdates(derive({ 2: 50 }), derive({ 2: 286 }), ctx());
+    eq([whole[0].state, whole[0].fill], ["full", 100], "a finished surah reads full with a full fill");
+  });
+
   const r = summary(); console.log(`\n${r.pass} passed, ${r.fail} failed`); process.exit(r.fail ? 1 : 0);
 })();

@@ -4,8 +4,20 @@ const AFTER_RENDER = [];
 /* deferred scripts run one by one, and a render queued meanwhile (setTimeout) can fire before the later modules exist:
    nothing renders until boot.js has run, after every module is defined */
 let BOOTED = false;
+/* A memorisation change updates the atlas in place: the map keeps its nodes, so the fills transition, the page does not
+   jump and the control the user is holding keeps its focus. Anything the patch cannot do safely falls back to the full
+   render below, which is what every other action already does. */
+let ATLAS_LIVE = false;
+function withLiveAtlas(fn){ const was = ATLAS_LIVE; ATLAS_LIVE = true; try { return fn(); } finally { ATLAS_LIVE = was; } }
+function patchAtlas(){
+  if (!ATLAS_LIVE || state.view !== "quran" || typeof HayatiQuranAtlas !== "object" || !HayatiQuranAtlas.patch) return false;
+  const root = document.querySelector(".atlas");
+  if (!root || typeof hifzModel !== "function") return false;
+  return HayatiQuranAtlas.patch(root, hifzModel(), atlasCtx());
+}
 function render(){
   if (!BOOTED) return;
+  if (patchAtlas()) return;
   const main = document.getElementById("main");
   main.style.visibility = "";
   syncLangFromSettings();
@@ -547,10 +559,10 @@ const ACT = {
   "rest": () => { const k = state.day, day = getDay(k); day.rest = !day.rest; saveDay(k, day); },
   "qada": el => { const s = S(); saveSettings({qadaMadeUp: Math.max(0,(s.qadaMadeUp||0)+ +el.dataset.d)}); },
   "surah-open": el => { const n = +el.dataset.n; state.openSurah = state.openSurah===n ? null : n; render(); },
-  "hifz": el => quranStep(+el.dataset.n, +el.dataset.d),
-  "hifz-add": el => quranStep(+el.dataset.n, +el.dataset.d),
-  "hifz-set": el => setHifz(+el.dataset.n, +el.dataset.v),
-  "hifz-current": el => { const n = +el.dataset.n; saveSettings({hifzCurrent: S().hifzCurrent===n ? null : n}); },
+  "hifz": el => withLiveAtlas(() => quranStep(+el.dataset.n, +el.dataset.d)),
+  "hifz-add": el => withLiveAtlas(() => quranStep(+el.dataset.n, +el.dataset.d)),
+  "hifz-set": el => withLiveAtlas(() => setHifz(+el.dataset.n, +el.dataset.v)),
+  "hifz-current": el => withLiveAtlas(() => { const n = +el.dataset.n; saveSettings({hifzCurrent: S().hifzCurrent===n ? null : n}); }),
   "hifz-filter": el => { state.hifzFilter = el.dataset.f; render(); },
   /* the atlas keeps its own in-memory UI state: no new saved field, and the open juz and filter survive a re-render */
   "atlas-filter": el => { HayatiQuranAtlas.setFilter(el.dataset.f); render(); },
