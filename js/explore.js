@@ -99,7 +99,8 @@ function islamicById(id){
 }
 /* ---------- the corpus (owner decision, 2026-12-10: Explore may not run out) ----------
    The bundled files hold 6,236 ayahs with their tafsir, 1,335 hadith and 267 adhkar, and every one of them is reachable:
-     - in a set: islamicItems() draws from the whole corpus in a rotation that moves with the date, one batch at a time, and
+     - in a set: islamicItems() draws the hadith and adhkar, and the hand-picked ayahs of js/explore-ayat.js (owner's rule,
+       2026-12-13), in a rotation that moves with the date, one batch at a time, and
        ex-grow opens the next batch when a set runs dry, so the pool grows to the whole corpus instead of stopping at a
        fixed daily sample;
      - in order: corpusItem() walks one section in its own sequence (mushaf order for the Quran, Riyad order for hadith,
@@ -117,9 +118,10 @@ const corpusJuz = g => { const J = typeof HayatiQuran !== "undefined" ? HayatiQu
 function islCorpusIds(){
   /* The three sections are woven together in proportion, not concatenated: a batch of 600 is drawn from one ring, and a ring
      that put the whole Quran first meant a person could read 600 ayahs before meeting a single hadith (the failure the
-     explore suite caught). Woven, any window carries its share of each: about 477 ayahs, 102 hadith and 20 adhkar. */
-  const ay = [], hd = [], dk = [], total = QURAN_TOTAL();
-  if (DATA.quran) for (let g = 1; g <= total; g++){ const p = ayahAt(g); if (p) ay.push(`isl-ayah-${p[0]}-${p[1]}`); }
+     explore suite caught). Woven, any window carries its share of each. */
+  const ay = [], hd = [], dk = [];
+  /* the random ayahs come only from the hand-picked list in js/explore-ayat.js; the whole Quran stays in the browser below */
+  if (DATA.quran) EX_AYAT.forEach(([s, a]) => ay.push(`isl-ayah-${s}-${a}`));
   if (DATA.hadith) DATA.hadith.h.forEach(x => hd.push(`isl-hadith-${x[0]}`));
   if (DATA.adhkar) DATA.adhkar.cats.forEach((c, ci) => c.i.forEach((x, ii) => dk.push(`isl-dhikr-${ci}-${ii}`)));
   const all = ay.length + hd.length + dk.length, out = [];

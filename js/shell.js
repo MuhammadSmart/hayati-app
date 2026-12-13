@@ -20,7 +20,7 @@ function render(){
   if (state.mode === "private"){ main.innerHTML = `<div class="private"><div style="font-family:var(--ar);font-size:38px;color:var(--accent)">حياتي</div><h1 style="font-size:21px">${L("هذه اللوحة خاصة","This dashboard is private")}</h1><p class="muted">${L("صاحبها فقط يستطيع رؤيتها وتعديلها.","Only its owner can see and change it.")}</p></div>`; document.getElementById("foot").innerHTML=""; return; }
   const ae = document.activeElement, keep = ae && ae.id && main.contains(ae) && (ae.tagName==="INPUT"||ae.tagName==="SELECT"||ae.tagName==="TEXTAREA") ? {id:ae.id, v:ae.value, s:ae.selectionStart, e:ae.selectionEnd} : null;
   /* Keyboard focus survives a re-render: a button that acts on the view keeps focus on the same control (or its nearest match). */
-  const keepAct = !keep && ae && ae.dataset && ae.dataset.act && main.contains(ae) && ae.tagName !== "BODY" ? {act: ae.dataset.act, id: ae.dataset.id, d: ae.dataset.d} : null;
+  const keepAct = !keep && ae && ae.dataset && ae.dataset.act && main.contains(ae) && ae.tagName !== "BODY" ? {act: ae.dataset.act, id: ae.dataset.id, d: ae.dataset.d, c: ae.dataset.c} : null;
   if (feedEl0()) feedStopHidden(feedEl0(), state.view !== "feed" || document.hidden);
   /* a page you switch to starts at the top (route sets toTop); a redraw of the same page keeps your place */
   const sy = state.toTop ? 0 : window.scrollY, surahScroll = main.querySelector(".surahs")?.scrollTop, feedEl = main.querySelector("#feed"), feedKeep = feedEl ? {deck: feedEl.dataset.deck, top: feedEl.scrollTop} : null;
@@ -33,8 +33,8 @@ function render(){
   if (!reelsLive) main.innerHTML = VIEWS[state.view]();
   if (keep){ const el = document.getElementById(keep.id); if (el){ el.value = keep.v; el.focus({preventScroll:true}); try { if (keep.s!=null) el.setSelectionRange(keep.s, keep.e); } catch(e){} } }
   if (keepAct){
-    const q = a => `[data-act="${a.act}"]` + (a.id!=null ? `[data-id="${CSS.escape(a.id)}"]` : "") + (a.d!=null ? `[data-d="${CSS.escape(a.d)}"]` : "");
-    const cand = [q(keepAct), keepAct.id!=null ? q(Object.assign({}, keepAct, {d:null})) : null].filter(Boolean);
+    const q = a => `[data-act="${a.act}"]` + (a.id!=null ? `[data-id="${CSS.escape(a.id)}"]` : "") + (a.d!=null ? `[data-d="${CSS.escape(a.d)}"]` : "") + (a.c!=null ? `[data-c="${CSS.escape(a.c)}"]` : "");
+    const cand = [q(keepAct), keepAct.id!=null ? q(Object.assign({}, keepAct, {d:null})) : null, keepAct.c!=null ? q(Object.assign({}, keepAct, {c:null})) : null].filter(Boolean);
     let el = null; for (const s of cand){ const f = [...main.querySelectorAll(s)].find(x => !x.disabled); if (f){ el = f; break; } }
     if (!el) el = [...main.querySelectorAll(`[data-act="${keepAct.act}"]`)].find(x => !x.disabled);
     if (el) el.focus({preventScroll:true});

@@ -127,9 +127,9 @@ const { populated } = require('../fixtures/populated');
       let guard = 0; while (islLeft() && guard++ < 20) islGrow();
       return { a, grew, b, all: islamicItems().length, leftAtEnd: islLeft(), grewPastEnd: islGrow() };
     });
-    eq(r.a, { pool: 600, left: 7238 }, 'the first batch is 600 of the 7,838, and it says what is left');
-    eq([r.grew, r.b.pool, r.b.left], [true, 1200, 6638], 'the door opens another batch');
-    eq([r.all, r.leftAtEnd, r.grewPastEnd], [7838, 0, false], 'walking it to the end reaches the whole corpus and then stops honestly');
+    eq(r.a, { pool: 600, left: 1092 }, 'the first batch is 600 of the 1,692, and it says what is left');
+    eq([r.grew, r.b.pool, r.b.left], [true, 1200, 492], 'the door opens another batch');
+    eq([r.all, r.leftAtEnd, r.grewPastEnd], [1692, 0, false], 'walking it to the end reaches the whole corpus and then stops honestly');
     eq(p.errs, []); await p.ctx.close(); });
 
   await test('a finished set is never a dead end: it says what is left and every door on it works', async () => {
