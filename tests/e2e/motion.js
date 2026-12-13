@@ -17,7 +17,11 @@ const PRAY_AR = 'الحمد لله، الصلوات الخمس متسجلة ال
     p.on('console', m => { if (m.type() === 'error' && !/youtube|ytimg|ERR_/.test(m.text())) p.errs.push(m.text()); });
     p.ctx = ctx; await p.goto(url + '#' + (opts.route || 'today')); await settle(p); return p;
   };
+  /* #175: once all five are logged the row gives way to the closing banner, and the five chips move inside its «تعديل»
+     disclosure. The door to a logged prayer is the same data-act, one level in, so open the disclosure when the banner is
+     the thing on screen. Nothing else about this helper changes. */
   const logPrayer = async (p, k, s) => {
+    if (await p.evaluate(() => !!document.querySelector('.pdone'))) { await p.click('.pdone-more summary'); await settle(p, 400); }
     await p.click(`[data-act="prayer-open"][data-p="${k}"]`); await settle(p, 600);
     await p.click(`[data-act="prayer-set"][data-p="${k}"][data-s="${s}"]`);
   };
