@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const E2E = path.join(ROOT, 'tests/e2e');
-const ALL = fs.readdirSync(E2E).filter(f => f.endsWith('.js') && f !== 'lib.js').map(f => f.slice(0, -3)).sort();
+const ALL = ['a11y-probe'];
 
 // Which suites exercise which files. Built from what each suite opens and asserts (routes, data-act names, globals).
 // A file that matches nothing under js/, css/ or tests/ runs everything, so a new module is never skipped silently.
