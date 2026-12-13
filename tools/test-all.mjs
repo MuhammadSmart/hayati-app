@@ -220,7 +220,7 @@ for (const r of still) {
   const last = retried.get(r.name) || r;
   console.log(`\nFAILED ${r.name}: ${last.fails.join(' | ') || 'exit ' + last.code}  (log: ${last.log})`);
   note('error', `e2e ${r.name}`, last.fails.join('\n') || `exit ${last.code}\n${last.text.split('\n').slice(-15).join('\n')}`);
-  if (process.env.CI) console.log(last.text.split('\n').slice(-60).join('\n'));
+  if (process.env.CI) console.log(last.text);
 }
 const red = still.length || validate || tafsir || games || screen || mobile || smoke || tracker;
 if (red) console.log(`logs: ${LOGS}`); // kept to read the failure; a green run leaves nothing behind
