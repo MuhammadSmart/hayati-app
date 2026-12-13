@@ -20,7 +20,8 @@ const { populated } = require('../fixtures/populated');
     d.days['2026-12-13'].quran = { read: 0, rev: 0, newA: 0 }; // his state: 0 of 4 read
     d.settings.quranGoal = 4;
     Object.assign(d.settings, extra.settings || {});
-    await ctx.addInitScript(x => { localStorage.setItem('hayati-v1', x); localStorage.setItem('hayati-lang', 'ar'); }, JSON.stringify(d));
+    if (extra.lang) d.settings.lang = extra.lang;
+    await ctx.addInitScript(a => { localStorage.setItem('hayati-v1', a.d); localStorage.setItem('hayati-lang', a.lang); }, { d: JSON.stringify(d), lang: extra.lang || 'ar' });
     const p = await ctx.newPage(); p.errs = []; p.ctx = ctx;
     p.on('pageerror', e => p.errs.push(e.message));
     p.on('console', m => { if (m.type() === 'error' && !/youtube|ytimg|ERR_|Failed to load resource/.test(m.text())) p.errs.push(m.text()); });
@@ -58,6 +59,22 @@ const { populated } = require('../fixtures/populated');
     eq(r.hash, '#mushaf', 'the route is plain #mushaf');
     eq(p.errs, []); await p.ctx.close(); });
 
+  await test('the English call to action opens the reader too', async () => {
+    const p = await mk({ lang: 'en' });
+    await p.goto(url + '#today'); await settle(p, 1800);
+    const card = await p.evaluate(nowCard);
+    ok(card, 'the Now card is on Today');
+    eq(card.id, 'quran-left', 'it is the Quran suggestion');
+    eq(card.cta, 'Continue reading', 'the English CTA says continue reading');
+    await p.evaluate(() => document.querySelector('#now [data-act="now-go"]').click()); await settle(p, 1200);
+    const r = await p.evaluate(() => ({ hash: location.hash, view: state.view, sheet: !!document.querySelector('#sheet-bg.open'),
+      reader: !!document.querySelector('[data-act="m-read"]') || !!document.querySelector('.mpage') }));
+    eq(r.hash, '#mushaf', 'it goes to the Mushaf');
+    eq(r.view, 'mushaf', 'and the reader is the screen');
+    ok(!r.sheet, 'no record sheet opens');
+    ok(r.reader, 'the reader itself is on screen');
+    eq(p.errs, []); await p.ctx.close(); });
+
   await test('recording pages keeps its own door on the Record tab', async () => {
     const p = await mk();
     await p.goto(url + '#today'); await settle(p, 1500);
@@ -69,13 +86,15 @@ const { populated } = require('../fixtures/populated');
     ok(r.text.includes('صفحات قرأتها الآن'), 'and it is the pages sheet');
     eq(p.errs, []); await p.ctx.close(); });
 
-  await test('the other doors that open the reader still open it', async () => {
-    const p = await mk();
+  await test('the other doors that open the reader still open it, at the remembered page', async () => {
+    const p = await mk({ settings: { readingPage: 42 } });
     await p.goto(url + '#life'); await settle(p, 1500);
     await p.evaluate(() => { const a = [...document.querySelectorAll('.life-row')].find(x => x.textContent.trim() === 'المصحف'); a.click(); }); await settle(p, 1200);
-    const r = await p.evaluate(() => ({ hash: location.hash, view: state.view }));
+    const r = await p.evaluate(() => ({ hash: location.hash, view: state.view, page: state.mushafPage, remembered: S().readingPage }));
     eq(r.hash, '#mushaf', 'My Life’s المصحف row opens the reader');
     eq(r.view, 'mushaf', 'and it is the screen');
+    eq(r.page, 42, 'at the remembered page, not page 1');
+    eq(r.remembered, 42, 'and it does not move the remembered page');
     eq(p.errs, []); await p.ctx.close(); });
 
   summary();
