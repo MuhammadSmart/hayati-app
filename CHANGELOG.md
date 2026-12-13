@@ -1,3 +1,17 @@
+## 2026-12-13.76 (Living Sky: calmer landscape, clearer tiles)
+
+The prayer card's Living Sky, refined to the owner's reference (13 Dec 2026). Visual only: no stored data, route, text or
+prayer logging changes, and the scene still follows the local clock and today's prayer and sunrise times.
+
+- The geometric star pattern, the dashed sun path and the gold ridge line are gone; the sun is a soft disc whose glow
+  grows toward Dhuhr, with no rays (`css/today.css`, `js/today.js`).
+- The horizon sits between the countdown and the tiles (46% of the card), and the three ridges take on atmospheric depth:
+  the far one carries the most of the horizon's light.
+- The prayer tiles are their own dark glass, so their contrast no longer shifts with the sky; the countdown and the weather
+  chip sit on dark pills. Measured over the sky at eight times of day, in Arabic and English, the lowest text contrast in
+  the header is 6.2:1 (it was 1.4:1 for the countdown at Asr).
+- New suite `tests/e2e/living-sky.js`.
+
 ## 2026-12-13.75 (no work section, no typing, People is one list)
 
 The owner's list of fixes after using the app on his phone (2026-12-13). Two screens lose features he asked to remove and
