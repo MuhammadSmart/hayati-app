@@ -835,7 +835,7 @@ const clipInView = v => !!state.clipAllLengths || vSpeaker(v) === "mine" || (v.v
 const clipLenChips = n => `<div class="ex-chips one-row" role="group" aria-label="${L("المدة", "Length")}" data-clips-range="${state.clipAllLengths ? "all" : "60-600"}" style="margin-bottom:8px">${[["", L("من دقيقة لـ ١٠ دقايق", "1 to 10 min")], ["all", L("كل الأطوال", "All lengths")]].map(([k, label]) => { const on = !!state.clipAllLengths === !!k;
   return `<button type="button" class="ex-chip" data-act="clip-len" data-k="${k}" aria-pressed="${on}">${label}${on ? ` <span class="muted">${toArDigits(n)}</span>` : ""}</button>`; }).join("")}</div>`;
 function exVideosTab(){
-  clipWireFrames(); setTimeout(chipsWire, 0); setTimeout(clipPackGrid, 0);
+  clipWireFrames(); setTimeout(chipsWire, 0);
   const prof = exProfile(); if (!prof.interests.length) return `<section class="ex-sec">${exAskInterests()}</section>`;
   if (!prof.interests.includes("video")) return `<section class="ex-sec"><div class="empty">${L("المقاطع مش من اهتماماتك، فمش بنقترح منها. تقدر تضيفها في أي وقت.", "Clips aren't among your interests, so none are suggested. You can add them any time.")}<div class="row" style="justify-content:center;margin-top:10px"><button type="button" class="btn primary" data-act="ex-add-interest" data-c="video">${L("ضيف المقاطع لاهتماماتك", "Add clips to your interests")}</button></div></div></section>`;
   const watched = state.exVidWatched, nWatched = exVideoPool(true).filter(clipInView).length;
@@ -890,7 +890,7 @@ function clipCatalogTile(v){
   return `<button type="button" class="ex-vtile" data-act="watch-open" data-id="${esc(v.id)}" data-seen="${esc(v.id)}"><span class="ex-vthumb" data-fit="${clipFitOf(v)}"><img src="${clipThumb(v, v.video.frameSize || "hqdefault")}" alt="" loading="lazy" decoding="async" data-fb="${esc(v.video.youtube)}" data-size="${esc(v.video.frameSize || "hqdefault")}">${clipFitOf(v) === "fill" ? `<span class="ex-vdur">${exDur(v.estimatedDuration)}</span>` : ""}</span><b ${exDir(v)}>${esc(v.title)}</b><span class="small muted">${esc(vidSpeakerL(vSpeaker(v)) || v.video.channel || "")}${clipFitOf(v) === "whole" ? ` · ${esc(exDur(v.estimatedDuration))}` : ""}</span></button>`;
 }
 function viewClips(){
-  needContent(); clipWireFrames(); setTimeout(clipPackGrid, 0);
+  needContent(); clipWireFrames();
   const head = `<div class="daybar"><div><h1>${L("كتالوج المقاطع", "Clip catalog")}</h1><div class="sub">${L("كل مقطع في موضوعه، والموضوع اللي فيه مقاطع أكتر بيجي الأول.", "Every clip under its subject, the subject with the most clips first.")}</div></div><div class="nav"><button type="button" class="btn" data-act="ex-go-videos">${L("‹ الفيديوهات", "‹ Videos")}</button></div></div>`;
   if (!contentUsable()) return head + `<section class="ex-sec"><div class="empty">${CONTENT.status === "error" ? L("تعذّر تحميل المقاطع. هتظهر لما النت يرجع.", "Couldn't load the clips. They appear when you're back online.") : L("بنحمّل المقاطع…", "Loading clips…")}</div></section>`;
   const groups = clipCatalogGroups(), total = groups.reduce((a, g) => a + g.count, 0);
@@ -1271,6 +1271,9 @@ function clipPackGrid(){
     });
   });
 }
+/* packed right after the render and before the first paint: a timer could let one frame show the tiles unpacked, and the
+   clips page then jumped (layout shift 0.55) */
+AFTER_RENDER.push(main => { if (main.querySelector(".ex-vgrid")) clipPackGrid(); });
 function clipWireFrames(){
   if (CLIPKIND.wired) return;
   CLIPKIND.wired = true;

@@ -147,7 +147,7 @@ main .card.hero{background:radial-gradient(120% 140% at 100% 0%,var(--night-2),v
 .pr-add{display:flex;gap:8px;margin-top:12px}
 .pr-add input[type=text]{flex:1;min-width:0}
 .pr-foot{display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center;margin-top:12px}
-.pr-foot a{color:var(--accent);font-weight:600}
+.pr-foot a{color:var(--accent);font-weight:600;padding:10px 4px;margin:-10px -4px} /* a taller tap area, same look */
 .pr-foot .btn{margin-inline-start:auto}
 
 /* one timeline */
@@ -213,7 +213,7 @@ ol.tl-list .tl-it.k-sun.next{opacity:1}
 .su-foot{gap:8px;flex-wrap:wrap;margin-top:6px}
 .wh{gap:6px;flex-wrap:wrap;align-items:center}
 .wh select{min-height:38px}
-.wh-none{gap:6px;margin-inline-start:6px}
+.wh-none{gap:6px;margin-inline-start:6px;min-height:38px} /* the whole label toggles the box: as tall as the selects beside it, so the tap area is not the 13px box */
 
 /* Quran card */
 .qr-main{display:flex;align-items:center;gap:12px}

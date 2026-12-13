@@ -24,6 +24,7 @@ html[dir="ltr"] .ex-chips.one-row[data-overflow="start"]{mask-image:linear-gradi
 html[dir="ltr"] .ex-chips.one-row[data-overflow="both"]{mask-image:linear-gradient(to left,transparent,#000 26px,#000 calc(100% - 26px),transparent);-webkit-mask-image:linear-gradient(to left,transparent,#000 26px,#000 calc(100% - 26px),transparent)}
 .ex-chip{border:1px solid var(--line);background:var(--surface);color:var(--ink-2);border-radius:999px;padding:6px 13px;font-size:13.5px;min-height:36px;cursor:pointer}
 .ex-chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.ex-chip[aria-pressed="true"] .muted{color:inherit} /* --ink-3 on the dark pressed chip was 2:1 */
 .ex-chip.ghost{border-style:dashed}
 .ex-chip[data-act="clip-len"]{min-height:44px;min-width:44px} /* the length filter: a 44px target each way (#134 review) */
 .ex-search{display:flex;gap:6px;margin:0 0 14px}
