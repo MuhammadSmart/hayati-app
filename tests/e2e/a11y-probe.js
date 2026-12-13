@@ -25,5 +25,5 @@ const { populated } = require('../fixtures/populated');
     }
     await ctx.close();
   }
-  await browser.close(); server.close(); console.log('\n0 passed, 1 failed'); process.exit(1);
+  await browser.close(); server.close(); console.log('\n0 passed, 1 failed'); process.exitCode = 1;
 })();
