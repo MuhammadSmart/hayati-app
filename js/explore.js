@@ -608,7 +608,7 @@ function interestsPicker(first){
     <p class="small muted" style="margin:0 0 10px">${L("اختار المواضيع اللي تحب تشوفها. الاقتراحات كلها هتبقى منها بس، ومش هيظهرلك موضوع ما اخترتهوش. تقدر تغيّرها في أي وقت.", "Pick the topics you'd like to see. Every suggestion comes from them only; a topic you didn't pick never shows up. Change them any time.")}</p>
     ${!cur.length ? `<p class="small" role="status" style="margin:0 0 10px">${L("مفيش ولا موضوع مختار. اختار واحد على الأقل عشان نقدر نقترح عليك.", "No topic selected. Pick at least one so we can suggest something.")}</p>` : ""}
     <div class="ex-chips">${EX_CATS.map(([id, a, e]) => `<button type="button" class="ex-chip" data-act="ex-pick" data-c="${id}" aria-pressed="${cur.includes(id)}">${L(a, e)}</button>`).join("")}</div>
-    <div class="row" style="gap:8px;margin-top:12px"><button type="button" class="btn primary" data-act="ex-pick-save">${first ? L("يلا نبدأ", "Let's go") : L("حفظ", "Save")}</button>${first ? "" : `<button type="button" class="btn ghost" data-act="ex-pick-close">${L("إلغاء", "Cancel")}</button>`}</div></section>`;
+    <div class="row" style="gap:8px;margin-top:12px"><button type="button" class="btn primary" data-act="ex-pick-save">${first ? L("اعرض مواضيعي", "Show my subjects") : L("حفظ", "Save")}</button>${first ? "" : `<button type="button" class="btn ghost" data-act="ex-pick-close">${L("إلغاء", "Cancel")}</button>`}</div></section>`;
 }
 function exEnd(){
   const ses = state.exSession || {start: Date.now()}, mins = Math.max(1, Math.round((Date.now() - ses.start) / 60000)), lim = exPrefs().limit, over = lim && mins >= lim;

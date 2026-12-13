@@ -314,7 +314,7 @@ function setupCard(){
         L("كام مرة في الأسبوع. «لا» تشيل كارت الجيم من صفحة اليوم.", "Times a week. “No” removes the gym card from Today."))}
       ${q(L("عايز صفحة اليوم تبان إزاي؟", "How should Today look?"), `<div class="su-layouts" role="group" aria-label="${L("شكل صفحة اليوم", "Today layout")}">${SETUP_LAYOUTS.map(x => `<button type="button" class="su-lay" data-act="su-layout" data-p="${x[0]}" aria-pressed="${x[0] === lay}"><b>${L(x[1], x[2])}</b><span class="small">${L(x[3], x[4])}</span></button>`).join("")}</div>`, "")}
     </div>
-    <div class="row su-foot"><button class="btn primary" type="button" data-act="setup-done">${L("يلا نبدأ", "Let's start")}</button>${skip}${restore}</div></section>`;
+    <div class="row su-foot"><button class="btn primary" type="button" data-act="setup-done">${L("احفظ إعداداتي", "Save my settings")}</button>${skip}${restore}</div></section>`;
 }
 
 /* 2A: the one contextual card: the Now suggestion (only when suggestions are on and the day is live), then today's

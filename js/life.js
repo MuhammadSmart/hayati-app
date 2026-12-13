@@ -134,7 +134,7 @@
     const step = Math.min(state.introStep || 0, 2);
     const steps = [
       { t: ["حياتي", "Hayati"], b: ["يومك، عبادتك، وشغلك في مكان واحد. اللي محتاج تعمله النهاردة هنا في «اليوم»، واللي تقدر تعمله في وقتك الفاضي في «استكشف».", "Your day, your worship and your work in one place. What needs doing today is here in Today, and what you can do with free time is in Explore."] },
-      { t: ["اختار مواضيعك", "Pick your subjects"], b: ["إحنا بنعرض بس من المواضيع اللي إنت اختارتها، ومفيش حاجة بتتخمّن عنك. تقدر تختار دلوقتي أو تسيبها لوقت تاني.", "We only show what you choose, and nothing is guessed for you. Pick now, or leave it for later."] },
+      { t: ["اختار مواضيعك", "Pick your subjects"], b: ["إحنا بنعرض بس من المواضيع اللي إنت اختارتها، ومفيش حاجة بتتخمّن عنك. تقدر تختار دلوقتي أو تسيبها لوقت تاني.", "We only show what you choose, and nothing is guessed for you. Pick now, or leave it for later."], pick: true },
       { t: ["خمس تابات", "Five tabs"], b: ["اليوم · استكشف · تسجيل · العبادات · حياتي. «تسجيل» بيسجّل صلاة أو مهمة أو تمرين في لمسة، و«حياتي» فيها خططك وتابعك ومراجعتك وإعدادات التطبيق.", "Today · Explore · Record · Worship · My life. Record logs a prayer, a task or a workout in one tap, and My Life holds your plans, tracking, review and the app's settings."] },
     ];
     const s = steps[step];
@@ -142,7 +142,8 @@
       <p><b>${L(s.t[0], s.t[1])}</b> · ${L(s.b[0], s.b[1])}</p>
       <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px">
         ${step > 0 ? `<button class="btn" type="button" data-act="intro-back">${L("رجوع", "Back")}</button>` : ""}
-        <button class="btn primary" type="button" data-act="intro-next">${step >= 2 ? L("يلا نبدأ", "Let's start") : L("التالي", "Next")}</button>
+        ${s.pick ? `<button class="btn" type="button" data-act="intro-topics">${L("اختار مواضيعك", "Pick your subjects")}</button>` : ""}
+        <button class="btn primary" type="button" data-act="intro-next">${step >= 2 ? L("خلّصت الجولة", "Finish the tour") : L("التالي", "Next")}</button>
         <button class="btn ghost" type="button" data-act="intro-skip">${L("تخطّي", "Skip")}</button>
       </div></section>`;
   }
@@ -150,6 +151,8 @@
     "intro-next": () => { state.introStep = (state.introStep || 0) + 1; if (state.introStep > 2) finishIntro(); else { state.introFocus = true; render(); } },
     "intro-back": () => { state.introStep = Math.max(0, (state.introStep || 0) - 1); state.introFocus = true; render(); },
     "intro-skip": finishIntro,
+    /* tour step 2 says "pick now": this opens the subject picker in Explore, and the tour waits on Today at the same step */
+    "intro-topics": () => { state.exPickOpen = true; state.exPick = null; location.hash = "#explore"; },
     "intro-replay": () => { state.introFocus = true; state.introReplay = true; state.introStep = 0; saveSettings({introSeen: false});
       if (location.hash !== "#today") location.hash = "#today"; else render(); },
     "import-open": () => { const i = document.getElementById("life-import"); if (i) i.click(); },
@@ -164,6 +167,9 @@
     state.introFocus = false; state.introFocusHero = wantHero ? state.introFocusHero - 1 : 0; /* saveSettings queues one more render, so the flag outlives the first */
     /* focus moves only after an intro action, never on load or when the app is revisited, and never scrolls the page */
     if (wantCard){
+      /* after the setup card's button the page is scrolled down to where that button was: bring the tour into view */
+      const card = main.querySelector("#welcome-card");
+      if (card) card.scrollIntoView({block: "nearest"});
       const next = main.querySelector('#welcome-card [data-act="intro-next"]');
       if (next) next.focus({preventScroll: true});
     } else if (wantHero){

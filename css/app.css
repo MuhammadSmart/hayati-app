@@ -448,6 +448,8 @@ button,.btn{border-radius:var(--r-sm)}
 .mpaper-fbtn[aria-pressed="true"]{background:var(--gold-soft)}
 /* the only ✕ in the reader is the close; in focus mode the hint sits above the leaf, never over the scripture */
 body.m-focus .toast{top:8px;bottom:auto;z-index:60}
+/* an open bottom sheet keeps its buttons at the bottom of the screen: the toast moves to the top so it never covers them */
+body:has(.sheet-bg.open) .toast{top:8px;bottom:auto;z-index:60}
 .mpaper .book{margin-top:2px}
 /* the page follows the finger: the neighbouring leaf waits just off the edge and slides in as you drag */
 .mpaper .book{overflow-x:clip}
