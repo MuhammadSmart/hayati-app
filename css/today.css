@@ -368,18 +368,22 @@ input:where(:not(:is(.sheet:has(.msheet),.sheet.asheet,#main:has(.subnav a[href=
 .hero .ptile .ar{font-size:15px;line-height:1.2}
 .hero .ptile .tm{font-size:12px;line-height:1.35}
 .hero .ptile .st{font-size:12px;line-height:1.2;min-height:12px}
-.hero .ptile.logged{background:transparent;border-color:transparent;padding:0}
-.hero .ptile.logged .ar{font-size:13.5px}
-.hero .ptile.logged{display:inline-flex;flex-direction:row;align-items:center;justify-content:center;gap:4px;
-  min-height:32px;padding:0 6px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);color:var(--on-night)}
-.hero .ptile.logged .ck{font-size:11px;opacity:.9}
-.hero .ptile.logged .st.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.hero .ptile.logged{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  min-height:34px;padding:2px 3px;border-radius:12px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);color:var(--on-night)}
+.hero .ptile.logged .ar,.hero .ptile.logged .en{font-size:13px;line-height:1.15}
+.hero .ptile.logged .cs{display:inline-flex;align-items:center;justify-content:center;gap:3px;flex-wrap:wrap;
+  font-size:10.5px;line-height:1.15;letter-spacing:0}
+.hero .ptile.logged .ck{font-size:10px;opacity:.95}
+.hero .ptile .st.sr-only,.hero .pchip .st.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 .hero .ptile.logged.mosque,.hero .ptile.logged.ontime{background:#EAF4EC;border-color:#EAF4EC;color:#0E3F33}
 .hero .ptile.logged.late{background:#F6E6C4;border-color:#F6E6C4;color:#4D3306}
 .hero .ptile.logged.missed{background:#F3D7D2;border-color:#F3D7D2;color:#5A1B15}
 .hero .pchips{display:flex;flex-wrap:wrap;gap:6px}
-.hero .pchip{display:inline-flex;align-items:center;gap:5px;min-height:30px;padding:0 11px;border-radius:999px;font-size:13.5px;
-  border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.1);color:var(--on-night)}
+.hero .pchip{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  min-height:34px;padding:3px 10px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.1);color:var(--on-night)}
+.hero .pchip .ar,.hero .pchip .en{font-size:13px;line-height:1.15}
+.hero .pchip .cs{display:inline-flex;align-items:center;justify-content:center;gap:3px;flex-wrap:wrap;font-size:10.5px;line-height:1.15}
+.hero .pchip .ck{font-size:10px;opacity:.95}
 .hero .pchip.mosque,.hero .pchip.ontime{background:#EAF4EC;border-color:#EAF4EC;color:#0E3F33}
 .hero .pchip.late{background:#F6E6C4;border-color:#F6E6C4;color:#4D3306}
 .hero .pchip.missed{background:#F3D7D2;border-color:#F3D7D2;color:#5A1B15}
@@ -394,8 +398,11 @@ input:where(:not(:is(.sheet:has(.msheet),.sheet.asheet,#main:has(.subnav a[href=
 .hero .pdone-more[open]{position:static;margin-top:8px}
 .hero .pdone:has(.pdone-more[open]){flex-direction:column;padding-bottom:10px}
 .hero .pdone-chips{justify-content:center}
-/* #175: the status panel is pinned inside the card, so opening it no longer makes the card taller (+62 px before) */
-.hero .popts{position:absolute;inset-inline:12px;bottom:10px;margin:0;z-index:6;box-shadow:0 -8px 24px rgba(0,0,0,.4)}
+/* #175: the status panel flows under the row it belongs to, on its own opaque ground, so nothing behind it shows through
+   and the banner line above stays fully legible. The card grows only while it is open and returns to the same height the
+   moment it closes (measured: closed 251.4, open 313.4, closed again 251.4 in Arabic). */
+.hero .popts{position:static;margin-top:8px;background:var(--night);border:1px solid rgba(255,255,255,.2);z-index:6}
+.hero .popts .btn{background:rgba(255,255,255,.14)}
 /* #175: the adhkar/sunnah row is three equal columns that never wrap, so filling them cannot add a row (+40 px before).
    An opened one takes the full width underneath. */
 .hero .hero-mores{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}

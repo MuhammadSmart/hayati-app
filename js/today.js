@@ -167,21 +167,27 @@ function heroCard(){
      A logged prayer turns into a compact chip inside its own cell (name and a check, no time, no state word) and the
      tiles are shorter than they were; when all five are logged the row is replaced by the closing banner. */
   const loggedN = PRAYERS.filter(x => p[x.k]).length, allDone = loggedN === PRAYERS.length;
+  /* what a logged prayer reads as, in the cell and inside the banner's «تعديل»: the name in the current language, a short
+     visible status word, and a check only when the prayer was actually prayed (a check on «فاتتني» reads as "prayed").
+     The full status word stays in the markup visually hidden, for a screen reader and for the checks that read .st. */
+  const CHIP_WORD = { mosque: ["مسجد", "In mosque"], ontime: ["في الوقت", "On time"], late: ["متأخرة", "Late"], missed: ["فاتتني", "Missed"] };
+  const chipBits = (x, s) => { const w = CHIP_WORD[s] || [psL(s), psL(s)];
+    return `${LANG === "en" ? `<span class="en">${x.en}</span>` : `<span class="ar">${x.ar}</span>`}<span class="cs">${s !== "missed" ? `<span class="ck" aria-hidden="true">✓</span>` : ""}<span class="cw">${L(w[0], w[1])}</span></span><span class="st sr-only">${psL(s)}</span>`; };
   const nxK = np && (np.day === k || npTomorrow) ? np.p.k : null;
   const tile = x => { const s = p[x.k], nx = x.k === nxK;
     /* #78: the tile of a next prayer that belongs to tomorrow prints tomorrow's time (the same npT the line prints) and
        says «بكرة» instead of a record state, because tomorrow's prayer has not come and cannot be logged yet. */
     const tm = nx && npTomorrow ? npT : fmtTime(t[x.k]);
-    /* the chip is the name and a check; the status word stays in the markup, visually hidden, so a screen reader still
-       hears which status was recorded and the existing checks that read .st keep working */
-    if (s) return `<button class="ptile logged" data-act="prayer-open" data-p="${x.k}" aria-expanded="${state.openPrayer === x.k}" aria-label="${esc(pName(x))} · ${esc(psL(s))}">
-      <span class="ar">${x.ar}</span><span class="ck" aria-hidden="true">✓</span><span class="st sr-only">${psL(s)}</span></button>`;
+    /* the chip is the name and a short visible status word, in both languages, so the state reads without colour.
+       A check belongs only to a prayer that was prayed: a missed one carries its word and no check, because a check on
+       «فاتتني» reads as "prayed". The full status word stays in the markup visually hidden for the existing checks and
+       for a screen reader. */
+    if (s) return `<button class="ptile logged ${s}" data-act="prayer-open" data-p="${x.k}" aria-expanded="${state.openPrayer === x.k}" aria-label="${esc(pName(x))} · ${esc(psL(s))}">${chipBits(x, s)}</button>`;
     const st = nx && npTomorrow ? L("بكرة", "Tomorrow") : L("ما اتسجلتش", "Not logged");
     return `<button class="ptile ${nx ? "next" : ""}" data-act="prayer-open" data-p="${x.k}" aria-expanded="${state.openPrayer === x.k}">
       <span class="ar">${x.ar}</span>${LANG === "en" ? `<span class="en">${x.en}</span>` : ""}<span class="tm">${tm}</span><span class="st">${st}</span></button>`; };
   const tiles = PRAYERS.map(tile).join("");
-  const chip = x => `<button class="pchip ${p[x.k]}" data-act="prayer-open" data-p="${x.k}" aria-expanded="${state.openPrayer === x.k}" aria-label="${esc(pName(x))} · ${esc(psL(p[x.k]))}">
-      <span class="ar">${x.ar}</span><span class="ck" aria-hidden="true">✓</span></button>`;
+  const chip = x => `<button class="pchip ${p[x.k]}" data-act="prayer-open" data-p="${x.k}" aria-expanded="${state.openPrayer === x.k}" aria-label="${esc(pName(x))} · ${esc(psL(p[x.k]))}">${chipBits(x, p[x.k])}</button>`;
   /* the moon sits behind the line, quiet: one crescent and three stars, no rays, nothing that moves */
   const doneBanner = () => `<div class="pdone" role="status">
       <svg class="moon" width="92" height="92" viewBox="0 0 92 92" aria-hidden="true" focusable="false">
@@ -189,7 +195,7 @@ function heroCard(){
         <circle cx="76" cy="20" r="2.6" fill="currentColor"/><circle cx="86" cy="38" r="1.8" fill="currentColor"/><circle cx="70" cy="7" r="1.5" fill="currentColor"/>
       </svg>
       <p class="pdone-line">${L("خمسة من خمسة، ربنا يتقبل", "Five of five today. May He accept them.")}</p>
-      <details class="pdone-more"><summary>${L("تعديل", "Edit")}</summary><div class="pchips pdone-chips">${PRAYERS.map(chip).join("")}</div></details></div>`;
+      <details class="pdone-more" ${state.openPrayer ? "open" : ""}><summary>${L("تعديل", "Edit")}</summary><div class="pchips pdone-chips">${PRAYERS.map(chip).join("")}</div></details></div>`;
   const openP = PRAYERS.find(x => x.k === state.openPrayer);
   /* #81: at most one primary action (the recorded state, see #115 below), the rest secondary, and the destructive «امسح التسجيل» set apart under a rule and confirmed on a second press. The header
      names the prayer and its recorded state, so the state reads without reading the buttons. */

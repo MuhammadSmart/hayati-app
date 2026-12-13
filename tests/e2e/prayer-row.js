@@ -38,13 +38,14 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     const p = await open('ar'); await p.set({ prayers: THREE });
     const c = await p.evaluate(() => { const el = document.querySelector('.ptile.logged');
       return el ? { h: +el.getBoundingClientRect().height.toFixed(1), ck: (el.querySelector('.ck') || {}).textContent,
-        tm: !!el.querySelector('.tm'), cls: el.className,
+        tm: !!el.querySelector('.tm'), cls: el.className, word: ((el.querySelector('.cw') || {}).textContent || '').trim(),
         hiddenSt: (() => { const st = el.querySelector('.st'); return !!st && st.getBoundingClientRect().width <= 2; })() } : null; });
     ok(c, 'a logged tile carries .logged');
     eq(c.ck, '✓', 'the chip shows a check');
     ok(!c.tm, 'the chip drops the time');
     ok(c.hiddenSt, 'the status word is kept for a screen reader, hidden');
-    ok(c.h <= 36, `the chip is ${c.h} px, under the 36 the design promises`);
+    ok(c.word && c.word.length > 0, 'and a short status word is visible, so the state does not rely on colour');
+    ok(c.h <= 52, `the chip is ${c.h} px, clearly under the 70.6 a full tile takes`);
     const n = await p.evaluate(() => document.querySelectorAll('.ptile.logged').length);
     eq(n, 3, 'three logged prayers, three chips');
     const un = await p.evaluate(() => document.querySelectorAll('.prayers .ptile:not(.logged)').length);
@@ -76,13 +77,38 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     ok(b.h <= 66, `the banner is ${b.h} px, at or under the 66 the row gave back`);
     eq(p.errs, []); await p.ctx.close(); });
 
-  await test('the status panel opens without making the card taller', async () => {
+  /* #175, after review: the panel may grow the card while it is open - that is what keeps it off the text behind it - but
+     it must be opaque, the banner line must stay legible above it, and closing it must return the exact height. */
+  await test('the status panel grows the card only while it is open, stays opaque, and gives the height back', async () => {
     const p = await open('ar'); await p.set({ prayers: THREE });
-    const before = await p.hero();
+    const closed = await p.hero();
     await p.locator('.prayers .ptile:not(.logged)').first().click(); await settle(p, 500);
-    const after = await p.hero();
+    const openH = await p.hero();
+    const r = await p.evaluate(() => { const box = document.querySelector('.popts');
+      const cs = getComputedStyle(box); const bg = cs.backgroundColor;
+      return { alpha: /rgba\(([^)]+)\)/.test(bg) ? +(bg.match(/rgba\(([^)]+)\)/)[1].split(',')[3]) : 1, bg }; });
     ok(await p.evaluate(() => !!document.querySelector('.popts')), 'the panel opened');
-    eq(after, before, `the card must not grow when the panel opens (${before} -> ${after})`);
+    ok(openH > closed, `the card grows while the panel is open (${closed} -> ${openH})`);
+    eq(r.alpha, 1, `the panel's own ground is opaque, nothing shows through it (${r.bg})`);
+    await p.locator('[data-act="prayer-open"]').first().click(); await settle(p, 500);
+    const back = await p.hero();
+    eq(await p.evaluate(() => !!document.querySelector('.popts')), false, 'the panel closed');
+    eq(back, closed, `closing it gives the height back exactly (${closed} -> ${back})`);
+    eq(p.errs, []); await p.ctx.close(); });
+
+  await test('from the banner, the panel leaves the encouragement line fully legible and the disclosure open', async () => {
+    const p = await open('ar'); await p.set({ prayers: FIVE });
+    await p.locator('.pdone-more summary').click(); await settle(p, 400);
+    await p.locator('.pdone-chips .pchip').first().click(); await settle(p, 500);
+    const r = await p.evaluate(() => { const line = document.querySelector('.pdone-line'), box = document.querySelector('.popts');
+      const lr = line.getBoundingClientRect(), br = box.getBoundingClientRect();
+      const hit = document.elementFromPoint(lr.left + lr.width / 2, lr.top + lr.height / 2);
+      return { overlaps: !(br.bottom <= lr.top || br.top >= lr.bottom), hitInLine: !!hit && !!hit.closest('.pdone-line'),
+        detailsOpen: !!document.querySelector('.pdone-more[open]'), banner: !!line }; });
+    ok(r.banner, 'the banner line is still there');
+    eq(r.overlaps, false, 'the panel does not overlap the encouragement line');
+    eq(r.hitInLine, true, 'the line is the thing at its own centre, not something laid over it');
+    eq(r.detailsOpen, true, 'the «تعديل» disclosure stays open while a chip panel is open');
     eq(p.errs, []); await p.ctx.close(); });
 
   await test('logging the adhkar and the sunnah does not make the card taller', async () => {
@@ -104,6 +130,26 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     await wait(250);
     eq(await p.evaluate(() => !!document.querySelector('.pdone')), false, 'clearing one brings the row back');
     ok((await p.row()) > 0, 'and the row is drawn again');
+    eq(p.errs, []); await p.ctx.close(); });
+
+  await test('a missed prayer carries no check, and the visible word differs from a prayed one', async () => {
+    const p = await open('ar'); await p.set({ prayers: { dhuhr: 'missed', asr: 'mosque' } });
+    const r = await p.evaluate(() => { const m = document.querySelector('.ptile.logged.missed'), a = document.querySelector('.ptile.logged.mosque');
+      return { mCk: !!m.querySelector('.ck'), mWord: (m.querySelector('.cw') || {}).textContent.trim(), aCk: !!a.querySelector('.ck'), aWord: (a.querySelector('.cw') || {}).textContent.trim() }; });
+    eq(r.mCk, false, 'no check on a missed prayer: a check reads as "prayed"');
+    eq(r.aCk, true, 'a prayed one keeps its check');
+    ok(r.mWord && r.mWord !== r.aWord, `the missed word («${r.mWord}») differs from the prayed one («${r.aWord}»)`);
+    eq(p.errs, []); await p.ctx.close(); });
+
+  await test('an English chip is not Arabic-only: name and status word in English, like its tiles', async () => {
+    const p = await open('en'); await p.set({ prayers: { dhuhr: 'mosque', asr: 'missed' } });
+    const r = await p.evaluate(() => { const c = document.querySelector('.ptile.logged.mosque');
+      return { en: (c.querySelector('.en') || {}).textContent || '', ar: !!c.querySelector('.ar'),
+        word: (c.querySelector('.cw') || {}).textContent.trim(), missCk: !!document.querySelector('.ptile.logged.missed .ck') }; });
+    eq(r.en.trim(), 'Dhuhr', 'the chip names the prayer in English');
+    eq(r.ar, false, 'and carries no Arabic-only label');
+    eq(r.word, 'In mosque', 'the status word is English too');
+    eq(r.missCk, false, 'and the missed chip still has no check');
     eq(p.errs, []); await p.ctx.close(); });
 
   summary();
