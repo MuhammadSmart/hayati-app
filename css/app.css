@@ -329,8 +329,9 @@ footer.foot{padding-block:10px 30px;color:var(--ink-3);font-size:13px;display:fl
 .dpick{position:relative;display:inline-flex;align-items:center;gap:6px;cursor:pointer;border-radius:8px}
 .dpick-ic{display:inline-grid;place-items:center;color:var(--ink-3)}
 .dpick-in{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0;margin:0;min-width:0}
-/* the date input is an invisible layer (opacity:0), so the keyboard focus ring is drawn on the visible wrapper */
-.dpick:has(.dpick-in:focus-visible){outline:2px solid var(--focus);outline-offset:2px;border-radius:var(--r-sm)}
+/* the date input is an invisible layer (opacity:0), so the focus ring is drawn on the visible wrapper. focus-within, not
+   :has(:focus-visible): with that, tests/e2e/keyboard.js saw no ring on the day picker after Tab */
+.dpick:focus-within{outline:2px solid var(--focus);outline-offset:2px;border-radius:var(--r-sm)}
 .mob-only{display:none}
 .qdate{white-space:nowrap}
 .wkdays{display:grid}
