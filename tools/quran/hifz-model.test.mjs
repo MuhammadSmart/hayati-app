@@ -24,8 +24,8 @@ const derive = (hifz, extra) => MODEL.derive({ hifz, hifzCurrent: null, ayahs: A
   ok(BOUNDS.ayahs === TOTAL && TOTAL === 6236, `quran-bounds.json says ${BOUNDS.ayahs} ayahs; quran.json has ${TOTAL}`);
   ok(BOUNDS.surahs.length === 114, "114 surahs");
   /* 662 is spans, not pages: a page shared by two surahs is stored once per surah. The Mushaf has 604 unique pages. */
-  const assetSpans = BOUNDS.surahs.reduce((k, r) => k + r.pages.length, 0);
-  const assetPages = new Set(); BOUNDS.surahs.forEach(r => r.pages.forEach(([p]) => assetPages.add(p)));
+  const assetSpans = BOUNDS.surahs.reduce((k, r) => k + r.pageSpans.length, 0);
+  const assetPages = new Set(); BOUNDS.surahs.forEach(r => r.pageSpans.forEach(([p]) => assetPages.add(p)));
   eq(assetSpans, 662, "the file stores 662 per-surah page spans");
   eq(assetPages.size, 604, "those spans name 604 distinct pages, 1 to 604");
   eq([Math.min(...assetPages), Math.max(...assetPages)], [1, 604], "pages run 1 to 604 with no gaps at the ends");
@@ -41,7 +41,7 @@ const derive = (hifz, extra) => MODEL.derive({ hifz, hifzCurrent: null, ayahs: A
     if (pages.length > 1) crossPages++;
     for (let a = 1; a <= s.a.length; a++){
       const j = BOUNDS.surahs[i].juz.find(([, from, to]) => a >= from && a <= to);
-      const p = BOUNDS.surahs[i].pages.find(([, from, to]) => a >= from && a <= to);
+      const p = BOUNDS.surahs[i].pageSpans.find(([, from, to]) => a >= from && a <= to);
       if (!j || !p || j[0] !== s.j[a - 1] || p[0] !== s.p[a - 1]) bad++;
     }
   });

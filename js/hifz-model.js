@@ -60,7 +60,7 @@
       });
 
       const pages = { touching: 0, full: 0 };
-      (rec.pages || []).forEach(([page, from, to]) => {
+      (rec.pageSpans || []).forEach(([page, from, to]) => {
         const len = to - from + 1, got = spanMem(mem, from, to);
         pageTotal.set(page, (pageTotal.get(page) || 0) + len);
         pageMem.set(page, (pageMem.get(page) || 0) + got);
