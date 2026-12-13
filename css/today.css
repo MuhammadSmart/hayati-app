@@ -259,12 +259,6 @@ main .card.pz-stage{background:radial-gradient(120% 140% at 100% 0%,var(--night-
 .pz-week{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;align-items:end;height:34px;margin-top:12px}
 .pz-week i{display:block;height:6px;border-radius:99px;background:var(--surface-2);border:1px solid var(--line);align-self:end;transition:height .2s}
 .pz-week i.on{background:var(--accent-soft);border-color:var(--accent);height:max(10px,calc(var(--h,0) * 34 / 100))}
-main .card.pz-fold{padding:0;overflow:hidden}
-.pz-fold summary{cursor:pointer;padding:14px 18px;font-size:14px;font-weight:700;color:var(--ink-3);list-style:none;display:flex;gap:6px;align-items:center}
-.pz-fold summary::-webkit-details-marker{display:none}
-.pz-fold summary::before{content:"＋";color:var(--brass);font-weight:700}
-.pz-fold[open] summary::before{content:"－"}
-.pz-fold-b{padding:0 18px 18px}
 @media (max-width:520px){.pz-dial{width:196px;height:196px}.pz-stage .pz-circle{width:158px;height:158px}.pz-left{font-size:40px}}
 .pz-help{margin-top:10px}
 .pz-help summary{cursor:pointer;font-size:13px;color:var(--ink-3);list-style:none;background:none;padding:0}

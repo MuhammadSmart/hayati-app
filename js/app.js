@@ -501,6 +501,8 @@ const goalsArr = () => Object.entries(state.goals).map(([id,t])=>Object.assign({
    made from one before that is still an ordinary goal in the "self" circle, so it stays out of "Family and friends" */
 const peopleGoalsArr = () => goalsArr().filter(g => g.circle !== "self");
 /* a day you kept in touch: a contact logged that day, or an old people goal checked off */
+/* the first day anything was recorded: counts and rates start there, never before the person used the app */
+const firstUse = () => Object.keys(state.days).filter(k => k <= todayKey()).sort()[0] || todayKey();
 const peopleOn = k => contactsArr().some(c => (c.log||[]).includes(k)) || peopleGoalsArr().some(g => (g.checkins||[]).includes(k));
 /* the juz is written out in words, the way the print names it: الجزء الأول ... الجزء الثلاثون */
 const JUZ_WORDS_AR = ["الأول","الثاني","الثالث","الرابع","الخامس","السادس","السابع","الثامن","التاسع","العاشر",
@@ -864,24 +866,6 @@ function idbWriteOne(k, url){
 }
 function loadPhoto(k){ if (!IDB.db) return; try { IDB.db.transaction("photos").objectStore("photos").get(k).onsuccess = e => { const v = e.target.result; if (v){ IDB.cache[k] = v; scheduleRender(); } }; } catch(e){} }
 
-/* ---------- days with Allah: the last 26 weeks, colored by the day score ---------- */
-function yearHeatCard(){
-  const t = todayKey(), ws = weekStart(t), start = addDays(ws, -7*25);
-  /* #86: a 26-week grid with no recorded day is a zero-filled series, so it gives way to one honest line and returns
-     with the first record. The words are the ones the worship dashboard uses for its first use. */
-  const anyRec = Object.keys(state.days || {}).some(k => recordedCount(k) > 0);
-  if (!anyRec) return `<section class="card c12"><h2>${L("أيام الله","Days with Allah")}</h2><div class="empty"><b>${L("لسه مفيش تسجيلات عبادة هنا","No worship records here yet")}</b><div class="small muted" style="margin-top:6px">${L("أول ما تسجّل صلاة أو قراءة قرآن أو أذكار، هتلاقي هنا صورة هادية لخطواتك. مفيش أرقام بتحكم عليك، بس اللي سجّلته.","Once you record a prayer, some Quran reading or your adhkar, a calm picture of your steps appears here. No numbers that judge you, only what you recorded.")}</div></div></section>`;
-  let cols = "";
-  for (let w=0; w<26; w++){ let cells = "";
-    for (let d=0; d<7; d++){ const k = addDays(start, w*7+d), fut = k>t;
-      const sc = fut ? 0 : recordedCount(k);
-      const lvl = fut ? 0 : sc>=6?4: sc>=4?3: sc>=2?2: sc>0?1:0;
-      cells += `<div class="c ${fut?"fut":lvl?"l"+lvl:""}" ${fut?"":`data-act="open-day" data-k="${k}"`} title="${esc(fmtDay(k,{weekday:"short",day:"numeric",month:"short"}))} · ${L(sc+" مسجّل", sc+" recorded")}"></div>`; }
-    cols += `<div class="col">${cells}</div>`; }
-  return `<section class="card c12"><h2>${L("أيام الله","Days with Allah")} <span class="right muted">${L("آخر ٦ شهور · ملوّنة بعدد اللي اتسجّل","last 6 months · colored by how much was recorded")}</span></h2>
-    <div class="yheat"><div class="cols">${cols}</div></div>
-    <div class="legend" style="margin-top:10px"><span><i style="background:var(--surface-2)"></i>${L("مفيش تسجيل","nothing recorded")}</span><span><i style="background:var(--accent-soft)"></i>${L("بداية","a start")}</span><span><i style="background:var(--accent)"></i>${L("كذا حاجة","a few things")}</span><span><i style="background:var(--good)"></i>${L("حاجات كتير","many things")}</span><span><i style="background:var(--gold)"></i>${L("تقريبًا كل حاجة","nearly everything")}</span></div></section>`;
-}
 
 
 function gymCard(){
@@ -1060,8 +1044,8 @@ function bodyCard(){
 
 function reflectCard(){
   const k = state.day, r = (state.days[k]||{}).reflect||{}, isFri = dow(todayKey())===5, ws = weekStart(todayKey()), reviewed = !!state.reviews[ws];
-  /* #90: the two 1..5 scales and the three free-text boxes are gone. The card is the same tap-only card Today shows, and
-     «حالك إيه» is the one source for the mood read this page charts. */
+  /* #90: the two 1..5 scales and the three free-text boxes are gone. The card is the same tap-only card Today shows; the mood
+     is asked only in «دقيقة مع حياتي». */
   const wk = wkAnswered(r) ? wkParts(r) : null, wkBits = wk ? [wk.feel, wk.moments.length ? wk.moments.join("، ") : "", wk.next ? L(`بكرة: ${wk.next}`, `Tomorrow: ${wk.next}`) : ""].filter(Boolean) : [];
   const entry = k > todayKey() ? "" : wk
     ? `<button type="button" class="wf-entry" data-act="wakfa-open" aria-label="${L("وقفة النهارده، اتسجلت. عدّلها", "Today's pause, saved. Edit it")}"><span><b>${L("وقفتك", "Your pause")}</b> · ${esc(wkBits.join(" · ") || L("فيها ملاحظة", "a note"))}</span><span class="go">${L("عدّل", "Edit")}</span></button>`
@@ -1104,7 +1088,7 @@ function prayerSettingsRow(){
 `;
 }
 function deenExtras(){
-  const k = todayKey(), days = lastNDays(30), s = S();
+  const k = todayKey(), f0 = firstUse(), days = lastNDays(30).filter(d => d >= f0), n = days.length, s = S();
   const cnt = key => days.filter(d=>((state.days[d]||{}).sunnah||{})[key]).length;
   const rawDone = days.reduce((a,d)=>a+RAWATIB.filter(r=>((state.days[d]||{}).sunnah||{})[r]).length,0);
   let witrStreak = 0, wk = ((state.days[k]||{}).sunnah||{}).witr ? k : addDays(k,-1);
@@ -1113,15 +1097,15 @@ function deenExtras(){
   for (const [dk,d] of Object.entries(state.days)){ if (d.fast){ if (dk.slice(0,4)===yr) fasts[d.fast] = (fasts[d.fast]||0)+1; if (d.fast==="qada") qadaDone++; } }
   const owed = Math.max(0, (s.fastOwedAdded||0) - qadaDone);
   const nextFast = []; for (let i=1;i<=21 && nextFast.length<4;i++){ const dk = addDays(k,i), fi = fastInfo(dk); if (!fi.no && fi.notes.length && hijri(dk).m!==9) nextFast.push({dk, n:fi.notes.join(" · ")}); }
-  const fridays = []; let fk = addDays(k, -((dow(k)-5+7)%7)); for (let i=0;i<8;i++){ fridays.push(fk); fk = addDays(fk,-7); }
+  const fridays = []; let fk = addDays(k, -((dow(k)-5+7)%7)); for (let i=0;i<8 && fk>=f0;i++){ fridays.push(fk); fk = addDays(fk,-7); }
+  const span = n === 30 ? L("آخر 30 يوم","last 30 days") : L(`من أول يوم ليك: ${n} يوم`, `since your first day: ${n} ${n === 1 ? "day" : "days"}`);
   const ev = upcomingEvents();
   return `
-    ${yearHeatCard()}
-    <section class="card c6"><h2>${L("السنن","Sunnah prayers")} <span class="right muted">${L("آخر 30 يومًا","last 30 days")}</span></h2>
+    <section class="card c6"><h2>${L("السنن","Sunnah prayers")} <span class="right muted">${span}</span></h2>
       ${SUNNAH.some(x => cnt(x.k)) ? `<div class="metrics" style="margin-bottom:12px">
-        <div class="metric"><span class="l">${L("السنن الرواتب (12 ركعة)","Regular sunnah (12 rak'ah)")}</span><span class="big num">${pct(rawDone,150)}%</span><span class="small muted">${L(`${rawDone} من 150`, `${rawDone} of 150`)}</span></div>
-        <div class="metric"><span class="l">${L("الوتر","Witr")}</span><span class="big num">${cnt("witr")}</span><span class="small muted">${L("ليلة من آخر 30","nights of the last 30")}</span></div></div>
-      <div class="stack">${SUNNAH.map(x=>{ const c = cnt(x.k); return `<div><div class="row small"><span>${L(x.ar,x.en)}</span><span class="spacer"></span><span class="num muted">${c}/30</span></div><div class="bar"><i style="width:${pct(c,30)}%"></i></div></div>`; }).join("")}</div>`
+        <div class="metric"><span class="l">${L("السنن الرواتب (12 ركعة)","Regular sunnah (12 rak'ah)")}</span><span class="big num">${pct(rawDone,n*5)}%</span><span class="small muted">${L(`${rawDone} من ${n*5}`, `${rawDone} of ${n*5}`)}</span></div>
+        <div class="metric"><span class="l">${L("الوتر","Witr")}</span><span class="big num">${cnt("witr")}</span><span class="small muted">${L(`ليلة من ${n}`, `nights of ${n}`)}</span></div></div>
+      <div class="stack">${SUNNAH.map(x=>{ const c = cnt(x.k); return `<div><div class="row small"><span>${L(x.ar,x.en)}</span><span class="spacer"></span><span class="num muted">${c}/${n}</span></div><div class="bar"><i style="width:${pct(c,n)}%"></i></div></div>`; }).join("")}</div>`
       /* #97: eight rows of 0/30 with eight empty bars is a row of empty shells, not information. Nothing recorded in the
          last thirty days is said once, in words. */
       : `<div class="empty">${L("لسه مفيش سنن مسجّلة في آخر 30 يوم. أول ما تسجّل واحدة هتظهر هنا.","No sunnah recorded in the last 30 days yet. The first one you log shows here.")}</div>`}</section>
@@ -1132,9 +1116,9 @@ function deenExtras(){
         <button class="btn sm" data-act="fast-owed" data-d="1">${L("فاتني يوم","I missed a day")}</button><button class="btn sm ghost" data-act="fast-owed" data-d="-1">${L("تراجع","Undo")}</button></div>
       <p class="small muted" style="margin:0 0 12px">${L("كل يوم قضاء تسجله في صفحة اليوم يُخصم من هذا العدد.","Logging a qada fast on Today takes one off this count.")}</p>
       <h3>${L("أيام الصيام القادمة","Coming fasting days")}</h3><div class="list">${nextFast.map(x=>`<div class="item"><span class="num small" style="min-width:96px">${esc(fmtDay(x.dk,{weekday:"short",day:"numeric",month:"short"}))}</span><div class="t small">${esc(x.n)}</div></div>`).join("") || `<div class="empty">${L("لا توجد أيام صيام سنة خلال الأسابيع الثلاثة القادمة.","No sunnah fasting days in the next three weeks.")}</div>`}</div></section>
-    <section class="card c6"><h2>${L("أيام الجمعة","Fridays")} <span class="right muted">${L("آخر 8","last 8")}</span></h2><div class="list">
+    <section class="card c6"><h2>${L("أيام الجمعة","Fridays")} ${fridays.length ? `<span class="right muted">${L(`آخر ${fridays.length}`, `last ${fridays.length}`)}</span>` : ""}</h2><div class="list">
       ${fridays.map(fk=>{ const fr = (state.days[fk]||{}).friday||{}, n = FRIDAY.filter(x=>fr[x.k]).length;
-        return `<div class="item"><span class="num small" style="min-width:64px">${esc(fmtDay(fk,{day:"numeric",month:"short"}))}</span><div class="t row" style="gap:4px">${FRIDAY.map(x=>`<span class="chip ${fr[x.k]?"good":""}" title="${L(x.ar,x.en)}">${fr[x.k]?"✓ ":""}${L(x.sa,x.se)}</span>`).join("")}</div><span class="num small muted">${n}/5</span></div>`; }).join("")}</div></section>
+        return `<div class="item"><span class="num small" style="min-width:64px">${esc(fmtDay(fk,{day:"numeric",month:"short"}))}</span><div class="t row" style="gap:4px">${FRIDAY.map(x=>`<span class="chip ${fr[x.k]?"good":""}" title="${L(x.ar,x.en)}">${fr[x.k]?"✓ ":""}${L(x.sa,x.se)}</span>`).join("")}</div><span class="num small muted">${n}/5</span></div>`; }).join("") || `<div class="empty">${L("أول جمعة ليك هتظهر هنا.","Your first Friday shows here.")}</div>`}</div></section>
     <section class="card c6"><h2>${L("التقويم الهجري","Islamic calendar")}</h2><div class="list">
       ${ev.map(e=>`<div class="item"><div class="t"><b>${esc(L(e.e.ar,e.e.en))}</b><div class="small muted">${esc(fmtDay(e.k,{weekday:"long",day:"numeric",month:"long",year:"numeric"}))}</div></div><span class="chip ${e.days<=7?"gold":""}">${inDays(e.days)}</span></div>`).join("")}</div>
       <div class="row small" style="margin-top:12px"><span class="muted">${L("تعديل التاريخ الهجري","Hijri date adjustment")}</span><div class="seg">${(LANG==="ar"?[1,0,-1]:[-1,0,1]).map(v=>`<button data-act="hijri-off" data-v="${v}" aria-pressed="${(s.hijriOffset||0)===v}">${v>0?L("+ يوم","+1 day"):v<0?L("− يوم","−1 day"):L("بدون","None")}</button>`).join("")}</div></div>
@@ -1252,19 +1236,19 @@ function viewPeople(){
 
 /* --- reflect: nightly muhasabah lives in each day doc; weekly reviews in reviews/<Saturday> --- */
 function weekSummary(ws){
-  const t = todayKey(), keys = Array.from({length:7},(_,i)=>addDays(ws,i)).filter(k=>k<=t), we = addDays(ws,6);
-  let logged=0, good=0, five=0, raw=0, witr=0, fasts=0, read=0, newA=0, rev=0, moodS=0, moodN=0, enS=0, enN=0, best=null;
+  const t = todayKey(), f0 = firstUse(), keys = Array.from({length:7},(_,i)=>addDays(ws,i)).filter(k=>k<=t && k>=f0), we = addDays(ws,6);
+  let logged=0, good=0, five=0, raw=0, witr=0, fasts=0, read=0, newA=0, rev=0, best=null; const feels = {};
   for (const k of keys){ const d = state.days[k]||{}, p = d.prayers||{}, sn = d.sunnah||{};
     for (const x of PRAYERS){ if (p[x.k]){ logged++; if (p[x.k]==="mosque"||p[x.k]==="ontime") good++; } }
     if (allFive(k)) five++; raw += RAWATIB.filter(r=>sn[r]).length; if (sn.witr) witr++; if (d.fast) fasts++;
     const q = quranOf(k); read += q.read; newA += q.newA; rev += q.rev;
-    const r = d.reflect||{}; if (r.mood){ moodS += r.mood; moodN++; } if (r.energy){ enS += r.energy; enN++; }
+    const fl = (d.reflect||{}).feel; if (WK_MOODS[fl]) feels[fl] = (feels[fl]||0) + 1;
     const sc = recordedCount(k); if (!best || sc > best.sc) best = {k, sc}; }
   let workouts = 0; for (const k of keys){ if (((state.days[k]||{}).workout?.ex||[]).length) workouts++; }
   const people = keys.filter(peopleOn).length;
   const lessons = coursesArr().reduce((a,c)=>a+(c.log||[]).filter(d=>d>=ws && d<=we).length,0);
   return {lessons, n:keys.length, logged, good, five, raw, witr, fasts, read, newA, rev, workouts, people,
-    mood: moodN ? moodS/moodN : null, energy: enN ? enS/enN : null, best};
+    feel: Object.keys(feels).sort((a,b)=>feels[b]-feels[a])[0] || null, best};
 }
 function daySummaryBits(k){
   const d = state.days[k] || {}, p = d.prayers || {}, bits = [];
@@ -1290,11 +1274,9 @@ function weekDayRows(ws){
 function viewReflect(){
   const t = todayKey(), cur = weekStart(t), ws = state.reviewWeek || cur, we = addDays(ws,6), sm = weekSummary(ws), rv = state.reviews[ws]||{}, s = S();
   const m = (l,v,sub) => `<div class="metric"><span class="l">${l}</span><span class="num" style="font-size:20px;font-weight:700">${v}</span>${sub?`<span class="small muted">${sub}</span>`:""}</div>`;
-  const days30 = lastNDays(30), moods = days30.map(k=>((state.days[k]||{}).reflect||{}).mood||0), energy = days30.map(k=>((state.days[k]||{}).reflect||{}).energy||0);
-  const range30 = `${esc(fmtDay(days30[0],{day:"numeric",month:"short"}))} – ${esc(fmtDay(days30[29],{day:"numeric",month:"short"}))}`, rangeW = `${esc(fmtDay(ws,{day:"numeric",month:"short"}))} – ${esc(fmtDay(we,{day:"numeric",month:"short"}))}`;
+  const rangeW = `${esc(fmtDay(ws,{day:"numeric",month:"short"}))} – ${esc(fmtDay(we,{day:"numeric",month:"short"}))}`;
   const entries = Array.from({length:7},(_,i)=>addDays(ws,i)).filter(k=>{ const r = (state.days[k]||{}).reflect||{}; return r.good||r.improve||r.grateful||wkAnswered(r); }).reverse();
   const past = Object.entries(state.reviews).filter(([w])=>w!==ws).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,12);
-  const avg = v => v==null ? "—" : `${v.toFixed(1)} <span class="muted" style="font-size:13px;font-weight:500">${moodL(Math.round(v)-1)}</span>`;
   const none = txt => `<span class="muted" style="font-size:15px;font-weight:600">${txt}</span>`;
   return `<div class="daybar"><div><h1>${L("مراجعة الأسبوع","Weekly review")}</h1><div class="sub">${esc(fmtDay(ws,{day:"numeric",month:"short"}))} – ${esc(fmtDay(we,{day:"numeric",month:"short",year:"numeric"}))} · ${L("من السبت إلى الجمعة","Saturday to Friday")}</div></div>
     <div class="nav"><button class="iconbtn" data-act="rv-week" data-d="-7" aria-label="${L("الأسبوع السابق","Previous week")}">${prevArrow()}</button>${ws===cur?"":`<button class="iconbtn" data-act="rv-now">${L("هذا الأسبوع","This week")}</button>`}
@@ -1302,15 +1284,14 @@ function viewReflect(){
   <div class="grid">
     <section class="card c12"><h2>${L("أسبوعك بالأرقام","Your week in numbers")} <span class="right muted">${ws===cur ? L(`${sm.n} من 7 أيام حتى الآن`, `${sm.n} of 7 days so far`) : rangeW}</span></h2>
       <div class="metrics">
-        ${sm.logged ? m(L("الصلاة في وقتها","Prayers on time"), `${pct(sm.good,sm.logged)}%`, L(`أيام الخمس كاملة: ${sm.five}`, `${sm.five} days with all five`)) : m(L("الصلاة","Prayers"), none(L("مفيش صلوات متسجلة","No prayers logged")))}
+        ${sm.logged ? m(L("الصلاة في وقتها","Prayers on time"), `${pct(sm.good,sm.logged)}%`, L(`من ${sm.logged} صلاة مسجّلة · أيام الخمس كاملة: ${sm.five}`, `of ${sm.logged} recorded prayers · ${sm.five} days with all five`)) : m(L("الصلاة","Prayers"), none(L("مفيش صلوات متسجلة","No prayers logged")))}
         ${m(L("السنن الرواتب","Regular sunnah"), `${pct(sm.raw, sm.n*5)}%`, L(`ليالي الوتر: ${sm.witr}`, `witr ${sm.witr} nights`))}
         ${m(L("الصيام","Fasts"), sm.fasts)}
         ${m(L("صفحات القرآن","Quran pages"), sm.read, L(`مراجعة ${sm.rev} · آيات جديدة ${sm.newA}`, `${sm.rev} revised · ${sm.newA} new ayahs`))}
         ${m(L("التمارين","Workouts"), `${sm.workouts} / ${s.gymGoal}`)}
         ${m(L("الأهل والأصدقاء","Family and friends"), sm.people, L("أيام اتواصلت فيها","days you kept in touch"))}
         ${m(L("دروس سمعتها","Lessons listened"), sm.lessons, L("من الدورات","from your courses"))}
-        ${m(L("المزاج","Mood"), avg(sm.mood))}
-        ${m(L("الطاقة","Energy"), avg(sm.energy))}
+        ${m(L("المزاج","Mood"), sm.feel ? wkFeel(sm.feel) : "—", L("الأكتر في «دقيقة مع حياتي»","most often in A minute with Hayati"))}
         ${sm.best && sm.best.sc > 0 ? m(L("أكتر يوم تسجيلًا","Fullest day"), esc(fmtDay(sm.best.k,{weekday:"long"})), L(`${sm.best.sc} مسجّل`, `${sm.best.sc} recorded`)) : ""}
       </div>
       <div class="row" style="margin:14px 0 0;gap:8px;align-items:center"><span class="small muted">${L("التفاصيل والرسوم في صفحة عباداتي","The charts live on My worship")}</span><a class="btn sm ghost" href="#prayers/insights">${L("عباداتي ↗","My worship ↗")}</a></div>
@@ -1328,11 +1309,8 @@ function viewReflect(){
         <div class="row small"><span class="muted">${L("خلصتها؟","Did you do it?")}</span><div class="seg">${[[1,L("تمام ✓","Fully ✓")],[2,L("جزء منها","Partly")],[3,L("لسه","Not yet")]].map(([v,l])=>`<button data-act="focus-done" data-w="${pw}" data-v="${v}" aria-pressed="${pr.focusResult===v}">${l}</button>`).join("")}</div></div>`; })()}
 </div></section>
     ${scrollWeekCard(ws)}
-    <section class="card c6"><h2>${L("المزاج، آخر 30 يومًا","Mood, last 30 days")} <span class="right muted">${range30}</span></h2>${barChart(moods,{h:70,color:"var(--accent)",labels:[fmtDay(days30[0],{day:"numeric",month:"short"}),L("1 سيئ جدًا · 5 ممتاز","1 very low · 5 great"),fmtDay(days30[29],{day:"numeric",month:"short"})]})}</section>
-    <section class="card c6"><h2>${L("الطاقة، آخر 30 يومًا","Energy, last 30 days")} <span class="right muted">${range30}</span></h2>${barChart(energy,{h:70,color:"var(--gold)",labels:[fmtDay(days30[0],{day:"numeric",month:"short"}),"",fmtDay(days30[29],{day:"numeric",month:"short"})]})}</section>
     <section class="card c12"><h2>${L("مراجعات سابقة","Past reviews")}</h2><div class="list">
       ${past.length ? past.map(([w,r])=>`<div class="item"><div class="t"><b>${L(`أسبوع ${esc(fmtDay(w,{day:"numeric",month:"short"}))}`, `Week of ${esc(fmtDay(w,{day:"numeric",month:"short"}))}`)}</b>${r.rating?` <span class="chip">${moodL(r.rating-1)}</span>`:""}${r.focus?`<div class="small muted">${L("الهدف","Focus")}: ${esc(r.focus)}${r.focusResult?` · ${r.focusResult===1?L("تمام ✓","done ✓"):r.focusResult===2?L("جزء منها","partly"):L("لسه","not yet")}`:""}</div>`:""}</div><button class="btn sm ghost" data-act="rv-open" data-w="${w}">${L("فتح","Open")}</button></div>`).join("") : `<div class="empty">${L("مراجعات الجمعة ستتجمع هنا.","Your Friday reviews will collect here.")}</div>`}</div></section>
-    ${badgesCard()}
   </div>`;
 }
 

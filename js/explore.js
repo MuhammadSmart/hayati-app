@@ -1043,12 +1043,11 @@ function todayPaths(){ return todayPool().paths.map(p => Object.assign({}, p, {d
    five minutes and the healthy feed (not at night) right under them. It replaces the separate pause card, which was off
    by default since 3.0. */
 function freeCard(){
-  const u = urgeOf(todayKey()), streak = cleanStreak();
+  const u = urgeOf(todayKey());
   const sub = u.ok ? L(`قاومت ${timesWord(u.ok)} النهارده. كمّل كده`, `You turned it around ${timesWord(u.ok)} today. Keep going`) : L("بدل السكرول، اختار حاجة تفيدك", "Instead of scrolling, pick something worthwhile");
-  const keep = streak ? ` · ${L(`بعيد عن السكرول ${daysWord(streak)} ورا بعض`, `${streak} ${streak === 1 ? "day" : "days"} away from scrolling`)}` : "";
   const ic = x => `<span aria-hidden="true">${x}</span>`;
   return `<section class="card c12 free" id="free" aria-labelledby="free-h"><h2 id="free-h">${L("عايز تمسك الموبايل؟ خلّيه مفيد", "Picking up your phone? Make it count")}</h2>
-    <p class="small free-sub"><span class="muted">${sub}${keep}</span><a href="#explore">${L("كل الاستكشاف ›", "All of Explore ›")}</a></p>${discoverCard()}
+    <p class="small free-sub"><span class="muted">${sub}</span><a href="#explore">${L("كل الاستكشاف ›", "All of Explore ›")}</a></p>${discoverCard()}
     <div class="free-quick"><a class="btn primary" href="#pause">${ic("🌿")} ${L("دقيقة هدوء", "A calm minute")}</a>${isNight() ? "" : `<a class="btn" href="#feed">${L("الفيد الصحي", "Healthy feed")}</a>`}</div></section>`;
 }
 /* the six ways in. The id, .dc-go and .dc-cont stay as they were, so links, tests and habits keep working. */

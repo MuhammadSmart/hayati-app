@@ -47,9 +47,7 @@ function viewPause(){
   const pz = state.pz;
   const head = `<div class="daybar"><div><h1>${L("لحظة قبل ما تسكرول","A moment before you scroll")}</h1><div class="sub">${L("الرغبة بتعدّي في حوالي دقيقة. خليك معاها لحد ما تهدى.","The urge passes in about a minute. Stay with it until it settles.")}</div></div></div>`;
   const stage = pz.step === "choose" ? pauseChoices() : pz.step === "why" ? pauseWhy() : pz.step === "done" ? pauseDone(pz) : breatheStage(pz);
-  const x = badgeStats(), got = BADGES.filter(b => b[3](x)).length;
-  const fold = `<details class="card pz-fold"><summary>${L("السلسلة والأوسمة","Streak and badges")} <span class="muted small">· ${L(`${got} من ${BADGES.length}`, `${got} of ${BADGES.length}`)}</span></summary><div class="pz-fold-b">${badgesBody(x)}</div></details>`;
-  return head + `<div class="pz"><div class="pz-main">${stage}${pauseStats()}</div><div class="pz-side">${whyCard()}${screenCard()}${fold}</div></div>`;
+  return head + `<div class="pz"><div class="pz-main">${stage}${pauseStats()}</div><div class="pz-side">${whyCard()}${screenCard()}</div></div>`;
 }
 
 /* the moment itself: one dial, one decision */
@@ -109,12 +107,11 @@ function pauseDone(pz){
 }
 function pauseStats(){
   const days = lastNDays(7), t = todayKey(), u = urgeOf(t), ok = days.map(k => urgeOf(k).ok), week = ok.reduce((a,b) => a+b, 0);
-  const st = cleanStreak(), fr = (state.days[t] || {}).feed || 0, top = Math.max(1, ...ok), ins = urgeInsight();
+  const fr = (state.days[t] || {}).feed || 0, top = Math.max(1, ...ok), ins = urgeInsight();
   return `<section class="card pz-stat"><h2>${L("متابعتك","Your progress")}</h2>
     <div class="pz-nums">
       <div><b>${u.ok}</b><span>${L("قاومت النهارده","turned around")}</span></div>
       <div><b>${week}</b><span>${L("الأسبوع ده","this week")}</span></div>
-      <div><b>${st}</b><span>${L("أيام ورا بعض","days in a row")}</span></div>
     </div>
     <div class="pz-week" aria-hidden="true">${days.map((k, i) => `<i class="${ok[i] ? "on" : ""}" style="--h:${Math.round(ok[i] / top * 100)}%"></i>`).join("")}</div>
     <p class="small muted" style="margin:8px 0 0">${L(`فتحت السوشيال ${u.gave} مرة النهارده · جولات الفيد الصحي ${fr}`, `Opened social ${u.gave} time(s) today · healthy feed rounds ${fr}`)}</p>
@@ -261,7 +258,7 @@ setInterval(() => {
   if (b) b.textContent = el % 10 < 4 ? L("شهيق","Breathe in") : L("زفير","Breathe out");
 }, 250);
 
-/* ---------- more against scrolling: triggers, reasons, screen time, morning/night, "I have 5 minutes", streak, badges, sharing ---------- */
+/* ---------- more against scrolling: triggers, reasons, screen time, morning/night, "I have 5 minutes", sharing ---------- */
 const TRIGGERS = [["bored","ملل","Bored"],["stress","توتر أو ضيق","Stressed"],["tired","تعب","Tired"],["lonely","وحدة","Lonely"],["habit","عادة من غير سبب","Just habit"]];
 const trigL = id => { const t = TRIGGERS.find(x => x[0] === id); return t ? L(t[1], t[2]) : ""; };
 const TRIG_TIP = {bored:["جهّز «عندي 5 دقايق» للأوقات دي.","Keep \"I have 5 minutes\" ready for those times."], stress:["جرّب دعاء الكرب والوضوء قبل ما تمسك الموبايل.","Try the dua for distress and wudu before you pick up the phone."], tired:["التعب علاجه نوم أو راحة، مش شاشة.","Tiredness needs sleep or rest, not a screen."], lonely:["كلّم حد بدل ما تسكرول.","Call someone instead of scrolling."], habit:["حط الموبايل بعيد عنك في الوقت ده.","Put the phone out of reach at that time."]};
@@ -276,30 +273,6 @@ function urgeInsight(){
     `Last two weeks: the urge to scroll comes mostly ${B[3]}${tt ? `, and the top reason is "${trigL(tt[0])}" (${timesWord(tt[1])})` : ""}.${tt ? " " + TRIG_TIP[tt[0]][1] : ""}`);
 }
 
-/* streak and badges */
-const dayClean = k => { const d = state.days[k] || {}, u = urgeOf(k); return !u.gave && ((u.ok || 0) + (d.feed || 0) + (d.quick || 0)) > 0; };
-function cleanStreak(){ let k = todayKey(); if (!dayClean(k)) k = addDays(k, -1); let n = 0; while (dayClean(k) && n < 3000){ n++; k = addDays(k, -1); } return n; }
-function bestStreak(){ const ks = Object.keys(state.days).sort(); let best = 0, run = 0, prev = null; for (const k of ks){ if (dayClean(k)){ run = prev && diffDays(prev, k) === 1 ? run + 1 : 1; best = Math.max(best, run); prev = k; } else { run = 0; prev = null; } } return Math.max(best, cleanStreak()); }
-const totalOk = () => Object.keys(state.days).reduce((a, k) => a + urgeOf(k).ok, 0);
-const BADGES = [
-  ["s3","3 أيام ورا بعض","3 days in a row", x => x.best >= 3], ["s7","أسبوع كامل","A full week", x => x.best >= 7], ["s14","أسبوعين","Two weeks", x => x.best >= 14],
-  ["s30","شهر كامل","A full month", x => x.best >= 30], ["s40","40 يوم: عادة جديدة","40 days: a new habit", x => x.best >= 40],
-  ["r10","قاومت 10 مرات","Turned it around 10 times", x => x.ok >= 10], ["r50","قاومت 50 مرة","50 times", x => x.ok >= 50], ["r100","قاومت 100 مرة","100 times", x => x.ok >= 100],
-  ["sc","يوم تحت هدف الشاشة","A day under your screen goal", x => x.under], ["kh","خلصت 7 جولات «عندي 5 دقايق»","7 \"5 minutes\" tasks done", x => x.quick >= 7]];
-function badgeStats(){ const g = screenGoal(); return {best: bestStreak(), ok: totalOk(), under: !!g && Object.values(state.days).some(d => d.screen != null && d.screen <= g), quick: Object.values(state.days).reduce((a, d) => a + (d.quick || 0), 0)}; }
-function badgesBody(x){
-  const st = cleanStreak();
-  return `
-    <div class="metrics" style="margin-bottom:12px"><div class="metric"><span class="l">${L("أيام ابتعدت فيها عن السكرول ورا بعض","Days in a row you stepped away from scrolling")}</span><span class="num"><b style="font-size:26px">${st}</b></span></div>
-      <div class="metric"><span class="l">${L("أطول سلسلة","Longest streak")}</span><span class="num"><b style="font-size:26px">${x.best}</b></span></div></div>
-    <div class="badges">${BADGES.map(b => `<span class="badge ${b[3](x) ? "" : "off"}">${b[3](x) ? "★" : "☆"} ${L(b[1], b[2])}</span>`).join("")}</div>
-    <p class="small muted" style="margin:10px 0 0">${L("اليوم بيتحسب لو قاومت أو خلصت جولة فيد أو «عندي 5 دقايق»، ومافتحتش السوشيال.","A day counts when you turned the urge around, finished a feed round or a \"5 minutes\" task, and didn't open social media.")}</p>`;
-}
-
-function badgesCard(){
-  const x = badgeStats(), got = BADGES.filter(b => b[3](x)).length;
-  return `<section class="card c12"><h2>${L("السلسلة والأوسمة","Streak and badges")} <span class="right muted">${L(`${got} من ${BADGES.length}`, `${got} of ${BADGES.length}`)}</span></h2>${badgesBody(x)}</section>`;
-}
 
 /* your reasons */
 const whyList = () => S().why || [];
@@ -376,8 +349,7 @@ function scrollWeekCard(ws){
   return `<section class="card c12"><h2>${L("السكرول الأسبوع ده","Scrolling this week")} <a class="right small" href="#pause">${L("التفاصيل","Details")}</a></h2>
     <div class="metrics"><div class="metric"><span class="l">${L("قاومت","Turned around")}</span><span class="num"><b style="font-size:22px">${ok}</b></span></div>
       <div class="metric"><span class="l">${L("فتحت السوشيال","Opened social")}</span><span class="num"><b style="font-size:22px">${gave}</b></span></div>
-      <div class="metric"><span class="l">${L("متوسط الشاشة","Avg screen time")}</span><span class="num"><b style="font-size:20px">${sc.length ? fmtMins(sc.reduce((a,b) => a+b, 0) / sc.length) : "—"}</b>${g ? ` <span class="muted small">/ ${fmtMins(g)}</span>` : ""}</span></div>
-      <div class="metric"><span class="l">${L("السلسلة","Streak")}</span><span class="num"><b style="font-size:22px">${cleanStreak()}</b></span></div></div>
+      <div class="metric"><span class="l">${L("متوسط الشاشة","Avg screen time")}</span><span class="num"><b style="font-size:20px">${sc.length ? fmtMins(sc.reduce((a,b) => a+b, 0) / sc.length) : "—"}</b>${g ? ` <span class="muted small">/ ${fmtMins(g)}</span>` : ""}</span></div></div>
     ${ins ? `<p class="small" style="margin:10px 0 0">${esc(ins)}</p>` : ""}</section>`;
 }
 

@@ -312,25 +312,17 @@ function muhasabahState(day){
 }
 /* ---------- #90: the tap-only reflection card ----------
    The owner's ruling: it is not called «المحاسبة», nothing in it may imply he stopped to judge himself, and it must not ask
-   anyone to type. Three lines, taps only, «أخرى» the single escape hatch. The mood read the rest of the app charts now comes
-   from «حالك إيه», mapped onto the same 1..5 scale the removed scale wrote, so the weekly average and the 30-day chart keep
-   real answers instead of a permanent zero. */
+   anyone to type. Two lines, taps only, «أخرى» the single escape hatch. The mood is asked in one place only, «دقيقة مع حياتي»,
+   so this card no longer asks it; a feeling saved here before stays in the day record. */
 const MH_G = [["health","الصحة","Health"],["family","الأهل","Family"],["work","الشغل","Work"],["friends","أصحابي","Friends"],
   ["rizq","الرزق","Provision"],["sitr","الستر","Being covered"],["time","وقت فاضي","Free time"],["ilm","علم","Knowledge"],
   ["sleep","نوم كويس","Good sleep"],["calm","راحة البال","Peace of mind"]];
 const MH_T = [["fajr","أصحى للفجر","Wake for Fajr"],["gym","أتمرن","Exercise"],["work","أخلّص شغل مؤجّل","Finish delayed work"],
   ["visit","أزور حد","Visit someone"],["read","أقرأ","Read"],["sleep","أنام بدري","Sleep early"],["save","أوفّر","Save"],
   ["tidy","أرتّب حاجة","Tidy something"],["walk","أمشي","Walk"],["call","أكلّم صاحبي","Call a friend"]];
-const MH_FEEL = [["rested","مرتاح","Good",5],["ok","عادي","Okay",3],["tired","تعبان","Tired",1]];
 const mhGet = day => { const m = (state.days[day] || {}).mh || {}; return { g: Array.isArray(m.g) ? m.g.slice() : [], t: Array.isArray(m.t) ? m.t.slice() : [], feel: m.feel || "", go: m.go || "", to: m.to || "" }; };
 function setDayMh(day, m){
   const d = getDay(day); d.mh = { g: m.g.slice(), t: m.t.slice(), feel: m.feel, go: m.go || "", to: m.to || "" };
-  /* حالك إيه is the one source for the mood read the review and the analytics chart: the same 1..5 scale the removed scale
-     wrote, so nothing downstream changes and no number is invented. Cleared when the choice is cleared. */
-  const f = MH_FEEL.find(x => x[0] === m.feel);
-  d.reflect = Object.assign({}, d.reflect || {});
-  if (f) d.reflect.mood = f[3]; else delete d.reflect.mood;
-  if (!Object.keys(d.reflect).length) delete d.reflect;
   saveDay(day, d); render();
 }
 function mhLine(day, f, label, opts, cap, m){
@@ -344,17 +336,16 @@ function mhLine(day, f, label, opts, cap, m){
     <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px">${opts.map(chip).join("")}${others}${full ? "" : other}</div>${input}</div>`;
 }
 function mhTapCard(day, opts = {}){
-  const m = mhGet(day), feel = MH_FEEL.map(([v, ar, en]) => `<button type="button" class="btn sm${m.feel === v ? " on" : ""}" data-act="mh-feel" data-v="${v}" data-day="${day}" aria-pressed="${m.feel === v}">${L(ar, en)}</button>`).join("");
+  const m = mhGet(day);
   return `<div class="mh-tap stack">
     ${mhLine(day, "g", L("اختار 5 حاجات انت ممتن لها", "Pick 5 things you're grateful for"), MH_G, 5, m)}
     ${mhLine(day, "t", L("اختار 3 حاجات نفسك تعملها بكرة", "Pick 3 things you want to do tomorrow"), MH_T, 3, m)}
-    <div class="mh-line"><div class="row small"><span>${L("حالك إيه؟", "How are you?")}</span></div><div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px">${feel}</div></div>
   </div>${opts.after || ""}`;
 }
 function muhasabahCard(){
   const ev = eveningWindow(), st = muhasabahState(ev.day), m = mhGet(ev.day);
   const later = `<button class="linkbtn" type="button" data-act="mh-later">${L("لاحقًا", "Later")}</button>`;
-  const done = m.g.length || m.t.length || m.feel;
+  const done = m.g.length || m.t.length;
   /* the guided pause is a feature that stays: it is a quiet link beside «لاحقًا», never the big button it used to be, so the
      card still leads with the three taps and the longer flow is still one tap away for anyone who wants it */
   const pause = `<button class="linkbtn" type="button" data-act="wakfa-open" data-day="${ev.day}">${wakfaDraftOn(ev.day)
@@ -386,7 +377,6 @@ Object.assign(ACT, {
     if (i >= 0) m.g.splice(i, 1); else if (m.g.length < 5) m.g.push(v); setDayMh(day, m); },
   "mh-t": el => { const day = el.dataset.day, v = el.dataset.v, m = mhGet(day), i = m.t.indexOf(v);
     if (i >= 0) m.t.splice(i, 1); else if (m.t.length < 3) m.t.push(v); setDayMh(day, m); },
-  "mh-feel": el => { const day = el.dataset.day, v = el.dataset.v, m = mhGet(day); m.feel = m.feel === v ? "" : v; setDayMh(day, m); },
   "mh-other": el => { state.mhOther = state.mhOther === el.dataset.f ? null : el.dataset.f; render(); },
 });
 Object.assign(CHANGE, {
