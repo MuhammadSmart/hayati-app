@@ -153,6 +153,9 @@ const derive = (hifz, extra) => MODEL.derive({ hifz, hifzCurrent: null, ayahs: A
   eq([noBounds.surahs[1].mem, noBounds.surahs[1].total, noBounds.surahs[1].complete], [50, 286, false], "the surah's own numbers are all still real");
   eq(noBounds.totals, { ayahs: 50, totalAyahs: 6236, completeSurahs: 0, startedSurahs: 1 }, "and so are the totals");
   eq(noBounds.continueAt, { kind: "continue", surah: 2, ayah: 51, juz: null }, "continue works, with a null juz rather than a guess");
+  eq([noBounds.surahs[1].nextAyah, noBounds.surahs[0].nextAyah], [51, 1], "a partial surah's next ayah is mem + 1, and an unstarted one is ayah 1");
+  const done = derive({ 1: AYAHS[0], 2: 50 });
+  eq([done.surahs[0].nextAyah, done.surahs[1].nextAyah], [null, 51], "a finished surah has no next ayah while its neighbour still does");
 
   const truncated = JSON.parse(JSON.stringify(BOUNDS)); truncated.surahs = truncated.surahs.slice(0, 100);
   const noSpans = JSON.parse(JSON.stringify(BOUNDS)); delete noSpans.surahs[3].pageSpans;
@@ -186,6 +189,10 @@ const derive = (hifz, extra) => MODEL.derive({ hifz, hifzCurrent: null, ayahs: A
   eq(r.totals.completeSurahs, 114, "all 114 surahs complete");
   eq(r.juz.every(j => j.complete), true, "all 30 ajza complete");
   eq(r.problems, [], "and nothing reported as invalid");
+  /* a complete surah has no next ayah: null, not one past its last ayah */
+  eq(r.surahs.every(x => x.nextAyah === null), true, "every surah in the full Quran has nextAyah null, not 8 or 287");
+  eq([r.surahs[0].nextAyah, r.surahs[1].nextAyah], [null, null], "al-Fatiha (7 ayahs) and al-Baqara (286) both report null");
+  eq(r.surahs.filter(x => x.state === "full").length, 114, "and all 114 read as full");
 }
 
 /* ---------- completed ajza ---------- */

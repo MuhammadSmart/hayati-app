@@ -51,6 +51,8 @@ Measured in a browser against a real server, at this head:
 
 In `no-counts` the memorised counts are still real: `derive({ hifz: { 2: 50 } })` reports 50 ayahs in surah 2, `nextAyah` 51, `totals.ayahs` 50, `startedSurahs` 1, the continue position `{ kind: "continue", surah: 2, ayah: 51, juz: null }`, and today's scheduled revision with `mem: 50, total: null`. It never reports that nothing is recorded. A surah with ayahs but an unknown length has `state: "recorded"` and `complete: null`, so no caller can read it as complete or as empty.
 
+`nextAyah` is the next ayah to memorise: `mem + 1` while any ayah remains, and **`null` for a surah whose prefix covers the whole surah**, because a complete surah has no next ayah. It is `mem + 1` even when the surah's length is unknown, since the next ayah of the surah is the same either way. A caller must treat `null` as "nothing left here" and must not add one to `mem` itself.
+
 `pages` and `juz` are `null`, never `0`, whenever they cannot be computed, so a tile cannot show "0 pages memorised" because a file failed to load. Recovery is a plain re-derive: the same stored data with valid boundaries supplied afterwards returns the full numbers, with nothing cached or sticky, and a test pins that.
 
 A caller must check `dataState` before showing a page count, a juz figure or a completeness claim. The per-surah counts, the continue card and the scheduled revision are safe in every state.

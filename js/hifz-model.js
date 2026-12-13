@@ -119,8 +119,9 @@
         /* null, not false, when the length is unknown */
         complete: total === null ? null : mem >= total,
         current: false,
-        /* the next ayah to memorise; derivable from the prefix alone, so it survives without the metadata */
-        nextAyah: mem + 1
+        /* the next ayah to memorise: null when the surah is complete (it has no next ayah), mem + 1 otherwise, and
+           still mem + 1 when only the length is unknown, because the next ayah of the surah is mem + 1 either way */
+        nextAyah: total !== null && mem >= total ? null : mem + 1
       });
     }
 
