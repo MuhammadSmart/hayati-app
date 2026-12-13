@@ -104,7 +104,11 @@ function goHref(h){
 document.addEventListener("click", e => {
   const a = e.target.closest && e.target.closest("#tabs a, .subnav a"); if (!a) return;
   const h = a.getAttribute("href") || "";
-  if (h !== (location.hash || "#" + state.view)) return;   /* a real move: let the link navigate */
+  if (h !== (location.hash || "#" + state.view)){
+    /* the Mushaf tab opens at the khatma bookmark, not at the last page that was on screen */
+    if (h === "#mushaf"){ state.mushafPage = null; state.selAya = null; state.hitAya = null; }
+    return;   /* a real move: let the link navigate */
+  }
   e.preventDefault(); toViewTop();
 });
 let toastTimer = 0;
