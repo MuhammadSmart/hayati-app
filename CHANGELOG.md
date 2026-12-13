@@ -5,7 +5,7 @@ the existing tokens; the Mushaf, the layout and the look of each control are unc
 
 - 18 small buttons that were a symbol or a generic word now say what they do and to what, in both languages, for
   example "Delete step: {title}" (`js/app.js:1213`, `js/app.js:2058-2059`, `js/app.js:2157`, `js/pause.js:232`,
-  `js/pause.js:316`). Their visible symbols stay.
+  `js/pause.js:316`). Their visible text stays.
 - The task box, the "I don't work" box, the link under the Top 3 card and the small link in a card heading now have a tap
   area of at least 24px each way, and they look the same size as before (`css/app.css:66`, `css/app.css:116-118`,
   `css/today.css:150`, `css/today.css:216`).
