@@ -53,8 +53,8 @@ function render(){
 /* direct links: #item/<id> opens one Explore item (3.1). The item still has to pass isContentPublishable in direct mode. */
 function route(){ let h = location.hash.slice(1), show = null; const prev = state.view;
   if (h === "more") h = "life"; /* 2A: the old More hub is now My Life; the link keeps working */
-  /* the Work page is gone: an old #work link lands on Today */
-  if (h === "work"){ h = "today"; try { history.replaceState(null, "", "#today"); } catch (e){} }
+  /* the Work page and the field-courses page are gone: an old #work or #work-courses link lands on Today */
+  if (h === "work" || h === "work-courses" || h.startsWith("work-courses/")){ h = "today"; try { history.replaceState(null, "", "#today"); } catch (e){} }
   if (h.startsWith("item/")){ try { show = decodeURIComponent(h.slice(5)).slice(0, 120); } catch (e){} h = "explore"; }
   /* #mushaf/<surah>/<ayah> opens the reader at that ayah (#92). The hash is left as it is, so the link stays shareable
      and Back/Forward walk the ayah views; the page itself is resolved by viewMushaf once quran.json is here, because the
@@ -72,7 +72,7 @@ function route(){ let h = location.hash.slice(1), show = null; const prev = stat
   if (h === "mushaf" && !ayaLink && !state.ayaOpen){ state.selAya = null; state.hitAya = null; }
   state.ayaOpen = false;
   /* 3B: #prayers/insights, #gym/track, #deen-courses/track…: open the page in that mode (remembered like a tap on the switch) */
-  const im = h.match(/^(prayers|gym|deen-courses|work-courses)\/(insights|track)$/); if (im){ h = im[1]; setInsPref(INS_ROUTES[im[1]], {mode: im[2]}); try { history.replaceState(null, "", "#" + h); } catch (e){} }
+  const im = h.match(/^(prayers|gym|deen-courses)\/(insights|track)$/); if (im){ h = im[1]; setInsPref(INS_ROUTES[im[1]], {mode: im[2]}); try { history.replaceState(null, "", "#" + h); } catch (e){} }
   state.view = VIEWS[h] ? h : "today"; state.openPrayer = null; state.armed = null;
   /* leaving the mushaf drops focus mode, so Back or a hash change cannot leave another page with its chrome hidden */
   if (state.view !== "mushaf" && state.mFocus){ state.mFocus = false; try { document.body.classList.remove("m-focus"); } catch (e){} }

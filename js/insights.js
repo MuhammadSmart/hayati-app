@@ -140,7 +140,7 @@ function ixEmptyPeriod(area, m, enc){
 function ixFirstUse(area){
   if (area === "learning") return `<section class="card ix-first">${HayatiCharts.empty({art: IXART.learning, title: L("لسه مفيش دروس مسجّلة", "No lessons recorded yet"),
     body: L("بعد كل درس دوس «خلصت درس ✓» في صفحة دوراتك، وهتبدأ رحلة تعلّمك تظهر هنا.", "After each lesson, press “Lesson done ✓” on a course page, and your learning journey will start to show here."),
-    action: `<div class="row"><a class="btn primary" href="#deen-courses/track">${L("الدروس الدينية", "Religious lessons")}</a><a class="btn" href="#work-courses/track">${L("دورات المجال", "Courses in my field")}</a></div>`})}</section>`;
+    action: `<div class="row"><a class="btn primary" href="#deen-courses/track">${L("الدروس الدينية", "Religious lessons")}</a></div>`})}</section>`;
   const w = area === "worship";
   const act = w ? `<div class="row"><button type="button" class="btn primary" data-act="ins-record" data-d="prayer">${L("سجّل صلاة", "Record a prayer")}</button><button type="button" class="btn" data-act="ins-record" data-d="quran">${L("سجّل قراءة", "Record reading")}</button></div>`
     : `<div class="row"><button type="button" class="btn primary" data-act="ins-record" data-d="workout">${L("سجّل تمرين", "Record a workout")}</button><button type="button" class="btn" data-act="ins-mode" data-id="fitness" data-d="track">${L("سجّل يوم راحة", "Mark a rest day")}</button></div>`;
@@ -574,7 +574,7 @@ function ixLActivity(m, ins){
 function ixCourses(m, ins){
   const C = HayatiCharts, past = m.period.status === "complete", list = m.courses.filter(c => c.inPeriod > 0 || c.status === "active");
   const head = ixCardHead(IXI.layers, L("رحلة دوراتك", "Your course journey"), L("التقدم دلوقتي، وجنبه دروس الفترة", "Progress now, with the period's lessons beside it"), ixAsOf());
-  const links = `<div class="row"><a class="btn sm" href="#deen-courses/track">${L("الدروس الدينية", "Religious lessons")}</a><a class="btn sm" href="#work-courses/track">${L("دورات المجال", "Courses in my field")}</a></div>`;
+  const links = `<div class="row"><a class="btn sm" href="#deen-courses/track">${L("الدروس الدينية", "Religious lessons")}</a></div>`;
   if (!list.length) return `<section class="card ix-card ix-courses">${head}${C.empty({title: L("مفيش دورات شغال فيها دلوقتي", "No courses in progress now"),
     body: L("أضف دورة أو سلسلة دروس من صفحة الدورات، وهتظهر هنا.", "Add a course or a lesson series on a course page, and it shows here."), action: links})}</section>`;
   /* milestones of a course's current progress: a quarter, half, three quarters, all lessons (ticks on the bar, the last one reached in words) */
@@ -630,7 +630,7 @@ function ixAreas(m){
   const tile = a => { const inner = `<span class="ix-cico is-${a.key}" aria-hidden="true">${IX_LICON(a.key)}</span><span class="ix-area-t"><b>${esc(IX_LCAT(a.key))}</b>
       <span class="ix-area-n"><b class="num">${a.lessons}</b> ${esc(ixU(a.lessons, "lesson"))} · ${esc(wh)}</span>
       ${a.active || a.finished ? `<span class="ix-area-s">${esc(L("دلوقتي: ", "Now: ") + [a.active ? L(`${a.active} شغال فيها`, `${a.active} in progress`) : "", a.finished ? L(`${a.finished} خلصتها`, `${a.finished} finished`) : ""].filter(Boolean).join(" · "))}</span>` : ""}</span>`;
-    return a.key === "other" ? `<li><div class="ix-area">${inner}</div></li>` : `<li><a class="ix-area" href="#${a.key}-courses/track">${inner}<span class="ix-area-go" aria-hidden="true">${nextArrow()}</span></a></li>`; };
+    return a.key === "other" || a.key === "work" ? `<li><div class="ix-area">${inner}</div></li>` : `<li><a class="ix-area" href="#${a.key}-courses/track">${inner}<span class="ix-area-go" aria-hidden="true">${nextArrow()}</span></a></li>`; };
   return `<section class="card ix-card ix-areas">${ixCardHead(IXI.grid, L("مجالات التعلّم", "Areas of learning"), L("افتح أي مجال عشان تسجّل أو تعدّل", "Open an area to record or edit"))}
     <ul class="ix-area-l">${m.areas.map(tile).join("")}</ul>
     <p class="ix-note">${L("القراية والفرجة في «استكشف» ليها سجلها هناك، ومش بتتحسب دروس هنا.", "Reading and watching in Explore have their own history there and aren't counted as lessons here.")} <a href="#explore">${L("افتح استكشف", "Open Explore")}</a></p></section>`;

@@ -1838,7 +1838,7 @@ function viewCourses(cat){
 function coursesCard(){
   const act = coursesArr().filter(c => (c.status||"active") === "active").sort((a,b)=>(b.lastAt||"").localeCompare(a.lastAt||"") || (b.created||0)-(a.created||0)).slice(0,3);
   if (!act.length) return "";
-  return `<section class="card c12"><h2>${L("كمّل السماع","Continue listening")} <span class="right"><a class="btn sm ghost" href="#deen-courses">${L("الدروس الدينية","Religious lessons")}</a> <a class="btn sm ghost" href="#work-courses">${L("دورات المجال","Field courses")}</a></span></h2>
+  return `<section class="card c12"><h2>${L("كمّل السماع","Continue listening")} <span class="right"><a class="btn sm ghost" href="#deen-courses">${L("الدروس الدينية","Religious lessons")}</a></span></h2>
     <div class="metrics">${act.map(c => { const tot = +c.total||0, done = +c.done||0, url = safeUrl(c.url);
       return `<div class="metric" style="gap:6px"><span class="l">${c.cat==="deen"?L("ديني","Religious"):L("المجال","Field")}${c.by?` · ${esc(c.by)}`:""}</span><b style="overflow-wrap:anywhere">${esc(c.title)}</b>
         <span class="small muted">${tot?L(`الدرس ${Math.min(done+1,tot)} من ${tot}`, `Lesson ${Math.min(done+1,tot)} of ${tot}`):L(`الدرس ${done+1}`, `Lesson ${done+1}`)}</span>
@@ -1995,14 +1995,15 @@ function contactsSection(){
 
 
 /* ---------- category dashboards (Phase 3B) ---------- */
-/* Worship (#prayers), Fitness (#gym) and the two course pages (#deen-courses, #work-courses) each have two modes: «التسجيل والمتابعة» (track: the page as it always was, with its
+/* Worship (#prayers), Fitness (#gym) and the course page (#deen-courses) each have two modes: «التسجيل والمتابعة» (track: the page as it always was, with its
    fast recording) and «الإحصائيات والتحليلات» (insights: js/insights.js, drawn from the records by js/insights-engine.js).
-   Both course pages open one Learning dashboard (area "learning", one remembered mode): it covers religious lessons and
-   courses in the field together, and links back to each page (Phase 3B.3, docs/phase-3b/finance-learning.md).
+   The course page opens one Learning dashboard (area "learning", one remembered mode): it still counts any saved
+   courses in the field, and links back to the religious lessons page (Phase 3B.3, docs/phase-3b/finance-learning.md).
+   The field-courses page itself is gone: an old #work-courses link opens Today.
    The mode, the period kind and the chosen exercise are remembered on this device in "hayati-insights" (a pref, so it
    travels with backups); the period itself always starts at today. Deep links: #prayers/insights, #gym/track,
-   #work-courses/track, … */
-const INS_KEY = "hayati-insights", INS_ROUTES = {prayers: "worship", gym: "fitness", "deen-courses": "learning", "work-courses": "learning"};
+   #deen-courses/track, … */
+const INS_KEY = "hayati-insights", INS_ROUTES = {prayers: "worship", gym: "fitness", "deen-courses": "learning"};
 const INS_AREAS = ["worship", "fitness", "learning"];
 function insPrefs(){ try { const o = JSON.parse(localStorage.getItem(INS_KEY) || "{}"); return isObj(o) ? o : {}; } catch (e){ return {}; } }
 const insPref = area => { const o = insPrefs()[area]; return isObj(o) ? o : {}; };
@@ -2094,8 +2095,8 @@ function needScript(src, ready){
   return false;
 }
 const needWidgets = () => needScript("js/widgets.js", () => typeof widgetCard === "function");
-const VIEWS = {today:()=>viewToday(), clips:()=>viewClips(), prayers:()=>insMode("worship")==="insights"?insightsPage("worship"):viewPrayers(), quran:viewQuran, gym:()=>insMode("fitness")==="insights"?insightsPage("fitness"):viewGym(), people:viewPeople, reflect:viewReflect, mushaf:viewMushaf, adhkar:viewAdhkar, "deen-courses":()=>insMode("learning")==="insights"?insightsPage("learning"):viewCourses("deen"), "work-courses":()=>insMode("learning")==="insights"?insightsPage("learning"):viewCourses("work"), pause:()=>viewPause(), feed:()=>viewFeed(), };
-const PARENT = {pause:"pause", clips:"explore", feed:"explore", watch:"explore", games:"explore", mushaf:"quran", adhkar:"prayers", hadith:"prayers", "deen-courses":"prayers", "work-courses":"prayers"};
+const VIEWS = {today:()=>viewToday(), clips:()=>viewClips(), prayers:()=>insMode("worship")==="insights"?insightsPage("worship"):viewPrayers(), quran:viewQuran, gym:()=>insMode("fitness")==="insights"?insightsPage("fitness"):viewGym(), people:viewPeople, reflect:viewReflect, mushaf:viewMushaf, adhkar:viewAdhkar, "deen-courses":()=>insMode("learning")==="insights"?insightsPage("learning"):viewCourses("deen"), pause:()=>viewPause(), feed:()=>viewFeed(), };
+const PARENT = {pause:"pause", clips:"explore", feed:"explore", watch:"explore", games:"explore", mushaf:"quran", adhkar:"prayers", hadith:"prayers", "deen-courses":"prayers"};
 let renderQueued = false;
 
 
