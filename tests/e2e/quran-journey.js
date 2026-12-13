@@ -90,6 +90,8 @@ const Q = require('../../js/quran-core.js');
   await test('The existing controls write only settings.quran, keep their meaning for ayahs 1..N, and can be undone', async () => {
     const p = await open(seed(legacyQuranV2), '#quran'); await p.waitForSelector('#hifz-search');
     const cnt = n => p.evaluate(n => S().hifz[n] || 0, n);
+    /* the map opens the current juz (67 is the seeded current surah, juz 29), so reach al-Baqara through its own juz */
+    await p.click('[data-act=atlas-juz][data-j="1"]'); await p.waitForSelector('[data-act=surah-open][data-n="2"]');
     await p.click('[data-act=surah-open][data-n="2"]'); await p.waitForSelector('[data-act=hifz][data-n="2"][data-d="1"]');
     await p.click('[data-act=hifz][data-n="2"][data-d="1"]'); eq(await cnt(2), 21, 'stepper +1');
     await p.click('[data-act=hifz-add][data-n="2"]'); eq(await cnt(2), 26, '+5');

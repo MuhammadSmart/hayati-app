@@ -20,6 +20,12 @@
   },
   "entries": [
     {
+      "path": "adhkar.json",
+      "class": "A",
+      "licence": "owner-accepted",
+      "noticeRef": "NOTICE.md §9 (Hisn al-Muslim adhkar: no rights-holder terms; the owner accepted the risk on 2026-12-10)"
+    },
+    {
       "path": "content/featured.json",
       "class": "B",
       "licence": "project",
@@ -38,13 +44,13 @@
       "noticeRef": "project: authored for Hayati"
     },
     {
-      "path": "content/games/nonograms.json",
+      "path": "content/games/logic-pack.json",
       "class": "B",
       "licence": "project",
       "noticeRef": "project: authored for Hayati"
     },
     {
-      "path": "content/games/logic-pack.json",
+      "path": "content/games/nonograms.json",
       "class": "B",
       "licence": "project",
       "noticeRef": "project: authored for Hayati"
@@ -212,6 +218,12 @@
       "noticeRef": "project: authored for Hayati, no third-party terms"
     },
     {
+      "path": "css/quran-atlas.css",
+      "class": "A",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati, no third-party terms"
+    },
+    {
       "path": "css/reflect.css",
       "class": "A",
       "licence": "project",
@@ -350,18 +362,6 @@
       "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
     },
     {
-      "path": "fonts/OFL-Amiri.txt",
-      "class": "B",
-      "licence": "documented",
-      "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
-    },
-    {
-      "path": "fonts/OFL-IBMPlexSansArabic.txt",
-      "class": "B",
-      "licence": "documented",
-      "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
-    },
-    {
       "path": "fonts/MarkaziText-600-arabic.woff2",
       "class": "B",
       "licence": "documented",
@@ -375,6 +375,18 @@
     },
     {
       "path": "fonts/MarkaziText-600-latin.woff2",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
+    },
+    {
+      "path": "fonts/OFL-Amiri.txt",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
+    },
+    {
+      "path": "fonts/OFL-IBMPlexSansArabic.txt",
       "class": "B",
       "licence": "documented",
       "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
@@ -408,6 +420,12 @@
       "class": "B",
       "licence": "documented",
       "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
+    },
+    {
+      "path": "hadith.json",
+      "class": "A",
+      "licence": "owner-accepted",
+      "noticeRef": "NOTICE.md §9 (Riyad al-Salihin hadith: no rights-holder terms; the owner accepted the risk on 2026-12-10)"
     },
     {
       "path": "icons/apple-touch-icon.png",
@@ -536,6 +554,12 @@
       "noticeRef": "project: authored for Hayati, no third-party terms"
     },
     {
+      "path": "js/hifz-model.js",
+      "class": "A",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati, no third-party terms"
+    },
+    {
       "path": "js/insights-engine.js",
       "class": "A",
       "licence": "project",
@@ -572,7 +596,7 @@
       "noticeRef": "project: authored for Hayati, no third-party terms"
     },
     {
-      "path": "js/hifz-model.js",
+      "path": "js/quran-atlas.js",
       "class": "A",
       "licence": "project",
       "noticeRef": "project: authored for Hayati, no third-party terms"
@@ -4650,18 +4674,6 @@
       "class": "B",
       "licence": "documented",
       "noticeRef": "NOTICE.md §6: Tafsir al-Muyassar from QuranEnc (arabic_moyassar v1.0.1), publisher King Fahd Complex"
-    },
-    {
-      "path": "hadith.json",
-      "class": "A",
-      "licence": "owner-accepted",
-      "noticeRef": "NOTICE.md §9 (Riyad al-Salihin hadith: no rights-holder terms; the owner accepted the risk on 2026-12-10)"
-    },
-    {
-      "path": "adhkar.json",
-      "class": "A",
-      "licence": "owner-accepted",
-      "noticeRef": "NOTICE.md §9 (Hisn al-Muslim adhkar: no rights-holder terms; the owner accepted the risk on 2026-12-10)"
     }
   ],
   "excluded": [

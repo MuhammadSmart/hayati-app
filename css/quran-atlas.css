@@ -1,0 +1,100 @@
+/* The Quran memorisation atlas: summary tiles, the continue card, today's revision, and the 114-surah map grouped by
+   juz. Ink, copper and paper only, no new colours; every state is carried by a glyph and a word as well as a tone, so
+   nothing depends on colour alone. */
+
+.atlas{display:grid;gap:12px}
+.atlas-card h2{margin-bottom:10px}
+
+/* ---- summary: counts, never percentages ---- */
+.atlas-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.atlas-tile{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);min-width:0}
+.atlas-tile-l{font-size:12px;color:var(--ink-2);line-height:1.3}
+.atlas-tile .atlas-tile-v,.atlas-tile-v{font-family:var(--ar);font-size:26px;line-height:1.15;color:var(--ink);font-variant-numeric:tabular-nums}
+.atlas-tile-n{font-size:11.5px;color:var(--ink-3);line-height:1.3}
+
+/* ---- the continue card ---- */
+.atlas-hero{position:relative;padding:14px 14px 12px;border:1px solid var(--paper-edge,#E2D3AE);border-radius:14px;
+  background:linear-gradient(160deg,var(--gold-soft),var(--surface) 62%);overflow:hidden}
+.atlas-hero::after{content:"";position:absolute;inset-inline-end:-30px;inset-block-start:-30px;width:120px;height:120px;border-radius:50%;
+  border:1px solid var(--paper-edge,#E2D3AE);opacity:.45;pointer-events:none}
+.atlas-hero-head{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap}
+.atlas-kicker{font-size:12px;letter-spacing:.02em;color:var(--ink-2)}
+.atlas-hero-juz{font-size:11.5px;color:var(--paper-ink,#7A5A1E);border:1px solid var(--paper-edge,#E2D3AE);border-radius:999px;padding:1px 8px}
+.atlas-hero-main{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:6px}
+.atlas-hero-name{font-family:var(--ar);font-size:30px;line-height:1.25;color:var(--ink)}
+.atlas-hero-count{font-size:13px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.atlas-hero-bar{height:8px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);overflow:hidden;margin:8px 0 6px}
+.atlas-hero-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold-soft));transition:width .45s ease}
+.atlas-hero-next{font-size:12.5px;color:var(--ink-2)}
+.atlas-hero-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.atlas-hero.is-empty{background:var(--surface-2)}
+.atlas-hero-line{margin:6px 0 0;font-size:13px;color:var(--ink-2);line-height:1.5}
+
+/* ---- today's revision ---- */
+.atlas-rev{padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.atlas-rev-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.atlas-rev-flag{font-size:11.5px;color:var(--ink-2);border:1px solid var(--line);border-radius:999px;padding:1px 8px}
+.atlas-rev-flag.is-done{color:var(--paper-ink,#7A5A1E);border-color:var(--paper-edge,#E2D3AE);background:var(--gold-soft)}
+.atlas-rev-list{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px}
+.atlas-rev-unit{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:4px 0;border-bottom:1px dashed var(--line)}
+.atlas-rev-unit:last-child{border-bottom:0}
+.atlas-rev-name{font-family:var(--ar);font-size:15px;color:var(--ink)}
+.atlas-rev-state{font-size:11.5px;color:var(--ink-3)}
+.atlas-rev-note{margin:8px 0 0;font-size:11.5px;color:var(--ink-3);line-height:1.45}
+.atlas-rev-empty{margin:6px 0 0;font-size:13px;color:var(--ink-2)}
+
+/* ---- the map ---- */
+.atlas-map{padding:12px 14px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.atlas-map-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.atlas-map-note{font-size:11.5px;color:var(--ink-3)}
+.atlas-filters{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.atlas-filter{font:inherit;font-size:12px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink-2);cursor:pointer}
+.atlas-filter[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.atlas-filter:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+.atlas-groups{display:grid;gap:6px}
+.atlas-juz{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface)}
+.atlas-juz.is-open{border-color:var(--paper-edge,#E2D3AE)}
+.atlas-juz-head{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:7px 10px;background:var(--surface-2);border:0;cursor:pointer;font:inherit;color:var(--ink);text-align:start}
+.atlas-juz-head:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+.atlas-juz-name{font-family:var(--ar);font-size:15px}
+.atlas-juz-sum{font-size:11.5px;color:var(--ink-3);margin-inline-start:auto}
+.atlas-juz-head.is-quiet{background:transparent}
+.atlas-juz-head.is-quiet .atlas-juz-name{color:var(--ink-2)}
+.atlas-juz-chev{font-size:11px;color:var(--ink-3);width:12px;text-align:center}
+
+.atlas-cells[hidden]{display:none}
+.atlas-cells{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:6px;padding:8px}
+.atlas-cell{display:grid;gap:4px;padding:7px 8px;border:1px solid var(--line);border-radius:9px;background:var(--surface);
+  font:inherit;color:var(--ink);text-align:start;cursor:pointer;min-width:0}
+.atlas-cell:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.atlas-cell-top{display:flex;align-items:center;gap:6px;min-width:0}
+.atlas-cell-glyph{font-size:10px;color:var(--ink-3);width:10px;flex:0 0 10px}
+.atlas-cell-name{font-family:var(--ar);font-size:15.5px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.atlas-cell-cur{color:var(--gold);font-size:16px;line-height:1;margin-inline-start:auto}
+.atlas-cell-fill{height:5px;border-radius:999px;background:var(--surface-2);overflow:hidden}
+.atlas-cell-fill i{display:block;height:100%;background:var(--gold);opacity:.85;transition:width .4s ease}
+.atlas-cell-meta{font-size:11px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.atlas-cell-rev{color:var(--paper-ink,#7A5A1E)}
+.atlas-cell.st-full{border-color:var(--paper-edge,#E2D3AE);background:linear-gradient(180deg,var(--gold-soft),var(--surface) 70%)}
+.atlas-cell.st-full .atlas-cell-glyph{color:var(--paper-ink,#7A5A1E)}
+.atlas-cell.st-recorded .atlas-cell-glyph{color:var(--gold)}
+.atlas-cell.st-partial .atlas-cell-glyph{color:var(--gold)}
+.atlas-cell.st-none .atlas-cell-name{color:var(--ink-2)}
+
+.atlas-detail{grid-column:1/-1;border:1px dashed var(--paper-edge,#E2D3AE);border-radius:9px;padding:9px 10px;background:var(--surface-2);display:grid;gap:5px}
+.atlas-d-row{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--ink-2)}
+.atlas-d-row b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.atlas-d-segs{display:flex;gap:6px;flex-wrap:wrap}
+.atlas-d-seg{font-size:11.5px;color:var(--paper-ink,#7A5A1E);border:1px solid var(--paper-edge,#E2D3AE);border-radius:999px;padding:1px 8px}
+.atlas-d-seg.is-off{color:var(--ink-3);border-color:var(--line)}
+.atlas-d-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
+.atlas-empty{padding:14px;text-align:center;color:var(--ink-3);font-size:13px}
+
+@media (max-width:359px){
+  .atlas-cells{grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}
+  .atlas-hero-name{font-size:26px}
+}
+@media (prefers-reduced-motion:reduce){
+  .atlas-hero-bar i,.atlas-cell-fill i{transition:none}
+}
