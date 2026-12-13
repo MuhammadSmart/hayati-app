@@ -12,6 +12,8 @@
     "content:report": "node tools/content/report.mjs",
     "content:media": "node tools/content/verify-media.mjs",
     "tafsir:test": "node tools/quran/tafsir.test.mjs",
+    "hifz:test": "node tools/quran/hifz-model.test.mjs",
+    "hifz:bounds": "node tools/quran/build-hifz-bounds.mjs",
     "tafsir:acquire": "node tools/quran/acquire-tafsir-quranenc.mjs",
     "mobile:stage": "node tools/mobile/stage.mjs",
     "mobile:validate": "node tools/mobile/validate-stage.mjs",

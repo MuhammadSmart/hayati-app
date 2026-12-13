@@ -1,0 +1,32 @@
+# Phase 2: derived memorisation view model + generated bounds asset
+
+Phase 2 of the hifz view. No production UI yet; nothing here is wired into a screen.
+
+## What was added
+
+| Path | What it is |
+| --- | --- |
+| `quran-bounds.json` | Generated asset at the repo root. Ayah-level juz and page boundaries, per-surah ayah counts, per-juz ayah totals. |
+| `tools/quran/build-hifz-bounds.mjs` | The only writer. `node tools/quran/build-hifz-bounds.mjs` regenerates the asset; `--check` fails unless the file on disk is byte-identical to a fresh build. |
+| `js/hifz-model.js` | Pure module `HayatiHifzModel.derive({hifz, hifzCurrent, ayahs, bounds, scheduled, recordedToday})`. No DOM, no storage, no network. |
+| `tools/quran/hifz-model.test.mjs` | 55 checks, run as `npm run hifz:test` and from `tools/test-all.mjs`. |
+
+## The asset
+
+- Measured size: **10,013 bytes** (9.8 KB), against 1.5 MB for `quran.json`.
+- Contents: 114 surahs, 6,236 ayahs, 19 surahs that cross a juz boundary, 662 page spans, 135 juz spans.
+- Generated deterministically from `quran.json` (its per-ayah `p` and `j` arrays), which stays the only source of truth. Nothing in the asset is hand-maintained; nothing is persisted to the user's data.
+- The map does not need `quran.json` to draw: the view model reads the asset for boundaries and names, and only the reading view keeps its existing lazy load of the full text.
+
+## Offline
+
+`sw.js` warms `quran-bounds.json` in the background with the other data files (`OPTIONAL`, next to `quran.json`), so the map works offline through the caching the app already has. No cache-version bump and no install-path change: the warm pass runs on every start and skips files already saved.
+
+## Tests
+
+`npm run hifz:test` — 55 checks, all passing: empty data, partial memorisation, cross-juz surahs, scattered memorisation, page counting (including a page shared by two surahs), completed ajza, the fully memorised Quran, invalid input (negative, fractional, over-length, non-numeric) clamped and reported, the current memorisation position, and revision semantics. Page and juz totals are also re-counted independently from `quran.json` inside the test and compared to the model, so the rule is checked against a second implementation rather than against itself.
+
+## What the Phase 3 reference implies but the current data cannot support
+
+- The four summary tiles in the reference include **"fully memorised pages"**. That number only exists under the strict rule that every ayah of every surah on a page sits inside that surah's memorised prefix. A page shared by two surahs counts only when both surahs are complete up to their part of it, and a page that a surah straddles counts only when the memorisation reaches through it. The model implements exactly that rule and the tests pin it, but the tile's wording should not read as "pages you have read": it is a derived count, and scattered memorisation can leave a page at 99% and uncounted.
+- The reference also suggests **per-surah revision state**. The app records only what is scheduled for today (`revisionPlan`/`revisionFor`) plus one daily completion flag (`days[k].hifzRev`). It cannot establish that an individual surah was reviewed, so the UI must keep the two apart: scheduled revision versus a day recorded as done. The view model returns `revision.perSurahCompletionKnown: false` for that reason.
