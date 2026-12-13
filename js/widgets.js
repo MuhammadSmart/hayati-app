@@ -201,11 +201,11 @@ function wCount(w, s){
 function widgetCard(item){
   const w = item && item.widget, id = String(item && item.id || "w"), s = (state.w && state.w[id]) || wSaved(id) || {};
   const fallback = msg => `<div class="wg wg-unknown" role="note">${item && item.title ? `<h3 class="wg-t" ${wDir(item)}>${esc(item.title)}</h3>` : ""}<p class="muted">${esc(msg)}</p></div>`;
-  if (!w || !WIDGET_KINDS.includes(w.kind)) return fallback(L("هذا التمرين التفاعلي غير متاح في هذا الإصدار من التطبيق.", "This interactive exercise isn't available in this version of the app."));
+  if (!w || !WIDGET_KINDS.includes(w.kind)) return fallback(L("التمرين التفاعلي ده مش متاح في النسخة دي من التطبيق.", "This interactive exercise isn't available in this version of the app."));
   W_ITEM[id] = w; /* the data wTrack needs to tell when the widget is finished */
   try {
     return `<div class="wg wg-${w.kind}" id="w-${esc(id)}" data-kind="${w.kind}" data-n="${wCount(w, s)}">${wHead(item, w)}${W_RENDER[w.kind](item, w, s, id)}</div>`;
-  } catch (e){ return fallback(L("تعذّر عرض هذا التمرين.", "Couldn't show this exercise.")); }
+  } catch (e){ return fallback(L("ما قدرناش نعرض التمرين ده.", "Couldn't show this exercise.")); }
 }
 
 /* ---------- progress in the library history (Issue #19) ----------

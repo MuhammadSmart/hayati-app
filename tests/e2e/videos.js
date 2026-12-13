@@ -292,10 +292,10 @@ const ROOT = path.resolve(__dirname, '../..');
     const d = await look();
     eq(d.range, '60-600', 'the range in force is on the page'); eq(d.ids, [A.id], 'only the 1 to 10 minute clip by default');
     ok(d.h.length === 2 && d.h.every(([w, h]) => w >= 44 && h >= 44), 'both length chips are 44px or more each way at 390 wide: ' + d.h.map(x => x.join('x')).join(', '));
-    eq(d.num, ['١'], 'one number, on the chip in force, counting what shows'); eq(d.spk, ['١'], 'the speaker count is for the range in force too');
+    eq(d.num, ['1'], 'one number, on the chip in force, counting what shows'); eq(d.spk, ['1'], 'the speaker count is for the range in force too');
     await p.click('[data-act="clip-len"][data-k="all"]'); await p.waitForTimeout(300);
     const w = await look();
-    eq(w.range, 'all', 'widened'); eq(w.ids.slice().sort(), [A.id, S.id, Lg.id].sort(), 'every allowed length shows'); eq(w.num, ['٣'], 'and the number follows'); eq(w.spk, ['٣'], 'and so does the speaker count');
+    eq(w.range, 'all', 'widened'); eq(w.ids.slice().sort(), [A.id, S.id, Lg.id].sort(), 'every allowed length shows'); eq(w.num, ['3'], 'and the number follows'); eq(w.spk, ['3'], 'and so does the speaker count');
     eq(p.errs, []); await p.ctx.close(); });
 
   const s = summary(); console.log(`

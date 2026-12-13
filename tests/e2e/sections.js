@@ -43,7 +43,7 @@ const E = require('../../js/explore-engine.js');
     await p.waitForFunction(() => !!DATA.hadith, null, { timeout: 20000 }); await settle(p, 300);
     eq(await p.$eval('.subnav a[aria-current=page]', a => a.getAttribute('href')), '#hadith', 'the worship sub tabs show the hadith page');
     eq(await p.$eval('[data-act=bnav][aria-current=page]', b => b.dataset.id), 'worship', 'the bottom bar lights worship');
-    ok(/من ١٣٣٥/.test(await p.locator('#main').innerText()), 'the whole book, in order');
+    ok(/من 1335/.test(await p.locator('#main').innerText()), 'the whole book, in order');
     /* #72: the feed row left My Life, so the name is checked where the feed lives, and the hub no longer repeats it */
     await p.goto(url + '#explore'); await settle(p, 900);
     const ex = await p.locator('#main').innerText();

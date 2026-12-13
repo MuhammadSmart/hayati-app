@@ -74,7 +74,7 @@ const V = require('../fixtures/videos');
     const ids = await p.evaluate(() => state.watch.ids.slice());
     let s = await ui(p);
     eq([s.activeId, s.id, s.i], [ids[0], ids[0], 0], 'the first clip is in view and owns the player');
-    ok(/١ من ٣/.test(s.counter), 'counter before: ' + s.counter);
+    ok(/1 من 3/.test(s.counter), 'counter before: ' + s.counter);
     const scrollTo = async (k) => p.evaluate(k => {
       const tr = document.getElementById('reels-track');
       tr.style.scrollBehavior = 'auto'; tr.scrollTop = k * tr.clientHeight;
@@ -83,7 +83,7 @@ const V = require('../fixtures/videos');
     await scrollTo(1); await p.waitForTimeout(500);
     s = await ui(p);
     eq([s.activeId, s.id, s.i], [ids[1], ids[1], 1], 'the card in view owns the player after a scroll');
-    ok(/٢ من ٣/.test(s.counter), 'counter after the scroll: ' + s.counter);
+    ok(/2 من 3/.test(s.counter), 'counter after the scroll: ' + s.counter);
     eq(s.iframes, 1, 'still exactly one player');
     /* leaving the view and coming back builds a new track element: the handler has to be bound on that one too */
     await p.evaluate(() => { location.hash = '#explore'; }); await p.waitForTimeout(700);
@@ -96,7 +96,7 @@ const V = require('../fixtures/videos');
     await scrollTo(2); await p.waitForTimeout(500);
     s = await ui(p);
     eq([s.activeId, s.id, s.i], [ids[2], ids[2], 2], 'a scroll on the rebuilt track still switches the player');
-    ok(/٣ من ٣/.test(s.counter), 'counter on the rebuilt track: ' + s.counter);
+    ok(/3 من 3/.test(s.counter), 'counter on the rebuilt track: ' + s.counter);
     eq(p.errs, []); await p._ctx.close();
   });
 
@@ -134,7 +134,7 @@ const V = require('../fixtures/videos');
     let s = await ui(p);
     eq(s.i, 0, 'the tapped clip opens as slide 1 (since .25; before, it opened at its place in the ranked queue)');
     eq(s.activeId, wantId, 'the active slide is the clip that was tapped');
-    const ar = await p.evaluate(n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]), s.i + 1);
+    const ar = await p.evaluate(n => String(n).replace(/\d/g, d => '0123456789'[d]), s.i + 1);
     ok(s.counter.includes(ar), `the counter shows the tapped clip (${s.counter})`);
     await p.keyboard.press('ArrowDown'); await p.waitForTimeout(800);
     const left = await ui(p); eq(left.i, 1, 'moved on to the next clip before leaving');

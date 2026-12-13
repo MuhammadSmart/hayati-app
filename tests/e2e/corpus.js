@@ -61,10 +61,10 @@ const { populated } = require('../fixtures/populated');
     const r = await p.evaluate(() => ({ juz2: HayatiQuran.JUZ_START[1] - 1, surah18: AYAHS.slice(0, 17).reduce((a, b) => a + b, 0),
       at8: corpusWhere("quran", 7), atJuz2: corpusWhere("quran", HayatiQuran.JUZ_START[1] - 1), atSurah18: corpusWhere("quran", AYAHS.slice(0, 17).reduce((a, b) => a + b, 0)), last: corpusWhere("quran", 6235) }));
     eq(r.juz2, 148, 'juz 2 is the 149th ayah of the mushaf');
-    ok(/البقرة · ١ · الجزء ١/.test(r.at8), 'position 8 reads as Al-Baqarah 1, juz 1: ' + r.at8);
-    ok(/البقرة · ١٤٢ · الجزء ٢/.test(r.atJuz2), 'position 149 reads as Al-Baqarah 142, juz 2: ' + r.atJuz2);
-    ok(/الكهف · ١ ·/.test(r.atSurah18), 'surah 18 starts at position 235: ' + r.atSurah18);
-    ok(/الناس · ٦ · الجزء ٣٠/.test(r.last), 'the last position reads as An-Nas 6, juz 30: ' + r.last);
+    ok(/البقرة · 1 · الجزء 1/.test(r.at8), 'position 8 reads as Al-Baqarah 1, juz 1: ' + r.at8);
+    ok(/البقرة · 142 · الجزء 2/.test(r.atJuz2), 'position 149 reads as Al-Baqarah 142, juz 2: ' + r.atJuz2);
+    ok(/الكهف · 1 ·/.test(r.atSurah18), 'surah 18 starts at position 235: ' + r.atSurah18);
+    ok(/الناس · 6 · الجزء 30/.test(r.last), 'the last position reads as An-Nas 6, juz 30: ' + r.last);
     /* the jump itself, through the control the person taps: the hadith page (#hadith) jumps to the first hadith of a book */
     await p.evaluate(() => { state.exCorpusOff = 0; location.hash = '#hadith'; }); await settle(p, 400);
     const book = await p.evaluate(() => { const bs = [...new Set(DATA.hadith.h.map(x => x[1]))]; return { name: bs[2], at: DATA.hadith.h.findIndex(x => x[1] === bs[2]) }; });
@@ -162,7 +162,7 @@ const { populated } = require('../fixtures/populated');
     });
     await settle(p, 400);
     const tiles = await p.evaluate(() => Array.from(document.querySelectorAll('.ex-tile')).map(x => [x.dataset.k || '', x.innerText.replace(/\n/g, ' | ')]));
-    ok(tiles.some(t => t[0] === 'hadith' && /١ سؤال/.test(t[1])), 'the hadith tile counts the one hadith that was read: ' + JSON.stringify(tiles));
+    ok(tiles.some(t => t[0] === 'hadith' && /1 سؤال/.test(t[1])), 'the hadith tile counts the one hadith that was read: ' + JSON.stringify(tiles));
     ok(tiles.some(t => t[0] === 'quran' && /لسه ما شفتش آيات/.test(t[1])), 'the Quran tile says there is no ayah behind it yet');
     await p.click('.ex-tile[data-k=hadith]'); await settle(p, 500);
     const first = await p.evaluate(() => { const c = document.querySelector('.ex-set .ex-card'), it = exGet(state.exChallenge.ids[0]); return { txt: c.innerText, id: "isl-hadith-" + it.n, opts: c.querySelectorAll('[data-act=ex-ans]').length }; });
@@ -181,13 +181,13 @@ const { populated } = require('../fixtures/populated');
   await test('the hadith page pages Riyad al-Salihin in order and says where you are', async () => {
     const p = await mk({ route: 'hadith' }); await load(p);
     await p.evaluate(() => { state.exCorpusOff = 0; render(); }); await settle(p, 400);
-    const p1 = await p.evaluate(() => ({ n: document.querySelectorAll('.ex-set .ex-card').length, where: (document.body.innerText.match(/[٠-٩]+–[٠-٩]+ من [٠-٩]+/) || [])[0] }));
+    const p1 = await p.evaluate(() => ({ n: document.querySelectorAll('.ex-set .ex-card').length, where: (document.body.innerText.match(/[0-9]+–[0-9]+ من [0-9]+/) || [])[0] }));
     eq(p1.n, 12, 'twelve a page');
-    ok(/١–١٢ من ١٣٣٥/.test(p1.where || ''), 'and it says which of how many: ' + p1.where);
+    ok(/1–12 من 1335/.test(p1.where || ''), 'and it says which of how many: ' + p1.where);
     await p.click('[data-act=ex-corpus-page][data-d="1"]'); await settle(p, 400);
-    const p2 = await p.evaluate(() => ({ off: state.exCorpusOff, where: (document.body.innerText.match(/[٠-٩]+–[٠-٩]+ من [٠-٩]+/) || [])[0], first: document.querySelector('.ex-set .ex-card').id, want: 'ex-' + corpusItem("hadith", 12).id }));
+    const p2 = await p.evaluate(() => ({ off: state.exCorpusOff, where: (document.body.innerText.match(/[0-9]+–[0-9]+ من [0-9]+/) || [])[0], first: document.querySelector('.ex-set .ex-card').id, want: 'ex-' + corpusItem("hadith", 12).id }));
     eq(p2.off, 12, 'next moves by one page');
-    ok(/١٣–٢٤/.test(p2.where || ''), 'the count follows: ' + p2.where);
+    ok(/13–24/.test(p2.where || ''), 'the count follows: ' + p2.where);
     eq(p2.first, p2.want, 'and the page carries on where the last one stopped');
     eq(p.errs, []); await p.ctx.close(); });
 

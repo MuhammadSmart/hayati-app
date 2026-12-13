@@ -15,9 +15,9 @@ function render(){
   const bn = document.getElementById("banner");
   bn.innerHTML = state.importData ? importBanner()
     : (state.undo || state.recovery) ? recoveryBanner()
-    : state.mode==="local" && !APP_MODE ? `<div class="banner">${L("الحفظ على هذا الجهاز فقط. افتح «حياتي» من حساب Claude لتتزامن بياناتك بين الموبايل والكمبيوتر.","Saving on this device only. Open Hayati from your Claude account to keep it synced between your phone and computer.")}</div>`
-    : state.stale ? `<div class="banner">${L("لا يمكن الوصول لبياناتك المحفوظة الآن. ما تراه قد لا يكون محدّثًا.","Can't reach your saved data yet. What you see may be out of date.")}</div>` : "";
-  if (state.mode === "private"){ main.innerHTML = `<div class="private"><div style="font-family:var(--ar);font-size:38px;color:var(--accent)">حياتي</div><h1 style="font-size:21px">${L("هذه اللوحة خاصة","This dashboard is private")}</h1><p class="muted">${L("صاحبها فقط يستطيع رؤيتها وتعديلها.","Only its owner can see and change it.")}</p></div>`; document.getElementById("foot").innerHTML=""; return; }
+    : state.mode==="local" && !APP_MODE ? `<div class="banner">${L("بنحفظ على الجهاز ده بس. افتح «حياتي» من حساب Claude عشان بياناتك تتزامن بين الموبايل والكمبيوتر.","Saving on this device only. Open Hayati from your Claude account to keep it synced between your phone and computer.")}</div>`
+    : state.stale ? `<div class="banner">${L("مش قادرين نوصل لبياناتك المحفوظة دلوقتي. اللي قدامك ممكن ما يكونش آخر نسخة.","Can't reach your saved data yet. What you see may be out of date.")}</div>` : "";
+  if (state.mode === "private"){ main.innerHTML = `<div class="private"><div style="font-family:var(--ar);font-size:38px;color:var(--accent)">حياتي</div><h1 style="font-size:21px">${L("اللوحة دي خاصة","This dashboard is private")}</h1><p class="muted">${L("صاحبها بس هو اللي يقدر يشوفها ويعدّلها.","Only its owner can see and change it.")}</p></div>`; document.getElementById("foot").innerHTML=""; return; }
   const ae = document.activeElement, keep = ae && ae.id && main.contains(ae) && (ae.tagName==="INPUT"||ae.tagName==="SELECT"||ae.tagName==="TEXTAREA") ? {id:ae.id, v:ae.value, s:ae.selectionStart, e:ae.selectionEnd} : null;
   /* Keyboard focus survives a re-render: a button that acts on the view keeps focus on the same control (or its nearest match). */
   const keepAct = !keep && ae && ae.dataset && ae.dataset.act && main.contains(ae) && ae.tagName !== "BODY" ? {act: ae.dataset.act, id: ae.dataset.id, d: ae.dataset.d, c: ae.dataset.c} : null;
@@ -567,7 +567,7 @@ const ACT = {
   "del": el => { const p = el.dataset.path; if (!arm(p)) return; state.armed = null; put(p, null); },
   "backup": async () => { try { const o = await buildBackup(), data = JSON.stringify(o);
       if (APP_MODE || !downloads){ downloadText(`hayati-backup-${todayKey()}.json`, data); toast(L(`تم تنزيل النسخة (${Object.keys(o.photos).length} صورة)`, `Backup downloaded (${Object.keys(o.photos).length} photos)`)); return; }
-      await downloads.save({filename:`hayati-backup-${todayKey()}.json`, data}); } catch(e){ if (e && e.code !== "dismissed" && e.code !== "declined") toast(L("لم يتم حفظ النسخة الاحتياطية.","The backup wasn't saved.")); } },
+      await downloads.save({filename:`hayati-backup-${todayKey()}.json`, data}); } catch(e){ if (e && e.code !== "dismissed" && e.code !== "declined") toast(L("النسخة الاحتياطية ما اتحفظتش.","The backup wasn't saved.")); } },
 };
 /* the weather switch is a tap, not a change: a native select fires nothing when the same option is chosen again, so the
    consent to show the chip lives on its own button (see js/weather.js) */

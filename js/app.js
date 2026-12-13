@@ -252,7 +252,7 @@ async function flush(){
       try { data ? await db.doc(path).set(data) : await db.doc(path).delete(); }
       catch(e){
         if (e && e.code === "unavailable"){ try { await new Promise(r=>setTimeout(r,800+Math.random()*800)); data ? await db.doc(path).set(data) : await db.doc(path).delete(); continue; } catch(e2){} }
-        ok = false; toast(e && e.code === "quota_exceeded" ? L("المساحة ممتلئة. احذف بعض البيانات القديمة.","Storage is full. Delete some old entries.") : L("لم يتم حفظ التغيير. تأكد من الاتصال بالإنترنت.","Couldn't save that change. Check your connection."));
+        ok = false; toast(e && e.code === "quota_exceeded" ? L("المساحة ممتلئة. احذف بعض البيانات القديمة.","Storage is full. Delete some old entries.") : L("التغيير ما اتحفظش. اتأكد إنك متوصل بالنت.","Couldn't save that change. Check your connection."));
       }
     }
   } else if (!saveLocal(items)){ ok = false; restoreFromStorage(); toast(L("ما اتحفظش التغيير على الجهاز ده واتلغى. ممكن المساحة تكون مليانة.","The change wasn't saved on this device and was undone. Storage may be full.")); render(); }
@@ -420,7 +420,7 @@ async function applyImport(mode){
     if (mode === "replace") for (const [k,v] of Object.entries(d.prefs)) localStorage.setItem(k, v); } catch(e){}
   Object.entries(toWrite).forEach(([k,v]) => { IDB.cache[k] = v; });
   state.undo = {oldPhotos, newKeys:Object.keys(toWrite)};
-  toast(L("تم استيراد بياناتك ✓","Your data was imported ✓")); render();
+  toast(L("بياناتك اتستوردت ✓","Your data was imported ✓")); render();
 }
 async function undoImport(){
   let snap = null; try { snap = JSON.parse(localStorage.getItem(SNAP_KEY) || "null"); } catch(e){}
@@ -437,7 +437,7 @@ function importBanner(){
   return `<div class="banner row" style="gap:8px;flex-wrap:wrap"><span style="flex:1 1 240px">${L("النسخة الاحتياطية فيها:","This backup has:")} ${esc(n)}${esc(w)}${im.clean.exported ? ` · ${esc(im.clean.exported.slice(0,10))}` : ""}. ${L("الدمج بيضيف الناقص ويسيب بياناتك الحالية. الاستبدال بيحط النسخة مكانها. في الحالتين بيتحفظ ملف بنسختك الحالية الأول.","Merge adds what's missing and keeps your current data. Replace puts the backup in its place. Either way your current data is saved to a file first.")}</span><button class="btn sm primary" data-act="import-merge">${L("دمج","Merge")}</button><button class="btn sm" data-act="import-replace">${L("استبدال","Replace")}</button><button class="btn sm" data-act="import-no">${L("إلغاء","Cancel")}</button></div>`;
 }
 function recoveryBanner(){
-  if (state.undo) return `<div class="banner row" style="gap:8px"><span style="flex:1">${L("تم الاستيراد.","Import done.")}</span><button class="btn sm" data-act="import-undo">${L("تراجع","Undo")}</button><button class="btn sm" data-act="undo-dismiss">${L("تمام","OK")}</button></div>`;
+  if (state.undo) return `<div class="banner row" style="gap:8px"><span style="flex:1">${L("الاستيراد خلص.","Import done.")}</span><button class="btn sm" data-act="import-undo">${L("تراجع","Undo")}</button><button class="btn sm" data-act="undo-dismiss">${L("تمام","OK")}</button></div>`;
   if (state.recovery === "corrupt") return `<div class="banner row" style="gap:8px"><span style="flex:1">${L("بياناتك المحفوظة ما اتقرتش. حفظت نسخة منها على الجهاز ولسه ما اتمسحتش.","Your saved data couldn't be read. A copy of it was kept on this device and has not been deleted.")}</span><button class="btn sm" data-act="dl-corrupt">${L("نزّل النسخة","Download copy")}</button></div>`;
   if (state.recovery === "newer") return `<div class="banner">${L("بياناتك محفوظة بنسخة أحدث من التطبيق. التطبيق مش هيكتب فوقها. حدّث التطبيق.","Your data was saved by a newer version of the app. This version will not write over it. Update the app.")}</div>`;
   return "";
@@ -710,7 +710,7 @@ function barChart(vals, {h=90, goal=null, color="var(--accent)", labels=null}={}
   return `<div class="chart"><svg viewBox="0 0 ${w} ${h}" height="${h}" preserveAspectRatio="none" role="img" aria-label="${L("رسم بياني","Bar chart")}">${base}${bars}${gl}</svg>${ax}</div>`;
 }
 function lineChart(pts, {h=120, unit=""}={}){
-  if (pts.length < 2) return `<div class="empty">${L("سجّل هذا مرتين على الأقل لترى التطور.","Log this at least twice to see a trend.")}</div>`;
+  if (pts.length < 2) return `<div class="empty">${L("سجّل ده مرتين على الأقل عشان تشوف التطور.","Log this at least twice to see a trend.")}</div>`;
   const ys = pts.map(p=>p.y), min = Math.min(...ys), max = Math.max(...ys), span = (max-min)||1, w = 300;
   const X = i => i/(pts.length-1)*w, Y = v => h-8-(v-min)/span*(h-24);
   const line = pts.map((p,i)=>`${X(i).toFixed(1)},${Y(p.y).toFixed(1)}`).join(" ");
@@ -817,7 +817,7 @@ function gardenCard(){
 /* ---------- 7-day challenges ---------- */
 const CHALLENGES = [
   {id:"fajr", ar:"الفجر في وقته", en:"Fajr on time", auto: k => { const s = ((state.days[k]||{}).prayers||{}).fajr; return s==="mosque"||s==="ontime"; }},
-  {id:"quran", ar:"جزء قرآن كل يوم", en:"A juz a day", hintAr:"٢٠ صفحة", hintEn:"20 pages", auto: k => quranOf(k).read >= 20},
+  {id:"quran", ar:"جزء قرآن كل يوم", en:"A juz a day", hintAr:"20 صفحة", hintEn:"20 pages", auto: k => quranOf(k).read >= 20},
   {id:"qiyam", ar:"قيام الليل", en:"Qiyam every night", auto: k => !!((state.days[k]||{}).sunnah||{}).qiyam},
   {id:"duha", ar:"صلاة الضحى", en:"Duha every day", auto: k => !!((state.days[k]||{}).sunnah||{}).duha},
   {id:"adhkar2", ar:"أذكار الصباح والمساء", en:"Morning and evening adhkar", auto: k => { const a=(state.days[k]||{}).adhkar||{}; return !!(a.morning&&a.evening); }},
@@ -837,9 +837,9 @@ function challengeCard(){
       ${finished ? `<div class="hint" style="background:var(--good-soft);color:var(--good)">${L("ما شاء الله، كملت التحدي ✓","Masha'Allah, you finished the challenge ✓")}</div>` : def.manual ? `<button class="btn sm ${(ch.done||[]).includes(t)?"primary":""}" data-act="chal-done">${(ch.done||[]).includes(t)?L("اتعملت النهارده ✓","Done today ✓"):L("عملتها النهارده","I did it today")}</button>` : `<div class="small muted">${L("بيتحسب لوحده من تسجيلك في صفحة اليوم.","it counts itself from what you log on Today.")}</div>`}
       <div class="row" style="margin-top:10px;gap:6px">${finished?`<button class="btn sm primary" data-act="chal-finish">${L("سجّله وابدأ غيره","Save it and pick another")}</button>`:""}<button class="btn sm ${state.armed==="chal"?"danger":"ghost"}" data-act="chal-cancel">${state.armed==="chal"?L("تأكيد الإلغاء؟","End it?"):L("إلغاء التحدي","End challenge")}</button></div>`;
   } else {
-    body = `<div class="list">${CHALLENGES.map(d=>`<div class="item"><div class="t"><b>${L(d.ar,d.en)}</b><div class="small muted">${d.manual?L("تعلّمها بنفسك كل يوم","you check it off yourself"):L("بيتحسب لوحده من تسجيلك","counts itself from what you log")}${d.hintAr?` · ${L(d.hintAr,d.hintEn)}`:""}</div></div><button class="btn sm primary" data-act="chal-start" data-id="${d.id}">${L("ابدأ","Start")}</button></div>`).join("")}</div>`;
+    body = `<div class="list">${CHALLENGES.map(d=>`<div class="item"><div class="t"><b>${L(d.ar,d.en)}</b><div class="small muted">${d.manual?L("علّم عليها بنفسك كل يوم","you check it off yourself"):L("بيتحسب لوحده من تسجيلك","counts itself from what you log")}${d.hintAr?` · ${L(d.hintAr,d.hintEn)}`:""}</div></div><button class="btn sm primary" data-act="chal-start" data-id="${d.id}">${L("ابدأ","Start")}</button></div>`).join("")}</div>`;
   }
-  return `<section class="card c6 md6"><h2>${L("تحديات ٧ أيام","7-day challenges")} ${log.length?`<span class="right muted">${L(`كملت ${log.length} قبل كده`, `${log.length} finished`)}</span>`:""}</h2>${body}</section>`;
+  return `<section class="card c6 md6"><h2>${L("تحديات 7 أيام","7-day challenges")} ${log.length?`<span class="right muted">${L(`كملت ${log.length} قبل كده`, `${log.length} finished`)}</span>`:""}</h2>${body}</section>`;
 }
 
 /* ---------- photo of the day: one photo a day, kept on this device in IndexedDB ---------- */
@@ -876,7 +876,7 @@ function gymCard(){
     body = `<div class="row"><span class="chip accent">${esc(wkLabel(w.name))}</span><span class="muted small">${L(`تمارين: ${w.ex.length} · مجموعات: ${sets} · الحجم: ${nf(vol)} كجم${w.min?` · ${w.min} دقيقة`:""}`, `${w.ex.length} exercises · ${sets} sets · ${nf(vol)} kg volume${w.min?` · ${w.min} min`:""}`)}</span></div>
       <div class="small muted" style="margin-top:6px">${w.ex.map(e=>esc(exLabel(e.n))).join(L("، ",", "))}</div>`;
   } else if (d.rest) body = `<div class="row"><span class="chip">${L("يوم راحة","Rest day")}</span></div>`;
-  else body = `<div class="empty">${L("لا يوجد تمرين مسجل في هذا اليوم.","No workout logged for this day.")}</div>`;
+  else body = `<div class="empty">${L("مفيش تمرين متسجل في اليوم ده.","No workout logged for this day.")}</div>`;
   return `<section class="card c4 md6"><h2>${L("الجيم","Gym")} <span class="right muted">${L(`${n} من ${s.gymGoal} هذا الأسبوع`, `${n} of ${s.gymGoal} this week`)}</span></h2>
     <div class="bar"><i style="width:${Math.min(100,pct(n,s.gymGoal))}%"></i></div>
     <div style="margin:12px 0">${body}</div>
@@ -1018,10 +1018,10 @@ function dailyPick(sec, n){
 }
 function dailyCard(){
   const secs = dailySections();
-  if (!secs.length) return `<section class="card c12"><h2>${L("ركن اليوم","Daily corner")}</h2><p class="small muted" style="margin:0 0 8px">${L("ركن اليوم من «معلومات عامة» و«الإسلام» و«لغات». مفيش منهم في اهتماماتك.","The daily corner comes from General knowledge, Islam and Languages. None of them is in your interests.")}</p><a class="btn sm" href="#explore">${L("اختار اهتماماتك","Pick your interests")}</a></section>`;
+  if (!secs.length) return `<section class="card c12"><h2>${L("ركن اليوم","Daily corner")}</h2><p class="small muted" style="margin:0 0 8px">${L("ركن اليوم من «معلومات عامة» و«إسلاميات» و«إنجليزي». مفيش منهم في اهتماماتك.","The daily corner comes from General knowledge, Islam and English. None of them is in your interests.")}</p><a class="btn sm" href="#explore">${L("اختار اهتماماتك","Pick your interests")}</a></section>`;
   const sec = secs.some(x => x[0] === state.dailySec) ? state.dailySec : secs[0][0], d = DAILY[sec], i = dailyPick(sec, d.length), it = d[i];
   const seg = `<div class="seg" style="flex-wrap:wrap">${secs.map(([k,n]) => `<button data-act="daily-sec" data-v="${k}" aria-pressed="${sec===k}">${n}</button>`).join("")}</div>`;
-  if (i < 0) return `<section class="card c12"><h2>${L("ركن اليوم","Daily corner")}</h2><div style="margin-bottom:10px">${seg}</div><p style="margin:0 0 8px">${L(`شفت كل الـ${toArDigits(d.length)} في القسم ده، ومش هنكررها عليك لوحدنا. فيه جديد في «استكشف».`, `You've seen all ${d.length} in this section, and they won't repeat by themselves. There's more in Explore.`)}</p><div class="row" style="gap:8px"><a class="btn sm" href="#explore">${L("استكشف","Explore")}</a><button class="btn sm ghost" data-act="daily-replay" data-v="${sec}">${L("اعرضها من الأول","Start again")}</button></div></section>`;
+  if (i < 0) return `<section class="card c12"><h2>${L("ركن اليوم","Daily corner")}</h2><div style="margin-bottom:10px">${seg}</div><p style="margin:0 0 8px">${L(`شفت كل الـ${d.length} في القسم ده، ومش هنكررها عليك لوحدنا. فيه جديد في «استكشف».`, `You've seen all ${d.length} in this section, and they won't repeat by themselves. There's more in Explore.`)}</p><div class="row" style="gap:8px"><a class="btn sm" href="#explore">${L("استكشف","Explore")}</a><button class="btn sm ghost" data-act="daily-replay" data-v="${sec}">${L("اعرضها من الأول","Start again")}</button></div></section>`;
   let body = "";
   if (sec === "info") body = `<p style="font-size:17px;line-height:1.7;margin:0">${esc(L(it[0], it[1]))}</p><div class="small muted" style="margin-top:8px">${L("المصدر: ","Source: ")}${esc(it[2])}</div>`;
   else if (sec === "qa") body = `<p style="font-size:17px;line-height:1.7;margin:0 0 10px"><b>${esc(L(it[0], it[1]))}</b></p>${state.dailyShow === i ? `<div class="chip good" style="font-size:16px">${esc(L(it[2], it[3]))}</div><div class="small muted" style="margin-top:8px">${L("المصدر: ","Source: ")}${esc(it[4])}</div>` : `<button class="btn sm primary" data-act="daily-show" data-i="${i}">${L("أظهر الإجابة","Show the answer")}</button>`}`;
@@ -1034,9 +1034,10 @@ function dailyCard(){
 
 function bodyCard(){
   const k = state.day, d = state.days[k]||{}, water = d.water||0, sleep = d.sleep||0;
+  const cupsAr = n => n === 1 ? "كوباية واحدة" : n === 2 ? "كوبايتين" : `${n} كوبايات`;
   return `<section class="card c4 md6"><h2>${L("الجسم","Body")}</h2><div class="stack">
-    <div><div class="row small"><span class="muted">${L("المياه","Water")}</span><span class="spacer"></span><span class="num">${L(`${water} من 8 أكواب`, `${water} of 8 glasses`)}</span></div>
-      <div class="water" style="margin-top:6px">${Array.from({length:10},(_,i)=>`<button class="${i<water?"on":""}" data-act="water" data-n="${i+1}" aria-label="${i+1} ${L("أكواب","glasses")}"></button>`).join("")}</div></div>
+    <div><div class="row small"><span class="muted">${L("المياه","Water")}</span><span class="spacer"></span><span class="num">${L(`${cupsAr(water)} من 8`, `${water} of 8 glasses`)}</span></div>
+      <div class="water" style="margin-top:6px">${Array.from({length:10},(_,i)=>`<button class="${i<water?"on":""}" data-act="water" data-n="${i+1}" aria-label="${L(cupsAr(i+1), `${i+1} glasses`)}"></button>`).join("")}</div></div>
     <div class="row"><span class="muted small">${L("النوم امبارح","Sleep last night")}</span><span class="spacer"></span>${stepper("sleep", sleep+L(" س","h"))}</div>
     <div class="row"><label class="muted small" for="weight-in">${L("الوزن (كجم)","Body weight (kg)")}</label><span class="spacer"></span>${numIn(`<input readonly id="weight-in" type="number" step="0.1" min="20" max="300" style="width:96px" data-change="weight" value="${d.weight??""}" placeholder="78.5">`)}</div>
   </div></section>`;
@@ -1114,8 +1115,8 @@ function deenExtras(){
       : `<div class="empty" style="margin-bottom:12px">${L("لسه مفيش صيام مسجّل في السنة دي.","No fasts recorded this year yet.")}</div>`}
       <div class="row" style="margin-bottom:12px"><div class="metric"><span class="l">${L("أيام صيام قضاء متبقية","Qada fast days still owed")}</span><span class="big num">${owed}</span></div><span class="spacer"></span>
         <button class="btn sm" data-act="fast-owed" data-d="1">${L("فاتني يوم","I missed a day")}</button><button class="btn sm ghost" data-act="fast-owed" data-d="-1">${L("تراجع","Undo")}</button></div>
-      <p class="small muted" style="margin:0 0 12px">${L("كل يوم قضاء تسجله في صفحة اليوم يُخصم من هذا العدد.","Logging a qada fast on Today takes one off this count.")}</p>
-      <h3>${L("أيام الصيام القادمة","Coming fasting days")}</h3><div class="list">${nextFast.map(x=>`<div class="item"><span class="num small" style="min-width:96px">${esc(fmtDay(x.dk,{weekday:"short",day:"numeric",month:"short"}))}</span><div class="t small">${esc(x.n)}</div></div>`).join("") || `<div class="empty">${L("لا توجد أيام صيام سنة خلال الأسابيع الثلاثة القادمة.","No sunnah fasting days in the next three weeks.")}</div>`}</div></section>
+      <p class="small muted" style="margin:0 0 12px">${L("كل يوم قضا بتسجله في صفحة اليوم بيتخصم من العدد ده.","Logging a qada fast on Today takes one off this count.")}</p>
+      <h3>${L("أيام الصيام القادمة","Coming fasting days")}</h3><div class="list">${nextFast.map(x=>`<div class="item"><span class="num small" style="min-width:96px">${esc(fmtDay(x.dk,{weekday:"short",day:"numeric",month:"short"}))}</span><div class="t small">${esc(x.n)}</div></div>`).join("") || `<div class="empty">${L("مفيش أيام صيام سنة في التلات أسابيع الجايين.","No sunnah fasting days in the next three weeks.")}</div>`}</div></section>
     <section class="card c6"><h2>${L("أيام الجمعة","Fridays")} ${fridays.length ? `<span class="right muted">${L(`آخر ${fridays.length}`, `last ${fridays.length}`)}</span>` : ""}</h2><div class="list">
       ${fridays.map(fk=>{ const fr = (state.days[fk]||{}).friday||{}, n = FRIDAY.filter(x=>fr[x.k]).length;
         return `<div class="item"><span class="num small" style="min-width:64px">${esc(fmtDay(fk,{day:"numeric",month:"short"}))}</span><div class="t row" style="gap:4px">${FRIDAY.map(x=>`<span class="chip ${fr[x.k]?"good":""}" title="${L(x.ar,x.en)}">${fr[x.k]?"✓ ":""}${L(x.sa,x.se)}</span>`).join("")}</div><span class="num small muted">${n}/5</span></div>`; }).join("") || `<div class="empty">${L("أول جمعة ليك هتظهر هنا.","Your first Friday shows here.")}</div>`}</div></section>
@@ -1172,7 +1173,7 @@ function viewQuran(){
       </div>
       <div class="row" style="margin-bottom:8px"><input type="search" id="hifz-search" data-input="hifz-search" placeholder="${L("ابحث: الملك أو 67","Search Al-Mulk, الملك or 67")}" value="${esc(state.hifzSearch)}" aria-label="${L("ابحث عن سورة","Search surahs")}" style="flex:1 1 200px">
         <div class="seg">${filt.map(([f,l])=>`<button data-act="hifz-filter" data-f="${f}" aria-pressed="${state.hifzFilter===f}">${l}</button>`).join("")}</div></div>
-      <div class="surahs">${rows || `<div class="empty">${L("لا توجد سور مطابقة.","No surahs match.")}</div>`}</div></section>
+      <div class="surahs">${rows || `<div class="empty">${L("مفيش سورة بالاسم ده.","No surahs match.")}</div>`}</div></section>
   </div>`;
 }
 
@@ -1200,8 +1201,8 @@ function viewGym(){
         <button class="btn sm" data-act="set-add" data-i="${i}">${L("إضافة مجموعة","Add set")}</button></div>`).join("")}
       <form class="inline" data-form="ex-add"><input type="text" id="ex-name" name="ex" list="ex-list" placeholder="${L("بنش برس","Bench press")}" aria-label="${L("اسم التمرين","Exercise name")}" required><button class="btn primary">${L("إضافة تمرين","Add exercise")}</button></form>
       <datalist id="ex-list">${ex.map(n=>`<option value="${esc(n)}">`).join("")}</datalist>
-      <div><button class="btn sm ${state.armed==="wk"?"danger":"ghost"}" data-act="wk-del">${state.armed==="wk"?L("حذف تمرين هذا اليوم؟","Delete this workout?"):L("حذف التمرين","Delete workout")}</button></div></div>`
-    : `<div class="empty" style="margin-bottom:10px">${L("لا يوجد تمرين في هذا اليوم بعد. اختر نوعه للبدء:","No workout on this day yet. Pick a type to start:")}</div><div class="row">${presetBtns("")}</div>`;
+      <div><button class="btn sm ${state.armed==="wk"?"danger":"ghost"}" data-act="wk-del">${state.armed==="wk"?L("تمسح تمرين اليوم ده؟","Delete this workout?"):L("حذف التمرين","Delete workout")}</button></div></div>`
+    : `<div class="empty" style="margin-bottom:10px">${L("لسه مفيش تمرين في اليوم ده. اختار نوعه وابدأ:","No workout on this day yet. Pick a type to start:")}</div><div class="row">${presetBtns("")}</div>`;
   const n = workoutsInWeek(todayKey()), monthN = Object.entries(state.days).filter(([dk,x])=>monthKey(dk)===monthKey(todayKey()) && (x.workout?.ex||[]).length).length;
   const weeks = Array.from({length:10},(_,i)=>addDays(weekStart(todayKey()),(i-9)*7));
   const wkCounts = weeks.map(ws=>workoutsInWeek(ws));
@@ -1214,8 +1215,8 @@ function viewGym(){
     <section class="card c7"><h2>${L("التمرين","Workout")}</h2>${editor}</section>
     <div class="c5 stack" style="align-content:start">
       <section class="card"><h2>${L("الالتزام","Consistency")} <span class="right muted">${L("الأسبوع يبدأ السبت","weeks start Saturday")}</span></h2>
-        <div class="metrics"><div class="metric"><span class="l">${L("هذا الأسبوع","This week")}</span><span class="big num">${n}<span class="muted" style="font-size:16px"> / ${s.gymGoal}</span></span></div><div class="metric"><span class="l">${L("هذا الشهر","This month")}</span><span class="big num">${monthN}</span></div></div>
-        <div style="margin-top:12px">${barChart(wkCounts,{h:70,goal:s.gymGoal,labels:[L("قبل 10 أسابيع","10 weeks ago"),"",L("هذا الأسبوع","this week")]})}</div>
+        <div class="metrics"><div class="metric"><span class="l">${L("الأسبوع ده","This week")}</span><span class="big num">${n}<span class="muted" style="font-size:16px"> / ${s.gymGoal}</span></span></div><div class="metric"><span class="l">${L("الشهر ده","This month")}</span><span class="big num">${monthN}</span></div></div>
+        <div style="margin-top:12px">${barChart(wkCounts,{h:70,goal:s.gymGoal,labels:[L("قبل 10 أسابيع","10 weeks ago"),"",L("الأسبوع ده","this week")]})}</div>
         <div class="row small" style="margin-top:8px"><label for="gym-goal" class="muted">${L("هدف الأسبوع","Weekly goal")}</label>${numIn(`<input readonly id="gym-goal" type="number" min="1" max="14" style="width:70px" data-change="gym-goal" value="${s.gymGoal}">`)}<span class="muted">${L("تمارين","workouts")}</span></div></section>
       <section class="card"><h2>${L("آخر التمارين","Recent")}</h2><div class="list">${recent.length?recent.map(dk=>{const x=state.days[dk].workout;return `<div class="item"><div class="t"><b>${esc(wkLabel(x.name))}</b> <span class="muted small">${L(`تمارين: ${x.ex.length}`, `${x.ex.length} exercises`)}</span></div><button class="btn sm ghost" data-act="goto-day" data-k="${dk}">${esc(fmtDay(dk,{weekday:"short",day:"numeric",month:"short"}))}</button></div>`;}).join(""):`<div class="empty">${L("التمارين المسجلة ستظهر هنا.","Your logged workouts will show here.")}</div>`}</div></section>
     </div>
@@ -1279,7 +1280,7 @@ function viewReflect(){
   const past = Object.entries(state.reviews).filter(([w])=>w!==ws).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,12);
   const none = txt => `<span class="muted" style="font-size:15px;font-weight:600">${txt}</span>`;
   return `<div class="daybar"><div><h1>${L("مراجعة الأسبوع","Weekly review")}</h1><div class="sub">${esc(fmtDay(ws,{day:"numeric",month:"short"}))} – ${esc(fmtDay(we,{day:"numeric",month:"short",year:"numeric"}))} · ${L("من السبت إلى الجمعة","Saturday to Friday")}</div></div>
-    <div class="nav"><button class="iconbtn" data-act="rv-week" data-d="-7" aria-label="${L("الأسبوع السابق","Previous week")}">${prevArrow()}</button>${ws===cur?"":`<button class="iconbtn" data-act="rv-now">${L("هذا الأسبوع","This week")}</button>`}
+    <div class="nav"><button class="iconbtn" data-act="rv-week" data-d="-7" aria-label="${L("الأسبوع السابق","Previous week")}">${prevArrow()}</button>${ws===cur?"":`<button class="iconbtn" data-act="rv-now">${L("الأسبوع ده","This week")}</button>`}
       <button class="iconbtn" data-act="rv-week" data-d="7" aria-label="${L("الأسبوع التالي","Next week")}" ${disabledAttr(ws===cur)}>${nextArrow()}</button></div></div>
   <div class="grid">
     <section class="card c12"><h2>${L("أسبوعك بالأرقام","Your week in numbers")} <span class="right muted">${ws===cur ? L(`${sm.n} من 7 أيام حتى الآن`, `${sm.n} of 7 days so far`) : rangeW}</span></h2>
@@ -1337,7 +1338,7 @@ const normAr = t => t.replace(/[ؐ-ًؚ-ٰٟۖ-ۭ࣓-ࣿـ]/g, "").replace(/[ٱ�
 const toArDigits = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
 const loadingCard = (kind) => DATA.err[kind]
   ? `<div class="card"><div class="empty">${L("تعذّر تحميل البيانات.","Couldn't load the data.")} <button class="btn sm" data-act="retry" data-k="${kind}">${L("حاول مرة أخرى","Try again")}</button></div></div>`
-  : `<div class="card"><div class="empty${kind==="quran"?"":" loading"}">${kind==="quran"?L("جارٍ تحميل المصحف…","Loading the mushaf…"):L("جارٍ تحميل الأذكار…","Loading the adhkar…")}</div></div>`;
+  : `<div class="card"><div class="empty${kind==="quran"?"":" loading"}">${kind==="quran"?L("جارٍ تحميل المصحف…","Loading the mushaf…"):L("بنحمّل الأذكار…","Loading the adhkar…")}</div></div>`;
 const subnav = items => `<nav class="subnav">${items.map(([h,l])=>`<a href="#${h}" ${state.view===h?`aria-current="page"`:""}>${l}</a>`).join("")}</nav>`;
 const quranNav = () => subnav([["quran",L("المتابعة والحفظ","Tracking and hifz")],["mushaf",L("المصحف","Mushaf")]]);
 const deenNav = () => subnav([["prayers",L("الصلاة والصيام","Salah and fasting")],["adhkar",L("الأذكار والأدعية","Adhkar and duas")],["hadith",L("الحديث","Hadith")],["deen-courses",L("الدروس والدورات","Lessons and courses")]]);
@@ -1648,7 +1649,7 @@ function viewAdhkar(){
         return `<button class="dhikr ${done?"done":""}" data-act="dhikr" data-k="${ci}-${j}" data-max="${it.n}"><span class="tx">${esc(it.t)}</span>
           <span class="cnt"><span role="button" tabindex="0" class="btn sm ${audOn(ci,j)?"primary":"ghost"}" data-act="dhikr-play" data-ci="${ci}" data-j="${j}" aria-label="${L("استمع","Listen")}">${audOn(ci,j)?"⏸":"▶"}</span>${done?`<span class="chip good">✓ ${L("تم","Done")}</span>`:`<b>${n}</b><span>/ ${it.n}</span>`}<span class="spacer"></span>${it.n>1?L(`التكرار: ${it.n} مرات`, `Repeat ${it.n} times`):""}</span></button>`; }).join("")}</div>
       ${isMorningEvening?`<div class="row" style="margin-top:14px"><span class="muted small">${L("سجّل في صفحة اليوم","Log on Today")}</span><button class="btn sm ${ad.morning?"primary":""}" data-act="adhkar-today" data-k="morning">${ad.morning?L("✓ أذكار الصباح","✓ Morning adhkar"):L("انتهيت من أذكار الصباح","Done with morning adhkar")}</button><button class="btn sm ${ad.evening?"primary":""}" data-act="adhkar-today" data-k="evening">${ad.evening?L("✓ أذكار المساء","✓ Evening adhkar"):L("انتهيت من أذكار المساء","Done with evening adhkar")}</button></div>`:""}
-      <p class="small muted" style="margin:12px 0 0">${L("العدّ محفوظ على هذا الجهاز لليوم فقط، ويبدأ من جديد كل يوم.","Counts are kept on this device for today only and start fresh each day.")}</p></div>`;
+      <p class="small muted" style="margin:12px 0 0">${L("العدّ محفوظ على الجهاز ده للنهارده بس، وبيبدأ من الأول كل يوم.","Counts are kept on this device for today only and start fresh each day.")}</p></div>`;
   }
   const q = normAr(state.duaSearch || "");
   if (q && !ANORM) ANORM = cats.map(c => normAr(c.c + " " + c.i.map(i=>i.t).join(" ")));
@@ -1662,7 +1663,7 @@ function viewAdhkar(){
     <section class="card c12"><h2>${L("الأكثر استخدامًا","Most used")}</h2><div class="catlist">${quick.map(i=>catBtn(i, false)).join("")}</div></section>
     <section class="card c12"><h2>${L("كل الأبواب","All chapters")} <span class="right muted">${shown.length}</span></h2>
       <input type="search" id="dua-search" data-input="dua-search" placeholder="${L("ابحث: الكرب، السفر، المطر","Search in Arabic: الكرب، السفر، المطر")}" value="${esc(state.duaSearch||"")}" aria-label="${L("ابحث في الأذكار","Search adhkar")}" style="width:100%;margin-bottom:10px">
-      <div class="catlist">${shown.map(i=>catBtn(i)).join("") || `<div class="empty">${L("لا توجد نتائج.","No results.")}</div>`}</div>
+      <div class="catlist">${shown.map(i=>catBtn(i)).join("") || `<div class="empty">${L("مفيش نتايج.","No results.")}</div>`}</div>
       ${LANG==="en"?`<p class="small muted" style="margin:10px 0 0">The duas are shown in their original Arabic.</p>`:""}</section>
   </div>
   <p class="small muted" style="margin:12px 0 0">${L("المصدر: حصن المسلم من أذكار الكتاب والسنة، لسعيد بن علي بن وهف القحطاني.","Source: Hisn al-Muslim by Sa'id ibn Ali ibn Wahf al-Qahtani.")}</p>`;
@@ -1813,7 +1814,7 @@ function viewCourses(cat){
   return head + `<div class="grid">
     <section class="card c12"><div class="metrics">
       <div class="metric"><span class="l">${L("شغال فيها","In progress")}</span><span class="big num">${by("active").length}</span></div>
-      <div class="metric"><span class="l">${L("دروس هذا الأسبوع","Lessons this week")}</span><span class="big num">${weekN}${weekGoal?`<span class="muted" style="font-size:16px"> / ${weekGoal}</span>`:""}</span>${weekGoal?`<div class="bar"><i style="width:${Math.min(100,pct(weekN,weekGoal))}%"></i></div>`:""}</div>
+      <div class="metric"><span class="l">${L("دروس الأسبوع ده","Lessons this week")}</span><span class="big num">${weekN}${weekGoal?`<span class="muted" style="font-size:16px"> / ${weekGoal}</span>`:""}</span>${weekGoal?`<div class="bar"><i style="width:${Math.min(100,pct(weekN,weekGoal))}%"></i></div>`:""}</div>
       <div class="metric"><span class="l">${L("خلصتها","Finished")}</span><span class="big num">${by("done").length}</span></div>
       <div class="metric"><span class="l">${L("ناوي أبدأ","Planned")}</span><span class="big num">${by("plan").length}</span></div>
     </div></section>

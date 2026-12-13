@@ -59,7 +59,7 @@ const { serve, launch, test, eq, ok, summary } = require('./lib');
   await test('Arabic counted nouns: one, two, few, many', async () => {
     const p = await open();
     eq(await p.evaluate(() => [1, 2, 5, 11, 100].map(n => HUI.count(n, { one: 'صفحة', two: 'صفحتين', few: 'صفحات', many: 'صفحة', other: 'صفحة', enOne: 'page', enMany: 'pages' }))),
-      ['١ صفحة', '٢ صفحتين', '٥ صفحات', '١١ صفحة', '١٠٠ صفحة']);
+      ['1 صفحة', '2 صفحتين', '5 صفحات', '11 صفحة', '100 صفحة']);
     await p.ctx.close(); });
 
   await test('fast entry: chips come from history, fill the field, and never submit', async () => {

@@ -340,11 +340,14 @@ function wfStepHtml(){
       foot: `<button type="button" class="wf-btn primary" data-act="wf-save" ${WF.saving ? "disabled" : ""}>${WF_ICON.check} ${WF.edit ? L("احفظ التعديلات", "Save changes") : L("احفظ الوقفة", "Save my pause")}</button><button type="button" class="wf-btn" data-act="wf-goto" data-s="mood">${WF_ICON.pen} ${L("تعديل الإجابات", "Edit answers")}</button>`};
   }
   if (s === "done"){
-    const sv = WF.saved || {}, C = DATA.reflection, mood = sv.feel ? wfMood(sv.feel) : null, nx = sv.next && sv.next !== "undecided" ? C.next.options.find(o => o.id === sv.next) : null;
+    const sv = WF.saved || {}, C = DATA.reflection, mood = sv.feel ? wfMood(sv.feel) : null, nx = sv.next ? C.next.options.concat([C.next.undecided]).find(o => o.id === sv.next) : null;
+    /* all three answers, the moment included */
+    const mAll = C.moment.options.concat([C.moment.other, C.moment.none]), moms = (sv.moments || []).map(id => mAll.find(o => o.id === id)).filter(Boolean);
     const kept = (mood ? `<li><span class="wf-ke" aria-hidden="true">${mood.emoji}</span><span>${L("إحساس اليوم", "Today's feeling")}: <b>${esc(L(mood.ar, mood.en))}</b></span></li>` : "")
+      + (moms.length ? `<li><span class="wf-ke" aria-hidden="true">${moms[0].emoji || "🕊️"}</span><span>${L("لحظة من يومك", "A moment from your day")}: <b>${esc(moms.map(wfLbl).join(L("، ", ", ")))}</b></span></li>` : "")
       + (nx ? `<li><span class="wf-ke" aria-hidden="true">${nx.emoji}</span><span>${L("خطوتك لبكرة", "Your step for tomorrow")}: <b>${esc(wfLbl(nx))}</b></span></li>` : "");
     return {body: `<div class="wf-done"><svg class="wf-ok" viewBox="0 0 120 100" aria-hidden="true"><path class="l3" d="M20 72c0-15 9-25 23-26 1 15-8 25-23 26z"/><path class="l1" d="M100 76c0-14-8-23-21-24-1 14 7 23 21 24z"/><circle cx="60" cy="50" r="33"/><path class="ck" d="M44 51l11 11 21-23"/><path class="sp" d="M97 16v10M92 21h10M25 24v7M21.5 27.5h7"/></svg>
-      <h2 id="wf-h" tabindex="-1">${L("تم حفظ وقفتك 🌿", "Your pause is saved 🌿")}</h2><p class="wf-lead">${L("خدت لحظة لنفسك النهارده، وده في حد ذاته شيء يستحق التقدير.", "You took a moment for yourself today, and that in itself deserves appreciation.")}</p>
+      <h2 id="wf-h" tabindex="-1">${L("وقفتك اتحفظت 🌿", "Your pause is saved 🌿")}</h2><p class="wf-lead">${L("خدت لحظة لنفسك النهارده، وده في حد ذاته شيء يستحق التقدير.", "You took a moment for yourself today, and that in itself deserves appreciation.")}</p>
       ${kept ? `<ul class="wf-kept">${kept}</ul>` : ""}</div>`,
     foot: `<button type="button" class="wf-btn primary" data-act="wf-home">${L("ارجع لليوم", "Back to today")}</button><button type="button" class="wf-btn" data-act="wf-explore">${L("استكشف حاجة مفيدة", "Explore something worthwhile")}</button>`};
   }
@@ -442,7 +445,7 @@ async function wfSave(){
   wfDropDraft(k);
   if (!S().wakfaIntro) saveSettings({wakfaIntro: 1});
   WF.saved = HayatiReflect.clean(r, DATA.reflection); WF.step = "done"; WF.dir = 1; wfPaint();
-  wfSay(L("تم حفظ وقفتك.", "Your pause is saved."));
+  wfSay(L("وقفتك اتحفظت.", "Your pause is saved."));
 }
 function wfSelectMood(v){
   if (!HayatiReflect.MOODS.includes(v)) return;

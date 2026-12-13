@@ -8,11 +8,10 @@
 (function () {
   if (window.HUI) return;
   const HUI = window.HUI = { version: "1.0" };
-  const AR = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
   const isEn = () => (typeof LANG !== "undefined" && LANG === "en");
 
   /* ---------- 1. numerals, plurals and counts (H-14, H-15) ---------- */
-  HUI.num = v => (isEn() ? String(v) : String(v).replace(/[0-9]/g, d => AR[+d]));
+  HUI.num = v => String(v);   /* one kind of digit in both languages: the Western digits most of the UI uses */
   /* Arabic counted noun: 0 → many, 1 → one, 2 → two, 3-10 → few, 11-99 → many, 100+ → one again */
   HUI.plural = function (n, f) {
     const abs = Math.abs(Number(n) || 0), rest = abs % 100, unit = rest % 10;

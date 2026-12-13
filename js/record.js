@@ -33,7 +33,7 @@ function recForm(type){
   }
   if (type === "quran"){
     const q = quranOf(k), qg = quranGoalOn(k);
-    return `<div class="stack" style="gap:4px"><span class="lbl">${L("صفحات قرأتها الآن","Pages you just read")}</span>${radio("n", [[1, "1", "1"], [2, "2", "2"], [4, "4", "4"], [5, "5", "5"], [10, "10", "10"]], 1)}</div>
+    return `<div class="stack" style="gap:4px"><span class="lbl">${L("صفحات قريتها دلوقتي","Pages you just read")}</span>${radio("n", [[1, "1", "1"], [2, "2", "2"], [4, "4", "4"], [5, "5", "5"], [10, "10", "10"]], 1)}</div>
       <p class="small muted" style="margin:0">${L(`النهارده ${q.read} من ${qg} · هتتحسب من صفحة ${s.readingPage}`, `Today ${q.read} of ${qg} · counting from page ${s.readingPage}`)}</p>${msg}`;
   }
   if (type === "workout"){

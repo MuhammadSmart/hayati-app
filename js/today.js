@@ -167,7 +167,7 @@ function heroCard(){
     /* #78: the tile of a next prayer that belongs to tomorrow prints tomorrow's time (the same npT the line prints) and
        says «غدًا» instead of a record state, because tomorrow's prayer has not come and cannot be logged yet. */
     const tm = nx && npTomorrow ? npT : fmtTime(t[x.k]);
-    const st = nx && npTomorrow ? L("غدًا", "Tomorrow") : s ? psL(s) : L("لم تُسجَّل", "Not logged");
+    const st = nx && npTomorrow ? L("بكرة", "Tomorrow") : s ? psL(s) : L("ما اتسجلتش", "Not logged");
     return `<button class="ptile ${s || ""} ${nx ? "next" : ""}" data-act="prayer-open" data-p="${x.k}" aria-expanded="${state.openPrayer === x.k}">
       <span class="ar">${x.ar}</span>${LANG === "en" ? `<span class="en">${x.en}</span>` : ""}<span class="tm">${tm}</span><span class="st">${st}</span></button>`; }).join("");
   const openP = PRAYERS.find(x => x.k === state.openPrayer);
@@ -277,7 +277,7 @@ function todayCustomizer(){
 const qPagesAr = n => n === 1 ? "صفحة واحدة" : n === 2 ? "صفحتين" : n >= 3 && n <= 10 ? `${n} صفحات` : `${n} صفحة`;
 function quranCard(){
   const k = state.day, q = quranOf(k), s = S(), qg = quranGoalOn(k), cur = s.hifzCurrent, p = pct(q.read, qg);
-  const curLine = cur ? `<div class="small muted">${L("أحفظ الآن سورة","Memorizing")} <b style="color:var(--ink);font-family:var(--ar);font-size:16px">${SURAH_AR[cur-1]}</b>${LANG==="en"?` (${SURAH_TR[cur-1]})`:""} · ${clamp(s.hifz[cur]||0,0,AYAHS[cur-1])}/${AYAHS[cur-1]} ${L("آية","ayahs")}</div>` : `<div class="small muted">${L("اختر سورة للحفظ من صفحة القرآن.","Pick a surah to memorize in the Quran tab.")}</div>`;
+  const curLine = cur ? `<div class="small muted">${L("بتحفظ دلوقتي سورة","Memorizing")} <b style="color:var(--ink);font-family:var(--ar);font-size:16px">${SURAH_AR[cur-1]}</b>${LANG==="en"?` (${SURAH_TR[cur-1]})`:""} · ${clamp(s.hifz[cur]||0,0,AYAHS[cur-1])}/${AYAHS[cur-1]} ${L("آية","ayahs")}</div>` : `<div class="small muted">${L("اختر سورة للحفظ من صفحة القرآن.","Pick a surah to memorize in the Quran tab.")}</div>`;
   const extra = q.rev || q.newA;
   return `<section class="card qr" id="quran-card"><h2>${L("القرآن","Quran")} <span class="right muted">${L("صفحة","Page")} ${s.readingPage} · ${L("الجزء","Juz")} ${juzOf(s.readingPage)}</span></h2>
     <div class="qr-main"><div class="qr-n"><b class="num">${q.read}</b><span class="muted">${L(`من ${qPagesAr(qg)}`, `of ${qg} ${qg === 1 ? "page" : "pages"}`)}</span></div><span class="spacer"></span>${stepper("q-read", q.read, "", true)}</div>
@@ -416,7 +416,7 @@ function viewToday(){
   const items = todayFlow(showMh && muhasabahState(ev.day) !== "legacy");
   const body = `<div class="flow">${hero}${top}${items.map(x => x.html).join("")}</div>`;
   const mh = showMh ? `<div class="flow home-mh" style="margin-top:14px">${muhasabahCard()}</div>` : "";
-  return `<div class="home-head">${dayBar(null, "", true)}</div>` + (f ? `<div class="focus">${L("هدف هذا الأسبوع", "This week's focus")}: <b>${esc(f)}</b></div>` : "") + body + mh;
+  return `<div class="home-head">${dayBar(null, "", true)}</div>` + (f ? `<div class="focus">${L("هدف الأسبوع ده", "This week's focus")}: <b>${esc(f)}</b></div>` : "") + body + mh;
 }
 const setupFinish = () => { saveSettings({setupDone: true}); state.introFocus = true; render(); toast(L("تمام! تقدر تغيّر الحاجات دي من صفحاتها في أي وقت.", "Done! You can change any of this on its own page at any time.")); };
 Object.assign(ACT, {
@@ -481,7 +481,7 @@ function nowCard(){
   /* one small row: the action, then the quiet controls as text buttons (no coloured bar, no second row of boxes).
      Dismiss and turning suggestions off sit under «ليه ده؟» with the reason. */
   const ctl = `${more ? `<button class="linkbtn" type="button" data-act="now-next" data-id="${esc(rec.id)}">${L("اقتراح آخر", "Another")}</button>` : ""}
-     <button class="linkbtn" type="button" data-act="now-later" data-id="${esc(rec.id)}">${L("ليس الآن", "Not now")}</button>`;
+     <button class="linkbtn" type="button" data-act="now-later" data-id="${esc(rec.id)}">${L("مش دلوقتي", "Not now")}</button>`;
   return `<section class="ctx-b now" id="now" aria-labelledby="now-h"><p class="now-t"><span class="now-k" id="now-h">${L("الآن", "Now")}</span> ${esc(tx.title)}</p><p class="small muted now-why">${esc(tx.why)}</p>
     <div class="row now-actions">${act}<span class="now-ctl small">${ctl}</span>
     <details class="now-expl"><summary class="small muted">${L("ليه ده؟", "Why this?")}</summary><p class="small muted" style="margin:0">${esc(why)} · <button type="button" class="linkbtn" data-act="now-dismiss" data-id="${esc(rec.id)}">${L("إخفاء الاقتراح ده", "Dismiss this")}</button> · <button type="button" class="linkbtn" data-act="now-off">${L("إيقاف التوصيات", "Turn suggestions off")}</button></p></details></div></section>`;
