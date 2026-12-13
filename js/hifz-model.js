@@ -10,31 +10,35 @@
  *     day's revision was recorded (one flag per day). No per-surah completion is ever claimed.
  *   - a surah that crosses a juz contributes only its own segment to each juz, so no ayah is counted twice.
  *   - invalid stored values are clamped and reported in `problems`, never silently trusted or thrown on.
- *   - missing or partial metadata never throws and never produces a number that looks real: `dataState` says what was
- *     available, and `pages` and `juz` are null rather than 0 when the boundaries could not be read.
- *   - every caller must check `dataState` before showing a count, a surah state or the continue card. In "no-data" the
- *     ayah counts themselves are unknown, so `mem`, `total` and `nextAyah` are null, `state` is "unknown" and
- *     `continueAt.kind` is "unknown": nothing there can be read as "nothing memorised". "no-bounds" and
- *     "partial-bounds" keep real per-surah numbers and only lose `pages` and `juz`.
+ *   - missing metadata never erases what the app already knows. A stored prefix of n ayahs IS n memorised ayahs, so the
+ *     per-surah counts, the totals over them, the current surah and today's scheduled revision survive without the
+ *     boundary asset and without the ayah-count array. Only what genuinely needs that metadata goes null: the page
+ *     counts, the juz placement, a surah's own length, and the completeness derived from it.
+ *   - `dataState` says what was readable: "ok" (counts and all 114 boundary records), "no-bounds" (counts, no asset),
+ *     "partial-bounds" (the asset is present but unusable), "no-counts" (no ayah counts anywhere, so lengths are
+ *     unknown). `pages` and `juz` are null, never 0, whenever they cannot be computed.
  */
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory();
   else root.HayatiHifzModel = factory();
 })(typeof self !== "undefined" ? self : this, function () {
-  const STATE = { NONE: "none", PARTIAL: "partial", FULL: "full", UNKNOWN: "unknown" };
-  /* what the model was able to read: "ok" (ayah counts and all 114 boundary records), "no-bounds" (the asset is absent,
-     so pages and juz are null), "partial-bounds" (the asset is present but not usable, so pages and juz are null), or
-     "no-data" (nothing to describe: no ayah counts anywhere) */
-  const DATA = { OK: "ok", NO_BOUNDS: "no-bounds", PARTIAL_BOUNDS: "partial-bounds", NO_DATA: "no-data" };
+  const STATE = { NONE: "none", RECORDED: "recorded", PARTIAL: "partial", FULL: "full" };
+  const DATA = { OK: "ok", NO_BOUNDS: "no-bounds", PARTIAL_BOUNDS: "partial-bounds", NO_COUNTS: "no-counts" };
 
-  function toCount(v, total, n, problems) {
+  /* a stored prefix value, without a surah length to clamp it against */
+  function toStored(v, n, problems) {
     if (v === undefined || v === null || v === "") return 0;
     const num = Number(v);
     if (!Number.isFinite(num)) { problems.push(`surah ${n}: memorised value is not a number (${String(v)})`); return 0; }
     const int = Math.floor(num);
     if (int !== num) problems.push(`surah ${n}: memorised value is not a whole number (${num})`);
     if (int < 0) { problems.push(`surah ${n}: memorised value is negative (${num})`); return 0; }
-    if (int > total) { problems.push(`surah ${n}: memorised value ${num} is more than the surah's ${total} ayahs`); return total; }
+    return int;
+  }
+
+  function toCount(v, total, n, problems) {
+    const int = toStored(v, n, problems);
+    if (int > total) { problems.push(`surah ${n}: memorised value ${int} is more than the surah's ${total} ayahs`); return total; }
     return int;
   }
 
@@ -73,25 +77,21 @@
     const given = o.bounds;
     const bounds = readBounds(given);
     const ayahs = readAyahs(o, bounds, problems);
-    const dataState = ayahs ? (bounds ? DATA.OK : (given ? DATA.PARTIAL_BOUNDS : DATA.NO_BOUNDS)) : DATA.NO_DATA;
+    const dataState = ayahs ? (bounds ? DATA.OK : (given ? DATA.PARTIAL_BOUNDS : DATA.NO_BOUNDS)) : DATA.NO_COUNTS;
     const known = dataState === DATA.OK;
     const stored = o.hifz && typeof o.hifz === "object" ? o.hifz : {};
 
     const pageTotal = new Map(), pageMem = new Map();
     const surahs = [];
-    let memAyahs = 0, complete = 0, started = 0;
+    let memAyahs = 0, started = 0, complete = 0;
     const juzMem = new Map(), juzTotal = new Map();
 
     for (let n = 1; n <= 114; n++) {
       const total = ayahs ? ayahs[n - 1] : null;
-      /* null, not 0, when the surah's length is unknown: a zero would read as "nothing memorised" */
-      const mem = total === null ? null : toCount(stored[n], total, n, problems);
-      if (total !== null) {
-        if (mem > 0) started++;
-        if (mem >= total) complete++;
-        memAyahs += mem;
-      }
-      const raw = Number(stored[n]);
+      const mem = total === null ? toStored(stored[n], n, problems) : toCount(stored[n], total, n, problems);
+      if (mem > 0) started++;
+      if (total !== null && mem >= total) complete++;
+      memAyahs += mem;
 
       const rec = known ? bounds.surahs[n - 1] : null;
       const segments = rec ? rec.juz.map(([juz, from, to]) => ({ juz, from, to, total: to - from + 1, mem: spanMem(mem, from, to) })) : [];
@@ -114,12 +114,13 @@
 
       surahs.push({
         n, mem, total, segments, pages,
-        /* what the stored record says, even when its surah length is unknown, so "something is recorded" survives */
-        stored: Number.isFinite(raw) && raw > 0 ? raw : 0,
-        state: total === null ? STATE.UNKNOWN : mem === 0 ? STATE.NONE : mem >= total ? STATE.FULL : STATE.PARTIAL,
+        /* "recorded" means ayahs are stored but the surah's length is unknown, so completeness cannot be claimed */
+        state: mem === 0 ? STATE.NONE : total === null ? STATE.RECORDED : mem >= total ? STATE.FULL : STATE.PARTIAL,
+        /* null, not false, when the length is unknown */
+        complete: total === null ? null : mem >= total,
         current: false,
-        /* the next ayah to memorise, or null when the surah is complete or its length is unknown */
-        nextAyah: total === null || mem >= total ? null : mem + 1
+        /* the next ayah to memorise; derivable from the prefix alone, so it survives without the metadata */
+        nextAyah: mem + 1
       });
     }
 
@@ -138,11 +139,12 @@
     if (juz) surahs.forEach(s => s.segments.forEach(seg => { const row = juz.find(x => x.j === seg.juz); if (row && !row.surahs.includes(s.n)) row.surahs.push(s.n); }));
 
     /* the continue position: hifzCurrent when it names a surah still being memorised, otherwise the last such surah */
+    const openSura = s => s.mem > 0 && (s.total === null || s.mem < s.total);
     const currentSura = (() => {
       const asked = Number(o.hifzCurrent);
-      if (Number.isInteger(asked) && asked >= 1 && asked <= 114 && surahs[asked - 1].state === STATE.PARTIAL) return asked;
+      if (Number.isInteger(asked) && asked >= 1 && asked <= 114 && openSura(surahs[asked - 1])) return asked;
       let last = null;
-      surahs.forEach(s => { if (s.state === STATE.PARTIAL) last = s.n; });
+      surahs.forEach(s => { if (openSura(s)) last = s.n; });
       return last;
     })();
     if (currentSura) surahs[currentSura - 1].current = true;
@@ -151,16 +153,18 @@
 
     const scheduled = Array.isArray(o.scheduled) ? o.scheduled.filter(n => Number.isInteger(n) && n >= 1 && n <= 114) : [];
     const recordedToday = !!o.recordedToday;
+    const totalAyahs = ayahs ? ayahs.reduce((a, b) => a + b, 0)
+      : bounds && Number.isFinite(Number(bounds.ayahs)) ? Number(bounds.ayahs) : null;
 
     return {
       dataState,
-      totals: ayahs ? { ayahs: memAyahs, totalAyahs: bounds && Number.isFinite(Number(bounds.ayahs)) ? Number(bounds.ayahs) : ayahs.reduce((a, b) => a + b, 0), completeSurahs: complete, startedSurahs: started } : null,
+      /* every field here is derivable from the stored prefixes except totalAyahs and completeSurahs, which need lengths */
+      totals: { ayahs: memAyahs, totalAyahs, completeSurahs: ayahs ? complete : null, startedSurahs: started },
       /* null, not 0, when the boundaries could not be read: a caller cannot show "0 pages" as if it were a fact */
       pages: known ? { touching: pagesTouching, full: pagesFull } : null,
       juz, surahs, problems,
       /* "where to continue" and "nothing left to continue" are different from "nothing recorded at all" */
       continueAt: cs ? { kind: "continue", surah: cs.n, ayah: cs.nextAyah, juz: juzOfAyah(cs) }
-        : !ayahs ? { kind: "unknown", surah: null, ayah: null, juz: null }   /* nothing recorded and nothing to compare against: not the same as empty */
         : memAyahs > 0 ? { kind: "complete", surah: null, ayah: null, juz: null }
         : { kind: "empty", surah: null, ayah: null, juz: null },
       revision: {

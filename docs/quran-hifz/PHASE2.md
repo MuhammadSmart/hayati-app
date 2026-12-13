@@ -36,22 +36,28 @@ Measured in a browser against a real server, at this head:
 
 `npm run hifz:test` — 81 checks, all passing: empty data, partial memorisation, cross-juz surahs, scattered memorisation, page counting (including a page shared by two surahs), completed ajza, the fully memorised Quran, invalid input (negative, fractional, over-length, non-numeric) clamped and reported, the current memorisation position, and revision semantics. Page and juz totals are also re-counted independently from `quran.json` inside the test and compared to the model, so the rule is checked against a second implementation rather than against itself.
 
-## Missing or partial metadata
+## Missing, invalid or unavailable metadata
 
-`derive()` never throws for absent or unusable boundaries, and it never reports a number it cannot support. `dataState` says what it could read:
+`derive()` never throws for absent or unusable boundaries, and it never erases what the app already knows. A stored prefix of *n* ayahs **is** *n* memorised ayahs: that fact needs neither the boundary asset nor the ayah-count array, so the per-surah counts, the totals over them, the current surah and today's scheduled revision all survive without either. Only what genuinely needs the missing metadata goes `null`: the page counts, the juz placement, a surah's own length, and the completeness derived from it.
 
-| `dataState` | When | `pages` | `juz` | `totals` |
-| --- | --- | --- | --- | --- |
-| `ok` | ayah counts and all 114 boundary records | numbers | 30 rows | numbers |
-| `no-bounds` | ayah counts but no asset | `null` | `null` | numbers |
-| `partial-bounds` | the asset is present but truncated, or a record has no spans | `null` | `null` | numbers |
-| `no-data` | no ayah counts and no usable asset | `null` | `null` | `null` |
+`dataState` says what could be read:
 
-`pages` and `juz` are `null`, never `0`, so a tile cannot show "0 pages memorised" because a file failed to load. In `no-bounds` and `partial-bounds` the per-surah numbers are still real and `continueAt` still resolves, with `juz: null` instead of a guess.
+| `dataState` | When | `pages` | `juz` | `surahs[].mem` / `total` | `surahs[].state` | `totals` |
+| --- | --- | --- | --- | --- | --- | --- |
+| `ok` | ayah counts and all 114 boundary records | numbers | 30 rows | count / length | `none`, `partial`, `full` | all numbers |
+| `no-bounds` | ayah counts, no asset | `null` | `null` | count / length | `none`, `partial`, `full` | all numbers |
+| `partial-bounds` | the asset is present but unusable (truncated, a record without spans, a malformed span) | `null` | `null` | count / length | `none`, `partial`, `full` | all numbers |
+| `no-counts` | no ayah counts anywhere | `null` | `null` | count / `null` | `none`, `recorded` | `totalAyahs` and `completeSurahs` `null` |
 
-**`no-data` is unknown, not nothing.** When neither ayah counts nor the asset can be read, the model cannot say how much of any surah is memorised, so it says so: `surahs[].mem`, `total` and `nextAyah` are `null`, `state` is `"unknown"`, `continueAt.kind` is `"unknown"` rather than `"empty"`, and scheduled revision entries carry `mem: null, total: null`. `surahs[].stored` keeps the raw stored number, so a caller can still say something is recorded without claiming a count. `derive({ hifz: { 2: 50 } })` therefore never reports "nothing recorded" for someone who has 50 ayahs: it reports `no-data` with null counts.
+In `no-counts` the memorised counts are still real: `derive({ hifz: { 2: 50 } })` reports 50 ayahs in surah 2, `nextAyah` 51, `totals.ayahs` 50, `startedSurahs` 1, the continue position `{ kind: "continue", surah: 2, ayah: 51, juz: null }`, and today's scheduled revision with `mem: 50, total: null`. It never reports that nothing is recorded. A surah with ayahs but an unknown length has `state: "recorded"` and `complete: null`, so no caller can read it as complete or as empty.
 
-**A caller must check `dataState` before showing any count, surah state or continue card.** When the caller passes no ayah counts but the asset is readable, the asset's own per-surah counts stand in and the state is `ok`. All four states are pinned by tests.
+`pages` and `juz` are `null`, never `0`, whenever they cannot be computed, so a tile cannot show "0 pages memorised" because a file failed to load. Recovery is a plain re-derive: the same stored data with valid boundaries supplied afterwards returns the full numbers, with nothing cached or sticky, and a test pins that.
+
+A caller must check `dataState` before showing a page count, a juz figure or a completeness claim. The per-surah counts, the continue card and the scheduled revision are safe in every state.
+
+## Flaky suites
+
+The full CI run at head `fa22a43` was **not** a 72/72 first-pass pass, and should not be described as one. Three suites failed on their first run under parallel load and passed on retry, unchanged by this PR: `content` (one eligibility rule: a draft, review or rejected item never appears in sets, search, Today, related items or direct links), `prayer-row` (ar/dark: tapping still logs, and undo puts the row back) and `reels` (a clip resumes where it stopped, and the embed stays a whole video). They are flaky, not fixed by this branch and not caused by it. First-run counts were 23/24, 22/24 and 24/24 across the three shards.
 
 ## Packaging
 

@@ -125,51 +125,55 @@ const derive = (hifz, extra) => MODEL.derive({ hifz, hifzCurrent: null, ayahs: A
   ok(bothAB > onlyA, `page ${sharedPage} (surahs ${a} and ${b}) only becomes full when both are memorised (${onlyA} -> ${bothAB} full pages)`);
 }
 
-/* ---------- missing or partial metadata: defined behaviour, never a throw and never a fake zero ---------- */
+/* ---------- missing, invalid and unavailable metadata: nothing the app already knows may be erased ---------- */
 {
   const nothing = MODEL.derive({});
-  eq(nothing.dataState, "no-data", "no arguments at all reads as no-data instead of throwing");
-  eq([nothing.pages, nothing.juz, nothing.totals], [null, null, null], "and pages, juz and totals are null, not zero");
-  eq(nothing.surahs.length, 114, "the surah list still exists, so a caller can render without a map");
-  eq(nothing.continueAt.kind, "unknown", "continue is unknown, not empty: nothing is recorded and nothing measures it");
-  eq(nothing.surahs.every(r => r.state === "unknown" && r.mem === null && r.total === null && r.nextAyah === null), true,
-    "every surah reads as unknown with null counts, never as 0 memorised");
+  eq(nothing.dataState, "no-counts", "no arguments at all reads as no-counts instead of throwing");
+  eq(nothing.totals, { ayahs: 0, totalAyahs: null, completeSurahs: null, startedSurahs: 0 }, "memorised ayahs are a real 0; totals that need lengths are null");
+  eq([nothing.pages, nothing.juz], [null, null], "pages and juz are null, not zero");
+  eq(nothing.continueAt.kind, "empty", "and nothing is recorded, so continue is empty");
+  eq(nothing.surahs.every(r => r.mem === 0 && r.state === "none" && r.nextAyah === 1 && r.complete === null), true,
+    "every surah reads as none with 0 memorised and an unknown completeness");
 
-  /* the case that matters: recorded ayahs but no ayah counts. It must not tell someone with 50 ayahs that nothing is recorded. */
-  const rec = MODEL.derive({ hifz: { 2: 50 }, hifzCurrent: 2, scheduled: [2, 3], recordedToday: true });
-  eq(rec.dataState, "no-data", "recorded ayahs without ayah counts: no-data");
-  eq(rec.continueAt.kind, "unknown", "the continue position does not claim empty");
-  eq([rec.continueAt.surah, rec.continueAt.ayah, rec.continueAt.juz], [null, null, null], "and carries no surah or ayah it cannot know");
-  eq([rec.surahs[1].mem, rec.surahs[1].total, rec.surahs[1].nextAyah], [null, null, null], "surah 2's counts are null, not 0");
-  eq(rec.surahs[1].state, "unknown", "its state is unknown, not none");
-  eq(rec.surahs[1].stored, 50, "while the stored record still shows 50, so a caller can say something is recorded");
-  eq([rec.totals, rec.pages, rec.juz], [null, null, null], "totals, pages and juz stay null");
-  eq(rec.revision.scheduled, [{ n: 2, mem: null, total: null }, { n: 3, mem: null, total: null }], "scheduled revision carries null counts, not zeros");
-  eq(rec.revision.recordedToday, true, "and the day's flag is still reported as the app stores it");
-  eq(rec.revision.perSurahCompletionKnown, false, "with no per-surah completion claimed");
+  const rec = MODEL.derive({ hifz: { 2: 50, 112: 4 }, hifzCurrent: 2, scheduled: [2, 3], recordedToday: true });
+  eq(rec.dataState, "no-counts", "recorded ayahs without ayah counts: no-counts");
+  eq([rec.surahs[1].mem, rec.surahs[1].total, rec.surahs[1].nextAyah], [50, null, 51], "surah 2 keeps its 50 ayahs; only its length is unknown");
+  eq(rec.surahs[1].state, "recorded", "its state says recorded, not none and not complete");
+  eq(rec.surahs[1].complete, null, "completeness is null, not false");
+  eq([rec.surahs[111].mem, rec.surahs[111].state], [4, "recorded"], "and so does a second surah");
+  eq(rec.totals, { ayahs: 54, totalAyahs: null, completeSurahs: null, startedSurahs: 2 }, "the totals keep the memorised count");
+  eq(rec.continueAt, { kind: "continue", surah: 2, ayah: 51, juz: null }, "the current surah and next ayah survive; only juz is null");
+  eq(rec.revision.scheduled, [{ n: 2, mem: 50, total: null }, { n: 3, mem: 0, total: null }], "today's scheduled revision keeps its memorised counts");
+  eq([rec.revision.recordedToday, rec.revision.perSurahCompletionKnown], [true, false], "and the day's flag, with no per-surah completion claimed");
+  eq(rec.surahs.filter(r => r.current).map(r => r.n), [2], "the current surah is marked");
 
   const noBounds = derive({ 2: 50 }, { bounds: undefined });
   eq(noBounds.dataState, "no-bounds", "ayah counts without the asset: no-bounds");
   eq([noBounds.pages, noBounds.juz], [null, null], "pages and juz are null, so no count can be shown as real");
-  eq(noBounds.totals.ayahs, 50, "memorised ayahs still count");
-  eq(noBounds.surahs[1].state, "partial", "and the surah state is still right");
+  eq([noBounds.surahs[1].mem, noBounds.surahs[1].total, noBounds.surahs[1].complete], [50, 286, false], "the surah's own numbers are all still real");
+  eq(noBounds.totals, { ayahs: 50, totalAyahs: 6236, completeSurahs: 0, startedSurahs: 1 }, "and so are the totals");
   eq(noBounds.continueAt, { kind: "continue", surah: 2, ayah: 51, juz: null }, "continue works, with a null juz rather than a guess");
 
-  const truncated = JSON.parse(JSON.stringify(BOUNDS));
-  truncated.surahs = truncated.surahs.slice(0, 100);
-  const part = derive({ 2: 50 }, { bounds: truncated });
-  eq(part.dataState, "partial-bounds", "a truncated asset: partial-bounds");
-  eq([part.pages, part.juz], [null, null], "and null rather than a count over the part it could read");
+  const truncated = JSON.parse(JSON.stringify(BOUNDS)); truncated.surahs = truncated.surahs.slice(0, 100);
+  const noSpans = JSON.parse(JSON.stringify(BOUNDS)); delete noSpans.surahs[3].pageSpans;
+  const badSpan = JSON.parse(JSON.stringify(BOUNDS)); badSpan.surahs[5].juz = [["x"]];
+  const notArray = { surahs: "nope" };
+  for (const [label, asset] of [["a truncated asset", truncated], ["a record with no page spans", noSpans], ["a malformed span", badSpan], ["a non-array surahs field", notArray]]) {
+    const r = derive({ 2: 50 }, { bounds: asset });
+    eq(r.dataState, "partial-bounds", label + ": partial-bounds");
+    eq([r.pages, r.juz], [null, null], label + ": and pages and juz are null, not a count over the part it could read");
+    eq([r.surahs[1].mem, r.totals.ayahs], [50, 50], label + ": while the memorisation counts are untouched");
+  }
+  eq(derive({ 2: 50 }, { bounds: null }).dataState, "no-bounds", "a null asset is no-bounds, not partial-bounds");
 
-  const broken = JSON.parse(JSON.stringify(BOUNDS));
-  delete broken.surahs[3].pageSpans;
-  eq(derive({ 4: 5 }, { bounds: broken }).dataState, "partial-bounds", "a record with no page spans: partial-bounds");
-  eq(derive({ 4: 5 }, { bounds: broken }).pages, null, "and no page numbers from it");
-
-  const onlyBounds = MODEL.derive({ hifz: { 2: 50 }, bounds: BOUNDS });
-  eq(onlyBounds.dataState, "ok", "the asset's own ayah counts stand in when the caller passes none");
-  eq(onlyBounds.totals.ayahs, 50, "and the totals are the same");
-  eq(onlyBounds.pages.full, derive({ 2: 50 }).pages.full, "and so are the page numbers");
+  const before = MODEL.derive({ hifz: { 2: 50 } });
+  const after = MODEL.derive({ hifz: { 2: 50 }, bounds: BOUNDS });
+  eq(before.dataState, "no-counts", "before: no-counts");
+  eq(after.dataState, "ok", "after the asset arrives: ok");
+  eq(after.pages.full, derive({ 2: 50 }).pages.full, "and the page numbers are exactly what a first-run derive gives");
+  eq(after.totals.ayahs, before.totals.ayahs, "the memorised count did not move");
+  eq(after.surahs[1].total, 286, "the length is known again");
+  eq(after.continueAt, { kind: "continue", surah: 2, ayah: 51, juz: 1 }, "and the continue position gains its juz");
 }
 
 /* ---------- the whole Quran ---------- */
