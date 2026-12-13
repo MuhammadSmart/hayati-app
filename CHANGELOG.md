@@ -4,16 +4,23 @@ No version bump in this change: `APP_VERSION` and `SHELL_CACHE` are bumped when 
 number). Nothing stored changes.
 
 - A logged prayer is a small chip (its name and a check) and the prayers still to log share the row, so the row gets
-  shorter as the day is logged: at 390 in Arabic 87.5 → 49.1 → 30 px at 0, 1 and 3 logged, in English 106.7 → 68.3 →
-  49.6 px. The next prayer stays a full tile with its name and time; the time and status of a chip are still read out
+  shorter as the day is logged: at 390 in Arabic 87.5 → 49.1 → 44 px at 0, 1 and 3 logged, in English 106.7 → 68.3 →
+  49.6 px. The row never drops below 44 px, so the status picker that takes its place keeps 44 px targets. The next prayer stays a full tile with its name and time; the time and status of a chip are still read out
   (`js/today.js`, `css/today.css`).
 - All five logged: the row becomes one quiet line in the Arabic face over a moon and a few stars, with «تعديل» to bring
-  the prayers back. It holds until the day changes at midnight (the app's day boundary), not until Fajr.
-- The card no longer grows on logging: the status picker opens over the next-prayer line instead of under the row, and
-  the adhkar and sunnah summaries stay on one line (the filled part shortens, the check mark stays). The English sunnah
+  the prayers back. It holds until the day changes at midnight (the app's day boundary), not until Fajr. The banner is a
+  fixed 44 px and its lines do not wrap past it, so before the Amiri webfont arrives (1.5 s after load, or on a phone
+  without it) the card is still not taller at five than at four; the Arabic-only line may take two lines inside it.
+- The status picker covers nothing (owner, 2026-12-13): tapping a prayer swaps the row itself for the four statuses, in
+  the row's own box, with a ✕ to go back. Escape, ✕ or a status brings the prayers back; focus moves into the statuses and
+  back to the prayer's tile. «دوس تاني على نفس الحالة تمسحها» is no longer a visible line: it is read on the recorded
+  status. The same on a normal day, a full day after «تعديل», and a past day.
+- The card no longer grows on logging: the picker sits in the row's box, and the adhkar and sunnah summaries stay on one line (the filled part shortens, the check mark stays). The English sunnah
   toggle reads «Sunnah» so the three toggles fit one line.
-- New suite `tests/e2e/prayer-row.js` (fails on main); `tests/e2e/motion.js` opens «تعديل» before changing a prayer on a
-  full day.
+- New suite `tests/e2e/prayer-row.js` (fails on main): also checks that nothing in the card is under the open picker and
+  its height holds (today, full day, past day), focus and Escape, and the layout before the webfont arrives (stubbed
+  `css/fonts.css` and a fallback face). Its other cases now wait for the webfont, which used to arrive mid-measurement on
+  CI. `tests/e2e/motion.js` opens «تعديل» before changing a prayer on a full day.
 
 ## 2026-12-13.75 (no work section, no typing, People is one list)
 

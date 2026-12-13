@@ -178,24 +178,27 @@ function heroCard(){
   /* #175: all five logged: one quiet line with a moon and a few stars in place of the row, until the day changes.
      «تعديل» brings the chips back to change a record. Plain words, no quoted text (the owner approves the line). */
   if (!allDone) state.prayerEdit = false;
-  const row = `<div class="prayers" data-big="${big}"${allDone ? ` id="pd-row"` : ""}>${tiles}</div>`;
+  const openP = PRAYERS.find(x => x.k === state.openPrayer);
+  /* #81: at most one primary action (the recorded state, see #115 below), the rest secondary. #115: the filled style means
+     "this is what you recorded", so it goes only on a recorded status; with nothing recorded all four read the same (none
+     pressed), «في وقتها» still first as the ordinary case. */
+  const cur = openP ? (p[openP.k] || "") : "", first = cur || "ontime", order = [first].concat(Object.keys(PSTATUS).filter(s => s !== first));
+  /* #175 (owner, 13 Dec): the picker covers nothing. Tapping a prayer swaps the row itself for the four statuses, in the
+     row's own box (the tiles stay in place, hidden, so the card keeps its height), with a small ✕ (named for the prayer) as the way back.
+     Escape or a status brings the tiles back. Tapping the recorded status again clears it: that is said to screen
+     readers on that button instead of a visible line. */
+  const opts = openP ? `<div class="popts" role="group" aria-label="${L("تسجيل صلاة", "Log")} ${esc(pName(openP))}">
+      <button type="button" class="popts-x" data-act="prayer-open" data-p="${openP.k}" aria-label="${L("رجوع، ", "Back, ")}${esc(pName(openP))}"><span aria-hidden="true">✕</span></button>
+      <div class="popts-main">
+        ${order.map(s => `<button class="btn sm${s === cur ? " primary" : ""}" data-act="prayer-set" data-p="${openP.k}" data-s="${s}" aria-pressed="${s === cur}"${s === cur ? ` aria-describedby="popts-hint"` : ""}>${psL(s)}</button>`).join("")}
+      </div>
+      ${cur ? `<p class="popts-hint" id="popts-hint">${L("دوس تاني على نفس الحالة تمسحها", "Tap the same status again to clear it")}</p>` : ""}
+    </div>` : "";
+  const row = `<div class="prayers${opts ? " picking" : ""}" data-big="${big}"${allDone ? ` id="pd-row"` : ""}>${tiles}${opts}</div>`;
   const prow = !allDone ? row : `<div class="prayer-done">
       <svg class="pd-sky" viewBox="0 0 320 40" preserveAspectRatio="xMinYMid slice" aria-hidden="true" focusable="false"><path class="pd-moon" d="M20 9a11 11 0 1 0 10 16A9 9 0 1 1 20 9Z"/><g class="pd-stars"><circle cx="42" cy="9" r="1.4"/><circle cx="118" cy="33" r="1"/><circle cx="176" cy="7" r="1.2"/><circle cx="238" cy="33" r="1"/><circle cx="270" cy="10" r="1.4"/><circle cx="302" cy="28" r="1"/></g></svg>
-      <p class="pd-line"><span class="pd-ar">${"صلوات النهاردة كلها اتسجلت، تقبّل الله"}</span>${LANG === "en" ? `<span class="pd-en">All five logged. May Allah accept them.</span>` : ""}</p>
+      <p class="pd-line"><span class="pd-ar" dir="rtl" lang="ar">${"صلوات النهاردة كلها اتسجلت، تقبّل الله"}</span>${LANG === "en" ? `<span class="pd-en">All five logged. May Allah accept them.</span>` : ""}</p>
       <button class="pd-edit" type="button" data-act="prayer-edit" aria-expanded="${!!state.prayerEdit}"${state.prayerEdit ? ` aria-controls="pd-row"` : ""}>${L("تعديل", "Edit")}</button></div>${state.prayerEdit ? row : ""}`;
-  const openP = PRAYERS.find(x => x.k === state.openPrayer);
-  /* #81: at most one primary action (the recorded state, see #115 below), the rest secondary, and the destructive «امسح التسجيل» set apart under a rule and confirmed on a second press. The header
-     names the prayer and its recorded state, so the state reads without reading the buttons. */
-  /* #115: the filled style means "this is what you recorded", so it goes only on a recorded status. With nothing
-     recorded all four read the same (none pressed), «في وقتها» still first as the ordinary case; a filled button there
-     read as already chosen for a prayer that was never logged. */
-  const cur = openP ? (p[openP.k] || "") : "", first = cur || "ontime", order = [first].concat(Object.keys(PSTATUS).filter(s => s !== first));
-  const opts = openP ? `<div class="popts" role="group" aria-label="${L("تسجيل صلاة", "Log")} ${esc(pName(openP))}">
-      <div class="popts-main">
-        ${order.map(s => `<button class="btn sm${s === cur ? " primary" : ""}" data-act="prayer-set" data-p="${openP.k}" data-s="${s}" aria-pressed="${s === cur}">${psL(s)}</button>`).join("")}
-      </div>
-      ${cur ? `<p class="popts-hint">${L("دوس تاني على نفس الحالة تمسحها", "Tap the same status again to clear it")}</p>` : ""}
-    </div>` : "";
   const wx = (typeof HayatiWeather !== "undefined") ? HayatiWeather.chip() : "";
   const head = np
     ? `<div class="hero-next"><span class="hero-k">${L("الصلاة القادمة", "Next prayer")}</span><div class="hero-row"><div class="hero-line"><span class="hero-nm"><span class="hero-name ${LANG === "ar" ? "arf" : ""}" id="np-name">${pName(np.p)}</span>${npTomorrow ? `<span class="hero-when" id="np-when">${L("غدًا", "tomorrow")}</span>` : ""}</span>
@@ -205,7 +208,7 @@ function heroCard(){
   const sunN = Object.keys(d.sunnah || {}).length;
   /* .26: the card took half a phone screen. The name and the countdown share a line, and the sunrise line, the adhkar and
      the sunnah are one row of small toggles that open below it (the owner: "too big, make it easy on the eye") */
-  return `<section class="card hero" id="hero" aria-label="${L("الصلاة", "Salah")}">${skyHTML()}${head}${prow}${opts}
+  return `<section class="card hero" id="hero" aria-label="${L("الصلاة", "Salah")}">${skyHTML()}${head}${prow}
     <div class="hero-mores">
     <details id="adh-details" class="hero-more" ${state.adhOpen ? "open" : ""}><summary>${L("الأذكار", "Adhkar")}${adhk.length ? ` <span class="muted small hm-s">· ${adhk.join(" · ")}</span><span class="muted small hm-k">✓</span>` : ""}</summary>
     <div class="row" style="margin-top:8px">
@@ -386,6 +389,22 @@ function flushEvening(){
   return true;
 }
 document.addEventListener("focusout", () => { setTimeout(() => { if (!activeEditor()) flushEvening(); }, 0); });
+/* #175: the picker takes the row's place, so focus follows it: into the recorded (or first) status when it opens, and back
+   to the prayer's tile when it closes (a status chosen, the back control, Escape). A full day has no tile left after the
+   fifth status, so focus goes to «تعديل». Escape closes it; a sheet open on top keeps Escape for itself. */
+let pickerWas = null;
+AFTER_RENDER.push(main => {
+  const k = state.view === "today" ? state.openPrayer : null, was = pickerWas; pickerWas = k;
+  if (k === was) return;
+  const hero = main.querySelector("#hero"); if (!hero) return;
+  if (k) { const b = hero.querySelector('.popts .btn[aria-pressed="true"]') || hero.querySelector(".popts .btn"); if (b) b.focus({preventScroll: true}); return; }
+  const ae = document.activeElement; if (ae && ae !== document.body && !hero.contains(ae)) return;
+  const t = hero.querySelector(`.ptile[data-p="${CSS.escape(was)}"]`) || hero.querySelector('[data-act="prayer-edit"]'); if (t) t.focus({preventScroll: true});
+});
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape" || !state.openPrayer || state.view !== "today" || document.getElementById("sheet-bg")?.classList.contains("open")) return;
+  e.preventDefault(); state.openPrayer = null; render();
+});
 Object.assign(ACT, {
   /* #175: the completed-day banner's «تعديل» shows the five chips again; a view flag, nothing is stored */
   "prayer-edit": () => { state.prayerEdit = !state.prayerEdit; render(); },

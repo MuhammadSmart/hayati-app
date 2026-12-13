@@ -106,7 +106,9 @@ main .card.hero{background:radial-gradient(120% 140% at 100% 0%,var(--night-2),v
    in the button for screen readers), and the prayers still to log share the row. data-big counts them: 5 keeps the
    full tiles above, 3-4 drop the status line (name and time), 1-2 sit on one line, so the row gets shorter each step. */
 .hero .ptile{position:relative}
-.hero .prayers:not([data-big="5"]){display:flex;align-items:center}
+/* the row never drops under 44 px, so the status picker that takes its place always has 44 px targets (#81) */
+.hero .prayers{position:relative}
+.hero .prayers:not([data-big="5"]){display:flex;align-items:center;min-height:44px}
 .hero .prayers:not([data-big="5"]) .ptile:not(.chip){flex:1 1 0;min-width:0;align-self:stretch}
 .hero .ptile.chip{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:2px;min-height:30px;padding:2px 6px;border-radius:999px}
 .hero .ptile.chip .ar{font-size:14px;line-height:1.2}.hero .ptile.chip .en{font-size:13px;color:inherit}
@@ -114,18 +116,20 @@ main .card.hero{background:radial-gradient(120% 140% at 100% 0%,var(--night-2),v
 .hero .ptile.chip :is(.tm,.st),.hero .ptile.chip:has(.en) .ar,.hero .prayers:is([data-big="1"],[data-big="2"]) .ptile:has(.en) .ar,.hero .prayers:not([data-big="5"]) .ptile .st{position:absolute;width:1px;height:1px;min-height:0;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .hero .prayers:is([data-big="1"],[data-big="2"]) .ptile:not(.chip):not(:has(.en)){flex:1 1 auto;display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;column-gap:5px;padding-block:4px}
 /* the completed day: one line in the Arabic face over a moon and a few stars, in place of the row */
-.hero .prayer-done{position:relative;display:flex;align-items:center;gap:8px;min-height:30px;padding:0 4px 0 10px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);overflow:hidden}
+/* a fixed 44 px (the row's floor), and every line stays one line: before the Amiri webfont arrives (css/fonts.css loads
+   1.5 s after the page) a wider fallback face would otherwise wrap it and make the card taller at five than at four */
+.hero .prayer-done{position:relative;display:flex;align-items:center;gap:8px;height:44px;box-sizing:border-box;padding:0 4px 0 10px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);overflow:hidden}
 .hero .pd-sky{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 [dir=rtl] .hero .pd-sky{transform:scaleX(-1)}
 .hero .pd-moon{fill:#EEF0EC;opacity:.85}.hero .pd-stars{fill:#F5F1E7;opacity:.85}
 .hero .pd-line{position:relative;margin:0;flex:1;min-width:0;display:grid;padding-inline-start:30px}
-.hero .pd-ar{font-family:var(--ar);font-size:16px;line-height:1.5;color:#fff}
-.hero .pd-line:has(.pd-en) .pd-ar{line-height:1.3}
+.hero .pd-ar{font-family:var(--ar);font-size:15px;line-height:1.5;color:#fff}
+.hero :is(.pd-ar,.pd-en){min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero .pd-line:not(:has(.pd-en)) .pd-ar{white-space:normal;line-height:1.35;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.hero .pd-line:has(.pd-en) .pd-ar{line-height:1.3;text-align:left}
 .hero .pd-en{font-size:12px;line-height:1.3;color:rgba(244,238,221,.85)}
 .hero .pd-edit{position:relative;flex:none;align-self:stretch;min-width:44px;padding:0 8px;background:none;border:0;color:#E8C77E;font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
 .hero .prayer-done+.prayers{margin-top:6px}
-/* #175: the status picker opens over the next-prayer line instead of under the row, so opening it never makes the card taller */
-.card.hero>.popts{position:absolute;top:10px;inset-inline:12px;z-index:2;margin:0;background:var(--night);box-shadow:0 6px 18px rgba(0,0,0,.35)}
 /* The picker sits on the hero's dark surface in both themes (the light theme used to give it the pale --surface-2
    behind white text, 1.2:1). Options are 44 px targets; hover keeps the white text. */
 /* #81: one primary action, the rest secondary, and the destructive one set apart under a rule and confirmed */
@@ -133,7 +137,16 @@ main .card.hero{background:radial-gradient(120% 140% at 100% 0%,var(--night-2),v
 /* the four statuses sit on one row, equal width, so no button is left alone under the others (#81) */
 .hero .popts-main{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
 .hero .popts-main .btn.primary{font-weight:700;box-shadow:0 0 0 2px rgba(244,238,221,.4)}
-.hero .popts-hint{margin:0;font-size:12.5px;line-height:1.35;color:rgba(244,238,221,.78)}
+/* #175 (owner, 13 Dec): the picker covers nothing. It takes the row's own box while the tiles stay in place hidden, so the
+   card keeps its height and the heading, the banner and the toggles stay as they are. A small ✕ is the way back.
+   The "tap again to clear" line is read to screen readers on the recorded status instead of taking a visible line. */
+.hero .prayers.picking>.ptile{visibility:hidden}
+.hero .prayers>.popts{position:absolute;inset:0;margin:0;padding:0;background:none;border:0;flex-direction:row;align-items:center;gap:3px}
+.hero .prayers>.popts .popts-main{flex:1;min-width:0;gap:3px}
+.hero .popts-x{flex:none;display:inline-flex;align-items:center;justify-content:center;width:36px;min-height:44px;padding:0;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.3);color:var(--on-night);font:inherit;font-size:14px;cursor:pointer}
+.hero .popts-x:hover{background:rgba(255,255,255,.16)}
+.hero .popts-x:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.hero .popts-hint{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .hero .popts .btn{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.3);color:#fff;min-height:44px;padding-inline:14px;font-size:14px}
 .hero .popts .btn:hover{background:rgba(255,255,255,.2);color:#fff}
 .hero .popts .btn.ghost{background:transparent}

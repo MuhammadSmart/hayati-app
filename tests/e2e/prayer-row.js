@@ -11,16 +11,29 @@ const axeSrc = require('fs').readFileSync(require.resolve('axe-core/axe.min.js')
   const MAIN_HERO = { ar: 267.9, en: 317.1 };
   const LOG = { 0: {}, 1: { fajr: 'ontime' }, 2: { fajr: 'ontime', dhuhr: 'mosque' }, 3: { fajr: 'ontime', dhuhr: 'mosque', asr: 'late' },
     4: { fajr: 'ontime', dhuhr: 'mosque', asr: 'late', maghrib: 'ontime' }, 5: { fajr: 'ontime', dhuhr: 'mosque', asr: 'late', maghrib: 'ontime', isha: 'missed' } };
-  const open = async (lang, theme, iso, prayers = {}) => {
+  const PAST = '2026-12-12';
+  /* fallback: the page as it looks before the Amiri webfont arrives (css/fonts.css loads 1.5 s after the page, and CI has
+     no system Amiri): the stylesheet is stubbed and every element gets a wide fallback face, as in insights.js */
+  const open = async (lang, theme, iso, prayers = {}, o = {}) => {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'Africa/Cairo', serviceWorkers: 'block', colorScheme: theme });
     await ctx.clock.setFixedTime(new Date(iso));
     const d = populated(DAY); d.days[DAY].prayers = prayers; d.settings.lang = lang;
+    if (o.past) { d.days[PAST] = d.days[PAST] || {}; d.days[PAST].prayers = o.past; }
+    if (o.fallback) {
+      await ctx.route('**/css/fonts.css', r => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
+      await ctx.addInitScript(() => document.addEventListener('DOMContentLoaded', () => { const st = document.createElement('style');
+        st.textContent = 'html body, html body * { font-family: "DejaVu Sans", Verdana, sans-serif !important }'; document.head.appendChild(st); }));
+    }
     await ctx.route('**/api.open-meteo.com/**', r => r.abort());
     await ctx.addInitScript(([x, l]) => { if (location.protocol === 'about:') return; if (!localStorage.getItem('hayati-v1')) localStorage.setItem('hayati-v1', x); localStorage.setItem('hayati-lang', l); }, [JSON.stringify(d), lang]);
     const p = await ctx.newPage(); p.errs = []; p.ctx = ctx;
     p.on('pageerror', e => p.errs.push(e.message));
     p.on('console', m => { if (m.type() === 'error' && !/ERR_|Failed to load resource|open-meteo/.test(m.text())) p.errs.push(m.text()); });
     await p.goto(url + '#today'); await settle(p, 3000);
+    /* the webfont is added 1.5 s after load (js/boot.js) and its download is not something settle() waits for; without this
+       wait it can arrive in the middle of a measurement on a machine without a system Amiri (CI) */
+    if (!o.fallback) { await p.waitForFunction(() => !!document.querySelector('link[href$="css/fonts.css"]'), null, { timeout: 10000 });
+      await p.evaluate(async () => { await document.fonts.load('16px Amiri', 'المغرب'); await document.fonts.ready; }); await settle(p, 300); }
     eq(await p.evaluate(() => document.documentElement.lang), lang, 'the app is in ' + lang);
     return p;
   };
@@ -131,6 +144,102 @@ const axeSrc = require('fs').readFileSync(require.resolve('axe-core/axe.min.js')
       eq(await p.evaluate(() => !!document.querySelector('#hero .prayer-done') && !document.querySelector('#hero .ptile')), true, `${at}: the fifth log shows the banner`);
       await p.click('[data-act="hui-undo"]'); await settle(p, 800);
       eq(await p.evaluate(() => ({ banner: !!document.querySelector('#hero .prayer-done'), isha: (state.days[state.day].prayers || {}).isha || null })), { banner: false, isha: null }, `${at}: undo takes the banner away again`);
+      eq(p.errs, []); await p.ctx.close();
+    });
+
+    await test(`${at}: before the webfont arrives the card still never grows on logging, and the banner stays the row's height`, async () => {
+      const p = await open(lang, theme, AFTERNOON, {}, { fallback: true });
+      eq(await p.evaluate(() => getComputedStyle(document.querySelector('#hero .hero-name')).fontFamily.split(',')[0].replace(/["']/g, '').trim()), 'DejaVu Sans', 'the fallback face is in use');
+      const s = {}; for (const n of [0, 1, 2, 3, 4, 5]) s[n] = await read(p, LOG[n]);
+      ok(s[0].row > s[1].row && s[1].row > s[3].row, `${at} fallback: the row shrinks at 0, 1 and 3 logged: ${[s[0].row, s[1].row, s[3].row]}`);
+      for (const n of [1, 2, 3, 4, 5]) ok(s[n].hero <= s[n - 1].hero, `${at} fallback: logging prayer ${n} does not make the card taller: ${s[n - 1].hero} -> ${s[n].hero}`);
+      ok(s[5].banner <= s[4].row, `${at} fallback: the banner (${s[5].banner}) is no taller than the row it replaces (${s[4].row})`);
+      const b = await p.evaluate(() => { const sky = document.querySelector('#hero .pd-moon').getBoundingClientRect(), t = [...document.querySelectorAll('#hero .pd-ar,#hero .pd-en')].map(e => e.getBoundingClientRect());
+        return { lines: [...document.querySelectorAll('#hero .pd-ar,#hero .pd-en')].map(e => Math.round(e.getBoundingClientRect().height)), moonOnText: t.some(r => r.left < sky.right - 1 && r.right > sky.left + 1 && r.top < sky.bottom - 1 && r.bottom > sky.top + 1) }; });
+      eq(b.moonOnText, false, `${at} fallback: the moon does not sit on the text: ${JSON.stringify(b)}`);
+      eq(p.errs, []); await p.ctx.close();
+    });
+
+    /* #175 (owner, 13 Dec): the status picker covers nothing. It swaps in for the row, in the row's own box, the card keeps
+       its height, focus goes into it and back to the tile, and Escape, the back control or a status close it. Checked
+       today (nothing, 3 logged), on a full day after «تعديل», and on a past day (full and partly logged). */
+    const pick = async (p, tag, k, close) => {
+      const before = await p.evaluate(() => { const r = document.querySelector('#hero .prayers').getBoundingClientRect();
+        return { hero: +document.querySelector('#hero').getBoundingClientRect().height.toFixed(1), row: { top: r.top, bottom: r.bottom, left: r.left, right: r.right } }; });
+      await p.click(`#hero .ptile[data-p="${k}"]`); await settle(p, 400);
+      const o = await p.evaluate(() => {
+        const box = document.querySelector('#hero .popts'), b = box.getBoundingClientRect(), hero = document.querySelector('#hero');
+        const vis = e => { const r = e.getBoundingClientRect(), cs = getComputedStyle(e); return cs.visibility === 'visible' && cs.display !== 'none' && +cs.opacity > 0 && r.width > 1 && r.height > 1; };
+        /* every visible thing in the card except the picker itself, the boxes that hold it and the drawn sky behind the card */
+        const hits = [...hero.querySelectorAll('*')].filter(e => !box.contains(e) && !e.contains(box) && !e.closest('.ls') && vis(e)).filter(e => { const r = e.getBoundingClientRect();
+          return r.left < b.right - 0.5 && r.right > b.left + 0.5 && r.top < b.bottom - 0.5 && r.bottom > b.top + 0.5; }).map(e => e.tagName + '.' + (e.className.baseVal ?? e.className));
+        const btns = [...box.querySelectorAll('.btn')].map(x => { const r = x.getBoundingClientRect(); return { s: x.dataset.s, w: r.width, h: r.height, top: Math.round(r.top), pressed: x.getAttribute('aria-pressed'), desc: x.getAttribute('aria-describedby') }; });
+        const hint = document.querySelector('#hero .popts-hint'), back = box.querySelector('.popts-x'), ae = document.activeElement;
+        return { hero: +hero.getBoundingClientRect().height.toFixed(1), box: { top: b.top, bottom: b.bottom, left: b.left, right: b.right }, hits, btns,
+          backH: back && back.getBoundingClientRect().height, backW: back && back.getBoundingClientRect().width,
+          tilesShown: [...hero.querySelectorAll('.ptile')].filter(vis).length, heads: [...hero.querySelectorAll('.hero-next,.prayer-done,.hero-mores')].filter(vis).length,
+          hint: hint ? { text: hint.textContent.trim(), w: hint.getBoundingClientRect().width, id: hint.id } : null,
+          focus: ae && box.contains(ae) ? (ae.dataset.s || 'other') : null };
+      });
+      const t = `${at} ${tag} ${k}`;
+      eq(o.hits, [], `${t}: no visible part of the card is under the picker`);
+      ok(o.heads >= 2, `${t}: the heading and the toggles are still shown`);
+      eq(o.hero, before.hero, `${t}: #hero keeps its height while the picker is open`);
+      const r = before.row; ok(o.box.top >= r.top - 0.5 && o.box.bottom <= r.bottom + 0.5 && o.box.left >= r.left - 0.5 && o.box.right <= r.right + 0.5, `${t}: the picker sits in the row's own box: ${JSON.stringify(o.box)} in ${JSON.stringify(r)}`);
+      eq(o.tilesShown, 0, `${t}: the tiles make way for it`);
+      eq(o.btns.length, 4, `${t}: four statuses`);
+      eq(new Set(o.btns.map(x => x.top)).size, 1, `${t}: on one line`);
+      for (const x of o.btns) ok(x.h >= 44 && x.w >= 60, `${t}: ${x.s} is a ${x.w.toFixed(0)}x${x.h.toFixed(0)} target`);
+      ok(o.backH >= 44 && o.backW >= 24, `${t}: the way back is a ${o.backW}x${o.backH} target`);
+      const cur = o.btns.find(x => x.pressed === 'true');
+      eq(o.focus, cur ? cur.s : 'ontime', `${t}: focus moved to the recorded status, or the first one`);
+      if (cur) { ok(o.hint && o.hint.w <= 1 && /مسح|clear/i.test(o.hint.text), `${t}: "tap again to clear" takes no visible line: ${JSON.stringify(o.hint)}`); eq(cur.desc, o.hint.id, `${t}: and is read on the recorded status`); }
+      else eq(o.hint, null, `${t}: no clear hint while nothing is recorded`);
+      if (close === 'escape') await p.keyboard.press('Escape');
+      else if (close === 'back') await p.click('#hero .popts-x');
+      else await p.click(`#hero .popts [data-act="prayer-set"][data-s="${close}"]`);
+      await settle(p, 500);
+      const c = await p.evaluate(() => ({ open: !!document.querySelector('#hero .popts'), hero: +document.querySelector('#hero').getBoundingClientRect().height.toFixed(1),
+        focus: document.activeElement.dataset.p || document.activeElement.dataset.act || document.activeElement.tagName }));
+      eq(c.open, false, `${t}: ${close} closes the picker`);
+      if (close === 'escape' || close === 'back') { eq(c.hero, before.hero, `${t}: and the card is as it was`); eq(c.focus, k, `${t}: focus is back on the ${k} tile`); }
+      return c;
+    };
+
+    await test(`${at}: the picker swaps in for the row today, covering nothing`, async () => {
+      const p = await open(lang, theme, AFTERNOON);
+      await pick(p, 'today 0 logged', 'maghrib', 'escape');
+      await p.evaluate(ps => { state.days[state.day].prayers = ps; render(); }, LOG[3]);
+      await pick(p, 'today 3 logged', 'maghrib', 'back');
+      await pick(p, 'today 3 logged', 'fajr', 'escape');
+      const c = await pick(p, 'today 3 logged', 'isha', 'mosque');
+      eq(c.focus, 'isha', `${at}: after a status, focus is on the tile`);
+      eq(await p.evaluate(() => state.days[state.day].prayers.isha), 'mosque', `${at}: and the status was logged`);
+      eq(p.errs, []); await p.ctx.close();
+    });
+
+    await test(`${at}: the picker swaps in for the row on a full day after «تعديل», covering the banner nowhere`, async () => {
+      const p = await open(lang, theme, NIGHT, LOG[5]);
+      await p.click('#hero [data-act="prayer-edit"]'); await settle(p, 400);
+      await pick(p, 'full day', 'isha', 'back');
+      await pick(p, 'full day', 'fajr', 'escape');
+      const c = await pick(p, 'full day', 'asr', 'ontime');
+      eq(c.focus, 'asr', `${at}: after a status, focus is on the tile`);
+      eq(p.errs, []); await p.ctx.close();
+    });
+
+    await test(`${at}: the picker swaps in for the row on a past day, covering the heading and the banner nowhere`, async () => {
+      const p = await open(lang, theme, AFTERNOON, {}, { past: LOG[5] });
+      /* the Today view reaches a past day by its date picker or a history link; both end in the goto-day action */
+      await p.evaluate(k => ACT['goto-day']({ dataset: { k } }), PAST); await settle(p, 500);
+      eq(await p.evaluate(() => state.day), PAST, 'on the past day');
+      await p.click('#hero [data-act="prayer-edit"]'); await settle(p, 400);
+      await pick(p, 'past full day', 'dhuhr', 'escape');
+      await pick(p, 'past full day', 'isha', 'back');
+      /* clearing a status brings the chips back with the row, and the picker still swaps in there */
+      await pick(p, 'past full day', 'maghrib', 'ontime');
+      eq(await p.evaluate(() => (state.days[state.day].prayers || {}).maghrib || null), null, `${at}: the recorded status tapped again cleared it`);
+      await pick(p, 'past day, 4 logged', 'maghrib', 'escape');
       eq(p.errs, []); await p.ctx.close();
     });
   }
