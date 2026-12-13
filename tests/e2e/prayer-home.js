@@ -45,7 +45,7 @@ const { populated } = require('../fixtures/populated');
           return { day: state.day, npName: pName(np.p), npDay: np.day,
             lineName, lineTime, want: fmtTime(np.at), independent: fmtTime(prayerTimes(np.day)[np.p.k]),
             tile: tiles.find(t => t.ar === pName(np.p)) || null, when: when ? when.textContent.trim() : null,
-            tomorrowWord: L('\u063a\u062f\u064b\u0627', 'Tomorrow') };
+            tomorrowWord: L('بكرة', 'Tomorrow') };
         });
         const at = `${method} ${day} ${hour}`;
         eq(r.lineName, r.npName, at + ': the line names the next prayer');

@@ -1,3 +1,35 @@
+## 2026-12-13.75 (no work section, no typing, People is one list)
+
+The owner's list of fixes after using the app on his phone (2026-12-13). Two screens lose features he asked to remove and
+the number fields lose the keyboard; everything else is text, layout and behaviour. Nothing stored is deleted: a task, a
+field course, a year goal or a typed review answer already saved stays in storage, in backups, and still counts where it is
+counted.
+
+- Work is gone: the `#work` screen, its card on Today, its row in the life hub, and its deep link (`#work` and an old
+  `#work-courses` link both open Today). The field-courses page goes with it, so `#work-courses` and
+  `#work-courses/track` are no longer routes; saved field courses still count in the learning dashboard and its area tile
+  for them is no longer a link (`js/app.js`, `js/life.js`, `js/shell.js`, `js/insights.js`).
+- Tasks, the Top 3 card and the typed review questions are gone with the work section, and every number field steps with
+  + and − instead of asking for the keyboard (`js/app.js`, `js/today.js`, `js/reflect.js`).
+- People is one list built by tapping: no typing, and no separate form to add someone (`js/app.js`, `js/life.js`).
+- Numbers count from the person's own first recorded day instead of a fixed 30 days or 8 Fridays. The 30-day mood and
+  energy charts, «أيام الله» and «السلسلة والأوسمة» are gone and nothing writes them any more; «قاومت» stays
+  (`js/insights.js`, `js/app.js`).
+- Today: the evening card shows from Maghrib to Fajr, the gym card appears in the focused layout when the gym was picked,
+  one set of layout names, the prayer toast says when a record was removed after an undo, and the calm minute skips adhkar
+  already logged today (`js/today.js`, `js/pause.js`).
+- Explore sets draw from the whole Quran again: ayahs are about 80% of every set, as they were before, and the hand-picked
+  list of 90 short ayahs that stood here for one commit is deleted. A re-render keeps focus on the topic chip that was
+  pressed (`js/explore.js`).
+- The Mushaf tab opens at the khatma bookmark (`js/shell.js`).
+- Texts and details: «يا رسول» in the hadith data, «علّم عليها», the daily corner names its topics as Explore does,
+  Egyptian Arabic for the UI lines that were in MSA (outside the mushaf), Western digits across the UI while the ayah
+  markers in the Quran text and the mushaf keep theirs, no sideways scroll in the pause intro, and the saved screen
+  recalls all three answers (`hadith.json`, `js/app.js`, `js/today.js`, `js/pause.js`, `css/*.css`).
+- Tests follow the removals, and two suites are new: `tests/e2e/a11y-fixes.js` for the accessibility items, and
+  `tests/e2e/ayah-pool.js`, which fails if Explore's ayah pool shrinks back to a hand-picked list or the ayah share
+  collapses again.
+
 ## 2026-12-13.74 (accessibility items from the rebrand audit)
 
 Five accessibility items that the rebrand QA audit (PR #161) found and that were there before the rebrand. Every fix uses

@@ -99,7 +99,8 @@ function islamicById(id){
 }
 /* ---------- the corpus (owner decision, 2026-12-10: Explore may not run out) ----------
    The bundled files hold 6,236 ayahs with their tafsir, 1,335 hadith and 267 adhkar, and every one of them is reachable:
-     - in a set: islamicItems() draws from the whole corpus in a rotation that moves with the date, one batch at a time, and
+     - in a set: islamicItems() draws all three sections, the whole Quran among them, in a rotation that moves with the date,
+       one batch at a time, and
        ex-grow opens the next batch when a set runs dry, so the pool grows to the whole corpus instead of stopping at a
        fixed daily sample;
      - in order: corpusItem() walks one section in its own sequence (mushaf order for the Quran, Riyad order for hadith,
@@ -119,6 +120,9 @@ function islCorpusIds(){
      that put the whole Quran first meant a person could read 600 ayahs before meeting a single hadith (the failure the
      explore suite caught). Woven, any window carries its share of each: about 477 ayahs, 102 hadith and 20 adhkar. */
   const ay = [], hd = [], dk = [], total = QURAN_TOTAL();
+  /* the whole Quran is in the ring (owner, 2026-12-13: the ayah share goes back to what it was). A hand-picked list of 90
+     short ayahs stood here for one commit and made ayahs 5% of every set; the weaving below was never the problem, the pool
+     was. tests/e2e/ayah-pool.js holds both the pool and the share. */
   if (DATA.quran) for (let g = 1; g <= total; g++){ const p = ayahAt(g); if (p) ay.push(`isl-ayah-${p[0]}-${p[1]}`); }
   if (DATA.hadith) DATA.hadith.h.forEach(x => hd.push(`isl-hadith-${x[0]}`));
   if (DATA.adhkar) DATA.adhkar.cats.forEach((c, ci) => c.i.forEach((x, ii) => dk.push(`isl-dhikr-${ci}-${ii}`)));
@@ -182,10 +186,10 @@ function corpusItem(sec, i){
 }
 function corpusPage(sec, off, n){ const out = [], end = Math.min(off + n, corpusCount(sec)); for (let i = off; i < end; i++){ const it = corpusItem(sec, i); if (it) out.push(it); } return out; }
 function corpusWhere(sec, i){
-  if (sec === "hadith"){ const x = DATA.hadith.h[i]; return L(`الحديث ${toArDigits(i + 1)} من ${toArDigits(corpusCount("hadith"))} · ${x[1]}`, `Hadith ${i + 1} of ${corpusCount("hadith")} · ${x[1]}`); }
-  if (sec === "adhkar"){ const p = dhikrAt(i), c = DATA.adhkar.cats[p[0]]; return L(`${c.c} · ${toArDigits(p[1] + 1)} من ${toArDigits(c.i.length)}`, `${c.c} · ${p[1] + 1} of ${c.i.length}`); }
+  if (sec === "hadith"){ const x = DATA.hadith.h[i]; return L(`الحديث ${(i + 1)} من ${(corpusCount("hadith"))} · ${x[1]}`, `Hadith ${i + 1} of ${corpusCount("hadith")} · ${x[1]}`); }
+  if (sec === "adhkar"){ const p = dhikrAt(i), c = DATA.adhkar.cats[p[0]]; return L(`${c.c} · ${(p[1] + 1)} من ${c.i.length}`, `${c.c} · ${p[1] + 1} of ${c.i.length}`); }
   const [s, a] = ayahAt(i + 1);
-  return L(`سورة ${SURAH_AR[s - 1]} · ${toArDigits(a)} · الجزء ${toArDigits(corpusJuz(i + 1))}`, `${SURAH_TR[s - 1]} ${s}:${a} · Juz ${corpusJuz(i + 1)}`);
+  return L(`سورة ${SURAH_AR[s - 1]} · ${a} · الجزء ${(corpusJuz(i + 1))}`, `${SURAH_TR[s - 1]} ${s}:${a} · Juz ${corpusJuz(i + 1)}`);
 }
 /* ---------- the questions generated from the corpus (challenges) ----------
    Every question is built from the same verified text and its answer is checkable: the ayah opens in the mushaf, and a hadith
@@ -283,7 +287,7 @@ function exShareText(it){
   const link = location.origin + location.pathname + "#item/" + encodeURIComponent(it.id);
   if (it.type === "ayah" && DATA.quran && DATA.quran.s[it.s-1]){
     const Q = DATA.quran.s[it.s-1], text = Q.a.slice(it.a-1, it.b).join(" ");
-    const ref = L(`سورة ${SURAH_AR[it.s-1]} · ${toArDigits(it.a)}${it.b > it.a ? "–" + toArDigits(it.b) : ""}`, `${SURAH_TR[it.s-1]} ${it.s}:${it.a}${it.b > it.a ? "–" + it.b : ""}`);
+    const ref = L(`سورة ${SURAH_AR[it.s-1]} · ${it.a}${it.b > it.a ? "–" + it.b : ""}`, `${SURAH_TR[it.s-1]} ${it.s}:${it.a}${it.b > it.a ? "–" + it.b : ""}`);
     const mushaf = location.origin + location.pathname + `#mushaf/${it.s}/${it.a}`;
     return `﴿${text}﴾\n[${ref}]\n${mushaf}`;
   }
@@ -291,7 +295,7 @@ function exShareText(it){
      beyond the title the owner approved, and the sender's own watching is never implied. */
   if (it.type === "video" && it.video) return `${it.title}\n${it.video.channel} · ${exDur(it.estimatedDuration)}\n${link}`;
   /* a hadith: its text, the book and the reference it carries, and the way back to it. Nothing about the sender. */
-  if (it.type === "hadith") return `${it.t}\n[رياض الصالحين (${toArDigits(it.n)}) · ${it.ref}]\n${link}`;
+  if (it.type === "hadith") return `${it.t}\n[رياض الصالحين (${it.n}) · ${it.ref}]\n${link}`;
   /* a dhikr: the text as the card shows it, and where it is from */
   if (it.type === "dhikr") return `${it.t}\n[حصن المسلم · ${it.c}]\n${link}`;
   /* a question generated from the corpus: what it asks and its options (a hadith question carries the hadith it asks about),
@@ -466,7 +470,7 @@ function exActs(it, opts){
 }
 function exMcq(it, o, lab){
   const a = state.exAns[it.id], done = a !== undefined;
-  const btn = (x, i) => `<button type="button" class="ex-opt ${done ? (i === o.answer ? "right" : i === a ? "wrong" : "") : ""}" data-act="ex-ans" data-id="${esc(it.id)}" data-i="${i}" ${done ? 'aria-disabled="true"' : ""}><span class="ex-l">${lab ? lab[i] : toArDigits(i + 1)}</span><span ${exDir(it)}>${esc(x)}</span></button>`;
+  const btn = (x, i) => `<button type="button" class="ex-opt ${done ? (i === o.answer ? "right" : i === a ? "wrong" : "") : ""}" data-act="ex-ans" data-id="${esc(it.id)}" data-i="${i}" ${done ? 'aria-disabled="true"' : ""}><span class="ex-l">${lab ? lab[i] : (i + 1)}</span><span ${exDir(it)}>${esc(x)}</span></button>`;
   const fb = done ? `<div class="ex-fb ${a === o.answer ? "ok" : "no"}" role="status"><b>${a === o.answer ? L("✓ صح", "✓ Right") : L("✗ مش دي", "✗ Not quite")}</b>${a === o.answer ? "" : ` · ${L("الصح", "Answer")}: <span ${exDir(it)}>${esc(o.options[o.answer])}</span>`}${o.explain ? `<div ${exDir(it)}>${exInl(o.explain)}</div>` : ""}</div>` : "";
   return `<div class="ex-opts">${o.options.map(btn).join("")}</div>${fb}`;
 }
@@ -497,20 +501,20 @@ function exCard(it, opts = {}){
       + `<h3 class="ex-t" ${exDir(it)}>${esc(it.title)}</h3><div class="small muted">${esc(it.video.channel)}</div>`; }
   else if (it.type === "ayah" && Q){ cls = "ex-paper";
     const tx = Q[it.s-1].a.slice(it.a-1, it.b).map((x, j) => `${esc(x)} <span class="aya-n">﴿${toArDigits(it.a + j)}﴾</span>`).join(" ");
-    const tf = open ? (DATA.tafsir ? `<div class="fc-tafsir" dir="rtl"><b>${L("التفسير الميسر", "Al-Muyassar")}:</b> ${DATA.tafsir.t[it.s-1].slice(it.a-1, it.b).map(esc).join(" ")}</div><div class="fc-ref small" dir="rtl">${esc(tafsirCredit())}</div>` : `<div class="small muted">${DATA.err.tafsir ? L("تعذّر تحميل التفسير.", "Couldn't load the tafsir.") : L("جارٍ تحميل التفسير…", "Loading the tafsir…")}</div>`) : "";
-    body = `<div class="ex-quran" dir="rtl" lang="ar">${tx}</div><div class="fc-ref">${L(`سورة ${SURAH_AR[it.s-1]} · ${toArDigits(it.a)}${it.b > it.a ? "–" + toArDigits(it.b) : ""}`, `${SURAH_TR[it.s-1]} ${it.s}:${it.a}${it.b > it.a ? "–" + it.b : ""}`)}</div>${tf}
+    const tf = open ? (DATA.tafsir ? `<div class="fc-tafsir" dir="rtl"><b>${L("التفسير الميسر", "Al-Muyassar")}:</b> ${DATA.tafsir.t[it.s-1].slice(it.a-1, it.b).map(esc).join(" ")}</div><div class="fc-ref small" dir="rtl">${esc(tafsirCredit())}</div>` : `<div class="small muted">${DATA.err.tafsir ? L("تعذّر تحميل التفسير.", "Couldn't load the tafsir.") : L("بنحمّل التفسير…", "Loading the tafsir…")}</div>`) : "";
+    body = `<div class="ex-quran" dir="rtl" lang="ar">${tx}</div><div class="fc-ref">${L(`سورة ${SURAH_AR[it.s-1]} · ${it.a}${it.b > it.a ? "–" + it.b : ""}`, `${SURAH_TR[it.s-1]} ${it.s}:${it.a}${it.b > it.a ? "–" + it.b : ""}`)}</div>${tf}
       <div class="row">${open ? "" : `<button type="button" class="btn sm" data-act="ex-open" data-id="${esc(it.id)}">${L("التفسير الميسر", "Tafsir")}</button>`}<button type="button" class="btn sm" data-act="q-go" data-s="${it.s}" data-a="${it.a}">${L("افتحها في المصحف", "Open in the mushaf")}</button></div>`; }
   else if (it.type === "hadith"){ cls = "ex-calm";
     /* the hadith exactly as the dataset carries it: its own text already opens with the narrator, so there is no
        separate narrator line above it */
-    body = `<div class="fc-hadith" dir="rtl" lang="ar">${esc(it.t.replace(/^وعن /, "عن "))}</div><div class="fc-ref">${L(`رياض الصالحين (${toArDigits(it.n)}) · ${it.ref}`, `Riyad as-Salihin ${it.n} · ${it.ref}`)}</div>`; }
+    body = `<div class="fc-hadith" dir="rtl" lang="ar">${esc(it.t.replace(/^وعن /, "عن "))}</div><div class="fc-ref">${L(`رياض الصالحين (${it.n}) · ${it.ref}`, `Riyad as-Salihin ${it.n} · ${it.ref}`)}</div>`; }
   else if (it.type === "dhikr"){ cls = "ex-calm"; body = `<div class="fc-ar fc-dhikr" dir="rtl" lang="ar">${esc(it.t)}</div><div class="fc-ref">${L(`حصن المسلم · ${it.c}`, `Hisn al-Muslim · ${it.c}`)}</div>`; }
   else if (it.type === "qquiz"){ cls = "ex-paper"; const a = state.exAns[it.id];
     /* the hadith question shows the hadith it asks about, its number and its reference (never its book: that is the answer) */
     const q = it.qk === "hcomplete"
       ? `<div class="small muted">${L("كمّل الحديث:", "Complete the hadith:")}</div><div class="fc-hadith" dir="rtl" lang="ar">${esc(it.quiz.q)}</div>`
       : `<div class="small muted">${it.qk === "which" ? L("الآية دي من أي سورة؟", "Which surah is this ayah from?") : L("كمّل الآية:", "Complete the ayah:")}</div><div class="ex-quran" dir="rtl" lang="ar">${esc(it.quiz.q)}</div>`;
-    const explain = it.qk === "which" ? `سورة ${SURAH_AR[it.s-1]}، الآية ${toArDigits(it.a)}.` : it.qk === "hcomplete" ? "" : `الآية ${toArDigits(it.a)} من سورة ${SURAH_AR[it.s-1]}.`;
+    const explain = it.qk === "which" ? `سورة ${SURAH_AR[it.s-1]}، الآية ${it.a}.` : it.qk === "hcomplete" ? "" : `الآية ${it.a} من سورة ${SURAH_AR[it.s-1]}.`;
     /* the answer is checked against its source: the ayah in the mushaf, or the hadith itself */
     const open = it.qk === "hcomplete" ? `<button type="button" class="btn sm" data-act="ex-show" data-id="isl-hadith-${it.n}">${L("افتح الحديث", "Open the hadith")}</button>`
       : it.a ? `<button type="button" class="btn sm" data-act="q-go" data-s="${it.s}" data-a="${it.a}">${L("افتحها في المصحف", "Open in the mushaf")}</button>` : "";
@@ -531,7 +535,7 @@ function readerView(){
   const rel = (it.relatedItems || []).map(id => exGet(id, "discover")).filter(x => x && !HayatiExplore.blocked(x, rprof, rctx)).slice(0, 4);
   return `<article class="reader" id="reader" ${exDir(it)}><button type="button" class="btn ghost" data-act="ex-close">${L("‹ رجوع", "‹ Back")}</button>
     <div class="ex-kick"><span class="ex-cat k-${esc(it.category)}">${esc(exCatL(it.category))}</span><span>${L("مقال", "Article")}</span><span>${exDur(it.estimatedDuration)}</span></div>
-    <h1 class="ex-display">${esc(it.title)}</h1><p class="ex-sum">${esc(it.summary)}</p>${lib.p >= 10 && lib.p < 95 && lib.st !== "done" ? `<p class="ex-resume small" role="status">${L(`كملنا من حيث وقفت (حوالي ${toArDigits(lib.p)}٪).`, `Picked up where you stopped (about ${lib.p}%).`)} <button type="button" class="ex-a" data-act="ex-top" data-id="${esc(it.id)}">${L("ابدأ من أول المقال", "Start from the top")}</button></p>` : ""}<div class="reader-body">${exText(it.body)}</div>
+    <h1 class="ex-display">${esc(it.title)}</h1><p class="ex-sum">${esc(it.summary)}</p>${lib.p >= 10 && lib.p < 95 && lib.st !== "done" ? `<p class="ex-resume small" role="status">${L(`كملنا من حيث وقفت (حوالي ${lib.p}٪).`, `Picked up where you stopped (about ${lib.p}%).`)} <button type="button" class="ex-a" data-act="ex-top" data-id="${esc(it.id)}">${L("ابدأ من أول المقال", "Start from the top")}</button></p>` : ""}<div class="reader-body">${exText(it.body)}</div>
     <div class="ex-src small">${L("المصدر", "Source")}: ${esc(it.source)} · ${esc(it.license || "")}</div>
     <div class="row" style="gap:8px;margin:14px 0">${lib.st === "done" ? `<span class="chip good">${L("خلصته ✓", "Finished ✓")}</span>` : `<button type="button" class="btn primary" data-act="ex-done" data-id="${esc(it.id)}">${L("خلصت المقال ✓", "I finished it ✓")}</button>`}
       <button type="button" class="btn" data-act="ex-save" data-id="${esc(it.id)}" aria-pressed="${!!lib.s}">${lib.s ? L("★ محفوظ", "★ Saved") : L("☆ احفظه", "☆ Save")}</button></div>
@@ -608,7 +612,7 @@ function interestsPicker(first){
     <p class="small muted" style="margin:0 0 10px">${L("اختار المواضيع اللي تحب تشوفها. الاقتراحات كلها هتبقى منها بس، ومش هيظهرلك موضوع ما اخترتهوش. تقدر تغيّرها في أي وقت.", "Pick the topics you'd like to see. Every suggestion comes from them only; a topic you didn't pick never shows up. Change them any time.")}</p>
     ${!cur.length ? `<p class="small" role="status" style="margin:0 0 10px">${L("مفيش ولا موضوع مختار. اختار واحد على الأقل عشان نقدر نقترح عليك.", "No topic selected. Pick at least one so we can suggest something.")}</p>` : ""}
     <div class="ex-chips">${EX_CATS.map(([id, a, e]) => `<button type="button" class="ex-chip" data-act="ex-pick" data-c="${id}" aria-pressed="${cur.includes(id)}">${L(a, e)}</button>`).join("")}</div>
-    <div class="row" style="gap:8px;margin-top:12px"><button type="button" class="btn primary" data-act="ex-pick-save">${first ? L("يلا نبدأ", "Let's go") : L("حفظ", "Save")}</button>${first ? "" : `<button type="button" class="btn ghost" data-act="ex-pick-close">${L("إلغاء", "Cancel")}</button>`}</div></section>`;
+    <div class="row" style="gap:8px;margin-top:12px"><button type="button" class="btn primary" data-act="ex-pick-save">${first ? L("اعرض مواضيعي", "Show my subjects") : L("حفظ", "Save")}</button>${first ? "" : `<button type="button" class="btn ghost" data-act="ex-pick-close">${L("إلغاء", "Cancel")}</button>`}</div></section>`;
 }
 function exEnd(){
   const ses = state.exSession || {start: Date.now()}, mins = Math.max(1, Math.round((Date.now() - ses.start) / 60000)), lim = exPrefs().limit, over = lim && mins >= lim;
@@ -623,8 +627,8 @@ function exResumeList(n){
 }
 function exResumeRow(it){
   const lib = libOf(it.id) || {}, vid = it.type === "video", wg = it.type === "interactive" && lib.wg, steps = it.widget && Array.isArray(it.widget.steps) ? it.widget.steps.length : 0;
-  const pct = wg && Number.isInteger(wg.i) && steps ? L(`وقفت عند خطوة ${toArDigits(Math.min(wg.i, steps - 1) + 1)} من ${toArDigits(steps)}`, `Stopped at step ${Math.min(wg.i, steps - 1) + 1} of ${steps}`) : wg ? L("بدأته", "Started")
-    : lib.p ? (vid ? L(`شفت حوالي ${toArDigits(lib.p)}٪`, `About ${lib.p}% watched`) : L(`قريت ${toArDigits(lib.p)}٪`, `${lib.p}% read`)) : L("فتحته", "Opened");
+  const pct = wg && Number.isInteger(wg.i) && steps ? L(`وقفت عند خطوة ${(Math.min(wg.i, steps - 1) + 1)} من ${steps}`, `Stopped at step ${Math.min(wg.i, steps - 1) + 1} of ${steps}`) : wg ? L("بدأته", "Started")
+    : lib.p ? (vid ? L(`شفت حوالي ${lib.p}٪`, `About ${lib.p}% watched`) : L(`قريت ${lib.p}٪`, `${lib.p}% read`)) : L("فتحته", "Opened");
   return `<button type="button" class="ex-row" data-act="${vid ? "watch-open" : it.type === "interactive" ? "ex-show" : "ex-read"}" data-id="${esc(it.id)}"><span class="ex-cat k-${esc(it.category)}">${esc(exCatL(it.category))}</span><span class="ex-row-t" ${exDir(it)}>${esc(it.title)}</span><span class="small muted">${esc(L(EX_TYPE[it.type][0], EX_TYPE[it.type][1]))} · ${exDur(it.estimatedDuration || 60)} · ${pct}</span></button>`;
 }
 function exContinue(){
@@ -698,7 +702,7 @@ function exEmpty(pool, opts = {}){
   if (!prof.interests.length) return exAskInterests();
   const filt = n("filter") + n("too-long") + n("unknown-duration") + n("not-a-video") + n("offline"), used = n("consumed") + n("already-seen") + n("known-information") + n("already-in-session"), ask = n("question-form");
   /* everything left here is a question or a card: discovery explains, practice asks, so say which door it is behind */
-  if (ask && !used && !e.ok && !n("outside-subject")) return `<section class="ex-end ex-empty"><div class="ex-end-t">${L("الباقي هنا أسئلة وبطاقات", "What's left here is questions and cards")}</div><p>${L(`الاستكشاف بيشرح المعلومة على طول. الـ${toArDigits(ask)} سؤال والبطاقة اللي فاضلين مستنيينك في التعلّم والمراجعة، عشان تجاوبهم وإنت جاهز.`, `Discovery explains the idea straight away. The ${ask} question${ask === 1 ? "" : "s"} and cards left are waiting in Learn and review, to answer when you're ready.`)}</p>
+  if (ask && !used && !e.ok && !n("outside-subject")) return `<section class="ex-end ex-empty"><div class="ex-end-t">${L("الباقي هنا أسئلة وبطاقات", "What's left here is questions and cards")}</div><p>${L(`الاستكشاف بيشرح المعلومة على طول. الـ${ask} سؤال والبطاقة اللي فاضلين مستنيينك في التعلّم والمراجعة، عشان تجاوبهم وإنت جاهز.`, `Discovery explains the idea straight away. The ${ask} question${ask === 1 ? "" : "s"} and cards left are waiting in Learn and review, to answer when you're ready.`)}</p>
     <div class="row" style="gap:8px;justify-content:center;flex-wrap:wrap"><button type="button" class="btn primary" data-act="ex-challenge" data-k="quran">${L("ابدأ أسئلة قرآنية", "Start Quran questions")}</button><a class="btn" href="#library">${L("المراجعة في مكتبتك", "Review in your library")}</a><a class="btn" href="#learn">${L("التعلّم", "Learn")}</a></div></section>`;
   /* nothing was seen and no filter is on: the interests themselves leave nothing here. Never say "you've seen everything". */
   if (!filt && !used){
@@ -710,8 +714,8 @@ function exEmpty(pool, opts = {}){
      said plainly, and every door that leads somewhere stays open: the rest of the corpus, everything the app holds, the
      items already seen, more interests, and the library with its review. Nothing on this screen says the content stops. */
   const why = filt && (state.exOnly || ctx.minutes || ctx.intent) ? L("الفلاتر اللي اخترتها (الموضوع أو الوقت أو المزاج) ضيّقت الاختيار. جرّب تشيل فلتر.", "Your filters (topic, time or mood) narrowed it down. Try removing one.")
-    : L(`شفت كل اللي هنا في اهتماماتك${used ? ` (${toArDigits(used)} حاجة شفتها أو معلومتها اتكررت قبل كده)` : ""}. وفاضل كتير لسه ما وصلكش.`, `You've been through what's here for your interests${used ? ` (${used} items seen or repeating something you know)` : ""}. Plenty is still ahead.`);
-  const left = islLeft(), more = left ? `<button type="button" class="btn primary" data-act="ex-grow">${L(`افتح ${toArDigits(left)} كمان من المصحف والحديث`, `Open ${left} more from the Quran and the hadith`)}</button>` : "";
+    : L(`شفت كل اللي هنا في اهتماماتك${used ? ` (${used} حاجة شفتها أو معلومتها اتكررت قبل كده)` : ""}. وفاضل كتير لسه ما وصلكش.`, `You've been through what's here for your interests${used ? ` (${used} items seen or repeating something you know)` : ""}. Plenty is still ahead.`);
+  const left = islLeft(), more = left ? `<button type="button" class="btn primary" data-act="ex-grow">${L(`افتح ${left} كمان من المصحف والحديث`, `Open ${left} more from the Quran and the hadith`)}</button>` : "";
   return `<section class="ex-end ex-empty"><div class="ex-end-t">${filt && state.exOnly ? L("مفيش حاجة بالفلاتر دي", "Nothing with these filters") : L("خلصت المجموعة اللي هنا", "You've finished what's here")}</div><p>${why}</p>
     <div class="row" style="gap:8px;justify-content:center;flex-wrap:wrap">${state.exOnly ? `<button type="button" class="btn primary" data-act="ex-clear-filters">${L("شيل الفلاتر", "Clear filters")}</button>` : more}
       <button type="button" class="btn ${!left && !state.exOnly ? "primary" : ""}" data-act="ex-browse" data-k="all">${L("افتح كل حاجة", "Open everything")}</button>
@@ -736,7 +740,7 @@ function exBrowsePool(kind){
 function exBrowseView(){
   const kind = state.exBrowse === "seen" ? "seen" : "all", pool = exBrowsePool(kind), n = state.exBrowseN || EX_PAGE, shown = pool.slice(0, n);
   return `<button type="button" class="btn ghost" data-act="ex-browse-close">${L("‹ رجوع", "‹ Back")}</button>
-    <section class="ex-sec"><h2>${kind === "seen" ? L("حاجات شفتها قبل كده", "Things you've seen") : L("كل اللي في التطبيق", "Everything in the app")} <span class="small muted">${toArDigits(pool.length)}</span></h2>
+    <section class="ex-sec"><h2>${kind === "seen" ? L("حاجات شفتها قبل كده", "Things you've seen") : L("كل اللي في التطبيق", "Everything in the app")} <span class="small muted">${pool.length}</span></h2>
     <p class="small muted" style="margin:0 0 10px">${kind === "seen" ? L("سجلك كله، الأحدث الأول. افتح أي حاجة تاني، والمراجعة بتحسب.", "Your whole history, newest first. Open anything again; review still counts.") : L("كل حاجة منشورة، من غير ترتيب ولا اقتراح. اللي شفته موجود في سجلك.", "Everything published, in no particular order. What you've seen stays in your history.")}</p>
     ${shown.length ? `<div class="ex-list">${shown.map(exRow).join("")}</div>${pool.length > n ? `<div class="row" style="justify-content:center;margin-top:12px"><button type="button" class="btn" data-act="ex-browse-more">${L(`اعرض ${Math.min(EX_PAGE, pool.length - n)} كمان`, `Show ${Math.min(EX_PAGE, pool.length - n)} more`)}</button></div>` : ""}` : `<div class="empty">${L("لسه ما شفتش حاجة.", "Nothing seen yet.")}</div>`}</section>`;
 }
@@ -759,7 +763,7 @@ function exCorpusTab(){
     ${items.length ? `<div class="ex-set">${items.map(it => exCard(it)).join("")}</div>` : `<div class="empty loading">${L("بنحمّل المحتوى…", "Loading…")}</div>`}
     <div class="row" style="gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap">
       <button type="button" class="btn" data-act="ex-corpus-page" data-d="-1" ${off <= 0 ? "disabled" : ""}>${L("‹ اللي قبله", "‹ Previous")}</button>
-      <span class="small muted">${L(`${toArDigits(off + 1)}–${toArDigits(last)} من ${toArDigits(total)}`, `${off + 1}–${last} of ${total}`)}</span>
+      <span class="small muted">${L(`${(off + 1)}–${last} من ${total}`, `${off + 1}–${last} of ${total}`)}</span>
       <button type="button" class="btn" data-act="ex-corpus-page" data-d="1" ${last >= total ? "disabled" : ""}>${L("اللي بعده ›", "Next ›")}</button>
     </div></section>`;
 }
@@ -799,13 +803,13 @@ function exChallengeTab(){
     const items = state.exChallenge.ids.map(id => exGet(id)).filter(Boolean);
     const done = items.filter(it => state.exAns[it.id] !== undefined).length, right = items.filter(it => state.exAns[it.id] === 1).length;
     return `<button type="button" class="btn ghost" data-act="ex-challenge-end">${L("‹ رجوع للتحديات", "‹ Back to challenges")}</button>
-      <section class="ex-sec"><h2>${L("التحدي", "The challenge")} <span class="small muted">${L(`${toArDigits(done)} من ${toArDigits(items.length)}`, `${done} of ${items.length}`)}</span></h2>
+      <section class="ex-sec"><h2>${L("التحدي", "The challenge")} <span class="small muted">${L(`${done} من ${items.length}`, `${done} of ${items.length}`)}</span></h2>
       ${items.length ? `<div class="ex-set">${items.map(it => exCard(it)).join("")}</div>` : `<div class="empty">${L("مفيش أسئلة متاحة دلوقتي.", "No questions available right now.")}</div>`}
-      ${items.length && done === items.length ? `<section class="ex-end"><div class="ex-end-t">${L(`خلصت التحدي · ${toArDigits(right)} صح من ${toArDigits(items.length)}`, `Challenge done · ${right} right of ${items.length}`)}</div>
+      ${items.length && done === items.length ? `<section class="ex-end"><div class="ex-end-t">${L(`خلصت التحدي · ${right} صح من ${items.length}`, `Challenge done · ${right} right of ${items.length}`)}</div>
         <div class="row" style="gap:8px;justify-content:center;flex-wrap:wrap"><button type="button" class="btn primary" data-act="ex-challenge" data-k="${esc(state.exChallenge.k)}">${L("تحدي تاني", "Another challenge")}</button><a class="btn" href="#library">${L("المراجعة", "Review")}</a></div></section>` : ""}</section>`;
   }
   const card = (k, title, count, emptyText, own) => count
-    ? `<button type="button" class="ex-tile" data-act="ex-challenge" data-k="${k}"><b>${title}</b><span>${own ? L(`${toArDigits(count)} لغز · حوالي ٥ دقايق`, `${count} puzzles · about 5 min`) : L(`${toArDigits(count)} سؤال من اللي شفته · حوالي ٥ دقايق`, `${count} questions from what you've seen · about 5 min`)}</span></button>`
+    ? `<button type="button" class="ex-tile" data-act="ex-challenge" data-k="${k}"><b>${title}</b><span>${own ? L(`${count} لغز · حوالي 5 دقايق`, `${count} puzzles · about 5 min`) : L(`${count} سؤال من اللي شفته · حوالي ٥ دقايق`, `${count} questions from what you've seen · about 5 min`)}</span></button>`
     : `<div class="ex-tile off" data-k="${k}"><b>${title}</b><span>${emptyText}</span></div>`;
   const none = !mixN;
   return `<section class="ex-sec"><h2>${L("تحديات", "Challenges")}</h2>
@@ -832,8 +836,8 @@ function exVideoPool(watched, opts){
 const CLIP_VIEW = [60, 600];
 const clipInView = v => !!state.clipAllLengths || vSpeaker(v) === "mine" || (v.video.durationSeconds >= CLIP_VIEW[0] && v.video.durationSeconds <= CLIP_VIEW[1]);
 /* only the chip in force carries a number, so every number on the page counts the range that is showing */
-const clipLenChips = n => `<div class="ex-chips one-row" role="group" aria-label="${L("المدة", "Length")}" data-clips-range="${state.clipAllLengths ? "all" : "60-600"}" style="margin-bottom:8px">${[["", L("من دقيقة لـ ١٠ دقايق", "1 to 10 min")], ["all", L("كل الأطوال", "All lengths")]].map(([k, label]) => { const on = !!state.clipAllLengths === !!k;
-  return `<button type="button" class="ex-chip" data-act="clip-len" data-k="${k}" aria-pressed="${on}">${label}${on ? ` <span class="muted">${toArDigits(n)}</span>` : ""}</button>`; }).join("")}</div>`;
+const clipLenChips = n => `<div class="ex-chips one-row" role="group" aria-label="${L("المدة", "Length")}" data-clips-range="${state.clipAllLengths ? "all" : "60-600"}" style="margin-bottom:8px">${[["", L("من دقيقة لـ 10 دقايق", "1 to 10 min")], ["all", L("كل الأطوال", "All lengths")]].map(([k, label]) => { const on = !!state.clipAllLengths === !!k;
+  return `<button type="button" class="ex-chip" data-act="clip-len" data-k="${k}" aria-pressed="${on}">${label}${on ? ` <span class="muted">${n}</span>` : ""}</button>`; }).join("")}</div>`;
 function exVideosTab(){
   clipWireFrames(); setTimeout(chipsWire, 0);
   const prof = exProfile(); if (!prof.interests.length) return `<section class="ex-sec">${exAskInterests()}</section>`;
@@ -858,7 +862,7 @@ function exVideosTab(){
   const bySpk = all.filter(v => !sp || vSpeaker(v) === sp), topics = topicsFor(sp);
   const list = bySpk.filter(inTopic), n = state.exVidN || EX_PAGE, shown = list.slice(0, n);
   const cnt = k => all.filter(v => vSpeaker(v) === k && inTopic(v)).length;
-  const chip = (k, label, c) => `<button type="button" class="ex-chip" data-act="ex-vid-spk" data-k="${esc(k)}" aria-pressed="${sp === k}">${esc(label)}${c != null ? ` <span class="muted">${toArDigits(c)}</span>` : ""}</button>`;
+  const chip = (k, label, c) => `<button type="button" class="ex-chip" data-act="ex-vid-spk" data-k="${esc(k)}" aria-pressed="${sp === k}">${esc(label)}${c != null ? ` <span class="muted">${c}</span>` : ""}</button>`;
   /* the empty line names the reason that actually holds. A scholar is named only when a scholar is the reason: a selection
      that survives into an empty pool is cleared above, and an empty pool is explained by its own cause (nothing watched yet,
      everything watched, or clips that live in subjects the person has not turned on). */
@@ -872,7 +876,7 @@ function exVideosTab(){
   return `<section class="ex-sec">
     <div class="row" style="justify-content:flex-end;margin-bottom:8px"><a class="btn sm ghost" href="#clips">${L("كتالوج المقاطع بالموضوع", "Clip catalog by subject")}</a></div>
     ${clipLenChips(all.length)}
-    <div class="ex-chips one-row" data-sel="${esc(sp || "")}" role="group" aria-label="${L("المتحدث", "Speaker")}" style="margin-bottom:8px">${chip("", L("الكل", "All"), null)}${spks.map(k => chip(k, vidSpeakerL(k), cnt(k))).join("")}${nWatched ? `<button type="button" class="ex-chip" data-act="ex-vid-watched" aria-pressed="${!!watched}">${L("اتفرجت عليها", "Watched")} <span class="muted">${toArDigits(nWatched)}</span></button>` : ""}</div>
+    <div class="ex-chips one-row" data-sel="${esc(sp || "")}" role="group" aria-label="${L("المتحدث", "Speaker")}" style="margin-bottom:8px">${chip("", L("الكل", "All"), null)}${spks.map(k => chip(k, vidSpeakerL(k), cnt(k))).join("")}${nWatched ? `<button type="button" class="ex-chip" data-act="ex-vid-watched" aria-pressed="${!!watched}">${L("اتفرجت عليها", "Watched")} <span class="muted">${nWatched}</span></button>` : ""}</div>
     ${topics.length > 1 ? `<div class="ex-chips one-row" data-sel="${esc(f || "")}" role="group" aria-label="${L("الموضوع", "Topic")}" style="margin-bottom:12px"><button type="button" class="ex-chip" data-act="ex-vid-topic" data-k="" aria-pressed="${!f}">${L("كل المواضيع", "All topics")}</button>${topics.map(t => `<button type="button" class="ex-chip" data-act="ex-vid-topic" data-k="${esc(t)}" aria-pressed="${f === t}">${esc(vidTopicL(t))}</button>`).join("")}</div>` : ""}
     ${shown.length ? `<div class="ex-vgrid">${shown.map(v => `<button type="button" class="ex-vtile" data-act="watch-open" data-id="${esc(v.id)}" data-seen="${esc(v.id)}"><span class="ex-vthumb" data-fit="${clipFitOf(v)}"><img src="${clipThumb(v, v.video.frameSize || "hqdefault")}" alt="" loading="lazy" decoding="async" data-fb="${esc(v.video.youtube)}" data-size="${esc(v.video.frameSize || "hqdefault")}">${clipFitOf(v) === "fill" ? `<span class="ex-vdur">${exDur(v.estimatedDuration)}</span>` : ""}</span><b ${exDir(v)}>${esc(v.title)}</b><span class="small muted">${esc(vidSpeakerL(vSpeaker(v)) || v.video.channel || "")}${clipFitOf(v) === "whole" ? ` · ${esc(exDur(v.estimatedDuration))}` : ""}</span></button>`).join("")}</div>
       ${list.length > n ? `<div class="row" style="justify-content:center;margin-top:12px"><button type="button" class="btn" data-act="ex-vid-more">${L(`اعرض ${Math.min(EX_PAGE, list.length - n)} كمان`, `Show ${Math.min(EX_PAGE, list.length - n)} more`)}</button></div>` : ""}` : `<div class="empty">${empty}</div>`}</section>`;
@@ -895,7 +899,7 @@ function viewClips(){
   if (!contentUsable()) return head + `<section class="ex-sec"><div class="empty">${CONTENT.status === "error" ? L("تعذّر تحميل المقاطع. هتظهر لما النت يرجع.", "Couldn't load the clips. They appear when you're back online.") : L("بنحمّل المقاطع…", "Loading clips…")}</div></section>`;
   const groups = clipCatalogGroups(), total = groups.reduce((a, g) => a + g.count, 0);
   if (!total) return head + `<section class="ex-sec">${clipLenChips(0)}<div class="empty" data-clips-empty>${L(CLIP_CATALOG_EMPTY[0], CLIP_CATALOG_EMPTY[1])}</div></section>`;
-  return head + `<section class="ex-sec" data-clips-total="${total}">${clipLenChips(total)}${groups.map(g => `<section class="ex-sec" data-clips-topic="${esc(g.topic)}"><h2>${esc(vidTopicL(g.topic))} <span class="muted small">${toArDigits(g.count)}</span></h2><div class="ex-vgrid">${g.clips.map(clipCatalogTile).join("")}</div></section>`).join("")}</section>`;
+  return head + `<section class="ex-sec" data-clips-total="${total}">${clipLenChips(total)}${groups.map(g => `<section class="ex-sec" data-clips-topic="${esc(g.topic)}"><h2>${esc(vidTopicL(g.topic))} <span class="muted small">${g.count}</span></h2><div class="ex-vgrid">${g.clips.map(clipCatalogTile).join("")}</div></section>`).join("")}</section>`;
 }
 /* the games sit inside Challenges (owner, 2026-12-11): play happens on #games */
 function exGamesSec(){
@@ -1005,7 +1009,7 @@ function learnPathSections(rest){
     <p class="small muted">${ints.length ? L("مفيش مسار جديد في اهتماماتك دلوقتي، ودي كل المسارات.", "Nothing new in your interests right now; these are all the paths.") : L("اختار اهتماماتك عشان نرشّح لك مسارات، ودي كل المسارات دلوقتي.", "Pick your interests to get suggestions; for now these are all the paths.")}</p>
     <div class="path-cards">${other.map(exPathCard).join("")}</div></section>`;
   return `<section class="ex-sec"><h2>${L("مسارات مقترحة لك", "Paths for you")}</h2>${sug.length ? `<div class="path-cards">${sug.map(exPathCard).join("")}</div>` : `<div class="empty">${ints.length ? L("مفيش مسارات جديدة في اهتماماتك.", "No new paths in your interests.") : L("اختار اهتماماتك عشان نقترح مسارات.", "Pick your interests to get path suggestions.")}</div>`}</section>
-    ${other.length ? `<details class="ex-sec"><summary><b>${L(`كل المسارات (${toArDigits(other.length)})`, `All paths (${other.length})`)}</b></summary><div class="path-cards" style="margin-top:10px">${other.map(exPathCard).join("")}</div></details>` : ""}`;
+    ${other.length ? `<details class="ex-sec"><summary><b>${L(`كل المسارات (${other.length})`, `All paths (${other.length})`)}</b></summary><div class="path-cards" style="margin-top:10px">${other.map(exPathCard).join("")}</div></details>` : ""}`;
 }
 /* hifz revision: "complete the ayah" from the surahs the person memorizes (quran.json text) */
 function hifzSet(){
@@ -1043,12 +1047,11 @@ function todayPaths(){ return todayPool().paths.map(p => Object.assign({}, p, {d
    five minutes and the healthy feed (not at night) right under them. It replaces the separate pause card, which was off
    by default since 3.0. */
 function freeCard(){
-  const u = urgeOf(todayKey()), streak = cleanStreak();
+  const u = urgeOf(todayKey());
   const sub = u.ok ? L(`قاومت ${timesWord(u.ok)} النهارده. كمّل كده`, `You turned it around ${timesWord(u.ok)} today. Keep going`) : L("بدل السكرول، اختار حاجة تفيدك", "Instead of scrolling, pick something worthwhile");
-  const keep = streak ? ` · ${L(`بعيد عن السكرول ${daysWord(streak)} ورا بعض`, `${streak} ${streak === 1 ? "day" : "days"} away from scrolling`)}` : "";
   const ic = x => `<span aria-hidden="true">${x}</span>`;
   return `<section class="card c12 free" id="free" aria-labelledby="free-h"><h2 id="free-h">${L("عايز تمسك الموبايل؟ خلّيه مفيد", "Picking up your phone? Make it count")}</h2>
-    <p class="small free-sub"><span class="muted">${sub}${keep}</span><a href="#explore">${L("كل الاستكشاف ›", "All of Explore ›")}</a></p>${discoverCard()}
+    <p class="small free-sub"><span class="muted">${sub}</span><a href="#explore">${L("كل الاستكشاف ›", "All of Explore ›")}</a></p>${discoverCard()}
     <div class="free-quick"><a class="btn primary" href="#pause">${ic("🌿")} ${L("دقيقة هدوء", "A calm minute")}</a>${isNight() ? "" : `<a class="btn" href="#feed">${L("الفيد الصحي", "Healthy feed")}</a>`}</div></section>`;
 }
 /* the six ways in. The id, .dc-go and .dc-cont stay as they were, so links, tests and habits keep working. */
@@ -1504,7 +1507,7 @@ function vidSubjects(){
 function vidSubjectHelp(){
   const subs = vidSubjects(); if (!subs.length) return "";
   return L("كل مقطع ليه موضوع، والمقاطع بتظهر جوه مواضيعك بس. ضيف موضوع من دول وهتظهرلك مقاطعه:", "Each clip has a subject, and clips appear only inside your topics. Add one of these to see its clips:")
-    + `<div class="ex-chips" style="justify-content:center;margin-top:10px">${subs.map(([k, n]) => `<button type="button" class="ex-chip" data-act="ex-add-interest" data-c="${esc(k)}">+ ${esc(exCatL(k))} <span class="muted">${toArDigits(n)}</span></button>`).join("")}</div>`;
+    + `<div class="ex-chips" style="justify-content:center;margin-top:10px">${subs.map(([k, n]) => `<button type="button" class="ex-chip" data-act="ex-add-interest" data-c="${esc(k)}">+ ${esc(exCatL(k))} <span class="muted">${n}</span></button>`).join("")}</div>`;
 }
 function reelQueue(){
   const sig = reelQueueSig(), keepId = state.watch && state.watch.ids[state.watch.i];
@@ -1571,7 +1574,7 @@ function viewWatch(){
   return `<section class="watch reels" id="watch" aria-label="${L("مقاطع", "Clips")}">
     <h1 class="sr">${L("مقاطع", "Clips")}</h1>
     <div class="reels-top"><a class="reels-back" href="#explore" aria-label="${L("رجوع", "Back")}"><span aria-hidden="true">‹</span></a>
-      <span class="reels-count" aria-live="polite">${L(`${toArDigits(i + 1)} من ${toArDigits(n)}`, `${i + 1} of ${n}`)}</span>
+      <span class="reels-count" aria-live="polite">${L(`${(i + 1)} من ${n}`, `${i + 1} of ${n}`)}</span>
       <span class="reels-nav"><button type="button" class="reel-btn sm" data-act="reel-prev" aria-label="${L("المقطع اللي قبله", "Previous clip")}" ${i === 0 ? "disabled" : ""}><span aria-hidden="true">▲</span></button>
       <button type="button" class="reel-btn sm" data-act="reel-next" aria-label="${L("المقطع اللي بعده", "Next clip")}"><span aria-hidden="true">▼</span></button></span></div>
     <div class="reels-track" id="reels-track" tabindex="0" aria-label="${L("مقاطع، واحد تحت التاني", "Clips, one below the next")}">
@@ -1689,7 +1692,7 @@ function reelPaintBar(){
 function reelCount(){ const el = document.querySelector(".reels-count"); const n = reelPool().length, i = clamp(state.watch.i || 0, 0, Math.max(0, n - 1));
   /* the back button follows the clip in view: it is drawn disabled on the first slide, and the view is not re-rendered */
   const prev = document.querySelector(".reels-nav [data-act=reel-prev]"); if (prev) prev.disabled = i === 0;
-  if (!el) return; el.textContent = L(`${toArDigits(i + 1)} من ${toArDigits(n)}`, `${i + 1} of ${n}`); }
+  if (!el) return; el.textContent = L(`${(i + 1)} من ${n}`, `${i + 1} of ${n}`); }
 function reelScrollTo(i, smooth){
   const tr = document.getElementById("reels-track"); if (!tr) return;
   const h = tr.clientHeight || 1, top = clamp(i, 0, tr.children.length - 1) * h;
@@ -1860,7 +1863,7 @@ Object.assign(ACT, {
   "lib-tab": el => { state.libTab = el.dataset.k; render(); },
   "ex-tab": el => { state.exTab = el.dataset.k || "for"; state.exQ = ""; state.exMenu = null; state.exWhy = null; state.exBrowse = null; state.exChallenge = null; render(); },
   /* the rest of the corpus: one more batch into the pool, then a fresh set from it */
-  "ex-grow": () => { const grew = islGrow(); if (grew){ exNewSet(); toast(L(`فتحنا ${toArDigits(EX_ISL_BATCH)} كمان من المصحف والحديث.`, `Opened ${EX_ISL_BATCH} more from the Quran and the hadith.`)); } render(); },
+  "ex-grow": () => { const grew = islGrow(); if (grew){ exNewSet(); toast(L(`فتحنا ${EX_ISL_BATCH} كمان من المصحف والحديث.`, `Opened ${EX_ISL_BATCH} more from the Quran and the hadith.`)); } render(); },
   "ex-browse": el => { state.exBrowse = el.dataset.k === "seen" ? "seen" : "all"; state.exBrowseN = EX_PAGE; render(); window.scrollTo(0, 0); },
   "ex-browse-close": () => { state.exBrowse = null; render(); },
   "ex-browse-more": () => { state.exBrowseN = (state.exBrowseN || EX_PAGE) + EX_PAGE; render(); },

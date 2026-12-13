@@ -20,11 +20,11 @@ const Q = require('../../js/quran-core.js');
 
   await test('A legacy store (schema 2) loads as schema 4 (through 3): exact ayah ranges, settings.hifz and every other Quran record kept as they were', async () => {
     const p = await open(seed(legacyQuranV2));
-    const r = await p.evaluate(() => ({ q: state.settings.quran, hifz: state.settings.hifz, counts: S().hifz, total: hifzTotal(S().hifz), goal: goalValue(state.ygoals.h),
+    const r = await p.evaluate(() => ({ q: state.settings.quran, hifz: state.settings.hifz, counts: S().hifz, total: hifzTotal(S().hifz),
       read: state.settings.readingPage, kh: state.settings.khatmas, target: state.settings.khatmaTarget, fav: state.settings.favAyahs, days: state.days, rec: localStorage.getItem('hayati-reciter') }));
     eq(r.q.mem, expected); eq([r.q.v, r.q.legacy.from, r.q.legacy.precision, r.q.undo], [1, 'settings.hifz', 'surah-prefix-count', []]);
     eq(r.hifz, legacyQuranV2.settings.hifz, 'the legacy record is kept verbatim'); eq(r.counts, counts, 'S().hifz: the old counts, capped at the surah length');
-    eq([r.total, r.goal, Q.count(r.q.mem)], [legacyQuranTotal, legacyQuranTotal, legacyQuranTotal], 'no loss, no inflation: the same total everywhere');
+    eq([r.total, Q.count(r.q.mem)], [legacyQuranTotal, legacyQuranTotal], 'no loss, no inflation: the same total everywhere');
     eq([r.read, r.kh, r.target, r.fav, r.rec], [123, 2, '2027-03-01', [[2, 255], [67, 1]], 'ar.husary'], 'reading position, khatmas, favourites and the reciter');
     eq(r.days, legacyQuranV2.days, 'day totals and hifzRev flags are untouched, and no session is invented from them'); eq(await p.evaluate(() => quranSessionList()), []);
     await p.evaluate(async () => { saveSettings({ quranGoal: 5 }); await saveNow(); });

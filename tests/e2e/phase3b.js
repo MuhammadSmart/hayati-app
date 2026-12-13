@@ -14,7 +14,7 @@ const { serve, launch, test, eq, ok, summary } = require('./lib');
     const p = await mk(); await p.focus('#bnav [data-id=add]'); await p.click('#bnav [data-id=add]'); ok(await p.locator('#sheet-bg.open [role=dialog]').isVisible());
     eq(await p.evaluate(() => document.activeElement.closest('.sheet') !== null), true, 'focus inside'); for (let i = 0; i < 12; i++) await p.keyboard.press('Tab'); eq(await p.evaluate(() => document.activeElement.closest('.sheet') !== null), true, 'trap');
     await p.keyboard.press('Escape'); eq(await p.locator('#sheet-bg.open').count(), 0); eq(await p.evaluate(() => document.activeElement.dataset.id), 'add', 'focus restored');
-    await p.click('#bnav [data-id=add]'); await p.click('.sheet [data-act=rec-type][data-t=task]'); eq(await p.evaluate(() => document.activeElement.id), 'rec-first', 'form focused'); eq(p.errs, []); await p.ctx.close(); });
+    await p.click('#bnav [data-id=add]'); await p.click('.sheet [data-act=rec-type][data-t=prayer]'); eq(await p.evaluate(() => document.activeElement.id), 'rec-first', 'form focused'); eq(p.errs, []); await p.ctx.close(); });
   await test('More sheet reaches every route that is not a primary destination', async () => {
     // 2A: My Life replaced the flat More sheet, so reachability is checked across the real screens:
     // every route must be linked from one of them, not only listed in a hub.

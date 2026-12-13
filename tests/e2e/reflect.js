@@ -164,7 +164,7 @@ const MOODS = ['joy', 'calm', 'ordinary', 'tired', 'hard', 'excited'];
     await act(p, 'wf-moment', 'quran'); await act(p, 'wf-moment', 'rest'); await p.click('#wf-note-box summary'); await p.fill('#wf-note', '<b>Synthetic</b> line'); await act(p, 'wf-next-step');
     await act(p, 'wf-next', 'quran'); await act(p, 'wf-next-step'); ok((await p.textContent('.wf-foot')).includes('احفظ الوقفة'));
     await act(p, 'wf-save'); eq(await step(p), 'done'); const t = await p.textContent('.sheet.wf');
-    ok(t.includes('تم حفظ وقفتك 🌿') && t.includes('خدت لحظة لنفسك النهارده، وده في حد ذاته شيء يستحق التقدير.') && t.includes('ارجع لليوم') && t.includes('استكشف حاجة مفيدة'));
+    ok(t.includes('وقفتك اتحفظت 🌿') && t.includes('خدت لحظة لنفسك النهارده، وده في حد ذاته شيء يستحق التقدير.') && t.includes('ارجع لليوم') && t.includes('استكشف حاجة مفيدة'));
     ok(!/نقطة|نقاط|سلسلة|streak|points|🎉/.test(t), 'no points, streaks or confetti');
     const r = await saved(p); eq([r.feel, r.moments, r.next, r.note, r.msg], ['calm', ['quran', 'rest'], 'quran', '<b>Synthetic</b> line', m]); ok(r.mq && r.nq && r.at, 'question ids and time kept');
     eq(await p.evaluate(() => localStorage.getItem('hayati-wakfa-draft')), null, 'draft dropped after saving');
@@ -211,7 +211,7 @@ const MOODS = ['joy', 'calm', 'ordinary', 'tired', 'hard', 'excited'];
     await p.keyboard.press('Tab'); await p.keyboard.press('Tab'); await p.keyboard.press('Tab'); await p.keyboard.press('Tab'); await p.keyboard.press('Tab'); await p.keyboard.press('Tab');
     ok(await p.evaluate(() => !!document.activeElement.closest('.sheet.wf')), 'focus stays in the dialog');
     await p.focus('[data-act="wf-start"]'); await p.keyboard.press('Enter'); await settle(p, 600); eq(await p.evaluate(() => document.activeElement.id), 'wf-h', 'focus on the question');
-    eq(await p.textContent('#wf-live'), 'السؤال ١ من ٣'); eq(await p.getAttribute('.wf-dots', 'role'), 'progressbar'); eq(await p.getAttribute('.wf-dots', 'aria-valuenow'), '1');
+    eq(await p.textContent('#wf-live'), 'السؤال 1 من 3'); eq(await p.getAttribute('.wf-dots', 'role'), 'progressbar'); eq(await p.getAttribute('.wf-dots', 'aria-valuenow'), '1');
     await p.focus('.wf-mood[data-v="joy"]'); await p.keyboard.press('Space'); await settle(p, 400); ok((await p.textContent('#wf-live')).length > 10, 'the response is read out');
     eq(await p.getAttribute('.wf-mood[data-v="joy"]', 'aria-pressed'), 'true'); await p.keyboard.press('Escape'); await settle(p, 500); eq(await p.locator('#sheet-bg.open').count(), 0);
     ok(await p.evaluate(() => !!document.activeElement.closest('#main')), 'focus returns to the page'); eq(p.errs, []); await p.ctx.close(); });
@@ -247,20 +247,6 @@ const MOODS = ['joy', 'calm', 'ordinary', 'tired', 'hard', 'excited'];
     eq(r.q[0], r.q[1]); eq(r.pr[0], r.pr[1]); eq(r.pri, 1); eq(p.errs, []); await p.ctx.close(); });
 
   // ---------- regressions from the review of PR #15 ----------
-  await test('Year goals: the projection gives every goal the number the Goals card shows (goalValue), on the populated fixture', async () => {
-    const data = populated(TODAY);
-    Object.keys(data.days).forEach((k, i) => { if (i % 6 === 0) data.days[k].fast = 'monday'; });
-    data.courses = { c1: { title: 'Synthetic course', kind: 'course', log: [TODAY, TODAY, '2026-03-02', '2025-12-30'] } };
-    data.settings.hifz = { 1: 7, 67: 30, 78: 12, 2: 300 };
-    data.ygoals = { g1: { id: 'g1', title: 'Pages', year: 2026, metric: 'pages', target: 600, created: 1 }, g2: { id: 'g2', title: 'Khatma', year: 2026, metric: 'khatma', target: 1, created: 2 },
-      g3: { id: 'g3', title: 'Hifz', year: 2026, metric: 'hifz', target: 600, created: 3 }, g4: { id: 'g4', title: 'Lessons', year: 2026, metric: 'lessons', target: 20, created: 4 },
-      g5: { id: 'g5', title: 'Fasts', year: 2026, metric: 'fasts', target: 10, created: 5 }, g6: { id: 'g6', title: 'Manual', year: 2026, metric: 'manual', target: 10, val: 4, created: 6 } };
-    const p = await mk({}, data); await open(p);
-    const r = await p.evaluate(() => { const got = HayatiData.goalProgress(wfSnapshot(), 2026); return ygoalsArr().map(g => ({ id: g.id, metric: g.metric, app: goalValue(g), proj: (got.find(x => x.id === g.id) || {}).value })); });
-    eq(r.length, 6); r.forEach(g => eq(g.proj, g.app, `${g.metric}: projection ${g.proj}, Goals card ${g.app}`));
-    ok(r.find(g => g.metric === 'hifz').app > 0 && r.find(g => g.metric === 'fasts').app > 0 && r.find(g => g.metric === 'lessons').app === 3, 'the fixture exercises every metric');
-    eq(p.errs, []); await p.ctx.close(); });
-
   await test('Explore consumption in the app: the pause, Explore\'s known set and its in-progress list read real items and real records the same way', async () => {
     const p = await mk(); await p.evaluate(() => { needContent(); need('hadith'); });
     await p.waitForFunction(() => contentUsable() && !!DATA.hadith, null, { timeout: 20000 }); await open(p);
@@ -402,7 +388,7 @@ const MOODS = ['joy', 'calm', 'ordinary', 'tired', 'hard', 'excited'];
       const d = await p.evaluate(() => { const sc = document.querySelector('.wf-scroll').getBoundingClientRect(), k = [...document.querySelector('.wf-done').children];
         return { above: Math.round(k[0].getBoundingClientRect().top - sc.top), below: Math.round(sc.bottom - k[k.length - 1].getBoundingClientRect().bottom), kept: [...document.querySelectorAll('.wf-kept li')].map(li => li.lastElementChild.textContent.trim()) }; });
       ok(g1 <= 24, `${tag} welcome: ${g1}px empty above the buttons`); ok(g2 <= 24, `${tag} review: ${g2}px empty above the buttons`);
-      ok(Math.abs(d.above - d.below) <= 48, `${tag} done centred: ${d.above}px above, ${d.below}px below`); eq(d.kept, ['إحساس اليوم: هادي', 'خطوتك لبكرة: أرتاح شوية'], tag + ' done recalls the feeling and tomorrow\'s step');
+      ok(Math.abs(d.above - d.below) <= 48, `${tag} done centred: ${d.above}px above, ${d.below}px below`); eq(d.kept, ['إحساس اليوم: هادي', 'لحظة من يومك: وقت مع أهلي', 'خطوتك لبكرة: أرتاح شوية'], tag + ' done recalls all three answers');
       eq(p.errs, []); await p.ctx.close();
     }
   });

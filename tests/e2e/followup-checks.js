@@ -193,7 +193,7 @@ const V = require('../fixtures/videos');
     eq([before.ids.length, before.slides, before.i, before.reelI], [3, 3, 0, 0], 'three clips, three slides, first one active');
     eq([before.activeId, before.reelId], [before.ids[0], before.ids[0]], 'the active slide and the player are the same clip');
     eq(before.pairs, before.ids.map((id, k) => [k, id]), 'every slide index matches its queue position');
-    ok(/١ من ٣/.test(before.counter), 'counter before: ' + before.counter);
+    ok(/1 من 3/.test(before.counter), 'counter before: ' + before.counter);
     ok(before.activeTitle.length > 0, 'metadata is on the active slide');
     /* finishing the clip in view teaches a key that makes the third clip redundant */
     await p.evaluate(args => {
@@ -212,12 +212,12 @@ const V = require('../fixtures/videos');
     eq([after.activeIndex, after.i, after.reelI], [0, 0, 0], 'the active index still points at it');
     eq(after.pairs, after.ids.map((id, k) => [k, id]), 'every remaining slide was renumbered to its new position');
     eq(after.activeTitle, before.activeTitle, 'its metadata is unchanged');
-    ok(/١ من ٢/.test(after.counter), 'counter after: ' + after.counter);
+    ok(/1 من 2/.test(after.counter), 'counter after: ' + after.counter);
     eq(after.prevDisabled, true, 'the back button follows the first slide');
     await p.keyboard.press('ArrowDown'); await p.waitForTimeout(600);
     const next = await snap();
     eq([next.reelId, next.activeId, next.activeIndex], [next.ids[1], next.ids[1], 1], 'moving on lands on the right clip and slide');
-    ok(/٢ من ٢/.test(next.counter), 'counter after moving: ' + next.counter);
+    ok(/2 من 2/.test(next.counter), 'counter after moving: ' + next.counter);
     eq(p.errs, []); await p.ctx.close();
   });
 

@@ -17,9 +17,8 @@
   function viewLife(){
     const v = (typeof APP_VERSION !== "undefined") ? APP_VERSION : "";
     return `<div class="daybar"><div><h1>${L("حياتي","My Life")}</h1><div class="sub">${L("حاجاتك أنت وإعدادات التطبيق في مكان واحد","Your own things and the app's settings in one place")}</div></div></div>
-    ${group("plan","خطط","Plan","أهدافي وشغلي وناسي","Goals, work, and people",[
-      rowLink("#work","الشغل والمهام","Work and tasks"),
-      rowLink("#people","الناس والأهداف","People and goals")])}
+    ${group("plan","خطط","Plan","ناسي","My people",[
+      rowLink("#people","الناس","People")])}
     ${group("track","تابع","Track","جسمي وذكرياتي","Health and memories",[
       rowLink("#gym","الجيم والصحة","Gym and health"),
       rowLink("#watch","مقاطع مفيدة","Worthwhile clips")])}
@@ -27,7 +26,7 @@
       rowLink("#quran","القرآن","Quran"),
       rowLink("#mushaf","المصحف","Mushaf"),
       rowLink("#hadith","الحديث","Hadith")])}
-    ${group("reflect","راجع","Reflect","أسبوعي وسنتي","Weekly and yearly",[
+    ${group("reflect","راجع","Reflect","أسبوعي","Weekly",[
       rowLink("#reflect","المراجعة والتقدم","Review and progress")])}
     ${group("app","التطبيق","App","الإعدادات والتخصيص والمساعدة","Settings, personalization and help",[
       rowLink("#settings","الإعدادات","Settings"),
@@ -41,8 +40,8 @@
     const m = typeof state !== "undefined" ? state.mode : "";
     if (typeof APP_MODE !== "undefined" && APP_MODE) return L("محفوظة على الجهاز ده · بتشتغل من غير نت", "Stored on this device · works offline");
     if (m === "db") return L("متزامنة مع حساب Claude · خاصة بك وحدك", "Synced to your Claude account · private to you");
-    if (m === "loading") return L("جارٍ التحميل…", "Loading…");
-    return L("محفوظة في هذا المتصفح", "Stored in this browser");
+    if (m === "loading") return L("بنحمّل…", "Loading…");
+    return L("محفوظة في المتصفح ده", "Stored in this browser");
   }
 
   function viewSettings(){
@@ -81,12 +80,12 @@
     return `<div class="daybar"><div><h1>${L("المصادر والحقوق","Sources and rights")}</h1><div class="sub">${L("كل نص في التطبيق، ومين صاحبه","Every text in the app, and whose it is")}</div></div></div>
     ${card("نص القرآن","The Quran text","نص المصحف العثماني من مشروع تنزيل، منقول زي ما هو.","The Uthmani Quran text is the Tanzil Project's, copied verbatim.", ext("https://tanzil.net","tanzil.net"))}
     ${card("التفسير","The tafsir","التفسير الميسر اللي في التطبيق جاي من QuranEnc.com، نسخة " + TAFSIR_VERSION + "، والحقوق فيه لمجمع الملك فهد لطباعة المصحف الشريف. النص مكتوب زي ما هو من غير تعديل.","The tafsir in the app comes from QuranEnc.com, version " + TAFSIR_VERSION + "; the rights in it are the King Fahd Complex's. The text is reproduced as it is, without change.", ext("https://quranenc.com","QuranEnc.com"))}
-    ${card("صور صفحات المصحف","The mushaf page images","الصور لطبعة مصحف المدينة النبوية اللي طبعها مجمع الملك فهد لطباعة المصحف الشريف، والحقوق في الصور للمجمع. النسخة الرقمية اللي في التطبيق متاخدة من نسخة المجمع الرقمية المنشورة لمصحف ١٤٤١، ومصدرها وبصمة الملف مسجّلين في ملف NOTICE في المستودع. والمجمع ما أكّدش إذن إعادة النشر، فمفيش هنا ادعاء بإنها مؤكّدة.","The page images are of the Madinah mushaf as printed by the King Fahd Complex for the Printing of the Holy Quran, and the rights in them are the Complex's. This digital copy is taken from the Complex's own published digital edition of the 1441 print, and its source and file hash are recorded in the repository's NOTICE file. The Complex has not confirmed redistribution, so nothing here claims that it is confirmed.")}
+    ${card("صور صفحات المصحف","The mushaf page images","الصور لطبعة مصحف المدينة النبوية اللي طبعها مجمع الملك فهد لطباعة المصحف الشريف، والحقوق في الصور للمجمع. النسخة الرقمية اللي في التطبيق متاخدة من نسخة المجمع الرقمية المنشورة لمصحف 1441، ومصدرها وبصمة الملف مسجّلين في ملف NOTICE في المستودع. والمجمع ما أكّدش إذن إعادة النشر، فمفيش هنا ادعاء بإنها مؤكّدة.","The page images are of the Madinah mushaf as printed by the King Fahd Complex for the Printing of the Holy Quran, and the rights in them are the Complex's. This digital copy is taken from the Complex's own published digital edition of the 1441 print, and its source and file hash are recorded in the repository's NOTICE file. The Complex has not confirmed redistribution, so nothing here claims that it is confirmed.")}
     ${card("الحديث والأذكار","Hadith and adhkar","رياض الصالحين للإمام النووي، عن sunnah.com. الأذكار من حصن المسلم.","Riyad as-Salihin by Imam al-Nawawi, from sunnah.com. The adhkar are from Hisn al-Muslim.")}
     ${card("إعراب القرآن وأسباب النزول والتدبر","I'rab, occasions of revelation and reflections","من Quranpedia، والكتاب وصاحبه مذكورين في الشاشة اللي بتعرضهم.","From Quranpedia, and the book and its author are named on the screen that shows them.", ext("https://quranpedia.net","quranpedia.net"))}
     ${card("الخطوط","The fonts",`خطوط التطبيق ${fonts}، وكلها تحت رخصة SIL OFL 1.1.`,`The app's fonts are ${fonts}, all under the SIL Open Font License 1.1.`)}
     ${card("الطقس","The weather","درجة الحرارة اللي في كارت الصلاة جاية من Open-Meteo، وبياناتهم تحت رخصة Creative Commons Attribution 4.0. إحداثيات المدينة اللي إنت مختارها هي اللي بتتبعت في الطلب، ومفيش أي حاجة عنك بتتبعت.","The temperature on the prayer card comes from Open-Meteo, whose data are under the Creative Commons Attribution 4.0 licence. The coordinates of the city you picked are what the request carries, and nothing about you is sent.", ext("https://open-meteo.com/en/license","Open-Meteo · CC BY 4.0"))}
-    ${card("Quran Foundation","Quran Foundation","سألنا Quran Foundation عن استخدام صور المصحف والخطوط، وردّوا في ٩ ديسمبر ٢٠٢٦. ملخّص الرد وشروطه مسجّل في ملف NOTICE في المستودع، ومفيش هنا ادعاء بموافقة أو ترخيص مش مسجّل. الرد نفسه مش منشور.","We asked Quran Foundation about using the mushaf images and the fonts, and they replied on 9 December 2026. A summary of the reply and its conditions is recorded in the repository's NOTICE file. Nothing here claims a permission or a licence that is not recorded there. The correspondence itself is not published.", ext("https://github.com/MuhammadSmart/hayati-app/blob/main/NOTICE.md","NOTICE.md"))}
+    ${card("Quran Foundation","Quran Foundation","سألنا Quran Foundation عن استخدام صور المصحف والخطوط، وردّوا في 9 ديسمبر 2026. ملخّص الرد وشروطه مسجّل في ملف NOTICE في المستودع، ومفيش هنا ادعاء بموافقة أو ترخيص مش مسجّل. الرد نفسه مش منشور.","We asked Quran Foundation about using the mushaf images and the fonts, and they replied on 9 December 2026. A summary of the reply and its conditions is recorded in the repository's NOTICE file. Nothing here claims a permission or a licence that is not recorded there. The correspondence itself is not published.", ext("https://github.com/MuhammadSmart/hayati-app/blob/main/NOTICE.md","NOTICE.md"))}
     <p><a class="btn" href="#settings">${L("رجوع للإعدادات","Back to Settings")}</a></p>`;
   }
 
@@ -133,16 +132,17 @@
     if (!introNew()) return "";
     const step = Math.min(state.introStep || 0, 2);
     const steps = [
-      { t: ["حياتي", "Hayati"], b: ["يومك، عبادتك، وشغلك في مكان واحد. اللي محتاج تعمله النهاردة هنا في «اليوم»، واللي تقدر تعمله في وقتك الفاضي في «استكشف».", "Your day, your worship and your work in one place. What needs doing today is here in Today, and what you can do with free time is in Explore."] },
-      { t: ["اختار مواضيعك", "Pick your subjects"], b: ["إحنا بنعرض بس من المواضيع اللي إنت اختارتها، ومفيش حاجة بتتخمّن عنك. تقدر تختار دلوقتي أو تسيبها لوقت تاني.", "We only show what you choose, and nothing is guessed for you. Pick now, or leave it for later."] },
-      { t: ["خمس تابات", "Five tabs"], b: ["اليوم · استكشف · تسجيل · العبادات · حياتي. «تسجيل» بيسجّل صلاة أو مهمة أو تمرين في لمسة، و«حياتي» فيها خططك وتابعك ومراجعتك وإعدادات التطبيق.", "Today · Explore · Record · Worship · My life. Record logs a prayer, a task or a workout in one tap, and My Life holds your plans, tracking, review and the app's settings."] },
+      { t: ["حياتي", "Hayati"], b: ["يومك وعبادتك في مكان واحد. اللي محتاج تعمله النهاردة هنا في «اليوم»، واللي تقدر تعمله في وقتك الفاضي في «استكشف».", "Your day and your worship in one place. What needs doing today is here in Today, and what you can do with free time is in Explore."] },
+      { t: ["اختار مواضيعك", "Pick your subjects"], b: ["إحنا بنعرض بس من المواضيع اللي إنت اختارتها، ومفيش حاجة بتتخمّن عنك. تقدر تختار دلوقتي أو تسيبها لوقت تاني.", "We only show what you choose, and nothing is guessed for you. Pick now, or leave it for later."], pick: true },
+      { t: ["خمس تابات", "Five tabs"], b: ["اليوم · استكشف · تسجيل · العبادات · حياتي. «تسجيل» بيسجّل صلاة أو قرآن أو تمرين في لمسة، و«حياتي» فيها خططك وتابعك ومراجعتك وإعدادات التطبيق.", "Today · Explore · Record · Worship · My life. Record logs a prayer, Quran or a workout in one tap, and My Life holds your plans, tracking, review and the app's settings."] },
     ];
     const s = steps[step];
     return `<section class="card c12" id="welcome-card"><h2>${L("جولة سريعة في التطبيق", "A quick tour of the app")} <span class="muted small">${L(`${step + 1} من 3`, `${step + 1} of 3`)}</span></h2>
       <p><b>${L(s.t[0], s.t[1])}</b> · ${L(s.b[0], s.b[1])}</p>
       <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px">
         ${step > 0 ? `<button class="btn" type="button" data-act="intro-back">${L("رجوع", "Back")}</button>` : ""}
-        <button class="btn primary" type="button" data-act="intro-next">${step >= 2 ? L("يلا نبدأ", "Let's start") : L("التالي", "Next")}</button>
+        ${s.pick ? `<button class="btn" type="button" data-act="intro-topics">${L("اختار مواضيعك", "Pick your subjects")}</button>` : ""}
+        <button class="btn primary" type="button" data-act="intro-next">${step >= 2 ? L("خلّصت الجولة", "Finish the tour") : L("التالي", "Next")}</button>
         <button class="btn ghost" type="button" data-act="intro-skip">${L("تخطّي", "Skip")}</button>
       </div></section>`;
   }
@@ -150,6 +150,8 @@
     "intro-next": () => { state.introStep = (state.introStep || 0) + 1; if (state.introStep > 2) finishIntro(); else { state.introFocus = true; render(); } },
     "intro-back": () => { state.introStep = Math.max(0, (state.introStep || 0) - 1); state.introFocus = true; render(); },
     "intro-skip": finishIntro,
+    /* tour step 2 says "pick now": this opens the subject picker in Explore, and the tour waits on Today at the same step */
+    "intro-topics": () => { state.exPickOpen = true; state.exPick = null; location.hash = "#explore"; },
     "intro-replay": () => { state.introFocus = true; state.introReplay = true; state.introStep = 0; saveSettings({introSeen: false});
       if (location.hash !== "#today") location.hash = "#today"; else render(); },
     "import-open": () => { const i = document.getElementById("life-import"); if (i) i.click(); },
@@ -164,6 +166,9 @@
     state.introFocus = false; state.introFocusHero = wantHero ? state.introFocusHero - 1 : 0; /* saveSettings queues one more render, so the flag outlives the first */
     /* focus moves only after an intro action, never on load or when the app is revisited, and never scrolls the page */
     if (wantCard){
+      /* after the setup card's button the page is scrolled down to where that button was: bring the tour into view */
+      const card = main.querySelector("#welcome-card");
+      if (card) card.scrollIntoView({block: "nearest"});
       const next = main.querySelector('#welcome-card [data-act="intro-next"]');
       if (next) next.focus({preventScroll: true});
     } else if (wantHero){

@@ -379,7 +379,7 @@ function viewGames(){
 function gamesTodayTile(){
   const s = gRec("sudoku"), cont = !!(s && s.board && !s.done && SDK_NAMES[s.level]);
   let title, text, act;
-  if (cont){ title = L("سودوكو لم تكتمل", "An unfinished sudoku"); text = L(`مستوى ${SDK_NAMES[s.level][0]} · محفوظة كما تركتها`, `${SDK_NAMES[s.level][1]} · saved where you left it`); act = `data-k="sudoku"`; }
+  if (cont){ title = L("السودوكو لسه ما خلصتش", "An unfinished sudoku"); text = L(`مستوى ${SDK_NAMES[s.level][0]} · محفوظة كما تركتها`, `${SDK_NAMES[s.level][1]} · saved where you left it`); act = `data-k="sudoku"`; }
   else { const pz = chessToday(); title = L("لغز شطرنج اليوم", "Today's chess puzzle"); text = esc(chessGoal(pz)); act = `data-k="chess" data-p="${esc(pz.id)}"`; }
   return `<section class="card g-today" id="g-today"><h2>${L("تسلية مفيدة", "Play & Discover")}</h2><p class="g-today-t"><b>${title}</b><span>${text}</span></p>
     <div class="g-row"><button type="button" class="btn primary" data-act="g-go" ${act}>${cont ? L("كمّل", "Continue") : L("حلّه", "Solve it")}</button><a class="btn" href="#games">${L("كل الألعاب", "All games")}</a></div></section>`;
@@ -428,9 +428,9 @@ function viewChess(g){
   }
   const side = start.w ? L("الأبيض", "White") : L("الأسود", "Black"), other = start.w ? L("الأسود", "Black") : L("الأبيض", "White");
   const lastSan = `<bdi dir="ltr">${esc(g.lastSan || "")}</bdi>`;
-  const MSG = {try: L("ليست هذه. جرّب نقلة أخرى.", "Not that one. Try another move."), illegal: L("هذه النقلة غير ممكنة.", "That move isn't possible."),
+  const MSG = {try: L("مش دي. جرّب نقلة تانية.", "Not that one. Try another move."), illegal: L("النقلة دي مش ممكنة.", "That move isn't possible."),
     reply: L(`${other} يرد…`, `${other} replies…`), your: L(`رد ${other} بـ ${lastSan}. أكمل الهجوم.`, `${other} replied ${lastSan}. Finish it.`),
-    solved: L("كش مات. أحسنت!", "Checkmate. Well done!"), shown: L("هذا هو الحل.", "Here is the solution.")};
+    solved: L("كش مات. أحسنت!", "Checkmate. Well done!"), shown: L("ده الحل.", "Here is the solution.")};
   const pat = HG.PATTERNS[pz.pat];
   const promo = g.promo ? `<div class="g-promo g-row" role="group" aria-label="${L("اختر قطعة الترقية", "Choose the promotion piece")}">${"qrbn".split("").map(c => `<button type="button" class="btn g-pbtn" data-act="g-promo" data-p="${c}" aria-label="${esc(L(PIECE_NAME[c][0], PIECE_NAME[c][1]))}"><span class="g-pc ${p.w ? "w" : "b"}" aria-hidden="true">${GLYPH[c]}︎</span></button>`).join("")}</div>` : "";
   const explain = g.done ? `<div class="g-explain"><b>${esc(L(pat[0], pat[1]))}</b><p>${esc(L(pat[2], pat[3]))}</p><p class="g-line" dir="ltr">${esc(chessLine(pz))}</p></div>` : "";
@@ -564,7 +564,7 @@ function viewWords(g){
   needWords();
   const head = gHead(L("كلمات", "Arabic words"), L("كلمات عربية شائعة: جذورها وحروفها.", "Common Arabic words: their roots and letters."));
   if (WORDS.status === "error") return `${head}<p class="g-msg no">${L("تعذّر تحميل الكلمات. جرّب مرة أخرى بعد قليل.", "Couldn't load the words. Try again in a moment.")}</p>`;
-  if (WORDS.status !== "ready") return `${head}<p class="g-msg">${L("جارٍ التحميل…", "Loading…")}</p>`;
+  if (WORDS.status !== "ready") return `${head}<p class="g-msg">${L("بنحمّل…", "Loading…")}</p>`;
   const r = gRec("words"), live = r && Array.isArray(r.round) && wordItem(r.mode, r.round[0]);
   if (!live || g.pick){
     return `${head}<div class="g-levels">
@@ -579,7 +579,7 @@ function viewWords(g){
       `<button type="button" class="btn ghost" data-act="g-w-pick">${L("غيّر النوع", "Change mode")}</button>`)}`;
   }
   const id = r.round[r.i], it = wordItem(r.mode, id) || wordItem(r.mode, r.round[0]), ans = r.ans[id], done = ans != null, correct = correctOf(it);
-  const q = r.mode === "root" ? `<p class="g-q">${L("ما جذر هذه الكلمة؟", "What is the root of this word?")}</p><p class="g-word" lang="ar" dir="rtl">${esc(it.word)}</p>`
+  const q = r.mode === "root" ? `<p class="g-q">${L("إيه جذر الكلمة دي؟", "What is the root of this word?")}</p><p class="g-word" lang="ar" dir="rtl">${esc(it.word)}</p>`
     : `<p class="g-q">${L("ما الحرف الناقص؟", "Which letter is missing?")}</p><p class="g-word" lang="ar" dir="rtl" aria-label="${esc(it.word.slice(0, it.index) + " … " + it.word.slice(it.index + 1))}"><span aria-hidden="true">${wordGap(it, done)}</span></p>`;
   const opts = optOrder(id, it.options).map((k, n) => { const o = it.options[k], isRight = o === correct;
     return `<button type="button" class="ex-opt g-opt ${done ? (isRight ? "right" : k === ans ? "wrong" : "") : ""}" data-act="g-w-ans" data-i="${k}" ${done ? 'aria-disabled="true"' : ""}><span class="ex-l">${n + 1}</span><span lang="ar" dir="rtl" class="g-optt">${esc(o)}</span></button>`; }).join("");
@@ -587,7 +587,7 @@ function viewWords(g){
   if (done){ const ok = it.options[ans] === correct;
     const exAr = r.mode === "root" ? `«${it.word}» على وزن ${it.pattern} من الجذر ${it.root}، ومعناها: ${it.meaningAr}.` : `الكلمة «${it.word}»، ومعناها: ${it.meaningAr}.`;
     const exEn = r.mode === "root" ? `«${it.word}» (${it.meaningEn}) follows the pattern ${it.pattern}, from the root ${it.root}.` : `The word is «${it.word}»: ${it.meaningEn}.`;
-    fb = `<div class="ex-fb g-fb ${ok ? "ok" : "no"}" role="status"><b>${ok ? L("صحيح.", "Right.") : L("ليست هذه.", "Not quite.")}</b> ${esc(L(exAr, exEn))}${it.noteAr ? ` <span class="g-note">${esc(L(it.noteAr, it.noteEn || it.noteAr))}</span>` : ""}</div>
+    fb = `<div class="ex-fb g-fb ${ok ? "ok" : "no"}" role="status"><b>${ok ? L("صحيح.", "Right.") : L("مش دي.", "Not quite.")}</b> ${esc(L(exAr, exEn))}${it.noteAr ? ` <span class="g-note">${esc(L(it.noteAr, it.noteEn || it.noteAr))}</span>` : ""}</div>
       <div class="g-row"><button type="button" class="btn primary" data-act="g-w-next">${r.i + 1 < r.round.length ? L("التالي", "Next") : L("النتيجة", "Finish")}</button></div>`; }
   return `${head}<div class="g-quiz"><p class="g-count">${L(`${r.i + 1} من ${r.round.length}`, `${r.i + 1} of ${r.round.length}`)} · ${r.mode === "root" ? L("الجذر", "The root") : L("الحرف الناقص", "The missing letter")}</p>${q}<div class="ex-opts">${opts}</div>${fb}</div>`;
 }
@@ -685,7 +685,7 @@ function viewLogic(g){
   const { it, i } = now, id = r.round[i], ans = r.ans[id], done = ans != null;
   const seq = it.seq ? `<p class="g-seq" dir="ltr">${it.seq.map(x => `<span>${esc(x)}</span>`).join("")}<span class="g-gap">?</span></p>` : "";
   const opts = it.options.map((o, k) => `<button type="button" class="ex-opt g-opt ${done ? (k === it.answer ? "right" : k === ans ? "wrong" : "") : ""}" data-act="g-l-ans" data-i="${k}" ${done ? 'aria-disabled="true"' : ""}><span class="ex-l">${k + 1}</span><span ${Array.isArray(o) ? "" : 'dir="ltr"'}>${esc(gTx(o))}</span></button>`).join("");
-  const fb = done ? `<div class="ex-fb g-fb ${ans === it.answer ? "ok" : "no"}" role="status"><b>${ans === it.answer ? L("صحيح.", "Right.") : L("ليست هذه.", "Not quite.")}</b> ${esc(gTx(it.ex))}</div>
+  const fb = done ? `<div class="ex-fb g-fb ${ans === it.answer ? "ok" : "no"}" role="status"><b>${ans === it.answer ? L("صحيح.", "Right.") : L("مش دي.", "Not quite.")}</b> ${esc(gTx(it.ex))}</div>
     <div class="g-row"><button type="button" class="btn primary" data-act="g-l-next">${L("التالي", "Next")}</button></div>`
     : `<div class="g-row g-skip"><button type="button" class="btn ghost g-skip-btn" data-act="g-l-skip">${L("مش عارف، عدّي", "Not sure, skip")}</button></div>`;
   return `${head}<div class="g-quiz"><p class="g-q">${esc(gTx(it.q))}</p>${seq}<div class="ex-opts">${opts}</div>${fb}
@@ -722,14 +722,14 @@ function nonoResume(){
 }
 function viewNonogram(g){
   const head = gHead(L("نونوجرام", "Nonogram"), L("كل صف وكل عمود يحمل أطوال المربّعات المصبوغة فيه. ارسم الصورة التي تحقق كل الأرقام معًا.", "Each row and column carries the lengths of its filled runs, in order. Draw the picture that satisfies every clue at once."), "nonogram");
-  if (!NONO){ nonoFetch().then(() => render()); return `${head}<p class="g-count">${L("…جارٍ التحميل", "Loading…")}</p>`; }
+  if (!NONO){ nonoFetch().then(() => render()); return `${head}<p class="g-count">${L("…بنحمّل", "Loading…")}</p>`; }
   const p = nonoPz(g.pid);
   if (!p) return `${head}<div class="g-row"><button type="button" class="btn primary" data-act="g-n-new">${L("ابدأ", "Start")}</button></div>`;
   const n = p.n;
   if (g.done) return `${head}<div class="g-nono" style="grid-template-columns:auto repeat(${n},minmax(0,34px))">${nonoGrid(g, p)}</div>${gDone(L("اكتملت الصورة.", "The picture is complete."), "g-n-new", L("لغز آخر", "Another puzzle"))}`;
   const note = g.msg === "wrong" ? `<div class="ex-fb g-fb no" role="status"><b>${L("هناك مربّع يخالف الأرقام.", "One square contradicts the clues.")}</b> ${L("امسح الصفوف المتعارضة وابدأ منها.", "Clear the rows that disagree and start from there.")}</div>`
-    : g.msg === "ok" ? `<div class="ex-fb g-fb ok" role="status"><b>${L("لا تعارض حتى الآن.", "No contradiction so far.")}</b> ${L("كل ما رسمته يحتمله أحد الحلول.", "Everything you have drawn still fits a solution.")}</div>`
-    : g.msg === "stuck" ? `<div class="ex-fb g-fb" role="status"><b>${L("لا مربّع مؤكد الآن.", "Nothing is forced just yet.")}</b> ${L("جرّب صفًّا فيه رقم أكبر من نصف طوله.", "Try a line whose number is more than half its length.")}</div>` : "";
+    : g.msg === "ok" ? `<div class="ex-fb g-fb ok" role="status"><b>${L("مفيش تعارض لحد دلوقتي.", "No contradiction so far.")}</b> ${L("كل ما رسمته يحتمله أحد الحلول.", "Everything you have drawn still fits a solution.")}</div>`
+    : g.msg === "stuck" ? `<div class="ex-fb g-fb" role="status"><b>${L("مفيش مربّع مؤكد دلوقتي.", "Nothing is forced just yet.")}</b> ${L("جرّب صفًّا فيه رقم أكبر من نصف طوله.", "Try a line whose number is more than half its length.")}</div>` : "";
   return `${head}<p class="g-count">${L(`لغز ${p.n}×${p.n}`, `${p.n}×${p.n} puzzle`)}</p>
     <div class="g-nono" style="grid-template-columns:auto repeat(${n},minmax(0,34px))">${nonoGrid(g, p)}</div>${note}
     <div class="g-row"><button type="button" class="btn" data-act="g-n-hint">${L("تلميح", "A hint")}</button><button type="button" class="btn" data-act="g-n-check">${L("تحقّق", "Check")}</button><button type="button" class="btn" data-act="g-n-clear">${L("امسح", "Clear")}</button></div>`;
@@ -776,8 +776,8 @@ function viewHanoi(g){
     return `${head}<div class="g-hanoi">${pegs}</div><p class="g-count">${L(`وصلت في ${g.moves} حركة، وأقصر طريق ${best}.`, `Done in ${g.moves} moves; the shortest way is ${best}.`)}</p>
       ${gDone(last ? L("انتهت الجولات الثلاث.", "All three rounds are done.") : L("انتهت الجولة.", "Round finished."), last ? "g-h-reset" : "g-h-next", last ? L("من البداية", "Start again") : L("الجولة التالية", "Next round"))}`;
   }
-  const note = g.msg === "illegal" ? `<div class="ex-fb g-fb no" role="status"><b>${L("لا يمكن وضع قرص أكبر على أصغر منه.", "A larger disc cannot go on a smaller one.")}</b></div>`
-    : g.msg === "empty" ? `<div class="ex-fb g-fb" role="status"><b>${L("هذا العمود فارغ.", "That peg is empty.")}</b></div>` : "";
+  const note = g.msg === "illegal" ? `<div class="ex-fb g-fb no" role="status"><b>${L("ما ينفعش تحط قرص أكبر على أصغر منه.", "A larger disc cannot go on a smaller one.")}</b></div>`
+    : g.msg === "empty" ? `<div class="ex-fb g-fb" role="status"><b>${L("العمود ده فاضي.", "That peg is empty.")}</b></div>` : "";
   return `${head}<p class="g-count">${L(`جولة ${g.round + 1} من ${HANOI_ROUNDS.length} · ${n} أقراص · الحركات ${g.moves} · أقصر طريق ${best}`, `Round ${g.round + 1} of ${HANOI_ROUNDS.length} · ${n} discs · ${g.moves} moves · shortest ${best}`)}</p>
     <div class="g-hanoi">${pegs}</div>${note}
     <div class="g-row"><button type="button" class="btn" data-act="g-h-hint">${L("تلميح", "A hint")}</button><button type="button" class="btn" data-act="g-h-reset">${L("من جديد", "Start over")}</button></div>`;
@@ -809,7 +809,7 @@ function kenkResume(){
 const KENK_OP = {"+": "+", "-": "−", "*": "×", "/": "÷"};
 function viewKenKen(g){
   const head = gHead(L("كين كين", "KenKen"), L("كل صف وكل عمود يحمل الأرقام مرة واحدة، وكل قفص من المربّعات يحقق الرقم والعملية المكتوبين عليه.", "Every row and every column holds each number once, and each cage of squares reaches the number and operation written on it."), "kenken");
-  if (!KENK){ kenkFetch().then(() => render()); return `${head}<p class="g-count">${L("…جارٍ التحميل", "Loading…")}</p>`; }
+  if (!KENK){ kenkFetch().then(() => render()); return `${head}<p class="g-count">${L("…بنحمّل", "Loading…")}</p>`; }
   const p = kenkPz(g.pid);
   if (!p) return `${head}<div class="g-row"><button type="button" class="btn primary" data-act="g-k-new">${L("ابدأ", "Start")}</button></div>`;
   const n = p.n, owner = Array.from({length: n}, () => Array(n).fill(-1));
@@ -830,9 +830,9 @@ function viewKenKen(g){
   }
   const pad = Array.from({length: n}, (_, i) => `<button type="button" class="g-kk-num" data-act="g-k-num" data-v="${i + 1}" aria-label="${i + 1}">${i + 1}</button>`).join("");
   if (g.done) return `${head}<div class="g-kk" style="grid-template-columns:repeat(${n},minmax(0,44px))">${grid.join("")}</div>${gDone(L("اكتمل المربّع.", "The square is complete."), "g-k-new", L("لغز آخر", "Another puzzle"))}`;
-  const note = g.msg === "wrong" ? `<div class="ex-fb g-fb no" role="status"><b>${L("المربّعات المعلّمة لا يمكن أن تكون في الحل.", "The marked squares cannot be in the solution.")}</b></div>`
-    : g.msg === "ok" ? `<div class="ex-fb g-fb ok" role="status"><b>${L("لا خطأ حتى الآن.", "No mistake so far.")}</b></div>`
-    : g.msg === "given" ? `<div class="ex-fb g-fb" role="status"><b>${L("هذا المربّع من الحل، أُعطي لك.", "That square is from the solution, given to you.")}</b></div>` : "";
+  const note = g.msg === "wrong" ? `<div class="ex-fb g-fb no" role="status"><b>${L("المربّعات المعلّمة ما ينفعش تكون في الحل.", "The marked squares cannot be in the solution.")}</b></div>`
+    : g.msg === "ok" ? `<div class="ex-fb g-fb ok" role="status"><b>${L("مفيش غلط لحد دلوقتي.", "No mistake so far.")}</b></div>`
+    : g.msg === "given" ? `<div class="ex-fb g-fb" role="status"><b>${L("المربّع ده من الحل، اديناهولك.", "That square is from the solution, given to you.")}</b></div>` : "";
   return `${head}<p class="g-count">${L(`لغز ${n}×${n}`, `${n}×${n} puzzle`)}</p>
     <div class="g-kk" style="grid-template-columns:repeat(${n},minmax(0,44px))">${grid.join("")}</div>${note}
     <div class="g-kk-pad">${pad}<button type="button" class="g-kk-num clear" data-act="g-k-clear">${L("امسح", "Clear")}</button></div>

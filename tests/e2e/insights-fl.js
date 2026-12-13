@@ -179,18 +179,19 @@ function allowed(id, m) {
   const dashFiles = p => p.reqs.filter(u => /\/(js\/(insights|insights-engine|charts)\.js|css\/insights\.css)$/.test(u));
   const model = (p, area, kind = 'month') => p.evaluate(([a, k]) => HayatiInsights[a]({ days: state.days, courses: state.courses, settings: S(), ygoals: state.ygoals }, { kind: k, today: todayKey() }), [area, kind]);
 
-  await test('Track stays the default on both course pages: the switch is there, no dashboard file loads, recording works as before; Today is untouched', async () => {
+  await test('Track stays the default on the course page: the switch is there, no dashboard file loads, recording works as before; Today is untouched', async () => {
     const p = await mk({}, FULL());
-    for (const h of ['#deen-courses', '#work-courses']) { await p.goto(srv.url + h); await settle(p, 800); ok(await p.$('.ins-switch [data-id="learning"][data-d="track"][aria-pressed="true"]'), h); ok(await p.$('[data-form="course-add"]'), h + ' adds courses as before'); }
+    for (const h of ['#deen-courses']) { await p.goto(srv.url + h); await settle(p, 800); ok(await p.$('.ins-switch [data-id="learning"][data-d="track"][aria-pressed="true"]'), h); ok(await p.$('[data-form="course-add"]'), h + ' adds courses as before'); }
     await p.goto(srv.url + '#today'); await settle(p, 800); ok(!(await p.$('#main .ins-switch, #main .ix-page')), 'nothing of it on Today');
     eq(dashFiles(p), [], 'no dashboard file requested'); eq(p.errs, []); await p.ctx.close(); });
 
-  await test('One Learning dashboard for both course pages: the mode is shared, deep links open it, and the address bar keeps the usual route', async () => {
+  await test('One Learning dashboard for the course page: the mode is remembered, deep links open it, the address bar keeps the usual route, and the removed field-courses links open Today', async () => {
     const p = await mk({}, FULL(), '#deen-courses'); await click(p, '.ins-switch [data-id="learning"][data-d="insights"]'); await p.waitForSelector('.ix-page[data-area="learning"]');
-    await p.goto(srv.url + '#work-courses'); await p.waitForSelector('.ix-page[data-area="learning"]'); eq((await prefs(p)).learning.mode, 'insights');
-    await p.goto(srv.url + '#work-courses/track'); await settle(p, 800); ok(!(await p.$('.ix-page'))); eq(await p.evaluate(() => location.hash), '#work-courses');
-    await p.goto(srv.url + '#deen-courses'); await settle(p, 800); ok(!(await p.$('.ix-page')), 'the course pages share one mode');
-    await click(p, '.ins-switch [data-id="learning"][data-d="insights"]'); await click(p, '.ix-area[href="#work-courses/track"]'); ok(!(await p.$('.ix-page')) && await p.$('[data-form="course-add"][data-cat="work"]'), 'an area opens its course page');
+    await p.goto(srv.url + '#deen-courses'); await p.waitForSelector('.ix-page[data-area="learning"]'); eq((await prefs(p)).learning.mode, 'insights');
+    await p.goto(srv.url + '#deen-courses/track'); await settle(p, 800); ok(!(await p.$('.ix-page'))); eq(await p.evaluate(() => location.hash), '#deen-courses');
+    for (const old of ['#work-courses', '#work-courses/track']) { await p.goto(srv.url + old); await settle(p, 800); eq(await p.evaluate(() => location.hash), '#today', old + ' opens Today'); }
+    await p.goto(srv.url + '#deen-courses'); await click(p, '.ins-switch [data-id="learning"][data-d="insights"]'); await click(p, '.ix-area[href="#deen-courses/track"]'); ok(!(await p.$('.ix-page')) && await p.$('[data-form="course-add"][data-cat="deen"]'), 'an area opens its course page');
+    ok(!(await p.$('a[href^="#work-courses"]')), 'no link to the removed page');
     eq(await prefs(p), { learning: { mode: 'track' } }); eq(p.errs, []); await p.ctx.close(); });
 
   await test('Learning on screen: a month calendar marks each lesson of a day, the day\'s detail lists its courses, unknown totals have no percentage, "Lesson done" records one', async () => {
@@ -222,9 +223,9 @@ function allowed(id, m) {
     eq(await a.evaluate(() => document.activeElement.dataset.d), '2026-12-07', 'the Arabic calendar: left is the next day');
     eq(p.errs.concat(a.errs), []); await p.ctx.close(); await a.ctx.close(); });
 
-  await test('First use and empty periods: no lessons yet leads to both course pages; an empty period says so in its own words', async () => {
-    const l = FULL(); l.courses = {}; const q = await mk({}, l, '#work-courses', INS()); await q.waitForSelector('.ix-first');
-    ok(await q.$('.ix-first a[href="#deen-courses/track"]') && await q.$('.ix-first a[href="#work-courses/track"]')); await q.ctx.close();
+  await test('First use and empty periods: no lessons yet leads to the lessons page; an empty period says so in its own words', async () => {
+    const l = FULL(); l.courses = {}; const q = await mk({}, l, '#deen-courses', INS()); await q.waitForSelector('.ix-first');
+    ok(await q.$('.ix-first a[href="#deen-courses/track"]') && !(await q.$('.ix-first a[href^="#work-courses"]'))); await q.ctx.close();
     const old = FULL('en'); Object.values(old.courses).forEach(c => { c.log = c.log.filter(k => k < '2026-12-01'); });
     const r = await mk({}, old, '#deen-courses', INS('week')); await r.waitForSelector('.ix-empty');
     const e = await txt(r, '.ix-empty'); ok(K.LIB.lEmpty.some(w => e.includes(w.en)), 'the learning words for an empty period: ' + e); ok(await r.$('.ix-courses'), 'the courses are still there to continue');
@@ -270,7 +271,7 @@ function allowed(id, m) {
   await test('Backups: the Learning preferences travel in a backup and come back cleaned, an old Finance one dropped; the records are never written by the dashboards', async () => {
     const p = await mk({}, FULL(), '#deen-courses', INS('year')); await p.waitForSelector('.ix-page');
     const before = await p.evaluate(() => localStorage.getItem('hayati-v1'));
-    await click(p, '[data-act="ins-kind"][data-d="week"]'); await click(p, '[data-chart="l-act"] .ix-bar'); await p.goto(srv.url + '#work-courses'); await settle(p, 800);
+    await click(p, '[data-act="ins-kind"][data-d="week"]'); await click(p, '[data-chart="l-act"] .ix-bar'); await p.goto(srv.url + '#today'); await settle(p, 800);
     eq(await p.evaluate(() => localStorage.getItem('hayati-v1')), before, 'the records are untouched');
     eq(JSON.parse(await p.evaluate(async () => (await buildBackup()).prefs['hayati-insights'])).learning, { mode: 'insights', kind: 'week' });
     const v = await p.evaluate(() => validateBackup({ format: 'hayati-backup', schemaVersion: 2, days: {}, settings: {}, prefs: { 'hayati-insights': JSON.stringify({ finance: { mode: 'insights', kind: 'decade', ex: 'x', sel: { a: 1 } }, learning: { mode: 'nope', kind: 'month', metric: 'top' } }) } }).clean.prefs['hayati-insights']);

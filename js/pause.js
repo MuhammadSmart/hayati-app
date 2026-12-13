@@ -47,9 +47,7 @@ function viewPause(){
   const pz = state.pz;
   const head = `<div class="daybar"><div><h1>${L("لحظة قبل ما تسكرول","A moment before you scroll")}</h1><div class="sub">${L("الرغبة بتعدّي في حوالي دقيقة. خليك معاها لحد ما تهدى.","The urge passes in about a minute. Stay with it until it settles.")}</div></div></div>`;
   const stage = pz.step === "choose" ? pauseChoices() : pz.step === "why" ? pauseWhy() : pz.step === "done" ? pauseDone(pz) : breatheStage(pz);
-  const x = badgeStats(), got = BADGES.filter(b => b[3](x)).length;
-  const fold = `<details class="card pz-fold"><summary>${L("السلسلة والأوسمة","Streak and badges")} <span class="muted small">· ${L(`${got} من ${BADGES.length}`, `${got} of ${BADGES.length}`)}</span></summary><div class="pz-fold-b">${badgesBody(x)}</div></details>`;
-  return head + `<div class="pz"><div class="pz-main">${stage}${pauseStats()}</div><div class="pz-side">${whyCard()}${screenCard()}${fold}</div></div>`;
+  return head + `<div class="pz"><div class="pz-main">${stage}${pauseStats()}</div><div class="pz-side">${whyCard()}${screenCard()}</div></div>`;
 }
 
 /* the moment itself: one dial, one decision */
@@ -83,7 +81,9 @@ function pauseOptions(){
   if (tr === "lonely" && c) opts.unshift({k:"contact", id:c.id, t:L(`كلّم ${c.name}`, `Call ${c.name}`), d:sinceText(c)});
   if (!isNight()) opts.push({k:"feed", t:L("الفيد الصحي","The healthy feed"), d:L("10 كروت بتقلّبها زي الريلز، وبعدين بيخلص","10 cards you swipe like reels, and then it ends")});
   if (c && tr !== "lonely") opts.push({k:"contact", id:c.id, t:L(`كلّم ${c.name}`, `Call ${c.name}`), d:sinceText(c)});
-  else { const morning = new Date().getHours() < 12; opts.push({k:"adhkar", t: morning ? L("أذكار الصباح","Morning adhkar") : L("أذكار المساء","Evening adhkar"), d:L("من حصن المسلم، 5 دقايق","From Hisn al-Muslim, about 5 minutes")}); }
+  else { const morning = new Date().getHours() < 12, ad = (state.days[k] || {}).adhkar || {};
+    /* nothing the user already logged today */
+    if (!ad[morning ? "morning" : "evening"]) opts.push({k:"adhkar", t: morning ? L("أذكار الصباح","Morning adhkar") : L("أذكار المساء","Evening adhkar"), d:L("من حصن المسلم، 5 دقايق","From Hisn al-Muslim, about 5 minutes")}); }
   const m = pickR(r, PZ_MOVES); opts.push({k:"move", t:L(m[0], m[1]), d:L("حاجة بسيطة في الحقيقة، بعيد عن الشاشة","Something small and real, away from the screen")});
   return opts.slice(0, 5);
 }
@@ -92,6 +92,7 @@ function pauseChoices(){
   return `<section class="card c12"><div class="pz-trig"><span class="lbl">${L("إيه اللي جابك هنا دلوقتي؟","What brought you here right now?")}</span>${TRIGGERS.map(t => `<button class="${tr === t[0] ? "on" : ""}" data-act="pz-trig" data-t="${t[0]}" aria-pressed="${tr === t[0]}">${L(t[1], t[2])}</button>`).join("")}</div>
     ${tr ? `<p class="pz-tip muted">${L(TRIG_TIP[tr][0], TRIG_TIP[tr][1])}</p>` : ""}
     <h2>${L("اختار حاجة واحدة بدل السكرول","Pick one thing instead of scrolling")}</h2>
+    <p class="muted small" style="margin:0 0 8px">${L("«قاومت» بتتحسب لما تختار حاجة من دول.","It counts as turned around when you pick one of these.")}</p>
     <div class="pz-opts">${pauseOptions().map((o, i) => `<button class="pz-opt${i === 0 ? " first" : ""}" data-act="pz-do" data-k="${o.k}" ${o.id?`data-id="${esc(o.id)}"`:""} ${o.k==="move"?`data-t="${esc(o.t)}"`:""}><b>${esc(o.t)}</b><span>${esc(o.d)}</span></button>`).join("")}</div>
     <div style="margin-top:12px;text-align:center"><button class="btn sm ghost" data-act="pz-gave">${L("لأ، هفتح السوشيال برضه","No, I'll open social media anyway")}</button></div></section>`;
 }
@@ -109,12 +110,11 @@ function pauseDone(pz){
 }
 function pauseStats(){
   const days = lastNDays(7), t = todayKey(), u = urgeOf(t), ok = days.map(k => urgeOf(k).ok), week = ok.reduce((a,b) => a+b, 0);
-  const st = cleanStreak(), fr = (state.days[t] || {}).feed || 0, top = Math.max(1, ...ok), ins = urgeInsight();
+  const fr = (state.days[t] || {}).feed || 0, top = Math.max(1, ...ok), ins = urgeInsight();
   return `<section class="card pz-stat"><h2>${L("متابعتك","Your progress")}</h2>
     <div class="pz-nums">
       <div><b>${u.ok}</b><span>${L("قاومت النهارده","turned around")}</span></div>
       <div><b>${week}</b><span>${L("الأسبوع ده","this week")}</span></div>
-      <div><b>${st}</b><span>${L("أيام ورا بعض","days in a row")}</span></div>
     </div>
     <div class="pz-week" aria-hidden="true">${days.map((k, i) => `<i class="${ok[i] ? "on" : ""}" style="--h:${Math.round(ok[i] / top * 100)}%"></i>`).join("")}</div>
     <p class="small muted" style="margin:8px 0 0">${L(`فتحت السوشيال ${u.gave} مرة النهارده · جولات الفيد الصحي ${fr}`, `Opened social ${u.gave} time(s) today · healthy feed rounds ${fr}`)}</p>
@@ -138,8 +138,7 @@ function buildDeck(){
   const personal = shuffleR(r, [].concat(
     (s.myDuas || []).filter(d => !d.ans).map(d => ({type:"dua", t:d.t, who:d.who||""})),
     overdueContacts().slice(0, 2).map(c => ({type:"contact", id:c.id})),
-    coursesArr().filter(c => (c.status || "active") === "active").map(c => ({type:"course", id:c.id})),
-    ygoalsArr().filter(g => +g.year === +k.slice(0,4)).map(g => ({type:"goal", id:g.id}))));
+    coursesArr().filter(c => (c.status || "active") === "active").map(c => ({type:"course", id:c.id}))));
   const plan = ["ayah","hadith","video","personal","dhikr","grat","ayah","hifz","personal","stat"];
   const cards = plan.map(p => p === "ayah" ? ayah() : p === "dhikr" ? dhikr() || ayah() : p === "hadith" ? hadith() || dhikr() || ayah() : p === "video" ? video() || dhikr() || ayah() : p === "hifz" ? hifz() || ayah() : p === "personal" ? personal.shift() || dhikr() || ayah() : {type:p}).filter(Boolean).slice(0, FEED_SIZE);
   if (!s.feedStart) saveSettings({feedStart: k});
@@ -148,26 +147,26 @@ function buildDeck(){
 }
 function tafsirBlock(c, i){
   if (!c.tf) return `<button class="btn sm" data-act="feed-tafsir" data-i="${i}">${L("التفسير الميسر","Tafsir (al-Muyassar)")}</button>`;
-  if (!DATA.tafsir) return `<div class="fc-tafsir muted">${DATA.err.tafsir ? L("تعذّر تحميل التفسير.","Couldn't load the tafsir.") : L("جارٍ تحميل التفسير…","Loading the tafsir…")}</div>`;
-  const b = c.b || c.a, t = DATA.tafsir.t[c.s-1].slice(c.a-1, b).map((x, j) => (b > c.a ? `(${toArDigits(c.a + j)}) ` : "") + esc(x)).join(" ");
+  if (!DATA.tafsir) return `<div class="fc-tafsir muted">${DATA.err.tafsir ? L("تعذّر تحميل التفسير.","Couldn't load the tafsir.") : L("بنحمّل التفسير…","Loading the tafsir…")}</div>`;
+  const b = c.b || c.a, t = DATA.tafsir.t[c.s-1].slice(c.a-1, b).map((x, j) => (b > c.a ? `(${(c.a + j)}) ` : "") + esc(x)).join(" ");
   return `<div class="fc-tafsir" dir="rtl"><b>${L("التفسير الميسر","Al-Muyassar")}:</b> ${t}</div>`;
 }
 const shareBtn = i => `<button class="btn sm" data-act="feed-share" data-i="${i}">${L("ابعتها ↗","Send it ↗")}</button>`;
 function feedCard(c, i, n){
-  const Q = DATA.quran.s, num = `<div class="fc-n">${L(`${toArDigits(i+1)} من ${toArDigits(n)}`, `${i+1} / ${n}`)}</div>`, swipe = i === 0 ? `<div class="fc-swipe">${L("اسحب لفوق ↑","Swipe up ↑")}</div>` : "";
+  const Q = DATA.quran.s, num = `<div class="fc-n">${L(`${(i+1)} من ${n}`, `${i+1} / ${n}`)}</div>`, swipe = i === 0 ? `<div class="fc-swipe">${L("اسحب لفوق ↑","Swipe up ↑")}</div>` : "";
   const kind = (ar, en) => `<div class="fc-kind">${L(ar, en)}</div>`;
   let cls = "", body = "";
   if (c.type === "ayah"){
     const t = Q[c.s-1].a.slice(c.a-1, c.b).map((x, j) => `${esc(x)} <span class="aya-n">﴿${toArDigits(c.a + j)}﴾</span>`).join(" ");
     const saved = (S().favAyahs || []).some(f => f[0] === c.s && f[1] === c.a);
-    cls = "fc-paper"; body = kind("آية","Ayah") + `<div class="fc-ar" dir="rtl">${t}</div><div class="fc-ref">${L(`سورة ${SURAH_AR[c.s-1]} · ${toArDigits(c.a)}${c.b > c.a ? "–" + toArDigits(c.b) : ""}`, `${SURAH_TR[c.s-1]} ${c.s}:${c.a}${c.b > c.a ? "–" + c.b : ""}`)}</div>
+    cls = "fc-paper"; body = kind("آية","Ayah") + `<div class="fc-ar" dir="rtl">${t}</div><div class="fc-ref">${L(`سورة ${SURAH_AR[c.s-1]} · ${c.a}${c.b > c.a ? "–" + c.b : ""}`, `${SURAH_TR[c.s-1]} ${c.s}:${c.a}${c.b > c.a ? "–" + c.b : ""}`)}</div>
       <div class="fc-acts"><button class="btn sm" data-act="q-go" data-s="${c.s}" data-a="${c.a}">${L("افتحها في المصحف","Open in the mushaf")}</button><button class="btn sm ${saved ? "primary" : ""}" data-act="feed-fav" data-s="${c.s}" data-a="${c.a}">${saved ? L("⭐ محفوظة","⭐ Saved") : L("⭐ احفظها","⭐ Save")}</button>${shareBtn(i)}${c.tf ? "" : tafsirBlock(c, i)}</div>${c.tf ? tafsirBlock(c, i) : ""}`;
   } else if (c.type === "hifz"){
-    cls = "fc-paper"; body = kind("راجع من حفظك","Revise your hifz") + `<div class="fc-big">${L(`سورة ${SURAH_AR[c.s-1]}، الآية ${toArDigits(c.a)}`, `${SURAH_TR[c.s-1]}, ayah ${c.a}`)}</div><div class="muted small">${L("سمّعها من حفظك الأول، وبعدين اكشفها وشوف.","Recite it from memory first, then reveal it and check.")}</div>
+    cls = "fc-paper"; body = kind("راجع من حفظك","Revise your hifz") + `<div class="fc-big">${L(`سورة ${SURAH_AR[c.s-1]}، الآية ${c.a}`, `${SURAH_TR[c.s-1]}, ayah ${c.a}`)}</div><div class="muted small">${L("سمّعها من حفظك الأول، وبعدين اكشفها وشوف.","Recite it from memory first, then reveal it and check.")}</div>
       <div class="fc-ar ${c.shown ? "" : "fc-hide"}" dir="rtl">${esc(Q[c.s-1].a[c.a-1])} <span class="aya-n">﴿${toArDigits(c.a)}﴾</span></div>
       ${c.shown ? (c.tf ? tafsirBlock(c, i) : `<div class="fc-acts">${tafsirBlock(c, i)}</div>`) : `<div class="fc-acts"><button class="btn sm primary" data-act="feed-reveal" data-i="${i}">${L("اكشف الآية","Reveal the ayah")}</button></div>`}`;
   } else if (c.type === "hadith"){
-    cls = "fc-calm"; body = kind("حديث","Hadith") + `<div class="fc-hadith" dir="rtl">${esc(c.t.replace(/^وعن /, "عن "))}</div><div class="fc-ref">${L(`رياض الصالحين (${toArDigits(c.n)}) · ${c.ref}`, `Riyad as-Salihin ${c.n} · ${c.ref}`)}</div><div class="fc-acts">${shareBtn(i)}</div>`;
+    cls = "fc-calm"; body = kind("حديث","Hadith") + `<div class="fc-hadith" dir="rtl">${esc(c.t.replace(/^وعن /, "عن "))}</div><div class="fc-ref">${L(`رياض الصالحين (${c.n}) · ${c.ref}`, `Riyad as-Salihin ${c.n} · ${c.ref}`)}</div><div class="fc-acts">${shareBtn(i)}</div>`;
   } else if (c.type === "video"){
     const ch = c.ch || L("من مقاطعك","From your clips"), yt = `https://www.youtube.com/shorts/${c.v}`;
     const player = !APP_MODE ? `<a class="btn primary" href="${yt}" target="_blank" rel="noopener">${L("شغّل على يوتيوب","Play on YouTube")}</a>`
@@ -189,11 +188,6 @@ function feedCard(c, i, n){
     body = kind("كمّل اللي بدأته","Keep going") + `<div class="fc-big">${esc(co.title)}</div><div class="muted">${tot ? L(`خلصت ${done} من ${tot} درس`, `${done} of ${tot} lessons done`) : L(`خلصت ${done} درس`, `${done} lessons done`)}</div>
       ${tot ? `<div class="bar" style="width:100%"><i style="width:${Math.min(100, pct(done, tot))}%"></i></div>` : ""}
       <div class="fc-acts">${url ? `<a class="btn sm" href="${esc(url)}" target="_blank" rel="noopener">${L("افتح الدرس","Open the lesson")}</a>` : ""}<button class="btn sm primary" data-act="course-lesson" data-id="${esc(c.id)}">${L("خلصت درس ✓","Finished a lesson ✓")}</button></div>`;
-  } else if (c.type === "goal"){
-    const g = state.ygoals[c.id]; if (!g) return feedCard({type:"grat"}, i, n);
-    const v = goalValue(g), tg = +g.target || 1;
-    body = kind(`هدفك في ${g.year}`, `Your goal for ${g.year}`) + `<div class="fc-big">${esc(g.title)}</div><div class="bar gold" style="width:100%"><i style="width:${Math.min(100, pct(v, tg))}%"></i></div><div class="muted">${L(`${nf(v)} من ${nf(tg)}`, `${nf(v)} of ${nf(tg)}`)}</div>
-      <div class="muted small">${L("خطوة صغيرة النهارده أحسن من ساعة سكرول.","One small step today beats an hour of scrolling.")}</div>`;
   } else if (c.type === "grat"){
     const list = (state.days[todayKey()] || {}).grat || [];
     body = kind("امتنان","Gratitude") + `<div class="fc-big">${L("اكتب حاجة واحدة حلوة في يومك، أو نعمة ممتن لها.","Write one good thing about your day, or a blessing you're grateful for.")}</div>
@@ -228,7 +222,7 @@ function videosSection(){
   /* 3.3 (brief, section 7): no review status, no review dates, no per-method breakdown in the interface. The count
      still comes from the same publishable set Explore lists; how a clip was approved stays in the review tool. */
   const libNote = !lib ? (CONTENT.status === "error" ? L("مش قادرين نحسب المقاطع دلوقتي.", "Couldn't count the clips right now.") : L("بنحسب المقاطع…", "Counting the clips…"))
-    : L(`${toArDigits(lib.length)} مقطع متاح دلوقتي`, `${lib.length} clips available now`);
+    : L(`${lib.length} مقطع متاح دلوقتي`, `${lib.length} clips available now`);
   const row = x => { const armed = state.armed === "vid/" + x.v; return `<div class="item"><div class="t">${esc(x.t || L("مقطع","Clip"))} <a class="small muted" href="https://www.youtube.com/watch?v=${esc(x.v)}" target="_blank" rel="noopener" dir="ltr">${esc(x.v)}</a></div><button class="btn sm ${armed ? "danger" : "ghost"}" data-act="vid-del" data-v="${esc(x.v)}" aria-label="${L("حذف","Delete")}: ${esc(x.t || x.v)}">${armed ? L("حذف؟","Delete?") : "×"}</button></div>`; };
   return `<section class="card c12"><h2>${L("مقاطع الفيد الصحي","Clips in the healthy feed")} <span class="right muted">${L("مقطع واحد في كل جولة، ومحتاج نت","one clip per round, needs internet")}</span></h2>
     <p class="small muted" style="margin:0 0 8px">${L("المقاطع من غير موسيقى، ومن غير ستات حتى في الصورة المصغرة.", "Clips have no music and no women, not even in the thumbnail.")}</p>
@@ -267,7 +261,7 @@ setInterval(() => {
   if (b) b.textContent = el % 10 < 4 ? L("شهيق","Breathe in") : L("زفير","Breathe out");
 }, 250);
 
-/* ---------- more against scrolling: triggers, reasons, screen time, morning/night, "I have 5 minutes", streak, badges, sharing ---------- */
+/* ---------- more against scrolling: triggers, reasons, screen time, morning/night, "I have 5 minutes", sharing ---------- */
 const TRIGGERS = [["bored","ملل","Bored"],["stress","توتر أو ضيق","Stressed"],["tired","تعب","Tired"],["lonely","وحدة","Lonely"],["habit","عادة من غير سبب","Just habit"]];
 const trigL = id => { const t = TRIGGERS.find(x => x[0] === id); return t ? L(t[1], t[2]) : ""; };
 const TRIG_TIP = {bored:["جهّز «عندي 5 دقايق» للأوقات دي.","Keep \"I have 5 minutes\" ready for those times."], stress:["جرّب دعاء الكرب والوضوء قبل ما تمسك الموبايل.","Try the dua for distress and wudu before you pick up the phone."], tired:["التعب علاجه نوم أو راحة، مش شاشة.","Tiredness needs sleep or rest, not a screen."], lonely:["كلّم حد بدل ما تسكرول.","Call someone instead of scrolling."], habit:["حط الموبايل بعيد عنك في الوقت ده.","Put the phone out of reach at that time."]};
@@ -282,30 +276,6 @@ function urgeInsight(){
     `Last two weeks: the urge to scroll comes mostly ${B[3]}${tt ? `, and the top reason is "${trigL(tt[0])}" (${timesWord(tt[1])})` : ""}.${tt ? " " + TRIG_TIP[tt[0]][1] : ""}`);
 }
 
-/* streak and badges */
-const dayClean = k => { const d = state.days[k] || {}, u = urgeOf(k); return !u.gave && ((u.ok || 0) + (d.feed || 0) + (d.quick || 0)) > 0; };
-function cleanStreak(){ let k = todayKey(); if (!dayClean(k)) k = addDays(k, -1); let n = 0; while (dayClean(k) && n < 3000){ n++; k = addDays(k, -1); } return n; }
-function bestStreak(){ const ks = Object.keys(state.days).sort(); let best = 0, run = 0, prev = null; for (const k of ks){ if (dayClean(k)){ run = prev && diffDays(prev, k) === 1 ? run + 1 : 1; best = Math.max(best, run); prev = k; } else { run = 0; prev = null; } } return Math.max(best, cleanStreak()); }
-const totalOk = () => Object.keys(state.days).reduce((a, k) => a + urgeOf(k).ok, 0);
-const BADGES = [
-  ["s3","3 أيام ورا بعض","3 days in a row", x => x.best >= 3], ["s7","أسبوع كامل","A full week", x => x.best >= 7], ["s14","أسبوعين","Two weeks", x => x.best >= 14],
-  ["s30","شهر كامل","A full month", x => x.best >= 30], ["s40","40 يوم: عادة جديدة","40 days: a new habit", x => x.best >= 40],
-  ["r10","قاومت 10 مرات","Turned it around 10 times", x => x.ok >= 10], ["r50","قاومت 50 مرة","50 times", x => x.ok >= 50], ["r100","قاومت 100 مرة","100 times", x => x.ok >= 100],
-  ["sc","يوم تحت هدف الشاشة","A day under your screen goal", x => x.under], ["kh","خلصت 7 جولات «عندي 5 دقايق»","7 \"5 minutes\" tasks done", x => x.quick >= 7]];
-function badgeStats(){ const g = screenGoal(); return {best: bestStreak(), ok: totalOk(), under: !!g && Object.values(state.days).some(d => d.screen != null && d.screen <= g), quick: Object.values(state.days).reduce((a, d) => a + (d.quick || 0), 0)}; }
-function badgesBody(x){
-  const st = cleanStreak();
-  return `
-    <div class="metrics" style="margin-bottom:12px"><div class="metric"><span class="l">${L("أيام ابتعدت فيها عن السكرول ورا بعض","Days in a row you stepped away from scrolling")}</span><span class="num"><b style="font-size:26px">${st}</b></span></div>
-      <div class="metric"><span class="l">${L("أطول سلسلة","Longest streak")}</span><span class="num"><b style="font-size:26px">${x.best}</b></span></div></div>
-    <div class="badges">${BADGES.map(b => `<span class="badge ${b[3](x) ? "" : "off"}">${b[3](x) ? "★" : "☆"} ${L(b[1], b[2])}</span>`).join("")}</div>
-    <p class="small muted" style="margin:10px 0 0">${L("اليوم بيتحسب لو قاومت أو خلصت جولة فيد أو «عندي 5 دقايق»، ومافتحتش السوشيال.","A day counts when you turned the urge around, finished a feed round or a \"5 minutes\" task, and didn't open social media.")}</p>`;
-}
-
-function badgesCard(){
-  const x = badgeStats(), got = BADGES.filter(b => b[3](x)).length;
-  return `<section class="card c12"><h2>${L("السلسلة والأوسمة","Streak and badges")} <span class="right muted">${L(`${got} من ${BADGES.length}`, `${got} of ${BADGES.length}`)}</span></h2>${badgesBody(x)}</section>`;
-}
 
 /* your reasons */
 const whyList = () => S().why || [];
@@ -332,7 +302,7 @@ function screenCard(){
   const avg = wk.length ? wk.reduce((a,b) => a+b, 0) / wk.length : null, saved = s.screenBase ? wk.reduce((a, v) => a + Math.max(0, s.screenBase - v), 0) : 0;
   const y = addDays(todayKey(), -1), yv = (state.days[y] || {}).screen;
   const form = `<form class="inline" data-form="screen-add" style="margin-bottom:${wk.length ? 10 : 6}px"><select id="sc-day" name="day" aria-label="${L("اليوم","Day")}"><option value="y">${L("امبارح","Yesterday")}</option><option value="t">${L("النهارده لحد دلوقتي","Today so far")}</option></select>
-      <input type="number" id="sc-h" name="h" min="0" max="24" placeholder="${L("ساعات","Hours")}" aria-label="${L("ساعات","Hours")}" style="width:84px"><input type="number" id="sc-m" name="m" min="0" max="59" placeholder="${L("دقايق","Minutes")}" aria-label="${L("دقايق","Minutes")}" style="width:84px"><button class="btn primary">${L("سجّل","Log")}</button></form>`;
+      ${numIn(`<input readonly type="number" id="sc-h" name="h" min="0" max="24" placeholder="${L("ساعات","Hours")}" aria-label="${L("ساعات","Hours")}" style="width:84px">`)}${numIn(`<input readonly type="number" id="sc-m" name="m" min="0" max="59" placeholder="${L("دقايق","Minutes")}" aria-label="${L("دقايق","Minutes")}" style="width:84px">`)}<button class="btn primary">${L("سجّل","Log")}</button></form>`;
   const help = `<details class="pz-help"><summary><span class="q" aria-hidden="true">${L("؟","?")}</span>${L("من فين أجيب الرقم؟","Where do I find the number?")}</summary><p class="small muted" style="margin:6px 0 0">${L("من إعدادات موبايلك: Digital Wellbeing على أندرويد، أو Screen Time على الآيفون. الهدف بيقل 10% كل أسبوع لحد هدفك النهائي.","From your phone settings: Digital Wellbeing on Android, or Screen Time on iPhone. The goal drops 10% a week until it reaches your final goal.")}</p></details>`;
   const goalRow = `<div class="row small" style="margin-top:6px"><label class="muted" for="sc-floor">${L("هدفك النهائي","Final goal")}</label><select id="sc-floor" data-change="screen-floor">${[60,90,120,150,180].map(v => `<option value="${v}" ${(s.screenFloor || SCREEN_FLOOR) === v ? "selected" : ""}>${fmtMins(v)}</option>`).join("")}</select><span class="muted">${g ? L(`الهدف الأسبوع ده ${fmtMins(g)} في اليوم`, `This week: ${fmtMins(g)} a day`) : ""}</span></div>`;
   if (!wk.length) return `<section class="card pz-screen"><h2>${L("وقت الشاشة","Screen time")}</h2>
@@ -349,26 +319,13 @@ function screenCard(){
 function sleepMins(){ const [h, m] = (S().sleepAt || "23:00").split(":").map(Number); return h * 60 + m; }
 function isNight(now = new Date()){ const fajr = prayerTimes(todayKey()).fajr, mins = now.getHours() * 60 + now.getMinutes(), sl = sleepMins(); return sl < 12 * 60 ? (mins >= sl && now < fajr) : (mins >= sl || now < fajr); }
 const nightKey = () => new Date() < prayerTimes(todayKey()).fajr ? addDays(todayKey(), -1) : todayKey();
-const isMorning = (now = new Date()) => !isNight(now) && now >= prayerTimes(todayKey()).fajr && now.getHours() < 12;
-/* morning: the intention and last night's plan sit at the top of the priorities card (adhkar are in the prayer card and Now) */
-function morningBits(k, day){
-  const morning = isMorning(), plan = (state.days[addDays(k, -1)] || {}).tomorrow;
-  if (!morning && !day.niyya) return "";
-  const niy = morning ? `<label class="stack pr-niyya" for="mn-niyya"><span class="lbl">${L("نية اليوم","Today's intention")}</span><input type="text" id="mn-niyya" data-change="day-field" data-f="niyya" maxlength="200" value="${esc(day.niyya || "")}" placeholder="${L("أرضي ربنا في شغلي وأبر والديّ","Please Allah in my work and honour my parents")}"></label>`
-    : `<p class="small muted pr-niyya">${L("نيتك النهارده:","Today's intention:")} <b>${esc(day.niyya)}</b></p>`;
-  return niy + (morning && plan ? `<p class="small pr-plan">${L("خطتك من امبارح بليل:","Your plan from last night:")} <b>${esc(plan)}</b></p>` : "");
-}
 function nightCard(){
   const k = nightKey(), d = state.days[k] || {}, fajr = prayerTimes(addDays(k, 1)).fajr, sl = S().sleepAt || "23:00";
-  const t3 = ((state.days[addDays(k,1)]||{}).top3||[]).concat([{},{},{}]).slice(0,3);
   /* H-03: the night lock is optional and off by default, so the card only says "closed" when it is on */
   const locked = exPrefs().nightLock;
   return `<section class="card c12 nt-card"><h2>${L("وضع النوم","Sleep mode")} <span class="right">${locked ? L("الاستكشاف مقفول لحد الفجر","Explore is closed until Fajr") : L("اختيارات أهدى لحد الفجر","Calmer picks until Fajr")}</span></h2>
     <p style="margin:0 0 10px">${L("حط الموبايل بعيد عن السرير. السكرول قبل النوم بيسرق نومك والفجر.","Put the phone away from your bed. Scrolling before sleep steals your sleep and Fajr.")}</p>
     <div class="row" style="margin-bottom:10px"><button class="btn primary" data-act="open-adhkar" data-n="أذكار النوم">${L("أذكار النوم","Adhkar before sleep")}</button><span class="small">${L(`حط منبّه للفجر: ${fmtTime(fajr)}`, `Set an alarm for Fajr: ${fmtTime(fajr)}`)}</span></div>
-    <label class="stack" style="gap:4px;margin-bottom:10px" for="nt-tom"><span class="lbl">${L("أهم حاجة هتعملها بكرة","The most important thing tomorrow")}</span><input type="text" id="nt-tom" data-change="day-field" data-k="${k}" data-f="tomorrow" maxlength="200" value="${esc(d.tomorrow || "")}" placeholder="${L("أصلي الفجر في المسجد وأخلص التقرير","Pray Fajr in the mosque and finish the report")}"></label>
-    <div class="lbl" style="margin-bottom:4px">${L("أهم 3 حاجات بكرة","Tomorrow's top 3")}</div>
-    <div class="stack" style="gap:6px;margin-bottom:10px">${t3.map((x,i)=>`<input type="text" id="nt-t${i}" data-change="top3-next" data-i="${i}" maxlength="150" aria-label="${L(`أولوية بكرة ${i+1}`, `Tomorrow's priority ${i+1}`)}" value="${esc(x.t||"")}" placeholder="${[L("أهم حاجة بكرة","The most important thing tomorrow"),L("التانية","The second"),L("التالتة","The third")][i]}">`).join("")}</div>
     <div class="row small"><label for="nt-sleep">${L("وضع النوم بيبدأ الساعة","Sleep mode starts at")}</label><select id="nt-sleep" data-change="sleep-at">${["21:00","21:30","22:00","22:30","23:00","23:30","00:00","00:30","01:00"].map(v => `<option value="${v}" ${v === sl ? "selected" : ""}>${fmtHM(v)}</option>`).join("")}</select></div>
     ${locked ? "" : `<div class="row small" style="margin-top:10px"><button class="btn sm ghost nt-lock" data-act="ex-night-on">${L("اقفل الاستكشاف والفيد الصحي من وقت النوم لحد الفجر","Close Explore and the healthy feed from bedtime until Fajr")}</button></div>`}</section>`;
 }
@@ -395,8 +352,7 @@ function scrollWeekCard(ws){
   return `<section class="card c12"><h2>${L("السكرول الأسبوع ده","Scrolling this week")} <a class="right small" href="#pause">${L("التفاصيل","Details")}</a></h2>
     <div class="metrics"><div class="metric"><span class="l">${L("قاومت","Turned around")}</span><span class="num"><b style="font-size:22px">${ok}</b></span></div>
       <div class="metric"><span class="l">${L("فتحت السوشيال","Opened social")}</span><span class="num"><b style="font-size:22px">${gave}</b></span></div>
-      <div class="metric"><span class="l">${L("متوسط الشاشة","Avg screen time")}</span><span class="num"><b style="font-size:20px">${sc.length ? fmtMins(sc.reduce((a,b) => a+b, 0) / sc.length) : "—"}</b>${g ? ` <span class="muted small">/ ${fmtMins(g)}</span>` : ""}</span></div>
-      <div class="metric"><span class="l">${L("السلسلة","Streak")}</span><span class="num"><b style="font-size:22px">${cleanStreak()}</b></span></div></div>
+      <div class="metric"><span class="l">${L("متوسط الشاشة","Avg screen time")}</span><span class="num"><b style="font-size:20px">${sc.length ? fmtMins(sc.reduce((a,b) => a+b, 0) / sc.length) : "—"}</b>${g ? ` <span class="muted small">/ ${fmtMins(g)}</span>` : ""}</span></div></div>
     ${ins ? `<p class="small" style="margin:10px 0 0">${esc(ins)}</p>` : ""}</section>`;
 }
 

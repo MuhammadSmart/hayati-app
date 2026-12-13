@@ -35,7 +35,7 @@ const LABELS = ['اتراجع', 'لم يُراجع بعد', 'تمت مراجعت
     eq(await p.locator('.reel').count(), 4, 'three clips and the end slide');
     const s = await st(p); eq([s.i, s.iframes, s.active], [0, 1, 1], 'clip 0 active with one player');
     eq(await p.locator('.reel.active').getAttribute('data-id'), A.id);
-    ok(/١ من ٣/.test(await p.locator('.reels-count').innerText()), 'counter');
+    ok(/1 من 3/.test(await p.locator('.reels-count').innerText()), 'counter');
     ok(!(await p.evaluate(ids => reelPool().some(x => ids.includes(x.id)), [P.id, OLD.id])), 'pending and old-style clips never enter the queue');
     eq(p.errs, []); await p.ctx.close();
   });
@@ -46,7 +46,7 @@ const LABELS = ['اتراجع', 'لم يُراجع بعد', 'تمت مراجعت
     const s = await st(p); eq([s.i, s.iframes, s.active], [1, 1, 1], 'clip 1 active, one player');
     eq(await p.locator('.reel[data-i="0"] iframe').count(), 0, 'the first slide released its player');
     eq(await p.locator('.reel[data-i="0"] .reel-poster').count(), 1, 'poster is back');
-    ok(/٢ من ٣/.test(await p.locator('.reels-count').innerText()), 'counter follows');
+    ok(/2 من 3/.test(await p.locator('.reels-count').innerText()), 'counter follows');
     await scrollTo(p, 0);
     eq((await st(p)).i, 0, 'scrolling back works');
     eq(p.errs, []); await p.ctx.close();

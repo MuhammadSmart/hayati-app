@@ -106,14 +106,12 @@ const { populated } = require('../fixtures/populated');
     eq(await mh(p).count(), 0, 'a past day never shows a live evening card');
     eq(p.errs, []); await p.ctx.close(); });
 
-  await test('the window opens while Today is open: typing is not lost and the card arrives once the field is left', async () => {
+  await test('the window opens while Today is open: Today has no text field to lose, and the card arrives on the next render', async () => {
     const p = await open(await ctxAt('2026-12-06T19:59:30Z', d => { d.settings.todayHidden = []; }));   // 21:59:30, half a minute before the hour
-    await p.evaluate(() => { const el = document.querySelector('#main input[type="text"], #main textarea'); if (el){ el.focus(); el.value = 'كنت صابر النهارده'; el.dispatchEvent(new Event('input', { bubbles: true })); } });
+    eq(await p.evaluate(() => document.querySelectorAll('#main input[type="text"], #main textarea').length), 0, 'no free-text field on Today');
     await p.ctx.clock.setFixedTime(new Date('2026-12-06T20:00:30Z')); await settle(p, 2500);
-    eq(await p.evaluate(() => { const el = document.querySelector('#main input[type="text"], #main textarea'); return el ? el.value : null; }), 'كنت صابر النهارده', 'what was being typed survives the boundary');
-    await p.evaluate(() => document.activeElement && document.activeElement.blur()); await settle(p, 1500);
     await p.evaluate(() => { render(); }); await settle(p, 900);
-    ok(await mh(p).count() === 1 || await p.evaluate(() => isNight()), 'the card arrives once the field is left and the page renders');
+    ok(await mh(p).count() === 1 || await p.evaluate(() => isNight()), 'the card arrives once the page renders');
     eq(p.errs, []); await p.ctx.close(); });
 
   await test('English and a desktop width: the same card, the same place', async () => {
@@ -149,7 +147,8 @@ const { populated } = require('../fixtures/populated');
     const c2 = await ctxAt('2026-12-06T10:00:00Z', edit), p2 = await open(c2);   // 12:00 on the 6th
     eq(await mh(p2).count(), 0, 'no evening card at noon');
     await p2.evaluate(() => { saveSettings({ todayHidden: [] }); render(); }); await settle(p2, 600);
-    await p2.click('#main [data-act="wakfa-open"]'); await settle(p2, 1000);
+    // the reflection card is on Today only from Maghrib, so at noon the pause opens from Quick Add
+    await p2.click('#bnav [data-id=add]'); await p2.click('.sheet [data-act=rec-type][data-t=reflect]'); await settle(p2, 1000);
     eq(await p2.evaluate(() => WF.k), '2026-12-06', 'the manual pause opens today');
     eq(p2.errs, []); await p2.ctx.close();
     eq(p.errs, []); await p.ctx.close();

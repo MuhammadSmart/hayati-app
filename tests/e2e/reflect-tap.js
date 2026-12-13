@@ -24,7 +24,7 @@ const { populated } = require('../fixtures/populated');
     eq(await card(p).count(), 1, 'the card is there');
     eq(await p.evaluate(() => document.querySelectorAll('#muhasabah-card input[type="range"], #muhasabah-card input[type="number"], #muhasabah-card textarea').length), 0,
       'nothing to rate and nothing to type');
-    ok(await card(p).innerText().then(t => t.includes('اختار 5') && t.includes('اختار 3') && t.includes('حالك إيه')), 'the three lines are named');
+    ok(await card(p).innerText().then(t => t.includes('اختار 5') && t.includes('اختار 3') && !t.includes('حالك إيه')), 'the two lines are named, and the mood is asked only in «دقيقة مع حياتي»');
     eq(p.errs, []); await p.ctx.close(); });
 
   await test('five taps fill the line, the counter says so, and a sixth tap does not swap an answer out', async () => {
@@ -48,16 +48,6 @@ const { populated } = require('../fixtures/populated');
     eq(await p.evaluate(() => document.querySelectorAll('#muhasabah-card [data-act="mh-t"]:not([disabled])').length), 3, 'the rest are disabled at the cap');
     await t.nth(0).click(); await settle(p, 150);
     eq((await state(p)).t.length, 2, 'tapping again clears it');
-    eq(p.errs, []); await p.ctx.close(); });
-
-  await test('حالك إيه writes the mood the charts read, on the old 1 to 5 scale, and tapping again clears it', async () => {
-    const p = await open('2026-12-06T20:10:00Z');
-    await p.locator('#muhasabah-card [data-act="mh-feel"][data-v="rested"]').click(); await settle(p, 200);
-    eq((await reflect(p)).mood, 5, 'good is 5, the same scale the removed slider wrote');
-    await p.locator('#muhasabah-card [data-act="mh-feel"][data-v="tired"]').click(); await settle(p, 200);
-    eq((await reflect(p)).mood, 1, 'tired is 1');
-    await p.locator('#muhasabah-card [data-act="mh-feel"][data-v="tired"]').click(); await settle(p, 200);
-    eq((await reflect(p) || {}).mood, undefined, 'cleared, not left at the last answer');
     eq(p.errs, []); await p.ctx.close(); });
 
   await test('«أخرى» opens only when tapped, and what is written counts as one more answer', async () => {

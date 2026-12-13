@@ -94,6 +94,9 @@ form.inline input[type=text]{flex:1 1 180px}
 .stepper button{width:34px;height:34px;border:0;background:var(--surface);font-size:18px}
 .stepper button:hover{background:var(--surface-2)}
 .stepper .v{min-width:44px;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
+/* number fields are stepped with the buttons, never typed into */
+.stepper input{border:0;border-radius:0;background:transparent;text-align:center;max-width:72px;padding:0 4px;-moz-appearance:textfield;appearance:textfield}
+.stepper input::-webkit-inner-spin-button,.stepper input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .metric{display:grid;gap:2px}
 .metric .l{font-size:13px;color:var(--ink-3)}
 .metrics{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(135px,1fr))}
@@ -136,8 +139,6 @@ form.inline input[type=text]{flex:1 1 180px}
 .nextp .big{color:var(--accent)}
 .nextp .big.arf{font-family:var(--ar)}
 @media (max-width:420px){.ptile .ar{font-size:18px}.ptile{padding:8px 2px}.ptile .tm{font-size:13px}.ptile .st{font-size:11px}}
-.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--ink-2)}
-.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:5px;vertical-align:0}
 /* charts read left to right (oldest on the left) in both languages; labels follow the same order */
 .chart{direction:ltr}
 .chart svg{display:block;width:100%}
@@ -160,6 +161,7 @@ form.inline input[type=text]{flex:1 1 180px}
 .sets{display:grid;gap:6px;margin:8px 0}
 .set{display:grid;grid-template-columns:4.6em minmax(0,1fr) minmax(0,1fr) 32px;gap:6px;align-items:center}
 .set input{width:100%}
+.set .stepper{width:100%}.set .stepper .v{flex:1;min-width:0}.set .stepper button{width:30px}
 .water{display:flex;gap:5px;flex-wrap:wrap}
 .water button{width:24px;height:30px;border-radius:6px 6px 9px 9px;border:1.5px solid var(--mosque);background:transparent;padding:0}
 .water button.on{background:var(--mosque)}
@@ -288,7 +290,7 @@ footer.foot{padding-block:10px 30px;color:var(--ink-3);font-size:13px;display:fl
 .fc-stats b{font-size:40px;line-height:1.1;color:var(--accent)}
 .fc-stats span{color:var(--ink-2)}
 .fcard .item{text-align:start}
-/* triggers, reasons, badges, morning/night, quick tasks */
+/* triggers, reasons, morning/night, quick tasks */
 .pz-trig{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;margin-bottom:14px}
 .pz-trig .lbl{flex:0 0 100%;text-align:center;font-weight:600}
 .pz-trig button{border:1px solid var(--line);background:var(--surface-2);border-radius:99px;padding:7px 13px;font:inherit;font-size:14px;color:var(--ink);cursor:pointer}
@@ -296,9 +298,6 @@ footer.foot{padding-block:10px 30px;color:var(--ink-3);font-size:13px;display:fl
 .pz-tip{text-align:center;font-size:14px;margin:0 0 12px}
 .why-list{display:grid;gap:8px;width:100%;max-width:460px}
 .why-item{background:var(--accent-soft);border-radius:12px;padding:12px 14px;font-size:17px;font-weight:600;line-height:1.5}
-.badges{display:flex;flex-wrap:wrap;gap:6px}
-.badge{border-radius:99px;padding:5px 11px;font-size:13px;background:var(--gold-soft);color:var(--ink)}
-.badge.off{background:var(--surface-2);color:var(--ink-3)}
 .pr-niyya{gap:4px;margin:0 0 10px}
 .pr-plan{margin:-4px 0 10px}
 .tl-times>summary{cursor:pointer;list-style-position:inside}
@@ -316,15 +315,6 @@ footer.foot{padding-block:10px 30px;color:var(--ink-3);font-size:13px;display:fl
 .chal-d{width:26px;height:26px;border-radius:8px;border:1.5px solid var(--line);display:inline-flex;align-items:center;justify-content:center;font-size:12.5px;color:var(--ink-3)}
 .chal-d.on{background:var(--good);border-color:var(--good);color:#fff}
 .chal-d.tod{border-color:var(--accent)}
-.yheat{overflow-x:auto;direction:ltr}
-.yheat .cols{display:flex;gap:3px}
-.yheat .col{display:grid;gap:3px}
-.yheat .c{width:13px;height:13px;border-radius:3px;background:var(--surface-2);cursor:pointer}
-.yheat .c.l1{background:var(--accent-soft)}
-.yheat .c.l2{background:var(--accent)}
-.yheat .c.l3{background:var(--good)}
-.yheat .c.l4{background:var(--gold)}
-.yheat .c.fut{opacity:.35;cursor:default}
 /* date picker, week rows */
 .dpick{position:relative;display:inline-flex;align-items:center;gap:6px;cursor:pointer;border-radius:8px}
 .dpick-ic{display:inline-grid;place-items:center;color:var(--ink-3)}
@@ -448,6 +438,8 @@ button,.btn{border-radius:var(--r-sm)}
 .mpaper-fbtn[aria-pressed="true"]{background:var(--gold-soft)}
 /* the only ✕ in the reader is the close; in focus mode the hint sits above the leaf, never over the scripture */
 body.m-focus .toast{top:8px;bottom:auto;z-index:60}
+/* an open bottom sheet keeps its buttons at the bottom of the screen: the toast moves to the top so it never covers them */
+body:has(.sheet-bg.open) .toast{top:8px;bottom:auto;z-index:60}
 .mpaper .book{margin-top:2px}
 /* the page follows the finger: the neighbouring leaf waits just off the edge and slides in as you drag */
 .mpaper .book{overflow-x:clip}

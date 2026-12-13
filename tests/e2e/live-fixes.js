@@ -57,7 +57,7 @@ const V = require('../fixtures/videos');
       await p.locator('.ex-vtile').nth(nth).click(); await p.waitForTimeout(700);
       const w = await p.evaluate(() => ({ i: state.watch.i, first: state.watch.ids[0], n: state.watch.ids.length, active: document.querySelector('.reel.active') && document.querySelector('.reel.active').dataset.id, counter: document.querySelector('.reels [aria-live=polite]') ? document.querySelector('.reels [aria-live=polite]').textContent : '' }));
       eq([w.i, w.first, w.active], [0, id, id], `tile ${nth + 1}: the tapped clip is the first slide and the one in view`);
-      ok(w.n > 1 && /^١ من/.test(w.counter.trim()), 'counter starts at 1: ' + w.counter);
+      ok(w.n > 1 && /^1 من/.test(w.counter.trim()), 'counter starts at 1: ' + w.counter);
       const chans = await p.evaluate(() => state.watch.ids.map(x => exGet(x).video.channel)); ok(chans.every((c, i) => !i || c !== chans[i - 1]), 'still no two clips in a row from one channel');
       await go(p, '#explore'); await p.click('[data-act=ex-tab][data-k=videos]'); await p.waitForTimeout(300);
     }

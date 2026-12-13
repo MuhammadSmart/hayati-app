@@ -8,11 +8,10 @@
 (function () {
   if (window.HUI) return;
   const HUI = window.HUI = { version: "1.0" };
-  const AR = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
   const isEn = () => (typeof LANG !== "undefined" && LANG === "en");
 
   /* ---------- 1. numerals, plurals and counts (H-14, H-15) ---------- */
-  HUI.num = v => (isEn() ? String(v) : String(v).replace(/[0-9]/g, d => AR[+d]));
+  HUI.num = v => String(v);   /* one kind of digit in both languages: the Western digits most of the UI uses */
   /* Arabic counted noun: 0 → many, 1 → one, 2 → two, 3-10 → few, 11-99 → many, 100+ → one again */
   HUI.plural = function (n, f) {
     const abs = Math.abs(Number(n) || 0), rest = abs % 100, unit = rest % 10;
@@ -174,16 +173,10 @@
   }
   const PRAYER_NAME = k => { const p = PRAYERS.find(x => x.k === k); return p ? L(p.ar, p.en) : k; };
   const STATUS_NAME = s => (PSTATUS[s] ? L(PSTATUS[s].ar, PSTATUS[s].en) : s);
-  wrapDayAct("prayer-set", el => `${PRAYER_NAME(el.dataset.p)} · ${el.dataset.s ? STATUS_NAME(el.dataset.s) : L("مسح", "Cleared")}`);
-  wrapDayAct("top3-done", el => (getDay(state.day).top3 || [])[+el.dataset.i] && (getDay(state.day).top3 || [])[+el.dataset.i].done ? L("اتعلّمت كـتمّت", "Marked done") : L("اترجع لليوم", "Back to today"));
+  /* read after the tap: tapping the recorded status again clears it, and the toast says so */
+  wrapDayAct("prayer-set", (el, k) => { const s = (getDay(k).prayers || {})[el.dataset.p]; return `${PRAYER_NAME(el.dataset.p)} · ${s ? STATUS_NAME(s) : L("اتشالت", "Removed")}`; });
   wrapDayAct("adhkar", el => ({ morning: L("أذكار الصباح", "Morning adhkar"), evening: L("أذكار المساء", "Evening adhkar"), sleep: L("أذكار النوم", "Adhkar before sleep") }[el.dataset.k] || L("الأذكار", "Adhkar")));
   wrapDayAct("sunnah", el => (SUNNAH.find(x => x.k === el.dataset.k) ? L(SUNNAH.find(x => x.k === el.dataset.k).ar, SUNNAH.find(x => x.k === el.dataset.k).en) : L("السنن", "Sunnah")));
-  const _taskToggle = ACT["task-toggle"];
-  if (typeof _taskToggle === "function") ACT["task-toggle"] = function (el, ev) {
-    const id = el.dataset.id, before = clone(state.tasks[id]); if (!before) return _taskToggle(el, ev);
-    _taskToggle(el, ev);
-    HUI.toastUndo(before.status === "done" ? L("رجعت لسه", "Reopened") : L("خلصت", "Done"), async () => { put("tasks/" + id, before); render(); return true; });
-  };
 
   /* ---------- 6. fast entry: the person's own last choices, one tap away (IDEA-017/018) ---------- */
   function recentWorkouts() {
@@ -191,21 +184,11 @@
     days.forEach(k => { const w = (state.days[k] || {}).workout; if (w && w.name && !out.includes(w.name)) out.push(w.name); });
     return out.slice(0, 3);
   }
-  function recentTasks() {
-    const t = Object.values(state.tasks || {}).filter(x => x && x.title).sort((a, b) => (b.created || 0) - (a.created || 0));
-    const seen = []; t.forEach(x => { const s = x.title.trim(); if (s.length <= 40 && !seen.includes(s)) seen.push(s); });
-    return seen.slice(0, 3);
-  }
   function chipsFor(type) {
     if (type === "workout") {
       const w = recentWorkouts(); if (!w.length) return "";
       return `<div class="hui-chips" role="group" aria-label="${L("آخر التمارين", "Recent workouts")}">` +
         w.map(n => `<button type="button" class="chip" data-act="hui-chip" data-t="workout" data-f="name" data-v="${esc(n)}">${esc(wkLabel(n))}</button>`).join("") + `</div>`;
-    }
-    if (type === "task") {
-      const t = recentTasks(); if (!t.length) return "";
-      return `<div class="hui-chips" role="group" aria-label="${L("آخر المهام", "Recent tasks")}">` +
-        t.map(s => `<button type="button" class="chip" data-act="hui-chip" data-t="task" data-f="title" data-v="${esc(s)}">${esc(s)}</button>`).join("") + `</div>`;
     }
     return "";
   }
@@ -222,8 +205,6 @@
   const PULSE = {
     "prayer-set": d => `.ptile[data-p="${q(d.p)}"]`,     /* the options close on set, so the tile carries the pulse */
     "dhikr": d => `[data-act="dhikr"][data-k="${q(d.k)}"]`,
-    "top3-done": d => `[data-act="top3-done"][data-i="${q(d.i)}"]`,
-    "task-toggle": d => `[data-act="task-toggle"][data-id="${q(d.id)}"]`,
     "adhkar": d => `[data-act="adhkar"][data-k="${q(d.k)}"]`,
     "sunnah": d => `[data-act="sunnah"][data-k="${q(d.k)}"]`,
     "friday": d => `[data-act="friday"][data-k="${q(d.k)}"]`,
@@ -243,17 +224,15 @@
   /* item 4: a check mark beside the heading of what is complete, worked out from the data on every render */
   const OK = ["mosque", "ontime", "late"];
   const prayersDone = d => PRAYERS.every(x => OK.includes((d.prayers || {})[x.k]));
-  const top3Done = d => { const t = (d.top3 || []).filter(x => x && x.t); return t.length === 3 && t.every(x => x.done); };
   const chapter = () => (state.duaCat != null && DATA.adhkar && DATA.adhkar.cats[state.duaCat]) || null;
   const chapterDone = () => { const c = chapter(), n = dhikrCounts(); return !!c && c.i.every((it, j) => (n[state.duaCat + "-" + j] || 0) >= it.n); };
   function say(line) { const live = document.getElementById("live"); if (live) live.textContent = line; }
   function doneLine(name, before, after) {
-    const kind = name === "prayer-set" ? "prayers" : name === "top3-done" ? "top3" : null;
-    const was = kind === "prayers" ? prayersDone(before) : kind === "top3" ? top3Done(before) : true;
-    const now = kind === "prayers" ? prayersDone(after) : kind === "top3" ? top3Done(after) : false;
+    const kind = name === "prayer-set" ? "prayers" : null;
+    const was = kind === "prayers" ? prayersDone(before) : true;
+    const now = kind === "prayers" ? prayersDone(after) : false;
     if (was || !now) return "";
-    const line = kind === "prayers" ? L("الحمد لله، الصلوات الخمس متسجلة النهارده", "Alhamdulillah, all five prayers logged today")
-      : L("خلّصت أهم ٣ حاجات النهارده", "Your top 3 for today are done");
+    const line = L("الحمد لله، الصلوات الخمس متسجلة النهارده", "Alhamdulillah, all five prayers logged today");
     say(line); fresh = { k: kind, t: Date.now() };
     return line;
   }
@@ -262,7 +241,6 @@
     const add = (h, k) => { if (h && !h.querySelector(".hui-check")) h.insertAdjacentHTML("beforeend", CHECK(k)); };
     const d = state.days[state.day] || {};
     if (state.view === "today" && prayersDone(d)) add(main.querySelector("#hero .hero-k"), "prayers");
-    if (top3Done(d)) add(main.querySelector("#priorities > h2"), "top3");      /* the top 3 card lives on Work now */
     if (state.view === "adhkar" && chapterDone()) { const c = main.querySelector(".dhikr"); add(c && c.closest(".card").querySelector("h2"), "adhkar"); }
   }
   const draw = (main, k) => { const m = main.querySelector(`.hui-check[data-k="${k}"]`); if (m) m.classList.add("hui-draw"); };

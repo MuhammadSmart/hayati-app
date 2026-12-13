@@ -43,7 +43,7 @@
 .wf-dots i.done,.wf-dots i.cur{background:var(--accent);border-color:var(--accent)}
 .wf-dots i.cur{transform:scale(1.25)}
 .wf-count{font-size:12.5px;font-weight:600;color:var(--ink-2);background:var(--surface-2);border-radius:999px;padding:2px 12px}
-.wf-scroll{flex:1;overflow:auto;overscroll-behavior:contain;padding:4px 20px 18px}
+.wf-scroll{flex:1;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;padding:4px 20px 18px}
 .wf-foot{flex:none;position:relative;display:grid;gap:8px;padding:10px 20px calc(14px + env(safe-area-inset-bottom,0px));background:var(--bg)}
 .wf-foot::before{content:"";position:absolute;inset-inline:0;bottom:100%;height:18px;background:linear-gradient(to top,var(--bg),transparent);pointer-events:none}
 .wf-foot-row{display:flex;align-items:center}

@@ -60,16 +60,6 @@ const PRAY_AR = 'الحمد لله، الصلوات الخمس متسجلة ال
     eq(await p.evaluate(() => document.getElementById('live').textContent), '', 'and no line');
     eq(p.errs, []); await p.ctx.close(); });
 
-  await test('the top 3 line comes when the third one is done (the card lives on Work)', async () => {
-    const p = await mk({ route: 'work' });
-    await p.click('[data-act="top3-done"][data-i="1"]'); await settle(p, 500);
-    eq(await p.evaluate(() => document.querySelectorAll('#priorities .hui-check').length), 0, 'two of three: no mark');
-    await p.click('[data-act="top3-done"][data-i="2"]'); await settle(p, 800);
-    const t = await p.evaluate(() => ({ toast: document.getElementById('toast').textContent, live: document.getElementById('live').textContent, mark: document.querySelectorAll('#priorities > h2 .hui-check').length }));
-    ok(t.toast.startsWith('خلّصت أهم ٣ حاجات النهارده'), 'the line leads the toast: ' + t.toast);
-    eq(t.live, 'خلّصت أهم ٣ حاجات النهارده'); eq(t.mark, 1, 'check mark beside «أهم 3 حاجات»');
-    eq(p.errs, []); await p.ctx.close(); });
-
   await test('a progress bar grows from its old width and ends exactly on what render() drew', async () => {
     const p = await mk();
     const sel = '.bar[aria-label="الصلوات"] > i';
