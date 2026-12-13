@@ -14,34 +14,34 @@ const TODAY = '2026-12-05', NOON = new Date('2026-12-05T10:30:00Z');
     await page.goto(url + hash); await page.waitForTimeout(600); return page;
   };
   const stored = page => page.evaluate(() => localStorage.getItem('hayati-v1') || '');
-  /* #74: the priorities card, and #today-task with it, is on the Work page now */
-  const addPriority = async (page, text) => { await page.evaluate(() => { location.hash = '#work'; }); await page.waitForTimeout(700); await page.locator('#today-task').fill(text); await page.locator('#today-task').press('Enter'); };
+  /* .75: the Work page went, so the edit is a tap that adds «أمي» to the people list (the populated fixture has no one) */
+  const addPerson = async page => { await page.evaluate(() => { location.hash = '#people'; }); await page.waitForTimeout(700); await page.click('[data-act="ct-pick"]'); await page.click('[data-act="ct-add"][data-r="mom"]'); };
 
   // ---- H-29: an edit made just before the page is hidden or closed must not be lost ----
   await test('H-29: an edit is written to storage as soon as the page is hidden, inside the save delay', async () => {
     const page = await mk({}, populated(TODAY));
-    await addPriority(page, 'Synthetic hidden edit');
+    await addPerson(page);
     const saved = await page.evaluate(() => {
       Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' });
       document.dispatchEvent(new Event('visibilitychange'));
       return localStorage.getItem('hayati-v1') || '';
     });
-    ok(saved.includes('Synthetic hidden edit'), 'edit not in storage right after visibilitychange: hidden');
+    ok(saved.includes('"name":"أمي"'), 'edit not in storage right after visibilitychange: hidden');
     eq(page.errs, []); await page.ctx.close();
   });
   await test('H-29: an edit is written on pagehide too', async () => {
     const page = await mk({}, populated(TODAY));
-    await addPriority(page, 'Synthetic pagehide edit');
+    await addPerson(page);
     const saved = await page.evaluate(() => { window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: false })); return localStorage.getItem('hayati-v1') || ''; });
-    ok(saved.includes('Synthetic pagehide edit'), 'edit not in storage right after pagehide');
+    ok(saved.includes('"name":"أمي"'), 'edit not in storage right after pagehide');
     eq(page.errs, []); await page.ctx.close();
   });
   await test('H-29: closing the tab right after an edit keeps the edit', async () => {
     const page = await mk({}, populated(TODAY)); const ctx = page.ctx;
-    await addPriority(page, 'Synthetic closed-tab edit');
+    await addPerson(page);
     await page.close({ runBeforeUnload: true });
     const again = await ctx.newPage(); await again.goto(url + '#today'); await again.waitForTimeout(400);
-    ok((await stored(again)).includes('Synthetic closed-tab edit'), 'edit lost when the tab closed within the save delay');
+    ok((await stored(again)).includes('"name":"أمي"'), 'edit lost when the tab closed within the save delay');
     await ctx.close();
   });
 
@@ -103,7 +103,7 @@ const TODAY = '2026-12-05', NOON = new Date('2026-12-05T10:30:00Z');
     await page.locator('.bnav [data-id="life"]').click(); await page.waitForTimeout(400);
     eq(await page.evaluate(() => location.hash), '#life');
     eq(await page.locator('#main .life-group').count(), 5, 'five groups: the review added Worship, which holds the pages the More sheet used to');
-    ok(await page.locator('#main .life-row').count() >= 11, 'the destinations are here (11 rows: #72 took five duplicates out, the money page left in .58)');
+    ok(await page.locator('#main .life-row').count() >= 10, 'the destinations are here (10 rows: #72 took five duplicates out, the money page left in .58, the work page in .75)');
     eq(await page.locator('.bnav [data-id="more"]').count(), 0, 'no More tab');
     await page.locator('.bnav [data-id="add"]').click(); await page.waitForTimeout(400);
     const x = await page.locator('#sheet-bg .sheet-x').boundingBox(); ok(x && x.y >= 0 && x.y + x.height <= 800 && x.height >= 44 && x.width >= 44, 'close visible, 44 px');
@@ -148,7 +148,7 @@ const TODAY = '2026-12-05', NOON = new Date('2026-12-05T10:30:00Z');
   await test('H-18: Deen courses counts the same published clips as Explore, after the catalogue loads', async () => {
     const page = await mk({}, populated(TODAY), '#deen-courses'); await page.waitForTimeout(1500);
     const r = await page.evaluate(() => { const n = CONTENT.items.filter(it => it.type === 'video' && HayatiExplore.isContentPublishable(it, { mode: 'discover' })).length;
-      return { n, want: toArDigits(n), t: [...document.querySelectorAll('.item')].map(e => e.innerText).find(t => t.includes('مقطع متاح')) || '' }; });
+      return { n, want: String(n), t: [...document.querySelectorAll('.item')].map(e => e.innerText).find(t => t.includes('مقطع متاح')) || '' }; });
     ok(r.n > 0, 'published clips exist'); ok(r.t.includes(r.want), `count ${r.n} in: ${r.t}`);
     eq(page.errs, []); await page.ctx.close();
   });

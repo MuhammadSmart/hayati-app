@@ -127,7 +127,7 @@ function hijri(k){
 }
 const hijriText = k => { const h = hijri(k); return h.m ? `${h.d} ${HIJRI_AR[h.m-1]} ${h.y} هـ` : ""; };
 const daysWord = n => n===1 ? "يوم واحد" : n===2 ? "يومين" : n<=10 ? `${n} أيام` : `${n} يومًا`;
-const inDays = n => n===0 ? L("اليوم","today") : n===1 ? L("غدًا","tomorrow") : L(`بعد ${daysWord(n)}`, `in ${n} days`);
+const inDays = n => n===0 ? L("النهارده","today") : n===1 ? L("بكرة","tomorrow") : L(`بعد ${daysWord(n)}`, `in ${n} days`);
 function fastInfo(k){
   const h = hijri(k), w = dow(k), notes = []; let no = false;
   if (h.m===10 && h.d===1){ notes.push(L("عيد الفطر: لا صيام اليوم","Eid al-Fitr: no fasting today")); no = true; }
@@ -723,8 +723,8 @@ function lineChart(pts, {h=120, unit=""}={}){
 }
 /* noVal: the value is already shown large next to the stepper, so the buttons stand alone (H-26) */
 const stepper = (act, val, extra="", noVal=false) => { const v = noVal ? "" : `<span class="v">${val}</span>`; return LANG==="ar"
-  ? `<span class="stepper"><button data-act="${act}" data-d="1" ${extra} aria-label="زيادة">+</button>${v}<button data-act="${act}" data-d="-1" ${extra} aria-label="نقص">−</button></span>`
-  : `<span class="stepper"><button data-act="${act}" data-d="-1" ${extra} aria-label="Decrease">−</button>${v}<button data-act="${act}" data-d="1" ${extra} aria-label="Increase">+</button></span>`; };
+  ? `<span class="stepper"><button type="button" data-act="${act}" data-d="1" ${extra} aria-label="زيادة">+</button>${v}<button type="button" data-act="${act}" data-d="-1" ${extra} aria-label="نقص">−</button></span>`
+  : `<span class="stepper"><button type="button" data-act="${act}" data-d="-1" ${extra} aria-label="Decrease">−</button>${v}<button type="button" data-act="${act}" data-d="1" ${extra} aria-label="Increase">+</button></span>`; };
 /* a number field the person never types into: the readonly input keeps its id, name and data-change, the buttons step it */
 const numIn = input => stepper("num-step", input);
 const lastNDays = (n, end=todayKey()) => Array.from({length:n},(_,i)=>addDays(end,i-n+1));
@@ -1085,7 +1085,7 @@ function prayerSettingsRow(){
     ${typeof HayatiWeather !== "undefined" ? HayatiWeather.settingsRow() : ""}
     ${sel("p-method", Object.entries(PRAYER_METHODS).map(([k,v]) => [k,v.ar,v.en]), c.mk, L("طريقة الحساب","Method"))}
     ${sel("p-asr", [["standard","جمهور (ظل المثل)","Standard (shadow = 1x)"],["hanafi","حنفي (ظل المثلين)","Hanafi (shadow = 2x)"]], c.hanafi?"hanafi":"standard", L("العصر","Asr"))}
-  </div><div class="small muted" style="margin:-6px 0 10px">${L(`الفجر ${c.m.fajr}° · ${c.m.ishaMin ? "العشاء بعد المغرب بـ "+c.m.ishaMin+" دقيقة" : "العشاء "+c.m.isha+"°"} · إحداثيات تقريبية لوسط المدينة (توقيت القاهرة)`, `Fajr ${c.m.fajr}° · ${c.m.ishaMin ? "Isha "+c.m.ishaMin+" min after Maghrib" : "Isha "+c.m.isha+"°"} · approximate city-centre coordinates (Cairo time zone)`)}</div>  <div class="row" style="gap:8px;flex-wrap:wrap;margin:0 0 12px" role="group" aria-label="${L("تعديل المواقيت بالدقائق","Adjust times in minutes")}">${PRAYERS.map(x => `<label class="stack" style="gap:2px;flex:1 1 90px"><span class="lbl">${L(x.ar,x.en)} (${L("دقيقة","min")})</span>${numIn(`<input readonly type="number" min="-30" max="30" step="1" value="${c.adj[x.k]}" id="p-adj-${x.k}" data-change="p-adj" data-k="${x.k}" inputmode="numeric">`)}</label>`).join("")}</div>
+  </div><div class="small muted" style="margin:-6px 0 10px">${L(`الفجر ${c.m.fajr}° · ${c.m.ishaMin ? "العشاء بعد المغرب بـ "+c.m.ishaMin+" دقيقة" : "العشاء "+c.m.isha+"°"} · إحداثيات تقريبية لوسط المدينة (توقيت القاهرة)`, `Fajr ${c.m.fajr}° · ${c.m.ishaMin ? "Isha "+c.m.ishaMin+" min after Maghrib" : "Isha "+c.m.isha+"°"} · approximate city-centre coordinates (Cairo time zone)`)}</div>  <div class="row" style="gap:8px;flex-wrap:wrap;margin:0 0 12px" role="group" aria-label="${L("تعديل المواقيت بالدقائق","Adjust times in minutes")}">${PRAYERS.map(x => `<label class="stack" style="gap:2px;flex:1 1 140px"><span class="lbl">${L(x.ar,x.en)} (${L("دقيقة","min")})</span>${numIn(`<input readonly type="number" min="-30" max="30" step="1" value="${c.adj[x.k]}" id="p-adj-${x.k}" data-change="p-adj" data-k="${x.k}" inputmode="numeric" style="width:44px">`)}</label>`).join("")}</div>
 `;
 }
 function deenExtras(){

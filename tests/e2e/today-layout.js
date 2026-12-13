@@ -189,13 +189,13 @@ const { populated } = require('../fixtures/populated');
 
   await test('a Now suggestion that points at a card the home no longer has takes the person to the page that owns it', async () => {
     const p = await open(await ctxAt('2026-12-06T09:00:00Z'));
-    await p.evaluate(() => { HayatiContext.rank = () => [{ id: 'priorities', ar: { title: 'وقت التركيز', why: 'شغل', cta: 'ابدأ المهمة' }, en: { title: 'Focus time', why: 'work hours', cta: 'Start the task' }, explain: { ar: 'ساعات العمل', en: 'working hours' }, action: { type: 'scroll', target: 'priorities', view: 'work' } }]; render(); });
+    await p.evaluate(() => { HayatiContext.rank = () => [{ id: 'hifz', ar: { title: 'راجع حفظك', why: 'حفظ', cta: 'افتح الحفظ' }, en: { title: 'Your hifz', why: 'hifz', cta: 'Open hifz' }, explain: { ar: 'حفظ', en: 'hifz' }, action: { type: 'scroll', target: 'hifz-search', view: 'quran' } }]; render(); });
     await settle(p, 400);
     eq(await p.locator('#now [data-act="now-go"]').count(), 1, 'the suggestion offers its action');
     await p.click('#now [data-act="now-go"]'); await settle(p, 900);
-    eq(await p.evaluate(() => location.hash), '#work', 'it goes to the page that owns the card');
-    ok(await p.evaluate(() => !!document.getElementById('priorities')), 'the card is there');
-    ok(await p.evaluate(() => { const e = document.getElementById('priorities').getBoundingClientRect(); return e.top < innerHeight && e.bottom > 0; }), 'and it is scrolled into view');
+    eq(await p.evaluate(() => location.hash), '#quran', 'it goes to the page that owns the card');
+    ok(await p.evaluate(() => !!document.getElementById('hifz-search')), 'the card is there');
+    ok(await p.evaluate(() => { const e = document.getElementById('hifz-search').getBoundingClientRect(); return e.top < innerHeight && e.bottom > 0; }), 'and it is scrolled into view');
     eq(p.errs, []); await p.ctx.close(); });
 
   await browser.close(); server.close(); const s = summary(); console.log(`\n${s.pass} passed, ${s.fail} failed`); process.exit(s.fail ? 1 : 0);

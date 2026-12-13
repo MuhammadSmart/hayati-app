@@ -14,9 +14,6 @@ const base = (over = {}) => Object.assign({ live: true, off: false, hour: 13, sl
   await test('Engine: Quran remaining number comes from data, completed goal gives no Quran suggestion', () => {
     eq(C.pick(base({ quran: { read: 1, goal: 4 } }), {}).ar.title, 'متبقي لك 3 صفحات من ورد اليوم'); ok(C.rank(base(), {}).every(r => r.id !== 'quran-left')); });
   await test('Engine: no eligible item gives the rest state, no action, no pressure', () => { const r = C.pick(base(), {}); eq(r.id, 'rest'); eq(r.action, null); });
-  await test('Engine: focus only in working hours with a real open priority and not on a rest day', () => {
-    const p = [{ t: 'Synthetic task' }]; eq(C.pick(base({ openPriorities: p }), {}).id, 'focus-task'); eq(C.pick(base({ openPriorities: p, off: true }), {}).id, 'rest');
-    eq(C.pick(base({ openPriorities: p, hour: 18, now: at(18) }), {}).id, 'rest'); eq(C.pick(base({ openPriorities: [] }), {}).id, 'rest'); });
   await test('Engine: unlogged prayer is a neutral log prompt, a future prayer is never offered, missing data does not throw', () => {
     const c = base({ now: at(12, 30), hour: 12 }); c.prayers[1].status = null; eq(C.pick(c, {}).id, 'prayer-log:dhuhr');
     const f = base({ now: at(4), hour: 4 }); f.prayers.forEach(p => p.status = null); ok(C.rank(f, {}).every(r => !r.id.startsWith('prayer-log')), 'nothing past yet');
@@ -44,23 +41,23 @@ const base = (over = {}) => Object.assign({ live: true, off: false, hour: 13, sl
   const okStorage = p => p.evaluate(() => { Storage.prototype.setItem = window.__orig; });
   await test('Persistence: every quick-record type that fails to store rolls back, keeps the sheet open and the input, and shows no success toast', async () => {
     const p = await mk(); const k = await p.evaluate(() => todayKey()); await failStorage(p);
-    const forms = { prayer: async () => { await p.check('.sheet input[name=s][value=mosque]'); }, quran: async () => { await p.check('.sheet input[name=n][value="2"]'); }, task: async () => { await p.fill('.sheet input[name=title]', 'Synthetic failing task'); },
+    const forms = { prayer: async () => { await p.check('.sheet input[name=s][value=mosque]'); }, quran: async () => { await p.check('.sheet input[name=n][value="2"]'); },
       workout: async () => { await p.check('.sheet input[name=name][value=Legs]'); } };
     /* the reflection is «وقفة النهارده» since Phase 3A; its failed save is tested in tests/e2e/reflect.js */
     for (const t of Object.keys(forms)){ await p.evaluate(() => { document.getElementById('toast').hidden = true; document.getElementById('toast').textContent = ''; }); await rec(p, t); await forms[t](); await p.click('.sheet button[type=submit]'); await p.waitForTimeout(400);
       ok(await p.locator('#sheet-bg.open').count() === 1, t + ': sheet stays open'); ok(await p.locator('.sheet #rec-err').isVisible(), t + ': error shown'); ok(!(await p.evaluate(() => /اتحفظ التأمل|اتسجّل|اتضافت|Reflection saved|recorded|added to today|workout saved|expense saved/.test(document.getElementById('toast').hidden ? '' : document.getElementById('toast').textContent))), t + ': no success toast');
-      if (t === 'task') eq(await p.inputValue('.sheet input[name=title]'), 'Synthetic failing task'); if (t === 'reflect') eq(await p.inputValue('.sheet textarea[name=good]'), 'Synthetic keep me');
+      if (t === 'reflect') eq(await p.inputValue('.sheet textarea[name=good]'), 'Synthetic keep me');
       await p.keyboard.press('Escape'); }
-    const r = await p.evaluate(k => ({ days: JSON.stringify(state.days[k] || {}), tasks: Object.keys(state.tasks).length, ls: localStorage.getItem('hayati-v1') }), k);
-    eq(r.tasks, 0); ok(!r.days.includes('mosque') && !r.days.includes('Legs') && !r.days.includes('keep me'), 'no phantom data in memory: ' + r.days); eq(r.ls, null);
-    await okStorage(p); await rec(p, 'task'); await p.fill('.sheet input[name=title]', 'Synthetic works now'); await p.click('.sheet button[type=submit]'); await p.waitForTimeout(400);
-    eq(await p.locator('#sheet-bg.open').count(), 0); ok((await p.evaluate(() => localStorage.getItem('hayati-v1'))).includes('Synthetic works now'), 'stored after recovery'); eq(p.errs, []); await p.ctx.close(); });
+    const r = await p.evaluate(k => ({ days: JSON.stringify(state.days[k] || {}), ls: localStorage.getItem('hayati-v1') }), k);
+    ok(!r.days.includes('mosque') && !r.days.includes('Legs') && !r.days.includes('keep me'), 'no phantom data in memory: ' + r.days); eq(r.ls, null);
+    await okStorage(p); await rec(p, 'quran'); await p.check('.sheet input[name=n][value="2"]'); await p.click('.sheet button[type=submit]'); await p.waitForTimeout(400);
+    eq(await p.locator('#sheet-bg.open').count(), 0); eq(await p.evaluate(k => (((JSON.parse(localStorage.getItem('hayati-v1')).days || {})[k] || {}).quran || {}).read, k), 2, 'stored after recovery'); eq(p.errs, []); await p.ctx.close(); });
   await test('Persistence: double submit records once; reload shows the record; backup contains it', async () => {
-    const p = await mk(); await rec(p, 'task'); await p.fill('.sheet input[name=title]', 'Synthetic once');
+    const p = await mk(); const k = await p.evaluate(() => todayKey()); await rec(p, 'quran'); await p.check('.sheet input[name=n][value="2"]');
     await p.evaluate(() => { const f = document.querySelector('.sheet form'); f.requestSubmit(); f.requestSubmit(); f.requestSubmit(); }); await p.waitForTimeout(600);
-    const count = () => p.evaluate(() => Object.values(state.tasks).filter(t => t.title === 'Synthetic once').length); eq(await count(), 1);
-    await p.reload(); await p.waitForTimeout(500); eq(await count(), 1);
-    const b = await p.evaluate(async () => JSON.stringify(await buildBackup())); ok(b.includes('Synthetic once'), 'backup includes it'); eq(p.errs, []); await p.ctx.close(); });
+    const count = () => p.evaluate(k => ((state.days[k] || {}).quran || {}).read, k); eq(await count(), 2);
+    await p.reload(); await p.waitForTimeout(500); eq(await count(), 2);
+    const b = await p.evaluate(async () => await buildBackup()); eq(JSON.stringify(b).includes('"read":2'), true, 'backup includes it'); eq(p.errs, []); await p.ctx.close(); });
   await test('Historical Quran goal: changing today\'s goal does not change a past day in the Quran card, the timeline or Quick record', async () => {
     const data = populated('2026-12-04'); const p = await mk({}, data); const y = await p.evaluate(() => addDays(todayKey(), -3));
     await p.evaluate(() => setQuranGoal(10)); await p.evaluate(y => { state.day = y; render(); }, y);
@@ -74,10 +71,10 @@ const base = (over = {}) => Object.assign({ live: true, off: false, hour: 13, sl
     await rec(p, 'quran'); ok(!/من 10 |of 10 /.test(await p.textContent('.sheet')), 'quick record uses the day goal'); eq(p.errs, []); await p.ctx.close(); });
   await test('Now card: shows one suggestion, Not now hides it and it stays hidden after reload, disable removes the card, enable restores it; none on a past day', async () => {
     const p = await mk({}, populated('2026-12-04')); ok(await p.locator('#now').count() === 1, 'card shown'); const t1 = await p.textContent('#now .now-t'); ok(t1.length > 3);
-    await p.click('#now [data-act=now-later]'); await p.waitForTimeout(500); const t2 = await p.evaluate(() => (document.querySelector('#now .now-t') || {}).textContent); ok(t2 !== t1, 'different or rest after Not now: ' + t1 + ' / ' + t2);
-    await p.reload(); await p.waitForTimeout(500); const t3 = await p.evaluate(() => (document.querySelector('#now .now-t') || {}).textContent); ok(t3 !== t1, 'still hidden after reload');
     await p.evaluate(() => { saveSettings({ nowEnabled: false }); render(); }); eq(await p.locator('#now').count(), 0);
     await p.evaluate(() => { saveSettings({ nowEnabled: true }); render(); }); eq(await p.locator('#now').count(), 1);
+    await p.click('#now [data-act=now-later]'); await p.waitForTimeout(500); const t2 = await p.evaluate(() => (document.querySelector('#now .now-t') || {}).textContent); ok(t2 !== t1, 'different or rest after Not now: ' + t1 + ' / ' + t2);
+    await p.reload(); await p.waitForTimeout(500); const t3 = await p.evaluate(() => (document.querySelector('#now .now-t') || {}).textContent); ok(t3 !== t1, 'still hidden after reload');
     await p.evaluate(() => { state.day = addDays(todayKey(), -1); render(); }); eq(await p.locator('#now').count(), 0); eq(p.errs, []); await p.ctx.close(); });
   await test('Now card: actions open the normal form and never mark anything done; both languages render', async () => {
     const p = await mk({}, (() => { const d = populated('2026-12-04'); d.days['2026-12-04'].quran.read = 0; d.days['2026-12-04'].prayers = { fajr: 'ontime', dhuhr: 'ontime', asr: 'ontime' }; d.days['2026-12-04'].adhkar = { morning: true, evening: true }; return d; })());
@@ -97,18 +94,18 @@ const base = (over = {}) => Object.assign({ live: true, off: false, hour: 13, sl
     ok(/لسه مفيش سنن مسجّلة/.test(txt), 'the empty Sunnah card does not say so in words: ' + txt.slice(0, 160));
     ok(!/0\/30/.test(txt), 'the Sunnah card still prints its eight 0/30 rows');
     ok(/لسه مفيش صيام مسجّل/.test(txt), 'the empty Fasting card does not say so in words');
-    for (const r of ['learn', 'work']){ await p.goto(url + '#' + r); await p.waitForTimeout(900); eq(await zeroBars(), 0, 'a bar is still drawn at zero on #' + r); }
+    for (const r of ['learn']){ await p.goto(url + '#' + r); await p.waitForTimeout(900); eq(await zeroBars(), 0, 'a bar is still drawn at zero on #' + r); }
     /* a recorded sunnah still draws its rows and its bars: the empty state is not the card's only state */
     await p.evaluate(() => { const k = todayKey(); put('days/' + k, { sunnah: { fajr: 1 }, fast: 'sunnah' }); });
     await p.goto(url + '#prayers'); await p.waitForTimeout(900);
-    ok(/1\/30/.test(await p.locator('#main').innerText()), 'a recorded sunnah does not draw its row');
+    ok(/1\/1\b/.test(await p.locator('#main').innerText()), 'a recorded sunnah does not draw its row (one of one day since the first day)');
     eq(p.errs, []); await p.ctx.close(); });
 
   await test('Dates (#84): a date field reads day, month, year in Arabic and keeps its own order in English', async () => {
     const p = await mk({}, populated('2026-12-04'));
-    await p.goto(url + '#people'); await p.waitForTimeout(800);
+    await p.goto(url + '#quran'); await p.waitForTimeout(800);
     const shown = await p.evaluate(() => [...document.querySelectorAll('.dfield .dfield-v')].map(x => x.textContent.trim()));
-    ok(shown.length >= 2, 'date fields on the people screen: ' + JSON.stringify(shown));
+    ok(shown.length >= 1, 'the khatma date field on the Quran screen: ' + JSON.stringify(shown));
     ok(shown.every(t => !/^\d{1,2}\/\d{1,2}\/\d{2,4}$/.test(t)), 'no field reads month/day/year: ' + JSON.stringify(shown));
     ok(shown.every(t => /^\d{1,2}\s+\S+\s+\d{4}$/.test(t) || t === 'اختار تاريخ'), 'day, then month, then year: ' + JSON.stringify(shown));
     /* the device here is en-US on purpose: the native control would print 12/05/2026 in both languages */

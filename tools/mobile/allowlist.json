@@ -494,6 +494,12 @@
       "noticeRef": "project: authored for Hayati, no third-party terms"
     },
     {
+      "path": "js/explore-ayat.js",
+      "class": "A",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati, no third-party terms"
+    },
+    {
       "path": "js/explore.js",
       "class": "A",
       "licence": "project",

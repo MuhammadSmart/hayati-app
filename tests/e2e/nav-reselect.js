@@ -34,15 +34,15 @@ const T = '2026-12-05T13:10:00Z';
     eq(p.errs, []); await p.ctx.close(); });
 
   await test('The page keeps what was typed in it while it scrolls back', async () => {
-    /* #74 moved the priorities card, and with it #today-task, to the Work page, so the typed-then-reselected page is
-       Work and its own subnav tab: the hash does not change on that reselect either, which is the case under test. */
-    const p = await mk({ route: 'work' });
-    await p.fill('#today-task', 'مراجعة سورة البقرة');
+    /* the Work page and its task field went in .75, so the typed-then-reselected page is the Quran page with its hifz search
+       and its own subnav tab: the hash does not change on that reselect either, which is the case under test. */
+    const p = await mk({ route: 'quran' });
+    await p.fill('#hifz-search', 'الملك');
     await scrollDown(p, 700);
-    await p.click('.subnav a[href="#work"]');
+    await p.click('.subnav a[href="#quran"]');
     eq(await settled(p), 0, 'back at the top');
-    const kept = await p.evaluate(() => { const i = document.getElementById('today-task'); return i ? i.value : null; });
-    eq(kept, 'مراجعة سورة البقرة', 'the typed task survived');
+    const kept = await p.evaluate(() => { const i = document.getElementById('hifz-search'); return i ? i.value : null; });
+    eq(kept, 'الملك', 'the typed search survived');
     eq(p.errs, []); await p.ctx.close(); });
 
   await test('A different tab still navigates and opens at the top', async () => {

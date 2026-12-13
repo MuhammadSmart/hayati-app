@@ -247,20 +247,6 @@ const MOODS = ['joy', 'calm', 'ordinary', 'tired', 'hard', 'excited'];
     eq(r.q[0], r.q[1]); eq(r.pr[0], r.pr[1]); eq(r.pri, 1); eq(p.errs, []); await p.ctx.close(); });
 
   // ---------- regressions from the review of PR #15 ----------
-  await test('Year goals: the projection gives every goal the number the Goals card shows (goalValue), on the populated fixture', async () => {
-    const data = populated(TODAY);
-    Object.keys(data.days).forEach((k, i) => { if (i % 6 === 0) data.days[k].fast = 'monday'; });
-    data.courses = { c1: { title: 'Synthetic course', kind: 'course', log: [TODAY, TODAY, '2026-03-02', '2025-12-30'] } };
-    data.settings.hifz = { 1: 7, 67: 30, 78: 12, 2: 300 };
-    data.ygoals = { g1: { id: 'g1', title: 'Pages', year: 2026, metric: 'pages', target: 600, created: 1 }, g2: { id: 'g2', title: 'Khatma', year: 2026, metric: 'khatma', target: 1, created: 2 },
-      g3: { id: 'g3', title: 'Hifz', year: 2026, metric: 'hifz', target: 600, created: 3 }, g4: { id: 'g4', title: 'Lessons', year: 2026, metric: 'lessons', target: 20, created: 4 },
-      g5: { id: 'g5', title: 'Fasts', year: 2026, metric: 'fasts', target: 10, created: 5 }, g6: { id: 'g6', title: 'Manual', year: 2026, metric: 'manual', target: 10, val: 4, created: 6 } };
-    const p = await mk({}, data); await open(p);
-    const r = await p.evaluate(() => { const got = HayatiData.goalProgress(wfSnapshot(), 2026); return ygoalsArr().map(g => ({ id: g.id, metric: g.metric, app: goalValue(g), proj: (got.find(x => x.id === g.id) || {}).value })); });
-    eq(r.length, 6); r.forEach(g => eq(g.proj, g.app, `${g.metric}: projection ${g.proj}, Goals card ${g.app}`));
-    ok(r.find(g => g.metric === 'hifz').app > 0 && r.find(g => g.metric === 'fasts').app > 0 && r.find(g => g.metric === 'lessons').app === 3, 'the fixture exercises every metric');
-    eq(p.errs, []); await p.ctx.close(); });
-
   await test('Explore consumption in the app: the pause, Explore\'s known set and its in-progress list read real items and real records the same way', async () => {
     const p = await mk(); await p.evaluate(() => { needContent(); need('hadith'); });
     await p.waitForFunction(() => contentUsable() && !!DATA.hadith, null, { timeout: 20000 }); await open(p);

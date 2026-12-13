@@ -165,7 +165,7 @@ function heroCard(){
   const npT = np ? fmtTime(np.at) : "", npTomorrow = !!np && np.day !== k;
   const tiles = PRAYERS.map(x => { const s = p[x.k], nx = !!np && np.p.k === x.k && (np.day === k || npTomorrow);
     /* #78: the tile of a next prayer that belongs to tomorrow prints tomorrow's time (the same npT the line prints) and
-       says «غدًا» instead of a record state, because tomorrow's prayer has not come and cannot be logged yet. */
+       says «بكرة» instead of a record state, because tomorrow's prayer has not come and cannot be logged yet. */
     const tm = nx && npTomorrow ? npT : fmtTime(t[x.k]);
     const st = nx && npTomorrow ? L("بكرة", "Tomorrow") : s ? psL(s) : L("ما اتسجلتش", "Not logged");
     return `<button class="ptile ${s || ""} ${nx ? "next" : ""}" data-act="prayer-open" data-p="${x.k}" aria-expanded="${state.openPrayer === x.k}">
@@ -496,7 +496,7 @@ Object.assign(ACT, {
     else if (a.type === "adhkar"){ state.duaCatName = "أذكار الصباح والمساء"; state.duaCat = null; location.hash = "#adhkar"; }
     else if (a.type === "scroll"){
       /* #74 moved cards off the home, so a target may live on another page now. Go to the page that owns it, then
-         scroll: on the home the priorities card is gone, and scrolling to an element that is not there opened nothing. */
+         scroll: scrolling to an element that is not on the page opened nothing. */
       const land = () => { const e = document.getElementById(a.target); if (!e) return false; e.scrollIntoView({block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}); const f = e.querySelector("button, input, summary"); if (f) f.focus({preventScroll: true}); return true; };
       if (!land()){
         const view = a.view || "today";

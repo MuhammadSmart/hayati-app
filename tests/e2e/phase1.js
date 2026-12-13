@@ -13,16 +13,16 @@ const { serve, launch, test, eq, ok, summary } = require('./lib');
   };
   const toast = p => p.evaluate(() => { const t = document.getElementById('toast'); return t && !t.hidden ? t.textContent.trim() : ''; });
 
-  await test('draft protection: typed text survives closing and reopening the record sheet', async () => {
+  await test('draft protection: a choice survives closing and reopening the record sheet', async () => {
     const p = await open(); eq(p.errs, []);
     await p.click('[data-act="bnav"][data-id="add"]'); await p.waitForTimeout(250);
-    await p.click('[data-act="rec-type"][data-t="task"]'); await p.waitForTimeout(250);
-    await p.fill('.sheet input[name="title"]', 'مسودة'); await p.waitForTimeout(150);
+    await p.click('[data-act="rec-type"][data-t="workout"]'); await p.waitForTimeout(250);
+    await p.check('.sheet input[name="name"][value="Legs"]'); await p.click('.sheet .stepper [data-d="1"]'); await p.waitForTimeout(150);
     await p.click('[data-act="sheet-close"]'); await p.waitForTimeout(300);
     await p.click('[data-act="bnav"][data-id="add"]'); await p.waitForTimeout(250);
-    await p.click('[data-act="rec-type"][data-t="task"]'); await p.waitForTimeout(300);
-    eq(await p.evaluate(() => document.querySelector('.sheet input[name="title"]').value), 'مسودة', 'draft kept');
-    eq(await p.evaluate(() => Object.keys(state.tasks || {}).length), 0, 'nothing saved by reopening');
+    await p.click('[data-act="rec-type"][data-t="workout"]'); await p.waitForTimeout(300);
+    eq(await p.evaluate(() => [document.querySelector('.sheet input[name="name"]:checked').value, document.querySelector('.sheet input[name="min"]').value]), ['Legs', '45'], 'draft kept');
+    eq(await p.evaluate(() => !!(state.days[todayKey()] || {}).workout), false, 'nothing saved by reopening');
     await p.ctx.close(); });
 
   await test('Back closes an open sheet and leaves the route where it was', async () => {
@@ -64,17 +64,14 @@ const { serve, launch, test, eq, ok, summary } = require('./lib');
 
   await test('fast entry: chips come from history, fill the field, and never submit', async () => {
     const p = await open();
-    await p.evaluate(() => {
-      state.tasks = { x1: { id: 'x1', title: 'Synthetic errand', status: 'todo', created: 1 } };
-      render();
-    });
+    await p.evaluate(() => { const y = addDays(todayKey(), -1); state.days[y] = { date: y, workout: { name: 'Legs', min: 30, ex: [] } }; render(); });
     await p.click('[data-act="bnav"][data-id="add"]'); await p.waitForTimeout(250);
-    await p.click('[data-act="rec-type"][data-t="task"]'); await p.waitForTimeout(300);
+    await p.click('[data-act="rec-type"][data-t="workout"]'); await p.waitForTimeout(300);
     const chips = await p.evaluate(() => [...document.querySelectorAll('.hui-chips .chip')].map(c => c.textContent));
     ok(chips.length > 0, 'chips shown from history');
-    const before = await p.evaluate(() => Object.keys(state.tasks || {}).length);
     await p.click('.hui-chips .chip'); await p.waitForTimeout(250);
-    eq(await p.evaluate(() => Object.keys(state.tasks || {}).length), before, 'chip did not record anything');
+    eq(await p.evaluate(() => document.querySelector('.sheet input[name="name"]:checked').value), 'Legs', 'the chip filled the choice');
+    eq(await p.evaluate(() => !!(state.days[todayKey()] || {}).workout), false, 'chip did not record anything');
     ok(await p.evaluate(() => !!document.querySelector('.sheet form.rec-form')), 'sheet still open, field editable');
     await p.ctx.close(); });
 

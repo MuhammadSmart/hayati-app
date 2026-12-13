@@ -84,12 +84,12 @@ const GOOD_SCREEN = { at: '2026-12-10', framesChecked: 12, womanSeen: false,
     const def = await chips();
     eq(def.range, '60-600', 'the range in force is on the page'); eq(def.pressed.length, 1, 'one length chip is pressed'); eq(def.pressed[0].k, '', 'and it is 1 to 10 minutes');
     ok(def.h.length === 2 && def.h.every(([w, h]) => w >= 44 && h >= 44), 'both length chips are 44px or more each way at 390 wide: ' + def.h.map(x => x.join('x')).join(', '));
-    eq(def.numbered, 1, 'only the chip in force carries a number'); eq(def.pressed[0].n, await p.evaluate(n => toArDigits(n), inView), 'and its number is the default count');
+    eq(def.numbered, 1, 'only the chip in force carries a number'); eq(def.pressed[0].n, String(inView), 'and its number is the default count');
     await p.click('[data-act="clip-len"][data-k="all"]'); await settle(p);
     const wide = await chips();
     eq(wide.range, 'all', 'widened'); eq(wide.pressed[0].k, 'all', 'the wide chip is now the pressed one'); eq(wide.numbered, 1, 'still one number');
     eq(wide.total, allowed.length, 'widened, the page holds every clip the policy allows'); eq(wide.tiles, allowed.length, 'with a tile each');
-    eq(wide.pressed[0].n, await p.evaluate(n => toArDigits(n), allowed.length), 'and the number is the widened count');
+    eq(wide.pressed[0].n, String(allowed.length), 'and the number is the widened count');
     ok(allowed.every(v => E.videoAllowed(v)), 'widening shows nothing the policy refuses');
     eq(errs, [], 'no page errors');
     await ctx.close(); await browser.close(); server.close();

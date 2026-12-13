@@ -50,7 +50,7 @@ const { populated } = require('../fixtures/populated');
     await p.evaluate(() => { location.hash = '#today'; }); await settle(p, 600);
     await p.click('#bnav [data-id=add]'); await settle(p, 400);
     eq(await p.locator('.sheet [data-act=rec-type][data-t=expense]').count(), 0, 'Quick record offers no expense');
-    ok(await p.locator('.sheet [data-act=rec-type][data-t=task]').count() === 1, 'and still offers the rest');
+    ok(await p.locator('.sheet [data-act=rec-type][data-t=workout]').count() === 1, 'and still offers the rest');
     eq(p.errs, []); await p.ctx.close();
   });
 

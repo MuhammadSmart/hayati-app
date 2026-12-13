@@ -220,7 +220,7 @@ const JS = path.join(ROOT, 'js/games.js'), CSS = path.join(ROOT, 'css/games.css'
     const p = await mk(); await open(p, 'hanoi'); await p.waitForTimeout(300);
     eq(await p.locator('.g-hanoi-peg').count(), 3, 'three pegs'); eq(await p.locator('.g-hanoi-disc').count(), 3, 'three discs');
     await p.click('.g-hanoi-peg[data-i="1"]'); await p.waitForTimeout(120);
-    ok(await p.evaluate(() => /فارغ|empty/.test(document.querySelector('#games').textContent)), 'empty peg named');
+    ok(await p.evaluate(() => /فاضي|empty/.test(document.querySelector('#games').textContent)), 'empty peg named');
     await p.click('[data-act="g-h-hint"]'); await p.waitForTimeout(120);
     eq(await p.locator('.g-hanoi-peg.from').count(), 1, 'nudge marks a peg to lift'); eq(await p.locator('.g-hanoi-peg.to').count(), 1, 'and a peg to drop on');
     /* play the whole shortest path the way a player would, one peg tap at a time */
@@ -249,7 +249,7 @@ const JS = path.join(ROOT, 'js/games.js'), CSS = path.join(ROOT, 'css/games.css'
     await p.click('.g-kk-cell[data-i="0"][data-j="0"]'); await p.click(`.g-kk-num[data-v="${bad}"]`); await p.waitForTimeout(150);
     eq(await p.locator('.g-kk-cell.wrong').count(), 0, 'nothing marked before asking');
     await p.click('[data-act="g-k-check"]'); await p.waitForTimeout(150);
-    ok(await p.evaluate(() => /لا يمكن أن تكون|cannot be/.test(document.querySelector('#games').textContent)), 'wrong named on request');
+    ok(await p.evaluate(() => /ما ينفعش تكون|cannot be/.test(document.querySelector('#games').textContent)), 'wrong named on request');
     await p.click('[data-act="g-k-clear"]'); await p.waitForTimeout(150);
     await p.click('[data-act="g-k-hint"]'); await p.waitForTimeout(150);
     eq(await p.locator('.g-kk-cell.given').count(), 1, 'one square given');
