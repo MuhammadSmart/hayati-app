@@ -492,6 +492,9 @@ Object.assign(ACT, {
   "now-go": el => {
     const c = nowContext(), r = HayatiContext.rank(c, nowStore(), nowSkip).find(x => x.id === el.dataset.id); if (!r || !r.action) return; const a = r.action;
     if (a.type === "record") openRecord(a.form);
+    /* a suggestion that says «أكمل القراءة» opens the reader at the remembered page. The record sheet counts pages already
+       read; it cannot open the page the person was on, so it is not the door that CTA promises. */
+    else if (a.type === "mushaf") ACT["open-mushaf"]();
     else if (a.type === "explore"){ const it = exGet(a.id); if (!it) return; if (it.type === "article"){ state.exRead = it.id; libTouch(it.id, "opened"); } else state.exShow = it.id; location.hash = "#explore"; }
     else if (a.type === "adhkar"){ state.duaCatName = "أذكار الصباح والمساء"; state.duaCat = null; location.hash = "#adhkar"; }
     else if (a.type === "scroll"){
