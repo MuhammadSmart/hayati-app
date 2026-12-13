@@ -81,9 +81,10 @@ const { populated } = require('../fixtures/populated');
     /* the bottom bar's تسجيل button is the sheet's door (js/shell.js bnav "add" -> openSheet("add") -> openRecord()) */
     await p.evaluate(() => document.querySelector('[data-act="bnav"][data-id="add"]').click()); await settle(p, 900);
     await p.evaluate(() => { const b = document.querySelector('[data-act="rec-type"][data-t="quran"]'); if (b) b.click(); }); await settle(p, 900);
-    const r = await p.evaluate(() => ({ sheet: !!document.querySelector('#sheet-bg.open'), text: document.querySelector('#sheet-bg').textContent }));
+    const r = await p.evaluate(() => ({ sheet: !!document.querySelector('#sheet-bg.open'), form: !!document.querySelector('#sheet-bg form[data-type="quran"]'), text: document.querySelector('#sheet-bg').textContent }));
     ok(r.sheet, 'the record sheet opens from its own door');
-    ok(r.text.includes('صفحات قرأتها الآن'), 'and it is the pages sheet');
+    ok(r.form, 'and it is the pages sheet (the quran record form)');
+    ok(r.text.includes('صفحات قريتها دلوقتي'), 'and it shows the pages label');
     eq(p.errs, []); await p.ctx.close(); });
 
   await test('the other doors that open the reader still open it, at the remembered page', async () => {
