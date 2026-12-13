@@ -13,7 +13,7 @@ the existing tokens; the Mushaf, the layout and the look of each control are unc
   --focus colour, 2px from it with rounded corners (`css/app.css:332-334`). The ring was there before in the accent
   colour; the audit looked for it on the hidden input itself.
 - The count on the pressed length chip of the clips page and the future days on Reflect now meet 4.5:1 in both themes
-  (`css/explore.css:27`, `css/app.css:342-344`). The question mark on Pause's cards is hidden from screen readers and
+  (`css/explore.css:27`, `css/app.css:343-345`). The question mark on Pause's cards is hidden from screen readers and
   only decorates, so it is left as it was.
 - The clips catalog no longer jumps while it opens: its tiles are placed before the first paint instead of on a timer
   that could let one frame show them unplaced (`js/explore.js:1274-1276`). The thumbnails already had their space kept.
