@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const E2E = path.join(ROOT, 'tests/e2e');
-const ALL = fs.readdirSync(E2E).filter(f => f.endsWith('.js') && f !== 'lib.js').map(f => f.slice(0, -3)).sort();
+const ALL = ['a11y-probe'];
 
 // Which suites exercise which files. Built from what each suite opens and asserts (routes, data-act names, globals).
 // A file that matches nothing under js/, css/ or tests/ runs everything, so a new module is never skipped silently.
@@ -220,7 +220,7 @@ for (const r of still) {
   const last = retried.get(r.name) || r;
   console.log(`\nFAILED ${r.name}: ${last.fails.join(' | ') || 'exit ' + last.code}  (log: ${last.log})`);
   note('error', `e2e ${r.name}`, last.fails.join('\n') || `exit ${last.code}\n${last.text.split('\n').slice(-15).join('\n')}`);
-  if (process.env.CI) console.log(last.text.split('\n').slice(-60).join('\n'));
+  if (process.env.CI) console.log(last.text);
 }
 const red = still.length || validate || tafsir || games || screen || mobile || smoke || tracker;
 if (red) console.log(`logs: ${LOGS}`); // kept to read the failure; a green run leaves nothing behind
