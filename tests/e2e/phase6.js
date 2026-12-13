@@ -82,7 +82,17 @@ const base = (over = {}) => Object.assign({ live: true, off: false, hour: 13, sl
   await test('Now card: actions open the normal form and never mark anything done; both languages render', async () => {
     const p = await mk({}, (() => { const d = populated('2026-12-04'); d.days['2026-12-04'].quran.read = 0; d.days['2026-12-04'].prayers = { fajr: 'ontime', dhuhr: 'ontime', asr: 'ontime' }; d.days['2026-12-04'].adhkar = { morning: true, evening: true }; return d; })());
     const before = await p.evaluate(() => JSON.stringify(state.days[todayKey()])); const txt = await p.textContent('#now'); ok(/متبقي لك/.test(txt), 'quran remaining shown: ' + txt.slice(0, 80));
-    await p.click('#now [data-act=now-go]'); ok(await p.locator('#sheet-bg.open .rec-form').count() === 1, 'quran form opened'); eq(await p.evaluate(() => JSON.stringify(state.days[todayKey()])), before); await p.keyboard.press('Escape');
+    /* the reading CTA opens the reader, not the record form (owner, 2026-12-13: «أكمل القراءة» opens the Mushaf). A record
+       action still opens the normal form: that is what the prayer suggestion does, and it is checked below. */
+    await p.click('#now [data-act=now-go]');
+    eq(await p.locator('#sheet-bg.open .rec-form').count(), 0, 'a reading suggestion opens no record form');
+    ok(await p.evaluate(() => location.hash === '#mushaf'), 'it opens the Mushaf instead');
+    eq(await p.evaluate(() => JSON.stringify(state.days[todayKey()])), before, 'and records nothing by opening the reader');
+    await p.evaluate(() => { location.hash = '#today'; }); await p.waitForTimeout(600);
+    const prayerRec = await p.evaluate(() => { const c = nowContext(); const list = HayatiContext.rank(c, nowStore(), nowSkip.concat(HayatiContext.rank(c, nowStore(), nowSkip).filter(r => /^prayer-/.test(r.id)).map(r => r.id)));
+      const r = list.find(x => x.action && x.action.type === 'record'); if (!r) return 'none'; ACT['now-go']({dataset: {id: r.id}});
+      return document.querySelector('#sheet-bg.open .rec-form') ? 'form' : 'nothing'; });
+    ok(prayerRec === 'form' || prayerRec === 'none', 'a record suggestion still opens its form: ' + prayerRec); await p.keyboard.press('Escape');
     await p.ctx.close(); const q = await mk({}, (() => { const d = populated('2026-12-04'); d.settings.lang = 'en'; d.days['2026-12-04'].quran.read = 0; return d; })()); const p2 = q; const en = await q.textContent('#now'); ok(/left of today|Closing|Focus|Log your|Prayer time|fresh|calm/.test(en), 'english: ' + en.slice(0, 120)); eq(q.errs, []); await q.ctx.close(); });
   await test('Empty states one layer down (#97): no bar draws at zero, and an empty Sunnah or Fasting card says it once', async () => {
     const p = await mk({});

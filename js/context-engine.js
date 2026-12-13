@@ -57,7 +57,10 @@
       return {id: "quran-left", prio: 60, ctx: "quran",
         ar: {title: `متبقي لك ${left} ${left === 1 ? "صفحة" : left === 2 ? "صفحتان" : left <= 10 ? "صفحات" : "صفحة"} من ورد اليوم`, why: `قرأت ${q.read} من ${q.goal}`, cta: "أكمل القراءة"},
         en: {title: `${left} page${left === 1 ? "" : "s"} left of today's goal`, why: `${q.read} of ${q.goal} read`, cta: "Continue reading"},
-        action: {type: "record", form: "quran"}, explain: {ar: "ورد اليوم لم يكتمل بعد، والعدد محسوب من تسجيلك.", en: "Today's goal is not finished; the number comes from your own log."}};
+        /* «أكمل القراءة» means reading, so it opens the reader at the remembered page, not the record sheet: the sheet counts
+           pages you already read, and it cannot open the page you were on. Recording keeps its own door on the Record tab and
+           on the Quran card (js/today.js, «افتح المصحف عند صفحة N»). */
+        action: {type: "mushaf"}, explain: {ar: "ورد اليوم لم يكتمل بعد، والعدد محسوب من تسجيلك.", en: "Today's goal is not finished; the number comes from your own log."}};
     },
     ctx => { // focus time: working hours, a real open priority, not a rest day
       const w = ctx.workHours || [9, 17], p = (ctx.openPriorities || [])[0];
