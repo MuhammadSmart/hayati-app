@@ -54,11 +54,8 @@ const OLD_SOURCE = /tanzil/i;
       const save = await page.$('[data-act="ex-pick-save"]');
       if (save) { const r = await save.boundingBox(); if (r) await page.mouse.click(r.x + r.width / 2, r.y + r.height / 2); }
       let at = null;
-      /* Explore draws its ayahs only from the hand-picked list, so a given set may hold none: ask for a new set when it
-         does not, rather than depend on the first set's luck. */
-      for (let i = 0; i < 60 && !at; i++) {
+      for (let i = 0; i < 20 && !at; i++) {
         await page.waitForTimeout(500);
-        if (i % 4 === 3) await page.evaluate(() => { if (!document.querySelector('.ex-card.t-ayah')) { const n = document.querySelector('[data-act="ex-next"]'); if (n) n.click(); } });
         at = await page.evaluate(() => {
           const card = document.querySelector('.ex-card.t-ayah');
           const b = card && card.querySelector('[data-act="ex-open"]');

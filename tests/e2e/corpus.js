@@ -106,7 +106,7 @@ const { populated } = require('../fixtures/populated');
         dropped: [islamicById("isl-hq-book-1"), islamicById("isl-qq-count-2")].filter(Boolean).length,
         pool: exAll().filter(x => x.type === "qquiz").length };
     });
-    ok(r.fallback.quran + r.fallback.hadith > 0 && r.fallback.hadithFromSet && r.fallback.quranFromSet, 'the cards on screen are what a first session can draw from, and only those: ' + JSON.stringify(r.fallback));
+    ok(r.fallback.quran > 0 && r.fallback.hadithFromSet && r.fallback.quranFromSet, 'the cards on screen are what a first session can draw from, and only those: ' + JSON.stringify(r.fallback));
     eq(r.empty, { quran: 0, hadith: 0, ids: 0 }, 'with nothing seen and nothing on screen there is nothing to ask about, and no challenge starts');
     eq(r.bookmarkOnly, 0, 'a bookmark is not a sighting: saving an ayah does not unlock questions about it');
     eq(r.src, ['isl-ayah-1-1', 'isl-ayah-112-1', 'isl-ayah-2-255'].concat(r.long).sort(), 'every question comes from an item in the history, and nothing else');
@@ -127,9 +127,9 @@ const { populated } = require('../fixtures/populated');
       let guard = 0; while (islLeft() && guard++ < 20) islGrow();
       return { a, grew, b, all: islamicItems().length, leftAtEnd: islLeft(), grewPastEnd: islGrow() };
     });
-    eq(r.a, { pool: 600, left: 1092 }, 'the first batch is 600 of the 1,692, and it says what is left');
-    eq([r.grew, r.b.pool, r.b.left], [true, 1200, 492], 'the door opens another batch');
-    eq([r.all, r.leftAtEnd, r.grewPastEnd], [1692, 0, false], 'walking it to the end reaches the whole corpus and then stops honestly');
+    eq(r.a, { pool: 600, left: 7238 }, 'the first batch is 600 of the 7,838, and it says what is left');
+    eq([r.grew, r.b.pool, r.b.left], [true, 1200, 6638], 'the door opens another batch');
+    eq([r.all, r.leftAtEnd, r.grewPastEnd], [7838, 0, false], 'walking it to the end reaches the whole corpus and then stops honestly');
     eq(p.errs, []); await p.ctx.close(); });
 
   await test('a finished set is never a dead end: it says what is left and every door on it works', async () => {
@@ -154,10 +154,6 @@ const { populated } = require('../fixtures/populated');
 
   await test('a hadith question is about the hadith the person read, and opens it when asked', async () => {
     const p = await mk(); await load(p);
-    /* leave the feed first and let its seen-mark timer run out: the cards on screen are marked seen 1.2 s after they show,
-       and with the Quran pool now small enough that the feed shows hadith at once, that mark would add hadith the person
-       did not read to the library seeded below */
-    await p.evaluate(() => { state.exTab = 'challenge'; render(); }); await settle(p, 1800);
     const seed = await p.evaluate(() => {
       const x = DATA.hadith.h.filter(y => qWords(y[2]).length >= 10)[0];
       state.library = { ["isl-hadith-" + x[0]]: { st: "seen", c: 1 } }; state.libVer = (state.libVer || 0) + 1;
