@@ -63,6 +63,96 @@ function moveTodayCard(id, d){
 }
 
 
+/* ---------- Living Sky: the prayer card's background follows the sky of the moment ----------
+   The owner chose it on 13 Dec 2026 (prototype: seven scenes, no clock). The scene anchors come from prayerTimes(), so
+   they follow the city and method in settings; they are visual only, and no time is made or shown. Colours are mixed by
+   the browser (color-mix in oklab) and painted through CSS variables on one .ls layer behind the card's content. */
+const SKY = {
+  prefajr:{z:"#08171F",m:"#0F2534",h:"#22405A",g:"#5E7FA0",gi:.30,far:"#132B3B",mid:"#0E2230",near:"#0A1920",st:.75},
+  fajr:   {z:"#0F2A33",m:"#1D4A51",h:"#7C8E7C",g:"#E6AE74",gi:.40,far:"#1C4048",mid:"#14323A",near:"#0E2428",st:.25},
+  sunrise:{z:"#163C47",m:"#2D545A",h:"#D6A464",g:"#F3CE7C",gi:.55,far:"#3A5856",mid:"#26433F",near:"#14302F",st:0},
+  dhuhr:  {z:"#18485A",m:"#285D68",h:"#9BBAAE",g:"#F5F1E7",gi:.34,far:"#2F5E62",mid:"#22484C",near:"#16363A",st:0},
+  asr:    {z:"#22372F",m:"#464D31",h:"#B2844C",g:"#DDA35F",gi:.48,far:"#46482F",mid:"#333828",near:"#1E2A24",st:0},
+  maghrib:{z:"#262738",m:"#6A4244",h:"#D4844F",g:"#EBA35C",gi:.60,far:"#55332F",mid:"#3B2528",near:"#22191E",st:.1},
+  isha:   {z:"#0A1824",m:"#132838",h:"#273F56",g:"#C9D3DF",gi:.28,far:"#172C3D",mid:"#10232E",near:"#0A1A21",st:.9}
+};
+const SKY_COLS = ["z","m","h","g","far","mid","near"], SYN = 29.530589;
+const cmix = (a, b, t) => `color-mix(in oklab,${a},${b} ${(t*100).toFixed(1)}%)`;
+const skyDark = () => { const t = document.documentElement.dataset.theme; return t ? t === "dark" : !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches); };
+/* the card stays on the night surface in both themes: on the paper page the far ridge is lifted a touch, on the night page
+   everything is deepened a little so it does not glare */
+function skyThemed(s, dark){ const o = {...s};
+  for (const c of SKY_COLS) o[c] = dark ? (c === "g" ? s[c] : cmix(s[c], "#050E11", .14)) : c === "h" || c === "far" ? cmix(s[c], "#F5F1E7", .07) : c === "mid" || c === "near" ? cmix(s[c], "#173C43", .12) : s[c];
+  o.gi = dark ? s.gi*.8 : s.gi; return o; }
+/* where the sun or moon stands on the card: p 0 rises at one end, 1 sets at the other, and outside 0..1 it sinks */
+const skyPos = (p, amp) => [.1 + .8*Math.max(-.1, Math.min(1.1, p)), .5 - Math.sin(Math.PI*Math.max(0, Math.min(1, p)))*amp + (p < 0 ? -p*.6 : p > 1 ? (p-1)*.6 : 0)];
+/* the moon follows the Hijri day the app shows (hijri(), with the owner's offset): its age sets how much is lit, and it
+   crosses the sky about age/29.5 of a day after the sun, above the horizon about 6.2 hours either side */
+function skyMoon(k, now, t){
+  const hd = hijri(k).d; if (!hd) return {k:0, up:false};
+  const age = ((hd - .3 + (now - keyDate(k))/864e5 + .5) % SYN + SYN) % SYN, ph = 2*Math.PI*age/SYN, lit = (1 - Math.cos(ph))/2;
+  const tr = +t.dhuhr + age/SYN*864e5, H = 6.2*36e5; let f = -1;
+  for (const c of [tr - 894e5, tr, tr + 894e5]) if (Math.abs(now - c) < H){ f = (now - (c - H))/(2*H); break; }
+  return {ph, k:lit, f, up: f >= 0 && lit > .02};
+}
+function skyScene(now){
+  const dark = skyDark(), k = keyFmt.format(new Date(now)), y = prayerTimes(addDays(k, -1)), t = prayerTimes(k), n = prayerTimes(addDays(k, 1)), mn = 6e4;
+  const A = [[+y.isha+30*mn,"isha"],[+t.fajr-50*mn,"prefajr"],[+t.fajr+10*mn,"fajr"],[+t.sunrise+15*mn,"sunrise"],[+t.dhuhr+20*mn,"dhuhr"],
+    [+t.asr+30*mn,"asr"],[+t.maghrib+5*mn,"maghrib"],[+t.isha+30*mn,"isha"],[+n.fajr-50*mn,"prefajr"]];
+  let i = A.findIndex(a => a[0] > now); if (i <= 0) i = i < 0 ? A.length-1 : 1;
+  const [t0, a] = A[i-1], [t1, b] = A[i], v = Math.max(0, Math.min(1, (now-t0)/(t1-t0))), u = v*v*(3-2*v);
+  const S0 = skyThemed(SKY[a], dark), S1 = skyThemed(SKY[b], dark), o = {};
+  for (const c of SKY_COLS) o[c] = cmix(S0[c], S1[c], u);
+  o.gi = S0.gi + (S1.gi-S0.gi)*u; o.st = S0.st + (S1.st-S0.st)*u;
+  const day = (now - t.sunrise)/(t.maghrib - t.sunrise), [sx, sy] = skyPos(day, .4);
+  o.heat = day > 0 && day < 1 ? Math.sin(Math.PI*day)**2 : 0;   /* the rays grow toward Dhuhr and fade at either end */
+  const md = skyMoon(k, now, t); o.moon = md;
+  if (day > -.12 && day < 1.12){ o.body = "sun"; [o.x, o.y] = [sx, sy]; o.bo = 1; }
+  else if (md.up){ o.body = "moon"; [o.x, o.y] = skyPos(md.f, .3); o.bo = Math.max(0, Math.min(1, Math.min(md.f, 1-md.f)*6, md.k/.08));
+    /* the lit side faces the sun below the horizon: toward where it set in the evening, where it will rise at dawn */
+    const m0 = +y.maghrib, nf = day > 1 ? (now - t.maghrib)/(n.sunrise - t.maghrib) : (now - m0)/(t.sunrise - m0);
+    const th = Math.PI*(1 + Math.max(0, Math.min(1, nf)));
+    o.lit = Math.atan2(250*(.5 - .3*Math.sin(th)) - o.y*250, 390*(.1 + .8*(1 - Math.cos(th))/2) - o.x*390); }
+  else { o.body = "none"; o.x = o.y = .5; o.bo = 0; }
+  if (day > -.3 && day < 1.3) [o.gx, o.gy] = [sx, sy];
+  else if (o.body === "moon"){ [o.gx, o.gy] = [o.x, o.y]; o.gi *= .3 + .7*md.k; }
+  else { [o.gx, o.gy] = [.5, .62]; o.gi *= .15; }
+  return o;
+}
+const SKY_RAYS = (() => { let r = ""; for (let i = 0; i < 12; i++){ const a = i*Math.PI/6, L = i % 2 ? 19 : 27, w = i % 2 ? 1.1 : 1.7, c = Math.cos(a), s = Math.sin(a);
+  const p = (rr, ww) => `${(30 + rr*c - ww*s).toFixed(2)},${(30 + rr*s + ww*c).toFixed(2)}`; r += `<polygon points="${p(10.5, w)} ${p(L, 0)} ${p(10.5, -w)}"/>`; }
+  return `<svg width="60" height="60" viewBox="0 0 60 60"><g class="ls-rays">${r}</g></svg>`; })();
+function skyBody(o, rtl){
+  if (o.body === "sun") return SKY_RAYS;
+  if (o.body !== "moon") return "";
+  const rx = (10*Math.abs(Math.cos(o.moon.ph))).toFixed(2), deg = ((rtl ? Math.PI - o.lit : o.lit)*180/Math.PI).toFixed(1);
+  return `<svg class="ls-moon" width="16" height="16" viewBox="0 0 24 24" style="transform:translate(-50%,-50%) rotate(${deg}deg)"><circle cx="12" cy="12" r="10" opacity=".1"/><path d="M12 2A10 10 0 0 1 12 22A${rx} 10 0 0 ${o.moon.k < .5 ? 0 : 1} 12 2Z"/></svg>`;
+}
+/* the sun or moon and its halo dim to 55% under the name and countdown block (start side, top), so the text stays on top */
+const skyUnder = (x, y) => 1 - .45*Math.max(0, Math.min(1, (.58-x)/.08))*Math.max(0, Math.min(1, (.54-y)/.08));
+function skyVars(o, rtl){
+  const al = (c, a) => `color-mix(in oklab,${c},transparent ${((1 - Math.max(0, Math.min(1, a)))*100).toFixed(1)}%)`, mir = x => (rtl ? 1-x : x)*100, hu = skyUnder(o.gx, o.gy);
+  return {"--z":o.z, "--m":o.m, "--h":o.h, "--f":o.far, "--mid":o.mid, "--near":o.near, "--g1":al(o.g, o.gi*.62*hu), "--g2":al(o.g, o.gi*.2*hu),
+    "--hx":mir(o.gx).toFixed(1)+"%", "--hy":(o.gy*100).toFixed(1)+"%", "--st":(o.st*.85).toFixed(2), "--po":o.body === "sun" ? ".32" : ".14",
+    "--bx":mir(o.x).toFixed(1)+"%", "--by":(o.y*100).toFixed(1)+"%", "--bo":(o.bo*skyUnder(o.x, o.y)).toFixed(2), "--heat":o.heat.toFixed(2), "--glow":(.2 + .4*(o.moon.k||0)).toFixed(2)};
+}
+const SKY_STARS = [[30,22,1],[62,48,.7],[96,16,.9],[140,38,.6],[178,12,1.1],[214,44,.7],[252,20,.8],[288,52,.6],[320,14,1],[352,40,.7],[378,24,.9],[118,64,.5],[236,70,.5],[304,82,.5]];
+function skyHTML(){
+  const o = skyScene(Date.now()), rtl = LANG === "ar", v = skyVars(o, rtl);
+  return `<div class="ls" aria-hidden="true" style="${Object.entries(v).map(([p, x]) => `${p}:${x}`).join(";")}"><div class="ls-sky"></div><div class="ls-halo"></div>
+    <svg class="ls-mirror" viewBox="0 0 400 300" preserveAspectRatio="none"><g class="ls-stars">${SKY_STARS.map(([x, y, r]) => `<path d="M${x} ${y+30}h0" stroke-width="${2*r}"/>`).join("")}</g><path class="ls-path" d="M28 166Q200 18 372 166"/></svg>
+    <div class="ls-body ${o.body}">${skyBody(o, rtl)}</div>
+    <svg class="ls-hills ls-mirror" viewBox="0 0 400 300" preserveAspectRatio="none"><path class="lf" d="M0 168C70 150 130 150 200 160S330 176 400 156V300H0Z"/><path class="lm" d="M0 190C90 172 170 182 240 186S350 178 400 188V300H0Z"/><path class="ln" d="M0 214C100 200 220 206 300 212S380 208 400 206V300H0Z"/><path class="lr" d="M0 168C70 150 130 150 200 160S330 176 400 156"/></svg>
+    <div class="ls-veil"></div></div>`;
+}
+/* the minute tick repaints the same layer in place, so the change is a 1.2 s fade, not a jump */
+function skyPaint(){
+  const ls = document.querySelector("#hero > .ls"); if (!ls) return;
+  const o = skyScene(Date.now()), rtl = LANG === "ar", v = skyVars(o, rtl), b = ls.querySelector(".ls-body");
+  for (const p in v) ls.style.setProperty(p, v[p]);
+  b.className = "ls-body " + o.body; b.innerHTML = skyBody(o, rtl);
+}
+
 /* ---------- the day on screen ---------- */
 
 function heroCard(){
@@ -101,7 +191,7 @@ function heroCard(){
   const sunN = Object.keys(d.sunnah || {}).length;
   /* .26: the card took half a phone screen. The name and the countdown share a line, and the sunrise line, the adhkar and
      the sunnah are one row of small toggles that open below it (the owner: "too big, make it easy on the eye") */
-  return `<section class="card hero" id="hero" aria-label="${L("الصلاة", "Salah")}">${head}<div class="prayers">${tiles}</div>${opts}
+  return `<section class="card hero" id="hero" aria-label="${L("الصلاة", "Salah")}">${skyHTML()}${head}<div class="prayers">${tiles}</div>${opts}
     <div class="hero-mores">
     <details id="adh-details" class="hero-more" ${state.adhOpen ? "open" : ""}><summary>${L("الأذكار", "Adhkar")}${adhk.length ? ` <span class="muted small">· ${adhk.join(" · ")} ✓</span>` : ""}</summary>
     <div class="row" style="margin-top:8px">
