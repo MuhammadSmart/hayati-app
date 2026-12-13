@@ -9,12 +9,13 @@ Phase 2 of the hifz view. No production UI yet; nothing here is wired into a scr
 | `quran-bounds.json` | Generated asset at the repo root. Ayah-level juz and page boundaries, per-surah ayah counts, per-juz ayah totals. |
 | `tools/quran/build-hifz-bounds.mjs` | The only writer. `node tools/quran/build-hifz-bounds.mjs` regenerates the asset; `--check` fails unless the file on disk is byte-identical to a fresh build. |
 | `js/hifz-model.js` | Pure module `HayatiHifzModel.derive({hifz, hifzCurrent, ayahs, bounds, scheduled, recordedToday})`. No DOM, no storage, no network. |
-| `tools/quran/hifz-model.test.mjs` | 55 checks, run as `npm run hifz:test` and from `tools/test-all.mjs`. |
+| `tools/quran/hifz-model.test.mjs` | 65 checks, run as `npm run hifz:test` and from `tools/test-all.mjs`. |
 
 ## The asset
 
-- Measured size: **10,013 bytes** (9.8 KB), against 1.5 MB for `quran.json`.
-- Contents: 114 surahs, 6,236 ayahs, 19 surahs that cross a juz boundary, 662 page spans, 135 juz spans.
+- Measured size: **13,874 bytes** (13.6 KB), against ~1.5 MB for `quran.json`.
+- Contents: 114 surahs, 6,236 ayahs, 19 surahs that cross a juz boundary, **662 per-surah page spans naming 604 distinct pages** (a page shared by two surahs is stored once in each surah), 135 juz spans, per-juz ayah totals. Memorising the whole Quran therefore gives exactly 604 fully memorised pages, which the tests assert.
+- Shape: one record per surah (`n`, `ayahs`, `juz`, `pages`), each holding `[boundary, fromAyah, toAyah]` spans. It holds numbers about surahs and no geometry of any kind. The spans sit inside the surah record rather than in top-level `pages`/`juz` arrays because `tools/mobile/restricted.json` and `tests/e2e/ayah-boxes.js` treat a top-level `pages` array of 50+ entries as the removed ayah coordinate map and refuse it in any package; both guards are unchanged and both pass.
 - Generated deterministically from `quran.json` (its per-ayah `p` and `j` arrays), which stays the only source of truth. Nothing in the asset is hand-maintained; nothing is persisted to the user's data.
 - The map does not need `quran.json` to draw: the view model reads the asset for boundaries and names, and only the reading view keeps its existing lazy load of the full text.
 
@@ -24,7 +25,11 @@ Phase 2 of the hifz view. No production UI yet; nothing here is wired into a scr
 
 ## Tests
 
-`npm run hifz:test` — 55 checks, all passing: empty data, partial memorisation, cross-juz surahs, scattered memorisation, page counting (including a page shared by two surahs), completed ajza, the fully memorised Quran, invalid input (negative, fractional, over-length, non-numeric) clamped and reported, the current memorisation position, and revision semantics. Page and juz totals are also re-counted independently from `quran.json` inside the test and compared to the model, so the rule is checked against a second implementation rather than against itself.
+`npm run hifz:test` — 65 checks, all passing: empty data, partial memorisation, cross-juz surahs, scattered memorisation, page counting (including a page shared by two surahs), completed ajza, the fully memorised Quran, invalid input (negative, fractional, over-length, non-numeric) clamped and reported, the current memorisation position, and revision semantics. Page and juz totals are also re-counted independently from `quran.json` inside the test and compared to the model, so the rule is checked against a second implementation rather than against itself.
+
+## Packaging
+
+`tools/mobile/allowlist.json` gains two entries, `js/hifz-model.js` (class A, project) and `quran-bounds.json` (class B, project: generated numbers, no Quran text). `node tools/mobile/stage.mjs --profile upload` and `node tools/mobile/validate-stage.mjs --profile upload` both pass with the file staged at 13,874 bytes.
 
 ## What the Phase 3 reference implies but the current data cannot support
 

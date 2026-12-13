@@ -572,6 +572,12 @@
       "noticeRef": "project: authored for Hayati, no third-party terms"
     },
     {
+      "path": "js/hifz-model.js",
+      "class": "A",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati, no third-party terms"
+    },
+    {
       "path": "js/quran-core.js",
       "class": "A",
       "licence": "project",
@@ -4248,6 +4254,12 @@
       "class": "B",
       "licence": "conditional",
       "noticeRef": "NOTICE.md §2: Madinah mushaf artwork, King Fahd Complex; Quran Foundation reply 2026-12-10 covers only images served from its APIs and documented URLs, so these pages are not covered and have no confirmed right. The QCF fonts are granted separately: an active Developer Console account, the credit line, and distribution only inside app builds"
+    },
+    {
+      "path": "quran-bounds.json",
+      "class": "B",
+      "licence": "project",
+      "noticeRef": "project: generated from quran.json by tools/quran/build-hifz-bounds.mjs (numbers only, no Quran text)"
     },
     {
       "path": "quran.json",

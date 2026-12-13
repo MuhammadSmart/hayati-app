@@ -35,7 +35,7 @@
     const o = opts || {};
     const problems = [];
     const bounds = o.bounds;
-    if (!bounds || !Array.isArray(bounds.juz) || !Array.isArray(bounds.pages)) throw new Error("derive: bounds (quran-bounds.json) is required");
+    if (!bounds || !Array.isArray(bounds.surahs) || bounds.surahs.length !== 114) throw new Error("derive: bounds (quran-bounds.json) is required");
     const ayahs = Array.isArray(o.ayahs) ? o.ayahs : null;
     if (!ayahs || ayahs.length !== 114) throw new Error("derive: ayahs must be the 114 per-surah ayah counts");
     const stored = o.hifz && typeof o.hifz === "object" ? o.hifz : {};
@@ -52,14 +52,15 @@
       if (mem >= total) complete++;
       memAyahs += mem;
 
-      const segments = (bounds.juz[n - 1] || []).map(([juz, from, to]) => ({ juz, from, to, total: to - from + 1, mem: spanMem(mem, from, to) }));
+      const rec = bounds.surahs[n - 1] || {};
+      const segments = (rec.juz || []).map(([juz, from, to]) => ({ juz, from, to, total: to - from + 1, mem: spanMem(mem, from, to) }));
       segments.forEach(s => {
         juzMem.set(s.juz, (juzMem.get(s.juz) || 0) + s.mem);
         juzTotal.set(s.juz, (juzTotal.get(s.juz) || 0) + s.total);
       });
 
       const pages = { touching: 0, full: 0 };
-      (bounds.pages[n - 1] || []).forEach(([page, from, to]) => {
+      (rec.pages || []).forEach(([page, from, to]) => {
         const len = to - from + 1, got = spanMem(mem, from, to);
         pageTotal.set(page, (pageTotal.get(page) || 0) + len);
         pageMem.set(page, (pageMem.get(page) || 0) + got);

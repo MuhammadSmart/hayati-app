@@ -22,7 +22,16 @@ const derive = (hifz, extra) => MODEL.derive({ hifz, hifzCurrent: null, ayahs: A
 /* ---------- the generated file is quran.json, derived ---------- */
 {
   ok(BOUNDS.ayahs === TOTAL && TOTAL === 6236, `quran-bounds.json says ${BOUNDS.ayahs} ayahs; quran.json has ${TOTAL}`);
-  ok(BOUNDS.surahs === 114, "114 surahs");
+  ok(BOUNDS.surahs.length === 114, "114 surahs");
+  /* 662 is spans, not pages: a page shared by two surahs is stored once per surah. The Mushaf has 604 unique pages. */
+  const assetSpans = BOUNDS.surahs.reduce((k, r) => k + r.pages.length, 0);
+  const assetPages = new Set(); BOUNDS.surahs.forEach(r => r.pages.forEach(([p]) => assetPages.add(p)));
+  eq(assetSpans, 662, "the file stores 662 per-surah page spans");
+  eq(assetPages.size, 604, "those spans name 604 distinct pages, 1 to 604");
+  eq([Math.min(...assetPages), Math.max(...assetPages)], [1, 604], "pages run 1 to 604 with no gaps at the ends");
+  const qSpans = QURAN.s.reduce((k, s) => k + new Set(s.p).size, 0), qPages = new Set();
+  QURAN.s.forEach(s => s.p.forEach(p => qPages.add(p)));
+  eq([assetSpans, assetPages.size], [qSpans, qPages.size], "spans and unique pages match a recount from quran.json");
   /* every ayah's juz and page, recomputed from quran.json, must appear in exactly one span of its surah */
   let bad = 0, crossJuz = 0, crossPages = 0;
   QURAN.s.forEach((s, i) => {
@@ -31,8 +40,8 @@ const derive = (hifz, extra) => MODEL.derive({ hifz, hifzCurrent: null, ayahs: A
     if (juzs.length > 1) crossJuz++;
     if (pages.length > 1) crossPages++;
     for (let a = 1; a <= s.a.length; a++){
-      const j = BOUNDS.juz[i].find(([, from, to]) => a >= from && a <= to);
-      const p = BOUNDS.pages[i].find(([, from, to]) => a >= from && a <= to);
+      const j = BOUNDS.surahs[i].juz.find(([, from, to]) => a >= from && a <= to);
+      const p = BOUNDS.surahs[i].pages.find(([, from, to]) => a >= from && a <= to);
       if (!j || !p || j[0] !== s.j[a - 1] || p[0] !== s.p[a - 1]) bad++;
     }
   });
@@ -116,9 +125,21 @@ const derive = (hifz, extra) => MODEL.derive({ hifz, hifzCurrent: null, ayahs: A
   ok(bothAB > onlyA, `page ${sharedPage} (surahs ${a} and ${b}) only becomes full when both are memorised (${onlyA} -> ${bothAB} full pages)`);
 }
 
+/* ---------- the whole Quran ---------- */
+{
+  const all = {}; for (let n = 1; n <= 114; n++) all[n] = AYAHS[n - 1];
+  const r = derive(all);
+  eq(r.pages.full, 604, "memorising every surah gives exactly 604 fully memorised pages, not 662");
+  eq(r.pages.touching, 604, "and touches the same 604");
+  eq(r.totals.ayahs, 6236, "all 6,236 ayahs");
+  eq(r.totals.completeSurahs, 114, "all 114 surahs complete");
+  eq(r.juz.every(j => j.complete), true, "all 30 ajza complete");
+  eq(r.problems, [], "and nothing reported as invalid");
+}
+
 /* ---------- completed ajza ---------- */
 {
-  const j30 = BOUNDS.juz.findIndex(segs => segs.every(([j]) => j === 30));
+  const j30 = BOUNDS.surahs.findIndex(r => r.juz.every(([j]) => j === 30));
   ok(j30 >= 0, "juz 30 exists");
   const full = {}; for (let n = j30 + 1; n <= 114; n++) full[n] = AYAHS[n - 1];
   const r = derive(full);
