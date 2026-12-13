@@ -17,7 +17,7 @@
   else root.HayatiQuranAtlas = factory();
 })(typeof self !== "undefined" ? self : this, function () {
   /* in-memory only: never persisted, so no new stored field is introduced */
-  const UI = { filter: "all", openJuz: null };   /* openJuz: null means "the current juz, whatever it is" */
+  const UI = { filter: "all", openJuz: null, openRest: false };   /* openJuz: null means "the current juz, whatever it is" */
 
   const FILTERS = ["all", "memorised", "progress", "revision"];
   const setFilter = f => { if (FILTERS.includes(f)) { UI.filter = f; UI.openSurah = null; } return UI.filter; };
@@ -27,7 +27,8 @@
     if (UI.openJuz.has(j)) UI.openJuz.delete(j); else UI.openJuz.add(j);
     return [...UI.openJuz];
   }
-  const reset = () => { UI.filter = "all"; UI.openJuz = null; };
+  const toggleRest = () => { UI.openRest = !UI.openRest; return UI.openRest; };
+  const reset = () => { UI.filter = "all"; UI.openJuz = null; UI.openRest = false; };
 
   const STATE_WORD = {
     none: ["", "not started", "لم يبدأ"],
@@ -198,26 +199,48 @@
     }
     const revSet = ctx.today ? revisionSet(ctx.today) : new Set();
     const currentJuz = m.continueAt && m.continueAt.juz !== null && m.continueAt.juz !== undefined ? m.continueAt.juz : 1;
-    const groupsHtml = groups(m).map(g => {
+    /* every number a juz row shows is about that juz's own segment of a surah, never about the surah as a whole:
+       al-Baqarah at 50 of 286 is entirely inside juz 1, so juz 2 and 3 hold none of it yet */
+    const juzStats = g => {
       const surahs = g.surahs.map(n => m.surahs[n - 1]).filter(Boolean);
-      const shown = surahs.filter(s => matches(UI.filter, s, revSet) && hitsQuery(s, ctx));
+      let done = 0, started = 0;
+      surahs.forEach(x => { const seg = x.segments.find(y => y.juz === g.j); if (!seg) return;
+        if (seg.mem >= seg.total) done++; else if (seg.mem > 0) started++; });
+      const row = (m.juz || []).find(x => x.j === g.j) || { mem: 0, total: 0 };
+      return { surahs, done, started, mem: row.mem, total: row.total };
+    };
+    const rows = groups(m).map(g => ({ g, st: juzStats(g) }));
+    /* a juz that holds no memorisation and is not where the reader is gets one row for all of them, not 27 empty boxes */
+    const live = rows.filter(r => r.st.mem > 0 || r.g.j === currentJuz);
+    const rest = rows.filter(r => !(r.st.mem > 0 || r.g.j === currentJuz));
+    const rowHtml = ({ g, st }) => {
       const filtering = UI.filter !== "all" || !!String(ctx.query || "").trim();
+      const shown = st.surahs.filter(x => matches(UI.filter, x, revSet) && hitsQuery(x, ctx));
       if (filtering && !shown.length) return "";
-      /* the current juz is open on load; a filter opens any group that has matches */
       const open = filtering ? true : UI.openJuz ? UI.openJuz.has(g.j) : g.j === currentJuz;
-      const doneCount = surahs.filter(s => s.state === "full").length;
-      const startCount = surahs.filter(s => s.state === "partial" || s.state === "recorded").length;
-      /* a juz with nothing memorised says so with silence, not with two zeroes on every row */
-      const quiet = doneCount + startCount === 0;
-      const sum = quiet ? "" : ctx.L(`${doneCount} مكتملة · ${startCount} قيد الحفظ`, `${doneCount} complete · ${startCount} in progress`);
-      const head = `<button class="atlas-juz-head${quiet ? " is-quiet" : ""}" data-act="atlas-juz" data-j="${g.j}" aria-expanded="${open}" aria-controls="atlas-juz-${g.j}" aria-label="${ctx.esc(ctx.L(`الجزء ${g.j}: ${quiet ? "مفيش حفظ مسجّل" : `${doneCount} سورة مكتملة و${startCount} قيد الحفظ`}`, `Juz ${g.j}: ${quiet ? "nothing memorised" : `${doneCount} complete and ${startCount} in progress`}`))}">
+      const sum = st.mem > 0
+        ? ctx.L(`${st.done} مكتملة · ${st.started} قيد الحفظ · ${ctx.nf(st.mem)}/${ctx.nf(st.total)} آية`, `${st.done} complete · ${st.started} in progress · ${ctx.nf(st.mem)}/${ctx.nf(st.total)} ayahs`)
+        : ctx.L(`مفيش حفظ في الجزء ده لسه · ${ctx.nf(st.total)} آية`, `nothing memorised here yet · ${ctx.nf(st.total)} ayahs`);
+      const head = `<button class="atlas-juz-head${st.mem ? "" : " is-quiet"}" data-act="atlas-juz" data-j="${g.j}" aria-expanded="${open}" aria-controls="atlas-juz-${g.j}" aria-label="${ctx.esc(ctx.L(`الجزء ${g.j}: ${sum}`, `Juz ${g.j}: ${sum}`))}">
         <span class="atlas-juz-name">${ctx.L(`الجزء ${ctx.nf(g.j)}`, `Juz ${ctx.nf(g.j)}`)}</span>
-        ${sum ? `<span class="atlas-juz-sum">${sum}</span>` : ""}
+        <span class="atlas-juz-sum">${sum}</span>
         <span class="atlas-juz-chev" aria-hidden="true">${open ? "▾" : "▸"}</span>
       </button>`;
-      const body = open ? `<div class="atlas-cells" id="atlas-juz-${g.j}">${shown.map(s => cell(s, ctx, revSet, s.current) + (ctx.openSurah === s.n ? detail(s, ctx, revSet) : "")).join("")}</div>` : `<div class="atlas-cells" id="atlas-juz-${g.j}" hidden></div>`;
+      const body = open ? `<div class="atlas-cells" id="atlas-juz-${g.j}">${shown.map(x => cell(x, ctx, revSet, x.current) + (ctx.openSurah === x.n ? detail(x, ctx, revSet) : "")).join("")}</div>` : `<div class="atlas-cells" id="atlas-juz-${g.j}" hidden></div>`;
       return `<div class="atlas-juz${open ? " is-open" : ""}">${head}${body}</div>`;
-    }).join("");
+    };
+    const restRow = rest.length === 0 ? "" : `<div class="atlas-juz atlas-rest${UI.openRest ? " is-open" : ""}">
+      <button class="atlas-juz-head is-rest" data-act="atlas-rest" aria-expanded="${UI.openRest}" aria-controls="atlas-rest-list" aria-label="${ctx.esc(ctx.L(`${rest.length} جزء لسه ما اتفتحوش`, `${rest.length} ajza with nothing memorised yet`))}">
+        <span class="atlas-juz-name">${ctx.L(`${ctx.nf(rest.length)} جزء لسه ما اتفتحوش`, `${ctx.nf(rest.length)} ajza with nothing yet`)}</span>
+        <span class="atlas-juz-sum">${ctx.L(`الجزء ${ctx.nf(rest[0].g.j)} إلى ${ctx.nf(rest[rest.length - 1].g.j)}`, `juz ${ctx.nf(rest[0].g.j)} to ${ctx.nf(rest[rest.length - 1].g.j)}`)}</span>
+        <span class="atlas-juz-chev" aria-hidden="true">${UI.openRest ? "▾" : "▸"}</span>
+      </button>
+      ${UI.openRest ? `<div class="atlas-groups" id="atlas-rest-list">${rest.map(rowHtml).join("")}</div>` : `<div class="atlas-groups" id="atlas-rest-list" hidden></div>`}
+    </div>`;
+    const filtering = UI.filter !== "all" || !!String(ctx.query || "").trim();
+    const liveHtml = live.map(rowHtml).join("");
+    /* a filter that matches nothing anywhere says so, rather than showing the folded rows as if they were results */
+    const groupsHtml = filtering && !liveHtml ? emptyFilter(ctx) : liveHtml + restRow;
     return `<section class="atlas-map" aria-label="${ctx.L("خريطة المحفوظ", "Memorisation map")}">
       <div class="atlas-map-head"><span class="atlas-kicker">${ctx.L("خريطة المحفوظ", "Memorisation map")}</span><span class="atlas-map-note">${ctx.L("السور مرتبة على الأجزاء", "Surahs grouped by juz")}</span></div>
       ${filters(m, ctx)}
@@ -241,5 +264,5 @@
     return `<div class="atlas">${summary(m, c)}${hero(m, c)}${revision(m, c)}${atlas(m, c)}</div>`;
   }
 
-  return { render, summary, hero, revision, atlas, groups, matches, revisionSet, setFilter, toggleJuz, reset, UI, FILTERS };
+  return { render, summary, hero, revision, atlas, groups, matches, revisionSet, setFilter, toggleJuz, toggleRest, reset, UI, FILTERS };
 });

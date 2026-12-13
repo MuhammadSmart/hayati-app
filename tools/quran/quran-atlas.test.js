@@ -80,7 +80,11 @@ const full = {}; AYAHS.forEach((n, i) => { full[i + 1] = n; });
     const open = [...html.matchAll(/data-act="atlas-juz" data-j="(\d+)" aria-expanded="true"/g)].map(x => +x[1]);
     eq(open, [1], "juz 1 is the one open group");
     ok(/Surah 1/.test(html) && /Surah 2/.test(html), "the surah names are in the markup, not behind a tap");
-    eq((html.match(/data-act="atlas-juz" data-j="\d+" aria-expanded="false"/g) || []).length, 29, "the other 29 ajza are collapsed");
+    /* al-Baqara's 50 ayahs sit inside juz 1's own segment, so no other juz holds memorisation: the other 29 fold away */
+    ok(/data-act="atlas-rest"/.test(html), "the ajza that hold nothing fold into one row");
+    eq((html.match(/class="atlas-juz atlas-rest/g) || []).length, 1, "one folded row, not 29 empty boxes");
+    ok(/29 ajza with nothing yet/.test(html), "and it says how many there are");
+    eq((html.match(/data-act="atlas-juz" data-j="\d+" aria-expanded="false"/g) || []).length, 0, "no empty juz row is rendered on its own");
     ok(/0\/7/.test(html) && /50\/286/.test(html), "cells carry memorised over total");
     /* the fill is a CSS width; what must not appear is a percentage the user reads */
     ok(!/%/.test(html.replace(/style="[^"]*"/g, "")), "no percentage is shown in the map");
@@ -116,6 +120,17 @@ const full = {}; AYAHS.forEach((n, i) => { full[i + 1] = n; });
     ok(/juz boundaries unavailable/.test(html), "the note says the boundaries are unavailable");
     eq((html.match(/data-act="surah-open"/g) || []).length, 114, "all 114 surahs are still listed");
     ok(/50 of 286 ayahs/.test(html), "with their real counts");
+  });
+
+  await test('a juz row counts its own segment, not the whole surah: al-Baqara at 50 of 286 leaves juz 2 and 3 with nothing', () => {
+    A.reset();
+    const early = A.atlas(derive({ 2: 50 }, { hifzCurrent: 2 }), ctx());
+    ok(!/data-j="2"/.test(early) && !/data-j="3"/.test(early), "juz 2 and 3 are not rows of their own while none of their ayahs is memorised");
+    /* al-Baqara's juz 2 segment is ayahs 142-252; at 200 memorised, 59 of those 111 fall inside it */
+    const later = A.atlas(derive({ 2: 200 }, { hifzCurrent: 2 }), ctx());
+    ok(/data-j="2"/.test(later), "once memorisation reaches juz 2, it becomes a row");
+    ok(/0 complete · 1 in progress · 59\/111 ayahs/.test(later), "and its numbers are that segment's, 59 of 111, not the surah's 200 of 286");
+    ok(!/200\/286 ayahs/.test(later), "the row never reports the whole surah's count as its own");
   });
 
   await test('toggling a juz works from the default state: a collapsed group opens, the open one closes', () => {

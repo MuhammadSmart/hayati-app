@@ -102,11 +102,12 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
 
   await test('the juz headers are keyboard operable and announce their state', async () => {
     const { p, ctx } = await open();
-    await p.focus('.atlas-juz-head[data-j="2"]');
+    await p.focus('[data-act="atlas-rest"]');
     await p.keyboard.press('Enter');
-    await settle(p, 800);
-    eq(await p.getAttribute('.atlas-juz-head[data-j="2"]', 'aria-expanded'), "true", "Enter opens the juz");
-    eq(await p.getAttribute('.atlas-juz-head[data-j="1"]', 'aria-expanded'), "true", "and the first one stays open, so nothing is lost");
+    await settle(p, 900);
+    eq(await p.getAttribute('[data-act="atlas-rest"]', 'aria-expanded'), "true", "Enter opens the folded ajza");
+    ok(await p.$('#atlas-rest-list .atlas-juz-head') !== null, "and the ajza inside are listed, each still openable");
+    eq(await p.getAttribute('.atlas-juz-head[data-j="1"]', 'aria-expanded'), "true", "while the current juz stays open, so nothing is lost");
     await ctx.close();
   });
 

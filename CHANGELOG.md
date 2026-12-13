@@ -10,9 +10,12 @@
   «كمّل الحفظ» and «فتح المصحف». A finished surah has no next ayah, so a complete record gets its own card instead.
 - Today's revision lists the units the existing plan assigns, the one daily completion mark the app stores, and a route
   into the existing revision flow. The mark stays a day-level fact: no surah is ever reported as reviewed.
-- The 114 surahs are grouped by the 30 ajza from the generated `quran-bounds.json`, with the current juz open and the
-  rest compact rows that say nothing when the juz holds no memorisation. Surah names are visible at rest, Arabic or
-  transliterated to match the language, and every cell carries a glyph, its state in words and its count.
+- The 114 surahs are grouped by the 30 ajza from the generated `quran-bounds.json`. The current juz is open, a juz that
+  holds memorisation is a compact row stating its own segment («1 مكتملة · 1 قيد الحفظ · 57/148 آية»), and every juz that
+  holds none folds into a single row («28 جزء لسه ما اتفتحوش») that expands to the list. Surah names are visible at rest,
+  Arabic or transliterated to match the language, and every cell carries a glyph, its state in words and its count.
+- A juz row counts that juz's own segment of a surah, never the surah as a whole: al-Baqarah at 50 of 286 ayahs leaves
+  juz 2 and 3 holding nothing, because those 50 ayahs are all inside juz 1's segment (1–141).
 - Filters: الكل / المحفوظ / قيد الحفظ / مراجعة اليوم, which open the groups that hold a match and say so when nothing matches.
   Tapping a surah expands its details in place with the existing steppers, «السورة كاملة», «تصفير», «اجعلها الحالية» and
   the route into the Musshaf; nothing was removed or re-routed.
