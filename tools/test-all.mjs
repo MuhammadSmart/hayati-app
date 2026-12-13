@@ -225,4 +225,4 @@ for (const r of still) {
 const red = still.length || validate || tafsir || games || screen || mobile || smoke || tracker;
 if (red) console.log(`logs: ${LOGS}`); // kept to read the failure; a green run leaves nothing behind
 else { try { fs.rmSync(LOGS, { recursive: true, force: true }); } catch {} console.log('logs: removed (all green)'); }
-process.exit(red ? 1 : 0);
+process.exitCode = red ? 1 : 0;
