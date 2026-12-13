@@ -47,7 +47,11 @@ Measured in a browser against a real server, at this head:
 | `partial-bounds` | the asset is present but truncated, or a record has no spans | `null` | `null` | numbers |
 | `no-data` | no ayah counts and no usable asset | `null` | `null` | `null` |
 
-`pages` and `juz` are `null`, never `0`, so a tile cannot show "0 pages memorised" because a file failed to load. `continueAt` still resolves without boundaries, with `juz: null` instead of a guess. When the caller passes no ayah counts, the asset's own per-surah counts stand in. All four states are pinned by tests.
+`pages` and `juz` are `null`, never `0`, so a tile cannot show "0 pages memorised" because a file failed to load. In `no-bounds` and `partial-bounds` the per-surah numbers are still real and `continueAt` still resolves, with `juz: null` instead of a guess.
+
+**`no-data` is unknown, not nothing.** When neither ayah counts nor the asset can be read, the model cannot say how much of any surah is memorised, so it says so: `surahs[].mem`, `total` and `nextAyah` are `null`, `state` is `"unknown"`, `continueAt.kind` is `"unknown"` rather than `"empty"`, and scheduled revision entries carry `mem: null, total: null`. `surahs[].stored` keeps the raw stored number, so a caller can still say something is recorded without claiming a count. `derive({ hifz: { 2: 50 } })` therefore never reports "nothing recorded" for someone who has 50 ayahs: it reports `no-data` with null counts.
+
+**A caller must check `dataState` before showing any count, surah state or continue card.** When the caller passes no ayah counts but the asset is readable, the asset's own per-surah counts stand in and the state is `ok`. All four states are pinned by tests.
 
 ## Packaging
 

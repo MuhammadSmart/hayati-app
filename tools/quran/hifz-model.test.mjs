@@ -131,7 +131,22 @@ const derive = (hifz, extra) => MODEL.derive({ hifz, hifzCurrent: null, ayahs: A
   eq(nothing.dataState, "no-data", "no arguments at all reads as no-data instead of throwing");
   eq([nothing.pages, nothing.juz, nothing.totals], [null, null, null], "and pages, juz and totals are null, not zero");
   eq(nothing.surahs.length, 114, "the surah list still exists, so a caller can render without a map");
-  eq(nothing.continueAt.kind, "empty", "continue is empty rather than an error");
+  eq(nothing.continueAt.kind, "unknown", "continue is unknown, not empty: nothing is recorded and nothing measures it");
+  eq(nothing.surahs.every(r => r.state === "unknown" && r.mem === null && r.total === null && r.nextAyah === null), true,
+    "every surah reads as unknown with null counts, never as 0 memorised");
+
+  /* the case that matters: recorded ayahs but no ayah counts. It must not tell someone with 50 ayahs that nothing is recorded. */
+  const rec = MODEL.derive({ hifz: { 2: 50 }, hifzCurrent: 2, scheduled: [2, 3], recordedToday: true });
+  eq(rec.dataState, "no-data", "recorded ayahs without ayah counts: no-data");
+  eq(rec.continueAt.kind, "unknown", "the continue position does not claim empty");
+  eq([rec.continueAt.surah, rec.continueAt.ayah, rec.continueAt.juz], [null, null, null], "and carries no surah or ayah it cannot know");
+  eq([rec.surahs[1].mem, rec.surahs[1].total, rec.surahs[1].nextAyah], [null, null, null], "surah 2's counts are null, not 0");
+  eq(rec.surahs[1].state, "unknown", "its state is unknown, not none");
+  eq(rec.surahs[1].stored, 50, "while the stored record still shows 50, so a caller can say something is recorded");
+  eq([rec.totals, rec.pages, rec.juz], [null, null, null], "totals, pages and juz stay null");
+  eq(rec.revision.scheduled, [{ n: 2, mem: null, total: null }, { n: 3, mem: null, total: null }], "scheduled revision carries null counts, not zeros");
+  eq(rec.revision.recordedToday, true, "and the day's flag is still reported as the app stores it");
+  eq(rec.revision.perSurahCompletionKnown, false, "with no per-surah completion claimed");
 
   const noBounds = derive({ 2: 50 }, { bounds: undefined });
   eq(noBounds.dataState, "no-bounds", "ayah counts without the asset: no-bounds");

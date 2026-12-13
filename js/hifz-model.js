@@ -11,14 +11,17 @@
  *   - a surah that crosses a juz contributes only its own segment to each juz, so no ayah is counted twice.
  *   - invalid stored values are clamped and reported in `problems`, never silently trusted or thrown on.
  *   - missing or partial metadata never throws and never produces a number that looks real: `dataState` says what was
- *     available, and `pages` and `juz` are null rather than 0 when the boundaries could not be read. A caller that shows
- *     a count must check dataState first; a caller that only lists surahs and the continue position can work without it.
+ *     available, and `pages` and `juz` are null rather than 0 when the boundaries could not be read.
+ *   - every caller must check `dataState` before showing a count, a surah state or the continue card. In "no-data" the
+ *     ayah counts themselves are unknown, so `mem`, `total` and `nextAyah` are null, `state` is "unknown" and
+ *     `continueAt.kind` is "unknown": nothing there can be read as "nothing memorised". "no-bounds" and
+ *     "partial-bounds" keep real per-surah numbers and only lose `pages` and `juz`.
  */
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory();
   else root.HayatiHifzModel = factory();
 })(typeof self !== "undefined" ? self : this, function () {
-  const STATE = { NONE: "none", PARTIAL: "partial", FULL: "full" };
+  const STATE = { NONE: "none", PARTIAL: "partial", FULL: "full", UNKNOWN: "unknown" };
   /* what the model was able to read: "ok" (ayah counts and all 114 boundary records), "no-bounds" (the asset is absent,
      so pages and juz are null), "partial-bounds" (the asset is present but not usable, so pages and juz are null), or
      "no-data" (nothing to describe: no ayah counts anywhere) */
@@ -81,12 +84,14 @@
 
     for (let n = 1; n <= 114; n++) {
       const total = ayahs ? ayahs[n - 1] : null;
-      const mem = total === null ? 0 : toCount(stored[n], total, n, problems);
+      /* null, not 0, when the surah's length is unknown: a zero would read as "nothing memorised" */
+      const mem = total === null ? null : toCount(stored[n], total, n, problems);
       if (total !== null) {
         if (mem > 0) started++;
         if (mem >= total) complete++;
         memAyahs += mem;
       }
+      const raw = Number(stored[n]);
 
       const rec = known ? bounds.surahs[n - 1] : null;
       const segments = rec ? rec.juz.map(([juz, from, to]) => ({ juz, from, to, total: to - from + 1, mem: spanMem(mem, from, to) })) : [];
@@ -109,7 +114,9 @@
 
       surahs.push({
         n, mem, total, segments, pages,
-        state: total === null || mem === 0 ? STATE.NONE : mem >= total ? STATE.FULL : STATE.PARTIAL,
+        /* what the stored record says, even when its surah length is unknown, so "something is recorded" survives */
+        stored: Number.isFinite(raw) && raw > 0 ? raw : 0,
+        state: total === null ? STATE.UNKNOWN : mem === 0 ? STATE.NONE : mem >= total ? STATE.FULL : STATE.PARTIAL,
         current: false,
         /* the next ayah to memorise, or null when the surah is complete or its length is unknown */
         nextAyah: total === null || mem >= total ? null : mem + 1
@@ -152,7 +159,10 @@
       pages: known ? { touching: pagesTouching, full: pagesFull } : null,
       juz, surahs, problems,
       /* "where to continue" and "nothing left to continue" are different from "nothing recorded at all" */
-      continueAt: cs ? { kind: "continue", surah: cs.n, ayah: cs.nextAyah, juz: juzOfAyah(cs) } : (memAyahs > 0 ? { kind: "complete", surah: null, ayah: null, juz: null } : { kind: "empty", surah: null, ayah: null, juz: null }),
+      continueAt: cs ? { kind: "continue", surah: cs.n, ayah: cs.nextAyah, juz: juzOfAyah(cs) }
+        : !ayahs ? { kind: "unknown", surah: null, ayah: null, juz: null }   /* nothing recorded and nothing to compare against: not the same as empty */
+        : memAyahs > 0 ? { kind: "complete", surah: null, ayah: null, juz: null }
+        : { kind: "empty", surah: null, ayah: null, juz: null },
       revision: {
         /* which surahs the plan assigns to today - and nothing about whether they were reviewed */
         scheduled: scheduled.map(n => ({ n, mem: surahs[n - 1].mem, total: surahs[n - 1].total })),
