@@ -360,3 +360,35 @@ input:where(:not(:is(.sheet:has(.msheet),.sheet.asheet,#main:has(.subnav a[href=
 :is(#main:has(.subnav a[href="#mushaf"][aria-current]),.sheet:has(.msheet),.sheet.asheet){--accent-ink:#FFFFFF;--accent-soft:#DFEDE5;--accent:#0F6552;--bad-soft:#F8E1DE;--bad:#B0281F;--bg:#F6F1E8;--brass:#B8873A;--gold-soft:#F3E6C9;--gold:#7E5410;--good:#2F7A34;--ink-2:#44524A;--ink-3:#59675E;--ink:#1B2822;--line:#E3DACA;--night-2:#0F5F4D;--night:#0B4437;--shadow-1:0 1px 1px rgba(60,45,20,.04),0 3px 10px rgba(60,45,20,.05);--shadow-2:0 2px 4px rgba(60,45,20,.06),0 12px 28px rgba(60,45,20,.09);--surface-2:#EEE7D9;--surface:#FFFDF8;--t-h2:16px;--ui:"IBM Plex Sans Arabic",system-ui,"Segoe UI",Tahoma,sans-serif;--warn:#945600;--paper-ink:#F4EEDD;color:var(--ink);font-family:var(--ui)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(#main:has(.subnav a[href="#mushaf"][aria-current]),.sheet:has(.msheet),.sheet.asheet){--accent-ink:#06231C;--accent-soft:#163A32;--accent:#46C3A6;--bg:#0D1311;--brass:#D8A857;--gold-soft:#3A2E17;--gold:#E2B45E;--ink-2:#B4BEB7;--ink-3:#8F9C94;--ink:#ECEBE3;--line:#2A3631;--night-2:#0E5444;--night:#0A3B31;--shadow-1:0 1px 2px rgba(0,0,0,.35);--surface-2:#1E2824;--surface:#151D1A;--t-h2:16px;--ui:"IBM Plex Sans Arabic",system-ui,"Segoe UI",Tahoma,sans-serif;--paper-ink:#F4EEDD}}
 :root[data-theme="dark"] :is(#main:has(.subnav a[href="#mushaf"][aria-current]),.sheet:has(.msheet),.sheet.asheet){--accent-ink:#06231C;--accent-soft:#163A32;--accent:#46C3A6;--bg:#0D1311;--brass:#D8A857;--gold-soft:#3A2E17;--gold:#E2B45E;--ink-2:#B4BEB7;--ink-3:#8F9C94;--ink:#ECEBE3;--line:#2A3631;--night-2:#0E5444;--night:#0A3B31;--shadow-1:0 1px 2px rgba(0,0,0,.35);--surface-2:#1E2824;--surface:#151D1A;--t-h2:16px;--ui:"IBM Plex Sans Arabic",system-ui,"Segoe UI",Tahoma,sans-serif;--paper-ink:#F4EEDD}
+
+/* #175: the prayer row is a stack, not five equal tiles. The next prayer keeps the large card, the prayers still to come
+   are one-line rows, the logged ones collect into a single row of chips, and a fully logged day closes with one banner. */
+.hero .prayers{display:flex;flex-direction:column;gap:6px}
+.hero .prayers .ptile{width:100%}
+.hero .prow{display:flex;align-items:center;gap:8px;justify-content:space-between;width:100%;min-height:40px;padding:0 12px;
+  border:1px solid rgba(255,255,255,.14);border-radius:12px;background:rgba(255,255,255,.06);color:var(--on-night);font-size:15px;text-align:start}
+.hero .prow .tm{font-size:12.5px;color:rgba(244,238,221,.82);font-variant-numeric:tabular-nums;margin-inline-start:auto}
+.hero .prow .st{font-size:12px;color:rgba(244,238,221,.66)}
+.hero .prow:hover{background:rgba(255,255,255,.12)}
+.hero .prow[aria-expanded="true"],.hero .pchip[aria-expanded="true"]{outline:2px solid #fff;outline-offset:2px}
+.hero .pchips{display:flex;flex-wrap:wrap;gap:6px}
+.hero .pchip{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:0 12px;border-radius:999px;font-size:14px;
+  border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.1);color:var(--on-night)}
+.hero .pchip .ck{font-size:12px;opacity:.9}
+.hero .pchip.mosque,.hero .pchip.ontime{background:#EAF4EC;border-color:#EAF4EC;color:#0E3F33}
+.hero .pchip.late{background:#F6E6C4;border-color:#F6E6C4;color:#4D3306}
+.hero .pchip.missed{background:#F3D7D2;border-color:#F3D7D2;color:#5A1B15}
+.hero .pchip:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.hero .pdone{position:relative;overflow:hidden;border-radius:14px;padding:16px 14px 12px;text-align:center;
+  background:radial-gradient(130% 150% at 50% -10%,rgba(232,199,126,.16),rgba(255,255,255,.04) 70%)}
+.hero .pdone .moon{position:absolute;inset-inline-end:8px;top:4px;color:#E8C77E;opacity:.28;pointer-events:none}
+.hero .pdone-line{position:relative;margin:0;font-family:var(--ar);font-size:24px;line-height:1.55;color:var(--on-night)}
+.hero .pdone-more{position:relative;margin-top:8px}
+.hero .pdone-more summary{display:inline-flex;align-items:center;min-height:32px;padding:0 12px;border-radius:999px;cursor:pointer;
+  list-style:none;font-size:13px;color:rgba(244,238,221,.85);border:1px solid rgba(255,255,255,.22)}
+.hero .pdone-more[open] summary{margin-bottom:8px}
+.hero .pdone-chips{justify-content:center}
+/* #175: the status panel is pinned inside the card, so opening it no longer makes the card taller (+62 px before) */
+.hero .popts{position:absolute;inset-inline:12px;bottom:10px;margin:0;z-index:6;box-shadow:0 -8px 24px rgba(0,0,0,.4)}
+/* #175: the adhkar/sunnah summary stays on one line, so filling it cannot wrap the card taller (+40 px in Arabic before) */
+.hero .hero-more summary{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

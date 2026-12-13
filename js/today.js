@@ -163,13 +163,35 @@ function heroCard(){
      so after Isha it is tomorrow's Fajr; the line and the tile of that same prayer both print this one string, and no
      second rounding or offset sits between them. */
   const npT = np ? fmtTime(np.at) : "", npTomorrow = !!np && np.day !== k;
-  const tiles = PRAYERS.map(x => { const s = p[x.k], nx = !!np && np.p.k === x.k && (np.day === k || npTomorrow);
+  /* #175: the row is a stack now, not five equal tiles. The next prayer keeps the large card, the prayers still to come
+     are one-line rows, and the logged ones collect into a single row of chips, so the block gets shorter as the day fills.
+     When all five are logged the row is replaced by the closing banner, with a way back in for an undo. */
+  const nxK = np && (np.day === k || npTomorrow) ? np.p.k : null;
+  const loggedK = PRAYERS.filter(x => p[x.k]).map(x => x.k);
+  const bigK = nxK && !p[nxK] ? nxK : (PRAYERS.find(x => !p[x.k]) || {}).k;
+  const allDone = loggedK.length === PRAYERS.length;
+  const tile = x => { const s = p[x.k], nx = x.k === nxK;
     /* #78: the tile of a next prayer that belongs to tomorrow prints tomorrow's time (the same npT the line prints) and
        says «بكرة» instead of a record state, because tomorrow's prayer has not come and cannot be logged yet. */
     const tm = nx && npTomorrow ? npT : fmtTime(t[x.k]);
     const st = nx && npTomorrow ? L("بكرة", "Tomorrow") : s ? psL(s) : L("ما اتسجلتش", "Not logged");
     return `<button class="ptile ${s || ""} ${nx ? "next" : ""}" data-act="prayer-open" data-p="${x.k}" aria-expanded="${state.openPrayer === x.k}">
-      <span class="ar">${x.ar}</span>${LANG === "en" ? `<span class="en">${x.en}</span>` : ""}<span class="tm">${tm}</span><span class="st">${st}</span></button>`; }).join("");
+      <span class="ar">${x.ar}</span>${LANG === "en" ? `<span class="en">${x.en}</span>` : ""}<span class="tm">${tm}</span><span class="st">${st}</span></button>`; };
+  const slim = x => `<button class="prow" data-act="prayer-open" data-p="${x.k}" aria-expanded="${state.openPrayer === x.k}">
+      <span class="ar">${x.ar}</span><span class="tm">${fmtTime(t[x.k])}</span><span class="st">${L("ما اتسجلتش", "Not logged")}</span></button>`;
+  const chip = x => `<button class="pchip ${p[x.k]}" data-act="prayer-open" data-p="${x.k}" aria-expanded="${state.openPrayer === x.k}" aria-label="${esc(pName(x))} · ${esc(psL(p[x.k]))}">
+      <span class="ar">${x.ar}</span><span class="ck" aria-hidden="true">✓</span></button>`;
+  const bigX = PRAYERS.find(x => x.k === bigK);
+  const rowsX = PRAYERS.filter(x => x.k !== bigK && !p[x.k]);
+  const chipsX = PRAYERS.filter(x => x.k !== bigK && p[x.k]);
+  /* the moon sits behind the line, quiet: one crescent and three stars, no rays, nothing that moves */
+  const doneBanner = () => `<div class="pdone" role="status">
+      <svg class="moon" width="92" height="92" viewBox="0 0 92 92" aria-hidden="true" focusable="false">
+        <path d="M58 10a36 36 0 1 0 0 72 29 29 0 1 1 0-72z" fill="currentColor"/>
+        <circle cx="76" cy="20" r="2.6" fill="currentColor"/><circle cx="86" cy="38" r="1.8" fill="currentColor"/><circle cx="70" cy="7" r="1.5" fill="currentColor"/>
+      </svg>
+      <p class="pdone-line">${L("خمسة من خمسة، ربنا يتقبل", "Five of five today. May He accept them.")}</p>
+      <details class="pdone-more"><summary>${L("تعديل", "Edit")}</summary><div class="pchips pdone-chips">${PRAYERS.map(chip).join("")}</div></details></div>`;
   const openP = PRAYERS.find(x => x.k === state.openPrayer);
   /* #81: at most one primary action (the recorded state, see #115 below), the rest secondary, and the destructive «امسح التسجيل» set apart under a rule and confirmed on a second press. The header
      names the prayer and its recorded state, so the state reads without reading the buttons. */
@@ -192,7 +214,7 @@ function heroCard(){
   const sunN = Object.keys(d.sunnah || {}).length;
   /* .26: the card took half a phone screen. The name and the countdown share a line, and the sunrise line, the adhkar and
      the sunnah are one row of small toggles that open below it (the owner: "too big, make it easy on the eye") */
-  return `<section class="card hero" id="hero" aria-label="${L("الصلاة", "Salah")}">${skyHTML()}${head}<div class="prayers">${tiles}</div>${opts}
+  return `<section class="card hero" id="hero" aria-label="${L("الصلاة", "Salah")}">${skyHTML()}${head}${allDone ? doneBanner() : `<div class="prayers">${bigX ? tile(bigX) : ""}${rowsX.map(slim).join("")}${chipsX.length ? `<div class="pchips">${chipsX.map(chip).join("")}</div>` : ""}</div>`}${opts}
     <div class="hero-mores">
     <details id="adh-details" class="hero-more" ${state.adhOpen ? "open" : ""}><summary>${L("الأذكار", "Adhkar")}${adhk.length ? ` <span class="muted small">· ${adhk.join(" · ")} ✓</span>` : ""}</summary>
     <div class="row" style="margin-top:8px">
