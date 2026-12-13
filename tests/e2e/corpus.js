@@ -154,6 +154,10 @@ const { populated } = require('../fixtures/populated');
 
   await test('a hadith question is about the hadith the person read, and opens it when asked', async () => {
     const p = await mk(); await load(p);
+    /* leave the feed first and let its seen-mark timer run out: the cards on screen are marked seen 1.2 s after they show,
+       and with the Quran pool now small enough that the feed shows hadith at once, that mark would add hadith the person
+       did not read to the library seeded below */
+    await p.evaluate(() => { state.exTab = 'challenge'; render(); }); await settle(p, 1800);
     const seed = await p.evaluate(() => {
       const x = DATA.hadith.h.filter(y => qWords(y[2]).length >= 10)[0];
       state.library = { ["isl-hadith-" + x[0]]: { st: "seen", c: 1 } }; state.libVer = (state.libVer || 0) + 1;
