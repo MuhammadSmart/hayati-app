@@ -9,7 +9,7 @@ Phase 2 of the hifz view. No production UI yet; nothing here is wired into a scr
 | `quran-bounds.json` | Generated asset at the repo root. Ayah-level juz and page boundaries, per-surah ayah counts, per-juz ayah totals. |
 | `tools/quran/build-hifz-bounds.mjs` | The only writer. `node tools/quran/build-hifz-bounds.mjs` regenerates the asset; `--check` fails unless the file on disk is byte-identical to a fresh build. |
 | `js/hifz-model.js` | Pure module `HayatiHifzModel.derive({hifz, hifzCurrent, ayahs, bounds, scheduled, recordedToday})`. No DOM, no storage, no network. |
-| `tools/quran/hifz-model.test.mjs` | 65 checks, run as `npm run hifz:test` and from `tools/test-all.mjs`. |
+| `tools/quran/hifz-model.test.mjs` | 81 checks, run as `npm run hifz:test` and from `tools/test-all.mjs`. |
 
 ## The asset
 
@@ -23,9 +23,31 @@ Phase 2 of the hifz view. No production UI yet; nothing here is wired into a scr
 
 `sw.js` warms `quran-bounds.json` in the background with the other data files (`OPTIONAL`, next to `quran.json`), so the map works offline through the caching the app already has. No cache-version bump and no install-path change: the warm pass runs on every start and skips files already saved.
 
+**The existing-installation limit, stated plainly.** A device that already has the old shell cache does not receive the file when the worker updates. `SHELL_CACHE` is unchanged, so the new worker installs into the same cache and its install step copies across only the optional files the old cache already held; `quran-bounds.json` was not one of them. The file arrives on the **first start after the worker updates, and only while online**, when `js/shell.js` asks the worker to warm. Between the update and that start the app has no boundaries, so the map must be built from `derive()`'s `no-bounds` state rather than from page numbers. In the Android package this does not apply: the asset is inside the package.
+
+Measured in a browser against a real server, at this head:
+
+| Case | Result |
+| --- | --- |
+| Fresh install, new worker | `hayati-shell-v178` holds 80 entries, including `quran-bounds.json`; worker active and controlling |
+| Existing install, old worker (79 entries, no bounds), then the deploy | `controllerchange` fired, reload and warm ran, the same `hayati-shell-v178` cache then held 81 entries with `quran-bounds.json` present, and `quran.json` was still there |
+
 ## Tests
 
-`npm run hifz:test` — 65 checks, all passing: empty data, partial memorisation, cross-juz surahs, scattered memorisation, page counting (including a page shared by two surahs), completed ajza, the fully memorised Quran, invalid input (negative, fractional, over-length, non-numeric) clamped and reported, the current memorisation position, and revision semantics. Page and juz totals are also re-counted independently from `quran.json` inside the test and compared to the model, so the rule is checked against a second implementation rather than against itself.
+`npm run hifz:test` — 81 checks, all passing: empty data, partial memorisation, cross-juz surahs, scattered memorisation, page counting (including a page shared by two surahs), completed ajza, the fully memorised Quran, invalid input (negative, fractional, over-length, non-numeric) clamped and reported, the current memorisation position, and revision semantics. Page and juz totals are also re-counted independently from `quran.json` inside the test and compared to the model, so the rule is checked against a second implementation rather than against itself.
+
+## Missing or partial metadata
+
+`derive()` never throws for absent or unusable boundaries, and it never reports a number it cannot support. `dataState` says what it could read:
+
+| `dataState` | When | `pages` | `juz` | `totals` |
+| --- | --- | --- | --- | --- |
+| `ok` | ayah counts and all 114 boundary records | numbers | 30 rows | numbers |
+| `no-bounds` | ayah counts but no asset | `null` | `null` | numbers |
+| `partial-bounds` | the asset is present but truncated, or a record has no spans | `null` | `null` | numbers |
+| `no-data` | no ayah counts and no usable asset | `null` | `null` | `null` |
+
+`pages` and `juz` are `null`, never `0`, so a tile cannot show "0 pages memorised" because a file failed to load. `continueAt` still resolves without boundaries, with `juz: null` instead of a guess. When the caller passes no ayah counts, the asset's own per-surah counts stand in. All four states are pinned by tests.
 
 ## Packaging
 

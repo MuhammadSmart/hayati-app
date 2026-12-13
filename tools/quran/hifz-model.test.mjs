@@ -125,6 +125,38 @@ const derive = (hifz, extra) => MODEL.derive({ hifz, hifzCurrent: null, ayahs: A
   ok(bothAB > onlyA, `page ${sharedPage} (surahs ${a} and ${b}) only becomes full when both are memorised (${onlyA} -> ${bothAB} full pages)`);
 }
 
+/* ---------- missing or partial metadata: defined behaviour, never a throw and never a fake zero ---------- */
+{
+  const nothing = MODEL.derive({});
+  eq(nothing.dataState, "no-data", "no arguments at all reads as no-data instead of throwing");
+  eq([nothing.pages, nothing.juz, nothing.totals], [null, null, null], "and pages, juz and totals are null, not zero");
+  eq(nothing.surahs.length, 114, "the surah list still exists, so a caller can render without a map");
+  eq(nothing.continueAt.kind, "empty", "continue is empty rather than an error");
+
+  const noBounds = derive({ 2: 50 }, { bounds: undefined });
+  eq(noBounds.dataState, "no-bounds", "ayah counts without the asset: no-bounds");
+  eq([noBounds.pages, noBounds.juz], [null, null], "pages and juz are null, so no count can be shown as real");
+  eq(noBounds.totals.ayahs, 50, "memorised ayahs still count");
+  eq(noBounds.surahs[1].state, "partial", "and the surah state is still right");
+  eq(noBounds.continueAt, { kind: "continue", surah: 2, ayah: 51, juz: null }, "continue works, with a null juz rather than a guess");
+
+  const truncated = JSON.parse(JSON.stringify(BOUNDS));
+  truncated.surahs = truncated.surahs.slice(0, 100);
+  const part = derive({ 2: 50 }, { bounds: truncated });
+  eq(part.dataState, "partial-bounds", "a truncated asset: partial-bounds");
+  eq([part.pages, part.juz], [null, null], "and null rather than a count over the part it could read");
+
+  const broken = JSON.parse(JSON.stringify(BOUNDS));
+  delete broken.surahs[3].pageSpans;
+  eq(derive({ 4: 5 }, { bounds: broken }).dataState, "partial-bounds", "a record with no page spans: partial-bounds");
+  eq(derive({ 4: 5 }, { bounds: broken }).pages, null, "and no page numbers from it");
+
+  const onlyBounds = MODEL.derive({ hifz: { 2: 50 }, bounds: BOUNDS });
+  eq(onlyBounds.dataState, "ok", "the asset's own ayah counts stand in when the caller passes none");
+  eq(onlyBounds.totals.ayahs, 50, "and the totals are the same");
+  eq(onlyBounds.pages.full, derive({ 2: 50 }).pages.full, "and so are the page numbers");
+}
+
 /* ---------- the whole Quran ---------- */
 {
   const all = {}; for (let n = 1; n <= 114; n++) all[n] = AYAHS[n - 1];
