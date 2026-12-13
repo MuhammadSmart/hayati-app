@@ -81,7 +81,9 @@ function pauseOptions(){
   if (tr === "lonely" && c) opts.unshift({k:"contact", id:c.id, t:L(`كلّم ${c.name}`, `Call ${c.name}`), d:sinceText(c)});
   if (!isNight()) opts.push({k:"feed", t:L("الفيد الصحي","The healthy feed"), d:L("10 كروت بتقلّبها زي الريلز، وبعدين بيخلص","10 cards you swipe like reels, and then it ends")});
   if (c && tr !== "lonely") opts.push({k:"contact", id:c.id, t:L(`كلّم ${c.name}`, `Call ${c.name}`), d:sinceText(c)});
-  else { const morning = new Date().getHours() < 12; opts.push({k:"adhkar", t: morning ? L("أذكار الصباح","Morning adhkar") : L("أذكار المساء","Evening adhkar"), d:L("من حصن المسلم، 5 دقايق","From Hisn al-Muslim, about 5 minutes")}); }
+  else { const morning = new Date().getHours() < 12, ad = (state.days[k] || {}).adhkar || {};
+    /* nothing the user already logged today */
+    if (!ad[morning ? "morning" : "evening"]) opts.push({k:"adhkar", t: morning ? L("أذكار الصباح","Morning adhkar") : L("أذكار المساء","Evening adhkar"), d:L("من حصن المسلم، 5 دقايق","From Hisn al-Muslim, about 5 minutes")}); }
   const m = pickR(r, PZ_MOVES); opts.push({k:"move", t:L(m[0], m[1]), d:L("حاجة بسيطة في الحقيقة، بعيد عن الشاشة","Something small and real, away from the screen")});
   return opts.slice(0, 5);
 }
@@ -90,6 +92,7 @@ function pauseChoices(){
   return `<section class="card c12"><div class="pz-trig"><span class="lbl">${L("إيه اللي جابك هنا دلوقتي؟","What brought you here right now?")}</span>${TRIGGERS.map(t => `<button class="${tr === t[0] ? "on" : ""}" data-act="pz-trig" data-t="${t[0]}" aria-pressed="${tr === t[0]}">${L(t[1], t[2])}</button>`).join("")}</div>
     ${tr ? `<p class="pz-tip muted">${L(TRIG_TIP[tr][0], TRIG_TIP[tr][1])}</p>` : ""}
     <h2>${L("اختار حاجة واحدة بدل السكرول","Pick one thing instead of scrolling")}</h2>
+    <p class="muted small" style="margin:0 0 8px">${L("«قاومت» بتتحسب لما تختار حاجة من دول.","It counts as turned around when you pick one of these.")}</p>
     <div class="pz-opts">${pauseOptions().map((o, i) => `<button class="pz-opt${i === 0 ? " first" : ""}" data-act="pz-do" data-k="${o.k}" ${o.id?`data-id="${esc(o.id)}"`:""} ${o.k==="move"?`data-t="${esc(o.t)}"`:""}><b>${esc(o.t)}</b><span>${esc(o.d)}</span></button>`).join("")}</div>
     <div style="margin-top:12px;text-align:center"><button class="btn sm ghost" data-act="pz-gave">${L("لأ، هفتح السوشيال برضه","No, I'll open social media anyway")}</button></div></section>`;
 }

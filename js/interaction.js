@@ -174,7 +174,8 @@
   }
   const PRAYER_NAME = k => { const p = PRAYERS.find(x => x.k === k); return p ? L(p.ar, p.en) : k; };
   const STATUS_NAME = s => (PSTATUS[s] ? L(PSTATUS[s].ar, PSTATUS[s].en) : s);
-  wrapDayAct("prayer-set", el => `${PRAYER_NAME(el.dataset.p)} · ${el.dataset.s ? STATUS_NAME(el.dataset.s) : L("مسح", "Cleared")}`);
+  /* read after the tap: tapping the recorded status again clears it, and the toast says so */
+  wrapDayAct("prayer-set", (el, k) => { const s = (getDay(k).prayers || {})[el.dataset.p]; return `${PRAYER_NAME(el.dataset.p)} · ${s ? STATUS_NAME(s) : L("اتشالت", "Removed")}`; });
   wrapDayAct("adhkar", el => ({ morning: L("أذكار الصباح", "Morning adhkar"), evening: L("أذكار المساء", "Evening adhkar"), sleep: L("أذكار النوم", "Adhkar before sleep") }[el.dataset.k] || L("الأذكار", "Adhkar")));
   wrapDayAct("sunnah", el => (SUNNAH.find(x => x.k === el.dataset.k) ? L(SUNNAH.find(x => x.k === el.dataset.k).ar, SUNNAH.find(x => x.k === el.dataset.k).en) : L("السنن", "Sunnah")));
 

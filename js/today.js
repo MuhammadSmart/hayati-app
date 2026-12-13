@@ -212,11 +212,13 @@ const SLEEP_TIMES = ["21:00", "21:30", "22:00", "22:30", "23:00", "23:30", "00:0
 const SETUP_LAYOUTS = [["focused", "مركّزة", "Focused", "الأهم بس", "Only the essentials"],
   ["balanced", "متوازنة", "Balanced", "+ الجيم والمحاسبة", "+ gym and muhasabah"],
   ["full", "كاملة", "Everything", "كل الكروت", "Every card"]];
-/* the chosen layout, without the gym card when the person said they don't go */
-function applySetupLayout(){
-  const ids = (TODAY_PRESETS[state.settings.setupLayout] || TODAY_PRESETS.focused).filter(id => !(state.settings.noGym && id === "gym"));
-  setTodayShown(ids);
+/* a layout's cards: without the gym card when the person said they don't go, and with it in every layout when they said they do */
+function presetIds(p){
+  const ids = (TODAY_PRESETS[p] || TODAY_PRESETS.focused).filter(id => !(state.settings.noGym && id === "gym"));
+  if (state.settings.noGym === false && !ids.includes("gym")) ids.push("gym");
+  return ids;
 }
+const applySetupLayout = () => setTodayShown(presetIds(state.settings.setupLayout));
 function setupCard(){
   if (state.settings.setupDone || Object.keys(state.days).length || state.mode === "private") return "";
   const head = `<h2>${L("أهلاً بيك في حياتي", "Welcome to Hayati")}</h2>
@@ -264,7 +266,7 @@ function todayCustomizer(){
       <button class="iconbtn sm" type="button" data-act="cust-move" data-id="${id}" data-d="1" ${i === order.length - 1 ? "disabled" : ""} aria-label="${L(`حرّك ${nm} لتحت`, `Move ${nm} down`)}">↓</button></span></li>`; }).join("") : "";
   return `<section class="card cust" id="customize"><h2>${L("تخصيص اليوم", "Customize Today")} <span class="right"><button class="btn sm" type="button" data-act="cust-toggle" aria-expanded="${open}" aria-controls="cust-panel">${open ? L("إغلاق", "Close") : L("تعديل", "Edit")}</button></span></h2>
     <div id="cust-panel" ${open ? "" : "hidden"}><p class="small muted" style="margin:0 0 10px">${L("الصلاة دايمًا فوق، وتحتها «عايز تمسك الموبايل؟». اختار باقي الكروت اللي تظهر ورتّبها بالأسهم. بتتحفظ مع النسخة الاحتياطية.", "The next prayer always stays on top, with “Picking up your phone?” right under it. Choose which other cards show and move them with the arrows. This is saved in your backup.")}</p>
-      <div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:10px">${[["focused", "مركّز", "Focused"], ["balanced", "متوازن", "Balanced"], ["full", "الكل", "Everything"]].map(x => `<button class="btn sm" type="button" data-act="cust-preset" data-p="${x[0]}">${L(x[1], x[2])}</button>`).join("")}</div>
+      <div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:10px">${[["focused", "مركّزة", "Focused"], ["balanced", "متوازنة", "Balanced"], ["full", "كاملة", "Everything"]].map(x => `<button class="btn sm" type="button" data-act="cust-preset" data-p="${x[0]}">${L(x[1], x[2])}</button>`).join("")}</div>
       <div class="row small" style="gap:8px;margin-bottom:10px"><span>${L("وقفة قبل النوم", "Evening pause")}</span><select data-change="mh-lead" aria-label="${L("وقت ظهور وقفة قبل النوم", "When the evening pause appears")}">${[[0, "مقفولة", "Off"], [30, "قبل النوم بنص ساعة", "30 min before bed"], [60, "قبل النوم بساعة", "1 hour before bed"], [90, "قبل النوم بساعة ونص", "90 min before bed"]].map(x => `<option value="${x[0]}" ${muhasabahLead() === x[0] ? "selected" : ""}>${L(x[1], x[2])}</option>`).join("")}</select></div>
       <div class="row small" style="gap:8px;margin-bottom:10px"><span>${L("توصيات «الآن»", "“Now” suggestions")}: <b>${state.settings.nowEnabled === false ? L("متوقفة", "off") : L("تعمل", "on")}</b></span>${state.settings.nowEnabled === false ? `<button class="btn sm" type="button" data-act="now-on">${L("تشغيل", "Turn on")}</button>` : `<button class="btn sm" type="button" data-act="now-off">${L("إيقاف", "Turn off")}</button>`}</div>
       <ol class="cust-list">${list}</ol></div></section>`;
@@ -291,9 +293,11 @@ function quranCard(){
 /* Exact local minutes, never the rounded sleepHour: a 00:30 bedtime opens its window at 23:30 the evening before, and
    the day it asks about is the day that is ending (nightKey), so a window that crosses midnight keeps one reflection day. */
 function muhasabahLead(){ const v = state.settings.muhasabahLeadMins; return v === 0 ? 0 : (Number.isFinite(+v) && +v > 0 ? +v : 60); }
+/* the evening is from Maghrib until Fajr: the day's review never shows in the morning or the afternoon */
+const eveningNow = (now = new Date()) => { const t = prayerTimes(todayKey()); return now >= t.maghrib || now < t.fajr; };
 function eveningWindow(now = new Date()){
   const lead = muhasabahLead(), sl = sleepMins(), mins = now.getHours() * 60 + now.getMinutes(), start = (sl - lead + 1440) % 1440;
-  const on = !!lead && (start <= sl ? (mins >= start && mins < sl) : (mins >= start || mins < sl));
+  const on = !!lead && eveningNow(now) && (start <= sl ? (mins >= start && mins < sl) : (mins >= start || mins < sl));
   return { on, start, bedtime: sl, leadMins: lead, mins, day: nightKey() };
 }
 /* "Later" is a setting, not a stray key: every other dismissal in this app lives in state.settings (nowDismissed through
@@ -392,7 +396,7 @@ Object.assign(CHANGE, {
 /* ---------- the page ---------- */
 function todayFlow(noReflect){
   const on = new Set(todayShown()), items = [];
-  todayOrder().forEach(id => { if (!on.has(id) || (noReflect && id === "reflect")) return; const html = TODAY_CARDS.find(c => c[0] === id)[3](); if (html) items.push({id, html}); });
+  todayOrder().forEach(id => { if (!on.has(id) || (noReflect && id === "reflect") || (id === "reflect" && state.day === todayKey() && !eveningNow())) return; const html = TODAY_CARDS.find(c => c[0] === id)[3](); if (html) items.push({id, html}); });
   return items;
 }
 /* #141: on a Friday, one line under the prayer card naming the Friday sunan from the FRIDAY set the sunan log uses.
@@ -432,7 +436,7 @@ Object.assign(ACT, {
     if (location.hash !== "#personalize"){ location.hash = "#personalize"; setTimeout(() => { render(); land(); }, 60); }
     else { render(); land(); }
   },
-  "cust-preset": el => setTodayShown(TODAY_PRESETS[el.dataset.p] || TODAY_PRESETS.full, true),
+  "cust-preset": el => setTodayShown(presetIds(el.dataset.p), true),
   "cust-card": el => { const on = new Set(todayShown()); if (el.checked) on.add(el.dataset.id); else on.delete(el.dataset.id); setTodayShown([...on], el.dataset.id === "context"); },
   "cust-move": el => {
     const id = el.dataset.id, d = +el.dataset.d, r = moveTodayCard(id, d); if (!r) return;
