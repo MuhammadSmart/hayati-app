@@ -9,8 +9,9 @@ the existing tokens; the Mushaf, the layout and the look of each control are unc
 - The task box, the "I don't work" box, the link under the Top 3 card and the small link in a card heading now have a tap
   area of at least 24px each way, and they look the same size as before (`css/app.css:66`, `css/app.css:116-118`,
   `css/today.css:150`, `css/today.css:216`).
-- The two date fields (the day picker on Today and the khatma date) draw the focus ring on their visible box when they are
-  reached with the keyboard, in the --focus colour (`css/app.css:332-333`).
+- The two date fields (the day picker on Today and the khatma date) draw their focus ring on the visible box in the
+  --focus colour, 2px from it with rounded corners (`css/app.css:332-334`). The ring was there before in the accent
+  colour; the audit looked for it on the hidden input itself.
 - The count on the pressed length chip of the clips page and the future days on Reflect now meet 4.5:1 in both themes
   (`css/explore.css:27`, `css/app.css:342-344`). The question mark on Pause's cards is hidden from screen readers and
   only decorates, so it is left as it was.
