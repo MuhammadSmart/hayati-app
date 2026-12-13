@@ -18,6 +18,8 @@ const PRAY_AR = 'الحمد لله، الصلوات الخمس متسجلة ال
     p.ctx = ctx; await p.goto(url + '#' + (opts.route || 'today')); await settle(p); return p;
   };
   const logPrayer = async (p, k, s) => {
+    /* #175: a full day shows one banner instead of the row; its «تعديل» brings the prayers back to change one */
+    if (!(await p.locator(`[data-act="prayer-open"][data-p="${k}"]`).count())) { await p.click('[data-act="prayer-edit"]'); await settle(p, 400); }
     await p.click(`[data-act="prayer-open"][data-p="${k}"]`); await settle(p, 600);
     await p.click(`[data-act="prayer-set"][data-p="${k}"][data-s="${s}"]`);
   };

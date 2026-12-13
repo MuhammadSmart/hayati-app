@@ -1,3 +1,20 @@
+## Unreleased (prayer row shrinks, a full day becomes a banner, #175)
+
+No version bump in this change: `APP_VERSION` and `SHELL_CACHE` are bumped when it is merged (#167 already holds the next
+number). Nothing stored changes.
+
+- A logged prayer is a small chip (its name and a check) and the prayers still to log share the row, so the row gets
+  shorter as the day is logged: at 390 in Arabic 87.5 → 49.1 → 30 px at 0, 1 and 3 logged, in English 106.7 → 68.3 →
+  49.6 px. The next prayer stays a full tile with its name and time; the time and status of a chip are still read out
+  (`js/today.js`, `css/today.css`).
+- All five logged: the row becomes one quiet line in the Arabic face over a moon and a few stars, with «تعديل» to bring
+  the prayers back. It holds until the day changes at midnight (the app's day boundary), not until Fajr.
+- The card no longer grows on logging: the status picker opens over the next-prayer line instead of under the row, and
+  the adhkar and sunnah summaries stay on one line (the filled part shortens, the check mark stays). The English sunnah
+  toggle reads «Sunnah» so the three toggles fit one line.
+- New suite `tests/e2e/prayer-row.js` (fails on main); `tests/e2e/motion.js` opens «تعديل» before changing a prayer on a
+  full day.
+
 ## 2026-12-13.75 (no work section, no typing, People is one list)
 
 The owner's list of fixes after using the app on his phone (2026-12-13). Two screens lose features he asked to remove and
