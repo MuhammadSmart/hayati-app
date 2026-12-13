@@ -34,7 +34,7 @@ const MAP = [
   /* the memorisation view model and its generated asset: the same suites as the quran data they are derived from */
   [/^js\/hifz-model\.js$|^quran-bounds\.json$|^tools\/quran\/(build-hifz-bounds|hifz-model\.test)\.mjs$/, ['quran-core', 'quran-journey', 'quran-plan', 'quran-planner', 'projections', 'phase2', 'insights', 'reflect']],
   /* the atlas: the Quran screen's map and its stylesheet */
-  [/^js\/quran-atlas\.js$|^css\/quran-atlas\.css$/, ['quran-core', 'quran-journey', 'quran-plan', 'quran-planner', 'projections', 'phase2', 'insights', 'reflect']],
+  [/^js\/quran-atlas\.js$|^css\/quran-atlas\.css$/, ['quran-atlas', 'quran-live', 'quran-core', 'quran-journey', 'quran-plan', 'quran-planner', 'projections', 'phase2', 'insights', 'reflect']],
 
   [/^js\/pause\.js$/, ['videos', 'reels', 'reels-player', 'followup-checks', 'roles-removed', 'phase10', 'phase3b', 'live-fixes', 'today-layout', 'quran-journey', 'sections', 'a11y-fixes']],
   [/^js\/shell\.js$/, ['nav-reselect', 'live-fixes', 'keyboard', 'toast-scroll', 'phase1', 'phase3b', 'ux0', 'life-hub', 'roles-removed', 'reels', 'axe', 'insights', 'insights-fl', 'quran-journey', 'reader-confirm', 'mushaf-link', 'prayer-home', 'money-removed']],

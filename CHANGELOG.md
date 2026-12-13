@@ -1,3 +1,20 @@
+## 2026-12-14.02 — living progress on the memorisation atlas
+
+`APP_VERSION` 2026-12-14.01 → 2026-12-14.02 and `SHELL_CACHE` v179 → v180, because the shell files changed. Nothing
+stored changes.
+
+- Logging memorisation from a surah's own panel now updates the atlas in place: that surah's fill and count, its juz
+  row's own segment numbers, and the summary tiles. The page is not rebuilt, so the fills transition, the page does not
+  jump, the open juz and the active filter stay as they were, and the stepper the reader is holding keeps the focus.
+- The same path serves the stepper, +5, «السورة كاملة», «تصفير» and «اجعلها الحالية». A decrease gives the fill back, so
+  an undo or a correction is visible rather than silent. Anything the in-place update cannot do safely (a juz lighting
+  up or going quiet, the boundaries arriving, a different filter) falls back to the ordinary render.
+- Marking the day revised updates the atlas's daily flag and leaves every unit reading «مجدولة»: the day is still the
+  only completion fact, and no surah is reported as reviewed.
+- `prefers-reduced-motion` turns the fills' transitions off; nothing else moves.
+- Verified offline (a reload with the network off still draws the map from the cached boundaries) and across a day
+  change on app resume, where the revision card is redrawn for the day shown and the memorisation counts do not move.
+
 ## 2026-12-14.01 — the memorisation atlas on the Quran screen
 
 `APP_VERSION` 2026-12-13.75 → 2026-12-14.01 and `SHELL_CACHE` v178 → v179: three new shell files (`js/hifz-model.js`,

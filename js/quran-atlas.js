@@ -258,11 +258,86 @@
       `<button class="atlas-filter" data-act="atlas-filter" data-f="${f}" aria-pressed="${UI.filter === f}">${l}</button>`).join("")}</div>`;
   }
 
+
+  /* What a live update has to change, computed without touching the DOM. A cell whose memorisation moved gets a new fill
+     and a new count; a cell that did not move is not mentioned, so nothing is rewritten for no reason. */
+  function cellUpdates(prev, next, ctx) {
+    const out = [];
+    if (!prev || !next || !Array.isArray(prev.surahs) || !Array.isArray(next.surahs)) return out;
+    for (let i = 0; i < next.surahs.length; i++) {
+      const a = prev.surahs[i], b = next.surahs[i];
+      if (!a || !b) continue;
+      if (a.mem === b.mem && a.total === b.total && a.state === b.state) continue;
+      const fill = b.total ? Math.max(b.mem > 0 ? 3 : 0, Math.round(b.mem / b.total * 100)) : (b.mem > 0 ? 3 : 0);
+      out.push({ n: b.n, mem: b.mem, total: b.total, state: b.state, fill,
+        label: b.total === null ? ctx.L(`${ctx.nf(b.mem)} آية`, `${ctx.nf(b.mem)} ayahs`) : `${ctx.nf(b.mem)}/${ctx.nf(b.total)}`,
+        aria: b.total === null
+          ? ctx.L(`${ctx.SURAH_AR[b.n - 1]}: ${(STATE_WORD[b.state] || STATE_WORD.none)[2]}، ${ctx.nf(b.mem)} آية`, `${ctx.SURAH_TR[b.n - 1]}: ${(STATE_WORD[b.state] || STATE_WORD.none)[1]}, ${ctx.nf(b.mem)} ayahs`)
+          : ctx.L(`${ctx.SURAH_AR[b.n - 1]}: ${(STATE_WORD[b.state] || STATE_WORD.none)[2]}، ${ctx.nf(b.mem)} من ${ctx.nf(b.total)} آية`, `${ctx.SURAH_TR[b.n - 1]}: ${(STATE_WORD[b.state] || STATE_WORD.none)[1]}, ${ctx.nf(b.mem)} of ${ctx.nf(b.total)} ayahs`) });
+    }
+    return out;
+  }
+
+  /* Apply a live update in place. Returns false when the shape of the map changed (a juz lit up or went quiet, the
+     boundaries arrived, the filter or an open group differs), because then the honest answer is a full re-render, which
+     the caller does instead. When it returns true the map's own nodes are untouched, so the fills transition, the page
+     does not jump and the focused control keeps its focus. */
+  function patch(root, next, ctx) {
+    if (!root || !next) return false;
+    if (root.dataset.state !== next.dataState) return false;
+    const before = UI.lastModel;
+    if (!before) return false;
+    const focused = document.activeElement && root.contains(document.activeElement) ? document.activeElement : null;
+    const focusAct = focused ? (focused.dataset.act || "") : null;
+    const focusKey = focused ? (focused.dataset.n || focused.dataset.j || focused.dataset.f || "") : null;
+
+    const put = (sel, html) => { const el = root.querySelector(sel); if (!el) return false; el.innerHTML = html; return true; };
+    const inner = (html, tag) => html.replace(new RegExp("^<" + tag + "[^>]*>"), "").replace(new RegExp("</" + tag + ">$"), "");
+    if (!put(".atlas-summary", inner(summary(next, ctx), "div"))) return false;
+    if (!put(".atlas-hero", inner(hero(next, ctx), "section"))) return false;
+    if (!put(".atlas-rev", inner(revision(next, ctx), "section"))) return false;
+
+    const cells = root.querySelectorAll(".atlas-cell");
+    const byN = new Map(); cells.forEach(c => byN.set(+c.dataset.n, c));
+    if (!byN.size) return false;
+    cellUpdates(before, next, ctx).forEach(u => {
+      const c = byN.get(u.n); if (!c) return;
+      const fillEl = c.querySelector(".atlas-cell-fill i");
+      if (fillEl) fillEl.style.width = u.fill + "%";
+      const meta = c.querySelector(".atlas-cell-meta");
+      if (meta) { const rev = meta.querySelector(".atlas-cell-rev"); meta.textContent = u.label; if (rev) { meta.appendChild(document.createTextNode(" ")); meta.appendChild(rev); } }
+      const gl = c.querySelector(".atlas-cell-glyph"); if (gl) gl.textContent = glyph(u.state);
+      c.classList.remove("st-none", "st-partial", "st-recorded", "st-full"); c.classList.add("st-" + u.state);
+      c.setAttribute("aria-label", u.aria);
+    });
+
+    const rows = root.querySelectorAll(".atlas-juz-head[data-j]");
+    rows.forEach(h => {
+      const j = +h.dataset.j, row = (next.juz || []).find(x => x.j === j); if (!row) return;
+      const sum = h.querySelector(".atlas-juz-sum"); if (!sum) return;
+      let done = 0, started = 0;
+      (next.surahs || []).forEach(x => { const seg = x.segments.find(y => y.juz === j); if (!seg) return;
+        if (seg.mem >= seg.total) done++; else if (seg.mem > 0) started++; });
+      sum.textContent = row.mem > 0
+        ? ctx.L(`${done} مكتملة · ${started} قيد الحفظ · ${ctx.nf(row.mem)}/${ctx.nf(row.total)} آية`, `${done} complete · ${started} in progress · ${ctx.nf(row.mem)}/${ctx.nf(row.total)} ayahs`)
+        : ctx.L(`مفيش حفظ في الجزء ده لسه · ${ctx.nf(row.total)} آية`, `nothing memorised here yet · ${ctx.nf(row.total)} ayahs`);
+      h.classList.toggle("is-quiet", !(row.mem > 0));
+    });
+
+    UI.lastModel = next;
+    if (focusAct) {
+      const again = [...root.querySelectorAll("[data-act]")].find(e => (e.dataset.act || "") === focusAct && (e.dataset.n || e.dataset.j || e.dataset.f || "") === focusKey);
+      if (again && again !== document.activeElement) { try { again.focus({ preventScroll: true }); } catch (e) {} }
+    }
+    return true;
+  }
+
   /* everything the Quran screen shows above the existing cards */
   function render(m, ctx) {
     const c = Object.assign({ openSurah: null }, ctx || {});
-    return `<div class="atlas">${summary(m, c)}${hero(m, c)}${revision(m, c)}${atlas(m, c)}</div>`;
+    UI.lastModel = m;
+    return `<div class="atlas" data-state="${(m && m.dataState) || "none"}">${summary(m, c)}${hero(m, c)}${revision(m, c)}${atlas(m, c)}</div>`;
   }
 
-  return { render, summary, hero, revision, atlas, groups, matches, revisionSet, setFilter, toggleJuz, toggleRest, reset, UI, FILTERS };
+  return { render, summary, hero, revision, atlas, groups, matches, revisionSet, cellUpdates, patch, setFilter, toggleJuz, toggleRest, reset, UI, FILTERS };
 });
