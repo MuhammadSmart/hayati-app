@@ -17,9 +17,8 @@ const { populated } = require('../fixtures/populated');
       if (route !== cur) { await p.goto(url + '#' + route); await p.waitForTimeout(1500); cur = route; }
       if (focus) { await p.keyboard.press('Tab'); await p.focus(focus); }
       const el = focus ? await p.$(focus + '') : await p.$(sel);
-      const box = el && await p.evaluate((e, s) => { const t = s ? e.closest(s) || e : e; const r = t.getBoundingClientRect(); const pr = t.parentElement.getBoundingClientRect(); return [0, Math.max(0, r.y - 20), innerWidth, Math.min(r.height + 40, 260)]; }, el, focus ? sel : null);
+      const box = el && await p.evaluate(([e, s]) => { const t = s ? e.closest(s) || e : e; t.scrollIntoView({ block: 'center' }); const r = t.getBoundingClientRect(); return [0, Math.max(0, r.y - 20), innerWidth, Math.min(r.height + 40, 260)]; }, [el, focus ? sel : null]);
       if (!box) { console.log('SHOT', w, lang, scheme, route, sel, 'MISSING'); continue; }
-      if (focus) await p.evaluate(b => scrollTo(0, 0), box);
       const buf = await p.screenshot({ type: 'jpeg', quality: 60, clip: { x: box[0], y: box[1], width: box[2], height: box[3] } });
       console.log('SHOT', w, lang, scheme, route, sel.replace(/\s/g, '_'), buf.toString('base64'));
       if (focus) await p.evaluate(() => document.activeElement.blur());
