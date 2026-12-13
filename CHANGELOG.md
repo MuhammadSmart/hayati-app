@@ -21,6 +21,8 @@ number). Nothing stored changes.
   its height holds (today, full day, past day), focus and Escape, and the layout before the webfont arrives (stubbed
   `css/fonts.css` and a fallback face). Its other cases now wait for the webfont, which used to arrive mid-measurement on
   CI. `tests/e2e/motion.js` opens «تعديل» before changing a prayer on a full day.
+- `tests/e2e/continue-reading.js` is brought in line with the Stage 8 copy: it checks the pages label «صفحات قريتها دلوقتي»
+  (was «صفحات قرأتها الآن», red on main too) and that the open sheet is `form[data-type="quran"]`.
 
 ## 2026-12-13.75 (no work section, no typing, People is one list)
 
