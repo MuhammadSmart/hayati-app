@@ -84,8 +84,9 @@ const skyDark = () => { const t = document.documentElement.dataset.theme; return
 function skyThemed(s, dark){ const o = {...s};
   for (const c of SKY_COLS) o[c] = dark ? (c === "g" ? s[c] : cmix(s[c], "#050E11", .14)) : c === "h" || c === "far" ? cmix(s[c], "#F5F1E7", .07) : c === "mid" || c === "near" ? cmix(s[c], "#173C43", .12) : s[c];
   o.gi = dark ? s.gi*.8 : s.gi; return o; }
-/* where the sun or moon stands on the card: p 0 rises at one end, 1 sets at the other, and outside 0..1 it sinks */
-const skyPos = (p, amp) => [.1 + .8*Math.max(-.1, Math.min(1.1, p)), .5 - Math.sin(Math.PI*Math.max(0, Math.min(1, p)))*amp + (p < 0 ? -p*.6 : p > 1 ? (p-1)*.6 : 0)];
+/* where the sun or moon stands on the card: p 0 rises at one end, 1 sets at the other, and outside 0..1 it sinks.
+   The horizon (.57) sits just under the far ridge (53-55% of the card), so the body comes up from behind the hill at p 0 */
+const skyPos = (p, amp) => [.1 + .8*Math.max(-.1, Math.min(1.1, p)), .57 - Math.sin(Math.PI*Math.max(0, Math.min(1, p)))*amp + (p < 0 ? -p*.6 : p > 1 ? (p-1)*.6 : 0)];
 /* the moon follows the Hijri day the app shows (hijri(), with the owner's offset): its age sets how much is lit, and it
    crosses the sky about age/29.5 of a day after the sun, above the horizon about 6.2 hours either side */
 function skyMoon(k, now, t){
@@ -107,7 +108,7 @@ function skyScene(now){
   const day = (now - t.sunrise)/(t.maghrib - t.sunrise), [sx, sy] = skyPos(day, .4);
   o.heat = day > 0 && day < 1 ? Math.sin(Math.PI*day)**2 : 0;   /* the rays grow toward Dhuhr and fade at either end */
   const md = skyMoon(k, now, t); o.moon = md;
-  if (day > -.12 && day < 1.12){ o.body = "sun"; [o.x, o.y] = [sx, sy]; o.bo = 1; }
+  if (day > -.12 && day < 1.12){ o.body = "sun"; [o.x, o.y] = [sx, sy]; o.bo = day > 0 && day < 1 ? 1 : 0; }   /* seen only between sunrise and Maghrib */
   else if (md.up){ o.body = "moon"; [o.x, o.y] = skyPos(md.f, .3); o.bo = Math.max(0, Math.min(1, Math.min(md.f, 1-md.f)*6, md.k/.08));
     /* the lit side faces the sun below the horizon: toward where it set in the evening, where it will rise at dawn */
     const m0 = +y.maghrib, nf = day > 1 ? (now - t.maghrib)/(n.sunrise - t.maghrib) : (now - m0)/(t.sunrise - m0);
