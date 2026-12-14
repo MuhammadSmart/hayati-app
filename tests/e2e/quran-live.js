@@ -335,7 +335,9 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     const { p, ctx } = await open({ seed: Object.assign({}, SEED, { settings: Object.assign({}, SEED.settings, { hifz, hifzCurrent: null }) }) });
     const t = await p.$eval('.atlas-hero', e => e.textContent.replace(/\s+/g, ' '));
     ok(/الـ114 كلها|All 114/.test(t), `the hero says all 114 are memorised (${t.slice(0, 90)})`);
-    ok(await p.$('.atlas-hero [data-act="atlas-revision"]') !== null, "and offers revision");
+    await p.getByRole('button', { name: /افتح المراجعة|Open revision/ }).click();
+    eq(await p.locator('.atlas').getAttribute('data-view'), 'revision', 'the hero opens the revision view');
+    ok(await p.locator('.atlas-start-rev').count() === 1, 'the assigned revision is ready to start');
     await ctx.close();
   });
 

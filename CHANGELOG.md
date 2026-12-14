@@ -1,6 +1,6 @@
-## 2026-12-14.04 — the Quran section: three views, the Manuscript Atlas, and a revision list
+## 2026-12-14.05 — the Quran section: three views, the Manuscript Atlas, and a revision list
 
-`APP_VERSION` 2026-12-14.03 → 2026-12-14.04 and `SHELL_CACHE` v181 → v182, because the shell files changed. Nothing
+`APP_VERSION` 2026-12-14.03 → 2026-12-14.05 and `SHELL_CACHE` v181 → v183, because the shell files changed. Nothing
 stored changes.
 
 - The Quran section is about memorisation and revision now, and it opens with three views: القراءة / الحفظ / المراجعة,
@@ -17,7 +17,9 @@ stored changes.
 - القراءة keeps the reading card and the bookmark. الختمة and «الصفحات المقروءة آخر 30 يومًا» are in the اليوم tab, and
   آياتي المفضلة is in the Musshaf, where an ayah is saved. Nothing was removed.
 - «اختر جزءًا» opens the juz you pick and only that one, and picking the open juz closes it and leaves the current juz
-  open, so the map never ends up with every group closed.
+  open. Choosing a juz from filtered results clears the search and filter so the chosen group is shown and focused.
+- The bookmark opens its saved page. Search works without juz boundary data, and expired Khatma guidance points to Today.
+- The completed memorisation card opens Revision, which has one control for marking or undoing today's revision.
 
 ## 2026-12-14.03 — the atlas, made usable with a thumb and a keyboard
 

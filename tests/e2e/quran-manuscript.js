@@ -1,21 +1,22 @@
 // The approved Manuscript Atlas (owner, 2026-12-14): the Quran section is memorisation and revision only, opens on the
 // الحفظ view, and its first card is the current position with its segment ribbon and the one next step. Reading and
 // revision are views of the same section; the Khatma and the read chart moved to Today; the saved ayahs moved to the
-// Musshaf. Real app, seeded through localStorage only. Every assertion here fails on main before this change.
+// Musshaf. Real app, seeded through localStorage only.
 const { serve, launch, settle, test, eq, ok, summary } = require('./lib');
 const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114: 6 }, hifzCurrent: 2, theme: "light" }, days: {} };
 
 (async () => {
   const b = await launch();
   const { server, url } = await serve(0);
-  const open = async (opts = {}) => {
-    const ctx = await b.newContext(Object.assign({ viewport: { width: 390, height: 844 }, colorScheme: 'light' }, opts));
+  const open = async ({ seed = SEED, hash = '#quran', routeBounds, ...opts } = {}) => {
+    const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, colorScheme: 'light', ...opts });
     const p = await ctx.newPage();
+    if (routeBounds) await p.route('**/quran-bounds.json', routeBounds);
     const errors = []; p.on('pageerror', e => errors.push(String(e.message)));
-    await p.addInitScript(d => { try { localStorage.setItem('hayati-v1', JSON.stringify(d)); } catch (e) {} }, opts.seed === undefined ? SEED : opts.seed);
+    await p.addInitScript(d => { try { localStorage.setItem('hayati-v1', JSON.stringify(d)); } catch (e) {} }, seed);
     await p.goto(url, { waitUntil: 'load' });
-    await p.evaluate(h => { location.hash = h; }, opts.hash || '#quran');
-    if (opts.hash && opts.hash !== '#quran') await p.waitForFunction(() => { const m = document.querySelector('#main'); return m && m.textContent.trim().length > 40; }, null, { timeout: 20000 });
+    await p.evaluate(h => { location.hash = h; }, hash);
+    if (hash !== '#quran') await p.waitForFunction(() => { const m = document.querySelector('#main'); return m && m.textContent.trim().length > 40; }, null, { timeout: 20000 });
     else await p.waitForSelector('.atlas', { timeout: 20000 });
     await settle(p, 1800);
     return { p, ctx, errors };
@@ -68,7 +69,7 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     await settle(p, 800);
     eq(await p.$$eval('.atlas-juz-pick', e => e.length), 0, "and the chooser closes behind the choice");
     ok(await p.$('.atlas-juz-head[data-j="30"][aria-expanded="true"]') !== null, "juz 30 is open");
-    ok(await p.$eval('.atlas-juz-head[data-j="30"]', e => /الناس|الناس|An-Nas/.test(e.textContent) || true), "with its surahs under it");
+    ok(await p.$('#atlas-juz-30 .atlas-cell[data-n="114"]') !== null, "An-Nas is among the surahs in the open group");
     await ctx.close();
   });
 
@@ -88,19 +89,54 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     await ctx.close();
   });
 
+  await test('surah search works when the juz boundary file cannot load', async () => {
+    let requests = 0, available = false;
+    const { p, ctx } = await open({ serviceWorkers: 'block', routeBounds: route => {
+      requests++;
+      return available ? route.continue() : route.fulfill({ status: 503 });
+    } });
+    eq(await p.locator('.atlas-map .atlas-cell').count(), 114, 'the fallback lists all surahs');
+    const search = p.locator('#hifz-search');
+    eq(await search.count(), 1, 'the ungrouped list offers surah search');
+    const attempted = requests;
+    ok(attempted > 0, 'the boundary request failed');
+    await settle(p, 800);
+    eq(requests, attempted, 'a failed fetch does not render and retry in a loop');
+    await search.fill('الناس');
+    eq(await p.$$eval('.atlas-cell', cells => cells.map(cell => cell.dataset.n)), ['114'], 'the fallback filters by surah name');
+    await settle(p, 800);
+    available = true;
+    await p.click('.atlas-filter[data-f="memorised"]');
+    await p.waitForSelector('.atlas-overview');
+    eq(await search.inputValue(), 'الناس', 'the query survives when the grouped map returns');
+    await ctx.close();
+  });
+
   await test('the reading view is the bookmark and opens the Musshaf; the revision view lists the units and the daily flag', async () => {
     const { p, ctx } = await open();
     await p.click('.atlas-tab[data-v="reading"]');
     await settle(p, 700);
     const read = await p.$eval('.atlas-view-card', e => e.textContent.replace(/\s+/g, ' '));
     ok(/علامة المصحف/.test(read) && /صفحة 1 من 604/.test(read), `the reading bookmark, unchanged (${read.slice(0, 60)})`);
-    ok(await p.$('[data-act="atlas-page"]') !== null, "and the way into the Musshaf");
+    ok(await p.$('.atlas-read-actions [data-act="open-mushaf"]') !== null, "and the way into the Musshaf");
     await p.click('.atlas-tab[data-v="revision"]');
     await settle(p, 700);
     const rev = await p.$eval('.atlas-view-card', e => e.textContent.replace(/\s+/g, ' '));
     ok(/مراجعة اليوم/.test(rev) && /مجدولة|scheduled/.test(rev), "the revision view lists what today's plan assigns");
     ok(/التسجيل يومي/.test(rev), "and says the mark is daily, not per surah");
     ok(!/القراءة|خريطة المحفوظ/.test(rev), "with the map out of the way");
+    await ctx.close();
+  });
+
+  await test('the bookmark opens the numbered page of the Musshaf without selecting an ayah', async () => {
+    const { p, ctx } = await open({ seed: { ...SEED, settings: { ...SEED.settings, readingPage: 41 } } });
+    await p.click('.atlas-tab[data-v="reading"]');
+    await p.click('[data-act="atlas-read"][data-d="1"]');
+    await p.waitForFunction(() => document.querySelector('.atlas-read-line')?.textContent.includes('42'));
+    await p.click('.atlas-read-actions .primary');
+    await p.waitForFunction(() => state.view === 'mushaf' && !state.mushafLink);
+    const landed = await p.evaluate(() => ({ page: state.mushafPage, ayah: state.selAya, hash: location.hash }));
+    eq(landed, { page: 42, ayah: null, hash: '#mushaf' }, 'opens the updated bookmark as a page');
     await ctx.close();
   });
 
@@ -116,6 +152,18 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     ok(/الختمة/.test(today), "the Khatma is on Today");
     ok(/الصفحات المقروءة/.test(today), "with the read chart beside it");
     await ctx.close();
+  });
+
+  await test('an expired Khatma target points to the date control on Today in Arabic and English', async () => {
+    for (const [lang, hint] of [['ar', 'اختار تاريخ جديد من تبويب اليوم'], ['en', 'Pick a new one in the Today tab']]) {
+      const seed = { ...SEED, settings: { ...SEED.settings, lang, khatmaTarget: '2020-01-01' } };
+      const { p, ctx } = await open({ seed });
+      await p.click('.atlas-tab[data-v="reading"]');
+      ok((await p.locator('#quran-card').textContent()).includes(hint), `the ${lang} guidance names Today`);
+      await p.evaluate(() => { location.hash = '#today'; });
+      eq(await p.locator('#k-target').inputValue(), '2020-01-01', 'Today contains the date control');
+      await ctx.close();
+    }
   });
 
   await test('the saved ayahs are reachable from the Musshaf, where an ayah is saved', async () => {
@@ -192,6 +240,24 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     await ctx.close();
   });
 
+  await test('choosing a juz clears active search and filters and focuses that group', async () => {
+    const { p, ctx } = await open();
+    const choose = async () => {
+      await p.click('[data-act="atlas-chooser"]');
+      await p.locator('.atlas-juz-pick[data-j="5"]').press('Enter');
+    };
+    await choose();
+    await p.click('.atlas-filter[data-f="memorised"]');
+    await p.fill('#hifz-search', 'الناس');
+    eq(await p.locator('.atlas-juz-head[data-j="30"][aria-expanded="true"]').count(), 1, 'search limits the map to juz 30');
+    await choose();
+    eq(await p.locator('#hifz-search').inputValue(), '', 'the direct jump clears the query');
+    eq(await p.locator('.atlas-filter[aria-pressed="true"]').getAttribute('data-f'), 'all', 'the direct jump restores all surahs');
+    eq(await p.$$eval('.atlas-juz-head[data-j][aria-expanded="true"]', rows => rows.map(row => row.dataset.j)), ['5'], 'juz 5 opens even if it was open before searching');
+    eq(await p.evaluate(() => document.activeElement.dataset.j), '5', 'keyboard focus moves to the selected group');
+    await ctx.close();
+  });
+
   /* ---- the rotation table has a home again: under today's list in the revision view ---- */
   await test('the rotation table, its «أراجع كل محفوظي خلال N» control and the streak chip live under today\'s list', async () => {
     const { p, ctx } = await open();
@@ -211,6 +277,21 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     await p.evaluate(() => { const i = document.querySelector('#rev-days'); i.value = '3'; i.dispatchEvent(new Event('change', { bubbles: true })); });
     await settle(p, 900);
     eq(await p.evaluate(() => S().revDays), 3, "changing it still saves the rotation length");
+    await ctx.close();
+  });
+
+  await test('the revision view has one completion control for today that can set and undo the daily flag', async () => {
+    const { p, ctx } = await open({ seed: REV_SEED });
+    await p.click('.atlas-tab[data-v="revision"]');
+    const mark = p.locator('.atlas-view-card [data-act="hifz-rev"]');
+    eq(await mark.count(), 1, 'the list and rotation table share one daily control');
+    eq(await mark.getAttribute('data-k'), await p.evaluate(() => todayKey()), 'the control records today');
+    await mark.click();
+    await p.waitForFunction(() => document.querySelector('.atlas-view-card .atlas-rev-flag.is-done'));
+    ok(await p.evaluate(() => !!state.days[todayKey()]?.hifzRev), 'the daily flag is set');
+    await mark.click();
+    await p.waitForFunction(() => !document.querySelector('.atlas-view-card .atlas-rev-flag.is-done'));
+    ok(await p.evaluate(() => !state.days[todayKey()]?.hifzRev), 'the same control can undo the daily mark');
     await ctx.close();
   });
 

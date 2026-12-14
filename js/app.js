@@ -5,7 +5,7 @@ const APP_MODE = !!window.HAYATI_APP;
    downloaded marks in shell.js. sw.js names the same cache in MUSHAF_CACHE and serves the pages from it; a literal that
    drifted from that name would put a downloaded page in a cache the worker never reads and wipes on the next activation. */
 const MUSHAF_CACHE_NAME = "hayati-mushaf-1441";
-const APP_VERSION = "2026-12-14.04";
+const APP_VERSION = "2026-12-14.05";
 window.__HAYATI_BUILD__ = APP_VERSION;
 
 /* Tafsir al-Muyassar is QuranEnc's arabic_moyassar dataset. Their published conditions (quoted in NOTICE.md §4) ask
@@ -1135,7 +1135,12 @@ function loadHifzBounds(){
   if (HIFZ_BOUNDS || hifzBoundsAsked) return;
   hifzBoundsAsked = true;
   try { fetch("quran-bounds.json", {cache:"force-cache"}).then(r => r.ok ? r.json() : null)
-    .then(j => { HIFZ_BOUNDS = j || null; hifzBoundsAsked = false; render(); })
+    .then(j => {
+      hifzBoundsAsked = false;
+      if (!j) return; // Keep the fallback usable. A later render can retry the fetch.
+      HIFZ_BOUNDS = j;
+      if (state.view === "quran") render();
+    })
     .catch(() => { hifzBoundsAsked = false; }); } catch (e){ hifzBoundsAsked = false; }
 }
 function hifzModel(){
@@ -1150,7 +1155,7 @@ function atlasCtx(){
   const day = todayKey();
   return { L, LANG, SURAH_AR, SURAH_TR, esc, nf, unitLabel, query: state.hifzSearch || "",
     today: revisionFor(day), revisionDoneToday: !!((state.days[day] || {}).hifzRev),
-    openSurah: state.openSurah, readingPage: S().readingPage, juzOf, todayKey: day,
+    openSurah: state.openSurah, readingPage: S().readingPage, juzOf,
     /* the app's own reading card, unchanged, shown inside the القراءة view so nothing the section had is lost */
     readingCard: typeof quranCard === "function" ? quranCard() : "",
     /* the rotation table, its «أراجع كل محفوظي خلال N» control and its streak chip, unchanged, under today's list */
@@ -1911,7 +1916,7 @@ function khatmaPlan(){
 function khatmaLine(){
   const kp = khatmaPlan(); if (!kp) return "";
   const s = S(), when = esc(fmtDay(s.khatmaTarget, {day:"numeric", month:"long"}));
-  if (kp.past) return `<div class="small muted">${L(`تاريخ الختمة (${when}) عدّى. اختار تاريخ جديد من صفحة القرآن.`, `Your khatma date (${when}) has passed. Pick a new one in the Quran tab.`)}</div>`;
+  if (kp.past) return `<div class="small muted">${L(`تاريخ الختمة (${when}) عدّى. اختار تاريخ جديد من تبويب اليوم.`, `Your khatma date (${when}) has passed. Pick a new one in the Today tab.`)}</div>`;
   const behind = kp.perDay > s.quranGoal;
   return `<div class="small ${behind?"":"muted"}" style="${behind?"color:var(--warn)":""}">${L(`عشان تختم يوم ${when}: ${kp.perDay} صفحة يوميًا${behind?` (أكتر من وردك ${s.quranGoal})`:" ✓"}`, `To finish by ${when}: ${kp.perDay} pages a day${behind?` (more than your goal of ${s.quranGoal})`:" ✓"}`)}</div>`;
 }

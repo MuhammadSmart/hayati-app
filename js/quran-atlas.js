@@ -31,11 +31,13 @@
     return [...UI.openJuz];
   }
   const toggleRest = () => { UI.openRest = !UI.openRest; return UI.openRest; };
-  /* the chooser picks a juz: that one opens and the others close. Picking the one already open closes it, and the
-     current juz takes over, so the map never ends up with every group closed. */
-  function selectJuz(j, currentJuz) {
-    const open = UI.openJuz ? new Set(UI.openJuz) : new Set([currentJuz || 1]);
-    if (open.has(j)) { open.delete(j); if (!open.size) open.add(currentJuz || 1); }
+  /* A jump from filtered results reveals the chosen juz. In the full map a repeated choice can collapse it. */
+  function selectJuz(j, currentJuz, hasQuery = false) {
+    const current = currentJuz || 1;
+    const filtering = hasQuery || UI.filter !== "all";
+    UI.filter = "all";
+    const open = UI.openJuz ? new Set(UI.openJuz) : new Set([current]);
+    if (!filtering && open.has(j)) { open.delete(j); if (!open.size) open.add(current); }
     else { open.clear(); open.add(j); }
     UI.openJuz = open;
     /* a juz with nothing recorded lives inside the folded row, so picking it has to open that row too, or the choice
@@ -43,7 +45,7 @@
     const m = UI.lastModel;
     if (m && Array.isArray(m.juz)) {
       const row = m.juz.find(x => x.j === j);
-      const live = !!row && (row.mem > 0 || j === (currentJuz || 1));
+      const live = !!row && (row.mem > 0 || j === current);
       if (!live) UI.openRest = true;
     }
     return [...open];
@@ -126,7 +128,7 @@
       if (done.completeSurahs === 114) return `<section class="atlas-hero is-done" aria-label="${ctx.L("موضع الحفظ", "Memorisation position")}">
         <div class="atlas-hero-head"><span class="atlas-kicker">${ctx.L("موضع الحفظ الحالي", "Current memorisation")}</span></div>
         <p class="atlas-hero-line">${ctx.L(`السور الـ114 كلها متسجلة محفوظة: ${ctx.nf(done.ayahs || 0)} آية. اللي باقي هو المراجعة.`, `All 114 surahs are recorded as memorised: ${ctx.nf(done.ayahs || 0)} ayahs. What remains is revision.`)}</p>
-        <div class="atlas-hero-actions"><button class="btn sm" data-act="atlas-revision">${ctx.L("افتح المراجعة", "Open revision")}</button></div>
+        <div class="atlas-hero-actions"><button class="btn sm" data-act="atlas-view" data-v="revision">${ctx.L("افتح المراجعة", "Open revision")}</button></div>
       </section>`;
       return `<section class="atlas-hero is-done" aria-label="${ctx.L("موضع الحفظ", "Memorisation position")}">
         <div class="atlas-hero-head"><span class="atlas-kicker">${ctx.L("موضع الحفظ الحالي", "Current memorisation")}</span></div>
@@ -217,7 +219,6 @@
         <span class="atlas-rev-flag ${done ? "is-done" : ""}">${done ? ctx.L("✓ اتسجلت النهاردة", "✓ recorded today") : ctx.L("لسه ما اتسجلتش", "not recorded yet")}</span></div>
       ${body}
       <p class="atlas-rev-note">${ctx.L("التسجيل يومي: علامة واحدة لليوم كله، مش لكل سورة. السور فوق هي اللي خطة المراجعة عيّنتها النهاردة.", "Completion is daily: one mark for the whole day, not per surah. The surahs above are the ones today's plan assigned.")}</p>
-      ${units.length ? `<div class="atlas-hero-actions"><button class="btn sm ${done ? "primary" : ""}" data-act="hifz-rev" data-k="${ctx.todayKey || ""}">${done ? ctx.L("راجعته ✓", "Revised ✓") : ctx.L("راجعته", "Mark revised")}</button></div>` : ""}
     </section>`;
   }
 
@@ -271,7 +272,7 @@
       <div class="atlas-read-actions">
         <button class="btn sm" data-act="atlas-read" data-d="-1" aria-label="${ctx.L("الصفحة السابقة", "Previous page")}">−</button>
         <button class="btn sm" data-act="atlas-read" data-d="1" aria-label="${ctx.L("الصفحة التالية", "Next page")}">+</button>
-        <button class="btn sm primary" data-act="atlas-page" data-p="${page}">${ctx.L("افتح المصحف", "Open the Musshaf")}</button>
+        <button class="btn sm primary" data-act="open-mushaf">${ctx.L("افتح المصحف", "Open the Musshaf")}</button>
       </div>
       <p class="atlas-read-note">${ctx.L("الختمة والصفحات المقروءة في تبويب «اليوم».", "The Khatma and the pages you read are in the Today tab.")}</p>
       ${ctx.readingCard || ""}
@@ -355,6 +356,7 @@
       const cells = m && m.surahs ? m.surahs.filter(s => matches(UI.filter, s, revSet) && hitsQuery(s, ctx)).map(s => cell(s, ctx, revSet) + (ctx.openSurah === s.n ? detail(s, ctx, revSet) : "")).join("") : "";
       return `<section class="atlas-map" aria-label="${ctx.L("خريطة المحفوظ", "Memorisation map")}">
         <div class="atlas-map-head"><span class="atlas-kicker">${ctx.L("خريطة المحفوظ", "Memorisation map")}</span><span class="atlas-map-note">${ctx.L("حدود الأجزاء غير متاحة، فالسور معروضة في قائمة واحدة", "juz boundaries unavailable, so the surahs are shown as one list")}</span></div>
+        ${mapTools(ctx)}
         ${filters(m, ctx)}
         <div class="atlas-cells">${cells || emptyFilter(ctx)}</div>
       </section>`;

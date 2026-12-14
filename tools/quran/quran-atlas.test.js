@@ -67,7 +67,7 @@ const full = {}; AYAHS.forEach((n, i) => { full[i + 1] = n; });
     const whole = A.hero(derive(full), ctx());
     ok(/All 114 surahs are recorded as memorised/.test(whole), "a whole Quran is named as such");
     ok(!/Pick the next one|pick a surah|data-act="atlas-filter"/i.test(whole), "and is never asked for a new surah");
-    ok(/data-act="atlas-revision"/.test(whole), "it offers revision instead");
+    ok(/data-act="atlas-view" data-v="revision"/.test(whole), "it offers revision instead");
     /* review finding: the resume button opened ayah 1 */
     ok(/data-act="atlas-mushaf" data-n="2" data-a="51"/.test(h), "opening the Mushaf resumes at the next ayah, 51, not ayah 1");
     const empty = A.hero(derive({}), ctx());
