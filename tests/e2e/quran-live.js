@@ -221,6 +221,32 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     await ctx.close();
   });
 
+  /* Phase 5 polish: the control you pressed keeps the focus, and the chips are big enough to hit. «تصفير» and
+     «السورة كاملة» are the same act on the same surah and differ only in data-v, so a restore keyed on act alone puts
+     the focus on the other button; and when the control is gone the focus must land on the surah, never on the page body. */
+  await test('the control you pressed keeps the focus, and the filters are big enough to hit', async () => {
+    const { p, ctx } = await open();
+    await p.evaluate(() => document.querySelector('.atlas-cell[data-n="2"]').click());
+    await settle(p, 700);
+    const act = async sel => {
+      await p.evaluate(s => document.querySelector(s).scrollIntoView({ block: 'center' }), sel);
+      await settle(p, 400);
+      await p.click(sel); await settle(p, 900);
+      return p.evaluate(() => { const a = document.activeElement; return { tag: a.tagName, act: a.dataset.act || "", n: a.dataset.n || "", v: a.dataset.v || "" }; });
+    };
+    let f = await act('.atlas-detail [data-act="hifz-add"][data-n="2"][data-d="5"]');
+    eq([f.tag, f.act, f.n].join('|'), 'BUTTON|hifz-add|2', `+5 keeps the focus on the button that was pressed (${f.tag} ${f.act} n=${f.n})`);
+    f = await act('.atlas-detail [data-act="hifz-set"][data-n="2"][data-v="286"]');
+    eq([f.tag, f.act, f.v].join('|'), 'BUTTON|hifz-set|286', `«السورة كاملة» keeps the focus on itself (${f.tag} ${f.act} v=${f.v})`);
+    f = await act('.atlas-detail [data-act="hifz-set"][data-n="2"][data-v="0"]');
+    eq([f.tag, f.act, f.v].join('|'), 'BUTTON|hifz-set|0', `«تصفير» keeps the focus on itself, the same way (${f.tag} ${f.act} v=${f.v})`);
+    f = await act('.atlas-detail [data-act="hifz-current"][data-n="2"]');
+    ok(f.tag === 'BUTTON' || f.tag === 'A', `set as current never drops the focus to the page body (${f.tag} ${f.act})`);
+    const chips = await p.evaluate(() => [...document.querySelectorAll('.atlas-filter')].map(c => Math.round(c.getBoundingClientRect().height)));
+    ok(chips.length > 0 && chips.every(h => h >= 44), `every filter chip is at least 44px tall (${chips.join(", ")})`);
+    await ctx.close();
+  });
+
   await test('nothing throws while all of this happens', async () => {
     const { p, ctx, errors } = await open();
     await p.evaluate(() => document.querySelector('.atlas-cell[data-n="2"]').click());

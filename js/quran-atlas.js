@@ -323,7 +323,9 @@
 
     const focused = document.activeElement && root.contains(document.activeElement) ? document.activeElement : null;
     const focusAct = focused ? (focused.dataset.act || "") : null;
-    const focusKey = focused ? (focused.dataset.n || focused.dataset.j || focused.dataset.f || "") : null;
+    const idOf = e => [e.dataset.n, e.dataset.j, e.dataset.f, e.dataset.d, e.dataset.v, e.dataset.c, e.dataset.id].map(x => x == null ? "" : x).join("|");
+    const nearOf = e => [e.dataset.n, e.dataset.j, e.dataset.f].map(x => x == null ? "" : x).join("|");
+    const focusKey = focused ? idOf(focused) : null, focusNear = focused ? nearOf(focused) : null;
 
     const put = (sel, html) => { const el = root.querySelector(sel); if (!el) return false; el.innerHTML = html; return true; };
     const inner = (html, tag) => html.replace(new RegExp("^<" + tag + "[^>]*>"), "").replace(new RegExp("</" + tag + ">$"), "");
@@ -366,8 +368,14 @@
 
     UI.lastModel = next;
     UI.signature = shapeOf(next, ctx);
+    /* focus goes back to the very control that was held, matched on its whole identity (act plus the surah, step, value
+       and group it carries), then to the same control for the same surah, then to the surah's own cell. "تصفير" and
+       "السورة كاملة" are the same act on the same surah and differ only in data-v, so matching on act alone would put
+       focus on the other button; and when the control really is gone, the cell is a real target, not the page body. */
     if (focusAct) {
-      const again = [...root.querySelectorAll("[data-act]")].find(e => (e.dataset.act || "") === focusAct && (e.dataset.n || e.dataset.j || e.dataset.f || "") === focusKey);
+      const all = [...root.querySelectorAll("[data-act]")], same = e => (e.dataset.act || "") === focusAct;
+      const again = all.find(e => same(e) && idOf(e) === focusKey) || all.find(e => same(e) && nearOf(e) === focusNear)
+        || root.querySelector('.atlas-cell[aria-expanded="true"]') || all.find(same);
       if (again && again !== document.activeElement) { try { again.focus({ preventScroll: true }); } catch (e) {} }
     }
     return true;
