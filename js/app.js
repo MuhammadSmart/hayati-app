@@ -1141,12 +1141,13 @@ function loadHifzBounds(){
 function hifzModel(){
   if (typeof HayatiHifzModel !== "object") return null;
   loadHifzBounds();
-  const s = S(), day = state.day, t = revisionFor(day);
+  /* today's revision is today's, whichever day the Today screen was last left on (revisionCard reads todayKey() too) */
+  const s = S(), day = todayKey(), t = revisionFor(day);
   return HayatiHifzModel.derive({ hifz: s.hifz, hifzCurrent: s.hifzCurrent, ayahs: AYAHS, bounds: HIFZ_BOUNDS,
     scheduled: t && t.units ? t.units.map(u => u.n) : [], recordedToday: !!((state.days[day] || {}).hifzRev) });
 }
 function atlasCtx(){
-  const day = state.day;
+  const day = todayKey();
   return { L, LANG, SURAH_AR, SURAH_TR, esc, nf, unitLabel, query: state.hifzSearch || "",
     today: revisionFor(day), revisionDoneToday: !!((state.days[day] || {}).hifzRev),
     openSurah: state.openSurah,
@@ -1194,7 +1195,7 @@ function viewQuran(){
     ${revisionCard()}${favAyahsCard()}
     <section class="card c12 atlas-card"><h2>${L("الحفظ","Hifz")}</h2>
       <div class="row" style="margin-bottom:10px"><input type="search" id="hifz-search" data-input="hifz-search" placeholder="${L("ابحث: الملك أو 67","Search Al-Mulk, الملك or 67")}" value="${esc(state.hifzSearch)}" aria-label="${L("ابحث عن سورة","Search surahs")}" style="flex:1 1 200px"></div>
-      ${typeof HayatiQuranAtlas === "object" ? HayatiQuranAtlas.render(hifzModel(), atlasCtx()) : `<div class="surahs">${rows}</div>`}
+      ${typeof HayatiQuranAtlas === "object" && hifzModel() ? HayatiQuranAtlas.render(hifzModel(), atlasCtx()) : `<div class="surahs">${rows}</div>`}
     </section>
   </div>`;
 }

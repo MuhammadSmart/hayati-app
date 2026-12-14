@@ -20,7 +20,10 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
   };
   const snapshot = p => p.evaluate(() => {
     const cell = document.querySelector('.atlas-cell[data-n="2"]');
-    return { meta: cell.querySelector('.atlas-cell-meta').textContent.trim(),
+    /* the first cell of al-Baqara sits in juz 1 and counts that juz's part (review: whole surah vs juz part), so "count"
+       is the juz-1 part and "whole" is the whole surah, read from the cell's own label */
+    const meta = cell.querySelector('.atlas-cell-meta').textContent.replace(/\s+/g, ' ').trim();
+    return { meta, count: meta.split(' ')[0], whole: (cell.getAttribute('aria-label').match(/(\d+) (?:of|من) (\d+) (?:ayahs|آية)(?!.*(?:in this juz|في الجزء))/) || []).slice(1, 3).join('/'),
       fill: cell.querySelector('.atlas-cell-fill i').style.width,
       tile: document.querySelectorAll('.atlas-tile .atlas-tile-v')[0].textContent.trim(),
       juz: document.querySelector('.atlas-juz-head[data-j="1"] .atlas-juz-sum').textContent.replace(/\s+/g, ' ').trim(),
@@ -37,7 +40,8 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     await p.click('.atlas-detail [data-act="hifz-add"][data-n="2"]');
     await settle(p, 900);
     const after = await snapshot(p);
-    ok(before.meta === "50/286" && after.meta === "55/286", `the cell moves from 50/286 to 55/286 (${before.meta} -> ${after.meta})`);
+    ok(before.count === "50/141" && after.count === "55/141", `the juz-1 cell moves from 50/141 to 55/141 (${before.meta} -> ${after.meta})`);
+    ok(before.whole === "50/286" && after.whole === "55/286", `and its label carries the whole surah, 50/286 -> 55/286 (${before.whole} -> ${after.whole})`);
     ok(before.tile === "100" && after.tile === "105", `the memorised-ayah tile follows, 100 -> 105 (${before.tile} -> ${after.tile})`);
     ok(before.juz.includes("50/148") && after.juz.includes("55/148"), `the juz row follows, 50/148 -> 55/148 (${after.juz})`);
     eq(await p.evaluate(() => performance.getEntriesByType('navigation').length + ':' + location.href), nav, "no navigation and no reload happened");
@@ -63,7 +67,7 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     ok(Math.abs(after.scroll - before.scroll) <= 4, `the page did not jump (${before.scroll} -> ${after.scroll})`);
     eq(await p.evaluate(() => document.activeElement && document.activeElement.dataset.act === "hifz" && document.activeElement.dataset.n === "2"), true,
       "and the stepper the user is holding still has the focus");
-    ok(after.meta === "49/286", `the count moved down with the -1 (${after.meta})`);
+    ok(after.count === "49/141", `the count moved down with the -1 (${after.meta})`);
     await ctx.close();
   });
 
@@ -74,12 +78,12 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     await p.click('.atlas-detail [data-act="hifz-set"][data-n="2"][data-v="0"]');
     await settle(p, 900);
     const empty = await snapshot(p);
-    ok(empty.meta === "0/286", `the surah is back to 0/286 (${empty.meta})`);
+    ok(empty.count === "0/141", `the surah is back to 0 (${empty.meta})`);
     ok(empty.fill === "0%" || empty.fill === "", `and the fill is empty (${empty.fill})`);
     await p.click('.atlas-detail [data-act="hifz-set"][data-n="2"][data-v="286"]');
     await settle(p, 900);
     const full = await snapshot(p);
-    ok(full.meta === "286/286" && full.fill === "100%", `and full again at 286/286 with a full fill (${full.meta}, ${full.fill})`);
+    ok(full.count === "141/141" && full.whole === "286/286" && full.fill === "100%", `and full again, 286/286, with a full fill (${full.meta}, ${full.whole}, ${full.fill})`);
     await ctx.close();
   });
 
@@ -176,17 +180,17 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
       return after;
     };
     const a = await run('stepper down', '.atlas-detail [data-act="hifz"][data-n="2"][data-d="-1"]');
-    ok(a.meta === "49/286" && a.panel.includes("49"), `stepper down: the cell and the open panel both read 49 (${a.meta}, panel ${a.panel})`);
+    ok(a.meta.startsWith("49/141") && a.panel.includes("49"), `stepper down: the cell and the open panel both read 49 (${a.meta}, panel ${a.panel})`);
     const b2 = await run('+5', '.atlas-detail [data-act="hifz-add"][data-n="2"][data-d="5"]');
-    ok(b2.meta === "54/286" && b2.panel.includes("54"), `+5: the cell and the panel both read 54 (${b2.meta}, panel ${b2.panel})`);
+    ok(b2.meta.startsWith("54/141") && b2.panel.includes("54"), `+5: the cell and the panel both read 54 (${b2.meta}, panel ${b2.panel})`);
     const c = await run('whole surah', '.atlas-detail [data-act="hifz-set"][data-n="2"][data-v="286"]', 'render');
     await p.evaluate(() => { const root = document.querySelector('.atlas'); window.__probe = { root, juz: document.querySelector('.atlas-juz-head[data-j="1"]'), cells: [...document.querySelectorAll('.atlas-cell')] }; root.dataset.probe = 'root'; window.__probe.juz.dataset.probe = 'juz'; });
-    ok(c.meta === "286/286", `whole surah: the cell reads 286/286 (${c.meta})`);
+    ok(c.meta.startsWith("141/141") && /286 (?:of|من) 286/.test(c.aria), `whole surah: the juz-1 cell is full and its label says 286 of 286 (${c.meta})`);
     const d = await run('reset', '.atlas-detail [data-act="hifz-set"][data-n="2"][data-v="0"]', 'render');
-    ok(d.meta === "0/286" && d.panel.includes("0"), `reset: the cell and the panel both read 0 (${d.meta}, panel ${d.panel})`);
+    ok(d.meta.startsWith("0/141") && d.panel.includes("0"), `reset: the cell and the panel both read 0 (${d.meta}, panel ${d.panel})`);
     await p.evaluate(() => { const root = document.querySelector('.atlas'); window.__probe = { root, juz: document.querySelector('.atlas-juz-head[data-j="1"]'), cells: [...document.querySelectorAll('.atlas-cell')] }; root.dataset.probe = 'root'; window.__probe.juz.dataset.probe = 'juz'; });
     const d2 = await run('+5 again, once the map has settled', '.atlas-detail [data-act="hifz-add"][data-n="2"][data-d="5"]');
-    ok(d2.meta === "5/286" && d2.panel.includes("5"), `+5 again: the cell and the panel both read 5 (${d2.meta}, panel ${d2.panel})`);
+    ok(d2.meta.startsWith("5/141") && d2.panel.includes("5"), `+5 again: the cell and the panel both read 5 (${d2.meta}, panel ${d2.panel})`);
     const e = await run('set as current', '.atlas-detail [data-act="hifz-current"][data-n="2"]');
     /* unsetting the current surah does not blank the marker: it re-derives to the first surah still unfinished, so what
        must hold is that the dot on the map is the one the model says is current */
@@ -244,6 +248,83 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     ok(f.tag === 'BUTTON' || f.tag === 'A', `set as current never drops the focus to the page body (${f.tag} ${f.act})`);
     const chips = await p.evaluate(() => [...document.querySelectorAll('.atlas-filter')].map(c => Math.round(c.getBoundingClientRect().height)));
     ok(chips.length > 0 && chips.every(h => h >= 44), `every filter chip is at least 44px tall (${chips.join(", ")})`);
+    await ctx.close();
+  });
+
+  /* Review regressions on #182-#184. Each one failed before its fix. */
+  await test('review: a surah that crosses ajza updates every one of its cells, and its panel shows once', async () => {
+    const { p, ctx } = await open();
+    await p.evaluate(() => { HayatiQuranAtlas.toggleJuz(2, 1); render(); });
+    await settle(p, 700);
+    await p.evaluate(() => document.querySelector('.atlas-cell[data-n="2"]').click());
+    await settle(p, 700);
+    eq(await p.$$eval('.atlas-detail[data-n="2"]', e => e.length), 1, "one details panel for al-Baqara");
+    await p.click('.atlas-detail [data-act="hifz-add"][data-n="2"][data-d="5"]');
+    await settle(p, 900);
+    const cells = await p.$$eval('.atlas-cell[data-n="2"]', e => e.map(c => ({ j: c.dataset.j, meta: c.querySelector('.atlas-cell-meta').textContent.replace(/\s+/g, ' ').trim(), aria: c.getAttribute('aria-label') })));
+    ok(cells.length >= 2, `al-Baqara has a cell in each open juz (${cells.map(c => c.j).join(", ")})`);
+    ok(cells.every(c => /55 (?:of|من) 286/.test(c.aria)), `every one of its cells says 55 of 286 for the whole surah (${cells.map(c => c.aria).join(" | ")})`);
+    const j2 = cells.find(c => c.j === "2");
+    ok(j2 && j2.meta.startsWith("0/111"), `and the juz-2 cell counts its own part, 0/111 (${j2 && j2.meta})`);
+    await ctx.close();
+  });
+
+  await test('review: a filter never goes stale after logging, correcting or undoing', async () => {
+    const { p, ctx } = await open();
+    await p.click('.atlas-filter[data-f="progress"]');
+    await settle(p, 700);
+    const shown = () => p.$$eval('.atlas-cell', e => [...new Set(e.map(c => c.dataset.n))].sort((a, b) => a - b).join(","));
+    ok((await shown()).split(",").includes("2"), "al-Baqara is listed while in progress");
+    await p.evaluate(() => document.querySelector('.atlas-cell[data-n="2"]').click());
+    await settle(p, 700);
+    await p.click('.atlas-detail [data-act="hifz-set"][data-n="2"][data-v="286"]');
+    await settle(p, 1000);
+    ok(!(await shown()).split(",").includes("2"), `finishing it takes it out of "in progress" at once (${await shown()})`);
+    await p.evaluate(() => { quranUndo(); render(); });
+    await settle(p, 1000);
+    ok((await shown()).split(",").includes("2"), `undo brings it straight back (${await shown()})`);
+    eq(await p.$eval('.atlas-filter[aria-pressed="true"]', e => e.dataset.f), "progress", "and the filter is still the one chosen");
+    await ctx.close();
+  });
+
+  await test('review: search finds a surah in a folded juz with nothing memorised in it', async () => {
+    const { p, ctx } = await open();
+    await p.evaluate(() => { state.hifzSearch = "67"; render(); });
+    await settle(p, 900);
+    ok(await p.$('.atlas-cell[data-n="67"]') !== null, "al-Mulk (juz 29) is found by its number");
+    await ctx.close();
+  });
+
+  await test('review: resume opens the Mushaf at the next ayah to memorise, not at the remembered page', async () => {
+    const { p, ctx } = await open();
+    const btn = await p.$('.atlas-hero [data-act="atlas-mushaf"]');
+    ok(btn !== null, "the resume button is there");
+    await p.evaluate(() => document.querySelector('.atlas-hero [data-act="atlas-mushaf"]').click());
+    await settle(p, 900);
+    ok(/^#mushaf(\/2\/51)?$/.test(await p.evaluate(() => location.hash)) && await p.evaluate(() => JSON.stringify(state.selAya)) === "[2,51]",
+      `al-Baqara 51 is selected (${await p.evaluate(() => location.hash + " " + JSON.stringify(state.selAya))})`);
+    await ctx.close();
+  });
+
+  await test('review: the revision card records today, even when another day is open', async () => {
+    const { p, ctx } = await open();
+    await p.evaluate(() => { state.day = "2026-01-01"; render(); });
+    await settle(p, 800);
+    await p.evaluate(() => document.querySelector('[data-act="hifz-rev"]').click());
+    await settle(p, 1000);
+    const r = await p.evaluate(() => ({ today: !!(state.days[todayKey()] || {}).hifzRev, other: !!(state.days["2026-01-01"] || {}).hifzRev,
+      card: document.querySelector('.atlas-rev').textContent.replace(/\s+/g, ' ') }));
+    ok(r.today && !r.other, `today is marked, the open day is not (${JSON.stringify({ today: r.today, other: r.other })})`);
+    ok(/اتسجلت النهاردة|recorded today/.test(r.card), "and the card says so");
+    await ctx.close();
+  });
+
+  await test('review: the whole Quran memorised asks for revision, never a new surah', async () => {
+    const hifz = {}; for (let n = 1; n <= 114; n++) hifz[n] = 999;
+    const { p, ctx } = await open({ seed: Object.assign({}, SEED, { settings: Object.assign({}, SEED.settings, { hifz, hifzCurrent: null }) }) });
+    const t = await p.$eval('.atlas-hero', e => e.textContent.replace(/\s+/g, ' '));
+    ok(/الـ114 كلها|All 114/.test(t), `the hero says all 114 are memorised (${t.slice(0, 90)})`);
+    ok(await p.$('.atlas-hero [data-act="atlas-revision"]') !== null, "and offers revision");
     await ctx.close();
   });
 
