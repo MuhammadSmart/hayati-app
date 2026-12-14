@@ -21,7 +21,8 @@ stored changes.
 - With all 114 surahs memorised, the card says so and points to revision instead of asking for a new surah.
 - The English details name the status in English.
 - «فتح المصحف» on the position card opens the Mushaf at the next ayah to memorise, not at the last page read.
-- The revision card and the atlas both read today's revision, even when another day is open on the Today screen.
+- On the Quran page, the revision line, the revision card and the atlas all record and read today's revision, even when
+  another day is open on the Today screen. The Today screen's line still records the day it shows.
 
 ## 2026-12-14.02 — living progress on the memorisation atlas
 

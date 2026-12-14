@@ -1902,9 +1902,10 @@ function khatmaLine(){
   return `<div class="small ${behind?"":"muted"}" style="${behind?"color:var(--warn)":""}">${L(`عشان تختم يوم ${when}: ${kp.perDay} صفحة يوميًا${behind?` (أكتر من وردك ${s.quranGoal})`:" ✓"}`, `To finish by ${when}: ${kp.perDay} pages a day${behind?` (more than your goal of ${s.quranGoal})`:" ✓"}`)}</div>`;
 }
 function revisionTodayLine(){
-  const k = state.day, r = revisionFor(k); if (!r) return "";
+  /* on the Quran page this line sits beside the atlas and the revision card, which are today's; the Today page keeps the day it shows */
+  const k = state.view === "quran" ? todayKey() : state.day, r = revisionFor(k); if (!r) return "";
   const done = !!(state.days[k]||{}).hifzRev;
-  return `<div class="row small" style="gap:6px"><span class="muted">${L("مراجعة الحفظ:","Hifz revision:")}</span><b>${esc(r.units.map(unitLabel).join("، "))}</b><button class="btn sm ${done?"primary":""}" data-act="hifz-rev">${done?L("راجعته ✓","Revised ✓"):L("راجعته","Mark revised")}</button></div>`;
+  return `<div class="row small" style="gap:6px"><span class="muted">${L("مراجعة الحفظ:","Hifz revision:")}</span><b>${esc(r.units.map(unitLabel).join("، "))}</b><button class="btn sm ${done?"primary":""}" data-act="hifz-rev" data-k="${k}">${done?L("راجعته ✓","Revised ✓"):L("راجعته","Mark revised")}</button></div>`;
 }
 function revisionCard(){
   const p = revisionPlan(), s = S(), k = todayKey();

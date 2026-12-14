@@ -254,8 +254,9 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
   /* Review regressions on #182-#184. Each one failed before its fix. */
   await test('review: a surah that crosses ajza updates every one of its cells, and its panel shows once', async () => {
     const { p, ctx } = await open();
-    await p.evaluate(() => { HayatiQuranAtlas.toggleJuz(2, 1); render(); });
-    await settle(p, 700);
+    /* 200 ayahs put al-Baqara in juz 1 and juz 2, so both groups are live and both carry its cell */
+    await p.evaluate(() => { setHifz(2, 200); HayatiQuranAtlas.toggleJuz(2, 1); render(); });
+    await settle(p, 900);
     await p.evaluate(() => document.querySelector('.atlas-cell[data-n="2"]').click());
     await settle(p, 700);
     eq(await p.$$eval('.atlas-detail[data-n="2"]', e => e.length), 1, "one details panel for al-Baqara");
@@ -263,9 +264,9 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     await settle(p, 900);
     const cells = await p.$$eval('.atlas-cell[data-n="2"]', e => e.map(c => ({ j: c.dataset.j, meta: c.querySelector('.atlas-cell-meta').textContent.replace(/\s+/g, ' ').trim(), aria: c.getAttribute('aria-label') })));
     ok(cells.length >= 2, `al-Baqara has a cell in each open juz (${cells.map(c => c.j).join(", ")})`);
-    ok(cells.every(c => /55 (?:of|من) 286/.test(c.aria)), `every one of its cells says 55 of 286 for the whole surah (${cells.map(c => c.aria).join(" | ")})`);
+    ok(cells.every(c => /205 (?:of|من) 286/.test(c.aria)), `every one of its cells says 205 of 286 for the whole surah (${cells.map(c => c.aria).join(" | ")})`);
     const j2 = cells.find(c => c.j === "2");
-    ok(j2 && j2.meta.startsWith("0/111"), `and the juz-2 cell counts its own part, 0/111 (${j2 && j2.meta})`);
+    ok(j2 && j2.meta.startsWith("64/111"), `and the juz-2 cell counts its own part, 64/111 (${j2 && j2.meta})`);
     await ctx.close();
   });
 
@@ -316,6 +317,7 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
       card: document.querySelector('.atlas-rev').textContent.replace(/\s+/g, ' ') }));
     ok(r.today && !r.other, `today is marked, the open day is not (${JSON.stringify({ today: r.today, other: r.other })})`);
     ok(/اتسجلت النهاردة|recorded today/.test(r.card), "and the card says so");
+    ok(await p.evaluate(() => [...document.querySelectorAll('[data-act="hifz-rev"]')].every(b => b.dataset.k === todayKey())), "every revision button on the Quran page records today");
     await ctx.close();
   });
 
