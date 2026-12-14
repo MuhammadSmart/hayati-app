@@ -19,7 +19,7 @@
   else root.HayatiQuranAtlas = factory();
 })(typeof self !== "undefined" ? self : this, function () {
   /* in-memory only: never persisted, so no new stored field is introduced */
-  const UI = { view: "hifz", filter: "all", openJuz: null, lastModel: null, signature: null };   /* openJuz: null means "the current juz, whatever it is" */
+  const UI = { view: "hifz", filter: "all", openJuz: null, lastModel: null, lastRev: null, signature: null };   /* openJuz: null means "the current juz, whatever it is" */
 
   const VIEWS = ["read", "hifz", "rev"];
   const FILTERS = ["all", "memorised", "progress", "revision"];
@@ -371,7 +371,7 @@
     const filtering = UI.filter !== "all" || !!String(ctx.query || "").trim();
     const shown = filtering && m && m.surahs ? m.surahs.filter(x => matches(UI.filter, x, revSet) && hitsQuery(x, ctx)).map(x => x.n) : null;
     return JSON.stringify({ state: m && m.dataState, view: UI.view, filter: UI.filter, shown, q: String(ctx.query || ""), open: openJuzOf(m),
-      openSurah: ctx.openSurah, filtering, rev: [...revSet].sort((a, b) => a - b) });
+      openSurah: ctx.openSurah, filtering });
   }
 
   /* Apply a live update in place. Returns false when the map's shape changed (another view, the open juz moving, the
@@ -404,6 +404,9 @@
     const cells = [...root.querySelectorAll(".atlas-cell")];
     if (!cells.length) return false;
     const moved = new Set(cellUpdates(before, next, ctx, revSet).map(u => u.n));
+    /* finishing a surah can add it, or another, to today's revision: those cells change their mark without moving */
+    const prevRev = UI.lastRev || new Set();
+    next.surahs.forEach(s => { if (prevRev.has(s.n) !== revSet.has(s.n)) moved.add(s.n); });
     /* the same writer as the full render (cellView), on the existing node: the fill element stays, so it transitions */
     cells.filter(c => moved.has(+c.dataset.n)).forEach(c => {
       const s = next.surahs[+c.dataset.n - 1], v = cellView(s, c.dataset.j ? +c.dataset.j : null, ctx, revSet);
@@ -439,7 +442,7 @@
       root.querySelectorAll(`.atlas-detail[data-n="${ctx.openSurah}"]`).forEach(panel => { if (s) panel.outerHTML = detail(s, ctx, revSet); });
     }
 
-    UI.lastModel = next;
+    UI.lastModel = next; UI.lastRev = revSet;
     UI.signature = shapeOf(next, ctx);
     /* focus goes back to the very control that was held, matched on its whole identity (act plus the surah, step, value
        and group it carries), then to the same control for the same surah, then to the surah's own cell. "تصفير" and
@@ -457,7 +460,7 @@
   /* everything the Quran screen shows above the existing cards */
   function render(m, ctx) {
     const c = Object.assign({ openSurah: null }, ctx || {});
-    UI.lastModel = m;
+    UI.lastModel = m; UI.lastRev = c.today ? revisionSet(c.today) : new Set();
     UI.signature = shapeOf(m, c);
     const body = UI.view === "read" ? reading(m, c) : UI.view === "rev" ? revision(m, c) : summary(m, c) + hero(m, c) + atlas(m, c);
     return `<div class="atlas" data-state="${(m && m.dataState) || "none"}" data-view="${UI.view}">${views(c)}${body}</div>`;

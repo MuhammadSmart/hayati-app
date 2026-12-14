@@ -594,7 +594,8 @@ const ACT = {
     if (st && !st.disabled) st.focus({preventScroll: true}); else if (row || d) atlasLand("#atlas-juz-open .atlas-juz-name"); },
   "atlas-page": el => { state.mushafPage = +el.dataset.p || 1; state.selAya = null; state.hitAya = null; location.hash = "#mushaf"; },
   "atlas-mushaf": el => { location.hash = `#mushaf/${+el.dataset.n}/${+el.dataset.a || 1}`; },
-  "atlas-revision": () => { HayatiQuranAtlas.setView("rev"); render(); const b = document.querySelector('[data-act="hifz-rev"]'); if (b){ b.scrollIntoView({block:"center"}); b.focus(); } },
+  "atlas-revision": () => { HayatiQuranAtlas.setView("rev"); render(); /* the first record button you can see: one sits in a folded part of the page and cannot take focus */
+    const b = [...document.querySelectorAll('[data-act="hifz-rev"]')].find(x => x.getClientRects().length); if (b){ b.scrollIntoView({block:"center"}); b.focus(); } },
   "wk-start": el => editWorkout(w => { w.name = el.dataset.v; }),
   "wk-name": el => editWorkout(w => { w.name = el.dataset.v; }),
   "wk-del": () => { if (!arm("wk")) return; const k = state.day, day = getDay(k); delete day.workout; state.armed = null; saveDay(k, day); },

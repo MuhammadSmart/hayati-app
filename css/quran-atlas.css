@@ -131,7 +131,9 @@
 @media (max-width:359px){
   .atlas-cells{gap:6px;padding:6px}
   .atlas-cell{padding:8px}
-  .atlas-cell-name{font-size:16px}
+  /* the number, the glyph and the current mark leave a name too little room in a two-column cell, so the name takes its own line */
+  .atlas-cell-top{flex-wrap:wrap;row-gap:2px}
+  .atlas-cell-name{font-size:16px;flex:1 0 100%;order:1}
   .atlas-hero-name{font-size:26px}
   .atlas-led-pages{gap:1px}
 }
