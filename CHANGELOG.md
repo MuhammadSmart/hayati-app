@@ -12,6 +12,16 @@ stored changes.
 - One filter concept: the old chip list inside the Hifz card is gone, and with it a second filter state that nothing
   could reach. The atlas filter is the only one.
 - The memorisation panel no longer carries a dead `const complete = false`.
+- A surah that crosses ajza (al-Baqara spans juz 1 to 3) shows its own part in each juz cell, written as «في الجزء N»,
+  and the cell's label also gives the whole surah. Every one of its cells updates together, and its details panel opens
+  once, under the first cell.
+- Search and the filters list every matching surah, including those in folded ajza with nothing memorised. When a change
+  moves a surah into or out of the chosen filter, the map is redrawn, so the filter never shows a stale list.
+- Without the juz boundaries, an open surah still gets its details panel and its controls.
+- With all 114 surahs memorised, the card says so and points to revision instead of asking for a new surah.
+- The English details name the status in English.
+- «فتح المصحف» on the position card opens the Mushaf at the next ayah to memorise, not at the last page read.
+- The revision card and the atlas both read today's revision, even when another day is open on the Today screen.
 
 ## 2026-12-14.02 — living progress on the memorisation atlas
 

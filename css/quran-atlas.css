@@ -75,7 +75,8 @@
 .atlas-cell-cur{color:var(--gold);font-size:16px;line-height:1;margin-inline-start:auto}
 .atlas-cell-fill{height:5px;border-radius:999px;background:var(--surface-2);overflow:hidden}
 .atlas-cell-fill i{display:block;height:100%;background:var(--gold);opacity:.85;transition:width .4s ease}
-.atlas-cell-meta{font-size:11px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.atlas-cell-meta{font-size:11px;color:var(--ink-3);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.atlas-cell-part{font-size:10px}
 .atlas-cell-rev{color:var(--paper-ink,#7A5A1E)}
 .atlas-cell.st-full{border-color:var(--paper-edge,#E2D3AE);background:linear-gradient(180deg,var(--gold-soft),var(--surface) 70%)}
 .atlas-cell.st-full .atlas-cell-glyph{color:var(--paper-ink,#7A5A1E)}
