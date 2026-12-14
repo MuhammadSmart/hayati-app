@@ -126,7 +126,7 @@ const CONTRAST = () => {
   /* ---- 4. the emblem: the app's own thin-line mark, monochrome, with the labels ---- */
   await test('the section carries its own emblem, drawn thin and monochrome, beside the header labels', async () => {
     const { p, ctx } = await open();
-    const emblem = p.locator('.atlas-journey-nav svg.atlas-emblem');
+    const emblem = p.locator('.atlas-journey-head svg.atlas-emblem');
     eq(await emblem.count(), 1, 'one emblem in the header, with the labels');
     ok(await emblem.isVisible(), 'and it is actually drawn');
     const facts = await emblem.evaluate(el => {

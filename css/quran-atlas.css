@@ -40,6 +40,7 @@ html[dir="ltr"] .atlas-journey-head::before { transform: scaleX(-1); }
 .atlas-journey-title h1 { margin: 0; color: var(--ink); font: 700 clamp(21px,5.6vw,36px)/1.2 var(--ar); }
 .atlas-journey-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 3px; margin-block-start: 3px; }
 .atlas-journey-nav { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; }
+.atlas-journey-brand { display: flex; align-items: center; justify-content: center; gap: 8px; }
 .atlas-emblem { flex: none; width: 22px; height: 22px; color: var(--ink); opacity: .82; }
 .atlas-journey-links button { min-width: 58px; min-height: 44px; padding: 0 8px; border: 1px solid var(--line); border-radius: 11px;
   background: var(--surface); color: var(--ink); font: 700 14px/1.2 var(--ui); cursor: pointer; box-shadow: 0 1px 2px #0000001a; }

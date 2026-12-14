@@ -172,9 +172,8 @@
   function journeyHeader(ctx) {
     return `<header class="atlas-journey-head">
       <div class="atlas-journey-title">
-        <h1>${ctx.L("رحلتي مع القرآن", "My Quran journey")}</h1>
+        <div class="atlas-journey-brand">${EMBLEM}<h1>${ctx.L("رحلتي مع القرآن", "My Quran journey")}</h1></div>
         <div class="atlas-journey-nav">
-          ${EMBLEM}
           <nav class="atlas-journey-links" aria-label="${ctx.L("انتقل إلى قسم في رحلة القرآن", "Jump to a Quran journey section")}">
             <button type="button" data-act="atlas-view" data-v="revision" aria-controls="atlas-revision">${ctx.L("المراجعة", "Review")}</button>
             <button type="button" data-act="atlas-view" data-v="hifz" aria-controls="atlas-hifz">${ctx.L("الحفظ", "Memorise")}</button>
