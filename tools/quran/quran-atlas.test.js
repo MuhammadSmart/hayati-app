@@ -79,10 +79,10 @@ const full = {}; AYAHS.forEach((n, i) => { full[i + 1] = n; });
     const recorded = A.revision(derive({ 2: 50 }), ctx({ today: due, revisionDoneToday: true }));
     ok(/Surah 2/.test(recorded) && /Surah 112/.test(recorded), "both units are named");
     ok(/Ayahs 1–50/.test(recorded) && /Whole surah/.test(recorded), "ranges and whole surahs are distinguished");
-    ok(/Start revision/.test(recorded) && /data-act="atlas-mushaf" data-n="2" data-a="1"/.test(recorded), "the start action opens the first due ayah");
-    ok((recorded.match(/scheduled/g) || []).length >= 2 && /recorded today/.test(recorded), "scheduled units and daily completion stay separate");
+    ok(/Start revision/.test(recorded) && /data-act="atlas-mushaf" data-review="true" data-n="2" data-a="1"/.test(recorded), "the start action opens the first due ayah in review mode");
+    ok((recorded.match(/scheduled/g) || []).length >= 2 && /today's revision complete/.test(recorded), "scheduled units and daily completion stay separate");
     const notYet = A.revision(derive({ 2: 50 }), ctx({ today: due, revisionDoneToday: false }));
-    ok(/not recorded yet/.test(notYet) && !/✓ recorded/.test(notYet), "an unrecorded day says so");
+    ok(/today's revision not complete/.test(notYet) && !/✓ today's/.test(notYet), "an unfinished day says so");
     ok(/Nothing is recorded yet/.test(A.revision(derive({ 2: 50 }), ctx({ today: null }))), "no plan, no invented units");
   });
 

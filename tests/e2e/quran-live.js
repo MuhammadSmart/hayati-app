@@ -168,11 +168,11 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
   await test('marking the day revised updates the atlas flag and keeps every surah scheduled, claiming no completion', async () => {
     const { p, ctx } = await open();
     const before = await p.$eval('.atlas-rev-mini', e => e.textContent.replace(/\s+/g, ' '));
-    ok(/لسه ما اتسجلتش|not recorded yet/.test(before), "the day starts unrecorded");
+    ok(/مراجعة اليوم لم تكتمل|today's revision not complete/.test(before), "the day starts unfinished");
     await p.click('#atlas-revision [data-act="hifz-rev"]');
     await p.waitForSelector('#atlas-revision .atlas-rev-flag.is-done');
     const inView = await p.$eval('#atlas-revision', e => e.textContent.replace(/\s+/g, ' '));
-    ok(/اتسجلت|recorded/.test(inView), "the revision view reads recorded");
+    ok(/مكتملة|complete/.test(inView), "the revision view reads complete");
     ok(/مجدولة|scheduled/.test(inView), "and every unit is still only scheduled: no surah is claimed as reviewed");
     await ctx.close();
   });
@@ -394,7 +394,7 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     const r = await p.evaluate(() => ({ today: !!(state.days[todayKey()] || {}).hifzRev, other: !!(state.days["2026-01-01"] || {}).hifzRev,
       card: document.querySelector('#atlas-revision').textContent.replace(/\s+/g, ' ') }));
     ok(r.today && !r.other, `today is marked, the open day is not (${JSON.stringify({ today: r.today, other: r.other })})`);
-    ok(/اتسجلت|recorded/.test(r.card), "and the row says so");
+    ok(/مكتملة|complete/.test(r.card), "and the row says so");
     ok(await p.evaluate(() => [...document.querySelectorAll('[data-act="hifz-rev"]')].every(b => b.dataset.k === todayKey())), "every revision button on the Quran page records today");
     await ctx.close();
   });

@@ -1,3 +1,12 @@
+## 2026-12-14.09 — Quran review reader and first-visit setup
+
+`APP_VERSION` 2026-12-14.08 → 2026-12-14.09 and `SHELL_CACHE` v186 → v187.
+
+- Starting today's revision opens a review mode in the Mushaf. Its page confirmation adds only to revised pages and leaves the reading goal and khatma bookmark unchanged, including after a reload.
+- The revision card shows reviewed page progress separately from the manual "Finished today's revision" mark.
+- First-time Quran visitors can enter whole ajza, whole surahs, and partial surahs, then choose how many days to take through their memorisation. The schedule divides actual memorised ayahs across those days.
+- Visitors can browse first without recording memorisation. Existing memorisation skips the setup.
+
 ## 2026-12-14.08 — whole juz and surah selection
 
 `APP_VERSION` 2026-12-14.07 → 2026-12-14.08 and `SHELL_CACHE` v185 → v186.

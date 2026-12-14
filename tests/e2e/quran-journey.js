@@ -133,12 +133,16 @@ const Q = require('../../js/quran-core.js');
       const picks = [];
       for (let i = 0; i < 20; i++) buildDeck().cards.filter(c => c.type === 'hifz').forEach(c => picks.push([c.s, c.a]));
       for (let i = 0; i < 10; i++) hifzSet().forEach(x => picks.push([x.s, x.a]));
-      return { picks, next: quranNext(67), counts: S().hifz, rev: revisionCard(), units: revisionPlan().groups.flat().map(unitLabel) };
+      const plan = revisionPlan();
+      return { picks, next: quranNext(67), counts: S().hifz, rev: revisionCard(), units: plan.groups.flat().map(unitLabel),
+        parts: plan.groups.flat().flatMap(u => u.parts.map(([a,b]) => [u.n,a,b])) };
     });
     ok(r.picks.length > 40, 'enough picks: ' + r.picks.length); eq(r.picks.filter(([s, a]) => !(held[s] || []).includes(a)), [], 'every picked ayah is one actually held');
     ok(r.picks.some(([s]) => s === 2) && r.picks.some(([s]) => s === 67), 'both surahs are picked');
     eq([r.next, r.counts], [6, { 2: 3, 67: 6 }], 'the next ayah to memorize is the first one missing');
-    eq(r.units.sort(), ['البقرة (255–257)', 'الملك (1–5، 7–7)'].sort()); ok(r.rev.includes('البقرة (255–257)'), 'the schedule card names the real ayahs');
+    eq(Q.union(...r.parts.map(([n,a,b]) => Q.range(n,a,n,b))),
+      Q.union(Q.range(2,255,2,257), Q.range(67,1,67,5), Q.range(67,7)), 'the schedule covers exactly the held ayahs');
+    ok(r.units.some(x => x.includes('البقرة')) && r.units.some(x => x.includes('الملك')), 'both surahs appear in the rotation');
     eq(p.errs, []); await p.ctx.close(); });
 
   await test('Backup and import: ranges and sessions round-trip; old backups are converted; merge is per surah; undo import; hostile input is dropped', async () => {

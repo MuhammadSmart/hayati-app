@@ -184,7 +184,7 @@
     const list = assigned => `<ul class="atlas-due-list" aria-label="${ctx.L("سور مراجعة اليوم", "Surahs due today")}">
       ${assigned.map(u => {
         const name = ctx.L(ctx.SURAH_AR[u.n - 1], ctx.SURAH_TR[u.n - 1]), a = firstAyah(u);
-        return `<li><button class="atlas-due${u.full ? " is-whole" : ""}" data-act="atlas-mushaf" data-n="${u.n}" data-a="${a}"
+        return `<li><button class="atlas-due${u.full ? " is-whole" : ""}" data-act="atlas-mushaf" data-review="true" data-n="${u.n}" data-a="${a}"
           aria-label="${ctx.esc(ctx.L(`افتح ${name} في المصحف عند الآية ${a}`, `Open ${name} in the Mushaf at ayah ${a}`))}">
           <span class="atlas-due-name">${ctx.esc(name)}</span>
           <span class="atlas-due-what">${ctx.esc(dueOf(u))}</span>
@@ -196,8 +196,8 @@
     const body = first ? `${list(units.slice(0, 3))}
       ${rest.length ? `<details class="atlas-more-due"><summary>${ctx.L(`عرض ${ctx.nf(rest.length)} أخرى`, `Show ${ctx.nf(rest.length)} more`)}</summary>${list(rest)}</details>` : ""}
       <div class="atlas-rev-actions">
-        <button class="btn sm atlas-start-rev" data-act="atlas-mushaf" data-n="${first.n}" data-a="${firstAyah(first)}">${ctx.L("ابدأ المراجعة", "Start revision")}</button>
-        <button class="btn sm atlas-mark-revision" data-act="hifz-rev" data-k="${ctx.esc(ctx.revisionDate || "")}" aria-describedby="atlas-revision-flag">${done ? ctx.L("إلغاء التسجيل", "Undo mark") : ctx.L("سجّل المراجعة", "Mark revised")}</button>
+        <button class="btn sm atlas-start-rev" data-act="atlas-mushaf" data-review="true" data-n="${first.n}" data-a="${firstAyah(first)}">${ctx.L("ابدأ المراجعة", "Start revision")}</button>
+        <button class="btn sm atlas-mark-revision" data-act="hifz-rev" data-k="${ctx.esc(ctx.revisionDate || "")}" aria-describedby="atlas-revision-flag">${done ? ctx.L("إلغاء التسجيل", "Undo mark") : ctx.L("أنهيت مراجعة اليوم", "Finished today's revision")}</button>
         <button class="btn sm ghost" data-act="atlas-view" data-v="schedule">${ctx.L("الجدول", "Schedule")}</button>
       </div>`
       : `<p class="atlas-rev-empty">${ctx.L("مفيش حاجة مسجلة، فمفيش جدول مراجعة لسه.", "Nothing is recorded yet, so there is no revision schedule.")}</p>
@@ -206,7 +206,7 @@
       <div class="atlas-rev-head"><div>
         <h2 id="atlas-revision-title">${ctx.L("مراجعة اليوم", "Today's revision")}</h2>
         ${first ? `<p class="atlas-rev-line">${ctx.L(`عدد السور المحددة للمراجعة اليوم: ${ctx.nf(units.length)}`, `${ctx.nf(units.length)} surahs due today`)}</p>` : ""}
-      </div>${first ? `<span id="atlas-revision-flag" class="atlas-rev-flag${done ? " is-done" : ""}">${done ? ctx.L("✓ اتسجلت النهاردة", "✓ recorded today") : ctx.L("لسه ما اتسجلتش", "not recorded yet")}</span>` : ""}</div>
+      </div>${first ? `<span id="atlas-revision-flag" class="atlas-rev-flag${done ? " is-done" : ""}">${done ? ctx.L("✓ مراجعة اليوم مكتملة", "✓ today's revision complete") : ctx.revisionPagesToday ? ctx.L(`راجعت ${ctx.nf(ctx.revisionPagesToday)} صفحة اليوم`, `${ctx.nf(ctx.revisionPagesToday)} revision pages today`) : ctx.L("مراجعة اليوم لم تكتمل", "today's revision not complete")}</span>` : ""}</div>
       ${body}
     </section>`;
   }

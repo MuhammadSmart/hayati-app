@@ -14,7 +14,7 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     await p.goto(url, { waitUntil: 'load' });
     await p.evaluate(h => { location.hash = h; }, hash);
     if (hash !== '#quran') await p.waitForFunction(() => { const m = document.querySelector('#main'); return m && m.textContent.trim().length > 40; }, null, { timeout: 20000 });
-    else await p.waitForSelector('.atlas', { timeout: 20000 });
+    else await p.waitForSelector('.atlas, .qsetup', { timeout: 20000 });
     await settle(p, 1800);
     return { p, ctx, errors };
   };
@@ -229,6 +229,8 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
 
   await test('a day with nothing recorded shows an empty state and does not offer a revision that cannot run', async () => {
     const { p, ctx } = await open({ seed: { schemaVersion: 4, settings: { hifz: {}, hifzCurrent: null, theme: 'light' }, days: {} } });
+    await p.click('[data-act="qsetup-skip"]');
+    await p.waitForSelector('.atlas');
     eq(await p.$$eval('.atlas-due', e => e.length), 0, "no surahs are listed");
     eq(await p.$$eval('[data-act="hifz-rev"]', e => e.length), 0, "and no mark to record");
     ok(await p.$eval('#atlas-revision', e => e.textContent.includes('مفيش حاجة مسجلة')), "the empty state says why: nothing is recorded yet");
@@ -236,16 +238,62 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     await ctx.close();
   });
 
-  await test('«ابدأ المراجعة» opens the first assigned surah in the Musshaf, the app\'s own revision flow', async () => {
+  await test('«ابدأ المراجعة» opens review mode and records revision pages without touching the reading goal', async () => {
     const { p, ctx } = await open({ seed: REV_SEED });
     const first = await p.evaluate(() => { const t = revisionFor(todayKey()); const u = t.units[0]; return { n: u.n, a: (u.parts && u.parts.length ? u.parts[0][0] : 1) }; });
     await p.click('.atlas-start-rev');
     await settle(p, 2500);
-    eq(await p.evaluate(() => location.hash), `#mushaf/${first.n}/${first.a}`, `the hash points at the first due surah and ayah (${first.n}:${first.a})`);
+    eq(await p.evaluate(() => location.hash), `#mushaf/review/${first.n}/${first.a}`, `the review hash points at the first due surah and ayah (${first.n}:${first.a})`);
     const landed = await p.evaluate(() => ({ view: state.view, main: (document.querySelector('#main') || {}).textContent || '' }));
     eq(landed.view, 'mushaf', "and the Musshaf is the screen that renders");
     ok(landed.main.length > 80, "with real content, not an empty page");
     ok(await p.$eval('#main', e => /مصحف|صفحة|المصحف/.test(e.textContent)), "on the Musshaf screen itself");
+    eq(await p.locator('.mpn-read').textContent(), 'أكملت مراجعة الصفحة ✓', 'the primary action names revision');
+    eq(await p.locator('[data-act="m-read"]').count(), 0, 'no reading confirmation is offered in review mode');
+    const before = await p.evaluate(() => ({ q: quranOf(todayKey()), bookmark: S().readingPage, khatmas: S().khatmas, page: state.mushafPage }));
+    await p.click('[data-act="m-revise"]');
+    await settle(p, 800);
+    const after = await p.evaluate(() => ({ q: quranOf(todayKey()), bookmark: S().readingPage, khatmas: S().khatmas, page: state.mushafPage }));
+    eq(after.q.rev, before.q.rev + 1, 'one page is added to today\'s revision');
+    eq(after.q.read, before.q.read, 'the reading goal stays unchanged');
+    eq([after.bookmark, after.khatmas], [before.bookmark, before.khatmas], 'the khatma bookmark and count stay unchanged');
+    eq(after.page, before.page + 1, 'the reader advances to the next page');
+    eq(await p.evaluate(() => location.hash), `#mushaf/review/page/${after.page}`, 'the URL keeps review mode on the next page');
+    eq(await p.locator('.mpn-read').textContent(), 'أكملت مراجعة الصفحة ✓', 'review mode persists while turning pages');
+    await p.reload(); await p.locator('[data-act="m-revise"]').waitFor();
+    eq(await p.evaluate(() => state.mushafPage), after.page, 'reload restores the same review page');
+    await p.click('[data-act="m-back"]');
+    await p.waitForFunction(() => location.hash === '#quran');
+    ok((await p.locator('#atlas-revision-flag').textContent()).includes('راجعت 1 صفحة اليوم'), 'the revision card shows page progress without claiming the day is complete');
+    await p.click('.atlas-hero [data-act="atlas-mushaf"]');
+    await p.locator('[data-act="m-read"]').waitFor();
+    eq(await p.evaluate(() => state.mushafReview), false, 'ordinary Mushaf entry returns to reading mode');
+    await ctx.close();
+  });
+
+  await test('review mode records both leaves of a desktop spread and still works in text mode', async () => {
+    const { p, ctx } = await open({ seed: REV_SEED, viewport: { width: 1280, height: 900 } });
+    await p.click('.atlas-start-rev');
+    await p.locator('[data-act="m-revise"]').waitFor();
+    const before = await p.evaluate(() => ({ q: quranOf(todayKey()), bookmark: S().readingPage, khatmas: S().khatmas }));
+    eq(await p.locator('.mpn-read').textContent(), 'أكملت مراجعة الصفحتين ✓', 'a spread names both pages');
+    await p.click('[data-act="m-revise"]');
+    await settle(p, 700);
+    const spread = await p.evaluate(() => quranOf(todayKey()));
+    eq([spread.rev - before.q.rev, spread.read - before.q.read], [2, 0], 'two revision pages and no reading pages are recorded');
+    await p.evaluate(() => { state.mushafMode = 'text'; render(); });
+    await p.locator('.mfoot [data-act="m-revise"]').waitFor();
+    eq(await p.locator('.mfoot [data-act="m-read"]').count(), 0, 'text mode also keeps the review action');
+    await p.locator('.aya[data-act="aya"]').first().click();
+    ok((await p.evaluate(() => location.hash)).startsWith('#mushaf/review/'), 'selecting an ayah keeps the review route');
+    await p.locator('.aya.sel[data-act="aya"]').click();
+    await p.locator('.mfoot [data-act="m-revise"]').waitFor();
+    await p.waitForTimeout(800);
+    await p.click('.mfoot [data-act="m-revise"]');
+    await settle(p, 700);
+    const after = await p.evaluate(() => ({ q: quranOf(todayKey()), bookmark: S().readingPage, khatmas: S().khatmas }));
+    eq([after.q.rev - before.q.rev, after.q.read - before.q.read], [3, 0], 'text mode adds one revision page without reading credit');
+    eq([after.bookmark, after.khatmas], [before.bookmark, before.khatmas], 'neither mode moves the khatma');
     await ctx.close();
   });
 

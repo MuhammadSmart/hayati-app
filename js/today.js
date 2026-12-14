@@ -537,7 +537,7 @@ Object.assign(ACT, {
     else if (a.type === "scroll"){
       /* #74 moved cards off the home, so a target may live on another page now. Go to the page that owns it, then
          scroll: scrolling to an element that is not on the page opened nothing. */
-      const land = () => { const e = document.getElementById(a.target); if (!e) return false; e.scrollIntoView({block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}); const f = e.querySelector("button, input, summary"); if (f) f.focus({preventScroll: true}); return true; };
+      const land = () => { const e = document.getElementById(a.target) || (a.view === "quran" ? document.querySelector(".qsetup") : null); if (!e) return false; e.scrollIntoView({block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}); const f = e.querySelector("button, input, summary"); if (f) f.focus({preventScroll: true}); return true; };
       if (!land()){
         const view = a.view || "today";
         if (location.hash !== "#" + view) location.hash = "#" + view;

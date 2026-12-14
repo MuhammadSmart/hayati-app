@@ -164,6 +164,7 @@ const TODAY = '2026-12-05', NOON = new Date('2026-12-05T10:30:00Z');
     /* #74: the Quran card is on the Quran page, not on the home */
     const page = await mk({}, populated(TODAY), '#quran');
     /* the reading card lives in the section's القراءة view now (owner, 2026-12-14) */
+    if (await page.locator('.qsetup').count()) await page.click('[data-act="qsetup-skip"]');
     await page.evaluate(() => document.querySelector('[data-act="atlas-disclosure"][data-v="reading"]').click()); await page.waitForTimeout(400);
     eq(await page.locator('#quran-card .qr-main .stepper .v').count(), 0, 'no second number');
     ok((await page.locator('#quran-card .qr-n').innerText()).includes('من 4 صفحات'));

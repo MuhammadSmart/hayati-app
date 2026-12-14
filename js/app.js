@@ -5,7 +5,7 @@ const APP_MODE = !!window.HAYATI_APP;
    downloaded marks in shell.js. sw.js names the same cache in MUSHAF_CACHE and serves the pages from it; a literal that
    drifted from that name would put a downloaded page in a cache the worker never reads and wipes on the next activation. */
 const MUSHAF_CACHE_NAME = "hayati-mushaf-1441";
-const APP_VERSION = "2026-12-14.08";
+const APP_VERSION = "2026-12-14.09";
 window.__HAYATI_BUILD__ = APP_VERSION;
 
 /* Tafsir al-Muyassar is QuranEnc's arabic_moyassar dataset. Their published conditions (quoted in NOTICE.md §4) ask
@@ -196,9 +196,10 @@ const nf = v => (Math.round(v*100)/100).toLocaleString("en-US",{maximumFractionD
 
 /* ---------- state + storage ---------- */
 const state = {days:{}, tasks:{}, wins:{}, goals:{}, money:{}, reviews:{}, courses:{}, contacts:{}, events:{}, debts:{}, ygoals:{}, library:{}, games:{}, roles:{}, qsessions:{}, qplans:{}, settings:{}, goalYear:null, mode:"loading", reviewWeek:null,
-  view:"today", day:todayKey(), openPrayer:null, openSurah:null, hifzSearch:"",
+  view:"today", day:todayKey(), openPrayer:null, openSurah:null, hifzSearch:"", quranSetupDismissed:false,
+  quranSetup:{juz:[], surahs:[], partial:[], days:7},
   progEx:null, armed:null, stale:false, adhOpen:false, sunOpen:false, metaOpen:false, fastOpen:false,
-  juzDl:null, allDl:null, importData:null, mushafPage:null, mushafLink:null, ayaOpen:false, mFocus:false, mushafMode:(()=>{ try { return localStorage.getItem("hayati-mmode") === "text" ? "text" : "page"; } catch(e){ return "page"; } })(), selAya:null, hitAya:null, qSearch:"", qSearchRes:null, duaCat:null, duaCatName:null, duaSearch:""};
+  juzDl:null, allDl:null, importData:null, mushafPage:null, mushafLink:null, mushafReview:false, ayaOpen:false, mFocus:false, mushafMode:(()=>{ try { return localStorage.getItem("hayati-mmode") === "text" ? "text" : "page"; } catch(e){ return "page"; } })(), selAya:null, hitAya:null, qSearch:"", qSearchRes:null, duaCat:null, duaCatName:null, duaSearch:""};
 /* library (Hayati 3.0): saved, read and answered content. games (3.1): saved game progress and results.
    roles (3.2) is no longer a feature (2026-12-10.50): the collection is kept only so that a profile which stored roles
    keeps its records, and a backup keeps carrying them.
@@ -1155,7 +1156,7 @@ function atlasCtx(){
   const day = todayKey();
   const logUndo = typeof HayatiQuranAtlas === "object" ? HayatiQuranAtlas.UI.logUndo : null;
   return { L, LANG, SURAH_AR, SURAH_TR, esc, nf, unitLabel, query: state.hifzSearch || "",
-    today: revisionFor(day), revisionDate: day, revisionDoneToday: !!((state.days[day] || {}).hifzRev),
+    today: revisionFor(day), revisionDate: day, revisionDoneToday: !!((state.days[day] || {}).hifzRev), revisionPagesToday: quranOf(day).rev,
     openSurah: state.openSurah, readingPage: S().readingPage, juzOf, nextAyah: quranNext,
     logUndo: logUndo?.mem === quranMem() ? logUndo : null,
     bulkUndo: HayatiQuranAtlas.UI.bulkUndo?.mem === quranMem() ? HayatiQuranAtlas.UI.bulkUndo : null,
@@ -1169,7 +1170,31 @@ function atlasCtx(){
         <button class="btn sm ghost" data-act="hifz-set" data-n="${n}" data-v="0">${L("تصفير","Reset")}</button>
         <button class="btn sm ${cur?"primary":""}" data-act="hifz-current" data-n="${n}">${cur?L("السورة الحالية ✓","Current surah ✓"):L("اجعلها الحالية","Set as current")}</button>`; } };
 }
+function quranSetupView(){
+  const setup = state.quranSetup;
+  const juz = Array.from({length:30}, (_,i) => `<button type="button" class="qsetup-juz" data-act="qsetup-juz" data-j="${i+1}" aria-pressed="${setup.juz.includes(i+1)}" aria-label="${L(`الجزء ${i+1}`, `Juz ${i+1}`)}">${nf(i+1)}</button>`).join("");
+  const options = SURAH_AR.map((name,i) => `<option value="${i+1}">${nf(i+1)}. ${esc(L(name, SURAH_TR[i]))}</option>`).join("");
+  const picks = [
+    ...setup.juz.map(n => ({key:`juz-${n}`, label:L(`الجزء ${nf(n)}`, `Juz ${nf(n)}`)})),
+    ...setup.surahs.map(n => ({key:`surah-${n}`, label:L(`سورة ${SURAH_AR[n-1]} كاملة`, `Whole ${SURAH_TR[n-1]}`)})),
+    ...setup.partial.map(x => ({key:`part-${x.n}`, label:L(`${SURAH_AR[x.n-1]} ١–${nf(x.a)}`, `${SURAH_TR[x.n-1]} 1–${nf(x.a)}`)}))
+  ];
+  const days = [2,3,5,7,10,14,30].map(n => `<option value="${n}"${setup.days===n ? " selected" : ""}>${L(`${nf(n)} أيام`, `${nf(n)} days`)}</option>`).join("");
+  return `<section class="qsetup" aria-labelledby="qsetup-title">
+    <h1 id="qsetup-title">${L("ابدأ رحلتك مع القرآن", "Start your Quran journey")}</h1>
+    <p>${L("قول لنا حافظ إيه، واختار المدة اللي تحب تراجع فيها كل محفوظك. هنجهّز لك جدول مراجعة تقدر تعدّله بعدين.", "Tell us what you have memorised and how long you want to take to review it all. We'll build a revision schedule you can change later.")}</p>
+    <h2>${L("إيه اللي حافظه؟", "What have you memorised?")}</h2>
+    <p class="small muted">${L("اختار الأجزاء الكاملة، وبعدها أضف السور الكاملة أو الآيات اللي حافظها. الاختيارات المتداخلة بتتحسب مرة واحدة.", "Select whole ajza, then add whole or partial surahs. Overlapping ayahs count once.")}</p>
+    <div class="qsetup-juz-grid" role="group" aria-label="${L("الأجزاء المحفوظة", "Memorised ajza")}">${juz}</div>
+    <div class="qsetup-row"><label for="qsetup-surah">${L("سورة كاملة", "Whole surah")}</label><select id="qsetup-surah">${options}</select><button type="button" class="btn sm" data-act="qsetup-surah">${L("أضف السورة", "Add surah")}</button></div>
+    <div class="qsetup-row"><label for="qsetup-part-surah">${L("جزء من سورة", "Part of a surah")}</label><select id="qsetup-part-surah" data-change="qsetup-part-surah">${options}</select><label for="qsetup-ayah">${L("حافظ حتى الآية", "Memorised through ayah")}</label><input id="qsetup-ayah" type="number" min="1" max="7" inputmode="numeric" value="1"><button type="button" class="btn sm" data-act="qsetup-part">${L("أضف الآيات", "Add ayahs")}</button></div>
+    ${picks.length ? `<div class="qsetup-picks" aria-label="${L("اختياراتك", "Your selections")}">${picks.map(x => `<button type="button" class="btn sm ghost" data-act="qsetup-remove" data-key="${x.key}" aria-label="${L(`احذف ${x.label}`, `Remove ${x.label}`)}">${esc(x.label)} ×</button>`).join("")}</div>` : ""}
+    <div class="qsetup-row"><label for="qsetup-days">${L("أراجع كل محفوظي خلال", "Review all my memorisation within")}</label><select id="qsetup-days" data-change="qsetup-days">${days}</select></div>
+    <div class="qsetup-actions"><button type="button" class="btn primary" data-act="qsetup-save">${L("جهّز جدول المراجعة", "Build my revision schedule")}</button><button type="button" class="btn ghost" data-act="qsetup-skip">${L("تصفح القرآن الآن", "Browse Quran for now")}</button></div>
+  </section>`;
+}
 function viewQuran(){
+  if (!quranMem().length && !state.quranSetupDismissed) return quranSetupView();
   const m = hifzModel();
   if (typeof HayatiQuranAtlas === "object" && m) return HayatiQuranAtlas.render(m, atlasCtx());
   return `<div class="daybar"><div><h1>${L("القرآن","Quran")}</h1><div class="sub">${L("الحفظ والمراجعة","Memorisation and revision")}</div></div></div>${quranNav()}
@@ -1521,14 +1546,18 @@ function viewMushaf(){
   const playOn = QR.sig === QR_ID + ":" + pgs.join(",");
   const playLabel = QR.wait && playOn ? L("… جارٍ التحميل","… Loading") : playOn && QR.playing ? L("إيقاف مؤقت","Pause") : L("استمع للصفحة","Listen to the page");
   /* reading confirmation is the reader's primary action: it sits in the bottom bar, not in the settings sheet */
-  const readBtn = `<button class="btn primary mpn-read" data-act="m-read" data-p="${pgs[0]}" data-n="${pgs.length}">${pgs.length>1?L("قرأت الصفحتين ✓","I read both pages ✓"):L("قرأت هذه الصفحة ✓","I read this page ✓")}</button>`;
+  const review = !!state.mushafReview;
+  const confirmAct = review ? "m-revise" : "m-read";
+  const confirmLabel = review ? (pgs.length > 1 ? L("أكملت مراجعة الصفحتين ✓", "I reviewed both pages ✓") : L("أكملت مراجعة الصفحة ✓", "I reviewed this page ✓"))
+    : (pgs.length > 1 ? L("قرأت الصفحتين ✓", "I read both pages ✓") : L("قرأت هذه الصفحة ✓", "I read this page ✓"));
+  const readBtn = `<button class="btn primary mpn-read" data-act="${confirmAct}" data-p="${pgs[0]}" data-n="${pgs.length}">${confirmLabel}</button>`;
   const book = `<div class="mpaper${state.mChrome?"":" mchrome-off"}" id="mpaper">
     <div class="mpaper-top" role="toolbar" aria-label="${L("شريط القارئ","Reader bar")}">
       <button class="mpaper-ibtn" data-act="m-back" aria-label="${L("إغلاق المصحف والرجوع للقرآن","Close the mushaf and go to the Quran")}" title="${L("إغلاق","Close")}">${MICO.close}</button>
-      <span class="mpaper-names">${esc(spreadNames)}</span>${state.selAya ? `<span class="mpaper-aya" dir="rtl" lang="ar" aria-label="${L("الآية المطلوبة","The linked ayah")}">﴿${L(`سورة ${SURAH_AR[state.selAya[0]-1]} · ${toArDigits(state.selAya[1])}`, `${SURAH_TR[state.selAya[0]-1]} ${state.selAya[0]}:${state.selAya[1]}`)}﴾</span>` : ""}
+      <span class="mpaper-names">${review ? `${L("مراجعة", "Review")} · ` : ""}${esc(spreadNames)}</span>${state.selAya ? `<span class="mpaper-aya" dir="rtl" lang="ar" aria-label="${L("الآية المطلوبة","The linked ayah")}">﴿${L(`سورة ${SURAH_AR[state.selAya[0]-1]} · ${toArDigits(state.selAya[1])}`, `${SURAH_TR[state.selAya[0]-1]} ${state.selAya[0]}:${state.selAya[1]}`)}﴾</span>` : ""}
       <span class="mpaper-juz">${juzLabel}<span class="mpaper-pg"> · <bdi dir="ltr">${pgs.length>1?`${pgs[0]}-${pgs[1]}`:p}</bdi></span></span>
       <button class="mpaper-ibtn" data-act="m-night" aria-pressed="${night}" aria-label="${L("الوضع الليلي","Night mode")}" title="${L("الوضع الليلي","Night mode")}">${MICO.moon}</button>
-      <button class="mpaper-ibtn" data-act="m-mark-go" aria-label="${L(`علامتي: صفحة ${s.readingPage}`, `My bookmark: page ${s.readingPage}`)}" title="${L("علامتي","My bookmark")}">${MICO.mark}</button>
+      ${review ? "" : `<button class="mpaper-ibtn" data-act="m-mark-go" aria-label="${L(`علامتي: صفحة ${s.readingPage}`, `My bookmark: page ${s.readingPage}`)}" title="${L("علامتي","My bookmark")}">${MICO.mark}</button>`}
       <button class="mpaper-ibtn" data-act="m-tools" aria-haspopup="dialog" aria-label="${L("الإعدادات","Settings")}" title="${L("الإعدادات","Settings")}">${MICO.gear}</button>
     </div>
     <div class="book ${spread?"spread":""}" id="book" dir="rtl" data-navdir="${LANG==="en"?"ltr":"rtl"}" data-step="${step}">${pgs.map(pg=>window.MUSHAF_LEAF(pg, spread?(pg%2?"right":"left"):"")).join("")}
@@ -1541,7 +1570,7 @@ function viewMushaf(){
       <div class="mpn-main">
         <button class="mpaper-ibtn" data-act="qr-play" data-pgs="${pgs.join(",")}" aria-label="${playLabel}" title="${playLabel}">${playOn && QR.playing ? MICO.pause : MICO.play}</button>
         ${readBtn}
-        <button class="mpaper-ibtn" data-act="m-mark" aria-pressed="${isMark}" aria-label="${L("اجعل علامتي هنا","Move my bookmark here")}" title="${L("علامتي هنا","Bookmark here")}">${MICO.markHere}</button>
+        ${review ? "" : `<button class="mpaper-ibtn" data-act="m-mark" aria-pressed="${isMark}" aria-label="${L("اجعل علامتي هنا","Move my bookmark here")}" title="${L("علامتي هنا","Bookmark here")}">${MICO.markHere}</button>`}
         <button class="mpaper-ibtn" data-act="m-search" aria-label="${L("بحث في القرآن","Search the Quran")}" title="${L("بحث","Search")}">${MICO.search}</button>
       </div>
     </div>
@@ -1561,7 +1590,7 @@ function viewMushaf(){
     <div class="msheet-row"><span class="msheet-k">${L("اذهب لصفحة","Go to page")}</span><input id="m-page" type="number" min="1" max="604" inputmode="numeric" placeholder="${L("صفحة","Page")}" data-change="m-page" aria-label="${L("اذهب لصفحة","Go to page")}"></div>
     ${dlJuz}
     ${mode==="text"?`<div class="msheet-row"><span class="msheet-k">${L("حجم الخط","Text size")}</span><div class="msheet-btns"><button class="btn sm" data-act="qsize" data-d="-2" aria-label="${L("تصغير الخط","Smaller text")}">A−</button><button class="btn sm" data-act="qsize" data-d="2" aria-label="${L("تكبير الخط","Larger text")}">A+</button></div></div>`:""}
-    ${isMark?"":`<div class="msheet-row"><button class="btn sm" data-act="m-mark-go">${L(`علامتي: صفحة ${s.readingPage}`, `My bookmark: page ${s.readingPage}`)}</button></div>`}
+    ${review || isMark ? "" : `<div class="msheet-row"><button class="btn sm" data-act="m-mark-go">${L(`علامتي: صفحة ${s.readingPage}`, `My bookmark: page ${s.readingPage}`)}</button></div>`}
     <p class="small muted" style="margin:6px 0 0">${L("الإعراب وأسباب النزول والوقفات التدبرية: Quranpedia.net · " + TAFSIR_CREDIT.ar, "I'rab, occasions of revelation and reflections: Quranpedia.net · " + TAFSIR_CREDIT.en)}</p>
   `;
   const res = state.qSearchRes;
@@ -1573,13 +1602,13 @@ function viewMushaf(){
     ${mode==="page" ? book : `<div class="mhead" style="margin-top:12px"><span>${esc(names)}</span><span>${L("الجزء","Juz")} ${toArDigits(juz)} · ${L("الحزب","Hizb")} ${toArDigits(Math.ceil(hq/4))}</span></div>
     <div class="mpage" dir="rtl" lang="ar" style="--qsize:${QSIZE}px">${body}</div>
     ${bar}
-    ${state.selAya ? "" : `<div class="mfoot"><span class="small muted">${isMark?L("هذه علامة الختمة.","This is your khatma bookmark."):`<button class="btn sm ghost" data-act="m-mark">${L("اجعل علامتي هنا","Move my bookmark here")}</button>`}</span>
-      <button class="btn primary" data-act="m-read" data-p="${p}" data-n="1">${L("قرأت هذه الصفحة ✓","I read this page ✓")}</button></div>`}`}
+    ${state.selAya ? "" : `<div class="mfoot"><span class="small muted">${review ? L("وضع المراجعة", "Review mode") : isMark ? L("هذه علامة الختمة.", "This is your khatma bookmark.") : `<button class="btn sm ghost" data-act="m-mark">${L("اجعل علامتي هنا","Move my bookmark here")}</button>`}</span>
+      <button class="btn primary" data-act="${confirmAct}" data-p="${p}" data-n="1">${confirmLabel}</button></div>`}`}
   </div>
   <div class="card" style="margin-top:14px"><form class="inline" data-form="q-search"><input type="search" id="q-search" name="q" placeholder="${L("ابحث في القرآن: الصبر","Search the Quran in Arabic: الصبر")}" value="${esc(state.qSearch||"")}" aria-label="${L("ابحث في القرآن","Search the Quran")}" required><button class="btn">${L("بحث","Search")}</button></form>
     <p class="small muted" style="margin:8px 0 0">${mode==="page"
-      ? L("قلّب الصفحات بالسحب يمينًا ويسارًا على الصفحة، أو بأسهم الكيبورد. «حمّل الجزء كله» يحمّل صفحات الجزء مرة واحدة فتكمّل القراءة لو النت ضعف. «قرأت» تضيف الصفحات لوردك اليوم وتحرّك علامة الختمة. لتحديد آية ونسخها أو تسجيل حفظك حتى آية معيّنة، افتح «النص».","Turn the pages by dragging the page right or left, or with the keyboard arrows. \"Download all of juz\" loads the whole juz at once so you can keep reading on a weak connection. \"I read\" adds the pages to today's reading and moves your khatma bookmark. To select an ayah, copy it or log your hifz up to it, switch to Text.")
-      : L("اضغط على أي آية لتحديدها: سجّل حفظك حتى هنا، انسخها، أو استمع وافتح التفسير. «قرأت هذه الصفحة» تضيف صفحة لوردك اليوم وتحرّك علامة الختمة.","Tap any ayah to select it: log your hifz up to there, copy it, or listen and open the tafsir. \"I read this page\" adds a page to today's reading and moves your khatma bookmark.")}</p></div>
+      ? review ? L("أكملت مراجعة الصفحة تسجّلها في مراجعة اليوم فقط، ولا تغيّر ورد القراءة أو علامة الختمة.", "Reviewing a page records it in today's revision only. It does not change your reading goal or khatma bookmark.") : L("قلّب الصفحات بالسحب يمينًا ويسارًا على الصفحة، أو بأسهم الكيبورد. «حمّل الجزء كله» يحمّل صفحات الجزء مرة واحدة فتكمّل القراءة لو النت ضعف. «قرأت» تضيف الصفحات لوردك اليوم وتحرّك علامة الختمة. لتحديد آية ونسخها أو تسجيل حفظك حتى آية معيّنة، افتح «النص».","Turn the pages by dragging the page right or left, or with the keyboard arrows. \"Download all of juz\" loads the whole juz at once so you can keep reading on a weak connection. \"I read\" adds the pages to today's reading and moves your khatma bookmark. To select an ayah, copy it or log your hifz up to it, switch to Text.")
+      : review ? L("أكملت مراجعة الصفحة تسجّلها في مراجعة اليوم فقط، ولا تغيّر ورد القراءة أو علامة الختمة.", "Reviewing a page records it in today's revision only. It does not change your reading goal or khatma bookmark.") : L("اضغط على أي آية لتحديدها: سجّل حفظك حتى هنا، انسخها، أو استمع وافتح التفسير. «قرأت هذه الصفحة» تضيف صفحة لوردك اليوم وتحرّك علامة الختمة.","Tap any ayah to select it: log your hifz up to there, copy it, or listen and open the tafsir. \"I read this page\" adds a page to today's reading and moves your khatma bookmark.")}</p></div>
   ${results}
   ${savedAyahs()}
 `;
@@ -1798,6 +1827,20 @@ function markPagesRead(p, n){
   saveSettings({readingPage:next, khatmas:kh});
   state.mushafPage = next; state.selAya = null; state.hitAya = null; window.scrollTo(0,0);
 }
+function markPagesReviewed(p, n){
+  if (!state.mushafReview) return;
+  n = Math.max(1, n || 1);
+  const now = performance.now();
+  if (now - readTapAt < 700) return;
+  const span = mushafSpan(state.mushafPage || 1);
+  if (span[0] !== p || span.length !== n) return;
+  readTapAt = now;
+  const k = todayKey(), day = getDay(k), q = Object.assign({read:0,rev:0,newA:0}, day.quran||{});
+  q.rev += n; day.quran = q; saveDay(k, day);
+  state.mushafPage = p + n > 604 ? 1 : p + n;
+  try { history.replaceState(null, "", `#mushaf/review/page/${state.mushafPage}`); } catch(e){}
+  state.selAya = null; state.hitAya = null; window.scrollTo(0,0);
+}
 
 /* --- courses: religious lessons (cat "deen") and courses in your field (cat "work"); one doc per course in courses/<id> --- */
 const coursesArr = () => Object.entries(state.courses).map(([id,c])=>Object.assign({id},c));
@@ -1891,12 +1934,20 @@ const ymd = (y, m, d) => `${y}-${String(m).padStart(2,"0")}-${String(Math.min(d,
 
 /* --- hifz revision: memorized surahs split, in mushaf order, into N daily portions that repeat --- */
 function revisionPlan(){
-  const s = S(), units = [];
-  for (let n = 1; n <= 114; n++){ const m = clamp(s.hifz[n]||0, 0, AYAHS[n-1]); if (m) units.push({n, m, full: m >= AYAHS[n-1], parts: HayatiQuran.surahParts(quranMem(), n)}); }
-  const W = units.reduce((a,u)=>a+u.m, 0), N = Math.max(1, Math.min(clamp(+s.revDays || 7, 2, 30), units.length));
-  const groups = Array.from({length:N}, () => []); let acc = 0;
-  for (const u of units){ groups[Math.min(N-1, Math.floor(acc / W * N))].push(u); acc += u.m; }
-  return {N, groups: groups.filter(g => g.length), W};
+  const mem = quranMem(), W = HayatiQuran.count(mem);
+  const N = W ? Math.min(clamp(+S().revDays || 7, 2, 30), W) : 1;
+  const groups = []; let remaining = mem, left = W;
+  for (let i = 0; i < N; i++){
+    const portion = HayatiQuran.head(remaining, Math.ceil(left / (N - i))), units = [];
+    for (let n = 1; n <= 114; n++){
+      const parts = HayatiQuran.surahParts(portion, n);
+      if (!parts.length) continue;
+      const m = parts.reduce((sum, [a,b]) => sum + b - a + 1, 0);
+      units.push({n, m, full: m === AYAHS[n-1], parts});
+    }
+    groups.push(units); left -= HayatiQuran.count(portion); remaining = HayatiQuran.subtract(remaining, portion);
+  }
+  return {N, groups, W};
 }
 function revisionFor(k){ const p = revisionPlan(); if (!p.W) return null; const i = ((epochDay(k) % p.groups.length) + p.groups.length) % p.groups.length; return {i, units: p.groups[i], plan: p}; }
 /* a partial surah is labelled by the ayahs actually held: "(1–20)" as before, or "(1–20، 255–257)" for passages that do not start at ayah 1 */
