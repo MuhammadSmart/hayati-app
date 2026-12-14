@@ -3,8 +3,8 @@
 `APP_VERSION` 2026-12-14.03 → 2026-12-14.04 and `SHELL_CACHE` v181 → v182, because the shell files changed. Nothing
 stored changes.
 
-- The atlas is now the first card under the position card on the Quran page, under the name «أطلس القرآن», with three views: القراءة، الحفظ،
-  المراجعة. الحفظ is the default.
+- On the Quran page the atlas now comes right after the day's Quran card, under the name «أطلس القرآن», with three
+  views: القراءة، الحفظ، المراجعة. الحفظ is the default.
 - A page ledger shows the whole Mushaf: one row per juz and one mark per page. A tall mark is a page memorised to its
   last ayah, a short one a page begun. Each page sits under the juz of its first ayah.
 - In الحفظ, a ledger row shows that juz below the ledger and moves focus to it. The juz has 44px previous and next
