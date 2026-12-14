@@ -10,7 +10,7 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     const p = await ctx.newPage();
     if (routeBounds) await p.route('**/quran-bounds.json', routeBounds);
     const errors = []; p.on('pageerror', e => errors.push(String(e.message)));
-    await p.addInitScript(d => { try { localStorage.setItem('hayati-v1', JSON.stringify(d)); } catch (e) {} }, seed);
+    await p.addInitScript(d => { try { if (!localStorage.getItem('hayati-v1')) localStorage.setItem('hayati-v1', JSON.stringify(d)); } catch (e) {} }, seed);
     await p.goto(url, { waitUntil: 'load' });
     await p.evaluate(h => { location.hash = h; }, hash);
     if (hash !== '#quran') await p.waitForFunction(() => { const m = document.querySelector('#main'); return m && m.textContent.trim().length > 40; }, null, { timeout: 20000 });
@@ -31,6 +31,26 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     eq(await p.$$eval('.atlas-journey > :is(.atlas-journey-head,.atlas-hero,.atlas-rev-mini,.atlas-map)', sections =>
       sections.map(section => section.classList[0])),
       ['atlas-journey-head', 'atlas-hero', 'atlas-rev-mini', 'atlas-map'], 'the page follows the reference order');
+    await ctx.close();
+  });
+
+  await test('the journey shortcuts move keyboard focus between sections without losing the map search', async () => {
+    const { p, ctx } = await open({ reducedMotion: 'reduce' });
+    const links = p.locator('.atlas-journey-links');
+    const search = p.locator('#hifz-search');
+    await search.fill('الناس');
+    for (const [section, focusTarget] of [
+      ['revision', '#atlas-revision'],
+      ['hifz', '#atlas-hifz'],
+      ['reading', '#atlas-reading .atlas-disclosure-head']
+    ]) {
+      await links.locator(`[data-act="atlas-view"][data-v="${section}"]`).press('Enter');
+      ok(await p.locator(focusTarget).evaluate(target => document.activeElement === target), `keyboard focus reaches ${section}`);
+      eq(await p.evaluate(() => location.hash), '#quran', 'the user stays on the journey');
+      eq(await search.inputValue(), 'الناس', 'the map query survives the jump');
+    }
+    eq(await p.locator('#atlas-reading .atlas-disclosure-head').getAttribute('aria-expanded'), 'true', 'the reading shortcut opens the bookmark');
+    eq(await p.locator('.atlas-cell[data-n="114"]').count(), 1, 'the selected search result is still present');
     await ctx.close();
   });
 
@@ -63,9 +83,15 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
 
   await test('the juz chooser opens the thirty ajza and picking one opens that group', async () => {
     const { p, ctx } = await open();
+    const chooser = p.locator('#atlas-hifz [data-act="atlas-chooser"]');
+    eq(await p.locator('[data-act="atlas-chooser"]').count(), 1, 'the chooser has one entry point');
+    eq(await chooser.count(), 1, 'the entry point is in the map');
     eq(await p.$$eval('.atlas-juz-pick', e => e.length), 0, "the grid is closed until asked for");
-    await p.click('[data-act="atlas-chooser"]');
+    await chooser.click();
     await settle(p, 700);
+    eq(await chooser.getAttribute('aria-expanded'), 'true', 'the button announces that the chooser is open');
+    eq(await chooser.evaluate(button => document.getElementById(button.getAttribute('aria-controls'))?.querySelectorAll('.atlas-juz-pick').length), 30,
+      'the button controls the revealed grid');
     eq(await p.$$eval('.atlas-juz-pick', e => e.length), 30, "thirty ajza offered");
     await p.click('.atlas-juz-pick[data-j="30"]');
     await settle(p, 800);
@@ -272,18 +298,28 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     await ctx.close();
   });
 
-  await test('the journey has one completion control for today that can set and undo the daily flag', async () => {
+  await test('today’s revision can be marked and undone from its card without opening the schedule', async () => {
     const { p, ctx } = await open({ seed: REV_SEED });
-    await p.click('#atlas-revision [data-v="schedule"]');
-    const mark = p.locator('.atlas [data-act="hifz-rev"]');
-    eq(await mark.count(), 1, 'the schedule holds the one daily control');
+    const mark = p.locator('#atlas-revision .atlas-rev-actions [data-act="hifz-rev"]');
+    const schedule = p.locator('#atlas-schedule');
+    const scheduleHead = schedule.locator('.atlas-disclosure-head');
+    eq(await scheduleHead.getAttribute('aria-expanded'), 'false', 'the schedule starts closed');
+    eq(await mark.count(), 1, 'the revision card has a direct completion control');
     eq(await mark.getAttribute('data-k'), await p.evaluate(() => todayKey()), 'the control records today');
-    await mark.click();
+    await mark.press('Enter');
     await p.waitForFunction(() => document.querySelector('#atlas-revision .atlas-rev-flag.is-done'));
     ok(await p.evaluate(() => !!state.days[todayKey()]?.hifzRev), 'the daily flag is set');
-    await mark.click();
+    ok(await mark.evaluate(button => document.activeElement === button), 'the control keeps keyboard focus when the status changes');
+    eq(await scheduleHead.getAttribute('aria-expanded'), 'false', 'recording did not open the schedule');
+    await p.reload({ waitUntil: 'load' });
+    await p.waitForSelector('#atlas-revision .atlas-rev-flag.is-done');
+    ok(await p.evaluate(() => !!state.days[todayKey()]?.hifzRev), 'the daily mark survives a reload');
+    await mark.press('Enter');
     await p.waitForFunction(() => !document.querySelector('#atlas-revision .atlas-rev-flag.is-done'));
     ok(await p.evaluate(() => !state.days[todayKey()]?.hifzRev), 'the same control can undo the daily mark');
+    await p.click('#atlas-revision [data-v="schedule"]');
+    eq(await scheduleHead.getAttribute('aria-expanded'), 'true', 'the schedule can still be opened');
+    eq(await schedule.locator('[data-act="hifz-rev"]').count(), 0, 'the schedule does not duplicate the completion control');
     await ctx.close();
   });
 

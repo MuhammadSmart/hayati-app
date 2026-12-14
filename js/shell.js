@@ -14,6 +14,17 @@ let BOOTED = false;
    flag alive with a wide margin, while a stale flag still cannot outlive an interaction the user has moved on from. */
 let ATLAS_LIVE = 0;
 function withLiveAtlas(fn){ ATLAS_LIVE = performance.now() + 1500; try { return fn(); } finally { /* the next render consumes it */ } }
+function finishAtlasAyahEdit(el, fallback, message){
+  const wasFocused = el === document.activeElement;
+  render();
+  if (wasFocused){
+    const panel = document.querySelector(`.atlas-detail[data-n="${+el.dataset.n}"]`);
+    const control = panel?.querySelector(`[data-act="${el.dataset.act}"]`) || panel?.querySelector(fallback);
+    if (control && control !== document.activeElement) control.focus({preventScroll:true});
+  }
+  const live = document.getElementById("live");
+  if (live) live.textContent = message;
+}
 function patchAtlas(){
   if (!ATLAS_LIVE) return false;
   if (performance.now() > ATLAS_LIVE || state.view !== "quran" || typeof HayatiQuranAtlas !== "object" || !HayatiQuranAtlas.patch) { ATLAS_LIVE = 0; return false; }
@@ -574,7 +585,7 @@ const ACT = {
     const n = +el.dataset.n;
     const resume = !!el.closest(".atlas-hero");
     if (resume){
-      const juz = hifzModel()?.continueAt?.juz;
+      const juz = +el.dataset.j;
       state.hifzSearch = "";
       if (juz) HayatiQuranAtlas.selectJuz(juz, juz, true);
       else HayatiQuranAtlas.setFilter("all");
@@ -588,15 +599,31 @@ const ACT = {
   "hifz-add": el => withLiveAtlas(() => quranStep(+el.dataset.n, +el.dataset.d)),
   "hifz-set": el => withLiveAtlas(() => setHifz(+el.dataset.n, +el.dataset.v)),
   "hifz-current": el => withLiveAtlas(() => { const n = +el.dataset.n; saveSettings({hifzCurrent: S().hifzCurrent===n ? null : n}); }),
+  "atlas-log-next": el => {
+    const n = +el.dataset.n, a = +el.dataset.a;
+    if (!a || quranNext(n) !== a || !withLiveAtlas(() => quranStep(n, 1)) || quranNext(n) === a) return;
+    HayatiQuranAtlas.UI.logUndo = { n, a, mem: quranMem() };
+    finishAtlasAyahEdit(el, ".atlas-log-undo", L(`الآية ${nf(a)} اتحسبت من المحفوظ`, `Ayah ${nf(a)} added to your memorisation count`));
+  },
+  "atlas-undo-log": el => {
+    const { logUndo: undo } = HayatiQuranAtlas.UI;
+    if (!undo || undo.n !== +el.dataset.n || undo.a !== +el.dataset.a || undo.mem !== quranMem()) return;
+    HayatiQuranAtlas.UI.logUndo = null;
+    if (!withLiveAtlas(quranUndo) || quranNext(undo.n) !== undo.a) return;
+    finishAtlasAyahEdit(el, ".atlas-log-next", L(`الآية ${nf(undo.a)} اتشالت من المحفوظ`, `Ayah ${nf(undo.a)} removed from your memorisation count`));
+  },
   /* the atlas keeps its own in-memory UI state: no new saved field, and the open juz and filter survive a re-render */
   "atlas-filter": el => { HayatiQuranAtlas.setFilter(el.dataset.f); render(); },
   "atlas-juz": el => { const m = hifzModel(); HayatiQuranAtlas.toggleJuz(+el.dataset.j, m && m.continueAt ? m.continueAt.juz : 1); render(); },
   "atlas-rest": () => { HayatiQuranAtlas.toggleRest(); render(); },
   "atlas-view": el => {
     const v = el.dataset.v;
-    if (v === "schedule" && !HayatiQuranAtlas.UI.schedule){ HayatiQuranAtlas.toggleSection(v); render(); }
+    if ((v === "schedule" || v === "reading") && !HayatiQuranAtlas.UI[v]){ HayatiQuranAtlas.toggleSection(v); render(); }
     const section = document.getElementById(`atlas-${v}`);
-    (section?.querySelector(".atlas-disclosure-head") || section)?.focus();
+    const target = section?.querySelector(".atlas-disclosure-head") || section;
+    if (!target) return;
+    target.focus({preventScroll:true});
+    target.scrollIntoView({block:"start"});
   },
   "atlas-disclosure": el => { HayatiQuranAtlas.toggleSection(el.dataset.v); render(); },
   "atlas-chooser": () => { HayatiQuranAtlas.setChooser(); render(); },

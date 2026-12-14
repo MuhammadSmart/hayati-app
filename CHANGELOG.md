@@ -1,3 +1,12 @@
+## 2026-12-14.07 — quicker actions in the Quran journey
+
+`APP_VERSION` 2026-12-14.06 → 2026-12-14.07 and `SHELL_CACHE` v184 → v185.
+
+- The illustrated header jumps directly to revision, the memorisation map or the reading bookmark.
+- Today's revision can be recorded or undone from the revision card. The rotation schedule remains available separately.
+- An open surah shows a one-tap action to record its next ayah and keeps the existing controls for corrections.
+- The juz chooser sits with the map filters, and Undo stays available if a completed surah leaves the active filter.
+
 ## 2026-12-14.06 — the illustrated Quran journey
 
 `APP_VERSION` 2026-12-14.05 → 2026-12-14.06 and `SHELL_CACHE` v183 → v184.

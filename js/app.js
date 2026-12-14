@@ -5,7 +5,7 @@ const APP_MODE = !!window.HAYATI_APP;
    downloaded marks in shell.js. sw.js names the same cache in MUSHAF_CACHE and serves the pages from it; a literal that
    drifted from that name would put a downloaded page in a cache the worker never reads and wipes on the next activation. */
 const MUSHAF_CACHE_NAME = "hayati-mushaf-1441";
-const APP_VERSION = "2026-12-14.06";
+const APP_VERSION = "2026-12-14.07";
 window.__HAYATI_BUILD__ = APP_VERSION;
 
 /* Tafsir al-Muyassar is QuranEnc's arabic_moyassar dataset. Their published conditions (quoted in NOTICE.md §4) ask
@@ -1153,9 +1153,11 @@ function hifzModel(){
 }
 function atlasCtx(){
   const day = todayKey();
+  const logUndo = typeof HayatiQuranAtlas === "object" ? HayatiQuranAtlas.UI.logUndo : null;
   return { L, LANG, SURAH_AR, SURAH_TR, esc, nf, unitLabel, query: state.hifzSearch || "",
-    today: revisionFor(day), revisionDoneToday: !!((state.days[day] || {}).hifzRev),
-    openSurah: state.openSurah, readingPage: S().readingPage, juzOf,
+    today: revisionFor(day), revisionDate: day, revisionDoneToday: !!((state.days[day] || {}).hifzRev),
+    openSurah: state.openSurah, readingPage: S().readingPage, juzOf, nextAyah: quranNext,
+    logUndo: logUndo?.mem === quranMem() ? logUndo : null,
     readingCard: typeof quranCard === "function" ? quranCard({ insideAtlas: true }) : "",
     scheduleCard: typeof revisionCard === "function" ? revisionCard() : "",
     /* the existing manual controls, unchanged, inside the surah's own panel */
@@ -1164,8 +1166,7 @@ function atlasCtx(){
         <button class="btn sm" data-act="hifz-add" data-n="${n}" data-d="5">+5</button>
         <button class="btn sm" data-act="hifz-set" data-n="${n}" data-v="${total}">${L("السورة كاملة","Whole surah")}</button>
         <button class="btn sm ghost" data-act="hifz-set" data-n="${n}" data-v="0">${L("تصفير","Reset")}</button>
-        <button class="btn sm ${cur?"primary":""}" data-act="hifz-current" data-n="${n}">${cur?L("السورة الحالية ✓","Current surah ✓"):L("اجعلها الحالية","Set as current")}</button>
-        <button class="btn sm ghost" data-act="q-go" data-s="${n}" data-a="${clamp(m || 1, 1, total)}">${L("افتح في المصحف","Open in Musshaf")}</button>`; } };
+        <button class="btn sm ${cur?"primary":""}" data-act="hifz-current" data-n="${n}">${cur?L("السورة الحالية ✓","Current surah ✓"):L("اجعلها الحالية","Set as current")}</button>`; } };
 }
 function viewQuran(){
   const m = hifzModel();
@@ -1922,8 +1923,8 @@ function revisionCard(){
   const p = revisionPlan(), s = S(), k = todayKey();
   if (!p.W) return `<section class="card c6"><h2>${L("جدول مراجعة الحفظ","Hifz revision schedule")}</h2><div class="empty">${L("سجّل السور اللي حافظها في قسم الحفظ تحت، وهنا هتلاقي جدول يقسّمها على أيام عشان كل محفوظك يتراجع باستمرار.","Log the surahs you've memorized in the Hifz section below, and a schedule here splits them across days so everything you know gets revised regularly.")}</div></section>`;
   const G = p.groups.length, ti = ((epochDay(k) % G) + G) % G;
-  const rows = p.groups.map((g, i) => { const off = (i - ti + G) % G, dk = addDays(k, off), done = !!(state.days[dk]||{}).hifzRev && off === 0;
-    return `<div class="item"><span class="chip ${off===0?"accent":""}" style="min-width:74px;justify-content:center">${off===0?L("النهارده","Today"):esc(fmtDay(dk,{weekday:"short"}))}</span><div class="t small">${esc(g.map(unitLabel).join("، "))}</div>${off===0?`<button class="btn sm ${done?"primary":""}" data-act="hifz-rev" data-k="${k}">${done?L("راجعته ✓","Revised ✓"):L("راجعته","Mark revised")}</button>`:""}</div>`; }).join("");
+  const rows = p.groups.map((g, i) => { const off = (i - ti + G) % G, dk = addDays(k, off);
+    return `<div class="item"><span class="chip ${off===0?"accent":""}" style="min-width:74px;justify-content:center">${off===0?L("النهارده","Today"):esc(fmtDay(dk,{weekday:"short"}))}</span><div class="t small">${esc(g.map(unitLabel).join("، "))}</div></div>`; }).join("");
   let streak = 0, d = (state.days[k]||{}).hifzRev ? k : addDays(k, -1); while ((state.days[d]||{}).hifzRev && streak < 3000){ streak++; d = addDays(d, -1); }
   return `<section class="card c6"><h2>${L("جدول مراجعة الحفظ","Hifz revision schedule")} <span class="right muted">${L(`كل محفوظك كل ${G} أيام`, `everything every ${G} days`)}</span></h2>
     <div class="list">${rows}</div>

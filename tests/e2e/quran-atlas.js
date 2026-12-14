@@ -50,7 +50,9 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     eq(await p.getAttribute('.atlas-cell[data-n="2"]', 'aria-expanded'), "true", "and the cell says it is expanded");
     const acts = await p.$$eval('.atlas-detail [data-act]', els => els.map(e => e.dataset.act));
     ok(acts.includes('hifz-add') && acts.includes('hifz-current'), `the existing manual controls are there: ${acts.join(', ')}`);
-    ok(acts.includes('q-go'), "and the route into the Musshaf");
+    eq(acts.filter(action => action === 'atlas-mushaf').length, 1, 'the panel has one way into the Mushaf');
+    await p.click('.atlas-detail .atlas-open-mushaf');
+    await p.waitForFunction(() => location.hash === '#mushaf/2/51');
     await ctx.close();
   });
 

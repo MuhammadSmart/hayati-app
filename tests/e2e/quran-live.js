@@ -2,6 +2,7 @@
 // losing the open group, the filter, the scroll position or the focus, and offline / after a day change it still tells
 // the truth. Real app, seeded through localStorage only.
 const { serve, launch, settle, test, eq, ok, summary } = require('./lib');
+const Q = require('../../js/quran-core.js');
 const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114: 6 }, hifzCurrent: 2, theme: "light" }, days: {} };
 
 (async () => {
@@ -49,6 +50,52 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     await ctx.close();
   });
 
+  await test('quick memorisation records the first gap and undo restores the exact ranges', async () => {
+    const mem = Q.union(Q.range(2, 1, 2, 2), Q.range(2, 4, 2, 8));
+    const seed = { ...SEED, settings: { ...SEED.settings, quran: { v: 1, mem, at: '2026-01-01T00:00:00.000Z', undo: [] } } };
+    const { p, ctx } = await open({ seed });
+    const heroNext = p.locator('.atlas-hero-next');
+    ok(/التالي: الآية 3/.test(await heroNext.textContent()), 'the hero points to the first unrecorded ayah');
+    await p.click('.atlas-hero [data-act="surah-open"]');
+    const detail = p.locator('.atlas-detail[data-n="2"]');
+    const log = detail.locator('.atlas-log-next');
+    eq(await log.getAttribute('data-a'), '3', 'the quick action targets the same ayah as the hero');
+    eq(await detail.locator('.atlas-d-next b').textContent(), '3', 'the panel shows the first gap');
+
+    await log.press('Enter');
+    await detail.locator('.atlas-log-next[data-a="9"]').waitFor();
+    eq(await p.evaluate(() => HayatiQuran.surahParts(quranMem(), 2)), [[1, 8]], 'only the missing ayah 3 is added');
+    eq(await detail.locator('.atlas-d-memorised b').textContent(), '8 من 286', 'the memorisation count updates in place');
+    eq(await detail.locator('.atlas-d-next b').textContent(), '9', 'the next action skips already memorised ayahs');
+    ok(/التالي: الآية 9/.test(await heroNext.textContent()), 'the hero and open panel agree after the update');
+    ok(await log.evaluate(button => document.activeElement === button), 'the quick action retains keyboard focus');
+    eq(await p.evaluate(() => location.hash), '#quran', 'the action stays on the journey');
+
+    await detail.locator('.atlas-log-undo').press('Enter');
+    await detail.locator('.atlas-log-next[data-a="3"]').waitFor();
+    eq(await p.evaluate(() => HayatiQuran.surahParts(quranMem(), 2)), [[1, 2], [4, 8]], 'undo removes the logged ayah and keeps the later range');
+    eq(await detail.locator('.atlas-d-memorised b').textContent(), '7 من 286', 'the count returns to where it began');
+    ok(await detail.locator('[data-act="hifz"][data-d="-1"]').isVisible(), 'the original decrease control is still available');
+    await ctx.close();
+  });
+
+  await test('finishing a surah keeps Undo reachable on a narrow phone after the progress filter hides it', async () => {
+    const seed = { ...SEED, settings: { ...SEED.settings, hifzCurrent: 112,
+      quran: { v: 1, mem: Q.range(112, 1, 112, 3), at: '2026-01-01T00:00:00.000Z', undo: [] } } };
+    const { p, ctx } = await open({ seed, viewport: { width: 320, height: 700 } });
+    await p.click('.atlas-filter[data-f="progress"]');
+    await p.click('.atlas-cell[data-n="112"]');
+    await p.click('.atlas-detail[data-n="112"] .atlas-log-next');
+    await p.locator('.atlas-map-undo .atlas-log-undo').waitFor();
+    eq(await p.locator('.atlas-detail[data-n="112"]').count(), 0, 'completed surah leaves the progress filter');
+    ok(await p.locator('.atlas-map-undo .atlas-log-undo').isVisible(), 'Undo remains visible above the filtered map');
+    ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'the mobile layout has no horizontal overflow');
+    await p.click('.atlas-map-undo .atlas-log-undo');
+    await p.locator('.atlas-detail[data-n="112"] .atlas-log-next[data-a="4"]').waitFor();
+    eq(await p.evaluate(() => HayatiQuran.surahParts(quranMem(), 112)), [[1, 3]], 'Undo restores the partial surah');
+    await ctx.close();
+  });
+
   await test('the open group, the filter, the scroll position and the focus all survive the update', async () => {
     const { p, ctx } = await open();
     await p.click('.atlas-filter[data-f="progress"]');
@@ -56,6 +103,7 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     await p.evaluate(() => { document.querySelector('.atlas-cell[data-n="2"]').scrollIntoView({ block: 'center' }); });
     await p.evaluate(() => document.querySelector('.atlas-cell[data-n="2"]').click());
     await settle(p, 800);
+    await p.evaluate(() => document.querySelector('.atlas-detail [data-act="hifz"][data-n="2"][data-d="-1"]').scrollIntoView({ block: 'center' }));
     const before = await snapshot(p);
     const focused = await p.evaluate(() => { const el = document.querySelector('.atlas-detail [data-act="hifz"][data-n="2"][data-d="-1"]'); el.focus(); return document.activeElement === el; });
     ok(focused, "the stepper is focused before the change");
@@ -91,11 +139,8 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     const { p, ctx } = await open();
     const before = await p.$eval('.atlas-rev-mini', e => e.textContent.replace(/\s+/g, ' '));
     ok(/لسه ما اتسجلتش|not recorded yet/.test(before), "the day starts unrecorded");
-    /* the daily flag is a control in the revision view, which is one tap from the row */
-    await p.evaluate(() => document.querySelector('#atlas-revision [data-v="schedule"]').click());
-    await settle(p, 700);
-    await p.evaluate(() => document.querySelector('[data-act="hifz-rev"]').click());
-    await settle(p, 1200);
+    await p.click('#atlas-revision [data-act="hifz-rev"]');
+    await p.waitForSelector('#atlas-revision .atlas-rev-flag.is-done');
     const inView = await p.$eval('#atlas-revision', e => e.textContent.replace(/\s+/g, ' '));
     ok(/اتسجلت|recorded/.test(inView), "the revision view reads recorded");
     ok(/مجدولة|scheduled/.test(inView), "and every unit is still only scheduled: no surah is claimed as reviewed");
@@ -314,10 +359,8 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     const { p, ctx } = await open();
     await p.evaluate(() => { state.day = "2026-01-01"; render(); });
     await settle(p, 800);
-    await p.evaluate(() => document.querySelector('#atlas-revision [data-v="schedule"]').click());
-    await settle(p, 700);
-    await p.evaluate(() => document.querySelector('[data-act="hifz-rev"]').click());
-    await settle(p, 1000);
+    await p.click('#atlas-revision [data-act="hifz-rev"]');
+    await p.waitForSelector('#atlas-revision .atlas-rev-flag.is-done');
     const r = await p.evaluate(() => ({ today: !!(state.days[todayKey()] || {}).hifzRev, other: !!(state.days["2026-01-01"] || {}).hifzRev,
       card: document.querySelector('#atlas-revision').textContent.replace(/\s+/g, ' ') }));
     ok(r.today && !r.other, `today is marked, the open day is not (${JSON.stringify({ today: r.today, other: r.other })})`);
