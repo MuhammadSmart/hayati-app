@@ -6,14 +6,20 @@ const AFTER_RENDER = [];
 let BOOTED = false;
 /* A memorisation change updates the atlas in place: the map keeps its nodes, so the fills transition, the page does not
    jump and the control the user is holding keeps its focus. Anything the patch cannot do safely falls back to the full
-   render below, which is what every other action already does. */
-let ATLAS_LIVE = false;
-function withLiveAtlas(fn){ const was = ATLAS_LIVE; ATLAS_LIVE = true; try { return fn(); } finally { ATLAS_LIVE = was; } }
+   render below, which is what every other action already does.
+   The write path saves, and the save queues the render (scheduleRender), so the flag has to outlive the handler that set
+   it: it is a deadline the next render consumes, not something the wrapper clears on its way out. The deadline also stops
+   a flag set by an action that never rendered from leaking into a later, unrelated render. */
+let ATLAS_LIVE = 0;
+function withLiveAtlas(fn){ ATLAS_LIVE = performance.now() + 1500; try { return fn(); } finally { /* the next render consumes it */ } }
 function patchAtlas(){
-  if (!ATLAS_LIVE || state.view !== "quran" || typeof HayatiQuranAtlas !== "object" || !HayatiQuranAtlas.patch) return false;
+  if (!ATLAS_LIVE) return false;
+  if (performance.now() > ATLAS_LIVE || state.view !== "quran" || typeof HayatiQuranAtlas !== "object" || !HayatiQuranAtlas.patch) { ATLAS_LIVE = 0; return false; }
   const root = document.querySelector(".atlas");
-  if (!root || typeof hifzModel !== "function") return false;
-  return HayatiQuranAtlas.patch(root, hifzModel(), atlasCtx());
+  if (!root || typeof hifzModel !== "function") { ATLAS_LIVE = 0; return false; }
+  const ok = HayatiQuranAtlas.patch(root, hifzModel(), atlasCtx());
+  ATLAS_LIVE = 0;   /* one render only, patched or not */
+  return ok;
 }
 function render(){
   if (!BOOTED) return;
