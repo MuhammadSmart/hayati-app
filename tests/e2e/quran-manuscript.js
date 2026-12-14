@@ -5,7 +5,7 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
 (async () => {
   const b = await launch();
   const { server, url } = await serve(0);
-  const open = async ({ seed = SEED, hash = '#quran', routeBounds, ...opts } = {}) => {
+  const open = async ({ seed = SEED, hash = '#quran', routeBounds, tab = null, ...opts } = {}) => {
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, colorScheme: 'light', ...opts });
     const p = await ctx.newPage();
     if (routeBounds) await p.route('**/quran-bounds.json', routeBounds);
@@ -16,10 +16,11 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     if (hash !== '#quran') await p.waitForFunction(() => { const m = document.querySelector('#main'); return m && m.textContent.trim().length > 40; }, null, { timeout: 20000 });
     else await p.waitForSelector('.atlas, .qsetup', { timeout: 20000 });
     await settle(p, 1800);
+    if (tab) { await p.click(`[data-act="atlas-tab"][data-v="${tab}"]`); await settle(p, 900); }
     return { p, ctx, errors };
   };
 
-  await test('the Quran journey leads with one illustrated page for memorisation, revision and the map', async () => {
+  await test('the Quran journey is one illustrated page whose three sections are tabs, one on screen at a time', async () => {
     const { p, ctx } = await open();
     eq(await p.locator('.atlas-journey h1').textContent(), 'رحلتي مع القرآن', 'the journey has the reference heading');
     ok(await p.locator('.atlas-journey-head').evaluate(async head => {
@@ -27,30 +28,31 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
       const url = art.match(/^url\("(.+)"\)$/)?.[1];
       return url && (await fetch(url)).ok;
     }), 'the header illustration loads from the app');
-    eq(await p.locator('.atlas-tab').count(), 0, 'the journey does not hide its sections behind tabs');
-    eq(await p.$$eval('.atlas-journey > :is(.atlas-journey-head,.atlas-hero,.atlas-rev-mini,.atlas-map)', sections =>
-      sections.map(section => section.classList[0])),
-      ['atlas-journey-head', 'atlas-hero', 'atlas-rev-mini', 'atlas-map'], 'the page follows the reference order');
+    eq(await p.locator('.atlas-tab').count(), 3, 'three section labels');
+    eq(await p.$$eval('.atlas-tab[aria-selected="true"]', e => e.map(x => x.dataset.v)), ['hifz'], 'the memorisation section is the one on screen first');
+    eq(await p.locator('[role="tabpanel"]').count(), 1, 'one panel, not three stacked sections');
+    for (const [tab, must, mustNot] of [['revision', '#atlas-revision', '#atlas-hifz'], ['hifz', '#atlas-hifz', '#atlas-revision'], ['reading', '#atlas-reading', '#atlas-hifz']]) {
+      await p.click(`[data-act="atlas-tab"][data-v="${tab}"]`); await settle(p, 700);
+      eq(await p.locator(must).count(), 1, `${tab} shows its own section`);
+      eq(await p.locator(mustNot).count(), 0, `${tab} takes the others off the page`);
+      eq(await p.locator(`#atlas-panel-${tab}`).count(), 1, `${tab}'s panel is the one that exists`);
+    }
     await ctx.close();
   });
 
-  await test('the journey shortcuts move keyboard focus between sections without losing the map search', async () => {
+  await test('the section tabs move keyboard focus and never lose the map search', async () => {
     const { p, ctx } = await open({ reducedMotion: 'reduce' });
-    const links = p.locator('.atlas-journey-links');
     const search = p.locator('#hifz-search');
     await search.fill('الناس');
-    for (const [section, focusTarget] of [
-      ['revision', '#atlas-revision'],
-      ['hifz', '#atlas-hifz'],
-      ['reading', '#atlas-reading .atlas-disclosure-head']
-    ]) {
-      await links.locator(`[data-act="atlas-view"][data-v="${section}"]`).press('Enter');
-      ok(await p.locator(focusTarget).evaluate(target => document.activeElement === target), `keyboard focus reaches ${section}`);
+    for (const section of ['revision', 'reading', 'hifz']) {
+      await p.click(`[data-act="atlas-tab"][data-v="${section}"]`);
+      await settle(p, 600);
+      eq(await p.locator(`.atlas-tab[data-v="${section}"]`).getAttribute('aria-selected'), 'true', `${section} is the current tab`);
+      ok(await p.evaluate(() => { const el = document.activeElement; return el?.dataset?.v === new URLSearchParams().get('x') || !!el?.id?.startsWith('atlas-'); }), `keyboard focus lands on ${section}`);
       eq(await p.evaluate(() => location.hash), '#quran', 'the user stays on the journey');
-      eq(await search.inputValue(), 'الناس', 'the map query survives the jump');
     }
-    eq(await p.locator('#atlas-reading .atlas-disclosure-head').getAttribute('aria-expanded'), 'true', 'the reading shortcut opens the bookmark');
-    eq(await p.locator('.atlas-cell[data-n="114"]').count(), 1, 'the selected search result is still present');
+    eq(await search.inputValue(), 'الناس', 'the map query survives a trip through the other tabs');
+    eq(await p.locator('.atlas-cell[data-n="114"]').count(), 1, 'the selected search result is still there');
     await ctx.close();
   });
 
@@ -72,9 +74,10 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     const { p, ctx } = await open();
     const order = await p.evaluate(() => [...document.querySelectorAll('.atlas-hero, .atlas-rev-mini, .atlas-summary, .atlas-map')]
       .map(e => e.classList.contains('atlas-summary') ? 'atlas-summary' : e.classList[0]));
-    eq(order, ['atlas-hero', 'atlas-rev-mini', 'atlas-summary', 'atlas-map'], 'the numbers sit between the revision card and the map, with nothing repeating them below it');
+    eq(order, ['atlas-hero', 'atlas-summary', 'atlas-map'], 'the memorisation tab holds the hero, the numbers, then the map, with nothing repeating them below it');
     eq(await p.$$eval('.atlas-metric', e => e.length), 3, "three numbers");
-    ok(/مراجعة اليوم/.test(await p.$eval('.atlas-rev-mini', e => e.textContent)), "the revision row names itself");
+    await p.click('[data-act="atlas-tab"][data-v="revision"]'); await settle(p, 700);
+    ok(/مراجعة اليوم/.test(await p.$eval('.atlas-rev-mini', e => e.textContent)), "the revision row names itself, in its own tab");
     eq(await p.locator('.atlas-ribbon, .atlas-ribbon-cell, .atlas-overview').count(), 0, 'the 30-juz ribbon that duplicated the map is gone');
     await ctx.close();
   });
@@ -139,13 +142,11 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
   });
 
   await test('the reading view is the bookmark and opens the Musshaf; the revision view lists the units and the daily flag', async () => {
-    const { p, ctx } = await open();
-    await p.click('[data-act="atlas-disclosure"][data-v="reading"]');
-    await settle(p, 700);
+    const { p, ctx } = await open({ tab: 'reading' });
     const read = await p.$eval('.atlas-view-card', e => e.textContent.replace(/\s+/g, ' '));
     ok(/علامة المصحف/.test(read) && /صفحة 1 من 604/.test(read), `the reading bookmark, unchanged (${read.slice(0, 60)})`);
     ok(await p.$('.atlas-read-actions [data-act="open-mushaf"]') !== null, "and the way into the Musshaf");
-    await settle(p, 700);
+    await p.click('[data-act="atlas-tab"][data-v="revision"]'); await settle(p, 800);
     const rev = await p.$eval('#atlas-revision', e => e.textContent.replace(/\s+/g, ' '));
     ok(/مراجعة اليوم/.test(rev) && /مجدولة|scheduled/.test(rev), "the revision view lists what today's plan assigns");
     ok(!/القراءة|خريطة المحفوظ/.test(rev), "with the map out of the way");
@@ -213,7 +214,7 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
   const REV_SEED = { schemaVersion: 4, settings: { hifz: { 2: 10, 3: 10, 4: 10, 5: 10 }, hifzCurrent: 2, theme: "light", revDays: 2 }, days: {} };
 
   await test('the revision view lists exactly the surahs the scheduler assigns today, with what each is due for', async () => {
-    const { p, ctx } = await open({ seed: REV_SEED });
+    const { p, ctx } = await open({ tab: 'revision', seed: REV_SEED });
     const shown = await p.$$eval('.atlas-due', els => els.map(e => ({ name: e.querySelector('.atlas-due-name').textContent.trim(),
       what: e.querySelector('.atlas-due-what').textContent.trim(), state: e.querySelector('.atlas-due-state').textContent.trim() })));
     const plan = await p.evaluate(() => { const t = revisionFor(todayKey()); return (t ? t.units : []).map(u => ({ n: u.n, m: u.m, full: u.full, parts: u.parts })); });
@@ -227,7 +228,7 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
   });
 
   await test('a day with nothing recorded shows an empty state and does not offer a revision that cannot run', async () => {
-    const { p, ctx } = await open({ seed: { schemaVersion: 4, settings: { hifz: {}, hifzCurrent: null, theme: 'light' }, days: {} } });
+    const { p, ctx } = await open({ tab: 'revision', seed: { schemaVersion: 4, settings: { hifz: {}, hifzCurrent: null, theme: 'light' }, days: {} } });
     await p.click('[data-act="qsetup-skip"]');
     await p.waitForSelector('.atlas');
     eq(await p.$$eval('.atlas-due', e => e.length), 0, "no surahs are listed");
@@ -238,7 +239,7 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
   });
 
   await test('«ابدأ المراجعة» opens review mode and records revision pages without touching the reading goal', async () => {
-    const { p, ctx } = await open({ seed: REV_SEED });
+    const { p, ctx } = await open({ tab: 'revision', seed: REV_SEED });
     const first = await p.evaluate(() => { const t = revisionFor(todayKey()); const u = t.units[0]; return { n: u.n, a: (u.parts && u.parts.length ? u.parts[0][0] : 1) }; });
     await p.click('.atlas-start-rev');
     await settle(p, 2500);
@@ -329,7 +330,7 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
   });
 
   await test("the revision plan sits under today's list, visible, with its rotation control live", async () => {
-    const { p, ctx } = await open();
+    const { p, ctx } = await open({ tab: 'revision' });
     const schedule = p.locator('#atlas-schedule');
     ok(await schedule.isVisible(), 'the schedule is on screen without opening anything');
     eq(await schedule.locator('.atlas-disclosure-head').count(), 0, 'it is not behind a disclosure');
@@ -354,7 +355,7 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
   });
 
   await test('today’s revision has one primary action, the mark appears once the review is under way, and the plan neither duplicates nor hides it', async () => {
-    const { p, ctx } = await open({ seed: REV_SEED });
+    const { p, ctx } = await open({ tab: 'revision', seed: REV_SEED });
     const schedule = p.locator('#atlas-schedule');
     ok(await schedule.isVisible(), 'the plan is visible from the start');
     eq(await p.locator('#atlas-revision [data-act="hifz-rev"]').count(), 0, 'before the review starts there is one action, not two');

@@ -38,13 +38,7 @@
 html[dir="ltr"] .atlas-journey-head::before { transform: scaleX(-1); }
 .atlas-journey-title { width: 66%; padding: 8px 10px 10px; text-align: center; }
 .atlas-journey-title h1 { margin: 0; color: var(--ink); font: 700 clamp(21px,5.6vw,36px)/1.2 var(--ar); }
-.atlas-journey-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 3px; margin-block-start: 3px; }
-.atlas-journey-nav { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; }
-.atlas-journey-brand { display: flex; align-items: center; justify-content: center; gap: 8px; }
 .atlas-emblem { flex: none; width: 22px; height: 22px; color: var(--ink); opacity: .82; }
-.atlas-journey-links button { min-width: 58px; min-height: 44px; padding: 0 8px; border: 1px solid var(--line); border-radius: 11px;
-  background: var(--surface); color: var(--ink); font: 700 14px/1.2 var(--ui); cursor: pointer; box-shadow: 0 1px 2px #0000001a; }
-.atlas-journey-links button:is(:hover,:active) { background: var(--surface-2); }
 .atlas-journey-links button:is(:hover,:active) { background: var(--surface-2); }
 .atlas-hero, .atlas-rev-mini, .atlas-map, .atlas-disclosure {
   position: relative;
@@ -190,3 +184,12 @@ html[dir="ltr"] .atlas-journey-head::before { transform: scaleX(-1); }
 .atlas-schedule-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 2px; border: 0; background: none;
   color: var(--ink-2); font: 600 12px/1.2 var(--ui); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .atlas-schedule-link:is(:hover,:focus-visible) { color: var(--ink); }
+
+/* ---- the section labels: plain text tabs on the page's own paper, one current ---- */
+.atlas-tabs { display: flex; justify-content: center; gap: 2px; margin: 24px 4px 0; }
+.atlas-tab { position: relative; min-height: 44px; padding: 0 12px; border: 0; background: none; cursor: pointer;
+  color: var(--ink); font: 600 15px/1.2 var(--ui); }
+.atlas-tab[aria-selected="true"] { color: var(--ink); font-weight: 700; }
+.atlas-tab[aria-selected="true"]::after { content: ""; position: absolute; inset-inline: 10px; bottom: 4px; height: 2px; border-radius: 2px; background: var(--gold); }
+.atlas-tab:is(:hover,:focus-visible) { color: var(--ink); }
+.atlas-panel { min-width: 0; }

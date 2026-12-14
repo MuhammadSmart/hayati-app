@@ -37,7 +37,9 @@ const T = '2026-12-05T13:10:00Z';
     const p = await mk({ route: 'quran', viewport: { width: 1280, height: 720 } });
     if (await p.locator('.qsetup').count()) await p.click('[data-act="qsetup-skip"]');
     await p.fill('#hifz-search', 'الملك');
-    await scrollDown(p, 700);
+    /* the section is one tab now, so at this height it has less to scroll; what matters is that it scrolled at all */
+    await p.evaluate(() => window.scrollTo(0, 700));
+    ok(await y(p) > 0, `the page scrolled (${await y(p)}px)`);
     await p.click('#tabs a[href="#quran"]');
     eq(await settled(p), 0, 'back at the top');
     const kept = await p.evaluate(() => { const i = document.getElementById('hifz-search'); return i ? i.value : null; });

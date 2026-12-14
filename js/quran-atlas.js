@@ -17,7 +17,9 @@
   else root.HayatiQuranAtlas = factory();
 })(typeof self !== "undefined" ? self : this, function () {
   /* in-memory only: never persisted, so no new stored field is introduced */
-  const UI = { filter: "all", reading: false, schedule: false, chooser: false, openJuz: null, openRest: false, logUndo: null, bulkUndo: null, lastModel: null, signature: null };
+  /* One section on screen at a time: the review card, the memorisation map, or the reading bookmark. */
+  const TABS = ["revision", "hifz", "reading"];
+  const UI = { tab: "hifz", filter: "all", reading: false, schedule: false, chooser: false, openJuz: null, openRest: false, logUndo: null, bulkUndo: null, lastModel: null, signature: null };
   const toggleSection = section => { if (section === "reading" || section === "schedule") UI[section] = !UI[section]; };
   const setChooser = on => { UI.chooser = on === undefined ? !UI.chooser : !!on; return UI.chooser; };
   /* a juz earns its own row by holding memorisation or by being where the reader is; every other juz shares one closed
@@ -169,19 +171,76 @@
     <path d="M11 27h18"/><path d="M5 33h30"/>
   </svg>`;
 
-  function journeyHeader(ctx) {
+  /* The labels are tabs, not chips: plain text on the page's own paper, one of them current. The section that is not
+     chosen is not on the page at all, so there is no scrolled-past half of it. */
+  function journeyHeader(ctx, tab) {
+    const label = { revision: ctx.L("المراجعة", "Review"), hifz: ctx.L("الحفظ", "Memorise"), reading: ctx.L("القراءة", "Read") };
     return `<header class="atlas-journey-head">
       <div class="atlas-journey-title">
         <div class="atlas-journey-brand">${EMBLEM}<h1>${ctx.L("رحلتي مع القرآن", "My Quran journey")}</h1></div>
-        <div class="atlas-journey-nav">
-          <nav class="atlas-journey-links" aria-label="${ctx.L("انتقل إلى قسم في رحلة القرآن", "Jump to a Quran journey section")}">
-            <button type="button" data-act="atlas-view" data-v="revision" aria-controls="atlas-revision">${ctx.L("المراجعة", "Review")}</button>
-            <button type="button" data-act="atlas-view" data-v="hifz" aria-controls="atlas-hifz">${ctx.L("الحفظ", "Memorise")}</button>
-            <button type="button" data-act="atlas-view" data-v="reading" aria-controls="atlas-reading">${ctx.L("القراءة", "Read")}</button>
-          </nav>
-        </div>
       </div>
-    </header>`;
+    </header>
+    <div class="atlas-tabs" role="tablist" aria-label="${ctx.L("أقسام رحلة القرآن", "Quran journey sections")}">
+      ${TABS.map(v => `<button type="button" role="tab" class="atlas-tab" id="atlas-tab-${v}" data-act="atlas-tab" data-v="${v}"
+        aria-selected="${tab === v}" aria-controls="atlas-panel-${v}" tabindex="${tab === v ? 0 : -1}">${label[v]}</button>`).join("")}
+    </div>`;
+  }
+
+  function revision(m, ctx) {
+    const units = ctx.today?.units || [], done = !!ctx.revisionDoneToday;
+    const firstAyah = u => u.parts?.[0]?.[0] || 1;
+    const dueOf = u => {
+      if (u.full) return ctx.L("السورة كاملة", "Whole surah");
+      const parts = u.parts?.length ? u.parts : [[1, u.m]];
+      const ranges = parts.map(([a, b]) => a === b ? ctx.nf(a) : `${ctx.nf(a)}–${ctx.nf(b)}`);
+      return ctx.L(`الآيات ${ranges.join("، ")}`, `Ayahs ${ranges.join(", ")}`);
+    };
+    const list = assigned => `<ul class="atlas-due-list" aria-label="${ctx.L("سور مراجعة اليوم", "Surahs due today")}">
+      ${assigned.map(u => {
+        const name = ctx.L(ctx.SURAH_AR[u.n - 1], ctx.SURAH_TR[u.n - 1]), a = firstAyah(u);
+        return `<li><button class="atlas-due${u.full ? " is-whole" : ""}" data-act="atlas-mushaf" data-review="true" data-n="${u.n}" data-a="${a}"
+          aria-label="${ctx.esc(ctx.L(`افتح ${name} في المصحف عند الآية ${a}`, `Open ${name} in the Mushaf at ayah ${a}`))}">
+          <span class="atlas-due-name">${ctx.esc(name)}</span>
+          <span class="atlas-due-what">${ctx.esc(dueOf(u))}</span>
+          <span class="atlas-due-state sr">${ctx.L("مجدولة", "scheduled")}</span>
+        </button></li>`;
+      }).join("")}
+    </ul>`;
+    const first = units[0], rest = units.slice(3);
+    const body = first ? `${list(units.slice(0, 3))}
+      ${rest.length ? `<details class="atlas-more-due"><summary>${ctx.L(`عرض ${ctx.nf(rest.length)} أخرى`, `Show ${ctx.nf(rest.length)} more`)}</summary>${list(rest)}</details>` : ""}
+      <div class="atlas-rev-actions">
+        <button class="btn sm primary atlas-start-rev" data-act="atlas-mushaf" data-review="true" data-n="${first.n}" data-a="${firstAyah(first)}">${ctx.L("ابدأ المراجعة", "Start revision")}</button>
+        ${done || ctx.revisionPagesToday ? `<button class="btn sm atlas-mark-revision" data-act="hifz-rev" data-k="${ctx.esc(ctx.revisionDate || "")}" aria-describedby="atlas-revision-flag">${done ? ctx.L("إلغاء التسجيل", "Undo mark") : ctx.L("أنهيت مراجعة اليوم", "Finished today's revision")}</button>` : ""}
+        <button class="atlas-schedule-link" data-act="atlas-schedule-go">${ctx.L("الجدول", "Schedule")}</button>
+      </div>`
+      : `<p class="atlas-rev-empty">${ctx.L("مفيش حاجة مسجلة، فمفيش جدول مراجعة لسه.", "Nothing is recorded yet, so there is no revision schedule.")}</p>
+         <button class="btn sm" data-act="atlas-view" data-v="hifz">${ctx.L("افتح خريطة المحفوظ", "Open the map")}</button>`;
+    return `<section class="atlas-rev-mini" id="atlas-revision" tabindex="-1" aria-labelledby="atlas-revision-title">
+      <div class="atlas-rev-head"><div>
+        <h2 id="atlas-revision-title">${ctx.L("مراجعة اليوم", "Today's revision")}</h2>
+        ${first ? `<p class="atlas-rev-line">${ctx.L(`عدد السور المحددة للمراجعة اليوم: ${ctx.nf(units.length)}`, `${ctx.nf(units.length)} surahs due today`)}</p>` : ""}
+      </div>${first ? `<span id="atlas-revision-flag" class="atlas-rev-flag${done ? " is-done" : ""}">${done ? ctx.L("✓ مراجعة اليوم مكتملة", "✓ today's revision complete") : ctx.revisionPagesToday ? ctx.L(`راجعت ${ctx.nf(ctx.revisionPagesToday)} صفحة اليوم`, `${ctx.nf(ctx.revisionPagesToday)} revision pages today`) : ctx.L("مراجعة اليوم لم تكتمل", "today's revision not complete")}</span>` : ""}</div>
+      ${body}
+      ${first ? `<div class="atlas-schedule-inline" id="atlas-schedule">
+        <h3 class="atlas-schedule-title">${ctx.L("جدول مراجعة الحفظ", "Hifz revision schedule")}</h3>
+        <p class="atlas-rev-note">${ctx.L("التسجيل يومي: علامة واحدة لليوم كله، مش لكل سورة.", "Completion is daily: one mark for the whole day, not per surah.")}</p>
+        ${ctx.scheduleCard || ""}
+      </div>` : ""}
+    </section>`;
+  }
+
+  function journeyHeader(ctx, tab) {
+    const label = { revision: ctx.L("المراجعة", "Review"), hifz: ctx.L("الحفظ", "Memorise"), reading: ctx.L("القراءة", "Read") };
+    return `<header class="atlas-journey-head">
+      <div class="atlas-journey-title">
+        <div class="atlas-journey-brand">${EMBLEM}<h1>${ctx.L("رحلتي مع القرآن", "My Quran journey")}</h1></div>
+      </div>
+    </header>
+    <div class="atlas-tabs" role="tablist" aria-label="${ctx.L("أقسام رحلة القرآن", "Quran journey sections")}">
+      ${TABS.map(v => `<button type="button" role="tab" class="atlas-tab" id="atlas-tab-${v}" data-act="atlas-tab" data-v="${v}"
+        aria-selected="${tab === v}" aria-controls="atlas-panel-${v}" tabindex="${tab === v ? 0 : -1}">${label[v]}</button>`).join("")}
+    </div>`;
   }
 
   function revision(m, ctx) {
@@ -236,7 +295,6 @@
     </section>`;
   }
 
-  const readingSection = ctx => disclosure("reading", ctx.L("القراءة وعلامة المصحف", "Reading and bookmark"), readingView(ctx));
   function juzPicker(m, ctx) {
     if (!UI.chooser) return `<div id="atlas-juz-picker" hidden></div>`;
     const currentJuz = m.continueAt?.juz ?? 1;
@@ -480,13 +538,13 @@
     const focusKey = focused ? idOf(focused) : null, focusNear = focused ? nearOf(focused) : null;
 
     const put = (sel, html) => { const el = root.querySelector(sel); if (!el) return false; el.outerHTML = html.trim(); return true; };
-    if (!put(".atlas-summary", summary(next, ctx))) return false;
-    if (!put(".atlas-hero", hero(next, ctx))) return false;
+    /* only the sections the current tab holds are patched: the other two are not on the page at all */
+    if (root.querySelector(".atlas-summary") && !put(".atlas-summary", summary(next, ctx))) return false;
+    if (root.querySelector(".atlas-hero") && !put(".atlas-hero", hero(next, ctx))) return false;
     const moreDueOpen = root.querySelector(".atlas-more-due")?.open;
-    if (!put(".atlas-rev-mini", revision(next, ctx))) return false;
+    if (root.querySelector(".atlas-rev-mini") && !put(".atlas-rev-mini", revision(next, ctx))) return false;
     const moreDue = root.querySelector(".atlas-more-due");
     if (moreDue && moreDueOpen) moreDue.open = true;
-    if (UI.reading) put("#atlas-reading", readingSection(ctx));
     /* the 30-juz ribbon is a picture of the same numbers, so it moves with them */
     if (next.juz && UI.chooser && !put("#atlas-juz-picker", juzPicker(next, ctx))) return false;
 
@@ -534,19 +592,26 @@
     return true;
   }
 
+  function setTab(v) { if (TABS.includes(v)) UI.tab = v; }
+
   function render(m, ctx) {
     const c = Object.assign({ openSurah: null }, ctx || {});
     UI.lastModel = m;
     UI.signature = shapeOf(m, c);
-    return `<div class="atlas atlas-journey" data-state="${(m && m.dataState) || "none"}">
-      ${journeyHeader(c)}
-      ${hero(m, c)}
-      ${revision(m, c)}
-      ${summary(m, c)}
-      ${atlas(m, c)}
-      ${readingSection(c)}
+    const tab = TABS.includes(UI.tab) ? UI.tab : "hifz";
+    /* every control the old single page held lives in exactly one of these three panels */
+    const panels = {
+      revision: revision(m, c),
+      hifz: `${hero(m, c)}${summary(m, c)}${atlas(m, c)}`,
+      reading: `<section class="atlas-read-tab" id="atlas-reading" tabindex="-1" aria-label="${c.L("القراءة وعلامة المصحف", "Reading and bookmark")}">${readingView(c)}</section>`
+    };
+    return `<div class="atlas atlas-journey" data-state="${(m && m.dataState) || "none"}" data-tab="${tab}">
+      ${journeyHeader(c, tab)}
+      <div class="atlas-panel" id="atlas-panel-${tab}" role="tabpanel" aria-labelledby="atlas-tab-${tab}" tabindex="-1">
+        ${panels[tab] || ""}
+      </div>
     </div>`;
   }
 
-  return { render, summary, hero, revision, atlas, groups, matches, revisionSet, cellUpdates, patch, shapeOf, setFilter, toggleSection, setChooser, selectJuz, toggleJuz, toggleRest, reset, UI, FILTERS };
+  return { render, summary, hero, revision, atlas, groups, setTab, matches, revisionSet, cellUpdates, patch, shapeOf, setFilter, toggleSection, setChooser, selectJuz, toggleJuz, toggleRest, reset, UI, FILTERS };
 });

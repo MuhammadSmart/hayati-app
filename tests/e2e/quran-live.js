@@ -21,6 +21,8 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
   };
   /* the completion control appears once today's review is under way, so a test that records the day first records that
      the reader reviewed today, through the app's own state shape */
+  /* the sections are tabs: a test that reads the revision card says so */
+  const revTab = async p => { await p.click('[data-act="atlas-tab"][data-v="revision"]'); await settle(p, 800); };
   const startReview = p => p.evaluate(() => {
     const k = todayKey(), day = state.days[k] || (state.days[k] = {});
     day.quran = Object.assign({ read: 0, rev: 0, newA: 0 }, day.quran, { rev: 2 });
@@ -174,6 +176,7 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
 
   await test('marking the day revised updates the atlas flag and keeps every surah scheduled, claiming no completion', async () => {
     const { p, ctx } = await open();
+    await revTab(p);
     const before = await p.$eval('.atlas-rev-mini', e => e.textContent.replace(/\s+/g, ' '));
     ok(/مراجعة اليوم لم تكتمل|today's revision not complete/.test(before), "the day starts unfinished");
     await startReview(p); await settle(p, 600);
@@ -206,11 +209,13 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
   await test('a day change on resume re-renders the revision card for the new day, keeping the memorisation counts', async () => {
     const { p, ctx } = await open();
     const memBefore = await p.$eval('.atlas-metric-v', e => e.textContent.trim());
+    await revTab(p);
     await p.evaluate(() => { state.day = "2026-12-01"; });
     await p.evaluate(() => { Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true }); document.dispatchEvent(new Event('visibilitychange')); });
     await settle(p, 1500);
+    ok(await p.$('.atlas-rev-mini') !== null, "the revision card is still there, redrawn for the day now shown");
+    await p.click('[data-act="atlas-tab"][data-v="hifz"]'); await settle(p, 700);
     eq(await p.$eval('.atlas-metric-v', e => e.textContent.trim()), memBefore, "the memorisation counts are unchanged by a day change");
-    ok(await p.$('.atlas-rev-mini') !== null, "and the revision card is still there, redrawn for the day now shown");
     await ctx.close();
   });
 
@@ -395,6 +400,7 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
 
   await test('review: the revision card records today, even when another day is open', async () => {
     const { p, ctx } = await open();
+    await revTab(p);
     await p.evaluate(() => { state.day = "2026-01-01"; render(); });
     await settle(p, 800);
     await startReview(p); await settle(p, 600);
@@ -414,7 +420,7 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     const t = await p.$eval('.atlas-hero', e => e.textContent.replace(/\s+/g, ' '));
     ok(/الـ114 كلها|All 114/.test(t), `the hero says all 114 are memorised (${t.slice(0, 90)})`);
     await p.getByRole('button', { name: /افتح المراجعة|Open revision/ }).click();
-    eq(await p.evaluate(() => document.activeElement.id), 'atlas-revision', 'the hero takes focus to today’s revision');
+    eq(await p.evaluate(() => document.activeElement.id), 'atlas-panel-revision', 'the hero switches to today’s revision and takes focus there');
     ok(await p.locator('.atlas-start-rev').count() === 1, 'the assigned revision is ready to start');
     await ctx.close();
   });

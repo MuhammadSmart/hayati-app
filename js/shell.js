@@ -655,14 +655,24 @@ const ACT = {
   "atlas-filter": el => { HayatiQuranAtlas.setFilter(el.dataset.f); render(); },
   "atlas-juz": el => { const m = hifzModel(); HayatiQuranAtlas.toggleJuz(+el.dataset.j, m && m.continueAt ? m.continueAt.juz : 1); render(); },
   "atlas-rest": () => { HayatiQuranAtlas.toggleRest(); render(); },
+  /* the three section labels are tabs now: choosing one puts that section on the page and takes the others off it */
+  "atlas-tab": el => {
+    HayatiQuranAtlas.setTab(el.dataset.v); render();
+    const tab = document.getElementById(`atlas-tab-${el.dataset.v}`);
+    const panel = document.getElementById(`atlas-panel-${el.dataset.v}`);
+    if (tab) tab.focus({ preventScroll: true });
+    if (panel) panel.scrollIntoView({ block: "start" });
+  },
   "atlas-view": el => {
     const v = el.dataset.v;
-    if ((v === "schedule" || v === "reading") && !HayatiQuranAtlas.UI[v]){ HayatiQuranAtlas.toggleSection(v); render(); }
+    if (v === "revision" || v === "hifz" || v === "reading") { HayatiQuranAtlas.setTab(v); render();
+      const panel = document.getElementById(`atlas-panel-${v}`);
+      if (panel) { panel.setAttribute("tabindex", "-1"); panel.focus({ preventScroll: true }); panel.scrollIntoView({ block: "start" }); }
+      return; }
     const section = document.getElementById(`atlas-${v}`);
-    const target = section?.querySelector(".atlas-disclosure-head") || section;
-    if (!target) return;
-    target.focus({preventScroll:true});
-    target.scrollIntoView({block:"start"});
+    if (!section) return;
+    section.focus({preventScroll:true});
+    section.scrollIntoView({block:"start"});
   },
   "atlas-disclosure": el => { HayatiQuranAtlas.toggleSection(el.dataset.v); render(); },
   /* the plan sits inline under today's list now, so «الجدول» is a jump to it rather than a disclosure to open */
