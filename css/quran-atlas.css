@@ -65,7 +65,8 @@ html[dir="ltr"] .atlas-journey-head::before { transform: scaleX(-1); }
 .atlas-journey :is(.atlas-hero-actions,.atlas-d-actions) button.btn.primary { background: var(--night-2); color: var(--on-night); border-color: var(--night-2); }
 
 .atlas-rev-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
-.atlas-journey :is(.atlas-rev-head,.atlas-map-head) h2 { margin: 0; font: 700 clamp(20px,5.9vw,27px)/1.3 var(--ar); }
+/* the Arabic glyphs overhang their box, so a heading flush to the card's clipped edge lost its first letter */
+.atlas-journey :is(.atlas-rev-head,.atlas-map-head) h2 { margin: 0; padding-inline: 7px; font: 700 clamp(20px,5.9vw,27px)/1.3 var(--ar); }
 .atlas-rev-line, .atlas-rev-note, .atlas-rev-empty, .atlas-map-note, .atlas-read-note { margin: 2px 0 0; color: var(--ink-2); font-size: 12px; }
 .atlas-rev-flag { font-size: 11px; padding: 1px 7px; color: var(--ink-2); border: 1px solid var(--line); border-radius: 999px; }
 .atlas-rev-flag.is-done { color: var(--good); background: var(--good-soft); }

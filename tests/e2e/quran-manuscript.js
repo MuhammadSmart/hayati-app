@@ -263,7 +263,13 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     eq(await p.evaluate(() => state.mushafPage), after.page, 'reload restores the same review page');
     await p.click('[data-act="m-back"]');
     await p.waitForFunction(() => location.hash === '#quran');
+    /* the tab choice is page state, so a reload starts on the map again */
+    await p.waitForSelector('[data-act="atlas-tab"][data-v="revision"]', { timeout: 15000 });
+    await p.evaluate(() => document.querySelector('[data-act="atlas-tab"][data-v="revision"]').click());
+    await settle(p, 900);
     ok((await p.locator('#atlas-revision-flag').textContent()).includes('راجعت 1 صفحة اليوم'), 'the revision card shows page progress without claiming the day is complete');
+    await p.evaluate(() => document.querySelector('[data-act="atlas-tab"][data-v="hifz"]').click());
+    await settle(p, 800);
     await p.click('.atlas-hero [data-act="atlas-mushaf"]');
     await p.locator('[data-act="m-read"]').waitFor();
     eq(await p.evaluate(() => state.mushafReview), false, 'ordinary Mushaf entry returns to reading mode');
@@ -271,7 +277,7 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
   });
 
   await test('review mode records both leaves of a desktop spread and still works in text mode', async () => {
-    const { p, ctx } = await open({ seed: REV_SEED, viewport: { width: 1280, height: 900 } });
+    const { p, ctx } = await open({ tab: 'revision', seed: REV_SEED, viewport: { width: 1280, height: 900 } });
     await p.click('.atlas-start-rev');
     await p.locator('[data-act="m-revise"]').waitFor();
     const before = await p.evaluate(() => ({ q: quranOf(todayKey()), bookmark: S().readingPage, khatmas: S().khatmas }));
@@ -374,6 +380,9 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     ok(await schedule.isVisible(), 'recording leaves the plan in place');
     eq(await schedule.locator('[data-act="hifz-rev"]').count(), 0, 'the plan does not duplicate the completion control');
     await p.reload({ waitUntil: 'load' });
+    await p.waitForSelector('[data-act="atlas-tab"][data-v="revision"]', { timeout: 15000 });
+    await p.evaluate(() => document.querySelector('[data-act="atlas-tab"][data-v="revision"]').click());
+    await settle(p, 900);
     await p.waitForSelector('#atlas-revision .atlas-rev-flag.is-done');
     ok(await p.evaluate(() => !!state.days[todayKey()]?.hifzRev), 'the daily mark survives a reload');
     ok(await p.locator('#atlas-revision [data-act="hifz-rev"]').count() === 1, 'and the mark stays reachable to undo it');
@@ -385,8 +394,10 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
 
   await test('nothing throws while all of this happens', async () => {
     const { p, ctx, errors } = await open();
-    await p.click('[data-act="atlas-disclosure"][data-v="reading"]');
+    await p.click('[data-act="atlas-tab"][data-v="revision"]'); await settle(p, 700);
     await p.click('#atlas-revision [data-act="atlas-schedule-go"]');
+    await p.click('[data-act="atlas-tab"][data-v="reading"]'); await settle(p, 700);
+    await p.click('[data-act="atlas-tab"][data-v="hifz"]'); await settle(p, 700);
     await p.click('[data-act="atlas-chooser"]'); await settle(p, 500);
     await p.click('.atlas-juz-pick[data-j="2"]'); await settle(p, 700);
     eq(errors, [], "no page errors");
