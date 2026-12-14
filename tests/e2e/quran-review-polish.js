@@ -128,6 +128,7 @@ const CONTRAST = () => {
     eq(await p.locator('#atlas-revision #atlas-schedule').count(), 1, 'and it is inside today’s revision section');
     ok(await plan.isVisible(), 'it is visible without opening anything');
     eq(await plan.locator('.atlas-disclosure-head').count(), 0, 'it is not a disclosure');
+    eq(await plan.locator('.atlas-plan-title').textContent(), 'خطة المراجعة', 'the plan has its own heading, not the hifz card’s');
     ok((await plan.textContent()).includes('أيام متتالية'), 'the streak chip is inside it');
     eq(await plan.locator('#rev-days').count(), 1, 'the «أراجع كل محفوظي خلال N» control is inside it');
     ok(await p.evaluate(() => {

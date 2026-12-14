@@ -341,6 +341,7 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     eq(await schedule.locator('.atlas-disclosure-head').count(), 0, 'it is not behind a disclosure');
     eq(await p.locator('.atlas-journey-head .atlas-disclosure-head, #atlas-schedule [aria-expanded]').count(), 0, 'and nothing above it has to be opened first');
     ok(!(await p.locator('#atlas-revision').textContent()).includes('جدول مراجعة الحفظ'), 'the hifz schedule card is not in the review tab');
+    eq(await p.locator('#atlas-schedule .atlas-plan-title').textContent(), 'خطة المراجعة', 'the plan carries its own name');
     ok((await schedule.textContent()).includes('أيام متتالية'), 'the streak chip stays with the plan');
     eq(await schedule.locator('.list .item').count(), 0, 'and no rotation table comes with it');
     ok(await p.locator('#atlas-schedule #rev-days').count() === 1, 'the «أراجع كل محفوظي خلال N» control lives inside it');

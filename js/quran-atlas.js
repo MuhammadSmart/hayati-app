@@ -273,9 +273,8 @@
         ${first ? `<p class="atlas-rev-line">${ctx.L(`عدد السور المحددة للمراجعة اليوم: ${ctx.nf(units.length)}`, `${ctx.nf(units.length)} surahs due today`)}</p>` : ""}
       </div>${first ? `<span id="atlas-revision-flag" class="atlas-rev-flag${done ? " is-done" : ""}">${done ? ctx.L("✓ مراجعة اليوم مكتملة", "✓ today's revision complete") : ctx.revisionPagesToday ? ctx.L(`راجعت ${ctx.nf(ctx.revisionPagesToday)} صفحة اليوم`, `${ctx.nf(ctx.revisionPagesToday)} revision pages today`) : ctx.L("مراجعة اليوم لم تكتمل", "today's revision not complete")}</span>` : ""}</div>
       ${body}
-      ${first ? `<div class="atlas-schedule-inline" id="atlas-schedule">
-        <h3 class="atlas-schedule-title">${ctx.L("جدول مراجعة الحفظ", "Hifz revision schedule")}</h3>
-        <p class="atlas-rev-note">${ctx.L("التسجيل يومي: علامة واحدة لليوم كله، مش لكل سورة.", "Completion is daily: one mark for the whole day, not per surah.")}</p>
+      ${first ? `<div class="atlas-rev-plan" id="atlas-schedule">
+        <h3 class="atlas-plan-title">${ctx.L("خطة المراجعة", "Review plan")}</h3>
         ${ctx.scheduleCard || ""}
       </div>` : ""}
     </section>`;

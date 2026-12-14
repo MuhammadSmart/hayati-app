@@ -186,6 +186,7 @@ html[dir="ltr"] .atlas-journey-head::before { transform: scaleX(-1); }
 /* ---- the review plan: its own controls, under today's list, with no schedule table in this tab ---- */
 .atlas-rev-plan { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
 .atlas-plan-card { padding: 0; border: 0; background: none; box-shadow: none; }
+.atlas-plan-title { margin: 0 0 2px; color: var(--ink); font: 700 15px/1.3 var(--ui); }
 
 /* ---- the section labels: plain text tabs on the page's own paper, one current ---- */
 .atlas-tabs { display: flex; justify-content: center; gap: 2px; margin: 24px 4px 0; }
