@@ -107,21 +107,27 @@
 .atlas-tab[aria-pressed="true"]{background:var(--surface);border-color:var(--line);color:var(--ink);box-shadow:0 2px 6px #00000009}
 
 /* ---- the hero card: the current position, its ribbon and the one next step ---- */
-.atlas-hero{background:var(--accent);color:var(--accent-ink);border-radius:18px;padding:15px 16px 14px;border:1px solid var(--accent);box-shadow:0 1px 0 #00000010}
-.atlas-hero .atlas-kicker{color:var(--paper)}
+/* The hero card is green in both themes, as the approved Manuscript Atlas is. The app's own --accent turns gold in
+   dark, so the card carries its own pair here rather than following the theme accent: deep green with paper text,
+   and a slightly deeper green in dark so it still reads as the same card on the dark surface. */
+.atlas-hero{--atlas-hero-bg:#17423D;--atlas-hero-line:#2A5551;--atlas-hero-ink:#FBF5E6;--atlas-hero-soft:#C8DCD4;
+  background:var(--atlas-hero-bg);color:var(--atlas-hero-ink);border-radius:18px;padding:15px 16px 14px;border:1px solid var(--atlas-hero-line);box-shadow:0 1px 0 #00000010}
+:root[data-theme="dark"] .atlas-hero{--atlas-hero-bg:#12322F;--atlas-hero-line:#28504B;--atlas-hero-ink:#F3EEE2;--atlas-hero-soft:#A9C6BD}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .atlas-hero{--atlas-hero-bg:#12322F;--atlas-hero-line:#28504B;--atlas-hero-ink:#F3EEE2;--atlas-hero-soft:#A9C6BD}}
+.atlas-hero .atlas-kicker{color:var(--atlas-hero-ink);opacity:.72}
 .atlas-hero-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
 .atlas-hero-id{min-width:0}
 .atlas-hero-name{margin:2px 0 0;font-family:var(--ar);font-size:30px;line-height:1.25;font-weight:700;color:inherit}
-.atlas-hero-count{margin:0;font-size:13px;color:var(--accent-ink);opacity:.82;font-variant-numeric:tabular-nums}
-.atlas-hero-juz{flex:none;font-size:11px;padding:2px 9px;border:1px solid #ffffff59;border-radius:999px;color:var(--accent-ink)}
+.atlas-hero-count{margin:0;font-size:13px;color:var(--atlas-hero-soft);font-variant-numeric:tabular-nums}
+.atlas-hero-juz{flex:none;font-size:11px;padding:2px 9px;border:1px solid #ffffff40;border-radius:999px;color:var(--atlas-hero-soft)}
 .atlas-marks{display:flex;gap:3px;margin:11px 0 6px;direction:inherit}
 .atlas-mark{flex:1;height:12px;border-radius:2px;background:#ffffff2e;overflow:hidden}
 .atlas-mark>i{display:block;width:100%;height:100%;background:var(--paper);transform-origin:left;transform:scaleX(var(--value));transition:transform .36s ease}
 html[dir=rtl] .atlas-mark>i{transform-origin:right}
-.atlas-hero-next{margin:0;font-size:12.5px;color:var(--accent-ink);opacity:.82}
+.atlas-hero-next{margin:0;font-size:12.5px;color:var(--atlas-hero-soft)}
 .atlas-hero-actions{display:flex;gap:8px;margin-top:11px;flex-wrap:wrap}
-.atlas-hero .btn.primary{background:var(--paper);border-color:var(--paper);color:var(--accent);flex:1}
-.atlas-hero .btn:not(.primary){background:#ffffff14;border-color:#ffffff59;color:var(--accent-ink)}
+.atlas-hero .btn.primary{background:var(--atlas-hero-ink);border-color:var(--atlas-hero-ink);color:var(--atlas-hero-bg);flex:1}
+.atlas-hero .btn:not(.primary){background:#ffffff14;border-color:#ffffff40;color:var(--atlas-hero-ink)}
 .atlas-hero.is-empty,.atlas-hero.is-done{background:var(--surface-2);color:var(--ink);border-color:var(--line)}
 .atlas-hero.is-empty .atlas-kicker,.atlas-hero.is-done .atlas-kicker{color:var(--ink-2)}
 .atlas-hero.is-empty .atlas-hero-line,.atlas-hero.is-done .atlas-hero-line{color:var(--ink-2)}
