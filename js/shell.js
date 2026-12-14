@@ -17,6 +17,9 @@ function withLiveAtlas(fn){ ATLAS_LIVE = performance.now() + 1500; try { return 
 function finishAtlasAyahEdit(el, fallback, message){
   const wasFocused = el === document.activeElement;
   render();
+  /* The save also queued a render. Keep that render in the atlas patch path so it
+     cannot replace the focused quick-action button immediately after this update. */
+  ATLAS_LIVE = performance.now() + 1500;
   if (wasFocused){
     const panel = document.querySelector(`.atlas-detail[data-n="${+el.dataset.n}"]`);
     const control = panel?.querySelector(`[data-act="${el.dataset.act}"]`) || panel?.querySelector(fallback);
@@ -94,8 +97,11 @@ function route(){ let h = location.hash.slice(1), show = null; const prev = stat
   /* #mushaf/<surah>/<ayah> opens the reader at that ayah (#92). The hash is left as it is, so the link stays shareable
      and Back/Forward walk the ayah views; the page itself is resolved by viewMushaf once quran.json is here, because the
      ayah-to-page map lives in the text data and not in PAGE_META. An out-of-range ayah falls through to plain #mushaf. */
-  const ml = h.match(/^mushaf\/(\d+)\/(\d+)$/);
+  const reviewLink = h.match(/^mushaf\/review\/(\d+)\/(\d+)$/), reviewPage = h.match(/^mushaf\/review\/page\/(\d+)$/);
+  const ml = reviewLink || h.match(/^mushaf\/(\d+)\/(\d+)$/);
   let ayaLink = false;
+  if (h.startsWith("mushaf")) state.mushafReview = !!(reviewLink || reviewPage);
+  if (reviewPage){ state.mushafPage = clamp(+reviewPage[1], 1, 604); state.mushafLink = null; h = "mushaf"; }
   if (ml){ const ms = +ml[1], ma = +ml[2];
     if (ms >= 1 && ms <= 114 && ma >= 1 && ma <= AYAHS[ms-1]){ state.mushafLink = [ms, ma]; state.mushafPage = null; state.selAya = [ms, ma]; ayaLink = true; }
     h = "mushaf";
@@ -109,6 +115,7 @@ function route(){ let h = location.hash.slice(1), show = null; const prev = stat
   /* 3B: #prayers/insights, #gym/track, #deen-courses/track…: open the page in that mode (remembered like a tap on the switch) */
   const im = h.match(/^(prayers|gym|deen-courses)\/(insights|track)$/); if (im){ h = im[1]; setInsPref(INS_ROUTES[im[1]], {mode: im[2]}); try { history.replaceState(null, "", "#" + h); } catch (e){} }
   state.view = VIEWS[h] ? h : "today"; state.openPrayer = null; state.armed = null;
+  if (state.view !== "mushaf") state.mushafReview = false;
   /* leaving the mushaf drops focus mode, so Back or a hash change cannot leave another page with its chrome hidden */
   if (state.view !== "mushaf" && state.mFocus){ state.mFocus = false; try { document.body.classList.remove("m-focus"); } catch (e){} }
   /* the tools sheet is the mushaf's: leaving the reader closes it rather than leaving it over another page */
@@ -179,6 +186,8 @@ function editWorkout(fn){ const k = state.day, day = getDay(k); day.workout = da
 function arm(key){ if (state.armed === key) return true; state.armed = key; render(); setTimeout(()=>{ if (state.armed===key){ state.armed=null; render(); } }, 3500); return false; }
 
 const goMushaf = (p, sel) => { state.mushafPage = clamp(p,1,604); state.selAya = sel || null; state.hitAya = sel || null;
+  if (state.mushafReview && state.view === "mushaf" && sel){ const h = `#mushaf/review/${sel[0]}/${sel[1]}`; if (location.hash === h) render(); else location.hash = h; return; }
+  if (state.mushafReview && state.view === "mushaf" && !sel){ try { history.replaceState(null, "", `#mushaf/review/page/${state.mushafPage}`); } catch(e){} render(); return; }
   /* the address bar names the ayah the reader is showing, including when the reader is already open: otherwise a copied
      address shares whichever ayah happened to be there before */
   if (state.view !== "mushaf"){ state.ayaOpen = !!sel; location.hash = "#mushaf"; }
@@ -502,7 +511,7 @@ const ACT = {
   "aya": el => { const s = +el.dataset.s, a = +el.dataset.a; state.selAya = state.selAya && state.selAya[0]===s && state.selAya[1]===a ? null : [s,a]; state.hitAya = null;
     /* a tapped ayah is the ayah the address names, so a copied address shares that one. replace, not push: a tap is not a
        navigation, and Back still walks the links the person followed */
-    try { history.replaceState(null, "", state.selAya ? `#mushaf/${s}/${a}` : "#mushaf"); } catch (e){}
+    try { history.replaceState(null, "", state.mushafReview ? state.selAya ? `#mushaf/review/${s}/${a}` : `#mushaf/review/page/${state.mushafPage}` : state.selAya ? `#mushaf/${s}/${a}` : "#mushaf"); } catch (e){}
     render(); },
   "aya-hifz": () => { if (!state.selAya) return; const [s,a] = state.selAya; setHifz(s, a); toast(L(`تم: حفظت ${a} آية من سورة ${SURAH_AR[s-1]}`, `Saved: ${a} ayahs of ${SURAH_TR[s-1]} memorized`)); },
   "aya-copy": () => { if (!state.selAya || !DATA.quran) return; const [s,a] = state.selAya, txt = `${DATA.quran.s[s-1].a[a-1]} ﴿${toArDigits(a)}﴾ [${SURAH_AR[s-1]}: ${a}]`;
@@ -511,6 +520,7 @@ const ACT = {
   "m-mark-go": () => { goMushaf(S().readingPage || 1); },
   "m-mark": () => { saveSettings({readingPage: clamp(state.mushafPage||1,1,604)}); toast(L("تم نقل علامة الختمة","Bookmark moved")); },
   "m-read": el => { markPagesRead(clamp(+el.dataset.p || state.mushafPage || 1, 1, 604), +el.dataset.n || 1); },
+  "m-revise": el => { markPagesReviewed(clamp(+el.dataset.p || state.mushafPage || 1, 1, 604), +el.dataset.n || 1); },
   /* the hint is worth showing once, not on every visit: it covers the page strip while it is up */
   "m-focus": () => { const on = !state.mFocus; setFocusMode(on); if (!on) return;
     let seen = false; try { seen = sessionStorage.getItem("hayati-focus-hint") === "1"; } catch (e) {}
@@ -666,7 +676,27 @@ const ACT = {
     document.querySelector(target)?.focus();
   },
   "atlas-read": el => { saveSettings({ readingPage: clamp(S().readingPage + (+el.dataset.d || 0), 1, 604) }); },
-  "atlas-mushaf": el => { location.hash = `#mushaf/${+el.dataset.n}/${+el.dataset.a || 1}`; },
+  "atlas-mushaf": el => { const review = el.dataset.review === "true"; state.mushafReview = review; location.hash = `#mushaf/${review ? "review/" : ""}${+el.dataset.n}/${+el.dataset.a || 1}`; },
+  "qsetup-juz": el => { const j = +el.dataset.j, list = state.quranSetup.juz; if (!HayatiQuran.juz(j).length) return;
+    state.quranSetup.juz = list.includes(j) ? list.filter(x => x !== j) : list.concat(j).sort((a,b) => a-b); render(); },
+  "qsetup-surah": () => { const n = +document.getElementById("qsetup-surah")?.value;
+    if (!HayatiQuran.surah(n).length || state.quranSetup.surahs.includes(n)) return;
+    state.quranSetup.surahs.push(n); state.quranSetup.surahs.sort((a,b) => a-b); render(); },
+  "qsetup-part": () => { const n = +document.getElementById("qsetup-part-surah")?.value, a = +document.getElementById("qsetup-ayah")?.value;
+    if (!Number.isInteger(a) || !HayatiQuran.range(n, 1, n, a).length) { toast(L("اختار رقم آية صحيح للسورة.", "Choose a valid ayah number for the surah.")); return; }
+    state.quranSetup.partial = state.quranSetup.partial.filter(x => x.n !== n).concat({n,a}).sort((x,y) => x.n-y.n); render(); },
+  "qsetup-remove": el => { const [kind, raw] = (el.dataset.key || "").split("-"), n = +raw, setup = state.quranSetup;
+    if (kind === "juz") setup.juz = setup.juz.filter(x => x !== n);
+    if (kind === "surah") setup.surahs = setup.surahs.filter(x => x !== n);
+    if (kind === "part") setup.partial = setup.partial.filter(x => x.n !== n);
+    render(); },
+  "qsetup-save": () => { const setup = state.quranSetup;
+    const picked = HayatiQuran.union(...setup.juz.map(HayatiQuran.juz), ...setup.surahs.map(HayatiQuran.surah), ...setup.partial.map(x => HayatiQuran.range(x.n, 1, x.n, x.a)));
+    if (!picked.length) { toast(L("اختار جزءًا أو سورة أو آيات حفظتها أولًا.", "Select a juz, surah, or memorised ayahs first.")); return; }
+    if (!quranWrite(mem => HayatiQuran.union(mem, picked))) return;
+    saveSettings({revDays: setup.days}); state.quranSetupDismissed = true; render();
+    const revision = document.getElementById("atlas-revision"); revision?.focus({preventScroll:true}); revision?.scrollIntoView({block:"start"}); },
+  "qsetup-skip": () => { state.quranSetupDismissed = true; render(); },
   "wk-start": el => editWorkout(w => { w.name = el.dataset.v; }),
   "wk-name": el => editWorkout(w => { w.name = el.dataset.v; }),
   "wk-del": () => { if (!arm("wk")) return; const k = state.day, day = getDay(k); delete day.workout; state.armed = null; saveDay(k, day); },
@@ -726,6 +756,8 @@ const CHANGE = {
     else v = v.trim().slice(0, f==="url"?600:100);
     c[f] = v; if (f === "done" && +c.total && c.done > +c.total) c.done = +c.total; put("courses/"+el.dataset.id, c); },
   "rev-days": el => { const v = parseInt(el.value,10); if (!isNaN(v)) saveSettings({revDays: clamp(v,2,30)}); },
+  "qsetup-days": el => { const n = +el.value; if ([2,3,5,7,10,14,30].includes(n)) state.quranSetup.days = n; },
+  "qsetup-part-surah": el => { const n = +el.value, input = document.getElementById("qsetup-ayah"); if (input && AYAHS[n-1]) { input.max = AYAHS[n-1]; input.value = Math.min(+input.value || 1, AYAHS[n-1]); } },
   "ct-bday": el => { const c = clone(state.contacts[el.dataset.id]), v = el.value; if (!c) return; c.bday = /^\d{4}-\d{2}-\d{2}$/.test(v) ? v.slice(5) : ""; put("contacts/"+el.dataset.id, c); },
   "khatma-target": el => { const v = el.value; saveSettings({khatmaTarget: /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null}); },
   "import-file": el => { const f = el.files && el.files[0]; if (!f) return;

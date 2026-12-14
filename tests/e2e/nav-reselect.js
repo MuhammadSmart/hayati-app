@@ -35,6 +35,7 @@ const T = '2026-12-05T13:10:00Z';
 
   await test('The page keeps what was typed in it while it scrolls back', async () => {
     const p = await mk({ route: 'quran', viewport: { width: 1280, height: 720 } });
+    if (await p.locator('.qsetup').count()) await p.click('[data-act="qsetup-skip"]');
     await p.fill('#hifz-search', 'الملك');
     await scrollDown(p, 700);
     await p.click('#tabs a[href="#quran"]');

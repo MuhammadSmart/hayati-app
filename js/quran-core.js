@@ -213,7 +213,7 @@
   }
 
   const api = {TOTAL, AYAHS, SURAH_START, PAGE_START, RUB_START, HIZB_START, JUZ_START, PRECISION, KINDS, STATUS, FEEDBACK, BY, MARK_TAGS,
-    gid, sa, unitOf, validate, normalize, count, union, subtract, intersect, overlaps, equals, contains, has,
+    gid, sa, unitOf, validate, normalize, count, union, subtract, intersect, overlaps, equals, contains, has, head,
     all, surah, page, pages, juz, hizb, rub, range, select, coverage, perSurah, surahParts, surahAyahs, nextAyah,
     addNext, removeLast, setPrefix, fromLegacy, inventory, migrateSettings, cleanQuran, mergeQuran, isDay, cleanSession};
   [AYAHS, SURAH_START, PAGE_START, RUB_START, HIZB_START, JUZ_START, KINDS, STATUS, FEEDBACK, BY, MARK_TAGS].forEach(Object.freeze); Object.freeze(PRECISION); Object.freeze(api);

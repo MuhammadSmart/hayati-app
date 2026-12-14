@@ -194,10 +194,10 @@ const { populated } = require('../fixtures/populated');
     eq(await p.locator('#now [data-act="now-go"]').count(), 1, 'the suggestion offers its action');
     await p.click('#now [data-act="now-go"]'); await settle(p, 900);
     /* the scroll is smooth and settle() returns once the page is quiet, which can be mid-scroll: wait for the card to arrive */
-    await p.waitForFunction(() => { const e = document.getElementById('hifz-search'); if (!e) return false; const r = e.getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; }, null, { timeout: 3000 }).catch(() => {});
+    await p.waitForFunction(() => { const e = document.getElementById('hifz-search') || document.querySelector('.qsetup'); if (!e) return false; const r = e.getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; }, null, { timeout: 3000 }).catch(() => {});
     eq(await p.evaluate(() => location.hash), '#quran', 'it goes to the page that owns the card');
-    ok(await p.evaluate(() => !!document.getElementById('hifz-search')), 'the card is there');
-    ok(await p.evaluate(() => { const e = document.getElementById('hifz-search').getBoundingClientRect(); return e.top < innerHeight && e.bottom > 0; }), 'and it is scrolled into view');
+    ok(await p.evaluate(() => !!(document.getElementById('hifz-search') || document.querySelector('.qsetup'))), 'the Quran destination is there');
+    ok(await p.evaluate(() => { const e = (document.getElementById('hifz-search') || document.querySelector('.qsetup')).getBoundingClientRect(); return e.top < innerHeight && e.bottom > 0; }), 'and it is scrolled into view');
     eq(p.errs, []); await p.ctx.close(); });
 
   await browser.close(); server.close(); const s = summary(); console.log(`\n${s.pass} passed, ${s.fail} failed`); process.exit(s.fail ? 1 : 0);

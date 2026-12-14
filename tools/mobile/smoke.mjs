@@ -41,7 +41,7 @@ const isExcluded = p => allowlist.excluded.some(x => (x.path.endsWith('/') ? p.r
 const PAGES = [
   ['today', 'Today', 'today', '[data-act="prayer-open"]', 1],
   ['prayers', 'Prayers', 'prayers', '[data-act="qada"]', 1],
-  ['quran', 'Quran', 'quran', '[data-act="surah-open"]', 1],
+  ['quran', 'Quran', 'quran', '[data-act="surah-open"], #qsetup-title', 1],
   ['mushaf', 'Mushaf', 'mushaf', '[data-act="m-read"]', 1],
   ['adhkar', 'Adhkar', 'adhkar', '[data-act="dua-open"]', 1],
   ['explore', 'Explore', 'explore', '[data-act="ex-pick"]', 1],
