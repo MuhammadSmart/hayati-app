@@ -137,6 +137,47 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     await ctx.close();
   });
 
+  /* ---- the المراجعة view: the surahs today's plan assigns, from the app's own scheduler ---- */
+  const REV_SEED = { schemaVersion: 4, settings: { hifz: { 2: 10, 3: 10, 4: 10, 5: 10 }, hifzCurrent: 2, theme: "light", revDays: 2 }, days: {} };
+
+  await test('the revision view lists exactly the surahs the scheduler assigns today, with what each is due for', async () => {
+    const { p, ctx } = await open({ seed: REV_SEED });
+    await p.click('.atlas-tab[data-v="revision"]'); await settle(p, 800);
+    const shown = await p.$$eval('.atlas-due', els => els.map(e => ({ name: e.querySelector('.atlas-due-name').textContent.trim(),
+      what: e.querySelector('.atlas-due-what').textContent.trim(), state: e.querySelector('.atlas-due-state').textContent.trim() })));
+    const plan = await p.evaluate(() => { const t = revisionFor(todayKey()); return (t ? t.units : []).map(u => ({ n: u.n, m: u.m, full: u.full, parts: u.parts })); });
+    eq(shown.length, plan.length, `one row per assigned surah (${shown.length} rows, ${plan.length} assigned)`);
+    eq(shown.length, 2, "this seed puts exactly two surahs in today's group");
+    ok(shown.every((r, i) => r.what.length > 0), "every row says what it is due for: " + JSON.stringify(shown));
+    ok(shown.every(r => r.state === 'مجدولة'), "and keeps the app's scheduled state, never a per-surah claim of completion");
+    ok(await p.$eval('.atlas-view-card', e => e.textContent.includes('التسجيل يومي')), "the daily-flag explanation is there");
+    await ctx.close();
+  });
+
+  await test('a day with nothing recorded shows an empty state and does not offer a revision that cannot run', async () => {
+    const { p, ctx } = await open({ seed: { schemaVersion: 4, settings: { hifz: {}, hifzCurrent: null, theme: 'light' }, days: {} } });
+    await p.click('.atlas-tab[data-v="revision"]'); await settle(p, 800);
+    eq(await p.$$eval('.atlas-due', e => e.length), 0, "no surahs are listed");
+    eq(await p.$$eval('[data-act="hifz-rev"]', e => e.length), 0, "and no mark to record");
+    ok(await p.$eval('.atlas-view-card', e => e.textContent.includes('مفيش حاجة مسجلة')), "the empty state says why: nothing is recorded yet");
+    ok(await p.$('[data-act="atlas-view"][data-v="hifz"]') !== null, "and it offers the way to start, not a dead end");
+    await ctx.close();
+  });
+
+  await test('«ابدأ المراجعة» opens the first assigned surah in the Musshaf, the app\'s own revision flow', async () => {
+    const { p, ctx } = await open({ seed: REV_SEED });
+    await p.click('.atlas-tab[data-v="revision"]'); await settle(p, 800);
+    const first = await p.evaluate(() => { const t = revisionFor(todayKey()); const u = t.units[0]; return { n: u.n, a: (u.parts && u.parts.length ? u.parts[0][0] : 1) }; });
+    await p.click('.atlas-start-rev');
+    await settle(p, 2500);
+    eq(await p.evaluate(() => location.hash), `#mushaf/${first.n}/${first.a}`, `the hash points at the first due surah and ayah (${first.n}:${first.a})`);
+    const landed = await p.evaluate(() => ({ view: state.view, main: (document.querySelector('#main') || {}).textContent || '' }));
+    eq(landed.view, 'mushaf', "and the Musshaf is the screen that renders");
+    ok(landed.main.length > 80, "with real content, not an empty page");
+    ok(await p.$eval('#main', e => /مصحف|صفحة|المصحف/.test(e.textContent)), "on the Musshaf screen itself");
+    await ctx.close();
+  });
+
   await test('nothing throws while all of this happens', async () => {
     const { p, ctx, errors } = await open();
     for (const v of ['reading', 'revision', 'hifz']) { await p.click(`.atlas-tab[data-v="${v}"]`); await settle(p, 600); }
