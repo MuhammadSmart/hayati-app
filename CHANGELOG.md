@@ -1,3 +1,18 @@
+## 2026-12-14.03 — the atlas, made usable with a thumb and a keyboard
+
+`APP_VERSION` 2026-12-14.02 → 2026-12-14.03 and `SHELL_CACHE` v180 → v181, because the shell files changed. Nothing
+stored changes.
+
+- The four filter chips («الكل»، «قيد الحفظ»، «مكتملة»، «مراجعة اليوم») are now 44px tall. They were 31px, under the
+  minimum a thumb can hit reliably; every other touch target on the screen already met it.
+- The control you press keeps the focus, matched on its whole identity (the action plus the surah, step, value and group
+  it carries). «تصفير» and «السورة كاملة» are the same action on the same surah and differ only in their value, so a
+  restore that matched on the action alone put the focus on the other button. When the control really is gone, the
+  surah's own cell takes the focus instead of the page body, so a keyboard reader is never dropped out of the map.
+- One filter concept: the old chip list inside the Hifz card is gone, and with it a second filter state that nothing
+  could reach. The atlas filter is the only one.
+- The memorisation panel no longer carries a dead `const complete = false`.
+
 ## 2026-12-14.02 — living progress on the memorisation atlas
 
 `APP_VERSION` 2026-12-14.01 → 2026-12-14.02 and `SHELL_CACHE` v179 → v180, because the shell files changed. Nothing
