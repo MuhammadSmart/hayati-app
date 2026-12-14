@@ -101,7 +101,7 @@ const CONTRAST = () => {
     await test(`all four filter chips are fully readable at ${width}px, with their 44px targets`, async () => {
       const { p, ctx } = await open({ width });
       const labels = await p.$$eval('.atlas-filter', els => els.map(e => e.textContent.trim()));
-      eq(labels, ['الكل', 'المحفوظ', 'قيد الحفظ', 'مراجعة اليوم'], 'the four filters, in order');
+      eq(labels, ['الكل', 'المحفوظ', 'قيد الحفظ'], 'the three memorisation filters, in order');
       const measured = await p.$$eval('.atlas-filter', els => els.map(el => {
         const row = el.closest('.atlas-filters');
         const box = el.getBoundingClientRect(), rowBox = row.getBoundingClientRect();
@@ -115,7 +115,7 @@ const CONTRAST = () => {
         ok(chip.right <= chip.rowRight + 1, `«${chip.text}» ends inside the row (${chip.right} <= ${chip.rowRight})`);
       }
       eq(measured.at(-1).rowOverflow <= 1, true, 'the filter row does not scroll sideways');
-      ok(measured.at(-1).w >= 70, `«مراجعة اليوم» is drawn at full width (${measured.at(-1).w}px)`);
+      ok(measured.at(-1).w >= 60, `«قيد الحفظ» is drawn at full width (${measured.at(-1).w}px)`);
       await ctx.close();
     });
   }
@@ -141,8 +141,7 @@ const CONTRAST = () => {
     });
     await p.waitForFunction(() => S().revDays === 3);
     eq(await p.locator('#rev-days').inputValue(), '3', 'the rotation control is live, not a rendered snapshot');
-    await p.click('#atlas-revision [data-act="atlas-schedule-go"]');
-    ok(await p.evaluate(() => document.activeElement?.id === 'atlas-schedule'), '«الجدول» moves focus to the plan');
+    ok(await p.evaluate(() => { const r = document.getElementById('atlas-schedule').getBoundingClientRect(); return r.height > 0; }), 'the plan is drawn, not just in the DOM');
     await ctx.close();
   });
 
@@ -150,8 +149,8 @@ const CONTRAST = () => {
     const { p, ctx } = await open({ tab: 'revision' });
     eq(await p.locator('#atlas-revision .atlas-rev-actions .btn.primary').count(), 1, 'one primary action');
     eq(await p.locator('#atlas-revision .atlas-rev-actions [data-act="hifz-rev"]').count(), 0, 'the completion control is not offered before the review starts');
-    eq(await p.locator('#atlas-revision .atlas-rev-actions [data-act="atlas-schedule-go"]').evaluate(el => el.tagName + ':' + el.classList.contains('btn')), 'BUTTON:false', '«الجدول» is a text link');
-    ok(await p.locator('#atlas-revision [data-act="atlas-schedule-go"]').evaluate(el => el.getBoundingClientRect().height >= 44), 'and keeps a 44px touch target');
+    eq(await p.locator('#atlas-revision [data-act="atlas-schedule-go"]').count(), 0, 'the «الجدول» link went with the schedule card');
+    eq(await p.locator('#atlas-revision .card .list .item').count(), 0, 'and no memorisation schedule table sits in the review tab');
     await p.evaluate(() => { const k = todayKey(), d = state.days[k] || (state.days[k] = {});
       d.quran = Object.assign({ read: 0, rev: 0, newA: 0 }, d.quran, { rev: 3 }); render(); });
     await settle(p, 600);
@@ -219,7 +218,7 @@ const CONTRAST = () => {
     const seen = new Set(await acts());
     for (const tab of ['revision', 'reading']) { await p.click(`[data-act="atlas-tab"][data-v="${tab}"]`); await settle(p, 700); (await acts()).forEach(a => seen.add(a)); }
     for (const act of ['atlas-tab', 'atlas-filter', 'atlas-chooser', 'atlas-juz', 'atlas-juz-full', 'atlas-rest', 'atlas-mushaf',
-      'atlas-schedule-go', 'atlas-read', 'surah-open']) {
+      'atlas-read', 'surah-open']) {
       ok(seen.has(act), `«${act}» is still on the page somewhere`);
     }
     eq(errors, [], 'no page errors');

@@ -291,7 +291,12 @@ function todayCustomizer(){
 /* ---------- Quran: today's reading first, revision and memorising folded under it ---------- */
 /* Arabic counted noun: صفحة واحدة، صفحتين، 3 إلى 10 صفحات، 11 وأكتر صفحة (H-26; a general plural helper is phase 1, H-14) */
 const qPagesAr = n => n === 1 ? "صفحة واحدة" : n === 2 ? "صفحتين" : n >= 3 && n <= 10 ? `${n} صفحات` : `${n} صفحة`;
-function quranCard({insideAtlas = false} = {}){
+function quranCard(opts = {}) {
+  const readingOnly = !!opts.readingOnly;
+  const insideAtlas = !!opts.insideAtlas;
+  return quranCardBody({ readingOnly, insideAtlas });
+}
+function quranCardBody({insideAtlas = false, readingOnly = false} = {}){
   const k = state.day, q = quranOf(k), s = S(), qg = quranGoalOn(k), cur = s.hifzCurrent, p = pct(q.read, qg);
   const curLine = cur ? `<div class="small muted">${L("بتحفظ دلوقتي سورة","Memorizing")} <b style="color:var(--ink);font-family:var(--ar);font-size:16px">${SURAH_AR[cur-1]}</b>${LANG==="en"?` (${SURAH_TR[cur-1]})`:""} · ${clamp(s.hifz[cur]||0,0,AYAHS[cur-1])}/${AYAHS[cur-1]} ${L("آية","ayahs")}</div>` : `<div class="small muted">${L("اختر سورة للحفظ من صفحة القرآن.","Pick a surah to memorize in the Quran tab.")}</div>`;
   const extra = q.rev || q.newA;
@@ -299,10 +304,12 @@ function quranCard({insideAtlas = false} = {}){
     <div class="qr-main"><div class="qr-n"><b class="num">${q.read}</b><span class="muted">${L(`من ${qPagesAr(qg)}`, `of ${qg} ${qg === 1 ? "page" : "pages"}`)}</span></div><span class="spacer"></span>${stepper("q-read", q.read, "", true)}</div>
     <div class="bar gold" style="margin:10px 0 12px"><i style="width:${Math.min(100, p)}%"></i></div>
     ${insideAtlas ? "" : `<div class="row"><button class="btn sm" data-act="open-mushaf">${L(`افتح المصحف عند صفحة ${s.readingPage}`, `Open the mushaf at page ${s.readingPage}`)}</button></div>`}
-    <details class="qr-more" ${extra ? "open" : ""}><summary>${L("المراجعة والحفظ", "Revision and memorising")}${extra ? ` <span class="muted small">· ${q.rev} / ${q.newA}</span>` : ""}</summary><div class="stack" style="margin-top:10px">
+    ${readingOnly
+      ? `<div class="stack qr-khatma" style="margin-top:10px">${khatmaLine()}</div>`
+      : `<details class="qr-more" ${extra ? "open" : ""}><summary>${L("المراجعة والحفظ", "Revision and memorising")}${extra ? ` <span class="muted small">· ${q.rev} / ${q.newA}</span>` : ""}</summary><div class="stack" style="margin-top:10px">
       <div class="row"><div class="metric"><span class="l">${L("صفحات المراجعة","Revision pages")}</span></div><span class="spacer"></span>${stepper("q-rev",q.rev)}</div>
       <div class="row"><div class="metric"><span class="l">${L("آيات حفظتها اليوم","New ayahs memorized")}</span></div><span class="spacer"></span>${stepper("q-new",q.newA)}</div>
-      ${curLine}${insideAtlas ? "" : revisionTodayLine()}${khatmaLine()}</div></details></section>`;
+      ${curLine}${insideAtlas ? "" : revisionTodayLine()}${khatmaLine()}</div></details>`}</section>`;
 }
 
 /* ---------- the evening Muhasabah window (issue #40) ---------- */

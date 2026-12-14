@@ -1160,8 +1160,8 @@ function atlasCtx(){
     openSurah: state.openSurah, readingPage: S().readingPage, juzOf, nextAyah: quranNext,
     logUndo: logUndo?.mem === quranMem() ? logUndo : null,
     bulkUndo: HayatiQuranAtlas.UI.bulkUndo?.mem === quranMem() ? HayatiQuranAtlas.UI.bulkUndo : null,
-    readingCard: typeof quranCard === "function" ? quranCard({ insideAtlas: true }) : "",
-    scheduleCard: typeof revisionCard === "function" ? revisionCard() : "",
+    readingCard: typeof quranCard === "function" ? quranCard({ insideAtlas: true, readingOnly: true }) : "",
+    scheduleCard: typeof revisionCard === "function" ? revisionCard({ planOnly: true }) : "",
     /* the existing manual controls, unchanged, inside the surah's own panel */
     details: n => { const m = clamp(S().hifz[n] || 0, 0, AYAHS[n-1]), total = AYAHS[n-1], cur = state.hifzCurrent === n;
       return `${stepper("hifz", m, `data-n="${n}"`)}
@@ -1971,16 +1971,19 @@ function revisionTodayLine(){
   const done = !!(state.days[k]||{}).hifzRev;
   return `<div class="row small" style="gap:6px"><span class="muted">${L("مراجعة الحفظ:","Hifz revision:")}</span><b>${esc(r.units.map(unitLabel).join("، "))}</b><button class="btn sm ${done?"primary":""}" data-act="hifz-rev" data-k="${k}">${done?L("راجعته ✓","Revised ✓"):L("راجعته","Mark revised")}</button></div>`;
 }
-function revisionCard(){
+function revisionCard(opts = {}){
   const p = revisionPlan(), s = S(), k = todayKey();
   if (!p.W) return `<section class="card c6"><h2>${L("جدول مراجعة الحفظ","Hifz revision schedule")}</h2><div class="empty">${L("سجّل السور اللي حافظها في قسم الحفظ تحت، وهنا هتلاقي جدول يقسّمها على أيام عشان كل محفوظك يتراجع باستمرار.","Log the surahs you've memorized in the Hifz section below, and a schedule here splits them across days so everything you know gets revised regularly.")}</div></section>`;
   const G = p.groups.length, ti = ((epochDay(k) % G) + G) % G;
   const rows = p.groups.map((g, i) => { const off = (i - ti + G) % G, dk = addDays(k, off);
     return `<div class="item"><span class="chip ${off===0?"accent":""}" style="min-width:74px;justify-content:center">${off===0?L("النهارده","Today"):esc(fmtDay(dk,{weekday:"short"}))}</span><div class="t small">${esc(g.map(unitLabel).join("، "))}</div></div>`; }).join("");
   let streak = 0, d = (state.days[k]||{}).hifzRev ? k : addDays(k, -1); while ((state.days[d]||{}).hifzRev && streak < 3000){ streak++; d = addDays(d, -1); }
+  const controls = `<div class="row small" style="margin-top:10px"><label for="rev-days" class="muted">${L("أراجع كل محفوظي خلال","Revise everything within")}</label>${numIn(`<input readonly id="rev-days" type="number" min="2" max="30" style="width:70px" data-change="rev-days" value="${clamp(+s.revDays||7,2,30)}">`)}<span class="muted">${L("أيام","days")}</span><span class="spacer"></span><span class="chip gold">${L(`أيام متتالية: ${streak}`, `${streak} days in a row`)}</span></div>`;
+  /* the schedule table is memorisation content: the review section keeps the plan's own controls, not the table */
+  if (opts.planOnly) return `<section class="card c6 atlas-plan-card">${controls}</section>`;
   return `<section class="card c6"><h2>${L("جدول مراجعة الحفظ","Hifz revision schedule")} <span class="right muted">${L(`كل محفوظك كل ${G} أيام`, `everything every ${G} days`)}</span></h2>
     <div class="list">${rows}</div>
-    <div class="row small" style="margin-top:10px"><label for="rev-days" class="muted">${L("أراجع كل محفوظي خلال","Revise everything within")}</label>${numIn(`<input readonly id="rev-days" type="number" min="2" max="30" style="width:70px" data-change="rev-days" value="${clamp(+s.revDays||7,2,30)}">`)}<span class="muted">${L("أيام","days")}</span><span class="spacer"></span><span class="chip gold">${L(`أيام متتالية: ${streak}`, `${streak} days in a row`)}</span></div></section>`;
+    ${controls}</section>`;
 }
 function favAyahsCard(){
   const fav = S().favAyahs || [];

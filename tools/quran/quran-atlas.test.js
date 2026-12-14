@@ -112,10 +112,12 @@ const full = {}; AYAHS.forEach((n, i) => { full[i + 1] = n; });
     ok(/data-n="112"/.test(html), "the memorised surah in a distant juz is revealed");
     const openGroups = [...html.matchAll(/data-act="atlas-juz" data-j="(\d+)" aria-expanded="true"/g)].map(x => +x[1]);
     ok(openGroups.length > 0, `every group that still has a match is open while filtering (${openGroups.join(",")})`);
-    A.reset(); A.setFilter("revision");
-    const none = A.atlas(m, ctx());
-    ok(/No surahs match this filter/.test(none), "nothing scheduled today: the empty state, not a blank box");
+    /* a filter with no match still says so rather than showing a blank box; the day's revision is no longer a filter here */
+    A.reset(); A.setFilter("progress");
+    const none = A.atlas(derive({ 112: 4 }), ctx());
+    ok(/No surahs match this filter/.test(none), "nothing in progress: the empty state, not a blank box");
     A.reset();
+    eq(A.setFilter("revision"), "all", "the revision filter is gone from the memorisation map");
     eq(A.setFilter("nonsense"), "all", "an unknown filter is ignored");
   });
 

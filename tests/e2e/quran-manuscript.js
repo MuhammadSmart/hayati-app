@@ -105,7 +105,7 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
   await test('search reaches a surah in a folded juz, and the four filters are the approved four', async () => {
     const { p, ctx } = await open();
     const labels = await p.$$eval('.atlas-filter', els => els.map(e => e.textContent.trim()));
-    eq(labels, ['الكل', 'المحفوظ', 'قيد الحفظ', 'مراجعة اليوم'], "the four filters, in order");
+    eq(labels, ['الكل', 'المحفوظ', 'قيد الحفظ'], "the three memorisation filters, in order");
     await p.fill('#hifz-search', 'الناس');
     await settle(p, 900);
     ok(await p.$('.atlas-cell[data-n="114"]') !== null, "An-Nas is found although its juz is folded");
@@ -340,9 +340,9 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     ok(await schedule.isVisible(), 'the schedule is on screen without opening anything');
     eq(await schedule.locator('.atlas-disclosure-head').count(), 0, 'it is not behind a disclosure');
     eq(await p.locator('.atlas-journey-head .atlas-disclosure-head, #atlas-schedule [aria-expanded]').count(), 0, 'and nothing above it has to be opened first');
-    ok((await schedule.textContent()).includes('جدول مراجعة الحفظ'), 'it names itself');
-    ok((await schedule.textContent()).includes('أيام متتالية'), 'the streak chip stays with the schedule');
-    ok(await schedule.locator('.list .item').count() > 0, 'the rotation has weekday rows');
+    ok(!(await p.locator('#atlas-revision').textContent()).includes('جدول مراجعة الحفظ'), 'the hifz schedule card is not in the review tab');
+    ok((await schedule.textContent()).includes('أيام متتالية'), 'the streak chip stays with the plan');
+    eq(await schedule.locator('.list .item').count(), 0, 'and no rotation table comes with it');
     ok(await p.locator('#atlas-schedule #rev-days').count() === 1, 'the «أراجع كل محفوظي خلال N» control lives inside it');
     await p.evaluate(() => {
       const days = document.getElementById('rev-days');
@@ -351,11 +351,8 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     });
     await p.waitForFunction(() => S().revDays === 3);
     eq(await p.locator('#rev-days').inputValue(), '3', 'the rotation control is live, not a rendered snapshot');
-    /* «الجدول» is a jump now, because there is nothing left to open */
-    await p.evaluate(() => window.scrollTo(0, 0));
-    await p.click('#atlas-revision [data-act="atlas-schedule-go"]');
-    ok(await p.evaluate(() => document.activeElement?.id === 'atlas-schedule'), '«الجدول» moves focus to the plan');
-    ok(await p.evaluate(() => { const r = document.getElementById('atlas-schedule').getBoundingClientRect(); return r.top < window.innerHeight && r.bottom > 0; }), 'and scrolls it into view');
+    eq(await p.locator('[data-act="atlas-schedule-go"]').count(), 0, 'the «الجدول» link went with the card it opened');
+    ok(await p.evaluate(() => { const r = document.getElementById('atlas-schedule').getBoundingClientRect(); return r.top < window.innerHeight && r.bottom > 0; }), 'the plan sits inside the first screen');
     await ctx.close();
   });
 
@@ -365,7 +362,6 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     ok(await schedule.isVisible(), 'the plan is visible from the start');
     eq(await p.locator('#atlas-revision [data-act="hifz-rev"]').count(), 0, 'before the review starts there is one action, not two');
     eq(await p.locator('#atlas-revision .atlas-rev-actions .btn.primary').count(), 1, 'the card leads with «ابدأ المراجعة»');
-    eq(await p.locator('#atlas-revision [data-act="atlas-schedule-go"]').evaluate(el => el.classList.contains('btn')), false, '«الجدول» is a text link, not a second button');
     /* the review under way: the app counts today's revision pages, so record two */
     await p.evaluate(() => { const k = todayKey(), d = state.days[k] || (state.days[k] = {});
       d.quran = Object.assign({ read: 0, rev: 0, newA: 0 }, d.quran, { rev: 2 }); render(); });
@@ -395,7 +391,6 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
   await test('nothing throws while all of this happens', async () => {
     const { p, ctx, errors } = await open();
     await p.click('[data-act="atlas-tab"][data-v="revision"]'); await settle(p, 700);
-    await p.click('#atlas-revision [data-act="atlas-schedule-go"]');
     await p.click('[data-act="atlas-tab"][data-v="reading"]'); await settle(p, 700);
     await p.click('[data-act="atlas-tab"][data-v="hifz"]'); await settle(p, 700);
     await p.click('[data-act="atlas-chooser"]'); await settle(p, 500);

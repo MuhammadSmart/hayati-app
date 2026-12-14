@@ -62,13 +62,9 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     await settle(p, 900);
     ok(await p.$('.atlas-cell[data-n="112"]') !== null, "al-Ikhlas, in juz 30, is revealed by the memorised filter");
     ok(await p.getAttribute('.atlas-filter[data-f="memorised"]', 'aria-pressed') === "true", "and the chip says it is pressed");
-    await p.click('.atlas-filter[data-f="revision"]');
-    await settle(p, 900);
-    const shown = await p.$$eval('.atlas-cell', els => els.map(e => +e.dataset.n));
-    const today = await p.evaluate(() => (revisionFor(state.day) || { units: [] }).units.map(u => u.n));
-    ok(shown.length > 0, `the revision filter keeps the scheduled surahs (${shown.join(', ')})`);
-    eq(shown.every(n => today.includes(n)), true, `and only those, from the app's own revisionFor (${today.join(', ')})`);
-    eq(await p.$$eval('.atlas-cell .atlas-cell-rev', els => els.length), shown.length, "each one carries its revision marker");
+    /* the day's revision is the review section's business: the map filters memorisation only */
+    eq(await p.locator('.atlas-filter[data-f="revision"]').count(), 0, 'no revision filter on the memorisation map');
+    eq(await p.$$eval('.atlas-filter', els => els.map(e => e.dataset.f)), ['all', 'memorised', 'progress'], 'the three memorisation filters');
     await ctx.close();
   });
 

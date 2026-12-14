@@ -26,7 +26,7 @@
      group, instead of four quiet rows repeating the same sentence */
   const visibleJuz = (j, mem, current) => mem > 0 || j === current;
 
-  const FILTERS = ["all", "memorised", "progress", "revision"];
+  const FILTERS = ["all", "memorised", "progress"];
   const setFilter = f => { if (FILTERS.includes(f)) UI.filter = f; return UI.filter; };
   /* toggling works from the default state too: the first tap builds the set the default implies, then flips that one */
   function toggleJuz(j, currentJuz) {
@@ -212,7 +212,6 @@
       <div class="atlas-rev-actions">
         <button class="btn sm primary atlas-start-rev" data-act="atlas-mushaf" data-review="true" data-n="${first.n}" data-a="${firstAyah(first)}">${ctx.L("ابدأ المراجعة", "Start revision")}</button>
         ${done || ctx.revisionPagesToday ? `<button class="btn sm atlas-mark-revision" data-act="hifz-rev" data-k="${ctx.esc(ctx.revisionDate || "")}" aria-describedby="atlas-revision-flag">${done ? ctx.L("إلغاء التسجيل", "Undo mark") : ctx.L("أنهيت مراجعة اليوم", "Finished today's revision")}</button>` : ""}
-        <button class="atlas-schedule-link" data-act="atlas-schedule-go">${ctx.L("الجدول", "Schedule")}</button>
       </div>`
       : `<p class="atlas-rev-empty">${ctx.L("مفيش حاجة مسجلة، فمفيش جدول مراجعة لسه.", "Nothing is recorded yet, so there is no revision schedule.")}</p>
          <button class="btn sm" data-act="atlas-view" data-v="hifz">${ctx.L("افتح خريطة المحفوظ", "Open the map")}</button>`;
@@ -222,11 +221,7 @@
         ${first ? `<p class="atlas-rev-line">${ctx.L(`عدد السور المحددة للمراجعة اليوم: ${ctx.nf(units.length)}`, `${ctx.nf(units.length)} surahs due today`)}</p>` : ""}
       </div>${first ? `<span id="atlas-revision-flag" class="atlas-rev-flag${done ? " is-done" : ""}">${done ? ctx.L("✓ مراجعة اليوم مكتملة", "✓ today's revision complete") : ctx.revisionPagesToday ? ctx.L(`راجعت ${ctx.nf(ctx.revisionPagesToday)} صفحة اليوم`, `${ctx.nf(ctx.revisionPagesToday)} revision pages today`) : ctx.L("مراجعة اليوم لم تكتمل", "today's revision not complete")}</span>` : ""}</div>
       ${body}
-      ${first ? `<div class="atlas-schedule-inline" id="atlas-schedule">
-        <h3 class="atlas-schedule-title">${ctx.L("جدول مراجعة الحفظ", "Hifz revision schedule")}</h3>
-        <p class="atlas-rev-note">${ctx.L("التسجيل يومي: علامة واحدة لليوم كله، مش لكل سورة.", "Completion is daily: one mark for the whole day, not per surah.")}</p>
-        ${ctx.scheduleCard || ""}
-      </div>` : ""}
+      ${first ? `<div class="atlas-rev-plan" id="atlas-schedule">${ctx.scheduleCard || ""}</div>` : ""}
     </section>`;
   }
 
@@ -269,7 +264,6 @@
       <div class="atlas-rev-actions">
         <button class="btn sm primary atlas-start-rev" data-act="atlas-mushaf" data-review="true" data-n="${first.n}" data-a="${firstAyah(first)}">${ctx.L("ابدأ المراجعة", "Start revision")}</button>
         ${done || ctx.revisionPagesToday ? `<button class="btn sm atlas-mark-revision" data-act="hifz-rev" data-k="${ctx.esc(ctx.revisionDate || "")}" aria-describedby="atlas-revision-flag">${done ? ctx.L("إلغاء التسجيل", "Undo mark") : ctx.L("أنهيت مراجعة اليوم", "Finished today's revision")}</button>` : ""}
-        <button class="atlas-schedule-link" data-act="atlas-schedule-go">${ctx.L("الجدول", "Schedule")}</button>
       </div>`
       : `<p class="atlas-rev-empty">${ctx.L("مفيش حاجة مسجلة، فمفيش جدول مراجعة لسه.", "Nothing is recorded yet, so there is no revision schedule.")}</p>
          <button class="btn sm" data-act="atlas-view" data-v="hifz">${ctx.L("افتح خريطة المحفوظ", "Open the map")}</button>`;
@@ -479,7 +473,8 @@
   }
 
   function filters(m, ctx) {
-    const opts = [["all", ctx.L("الكل", "All")], ["memorised", ctx.L("المحفوظ", "Memorised")], ["progress", ctx.L("قيد الحفظ", "In progress")], ["revision", ctx.L("مراجعة اليوم", "Today's revision")]];
+    /* three filters, all about memorisation: the day's revision is the review section's business, not the map's */
+    const opts = [["all", ctx.L("الكل", "All")], ["memorised", ctx.L("المحفوظ", "Memorised")], ["progress", ctx.L("قيد الحفظ", "In progress")]];
     return `<div class="atlas-filters" role="group" aria-label="${ctx.L("فلترة السور", "Filter surahs")}">${opts.map(([f, l]) =>
       `<button class="atlas-filter" data-act="atlas-filter" data-f="${f}" aria-pressed="${UI.filter === f}">${l}</button>`).join("")}</div>`;
   }
