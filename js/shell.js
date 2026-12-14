@@ -570,7 +570,20 @@ const ACT = {
   "sleep": el => { const k = state.day, day = getDay(k); day.sleep = clamp((day.sleep||0)+0.5*el.dataset.d,0,16); saveDay(k, day); },
   "rest": () => { const k = state.day, day = getDay(k); day.rest = !day.rest; saveDay(k, day); },
   "qada": el => { const s = S(); saveSettings({qadaMadeUp: Math.max(0,(s.qadaMadeUp||0)+ +el.dataset.d)}); },
-  "surah-open": el => { const n = +el.dataset.n; state.openSurah = state.openSurah===n ? null : n; render(); },
+  "surah-open": el => {
+    const n = +el.dataset.n;
+    const resume = !!el.closest(".atlas-hero");
+    if (resume){
+      const juz = hifzModel()?.continueAt?.juz;
+      state.hifzSearch = "";
+      if (juz) HayatiQuranAtlas.selectJuz(juz, juz, true);
+      else HayatiQuranAtlas.setFilter("all");
+    }
+    state.openSurah = resume || state.openSurah !== n ? n : null;
+    render();
+    if (resume) document.querySelector(`.atlas-detail[data-n="${n}"]`)?.focus();
+    else if (!state.openSurah && el.closest(".atlas-detail")) document.querySelector(`.atlas-cell[data-n="${n}"]`)?.focus();
+  },
   "hifz": el => withLiveAtlas(() => quranStep(+el.dataset.n, +el.dataset.d)),
   "hifz-add": el => withLiveAtlas(() => quranStep(+el.dataset.n, +el.dataset.d)),
   "hifz-set": el => withLiveAtlas(() => setHifz(+el.dataset.n, +el.dataset.v)),
@@ -579,8 +592,13 @@ const ACT = {
   "atlas-filter": el => { HayatiQuranAtlas.setFilter(el.dataset.f); render(); },
   "atlas-juz": el => { const m = hifzModel(); HayatiQuranAtlas.toggleJuz(+el.dataset.j, m && m.continueAt ? m.continueAt.juz : 1); render(); },
   "atlas-rest": () => { HayatiQuranAtlas.toggleRest(); render(); },
-  /* the three views, the juz chooser and the reading bookmark: in-memory view state plus the two existing saved values */
-  "atlas-view": el => { HayatiQuranAtlas.setView(el.dataset.v); render(); },
+  "atlas-view": el => {
+    const v = el.dataset.v;
+    if (v === "schedule" && !HayatiQuranAtlas.UI.schedule){ HayatiQuranAtlas.toggleSection(v); render(); }
+    const section = document.getElementById(`atlas-${v}`);
+    (section?.querySelector(".atlas-disclosure-head") || section)?.focus();
+  },
+  "atlas-disclosure": el => { HayatiQuranAtlas.toggleSection(el.dataset.v); render(); },
   "atlas-chooser": () => { HayatiQuranAtlas.setChooser(); render(); },
   "atlas-juz-go": el => {
     const j = +el.dataset.j, m = hifzModel(), hasQuery = !!state.hifzSearch.trim();

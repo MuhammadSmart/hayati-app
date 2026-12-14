@@ -34,12 +34,10 @@ const T = '2026-12-05T13:10:00Z';
     eq(p.errs, []); await p.ctx.close(); });
 
   await test('The page keeps what was typed in it while it scrolls back', async () => {
-    /* the Work page and its task field went in .75, so the typed-then-reselected page is the Quran page with its hifz search
-       and its own subnav tab: the hash does not change on that reselect either, which is the case under test. */
-    const p = await mk({ route: 'quran' });
+    const p = await mk({ route: 'quran', viewport: { width: 1280, height: 720 } });
     await p.fill('#hifz-search', 'الملك');
     await scrollDown(p, 700);
-    await p.click('.subnav a[href="#quran"]');
+    await p.click('#tabs a[href="#quran"]');
     eq(await settled(p), 0, 'back at the top');
     const kept = await p.evaluate(() => { const i = document.getElementById('hifz-search'); return i ? i.value : null; });
     eq(kept, 'الملك', 'the typed search survived');

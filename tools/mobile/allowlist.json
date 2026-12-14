@@ -452,6 +452,12 @@
       "noticeRef": "project: authored for Hayati, no third-party terms"
     },
     {
+      "path": "icons/quran-journey-hero.webp",
+      "class": "A",
+      "licence": "project",
+      "noticeRef": "project: generated with OpenAI ImageGen for Hayati, no third-party source imagery"
+    },
+    {
       "path": "icons/icon-192.png",
       "class": "A",
       "licence": "project",

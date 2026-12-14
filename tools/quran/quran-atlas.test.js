@@ -55,14 +55,14 @@ const full = {}; AYAHS.forEach((n, i) => { full[i + 1] = n; });
   await test('the continue card names the surah, the juz, the counts and the next ayah, and never claims a next ayah for a finished surah', () => {
     const h = A.hero(derive({ 2: 50 }, { hifzCurrent: 2 }), ctx());
     ok(/Surah 2/.test(h) && /Juz 1/.test(h), "names the surah and its juz");
-    ok(/50 \/ 286 ayahs/.test(h) && /Next: ayah 51/.test(h), "counts and the next ayah");
-    ok(/Continue from ayah 51/.test(h) && /Open Musshaf/.test(h), "the two approved actions are named with the ayah");
-    ok((h.match(/class="atlas-mark"/g) || []).length > 0, "the segment ribbon is drawn");
+    ok(/50 of 286 ayahs/.test(h) && /Next: ayah 51/.test(h), "counts and the next ayah");
+    ok(/Continue memorising Surah 2 from ayah 51/.test(h) && /Open Musshaf/.test(h), "the two approved actions are named with the ayah");
+    ok(/class="atlas-hero-bar"[^>]*><i style="width:17%"/.test(h), "the bar shows the recorded fraction");
     ok(/data-act="surah-open" data-n="2"/.test(h) && /atlas-mushaf/.test(h), "both actions present");
     const done = A.hero(derive({ 112: 4, 114: 6 }), ctx());
     ok(!/Next: ayah/.test(done), "finished surahs have no next ayah to offer");
     ok(/Every surah you started is finished/.test(done), "it says so instead");
-    ok(/data-act="atlas-filter"/.test(done) && !/surah-open/.test(done), "and offers the map, not a next ayah");
+    ok(/data-act="atlas-view" data-v="hifz"/.test(done) && !/surah-open/.test(done), "and offers the map, not a next ayah");
     /* review finding: a fully memorised Quran was asked to "pick the next one from the map" */
     const whole = A.hero(derive(full), ctx());
     ok(/All 114 surahs are recorded as memorised/.test(whole), "a whole Quran is named as such");
@@ -75,21 +75,15 @@ const full = {}; AYAHS.forEach((n, i) => { full[i + 1] = n; });
   });
 
   await test('today revision lists the assigned units and keeps the daily mark separate from per-surah state', () => {
-    /* the row under the numbers names the units and the daily flag; the full list lives in the revision view */
-    const r = A.revision(derive({ 2: 50 }), ctx({ today: { units: [{ n: 2 }, { n: 112 }] }, revisionDoneToday: true }));
-    ok(/S2/.test(r) && /S112/.test(r), "both units are named in the row");
-    ok(/recorded/.test(r), "the daily mark is shown");
-    ok(/data-act="atlas-view" data-v="revision"/.test(r), "and the row opens the revision view");
-    const view = A.revisionView(derive({ 2: 50 }), ctx({ today: { units: [{ n: 2, m: 50, parts: [[1, 50]] }, { n: 112, m: 4, full: true, parts: [[1, 4]] }] }, revisionDoneToday: true }));
-    ok(/Surah 2/.test(view) && /Surah 112/.test(view), "the view lists both units by name");
-    ok(/ayahs 1-50/.test(view), "with what each is due for, from the scheduler own parts");
-    ok(/the whole surah/.test(view), "a complete surah says so instead of a range");
-    ok(/Start revision/.test(view) && /data-act="atlas-mushaf" data-n="2" data-a="1"/.test(view), "and one action starts the real revision flow at the first due surah");
-    ok((view.match(/scheduled/g) || []).length >= 2, "each unit keeps the app's scheduled state");
-    ok(/Completion is daily/.test(view), "and the note says the mark is daily, not per surah");
-    const notYet = A.revision(derive({ 2: 50 }), ctx({ today: { units: [{ n: 2 }] }, revisionDoneToday: false }));
+    const due = { units: [{ n: 2, m: 50, parts: [[1, 50]] }, { n: 112, m: 4, full: true, parts: [[1, 4]] }] };
+    const recorded = A.revision(derive({ 2: 50 }), ctx({ today: due, revisionDoneToday: true }));
+    ok(/Surah 2/.test(recorded) && /Surah 112/.test(recorded), "both units are named");
+    ok(/Ayahs 1–50/.test(recorded) && /Whole surah/.test(recorded), "ranges and whole surahs are distinguished");
+    ok(/Start revision/.test(recorded) && /data-act="atlas-mushaf" data-n="2" data-a="1"/.test(recorded), "the start action opens the first due ayah");
+    ok((recorded.match(/scheduled/g) || []).length >= 2 && /recorded today/.test(recorded), "scheduled units and daily completion stay separate");
+    const notYet = A.revision(derive({ 2: 50 }), ctx({ today: due, revisionDoneToday: false }));
     ok(/not recorded yet/.test(notYet) && !/✓ recorded/.test(notYet), "an unrecorded day says so");
-    ok(/No revision is scheduled today/.test(A.revision(derive({ 2: 50 }), ctx({ today: null }))), "no plan, no invented units");
+    ok(/Nothing is recorded yet/.test(A.revision(derive({ 2: 50 }), ctx({ today: null }))), "no plan, no invented units");
   });
 
   await test('the map opens the current juz, shows surah names at rest, and keeps the other ajza as compact rows', () => {
@@ -99,11 +93,11 @@ const full = {}; AYAHS.forEach((n, i) => { full[i + 1] = n; });
     const open = [...html.matchAll(/data-act="atlas-juz" data-j="(\d+)" aria-expanded="true"/g)].map(x => +x[1]);
     eq(open, [1], "juz 1 is the one open group");
     ok(/Surah 1/.test(html) && /Surah 2/.test(html), "the surah names are in the markup, not behind a tap");
-    /* al-Baqara's 50 ayahs sit inside juz 1's own segment, so no other juz holds memorisation: the other 29 fold away */
+    /* al-Baqara's 50 ayahs sit inside juz 1's own segment, so no other juz holds memorisation: 26 untouched ajza beyond the first four fold away */
     ok(/data-act="atlas-rest"/.test(html), "the ajza that hold nothing fold into one row");
-    eq((html.match(/class="atlas-juz atlas-rest/g) || []).length, 1, "one folded row, not 29 empty boxes");
-    ok(/29 ajza with nothing yet/.test(html), "and it says how many there are");
-    eq((html.match(/data-act="atlas-juz" data-j="\d+" aria-expanded="false"/g) || []).length, 0, "no empty juz row is rendered on its own");
+    eq((html.match(/class="atlas-juz atlas-rest/g) || []).length, 1, "one folded row for the remaining ajza");
+    ok(/26 ajza with nothing yet/.test(html), "and it says how many there are");
+    eq((html.match(/data-act="atlas-juz" data-j="\d+" aria-expanded="false"/g) || []).length, 3, "ajza two to four are visible as compact closed rows");
     ok(/0\/7/.test(html), "cells carry memorised over total");
     ok(/50\/141 <span class="atlas-cell-part">in juz 1</.test(html), "al-Baqara in juz 1 shows that juz's segment and says so, never 50/286 beside a juz count");
     /* the fill is a CSS width; what must not appear is a percentage the user reads */
@@ -145,10 +139,10 @@ const full = {}; AYAHS.forEach((n, i) => { full[i + 1] = n; });
   await test('a juz row counts its own segment, not the whole surah: al-Baqara at 50 of 286 leaves juz 2 and 3 with nothing', () => {
     A.reset();
     const early = A.atlas(derive({ 2: 50 }, { hifzCurrent: 2 }), ctx());
-    ok(!/data-j="2"/.test(early) && !/data-j="3"/.test(early), "juz 2 and 3 are not rows of their own while none of their ayahs is memorised");
+    ok((early.match(/nothing memorised here yet/g) || []).length >= 2, "the early ajza show no memorisation in their own segments");
     /* al-Baqara's juz 2 segment is ayahs 142-252; at 200 memorised, 59 of those 111 fall inside it */
     const later = A.atlas(derive({ 2: 200 }, { hifzCurrent: 2 }), ctx());
-    ok(/data-j="2"/.test(later), "once memorisation reaches juz 2, it becomes a row");
+    ok(/data-j="2"/.test(later), "the second juz has its own row");
     ok(/0 complete · 1 in progress · 59\/111 ayahs/.test(later), "and its numbers are that segment's, 59 of 111, not the surah's 200 of 286");
     ok(!/200\/286 ayahs/.test(later), "the row never reports the whole surah's count as its own");
   });

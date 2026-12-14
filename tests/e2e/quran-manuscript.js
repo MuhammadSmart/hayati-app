@@ -1,7 +1,4 @@
-// The approved Manuscript Atlas (owner, 2026-12-14): the Quran section is memorisation and revision only, opens on the
-// الحفظ view, and its first card is the current position with its segment ribbon and the one next step. Reading and
-// revision are views of the same section; the Khatma and the read chart moved to Today; the saved ayahs moved to the
-// Musshaf. Real app, seeded through localStorage only.
+// Browser coverage for the Quran journey, using synthetic saved state only.
 const { serve, launch, settle, test, eq, ok, summary } = require('./lib');
 const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114: 6 }, hifzCurrent: 2, theme: "light" }, days: {} };
 
@@ -22,38 +19,43 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     return { p, ctx, errors };
   };
 
-  await test('the section opens on the memorisation view, with the three views at the top and الحفظ pressed', async () => {
+  await test('the Quran journey leads with one illustrated page for memorisation, revision and the map', async () => {
     const { p, ctx } = await open();
-    const tabs = await p.$$eval('.atlas-tab', els => els.map(e => ({ t: e.textContent.trim(), on: e.getAttribute('aria-pressed') })));
-    eq(tabs.length, 3, "three views");
-    eq(tabs.map(t => t.t), ['القراءة', 'الحفظ', 'المراجعة'], "القراءة / الحفظ / المراجعة, in that order");
-    eq(tabs.map(t => t.on), ['false', 'true', 'false'], "and الحفظ is the one selected on load");
-    eq(await p.$eval('.atlas', e => e.dataset.view), 'hifz', "the section itself is on the memorisation view");
+    eq(await p.locator('.atlas-journey h1').textContent(), 'رحلتي مع القرآن', 'the journey has the reference heading');
+    ok(await p.locator('.atlas-journey-head').evaluate(async head => {
+      const art = getComputedStyle(head, '::before').backgroundImage;
+      const url = art.match(/^url\("(.+)"\)$/)?.[1];
+      return url && (await fetch(url)).ok;
+    }), 'the header illustration loads from the app');
+    eq(await p.locator('.atlas-tab').count(), 0, 'the journey does not hide its sections behind tabs');
+    eq(await p.$$eval('.atlas-journey > :is(.atlas-journey-head,.atlas-hero,.atlas-rev-mini,.atlas-map)', sections =>
+      sections.map(section => section.classList[0])),
+      ['atlas-journey-head', 'atlas-hero', 'atlas-rev-mini', 'atlas-map'], 'the page follows the reference order');
     await ctx.close();
   });
 
-  await test('the first card is the current position: surah, count, segment ribbon, next ayah and the two actions', async () => {
+  await test('the first card is the current position: surah, count, progress bar, next ayah and the two actions', async () => {
     const { p, ctx } = await open();
-    const hero = await p.$eval('.atlas-hero', e => ({ text: e.textContent.replace(/\s+/g, ' '), marks: e.querySelectorAll('.atlas-mark').length,
+    const hero = await p.$eval('.atlas-hero', e => ({ text: e.textContent.replace(/\s+/g, ' '), fill: e.querySelector('.atlas-hero-bar i').style.width,
       buttons: [...e.querySelectorAll('[data-act]')].map(b => ({ act: b.dataset.act, label: b.textContent.trim() })) }));
     ok(/موضع الحفظ الحالي/.test(hero.text), `it says what it is: ${hero.text.slice(0, 40)}`);
     ok(/البقرة/.test(hero.text), "it names the surah the reader is in");
-    ok(/50 \/ 286 آية/.test(hero.text), `the count is the recorded one: ${hero.text}`);
+    ok(/50 من 286 آية/.test(hero.text), `the count is the recorded one: ${hero.text}`);
     ok(/التالي: الآية 51/.test(hero.text), "and the one next step");
-    ok(hero.marks > 0, `the segment ribbon is drawn (${hero.marks} marks)`);
-    ok(hero.buttons.some(b => b.act === 'surah-open' && /كمّل من الآية 51/.test(b.label)), "«كمّل من الآية 51» opens the surah here");
+    eq(hero.fill, '17%', 'the bar reflects the recorded fraction');
+    ok(hero.buttons.some(b => b.act === 'surah-open' && /كمّل الحفظ/.test(b.label)), "«كمّل من الآية 51» opens the surah here");
     ok(hero.buttons.some(b => b.act === 'atlas-mushaf'), "«فتح المصحف» opens the Musshaf at that ayah");
     await ctx.close();
   });
 
-  await test('the three numbers, the مراجعة النهاردة row and the 30-juz ribbon sit between the hero and the map', async () => {
+  await test('the three numbers and 30-juz overview follow the main journey', async () => {
     const { p, ctx } = await open();
     const order = await p.evaluate(() => { const names = [['atlas-hero','atlas-hero'],['atlas-summary','atlas-summary'],['atlas-rev-mini','atlas-rev-mini'],['atlas-overview','atlas-overview'],['atlas-map','atlas-map']];
       return [...document.querySelectorAll('.atlas-hero, .atlas-summary, .atlas-rev-mini, .atlas-overview, .atlas-map')]
         .map(e => (names.find(([sel]) => e.classList.contains(sel)) || ['?'])[0]); });
-    eq(order, ['atlas-hero', 'atlas-summary', 'atlas-rev-mini', 'atlas-overview', 'atlas-map'], "hero, numbers, today's revision, the ajza, the map");
+    eq(order, ['atlas-hero', 'atlas-rev-mini', 'atlas-map', 'atlas-summary', 'atlas-overview'], "the map leads into the supplemental progress controls");
     eq(await p.$$eval('.atlas-metric', e => e.length), 3, "three numbers");
-    ok(/مراجعة النهاردة/.test(await p.$eval('.atlas-rev-mini', e => e.textContent)), "the revision row names itself");
+    ok(/مراجعة اليوم/.test(await p.$eval('.atlas-rev-mini', e => e.textContent)), "the revision row names itself");
     eq(await p.$$eval('.atlas-ribbon-cell', e => e.length), 30, "one ribbon cell per juz");
     ok(await p.$eval('.atlas-ribbon-cell.is-current', e => !!e), "and the current juz is the tall one");
     await ctx.close();
@@ -114,23 +116,21 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
 
   await test('the reading view is the bookmark and opens the Musshaf; the revision view lists the units and the daily flag', async () => {
     const { p, ctx } = await open();
-    await p.click('.atlas-tab[data-v="reading"]');
+    await p.click('[data-act="atlas-disclosure"][data-v="reading"]');
     await settle(p, 700);
     const read = await p.$eval('.atlas-view-card', e => e.textContent.replace(/\s+/g, ' '));
     ok(/علامة المصحف/.test(read) && /صفحة 1 من 604/.test(read), `the reading bookmark, unchanged (${read.slice(0, 60)})`);
     ok(await p.$('.atlas-read-actions [data-act="open-mushaf"]') !== null, "and the way into the Musshaf");
-    await p.click('.atlas-tab[data-v="revision"]');
     await settle(p, 700);
-    const rev = await p.$eval('.atlas-view-card', e => e.textContent.replace(/\s+/g, ' '));
+    const rev = await p.$eval('#atlas-revision', e => e.textContent.replace(/\s+/g, ' '));
     ok(/مراجعة اليوم/.test(rev) && /مجدولة|scheduled/.test(rev), "the revision view lists what today's plan assigns");
-    ok(/التسجيل يومي/.test(rev), "and says the mark is daily, not per surah");
     ok(!/القراءة|خريطة المحفوظ/.test(rev), "with the map out of the way");
     await ctx.close();
   });
 
   await test('the bookmark opens the numbered page of the Musshaf without selecting an ayah', async () => {
     const { p, ctx } = await open({ seed: { ...SEED, settings: { ...SEED.settings, readingPage: 41 } } });
-    await p.click('.atlas-tab[data-v="reading"]');
+    await p.click('[data-act="atlas-disclosure"][data-v="reading"]');
     await p.click('[data-act="atlas-read"][data-d="1"]');
     await p.waitForFunction(() => document.querySelector('.atlas-read-line')?.textContent.includes('42'));
     await p.click('.atlas-read-actions .primary');
@@ -158,7 +158,7 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     for (const [lang, hint] of [['ar', 'اختار تاريخ جديد من تبويب اليوم'], ['en', 'Pick a new one in the Today tab']]) {
       const seed = { ...SEED, settings: { ...SEED.settings, lang, khatmaTarget: '2020-01-01' } };
       const { p, ctx } = await open({ seed });
-      await p.click('.atlas-tab[data-v="reading"]');
+      await p.click('[data-act="atlas-disclosure"][data-v="reading"]');
       ok((await p.locator('#quran-card').textContent()).includes(hint), `the ${lang} guidance names Today`);
       await p.evaluate(() => { location.hash = '#today'; });
       eq(await p.locator('#k-target').inputValue(), '2020-01-01', 'Today contains the date control');
@@ -177,10 +177,10 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
   await test('320px, the dark theme and reduced motion: no overflow, the hero keeps its shape, nothing animates', async () => {
     const { p, ctx } = await open({ viewport: { width: 320, height: 800 }, colorScheme: 'dark', reducedMotion: 'reduce', seed: Object.assign({}, SEED, { settings: Object.assign({}, SEED.settings, { theme: 'dark' }) }) });
     const m = await p.evaluate(() => ({ overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-      marks: document.querySelectorAll('.atlas-mark').length,
-      trans: getComputedStyle(document.querySelector('.atlas-mark > i')).transitionDuration }));
+      bar: !!document.querySelector('.atlas-hero-bar > i'),
+      trans: getComputedStyle(document.querySelector('.atlas-hero-bar > i')).transitionDuration }));
     ok(m.overflow <= 0, `no horizontal overflow at 320 (${m.overflow}px)`);
-    ok(m.marks > 0, "the ribbon is still drawn");
+    ok(m.bar, "the progress bar is drawn");
     eq(m.trans, '0s', "and reduced motion turns its animation off");
     await ctx.close();
   });
@@ -190,7 +190,6 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
 
   await test('the revision view lists exactly the surahs the scheduler assigns today, with what each is due for', async () => {
     const { p, ctx } = await open({ seed: REV_SEED });
-    await p.click('.atlas-tab[data-v="revision"]'); await settle(p, 800);
     const shown = await p.$$eval('.atlas-due', els => els.map(e => ({ name: e.querySelector('.atlas-due-name').textContent.trim(),
       what: e.querySelector('.atlas-due-what').textContent.trim(), state: e.querySelector('.atlas-due-state').textContent.trim() })));
     const plan = await p.evaluate(() => { const t = revisionFor(todayKey()); return (t ? t.units : []).map(u => ({ n: u.n, m: u.m, full: u.full, parts: u.parts })); });
@@ -198,23 +197,21 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     eq(shown.length, 2, "this seed puts exactly two surahs in today's group");
     ok(shown.every((r, i) => r.what.length > 0), "every row says what it is due for: " + JSON.stringify(shown));
     ok(shown.every(r => r.state === 'مجدولة'), "and keeps the app's scheduled state, never a per-surah claim of completion");
-    ok(await p.$eval('.atlas-view-card', e => e.textContent.includes('التسجيل يومي')), "the daily-flag explanation is there");
+    eq(await p.locator('[data-act="atlas-view"][data-v="schedule"]').count(), 1, 'the revision schedule is reachable');
     await ctx.close();
   });
 
   await test('a day with nothing recorded shows an empty state and does not offer a revision that cannot run', async () => {
     const { p, ctx } = await open({ seed: { schemaVersion: 4, settings: { hifz: {}, hifzCurrent: null, theme: 'light' }, days: {} } });
-    await p.click('.atlas-tab[data-v="revision"]'); await settle(p, 800);
     eq(await p.$$eval('.atlas-due', e => e.length), 0, "no surahs are listed");
     eq(await p.$$eval('[data-act="hifz-rev"]', e => e.length), 0, "and no mark to record");
-    ok(await p.$eval('.atlas-view-card', e => e.textContent.includes('مفيش حاجة مسجلة')), "the empty state says why: nothing is recorded yet");
+    ok(await p.$eval('#atlas-revision', e => e.textContent.includes('مفيش حاجة مسجلة')), "the empty state says why: nothing is recorded yet");
     ok(await p.$('[data-act="atlas-view"][data-v="hifz"]') !== null, "and it offers the way to start, not a dead end");
     await ctx.close();
   });
 
   await test('«ابدأ المراجعة» opens the first assigned surah in the Musshaf, the app\'s own revision flow', async () => {
     const { p, ctx } = await open({ seed: REV_SEED });
-    await p.click('.atlas-tab[data-v="revision"]'); await settle(p, 800);
     const first = await p.evaluate(() => { const t = revisionFor(todayKey()); const u = t.units[0]; return { n: u.n, a: (u.parts && u.parts.length ? u.parts[0][0] : 1) }; });
     await p.click('.atlas-start-rev');
     await settle(p, 2500);
@@ -258,46 +255,42 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     await ctx.close();
   });
 
-  /* ---- the rotation table has a home again: under today's list in the revision view ---- */
-  await test('the rotation table, its «أراجع كل محفوظي خلال N» control and the streak chip live under today\'s list', async () => {
+  await test("today's revision opens the schedule and its rotation control stays live", async () => {
     const { p, ctx } = await open();
-    await p.click('.atlas-tab[data-v="revision"]'); await settle(p, 800);
-    const card = await p.$('.atlas-view-card');
-    ok(card !== null, "the revision view is there");
-    const inside = await p.evaluate(() => { const v = document.querySelector('.atlas-view-card');
-      const list = v.querySelector('.atlas-due-list'), sched = [...v.querySelectorAll('.card')].find(c => /جدول مراجعة الحفظ/.test(c.textContent));
-      return { hasSchedule: !!sched, afterList: !!(list && sched && (list.compareDocumentPosition(sched) & Node.DOCUMENT_POSITION_FOLLOWING)),
-        days: !!v.querySelector('#rev-days'), streak: /أيام متتالية|days in a row/.test(v.textContent), rows: v.querySelectorAll('.list .item').length }; });
-    ok(inside.hasSchedule, "the rotation table «جدول مراجعة الحفظ» is rendered");
-    ok(inside.afterList, "below today's list, where the plan comes from");
-    ok(inside.days, "and the «أراجع كل محفوظي خلال N» control is rendered");
-    ok(inside.streak, "with the streak chip");
-    ok(inside.rows >= 1, `the weekday rows are there (${inside.rows})`);
-    /* the control is live: it still writes revDays, which the scheduler reads */
-    await p.evaluate(() => { const i = document.querySelector('#rev-days'); i.value = '3'; i.dispatchEvent(new Event('change', { bubbles: true })); });
-    await settle(p, 900);
-    eq(await p.evaluate(() => S().revDays), 3, "changing it still saves the rotation length");
+    await p.click('#atlas-revision [data-v="schedule"]');
+    const schedule = p.locator('#atlas-schedule');
+    ok((await schedule.textContent()).includes('جدول مراجعة الحفظ'), 'the rotation table is reachable from today’s revision');
+    ok((await schedule.textContent()).includes('أيام متتالية'), 'the streak stays with the schedule');
+    ok(await schedule.locator('.list .item').count() > 0, 'the rotation has weekday rows');
+    await p.evaluate(() => {
+      const days = document.getElementById('rev-days');
+      days.value = '3';
+      days.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    await p.waitForFunction(() => S().revDays === 3);
+    eq(await schedule.locator('[aria-expanded]').getAttribute('aria-expanded'), 'true', 'the schedule remains open');
     await ctx.close();
   });
 
-  await test('the revision view has one completion control for today that can set and undo the daily flag', async () => {
+  await test('the journey has one completion control for today that can set and undo the daily flag', async () => {
     const { p, ctx } = await open({ seed: REV_SEED });
-    await p.click('.atlas-tab[data-v="revision"]');
-    const mark = p.locator('.atlas-view-card [data-act="hifz-rev"]');
-    eq(await mark.count(), 1, 'the list and rotation table share one daily control');
+    await p.click('#atlas-revision [data-v="schedule"]');
+    const mark = p.locator('.atlas [data-act="hifz-rev"]');
+    eq(await mark.count(), 1, 'the schedule holds the one daily control');
     eq(await mark.getAttribute('data-k'), await p.evaluate(() => todayKey()), 'the control records today');
     await mark.click();
-    await p.waitForFunction(() => document.querySelector('.atlas-view-card .atlas-rev-flag.is-done'));
+    await p.waitForFunction(() => document.querySelector('#atlas-revision .atlas-rev-flag.is-done'));
     ok(await p.evaluate(() => !!state.days[todayKey()]?.hifzRev), 'the daily flag is set');
     await mark.click();
-    await p.waitForFunction(() => !document.querySelector('.atlas-view-card .atlas-rev-flag.is-done'));
+    await p.waitForFunction(() => !document.querySelector('#atlas-revision .atlas-rev-flag.is-done'));
     ok(await p.evaluate(() => !state.days[todayKey()]?.hifzRev), 'the same control can undo the daily mark');
     await ctx.close();
   });
 
   await test('nothing throws while all of this happens', async () => {
     const { p, ctx, errors } = await open();
-    for (const v of ['reading', 'revision', 'hifz']) { await p.click(`.atlas-tab[data-v="${v}"]`); await settle(p, 600); }
+    await p.click('[data-act="atlas-disclosure"][data-v="reading"]');
+    await p.click('#atlas-revision [data-v="schedule"]');
     await p.click('[data-act="atlas-chooser"]'); await settle(p, 500);
     await p.click('.atlas-juz-pick[data-j="2"]'); await settle(p, 700);
     eq(errors, [], "no page errors");

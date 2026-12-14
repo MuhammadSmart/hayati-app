@@ -5,7 +5,7 @@ const APP_MODE = !!window.HAYATI_APP;
    downloaded marks in shell.js. sw.js names the same cache in MUSHAF_CACHE and serves the pages from it; a literal that
    drifted from that name would put a downloaded page in a cache the worker never reads and wipes on the next activation. */
 const MUSHAF_CACHE_NAME = "hayati-mushaf-1441";
-const APP_VERSION = "2026-12-14.05";
+const APP_VERSION = "2026-12-14.06";
 window.__HAYATI_BUILD__ = APP_VERSION;
 
 /* Tafsir al-Muyassar is QuranEnc's arabic_moyassar dataset. Their published conditions (quoted in NOTICE.md §4) ask
@@ -1156,9 +1156,7 @@ function atlasCtx(){
   return { L, LANG, SURAH_AR, SURAH_TR, esc, nf, unitLabel, query: state.hifzSearch || "",
     today: revisionFor(day), revisionDoneToday: !!((state.days[day] || {}).hifzRev),
     openSurah: state.openSurah, readingPage: S().readingPage, juzOf,
-    /* the app's own reading card, unchanged, shown inside the القراءة view so nothing the section had is lost */
-    readingCard: typeof quranCard === "function" ? quranCard() : "",
-    /* the rotation table, its «أراجع كل محفوظي خلال N» control and its streak chip, unchanged, under today's list */
+    readingCard: typeof quranCard === "function" ? quranCard({ insideAtlas: true }) : "",
     scheduleCard: typeof revisionCard === "function" ? revisionCard() : "",
     /* the existing manual controls, unchanged, inside the surah's own panel */
     details: n => { const m = clamp(S().hifz[n] || 0, 0, AYAHS[n-1]), total = AYAHS[n-1], cur = state.hifzCurrent === n;
@@ -1170,16 +1168,10 @@ function atlasCtx(){
         <button class="btn sm ghost" data-act="q-go" data-s="${n}" data-a="${clamp(m || 1, 1, total)}">${L("افتح في المصحف","Open in Musshaf")}</button>`; } };
 }
 function viewQuran(){
-  /* The Quran section is about memorisation and revision (owner, 2026-12-14). The three views, the hero card, the
-     numbers, today's revision and the map all come from the atlas module; the Khatma and the read chart live in the
-     Today tab, and the saved ayahs stay reachable from the Musshaf. Nothing was deleted from the app. */
   const m = hifzModel();
+  if (typeof HayatiQuranAtlas === "object" && m) return HayatiQuranAtlas.render(m, atlasCtx());
   return `<div class="daybar"><div><h1>${L("القرآن","Quran")}</h1><div class="sub">${L("الحفظ والمراجعة","Memorisation and revision")}</div></div></div>${quranNav()}
-  <div class="grid">
-    <section class="card c12 atlas-card">
-      ${typeof HayatiQuranAtlas === "object" && m ? HayatiQuranAtlas.render(m, atlasCtx()) : `<div class="surahs">${legacySurahList()}</div>`}
-    </section>
-  </div>`;
+  <div class="grid"><section class="card c12"><div class="surahs">${legacySurahList()}</div></section></div>`;
 }
 
 /* the pre-atlas surah list, kept only as the fallback when the atlas module is not loaded */

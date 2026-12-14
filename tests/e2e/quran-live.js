@@ -92,17 +92,13 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     const before = await p.$eval('.atlas-rev-mini', e => e.textContent.replace(/\s+/g, ' '));
     ok(/لسه ما اتسجلتش|not recorded yet/.test(before), "the day starts unrecorded");
     /* the daily flag is a control in the revision view, which is one tap from the row */
-    await p.evaluate(() => document.querySelector('[data-act="atlas-view"][data-v="revision"]').click());
+    await p.evaluate(() => document.querySelector('#atlas-revision [data-v="schedule"]').click());
     await settle(p, 700);
     await p.evaluate(() => document.querySelector('[data-act="hifz-rev"]').click());
     await settle(p, 1200);
-    const inView = await p.$eval('.atlas-view-card', e => e.textContent.replace(/\s+/g, ' '));
+    const inView = await p.$eval('#atlas-revision', e => e.textContent.replace(/\s+/g, ' '));
     ok(/اتسجلت|recorded/.test(inView), "the revision view reads recorded");
     ok(/مجدولة|scheduled/.test(inView), "and every unit is still only scheduled: no surah is claimed as reviewed");
-    await p.evaluate(() => document.querySelector('[data-act="atlas-view"][data-v="hifz"]').click());
-    await settle(p, 700);
-    const after = await p.$eval('.atlas-rev-mini', e => e.textContent.replace(/\s+/g, ' '));
-    ok(/اتسجلت|recorded/.test(after), "and the row under the numbers says so too");
     await ctx.close();
   });
 
@@ -171,7 +167,7 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
           cur: document.querySelectorAll('.atlas-cell-cur').length,
           meta: cell.querySelector('.atlas-cell-meta').textContent.replace(/\s+/g, ' ').trim(),
           aria: cell.getAttribute('aria-label'),
-          panel: (document.querySelector('.atlas-detail .atlas-d-row b') || {}).textContent || "" };
+          panel: (document.querySelector('.atlas-detail .atlas-d-memorised b') || {}).textContent || "" };
       });
       if (how === 'render') {
         /* the map's shape really did change (marking a whole surah moves the "where you are" marker into another juz,
@@ -318,12 +314,12 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     const { p, ctx } = await open();
     await p.evaluate(() => { state.day = "2026-01-01"; render(); });
     await settle(p, 800);
-    await p.evaluate(() => document.querySelector('[data-act="atlas-view"][data-v="revision"]').click());
+    await p.evaluate(() => document.querySelector('#atlas-revision [data-v="schedule"]').click());
     await settle(p, 700);
     await p.evaluate(() => document.querySelector('[data-act="hifz-rev"]').click());
     await settle(p, 1000);
     const r = await p.evaluate(() => ({ today: !!(state.days[todayKey()] || {}).hifzRev, other: !!(state.days["2026-01-01"] || {}).hifzRev,
-      card: document.querySelector('.atlas-view-card').textContent.replace(/\s+/g, ' ') }));
+      card: document.querySelector('#atlas-revision').textContent.replace(/\s+/g, ' ') }));
     ok(r.today && !r.other, `today is marked, the open day is not (${JSON.stringify({ today: r.today, other: r.other })})`);
     ok(/اتسجلت|recorded/.test(r.card), "and the row says so");
     ok(await p.evaluate(() => [...document.querySelectorAll('[data-act="hifz-rev"]')].every(b => b.dataset.k === todayKey())), "every revision button on the Quran page records today");
@@ -336,7 +332,7 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     const t = await p.$eval('.atlas-hero', e => e.textContent.replace(/\s+/g, ' '));
     ok(/الـ114 كلها|All 114/.test(t), `the hero says all 114 are memorised (${t.slice(0, 90)})`);
     await p.getByRole('button', { name: /افتح المراجعة|Open revision/ }).click();
-    eq(await p.locator('.atlas').getAttribute('data-view'), 'revision', 'the hero opens the revision view');
+    eq(await p.evaluate(() => document.activeElement.id), 'atlas-revision', 'the hero takes focus to today’s revision');
     ok(await p.locator('.atlas-start-rev').count() === 1, 'the assigned revision is ready to start');
     await ctx.close();
   });

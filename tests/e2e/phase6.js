@@ -64,7 +64,7 @@ const base = (over = {}) => Object.assign({ live: true, off: false, hour: 13, sl
     /* #74: the Quran card is on the Quran page and the timeline on the Work page, so the past day is read there */
     await p.evaluate(() => { location.hash = '#quran'; }); await p.waitForTimeout(700);
     /* the reading card now lives in the section's القراءة view (owner, 2026-12-14) */
-    await p.evaluate(() => document.querySelector('.atlas-tab[data-v="reading"]').click()); await p.waitForTimeout(500);
+    await p.evaluate(() => document.querySelector('[data-act="atlas-disclosure"][data-v="reading"]').click()); await p.waitForTimeout(500);
     const r = await p.evaluate(y => { state.day = y; render(); const c = document.getElementById('quran-card'); return { g: quranGoalOn(y), card: c ? c.textContent : '' }; }, y);
     await p.evaluate(() => { location.hash = '#work'; }); await p.waitForTimeout(700);
     const tl = await p.evaluate(y => { state.day = y; render(); const t = document.getElementById('timeline'); return t ? t.textContent : ''; }, y);

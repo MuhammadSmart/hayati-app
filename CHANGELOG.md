@@ -1,3 +1,11 @@
+## 2026-12-14.06 — the illustrated Quran journey
+
+`APP_VERSION` 2026-12-14.05 → 2026-12-14.06 and `SHELL_CACHE` v183 → v184.
+
+- The Quran journey brings the current memorisation position, today's revision and the juz map into one scroll.
+- Surah details expand within the map. Reading, the bookmark and the revision schedule remain available below it.
+- The illustrated header is bundled with the web and mobile app for offline use.
+
 ## 2026-12-14.05 — the Quran section: three views, the Manuscript Atlas, and a revision list
 
 `APP_VERSION` 2026-12-14.03 → 2026-12-14.05 and `SHELL_CACHE` v181 → v183, because the shell files changed. Nothing

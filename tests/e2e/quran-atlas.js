@@ -111,11 +111,11 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     await ctx.close();
   });
 
-  await test('the page throws nothing, and the whole atlas is inside the Hifz card without a nested dashboard', async () => {
+  await test('the atlas is the Quran page, with no outer dashboard card or runtime errors', async () => {
     const { p, ctx, errors } = await open();
     eq(errors, [], "no page errors");
-    ok(await p.$('.atlas-card .atlas') !== null, "the atlas lives in the existing Hifz card");
-    eq(await p.$$eval('.atlas .card', els => els.length), 0, "and adds no nested cards inside it");
+    ok(await p.$('#main > .atlas-journey') !== null, "the journey is the page itself");
+    eq(await p.$$eval('.atlas .card', els => els.length), 0, "reading and schedule cards open on demand");
     await ctx.close();
   });
 
