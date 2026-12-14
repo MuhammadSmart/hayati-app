@@ -44,7 +44,7 @@ Two corrections to the brief's reference list: `setHifz` is at **`js/shell.js:14
 - **Phase 3 — UI.** Compact summary, continue card, juz groups with the current one open, surah cells with names at rest, inline detail, filters. Reuse `card`, `seg`, `chip`, `btn`, `L()`, `SURAH_AR/TR`.
 - **Phase 4 — live updates.** One render path for the map after `quranStep`/`setHifz`/undo/day rollover; transitions on fill widths only; `prefers-reduced-motion` honoured.
 - **Phase 5 — QA.** New suite `tests/e2e/hifz-map.js` registered in `tools/test-all.mjs`, with the coverage listed in the brief; axe in ar/en; 320/360/390/430; offline reload.
-- **Release.** APP_VERSION `2026-12-13.75` and SHELL_CACHE `v178` are the current pair on main; if another open PR takes them, the PR body says so instead of inventing one.
+- **Release.** On main at the time of writing the pair is APP_VERSION `2026-12-13.75` and SHELL_CACHE `v178`. Phase 2 took no version of its own (it changed no shell file); Phase 3 took `2026-12-14.01` / `v179` and Phase 4 `2026-12-14.02` / `v180`, each stated in its own PR body rather than invented here.
 
 ## 5. Phase 1 — three directions
 
