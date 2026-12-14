@@ -2,6 +2,7 @@
 // losing the open group, the filter, the scroll position or the focus, and offline / after a day change it still tells
 // the truth. Real app, seeded through localStorage only.
 const { serve, launch, settle, test, eq, ok, summary } = require('./lib');
+const Q = require('../../js/quran-core.js');
 const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114: 6 }, hifzCurrent: 2, theme: "light" }, days: {} };
 
 (async () => {
@@ -25,7 +26,7 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     const meta = cell.querySelector('.atlas-cell-meta').textContent.replace(/\s+/g, ' ').trim();
     return { meta, count: meta.split(' ')[0], whole: (cell.getAttribute('aria-label').match(/(\d+) (?:of|من) (\d+) (?:ayahs|آية)(?!.*(?:in this juz|في الجزء))/) || []).slice(1, 3).join('/'),
       fill: cell.querySelector('.atlas-cell-fill i').style.width,
-      tile: document.querySelectorAll('.atlas-tile .atlas-tile-v')[0].textContent.trim(),
+      tile: document.querySelectorAll('.atlas-metric-v')[0].textContent.trim(),
       juz: document.querySelector('.atlas-juz-head[data-j="1"] .atlas-juz-sum').textContent.replace(/\s+/g, ' ').trim(),
       scroll: Math.round(window.scrollY), openGroups: [...document.querySelectorAll('.atlas-juz-head[aria-expanded="true"]')].map(e => e.dataset.j),
       filter: [...document.querySelectorAll('.atlas-filter')].find(e => e.getAttribute('aria-pressed') === "true").dataset.f };
@@ -49,6 +50,52 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     await ctx.close();
   });
 
+  await test('quick memorisation records the first gap and undo restores the exact ranges', async () => {
+    const mem = Q.union(Q.range(2, 1, 2, 2), Q.range(2, 4, 2, 8));
+    const seed = { ...SEED, settings: { ...SEED.settings, quran: { v: 1, mem, at: '2026-01-01T00:00:00.000Z', undo: [] } } };
+    const { p, ctx } = await open({ seed });
+    const heroNext = p.locator('.atlas-hero-next');
+    ok(/التالي: الآية 3/.test(await heroNext.textContent()), 'the hero points to the first unrecorded ayah');
+    await p.click('.atlas-hero [data-act="surah-open"]');
+    const detail = p.locator('.atlas-detail[data-n="2"]');
+    const log = detail.locator('.atlas-log-next');
+    eq(await log.getAttribute('data-a'), '3', 'the quick action targets the same ayah as the hero');
+    eq(await detail.locator('.atlas-d-next b').textContent(), '3', 'the panel shows the first gap');
+
+    await log.press('Enter');
+    await detail.locator('.atlas-log-next[data-a="9"]').waitFor();
+    eq(await p.evaluate(() => HayatiQuran.surahParts(quranMem(), 2)), [[1, 8]], 'only the missing ayah 3 is added');
+    eq(await detail.locator('.atlas-d-memorised b').textContent(), '8 من 286', 'the memorisation count updates in place');
+    eq(await detail.locator('.atlas-d-next b').textContent(), '9', 'the next action skips already memorised ayahs');
+    ok(/التالي: الآية 9/.test(await heroNext.textContent()), 'the hero and open panel agree after the update');
+    ok(await log.evaluate(button => document.activeElement === button), 'the quick action retains keyboard focus');
+    eq(await p.evaluate(() => location.hash), '#quran', 'the action stays on the journey');
+
+    await detail.locator('.atlas-log-undo').press('Enter');
+    await detail.locator('.atlas-log-next[data-a="3"]').waitFor();
+    eq(await p.evaluate(() => HayatiQuran.surahParts(quranMem(), 2)), [[1, 2], [4, 8]], 'undo removes the logged ayah and keeps the later range');
+    eq(await detail.locator('.atlas-d-memorised b').textContent(), '7 من 286', 'the count returns to where it began');
+    ok(await detail.locator('[data-act="hifz"][data-d="-1"]').isVisible(), 'the original decrease control is still available');
+    await ctx.close();
+  });
+
+  await test('finishing a surah keeps Undo reachable on a narrow phone after the progress filter hides it', async () => {
+    const seed = { ...SEED, settings: { ...SEED.settings, hifzCurrent: 112,
+      quran: { v: 1, mem: Q.range(112, 1, 112, 3), at: '2026-01-01T00:00:00.000Z', undo: [] } } };
+    const { p, ctx } = await open({ seed, viewport: { width: 320, height: 700 } });
+    await p.click('.atlas-filter[data-f="progress"]');
+    await p.click('.atlas-cell[data-n="112"]');
+    await p.click('.atlas-detail[data-n="112"] .atlas-log-next');
+    await p.locator('.atlas-map-undo .atlas-log-undo').waitFor();
+    eq(await p.locator('.atlas-detail[data-n="112"]').count(), 0, 'completed surah leaves the progress filter');
+    ok(await p.locator('.atlas-map-undo .atlas-log-undo').isVisible(), 'Undo remains visible above the filtered map');
+    ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'the mobile layout has no horizontal overflow');
+    await p.click('.atlas-map-undo .atlas-log-undo');
+    await p.locator('.atlas-detail[data-n="112"] .atlas-log-next[data-a="4"]').waitFor();
+    eq(await p.evaluate(() => HayatiQuran.surahParts(quranMem(), 112)), [[1, 3]], 'Undo restores the partial surah');
+    await ctx.close();
+  });
+
   await test('the open group, the filter, the scroll position and the focus all survive the update', async () => {
     const { p, ctx } = await open();
     await p.click('.atlas-filter[data-f="progress"]');
@@ -56,6 +103,7 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     await p.evaluate(() => { document.querySelector('.atlas-cell[data-n="2"]').scrollIntoView({ block: 'center' }); });
     await p.evaluate(() => document.querySelector('.atlas-cell[data-n="2"]').click());
     await settle(p, 800);
+    await p.evaluate(() => document.querySelector('.atlas-detail [data-act="hifz"][data-n="2"][data-d="-1"]').scrollIntoView({ block: 'center' }));
     const before = await snapshot(p);
     const focused = await p.evaluate(() => { const el = document.querySelector('.atlas-detail [data-act="hifz"][data-n="2"][data-d="-1"]'); el.focus(); return document.activeElement === el; });
     ok(focused, "the stepper is focused before the change");
@@ -89,13 +137,13 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
 
   await test('marking the day revised updates the atlas flag and keeps every surah scheduled, claiming no completion', async () => {
     const { p, ctx } = await open();
-    const before = await p.$eval('.atlas-rev', e => e.textContent.replace(/\s+/g, ' '));
+    const before = await p.$eval('.atlas-rev-mini', e => e.textContent.replace(/\s+/g, ' '));
     ok(/لسه ما اتسجلتش|not recorded yet/.test(before), "the day starts unrecorded");
-    await p.evaluate(() => document.querySelector('[data-act="hifz-rev"]').click());
-    await settle(p, 1200);
-    const after = await p.$eval('.atlas-rev', e => e.textContent.replace(/\s+/g, ' '));
-    ok(/اتسجلت النهاردة|recorded today/.test(after), "the day reads recorded");
-    ok(/مجدولة|scheduled/.test(after), "and every unit is still only scheduled: no surah is claimed as reviewed");
+    await p.click('#atlas-revision [data-act="hifz-rev"]');
+    await p.waitForSelector('#atlas-revision .atlas-rev-flag.is-done');
+    const inView = await p.$eval('#atlas-revision', e => e.textContent.replace(/\s+/g, ' '));
+    ok(/اتسجلت|recorded/.test(inView), "the revision view reads recorded");
+    ok(/مجدولة|scheduled/.test(inView), "and every unit is still only scheduled: no surah is claimed as reviewed");
     await ctx.close();
   });
 
@@ -109,9 +157,9 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     await p.waitForSelector('.atlas-map', { timeout: 20000 });
     await settle(p, 1500);
     const m = await p.evaluate(() => ({ cells: document.querySelectorAll('.atlas-cell').length,
-      tiles: document.querySelectorAll('.atlas-tile').length, state: document.querySelector('.atlas').dataset.state }));
+      tiles: document.querySelectorAll('.atlas-metric').length, state: document.querySelector('.atlas').dataset.state }));
     ok(m.cells > 0, `the map still lists surahs offline (${m.cells} cells in the open group)`);
-    eq(m.tiles, 4, "and the summary is there");
+    eq(m.tiles, 3, "and the three numbers are there");
     eq(m.state, "ok", "with the boundaries available from the cache");
     await ctx.setOffline(false);
     await ctx.close();
@@ -119,12 +167,12 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
 
   await test('a day change on resume re-renders the revision card for the new day, keeping the memorisation counts', async () => {
     const { p, ctx } = await open();
-    const memBefore = await p.$eval('.atlas-tile .atlas-tile-v', e => e.textContent.trim());
+    const memBefore = await p.$eval('.atlas-metric-v', e => e.textContent.trim());
     await p.evaluate(() => { state.day = "2026-12-01"; });
     await p.evaluate(() => { Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true }); document.dispatchEvent(new Event('visibilitychange')); });
     await settle(p, 1500);
-    eq(await p.$eval('.atlas-tile .atlas-tile-v', e => e.textContent.trim()), memBefore, "the memorisation counts are unchanged by a day change");
-    ok(await p.$('.atlas-rev') !== null, "and the revision card is still there, redrawn for the day now shown");
+    eq(await p.$eval('.atlas-metric-v', e => e.textContent.trim()), memBefore, "the memorisation counts are unchanged by a day change");
+    ok(await p.$('.atlas-rev-mini') !== null, "and the revision card is still there, redrawn for the day now shown");
     await ctx.close();
   });
 
@@ -164,7 +212,7 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
           cur: document.querySelectorAll('.atlas-cell-cur').length,
           meta: cell.querySelector('.atlas-cell-meta').textContent.replace(/\s+/g, ' ').trim(),
           aria: cell.getAttribute('aria-label'),
-          panel: (document.querySelector('.atlas-detail .atlas-d-row b') || {}).textContent || "" };
+          panel: (document.querySelector('.atlas-detail .atlas-d-memorised b') || {}).textContent || "" };
       });
       if (how === 'render') {
         /* the map's shape really did change (marking a whole surah moves the "where you are" marker into another juz,
@@ -311,12 +359,12 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     const { p, ctx } = await open();
     await p.evaluate(() => { state.day = "2026-01-01"; render(); });
     await settle(p, 800);
-    await p.evaluate(() => document.querySelector('[data-act="hifz-rev"]').click());
-    await settle(p, 1000);
+    await p.click('#atlas-revision [data-act="hifz-rev"]');
+    await p.waitForSelector('#atlas-revision .atlas-rev-flag.is-done');
     const r = await p.evaluate(() => ({ today: !!(state.days[todayKey()] || {}).hifzRev, other: !!(state.days["2026-01-01"] || {}).hifzRev,
-      card: document.querySelector('.atlas-rev').textContent.replace(/\s+/g, ' ') }));
+      card: document.querySelector('#atlas-revision').textContent.replace(/\s+/g, ' ') }));
     ok(r.today && !r.other, `today is marked, the open day is not (${JSON.stringify({ today: r.today, other: r.other })})`);
-    ok(/اتسجلت النهاردة|recorded today/.test(r.card), "and the card says so");
+    ok(/اتسجلت|recorded/.test(r.card), "and the row says so");
     ok(await p.evaluate(() => [...document.querySelectorAll('[data-act="hifz-rev"]')].every(b => b.dataset.k === todayKey())), "every revision button on the Quran page records today");
     await ctx.close();
   });
@@ -326,7 +374,9 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     const { p, ctx } = await open({ seed: Object.assign({}, SEED, { settings: Object.assign({}, SEED.settings, { hifz, hifzCurrent: null }) }) });
     const t = await p.$eval('.atlas-hero', e => e.textContent.replace(/\s+/g, ' '));
     ok(/الـ114 كلها|All 114/.test(t), `the hero says all 114 are memorised (${t.slice(0, 90)})`);
-    ok(await p.$('.atlas-hero [data-act="atlas-revision"]') !== null, "and offers revision");
+    await p.getByRole('button', { name: /افتح المراجعة|Open revision/ }).click();
+    eq(await p.evaluate(() => document.activeElement.id), 'atlas-revision', 'the hero takes focus to today’s revision');
+    ok(await p.locator('.atlas-start-rev').count() === 1, 'the assigned revision is ready to start');
     await ctx.close();
   });
 

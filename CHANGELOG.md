@@ -1,3 +1,43 @@
+## 2026-12-14.07 — quicker actions in the Quran journey
+
+`APP_VERSION` 2026-12-14.06 → 2026-12-14.07 and `SHELL_CACHE` v184 → v185.
+
+- The illustrated header jumps directly to revision, the memorisation map or the reading bookmark.
+- Today's revision can be recorded or undone from the revision card. The rotation schedule remains available separately.
+- An open surah shows a one-tap action to record its next ayah and keeps the existing controls for corrections.
+- The juz chooser sits with the map filters, and Undo stays available if a completed surah leaves the active filter.
+
+## 2026-12-14.06 — the illustrated Quran journey
+
+`APP_VERSION` 2026-12-14.05 → 2026-12-14.06 and `SHELL_CACHE` v183 → v184.
+
+- The Quran journey brings the current memorisation position, today's revision and the juz map into one scroll.
+- Surah details expand within the map. Reading, the bookmark and the revision schedule remain available below it.
+- The illustrated header is bundled with the web and mobile app for offline use.
+
+## 2026-12-14.05 — the Quran section: three views, the Manuscript Atlas, and a revision list
+
+`APP_VERSION` 2026-12-14.03 → 2026-12-14.05 and `SHELL_CACHE` v181 → v183, because the shell files changed. Nothing
+stored changes.
+
+- The Quran section is about memorisation and revision now, and it opens with three views: القراءة / الحفظ / المراجعة,
+  with الحفظ selected. They are views of the same section, held in memory, so no new stored field.
+- The first card is the current position, as in the approved Manuscript Atlas: «موضع الحفظ الحالي», the surah name,
+  the recorded ayahs, the segment ribbon, «التالي: الآية X», and the two actions «كمّل من الآية X» and «فتح المصحف».
+- Under it the three numbers (آيات محفوظة، سور كاملة، صفحة كاملة), the «مراجعة النهاردة» row, the thirty-ajza ribbon
+  with «اختر جزءًا», then «خريطة المحفوظ» with its search, its four filters, its legend and the named surahs grouped by
+  juz, one juz open at a time.
+- المراجعة lists the surahs today's plan assigns, each with what it is due for and the «مجدولة» state, and «ابدأ
+  المراجعة» opens the first of them in the Musshaf. The rotation table «جدول مراجعة الحفظ», the «أراجع كل محفوظي خلال N»
+  control and the «أيام متتالية» chip sit under that list, where the plan comes from. Recording is still one daily flag,
+  never a per-surah claim.
+- القراءة keeps the reading card and the bookmark. الختمة and «الصفحات المقروءة آخر 30 يومًا» are in the اليوم tab, and
+  آياتي المفضلة is in the Musshaf, where an ayah is saved. Nothing was removed.
+- «اختر جزءًا» opens the juz you pick and only that one, and picking the open juz closes it and leaves the current juz
+  open. Choosing a juz from filtered results clears the search and filter so the chosen group is shown and focused.
+- The bookmark opens its saved page. Search works without juz boundary data, and expired Khatma guidance points to Today.
+- The completed memorisation card opens Revision, which has one control for marking or undoing today's revision.
+
 ## 2026-12-14.03 — the atlas, made usable with a thumb and a keyboard
 
 `APP_VERSION` 2026-12-14.02 → 2026-12-14.03 and `SHELL_CACHE` v180 → v181, because the shell files changed. Nothing

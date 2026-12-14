@@ -63,6 +63,8 @@ const base = (over = {}) => Object.assign({ live: true, off: false, hour: 13, sl
     await p.evaluate(() => setQuranGoal(10)); await p.evaluate(y => { state.day = y; render(); }, y);
     /* #74: the Quran card is on the Quran page and the timeline on the Work page, so the past day is read there */
     await p.evaluate(() => { location.hash = '#quran'; }); await p.waitForTimeout(700);
+    /* the reading card now lives in the section's القراءة view (owner, 2026-12-14) */
+    await p.evaluate(() => document.querySelector('[data-act="atlas-disclosure"][data-v="reading"]').click()); await p.waitForTimeout(500);
     const r = await p.evaluate(y => { state.day = y; render(); const c = document.getElementById('quran-card'); return { g: quranGoalOn(y), card: c ? c.textContent : '' }; }, y);
     await p.evaluate(() => { location.hash = '#work'; }); await p.waitForTimeout(700);
     const tl = await p.evaluate(y => { state.day = y; render(); const t = document.getElementById('timeline'); return t ? t.textContent : ''; }, y);
@@ -123,9 +125,10 @@ const base = (over = {}) => Object.assign({ live: true, off: false, hour: 13, sl
 
   await test('Dates (#84): a date field reads day, month, year in Arabic and keeps its own order in English', async () => {
     const p = await mk({}, populated('2026-12-04'));
-    await p.goto(url + '#quran'); await p.waitForTimeout(800);
+    /* the khatma card, and its date field, moved to Today (owner, 2026-12-14) */
+    await p.goto(url + '#today'); await p.waitForTimeout(900);
     const shown = await p.evaluate(() => [...document.querySelectorAll('.dfield .dfield-v')].map(x => x.textContent.trim()));
-    ok(shown.length >= 1, 'the khatma date field on the Quran screen: ' + JSON.stringify(shown));
+    ok(shown.length >= 1, 'the khatma date field on the Today screen: ' + JSON.stringify(shown));
     ok(shown.every(t => !/^\d{1,2}\/\d{1,2}\/\d{2,4}$/.test(t)), 'no field reads month/day/year: ' + JSON.stringify(shown));
     ok(shown.every(t => /^\d{1,2}\s+\S+\s+\d{4}$/.test(t) || t === 'اختار تاريخ'), 'day, then month, then year: ' + JSON.stringify(shown));
     /* the device here is en-US on purpose: the native control would print 12/05/2026 in both languages */

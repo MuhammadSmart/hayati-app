@@ -14,6 +14,17 @@ let BOOTED = false;
    flag alive with a wide margin, while a stale flag still cannot outlive an interaction the user has moved on from. */
 let ATLAS_LIVE = 0;
 function withLiveAtlas(fn){ ATLAS_LIVE = performance.now() + 1500; try { return fn(); } finally { /* the next render consumes it */ } }
+function finishAtlasAyahEdit(el, fallback, message){
+  const wasFocused = el === document.activeElement;
+  render();
+  if (wasFocused){
+    const panel = document.querySelector(`.atlas-detail[data-n="${+el.dataset.n}"]`);
+    const control = panel?.querySelector(`[data-act="${el.dataset.act}"]`) || panel?.querySelector(fallback);
+    if (control && control !== document.activeElement) control.focus({preventScroll:true});
+  }
+  const live = document.getElementById("live");
+  if (live) live.textContent = message;
+}
 function patchAtlas(){
   if (!ATLAS_LIVE) return false;
   if (performance.now() > ATLAS_LIVE || state.view !== "quran" || typeof HayatiQuranAtlas !== "object" || !HayatiQuranAtlas.patch) { ATLAS_LIVE = 0; return false; }
@@ -570,17 +581,63 @@ const ACT = {
   "sleep": el => { const k = state.day, day = getDay(k); day.sleep = clamp((day.sleep||0)+0.5*el.dataset.d,0,16); saveDay(k, day); },
   "rest": () => { const k = state.day, day = getDay(k); day.rest = !day.rest; saveDay(k, day); },
   "qada": el => { const s = S(); saveSettings({qadaMadeUp: Math.max(0,(s.qadaMadeUp||0)+ +el.dataset.d)}); },
-  "surah-open": el => { const n = +el.dataset.n; state.openSurah = state.openSurah===n ? null : n; render(); },
+  "surah-open": el => {
+    const n = +el.dataset.n;
+    const resume = !!el.closest(".atlas-hero");
+    if (resume){
+      const juz = +el.dataset.j;
+      state.hifzSearch = "";
+      if (juz) HayatiQuranAtlas.selectJuz(juz, juz, true);
+      else HayatiQuranAtlas.setFilter("all");
+    }
+    state.openSurah = resume || state.openSurah !== n ? n : null;
+    render();
+    if (resume) document.querySelector(`.atlas-detail[data-n="${n}"]`)?.focus();
+    else if (!state.openSurah && el.closest(".atlas-detail")) document.querySelector(`.atlas-cell[data-n="${n}"]`)?.focus();
+  },
   "hifz": el => withLiveAtlas(() => quranStep(+el.dataset.n, +el.dataset.d)),
   "hifz-add": el => withLiveAtlas(() => quranStep(+el.dataset.n, +el.dataset.d)),
   "hifz-set": el => withLiveAtlas(() => setHifz(+el.dataset.n, +el.dataset.v)),
   "hifz-current": el => withLiveAtlas(() => { const n = +el.dataset.n; saveSettings({hifzCurrent: S().hifzCurrent===n ? null : n}); }),
+  "atlas-log-next": el => {
+    const n = +el.dataset.n, a = +el.dataset.a;
+    if (!a || quranNext(n) !== a || !withLiveAtlas(() => quranStep(n, 1)) || quranNext(n) === a) return;
+    HayatiQuranAtlas.UI.logUndo = { n, a, mem: quranMem() };
+    finishAtlasAyahEdit(el, ".atlas-log-undo", L(`الآية ${nf(a)} اتحسبت من المحفوظ`, `Ayah ${nf(a)} added to your memorisation count`));
+  },
+  "atlas-undo-log": el => {
+    const { logUndo: undo } = HayatiQuranAtlas.UI;
+    if (!undo || undo.n !== +el.dataset.n || undo.a !== +el.dataset.a || undo.mem !== quranMem()) return;
+    HayatiQuranAtlas.UI.logUndo = null;
+    if (!withLiveAtlas(quranUndo) || quranNext(undo.n) !== undo.a) return;
+    finishAtlasAyahEdit(el, ".atlas-log-next", L(`الآية ${nf(undo.a)} اتشالت من المحفوظ`, `Ayah ${nf(undo.a)} removed from your memorisation count`));
+  },
   /* the atlas keeps its own in-memory UI state: no new saved field, and the open juz and filter survive a re-render */
   "atlas-filter": el => { HayatiQuranAtlas.setFilter(el.dataset.f); render(); },
   "atlas-juz": el => { const m = hifzModel(); HayatiQuranAtlas.toggleJuz(+el.dataset.j, m && m.continueAt ? m.continueAt.juz : 1); render(); },
   "atlas-rest": () => { HayatiQuranAtlas.toggleRest(); render(); },
+  "atlas-view": el => {
+    const v = el.dataset.v;
+    if ((v === "schedule" || v === "reading") && !HayatiQuranAtlas.UI[v]){ HayatiQuranAtlas.toggleSection(v); render(); }
+    const section = document.getElementById(`atlas-${v}`);
+    const target = section?.querySelector(".atlas-disclosure-head") || section;
+    if (!target) return;
+    target.focus({preventScroll:true});
+    target.scrollIntoView({block:"start"});
+  },
+  "atlas-disclosure": el => { HayatiQuranAtlas.toggleSection(el.dataset.v); render(); },
+  "atlas-chooser": () => { HayatiQuranAtlas.setChooser(); render(); },
+  "atlas-juz-go": el => {
+    const j = +el.dataset.j, m = hifzModel(), hasQuery = !!state.hifzSearch.trim();
+    state.hifzSearch = "";
+    HayatiQuranAtlas.setChooser(false);
+    const open = HayatiQuranAtlas.selectJuz(j, m?.continueAt?.juz, hasQuery);
+    render();
+    const target = open.includes(j) ? `[data-act="atlas-juz"][data-j="${j}"]` : '[data-act="atlas-chooser"]';
+    document.querySelector(target)?.focus();
+  },
+  "atlas-read": el => { saveSettings({ readingPage: clamp(S().readingPage + (+el.dataset.d || 0), 1, 604) }); },
   "atlas-mushaf": el => { location.hash = `#mushaf/${+el.dataset.n}/${+el.dataset.a || 1}`; },
-  "atlas-revision": () => { const b = document.querySelector('[data-act="hifz-rev"]'); if (b){ b.scrollIntoView({block:"center"}); b.focus(); } },
   "wk-start": el => editWorkout(w => { w.name = el.dataset.v; }),
   "wk-name": el => editWorkout(w => { w.name = el.dataset.v; }),
   "wk-del": () => { if (!arm("wk")) return; const k = state.day, day = getDay(k); delete day.workout; state.armed = null; saveDay(k, day); },

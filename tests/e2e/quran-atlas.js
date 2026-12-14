@@ -18,13 +18,13 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     return { p, ctx, errors };
   };
 
-  await test('the summary shows real counts, no percentages, and the four tiles the design asks for', async () => {
+  await test('the summary shows real counts, no percentages, and the three numbers the approved design asks for', async () => {
     const { p, ctx } = await open();
-    const tiles = await p.$$eval('.atlas-tile', els => els.map(e => e.textContent.replace(/\s+/g, ' ').trim()));
-    eq(tiles.length, 4, "four tiles");
+    const tiles = await p.$$eval('.atlas-metric', els => els.map(e => e.textContent.replace(/\s+/g, ' ').trim()));
+    eq(tiles.length, 3, "three numbers: ayahs, complete surahs, complete pages");
     ok(/آيات محفوظة/.test(tiles[0]) && /100/.test(tiles[0]), `memorised ayahs are the seeded 100: ${tiles[0]}`);
-    ok(/سور مكتملة/.test(tiles[1]) && /3/.test(tiles[1]), `three complete surahs: ${tiles[1]}`);
-    ok(/صفحات محفوظة كاملة/.test(tiles[2]) && /من 604/.test(tiles[2]), `pages out of 604: ${tiles[2]}`);
+    ok(/سور كاملة/.test(tiles[1]) && /3/.test(tiles[1]), `three complete surahs: ${tiles[1]}`);
+    ok(/صفحة كاملة/.test(tiles[2]) && /من 604/.test(tiles[2]), `pages out of 604: ${tiles[2]}`);
     const text = await p.$eval('.atlas', e => e.textContent.replace(/\s+/g, ' '));
     ok(!/\d+%/.test(text), "no percentage is shown anywhere in the atlas");
     await ctx.close();
@@ -50,7 +50,9 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     eq(await p.getAttribute('.atlas-cell[data-n="2"]', 'aria-expanded'), "true", "and the cell says it is expanded");
     const acts = await p.$$eval('.atlas-detail [data-act]', els => els.map(e => e.dataset.act));
     ok(acts.includes('hifz-add') && acts.includes('hifz-current'), `the existing manual controls are there: ${acts.join(', ')}`);
-    ok(acts.includes('q-go'), "and the route into the Musshaf");
+    eq(acts.filter(action => action === 'atlas-mushaf').length, 1, 'the panel has one way into the Mushaf');
+    await p.click('.atlas-detail .atlas-open-mushaf');
+    await p.waitForFunction(() => location.hash === '#mushaf/2/51');
     await ctx.close();
   });
 
@@ -111,11 +113,11 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     await ctx.close();
   });
 
-  await test('the page throws nothing, and the whole atlas is inside the Hifz card without a nested dashboard', async () => {
+  await test('the atlas is the Quran page, with no outer dashboard card or runtime errors', async () => {
     const { p, ctx, errors } = await open();
     eq(errors, [], "no page errors");
-    ok(await p.$('.atlas-card .atlas') !== null, "the atlas lives in the existing Hifz card");
-    eq(await p.$$eval('.atlas .card', els => els.length), 0, "and adds no nested cards inside it");
+    ok(await p.$('#main > .atlas-journey') !== null, "the journey is the page itself");
+    eq(await p.$$eval('.atlas .card', els => els.length), 0, "reading and schedule cards open on demand");
     await ctx.close();
   });
 
