@@ -96,8 +96,8 @@ const full = {}; AYAHS.forEach((n, i) => { full[i + 1] = n; });
     /* al-Baqara's 50 ayahs sit inside juz 1's own segment, so no other juz holds memorisation: 26 untouched ajza beyond the first four fold away */
     ok(/data-act="atlas-rest"/.test(html), "the ajza that hold nothing fold into one row");
     eq((html.match(/class="atlas-juz atlas-rest/g) || []).length, 1, "one folded row for the remaining ajza");
-    ok(/26 ajza with nothing yet/.test(html), "and it says how many there are");
-    eq((html.match(/data-act="atlas-juz" data-j="\d+" aria-expanded="false"/g) || []).length, 3, "ajza two to four are visible as compact closed rows");
+    ok(/29 ajza with nothing yet/.test(html), "and it says how many there are");
+    eq((html.match(/data-act="atlas-juz" data-j="\d+" aria-expanded="false"/g) || []).length, 0, "no ajza holding nothing gets a row of its own: they all share the one group");
     ok(/0\/7/.test(html), "cells carry memorised over total");
     ok(/50\/141 <span class="atlas-cell-part">in juz 1</.test(html), "al-Baqara in juz 1 shows that juz's segment and says so, never 50/286 beside a juz count");
     /* the fill is a CSS width; what must not appear is a percentage the user reads */
@@ -136,15 +136,17 @@ const full = {}; AYAHS.forEach((n, i) => { full[i + 1] = n; });
     ok(/50 of 286 ayahs/.test(html), "with their real counts");
   });
 
-  await test('a juz row counts its own segment, not the whole surah: al-Baqara at 50 of 286 leaves juz 2 and 3 with nothing', () => {
+  await test('a juz row counts its own segment, not the whole surah, and only a juz holding memorisation gets a row', () => {
     A.reset();
     const early = A.atlas(derive({ 2: 50 }, { hifzCurrent: 2 }), ctx());
-    ok((early.match(/nothing memorised here yet/g) || []).length >= 2, "the early ajza show no memorisation in their own segments");
+    eq((early.match(/data-act="atlas-juz" data-j="\d+"/g) || []).length, 1, "only juz 1 has its own row: the ajza holding nothing share one group");
+    ok(/29 ajza with nothing yet/.test(early), "and the group says how many it folded");
     /* al-Baqara's juz 2 segment is ayahs 142-252; at 200 memorised, 59 of those 111 fall inside it */
     const later = A.atlas(derive({ 2: 200 }, { hifzCurrent: 2 }), ctx());
-    ok(/data-j="2"/.test(later), "the second juz has its own row");
+    ok(/data-j="2"/.test(later), "the second juz has its own row once it holds memorisation");
     ok(/0 complete · 1 in progress · 59\/111 ayahs/.test(later), "and its numbers are that segment's, 59 of 111, not the surah's 200 of 286");
     ok(!/200\/286 ayahs/.test(later), "the row never reports the whole surah's count as its own");
+    ok(/28 ajza with nothing yet/.test(later), "the folded group counts down as a juz earns its row");
   });
 
   await test('review: a search finds a surah in a folded, untouched juz, and the folded row never hides it', () => {

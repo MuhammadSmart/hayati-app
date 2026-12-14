@@ -68,16 +68,14 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     await ctx.close();
   });
 
-  await test('the three numbers and 30-juz overview follow the main journey', async () => {
+  await test('the three numbers stand in one place above the map, and no ribbon restates them', async () => {
     const { p, ctx } = await open();
-    const order = await p.evaluate(() => { const names = [['atlas-hero','atlas-hero'],['atlas-summary','atlas-summary'],['atlas-rev-mini','atlas-rev-mini'],['atlas-overview','atlas-overview'],['atlas-map','atlas-map']];
-      return [...document.querySelectorAll('.atlas-hero, .atlas-summary, .atlas-rev-mini, .atlas-overview, .atlas-map')]
-        .map(e => (names.find(([sel]) => e.classList.contains(sel)) || ['?'])[0]); });
-    eq(order, ['atlas-hero', 'atlas-rev-mini', 'atlas-map', 'atlas-summary', 'atlas-overview'], "the map leads into the supplemental progress controls");
+    const order = await p.evaluate(() => [...document.querySelectorAll('.atlas-hero, .atlas-rev-mini, .atlas-summary, .atlas-map')]
+      .map(e => e.classList.contains('atlas-summary') ? 'atlas-summary' : e.classList[0]));
+    eq(order, ['atlas-hero', 'atlas-rev-mini', 'atlas-summary', 'atlas-map'], 'the numbers sit between the revision card and the map, with nothing repeating them below it');
     eq(await p.$$eval('.atlas-metric', e => e.length), 3, "three numbers");
     ok(/مراجعة اليوم/.test(await p.$eval('.atlas-rev-mini', e => e.textContent)), "the revision row names itself");
-    eq(await p.$$eval('.atlas-ribbon-cell', e => e.length), 30, "one ribbon cell per juz");
-    ok(await p.$eval('.atlas-ribbon-cell.is-current', e => !!e), "and the current juz is the tall one");
+    eq(await p.locator('.atlas-ribbon, .atlas-ribbon-cell, .atlas-overview').count(), 0, 'the 30-juz ribbon that duplicated the map is gone');
     await ctx.close();
   });
 
@@ -135,7 +133,7 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     await settle(p, 800);
     available = true;
     await p.click('.atlas-filter[data-f="memorised"]');
-    await p.waitForSelector('.atlas-overview');
+    await p.waitForSelector('.atlas-summary');
     eq(await search.inputValue(), 'الناس', 'the query survives when the grouped map returns');
     await ctx.close();
   });
@@ -223,7 +221,8 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     eq(shown.length, 2, "this seed puts exactly two surahs in today's group");
     ok(shown.every((r, i) => r.what.length > 0), "every row says what it is due for: " + JSON.stringify(shown));
     ok(shown.every(r => r.state === 'مجدولة'), "and keeps the app's scheduled state, never a per-surah claim of completion");
-    eq(await p.locator('[data-act="atlas-view"][data-v="schedule"]').count(), 1, 'the revision schedule is reachable');
+    eq(await p.locator('#atlas-schedule').count(), 1, 'the revision schedule has exactly one home');
+    ok(await p.locator('#atlas-revision #atlas-schedule').count() === 1, 'and it is inside today’s revision section, not at the page bottom');
     await ctx.close();
   });
 
@@ -329,52 +328,65 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     await ctx.close();
   });
 
-  await test("today's revision opens the schedule and its rotation control stays live", async () => {
+  await test("the revision plan sits under today's list, visible, with its rotation control live", async () => {
     const { p, ctx } = await open();
-    await p.click('#atlas-revision [data-v="schedule"]');
     const schedule = p.locator('#atlas-schedule');
-    ok((await schedule.textContent()).includes('جدول مراجعة الحفظ'), 'the rotation table is reachable from today’s revision');
-    ok((await schedule.textContent()).includes('أيام متتالية'), 'the streak stays with the schedule');
+    ok(await schedule.isVisible(), 'the schedule is on screen without opening anything');
+    eq(await schedule.locator('.atlas-disclosure-head').count(), 0, 'it is not behind a disclosure');
+    eq(await p.locator('.atlas-journey-head .atlas-disclosure-head, #atlas-schedule [aria-expanded]').count(), 0, 'and nothing above it has to be opened first');
+    ok((await schedule.textContent()).includes('جدول مراجعة الحفظ'), 'it names itself');
+    ok((await schedule.textContent()).includes('أيام متتالية'), 'the streak chip stays with the schedule');
     ok(await schedule.locator('.list .item').count() > 0, 'the rotation has weekday rows');
+    ok(await p.locator('#atlas-schedule #rev-days').count() === 1, 'the «أراجع كل محفوظي خلال N» control lives inside it');
     await p.evaluate(() => {
       const days = document.getElementById('rev-days');
       days.value = '3';
       days.dispatchEvent(new Event('change', { bubbles: true }));
     });
     await p.waitForFunction(() => S().revDays === 3);
-    eq(await schedule.locator('[aria-expanded]').getAttribute('aria-expanded'), 'true', 'the schedule remains open');
+    eq(await p.locator('#rev-days').inputValue(), '3', 'the rotation control is live, not a rendered snapshot');
+    /* «الجدول» is a jump now, because there is nothing left to open */
+    await p.evaluate(() => window.scrollTo(0, 0));
+    await p.click('#atlas-revision [data-act="atlas-schedule-go"]');
+    ok(await p.evaluate(() => document.activeElement?.id === 'atlas-schedule'), '«الجدول» moves focus to the plan');
+    ok(await p.evaluate(() => { const r = document.getElementById('atlas-schedule').getBoundingClientRect(); return r.top < window.innerHeight && r.bottom > 0; }), 'and scrolls it into view');
     await ctx.close();
   });
 
-  await test('today’s revision can be marked and undone from its card without opening the schedule', async () => {
+  await test('today’s revision has one primary action, the mark appears once the review is under way, and the plan neither duplicates nor hides it', async () => {
     const { p, ctx } = await open({ seed: REV_SEED });
-    const mark = p.locator('#atlas-revision .atlas-rev-actions [data-act="hifz-rev"]');
     const schedule = p.locator('#atlas-schedule');
-    const scheduleHead = schedule.locator('.atlas-disclosure-head');
-    eq(await scheduleHead.getAttribute('aria-expanded'), 'false', 'the schedule starts closed');
-    eq(await mark.count(), 1, 'the revision card has a direct completion control');
+    ok(await schedule.isVisible(), 'the plan is visible from the start');
+    eq(await p.locator('#atlas-revision [data-act="hifz-rev"]').count(), 0, 'before the review starts there is one action, not two');
+    eq(await p.locator('#atlas-revision .atlas-rev-actions .btn.primary').count(), 1, 'the card leads with «ابدأ المراجعة»');
+    eq(await p.locator('#atlas-revision [data-act="atlas-schedule-go"]').evaluate(el => el.classList.contains('btn')), false, '«الجدول» is a text link, not a second button');
+    /* the review under way: the app counts today's revision pages, so record two */
+    await p.evaluate(() => { const k = todayKey(), d = state.days[k] || (state.days[k] = {});
+      d.quran = Object.assign({ read: 0, rev: 0, newA: 0 }, d.quran, { rev: 2 }); render(); });
+    await settle(p, 700);
+    const mark = p.locator('#atlas-revision .atlas-rev-actions [data-act="hifz-rev"]');
+    eq(await mark.count(), 1, 'the completion control appears once the review is under way');
     eq(await mark.getAttribute('data-k'), await p.evaluate(() => todayKey()), 'the control records today');
     await mark.press('Enter');
     await p.waitForFunction(() => document.querySelector('#atlas-revision .atlas-rev-flag.is-done'));
     ok(await p.evaluate(() => !!state.days[todayKey()]?.hifzRev), 'the daily flag is set');
     ok(await mark.evaluate(button => document.activeElement === button), 'the control keeps keyboard focus when the status changes');
-    eq(await scheduleHead.getAttribute('aria-expanded'), 'false', 'recording did not open the schedule');
+    ok(await schedule.isVisible(), 'recording leaves the plan in place');
+    eq(await schedule.locator('[data-act="hifz-rev"]').count(), 0, 'the plan does not duplicate the completion control');
     await p.reload({ waitUntil: 'load' });
     await p.waitForSelector('#atlas-revision .atlas-rev-flag.is-done');
     ok(await p.evaluate(() => !!state.days[todayKey()]?.hifzRev), 'the daily mark survives a reload');
-    await mark.press('Enter');
+    ok(await p.locator('#atlas-revision [data-act="hifz-rev"]').count() === 1, 'and the mark stays reachable to undo it');
+    await p.click('#atlas-revision [data-act="hifz-rev"]');
     await p.waitForFunction(() => !document.querySelector('#atlas-revision .atlas-rev-flag.is-done'));
     ok(await p.evaluate(() => !state.days[todayKey()]?.hifzRev), 'the same control can undo the daily mark');
-    await p.click('#atlas-revision [data-v="schedule"]');
-    eq(await scheduleHead.getAttribute('aria-expanded'), 'true', 'the schedule can still be opened');
-    eq(await schedule.locator('[data-act="hifz-rev"]').count(), 0, 'the schedule does not duplicate the completion control');
     await ctx.close();
   });
 
   await test('nothing throws while all of this happens', async () => {
     const { p, ctx, errors } = await open();
     await p.click('[data-act="atlas-disclosure"][data-v="reading"]');
-    await p.click('#atlas-revision [data-v="schedule"]');
+    await p.click('#atlas-revision [data-act="atlas-schedule-go"]');
     await p.click('[data-act="atlas-chooser"]'); await settle(p, 500);
     await p.click('.atlas-juz-pick[data-j="2"]'); await settle(p, 700);
     eq(errors, [], "no page errors");

@@ -20,7 +20,9 @@
   const UI = { filter: "all", reading: false, schedule: false, chooser: false, openJuz: null, openRest: false, logUndo: null, bulkUndo: null, lastModel: null, signature: null };
   const toggleSection = section => { if (section === "reading" || section === "schedule") UI[section] = !UI[section]; };
   const setChooser = on => { UI.chooser = on === undefined ? !UI.chooser : !!on; return UI.chooser; };
-  const visibleJuz = (j, mem, current) => j <= 4 || j === current || mem > 0;
+  /* a juz earns its own row by holding memorisation or by being where the reader is; every other juz shares one closed
+     group, instead of four quiet rows repeating the same sentence */
+  const visibleJuz = (j, mem, current) => mem > 0 || j === current;
 
   const FILTERS = ["all", "memorised", "progress", "revision"];
   const setFilter = f => { if (FILTERS.includes(f)) UI.filter = f; return UI.filter; };
@@ -159,15 +161,26 @@
     </section>`;
   }
 
+  /* The section's own mark: a mihrab arch over an open page, drawn in the app's thin-line language, monochrome so it
+     reads on the illustration in both themes. It is decoration, so it is hidden from assistive tech. */
+  const EMBLEM = `<svg class="atlas-emblem" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+    <path d="M8 33V17c0-6.1 5.4-11 12-11s12 4.9 12 11v16"/>
+    <path d="M14 33V19c0-3.5 2.7-6.4 6-6.4s6 2.9 6 6.4v14"/>
+    <path d="M11 27h18"/><path d="M5 33h30"/>
+  </svg>`;
+
   function journeyHeader(ctx) {
     return `<header class="atlas-journey-head">
       <div class="atlas-journey-title">
         <h1>${ctx.L("رحلتي مع القرآن", "My Quran journey")}</h1>
-        <nav class="atlas-journey-links" aria-label="${ctx.L("انتقل إلى قسم في رحلة القرآن", "Jump to a Quran journey section")}">
-          <button type="button" data-act="atlas-view" data-v="revision" aria-controls="atlas-revision">${ctx.L("المراجعة", "Review")}</button>
-          <button type="button" data-act="atlas-view" data-v="hifz" aria-controls="atlas-hifz">${ctx.L("الخريطة", "Map")}</button>
-          <button type="button" data-act="atlas-view" data-v="reading" aria-controls="atlas-reading">${ctx.L("القراءة", "Read")}</button>
-        </nav>
+        <div class="atlas-journey-nav">
+          ${EMBLEM}
+          <nav class="atlas-journey-links" aria-label="${ctx.L("انتقل إلى قسم في رحلة القرآن", "Jump to a Quran journey section")}">
+            <button type="button" data-act="atlas-view" data-v="revision" aria-controls="atlas-revision">${ctx.L("المراجعة", "Review")}</button>
+            <button type="button" data-act="atlas-view" data-v="hifz" aria-controls="atlas-hifz">${ctx.L("الحفظ", "Memorise")}</button>
+            <button type="button" data-act="atlas-view" data-v="reading" aria-controls="atlas-reading">${ctx.L("القراءة", "Read")}</button>
+          </nav>
+        </div>
       </div>
     </header>`;
   }
@@ -196,9 +209,9 @@
     const body = first ? `${list(units.slice(0, 3))}
       ${rest.length ? `<details class="atlas-more-due"><summary>${ctx.L(`عرض ${ctx.nf(rest.length)} أخرى`, `Show ${ctx.nf(rest.length)} more`)}</summary>${list(rest)}</details>` : ""}
       <div class="atlas-rev-actions">
-        <button class="btn sm atlas-start-rev" data-act="atlas-mushaf" data-review="true" data-n="${first.n}" data-a="${firstAyah(first)}">${ctx.L("ابدأ المراجعة", "Start revision")}</button>
-        <button class="btn sm atlas-mark-revision" data-act="hifz-rev" data-k="${ctx.esc(ctx.revisionDate || "")}" aria-describedby="atlas-revision-flag">${done ? ctx.L("إلغاء التسجيل", "Undo mark") : ctx.L("أنهيت مراجعة اليوم", "Finished today's revision")}</button>
-        <button class="btn sm ghost" data-act="atlas-view" data-v="schedule">${ctx.L("الجدول", "Schedule")}</button>
+        <button class="btn sm primary atlas-start-rev" data-act="atlas-mushaf" data-review="true" data-n="${first.n}" data-a="${firstAyah(first)}">${ctx.L("ابدأ المراجعة", "Start revision")}</button>
+        ${done || ctx.revisionPagesToday ? `<button class="btn sm atlas-mark-revision" data-act="hifz-rev" data-k="${ctx.esc(ctx.revisionDate || "")}" aria-describedby="atlas-revision-flag">${done ? ctx.L("إلغاء التسجيل", "Undo mark") : ctx.L("أنهيت مراجعة اليوم", "Finished today's revision")}</button>` : ""}
+        <button class="atlas-schedule-link" data-act="atlas-schedule-go">${ctx.L("الجدول", "Schedule")}</button>
       </div>`
       : `<p class="atlas-rev-empty">${ctx.L("مفيش حاجة مسجلة، فمفيش جدول مراجعة لسه.", "Nothing is recorded yet, so there is no revision schedule.")}</p>
          <button class="btn sm" data-act="atlas-view" data-v="hifz">${ctx.L("افتح خريطة المحفوظ", "Open the map")}</button>`;
@@ -208,6 +221,11 @@
         ${first ? `<p class="atlas-rev-line">${ctx.L(`عدد السور المحددة للمراجعة اليوم: ${ctx.nf(units.length)}`, `${ctx.nf(units.length)} surahs due today`)}</p>` : ""}
       </div>${first ? `<span id="atlas-revision-flag" class="atlas-rev-flag${done ? " is-done" : ""}">${done ? ctx.L("✓ مراجعة اليوم مكتملة", "✓ today's revision complete") : ctx.revisionPagesToday ? ctx.L(`راجعت ${ctx.nf(ctx.revisionPagesToday)} صفحة اليوم`, `${ctx.nf(ctx.revisionPagesToday)} revision pages today`) : ctx.L("مراجعة اليوم لم تكتمل", "today's revision not complete")}</span>` : ""}</div>
       ${body}
+      ${first ? `<div class="atlas-schedule-inline" id="atlas-schedule">
+        <h3 class="atlas-schedule-title">${ctx.L("جدول مراجعة الحفظ", "Hifz revision schedule")}</h3>
+        <p class="atlas-rev-note">${ctx.L("التسجيل يومي: علامة واحدة لليوم كله، مش لكل سورة.", "Completion is daily: one mark for the whole day, not per surah.")}</p>
+        ${ctx.scheduleCard || ""}
+      </div>` : ""}
     </section>`;
   }
 
@@ -220,25 +238,6 @@
   }
 
   const readingSection = ctx => disclosure("reading", ctx.L("القراءة وعلامة المصحف", "Reading and bookmark"), readingView(ctx));
-  const scheduleSection = ctx => disclosure("schedule", ctx.L("جدول مراجعة الحفظ", "Hifz revision schedule"),
-    `<p class="atlas-rev-note">${ctx.L("التسجيل يومي: علامة واحدة لليوم كله، مش لكل سورة.", "Completion is daily: one mark for the whole day, not per surah.")}</p>${ctx.scheduleCard || ""}`);
-
-  /* The overview is a read-only ribbon. The map owns the navigation controls. */
-  function overview(m, ctx) {
-    if (!m || !m.juz) return "";
-    const currentJuz = m.continueAt?.juz ?? 1;
-    const ribbon = m.juz.map(j => {
-      const share = j.total ? Math.max(0, Math.min(1, j.mem / j.total)) : 0;
-      return `<span class="atlas-ribbon-cell${j.j === currentJuz ? " is-current" : ""}"><i style="--value:${share.toFixed(3)}"></i></span>`;
-    }).join("");
-    return `<section class="atlas-overview" aria-label="${ctx.L("الأجزاء الثلاثون", "The thirty ajza")}">
-      <span class="atlas-kicker">${ctx.L("الأجزاء الثلاثون", "The thirty ajza")}</span>
-      <p class="atlas-overview-note">${ctx.L("لمحة عن المحفوظ", "Your recorded memorisation at a glance")}</p>
-      <div class="atlas-ribbon" aria-hidden="true">${ribbon}</div>
-      <div class="atlas-ribbon-label" aria-hidden="true"><span>1</span><span>10</span><span>20</span><span>30</span></div>
-    </section>`;
-  }
-
   function juzPicker(m, ctx) {
     if (!UI.chooser) return `<div id="atlas-juz-picker" hidden></div>`;
     const currentJuz = m.continueAt?.juz ?? 1;
@@ -489,9 +488,7 @@
     const moreDue = root.querySelector(".atlas-more-due");
     if (moreDue && moreDueOpen) moreDue.open = true;
     if (UI.reading) put("#atlas-reading", readingSection(ctx));
-    if (UI.schedule) put("#atlas-schedule", scheduleSection(ctx));
     /* the 30-juz ribbon is a picture of the same numbers, so it moves with them */
-    if (root.querySelector(".atlas-overview") && !put(".atlas-overview", overview(next, ctx))) return false;
     if (next.juz && UI.chooser && !put("#atlas-juz-picker", juzPicker(next, ctx))) return false;
 
     const revSet = ctx.today ? revisionSet(ctx.today) : new Set();
@@ -546,13 +543,11 @@
       ${journeyHeader(c)}
       ${hero(m, c)}
       ${revision(m, c)}
-      ${atlas(m, c)}
       ${summary(m, c)}
-      ${overview(m, c)}
+      ${atlas(m, c)}
       ${readingSection(c)}
-      ${c.today?.units?.length ? scheduleSection(c) : ""}
     </div>`;
   }
 
-  return { render, summary, hero, revision, atlas, overview, groups, matches, revisionSet, cellUpdates, patch, shapeOf, setFilter, toggleSection, setChooser, selectJuz, toggleJuz, toggleRest, reset, UI, FILTERS };
+  return { render, summary, hero, revision, atlas, groups, matches, revisionSet, cellUpdates, patch, shapeOf, setFilter, toggleSection, setChooser, selectJuz, toggleJuz, toggleRest, reset, UI, FILTERS };
 });

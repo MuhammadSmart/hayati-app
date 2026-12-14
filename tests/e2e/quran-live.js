@@ -19,6 +19,13 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     await settle(p, 1800);
     return { p, ctx, errors };
   };
+  /* the completion control appears once today's review is under way, so a test that records the day first records that
+     the reader reviewed today, through the app's own state shape */
+  const startReview = p => p.evaluate(() => {
+    const k = todayKey(), day = state.days[k] || (state.days[k] = {});
+    day.quran = Object.assign({ read: 0, rev: 0, newA: 0 }, day.quran, { rev: 2 });
+    render();
+  });
   const snapshot = p => p.evaluate(() => {
     const cell = document.querySelector('.atlas-cell[data-n="2"]');
     /* the first cell of al-Baqara sits in juz 1 and counts that juz's part (review: whole surah vs juz part), so "count"
@@ -169,6 +176,7 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     const { p, ctx } = await open();
     const before = await p.$eval('.atlas-rev-mini', e => e.textContent.replace(/\s+/g, ' '));
     ok(/مراجعة اليوم لم تكتمل|today's revision not complete/.test(before), "the day starts unfinished");
+    await startReview(p); await settle(p, 600);
     await p.click('#atlas-revision [data-act="hifz-rev"]');
     await p.waitForSelector('#atlas-revision .atlas-rev-flag.is-done');
     const inView = await p.$eval('#atlas-revision', e => e.textContent.replace(/\s+/g, ' '));
@@ -389,6 +397,7 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     const { p, ctx } = await open();
     await p.evaluate(() => { state.day = "2026-01-01"; render(); });
     await settle(p, 800);
+    await startReview(p); await settle(p, 600);
     await p.click('#atlas-revision [data-act="hifz-rev"]');
     await p.waitForSelector('#atlas-revision .atlas-rev-flag.is-done');
     const r = await p.evaluate(() => ({ today: !!(state.days[todayKey()] || {}).hifzRev, other: !!(state.days["2026-01-01"] || {}).hifzRev,

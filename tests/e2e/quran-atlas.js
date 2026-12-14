@@ -117,7 +117,9 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     const { p, ctx, errors } = await open();
     eq(errors, [], "no page errors");
     ok(await p.$('#main > .atlas-journey') !== null, "the journey is the page itself");
-    eq(await p.$$eval('.atlas .card', els => els.length), 0, "reading and schedule cards open on demand");
+    /* the revision plan is on the page by design now; the reading card is still on demand */
+    eq(await p.$$eval('.atlas .card', els => els.length), 1, "the plan's own card is on the page, and no other card is");
+    eq(await p.locator('#atlas-reading-body .card').count(), 0, 'the reading card is not rendered until its disclosure opens');
     await ctx.close();
   });
 

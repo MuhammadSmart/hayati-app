@@ -665,6 +665,9 @@ const ACT = {
     target.scrollIntoView({block:"start"});
   },
   "atlas-disclosure": el => { HayatiQuranAtlas.toggleSection(el.dataset.v); render(); },
+  /* the plan sits inline under today's list now, so «الجدول» is a jump to it rather than a disclosure to open */
+  "atlas-schedule-go": () => { const el = document.getElementById("atlas-schedule"); if (!el) return;
+    el.setAttribute("tabindex", "-1"); el.scrollIntoView({ block: "start" }); el.focus({ preventScroll: true }); },
   "atlas-chooser": () => { HayatiQuranAtlas.setChooser(); render(); },
   "atlas-juz-go": el => {
     const j = +el.dataset.j, m = hifzModel(), hasQuery = !!state.hifzSearch.trim();
