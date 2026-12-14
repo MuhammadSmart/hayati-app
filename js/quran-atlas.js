@@ -173,17 +173,20 @@
 
   /* The labels are tabs, not chips: plain text on the page's own paper, one of them current. The section that is not
      chosen is not on the page at all, so there is no scrolled-past half of it. */
+  /* The header is main's header: the illustration as it is, the title, and the three labels inside it. The labels are the
+     tab switcher now, in the approved order with الحفظ in the middle, and the emblem sits above the title. */
   function journeyHeader(ctx, tab) {
     const label = { revision: ctx.L("المراجعة", "Review"), hifz: ctx.L("الحفظ", "Memorise"), reading: ctx.L("القراءة", "Read") };
     return `<header class="atlas-journey-head">
       <div class="atlas-journey-title">
-        <div class="atlas-journey-brand">${EMBLEM}<h1>${ctx.L("رحلتي مع القرآن", "My Quran journey")}</h1></div>
+        ${EMBLEM}
+        <h1>${ctx.L("رحلتي مع القرآن", "My Quran journey")}</h1>
+        <nav class="atlas-journey-links" role="tablist" aria-label="${ctx.L("أقسام رحلة القرآن", "Quran journey sections")}">
+          ${TABS.map(v => `<button type="button" role="tab" class="atlas-tab" id="atlas-tab-${v}" data-act="atlas-tab" data-v="${v}"
+            aria-selected="${tab === v}" aria-controls="atlas-panel-${v}" tabindex="${tab === v ? 0 : -1}">${label[v]}</button>`).join("")}
+        </nav>
       </div>
-    </header>
-    <div class="atlas-tabs" role="tablist" aria-label="${ctx.L("أقسام رحلة القرآن", "Quran journey sections")}">
-      ${TABS.map(v => `<button type="button" role="tab" class="atlas-tab" id="atlas-tab-${v}" data-act="atlas-tab" data-v="${v}"
-        aria-selected="${tab === v}" aria-controls="atlas-panel-${v}" tabindex="${tab === v ? 0 : -1}">${label[v]}</button>`).join("")}
-    </div>`;
+    </header>`;
   }
 
   function revision(m, ctx) {
@@ -225,18 +228,6 @@
     </section>`;
   }
 
-  function journeyHeader(ctx, tab) {
-    const label = { revision: ctx.L("المراجعة", "Review"), hifz: ctx.L("الحفظ", "Memorise"), reading: ctx.L("القراءة", "Read") };
-    return `<header class="atlas-journey-head">
-      <div class="atlas-journey-title">
-        <div class="atlas-journey-brand">${EMBLEM}<h1>${ctx.L("رحلتي مع القرآن", "My Quran journey")}</h1></div>
-      </div>
-    </header>
-    <div class="atlas-tabs" role="tablist" aria-label="${ctx.L("أقسام رحلة القرآن", "Quran journey sections")}">
-      ${TABS.map(v => `<button type="button" role="tab" class="atlas-tab" id="atlas-tab-${v}" data-act="atlas-tab" data-v="${v}"
-        aria-selected="${tab === v}" aria-controls="atlas-panel-${v}" tabindex="${tab === v ? 0 : -1}">${label[v]}</button>`).join("")}
-    </div>`;
-  }
 
   function revision(m, ctx) {
     const units = ctx.today?.units || [], done = !!ctx.revisionDoneToday;

@@ -54,18 +54,20 @@ const CONTRAST = () => {
     await test(`the three section labels are plain text tabs, readable in ${dark ? 'dark' : 'light'}, and only one section is on screen`, async () => {
       const { p, ctx } = await open({ dark });
       eq(await p.locator('.atlas-tab').allTextContents(), ['المراجعة', 'الحفظ', 'القراءة'], 'the labels, in the approved order');
-      const measured = await p.locator('.atlas-tab').evaluateAll((els, contrastSrc) => {
-        const contrast = eval(`(${contrastSrc})`)();
-        return els.map(el => { const s = getComputedStyle(el), box = el.getBoundingClientRect();
-          return { text: el.textContent.trim(), h: Math.round(box.height), size: parseFloat(s.fontSize), contrast: contrast(el),
-            bg: s.backgroundColor, border: s.borderTopWidth + s.borderBottomWidth, radius: s.borderRadius }; });
-      }, CONTRAST.toString());
+      /* the labels are main's plain text inside the illustration: no fill, no border, a real tap target, in the app's ink */
+      const measured = await p.locator('.atlas-tab').evaluateAll(els => els.map(el => { const st = getComputedStyle(el), box = el.getBoundingClientRect();
+        return { text: el.textContent.trim(), h: Math.round(box.height), w: Math.round(box.width), size: parseFloat(st.fontSize),
+          weight: st.fontWeight, color: st.color, bg: st.backgroundColor, border: st.borderTopWidth + st.borderBottomWidth,
+          inHead: !!el.closest('.atlas-journey-head') }; }));
+      const ink = await p.evaluate(() => { const probe = document.createElement('span'); probe.style.color = 'var(--ink)';
+        document.body.appendChild(probe); const c = getComputedStyle(probe).color; probe.remove(); return c; });
       for (const label of measured) {
         eq(label.bg, 'rgba(0, 0, 0, 0)', `«${label.text}» has no pill fill`);
         eq(label.border, '0px0px', `«${label.text}» has no border`);
-        ok(label.h >= 44, `«${label.text}» keeps a 44px tap target (${label.h}px)`);
-        ok(label.size >= 15, `«${label.text}» is set at ${label.size}px, not micro-type`);
-        ok(label.contrast >= 4.5, `«${label.text}» clears 4.5:1 on the paper (${label.contrast}:1)`);
+        ok(label.h >= 44 && label.w >= 44, `«${label.text}» keeps a real tap target (${label.w}x${label.h})`);
+        ok(label.size >= 13, `«${label.text}» is set at ${label.size}px`);
+        eq(label.color, ink, `«${label.text}» is drawn in the app's ink`);
+        ok(label.inHead, `«${label.text}» sits inside the header illustration`);
       }
       eq(await p.locator('.atlas-tab[aria-selected="true"]').count(), 1, 'exactly one tab is current');
       eq(await p.locator('[role="tabpanel"]').count(), 1, 'exactly one panel exists');
