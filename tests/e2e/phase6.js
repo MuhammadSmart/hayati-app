@@ -65,7 +65,7 @@ const base = (over = {}) => Object.assign({ live: true, off: false, hour: 13, sl
     await p.evaluate(() => { location.hash = '#quran'; }); await p.waitForTimeout(700);
     /* the reading card now lives in the section's القراءة view (owner, 2026-12-14) */
     if (await p.locator('.qsetup').count()) await p.click('[data-act="qsetup-skip"]');
-    await p.evaluate(() => document.querySelector('[data-act="atlas-disclosure"][data-v="reading"]').click()); await p.waitForTimeout(500);
+    await p.evaluate(() => document.querySelector('[data-act="atlas-tab"][data-v="reading"]').click()); await p.waitForTimeout(700);
     const r = await p.evaluate(y => { state.day = y; render(); const c = document.getElementById('quran-card'); return { g: quranGoalOn(y), card: c ? c.textContent : '' }; }, y);
     await p.evaluate(() => { location.hash = '#work'; }); await p.waitForTimeout(700);
     const tl = await p.evaluate(y => { state.day = y; render(); const t = document.getElementById('timeline'); return t ? t.textContent : ''; }, y);

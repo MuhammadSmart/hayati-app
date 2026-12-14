@@ -25,6 +25,7 @@ const Q = require('../../js/quran-core.js');
     eq(await p.evaluate(() => quranMem()), expected, 'setup records exact non-duplicated passages');
     eq(await p.evaluate(() => S().revDays), 7, 'the chosen revision cycle is saved');
     eq(await p.evaluate(() => revisionPlan().groups.length), 7, 'the schedule has seven daily portions');
+    await p.evaluate(() => document.querySelector('[data-act="atlas-tab"][data-v="revision"]').click()); await p.waitForTimeout(600);
     ok(await p.locator('#atlas-revision .atlas-due').count() > 0, 'today has an assigned revision portion');
     await p.reload(); await p.waitForSelector('.atlas-journey');
     eq(await p.locator('.qsetup').count(), 0, 'existing memorisation skips setup after reload');
