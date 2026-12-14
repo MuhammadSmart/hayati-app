@@ -153,7 +153,13 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     await p.keyboard.press('Enter');
     await settle(p, 1200);
     eq(await p.$eval('#atlas-juz-open .atlas-juz-head', e => e.dataset.j), "29", "the previous step shows juz 29");
-    eq(await p.evaluate(() => document.activeElement && document.activeElement.classList.contains('atlas-step')), true, "and keeps focus on a step button");
+    eq(await p.evaluate(() => { const a = document.activeElement; return a && a.classList.contains('atlas-step') ? a.dataset.d + ':' + a.dataset.j : ''; }), "-1:28", "and keeps focus on the previous step, which now leads to juz 28");
+    await p.click('.atlas-led-row[data-j="2"]');
+    await settle(p, 900);
+    await p.focus('.atlas-step[data-d="-1"]');
+    await p.keyboard.press('Enter');
+    await settle(p, 1200);
+    eq(await p.evaluate(() => document.activeElement && document.activeElement.classList.contains('atlas-juz-name') && document.activeElement.closest('[id="atlas-juz-open"]') !== null), true, "at juz 1 the previous step is disabled, so focus lands on the juz name");
     const sizes = await p.$$eval('.atlas-step, .atlas-view', els => els.map(e => Math.round(e.getBoundingClientRect().height)));
     ok(sizes.every(h => h >= 44), `the step and view buttons are 44px tall (${[...new Set(sizes)].join(', ')})`);
     const rows = await p.$$eval('.atlas-led-row', els => els.map(e => Math.round(e.getBoundingClientRect().height)));

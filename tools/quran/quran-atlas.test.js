@@ -94,7 +94,7 @@ const full = {}; AYAHS.forEach((n, i) => { full[i + 1] = n; });
     ok(/50\/141 <span class="atlas-cell-part">in juz 1</.test(html), "al-Baqara in juz 1 shows that juz's segment and says so, never 50/286 beside a juz count");
     ok(!/%/.test(html.replace(/style="[^"]*"/g, "")), "no percentage is shown in the map");
     ok(/aria-label="Surah 2, juz 1: 50 of 141 ayahs in this juz; whole surah Surah 2: in progress, 50 of 286 ayahs/.test(html), "each cell carries its state in words, the juz part and the whole surah, for a screen reader");
-    ok(/class="atlas-step" data-act="atlas-juz" data-j="0" disabled/.test(html) && /class="atlas-step" data-act="atlas-juz" data-j="2" aria-label="Next juz: juz 2"/.test(html), "juz 1 has no previous step and a next step named for juz 2");
+    ok(/class="atlas-step" data-act="atlas-juz" data-j="0" data-d="-1" disabled/.test(html) && /class="atlas-step" data-act="atlas-juz" data-j="2" data-d="1" aria-label="Next juz: juz 2"/.test(html), "juz 1 has no previous step and a next step named for juz 2");
   });
 
   await test('a filter reveals matches across every juz, and an empty result says so', () => {

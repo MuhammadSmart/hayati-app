@@ -3,20 +3,21 @@
 `APP_VERSION` 2026-12-14.03 → 2026-12-14.04 and `SHELL_CACHE` v181 → v182, because the shell files changed. Nothing
 stored changes.
 
-- The atlas is now the first card on the Quran page, under the name «أطلس القرآن», with three views: القراءة، الحفظ،
+- The atlas is now the first card under the position card on the Quran page, under the name «أطلس القرآن», with three views: القراءة، الحفظ،
   المراجعة. الحفظ is the default.
 - A page ledger shows the whole Mushaf: one row per juz and one mark per page. A tall mark is a page memorised to its
   last ayah, a short one a page begun. Each page sits under the juz of its first ayah.
 - In الحفظ, a ledger row shows that juz below the ledger and moves focus to it. The juz has 44px previous and next
-  buttons, and its surahs are named cards with their number.
+  buttons that keep focus, and its surahs are named cards with their number. Entering the Quran page opens the
+  current juz again.
 - In القراءة, the card names the khatma page and «كمّل القراءة» opens the Mushaf there. The ledger marks that page, and
-  each row opens the Mushaf at the first page of its juz.
-- المراجعة holds today's revision, which was below the map before.
+  each row opens the Mushaf at the first page of its juz. Its marks still show what is memorised.
+- المراجعة holds today's revision, which sat between the position card and the map before.
 - The surah search sits in الحفظ, beside the map it narrows.
 - A memorisation change keeps the juz on screen where it is. Finishing a surah no longer redraws the whole map, and the
   ledger fills in place.
-- «كمّل الحفظ» on the position card opens the surah in its own juz, even after another juz was picked, and takes focus
-  to it. «افتح المراجعة» opens the revision view.
+- «كمّل الحفظ» on the position card opens the surah in its own juz, even after another juz was picked or a search
+  typed, and takes focus to it. «افتح المراجعة» opens the revision view.
 
 ## 2026-12-14.03 — the atlas, made usable with a thumb and a keyboard
 

@@ -29,6 +29,7 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
       juz: document.querySelector('.atlas-juz-head[data-j="1"] .atlas-juz-sum').textContent.replace(/\s+/g, ' ').trim(),
       scroll: Math.round(window.scrollY), openGroups: [...document.querySelectorAll('.atlas-led-row[aria-pressed="true"]')].map(e => e.dataset.j),
       fullPages: document.querySelectorAll('.atlas-led-p.pf-full').length,
+      p8: (e => e && e.className + ' ' + e.querySelector('b').style.height)(document.querySelector('.atlas-led-p[data-p="8"]')),
       filter: [...document.querySelectorAll('.atlas-filter')].find(e => e.getAttribute('aria-pressed') === "true").dataset.f };
   });
 
@@ -45,7 +46,8 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     ok(before.whole === "50/286" && after.whole === "55/286", `and its label carries the whole surah, 50/286 -> 55/286 (${before.whole} -> ${after.whole})`);
     ok(before.tile === "100" && after.tile === "105", `the memorised-ayah tile follows, 100 -> 105 (${before.tile} -> ${after.tile})`);
     ok(before.juz.includes("50/148") && after.juz.includes("55/148"), `the juz row follows, 50/148 -> 55/148 (${after.juz})`);
-    ok(after.fullPages > before.fullPages, `the ledger fills another page in place (${before.fullPages} -> ${after.fullPages} whole pages)`);
+    /* page 8 holds 2:49-57, so 50 -> 55 takes it from 2 of 9 ayahs (shown at the 25% floor) to 7 of 9 */
+    ok(/pf-part.* 25%$/.test(before.p8) && /pf-part.* 78%$/.test(after.p8) && after.fullPages === before.fullPages, `the ledger mark for page 8 fills in place (${before.p8} -> ${after.p8})`);
     eq(await p.$eval('.atlas-led-row[data-j="1"]', e => e.getAttribute('aria-label')).then(a => a.includes('55/148')), true, "and the ledger row for juz 1 says 55/148");
     eq(await p.evaluate(() => performance.getEntriesByType('navigation').length + ':' + location.href), nav, "no navigation and no reload happened");
     ok(after.fill !== before.fill, `the fill changed with the count (${before.fill} -> ${after.fill})`);

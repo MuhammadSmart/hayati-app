@@ -6,7 +6,8 @@
  *   - counts are counts, never percentages; a value the metadata cannot support is shown as unavailable, never as 0
  *   - memorisation state and revision state are drawn separately and never merged
  *   - three views of the same Quran: reading (where the khatma stands), memorisation (the default) and revision
- *   - the 30 ajza are one page ledger, a mark per page; one juz is open below it, the current one on load
+ *   - the 30 ajza are one page ledger, a mark per page; one juz is open below it, the current one each time the
+ *     Quran page is entered, and fixed while you log so finishing a surah never moves it
  *   - surah names are visible at rest, in Arabic or transliterated to match the language
  *   - status is never colour alone: every cell carries a glyph and its state word
  *   - a surah that crosses a juz appears in each juz it touches, but its ayahs are counted once, from the model
@@ -252,7 +253,7 @@
     const block = (g, shown, steps) => {
       const jt = juzTexts(g, juzStatsFor(m, g), ctx);
       const step = (d, label) => { const to = g.j + d, off = to < 1 || to > 30;
-        return `<button class="atlas-step" data-act="atlas-juz" data-j="${to}"${off ? " disabled" : ""} aria-label="${ctx.esc(off ? label : `${label}: ${ctx.L(`الجزء ${ctx.nf(to)}`, `juz ${ctx.nf(to)}`)}`)}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="${d < 0 ? "M15 6l-6 6 6 6" : "M9 6l6 6-6 6"}"/></svg></button>`; };
+        return `<button class="atlas-step" data-act="atlas-juz" data-j="${to}" data-d="${d}"${off ? " disabled" : ""} aria-label="${ctx.esc(off ? label : `${label}: ${ctx.L(`الجزء ${ctx.nf(to)}`, `juz ${ctx.nf(to)}`)}`)}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="${d < 0 ? "M15 6l-6 6 6 6" : "M9 6l6 6-6 6"}"/></svg></button>`; };
       const cells = shown.map(x => cell(x, ctx, revSet, g.j) + (ctx.openSurah === x.n && !panelShown ? (panelShown = true, detail(x, ctx, revSet)) : "")).join("");
       return `<div class="atlas-juz is-open"${steps ? ` id="atlas-juz-open"` : ""}>
         <div class="atlas-juz-head${jt.quiet ? " is-quiet" : ""}" data-j="${g.j}">

@@ -80,6 +80,8 @@ function render(){
 }
 /* direct links: #item/<id> opens one Explore item (3.1). The item still has to pass isContentPublishable in direct mode. */
 function route(){ let h = location.hash.slice(1), show = null; const prev = state.view;
+  /* the atlas opens on the current juz each time the Quran page is entered; a juz picked or pinned earlier is not kept */
+  if (h !== prev && h === "quran" && typeof HayatiQuranAtlas === "object") HayatiQuranAtlas.UI.openJuz = null;
   if (h === "more") h = "life"; /* 2A: the old More hub is now My Life; the link keeps working */
   /* the Work page and the field-courses page are gone: an old #work or #work-courses link lands on Today */
   if (h === "work" || h === "work-courses" || h.startsWith("work-courses/")){ h = "today"; try { history.replaceState(null, "", "#today"); } catch (e){} }
@@ -576,7 +578,7 @@ const ACT = {
   "qada": el => { const s = S(); saveSettings({qadaMadeUp: Math.max(0,(s.qadaMadeUp||0)+ +el.dataset.d)}); },
   "surah-open": el => { const n = +el.dataset.n;
     /* the continue card opens its surah in its own juz, then takes the reader there; a cell toggles its own panel */
-    if (el.dataset.juz && typeof HayatiQuranAtlas === "object"){ HayatiQuranAtlas.showJuz(+el.dataset.juz); state.openSurah = n; render(); atlasLand('.atlas-cell[aria-expanded="true"]'); return; }
+    if (el.dataset.juz && typeof HayatiQuranAtlas === "object"){ HayatiQuranAtlas.showJuz(+el.dataset.juz); state.openSurah = n; state.hifzSearch = ""; render(); atlasLand('.atlas-cell[aria-expanded="true"]'); return; }
     state.openSurah = state.openSurah===n ? null : n; render(); },
   "hifz": el => withLiveAtlas(() => quranStep(+el.dataset.n, +el.dataset.d)),
   "hifz-add": el => withLiveAtlas(() => quranStep(+el.dataset.n, +el.dataset.d)),
@@ -586,7 +588,10 @@ const ACT = {
   "atlas-filter": el => { HayatiQuranAtlas.setFilter(el.dataset.f); render(); },
   "atlas-view": el => { HayatiQuranAtlas.setView(el.dataset.v); render(); },
   /* a ledger row shows its juz below the ledger and takes the reader to it; the step buttons stay where they are */
-  "atlas-juz": el => { const row = el.classList.contains("atlas-led-row"); HayatiQuranAtlas.showJuz(+el.dataset.j); state.openSurah = null; state.hifzSearch = ""; render(); if (row) atlasLand("#atlas-juz-open .atlas-juz-name"); },
+  "atlas-juz": el => { const row = el.classList.contains("atlas-led-row"), d = el.dataset.d; HayatiQuranAtlas.showJuz(+el.dataset.j); state.openSurah = null; state.hifzSearch = ""; render();
+    /* a step keeps focus on the same step; at juz 1 or 30 that step is disabled, so the juz's own name takes it */
+    const st = d && document.querySelector(`#atlas-juz-open .atlas-step[data-d="${d}"]`);
+    if (st && !st.disabled) st.focus({preventScroll: true}); else if (row || d) atlasLand("#atlas-juz-open .atlas-juz-name"); },
   "atlas-page": el => { state.mushafPage = +el.dataset.p || 1; state.selAya = null; state.hitAya = null; location.hash = "#mushaf"; },
   "atlas-mushaf": el => { location.hash = `#mushaf/${+el.dataset.n}/${+el.dataset.a || 1}`; },
   "atlas-revision": () => { HayatiQuranAtlas.setView("rev"); render(); const b = document.querySelector('[data-act="hifz-rev"]'); if (b){ b.scrollIntoView({block:"center"}); b.focus(); } },
