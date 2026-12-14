@@ -12,7 +12,8 @@ stored changes.
   current juz again.
 - In القراءة, the card names the khatma page and «كمّل القراءة» opens the Mushaf there. The ledger marks that page, and
   each row opens the Mushaf at the first page of its juz. Its marks still show what is memorised.
-- المراجعة holds today's revision, which sat between the position card and the map before.
+- المراجعة holds today's revision, which sat between the position card and the map before, and its own «راجعته»
+  button, which records the day like the one in the revision schedule card.
 - The surah search sits in الحفظ, beside the map it narrows.
 - A memorisation change keeps the juz on screen where it is. Finishing a surah no longer redraws the whole map, and the
   ledger fills in place.

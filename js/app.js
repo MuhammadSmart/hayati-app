@@ -1149,7 +1149,7 @@ function hifzModel(){
 function atlasCtx(){
   const day = todayKey();
   return { L, LANG, SURAH_AR, SURAH_TR, esc, nf, unitLabel, query: state.hifzSearch || "",
-    today: revisionFor(day), revisionDoneToday: !!((state.days[day] || {}).hifzRev),
+    today: revisionFor(day), revisionDoneToday: !!((state.days[day] || {}).hifzRev), revKey: day,
     openSurah: state.openSurah, reading: { page: S().readingPage || 1, juz: juzOf(S().readingPage || 1) },
     /* the existing manual controls, unchanged, inside the surah's own panel */
     details: n => { const m = clamp(S().hifz[n] || 0, 0, AYAHS[n-1]), total = AYAHS[n-1], cur = state.hifzCurrent === n;

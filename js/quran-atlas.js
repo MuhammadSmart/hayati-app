@@ -160,7 +160,7 @@
       </div>
       <ul class="atlas-rev-list">${units}</ul>
       <p class="atlas-rev-note">${ctx.L("التسجيل يومي: علامة واحدة لليوم كله، مش لكل سورة.", "Completion is daily: one mark for the whole day, not per surah.")}</p>
-      <div class="atlas-hero-actions"><button class="btn sm" data-act="atlas-revision">${ctx.L("افتح المراجعة", "Open revision")}</button></div>
+      <div class="atlas-hero-actions"><button class="btn sm ${done ? "primary" : ""}" data-act="hifz-rev" data-k="${ctx.esc(ctx.revKey || "")}" aria-pressed="${done}">${done ? ctx.L("راجعته ✓", "Revised ✓") : ctx.L("راجعته", "Mark revised")}</button></div>
     </section>`;
   }
 
@@ -396,6 +396,9 @@
     const nearOf = e => [e.dataset.n, e.dataset.j, e.dataset.f].map(x => x == null ? "" : x).join("|");
     const focusKey = focused ? idOf(focused) : null, focusNear = focused ? nearOf(focused) : null;
 
+    /* what the reader is looking at stays where it is on screen, even when the summary or the position card above it
+       changes height (finishing a surah swaps the position card for a shorter one) */
+    const anchor = root.querySelector('.atlas-cell[aria-expanded="true"]') || (focused && focused.closest(".atlas-cell")) || focused, anchorTop = anchor ? anchor.getBoundingClientRect().top : null;
     const put = (sel, html) => { const el = root.querySelector(sel); if (!el) return false; el.outerHTML = html.trim(); return true; };
     if (!put(".atlas-summary", summary(next, ctx))) return false;
     if (!put(".atlas-hero", hero(next, ctx))) return false;
@@ -442,6 +445,7 @@
       root.querySelectorAll(`.atlas-detail[data-n="${ctx.openSurah}"]`).forEach(panel => { if (s) panel.outerHTML = detail(s, ctx, revSet); });
     }
 
+    if (anchor && anchor.isConnected && typeof window !== "undefined") { const dy = anchor.getBoundingClientRect().top - anchorTop; if (Math.abs(dy) >= 0.5) window.scrollBy({ top: dy, behavior: "instant" }); }
     UI.lastModel = next; UI.lastRev = revSet;
     UI.signature = shapeOf(next, ctx);
     /* focus goes back to the very control that was held, matched on its whole identity (act plus the surah, step, value

@@ -71,7 +71,8 @@ const full = {}; AYAHS.forEach((n, i) => { full[i + 1] = n; });
   });
 
   await test('today revision lists the assigned units and keeps the daily mark separate from per-surah state', () => {
-    const r = A.revision(derive({ 2: 50 }), ctx({ today: { units: [{ n: 2 }, { n: 112 }] }, revisionDoneToday: true }));
+    const r = A.revision(derive({ 2: 50 }), ctx({ today: { units: [{ n: 2 }, { n: 112 }] }, revisionDoneToday: true, revKey: "2026-12-14" }));
+    ok(/data-act="hifz-rev" data-k="2026-12-14" aria-pressed="true"/.test(r), "the view carries today's record button, pressed once recorded");
     ok(/S2/.test(r) && /S112/.test(r), "both units are listed");
     ok(/recorded today/.test(r), "the daily mark is shown");
     ok(/Completion is daily/.test(r), "and the note says the mark is daily, not per surah");
