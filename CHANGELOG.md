@@ -1,3 +1,10 @@
+## 2026-12-14.08 — whole juz and surah selection
+
+`APP_VERSION` 2026-12-14.07 → 2026-12-14.08 and `SHELL_CACHE` v185 → v186.
+
+- Each open juz in the mobile memorisation map can be recorded in full or removed, using its exact ayah boundaries.
+- An open surah offers a clearly labelled whole-surah action. The last whole-unit change can be undone from the map.
+
 ## 2026-12-14.07 — quicker actions in the Quran journey
 
 `APP_VERSION` 2026-12-14.06 → 2026-12-14.07 and `SHELL_CACHE` v184 → v185.

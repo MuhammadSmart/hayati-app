@@ -130,6 +130,8 @@ html[dir="ltr"] .atlas-journey-head::before { transform: scaleX(-1); }
 .atlas-d-actions .btn, .atlas-log-undo { min-height: 44px; white-space: normal; }
 .atlas-log-undo { justify-self: start; }
 .atlas-map-undo { margin-block: 6px; }
+.atlas-juz-actions { display: flex; justify-content: flex-start; padding: 6px 4px; }
+.atlas-juz-actions .btn { min-height: 44px; }
 .atlas-d-adjust { padding-block-start: 6px; border-block-start: 1px solid var(--line); }
 .atlas-d-seg { padding: 1px 7px; color: var(--gold); border: 1px solid var(--journey-edge); border-radius: 999px; font-size: 11px; }
 .atlas-d-seg.is-off, .atlas-empty { color: var(--ink-2); }

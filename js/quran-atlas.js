@@ -17,7 +17,7 @@
   else root.HayatiQuranAtlas = factory();
 })(typeof self !== "undefined" ? self : this, function () {
   /* in-memory only: never persisted, so no new stored field is introduced */
-  const UI = { filter: "all", reading: false, schedule: false, chooser: false, openJuz: null, openRest: false, logUndo: null, lastModel: null, signature: null };
+  const UI = { filter: "all", reading: false, schedule: false, chooser: false, openJuz: null, openRest: false, logUndo: null, bulkUndo: null, lastModel: null, signature: null };
   const toggleSection = section => { if (section === "reading" || section === "schedule") UI[section] = !UI[section]; };
   const setChooser = on => { UI.chooser = on === undefined ? !UI.chooser : !!on; return UI.chooser; };
   const visibleJuz = (j, mem, current) => j <= 4 || j === current || mem > 0;
@@ -387,7 +387,9 @@
         <span class="atlas-juz-sum">${jt.sum}</span>
         <span class="atlas-juz-chev" aria-hidden="true">${open ? "▾" : "▸"}</span>
       </button>`;
-      const body = open ? `<div class="atlas-cells" id="atlas-juz-${g.j}">${shown.map(x => cell(x, ctx, revSet, g.j) + (ctx.openSurah === x.n && !panelShown ? (panelShown = true, detail(x, ctx, revSet)) : "")).join("")}</div>` : `<div class="atlas-cells" id="atlas-juz-${g.j}" hidden></div>`;
+      const complete = st.total > 0 && st.mem === st.total;
+      const unitAction = `<div class="atlas-juz-actions"><button class="btn sm${complete ? " ghost" : ""}" data-act="atlas-juz-full" data-j="${g.j}" data-mode="${complete ? "remove" : "add"}">${complete ? ctx.L("إلغاء تسجيل الجزء كاملًا", "Remove this juz from memorisation") : ctx.L("سجّل الجزء كاملًا", "Mark whole juz memorised")}</button></div>`;
+      const body = open ? `${!filtering ? unitAction : ""}<div class="atlas-cells" id="atlas-juz-${g.j}">${shown.map(x => cell(x, ctx, revSet, g.j) + (ctx.openSurah === x.n && !panelShown ? (panelShown = true, detail(x, ctx, revSet)) : "")).join("")}</div>` : `<div class="atlas-cells" id="atlas-juz-${g.j}" hidden></div>`;
       return `<div class="atlas-juz${open ? " is-open" : ""}">${head}${body}</div>`;
     };
     const restRow = () => rest.length === 0 ? "" : `<div class="atlas-juz atlas-rest${UI.openRest ? " is-open" : ""}">
@@ -410,6 +412,7 @@
         <button class="btn sm atlas-juz-trigger" id="atlas-juz-trigger" data-act="atlas-chooser" aria-expanded="${UI.chooser}" aria-controls="atlas-juz-picker">${ctx.L("اختر جزءًا", "Choose juz")}</button>
       </div>
       ${juzPicker(m, ctx)}
+      ${ctx.bulkUndo ? `<div class="atlas-map-undo"><button class="btn sm ghost" data-act="atlas-undo-bulk">${ctx.L(`تراجع عن تسجيل ${ctx.bulkUndo.kind === "juz" ? "الجزء" : "السورة"} ${ctx.nf(ctx.bulkUndo.n)}`, `Undo ${ctx.bulkUndo.kind === "juz" ? "juz" : "surah"} ${ctx.nf(ctx.bulkUndo.n)}`)}</button></div>` : ""}
       ${ctx.logUndo && (ctx.openSurah !== ctx.logUndo.n || !matches(UI.filter, m.surahs[ctx.logUndo.n - 1], revSet) || !hitsQuery(m.surahs[ctx.logUndo.n - 1], ctx)) ? `<div class="atlas-map-undo"><button class="btn sm ghost atlas-log-undo" data-act="atlas-undo-log" data-n="${ctx.logUndo.n}" data-a="${ctx.logUndo.a}">${ctx.L(`تراجع عن تسجيل الآية ${ctx.nf(ctx.logUndo.a)}`, `Undo ayah ${ctx.nf(ctx.logUndo.a)}`)}</button></div>` : ""}
       <div class="atlas-groups">${groupsHtml || emptyFilter(ctx)}</div>
     </section>`;
