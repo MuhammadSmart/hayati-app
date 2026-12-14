@@ -100,3 +100,72 @@
 @media (prefers-reduced-motion:reduce){
   .atlas-hero-bar i,.atlas-cell-fill i{transition:none}
 }
+
+/* ---- the three views: القراءة / الحفظ / المراجعة, الحفظ selected by default ---- */
+.atlas-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding:4px;border-radius:13px;background:var(--surface-2);border:1px solid var(--line)}
+.atlas-tab{min-height:44px;font:inherit;font-size:13px;font-weight:700;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--ink-2);cursor:pointer}
+.atlas-tab[aria-pressed="true"]{background:var(--surface);border-color:var(--line);color:var(--ink);box-shadow:0 2px 6px #00000009}
+
+/* ---- the hero card: the current position, its ribbon and the one next step ---- */
+.atlas-hero{background:var(--accent);color:var(--accent-ink);border-radius:18px;padding:15px 16px 14px;border:1px solid var(--accent);box-shadow:0 1px 0 #00000010}
+.atlas-hero .atlas-kicker{color:var(--paper)}
+.atlas-hero-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.atlas-hero-id{min-width:0}
+.atlas-hero-name{margin:2px 0 0;font-family:var(--ar);font-size:30px;line-height:1.25;font-weight:700;color:inherit}
+.atlas-hero-count{margin:0;font-size:13px;color:var(--accent-ink);opacity:.82;font-variant-numeric:tabular-nums}
+.atlas-hero-juz{flex:none;font-size:11px;padding:2px 9px;border:1px solid #ffffff59;border-radius:999px;color:var(--accent-ink)}
+.atlas-marks{display:flex;gap:3px;margin:11px 0 6px;direction:inherit}
+.atlas-mark{flex:1;height:12px;border-radius:2px;background:#ffffff2e;overflow:hidden}
+.atlas-mark>i{display:block;width:100%;height:100%;background:var(--paper);transform-origin:left;transform:scaleX(var(--value));transition:transform .36s ease}
+html[dir=rtl] .atlas-mark>i{transform-origin:right}
+.atlas-hero-next{margin:0;font-size:12.5px;color:var(--accent-ink);opacity:.82}
+.atlas-hero-actions{display:flex;gap:8px;margin-top:11px;flex-wrap:wrap}
+.atlas-hero .btn.primary{background:var(--paper);border-color:var(--paper);color:var(--accent);flex:1}
+.atlas-hero .btn:not(.primary){background:#ffffff14;border-color:#ffffff59;color:var(--accent-ink)}
+.atlas-hero.is-empty,.atlas-hero.is-done{background:var(--surface-2);color:var(--ink);border-color:var(--line)}
+.atlas-hero.is-empty .atlas-kicker,.atlas-hero.is-done .atlas-kicker{color:var(--ink-2)}
+.atlas-hero.is-empty .atlas-hero-line,.atlas-hero.is-done .atlas-hero-line{color:var(--ink-2)}
+
+/* ---- the three numbers ---- */
+.atlas-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;padding:8px 0;border-block:1px solid var(--line)}
+.atlas-metric{text-align:center;padding:2px 6px;min-width:0}
+.atlas-metric+.atlas-metric{border-inline-start:1px solid var(--line)}
+.atlas-metric-v{display:block;font-size:22px;line-height:1.3;font-weight:750;color:var(--ink);font-variant-numeric:tabular-nums}
+.atlas-metric-l{display:block;font-size:11.5px;color:var(--ink-2);line-height:1.4}
+.atlas-metric-n{display:block;font-size:10.5px;color:var(--ink-3)}
+
+/* ---- مراجعة النهاردة: one row ---- */
+.atlas-rev-mini{display:flex;align-items:center;gap:10px;padding:10px 11px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.atlas-rev-icon{flex:none;width:35px;height:35px;display:grid;place-items:center;border-radius:10px;background:var(--gold-soft);color:var(--paper-ink,#7A5A1E);font-size:20px;line-height:1}
+.atlas-rev-copy{flex:1;min-width:0}
+.atlas-rev-title{margin:0;font-size:13px;font-weight:700;color:var(--ink);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.atlas-rev-line{margin:2px 0 0;font-size:12px;color:var(--ink-2);overflow-wrap:anywhere}
+
+/* ---- the 30-juz overview ---- */
+.atlas-overview{padding:11px 12px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.atlas-overview-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.atlas-overview-note{margin:2px 0 0;font-size:11.5px;color:var(--ink-3)}
+.atlas-ribbon{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));gap:3px;height:32px;align-items:end;margin:9px 0 5px}
+.atlas-ribbon-cell{position:relative;height:24px;border:1px solid var(--line);border-radius:3px;background:var(--surface-2);overflow:hidden}
+.atlas-ribbon-cell.is-current{height:32px;border:2px solid var(--gold)}
+.atlas-ribbon-cell>i{position:absolute;inset-inline:0;bottom:0;height:calc(var(--value) * 100%);background:var(--gold);transition:height .36s ease}
+.atlas-ribbon-label{display:flex;justify-content:space-between;font-size:10px;color:var(--ink-3)}
+.atlas-juz-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;padding-top:10px}
+.atlas-juz-pick{min-height:44px;display:grid;gap:4px;place-items:center;padding:5px 2px;font-size:12px;border:1px solid var(--line);border-radius:9px;background:var(--surface);cursor:pointer}
+.atlas-juz-pick[aria-pressed="true"]{border:2px solid var(--gold);background:var(--gold-soft)}
+.atlas-juz-pick-bar{display:block;width:75%;height:4px;border-radius:9px;background:var(--surface-2);overflow:hidden}
+.atlas-juz-pick-bar>i{display:block;height:100%;background:var(--gold)}
+
+/* ---- search, filters, legend ---- */
+.atlas-map-tools{display:flex;gap:7px;margin:2px 0 0}
+.atlas-map-tools input{flex:1;min-width:0;min-height:44px}
+.atlas-legend{display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:var(--ink-3);margin:2px 1px 4px}
+
+/* ---- the reading and revision views ---- */
+.atlas-view-card{padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.atlas-read-title{margin:4px 0 2px;font-size:19px;color:var(--ink)}
+.atlas-read-line{margin:0;font-size:13px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.atlas-read-actions{display:flex;gap:8px;margin-top:11px;flex-wrap:wrap}
+.atlas-read-note{margin:10px 0 0;font-size:11.5px;color:var(--ink-3)}
+@media (prefers-reduced-motion:reduce){.atlas-mark>i,.atlas-ribbon-cell>i{transition:none}}
+@media (max-width:350px){.atlas-juz-grid{grid-template-columns:repeat(5,minmax(0,1fr))}.atlas-metric-v{font-size:20px}.atlas-hero-name{font-size:26px}}

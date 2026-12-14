@@ -17,7 +17,10 @@
   else root.HayatiQuranAtlas = factory();
 })(typeof self !== "undefined" ? self : this, function () {
   /* in-memory only: never persisted, so no new stored field is introduced */
-  const UI = { filter: "all", openJuz: null, openRest: false, lastModel: null, signature: null };   /* openJuz: null means "the current juz, whatever it is" */
+  const UI = { filter: "all", view: "hifz", chooser: false, openJuz: null, openRest: false, openSurah: null, lastModel: null, signature: null };   /* openJuz: null means "the current juz, whatever it is"; the section opens on the memorisation view */
+  const VIEWS = ["reading", "hifz", "revision"];
+  const setView = v => { if (VIEWS.includes(v)) { UI.view = v; UI.openSurah = null; } return UI.view; };
+  const setChooser = on => { UI.chooser = on === undefined ? !UI.chooser : !!on; return UI.chooser; };
 
   const FILTERS = ["all", "memorised", "progress", "revision"];
   const setFilter = f => { if (FILTERS.includes(f)) { UI.filter = f; UI.openSurah = null; } return UI.filter; };
@@ -74,20 +77,17 @@
 
   function num(v, ctx) { return v === null || v === undefined ? ctx.L("غير متاح", "unavailable") : ctx.nf(v); }
 
-  /* the four summary tiles. A tile whose number needs the boundary metadata says so instead of showing a zero. */
+  /* the three summary numbers the approved design puts under the hero card: ayahs, complete surahs, complete pages.
+     A number the boundary metadata cannot support says so instead of showing a zero. */
   function summary(m, ctx) {
-    const rev = ctx.today ? revisionSet(ctx.today) : new Set();
-    const juzNow = m && m.continueAt && m.continueAt.juz !== null && m.continueAt.juz !== undefined ? m.continueAt.juz : null;
-    /* the app's own .metric markup, restyled: the element a reader and the existing tests already look for */
-    const t = (label, value, note) => `<div class="metric atlas-tile"><span class="l atlas-tile-l">${label}</span><span class="big num atlas-tile-v">${value}</span><span class="small muted atlas-tile-n">${note || ""}</span></div>`;
+    const t = (label, value, note) => `<div class="metric atlas-metric"><strong class="num atlas-metric-v">${value}</strong><span class="atlas-metric-l">${label}</span>${note ? `<span class="atlas-metric-n">${note}</span>` : ""}</div>`;
     const memAyahs = m && m.totals ? m.totals.ayahs : 0;
     const total = m && m.totals && m.totals.totalAyahs !== null ? m.totals.totalAyahs : null;
     const done = m && m.totals && m.totals.completeSurahs !== null ? m.totals.completeSurahs : null;
-    return `<div class="atlas-summary">
+    return `<div class="summary atlas-summary">
       ${t(ctx.L("آيات محفوظة", "Ayahs memorised"), ctx.nf(memAyahs), total === null ? ctx.L("من إجمالي غير متاح", "total unavailable") : ctx.L(`من ${ctx.nf(total)}`, `of ${ctx.nf(total)}`))}
-      ${t(ctx.L("سور مكتملة", "Surahs complete"), done === null ? num(null, ctx) : ctx.nf(done), done === null ? ctx.L("يحتاج عدد آيات السور", "needs the surah lengths") : ctx.L("من 114", "of 114"))}
-      ${t(ctx.L("صفحات محفوظة كاملة", "Fully memorised pages"), m && m.pages ? ctx.nf(m.pages.full) : num(null, ctx), m && m.pages ? ctx.L("من 604", "of 604") : ctx.L("غير متاح", "unavailable"))}
-      ${t(ctx.L("الجزء الحالي", "Current juz"), juzNow === null ? (m && m.juz ? "—" : num(null, ctx)) : ctx.nf(juzNow), ctx.L("من 30", "of 30"))}
+      ${t(ctx.L("سور كاملة", "Surahs complete"), done === null ? num(null, ctx) : ctx.nf(done), done === null ? ctx.L("يحتاج عدد آيات السور", "needs the surah lengths") : ctx.L("من 114", "of 114"))}
+      ${t(ctx.L("صفحة كاملة", "Pages complete"), m && m.pages ? ctx.nf(m.pages.full) : num(null, ctx), m && m.pages ? ctx.L("من 604", "of 604") : ctx.L("غير متاح", "unavailable"))}
     </div>`;
   }
 
@@ -119,45 +119,120 @@
     }
     const s = m.surahs[c.surah - 1];
     const name = ctx.L(ctx.SURAH_AR[c.surah - 1], ctx.SURAH_TR[c.surah - 1]);
-    const memTxt = s.total === null ? ctx.L(`${ctx.nf(s.mem)} آية`, `${ctx.nf(s.mem)} ayahs`) : ctx.L(`${ctx.nf(s.mem)} من ${ctx.nf(s.total)} آية`, `${ctx.nf(s.mem)} of ${ctx.nf(s.total)} ayahs`);
-    /* a known total gives the real share; without one the bar shows a sliver, because some ayahs are recorded */
-    const fill = s.total ? Math.max(2, Math.round(s.mem / s.total * 100)) : 3;
-    return `<section class="atlas-hero" aria-label="${ctx.L("موضع الحفظ", "Memorisation position")}">
-      <div class="atlas-hero-head">
-        <span class="atlas-kicker">${ctx.L("موضع الحفظ الحالي", "Current memorisation")}</span>
+    const memTxt = s.total === null ? ctx.L(`${ctx.nf(s.mem)} آية`, `${ctx.nf(s.mem)} ayahs`) : ctx.L(`${ctx.nf(s.mem)} / ${ctx.nf(s.total)} آية`, `${ctx.nf(s.mem)} / ${ctx.nf(s.total)} ayahs`);
+    /* the segment ribbon: one mark per slot across the whole surah, each filled by how much of that slot is recorded.
+       It is a picture of the count above it, never a separate number, and it is hidden from assistive tech. */
+    const slots = Math.min(46, Math.max(1, s.total || 1));
+    const marks = Array.from({ length: slots }, (_, i) => {
+      const share = Math.max(0, Math.min(1, (s.mem / (s.total || 1)) * slots - i));
+      return `<span class="atlas-mark"><i style="--value:${share.toFixed(3)}"></i></span>`;
+    }).join("");
+    const next = c.ayah;
+    return `<section class="atlas-hero" aria-label="${ctx.L("موضع الحفظ الحالي", "Current memorisation position")}">
+      <div class="atlas-hero-top">
+        <div class="atlas-hero-id">
+          <span class="atlas-kicker">${ctx.L("موضع الحفظ الحالي", "Current memorisation")}</span>
+          <h3 class="atlas-hero-name">${ctx.esc(name)}</h3>
+          <p class="atlas-hero-count">${memTxt}</p>
+        </div>
         ${c.juz === null ? "" : `<span class="atlas-hero-juz">${ctx.L(`الجزء ${ctx.nf(c.juz)}`, `Juz ${ctx.nf(c.juz)}`)}</span>`}
       </div>
-      <div class="atlas-hero-main">
-        <span class="atlas-hero-name">${ctx.esc(name)}</span>
-        <span class="atlas-hero-count">${memTxt}</span>
-      </div>
-      <div class="atlas-hero-bar" role="img" aria-label="${ctx.L(`${ctx.nf(s.mem)} من ${ctx.nf(s.total)} آية محفوظة`, `${ctx.nf(s.mem)} of ${ctx.nf(s.total)} ayahs memorised`)}"><i style="width:${fill}%"></i></div>
-      <div class="atlas-hero-next">${ctx.L(`الجاية: الآية ${ctx.nf(c.ayah)}`, `Next: ayah ${ctx.nf(c.ayah)}`)}</div>
+      <div class="atlas-marks" aria-hidden="true">${marks}</div>
+      <p class="atlas-hero-next">${ctx.L(`التالي: الآية ${ctx.nf(next)}`, `Next: ayah ${ctx.nf(next)}`)}</p>
       <div class="atlas-hero-actions">
-        <button class="btn sm primary" data-act="surah-open" data-n="${c.surah}" aria-label="${ctx.L(`كمّل الحفظ في ${name}`, `Continue memorising ${name}`)}">${ctx.L("كمّل الحفظ", "Continue")}</button>
-        <button class="btn sm" data-act="atlas-mushaf" data-n="${c.surah}" data-a="${c.ayah}" aria-label="${ctx.L("افتح السورة في المصحف", "Open the surah in the Musshaf")}">${ctx.L("فتح المصحف", "Open Musshaf")}</button>
+        <button class="btn sm primary" data-act="surah-open" data-n="${c.surah}" aria-label="${ctx.L(`كمّل الحفظ في ${name} من الآية ${ctx.nf(next)}`, `Continue memorising ${name} from ayah ${ctx.nf(next)}`)}">${ctx.L(`كمّل من الآية ${ctx.nf(next)}`, `Continue from ayah ${ctx.nf(next)}`)}</button>
+        <button class="btn sm" data-act="atlas-mushaf" data-n="${c.surah}" data-a="${next}" aria-label="${ctx.L("افتح السورة في المصحف", "Open the surah in the Musshaf")}">${ctx.L("فتح المصحف", "Open Musshaf")}</button>
       </div>
     </section>`;
   }
 
-  /* today's revision: the units the existing plan assigns, and the one daily flag the app stores */
+  /* «مراجعة النهاردة»: one row under the numbers. The daily flag is one fact for the whole day; the units are what the
+     existing plan assigns, never a claim that any surah was reviewed. */
   function revision(m, ctx) {
-    const t = ctx.today;
-    if (!t || !t.units || !t.units.length) {
-      return `<section class="atlas-rev" aria-label="${ctx.L("مراجعة اليوم", "Today's revision")}">
-        <div class="atlas-rev-head"><span class="atlas-kicker">${ctx.L("مراجعة اليوم", "Today's revision")}</span></div>
-        <p class="atlas-rev-empty">${ctx.L("مفيش مراجعة مخصصة النهاردة.", "No revision is scheduled today.")}</p></section>`;
-    }
-    const units = t.units.map(u => `<li class="atlas-rev-unit"><span class="atlas-rev-name">${ctx.esc(ctx.unitLabel(u))}</span><span class="atlas-rev-state">${ctx.L("مجدولة", "scheduled")}</span></li>`).join("");
-    const done = !!ctx.revisionDoneToday;
-    return `<section class="atlas-rev" aria-label="${ctx.L("مراجعة اليوم", "Today's revision")}">
-      <div class="atlas-rev-head">
-        <span class="atlas-kicker">${ctx.L("مراجعة اليوم", "Today's revision")}</span>
-        <span class="atlas-rev-flag ${done ? "is-done" : ""}">${done ? ctx.L("✓ اتسجلت النهاردة", "✓ recorded today") : ctx.L("لسه ما اتسجلتش", "not recorded yet")}</span>
+    const t = ctx.today, done = !!ctx.revisionDoneToday;
+    const units = t && t.units ? t.units : [];
+    const line = !units.length
+      ? ctx.L("مفيش مراجعة مخصصة النهاردة.", "No revision is scheduled today.")
+      : ctx.L(`${ctx.nf(units.length)} وحدة · ${units.slice(0, 3).map(u => ctx.unitLabel(u)).join("، ")}${units.length > 3 ? "…" : ""}`, `${ctx.nf(units.length)} units · ${units.slice(0, 3).map(u => ctx.unitLabel(u)).join(", ")}${units.length > 3 ? "…" : ""}`);
+    return `<section class="atlas-rev-mini" aria-label="${ctx.L("مراجعة النهاردة", "Today's revision")}">
+      <span class="atlas-rev-icon" aria-hidden="true">↻</span>
+      <div class="atlas-rev-copy">
+        <p class="atlas-rev-title">${ctx.L("مراجعة النهاردة", "Today's revision")} <span class="atlas-rev-flag ${done ? "is-done" : ""}">${done ? ctx.L("✓ اتسجلت", "✓ recorded") : ctx.L("لسه ما اتسجلتش", "not recorded yet")}</span></p>
+        <p class="atlas-rev-line">${line}</p>
       </div>
-      <ul class="atlas-rev-list">${units}</ul>
+      <button class="btn sm" data-act="atlas-view" data-v="revision">${ctx.L("افتح", "Open")}</button>
+    </section>`;
+  }
+
+  /* the revision view: the units in full and the one daily flag, with no per-surah claim anywhere */
+  function revisionView(m, ctx) {
+    const t = ctx.today, done = !!ctx.revisionDoneToday;
+    const units = t && t.units ? t.units : [];
+    const list = units.length
+      ? `<ul class="atlas-rev-list">${units.map(u => `<li class="atlas-rev-unit"><span class="atlas-rev-name">${ctx.esc(ctx.unitLabel(u))}</span><span class="atlas-rev-state">${ctx.L("مجدولة", "scheduled")}</span></li>`).join("")}</ul>`
+      : `<p class="atlas-rev-empty">${ctx.L("مفيش مراجعة مخصصة النهاردة.", "No revision is scheduled today.")}</p>`;
+    return `<section class="atlas-view-card" aria-label="${ctx.L("المراجعة", "Revision")}">
+      <div class="atlas-rev-head"><span class="atlas-kicker">${ctx.L("مراجعة اليوم", "Today's revision")}</span>
+        <span class="atlas-rev-flag ${done ? "is-done" : ""}">${done ? ctx.L("✓ اتسجلت النهاردة", "✓ recorded today") : ctx.L("لسه ما اتسجلتش", "not recorded yet")}</span></div>
+      ${list}
       <p class="atlas-rev-note">${ctx.L("التسجيل يومي: علامة واحدة لليوم كله، مش لكل سورة.", "Completion is daily: one mark for the whole day, not per surah.")}</p>
-      <div class="atlas-hero-actions"><button class="btn sm" data-act="atlas-revision">${ctx.L("افتح المراجعة", "Open revision")}</button></div>
+      <div class="atlas-hero-actions"><button class="btn sm primary" data-act="hifz-rev" data-k="${ctx.todayKey || ""}">${done ? ctx.L("راجعته ✓", "Revised ✓") : ctx.L("راجعته", "Mark revised")}</button></div>
+    </section>`;
+  }
+
+  /* the three views at the top of the section; الحفظ is the one the section opens on */
+  function tabs(ctx) {
+    const opts = [["reading", ctx.L("القراءة", "Reading")], ["hifz", ctx.L("الحفظ", "Memorise")], ["revision", ctx.L("المراجعة", "Revision")]];
+    return `<nav class="atlas-tabs" aria-label="${ctx.L("أقسام القرآن", "Quran sections")}">${opts.map(([v, l]) =>
+      `<button class="atlas-tab" data-act="atlas-view" data-v="${v}" aria-pressed="${UI.view === v}">${l}</button>`).join("")}</nav>`;
+  }
+
+  /* the 30-juz overview: one ribbon cell per juz, then a chooser that opens the grid of 30 */
+  function overview(m, ctx) {
+    if (!m || !m.juz) return "";
+    const currentJuz = m.continueAt && m.continueAt.juz !== null && m.continueAt.juz !== undefined ? m.continueAt.juz : 1;
+    const ribbon = m.juz.map(j => {
+      const share = j.total ? Math.max(0, Math.min(1, j.mem / j.total)) : 0;
+      return `<span class="atlas-ribbon-cell${j.j === currentJuz ? " is-current" : ""}"><i style="--value:${share.toFixed(3)}"></i></span>`;
+    }).join("");
+    const grid = UI.chooser ? `<div class="atlas-juz-grid">${m.juz.map(j => `<button class="atlas-juz-pick" data-act="atlas-juz-go" data-j="${j.j}" aria-pressed="${j.j === currentJuz}" aria-label="${ctx.esc(ctx.L(`الجزء ${ctx.nf(j.j)}: ${ctx.nf(j.mem)} من ${ctx.nf(j.total)} آية`, `Juz ${ctx.nf(j.j)}: ${ctx.nf(j.mem)} of ${ctx.nf(j.total)} ayahs`))}"><span class="num">${ctx.nf(j.j)}</span><span class="atlas-juz-pick-bar" aria-hidden="true"><i style="width:${j.total ? Math.round(j.mem / j.total * 100) : 0}%"></i></span></button>`).join("")}</div>` : "";
+    return `<section class="atlas-overview" aria-label="${ctx.L("الأجزاء الثلاثون", "The thirty ajza")}">
+      <div class="atlas-overview-head">
+        <div><span class="atlas-kicker">${ctx.L("الأجزاء الثلاثون", "The thirty ajza")}</span><p class="atlas-overview-note">${ctx.L("لمحة عن المحفوظ", "Your recorded memorisation at a glance")}</p></div>
+        <button class="btn sm" data-act="atlas-chooser" aria-expanded="${UI.chooser}">${ctx.L("اختر جزءًا", "Choose juz")}</button>
+      </div>
+      <div class="atlas-ribbon" aria-hidden="true">${ribbon}</div>
+      <div class="atlas-ribbon-label" aria-hidden="true"><span>1</span><span>10</span><span>20</span><span>30</span></div>
+      ${grid}
+    </section>`;
+  }
+
+  /* search and the juz chooser sit above the filters, as in the approved design */
+  function mapTools(ctx) {
+    return `<div class="atlas-map-tools">
+      <input type="search" id="atlas-search" data-input="hifz-search" value="${ctx.esc(ctx.query || "")}" placeholder="${ctx.L("ابحث عن سورة أو رقم", "Search surah or number")}" aria-label="${ctx.L("بحث السور", "Search surahs")}">
+    </div>`;
+  }
+
+  function legend(ctx) {
+    return `<div class="atlas-legend" aria-hidden="true">
+      <span>✓ ${ctx.L("مكتمل", "Complete")}</span><span>◐ ${ctx.L("جزئي", "Partial")}</span><span>○ ${ctx.L("لم يبدأ", "Not started")}</span><span>↻ ${ctx.L("مجدول للمراجعة", "Scheduled")}</span>
+    </div>`;
+  }
+
+  /* the reading view: the bookmark the app already keeps, untouched by memorisation */
+  function readingView(m, ctx) {
+    const page = ctx.readingPage, juz = ctx.juzOf ? ctx.juzOf(page) : null;
+    return `<section class="atlas-view-card" aria-label="${ctx.L("القراءة", "Reading")}">
+      <span class="atlas-kicker">${ctx.L("القراءة مستقلة عن الحفظ", "Reading is independent of memorisation")}</span>
+      <h3 class="atlas-read-title">${ctx.L("علامة المصحف", "Reading bookmark")}</h3>
+      <p class="atlas-read-line">${ctx.L(`صفحة ${ctx.nf(page)} من 604`, `Page ${ctx.nf(page)} of 604`)}${juz === null ? "" : ctx.L(` · الجزء ${ctx.nf(juz)}`, ` · Juz ${ctx.nf(juz)}`)}</p>
+      <div class="atlas-read-actions">
+        <button class="btn sm" data-act="atlas-read" data-d="-1" aria-label="${ctx.L("الصفحة السابقة", "Previous page")}">−</button>
+        <button class="btn sm" data-act="atlas-read" data-d="1" aria-label="${ctx.L("الصفحة التالية", "Next page")}">+</button>
+        <button class="btn sm primary" data-act="atlas-page" data-p="${page}">${ctx.L("افتح المصحف", "Open the Musshaf")}</button>
+      </div>
+      <p class="atlas-read-note">${ctx.L("الختمة والصفحات المقروءة في تبويب «اليوم».", "The Khatma and the pages you read are in the Today tab.")}</p>
     </section>`;
   }
 
@@ -281,7 +356,10 @@
     const groupsHtml = filtering ? liveHtml || emptyFilter(ctx) : liveHtml + restRow();
     return `<section class="atlas-map" aria-label="${ctx.L("خريطة المحفوظ", "Memorisation map")}">
       <div class="atlas-map-head"><span class="atlas-kicker">${ctx.L("خريطة المحفوظ", "Memorisation map")}</span><span class="atlas-map-note">${ctx.L("السور مرتبة على الأجزاء", "Surahs grouped by juz")}</span></div>
+      ${overview(m, ctx)}
+      ${mapTools(ctx)}
       ${filters(m, ctx)}
+      ${legend(ctx)}
       <div class="atlas-groups">${groupsHtml || emptyFilter(ctx)}</div>
     </section>`;
   }
@@ -325,7 +403,7 @@
     const rest = rows.filter(r => !(r.st.mem > 0 || r.g.j === currentJuz)).map(r => r.g.j);
     const filtering = UI.filter !== "all" || !!String(ctx.query || "").trim();
     const shown = filtering && m && m.surahs ? m.surahs.filter(x => matches(UI.filter, x, revSet) && hitsQuery(x, ctx)).map(x => x.n) : null;
-    return JSON.stringify({ state: m && m.dataState, filter: UI.filter, shown, q: String(ctx.query || ""), openJuz: UI.openJuz ? [...UI.openJuz] : null,
+    return JSON.stringify({ state: m && m.dataState, view: UI.view, chooser: UI.chooser, filter: UI.filter, shown, q: String(ctx.query || ""), openJuz: UI.openJuz ? [...UI.openJuz] : null,
       openRest: UI.openRest, openSurah: ctx.openSurah, live, rest, filtering, rev: [...revSet].sort((a, b) => a - b) });
   }
 
@@ -398,13 +476,18 @@
     return true;
   }
 
-  /* everything the Quran screen shows above the existing cards */
+  /* the Quran section: three views at the top, الحفظ by default. The memorisation view is the approved Manuscript
+     Atlas: the hero card, the three numbers, today's revision row and the map with its ribbon, chooser, search and
+     filters. Reading and revision are views of the same section, never separate screens. */
   function render(m, ctx) {
-    const c = Object.assign({ openSurah: null }, ctx || {});
+    const c = Object.assign({ openSurah: UI.openSurah }, ctx || {});
+    const body = UI.view === "reading" ? readingView(m, c)
+      : UI.view === "revision" ? revisionView(m, c)
+      : `${hero(m, c)}${summary(m, c)}${revision(m, c)}${atlas(m, c)}`;
     UI.lastModel = m;
     UI.signature = shapeOf(m, c);
-    return `<div class="atlas" data-state="${(m && m.dataState) || "none"}">${summary(m, c)}${hero(m, c)}${revision(m, c)}${atlas(m, c)}</div>`;
+    return `<div class="atlas" data-state="${(m && m.dataState) || "none"}" data-view="${UI.view}">${tabs(c)}${body}</div>`;
   }
 
-  return { render, summary, hero, revision, atlas, groups, matches, revisionSet, cellUpdates, patch, shapeOf, setFilter, toggleJuz, toggleRest, reset, UI, FILTERS };
+  return { render, tabs, summary, hero, revision, revisionView, readingView, atlas, overview, groups, matches, revisionSet, cellUpdates, patch, shapeOf, setFilter, setView, setChooser, toggleJuz, toggleRest, reset, UI, FILTERS, VIEWS };
 });
