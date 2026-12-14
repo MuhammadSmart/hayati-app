@@ -154,8 +154,7 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
   });
 
   await test('the bookmark opens the numbered page of the Musshaf without selecting an ayah', async () => {
-    const { p, ctx } = await open({ seed: { ...SEED, settings: { ...SEED.settings, readingPage: 41 } } });
-    await p.click('[data-act="atlas-disclosure"][data-v="reading"]');
+    const { p, ctx } = await open({ tab: 'reading', seed: { ...SEED, settings: { ...SEED.settings, readingPage: 41 } } });
     await p.click('[data-act="atlas-read"][data-d="1"]');
     await p.waitForFunction(() => document.querySelector('.atlas-read-line')?.textContent.includes('42'));
     await p.click('.atlas-read-actions .primary');
@@ -182,8 +181,7 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
   await test('an expired Khatma target points to the date control on Today in Arabic and English', async () => {
     for (const [lang, hint] of [['ar', 'اختار تاريخ جديد من تبويب اليوم'], ['en', 'Pick a new one in the Today tab']]) {
       const seed = { ...SEED, settings: { ...SEED.settings, lang, khatmaTarget: '2020-01-01' } };
-      const { p, ctx } = await open({ seed });
-      await p.click('[data-act="atlas-disclosure"][data-v="reading"]');
+      const { p, ctx } = await open({ tab: 'reading', seed });
       ok((await p.locator('#quran-card').textContent()).includes(hint), `the ${lang} guidance names Today`);
       await p.evaluate(() => { location.hash = '#today'; });
       eq(await p.locator('#k-target').inputValue(), '2020-01-01', 'Today contains the date control');
@@ -228,9 +226,10 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
   });
 
   await test('a day with nothing recorded shows an empty state and does not offer a revision that cannot run', async () => {
-    const { p, ctx } = await open({ tab: 'revision', seed: { schemaVersion: 4, settings: { hifz: {}, hifzCurrent: null, theme: 'light' }, days: {} } });
+    const { p, ctx } = await open({ seed: { schemaVersion: 4, settings: { hifz: {}, hifzCurrent: null, theme: 'light' }, days: {} } });
     await p.click('[data-act="qsetup-skip"]');
     await p.waitForSelector('.atlas');
+    await p.click('[data-act="atlas-tab"][data-v="revision"]'); await settle(p, 800);
     eq(await p.$$eval('.atlas-due', e => e.length), 0, "no surahs are listed");
     eq(await p.$$eval('[data-act="hifz-rev"]', e => e.length), 0, "and no mark to record");
     ok(await p.$eval('#atlas-revision', e => e.textContent.includes('مفيش حاجة مسجلة')), "the empty state says why: nothing is recorded yet");
