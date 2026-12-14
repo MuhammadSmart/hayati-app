@@ -4,8 +4,28 @@ const AFTER_RENDER = [];
 /* deferred scripts run one by one, and a render queued meanwhile (setTimeout) can fire before the later modules exist:
    nothing renders until boot.js has run, after every module is defined */
 let BOOTED = false;
+/* A memorisation change updates the atlas in place: the map keeps its nodes, so the fills transition, the page does not
+   jump and the control the user is holding keeps its focus. Anything the patch cannot do safely falls back to the full
+   render below, which is what every other action already does.
+   The write path saves, and the save queues the render (scheduleRender), so the flag has to outlive the handler that set
+   it: it is a deadline the next render consumes, not something the wrapper clears on its way out. The deadline also stops
+   a flag set by an action that never rendered from leaking into a later, unrelated render.
+   Why 1500 ms: scheduleRender waits 500 ms after the last write, so the render that follows any single action finds the
+   flag alive with a wide margin, while a stale flag still cannot outlive an interaction the user has moved on from. */
+let ATLAS_LIVE = 0;
+function withLiveAtlas(fn){ ATLAS_LIVE = performance.now() + 1500; try { return fn(); } finally { /* the next render consumes it */ } }
+function patchAtlas(){
+  if (!ATLAS_LIVE) return false;
+  if (performance.now() > ATLAS_LIVE || state.view !== "quran" || typeof HayatiQuranAtlas !== "object" || !HayatiQuranAtlas.patch) { ATLAS_LIVE = 0; return false; }
+  const root = document.querySelector(".atlas");
+  if (!root || typeof hifzModel !== "function") { ATLAS_LIVE = 0; return false; }
+  const ok = HayatiQuranAtlas.patch(root, hifzModel(), atlasCtx());
+  ATLAS_LIVE = 0;   /* one render only, patched or not */
+  return ok;
+}
 function render(){
   if (!BOOTED) return;
+  if (patchAtlas()) return;
   const main = document.getElementById("main");
   main.style.visibility = "";
   syncLangFromSettings();
@@ -20,7 +40,7 @@ function render(){
   if (state.mode === "private"){ main.innerHTML = `<div class="private"><div style="font-family:var(--ar);font-size:38px;color:var(--accent)">حياتي</div><h1 style="font-size:21px">${L("اللوحة دي خاصة","This dashboard is private")}</h1><p class="muted">${L("صاحبها بس هو اللي يقدر يشوفها ويعدّلها.","Only its owner can see and change it.")}</p></div>`; document.getElementById("foot").innerHTML=""; return; }
   const ae = document.activeElement, keep = ae && ae.id && main.contains(ae) && (ae.tagName==="INPUT"||ae.tagName==="SELECT"||ae.tagName==="TEXTAREA") ? {id:ae.id, v:ae.value, s:ae.selectionStart, e:ae.selectionEnd} : null;
   /* Keyboard focus survives a re-render: a button that acts on the view keeps focus on the same control (or its nearest match). */
-  const keepAct = !keep && ae && ae.dataset && ae.dataset.act && main.contains(ae) && ae.tagName !== "BODY" ? {act: ae.dataset.act, id: ae.dataset.id, d: ae.dataset.d, c: ae.dataset.c} : null;
+  const keepAct = !keep && ae && ae.dataset && ae.dataset.act && main.contains(ae) && ae.tagName !== "BODY" ? {act: ae.dataset.act, id: ae.dataset.id, n: ae.dataset.n, d: ae.dataset.d, v: ae.dataset.v, c: ae.dataset.c} : null;
   if (feedEl0()) feedStopHidden(feedEl0(), state.view !== "feed" || document.hidden);
   /* a page you switch to starts at the top (route sets toTop); a redraw of the same page keeps your place */
   const sy = state.toTop ? 0 : window.scrollY, surahScroll = main.querySelector(".surahs")?.scrollTop, feedEl = main.querySelector("#feed"), feedKeep = feedEl ? {deck: feedEl.dataset.deck, top: feedEl.scrollTop} : null;
@@ -33,9 +53,13 @@ function render(){
   if (!reelsLive) main.innerHTML = VIEWS[state.view]();
   if (keep){ const el = document.getElementById(keep.id); if (el){ el.value = keep.v; el.focus({preventScroll:true}); try { if (keep.s!=null) el.setSelectionRange(keep.s, keep.e); } catch(e){} } }
   if (keepAct){
-    const q = a => `[data-act="${a.act}"]` + (a.id!=null ? `[data-id="${CSS.escape(a.id)}"]` : "") + (a.d!=null ? `[data-d="${CSS.escape(a.d)}"]` : "") + (a.c!=null ? `[data-c="${CSS.escape(a.c)}"]` : "");
-    const cand = [q(keepAct), keepAct.id!=null ? q(Object.assign({}, keepAct, {d:null})) : null, keepAct.c!=null ? q(Object.assign({}, keepAct, {c:null})) : null].filter(Boolean);
+    /* the same control, matched on its whole identity first and on less of it only as a fallback: "تصفير" and
+       "السورة كاملة" are the same act on the same surah and differ only in data-v, so act alone is not enough. When the
+       control really is gone the surah's own cell takes the focus, rather than the page body. */
+    const q = (a, keys) => `[data-act="${a.act}"]` + keys.map(k => a[k] != null ? `[data-${k}="${CSS.escape(a[k])}"]` : "").join("");
+    const cand = [q(keepAct, ["id","n","d","v","c"]), q(keepAct, ["n","d","v"]), q(keepAct, ["n"]), q(keepAct, ["id"])].filter(Boolean);
     let el = null; for (const s of cand){ const f = [...main.querySelectorAll(s)].find(x => !x.disabled); if (f){ el = f; break; } }
+    if (!el && state.view === "quran") el = main.querySelector('.atlas-cell[aria-expanded="true"]');
     if (!el) el = [...main.querySelectorAll(`[data-act="${keepAct.act}"]`)].find(x => !x.disabled);
     if (el) el.focus({preventScroll:true});
   }
@@ -547,16 +571,15 @@ const ACT = {
   "rest": () => { const k = state.day, day = getDay(k); day.rest = !day.rest; saveDay(k, day); },
   "qada": el => { const s = S(); saveSettings({qadaMadeUp: Math.max(0,(s.qadaMadeUp||0)+ +el.dataset.d)}); },
   "surah-open": el => { const n = +el.dataset.n; state.openSurah = state.openSurah===n ? null : n; render(); },
-  "hifz": el => quranStep(+el.dataset.n, +el.dataset.d),
-  "hifz-add": el => quranStep(+el.dataset.n, +el.dataset.d),
-  "hifz-set": el => setHifz(+el.dataset.n, +el.dataset.v),
-  "hifz-current": el => { const n = +el.dataset.n; saveSettings({hifzCurrent: S().hifzCurrent===n ? null : n}); },
-  "hifz-filter": el => { state.hifzFilter = el.dataset.f; render(); },
+  "hifz": el => withLiveAtlas(() => quranStep(+el.dataset.n, +el.dataset.d)),
+  "hifz-add": el => withLiveAtlas(() => quranStep(+el.dataset.n, +el.dataset.d)),
+  "hifz-set": el => withLiveAtlas(() => setHifz(+el.dataset.n, +el.dataset.v)),
+  "hifz-current": el => withLiveAtlas(() => { const n = +el.dataset.n; saveSettings({hifzCurrent: S().hifzCurrent===n ? null : n}); }),
   /* the atlas keeps its own in-memory UI state: no new saved field, and the open juz and filter survive a re-render */
   "atlas-filter": el => { HayatiQuranAtlas.setFilter(el.dataset.f); render(); },
   "atlas-juz": el => { const m = hifzModel(); HayatiQuranAtlas.toggleJuz(+el.dataset.j, m && m.continueAt ? m.continueAt.juz : 1); render(); },
   "atlas-rest": () => { HayatiQuranAtlas.toggleRest(); render(); },
-  "atlas-mushaf": el => { location.hash = `#mushaf/${+el.dataset.n}/1`; },
+  "atlas-mushaf": el => { location.hash = `#mushaf/${+el.dataset.n}/${+el.dataset.a || 1}`; },
   "atlas-revision": () => { const b = document.querySelector('[data-act="hifz-rev"]'); if (b){ b.scrollIntoView({block:"center"}); b.focus(); } },
   "wk-start": el => editWorkout(w => { w.name = el.dataset.v; }),
   "wk-name": el => editWorkout(w => { w.name = el.dataset.v; }),

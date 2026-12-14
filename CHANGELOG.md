@@ -1,3 +1,46 @@
+## 2026-12-14.03 — the atlas, made usable with a thumb and a keyboard
+
+`APP_VERSION` 2026-12-14.02 → 2026-12-14.03 and `SHELL_CACHE` v180 → v181, because the shell files changed. Nothing
+stored changes.
+
+- The four filter chips («الكل»، «قيد الحفظ»، «مكتملة»، «مراجعة اليوم») are now 44px tall. They were 31px, under the
+  minimum a thumb can hit reliably; every other touch target on the screen already met it.
+- The control you press keeps the focus, matched on its whole identity (the action plus the surah, step, value and group
+  it carries). «تصفير» and «السورة كاملة» are the same action on the same surah and differ only in their value, so a
+  restore that matched on the action alone put the focus on the other button. When the control really is gone, the
+  surah's own cell takes the focus instead of the page body, so a keyboard reader is never dropped out of the map.
+- One filter concept: the old chip list inside the Hifz card is gone, and with it a second filter state that nothing
+  could reach. The atlas filter is the only one.
+- The memorisation panel no longer carries a dead `const complete = false`.
+- A surah that crosses ajza (al-Baqara spans juz 1 to 3) shows its own part in each juz cell, written as «في الجزء N»,
+  and the cell's label also gives the whole surah. Every one of its cells updates together, and its details panel opens
+  once, under the first cell.
+- Search and the filters list every matching surah, including those in folded ajza with nothing memorised. When a change
+  moves a surah into or out of the chosen filter, the map is redrawn, so the filter never shows a stale list.
+- Without the juz boundaries, an open surah still gets its details panel and its controls.
+- With all 114 surahs memorised, the card says so and points to revision instead of asking for a new surah.
+- The English details name the status in English.
+- «فتح المصحف» on the position card opens the Mushaf at the next ayah to memorise, not at the last page read.
+- On the Quran page, the revision line, the revision card and the atlas all record and read today's revision, even when
+  another day is open on the Today screen. The Today screen's line still records the day it shows.
+
+## 2026-12-14.02 — living progress on the memorisation atlas
+
+`APP_VERSION` 2026-12-14.01 → 2026-12-14.02 and `SHELL_CACHE` v179 → v180, because the shell files changed. Nothing
+stored changes.
+
+- Logging memorisation from a surah's own panel now updates the atlas in place: that surah's fill and count, its juz
+  row's own segment numbers, and the summary tiles. The page is not rebuilt, so the fills transition, the page does not
+  jump, the open juz and the active filter stay as they were, and the stepper the reader is holding keeps the focus.
+- The same path serves the stepper, +5, «السورة كاملة», «تصفير» and «اجعلها الحالية». A decrease gives the fill back, so
+  an undo or a correction is visible rather than silent. Anything the in-place update cannot do safely (a juz lighting
+  up or going quiet, the boundaries arriving, a different filter) falls back to the ordinary render.
+- Marking the day revised updates the atlas's daily flag and leaves every unit reading «مجدولة»: the day is still the
+  only completion fact, and no surah is reported as reviewed.
+- `prefers-reduced-motion` turns the fills' transitions off; nothing else moves.
+- Verified offline (a reload with the network off still draws the map from the cached boundaries) and across a day
+  change on app resume, where the revision card is redrawn for the day shown and the memorisation counts do not move.
+
 ## 2026-12-14.01 — the memorisation atlas on the Quran screen
 
 `APP_VERSION` 2026-12-13.75 → 2026-12-14.01 and `SHELL_CACHE` v178 → v179: three new shell files (`js/hifz-model.js`,

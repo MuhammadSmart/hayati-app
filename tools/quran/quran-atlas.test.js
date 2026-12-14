@@ -55,10 +55,17 @@ const full = {}; AYAHS.forEach((n, i) => { full[i + 1] = n; });
     ok(/Surah 2/.test(h) && /Juz 1/.test(h), "names the surah and its juz");
     ok(/50 of 286 ayahs/.test(h) && /Next: ayah 51/.test(h), "counts and the next ayah");
     ok(/data-act="surah-open" data-n="2"/.test(h) && /atlas-mushaf/.test(h), "both actions present");
-    const done = A.hero(derive(full), ctx());
-    ok(!/Next: ayah/.test(done), "a finished Quran has no next ayah to offer");
+    const done = A.hero(derive({ 112: 4, 114: 6 }), ctx());
+    ok(!/Next: ayah/.test(done), "finished surahs have no next ayah to offer");
     ok(/Every surah you started is finished/.test(done), "it says so instead");
     ok(/data-act="atlas-filter"/.test(done) && !/surah-open/.test(done), "and offers the map, not a next ayah");
+    /* review finding: a fully memorised Quran was asked to "pick the next one from the map" */
+    const whole = A.hero(derive(full), ctx());
+    ok(/All 114 surahs are recorded as memorised/.test(whole), "a whole Quran is named as such");
+    ok(!/Pick the next one|pick a surah|data-act="atlas-filter"/i.test(whole), "and is never asked for a new surah");
+    ok(/data-act="atlas-revision"/.test(whole), "it offers revision instead");
+    /* review finding: the resume button opened ayah 1 */
+    ok(/data-act="atlas-mushaf" data-n="2" data-a="51"/.test(h), "opening the Mushaf resumes at the next ayah, 51, not ayah 1");
     const empty = A.hero(derive({}), ctx());
     ok(/Nothing recorded yet/.test(empty), "an empty record gets its own card, not a zeroed one");
   });
@@ -85,10 +92,11 @@ const full = {}; AYAHS.forEach((n, i) => { full[i + 1] = n; });
     eq((html.match(/class="atlas-juz atlas-rest/g) || []).length, 1, "one folded row, not 29 empty boxes");
     ok(/29 ajza with nothing yet/.test(html), "and it says how many there are");
     eq((html.match(/data-act="atlas-juz" data-j="\d+" aria-expanded="false"/g) || []).length, 0, "no empty juz row is rendered on its own");
-    ok(/0\/7/.test(html) && /50\/286/.test(html), "cells carry memorised over total");
+    ok(/0\/7/.test(html), "cells carry memorised over total");
+    ok(/50\/141 <span class="atlas-cell-part">in juz 1</.test(html), "al-Baqara in juz 1 shows that juz's segment and says so, never 50/286 beside a juz count");
     /* the fill is a CSS width; what must not appear is a percentage the user reads */
     ok(!/%/.test(html.replace(/style="[^"]*"/g, "")), "no percentage is shown in the map");
-    ok(/aria-label="Surah 2: in progress, 50 of 286 ayahs/.test(html), "each cell carries its state in words for a screen reader");
+    ok(/aria-label="Surah 2, juz 1: 50 of 141 ayahs in this juz; whole surah Surah 2: in progress, 50 of 286 ayahs/.test(html), "each cell carries its state in words, the juz part and the whole surah, for a screen reader");
   });
 
   await test('a filter reveals matches across collapsed groups, and an empty result says so', () => {
@@ -111,7 +119,7 @@ const full = {}; AYAHS.forEach((n, i) => { full[i + 1] = n; });
     ok(/class="atlas-detail"/.test(html), "a details panel is rendered");
     ok(/data-details="2"/.test(html), "holding the existing manual controls");
     ok(/Juz 1 · 50\/141/.test(html), "and the surah's own juz segment, memorised over its length");
-    ok(/data-act="surah-open" data-n="2" aria-expanded="true"/.test(html), "the cell uses the app's existing expansion action and says it is expanded");
+    ok(/data-act="surah-open" data-n="2" data-j="1" aria-expanded="true"/.test(html), "the cell uses the app's existing expansion action and says it is expanded");
   });
 
   await test('without boundaries the map still lists every surah with its counts, and says the boundaries are missing', () => {
@@ -133,6 +141,53 @@ const full = {}; AYAHS.forEach((n, i) => { full[i + 1] = n; });
     ok(!/200\/286 ayahs/.test(later), "the row never reports the whole surah's count as its own");
   });
 
+  await test('review: a search finds a surah in a folded, untouched juz, and the folded row never hides it', () => {
+    A.reset();
+    const m = derive({ 2: 50 }, { hifzCurrent: 2 });
+    const html = A.atlas(m, ctx({ query: "Surah 67" }));
+    ok(/data-act="surah-open" data-n="67"/.test(html), "al-Mulk (juz 29, nothing memorised there) is found");
+    ok(!/atlas-rest/.test(html), "no folded row while searching");
+    ok(!/No surahs match/.test(html), "and the result is not the empty state");
+    const num = A.atlas(m, ctx({ query: "110" }));
+    ok(/data-n="110"/.test(num), "a number finds its surah in an untouched juz too");
+  });
+
+  await test('review: the open surah has one details panel, even when it crosses several open ajza', () => {
+    A.reset(); A.toggleJuz(2, 1); A.toggleJuz(3, 1);
+    const html = A.atlas(derive({ 2: 270 }, { hifzCurrent: 2 }), ctx({ openSurah: 2 }));
+    eq((html.match(/class="atlas-detail"/g) || []).length, 1, "one panel, under the first cell");
+    eq((html.match(/data-act="surah-open" data-n="2" data-j="\d"/g) || []).length, 3, "while the surah's cell is in juz 1, 2 and 3");
+    ok(/data-j="2" aria-expanded="true" aria-label="Surah 2, juz 2: 111 of 111 ayahs in this juz/.test(html), "each cell counts its own juz");
+    A.reset();
+  });
+
+  await test('review: without boundaries the open surah still gets its panel and the existing controls', () => {
+    A.reset();
+    const html = A.atlas(derive({ 2: 50 }, { bounds: undefined }), ctx({ openSurah: 2 }));
+    ok(/class="atlas-detail" data-n="2"/.test(html), "the panel is there");
+    ok(/data-details="2"/.test(html), "with the controls");
+    ok(/juz boundaries unavailable/.test(html), "and it says the juz split is unavailable");
+  });
+
+  await test('review: the English panel names the status in English', () => {
+    A.reset();
+    const en = A.atlas(derive({ 2: 50, 112: 4 }, { hifzCurrent: 2 }), ctx({ openSurah: 2 }));
+    ok(/<span>Status<\/span><b>in progress<\/b>/.test(en), "in progress, in English");
+    ok(!/قيد الحفظ|محفوظة|لم يبدأ/.test(en.replace(/data-[a-z]+="[^"]*"/g, "")), "no Arabic status word in the English markup");
+    const ar = A.atlas(derive({ 2: 50 }, { hifzCurrent: 2 }), ctx({ openSurah: 2, L: (a, e) => a }));
+    ok(/<b>قيد الحفظ<\/b>/.test(ar), "and in Arabic, the Arabic word");
+  });
+
+  await test('review: a change that moves a surah into or out of the active filter changes the shape, so the live patch stands down', () => {
+    A.reset(); A.setFilter("progress");
+    const c = ctx();
+    const a = A.shapeOf(derive({ 2: 50 }), c), b = A.shapeOf(derive({ 2: 286 }), c), same = A.shapeOf(derive({ 2: 55 }), c);
+    ok(a !== b, "al-Baqara finished leaves 'in progress': a full render");
+    eq(a, same, "a count moving inside the filter keeps the shape, so it can be patched");
+    A.reset();
+    eq(A.shapeOf(derive({ 2: 50 }), c), A.shapeOf(derive({ 2: 100 }), c), "with no filter, a count moving inside the same ajza is a patch");
+  });
+
   await test('toggling a juz works from the default state: a collapsed group opens, the open one closes', () => {
     A.reset();
     eq(A.UI.openJuz, null, "the default is not a stored set");
@@ -146,6 +201,20 @@ const full = {}; AYAHS.forEach((n, i) => { full[i + 1] = n; });
     const src = fs.readFileSync(path.join(ROOT, 'js/quran-atlas.js'), 'utf8');
     ok(!/localStorage|sessionStorage|indexedDB|fetch\(/.test(src), "the atlas never reads storage and never fetches");
     ok(/const UI = \{/.test(src), "its open/filter state is a module constant");
+  });
+
+  await test('the live planner names only what moved, with the fill and the count the cell must show', () => {
+    const a = derive({ 2: 50 }), b = derive({ 2: 55 });
+    const up = A.cellUpdates(a, b, ctx());
+    eq(up.length, 1, "one surah moved, so one cell is named");
+    eq([up[0].n, up[0].mem, up[0].total, up[0].label], [2, 55, 286, "55/286"], "al-Baqara at 55 of 286");
+    ok(up[0].fill === Math.round(55 / 286 * 100), `its fill comes from the count (${up[0].fill})`);
+    ok(/in progress, 55 of 286 ayahs/.test(up[0].aria), "and its spoken label moves with it");
+    eq(A.cellUpdates(a, a, ctx()), [], "nothing moved, nothing is rewritten");
+    const down = A.cellUpdates(b, a, ctx());
+    eq([down[0].mem, down[0].fill], [50, Math.round(50 / 286 * 100)], "a decrease comes back as a smaller fill, so an undo is visible");
+    const whole = A.cellUpdates(derive({ 2: 50 }), derive({ 2: 286 }), ctx());
+    eq([whole[0].state, whole[0].fill], ["full", 100], "a finished surah reads full with a full fill");
   });
 
   const r = summary(); console.log(`\n${r.pass} passed, ${r.fail} failed`); process.exit(r.fail ? 1 : 0);

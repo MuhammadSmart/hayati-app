@@ -48,7 +48,8 @@
 .atlas-map-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .atlas-map-note{font-size:11.5px;color:var(--ink-3)}
 .atlas-filters{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
-.atlas-filter{font:inherit;font-size:12px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink-2);cursor:pointer}
+/* 44px tall: a filter chip is a touch target, and 31px was under the minimum a thumb can hit reliably */
+.atlas-filter{font:inherit;font-size:12px;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink-2);cursor:pointer}
 .atlas-filter[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .atlas-filter:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 
@@ -74,7 +75,8 @@
 .atlas-cell-cur{color:var(--gold);font-size:16px;line-height:1;margin-inline-start:auto}
 .atlas-cell-fill{height:5px;border-radius:999px;background:var(--surface-2);overflow:hidden}
 .atlas-cell-fill i{display:block;height:100%;background:var(--gold);opacity:.85;transition:width .4s ease}
-.atlas-cell-meta{font-size:11px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.atlas-cell-meta{font-size:11px;color:var(--ink-3);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.atlas-cell-part{font-size:10px}
 .atlas-cell-rev{color:var(--paper-ink,#7A5A1E)}
 .atlas-cell.st-full{border-color:var(--paper-edge,#E2D3AE);background:linear-gradient(180deg,var(--gold-soft),var(--surface) 70%)}
 .atlas-cell.st-full .atlas-cell-glyph{color:var(--paper-ink,#7A5A1E)}
