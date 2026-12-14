@@ -597,7 +597,17 @@ const ACT = {
   },
   "hifz": el => withLiveAtlas(() => quranStep(+el.dataset.n, +el.dataset.d)),
   "hifz-add": el => withLiveAtlas(() => quranStep(+el.dataset.n, +el.dataset.d)),
-  "hifz-set": el => withLiveAtlas(() => setHifz(+el.dataset.n, +el.dataset.v)),
+  "hifz-set": el => {
+    if (el.getAttribute("aria-disabled") === "true") return;
+    const n = +el.dataset.n, v = +el.dataset.v;
+    const full = HayatiQuran.surah(n).length && v === (AYAHS[n - 1] || 0);
+    if (!full) return withLiveAtlas(() => setHifz(n, v));
+    if (!quranWrite(mem => HayatiQuran.union(mem, HayatiQuran.surah(n)))) return;
+    HayatiQuranAtlas.UI.logUndo = null;
+    HayatiQuranAtlas.UI.bulkUndo = {kind: "surah", n, mem: quranMem()};
+    render();
+    document.getElementById("live").textContent = L("اتسجّلت السورة كاملة. تقدر تتراجع.", "Whole surah recorded. You can undo.");
+  },
   "hifz-current": el => withLiveAtlas(() => { const n = +el.dataset.n; saveSettings({hifzCurrent: S().hifzCurrent===n ? null : n}); }),
   "atlas-log-next": el => {
     const n = +el.dataset.n, a = +el.dataset.a;
@@ -611,6 +621,25 @@ const ACT = {
     HayatiQuranAtlas.UI.logUndo = null;
     if (!withLiveAtlas(quranUndo) || quranNext(undo.n) !== undo.a) return;
     finishAtlasAyahEdit(el, ".atlas-log-next", L(`الآية ${nf(undo.a)} اتشالت من المحفوظ`, `Ayah ${nf(undo.a)} removed from your memorisation count`));
+  },
+  "atlas-juz-full": el => {
+    const j = +el.dataset.j, unit = HayatiQuran.juz(j);
+    if (!unit.length) return;
+    const full = HayatiQuran.contains(quranMem(), unit);
+    if (el.dataset.mode !== (full ? "remove" : "add")) return;
+    const changed = quranWrite(mem => full ? HayatiQuran.subtract(mem, unit) : HayatiQuran.union(mem, unit));
+    if (!changed) return;
+    HayatiQuranAtlas.UI.logUndo = null;
+    HayatiQuranAtlas.UI.bulkUndo = {kind: "juz", n: j, mem: quranMem()};
+    render();
+    document.getElementById("live").textContent = full ? L(`اتشال تسجيل الجزء ${nf(j)}. تقدر تتراجع.`, `Juz ${nf(j)} removed. You can undo.`) : L(`اتسجّل الجزء ${nf(j)} كاملًا. تقدر تتراجع.`, `Juz ${nf(j)} recorded in full. You can undo.`);
+  },
+  "atlas-undo-bulk": () => {
+    const undo = HayatiQuranAtlas.UI.bulkUndo;
+    if (!undo || undo.mem !== quranMem() || !quranUndo()) return;
+    HayatiQuranAtlas.UI.bulkUndo = null;
+    render();
+    document.getElementById("live").textContent = L("اترجع آخر تعديل للحفظ.", "The last memorisation change was undone.");
   },
   /* the atlas keeps its own in-memory UI state: no new saved field, and the open juz and filter survive a re-render */
   "atlas-filter": el => { HayatiQuranAtlas.setFilter(el.dataset.f); render(); },

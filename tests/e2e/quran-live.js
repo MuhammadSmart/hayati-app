@@ -96,6 +96,36 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     await ctx.close();
   });
 
+  await test('phone: selecting a whole juz and a whole surah records exact ranges and can be undone', async () => {
+    const { p, ctx } = await open({ viewport: { width: 320, height: 700 } });
+    const before = await p.evaluate(() => quranMem());
+    await p.click('#atlas-juz-trigger');
+    await p.click('.atlas-juz-pick[data-j="30"]');
+    const juzAction = p.locator('.atlas-juz.is-open [data-act="atlas-juz-full"][data-j="30"]');
+    await juzAction.click();
+    await p.waitForFunction(() => HayatiQuran.contains(quranMem(), HayatiQuran.juz(30)));
+    eq(await p.evaluate(() => HayatiQuran.coverage(quranMem(), 'juz')[29].state), 'full', 'the selected juz is complete');
+    ok(await p.evaluate(before => HayatiQuran.contains(quranMem(), before), before), 'earlier memorisation outside the juz is preserved');
+    ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'the selector fits a narrow phone');
+    await p.click('[data-act="atlas-undo-bulk"]');
+    eq(await p.evaluate(() => quranMem()), before, 'Undo restores the original partial ranges');
+    await p.click('.atlas-juz.is-open [data-act="atlas-juz-full"][data-j="30"][data-mode="add"]');
+    await p.click('.atlas-juz.is-open [data-act="atlas-juz-full"][data-j="30"][data-mode="remove"]');
+    eq(await p.evaluate(() => HayatiQuran.coverage(quranMem(), 'juz')[29].state), 'none', 'deselecting clears exactly that juz');
+    ok(await p.evaluate(before => HayatiQuran.contains(quranMem(), HayatiQuran.subtract(before, HayatiQuran.juz(30))), before), 'outside passages stay recorded');
+    await p.click('[data-act="atlas-undo-bulk"]');
+    const fullJuz = Q.union(before, Q.juz(30));
+    eq(await p.evaluate(() => quranMem()), fullJuz, 'Undo restores the full juz');
+    await p.click('.atlas-juz-head[data-j="1"]');
+    await p.click('.atlas-cell[data-n="2"]');
+    await p.click('.atlas-detail[data-n="2"] [data-act="hifz-set"][data-v="286"]');
+    await p.waitForFunction(() => HayatiQuran.contains(quranMem(), HayatiQuran.surah(2)));
+    eq(await p.evaluate(() => HayatiQuran.coverage(quranMem(), 'surah')[1].state), 'full', 'the whole surah action records its exact range');
+    await p.click('[data-act="atlas-undo-bulk"]');
+    eq(await p.evaluate(() => quranMem()), fullJuz, 'the surah action is reversible');
+    await ctx.close();
+  });
+
   await test('the open group, the filter, the scroll position and the focus all survive the update', async () => {
     const { p, ctx } = await open();
     await p.click('.atlas-filter[data-f="progress"]');
