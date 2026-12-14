@@ -31,6 +31,23 @@
     return [...UI.openJuz];
   }
   const toggleRest = () => { UI.openRest = !UI.openRest; return UI.openRest; };
+  /* the chooser picks a juz: that one opens and the others close. Picking the one already open closes it, and the
+     current juz takes over, so the map never ends up with every group closed. */
+  function selectJuz(j, currentJuz) {
+    const open = UI.openJuz ? new Set(UI.openJuz) : new Set([currentJuz || 1]);
+    if (open.has(j)) { open.delete(j); if (!open.size) open.add(currentJuz || 1); }
+    else { open.clear(); open.add(j); }
+    UI.openJuz = open;
+    /* a juz with nothing recorded lives inside the folded row, so picking it has to open that row too, or the choice
+       would land on a group that is not on the page */
+    const m = UI.lastModel;
+    if (m && Array.isArray(m.juz)) {
+      const row = m.juz.find(x => x.j === j);
+      const live = !!row && (row.mem > 0 || j === (currentJuz || 1));
+      if (!live) UI.openRest = true;
+    }
+    return [...open];
+  }
   const reset = () => { UI.filter = "all"; UI.openJuz = null; UI.openRest = false; };
 
   const STATE_WORD = {
@@ -189,7 +206,8 @@
     }).join("");
     const body = units.length
       ? `<button class="btn sm primary atlas-start-rev" data-act="atlas-mushaf" data-n="${first.n}" data-a="${firstAyah}">${ctx.L("ابدأ المراجعة", "Start revision")}</button>
-         <ul class="atlas-due-list" aria-label="${ctx.L("سور مراجعة النهاردة", "Surahs due today")}">${rows}</ul>`
+         <ul class="atlas-due-list" aria-label="${ctx.L("سور مراجعة النهاردة", "Surahs due today")}">${rows}</ul>
+         ${ctx.scheduleCard || ""}`
       : `<div class="atlas-rev-empty-box">
            <p class="atlas-rev-empty">${ctx.L("مفيش حاجة مسجلة، فمفيش جدول مراجعة لسه. أول ما تسجل حفظك، هنا هيبان اللي جاي في مراجعة النهاردة.", "Nothing is recorded yet, so there is no revision schedule. Once you log memorisation, today's revision appears here.")}</p>
            <button class="btn sm" data-act="atlas-view" data-v="hifz">${ctx.L("افتح خريطة المحفوظ", "Open the map")}</button>
@@ -514,5 +532,5 @@
     return `<div class="atlas" data-state="${(m && m.dataState) || "none"}" data-view="${UI.view}">${tabs(c)}${body}</div>`;
   }
 
-  return { render, tabs, summary, hero, revision, revisionView, readingView, atlas, overview, groups, matches, revisionSet, cellUpdates, patch, shapeOf, setFilter, setView, setChooser, toggleJuz, toggleRest, reset, UI, FILTERS, VIEWS };
+  return { render, tabs, summary, hero, revision, revisionView, readingView, atlas, overview, groups, matches, revisionSet, cellUpdates, patch, shapeOf, setFilter, setView, setChooser, selectJuz, toggleJuz, toggleRest, reset, UI, FILTERS, VIEWS };
 });

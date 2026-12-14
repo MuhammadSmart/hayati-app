@@ -583,8 +583,7 @@ const ACT = {
   "atlas-view": el => { HayatiQuranAtlas.setView(el.dataset.v); render(); },
   "atlas-chooser": () => { HayatiQuranAtlas.setChooser(); render(); },
   "atlas-juz-go": el => { const m = hifzModel(); HayatiQuranAtlas.setChooser(false);
-    if (m && m.continueAt) HayatiQuranAtlas.toggleJuz(+el.dataset.j, m.continueAt.juz);
-    else HayatiQuranAtlas.toggleJuz(+el.dataset.j, 1);
+    HayatiQuranAtlas.selectJuz(+el.dataset.j, m && m.continueAt ? m.continueAt.juz : 1);
     render(); },
   "atlas-read": el => { saveSettings({ readingPage: clamp(S().readingPage + (+el.dataset.d || 0), 1, 604) }); },
   "atlas-page": el => { location.hash = `#mushaf/${+el.dataset.p || 1}/1`; },

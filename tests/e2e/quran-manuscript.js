@@ -178,6 +178,42 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     await ctx.close();
   });
 
+  /* ---- the chooser picks a juz; it does not toggle a seed set (reviewer, at bff8620) ---- */
+  await test('«اختر جزءًا» opens the juz you pick, and picking the open one closes it without closing everything', async () => {
+    const { p, ctx } = await open();
+    const openJuz = () => p.$$eval('.atlas-juz-head[data-j][aria-expanded="true"]', els => els.map(e => e.dataset.j));
+    eq(await openJuz(), ['1'], "juz 1 is the open one on load");
+    await p.click('[data-act="atlas-chooser"]'); await settle(p, 500);
+    await p.click('.atlas-juz-pick[data-j="5"]'); await settle(p, 800);
+    eq(await openJuz(), ['5'], "picking juz 5 leaves juz 5 open and juz 1 closed");
+    await p.click('[data-act="atlas-chooser"]'); await settle(p, 500);
+    await p.click('.atlas-juz-pick[data-j="5"]'); await settle(p, 800);
+    eq(await openJuz(), ['1'], "picking the open juz closes it and the current juz takes over, so nothing is left collapsed");
+    await ctx.close();
+  });
+
+  /* ---- the rotation table has a home again: under today's list in the revision view ---- */
+  await test('the rotation table, its «أراجع كل محفوظي خلال N» control and the streak chip live under today\'s list', async () => {
+    const { p, ctx } = await open();
+    await p.click('.atlas-tab[data-v="revision"]'); await settle(p, 800);
+    const card = await p.$('.atlas-view-card');
+    ok(card !== null, "the revision view is there");
+    const inside = await p.evaluate(() => { const v = document.querySelector('.atlas-view-card');
+      const list = v.querySelector('.atlas-due-list'), sched = [...v.querySelectorAll('.card')].find(c => /جدول مراجعة الحفظ/.test(c.textContent));
+      return { hasSchedule: !!sched, afterList: !!(list && sched && (list.compareDocumentPosition(sched) & Node.DOCUMENT_POSITION_FOLLOWING)),
+        days: !!v.querySelector('#rev-days'), streak: /أيام متتالية|days in a row/.test(v.textContent), rows: v.querySelectorAll('.list .item').length }; });
+    ok(inside.hasSchedule, "the rotation table «جدول مراجعة الحفظ» is rendered");
+    ok(inside.afterList, "below today's list, where the plan comes from");
+    ok(inside.days, "and the «أراجع كل محفوظي خلال N» control is rendered");
+    ok(inside.streak, "with the streak chip");
+    ok(inside.rows >= 1, `the weekday rows are there (${inside.rows})`);
+    /* the control is live: it still writes revDays, which the scheduler reads */
+    await p.evaluate(() => { const i = document.querySelector('#rev-days'); i.value = '3'; i.dispatchEvent(new Event('change', { bubbles: true })); });
+    await settle(p, 900);
+    eq(await p.evaluate(() => S().revDays), 3, "changing it still saves the rotation length");
+    await ctx.close();
+  });
+
   await test('nothing throws while all of this happens', async () => {
     const { p, ctx, errors } = await open();
     for (const v of ['reading', 'revision', 'hifz']) { await p.click(`.atlas-tab[data-v="${v}"]`); await settle(p, 600); }

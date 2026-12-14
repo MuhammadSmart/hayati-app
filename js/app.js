@@ -5,7 +5,7 @@ const APP_MODE = !!window.HAYATI_APP;
    downloaded marks in shell.js. sw.js names the same cache in MUSHAF_CACHE and serves the pages from it; a literal that
    drifted from that name would put a downloaded page in a cache the worker never reads and wipes on the next activation. */
 const MUSHAF_CACHE_NAME = "hayati-mushaf-1441";
-const APP_VERSION = "2026-12-14.03";
+const APP_VERSION = "2026-12-14.04";
 window.__HAYATI_BUILD__ = APP_VERSION;
 
 /* Tafsir al-Muyassar is QuranEnc's arabic_moyassar dataset. Their published conditions (quoted in NOTICE.md §4) ask
@@ -1153,6 +1153,8 @@ function atlasCtx(){
     openSurah: state.openSurah, readingPage: S().readingPage, juzOf, todayKey: day,
     /* the app's own reading card, unchanged, shown inside the القراءة view so nothing the section had is lost */
     readingCard: typeof quranCard === "function" ? quranCard() : "",
+    /* the rotation table, its «أراجع كل محفوظي خلال N» control and its streak chip, unchanged, under today's list */
+    scheduleCard: typeof revisionCard === "function" ? revisionCard() : "",
     /* the existing manual controls, unchanged, inside the surah's own panel */
     details: n => { const m = clamp(S().hifz[n] || 0, 0, AYAHS[n-1]), total = AYAHS[n-1], cur = state.hifzCurrent === n;
       return `${stepper("hifz", m, `data-n="${n}"`)}

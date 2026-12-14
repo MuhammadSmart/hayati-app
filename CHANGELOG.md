@@ -1,3 +1,24 @@
+## 2026-12-14.04 — the Quran section: three views, the Manuscript Atlas, and a revision list
+
+`APP_VERSION` 2026-12-14.03 → 2026-12-14.04 and `SHELL_CACHE` v181 → v182, because the shell files changed. Nothing
+stored changes.
+
+- The Quran section is about memorisation and revision now, and it opens with three views: القراءة / الحفظ / المراجعة,
+  with الحفظ selected. They are views of the same section, held in memory, so no new stored field.
+- The first card is the current position, as in the approved Manuscript Atlas: «موضع الحفظ الحالي», the surah name,
+  the recorded ayahs, the segment ribbon, «التالي: الآية X», and the two actions «كمّل من الآية X» and «فتح المصحف».
+- Under it the three numbers (آيات محفوظة، سور كاملة، صفحة كاملة), the «مراجعة النهاردة» row, the thirty-ajza ribbon
+  with «اختر جزءًا», then «خريطة المحفوظ» with its search, its four filters, its legend and the named surahs grouped by
+  juz, one juz open at a time.
+- المراجعة lists the surahs today's plan assigns, each with what it is due for and the «مجدولة» state, and «ابدأ
+  المراجعة» opens the first of them in the Musshaf. The rotation table «جدول مراجعة الحفظ», the «أراجع كل محفوظي خلال N»
+  control and the «أيام متتالية» chip sit under that list, where the plan comes from. Recording is still one daily flag,
+  never a per-surah claim.
+- القراءة keeps the reading card and the bookmark. الختمة and «الصفحات المقروءة آخر 30 يومًا» are in the اليوم tab, and
+  آياتي المفضلة is in the Musshaf, where an ayah is saved. Nothing was removed.
+- «اختر جزءًا» opens the juz you pick and only that one, and picking the open juz closes it and leaves the current juz
+  open, so the map never ends up with every group closed.
+
 ## 2026-12-14.03 — the atlas, made usable with a thumb and a keyboard
 
 `APP_VERSION` 2026-12-14.02 → 2026-12-14.03 and `SHELL_CACHE` v180 → v181, because the shell files changed. Nothing
