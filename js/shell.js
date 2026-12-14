@@ -563,7 +563,6 @@ const ACT = {
   "hifz-add": el => withLiveAtlas(() => quranStep(+el.dataset.n, +el.dataset.d)),
   "hifz-set": el => withLiveAtlas(() => setHifz(+el.dataset.n, +el.dataset.v)),
   "hifz-current": el => withLiveAtlas(() => { const n = +el.dataset.n; saveSettings({hifzCurrent: S().hifzCurrent===n ? null : n}); }),
-  "hifz-filter": el => { state.hifzFilter = el.dataset.f; render(); },
   /* the atlas keeps its own in-memory UI state: no new saved field, and the open juz and filter survive a re-render */
   "atlas-filter": el => { HayatiQuranAtlas.setFilter(el.dataset.f); render(); },
   "atlas-juz": el => { const m = hifzModel(); HayatiQuranAtlas.toggleJuz(+el.dataset.j, m && m.continueAt ? m.continueAt.juz : 1); render(); },

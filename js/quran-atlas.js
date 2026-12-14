@@ -113,9 +113,9 @@
     }
     const s = m.surahs[c.surah - 1];
     const name = ctx.L(ctx.SURAH_AR[c.surah - 1], ctx.SURAH_TR[c.surah - 1]);
-    const complete = false;
     const memTxt = s.total === null ? ctx.L(`${ctx.nf(s.mem)} آية`, `${ctx.nf(s.mem)} ayahs`) : ctx.L(`${ctx.nf(s.mem)} من ${ctx.nf(s.total)} آية`, `${ctx.nf(s.mem)} of ${ctx.nf(s.total)} ayahs`);
-    const fill = s.total ? Math.max(2, Math.round(s.mem / s.total * 100)) : 2;
+    /* a known total gives the real share; without one the bar shows a sliver, because some ayahs are recorded */
+    const fill = s.total ? Math.max(2, Math.round(s.mem / s.total * 100)) : 3;
     return `<section class="atlas-hero" aria-label="${ctx.L("موضع الحفظ", "Memorisation position")}">
       <div class="atlas-hero-head">
         <span class="atlas-kicker">${ctx.L("موضع الحفظ الحالي", "Current memorisation")}</span>
@@ -126,9 +126,7 @@
         <span class="atlas-hero-count">${memTxt}</span>
       </div>
       <div class="atlas-hero-bar" role="img" aria-label="${ctx.L(`${ctx.nf(s.mem)} من ${ctx.nf(s.total)} آية محفوظة`, `${ctx.nf(s.mem)} of ${ctx.nf(s.total)} ayahs memorised`)}"><i style="width:${fill}%"></i></div>
-      <div class="atlas-hero-next">${complete
-        ? ctx.L("خلصت السور اللي بدأتها. اختار سورة جديدة من الخريطة.", "Every surah you started is finished. Pick the next one from the map.")
-        : ctx.L(`الجاية: الآية ${ctx.nf(c.ayah)}`, `Next: ayah ${ctx.nf(c.ayah)}`)}</div>
+      <div class="atlas-hero-next">${ctx.L(`الجاية: الآية ${ctx.nf(c.ayah)}`, `Next: ayah ${ctx.nf(c.ayah)}`)}</div>
       <div class="atlas-hero-actions">
         <button class="btn sm primary" data-act="surah-open" data-n="${c.surah}" aria-label="${ctx.L(`كمّل الحفظ في ${name}`, `Continue memorising ${name}`)}">${ctx.L("كمّل الحفظ", "Continue")}</button>
         <button class="btn sm" data-act="atlas-mushaf" data-n="${c.surah}" aria-label="${ctx.L("افتح السورة في المصحف", "Open the surah in the Musshaf")}">${ctx.L("فتح المصحف", "Open Musshaf")}</button>

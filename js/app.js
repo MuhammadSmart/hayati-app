@@ -196,7 +196,7 @@ const nf = v => (Math.round(v*100)/100).toLocaleString("en-US",{maximumFractionD
 
 /* ---------- state + storage ---------- */
 const state = {days:{}, tasks:{}, wins:{}, goals:{}, money:{}, reviews:{}, courses:{}, contacts:{}, events:{}, debts:{}, ygoals:{}, library:{}, games:{}, roles:{}, qsessions:{}, qplans:{}, settings:{}, goalYear:null, mode:"loading", reviewWeek:null,
-  view:"today", day:todayKey(), openPrayer:null, openSurah:null, hifzFilter:"all", hifzSearch:"",
+  view:"today", day:todayKey(), openPrayer:null, openSurah:null, hifzSearch:"",
   progEx:null, armed:null, stale:false, adhOpen:false, sunOpen:false, metaOpen:false, fastOpen:false,
   juzDl:null, allDl:null, importData:null, mushafPage:null, mushafLink:null, ayaOpen:false, mFocus:false, mushafMode:(()=>{ try { return localStorage.getItem("hayati-mmode") === "text" ? "text" : "page"; } catch(e){ return "page"; } })(), selAya:null, hitAya:null, qSearch:"", qSearchRes:null, duaCat:null, duaCatName:null, duaSearch:""};
 /* library (Hayati 3.0): saved, read and answered content. games (3.1): saved game progress and results.
@@ -1167,9 +1167,6 @@ function viewQuran(){
   const ammaA = AYAHS.slice(77).reduce((a,b)=>a+b,0), ammaM = AYAHS.slice(77).reduce((a,n,i)=>a+clamp(s.hifz[i+78]||0,0,n),0);
   const q = state.hifzSearch.trim().toLowerCase();
   const list = AYAHS.map((n,i)=>({no:i+1,n,m:clamp(s.hifz[i+1]||0,0,n)})).filter(x=>{
-    if (state.hifzFilter==="progress" && !(x.m>0 && x.m<x.n)) return false;
-    if (state.hifzFilter==="done" && x.m<x.n) return false;
-    if (state.hifzFilter==="amma" && x.no<78) return false;
     if (q && !(SURAH_TR[x.no-1].toLowerCase().includes(q) || SURAH_AR[x.no-1].includes(q) || String(x.no)===q)) return false;
     return true; });
   const rows = list.map(x=>{ const open = state.openSurah===x.no, isCur = s.hifzCurrent===x.no;
@@ -1181,7 +1178,6 @@ function viewQuran(){
         <button class="btn sm" data-act="hifz-set" data-n="${x.no}" data-v="${x.n}">${L("السورة كاملة","Whole surah")}</button>
         <button class="btn sm ghost" data-act="hifz-set" data-n="${x.no}" data-v="0">${L("تصفير","Reset")}</button><span class="spacer"></span>
         <button class="btn sm ${isCur?"primary":""}" data-act="hifz-current" data-n="${x.no}">${isCur?L("السورة الحالية ✓","Current surah ✓"):L("اجعلها الحالية","Set as current")}</button></div></div>`:""}`; }).join("");
-  const filt = [["all",L("الكل","All")],["progress",L("قيد الحفظ","In progress")],["done",L("محفوظة","Memorized")],["amma",L("جزء عمّ","Juz Amma")]];
   return `<div class="daybar"><div><h1>${L("القرآن","Quran")}</h1><div class="sub">${L("القراءة والمراجعة والحفظ","Reading, revision and hifz")}</div></div></div>${quranNav()}${typeof quranCard === "function" ? quranCard() : ""}
   <div class="grid">
     <section class="card c5"><h2>${L("الختمة","Khatma")}</h2>
