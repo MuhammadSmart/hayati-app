@@ -13,7 +13,11 @@ let BOOTED = false;
    Why 1500 ms: scheduleRender waits 500 ms after the last write, so the render that follows any single action finds the
    flag alive with a wide margin, while a stale flag still cannot outlive an interaction the user has moved on from. */
 let ATLAS_LIVE = 0;
-function withLiveAtlas(fn){ ATLAS_LIVE = performance.now() + 1500; try { return fn(); } finally { /* the next render consumes it */ } }
+function withLiveAtlas(fn){ ATLAS_LIVE = performance.now() + 1500;
+  if (state.view === "quran" && typeof HayatiQuranAtlas === "object" && typeof hifzModel === "function") HayatiQuranAtlas.pin(hifzModel());
+  try { return fn(); } finally { /* the next render consumes it */ } }
+/* after a render, move focus to a part of the atlas and bring it into view, without motion when that is asked for */
+function atlasLand(sel){ const e = document.querySelector(sel); if (!e) return; e.scrollIntoView({block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}); try { e.focus({preventScroll: true}); } catch (x){} }
 function patchAtlas(){
   if (!ATLAS_LIVE) return false;
   if (performance.now() > ATLAS_LIVE || state.view !== "quran" || typeof HayatiQuranAtlas !== "object" || !HayatiQuranAtlas.patch) { ATLAS_LIVE = 0; return false; }
@@ -58,7 +62,8 @@ function render(){
        control really is gone the surah's own cell takes the focus, rather than the page body. */
     const q = (a, keys) => `[data-act="${a.act}"]` + keys.map(k => a[k] != null ? `[data-${k}="${CSS.escape(a[k])}"]` : "").join("");
     const cand = [q(keepAct, ["id","n","d","v","c"]), q(keepAct, ["n","d","v"]), q(keepAct, ["n"]), q(keepAct, ["id"])].filter(Boolean);
-    let el = null; for (const s of cand){ const f = [...main.querySelectorAll(s)].find(x => !x.disabled); if (f){ el = f; break; } }
+    /* a match you can see first: the same control can also sit in a folded <details>, where focus cannot land */
+    let el = null; for (const s of cand){ const all = [...main.querySelectorAll(s)].filter(x => !x.disabled), f = all.find(x => x.getClientRects().length) || all[0]; if (f){ el = f; break; } }
     if (!el && state.view === "quran") el = main.querySelector('.atlas-cell[aria-expanded="true"]');
     if (!el) el = [...main.querySelectorAll(`[data-act="${keepAct.act}"]`)].find(x => !x.disabled);
     if (el) el.focus({preventScroll:true});
@@ -76,6 +81,8 @@ function render(){
 }
 /* direct links: #item/<id> opens one Explore item (3.1). The item still has to pass isContentPublishable in direct mode. */
 function route(){ let h = location.hash.slice(1), show = null; const prev = state.view;
+  /* the atlas opens on the current juz each time the Quran page is entered; a juz picked or pinned earlier is not kept */
+  if (h !== prev && h === "quran" && typeof HayatiQuranAtlas === "object") HayatiQuranAtlas.UI.openJuz = null;
   if (h === "more") h = "life"; /* 2A: the old More hub is now My Life; the link keeps working */
   /* the Work page and the field-courses page are gone: an old #work or #work-courses link lands on Today */
   if (h === "work" || h === "work-courses" || h.startsWith("work-courses/")){ h = "today"; try { history.replaceState(null, "", "#today"); } catch (e){} }
@@ -570,17 +577,26 @@ const ACT = {
   "sleep": el => { const k = state.day, day = getDay(k); day.sleep = clamp((day.sleep||0)+0.5*el.dataset.d,0,16); saveDay(k, day); },
   "rest": () => { const k = state.day, day = getDay(k); day.rest = !day.rest; saveDay(k, day); },
   "qada": el => { const s = S(); saveSettings({qadaMadeUp: Math.max(0,(s.qadaMadeUp||0)+ +el.dataset.d)}); },
-  "surah-open": el => { const n = +el.dataset.n; state.openSurah = state.openSurah===n ? null : n; render(); },
+  "surah-open": el => { const n = +el.dataset.n;
+    /* the continue card opens its surah in its own juz, then takes the reader there; a cell toggles its own panel */
+    if (el.dataset.juz && typeof HayatiQuranAtlas === "object"){ HayatiQuranAtlas.showJuz(+el.dataset.juz); state.openSurah = n; state.hifzSearch = ""; render(); atlasLand('.atlas-cell[aria-expanded="true"]'); return; }
+    state.openSurah = state.openSurah===n ? null : n; render(); },
   "hifz": el => withLiveAtlas(() => quranStep(+el.dataset.n, +el.dataset.d)),
   "hifz-add": el => withLiveAtlas(() => quranStep(+el.dataset.n, +el.dataset.d)),
   "hifz-set": el => withLiveAtlas(() => setHifz(+el.dataset.n, +el.dataset.v)),
   "hifz-current": el => withLiveAtlas(() => { const n = +el.dataset.n; saveSettings({hifzCurrent: S().hifzCurrent===n ? null : n}); }),
   /* the atlas keeps its own in-memory UI state: no new saved field, and the open juz and filter survive a re-render */
   "atlas-filter": el => { HayatiQuranAtlas.setFilter(el.dataset.f); render(); },
-  "atlas-juz": el => { const m = hifzModel(); HayatiQuranAtlas.toggleJuz(+el.dataset.j, m && m.continueAt ? m.continueAt.juz : 1); render(); },
-  "atlas-rest": () => { HayatiQuranAtlas.toggleRest(); render(); },
+  "atlas-view": el => { HayatiQuranAtlas.setView(el.dataset.v); render(); },
+  /* a ledger row shows its juz below the ledger and takes the reader to it; the step buttons stay where they are */
+  "atlas-juz": el => { const row = el.classList.contains("atlas-led-row"), d = el.dataset.d; HayatiQuranAtlas.showJuz(+el.dataset.j); state.openSurah = null; state.hifzSearch = ""; render();
+    /* a step keeps focus on the same step; at juz 1 or 30 that step is disabled, so the juz's own name takes it */
+    const st = d && document.querySelector(`#atlas-juz-open .atlas-step[data-d="${d}"]`);
+    if (st && !st.disabled) st.focus({preventScroll: true}); else if (row || d) atlasLand("#atlas-juz-open .atlas-juz-name"); },
+  "atlas-page": el => { state.mushafPage = +el.dataset.p || 1; state.selAya = null; state.hitAya = null; location.hash = "#mushaf"; },
   "atlas-mushaf": el => { location.hash = `#mushaf/${+el.dataset.n}/${+el.dataset.a || 1}`; },
-  "atlas-revision": () => { const b = document.querySelector('[data-act="hifz-rev"]'); if (b){ b.scrollIntoView({block:"center"}); b.focus(); } },
+  "atlas-revision": () => { HayatiQuranAtlas.setView("rev"); render(); /* the revision view's own record button, or else the first one you can see: one sits folded in the position card */
+    const b = document.querySelector('.atlas-rev [data-act="hifz-rev"]') || [...document.querySelectorAll('[data-act="hifz-rev"]')].find(x => x.getClientRects().length); if (b){ b.scrollIntoView({block:"center"}); b.focus(); } },
   "wk-start": el => editWorkout(w => { w.name = el.dataset.v; }),
   "wk-name": el => editWorkout(w => { w.name = el.dataset.v; }),
   "wk-del": () => { if (!arm("wk")) return; const k = state.day, day = getDay(k); delete day.workout; state.armed = null; saveDay(k, day); },

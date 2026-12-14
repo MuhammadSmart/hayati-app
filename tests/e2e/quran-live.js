@@ -27,7 +27,9 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
       fill: cell.querySelector('.atlas-cell-fill i').style.width,
       tile: document.querySelectorAll('.atlas-tile .atlas-tile-v')[0].textContent.trim(),
       juz: document.querySelector('.atlas-juz-head[data-j="1"] .atlas-juz-sum').textContent.replace(/\s+/g, ' ').trim(),
-      scroll: Math.round(window.scrollY), openGroups: [...document.querySelectorAll('.atlas-juz-head[aria-expanded="true"]')].map(e => e.dataset.j),
+      scroll: Math.round(window.scrollY), openGroups: [...document.querySelectorAll('.atlas-led-row[aria-pressed="true"]')].map(e => e.dataset.j),
+      fullPages: document.querySelectorAll('.atlas-led-p.pf-full').length,
+      p8: (e => e && e.className + ' ' + e.querySelector('b').style.height)(document.querySelector('.atlas-led-p[data-p="8"]')),
       filter: [...document.querySelectorAll('.atlas-filter')].find(e => e.getAttribute('aria-pressed') === "true").dataset.f };
   });
 
@@ -44,6 +46,9 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     ok(before.whole === "50/286" && after.whole === "55/286", `and its label carries the whole surah, 50/286 -> 55/286 (${before.whole} -> ${after.whole})`);
     ok(before.tile === "100" && after.tile === "105", `the memorised-ayah tile follows, 100 -> 105 (${before.tile} -> ${after.tile})`);
     ok(before.juz.includes("50/148") && after.juz.includes("55/148"), `the juz row follows, 50/148 -> 55/148 (${after.juz})`);
+    /* page 8 holds 2:49-57, so 50 -> 55 takes it from 2 of 9 ayahs (shown at the 25% floor) to 7 of 9 */
+    ok(/pf-part.* 25%$/.test(before.p8) && /pf-part.* 78%$/.test(after.p8) && after.fullPages === before.fullPages, `the ledger mark for page 8 fills in place (${before.p8} -> ${after.p8})`);
+    eq(await p.$eval('.atlas-led-row[data-j="1"]', e => e.getAttribute('aria-label')).then(a => a.includes('55/148')), true, "and the ledger row for juz 1 says 55/148");
     eq(await p.evaluate(() => performance.getEntriesByType('navigation').length + ':' + location.href), nav, "no navigation and no reload happened");
     ok(after.fill !== before.fill, `the fill changed with the count (${before.fill} -> ${after.fill})`);
     await ctx.close();
@@ -89,6 +94,8 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
 
   await test('marking the day revised updates the atlas flag and keeps every surah scheduled, claiming no completion', async () => {
     const { p, ctx } = await open();
+    await p.click('.atlas-view[data-v="rev"]');
+    await settle(p, 700);
     const before = await p.$eval('.atlas-rev', e => e.textContent.replace(/\s+/g, ' '));
     ok(/لسه ما اتسجلتش|not recorded yet/.test(before), "the day starts unrecorded");
     await p.evaluate(() => document.querySelector('[data-act="hifz-rev"]').click());
@@ -124,7 +131,9 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     await p.evaluate(() => { Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true }); document.dispatchEvent(new Event('visibilitychange')); });
     await settle(p, 1500);
     eq(await p.$eval('.atlas-tile .atlas-tile-v', e => e.textContent.trim()), memBefore, "the memorisation counts are unchanged by a day change");
-    ok(await p.$('.atlas-rev') !== null, "and the revision card is still there, redrawn for the day now shown");
+    await p.click('.atlas-view[data-v="rev"]');
+    await settle(p, 700);
+    ok(await p.$('.atlas-rev') !== null, "and the revision view is still there, drawn for the day now shown");
     await ctx.close();
   });
 
@@ -146,7 +155,7 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
       window.__probe = { root, juz: document.querySelector('.atlas-juz-head[data-j="1"]'), cells: [...document.querySelectorAll('.atlas-cell')] };
       root.dataset.probe = 'root'; window.__probe.juz.dataset.probe = 'juz';
     });
-    const run = async (name, sel, how) => {
+    const run = async (name, sel) => {
       /* centre the control first, so the scroll this measures is the app's own and not the click's own scrolling */
       await p.evaluate(s => document.querySelector(s).scrollIntoView({ block: 'center' }), sel);
       await settle(p, 500);
@@ -166,27 +175,23 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
           aria: cell.getAttribute('aria-label'),
           panel: (document.querySelector('.atlas-detail .atlas-d-row b') || {}).textContent || "" };
       });
-      if (how === 'render') {
-        /* the map's shape really did change (marking a whole surah moves the "where you are" marker into another juz,
-           so a juz row lights up out of the folded list), and then the documented answer is the full render */
-        eq(after.calls, before.calls, `${name}: the shape changed, so the patch correctly declined and did not pretend to patch`);
-        ok(!after.sameNodes, `${name}: a full render drew the new shape, rather than a patched map that could not hold it`);
-      } else {
-        ok(after.calls > before.calls, `${name}: the patch ran (patch calls ${before.calls} -> ${after.calls})`);
-        ok(after.sameNodes, `${name}: the map, its juz row and every cell are the same nodes, not a rebuild`);
-        /* the scroll guarantee belongs to the patch path: a full render redraws the page and the map can get shorter */
-        eq(after.top, before.top, `${name}: the surah on screen stayed exactly where it was (its top ${before.top}px -> ${after.top}px)`);
-      }
+      ok(after.calls > before.calls, `${name}: the patch ran (patch calls ${before.calls} -> ${after.calls})`);
+      ok(after.sameNodes, `${name}: the map, its juz row and every cell are the same nodes, not a rebuild`);
+      /* the scroll guarantee belongs to the patch path: a full render redraws the page and the map can get shorter */
+      eq(after.top, before.top, `${name}: the surah on screen stayed exactly where it was (its top ${before.top}px -> ${after.top}px)`);
       return after;
     };
     const a = await run('stepper down', '.atlas-detail [data-act="hifz"][data-n="2"][data-d="-1"]');
     ok(a.meta.startsWith("49/141") && a.panel.includes("49"), `stepper down: the cell and the open panel both read 49 (${a.meta}, panel ${a.panel})`);
     const b2 = await run('+5', '.atlas-detail [data-act="hifz-add"][data-n="2"][data-d="5"]');
     ok(b2.meta.startsWith("54/141") && b2.panel.includes("54"), `+5: the cell and the panel both read 54 (${b2.meta}, panel ${b2.panel})`);
-    const c = await run('whole surah', '.atlas-detail [data-act="hifz-set"][data-n="2"][data-v="286"]', 'render');
+    /* finishing al-Baqara moves "where you are" to juz 30, but the juz on screen was pinned by the first change, so the
+       map keeps its shape and patches: the reader is not carried off to another juz */
+    const c = await run('whole surah', '.atlas-detail [data-act="hifz-set"][data-n="2"][data-v="286"]');
+    eq(await p.$eval('#atlas-juz-open .atlas-juz-head', e => e.dataset.j), "1", "whole surah: juz 1 is still the juz on screen");
     await p.evaluate(() => { const root = document.querySelector('.atlas'); window.__probe = { root, juz: document.querySelector('.atlas-juz-head[data-j="1"]'), cells: [...document.querySelectorAll('.atlas-cell')] }; root.dataset.probe = 'root'; window.__probe.juz.dataset.probe = 'juz'; });
     ok(c.meta.startsWith("141/141") && /286 (?:of|من) 286/.test(c.aria), `whole surah: the juz-1 cell is full and its label says 286 of 286 (${c.meta})`);
-    const d = await run('reset', '.atlas-detail [data-act="hifz-set"][data-n="2"][data-v="0"]', 'render');
+    const d = await run('reset', '.atlas-detail [data-act="hifz-set"][data-n="2"][data-v="0"]');
     ok(d.meta.startsWith("0/141") && d.panel.includes("0"), `reset: the cell and the panel both read 0 (${d.meta}, panel ${d.panel})`);
     await p.evaluate(() => { const root = document.querySelector('.atlas'); window.__probe = { root, juz: document.querySelector('.atlas-juz-head[data-j="1"]'), cells: [...document.querySelectorAll('.atlas-cell')] }; root.dataset.probe = 'root'; window.__probe.juz.dataset.probe = 'juz'; });
     const d2 = await run('+5 again, once the map has settled', '.atlas-detail [data-act="hifz-add"][data-n="2"][data-d="5"]');
@@ -255,7 +260,8 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
   await test('review: a surah that crosses ajza updates every one of its cells, and its panel shows once', async () => {
     const { p, ctx } = await open();
     /* 200 ayahs put al-Baqara in juz 1 and juz 2, so both groups are live and both carry its cell */
-    await p.evaluate(() => { setHifz(2, 200); HayatiQuranAtlas.toggleJuz(2, 1); render(); });
+    /* 200 ayahs put al-Baqara in juz 1 and juz 2; searching its number lists its cell in every juz it touches */
+    await p.evaluate(() => { setHifz(2, 200); state.hifzSearch = "2"; render(); });
     await settle(p, 900);
     await p.evaluate(() => document.querySelector('.atlas-cell[data-n="2"]').click());
     await settle(p, 700);
@@ -263,7 +269,7 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     await p.click('.atlas-detail [data-act="hifz-add"][data-n="2"][data-d="5"]');
     await settle(p, 900);
     const cells = await p.$$eval('.atlas-cell[data-n="2"]', e => e.map(c => ({ j: c.dataset.j, meta: c.querySelector('.atlas-cell-meta').textContent.replace(/\s+/g, ' ').trim(), aria: c.getAttribute('aria-label') })));
-    ok(cells.length >= 2, `al-Baqara has a cell in each open juz (${cells.map(c => c.j).join(", ")})`);
+    eq(cells.map(c => c.j), ["1", "2", "3"], `al-Baqara has a cell in each juz it touches (${cells.map(c => c.j).join(", ")})`);
     ok(cells.every(c => /205 (?:of|من) 286/.test(c.aria)), `every one of its cells says 205 of 286 for the whole surah (${cells.map(c => c.aria).join(" | ")})`);
     const j2 = cells.find(c => c.j === "2");
     ok(j2 && j2.meta.startsWith("64/111"), `and the juz-2 cell counts its own part, 64/111 (${j2 && j2.meta})`);
@@ -309,6 +315,7 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
 
   await test('review: the revision card records today, even when another day is open', async () => {
     const { p, ctx } = await open();
+    await p.click('.atlas-view[data-v="rev"]');
     await p.evaluate(() => { state.day = "2026-01-01"; render(); });
     await settle(p, 800);
     await p.evaluate(() => document.querySelector('[data-act="hifz-rev"]').click());
@@ -327,6 +334,10 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     const t = await p.$eval('.atlas-hero', e => e.textContent.replace(/\s+/g, ' '));
     ok(/الـ114 كلها|All 114/.test(t), `the hero says all 114 are memorised (${t.slice(0, 90)})`);
     ok(await p.$('.atlas-hero [data-act="atlas-revision"]') !== null, "and offers revision");
+    await p.click('.atlas-hero [data-act="atlas-revision"]');
+    await settle(p, 900);
+    eq(await p.getAttribute('.atlas-view[data-v="rev"]', 'aria-pressed'), "true", "which opens the revision view");
+    eq(await p.evaluate(() => document.activeElement && document.activeElement.dataset.act), "hifz-rev", "with focus on the button that records it");
     await ctx.close();
   });
 

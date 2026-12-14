@@ -71,7 +71,8 @@ const full = {}; AYAHS.forEach((n, i) => { full[i + 1] = n; });
   });
 
   await test('today revision lists the assigned units and keeps the daily mark separate from per-surah state', () => {
-    const r = A.revision(derive({ 2: 50 }), ctx({ today: { units: [{ n: 2 }, { n: 112 }] }, revisionDoneToday: true }));
+    const r = A.revision(derive({ 2: 50 }), ctx({ today: { units: [{ n: 2 }, { n: 112 }] }, revisionDoneToday: true, revKey: "2026-12-14" }));
+    ok(/data-act="hifz-rev" data-k="2026-12-14" aria-pressed="true"/.test(r), "the view carries today's record button, pressed once recorded");
     ok(/S2/.test(r) && /S112/.test(r), "both units are listed");
     ok(/recorded today/.test(r), "the daily mark is shown");
     ok(/Completion is daily/.test(r), "and the note says the mark is daily, not per surah");
@@ -80,32 +81,30 @@ const full = {}; AYAHS.forEach((n, i) => { full[i + 1] = n; });
     ok(/No revision is scheduled today/.test(A.revision(derive({ 2: 50 }), ctx({ today: null }))), "no plan, no invented units");
   });
 
-  await test('the map opens the current juz, shows surah names at rest, and keeps the other ajza as compact rows', () => {
+  await test('the map opens the current juz below a ledger of all 30 ajza, and shows surah names at rest', () => {
     A.reset();
     const m = derive({ 2: 50 }, { hifzCurrent: 2 });
     const html = A.atlas(m, ctx());
-    const open = [...html.matchAll(/data-act="atlas-juz" data-j="(\d+)" aria-expanded="true"/g)].map(x => +x[1]);
-    eq(open, [1], "juz 1 is the one open group");
+    eq((html.match(/class="atlas-led-row/g) || []).length, 30, "the ledger has one row per juz");
+    const pressed = [...html.matchAll(/data-act="atlas-juz" data-j="(\d+)" aria-pressed="true"/g)].map(x => +x[1]);
+    eq(pressed, [1], "juz 1, the current one, is the picked row");
+    eq((html.match(/class="atlas-juz is-open"/g) || []).length, 1, "and the one juz shown below the ledger");
+    ok(/<h3 class="atlas-juz-name" tabindex="-1">Juz 1<\/h3>/.test(html), "titled with its juz");
     ok(/Surah 1/.test(html) && /Surah 2/.test(html), "the surah names are in the markup, not behind a tap");
-    /* al-Baqara's 50 ayahs sit inside juz 1's own segment, so no other juz holds memorisation: the other 29 fold away */
-    ok(/data-act="atlas-rest"/.test(html), "the ajza that hold nothing fold into one row");
-    eq((html.match(/class="atlas-juz atlas-rest/g) || []).length, 1, "one folded row, not 29 empty boxes");
-    ok(/29 ajza with nothing yet/.test(html), "and it says how many there are");
-    eq((html.match(/data-act="atlas-juz" data-j="\d+" aria-expanded="false"/g) || []).length, 0, "no empty juz row is rendered on its own");
     ok(/0\/7/.test(html), "cells carry memorised over total");
     ok(/50\/141 <span class="atlas-cell-part">in juz 1</.test(html), "al-Baqara in juz 1 shows that juz's segment and says so, never 50/286 beside a juz count");
-    /* the fill is a CSS width; what must not appear is a percentage the user reads */
     ok(!/%/.test(html.replace(/style="[^"]*"/g, "")), "no percentage is shown in the map");
     ok(/aria-label="Surah 2, juz 1: 50 of 141 ayahs in this juz; whole surah Surah 2: in progress, 50 of 286 ayahs/.test(html), "each cell carries its state in words, the juz part and the whole surah, for a screen reader");
+    ok(/class="atlas-step" data-act="atlas-juz" data-j="0" data-d="-1" disabled/.test(html) && /class="atlas-step" data-act="atlas-juz" data-j="2" data-d="1" aria-label="Next juz: juz 2"/.test(html), "juz 1 has no previous step and a next step named for juz 2");
   });
 
-  await test('a filter reveals matches across collapsed groups, and an empty result says so', () => {
+  await test('a filter reveals matches across every juz, and an empty result says so', () => {
     A.reset(); A.setFilter("memorised");
     const m = derive({ 2: 50, 112: 4 });
     const html = A.atlas(m, ctx());
     ok(/data-n="112"/.test(html), "the memorised surah in a distant juz is revealed");
-    const openGroups = [...html.matchAll(/data-act="atlas-juz" data-j="(\d+)" aria-expanded="true"/g)].map(x => +x[1]);
-    ok(openGroups.length > 0, `every group that still has a match is open while filtering (${openGroups.join(",")})`);
+    eq([...html.matchAll(/class="atlas-juz-head" data-j="(\d+)"/g)].map(x => +x[1]), [30], "only the juz that holds a match is listed, under its own title");
+    ok(!/class="atlas-step"/.test(html), "while filtering there are no step buttons, because no single juz is picked");
     A.reset(); A.setFilter("revision");
     const none = A.atlas(m, ctx());
     ok(/No surahs match this filter/.test(none), "nothing scheduled today: the empty state, not a blank box");
@@ -130,15 +129,15 @@ const full = {}; AYAHS.forEach((n, i) => { full[i + 1] = n; });
     ok(/50 of 286 ayahs/.test(html), "with their real counts");
   });
 
-  await test('a juz row counts its own segment, not the whole surah: al-Baqara at 50 of 286 leaves juz 2 and 3 with nothing', () => {
+  await test('a juz counts its own segment, not the whole surah: al-Baqara at 50 of 286 leaves juz 2 and 3 with nothing', () => {
     A.reset();
     const early = A.atlas(derive({ 2: 50 }, { hifzCurrent: 2 }), ctx());
-    ok(!/data-j="2"/.test(early) && !/data-j="3"/.test(early), "juz 2 and 3 are not rows of their own while none of their ayahs is memorised");
+    ok(/data-j="2" aria-pressed="false" aria-label="Juz 2: nothing memorised here yet · 111 ayahs"/.test(early), "the ledger says juz 2 holds nothing yet");
     /* al-Baqara's juz 2 segment is ayahs 142-252; at 200 memorised, 59 of those 111 fall inside it */
     const later = A.atlas(derive({ 2: 200 }, { hifzCurrent: 2 }), ctx());
-    ok(/data-j="2"/.test(later), "once memorisation reaches juz 2, it becomes a row");
-    ok(/0 complete · 1 in progress · 59\/111 ayahs/.test(later), "and its numbers are that segment's, 59 of 111, not the surah's 200 of 286");
-    ok(!/200\/286 ayahs/.test(later), "the row never reports the whole surah's count as its own");
+    ok(/aria-label="Juz 2: 0 complete · 1 in progress · 59\/111 ayahs"/.test(later), "juz 2's numbers are that segment's, 59 of 111, not the surah's 200 of 286");
+    ok(/<span class="atlas-juz-sum">0 complete · 1 in progress · 59\/111 ayahs<\/span>/.test(later), "and the open juz (2, where al-Baqara continues) shows the same line");
+    ok(!/200\/286 ayahs/.test(later), "no juz reports the whole surah's count as its own");
   });
 
   await test('review: a search finds a surah in a folded, untouched juz, and the folded row never hides it', () => {
@@ -152,11 +151,11 @@ const full = {}; AYAHS.forEach((n, i) => { full[i + 1] = n; });
     ok(/data-n="110"/.test(num), "a number finds its surah in an untouched juz too");
   });
 
-  await test('review: the open surah has one details panel, even when it crosses several open ajza', () => {
-    A.reset(); A.toggleJuz(2, 1); A.toggleJuz(3, 1);
-    const html = A.atlas(derive({ 2: 270 }, { hifzCurrent: 2 }), ctx({ openSurah: 2 }));
+  await test('review: the open surah has one details panel, even when it crosses several listed ajza', () => {
+    A.reset();
+    const html = A.atlas(derive({ 2: 270 }, { hifzCurrent: 2 }), ctx({ openSurah: 2, query: "Surah 2" }));
     eq((html.match(/class="atlas-detail"/g) || []).length, 1, "one panel, under the first cell");
-    eq((html.match(/data-act="surah-open" data-n="2" data-j="\d"/g) || []).length, 3, "while the surah's cell is in juz 1, 2 and 3");
+    eq((html.match(/data-act="surah-open" data-n="2" data-j="\d"/g) || []).length, 3, "while the search lists the surah's cell in juz 1, 2 and 3");
     ok(/data-j="2" aria-expanded="true" aria-label="Surah 2, juz 2: 111 of 111 ayahs in this juz/.test(html), "each cell counts its own juz");
     A.reset();
   });
@@ -188,13 +187,61 @@ const full = {}; AYAHS.forEach((n, i) => { full[i + 1] = n; });
     eq(A.shapeOf(derive({ 2: 50 }), c), A.shapeOf(derive({ 2: 100 }), c), "with no filter, a count moving inside the same ajza is a patch");
   });
 
-  await test('toggling a juz works from the default state: a collapsed group opens, the open one closes', () => {
+  await test('picking a juz shows that juz, clears a filter that would hide it, and ignores a juz that does not exist', () => {
     A.reset();
-    eq(A.UI.openJuz, null, "the default is not a stored set");
-    eq(A.toggleJuz(2, 1), [1, 2], "tapping juz 2 opens it beside the current one");
-    eq(A.toggleJuz(1, 1), [2], "tapping the open juz closes it");
+    eq(A.UI.openJuz, null, "the default is the current juz, not a stored one");
+    A.setFilter("memorised");
+    eq(A.showJuz(5), 5, "picking juz 5 shows it");
+    eq(A.UI.filter, "all", "and drops the filter, so the picked juz is not emptied by it");
+    eq([A.showJuz(0), A.showJuz(31), A.showJuz(2.5)], [5, 5, 5], "juz 0, 31 or a fraction changes nothing");
+    const html = A.atlas(derive({ 2: 50 }, { hifzCurrent: 2 }), ctx());
+    ok(/data-act="atlas-juz" data-j="5" aria-pressed="true"/.test(html) && /<h3 class="atlas-juz-name" tabindex="-1">Juz 5<\/h3>/.test(html), "the ledger and the open juz both say 5");
+    ok(/data-act="atlas-juz" data-j="1" aria-pressed="false"/.test(html) && /class="atlas-led-row is-cur"/.test(html), "juz 1 stays marked as the current one");
     A.reset();
     eq(A.UI.openJuz, null, "reset returns to the default");
+  });
+  await test('the ledger: one mark per page, full for a page memorised whole, part for one begun', () => {
+    A.reset();
+    const html = A.ledger(derive({ 2: 10 }), ctx());
+    eq((html.match(/class="atlas-led-p /g) || []).length, 604, "604 page marks");
+    ok(/class="atlas-led-p pf-none" data-p="1"><b style="height:0%">/.test(html), "al-Fatihah's page is empty");
+    ok(/class="atlas-led-p pf-full" data-p="2"><b style="height:100%">/.test(html), "page 2 (al-Baqarah 1 to 5) is memorised whole");
+    ok(/class="atlas-led-p pf-part" data-p="3"><b style="height:45%">/.test(html), "page 3 (5 of its 11 ayahs) is begun");
+    ok(/class="atlas-led-p pf-none" data-p="4">/.test(html), "and page 4 is not");
+    eq(A.ledger(derive({ 2: 10 }, { bounds: null }), ctx()), "", "without boundaries there is no ledger rather than a blank one");
+  });
+  await test('three views: memorisation by default, reading shows the khatma page, revision shows today', () => {
+    A.reset();
+    const m = derive({ 2: 50 }, { hifzCurrent: 2 }), c = ctx({ reading: { page: 50, juz: 3 }, today: { units: [{ n: 2 }] } });
+    const hifz = A.render(m, c);
+    ok(/data-view="hifz"/.test(hifz) && /data-act="atlas-view" data-v="hifz" aria-pressed="true"/.test(hifz), "the memorisation view is the default and says so");
+    ok(/class="atlas-summary"/.test(hifz) && /class="atlas-hero"/.test(hifz) && /class="atlas-ledger"/.test(hifz) && /id="hifz-search"/.test(hifz), "it holds the counts, the continue card, the ledger and the search");
+    ok(!/class="atlas-rev"/.test(hifz), "and not the revision, which has its own view");
+    eq(A.setView("read"), "read", "the reading view");
+    const read = A.render(m, c);
+    ok(/Page 50 of 604/.test(read) && /data-act="open-mushaf"/.test(read), "names the khatma page and continues reading with the existing action");
+    ok(/class="atlas-led-p pf-none is-here" data-p="50"/.test(read) && /class="atlas-led-row is-here" data-act="atlas-page" data-p="42"/.test(read), "marks page 50 and its juz, whose row opens the Mushaf at the juz's first page");
+    ok(/Juz 3, pages 42 to 62, where your reading is: open it in the Mushaf/.test(read), "and says so in words");
+    ok(!/class="atlas-summary"/.test(read) && !/data-act="atlas-juz"/.test(read), "the memorisation parts stay in their own view");
+    eq(A.setView("rev"), "rev", "the revision view");
+    const rev = A.render(m, c);
+    ok(/class="atlas-rev"/.test(rev) && /S2/.test(rev), "lists today's scheduled units");
+    eq(A.setView("nonsense"), "rev", "an unknown view is ignored");
+    A.reset();
+    eq(A.UI.view, "hifz", "reset returns to memorisation");
+  });
+  await test('the view is part of the shape, so a live patch never writes into another view', () => {
+    A.reset();
+    const m = derive({ 2: 50 }, { hifzCurrent: 2 }), c = ctx();
+    const a = A.shapeOf(m, c); A.setView("read"); const b = A.shapeOf(m, c); A.setView("hifz");
+    ok(a !== b, "another view is another shape");
+    eq(A.patch({ dataset: { view: "read", state: m.dataState } }, m, c), false, "and the patch stands down outside the memorisation view");
+    const moved = derive({ 2: 160 }, { hifzCurrent: 2 });
+    ok(A.shapeOf(m, c) !== A.shapeOf(moved, c), "the current juz moving (1 to 2) changes the shape too, so the open juz is redrawn whole");
+    eq(A.pin(m), 1, "a change pins the juz on screen first");
+    eq(A.shapeOf(m, c), A.shapeOf(moved, c), "so once pinned, the current juz moving keeps the same juz on screen and the patch can run");
+    eq(A.pin(moved), 1, "and a second pin keeps the first");
+    A.reset();
   });
 
   await test('UI state lives in memory only: the module keeps no store and the app gains no saved field', () => {

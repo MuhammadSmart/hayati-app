@@ -532,6 +532,8 @@ Object.assign(ACT, {
     else if (a.type === "explore"){ const it = exGet(a.id); if (!it) return; if (it.type === "article"){ state.exRead = it.id; libTouch(it.id, "opened"); } else state.exShow = it.id; location.hash = "#explore"; }
     else if (a.type === "adhkar"){ state.duaCatName = "أذكار الصباح والمساء"; state.duaCat = null; location.hash = "#adhkar"; }
     else if (a.type === "scroll"){
+      /* the surah search lives in the atlas's memorisation view */
+      if (a.target === "hifz-search" && typeof HayatiQuranAtlas === "object") HayatiQuranAtlas.setView("hifz");
       /* #74 moved cards off the home, so a target may live on another page now. Go to the page that owns it, then
          scroll: scrolling to an element that is not on the page opened nothing. */
       const land = () => { const e = document.getElementById(a.target); if (!e) return false; e.scrollIntoView({block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}); const f = e.querySelector("button, input, summary"); if (f) f.focus({preventScroll: true}); return true; };

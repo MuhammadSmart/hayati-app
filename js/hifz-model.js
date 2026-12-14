@@ -135,9 +135,19 @@
 
     const juz = known ? (bounds.juzAyahs || []).map(([j, total]) => {
       const mem = juzMem.get(j) || 0;
-      return { j, total, mem, complete: mem >= total, surahs: [] };
+      return { j, total, mem, complete: mem >= total, surahs: [], pages: [] };
     }) : null;
     if (juz) surahs.forEach(s => s.segments.forEach(seg => { const row = juz.find(x => x.j === seg.juz); if (row && !row.surahs.includes(s.n)) row.surahs.push(s.n); }));
+    /* the page ledger: every page once, in order, with its own memorised and total ayahs, filed under the juz of its first ayah */
+    if (juz) {
+      const seen = new Set();
+      bounds.surahs.forEach(rec => rec.pageSpans.forEach(([page, from]) => {
+        if (seen.has(page)) return;
+        seen.add(page);
+        const seg = rec.juz.find(([, a, b]) => from >= a && from <= b), row = seg && juz.find(x => x.j === seg[0]);
+        if (row) row.pages.push({ p: page, mem: pageMem.get(page) || 0, total: pageTotal.get(page) });
+      }));
+    }
 
     /* the continue position: hifzCurrent when it names a surah still being memorised, otherwise the last such surah */
     const openSura = s => s.mem > 0 && (s.total === null || s.mem < s.total);

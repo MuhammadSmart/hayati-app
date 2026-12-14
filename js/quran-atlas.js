@@ -5,7 +5,9 @@
  * Rules it holds to:
  *   - counts are counts, never percentages; a value the metadata cannot support is shown as unavailable, never as 0
  *   - memorisation state and revision state are drawn separately and never merged
- *   - the current juz is open on load; the other ajza are compact rows until opened
+ *   - three views of the same Quran: reading (where the khatma stands), memorisation (the default) and revision
+ *   - the 30 ajza are one page ledger, a mark per page; one juz is open below it, the current one each time the
+ *     Quran page is entered, and fixed while you log so finishing a surah never moves it
  *   - surah names are visible at rest, in Arabic or transliterated to match the language
  *   - status is never colour alone: every cell carries a glyph and its state word
  *   - a surah that crosses a juz appears in each juz it touches, but its ayahs are counted once, from the model
@@ -17,18 +19,19 @@
   else root.HayatiQuranAtlas = factory();
 })(typeof self !== "undefined" ? self : this, function () {
   /* in-memory only: never persisted, so no new stored field is introduced */
-  const UI = { filter: "all", openJuz: null, openRest: false, lastModel: null, signature: null };   /* openJuz: null means "the current juz, whatever it is" */
+  const UI = { view: "hifz", filter: "all", openJuz: null, lastModel: null, lastRev: null, signature: null };   /* openJuz: null means "the current juz, whatever it is" */
 
+  const VIEWS = ["read", "hifz", "rev"];
   const FILTERS = ["all", "memorised", "progress", "revision"];
+  const setView = v => { if (VIEWS.includes(v)) UI.view = v; return UI.view; };
   const setFilter = f => { if (FILTERS.includes(f)) { UI.filter = f; UI.openSurah = null; } return UI.filter; };
-  /* toggling works from the default state too: the first tap builds the set the default implies, then flips that one */
-  function toggleJuz(j, currentJuz) {
-    if (!UI.openJuz) UI.openJuz = new Set([currentJuz || 1]);
-    if (UI.openJuz.has(j)) UI.openJuz.delete(j); else UI.openJuz.add(j);
-    return [...UI.openJuz];
-  }
-  const toggleRest = () => { UI.openRest = !UI.openRest; return UI.openRest; };
-  const reset = () => { UI.filter = "all"; UI.openJuz = null; UI.openRest = false; };
+  /* the ledger and the step buttons pick the one juz shown; the pick clears a filter, which would otherwise hide that juz */
+  const showJuz = j => { if (Number.isInteger(j) && j >= 1 && j <= 30) { UI.openJuz = j; UI.filter = "all"; } return UI.openJuz; };
+  const reset = () => { UI.view = "hifz"; UI.filter = "all"; UI.openJuz = null; };
+  const currentJuzOf = m => m && m.continueAt && m.continueAt.juz !== null && m.continueAt.juz !== undefined ? m.continueAt.juz : 1;
+  const openJuzOf = m => UI.openJuz || currentJuzOf(m);
+  /* before a memorisation change the shown juz is fixed where it is, so finishing a surah never moves the reader away */
+  const pin = m => { if (UI.openJuz === null) UI.openJuz = currentJuzOf(m); return UI.openJuz; };
 
   const STATE_WORD = {
     none: ["", "not started", "لم يبدأ"],
@@ -134,7 +137,7 @@
       <div class="atlas-hero-bar" role="img" aria-label="${ctx.L(`${ctx.nf(s.mem)} من ${ctx.nf(s.total)} آية محفوظة`, `${ctx.nf(s.mem)} of ${ctx.nf(s.total)} ayahs memorised`)}"><i style="width:${fill}%"></i></div>
       <div class="atlas-hero-next">${ctx.L(`الجاية: الآية ${ctx.nf(c.ayah)}`, `Next: ayah ${ctx.nf(c.ayah)}`)}</div>
       <div class="atlas-hero-actions">
-        <button class="btn sm primary" data-act="surah-open" data-n="${c.surah}" aria-label="${ctx.L(`كمّل الحفظ في ${name}`, `Continue memorising ${name}`)}">${ctx.L("كمّل الحفظ", "Continue")}</button>
+        <button class="btn sm primary" data-act="surah-open" data-n="${c.surah}"${c.juz === null ? "" : ` data-juz="${c.juz}"`} aria-label="${ctx.L(`كمّل الحفظ في ${name}`, `Continue memorising ${name}`)}">${ctx.L("كمّل الحفظ", "Continue")}</button>
         <button class="btn sm" data-act="atlas-mushaf" data-n="${c.surah}" data-a="${c.ayah}" aria-label="${ctx.L("افتح السورة في المصحف", "Open the surah in the Musshaf")}">${ctx.L("فتح المصحف", "Open Musshaf")}</button>
       </div>
     </section>`;
@@ -157,7 +160,7 @@
       </div>
       <ul class="atlas-rev-list">${units}</ul>
       <p class="atlas-rev-note">${ctx.L("التسجيل يومي: علامة واحدة لليوم كله، مش لكل سورة.", "Completion is daily: one mark for the whole day, not per surah.")}</p>
-      <div class="atlas-hero-actions"><button class="btn sm" data-act="atlas-revision">${ctx.L("افتح المراجعة", "Open revision")}</button></div>
+      <div class="atlas-hero-actions"><button class="btn sm ${done ? "primary" : ""}" data-act="hifz-rev" data-k="${ctx.esc(ctx.revKey || "")}" aria-pressed="${done}">${done ? ctx.L("راجعته ✓", "Revised ✓") : ctx.L("راجعته", "Mark revised")}</button></div>
     </section>`;
   }
 
@@ -203,7 +206,7 @@
       : s.total === null ? ctx.L(`${ctx.nf(s.mem)} آية`, `${ctx.nf(s.mem)} ayahs`) : `${ctx.nf(s.mem)}/${ctx.nf(s.total)}`;
     const aria = (seg ? ctx.L(`${ctx.SURAH_AR[s.n - 1]}، الجزء ${ctx.nf(j)}: ${ctx.nf(seg.mem)} من ${ctx.nf(seg.total)} آية في الجزء؛ السورة كلها `, `${ctx.SURAH_TR[s.n - 1]}, juz ${ctx.nf(j)}: ${ctx.nf(seg.mem)} of ${ctx.nf(seg.total)} ayahs in this juz; whole surah `) : "") + cellAria(s, ctx, revSet);
     return { cls: `atlas-cell st-${st}`, aria, fill: seg ? fillOf(seg.mem, seg.total) : fillOf(s.mem, s.total),
-      top: `<span class="atlas-cell-glyph" aria-hidden="true">${glyph(st)}</span><span class="atlas-cell-name">${ctx.esc(ctx.L(ctx.SURAH_AR[s.n - 1], ctx.SURAH_TR[s.n - 1]))}</span>${s.current ? `<span class="atlas-cell-cur" aria-hidden="true">•</span>` : ""}`,
+      top: `<span class="atlas-cell-no" aria-hidden="true">${ctx.nf(s.n)}</span><span class="atlas-cell-glyph" aria-hidden="true">${glyph(st)}</span><span class="atlas-cell-name">${ctx.esc(ctx.L(ctx.SURAH_AR[s.n - 1], ctx.SURAH_TR[s.n - 1]))}</span>${s.current ? `<span class="atlas-cell-cur" aria-hidden="true">•</span>` : ""}`,
       meta: count + (revSet.has(s.n) ? ` <span class="atlas-cell-rev">${ctx.L("مراجعة", "rev")}</span>` : "") };
   }
   function cell(s, ctx, revSet, j) {
@@ -238,52 +241,98 @@
       const cells = m && m.surahs ? m.surahs.filter(s => matches(UI.filter, s, revSet) && hitsQuery(s, ctx)).map(s => cell(s, ctx, revSet) + (ctx.openSurah === s.n ? detail(s, ctx, revSet) : "")).join("") : "";
       return `<section class="atlas-map" aria-label="${ctx.L("خريطة المحفوظ", "Memorisation map")}">
         <div class="atlas-map-head"><span class="atlas-kicker">${ctx.L("خريطة المحفوظ", "Memorisation map")}</span><span class="atlas-map-note">${ctx.L("حدود الأجزاء غير متاحة، فالسور معروضة في قائمة واحدة", "juz boundaries unavailable, so the surahs are shown as one list")}</span></div>
-        ${filters(m, ctx)}
+        ${search(ctx)}${filters(m, ctx)}
         <div class="atlas-cells">${cells || emptyFilter(ctx)}</div>
       </section>`;
     }
     const revSet = ctx.today ? revisionSet(ctx.today) : new Set();
-    const currentJuz = m.continueAt && m.continueAt.juz !== null && m.continueAt.juz !== undefined ? m.continueAt.juz : 1;
-    /* every number a juz row shows is about that juz's own segment of a surah, never about the surah as a whole:
-       al-Baqarah at 50 of 286 is entirely inside juz 1, so juz 2 and 3 hold none of it yet */
-    const juzStats = g => juzStatsFor(m, g);
-    const rows = groups(m).map(g => ({ g, st: juzStats(g) }));
-    /* a juz that holds no memorisation and is not where the reader is gets one row for all of them, not 27 empty boxes */
-    const live = rows.filter(r => r.st.mem > 0 || r.g.j === currentJuz);
-    const rest = rows.filter(r => !(r.st.mem > 0 || r.g.j === currentJuz));
-    let panelShown = false;
-    const rowHtml = ({ g, st }) => {
-      const filtering = UI.filter !== "all" || !!String(ctx.query || "").trim();
-      const shown = st.surahs.filter(x => matches(UI.filter, x, revSet) && hitsQuery(x, ctx));
-      if (filtering && !shown.length) return "";
-      const open = filtering ? true : UI.openJuz ? UI.openJuz.has(g.j) : g.j === currentJuz;
-      const jt = juzTexts(g, st, ctx);
-      const head = `<button class="atlas-juz-head${jt.quiet ? " is-quiet" : ""}" data-act="atlas-juz" data-j="${g.j}" aria-expanded="${open}" aria-controls="atlas-juz-${g.j}" aria-label="${ctx.esc(jt.aria)}">
-        <span class="atlas-juz-name">${ctx.L(`الجزء ${ctx.nf(g.j)}`, `Juz ${ctx.nf(g.j)}`)}</span>
-        <span class="atlas-juz-sum">${jt.sum}</span>
-        <span class="atlas-juz-chev" aria-hidden="true">${open ? "▾" : "▸"}</span>
-      </button>`;
-      const body = open ? `<div class="atlas-cells" id="atlas-juz-${g.j}">${shown.map(x => cell(x, ctx, revSet, g.j) + (ctx.openSurah === x.n && !panelShown ? (panelShown = true, detail(x, ctx, revSet)) : "")).join("")}</div>` : `<div class="atlas-cells" id="atlas-juz-${g.j}" hidden></div>`;
-      return `<div class="atlas-juz${open ? " is-open" : ""}">${head}${body}</div>`;
-    };
-    const restRow = () => rest.length === 0 ? "" : `<div class="atlas-juz atlas-rest${UI.openRest ? " is-open" : ""}">
-      <button class="atlas-juz-head is-rest" data-act="atlas-rest" aria-expanded="${UI.openRest}" aria-controls="atlas-rest-list" aria-label="${ctx.esc(ctx.L(`${rest.length} جزء لسه ما اتفتحوش`, `${rest.length} ajza with nothing memorised yet`))}">
-        <span class="atlas-juz-name">${ctx.L(`${ctx.nf(rest.length)} جزء لسه ما اتفتحوش`, `${ctx.nf(rest.length)} ajza with nothing yet`)}</span>
-        <span class="atlas-juz-sum">${ctx.L(`الجزء ${ctx.nf(rest[0].g.j)} إلى ${ctx.nf(rest[rest.length - 1].g.j)}`, `juz ${ctx.nf(rest[0].g.j)} to ${ctx.nf(rest[rest.length - 1].g.j)}`)}</span>
-        <span class="atlas-juz-chev" aria-hidden="true">${UI.openRest ? "▾" : "▸"}</span>
-      </button>
-      ${UI.openRest ? `<div class="atlas-groups" id="atlas-rest-list">${rest.map(rowHtml).join("")}</div>` : `<div class="atlas-groups" id="atlas-rest-list" hidden></div>`}
-    </div>`;
     const filtering = UI.filter !== "all" || !!String(ctx.query || "").trim();
-    /* while searching or filtering every juz is looked at, the untouched ones too, so a match is never folded away */
-    const liveHtml = (filtering ? rows : live).map(rowHtml).join("");
-    /* a filter that matches nothing anywhere says so, rather than showing the folded rows as if they were results */
-    const groupsHtml = filtering ? liveHtml || emptyFilter(ctx) : liveHtml + restRow();
+    let panelShown = false;
+    /* one juz: its title and own numbers, its named surahs and the open surah's panel. Only the juz picked from the ledger
+       has the previous and next buttons, the 44px way to walk the ajza without the small ledger rows */
+    const block = (g, shown, steps) => {
+      const jt = juzTexts(g, juzStatsFor(m, g), ctx);
+      const step = (d, label) => { const to = g.j + d, off = to < 1 || to > 30;
+        return `<button class="atlas-step" data-act="atlas-juz" data-j="${to}" data-d="${d}"${off ? " disabled" : ""} aria-label="${ctx.esc(off ? label : `${label}: ${ctx.L(`الجزء ${ctx.nf(to)}`, `juz ${ctx.nf(to)}`)}`)}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="${d < 0 ? "M15 6l-6 6 6 6" : "M9 6l6 6-6 6"}"/></svg></button>`; };
+      const cells = shown.map(x => cell(x, ctx, revSet, g.j) + (ctx.openSurah === x.n && !panelShown ? (panelShown = true, detail(x, ctx, revSet)) : "")).join("");
+      return `<div class="atlas-juz is-open"${steps ? ` id="atlas-juz-open"` : ""}>
+        <div class="atlas-juz-head${jt.quiet ? " is-quiet" : ""}" data-j="${g.j}">
+          ${steps ? step(-1, ctx.L("الجزء اللي قبله", "Previous juz")) : ""}
+          <div class="atlas-juz-title"><h3 class="atlas-juz-name" tabindex="-1">${ctx.L(`الجزء ${ctx.nf(g.j)}`, `Juz ${ctx.nf(g.j)}`)}</h3><span class="atlas-juz-sum">${jt.sum}</span></div>
+          ${steps ? step(1, ctx.L("الجزء اللي بعده", "Next juz")) : ""}
+        </div>
+        <div class="atlas-cells" id="atlas-juz-${g.j}">${cells}</div>
+      </div>`;
+    };
+    const surahsOf = g => g.surahs.map(n => m.surahs[n - 1]).filter(Boolean);
+    const rows = groups(m);
+    let body;
+    if (filtering) {
+      /* while searching or filtering every juz is looked at, so a match is never folded away; nothing found says so */
+      body = rows.map(g => { const shown = surahsOf(g).filter(x => matches(UI.filter, x, revSet) && hitsQuery(x, ctx)); return shown.length ? block(g, shown, false) : ""; }).join("") || emptyFilter(ctx);
+    } else {
+      const g = rows.find(x => x.j === openJuzOf(m)) || rows[0];
+      body = g ? block(g, surahsOf(g), true) : emptyFilter(ctx);
+    }
     return `<section class="atlas-map" aria-label="${ctx.L("خريطة المحفوظ", "Memorisation map")}">
-      <div class="atlas-map-head"><span class="atlas-kicker">${ctx.L("خريطة المحفوظ", "Memorisation map")}</span><span class="atlas-map-note">${ctx.L("السور مرتبة على الأجزاء", "Surahs grouped by juz")}</span></div>
-      ${filters(m, ctx)}
-      <div class="atlas-groups">${groupsHtml || emptyFilter(ctx)}</div>
+      <div class="atlas-map-head"><span class="atlas-kicker">${ctx.L("المصحف كله، صفحة صفحة", "The whole Mushaf, page by page")}</span><span class="atlas-map-note">${ctx.L("كل علامة صفحة: الطويلة محفوظة كلها، والقصيرة بدأت فيها. اختار جزء تشوف سوره.", "Each mark is a page: a tall one is memorised whole, a short one begun. Pick a juz to see its surahs.")}</span></div>
+      ${ledger(m, ctx)}
+      ${search(ctx)}${filters(m, ctx)}
+      <div class="atlas-groups">${body}</div>
     </section>`;
+  }
+
+  /* the search box: the same field, id and input handler the page always had, now beside the map it narrows */
+  function search(ctx) {
+    return `<div class="atlas-search"><input type="search" id="hifz-search" data-input="hifz-search" placeholder="${ctx.L("ابحث: الملك أو 67", "Search Al-Mulk, الملك or 67")}" value="${ctx.esc(String(ctx.query || ""))}" aria-label="${ctx.L("ابحث عن سورة", "Search surahs")}"></div>`;
+  }
+
+  /* one mark per page: full height for a page memorised to its last ayah, a part for a page begun, none for the rest */
+  const pageView = pg => { const f = pg && pg.total ? pg.mem / pg.total : 0;
+    return { cls: f >= 1 ? "pf-full" : f > 0 ? "pf-part" : "pf-none", h: f >= 1 ? 100 : f > 0 ? Math.max(25, Math.round(f * 100)) : 0 }; };
+  function ledgerAria(m, g, ctx, here) {
+    if (UI.view !== "read") return juzTexts(g, juzStatsFor(m, g), ctx).aria;
+    const a = g.pages[0].p, b = g.pages[g.pages.length - 1].p;
+    return ctx.L(`الجزء ${ctx.nf(g.j)}، الصفحات ${ctx.nf(a)} إلى ${ctx.nf(b)}${here ? "، وفيه موضع قراءتك" : ""}: افتحه في المصحف`,
+      `Juz ${ctx.nf(g.j)}, pages ${ctx.nf(a)} to ${ctx.nf(b)}${here ? ", where your reading is" : ""}: open it in the Mushaf`);
+  }
+  /* the whole Mushaf, one row per juz. In the memorisation view a row opens that juz below; in the reading view it opens
+     the Mushaf at the juz's first page and the reading page is marked */
+  function ledger(m, ctx) {
+    if (!m || !m.juz) return "";
+    /* while searching or filtering no single juz is picked, so no row says it is */
+    const filtering = UI.filter !== "all" || !!String(ctx.query || "").trim();
+    const read = UI.view === "read", open = filtering ? null : openJuzOf(m), cur = currentJuzOf(m), page = read && ctx.reading ? ctx.reading.page : null;
+    const rows = m.juz.filter(g => g.pages && g.pages.length).map(g => {
+      const here = page !== null && g.pages.some(pg => pg.p === page);
+      const marks = g.pages.map(pg => { const v = pageView(pg); return `<i class="atlas-led-p ${v.cls}${pg.p === page ? " is-here" : ""}" data-p="${pg.p}"><b style="height:${v.h}%"></b></i>`; }).join("");
+      const act = read ? `data-act="atlas-page" data-p="${g.pages[0].p}"` : `data-act="atlas-juz" data-j="${g.j}" aria-pressed="${g.j === open}"`;
+      return `<button class="atlas-led-row${!read && g.j === open ? " is-open" : ""}${!read && g.j === cur && m.continueAt && m.continueAt.juz ? " is-cur" : ""}${here ? " is-here" : ""}" ${act} aria-label="${ctx.esc(ledgerAria(m, g, ctx, here))}"><span class="atlas-led-j" aria-hidden="true">${ctx.nf(g.j)}</span><span class="atlas-led-pages" aria-hidden="true">${marks}</span></button>`;
+    }).join("");
+    return `<div class="atlas-ledger" role="group" aria-label="${ctx.L("المصحف كله، جزء جزء", "The whole Mushaf, juz by juz")}">${rows}</div>`;
+  }
+
+  /* the reading view: where the khatma stands, from the saved reading page, and the same ledger to open any juz */
+  function reading(m, ctx) {
+    const r = ctx.reading;
+    const card = r ? `<section class="atlas-read" aria-label="${ctx.L("موضع القراءة", "Reading position")}">
+      <span class="atlas-kicker">${ctx.L("موضع القراءة في الختمة", "Where your khatma stands")}</span>
+      <span class="atlas-read-line">${ctx.L(`الصفحة ${ctx.nf(r.page)} من ${ctx.nf(604)}`, `Page ${ctx.nf(r.page)} of ${ctx.nf(604)}`)}</span>
+      ${r.juz ? `<span class="atlas-read-sub">${ctx.L(`الجزء ${ctx.nf(r.juz)}`, `Juz ${ctx.nf(r.juz)}`)}</span>` : ""}
+      <div class="atlas-hero-actions"><button class="btn sm primary" data-act="open-mushaf">${ctx.L("كمّل القراءة", "Continue reading")}</button></div>
+    </section>` : "";
+    const map = m && m.juz ? `<section class="atlas-map" aria-label="${ctx.L("المصحف كله", "The whole Mushaf")}">
+      <div class="atlas-map-head"><span class="atlas-kicker">${ctx.L("المصحف كله، صفحة صفحة", "The whole Mushaf, page by page")}</span><span class="atlas-map-note">${ctx.L("علامة صفحتك ملوّنة. اختار جزء يفتح في المصحف.", "Your page is marked. Pick a juz to open it in the Mushaf.")}</span></div>
+      ${ledger(m, ctx)}
+    </section>` : "";
+    return card + map;
+  }
+
+  /* the three views, as one row of toggle buttons: each shows a different part of the same Quran, never a copy of it */
+  function views(ctx) {
+    const opts = [["read", ctx.L("القراءة", "Reading")], ["hifz", ctx.L("الحفظ", "Memorisation")], ["rev", ctx.L("المراجعة", "Revision")]];
+    return `<div class="atlas-views" role="group" aria-label="${ctx.L("عرض الأطلس", "Atlas view")}">${opts.map(([v, l]) =>
+      `<button class="atlas-view" data-act="atlas-view" data-v="${v}" aria-pressed="${UI.view === v}">${l}</button>`).join("")}</div>`;
   }
 
   function emptyFilter(ctx) {
@@ -314,28 +363,26 @@
     return out;
   }
 
-  /* What the map's DOM currently holds. A patch is only honest while this is identical: a juz lighting up out of the
-     folded row, the folded row's own count moving, a different filter, a different open group or a different expanded
-     surah all change the shape, and then the caller does a full render instead. */
+  /* What the map's DOM currently holds. A patch is only honest while this is identical: another view, a different open
+     juz (the current juz moving, until a change pins it), the boundaries arriving, a different filter or match list, or a different
+     expanded surah all change the shape, and then the caller does a full render instead. */
   function shapeOf(m, ctx) {
     const revSet = ctx.today ? revisionSet(ctx.today) : new Set();
-    const currentJuz = m && m.continueAt && m.continueAt.juz !== null && m.continueAt.juz !== undefined ? m.continueAt.juz : 1;
-    const rows = m && m.juz ? groups(m).map(g => ({ g, st: juzStatsFor(m, g) })) : [];
-    const live = rows.filter(r => r.st.mem > 0 || r.g.j === currentJuz).map(r => r.g.j);
-    const rest = rows.filter(r => !(r.st.mem > 0 || r.g.j === currentJuz)).map(r => r.g.j);
     const filtering = UI.filter !== "all" || !!String(ctx.query || "").trim();
     const shown = filtering && m && m.surahs ? m.surahs.filter(x => matches(UI.filter, x, revSet) && hitsQuery(x, ctx)).map(x => x.n) : null;
-    return JSON.stringify({ state: m && m.dataState, filter: UI.filter, shown, q: String(ctx.query || ""), openJuz: UI.openJuz ? [...UI.openJuz] : null,
-      openRest: UI.openRest, openSurah: ctx.openSurah, live, rest, filtering, rev: [...revSet].sort((a, b) => a - b) });
+    return JSON.stringify({ state: m && m.dataState, view: UI.view, filter: UI.filter, shown, q: String(ctx.query || ""), open: openJuzOf(m),
+      openSurah: ctx.openSurah, filtering });
   }
 
-  /* Apply a live update in place. Returns false when the map's shape changed (a juz lighting up out of the folded row,
-     the folded row's own count moving, the boundaries arriving, a different filter or open group, a different expanded
-     surah), because then the honest answer is a full re-render, which the caller does instead. When it returns true the
+  /* Apply a live update in place. Returns false when the map's shape changed (another view, the open juz moving, the
+     boundaries arriving, a different filter or match list, a different expanded surah), because then the honest answer
+     is a full re-render, which the caller does instead. When it returns true the
      map's own nodes are untouched, so the fills transition, the page does not jump and the focused control keeps focus. */
   let PATCH_CALLS = 0;
   function patch(root, next, ctx) {
     if (!root || !next) return false;
+    /* only the memorisation view changes when ayahs are logged; the others simply render again */
+    if (UI.view !== "hifz" || root.dataset.view !== "hifz") return false;
     if (root.dataset.state !== next.dataState) return false;
     if (UI.signature === null || shapeOf(next, ctx) !== UI.signature) return false;
     const before = UI.lastModel;
@@ -349,15 +396,20 @@
     const nearOf = e => [e.dataset.n, e.dataset.j, e.dataset.f].map(x => x == null ? "" : x).join("|");
     const focusKey = focused ? idOf(focused) : null, focusNear = focused ? nearOf(focused) : null;
 
+    /* what the reader is looking at stays where it is on screen, even when the summary or the position card above it
+       changes height (finishing a surah swaps the position card for a shorter one) */
+    const anchor = root.querySelector('.atlas-cell[aria-expanded="true"]') || (focused && focused.closest(".atlas-cell")) || focused, anchorTop = anchor ? anchor.getBoundingClientRect().top : null;
     const put = (sel, html) => { const el = root.querySelector(sel); if (!el) return false; el.outerHTML = html.trim(); return true; };
     if (!put(".atlas-summary", summary(next, ctx))) return false;
     if (!put(".atlas-hero", hero(next, ctx))) return false;
-    if (!put(".atlas-rev", revision(next, ctx))) return false;
 
     const revSet = ctx.today ? revisionSet(ctx.today) : new Set();
     const cells = [...root.querySelectorAll(".atlas-cell")];
     if (!cells.length) return false;
     const moved = new Set(cellUpdates(before, next, ctx, revSet).map(u => u.n));
+    /* finishing a surah can add it, or another, to today's revision: those cells change their mark without moving */
+    const prevRev = UI.lastRev || new Set();
+    next.surahs.forEach(s => { if (prevRev.has(s.n) !== revSet.has(s.n)) moved.add(s.n); });
     /* the same writer as the full render (cellView), on the existing node: the fill element stays, so it transitions */
     cells.filter(c => moved.has(+c.dataset.n)).forEach(c => {
       const s = next.surahs[+c.dataset.n - 1], v = cellView(s, c.dataset.j ? +c.dataset.j : null, ctx, revSet);
@@ -372,9 +424,19 @@
       const j = +h.dataset.j, g = { j, surahs: (next.juz.find(x => x.j === j) || { surahs: [] }).surahs };
       const st = juzStatsFor(next, g), jt = juzTexts(g, st, ctx);
       const sum = h.querySelector(".atlas-juz-sum"); if (sum) sum.textContent = jt.sum;
-      h.setAttribute("aria-label", jt.aria);
       h.classList.toggle("is-quiet", jt.quiet);
     });
+
+    /* the ledger: the same writers as the full render, on the existing marks, so a page fills in place */
+    if (next.juz) {
+      const pages = new Map();
+      next.juz.forEach(g => (g.pages || []).forEach(pg => pages.set(pg.p, pg)));
+      root.querySelectorAll(".atlas-led-p").forEach(e => { const v = pageView(pages.get(+e.dataset.p)); e.classList.remove("pf-none", "pf-part", "pf-full"); e.classList.add(v.cls);
+        const b = e.firstElementChild; if (b) b.style.height = v.h + "%"; });
+      const cur = next.continueAt && next.continueAt.juz ? next.continueAt.juz : null;
+      root.querySelectorAll(".atlas-led-row[data-j]").forEach(r => { const g = next.juz.find(x => x.j === +r.dataset.j); if (!g) return;
+        r.setAttribute("aria-label", ledgerAria(next, g, ctx, false)); r.classList.toggle("is-cur", g.j === cur); });
+    }
 
     /* the open surah's own panel shows the same numbers, from the same function the full render uses, so a patched panel
        cannot disagree with the cell above it */
@@ -383,7 +445,8 @@
       root.querySelectorAll(`.atlas-detail[data-n="${ctx.openSurah}"]`).forEach(panel => { if (s) panel.outerHTML = detail(s, ctx, revSet); });
     }
 
-    UI.lastModel = next;
+    if (anchor && anchor.isConnected && typeof window !== "undefined") { const dy = anchor.getBoundingClientRect().top - anchorTop; if (Math.abs(dy) >= 0.5) window.scrollBy({ top: dy, behavior: "instant" }); }
+    UI.lastModel = next; UI.lastRev = revSet;
     UI.signature = shapeOf(next, ctx);
     /* focus goes back to the very control that was held, matched on its whole identity (act plus the surah, step, value
        and group it carries), then to the same control for the same surah, then to the surah's own cell. "تصفير" and
@@ -401,10 +464,11 @@
   /* everything the Quran screen shows above the existing cards */
   function render(m, ctx) {
     const c = Object.assign({ openSurah: null }, ctx || {});
-    UI.lastModel = m;
+    UI.lastModel = m; UI.lastRev = c.today ? revisionSet(c.today) : new Set();
     UI.signature = shapeOf(m, c);
-    return `<div class="atlas" data-state="${(m && m.dataState) || "none"}">${summary(m, c)}${hero(m, c)}${revision(m, c)}${atlas(m, c)}</div>`;
+    const body = UI.view === "read" ? reading(m, c) : UI.view === "rev" ? revision(m, c) : summary(m, c) + hero(m, c) + atlas(m, c);
+    return `<div class="atlas" data-state="${(m && m.dataState) || "none"}" data-view="${UI.view}">${views(c)}${body}</div>`;
   }
 
-  return { render, summary, hero, revision, atlas, groups, matches, revisionSet, cellUpdates, patch, shapeOf, setFilter, toggleJuz, toggleRest, reset, UI, FILTERS };
+  return { render, summary, hero, revision, atlas, reading, ledger, groups, matches, revisionSet, cellUpdates, patch, shapeOf, setView, setFilter, showJuz, pin, reset, UI, VIEWS, FILTERS };
 });

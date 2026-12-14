@@ -1,3 +1,25 @@
+## 2026-12-14.04 — the Living Quran Atlas
+
+`APP_VERSION` 2026-12-14.03 → 2026-12-14.04 and `SHELL_CACHE` v181 → v182, because the shell files changed. Nothing
+stored changes.
+
+- On the Quran page the atlas now comes right after the day's Quran card, under the name «أطلس القرآن», with three
+  views: القراءة، الحفظ، المراجعة. الحفظ is the default.
+- A page ledger shows the whole Mushaf: one row per juz and one mark per page. A tall mark is a page memorised to its
+  last ayah, a short one a page begun. Each page sits under the juz of its first ayah.
+- In الحفظ, a ledger row shows that juz below the ledger and moves focus to it. The juz has 44px previous and next
+  buttons that keep focus, and its surahs are named cards with their number. Entering the Quran page opens the
+  current juz again.
+- In القراءة, the card names the khatma page and «كمّل القراءة» opens the Mushaf there. The ledger marks that page, and
+  each row opens the Mushaf at the first page of its juz. Its marks still show what is memorised.
+- المراجعة holds today's revision, which sat between the position card and the map before, and its own «راجعته»
+  button, which records the day like the one in the revision schedule card.
+- The surah search sits in الحفظ, beside the map it narrows.
+- A memorisation change keeps the juz on screen where it is. Finishing a surah no longer redraws the whole map, and the
+  ledger fills in place.
+- «كمّل الحفظ» on the position card opens the surah in its own juz, even after another juz was picked or a search
+  typed, and takes focus to it. «افتح المراجعة» opens the revision view.
+
 ## 2026-12-14.03 — the atlas, made usable with a thumb and a keyboard
 
 `APP_VERSION` 2026-12-14.02 → 2026-12-14.03 and `SHELL_CACHE` v180 → v181, because the shell files changed. Nothing
