@@ -153,7 +153,9 @@ const CONTRAST = () => {
     eq(await p.locator('#atlas-revision .atlas-rev-actions .btn.primary').count(), 1, 'one primary action');
     eq(await p.locator('#atlas-revision .atlas-rev-actions [data-act="hifz-rev"]').count(), 0, 'the completion control is not offered before the review starts');
     eq(await p.locator('#atlas-revision [data-act="atlas-schedule-go"]').count(), 0, 'the «الجدول» link went with the schedule card');
-    eq(await p.locator('#atlas-revision .card .list .item').count(), 0, 'and no memorisation schedule table sits in the review tab');
+    ok(await p.locator('#atlas-schedule .atlas-plan-days .item').count() >= 2, 'the plan shows the days it holds');
+    ok(!(await p.locator('#atlas-revision').textContent()).includes('جدول مراجعة الحفظ'), 'and it is not the hifz schedule card');
+    ok(await p.locator('#atlas-schedule .atlas-week-day').count() === 7, 'the last seven days are shown, not just counted');
     await p.evaluate(() => { const k = todayKey(), d = state.days[k] || (state.days[k] = {});
       d.quran = Object.assign({ read: 0, rev: 0, newA: 0 }, d.quran, { rev: 3 }); render(); });
     await settle(p, 600);

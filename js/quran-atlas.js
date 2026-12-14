@@ -175,6 +175,20 @@
      chosen is not on the page at all, so there is no scrolled-past half of it. */
   /* The header is main's header: the illustration as it is, the title, and the three labels inside it. The labels are the
      tab switcher now, in the approved order with الحفظ in the middle, and the emblem sits above the title. */
+  /* the streak, shown instead of counted: the last seven days, marked where the day was reviewed */
+  function weekStrip(ctx) {
+    const week = ctx.revWeek || [];
+    if (!week.length) return "";
+    const n = week.filter(d => d.done).length;
+    return `<div class="atlas-week">
+      <div class="atlas-week-head"><span class="atlas-week-title">${ctx.L("آخر ٧ أيام", "Last 7 days")}</span>
+        <span class="atlas-week-count">${ctx.L(`${ctx.nf(n)} من ${ctx.nf(week.length)}`, `${ctx.nf(n)} of ${ctx.nf(week.length)}`)}</span></div>
+      <ol class="atlas-week-days">${week.map(d => `<li class="atlas-week-day${d.done ? " is-done" : ""}${d.today ? " is-today" : ""}">
+        <span class="atlas-week-wd">${ctx.esc(d.wd)}</span><i aria-hidden="true"></i>
+        <span class="sr">${d.done ? ctx.L("ات راجع", "reviewed") : ctx.L("لم يراجع", "not reviewed")}</span></li>`).join("")}</ol>
+    </div>`;
+  }
+
   function journeyHeader(ctx, tab) {
     const label = { revision: ctx.L("المراجعة", "Review"), hifz: ctx.L("الحفظ", "Memorise"), reading: ctx.L("القراءة", "Read") };
     return `<header class="atlas-journey-head">
@@ -229,6 +243,7 @@
       ${first ? `<div class="atlas-rev-plan" id="atlas-schedule">
         <h3 class="atlas-plan-title">${ctx.L("خطة المراجعة", "Review plan")}</h3>
         ${ctx.scheduleCard || ""}
+        ${weekStrip(ctx)}
       </div>` : ""}
     </section>`;
   }
@@ -262,18 +277,43 @@
 
   /* the reading view: the bookmark the app already keeps, untouched by memorisation */
   function readingView(ctx) {
-    const page = ctx.readingPage, juz = ctx.juzOf ? ctx.juzOf(page) : null;
+    const page = ctx.readingPage, juz = ctx.juzOf ? ctx.juzOf(page) : null, kh = ctx.khatma || null;
+    const pct = kh ? Math.max(0, Math.min(100, Math.round(kh.page / kh.total * 100))) : 0;
     return `<section class="atlas-view-card" aria-label="${ctx.L("القراءة", "Reading")}">
-      <h3 class="atlas-read-title">${ctx.L("علامة المصحف", "Reading bookmark")}</h3>
-      <p class="atlas-read-line">${ctx.L(`صفحة ${ctx.nf(page)} من 604`, `Page ${ctx.nf(page)} of 604`)}${juz === null ? "" : ctx.L(` · الجزء ${ctx.nf(juz)}`, ` · Juz ${ctx.nf(juz)}`)}</p>
-      <div class="atlas-read-actions">
-        <button class="btn sm" data-act="atlas-read" data-d="-1" aria-label="${ctx.L("الصفحة السابقة", "Previous page")}">−</button>
-        <button class="btn sm" data-act="atlas-read" data-d="1" aria-label="${ctx.L("الصفحة التالية", "Next page")}">+</button>
-        <button class="btn sm primary" data-act="open-mushaf">${ctx.L("افتح المصحف", "Open the Musshaf")}</button>
-      </div>
-      <p class="atlas-read-note">${ctx.L("الختمة والصفحات المقروءة في تبويب «اليوم».", "The Khatma and the pages you read are in the Today tab.")}</p>
+      <section class="atlas-read-card"><div class="atlas-read-now">
+        <h3 class="atlas-read-title">${ctx.L("علامة المصحف", "Reading bookmark")}</h3>
+        <p class="atlas-read-where"><span class="big num">${ctx.nf(page)}</span>
+          <span class="atlas-read-of">${ctx.L(`من ${ctx.nf(604)}`, `of ${ctx.nf(604)}`)}${juz === null ? "" : ctx.L(` · الجزء ${ctx.nf(juz)}`, ` · juz ${ctx.nf(juz)}`)}</span></p>
+        <div class="atlas-read-actions">
+          <button class="btn sm primary" data-act="open-mushaf">${ctx.L("افتح المصحف", "Open the Musshaf")}</button>
+          <button class="btn sm" data-act="atlas-read" data-d="-1" aria-label="${ctx.L("الصفحة السابقة", "Previous page")}">−</button>
+          <button class="btn sm" data-act="atlas-read" data-d="1" aria-label="${ctx.L("الصفحة التالية", "Next page")}">+</button>
+        </div>
+      </div></section>
       ${ctx.readingCard || ""}
+      ${kh ? `<div class="atlas-khatma">
+        <div class="atlas-khatma-head"><span class="atlas-khatma-title">${ctx.L("الختمة", "Khatma")}</span>
+          <span class="atlas-khatma-num num">${ctx.nf(kh.page)} / ${ctx.nf(kh.total)}</span></div>
+        <div class="atlas-khatma-bar" role="img" aria-label="${ctx.esc(ctx.L(`${ctx.nf(pct)}٪ من الختمة`, `${ctx.nf(pct)}% of the khatma`))}"><i style="width:${pct}%"></i></div>
+        <p class="atlas-read-note">${kh.eta ? ctx.L(`بمعدلك الحالي (${ctx.nf(Math.round(kh.pace))} صفحة في اليوم) الختمة على بعد ${ctx.nf(kh.eta)} يوم.`, `At your current pace (${ctx.nf(Math.round(kh.pace))} pages a day) the khatma is ${ctx.nf(kh.eta)} days away.`) : ctx.L("مفيش معدل قراءة مسجل لسه، فأول ما تقرأ أيام هتلاقي التقدير هنا.", "No reading pace recorded yet; once you read on a few days the estimate appears here.")}</p>
+        <p class="atlas-read-note">${ctx.L(`باقي ${ctx.nf(kh.left)} صفحة${ctx.khatmaTarget ? ` · الهدف ${ctx.esc(ctx.khatmaTarget)}` : ""}`, `${ctx.nf(kh.left)} pages left${ctx.khatmaTarget ? ` · target ${ctx.esc(ctx.khatmaTarget)}` : ""}`)}${kh.khatmas ? ctx.L(` · ختمات مكتملة: ${ctx.nf(kh.khatmas)}`, ` · ${ctx.nf(kh.khatmas)} khatmas complete`) : ""}</p>
+      </div>` : ""}
+      <section class="atlas-read-card atlas-read-week-card">${readStrip(ctx)}</section>
     </section>`;
+  }
+
+  /* the reading side of the last seven days: what was read, day by day */
+  function readStrip(ctx) {
+    const week = ctx.readWeek || [];
+    if (!week.length) return "";
+    const total = week.reduce((n, d) => n + d.pages, 0);
+    return `<div class="atlas-week atlas-read-week">
+      <div class="atlas-week-head"><span class="atlas-week-title">${ctx.L("قراءتك آخر ٧ أيام", "Your reading, last 7 days")}</span>
+        <span class="atlas-week-count">${ctx.L(`${ctx.nf(total)} صفحة`, `${ctx.nf(total)} pages`)}</span></div>
+      <ol class="atlas-week-days">${week.map(d => `<li class="atlas-week-day${d.pages ? " is-done" : ""}${d.today ? " is-today" : ""}">
+        <span class="atlas-week-wd">${ctx.esc(d.wd)}</span><i aria-hidden="true"></i>
+        <span class="sr">${ctx.L(`${ctx.nf(d.pages)} صفحة`, `${ctx.nf(d.pages)} pages`)}</span></li>`).join("")}</ol>
+    </div>`;
   }
 
   /* the spoken label of a cell: the render and the live patch both call this, so a patched cell cannot lose a phrase

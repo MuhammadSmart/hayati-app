@@ -144,7 +144,7 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
   await test('the reading view is the bookmark and opens the Musshaf; the revision view lists the units and the daily flag', async () => {
     const { p, ctx } = await open({ tab: 'reading' });
     const read = await p.$eval('.atlas-view-card', e => e.textContent.replace(/\s+/g, ' '));
-    ok(/علامة المصحف/.test(read) && /صفحة 1 من 604/.test(read), `the reading bookmark, unchanged (${read.slice(0, 60)})`);
+    ok(/علامة المصحف/.test(read) && /1\s*من\s*604/.test(read) && /الجزء 1/.test(read), `the reading bookmark says where the reader is (${read.slice(0, 60)})`);
     ok(await p.$('.atlas-read-actions [data-act="open-mushaf"]') !== null, "and the way into the Musshaf");
     await p.click('[data-act="atlas-tab"][data-v="revision"]'); await settle(p, 800);
     const rev = await p.$eval('#atlas-revision', e => e.textContent.replace(/\s+/g, ' '));
@@ -156,7 +156,7 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
   await test('the bookmark opens the numbered page of the Musshaf without selecting an ayah', async () => {
     const { p, ctx } = await open({ tab: 'reading', seed: { ...SEED, settings: { ...SEED.settings, readingPage: 41 } } });
     await p.click('[data-act="atlas-read"][data-d="1"]');
-    await p.waitForFunction(() => document.querySelector('.atlas-read-line')?.textContent.includes('42'));
+    await p.waitForFunction(() => document.querySelector('.atlas-read-where')?.textContent.includes('42'));
     await p.click('.atlas-read-actions .primary');
     await p.waitForFunction(() => state.view === 'mushaf' && !state.mushafLink);
     const landed = await p.evaluate(() => ({ page: state.mushafPage, ayah: state.selAya, hash: location.hash }));
@@ -343,7 +343,7 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     ok(!(await p.locator('#atlas-revision').textContent()).includes('جدول مراجعة الحفظ'), 'the hifz schedule card is not in the review tab');
     eq(await p.locator('#atlas-schedule .atlas-plan-title').textContent(), 'خطة المراجعة', 'the plan carries its own name');
     ok((await schedule.textContent()).includes('أيام متتالية'), 'the streak chip stays with the plan');
-    eq(await schedule.locator('.list .item').count(), 0, 'and no rotation table comes with it');
+    ok(await schedule.locator('.list .item').count() >= 2, 'and the plan shows the days it holds, with today marked');
     ok(await p.locator('#atlas-schedule #rev-days').count() === 1, 'the «أراجع كل محفوظي خلال N» control lives inside it');
     await p.evaluate(() => {
       const days = document.getElementById('rev-days');
