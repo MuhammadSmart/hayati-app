@@ -1973,6 +1973,7 @@ function revisionTodayLine(){
 }
 function revisionCard(opts = {}){
   const p = revisionPlan(), s = S(), k = todayKey();
+  if (opts.planOnly && !p.W) return "";
   if (!p.W) return `<section class="card c6"><h2>${L("جدول مراجعة الحفظ","Hifz revision schedule")}</h2><div class="empty">${L("سجّل السور اللي حافظها في قسم الحفظ تحت، وهنا هتلاقي جدول يقسّمها على أيام عشان كل محفوظك يتراجع باستمرار.","Log the surahs you've memorized in the Hifz section below, and a schedule here splits them across days so everything you know gets revised regularly.")}</div></section>`;
   const G = p.groups.length, ti = ((epochDay(k) % G) + G) % G;
   const rows = p.groups.map((g, i) => { const off = (i - ti + G) % G, dk = addDays(k, off);
