@@ -242,5 +242,22 @@ const derive = (hifz, extra) => MODEL.derive({ hifz, hifzCurrent: null, ayahs: A
   eq([done.revision.scheduled.length, done.revision.recordedToday], [1, true], "a recorded day does not remove the scheduled surahs");
 }
 
+/* ---------- the page ledger: every page once, under its juz, with its own counts ---------- */
+{
+  const none = derive({});
+  const all = none.juz.flatMap(j => j.pages.map(p => p.p));
+  eq([all.length, new Set(all).size, all[0], all[all.length - 1]], [604, 604, 1, 604], "the ledger holds pages 1 to 604 once each, in order");
+  eq([none.juz[0].pages[0].p, none.juz[0].pages[none.juz[0].pages.length - 1].p, none.juz[1].pages[0].p, none.juz[29].pages[0].p], [1, 21, 22, 582], "juz 1 is pages 1 to 21, juz 2 starts at 22 and juz 30 at 582");
+  eq(none.juz.reduce((a, j) => a + j.pages.reduce((b, p) => b + p.total, 0), 0), TOTAL, "the page totals add up to 6236");
+  const b = derive({ 2: 141 });
+  const j1 = b.juz[0].pages;
+  eq([j1[0].mem, j1.slice(1).every(p => p.mem === p.total && p.mem > 0)], [0, true], "al-Baqarah to 141 fills pages 2 to 21 and leaves al-Fatihah's page empty");
+  eq(b.juz[1].pages.every(p => p.mem === 0), true, "and juz 2 has no page begun");
+  eq(b.juz.reduce((a, j) => a + j.pages.reduce((c, p) => c + p.mem, 0), 0), 141, "the page counts add up to the memorised ayahs, once each");
+  const half = derive({ 2: 10 }).juz[0].pages;
+  eq([half[1].mem, half[1].total, half[2].mem > 0, half[2].mem < half[2].total], [5, 5, true, true], "a page begun but not finished carries its own part");
+  eq(derive({ 1: 7 }, { bounds: null }).juz, null, "without the boundaries there is no ledger, not an empty one");
+}
+
 console.log(fail ? `hifz model: ${pass} passed, ${fail} failed` : `hifz model OK — ${pass} checks passed`);
 process.exit(fail ? 1 : 0);

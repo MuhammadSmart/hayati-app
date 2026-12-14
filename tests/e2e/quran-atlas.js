@@ -1,5 +1,5 @@
-// The memorisation atlas on the Quran screen (js/quran-atlas.js): the summary, the continue card, today's revision and
-// the 114-surah map grouped by juz. Browser tests against the real app, seeded through localStorage only.
+// The Quran atlas on the Quran screen (js/quran-atlas.js): three views, the page ledger of all 30 ajza, the summary,
+// the continue card, today's revision and the named surahs of one juz. Browser tests against the real app, seeded through localStorage only.
 const { serve, launch, settle, test, eq, ok, summary } = require('./lib');
 const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114: 6 }, hifzCurrent: 2, theme: "light" }, days: {} };
 
@@ -30,10 +30,13 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     await ctx.close();
   });
 
-  await test('the current juz is expanded on load and the surah names are visible without tapping', async () => {
+  await test('the current juz is shown on load below the ledger, and the surah names are visible without tapping', async () => {
     const { p, ctx } = await open();
-    const openJuz = await p.$$eval('.atlas-juz-head[aria-expanded="true"]', els => els.map(e => e.dataset.j));
-    eq(openJuz, ["1"], "juz 1 is the only open group on load");
+    eq(await p.$$eval('.atlas-led-row', els => els.length), 30, "the ledger has a row for every juz");
+    eq(await p.$$eval('.atlas-led-p', els => els.length), 604, "and a mark for every page");
+    const openJuz = await p.$$eval('.atlas-led-row[aria-pressed="true"]', els => els.map(e => e.dataset.j));
+    eq(openJuz, ["1"], "juz 1 is the picked row on load");
+    eq(await p.$eval('#atlas-juz-open .atlas-juz-head', e => e.dataset.j), "1", "and the juz shown below");
     const names = await p.$$eval('.atlas-juz.is-open .atlas-cell-name', els => els.map(e => e.textContent.trim()));
     ok(names.includes('الفاتحة') && names.includes('البقرة'), `names at rest: ${names.join('، ')}`);
     eq(await p.$$eval('.atlas-cell', els => els.length), 2, "and only the open group's cells are in the DOM");
@@ -81,6 +84,42 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     await ctx.close();
   });
 
+  await test('the continue card opens its surah in its own juz, even after another juz was picked', async () => {
+    const { p, ctx } = await open();
+    await p.click('.atlas-led-row[data-j="30"]');
+    await settle(p, 900);
+    eq(await p.$eval('#atlas-juz-open .atlas-juz-head', e => e.dataset.j), "30", "juz 30 is shown");
+    await p.click('.atlas-hero [data-act="surah-open"]');
+    await settle(p, 1200);
+    eq(await p.$eval('#atlas-juz-open .atlas-juz-head', e => e.dataset.j), "1", "the continue button brings back juz 1");
+    eq(await p.getAttribute('.atlas-cell[data-n="2"]', 'aria-expanded'), "true", "with al-Baqara's panel open");
+    eq(await p.evaluate(() => document.activeElement && document.activeElement.dataset.n), "2", "and focus on al-Baqara's cell");
+    await ctx.close();
+  });
+
+  await test('the three views: reading marks the khatma page and opens the Mushaf, revision shows today', async () => {
+    const seed = JSON.parse(JSON.stringify(SEED)); seed.settings.readingPage = 50;
+    const { p, ctx } = await open({ seed });
+    eq(await p.getAttribute('.atlas-view[data-v="hifz"]', 'aria-pressed'), "true", "memorisation is the default view");
+    await p.click('.atlas-view[data-v="read"]');
+    await settle(p, 900);
+    eq(await p.getAttribute('.atlas-view[data-v="read"]', 'aria-pressed'), "true", "the reading view is pressed");
+    const read = await p.$eval('.atlas-read', e => e.textContent.replace(/\s+/g, ' '));
+    ok(/الصفحة 50 من 604/.test(read), `it names the khatma page: ${read}`);
+    ok(await p.$('.atlas-led-p.is-here[data-p="50"]') !== null, "the ledger marks page 50");
+    eq(await p.$('.atlas-summary'), null, "the memorisation counts stay in their own view");
+    await p.click('.atlas-led-row[data-p="22"]');
+    await settle(p, 1500);
+    eq(await p.evaluate(() => [location.hash, state.mushafPage]), ['#mushaf', 22], "juz 2's row opens the Mushaf at page 22");
+    await p.evaluate(() => { location.hash = '#quran'; });
+    await p.waitForSelector('.atlas', { timeout: 10000 });
+    await p.click('.atlas-view[data-v="rev"]');
+    await settle(p, 900);
+    ok(await p.$('.atlas-rev') !== null, "the revision view shows today's revision");
+    eq(await p.$('.atlas-ledger'), null, "and no ledger");
+    await ctx.close();
+  });
+
   await test('320px: no horizontal overflow, no clipped surah names, and the map still lists names', async () => {
     const { p, ctx } = await open({ viewport: { width: 320, height: 800 } });
     const m = await p.evaluate(() => ({ scroll: document.documentElement.scrollWidth, client: document.documentElement.clientWidth,
@@ -100,21 +139,32 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     await ctx.close();
   });
 
-  await test('the juz headers are keyboard operable and announce their state', async () => {
+  await test('the ledger and the step buttons are keyboard operable and announce their state', async () => {
     const { p, ctx } = await open();
-    await p.focus('[data-act="atlas-rest"]');
+    await p.focus('.atlas-led-row[data-j="30"]');
     await p.keyboard.press('Enter');
-    await settle(p, 900);
-    eq(await p.getAttribute('[data-act="atlas-rest"]', 'aria-expanded'), "true", "Enter opens the folded ajza");
-    ok(await p.$('#atlas-rest-list .atlas-juz-head') !== null, "and the ajza inside are listed, each still openable");
-    eq(await p.getAttribute('.atlas-juz-head[data-j="1"]', 'aria-expanded'), "true", "while the current juz stays open, so nothing is lost");
+    await settle(p, 1200);
+    eq(await p.getAttribute('.atlas-led-row[data-j="30"]', 'aria-pressed'), "true", "Enter picks juz 30");
+    eq(await p.getAttribute('.atlas-led-row[data-j="1"]', 'aria-pressed'), "false", "and juz 1 is no longer the picked one");
+    eq(await p.evaluate(() => document.activeElement && document.activeElement.className), "atlas-juz-name", "focus moves to the juz shown, not left on the ledger");
+    const names = await p.$$eval('.atlas-juz.is-open .atlas-cell-name', els => els.map(e => e.textContent.trim()));
+    ok(names.includes('الإخلاص'), `juz 30's surahs are listed: ${names.length}`);
+    await p.focus('.atlas-step[data-j="29"]');
+    await p.keyboard.press('Enter');
+    await settle(p, 1200);
+    eq(await p.$eval('#atlas-juz-open .atlas-juz-head', e => e.dataset.j), "29", "the previous step shows juz 29");
+    eq(await p.evaluate(() => document.activeElement && document.activeElement.classList.contains('atlas-step')), true, "and keeps focus on a step button");
+    const sizes = await p.$$eval('.atlas-step, .atlas-view', els => els.map(e => Math.round(e.getBoundingClientRect().height)));
+    ok(sizes.every(h => h >= 44), `the step and view buttons are 44px tall (${[...new Set(sizes)].join(', ')})`);
+    const rows = await p.$$eval('.atlas-led-row', els => els.map(e => Math.round(e.getBoundingClientRect().height)));
+    ok(rows.every(h => h >= 24), `each ledger row is at least 24px tall (${[...new Set(rows)].join(', ')})`);
     await ctx.close();
   });
 
   await test('the page throws nothing, and the whole atlas is inside the Hifz card without a nested dashboard', async () => {
     const { p, ctx, errors } = await open();
     eq(errors, [], "no page errors");
-    ok(await p.$('.atlas-card .atlas') !== null, "the atlas lives in the existing Hifz card");
+    ok(await p.$('.atlas-card .atlas') !== null, "the atlas lives in its own card");
     eq(await p.$$eval('.atlas .card', els => els.length), 0, "and adds no nested cards inside it");
     await ctx.close();
   });

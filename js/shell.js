@@ -13,7 +13,11 @@ let BOOTED = false;
    Why 1500 ms: scheduleRender waits 500 ms after the last write, so the render that follows any single action finds the
    flag alive with a wide margin, while a stale flag still cannot outlive an interaction the user has moved on from. */
 let ATLAS_LIVE = 0;
-function withLiveAtlas(fn){ ATLAS_LIVE = performance.now() + 1500; try { return fn(); } finally { /* the next render consumes it */ } }
+function withLiveAtlas(fn){ ATLAS_LIVE = performance.now() + 1500;
+  if (state.view === "quran" && typeof HayatiQuranAtlas === "object" && typeof hifzModel === "function") HayatiQuranAtlas.pin(hifzModel());
+  try { return fn(); } finally { /* the next render consumes it */ } }
+/* after a render, move focus to a part of the atlas and bring it into view, without motion when that is asked for */
+function atlasLand(sel){ const e = document.querySelector(sel); if (!e) return; e.scrollIntoView({block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}); try { e.focus({preventScroll: true}); } catch (x){} }
 function patchAtlas(){
   if (!ATLAS_LIVE) return false;
   if (performance.now() > ATLAS_LIVE || state.view !== "quran" || typeof HayatiQuranAtlas !== "object" || !HayatiQuranAtlas.patch) { ATLAS_LIVE = 0; return false; }
@@ -570,17 +574,22 @@ const ACT = {
   "sleep": el => { const k = state.day, day = getDay(k); day.sleep = clamp((day.sleep||0)+0.5*el.dataset.d,0,16); saveDay(k, day); },
   "rest": () => { const k = state.day, day = getDay(k); day.rest = !day.rest; saveDay(k, day); },
   "qada": el => { const s = S(); saveSettings({qadaMadeUp: Math.max(0,(s.qadaMadeUp||0)+ +el.dataset.d)}); },
-  "surah-open": el => { const n = +el.dataset.n; state.openSurah = state.openSurah===n ? null : n; render(); },
+  "surah-open": el => { const n = +el.dataset.n;
+    /* the continue card opens its surah in its own juz, then takes the reader there; a cell toggles its own panel */
+    if (el.dataset.juz && typeof HayatiQuranAtlas === "object"){ HayatiQuranAtlas.showJuz(+el.dataset.juz); state.openSurah = n; render(); atlasLand('.atlas-cell[aria-expanded="true"]'); return; }
+    state.openSurah = state.openSurah===n ? null : n; render(); },
   "hifz": el => withLiveAtlas(() => quranStep(+el.dataset.n, +el.dataset.d)),
   "hifz-add": el => withLiveAtlas(() => quranStep(+el.dataset.n, +el.dataset.d)),
   "hifz-set": el => withLiveAtlas(() => setHifz(+el.dataset.n, +el.dataset.v)),
   "hifz-current": el => withLiveAtlas(() => { const n = +el.dataset.n; saveSettings({hifzCurrent: S().hifzCurrent===n ? null : n}); }),
   /* the atlas keeps its own in-memory UI state: no new saved field, and the open juz and filter survive a re-render */
   "atlas-filter": el => { HayatiQuranAtlas.setFilter(el.dataset.f); render(); },
-  "atlas-juz": el => { const m = hifzModel(); HayatiQuranAtlas.toggleJuz(+el.dataset.j, m && m.continueAt ? m.continueAt.juz : 1); render(); },
-  "atlas-rest": () => { HayatiQuranAtlas.toggleRest(); render(); },
+  "atlas-view": el => { HayatiQuranAtlas.setView(el.dataset.v); render(); },
+  /* a ledger row shows its juz below the ledger and takes the reader to it; the step buttons stay where they are */
+  "atlas-juz": el => { const row = el.classList.contains("atlas-led-row"); HayatiQuranAtlas.showJuz(+el.dataset.j); state.openSurah = null; state.hifzSearch = ""; render(); if (row) atlasLand("#atlas-juz-open .atlas-juz-name"); },
+  "atlas-page": el => { state.mushafPage = +el.dataset.p || 1; state.selAya = null; state.hitAya = null; location.hash = "#mushaf"; },
   "atlas-mushaf": el => { location.hash = `#mushaf/${+el.dataset.n}/${+el.dataset.a || 1}`; },
-  "atlas-revision": () => { const b = document.querySelector('[data-act="hifz-rev"]'); if (b){ b.scrollIntoView({block:"center"}); b.focus(); } },
+  "atlas-revision": () => { HayatiQuranAtlas.setView("rev"); render(); const b = document.querySelector('[data-act="hifz-rev"]'); if (b){ b.scrollIntoView({block:"center"}); b.focus(); } },
   "wk-start": el => editWorkout(w => { w.name = el.dataset.v; }),
   "wk-name": el => editWorkout(w => { w.name = el.dataset.v; }),
   "wk-del": () => { if (!arm("wk")) return; const k = state.day, day = getDay(k); delete day.workout; state.armed = null; saveDay(k, day); },

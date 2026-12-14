@@ -5,7 +5,7 @@ const APP_MODE = !!window.HAYATI_APP;
    downloaded marks in shell.js. sw.js names the same cache in MUSHAF_CACHE and serves the pages from it; a literal that
    drifted from that name would put a downloaded page in a cache the worker never reads and wipes on the next activation. */
 const MUSHAF_CACHE_NAME = "hayati-mushaf-1441";
-const APP_VERSION = "2026-12-14.03";
+const APP_VERSION = "2026-12-14.04";
 window.__HAYATI_BUILD__ = APP_VERSION;
 
 /* Tafsir al-Muyassar is QuranEnc's arabic_moyassar dataset. Their published conditions (quoted in NOTICE.md §4) ask
@@ -1150,7 +1150,7 @@ function atlasCtx(){
   const day = todayKey();
   return { L, LANG, SURAH_AR, SURAH_TR, esc, nf, unitLabel, query: state.hifzSearch || "",
     today: revisionFor(day), revisionDoneToday: !!((state.days[day] || {}).hifzRev),
-    openSurah: state.openSurah,
+    openSurah: state.openSurah, reading: { page: S().readingPage || 1, juz: juzOf(S().readingPage || 1) },
     /* the existing manual controls, unchanged, inside the surah's own panel */
     details: n => { const m = clamp(S().hifz[n] || 0, 0, AYAHS[n-1]), total = AYAHS[n-1], cur = state.hifzCurrent === n;
       return `${stepper("hifz", m, `data-n="${n}"`)}
@@ -1181,6 +1181,10 @@ function viewQuran(){
         <button class="btn sm ${isCur?"primary":""}" data-act="hifz-current" data-n="${x.no}">${isCur?L("السورة الحالية ✓","Current surah ✓"):L("اجعلها الحالية","Set as current")}</button></div></div>`:""}`; }).join("");
   return `<div class="daybar"><div><h1>${L("القرآن","Quran")}</h1><div class="sub">${L("القراءة والمراجعة والحفظ","Reading, revision and hifz")}</div></div></div>${quranNav()}${typeof quranCard === "function" ? quranCard() : ""}
   <div class="grid">
+    ${typeof HayatiQuranAtlas === "object" && hifzModel() ? `<section class="card c12 atlas-card"><h2>${L("أطلس القرآن","Quran atlas")}</h2>${HayatiQuranAtlas.render(hifzModel(), atlasCtx())}</section>`
+      : `<section class="card c12 atlas-card"><h2>${L("الحفظ","Hifz")}</h2>
+      <div class="row" style="margin-bottom:10px"><input type="search" id="hifz-search" data-input="hifz-search" placeholder="${L("ابحث: الملك أو 67","Search Al-Mulk, الملك or 67")}" value="${esc(state.hifzSearch)}" aria-label="${L("ابحث عن سورة","Search surahs")}" style="flex:1 1 200px"></div>
+      <div class="surahs">${rows}</div></section>`}
     <section class="card c5"><h2>${L("الختمة","Khatma")}</h2>
       <div class="row" style="align-items:baseline"><span class="big num">${s.readingPage}</span><span class="muted">${L("من 604","of 604")} · ${L("الجزء","Juz")} ${juzOf(s.readingPage)}</span><span class="spacer"></span><span class="chip gold">${L(`ختمات: ${s.khatmas}`, `${s.khatmas} khatma${s.khatmas===1?"":"s"} done`)}</span></div>
       <div class="bar gold" style="margin:10px 0"><i style="width:${pct(s.readingPage-1,604)}%"></i></div>
@@ -1193,10 +1197,6 @@ function viewQuran(){
       ${barChart(reads,{h:110,goal:s.quranGoal,color:"var(--gold)",labels:[fmtDay(days[0],{day:"numeric",month:"short"}),"",fmtDay(days[29],{day:"numeric",month:"short"})]})}
       <div class="small muted" style="margin-top:8px">${L(`المراجعة: ${revs.reduce((a,b)=>a+b,0)} صفحة خلال 30 يومًا`, `Revision: ${revs.reduce((a,b)=>a+b,0)} pages in 30 days`)}</div></section>
     ${revisionCard()}${favAyahsCard()}
-    <section class="card c12 atlas-card"><h2>${L("الحفظ","Hifz")}</h2>
-      <div class="row" style="margin-bottom:10px"><input type="search" id="hifz-search" data-input="hifz-search" placeholder="${L("ابحث: الملك أو 67","Search Al-Mulk, الملك or 67")}" value="${esc(state.hifzSearch)}" aria-label="${L("ابحث عن سورة","Search surahs")}" style="flex:1 1 200px"></div>
-      ${typeof HayatiQuranAtlas === "object" && hifzModel() ? HayatiQuranAtlas.render(hifzModel(), atlasCtx()) : `<div class="surahs">${rows}</div>`}
-    </section>
   </div>`;
 }
 
