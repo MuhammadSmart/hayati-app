@@ -1,0 +1,152 @@
+// The memorisation atlas (js/quran-atlas.js): pure node tests, no browser. Every claim here is read from the rendered
+// HTML or from the helpers, never from a screenshot.
+const { test, eq, ok, summary } = require('../../tests/e2e/lib.js');
+const fs = require('node:fs');
+const path = require('node:path');
+const ROOT = path.resolve(__dirname, '../..');
+const A = require('../../js/quran-atlas.js');
+const M = require('../../js/hifz-model.js');
+const Q = JSON.parse(fs.readFileSync(path.join(ROOT, 'quran.json'), 'utf8'));
+const B = JSON.parse(fs.readFileSync(path.join(ROOT, 'quran-bounds.json'), 'utf8'));
+const AYAHS = Q.s.map(s => s.a.length);
+const SURAH_AR = 'الفاتحة|البقرة|آل عمران'.split('|').concat(Array.from({ length: 111 }, (_, i) => `س${i + 4}`));
+const SURAH_TR = Q.s.map((s, i) => `Surah ${i + 1}`);
+const L = (ar, en) => en;
+const ctx = (extra) => Object.assign({
+  L, LANG: "en", SURAH_AR, SURAH_TR, esc: s => String(s ?? ""), nf: v => (v === null || v === undefined ? "unavailable" : String(v)),
+  unitLabel: u => `S${u.n}`, query: "", openSurah: null, today: null, revisionDoneToday: false, details: n => `<i data-details="${n}"></i>`
+}, extra || {});
+const derive = (hifz, extra) => M.derive(Object.assign({ hifz, hifzCurrent: null, ayahs: AYAHS, bounds: B, scheduled: [], recordedToday: false }, extra || {}));
+const full = {}; AYAHS.forEach((n, i) => { full[i + 1] = n; });
+
+(async () => {
+  A.reset();
+  await test('thirty juz groups, in order, each listing the surahs that touch it, with a cross-juz surah in both', () => {
+    const g = A.groups(derive({ 2: 50 }));
+    eq(g.length, 30, "30 ajza"); eq(g.map(x => x.j), Array.from({ length: 30 }, (_, i) => i + 1), "1 to 30 in order");
+    eq([g[0].surahs.includes(2), g[1].surahs.includes(2), g[2].surahs.includes(2)], [true, true, true], "al-Baqarah appears in juz 1, 2 and 3");
+    eq(g[0].surahs.includes(3), false, "and a juz it does not touch does not list it");
+    eq(A.groups(null).length, 0, "no model, no groups");
+  });
+
+  await test('filters: memorised is full surahs, progress is started ones, revision is today assigned units, all is everything', () => {
+    const m = derive({ 2: 50, 112: 4 });
+    const rev = A.revisionSet({ units: [{ n: 2 }, { n: 78 }] });
+    const s2 = m.surahs[1], s112 = m.surahs[111], s3 = m.surahs[2];
+    eq([A.matches("all", s2, rev), A.matches("all", s3, rev)], [true, true], "all keeps every surah, memorised or not");
+    eq([A.matches("memorised", s112, rev), A.matches("memorised", s2, rev)], [true, false], "memorised keeps only complete surahs");
+    eq([A.matches("progress", s2, rev), A.matches("progress", s112, rev), A.matches("progress", s3, rev)], [true, false, false], "progress keeps started, unfinished surahs");
+    eq([A.matches("revision", s2, rev), A.matches("revision", s3, rev)], [true, false], "revision keeps exactly today's units");
+    eq([...rev].sort((a, b) => a - b), [2, 78], "the revision set comes from the units the plan assigns");
+    eq(A.matches("all", null, rev), false, "a missing surah matches nothing");
+  });
+
+  await test('the summary counts ayahs, surahs and pages, and says unavailable rather than zero when the metadata is missing', () => {
+    const ok1 = A.summary(derive({ 2: 50, 112: 4 }), ctx());
+    ok(/Ayahs memorised/.test(ok1) && />54</.test(ok1), "54 memorised ayahs");
+    ok(/of 6236/.test(ok1), "out of 6,236");
+    ok(!/%/.test(ok1.replace(/style="[^"]*"/g, "")), "and no percentages anywhere");
+    const none = A.summary(derive({ 2: 50 }, { bounds: undefined }), ctx());
+    ok(/Fully memorised pages/.test(none) && /unavailable/.test(none), "pages read unavailable, not 0");
+  });
+
+  await test('the continue card names the surah, the juz, the counts and the next ayah, and never claims a next ayah for a finished surah', () => {
+    const h = A.hero(derive({ 2: 50 }, { hifzCurrent: 2 }), ctx());
+    ok(/Surah 2/.test(h) && /Juz 1/.test(h), "names the surah and its juz");
+    ok(/50 of 286 ayahs/.test(h) && /Next: ayah 51/.test(h), "counts and the next ayah");
+    ok(/data-act="surah-open" data-n="2"/.test(h) && /atlas-mushaf/.test(h), "both actions present");
+    const done = A.hero(derive(full), ctx());
+    ok(!/Next: ayah/.test(done), "a finished Quran has no next ayah to offer");
+    ok(/Every surah you started is finished/.test(done), "it says so instead");
+    ok(/data-act="atlas-filter"/.test(done) && !/surah-open/.test(done), "and offers the map, not a next ayah");
+    const empty = A.hero(derive({}), ctx());
+    ok(/Nothing recorded yet/.test(empty), "an empty record gets its own card, not a zeroed one");
+  });
+
+  await test('today revision lists the assigned units and keeps the daily mark separate from per-surah state', () => {
+    const r = A.revision(derive({ 2: 50 }), ctx({ today: { units: [{ n: 2 }, { n: 112 }] }, revisionDoneToday: true }));
+    ok(/S2/.test(r) && /S112/.test(r), "both units are listed");
+    ok(/recorded today/.test(r), "the daily mark is shown");
+    ok(/Completion is daily/.test(r), "and the note says the mark is daily, not per surah");
+    const notYet = A.revision(derive({ 2: 50 }), ctx({ today: { units: [{ n: 2 }] }, revisionDoneToday: false }));
+    ok(/not recorded yet/.test(notYet) && !/recorded today/.test(notYet), "an unrecorded day says so");
+    ok(/No revision is scheduled today/.test(A.revision(derive({ 2: 50 }), ctx({ today: null }))), "no plan, no invented units");
+  });
+
+  await test('the map opens the current juz, shows surah names at rest, and keeps the other ajza as compact rows', () => {
+    A.reset();
+    const m = derive({ 2: 50 }, { hifzCurrent: 2 });
+    const html = A.atlas(m, ctx());
+    const open = [...html.matchAll(/data-act="atlas-juz" data-j="(\d+)" aria-expanded="true"/g)].map(x => +x[1]);
+    eq(open, [1], "juz 1 is the one open group");
+    ok(/Surah 1/.test(html) && /Surah 2/.test(html), "the surah names are in the markup, not behind a tap");
+    /* al-Baqara's 50 ayahs sit inside juz 1's own segment, so no other juz holds memorisation: the other 29 fold away */
+    ok(/data-act="atlas-rest"/.test(html), "the ajza that hold nothing fold into one row");
+    eq((html.match(/class="atlas-juz atlas-rest/g) || []).length, 1, "one folded row, not 29 empty boxes");
+    ok(/29 ajza with nothing yet/.test(html), "and it says how many there are");
+    eq((html.match(/data-act="atlas-juz" data-j="\d+" aria-expanded="false"/g) || []).length, 0, "no empty juz row is rendered on its own");
+    ok(/0\/7/.test(html) && /50\/286/.test(html), "cells carry memorised over total");
+    /* the fill is a CSS width; what must not appear is a percentage the user reads */
+    ok(!/%/.test(html.replace(/style="[^"]*"/g, "")), "no percentage is shown in the map");
+    ok(/aria-label="Surah 2: in progress, 50 of 286 ayahs/.test(html), "each cell carries its state in words for a screen reader");
+  });
+
+  await test('a filter reveals matches across collapsed groups, and an empty result says so', () => {
+    A.reset(); A.setFilter("memorised");
+    const m = derive({ 2: 50, 112: 4 });
+    const html = A.atlas(m, ctx());
+    ok(/data-n="112"/.test(html), "the memorised surah in a distant juz is revealed");
+    const openGroups = [...html.matchAll(/data-act="atlas-juz" data-j="(\d+)" aria-expanded="true"/g)].map(x => +x[1]);
+    ok(openGroups.length > 0, `every group that still has a match is open while filtering (${openGroups.join(",")})`);
+    A.reset(); A.setFilter("revision");
+    const none = A.atlas(m, ctx());
+    ok(/No surahs match this filter/.test(none), "nothing scheduled today: the empty state, not a blank box");
+    A.reset();
+    eq(A.setFilter("nonsense"), "all", "an unknown filter is ignored");
+  });
+
+  await test('tapping a surah opens its details in place, with the existing controls and the juz segments', () => {
+    A.reset();
+    const html = A.atlas(derive({ 2: 50 }, { hifzCurrent: 2 }), ctx({ openSurah: 2 }));
+    ok(/class="atlas-detail"/.test(html), "a details panel is rendered");
+    ok(/data-details="2"/.test(html), "holding the existing manual controls");
+    ok(/Juz 1 · 50\/141/.test(html), "and the surah's own juz segment, memorised over its length");
+    ok(/data-act="surah-open" data-n="2" aria-expanded="true"/.test(html), "the cell uses the app's existing expansion action and says it is expanded");
+  });
+
+  await test('without boundaries the map still lists every surah with its counts, and says the boundaries are missing', () => {
+    A.reset();
+    const html = A.atlas(derive({ 2: 50 }, { bounds: undefined }), ctx());
+    ok(/juz boundaries unavailable/.test(html), "the note says the boundaries are unavailable");
+    eq((html.match(/data-act="surah-open"/g) || []).length, 114, "all 114 surahs are still listed");
+    ok(/50 of 286 ayahs/.test(html), "with their real counts");
+  });
+
+  await test('a juz row counts its own segment, not the whole surah: al-Baqara at 50 of 286 leaves juz 2 and 3 with nothing', () => {
+    A.reset();
+    const early = A.atlas(derive({ 2: 50 }, { hifzCurrent: 2 }), ctx());
+    ok(!/data-j="2"/.test(early) && !/data-j="3"/.test(early), "juz 2 and 3 are not rows of their own while none of their ayahs is memorised");
+    /* al-Baqara's juz 2 segment is ayahs 142-252; at 200 memorised, 59 of those 111 fall inside it */
+    const later = A.atlas(derive({ 2: 200 }, { hifzCurrent: 2 }), ctx());
+    ok(/data-j="2"/.test(later), "once memorisation reaches juz 2, it becomes a row");
+    ok(/0 complete · 1 in progress · 59\/111 ayahs/.test(later), "and its numbers are that segment's, 59 of 111, not the surah's 200 of 286");
+    ok(!/200\/286 ayahs/.test(later), "the row never reports the whole surah's count as its own");
+  });
+
+  await test('toggling a juz works from the default state: a collapsed group opens, the open one closes', () => {
+    A.reset();
+    eq(A.UI.openJuz, null, "the default is not a stored set");
+    eq(A.toggleJuz(2, 1), [1, 2], "tapping juz 2 opens it beside the current one");
+    eq(A.toggleJuz(1, 1), [2], "tapping the open juz closes it");
+    A.reset();
+    eq(A.UI.openJuz, null, "reset returns to the default");
+  });
+
+  await test('UI state lives in memory only: the module keeps no store and the app gains no saved field', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'js/quran-atlas.js'), 'utf8');
+    ok(!/localStorage|sessionStorage|indexedDB|fetch\(/.test(src), "the atlas never reads storage and never fetches");
+    ok(/const UI = \{/.test(src), "its open/filter state is a module constant");
+  });
+
+  const r = summary(); console.log(`\n${r.pass} passed, ${r.fail} failed`); process.exit(r.fail ? 1 : 0);
+})();

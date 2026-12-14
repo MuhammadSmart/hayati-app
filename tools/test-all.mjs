@@ -33,6 +33,8 @@ const MAP = [
   [/^js\/quran-plan\.js$/, ['quran-plan', 'quran-planner', 'quran-journey', 'phase2']],
   /* the memorisation view model and its generated asset: the same suites as the quran data they are derived from */
   [/^js\/hifz-model\.js$|^quran-bounds\.json$|^tools\/quran\/(build-hifz-bounds|hifz-model\.test)\.mjs$/, ['quran-core', 'quran-journey', 'quran-plan', 'quran-planner', 'projections', 'phase2', 'insights', 'reflect']],
+  /* the atlas: the Quran screen's map and its stylesheet */
+  [/^js\/quran-atlas\.js$|^css\/quran-atlas\.css$/, ['quran-core', 'quran-journey', 'quran-plan', 'quran-planner', 'projections', 'phase2', 'insights', 'reflect']],
 
   [/^js\/pause\.js$/, ['videos', 'reels', 'reels-player', 'followup-checks', 'roles-removed', 'phase10', 'phase3b', 'live-fixes', 'today-layout', 'quran-journey', 'sections', 'a11y-fixes']],
   [/^js\/shell\.js$/, ['nav-reselect', 'live-fixes', 'keyboard', 'toast-scroll', 'phase1', 'phase3b', 'ux0', 'life-hub', 'roles-removed', 'reels', 'axe', 'insights', 'insights-fl', 'quran-journey', 'reader-confirm', 'mushaf-link', 'prayer-home', 'money-removed']],
@@ -220,9 +222,16 @@ let hifz = 0;
 try { process.stdout.write(execFileSync(process.execPath, [path.join(ROOT, 'tools/quran/hifz-model.test.mjs')], { cwd: ROOT, encoding: 'utf8' }).split('\n').slice(-2).join('\n')); }
 catch (e) { hifz = 1; process.stdout.write(String(e.stdout || '') + String(e.stderr || '')); }
 
+/* the memorisation atlas (Phase 3): the juz grouping, the filters, the summary/hero/revision markup and the states it
+   must never fake, read from the rendered strings rather than from a screenshot. */
+console.log('\natlas:test');
+let atlas = 0;
+try { process.stdout.write(execFileSync(process.execPath, [path.join(ROOT, 'tools/quran/quran-atlas.test.js')], { cwd: ROOT, encoding: 'utf8' }).split('\n').slice(-2).join('\n')); }
+catch (e) { atlas = 1; process.stdout.write(String(e.stdout || '') + String(e.stderr || '')); }
+
 const still = failed.filter(r => !retried.has(r.name) || retried.get(r.name).code !== 0);
 const flaky = failed.filter(r => retried.has(r.name) && retried.get(r.name).code === 0);
-console.log(`\n${'='.repeat(60)}\n${suites.length - failed.length}/${suites.length} suites green on the first run, ${Math.round((Date.now() - t0) / 1000)}s in all; content:validate ${validate ? 'FAILED' : 'ok'}; tafsir:test ${tafsir ? 'FAILED' : 'ok'}; hifz:test ${hifz ? 'FAILED' : 'ok'}; games:verify ${games ? 'FAILED' : 'ok'}; screen:check ${screen ? 'FAILED' : 'ok'}; source:gate:test ${gate ? 'FAILED' : 'ok'}; mobile:stage ${mobile ? 'FAILED' : 'ok'}; mobile:smoke ${smoke ? 'FAILED' : 'ok'}; tracker:redaction ${tracker ? 'FAILED' : 'ok'}`);
+console.log(`\n${'='.repeat(60)}\n${suites.length - failed.length}/${suites.length} suites green on the first run, ${Math.round((Date.now() - t0) / 1000)}s in all; content:validate ${validate ? 'FAILED' : 'ok'}; tafsir:test ${tafsir ? 'FAILED' : 'ok'}; hifz:test ${hifz ? 'FAILED' : 'ok'}; atlas:test ${atlas ? 'FAILED' : 'ok'}; games:verify ${games ? 'FAILED' : 'ok'}; screen:check ${screen ? 'FAILED' : 'ok'}; source:gate:test ${gate ? 'FAILED' : 'ok'}; mobile:stage ${mobile ? 'FAILED' : 'ok'}; mobile:smoke ${smoke ? 'FAILED' : 'ok'}; tracker:redaction ${tracker ? 'FAILED' : 'ok'}`);
 /* on GitHub Actions each failure is also an annotation: shown on the run page and readable without signing in, unlike the log */
 const note = (level, title, msg) => { if (process.env.GITHUB_ACTIONS) console.log(`::${level} title=${title.replace(/[:,\r\n]/g, ' ')}::${String(msg).slice(0, 1500).replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A')}`); };
 for (const r of flaky) { console.log(`passed on retry (first run failed under parallel load): ${r.name}: ${r.fails.join(' | ') || 'exit ' + r.code}`); note('warning', `${r.name} passed on retry`, r.fails.join('\n') || 'exit ' + r.code); }

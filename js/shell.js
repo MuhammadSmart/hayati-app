@@ -552,6 +552,12 @@ const ACT = {
   "hifz-set": el => setHifz(+el.dataset.n, +el.dataset.v),
   "hifz-current": el => { const n = +el.dataset.n; saveSettings({hifzCurrent: S().hifzCurrent===n ? null : n}); },
   "hifz-filter": el => { state.hifzFilter = el.dataset.f; render(); },
+  /* the atlas keeps its own in-memory UI state: no new saved field, and the open juz and filter survive a re-render */
+  "atlas-filter": el => { HayatiQuranAtlas.setFilter(el.dataset.f); render(); },
+  "atlas-juz": el => { const m = hifzModel(); HayatiQuranAtlas.toggleJuz(+el.dataset.j, m && m.continueAt ? m.continueAt.juz : 1); render(); },
+  "atlas-rest": () => { HayatiQuranAtlas.toggleRest(); render(); },
+  "atlas-mushaf": el => { location.hash = `#mushaf/${+el.dataset.n}/1`; },
+  "atlas-revision": () => { const b = document.querySelector('[data-act="hifz-rev"]'); if (b){ b.scrollIntoView({block:"center"}); b.focus(); } },
   "wk-start": el => editWorkout(w => { w.name = el.dataset.v; }),
   "wk-name": el => editWorkout(w => { w.name = el.dataset.v; }),
   "wk-del": () => { if (!arm("wk")) return; const k = state.day, day = getDay(k); delete day.workout; state.armed = null; saveDay(k, day); },

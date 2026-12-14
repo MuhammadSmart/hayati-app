@@ -5,7 +5,7 @@ const APP_MODE = !!window.HAYATI_APP;
    downloaded marks in shell.js. sw.js names the same cache in MUSHAF_CACHE and serves the pages from it; a literal that
    drifted from that name would put a downloaded page in a cache the worker never reads and wipes on the next activation. */
 const MUSHAF_CACHE_NAME = "hayati-mushaf-1441";
-const APP_VERSION = "2026-12-13.75";
+const APP_VERSION = "2026-12-14.01";
 window.__HAYATI_BUILD__ = APP_VERSION;
 
 /* Tafsir al-Muyassar is QuranEnc's arabic_moyassar dataset. Their published conditions (quoted in NOTICE.md §4) ask
@@ -1127,6 +1127,38 @@ function deenExtras(){
 }
 
 /* --- quran --- */
+/* ---- the memorisation atlas (Phase 3): the generated boundaries are loaded lazily, the first time this screen draws,
+   and the whole map is rendered from js/hifz-model.js. Nothing here writes: the model is pure and the atlas keeps its own
+   open/filter state in memory. ---- */
+let HIFZ_BOUNDS = null, hifzBoundsAsked = false;
+function loadHifzBounds(){
+  if (HIFZ_BOUNDS || hifzBoundsAsked) return;
+  hifzBoundsAsked = true;
+  try { fetch("quran-bounds.json", {cache:"force-cache"}).then(r => r.ok ? r.json() : null)
+    .then(j => { HIFZ_BOUNDS = j || null; hifzBoundsAsked = false; render(); })
+    .catch(() => { hifzBoundsAsked = false; }); } catch (e){ hifzBoundsAsked = false; }
+}
+function hifzModel(){
+  if (typeof HayatiHifzModel !== "object") return null;
+  loadHifzBounds();
+  const s = S(), day = state.day, t = revisionFor(day);
+  return HayatiHifzModel.derive({ hifz: s.hifz, hifzCurrent: s.hifzCurrent, ayahs: AYAHS, bounds: HIFZ_BOUNDS,
+    scheduled: t && t.units ? t.units.map(u => u.n) : [], recordedToday: !!((state.days[day] || {}).hifzRev) });
+}
+function atlasCtx(){
+  const day = state.day;
+  return { L, LANG, SURAH_AR, SURAH_TR, esc, nf, unitLabel, query: state.hifzSearch || "",
+    today: revisionFor(day), revisionDoneToday: !!((state.days[day] || {}).hifzRev),
+    openSurah: state.openSurah,
+    /* the existing manual controls, unchanged, inside the surah's own panel */
+    details: n => { const m = clamp(S().hifz[n] || 0, 0, AYAHS[n-1]), total = AYAHS[n-1], cur = state.hifzCurrent === n;
+      return `${stepper("hifz", m, `data-n="${n}"`)}
+        <button class="btn sm" data-act="hifz-add" data-n="${n}" data-d="5">+5</button>
+        <button class="btn sm" data-act="hifz-set" data-n="${n}" data-v="${total}">${L("السورة كاملة","Whole surah")}</button>
+        <button class="btn sm ghost" data-act="hifz-set" data-n="${n}" data-v="0">${L("تصفير","Reset")}</button>
+        <button class="btn sm ${cur?"primary":""}" data-act="hifz-current" data-n="${n}">${cur?L("السورة الحالية ✓","Current surah ✓"):L("اجعلها الحالية","Set as current")}</button>
+        <button class="btn sm ghost" data-act="q-go" data-s="${n}" data-a="${clamp(m || 1, 1, total)}">${L("افتح في المصحف","Open in Musshaf")}</button>`; } };
+}
 function viewQuran(){
   const s = S(), days = lastNDays(30), k = todayKey();
   const reads = days.map(d=>quranOf(d).read), revs = days.map(d=>quranOf(d).rev);
@@ -1164,16 +1196,10 @@ function viewQuran(){
       ${barChart(reads,{h:110,goal:s.quranGoal,color:"var(--gold)",labels:[fmtDay(days[0],{day:"numeric",month:"short"}),"",fmtDay(days[29],{day:"numeric",month:"short"})]})}
       <div class="small muted" style="margin-top:8px">${L(`المراجعة: ${revs.reduce((a,b)=>a+b,0)} صفحة خلال 30 يومًا`, `Revision: ${revs.reduce((a,b)=>a+b,0)} pages in 30 days`)}</div></section>
     ${revisionCard()}${favAyahsCard()}
-    <section class="card c12"><h2>${L("الحفظ","Hifz")}</h2>
-      <div class="metrics" style="margin-bottom:14px">
-        <div class="metric"><span class="l">${L("آيات محفوظة","Ayahs memorized")}</span><span class="big num">${nf(memA)}</span><span class="small muted">${(memA/TOTAL_AYAHS*100).toFixed(1)}% ${L("من","of")} ${nf(TOTAL_AYAHS)}</span></div>
-        <div class="metric"><span class="l">${L("سور مكتملة","Surahs complete")}</span><span class="big num">${surDone}</span><span class="small muted">${L("من 114","of 114")}</span></div>
-        <div class="metric"><span class="l">${L("جزء عمّ","Juz Amma")}</span><span class="big num">${pct(ammaM,ammaA)}%</span><span class="small muted">${ammaM}/${ammaA} ${L("آية","ayahs")}</span></div>
-        <div class="metric"><span class="l">${L("السورة الحالية","Current surah")}</span><span style="font-family:var(--ar);font-size:24px;line-height:1.3">${s.hifzCurrent?SURAH_AR[s.hifzCurrent-1]:"—"}</span><span class="small muted">${s.hifzCurrent?`${clamp(s.hifz[s.hifzCurrent]||0,0,AYAHS[s.hifzCurrent-1])}/${AYAHS[s.hifzCurrent-1]} ${L("آية","ayahs")}`:L("اضغط على سورة ثم «اجعلها الحالية»","tap a surah, then Set as current")}</span></div>
-      </div>
-      <div class="row" style="margin-bottom:8px"><input type="search" id="hifz-search" data-input="hifz-search" placeholder="${L("ابحث: الملك أو 67","Search Al-Mulk, الملك or 67")}" value="${esc(state.hifzSearch)}" aria-label="${L("ابحث عن سورة","Search surahs")}" style="flex:1 1 200px">
-        <div class="seg">${filt.map(([f,l])=>`<button data-act="hifz-filter" data-f="${f}" aria-pressed="${state.hifzFilter===f}">${l}</button>`).join("")}</div></div>
-      <div class="surahs">${rows || `<div class="empty">${L("مفيش سورة بالاسم ده.","No surahs match.")}</div>`}</div></section>
+    <section class="card c12 atlas-card"><h2>${L("الحفظ","Hifz")}</h2>
+      <div class="row" style="margin-bottom:10px"><input type="search" id="hifz-search" data-input="hifz-search" placeholder="${L("ابحث: الملك أو 67","Search Al-Mulk, الملك or 67")}" value="${esc(state.hifzSearch)}" aria-label="${L("ابحث عن سورة","Search surahs")}" style="flex:1 1 200px"></div>
+      ${typeof HayatiQuranAtlas === "object" ? HayatiQuranAtlas.render(hifzModel(), atlasCtx()) : `<div class="surahs">${rows}</div>`}
+    </section>
   </div>`;
 }
 

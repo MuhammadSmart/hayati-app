@@ -1,3 +1,27 @@
+## 2026-12-14.01 — the memorisation atlas on the Quran screen
+
+`APP_VERSION` 2026-12-13.75 → 2026-12-14.01 and `SHELL_CACHE` v178 → v179: three new shell files (`js/hifz-model.js`,
+`js/quran-atlas.js`, `css/quran-atlas.css`). Nothing stored changes, and no new field is written.
+
+- The Hifz section of the Quran screen now opens with a four-tile summary of memorised ayahs, complete surahs, fully
+  memorised pages and the current juz, in counts and never percentages; a tile whose number needs the boundary metadata
+  reads «غير متاح» rather than zero when that metadata is missing.
+- A continue card names the current surah, its juz, the memorised ayahs out of the surah's total and the next ayah, with
+  «كمّل الحفظ» and «فتح المصحف». A finished surah has no next ayah, so a complete record gets its own card instead.
+- Today's revision lists the units the existing plan assigns, the one daily completion mark the app stores, and a route
+  into the existing revision flow. The mark stays a day-level fact: no surah is ever reported as reviewed.
+- The 114 surahs are grouped by the 30 ajza from the generated `quran-bounds.json`. The current juz is open, a juz that
+  holds memorisation is a compact row stating its own segment («1 مكتملة · 1 قيد الحفظ · 57/148 آية»), and every juz that
+  holds none folds into a single row («28 جزء لسه ما اتفتحوش») that expands to the list. Surah names are visible at rest,
+  Arabic or transliterated to match the language, and every cell carries a glyph, its state in words and its count.
+- A juz row counts that juz's own segment of a surah, never the surah as a whole: al-Baqarah at 50 of 286 ayahs leaves
+  juz 2 and 3 holding nothing, because those 50 ayahs are all inside juz 1's segment (1–141).
+- Filters: الكل / المحفوظ / قيد الحفظ / مراجعة اليوم, which open the groups that hold a match and say so when nothing matches.
+  Tapping a surah expands its details in place with the existing steppers, «السورة كاملة», «تصفير», «اجعلها الحالية» and
+  the route into the Musshaf; nothing was removed or re-routed.
+- `quran-bounds.json` is fetched lazily the first time the Quran screen draws, never at boot, and the map never loads
+  `quran.json`. The atlas keeps its open groups, expanded surah and filter in memory only.
+
 ## Unreleased (prayer row shrinks, a full day becomes a banner, #175)
 
 No version bump in this change: `APP_VERSION` and `SHELL_CACHE` are bumped when it is merged (#167 already holds the next
