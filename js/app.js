@@ -1151,6 +1151,8 @@ function atlasCtx(){
   return { L, LANG, SURAH_AR, SURAH_TR, esc, nf, unitLabel, query: state.hifzSearch || "",
     today: revisionFor(day), revisionDoneToday: !!((state.days[day] || {}).hifzRev),
     openSurah: state.openSurah, readingPage: S().readingPage, juzOf, todayKey: day,
+    /* the app's own reading card, unchanged, shown inside the القراءة view so nothing the section had is lost */
+    readingCard: typeof quranCard === "function" ? quranCard() : "",
     /* the existing manual controls, unchanged, inside the surah's own panel */
     details: n => { const m = clamp(S().hifz[n] || 0, 0, AYAHS[n-1]), total = AYAHS[n-1], cur = state.hifzCurrent === n;
       return `${stepper("hifz", m, `data-n="${n}"`)}

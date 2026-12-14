@@ -76,10 +76,10 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     const { p, ctx } = await open();
     const labels = await p.$$eval('.atlas-filter', els => els.map(e => e.textContent.trim()));
     eq(labels, ['الكل', 'المحفوظ', 'قيد الحفظ', 'مراجعة اليوم'], "the four filters, in order");
-    await p.fill('#atlas-search', 'الناس');
+    await p.fill('#hifz-search', 'الناس');
     await settle(p, 900);
     ok(await p.$('.atlas-cell[data-n="114"]') !== null, "An-Nas is found although its juz is folded");
-    await p.fill('#atlas-search', '');
+    await p.fill('#hifz-search', '');
     await settle(p, 700);
     await p.click('.atlas-filter[data-f="progress"]');
     await settle(p, 700);

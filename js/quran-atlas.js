@@ -80,7 +80,7 @@
   /* the three summary numbers the approved design puts under the hero card: ayahs, complete surahs, complete pages.
      A number the boundary metadata cannot support says so instead of showing a zero. */
   function summary(m, ctx) {
-    const t = (label, value, note) => `<div class="metric atlas-metric"><strong class="num atlas-metric-v">${value}</strong><span class="atlas-metric-l">${label}</span>${note ? `<span class="atlas-metric-n">${note}</span>` : ""}</div>`;
+    const t = (label, value, note) => `<div class="metric atlas-metric"><strong class="big num atlas-metric-v">${value}</strong><span class="atlas-metric-l">${label}</span>${note ? `<span class="atlas-metric-n">${note}</span>` : ""}</div>`;
     const memAyahs = m && m.totals ? m.totals.ayahs : 0;
     const total = m && m.totals && m.totals.totalAyahs !== null ? m.totals.totalAyahs : null;
     const done = m && m.totals && m.totals.completeSurahs !== null ? m.totals.completeSurahs : null;
@@ -210,7 +210,7 @@
   /* search and the juz chooser sit above the filters, as in the approved design */
   function mapTools(ctx) {
     return `<div class="atlas-map-tools">
-      <input type="search" id="atlas-search" data-input="hifz-search" value="${ctx.esc(ctx.query || "")}" placeholder="${ctx.L("ابحث عن سورة أو رقم", "Search surah or number")}" aria-label="${ctx.L("بحث السور", "Search surahs")}">
+      <input type="search" id="hifz-search" data-input="hifz-search" value="${ctx.esc(ctx.query || "")}" placeholder="${ctx.L("ابحث عن سورة أو رقم", "Search surah or number")}" aria-label="${ctx.L("بحث السور", "Search surahs")}">
     </div>`;
   }
 
@@ -233,6 +233,7 @@
         <button class="btn sm primary" data-act="atlas-page" data-p="${page}">${ctx.L("افتح المصحف", "Open the Musshaf")}</button>
       </div>
       <p class="atlas-read-note">${ctx.L("الختمة والصفحات المقروءة في تبويب «اليوم».", "The Khatma and the pages you read are in the Today tab.")}</p>
+      ${ctx.readingCard || ""}
     </section>`;
   }
 
