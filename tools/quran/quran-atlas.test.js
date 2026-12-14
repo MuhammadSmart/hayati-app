@@ -46,14 +46,18 @@ const full = {}; AYAHS.forEach((n, i) => { full[i + 1] = n; });
     ok(/Ayahs memorised/.test(ok1) && />54</.test(ok1), "54 memorised ayahs");
     ok(/of 6236/.test(ok1), "out of 6,236");
     ok(!/%/.test(ok1.replace(/style="[^"]*"/g, "")), "and no percentages anywhere");
+    ok(/Surahs complete/.test(ok1) && /Pages complete/.test(ok1), "the three approved numbers: ayahs, complete surahs, complete pages");
+    ok((ok1.match(/class="metric atlas-metric"/g) || []).length === 3, "and exactly three of them");
     const none = A.summary(derive({ 2: 50 }, { bounds: undefined }), ctx());
-    ok(/Fully memorised pages/.test(none) && /unavailable/.test(none), "pages read unavailable, not 0");
+    ok(/Pages complete/.test(none) && /unavailable/.test(none), "pages read unavailable, not 0");
   });
 
   await test('the continue card names the surah, the juz, the counts and the next ayah, and never claims a next ayah for a finished surah', () => {
     const h = A.hero(derive({ 2: 50 }, { hifzCurrent: 2 }), ctx());
     ok(/Surah 2/.test(h) && /Juz 1/.test(h), "names the surah and its juz");
-    ok(/50 of 286 ayahs/.test(h) && /Next: ayah 51/.test(h), "counts and the next ayah");
+    ok(/50 \/ 286 ayahs/.test(h) && /Next: ayah 51/.test(h), "counts and the next ayah");
+    ok(/Continue from ayah 51/.test(h) && /Open Musshaf/.test(h), "the two approved actions are named with the ayah");
+    ok((h.match(/class="atlas-mark"/g) || []).length > 0, "the segment ribbon is drawn");
     ok(/data-act="surah-open" data-n="2"/.test(h) && /atlas-mushaf/.test(h), "both actions present");
     const done = A.hero(derive({ 112: 4, 114: 6 }), ctx());
     ok(!/Next: ayah/.test(done), "finished surahs have no next ayah to offer");
@@ -71,12 +75,16 @@ const full = {}; AYAHS.forEach((n, i) => { full[i + 1] = n; });
   });
 
   await test('today revision lists the assigned units and keeps the daily mark separate from per-surah state', () => {
+    /* the row under the numbers names the units and the daily flag; the full list lives in the revision view */
     const r = A.revision(derive({ 2: 50 }), ctx({ today: { units: [{ n: 2 }, { n: 112 }] }, revisionDoneToday: true }));
-    ok(/S2/.test(r) && /S112/.test(r), "both units are listed");
-    ok(/recorded today/.test(r), "the daily mark is shown");
-    ok(/Completion is daily/.test(r), "and the note says the mark is daily, not per surah");
+    ok(/S2/.test(r) && /S112/.test(r), "both units are named in the row");
+    ok(/recorded/.test(r), "the daily mark is shown");
+    ok(/data-act="atlas-view" data-v="revision"/.test(r), "and the row opens the revision view");
+    const view = A.revisionView(derive({ 2: 50 }), ctx({ today: { units: [{ n: 2 }, { n: 112 }] }, revisionDoneToday: true }));
+    ok(/S2/.test(view) && /S112/.test(view), "the view lists both units");
+    ok(/Completion is daily/.test(view), "and the note says the mark is daily, not per surah");
     const notYet = A.revision(derive({ 2: 50 }), ctx({ today: { units: [{ n: 2 }] }, revisionDoneToday: false }));
-    ok(/not recorded yet/.test(notYet) && !/recorded today/.test(notYet), "an unrecorded day says so");
+    ok(/not recorded yet/.test(notYet) && !/✓ recorded/.test(notYet), "an unrecorded day says so");
     ok(/No revision is scheduled today/.test(A.revision(derive({ 2: 50 }), ctx({ today: null }))), "no plan, no invented units");
   });
 

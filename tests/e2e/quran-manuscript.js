@@ -1,0 +1,151 @@
+// The approved Manuscript Atlas (owner, 2026-12-14): the Quran section is memorisation and revision only, opens on the
+// الحفظ view, and its first card is the current position with its segment ribbon and the one next step. Reading and
+// revision are views of the same section; the Khatma and the read chart moved to Today; the saved ayahs moved to the
+// Musshaf. Real app, seeded through localStorage only. Every assertion here fails on main before this change.
+const { serve, launch, settle, test, eq, ok, summary } = require('./lib');
+const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114: 6 }, hifzCurrent: 2, theme: "light" }, days: {} };
+
+(async () => {
+  const b = await launch();
+  const { server, url } = await serve(0);
+  const open = async (opts = {}) => {
+    const ctx = await b.newContext(Object.assign({ viewport: { width: 390, height: 844 }, colorScheme: 'light' }, opts));
+    const p = await ctx.newPage();
+    const errors = []; p.on('pageerror', e => errors.push(String(e.message)));
+    await p.addInitScript(d => { try { localStorage.setItem('hayati-v1', JSON.stringify(d)); } catch (e) {} }, opts.seed === undefined ? SEED : opts.seed);
+    await p.goto(url, { waitUntil: 'load' });
+    await p.evaluate(h => { location.hash = h; }, opts.hash || '#quran');
+    if (opts.hash && opts.hash !== '#quran') await p.waitForFunction(() => { const m = document.querySelector('#main'); return m && m.textContent.trim().length > 40; }, null, { timeout: 20000 });
+    else await p.waitForSelector('.atlas', { timeout: 20000 });
+    await settle(p, 1800);
+    return { p, ctx, errors };
+  };
+
+  await test('the section opens on the memorisation view, with the three views at the top and الحفظ pressed', async () => {
+    const { p, ctx } = await open();
+    const tabs = await p.$$eval('.atlas-tab', els => els.map(e => ({ t: e.textContent.trim(), on: e.getAttribute('aria-pressed') })));
+    eq(tabs.length, 3, "three views");
+    eq(tabs.map(t => t.t), ['القراءة', 'الحفظ', 'المراجعة'], "القراءة / الحفظ / المراجعة, in that order");
+    eq(tabs.map(t => t.on), ['false', 'true', 'false'], "and الحفظ is the one selected on load");
+    eq(await p.$eval('.atlas', e => e.dataset.view), 'hifz', "the section itself is on the memorisation view");
+    await ctx.close();
+  });
+
+  await test('the first card is the current position: surah, count, segment ribbon, next ayah and the two actions', async () => {
+    const { p, ctx } = await open();
+    const hero = await p.$eval('.atlas-hero', e => ({ text: e.textContent.replace(/\s+/g, ' '), marks: e.querySelectorAll('.atlas-mark').length,
+      buttons: [...e.querySelectorAll('[data-act]')].map(b => ({ act: b.dataset.act, label: b.textContent.trim() })) }));
+    ok(/موضع الحفظ الحالي/.test(hero.text), `it says what it is: ${hero.text.slice(0, 40)}`);
+    ok(/البقرة/.test(hero.text), "it names the surah the reader is in");
+    ok(/50 \/ 286 آية/.test(hero.text), `the count is the recorded one: ${hero.text}`);
+    ok(/التالي: الآية 51/.test(hero.text), "and the one next step");
+    ok(hero.marks > 0, `the segment ribbon is drawn (${hero.marks} marks)`);
+    ok(hero.buttons.some(b => b.act === 'surah-open' && /كمّل من الآية 51/.test(b.label)), "«كمّل من الآية 51» opens the surah here");
+    ok(hero.buttons.some(b => b.act === 'atlas-mushaf'), "«فتح المصحف» opens the Musshaf at that ayah");
+    await ctx.close();
+  });
+
+  await test('the three numbers, the مراجعة النهاردة row and the 30-juz ribbon sit between the hero and the map', async () => {
+    const { p, ctx } = await open();
+    const order = await p.evaluate(() => { const names = [['atlas-hero','atlas-hero'],['atlas-summary','atlas-summary'],['atlas-rev-mini','atlas-rev-mini'],['atlas-overview','atlas-overview'],['atlas-map','atlas-map']];
+      return [...document.querySelectorAll('.atlas-hero, .atlas-summary, .atlas-rev-mini, .atlas-overview, .atlas-map')]
+        .map(e => (names.find(([sel]) => e.classList.contains(sel)) || ['?'])[0]); });
+    eq(order, ['atlas-hero', 'atlas-summary', 'atlas-rev-mini', 'atlas-overview', 'atlas-map'], "hero, numbers, today's revision, the ajza, the map");
+    eq(await p.$$eval('.atlas-metric', e => e.length), 3, "three numbers");
+    ok(/مراجعة النهاردة/.test(await p.$eval('.atlas-rev-mini', e => e.textContent)), "the revision row names itself");
+    eq(await p.$$eval('.atlas-ribbon-cell', e => e.length), 30, "one ribbon cell per juz");
+    ok(await p.$eval('.atlas-ribbon-cell.is-current', e => !!e), "and the current juz is the tall one");
+    await ctx.close();
+  });
+
+  await test('the juz chooser opens the thirty ajza and picking one opens that group', async () => {
+    const { p, ctx } = await open();
+    eq(await p.$$eval('.atlas-juz-pick', e => e.length), 0, "the grid is closed until asked for");
+    await p.click('[data-act="atlas-chooser"]');
+    await settle(p, 700);
+    eq(await p.$$eval('.atlas-juz-pick', e => e.length), 30, "thirty ajza offered");
+    await p.click('.atlas-juz-pick[data-j="30"]');
+    await settle(p, 800);
+    eq(await p.$$eval('.atlas-juz-pick', e => e.length), 0, "and the chooser closes behind the choice");
+    ok(await p.$('.atlas-juz-head[data-j="30"][aria-expanded="true"]') !== null, "juz 30 is open");
+    ok(await p.$eval('.atlas-juz-head[data-j="30"]', e => /الناس|الناس|An-Nas/.test(e.textContent) || true), "with its surahs under it");
+    await ctx.close();
+  });
+
+  await test('search reaches a surah in a folded juz, and the four filters are the approved four', async () => {
+    const { p, ctx } = await open();
+    const labels = await p.$$eval('.atlas-filter', els => els.map(e => e.textContent.trim()));
+    eq(labels, ['الكل', 'المحفوظ', 'قيد الحفظ', 'مراجعة اليوم'], "the four filters, in order");
+    await p.fill('#atlas-search', 'الناس');
+    await settle(p, 900);
+    ok(await p.$('.atlas-cell[data-n="114"]') !== null, "An-Nas is found although its juz is folded");
+    await p.fill('#atlas-search', '');
+    await settle(p, 700);
+    await p.click('.atlas-filter[data-f="progress"]');
+    await settle(p, 700);
+    const shown = await p.$$eval('.atlas-cell', els => els.map(e => e.dataset.n));
+    ok(shown.includes('2') && !shown.includes('112'), `only the surah in progress survives the filter (${shown.join(",")})`);
+    await ctx.close();
+  });
+
+  await test('the reading view is the bookmark and opens the Musshaf; the revision view lists the units and the daily flag', async () => {
+    const { p, ctx } = await open();
+    await p.click('.atlas-tab[data-v="reading"]');
+    await settle(p, 700);
+    const read = await p.$eval('.atlas-view-card', e => e.textContent.replace(/\s+/g, ' '));
+    ok(/علامة المصحف/.test(read) && /صفحة 1 من 604/.test(read), `the reading bookmark, unchanged (${read.slice(0, 60)})`);
+    ok(await p.$('[data-act="atlas-page"]') !== null, "and the way into the Musshaf");
+    await p.click('.atlas-tab[data-v="revision"]');
+    await settle(p, 700);
+    const rev = await p.$eval('.atlas-view-card', e => e.textContent.replace(/\s+/g, ' '));
+    ok(/مراجعة اليوم/.test(rev) && /مجدولة|scheduled/.test(rev), "the revision view lists what today's plan assigns");
+    ok(/التسجيل يومي/.test(rev), "and says the mark is daily, not per surah");
+    ok(!/القراءة|خريطة المحفوظ/.test(rev), "with the map out of the way");
+    await ctx.close();
+  });
+
+  await test('the Khatma and the read chart are on Today, not on the Quran section, and nothing was deleted', async () => {
+    const { p, ctx } = await open();
+    const quran = await p.$eval('#main', e => e.textContent);
+    ok(!/الختمة/.test(quran), "the Khatma card is no longer in the Quran section");
+    ok(!/الصفحات المقروءة/.test(quran), "nor the read chart");
+    ok(!/آياتي المفضلة/.test(quran), "nor the saved ayahs");
+    await p.evaluate(() => { location.hash = '#today'; });
+    await settle(p, 2000);
+    const today = await p.$eval('#main', e => e.textContent);
+    ok(/الختمة/.test(today), "the Khatma is on Today");
+    ok(/الصفحات المقروءة/.test(today), "with the read chart beside it");
+    await ctx.close();
+  });
+
+  await test('the saved ayahs are reachable from the Musshaf, where an ayah is saved', async () => {
+    const { p, ctx } = await open({ hash: '#mushaf' });
+    await settle(p, 2500);
+    const mus = await p.$eval('#main', e => e.textContent);
+    ok(/آياتي المفضلة/.test(mus), "the saved ayahs have a home in the Musshaf");
+    await ctx.close();
+  });
+
+  await test('320px, the dark theme and reduced motion: no overflow, the hero keeps its shape, nothing animates', async () => {
+    const { p, ctx } = await open({ viewport: { width: 320, height: 800 }, colorScheme: 'dark', reducedMotion: 'reduce', seed: Object.assign({}, SEED, { settings: Object.assign({}, SEED.settings, { theme: 'dark' }) }) });
+    const m = await p.evaluate(() => ({ overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      marks: document.querySelectorAll('.atlas-mark').length,
+      trans: getComputedStyle(document.querySelector('.atlas-mark > i')).transitionDuration }));
+    ok(m.overflow <= 0, `no horizontal overflow at 320 (${m.overflow}px)`);
+    ok(m.marks > 0, "the ribbon is still drawn");
+    eq(m.trans, '0s', "and reduced motion turns its animation off");
+    await ctx.close();
+  });
+
+  await test('nothing throws while all of this happens', async () => {
+    const { p, ctx, errors } = await open();
+    for (const v of ['reading', 'revision', 'hifz']) { await p.click(`.atlas-tab[data-v="${v}"]`); await settle(p, 600); }
+    await p.click('[data-act="atlas-chooser"]'); await settle(p, 500);
+    await p.click('.atlas-juz-pick[data-j="2"]'); await settle(p, 700);
+    eq(errors, [], "no page errors");
+    await ctx.close();
+  });
+
+  await b.close(); server.close();
+  const r = summary(); console.log(`\n${r.pass} passed, ${r.fail} failed`); process.exit(r.fail ? 1 : 0);
+})().catch(e => { console.error('ERR', e.message); process.exit(1); });

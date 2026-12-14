@@ -25,7 +25,7 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     const meta = cell.querySelector('.atlas-cell-meta').textContent.replace(/\s+/g, ' ').trim();
     return { meta, count: meta.split(' ')[0], whole: (cell.getAttribute('aria-label').match(/(\d+) (?:of|من) (\d+) (?:ayahs|آية)(?!.*(?:in this juz|في الجزء))/) || []).slice(1, 3).join('/'),
       fill: cell.querySelector('.atlas-cell-fill i').style.width,
-      tile: document.querySelectorAll('.atlas-tile .atlas-tile-v')[0].textContent.trim(),
+      tile: document.querySelectorAll('.atlas-metric-v')[0].textContent.trim(),
       juz: document.querySelector('.atlas-juz-head[data-j="1"] .atlas-juz-sum').textContent.replace(/\s+/g, ' ').trim(),
       scroll: Math.round(window.scrollY), openGroups: [...document.querySelectorAll('.atlas-juz-head[aria-expanded="true"]')].map(e => e.dataset.j),
       filter: [...document.querySelectorAll('.atlas-filter')].find(e => e.getAttribute('aria-pressed') === "true").dataset.f };
@@ -89,13 +89,20 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
 
   await test('marking the day revised updates the atlas flag and keeps every surah scheduled, claiming no completion', async () => {
     const { p, ctx } = await open();
-    const before = await p.$eval('.atlas-rev', e => e.textContent.replace(/\s+/g, ' '));
+    const before = await p.$eval('.atlas-rev-mini', e => e.textContent.replace(/\s+/g, ' '));
     ok(/لسه ما اتسجلتش|not recorded yet/.test(before), "the day starts unrecorded");
+    /* the daily flag is a control in the revision view, which is one tap from the row */
+    await p.evaluate(() => document.querySelector('[data-act="atlas-view"][data-v="revision"]').click());
+    await settle(p, 700);
     await p.evaluate(() => document.querySelector('[data-act="hifz-rev"]').click());
     await settle(p, 1200);
-    const after = await p.$eval('.atlas-rev', e => e.textContent.replace(/\s+/g, ' '));
-    ok(/اتسجلت النهاردة|recorded today/.test(after), "the day reads recorded");
-    ok(/مجدولة|scheduled/.test(after), "and every unit is still only scheduled: no surah is claimed as reviewed");
+    const inView = await p.$eval('.atlas-view-card', e => e.textContent.replace(/\s+/g, ' '));
+    ok(/اتسجلت|recorded/.test(inView), "the revision view reads recorded");
+    ok(/مجدولة|scheduled/.test(inView), "and every unit is still only scheduled: no surah is claimed as reviewed");
+    await p.evaluate(() => document.querySelector('[data-act="atlas-view"][data-v="hifz"]').click());
+    await settle(p, 700);
+    const after = await p.$eval('.atlas-rev-mini', e => e.textContent.replace(/\s+/g, ' '));
+    ok(/اتسجلت|recorded/.test(after), "and the row under the numbers says so too");
     await ctx.close();
   });
 
@@ -109,9 +116,9 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     await p.waitForSelector('.atlas-map', { timeout: 20000 });
     await settle(p, 1500);
     const m = await p.evaluate(() => ({ cells: document.querySelectorAll('.atlas-cell').length,
-      tiles: document.querySelectorAll('.atlas-tile').length, state: document.querySelector('.atlas').dataset.state }));
+      tiles: document.querySelectorAll('.atlas-metric').length, state: document.querySelector('.atlas').dataset.state }));
     ok(m.cells > 0, `the map still lists surahs offline (${m.cells} cells in the open group)`);
-    eq(m.tiles, 4, "and the summary is there");
+    eq(m.tiles, 3, "and the three numbers are there");
     eq(m.state, "ok", "with the boundaries available from the cache");
     await ctx.setOffline(false);
     await ctx.close();
@@ -119,12 +126,12 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
 
   await test('a day change on resume re-renders the revision card for the new day, keeping the memorisation counts', async () => {
     const { p, ctx } = await open();
-    const memBefore = await p.$eval('.atlas-tile .atlas-tile-v', e => e.textContent.trim());
+    const memBefore = await p.$eval('.atlas-metric-v', e => e.textContent.trim());
     await p.evaluate(() => { state.day = "2026-12-01"; });
     await p.evaluate(() => { Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true }); document.dispatchEvent(new Event('visibilitychange')); });
     await settle(p, 1500);
-    eq(await p.$eval('.atlas-tile .atlas-tile-v', e => e.textContent.trim()), memBefore, "the memorisation counts are unchanged by a day change");
-    ok(await p.$('.atlas-rev') !== null, "and the revision card is still there, redrawn for the day now shown");
+    eq(await p.$eval('.atlas-metric-v', e => e.textContent.trim()), memBefore, "the memorisation counts are unchanged by a day change");
+    ok(await p.$('.atlas-rev-mini') !== null, "and the revision card is still there, redrawn for the day now shown");
     await ctx.close();
   });
 
@@ -311,12 +318,14 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     const { p, ctx } = await open();
     await p.evaluate(() => { state.day = "2026-01-01"; render(); });
     await settle(p, 800);
+    await p.evaluate(() => document.querySelector('[data-act="atlas-view"][data-v="revision"]').click());
+    await settle(p, 700);
     await p.evaluate(() => document.querySelector('[data-act="hifz-rev"]').click());
     await settle(p, 1000);
     const r = await p.evaluate(() => ({ today: !!(state.days[todayKey()] || {}).hifzRev, other: !!(state.days["2026-01-01"] || {}).hifzRev,
-      card: document.querySelector('.atlas-rev').textContent.replace(/\s+/g, ' ') }));
+      card: document.querySelector('.atlas-view-card').textContent.replace(/\s+/g, ' ') }));
     ok(r.today && !r.other, `today is marked, the open day is not (${JSON.stringify({ today: r.today, other: r.other })})`);
-    ok(/اتسجلت النهاردة|recorded today/.test(r.card), "and the card says so");
+    ok(/اتسجلت|recorded/.test(r.card), "and the row says so");
     ok(await p.evaluate(() => [...document.querySelectorAll('[data-act="hifz-rev"]')].every(b => b.dataset.k === todayKey())), "every revision button on the Quran page records today");
     await ctx.close();
   });

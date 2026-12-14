@@ -18,13 +18,13 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     return { p, ctx, errors };
   };
 
-  await test('the summary shows real counts, no percentages, and the four tiles the design asks for', async () => {
+  await test('the summary shows real counts, no percentages, and the three numbers the approved design asks for', async () => {
     const { p, ctx } = await open();
-    const tiles = await p.$$eval('.atlas-tile', els => els.map(e => e.textContent.replace(/\s+/g, ' ').trim()));
-    eq(tiles.length, 4, "four tiles");
+    const tiles = await p.$$eval('.atlas-metric', els => els.map(e => e.textContent.replace(/\s+/g, ' ').trim()));
+    eq(tiles.length, 3, "three numbers: ayahs, complete surahs, complete pages");
     ok(/آيات محفوظة/.test(tiles[0]) && /100/.test(tiles[0]), `memorised ayahs are the seeded 100: ${tiles[0]}`);
-    ok(/سور مكتملة/.test(tiles[1]) && /3/.test(tiles[1]), `three complete surahs: ${tiles[1]}`);
-    ok(/صفحات محفوظة كاملة/.test(tiles[2]) && /من 604/.test(tiles[2]), `pages out of 604: ${tiles[2]}`);
+    ok(/سور كاملة/.test(tiles[1]) && /3/.test(tiles[1]), `three complete surahs: ${tiles[1]}`);
+    ok(/صفحة كاملة/.test(tiles[2]) && /من 604/.test(tiles[2]), `pages out of 604: ${tiles[2]}`);
     const text = await p.$eval('.atlas', e => e.textContent.replace(/\s+/g, ' '));
     ok(!/\d+%/.test(text), "no percentage is shown anywhere in the atlas");
     await ctx.close();

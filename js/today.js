@@ -450,7 +450,10 @@ function viewToday(){
   const items = todayFlow(showMh && muhasabahState(ev.day) !== "legacy");
   const body = `<div class="flow">${hero}${top}${items.map(x => x.html).join("")}</div>`;
   const mh = showMh ? `<div class="flow home-mh" style="margin-top:14px">${muhasabahCard()}</div>` : "";
-  return `<div class="home-head">${dayBar(null, "", true)}</div>` + (f ? `<div class="focus">${L("هدف الأسبوع ده", "This week's focus")}: <b>${esc(f)}</b></div>` : "") + body + mh;
+  /* the Khatma card and the 30-day read chart live here now: the Quran section is memorisation and revision only.
+     Both are the same markup and the same handlers they had there, so nothing about them changes. */
+  const quranCards = typeof khatmaCards === "function" ? `<div class="grid" style="margin-top:14px">${khatmaCards()}</div>` : "";
+  return `<div class="home-head">${dayBar(null, "", true)}</div>` + (f ? `<div class="focus">${L("هدف الأسبوع ده", "This week's focus")}: <b>${esc(f)}</b></div>` : "") + body + mh + quranCards;
 }
 const setupFinish = () => { saveSettings({setupDone: true}); state.introFocus = true; render(); toast(L("تمام! تقدر تغيّر الحاجات دي من صفحاتها في أي وقت.", "Done! You can change any of this on its own page at any time.")); };
 Object.assign(ACT, {

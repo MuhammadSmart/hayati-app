@@ -579,6 +579,15 @@ const ACT = {
   "atlas-filter": el => { HayatiQuranAtlas.setFilter(el.dataset.f); render(); },
   "atlas-juz": el => { const m = hifzModel(); HayatiQuranAtlas.toggleJuz(+el.dataset.j, m && m.continueAt ? m.continueAt.juz : 1); render(); },
   "atlas-rest": () => { HayatiQuranAtlas.toggleRest(); render(); },
+  /* the three views, the juz chooser and the reading bookmark: in-memory view state plus the two existing saved values */
+  "atlas-view": el => { HayatiQuranAtlas.setView(el.dataset.v); render(); },
+  "atlas-chooser": () => { HayatiQuranAtlas.setChooser(); render(); },
+  "atlas-juz-go": el => { const m = hifzModel(); HayatiQuranAtlas.setChooser(false);
+    if (m && m.continueAt) HayatiQuranAtlas.toggleJuz(+el.dataset.j, m.continueAt.juz);
+    else HayatiQuranAtlas.toggleJuz(+el.dataset.j, 1);
+    render(); },
+  "atlas-read": el => { saveSettings({ readingPage: clamp(S().readingPage + (+el.dataset.d || 0), 1, 604) }); },
+  "atlas-page": el => { location.hash = `#mushaf/${+el.dataset.p || 1}/1`; },
   "atlas-mushaf": el => { location.hash = `#mushaf/${+el.dataset.n}/${+el.dataset.a || 1}`; },
   "atlas-revision": () => { const b = document.querySelector('[data-act="hifz-rev"]'); if (b){ b.scrollIntoView({block:"center"}); b.focus(); } },
   "wk-start": el => editWorkout(w => { w.name = el.dataset.v; }),

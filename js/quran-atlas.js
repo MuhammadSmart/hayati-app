@@ -356,7 +356,6 @@
     const groupsHtml = filtering ? liveHtml || emptyFilter(ctx) : liveHtml + restRow();
     return `<section class="atlas-map" aria-label="${ctx.L("خريطة المحفوظ", "Memorisation map")}">
       <div class="atlas-map-head"><span class="atlas-kicker">${ctx.L("خريطة المحفوظ", "Memorisation map")}</span><span class="atlas-map-note">${ctx.L("السور مرتبة على الأجزاء", "Surahs grouped by juz")}</span></div>
-      ${overview(m, ctx)}
       ${mapTools(ctx)}
       ${filters(m, ctx)}
       ${legend(ctx)}
@@ -430,7 +429,9 @@
     const put = (sel, html) => { const el = root.querySelector(sel); if (!el) return false; el.outerHTML = html.trim(); return true; };
     if (!put(".atlas-summary", summary(next, ctx))) return false;
     if (!put(".atlas-hero", hero(next, ctx))) return false;
-    if (!put(".atlas-rev", revision(next, ctx))) return false;
+    if (!put(".atlas-rev-mini", revision(next, ctx))) return false;
+    /* the 30-juz ribbon is a picture of the same numbers, so it moves with them */
+    if (root.querySelector(".atlas-overview") && !put(".atlas-overview", overview(next, ctx))) return false;
 
     const revSet = ctx.today ? revisionSet(ctx.today) : new Set();
     const cells = [...root.querySelectorAll(".atlas-cell")];
@@ -483,7 +484,7 @@
     const c = Object.assign({ openSurah: UI.openSurah }, ctx || {});
     const body = UI.view === "reading" ? readingView(m, c)
       : UI.view === "revision" ? revisionView(m, c)
-      : `${hero(m, c)}${summary(m, c)}${revision(m, c)}${atlas(m, c)}`;
+      : `${hero(m, c)}${summary(m, c)}${revision(m, c)}${overview(m, c)}${atlas(m, c)}`;
     UI.lastModel = m;
     UI.signature = shapeOf(m, c);
     return `<div class="atlas" data-state="${(m && m.dataState) || "none"}" data-view="${UI.view}">${tabs(c)}${body}</div>`;
