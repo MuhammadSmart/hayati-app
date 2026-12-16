@@ -71,8 +71,10 @@ async function launch() {
   return b;
 }
 let pass = 0, fail = 0; const results = [];
+/* the prayer card on today shows only the next prayer until it is opened (owner, 16 Dec); tests that read or log the five open it first */
+async function unfold(page) { if (await page.locator('#hero.folded').count()) { await page.click('#hero [data-act="prayers-toggle"]'); await settle(page, 400); } }
 async function test(name, fn) { try { await fn(); pass++; results.push(['PASS', name]); console.log('PASS', name); } catch (e) { fail++; results.push(['FAIL', name, e.message]); console.log('FAIL', name, '-', e.message); } }
 function eq(a, b, msg) { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error((msg || 'not equal') + ': ' + JSON.stringify(a).slice(0, 200) + ' vs ' + JSON.stringify(b).slice(0, 200)); }
 function ok(v, msg) { if (!v) throw new Error(msg || 'assertion failed'); }
 const summary = () => ({ pass, fail, results });
-module.exports = { serve, launch, settle, tempDir, test, eq, ok, summary };
+module.exports = { serve, launch, settle, tempDir, test, eq, ok, summary, unfold };

@@ -1,7 +1,7 @@
 // Today's layout, fixed in .26 after the owner's four notes: the prayer card was half the screen, the Today card had a brown
 // side bar and was a screen tall, today's discoveries came back, and the way into free time ("got time?", "picking up your
 // phone?") sat a screen and a half down with four of its six options off screen. Phone size 390x844, synthetic data only.
-const { serve, launch, settle, test, eq, ok, summary } = require('./lib');
+const { serve, launch, settle, test, eq, ok, summary, unfold } = require('./lib');
 const { populated } = require('../fixtures/populated');
 (async () => {
   const browser = await launch(); const { server, url } = await serve();
@@ -25,6 +25,7 @@ const { populated } = require('../fixtures/populated');
     const p = await open(await ctxAt('2026-12-06T14:20:00Z'));
     /* frame seven (owner-approved): the card carries the weather chip and the larger prayer name, so the quarter-of-the-screen bound moves to a third */
     const h = await p.evaluate(() => Math.round(document.querySelector('#hero').getBoundingClientRect().height)); ok(h <= 285, 'prayer card height ' + h + ' px (was 368 before .26)');
+    eq(await p.locator('#hero .ptile').count(), 0, 'the next prayer only until it is opened'); await unfold(p);
     eq(await p.locator('#hero .ptile').count(), 5, 'five prayers');
     /* frame seven: the name owns the row and the countdown sits directly under it, in the same column */
     ok(await p.evaluate(() => { const n = document.querySelector('#np-name').getBoundingClientRect(), t = document.querySelector('#np-in').getBoundingClientRect();

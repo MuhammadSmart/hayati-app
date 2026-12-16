@@ -4,7 +4,7 @@
 // states: no two toggles overlap, and the label colour clears 4.5:1 against what is painted behind it. The overlap was
 // never reproduced in Chrome at those widths, so this holds the property rather than reproducing the screenshot. The ratios below are computed from the colours the page uses; the painted pixels were measured separately
 // and are in docs/fixes/sunan-toggles/README.md.
-const { serve, launch, settle, test, eq, ok, summary } = require('./lib');
+const { serve, launch, settle, test, eq, ok, summary, unfold } = require('./lib');
 
 /* WCAG relative luminance and contrast for a pair of [r, g, b] triples */
 const RATIO = `((fg, bg) => { const lum = c => { const [r, g, b] = c.map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
@@ -23,7 +23,7 @@ const ratio = (fg, bg) => { const lum = c => { const [r, g, b] = c.map(v => { v 
     await ctx.addInitScript(() => { try { localStorage.setItem('hayati-lang', 'ar'); } catch (e) {} });
     const p = await ctx.newPage(); p.errs = []; p.ctx = ctx;
     p.on('pageerror', e => p.errs.push(e.message));
-    await p.goto(url + '#today'); await settle(p, 3000);
+    await p.goto(url + '#today'); await settle(p, 3000); await unfold(p);
     await p.click('#sun-details > summary'); await settle(p, 1500);
     return p;
   };

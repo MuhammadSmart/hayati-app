@@ -1,7 +1,7 @@
-const { serve, launch, test, eq, ok, summary } = require('./lib');
+const { serve, launch, test, eq, ok, summary, unfold } = require('./lib');
 (async () => {
   const browser = await launch(); const { server, url } = await serve();
-  const mk = async (opts = {}) => { const ctx = await browser.newContext(Object.assign({ viewport: { width: 390, height: 844 } }, opts)); const page = await ctx.newPage(); page.errs = []; page.on('pageerror', e => page.errs.push(e.message)); page.ctx = ctx; await page.goto(url + '#today'); await page.waitForTimeout(500); return page; };
+  const mk = async (opts = {}) => { const ctx = await browser.newContext(Object.assign({ viewport: { width: 390, height: 844 } }, opts)); const page = await ctx.newPage(); page.errs = []; page.on('pageerror', e => page.errs.push(e.message)); page.ctx = ctx; await page.goto(url + '#today'); await page.waitForTimeout(500); await unfold(page); return page; };
   const rec = async (p, type) => { await p.click('#bnav [data-id=add]'); await p.click(`.sheet [data-act=rec-type][data-t=${type}]`); };
   const save = async p => { await p.click('.sheet button[type=submit]'); await p.waitForTimeout(400); };
   await test('Quick record: prayer, Quran, workout and reflection save in place (hash unchanged, sheet closes, data stored)', async () => {

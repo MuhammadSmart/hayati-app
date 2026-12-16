@@ -1,6 +1,6 @@
 // UX consolidation, phase 0: data persistence, accessibility, content integrity and confirmed UI defects
 // from the independent audit (H-xx ids). Synthetic data only.
-const { serve, launch, test, eq, ok } = require('./lib');
+const { serve, launch, test, eq, ok, unfold } = require('./lib');
 const { populated } = require('../fixtures/populated');
 const TODAY = '2026-12-05', NOON = new Date('2026-12-05T10:30:00Z');
 
@@ -59,7 +59,7 @@ const TODAY = '2026-12-05', NOON = new Date('2026-12-05T10:30:00Z');
   const axeSrc = require('fs').readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
   const axeSerious = async (page, scope) => { await page.evaluate(axeSrc); return page.evaluate(async sc => (await axe.run(sc ? document.querySelector(sc) : document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] }))
     .violations.filter(v => v.impact === 'serious' || v.impact === 'critical').map(v => v.id + ':' + v.nodes.length), scope); };
-  const openPicker = async page => { await page.locator('#hero [data-act="prayer-open"][data-p="fajr"]').click(); await page.waitForTimeout(300); };
+  const openPicker = async page => { await unfold(page); await page.locator('#hero [data-act="prayer-open"][data-p="fajr"]').click(); await page.waitForTimeout(300); };
 
   // ---- H-01: prayer-status options readable and 44 px in both themes, logged or not ----
   for (const [scheme, data] of [['light', null], ['light', populated(TODAY)], ['dark', populated(TODAY)]]) {

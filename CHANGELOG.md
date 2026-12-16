@@ -1,3 +1,14 @@
+## 2026-12-16.01 — a lighter, livelier home
+
+`APP_VERSION` 2026-12-14.09 → 2026-12-16.01 and `SHELL_CACHE` v187 → v188.
+
+- The date, Hijri date and city share one smaller line at the top of Today.
+- On today, the prayer card shows only the next prayer and its countdown. «كل الصلوات» opens the five prayers, the adhkar, the sunan and sunrise; «أقل» folds them again. Other days open in full.
+- Prayer settings in Worship can put the prayer card at the top or the bottom of Today. Top is the default.
+- A short line under the header encourages a useful minute instead of scrolling. Each app launch shows the next line in a list of 16.
+- «فاجئني» on Today opens a surprise in place: one item from the person's interests, unseen ones first, with «افتحه» and «التالي».
+- Today's cards rise in once per visit, and the «فاجئني» star sparkles. Nothing moves under reduced motion.
+
 ## 2026-12-14.09 — Quran review reader and first-visit setup
 
 `APP_VERSION` 2026-12-14.08 → 2026-12-14.09 and `SHELL_CACHE` v186 → v187.

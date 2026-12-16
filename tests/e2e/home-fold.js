@@ -1,0 +1,79 @@
+// Home, owner's voice brief (16 Dec 2026): the prayer card shows the next prayer until opened, Settings moves it to the
+// bottom, a new line on each launch, and «فاجئني» opens a surprise in place. Phone size 390x844, synthetic data.
+const { serve, launch, settle, test, eq, ok, summary, unfold } = require('./lib');
+const { populated } = require('../fixtures/populated');
+(async () => {
+  const browser = await launch(); const { server, url } = await serve();
+  const open = async (edit, opts = {}) => {
+    const ctx = await browser.newContext(Object.assign({ viewport: { width: 390, height: 844 }, timezoneId: 'Africa/Cairo', serviceWorkers: 'block' }, opts));
+    await ctx.clock.setFixedTime(new Date('2026-12-06T10:20:00Z'));
+    const d = populated('2026-12-06'); d.settings.explore = { interests: ['islam', 'science', 'arabic', 'general', 'logic', 'programming'] }; if (edit) edit(d);
+    await ctx.addInitScript(x => { if (location.protocol === 'about:') return; if (!localStorage.getItem('hayati-v1')) localStorage.setItem('hayati-v1', x); }, JSON.stringify(d));
+    const p = await ctx.newPage(); p.errs = []; p.ctx = ctx; p.on('pageerror', e => p.errs.push(e.message));
+    await p.goto(url + '#today'); await settle(p, 3000); return p;
+  };
+
+  await test('today shows the next prayer only; «كل الصلوات» opens the five and «أقل» folds them', async () => {
+    const p = await open();
+    eq(await p.locator('#hero .ptile, #hero .hero-mores').count(), 0, 'folded on load');
+    ok(await p.locator('#hero #np-name').isVisible(), 'the next prayer is shown');
+    const t = p.locator('#hero [data-act="prayers-toggle"]'); eq(await t.getAttribute('aria-expanded'), 'false');
+    ok((await t.boundingBox()).height >= 44, 'the toggle is a full-size target');
+    await unfold(p);
+    eq(await p.locator('#hero .ptile').count(), 5, 'five prayers'); eq(await t.getAttribute('aria-expanded'), 'true');
+    ok(await p.locator('#hero #adh-details').count() === 1, 'the adhkar come with them');
+    eq(await p.evaluate(() => document.activeElement && document.activeElement.dataset.act), 'prayers-toggle', 'focus stays on the toggle');
+    await t.click(); await settle(p, 400);
+    eq(await p.locator('#hero .ptile').count(), 0, 'folded again');
+    await p.evaluate(() => ACT['goto-day']({ dataset: { k: '2026-12-05' } })); await settle(p, 500);
+    eq(await p.locator('#hero .ptile').count(), 5, 'another day opens in full'); eq(await p.locator('#hero [data-act="prayers-toggle"]').count(), 0);
+    eq(p.errs, []); await p.ctx.close(); });
+
+  await test('the prayer setting moves the card to the end of Today and back', async () => {
+    const p = await open();
+    await p.goto(url + '#prayers'); await settle(p, 800);
+    await p.click('[data-act="prayer-pos"][data-v="bottom"]'); await settle(p, 500);
+    eq(await p.locator('[data-act="prayer-pos"][data-v="bottom"]').getAttribute('aria-pressed'), 'true');
+    await p.goto(url + '#today'); await settle(p, 800);
+    eq(await p.evaluate(() => { const c = [...document.querySelectorAll('.flow > *')].filter(e => e.id); return c[c.length - 1].id; }), 'hero', 'last in the flow');
+    await p.evaluate(() => saveSettings({ prayerPos: 'top' })); await settle(p, 500);
+    eq(await p.evaluate(() => document.querySelector('.flow > *').id), 'hero', 'first again');
+    eq(p.errs, []); await p.ctx.close(); });
+
+  await test('each launch shows the next encouraging line', async () => {
+    const p = await open();
+    const a = await p.locator('#motive').innerText();
+    await p.reload(); await settle(p, 2000);
+    const b = await p.locator('#motive').innerText();
+    ok(a && b && a !== b, `a new line after a relaunch: ${a} / ${b}`);
+    eq(p.errs, []); await p.ctx.close(); });
+
+  await test('«فاجئني» opens one allowed item in place; «التالي» brings another and «افتحه» opens it', async () => {
+    const p = await open();
+    await p.click('#free [data-act="surprise-open"]'); await settle(p, 800);
+    ok(await p.locator('#sheet-bg .sheet.surp[role="dialog"]').isVisible(), 'the surprise sheet is open');
+    const id1 = await p.getAttribute('.surp-acts [data-act="surprise-go"]', 'data-id'); ok(id1, 'an item is shown');
+    ok(await p.evaluate(id => { const it = todayPool().items.find(x => x.id === id); return !!it && !HayatiExplore.blocked(it, exProfile(), exCtx({ minutes: 10, intent: null, only: null, exclude: [] })); }, id1), 'one the discovery rules allow');
+    await p.click('.surp-acts [data-act="surprise-next"]'); await settle(p, 400);
+    const id2 = await p.getAttribute('.surp-acts [data-act="surprise-go"]', 'data-id'); ok(id2 && id2 !== id1, 'another one');
+    await p.click('.surp-acts [data-act="surprise-go"]'); await settle(p, 800);
+    eq(await p.evaluate(() => location.hash), '#item/' + encodeURIComponent(id2)); eq(await p.locator('#sheet-bg.open').count(), 0, 'the sheet closed');
+    eq(p.errs, []); await p.ctx.close(); });
+
+  await test('with no interests, «فاجئني» asks for them first', async () => {
+    const p = await open(d => { d.settings.explore = { interests: [] }; });
+    await p.click('#free [data-act="surprise-open"]'); await settle(p, 600);
+    eq(await p.locator('.surp-acts').count(), 0); ok(/اهتمامات/.test(await p.locator('.surp-body').innerText()));
+    eq(p.errs, []); await p.ctx.close(); });
+
+  await test('the cards rise in once per visit, and nothing moves under reduced motion', async () => {
+    const p = await open();
+    eq(await p.locator('.flow.home-enter').count(), 1, 'on arrival');
+    await unfold(p); eq(await p.locator('.flow.home-enter').count(), 0, 'not again on a redraw');
+    await p.ctx.close();
+    const r = await open(null, { reducedMotion: 'reduce' });
+    eq(await r.evaluate(() => [...document.querySelectorAll('.flow > *, #motive, .dc-surp .dc-ic')].filter(e => getComputedStyle(e).animationName !== 'none').length), 0);
+    eq(r.errs, []); await r.ctx.close(); });
+
+  await browser.close(); server.close(); const s = summary(); console.log(`\n${s.pass} passed, ${s.fail} failed`); process.exit(s.fail ? 1 : 0);
+})();

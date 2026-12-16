@@ -1,6 +1,6 @@
 // Motion (owner, 12 Dec 2026): the changed item pulses, bars grow from the old width to what render() drew, a completing tap
 // gets a calm line and a check mark, and none of it touches the Mushaf or runs under reduced motion. Synthetic data only.
-const { serve, launch, settle, test, eq, ok, summary } = require('./lib');
+const { serve, launch, settle, test, eq, ok, summary, unfold } = require('./lib');
 const { populated } = require('../fixtures/populated');
 const T = '2026-12-05T13:10:00Z', K = '2026-12-05';
 const PRAY_AR = 'الحمد لله، الصلوات الخمس متسجلة النهارده';
@@ -15,7 +15,7 @@ const PRAY_AR = 'الحمد لله، الصلوات الخمس متسجلة ال
     const p = await ctx.newPage(); p.errs = [];
     p.on('pageerror', e => p.errs.push(e.message));
     p.on('console', m => { if (m.type() === 'error' && !/youtube|ytimg|ERR_/.test(m.text())) p.errs.push(m.text()); });
-    p.ctx = ctx; await p.goto(url + '#' + (opts.route || 'today')); await settle(p); return p;
+    p.ctx = ctx; await p.goto(url + '#' + (opts.route || 'today')); await settle(p); if (!opts.route || opts.route === 'today') await unfold(p); return p;
   };
   const logPrayer = async (p, k, s) => {
     /* #175: a full day shows one banner instead of the row; its «تعديل» brings the prayers back to change one */

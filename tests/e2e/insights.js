@@ -1,7 +1,7 @@
 // Phase 3B dashboards: the shared aggregation layer and the local insight engine (js/insights-engine.js), the chart builders
 // (js/charts.js), and the Insights mode of «عباداتي» and «رياضتي» in the browser (js/insights.js, css/insights.css).
 // Synthetic data only (tests/fixtures/insights.js and the small snapshots below).
-const { serve, launch, settle, test, eq, ok, summary } = require('./lib');
+const { serve, launch, settle, test, eq, ok, summary, unfold } = require('./lib');
 const fs = require('fs'), path = require('path'), ROOT = path.resolve(__dirname, '../..');
 const D = require('../../js/projections.js'), K = require('../../js/insights-engine.js'), C = require('../../js/charts.js');
 const F = require('../fixtures/insights.js');
@@ -531,7 +531,7 @@ function allowed(id, m) {
     const p = await mk({}, F.rich(TODAY), '#prayers', INS); await p.waitForSelector('.ix-page');
     ok(await p.$('[data-chart="w-pr"] [data-d="2026-12-07|maghrib"].is-none'), 'Maghrib not recorded yet');
     const before = await p.evaluate(() => HayatiInsights.worship({ days: state.days, settings: S() }, { kind: 'week', today: todayKey() }).prayers.performed);
-    await p.goto(srv.url + '#today'); await settle(p, 800); await click(p, '[data-act="prayer-open"][data-p="maghrib"]'); await click(p, '[data-act="prayer-set"][data-p="maghrib"][data-s="ontime"]');
+    await p.goto(srv.url + '#today'); await settle(p, 800); await unfold(p); await click(p, '[data-act="prayer-open"][data-p="maghrib"]'); await click(p, '[data-act="prayer-set"][data-p="maghrib"][data-s="ontime"]');
     eq(await p.evaluate(() => state.days[todayKey()].prayers.maghrib), 'ontime', 'saved where it always was');
     await p.goto(srv.url + '#prayers'); await p.waitForSelector('.ix-page'); ok(await p.$('[data-chart="w-pr"] [data-d="2026-12-07|maghrib"].is-ontime'));
     eq(await p.evaluate(() => HayatiInsights.worship({ days: state.days, settings: S() }, { kind: 'week', today: todayKey() }).prayers.performed), before + 1);
