@@ -111,7 +111,8 @@ const ROOT = path.resolve(__dirname, '../..');
     const ids = await p.evaluate(() => [...document.querySelectorAll('#main section.card')].map(s => s.id).filter(Boolean));
     ok(ids.includes('context'), 'the merged card is drawn');
     /* priorities moved to the Work page (#74), so the position is read from the pinned card that is still here */
-    eq(ids[ids.indexOf('free') + 1], 'context', 'it keeps the first position the old blocks had');
+    /* .01 (2026-12-16): the continue and moment cards sit right under the pinned one, so they are skipped here */
+    eq(ids.filter(x => x !== 'continue' && x !== 'moment')[ids.indexOf('free') + 1], 'context', 'it keeps the first position the old blocks had');
     eq(new Set(ids).size, ids.length, 'no card is drawn twice');
     ok(await p.evaluate(() => !!document.querySelector('#free #discover .dc-go')), 'the ways in sit in their own card above it (.26)');
     eq(p.errs, []); await p.ctx.close(); });
