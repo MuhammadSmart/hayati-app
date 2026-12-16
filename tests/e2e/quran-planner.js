@@ -26,10 +26,10 @@ const Q = require('../../js/quran-core.js');
     eq([r.plans, r.list, r.sess], [{}, [], ['qs-a', 'qs-b']], 'no plan is made from old records');
     await p.evaluate(async () => { saveSettings({ quranGoal: 5 }); await saveNow(); });
     const stored = JSON.parse(await p.evaluate(() => localStorage.getItem('hayati-v1')));
-    eq([stored.schemaVersion, stored.qplans, stored.settings.quran, stored.qsessions], [4, {}, quranV3.settings.quran, quranV3.qsessions], 'saved as schema 4');
+    eq([stored.schemaVersion, stored.qplans, stored.settings.quran, stored.qsessions], [5, {}, quranV3.settings.quran, quranV3.qsessions], 'saved as the current schema, 5');
     const again = await p.evaluate(raw => { const a = migrateData(clone(raw)), b = migrateData(clone(a)); return [a.schemaVersion, JSON.stringify(a) === JSON.stringify(b)]; }, quranV3);
-    eq(again, [4, true], 'running the step again changes nothing');
-    eq(await p.evaluate(() => adoptText(JSON.stringify(Object.assign({}, JSON.parse(localStorage.getItem('hayati-v1')), { schemaVersion: 5 })))), false, 'a newer store is refused, as before');
+    eq(again, [5, true], 'running the step again changes nothing');
+    eq(await p.evaluate(() => adoptText(JSON.stringify(Object.assign({}, JSON.parse(localStorage.getItem('hayati-v1')), { schemaVersion: 6 })))), false, 'a newer store is refused, as before');
     eq(p.errs, []); await p.ctx.close(); });
 
   await test('Plans through the app: preview writes nothing; impossible or redundant plans are refused; stable session ids; partial work survives a reload', async () => {
@@ -203,7 +203,7 @@ const Q = require('../../js/quran-core.js');
       const s = quranPlanStart(m.id); quranPlanConfirm(s.id, Q.range(1, 1, 2, 50)); await saveNow();
       return { bk: await buildBackup(), plans: quranPlanList(), sessions: quranSessionList(), m: m.id };
     });
-    eq([made.bk.schemaVersion, Object.keys(made.bk.qplans).length, Object.keys(made.bk.qsessions).length], [4, 2, 1]);
+    eq([made.bk.schemaVersion, Object.keys(made.bk.qplans).length, Object.keys(made.bk.qsessions).length], [5, 2, 1]);
     const b = await open(null);
     const rb = await b.evaluate(async bk => { const v = validateBackup(JSON.parse(JSON.stringify(bk))); state.importData = v; await applyImport('replace'); return { w: v.warnings, plans: quranPlanList(), sessions: quranSessionList() }; }, made.bk);
     eq([rb.w, rb.plans, rb.sessions], [[], made.plans, made.sessions], 'replace: identical plans and sessions');

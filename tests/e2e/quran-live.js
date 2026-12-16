@@ -3,6 +3,7 @@
 // the truth. Real app, seeded through localStorage only.
 const { serve, launch, settle, test, eq, ok, summary } = require('./lib');
 const Q = require('../../js/quran-core.js');
+const { quranV4 } = require('../fixtures/quran-v4');
 const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114: 6 }, hifzCurrent: 2, theme: "light" }, days: {} };
 
 (async () => {
@@ -217,6 +218,22 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     /* the Today card that holds this row can be switched off, so the row is read from its own writer, as Today draws it */
     const row = await p.evaluate(() => { const v = state.view; state.day = todayKey(); state.view = 'today'; const h = revisionTodayLine(); state.view = v; return h; });
     ok(/راجعته ✓/.test(row), "the Today row agrees: " + row.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '));
+    await ctx.close();
+  });
+
+  await test('a schema 4 store loads as schema 5 with its day flags unchanged, and they still read as every due surah revised', async () => {
+    const { p, ctx, errors } = await open({ seed: quranV4 });
+    const r = await p.evaluate(async () => { const out = { days: state.days, read: {} };
+      for (const k of Object.keys(state.days)){ const t = revisionFor(k); out.read[k] = [revisionDone(k).length, t ? t.units.length : 0]; }
+      saveSettings({ revDays: 2 }); await saveNow(); out.stored = JSON.parse(localStorage.getItem('hayati-v1')); return out; });
+    eq(r.days, quranV4.days, "the day records are kept as they were, with no hifzRevDone added");
+    ok(Object.values(r.read).every(([done, due]) => due > 0 && done === due), "each flagged day counts every due surah as revised: " + JSON.stringify(r.read));
+    eq([r.stored.schemaVersion, r.stored.days], [5, quranV4.days], "saved as schema 5, so a schema 4 build refuses it");
+    const again = await p.evaluate(raw => { const a = migrateData(clone(raw)), b = migrateData(clone(a)); return [a.schemaVersion, JSON.stringify(a) === JSON.stringify(b)]; }, quranV4);
+    eq(again, [5, true], "running the step again changes nothing");
+    const bk = await p.evaluate(raw => { const v = validateBackup(JSON.parse(JSON.stringify(raw))); return [v.ok, v.clean && v.clean.days]; }, quranV4);
+    eq(bk, [true, quranV4.days], "a schema 4 backup is accepted with its day flags as they were");
+    eq(errors, [], "no page errors");
     await ctx.close();
   });
 

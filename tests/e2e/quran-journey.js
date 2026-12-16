@@ -29,7 +29,7 @@ const Q = require('../../js/quran-core.js');
     eq(r.days, legacyQuranV2.days, 'day totals and hifzRev flags are untouched, and no session is invented from them'); eq(await p.evaluate(() => quranSessionList()), []);
     await p.evaluate(async () => { saveSettings({ quranGoal: 5 }); await saveNow(); });
     const stored = JSON.parse(await p.evaluate(() => localStorage.getItem('hayati-v1')));
-    eq([stored.schemaVersion, stored.settings.hifz, stored.settings.quran.mem, stored.days], [4, legacyQuranV2.settings.hifz, expected, legacyQuranV2.days], 'saved as schema 4 with the legacy record kept');
+    eq([stored.schemaVersion, stored.settings.hifz, stored.settings.quran.mem, stored.days], [5, legacyQuranV2.settings.hifz, expected, legacyQuranV2.days], 'saved as the current schema with the legacy record kept');
     /* the same figure on screen: the Quran page and Today's Quran card */
     await p.evaluate(() => { location.hash = '#quran'; }); await p.waitForSelector('#hifz-search');
     eq(await p.evaluate(() => [...document.querySelectorAll('#main .metric')].filter(m => m.textContent.includes('آيات محفوظة')).map(m => m.querySelector('.big').textContent)), [String(legacyQuranTotal)], 'the Quran page shows the same total');
@@ -62,7 +62,7 @@ const Q = require('../../js/quran-core.js');
       return { live: state.settings.quran.mem, stored: stored.settings.quran.mem, version: stored.schemaVersion, count: S().hifz[2] };
     });
     eq(r.count, 21, 'the step took effect');
-    eq([r.version, r.stored], [4, r.live], 'the record is already in storage, without waiting for a timer');
+    eq([r.version, r.stored], [5, r.live], 'the record is already in storage, without waiting for a timer');
     eq(p.errs, []); await p.ctx.close();
   });
 
@@ -157,7 +157,7 @@ const Q = require('../../js/quran-core.js');
     });
     eq(made.list.length, 2); eq(made.list[1].note, 'edited'); eq([made.list[0].status, made.list[1].id], ['partial', made.s2.id]); ok(made.list[1].l >= made.list[1].at, 'creation time kept');
     const bk = await a.evaluate(async () => { await saveNow(); return await buildBackup(); });
-    eq([bk.schemaVersion, bk.settings.quran.mem, Object.keys(bk.qsessions).length], [4, made.mem, 2]);
+    eq([bk.schemaVersion, bk.settings.quran.mem, Object.keys(bk.qsessions).length], [5, made.mem, 2]);
     const b = await open(null);
     const rb = await b.evaluate(async bk => { const v = validateBackup(JSON.parse(JSON.stringify(bk))); state.importData = v; await applyImport('replace'); return { ok: v.ok, w: v.warnings, mem: state.settings.quran.mem, list: quranSessionList(), ls: JSON.parse(localStorage.getItem('hayati-v1')).schemaVersion }; }, bk);
     eq([rb.ok, rb.w, rb.mem, rb.list, rb.ls], [true, [], made.mem, made.list, 4], 'replace: identical ranges and sessions');

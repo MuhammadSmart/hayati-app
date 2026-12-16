@@ -7,6 +7,7 @@
 - «علّم الكل» ticks every due surah; when all are ticked it becomes «إلغاء التسجيل» and clears them.
 - Up to six due surahs are all shown, with no «عرض أخرى».
 - Today's revision row reads the same ticks. A day marked complete before this version still counts every due surah as revised.
+- Stored data moves to schema 5 with no conversion, so an older version of the app can no longer change a day's revision mark without its ticks.
 
 ## 2026-12-16.01 — a lighter, livelier home
 

@@ -263,7 +263,7 @@ async function flush(){
 }
 async function saveNow(){ clearTimeout(flushTimer); while (flushing) await new Promise(r => setTimeout(r, 50)); return flush(); }
 /* ---------- Phase 1: data protection (schema version, backup with photos, safe import) ---------- */
-const SCHEMA_VERSION = 4;
+const SCHEMA_VERSION = 5;
 const SNAP_KEY = "hayati-v1.pre-import", PREV_KEY = "hayati-v1.pre-v2", BAD_PREFIX = "hayati-v1.corrupt-";
 const PREF_KEYS = ["hayati-lang","hayati-mmode","hayati-qsize","hayati-reciter","hayati-insights"];
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/, DHIKR_RE = /^hayati-dhikr-\d{4}-\d{2}-\d{2}$/;
@@ -277,7 +277,10 @@ const MIGRATIONS = { 1: o => o /* v1 -> v2: data shape is unchanged, the file on
   2: o => { if (isObj(o.settings)) o.settings = HayatiQuran.migrateSettings(o.settings, new Date().toISOString()); return o; },
   /* v3 -> v4 (Quran Journey B): the new collection qplans. Nothing is converted: a store from schema 3 simply has no plans, and
      no plan or session is made from old records. The bump only stops an older build from saving over the plans. */
-  3: o => o };
+  3: o => o,
+  /* v4 -> v5: days gain the optional hifzRevDone (surahs ticked as revised). Nothing is converted: a day with hifzRev and no
+     hifzRevDone counts every due surah (revisionDone). The bump stops an older build from toggling hifzRev alone on such a day. */
+  4: o => o };
 function migrateData(raw){
   let v = Number.isInteger(raw.schemaVersion) ? raw.schemaVersion : 1;
   if (v > SCHEMA_VERSION) return null;
