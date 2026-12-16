@@ -67,9 +67,16 @@ const { populated } = require('../fixtures/populated');
     eq(await p.locator('.surp-acts').count(), 0); ok(/اهتمامات/.test(await p.locator('.surp-body').innerText()));
     eq(p.errs, []); await p.ctx.close(); });
 
+  await test('a cold start rises in on the very first render of Today, and a redraw in that visit does not again', async () => {
+    const p = await open();
+    eq(await p.locator('.flow.home-enter').count(), 1, 'on a cold start, with no navigation');
+    eq(await p.evaluate(() => getComputedStyle(document.querySelector('.flow > *')).animationName), 'home-up');
+    await p.evaluate(() => render()); eq(await p.locator('.flow.home-enter').count(), 0, 'not again on a redraw');
+    eq(p.errs, []); await p.ctx.close(); });
+
   await test('the cards rise in once per visit, and nothing moves under reduced motion', async () => {
     const p = await open();
-    /* content loading redraws the first screen, so arrive again from another page and look before anything redraws */
+    /* arriving again from another page is a new visit */
     await p.evaluate(() => { location.hash = '#explore'; }); await settle(p, 800);
     eq(await p.evaluate(() => { location.hash = '#today'; return new Promise(r => setTimeout(() => r(document.querySelectorAll('.flow.home-enter').length), 150)); }), 1, 'on arrival');
     await unfold(p); eq(await p.locator('.flow.home-enter').count(), 0, 'not again on a redraw');
