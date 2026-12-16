@@ -1,3 +1,15 @@
+## 2026-12-16.03 — a calmer Quran journey with cards that open and close
+
+`APP_VERSION` 2026-12-16.02 → 2026-12-16.03 and `SHELL_CACHE` v189 → v190.
+
+- «مراجعة اليوم», «الحفظ» and «المحفوظ» are cards with a head that opens and closes them. A closed card keeps its title and a one-line summary. Revision and the map start open, the memorised numbers start closed, and the page remembers the choice on this device.
+- «المحفوظ» holds the three numbers and the 30-juz overview. A fourth shortcut, «المحفوظ», opens it, and «الحفظ» opens the map when it is closed.
+- The current position is a dark teal card with a brass ring for the surah's progress. The juz moves into the line above the surah name.
+- In the dark theme the four shortcuts are icon chips with the last one used in gold, the main buttons are gold, the cards have a thin gold edge, the ring is green and a revised surah's card turns green. The light theme keeps its look.
+- The cards rise one after another on arrival, the ring fills, an opened card slides in and a revised tick pops. A redraw within the same visit does not replay them, and reduced motion turns them off.
+- Ticking a surah as revised, or «علّم الكل», shows a short encouraging line, a different one each time, and screen readers read it out.
+- The Mushaf, stored data and schema 4 are unchanged.
+
 ## 2026-12-16.02 — per-surah revision ticks
 
 `APP_VERSION` 2026-12-16.01 → 2026-12-16.02 and `SHELL_CACHE` v188 → v189.

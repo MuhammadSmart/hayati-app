@@ -135,7 +135,7 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     await settle(p, 800);
     available = true;
     await p.click('.atlas-filter[data-f="memorised"]');
-    await p.waitForSelector('.atlas-overview');
+    await p.waitForSelector('.atlas-overview', { state: 'attached' });
     eq(await search.inputValue(), 'الناس', 'the query survives when the grouped map returns');
     await ctx.close();
   });
@@ -208,6 +208,13 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     ok(m.overflow <= 0, `no horizontal overflow at 320 (${m.overflow}px)`);
     ok(m.bar, "the progress bar is drawn");
     eq(m.trans, '0s', "and reduced motion turns its animation off");
+    const chips = await p.$$eval('.atlas-journey-links button', bs => bs.map(b => ({ v: b.dataset.v, on: b.classList.contains('is-on'), h: b.getBoundingClientRect().height,
+      icon: getComputedStyle(b.querySelector('.atlas-link-ic')).display !== 'none', fits: b.scrollWidth <= b.clientWidth })));
+    eq(chips.map(c => c.v), ['revision', 'hifz', 'mem', 'reading'], 'the night theme keeps the four shortcuts');
+    ok(chips.every(c => c.icon && c.h >= 44 && c.fits), `each is an icon chip, a 44px target, with its label inside: ${JSON.stringify(chips)}`);
+    eq(chips.filter(c => c.on).map(c => c.v), ['revision'], 'one chip is marked, revision first');
+    await p.click('.atlas-journey-links [data-v="hifz"]'); await settle(p, 300);
+    eq(await p.$$eval('.atlas-journey-links .is-on', bs => bs.map(b => b.dataset.v)), ['hifz'], 'the mark moves to the shortcut just used');
     await ctx.close();
   });
 
@@ -368,6 +375,41 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     await p.click('#atlas-revision [data-v="schedule"]');
     eq(await scheduleHead.getAttribute('aria-expanded'), 'true', 'the schedule can still be opened');
     eq(await schedule.locator('[data-act="hifz-rev"]').count(), 0, 'the schedule does not duplicate the completion control');
+    await ctx.close();
+  });
+
+  await test('the revision, map and memorised cards open and close, and the page remembers which', async () => {
+    const { p, ctx, errors } = await open({ reducedMotion: 'reduce' });
+    const head = k => p.locator(`.atlas-fold-head[data-v="${k}"]`);
+    const shown = k => p.locator(`#atlas-${k}-body`).isVisible();
+    eq(await head('revision').getAttribute('aria-expanded'), 'true', "today's revision starts open");
+    eq(await head('hifz').getAttribute('aria-expanded'), 'true', 'the map starts open');
+    eq(await head('mem').getAttribute('aria-expanded'), 'false', 'the memorised numbers start closed');
+    ok(!(await shown('mem')), 'so the numbers and the 30 ajza are out of sight');
+    ok(/آية محفوظة/.test(await head('mem').textContent()), 'a closed card still says what it holds in one line');
+    const box = await head('mem').boundingBox();
+    ok(box.height >= 44, `the head is a 44px tap target (${box.height})`);
+    await head('mem').click(); await settle(p, 300);
+    eq(await head('mem').getAttribute('aria-expanded'), 'true', 'a tap opens it');
+    ok(await shown('mem'), 'and shows the numbers');
+    await head('hifz').click(); await settle(p, 300);
+    eq(await head('hifz').getAttribute('aria-expanded'), 'false', 'the map closes the same way');
+    ok(!(await shown('hifz')), 'and its surahs are out of sight');
+    eq(await p.evaluate(() => JSON.parse(localStorage.getItem('hayati-atlas-fold'))), { revision: true, hifz: false, mem: true }, 'the choice is kept on this device');
+    await p.reload({ waitUntil: 'load' }); await p.waitForSelector('.atlas'); await settle(p, 800);
+    eq(await head('hifz').getAttribute('aria-expanded'), 'false', 'the map stays closed after a reload');
+    await p.locator('.atlas-journey-links [data-v="hifz"]').click(); await settle(p, 300);
+    eq(await head('hifz').getAttribute('aria-expanded'), 'true', 'the «الحفظ» shortcut opens the map');
+    ok(await p.locator('#atlas-hifz').evaluate(e => document.activeElement === e), 'and moves focus to it');
+    eq(errors, [], 'no page errors');
+    await ctx.close();
+  });
+
+  await test('opening a card moves only that card, without replaying the arrival rise', async () => {
+    const { p, ctx } = await open();
+    await p.locator('.atlas-fold-head[data-v="mem"]').click(); await settle(p, 300);
+    eq(await p.locator('.atlas-journey.is-enter').count(), 0, 'opening a card redraws without the rise');
+    eq(await p.locator('#atlas-mem-body.is-opening').count(), 1, 'only the card just opened moves');
     await ctx.close();
   });
 

@@ -41,7 +41,7 @@ html[dir="ltr"] .atlas-journey-head::before { transform: scaleX(-1); }
 .atlas-journey-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 3px; margin-block-start: 4px; }
 .atlas-journey-links button { min-width: 44px; min-height: 44px; padding: 0 4px; border: 0; border-radius: 9px; background: transparent; color: var(--ink); font: 650 12px/1.2 var(--ui); cursor: pointer; }
 .atlas-journey-links button:is(:hover,:active) { background: var(--surface); }
-.atlas-hero, .atlas-rev-mini, .atlas-map, .atlas-overview, .atlas-disclosure {
+.atlas-hero, .atlas-rev-mini, .atlas-map, .atlas-mem, .atlas-overview, .atlas-disclosure {
   position: relative;
   min-width: 0;
   padding: 12px;
@@ -173,6 +173,97 @@ html[dir="ltr"] .atlas-journey-head::before { transform: scaleX(-1); }
 
 @media (max-width: 355px) { .atlas-juz-grid { grid-template-columns: repeat(5,minmax(0,1fr)); } }
 @media (prefers-reduced-motion: reduce) { .atlas-hero-bar i,.atlas-cell-fill i,.atlas-ribbon-cell>i { transition: none; } }
+
+/* the current position as a night card: the brand's dark teal with a brass ring */
+.atlas-journey .atlas-hero { color: var(--on-night); background: linear-gradient(160deg, var(--night-2), var(--night)); border-color: transparent; box-shadow: var(--shadow-2); }
+.atlas-journey .atlas-hero :is(.atlas-kicker,.atlas-hero-count,.atlas-hero-next,.atlas-hero-line) { color: rgba(245,241,231,.8); }
+.atlas-journey .atlas-hero .atlas-hero-name { color: var(--on-night); }
+.atlas-journey .atlas-hero-juz { color: var(--brass); font-weight: 650; }
+.atlas-journey .atlas-hero .atlas-hero-bar { background: rgba(245,241,231,.14); }
+.atlas-hero-ring { position: relative; flex: none; display: grid; place-items: center; width: 64px; height: 64px; }
+.atlas-hero-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); fill: none; stroke-width: 7; }
+.atlas-hero-ring circle { stroke: rgba(245,241,231,.16); }
+.atlas-hero-ring .atlas-ring-on { stroke: var(--brass); stroke-linecap: round; }
+.atlas-hero-ring b { font: 700 14px/1 var(--ui); color: var(--on-night); font-variant-numeric: tabular-nums; }
+.atlas-journey .atlas-hero .atlas-hero-actions button.btn.primary { background: var(--brass); border-color: var(--brass); color: var(--night); font-weight: 650; }
+.atlas-journey .atlas-hero .atlas-hero-actions .btn:not(.primary) { background: transparent; border-color: rgba(245,241,231,.38); color: var(--on-night); }
+.atlas-journey .atlas-hero :is(button):focus-visible { outline-color: var(--on-night); }
+
+/* cards that open and close: the head stays, with a one-line summary, and the body hides */
+.atlas-fold { padding: 4px 12px; }
+.atlas-fold > :last-child:not([hidden]) { padding-block-end: 10px; }
+.atlas-fold-h { margin: 0; }
+.atlas-fold-head { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; padding: 6px 0; border: 0; background: none; color: var(--ink); font: inherit; text-align: start; cursor: pointer; }
+.atlas-fold-ic { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 11px; background: var(--gold-soft); color: var(--gold); }
+.atlas-fold-ic.is-revision { background: var(--good-soft); color: var(--good); }
+.atlas-fold-ic.is-mem { background: var(--surface-2); color: var(--ink); }
+.atlas-fold-t { display: grid; flex: 1; min-width: 0; }
+.atlas-fold-title { font: 700 clamp(20px,5.9vw,26px)/1.25 var(--ar); }
+.atlas-fold-line { color: var(--ink-2); font: 500 12px/1.5 var(--ui); overflow-wrap: anywhere; }
+.atlas-fold-chev { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--surface-2); color: var(--ink-2); transition: transform .3s var(--ease); }
+.atlas-fold-head[aria-expanded="true"] .atlas-fold-chev { transform: rotate(180deg); }
+.atlas-fold-head:hover .atlas-fold-chev { color: var(--ink); }
+.atlas-fold-body[hidden] { display: none; }
+.atlas-fold .atlas-rev-progress { margin-block: 0 8px; }
+.atlas-mem .atlas-summary { margin-block-start: 2px; }
+.atlas-mem .atlas-overview { padding: 8px 0 0; border: 0; box-shadow: none; background: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* once per visit the cards rise one after another; backwards fill leaves no transform behind */
+  .atlas-journey.is-enter > * { animation: atlas-rise .5s var(--ease) backwards; }
+  .atlas-journey.is-enter > :nth-child(2) { animation-delay: .06s; }
+  .atlas-journey.is-enter > :nth-child(3) { animation-delay: .12s; }
+  .atlas-journey.is-enter > :nth-child(4) { animation-delay: .18s; }
+  .atlas-journey.is-enter > :nth-child(5) { animation-delay: .24s; }
+  .atlas-journey.is-enter > :nth-child(n+6) { animation-delay: .3s; }
+  .atlas-journey.is-enter .atlas-ring-on { animation: atlas-ring 1.1s .25s var(--ease) backwards; }
+  .atlas-fold-body.is-opening { animation: atlas-open .32s var(--ease) backwards; }
+  .atlas-due-tick.is-pop span { animation: atlas-pop .4s var(--ease); }
+}
+@keyframes atlas-rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes atlas-ring { from { stroke-dashoffset: 100; } }
+@keyframes atlas-open { from { opacity: 0; transform: translateY(-6px); } }
+@keyframes atlas-pop { 50% { transform: scale(1.25); } }
+@media (prefers-reduced-motion: reduce) { .atlas-fold-chev { transition: none; } }
+.atlas-journey .atlas-link-ic { display: none; }
+/* night theme: the shortcuts become icon chips, the last used one gold, and the cards take a thin gold edge */
+:root[data-theme="dark"] .atlas-journey .atlas-journey-title { width: 100%; padding-inline: 10px; }
+:root[data-theme="dark"] .atlas-journey .atlas-journey-head { margin-block-end: 0; border-radius: 16px; }
+:root[data-theme="dark"] .atlas-journey .atlas-journey-title h1 { width: 58%; }
+:root[data-theme="dark"] .atlas-journey .atlas-journey-links { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 6px; margin-block-start: 12px; }
+:root[data-theme="dark"] .atlas-journey .atlas-journey-links button { display: grid; justify-items: center; align-content: center; gap: 3px; min-width: 0; min-height: 60px; padding: 6px 2px; border: 1px solid rgba(211,168,94,.3); border-radius: 20px; background: rgba(19,46,51,.88); color: var(--on-night); font-size: 12.5px; }
+:root[data-theme="dark"] .atlas-journey .atlas-journey-links button:is(:hover,:active) { background: var(--surface-2); }
+:root[data-theme="dark"] .atlas-journey .atlas-journey-links button.is-on { border-color: transparent; background: linear-gradient(180deg,#E6C27A,var(--brass)); color: var(--night); box-shadow: 0 6px 18px rgba(211,168,94,.35); }
+:root[data-theme="dark"] .atlas-journey .atlas-journey-links .atlas-link-ic { display: block; color: var(--brass); }
+:root[data-theme="dark"] .atlas-journey .atlas-journey-links .is-on .atlas-link-ic { color: var(--night); }
+:root[data-theme="dark"] .atlas-journey :is(.atlas-rev-mini,.atlas-map,.atlas-mem,.atlas-disclosure) { background: linear-gradient(180deg,#15343B,#10292E); border-color: rgba(211,168,94,.22); }
+:root[data-theme="dark"] .atlas-journey .atlas-hero { border-color: rgba(211,168,94,.35); }
+:root[data-theme="dark"] .atlas-journey .atlas-hero .atlas-ring-on { stroke: var(--good); }
+:root[data-theme="dark"] .atlas-journey :is(.atlas-hero .atlas-hero-actions button.btn.primary, .atlas-rev-actions .atlas-start-rev) { border-color: transparent; background: linear-gradient(180deg,#E6C27A,var(--brass)); color: var(--night); box-shadow: 0 6px 18px rgba(211,168,94,.3); }
+:root[data-theme="dark"] .atlas-journey .atlas-fold-ic { background: rgba(211,168,94,.12); color: var(--brass); border: 1px solid rgba(211,168,94,.35); }
+:root[data-theme="dark"] .atlas-journey .atlas-fold-chev { background: rgba(245,241,231,.06); }
+:root[data-theme="dark"] .atlas-journey .atlas-due { border-color: rgba(245,241,231,.12); }
+:root[data-theme="dark"] .atlas-journey .atlas-due.is-done { background: rgba(124,198,127,.14); border-color: rgba(124,198,127,.55); }
+@media (prefers-color-scheme: dark) {
+  /* the same, when the device is dark: the shortcuts become icon chips, the last used one gold, and the cards take a thin gold edge */
+  :root:not([data-theme="light"]) .atlas-journey .atlas-journey-title { width: 100%; padding-inline: 10px; }
+  :root:not([data-theme="light"]) .atlas-journey .atlas-journey-head { margin-block-end: 0; border-radius: 16px; }
+  :root:not([data-theme="light"]) .atlas-journey .atlas-journey-title h1 { width: 58%; }
+  :root:not([data-theme="light"]) .atlas-journey .atlas-journey-links { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 6px; margin-block-start: 12px; }
+  :root:not([data-theme="light"]) .atlas-journey .atlas-journey-links button { display: grid; justify-items: center; align-content: center; gap: 3px; min-width: 0; min-height: 60px; padding: 6px 2px; border: 1px solid rgba(211,168,94,.3); border-radius: 20px; background: rgba(19,46,51,.88); color: var(--on-night); font-size: 12.5px; }
+  :root:not([data-theme="light"]) .atlas-journey .atlas-journey-links button:is(:hover,:active) { background: var(--surface-2); }
+  :root:not([data-theme="light"]) .atlas-journey .atlas-journey-links button.is-on { border-color: transparent; background: linear-gradient(180deg,#E6C27A,var(--brass)); color: var(--night); box-shadow: 0 6px 18px rgba(211,168,94,.35); }
+  :root:not([data-theme="light"]) .atlas-journey .atlas-journey-links .atlas-link-ic { display: block; color: var(--brass); }
+  :root:not([data-theme="light"]) .atlas-journey .atlas-journey-links .is-on .atlas-link-ic { color: var(--night); }
+  :root:not([data-theme="light"]) .atlas-journey :is(.atlas-rev-mini,.atlas-map,.atlas-mem,.atlas-disclosure) { background: linear-gradient(180deg,#15343B,#10292E); border-color: rgba(211,168,94,.22); }
+  :root:not([data-theme="light"]) .atlas-journey .atlas-hero { border-color: rgba(211,168,94,.35); }
+  :root:not([data-theme="light"]) .atlas-journey .atlas-hero .atlas-ring-on { stroke: var(--good); }
+  :root:not([data-theme="light"]) .atlas-journey :is(.atlas-hero .atlas-hero-actions button.btn.primary, .atlas-rev-actions .atlas-start-rev) { border-color: transparent; background: linear-gradient(180deg,#E6C27A,var(--brass)); color: var(--night); box-shadow: 0 6px 18px rgba(211,168,94,.3); }
+  :root:not([data-theme="light"]) .atlas-journey .atlas-fold-ic { background: rgba(211,168,94,.12); color: var(--brass); border: 1px solid rgba(211,168,94,.35); }
+  :root:not([data-theme="light"]) .atlas-journey .atlas-fold-chev { background: rgba(245,241,231,.06); }
+  :root:not([data-theme="light"]) .atlas-journey .atlas-due { border-color: rgba(245,241,231,.12); }
+  :root:not([data-theme="light"]) .atlas-journey .atlas-due.is-done { background: rgba(124,198,127,.14); border-color: rgba(124,198,127,.55); }
+}
 .qsetup { max-width: 780px; margin-inline: auto; padding: 22px 16px 96px; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; color: var(--ink); }
 .qsetup h1 { margin: 0 0 8px; font: 700 clamp(26px,7vw,38px)/1.3 var(--ar); }
 .qsetup h2 { margin: 24px 0 4px; font: 700 21px/1.3 var(--ar); }
