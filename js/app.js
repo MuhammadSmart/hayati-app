@@ -5,7 +5,7 @@ const APP_MODE = !!window.HAYATI_APP;
    downloaded marks in shell.js. sw.js names the same cache in MUSHAF_CACHE and serves the pages from it; a literal that
    drifted from that name would put a downloaded page in a cache the worker never reads and wipes on the next activation. */
 const MUSHAF_CACHE_NAME = "hayati-mushaf-1441";
-const APP_VERSION = "2026-12-16.03";
+const APP_VERSION = "2026-12-16.04";
 window.__HAYATI_BUILD__ = APP_VERSION;
 
 /* Tafsir al-Muyassar is QuranEnc's arabic_moyassar dataset. Their published conditions (quoted in NOTICE.md §4) ask
@@ -199,7 +199,7 @@ const state = {days:{}, tasks:{}, wins:{}, goals:{}, money:{}, reviews:{}, cours
   view:"today", day:todayKey(), openPrayer:null, openSurah:null, hifzSearch:"", quranSetupDismissed:false,
   quranSetup:{juz:[], surahs:[], partial:[], days:7},
   progEx:null, armed:null, stale:false, adhOpen:false, sunOpen:false, metaOpen:false, fastOpen:false,
-  juzDl:null, allDl:null, importData:null, mushafPage:null, mushafLink:null, mushafReview:false, ayaOpen:false, mFocus:false, mushafMode:(()=>{ try { return localStorage.getItem("hayati-mmode") === "text" ? "text" : "page"; } catch(e){ return "page"; } })(), selAya:null, hitAya:null, qSearch:"", qSearchRes:null, duaCat:null, duaCatName:null, duaSearch:""};
+  juzDl:null, allDl:null, importData:null, mushafPage:null, mushafLink:null, mushafReview:false, reviewSurah:null, ayaOpen:false, mFocus:false, mushafMode:(()=>{ try { return localStorage.getItem("hayati-mmode") === "text" ? "text" : "page"; } catch(e){ return "page"; } })(), selAya:null, hitAya:null, qSearch:"", qSearchRes:null, duaCat:null, duaCatName:null, duaSearch:""};
 /* library (Hayati 3.0): saved, read and answered content. games (3.1): saved game progress and results.
    roles (3.2) is no longer a feature (2026-12-10.50): the collection is kept only so that a profile which stored roles
    keeps its records, and a backup keeps carrying them.
@@ -214,6 +214,8 @@ const COLS = ["days","tasks","wins","goals","money","reviews","courses","contact
 const LS_KEY = "hayati-v1";
 let db = null, downloads = null;
 const pending = new Map();
+/* paths whose pending write merges its fields into the stored document instead of replacing it (database mode) */
+const mergePaths = new Set();
 let flushTimer = null, flushing = false;
 
 /* hifz is the per-surah count of declared memorization, derived from settings.quran (Quran Journey A); settings.hifz is the frozen legacy record */
@@ -223,8 +225,9 @@ function applyLocal(path, data){
   if (col === "life") state.settings = data || {};
   else { if (data) state[col][id] = data; else delete state[col][id]; if (col === "library") state.libVer = (state.libVer || 0) + 1; }
 }
-function put(path, data){
+function put(path, data, merge){
   pending.set(path, data);
+  if (merge && data) mergePaths.add(path); else mergePaths.delete(path);
   applyLocal(path, data);
   scheduleRender();
   clearTimeout(flushTimer);
@@ -247,12 +250,13 @@ window.addEventListener("pagehide", flushOnHide);
 async function flush(){
   if (flushing){ clearTimeout(flushTimer); flushTimer = setTimeout(flush, 300); return; }
   flushing = true; let ok = true;
-  const items = [...pending]; pending.clear();
+  const items = [...pending], merged = new Set(mergePaths); pending.clear(); mergePaths.clear();
   if (db){
     for (const [path,data] of items){
-      try { data ? await db.doc(path).set(data) : await db.doc(path).delete(); }
+      const set = () => merged.has(path) ? db.doc(path).set(data, {merge:true}) : db.doc(path).set(data);
+      try { data ? await set() : await db.doc(path).delete(); }
       catch(e){
-        if (e && e.code === "unavailable"){ try { await new Promise(r=>setTimeout(r,800+Math.random()*800)); data ? await db.doc(path).set(data) : await db.doc(path).delete(); continue; } catch(e2){} }
+        if (e && e.code === "unavailable"){ try { await new Promise(r=>setTimeout(r,800+Math.random()*800)); data ? await set() : await db.doc(path).delete(); continue; } catch(e2){} }
         ok = false; toast(e && e.code === "quota_exceeded" ? L("المساحة ممتلئة. احذف بعض البيانات القديمة.","Storage is full. Delete some old entries.") : L("التغيير ما اتحفظش. اتأكد إنك متوصل بالنت.","Couldn't save that change. Check your connection."));
       }
     }
@@ -288,6 +292,8 @@ let lastText = null; /* the exact text this tab last read or wrote; if storage d
 const adoptText = text => { const raw = JSON.parse(text); if (!isObj(raw) || !Number.isInteger(raw.schemaVersion) || raw.schemaVersion > SCHEMA_VERSION) return false;
   const m = migrateData(clone(raw)); if (!m) return false; COLS.forEach(c => { state[c] = isObj(m[c]) ? m[c] : {}; }); state.settings = isObj(m.settings) ? m.settings : {}; return true; };
 /* A failed save puts memory back to what storage still holds, so the screen never shows a change that is not stored. */
+/* before a whole-day write with nothing pending, take what another tab stored since this one last read, so its fields are kept */
+function syncLocal(){ if (db || pending.size || flushing) return; try { const t = localStorage.getItem(LS_KEY); if (t !== null && t !== lastText && !stopIfNewer(t) && adoptText(t)) lastText = t; } catch(e){} }
 function restoreFromStorage(){ try { const t = localStorage.getItem(LS_KEY); if (t !== null) adoptText(t); } catch(e){} }
 /* another tab, running a newer build, wrote a newer schema: this tab stops saving (the same read-only state as at start-up) so its
    older snapshot can never be written over that data */
@@ -497,7 +503,7 @@ function qadaSkip(k, p){ const q = Object.assign({}, qadaList()); delete q[k + "
 /* a prayer that is no longer missed cannot be owed any more (only the explicit list is touched) */
 function qadaDrop(k, p){ const cur = S().qadaMissed; if (!cur || typeof cur !== "object" || !(k + "|" + p in cur)) return;
   const q = Object.assign({}, cur); delete q[k + "|" + p]; saveSettings({qadaMissed: q}); }
-function saveDay(k, day){ day.date = k; put("days/"+k, day); }
+function saveDay(k, day, merge){ day.date = k; put("days/"+k, day, merge); }
 function saveSettings(patch){ put("life/settings", Object.assign({}, state.settings, patch)); }
 const quranOf = k => Object.assign({read:0,rev:0,newA:0}, (state.days[k]||{}).quran||{});
 const tasksArr = () => Object.entries(state.tasks).map(([id,t])=>Object.assign({id},t));
@@ -1554,10 +1560,13 @@ function viewMushaf(){
   const playLabel = QR.wait && playOn ? L("… جارٍ التحميل","… Loading") : playOn && QR.playing ? L("إيقاف مؤقت","Pause") : L("استمع للصفحة","Listen to the page");
   /* reading confirmation is the reader's primary action: it sits in the bottom bar, not in the settings sheet */
   const review = !!state.mushafReview;
-  const confirmAct = review ? "m-revise" : "m-read";
-  const confirmLabel = review ? (pgs.length > 1 ? L("أكملت مراجعة الصفحتين ✓", "I reviewed both pages ✓") : L("أكملت مراجعة الصفحة ✓", "I reviewed this page ✓"))
+  /* a surah opened from today's revision list is finished as a whole: one tap ticks it and returns to the list */
+  const revUnit = review && state.reviewSurah ? ((revisionFor(todayKey()) || {}).units || []).find(u => u.n === state.reviewSurah) : null;
+  const confirmAct = revUnit ? "m-revise-surah" : review ? "m-revise" : "m-read";
+  const confirmAria = revUnit ? ` aria-label="${esc(L(`أكملت مراجعة سورة ${SURAH_AR[revUnit.n-1]}`, `Finished revising ${SURAH_TR[revUnit.n-1]}`))}"` : "";
+  const confirmLabel = revUnit ? L("أكملت المراجعة ✓", "Revision done ✓") : review ? (pgs.length > 1 ? L("أكملت مراجعة الصفحتين ✓", "I reviewed both pages ✓") : L("أكملت مراجعة الصفحة ✓", "I reviewed this page ✓"))
     : (pgs.length > 1 ? L("قرأت الصفحتين ✓", "I read both pages ✓") : L("قرأت هذه الصفحة ✓", "I read this page ✓"));
-  const readBtn = `<button class="btn primary mpn-read" data-act="${confirmAct}" data-p="${pgs[0]}" data-n="${pgs.length}">${confirmLabel}</button>`;
+  const readBtn = `<button class="btn primary mpn-read" data-act="${confirmAct}" data-p="${pgs[0]}" data-n="${pgs.length}"${confirmAria}>${confirmLabel}</button>`;
   const book = `<div class="mpaper${state.mChrome?"":" mchrome-off"}" id="mpaper">
     <div class="mpaper-top" role="toolbar" aria-label="${L("شريط القارئ","Reader bar")}">
       <button class="mpaper-ibtn" data-act="m-back" aria-label="${L("إغلاق المصحف والرجوع للقرآن","Close the mushaf and go to the Quran")}" title="${L("إغلاق","Close")}">${MICO.close}</button>
@@ -1609,13 +1618,13 @@ function viewMushaf(){
     ${mode==="page" ? book : `<div class="mhead" style="margin-top:12px"><span>${esc(names)}</span><span>${L("الجزء","Juz")} ${toArDigits(juz)} · ${L("الحزب","Hizb")} ${toArDigits(Math.ceil(hq/4))}</span></div>
     <div class="mpage" dir="rtl" lang="ar" style="--qsize:${QSIZE}px">${body}</div>
     ${bar}
-    ${state.selAya ? "" : `<div class="mfoot"><span class="small muted">${review ? L("وضع المراجعة", "Review mode") : isMark ? L("هذه علامة الختمة.", "This is your khatma bookmark.") : `<button class="btn sm ghost" data-act="m-mark">${L("اجعل علامتي هنا","Move my bookmark here")}</button>`}</span>
-      <button class="btn primary" data-act="${confirmAct}" data-p="${p}" data-n="1">${confirmLabel}</button></div>`}`}
+    ${state.selAya && !revUnit ? "" : `<div class="mfoot"><span class="small muted">${review ? L("وضع المراجعة", "Review mode") : isMark ? L("هذه علامة الختمة.", "This is your khatma bookmark.") : `<button class="btn sm ghost" data-act="m-mark">${L("اجعل علامتي هنا","Move my bookmark here")}</button>`}</span>
+      <button class="btn primary" data-act="${confirmAct}" data-p="${p}" data-n="1"${confirmAria}>${confirmLabel}</button></div>`}`}
   </div>
   <div class="card" style="margin-top:14px"><form class="inline" data-form="q-search"><input type="search" id="q-search" name="q" placeholder="${L("ابحث في القرآن: الصبر","Search the Quran in Arabic: الصبر")}" value="${esc(state.qSearch||"")}" aria-label="${L("ابحث في القرآن","Search the Quran")}" required><button class="btn">${L("بحث","Search")}</button></form>
     <p class="small muted" style="margin:8px 0 0">${mode==="page"
-      ? review ? L("أكملت مراجعة الصفحة تسجّلها في مراجعة اليوم فقط، ولا تغيّر ورد القراءة أو علامة الختمة.", "Reviewing a page records it in today's revision only. It does not change your reading goal or khatma bookmark.") : L("قلّب الصفحات بالسحب يمينًا ويسارًا على الصفحة، أو بأسهم الكيبورد. «حمّل الجزء كله» يحمّل صفحات الجزء مرة واحدة فتكمّل القراءة لو النت ضعف. «قرأت» تضيف الصفحات لوردك اليوم وتحرّك علامة الختمة. لتحديد آية ونسخها أو تسجيل حفظك حتى آية معيّنة، افتح «النص».","Turn the pages by dragging the page right or left, or with the keyboard arrows. \"Download all of juz\" loads the whole juz at once so you can keep reading on a weak connection. \"I read\" adds the pages to today's reading and moves your khatma bookmark. To select an ayah, copy it or log your hifz up to it, switch to Text.")
-      : review ? L("أكملت مراجعة الصفحة تسجّلها في مراجعة اليوم فقط، ولا تغيّر ورد القراءة أو علامة الختمة.", "Reviewing a page records it in today's revision only. It does not change your reading goal or khatma bookmark.") : L("اضغط على أي آية لتحديدها: سجّل حفظك حتى هنا، انسخها، أو استمع وافتح التفسير. «قرأت هذه الصفحة» تضيف صفحة لوردك اليوم وتحرّك علامة الختمة.","Tap any ayah to select it: log your hifz up to there, copy it, or listen and open the tafsir. \"I read this page\" adds a page to today's reading and moves your khatma bookmark.")}</p></div>
+      ? revUnit ? L("«أكملت المراجعة» تعلّم السورة في مراجعة اليوم وترجعك للقائمة، ولا تغيّر ورد القراءة أو علامة الختمة.", "«Revision done» ticks the surah in today's revision and takes you back to the list. It does not change your reading goal or khatma bookmark.") : review ? L("أكملت مراجعة الصفحة تسجّلها في مراجعة اليوم فقط، ولا تغيّر ورد القراءة أو علامة الختمة.", "Reviewing a page records it in today's revision only. It does not change your reading goal or khatma bookmark.") : L("قلّب الصفحات بالسحب يمينًا ويسارًا على الصفحة، أو بأسهم الكيبورد. «حمّل الجزء كله» يحمّل صفحات الجزء مرة واحدة فتكمّل القراءة لو النت ضعف. «قرأت» تضيف الصفحات لوردك اليوم وتحرّك علامة الختمة. لتحديد آية ونسخها أو تسجيل حفظك حتى آية معيّنة، افتح «النص».","Turn the pages by dragging the page right or left, or with the keyboard arrows. \"Download all of juz\" loads the whole juz at once so you can keep reading on a weak connection. \"I read\" adds the pages to today's reading and moves your khatma bookmark. To select an ayah, copy it or log your hifz up to it, switch to Text.")
+      : revUnit ? L("«أكملت المراجعة» تعلّم السورة في مراجعة اليوم وترجعك للقائمة، ولا تغيّر ورد القراءة أو علامة الختمة.", "«Revision done» ticks the surah in today's revision and takes you back to the list. It does not change your reading goal or khatma bookmark.") : review ? L("أكملت مراجعة الصفحة تسجّلها في مراجعة اليوم فقط، ولا تغيّر ورد القراءة أو علامة الختمة.", "Reviewing a page records it in today's revision only. It does not change your reading goal or khatma bookmark.") : L("اضغط على أي آية لتحديدها: سجّل حفظك حتى هنا، انسخها، أو استمع وافتح التفسير. «قرأت هذه الصفحة» تضيف صفحة لوردك اليوم وتحرّك علامة الختمة.","Tap any ayah to select it: log your hifz up to there, copy it, or listen and open the tafsir. \"I read this page\" adds a page to today's reading and moves your khatma bookmark.")}</p></div>
   ${results}
   ${savedAyahs()}
 `;
@@ -1988,11 +1997,12 @@ function revisionDone(k){
   return keep.length === units.length ? [] : keep;
 }
 /* stores the ticked surahs; hifzRev (the day flag the streak and the day score read) follows when every unit is ticked */
-function setRevisionDone(k, list){
+function setRevisionDone(k, list, edit){
   const r = revisionFor(k), units = r ? r.units.map(u => u.n) : [], day = getDay(k), keep = units.filter(n => list.includes(n));
+  if (edit) edit(day);   /* other fields of the same day go in the same save, merged into the stored day in database mode */
   if (keep.length) day.hifzRevDone = keep; else delete day.hifzRevDone;
   if (units.length && keep.length === units.length) day.hifzRev = true; else delete day.hifzRev;
-  saveDay(k, day);
+  saveDay(k, day, !!edit);
 }
 function revisionCard(){
   const p = revisionPlan(), s = S(), k = todayKey();
