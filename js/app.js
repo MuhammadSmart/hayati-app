@@ -214,6 +214,8 @@ const COLS = ["days","tasks","wins","goals","money","reviews","courses","contact
 const LS_KEY = "hayati-v1";
 let db = null, downloads = null;
 const pending = new Map();
+/* paths whose pending write merges its fields into the stored document instead of replacing it (database mode) */
+const mergePaths = new Set();
 let flushTimer = null, flushing = false;
 
 /* hifz is the per-surah count of declared memorization, derived from settings.quran (Quran Journey A); settings.hifz is the frozen legacy record */
@@ -223,8 +225,9 @@ function applyLocal(path, data){
   if (col === "life") state.settings = data || {};
   else { if (data) state[col][id] = data; else delete state[col][id]; if (col === "library") state.libVer = (state.libVer || 0) + 1; }
 }
-function put(path, data){
+function put(path, data, merge){
   pending.set(path, data);
+  if (merge && data) mergePaths.add(path); else mergePaths.delete(path);
   applyLocal(path, data);
   scheduleRender();
   clearTimeout(flushTimer);
@@ -247,12 +250,13 @@ window.addEventListener("pagehide", flushOnHide);
 async function flush(){
   if (flushing){ clearTimeout(flushTimer); flushTimer = setTimeout(flush, 300); return; }
   flushing = true; let ok = true;
-  const items = [...pending]; pending.clear();
+  const items = [...pending], merged = new Set(mergePaths); pending.clear(); mergePaths.clear();
   if (db){
     for (const [path,data] of items){
-      try { data ? await db.doc(path).set(data) : await db.doc(path).delete(); }
+      const set = () => merged.has(path) ? db.doc(path).set(data, {merge:true}) : db.doc(path).set(data);
+      try { data ? await set() : await db.doc(path).delete(); }
       catch(e){
-        if (e && e.code === "unavailable"){ try { await new Promise(r=>setTimeout(r,800+Math.random()*800)); data ? await db.doc(path).set(data) : await db.doc(path).delete(); continue; } catch(e2){} }
+        if (e && e.code === "unavailable"){ try { await new Promise(r=>setTimeout(r,800+Math.random()*800)); data ? await set() : await db.doc(path).delete(); continue; } catch(e2){} }
         ok = false; toast(e && e.code === "quota_exceeded" ? L("المساحة ممتلئة. احذف بعض البيانات القديمة.","Storage is full. Delete some old entries.") : L("التغيير ما اتحفظش. اتأكد إنك متوصل بالنت.","Couldn't save that change. Check your connection."));
       }
     }
@@ -499,7 +503,7 @@ function qadaSkip(k, p){ const q = Object.assign({}, qadaList()); delete q[k + "
 /* a prayer that is no longer missed cannot be owed any more (only the explicit list is touched) */
 function qadaDrop(k, p){ const cur = S().qadaMissed; if (!cur || typeof cur !== "object" || !(k + "|" + p in cur)) return;
   const q = Object.assign({}, cur); delete q[k + "|" + p]; saveSettings({qadaMissed: q}); }
-function saveDay(k, day){ day.date = k; put("days/"+k, day); }
+function saveDay(k, day, merge){ day.date = k; put("days/"+k, day, merge); }
 function saveSettings(patch){ put("life/settings", Object.assign({}, state.settings, patch)); }
 const quranOf = k => Object.assign({read:0,rev:0,newA:0}, (state.days[k]||{}).quran||{});
 const tasksArr = () => Object.entries(state.tasks).map(([id,t])=>Object.assign({id},t));
@@ -1995,10 +1999,10 @@ function revisionDone(k){
 /* stores the ticked surahs; hifzRev (the day flag the streak and the day score read) follows when every unit is ticked */
 function setRevisionDone(k, list, edit){
   const r = revisionFor(k), units = r ? r.units.map(u => u.n) : [], day = getDay(k), keep = units.filter(n => list.includes(n));
-  if (edit) edit(day);   /* other fields of the same day go in the same save */
+  if (edit) edit(day);   /* other fields of the same day go in the same save, merged into the stored day in database mode */
   if (keep.length) day.hifzRevDone = keep; else delete day.hifzRevDone;
   if (units.length && keep.length === units.length) day.hifzRev = true; else delete day.hifzRev;
-  saveDay(k, day);
+  saveDay(k, day, !!edit);
 }
 function revisionCard(){
   const p = revisionPlan(), s = S(), k = todayKey();

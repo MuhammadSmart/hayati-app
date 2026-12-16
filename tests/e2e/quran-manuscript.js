@@ -335,6 +335,26 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     await ctx.close();
   });
 
+  await test('in database mode, finishing a surah merges into the stored day instead of replacing it', async () => {
+    const { p, ctx } = await open({ seed: REV_SEED });
+    const u = await startGuided(p);
+    /* a synthetic database: the stored day already holds a prayer that another tab saved after this tab's snapshot */
+    await p.evaluate(() => {
+      const deep = (a, b) => { const o = Object.assign({}, a); for (const [k, v] of Object.entries(b)) o[k] = v && typeof v === 'object' && !Array.isArray(v) && o[k] && typeof o[k] === 'object' ? deep(o[k], v) : v; return o; };
+      const k = todayKey(); window.__remote = { ['days/' + k]: { date: k, prayers: { fajr: 'ontime' } } }; window.__sets = [];
+      db = { doc: path => ({ set: async (d, opt) => { window.__sets.push({ path, merge: !!(opt && opt.merge) }); window.__remote[path] = opt && opt.merge ? deep(window.__remote[path] || {}, d) : d; }, delete: async () => { delete window.__remote[path]; } }) };
+    });
+    await p.click('[data-act="m-revise-surah"]');
+    await p.waitForFunction(() => location.hash === '#quran');
+    await p.waitForFunction(() => window.__sets.length > 0);
+    const r = await p.evaluate(() => { const k = todayKey(); return { sets: window.__sets, day: window.__remote['days/' + k] }; });
+    eq(r.sets.filter(x => x.path.startsWith('days/')).map(x => x.merge), [true], 'the day is written once, as a merge');
+    eq((r.day.prayers || {}).fajr, 'ontime', "the other tab's prayer is still stored");
+    ok((r.day.hifzRevDone || []).includes(u.n) && r.day.quran.rev > 0, 'next to the tick and the pages');
+    await p.evaluate(() => { db = null; });
+    await ctx.close();
+  });
+
   await test('a review page link records revision pages without touching the reading goal', async () => {
     const { p, ctx } = await open({ seed: REV_SEED });
     await p.evaluate(() => { location.hash = '#mushaf/review/page/' + SURAH_START[revisionFor(todayKey()).units[0].n]; });
