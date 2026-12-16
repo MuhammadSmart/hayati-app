@@ -667,6 +667,7 @@ const ACT = {
   "atlas-rest": () => { HayatiQuranAtlas.toggleRest(); render(); },
   "atlas-view": el => {
     const v = el.dataset.v;
+    if (el.closest(".atlas-journey-links")){ HayatiQuranAtlas.UI.jump = v; el.parentNode.querySelectorAll("button").forEach(b => b.classList.toggle("is-on", b === el)); }
     if ((v === "schedule" || v === "reading") && !HayatiQuranAtlas.UI[v]){ HayatiQuranAtlas.toggleSection(v); render(); }
     else if (HayatiQuranAtlas.UI.fold[v] === false){ atlasFold(v); render(); }
     const section = document.getElementById(`atlas-${v}`);

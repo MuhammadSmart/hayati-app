@@ -225,6 +225,45 @@ html[dir="ltr"] .atlas-journey-head::before { transform: scaleX(-1); }
 @keyframes atlas-open { from { opacity: 0; transform: translateY(-6px); } }
 @keyframes atlas-pop { 50% { transform: scale(1.25); } }
 @media (prefers-reduced-motion: reduce) { .atlas-fold-chev { transition: none; } }
+.atlas-journey .atlas-link-ic { display: none; }
+/* night theme: the shortcuts become icon chips, the last used one gold, and the cards take a thin gold edge */
+:root[data-theme="dark"] .atlas-journey .atlas-journey-title { width: 100%; padding-inline: 10px; }
+:root[data-theme="dark"] .atlas-journey .atlas-journey-head { margin-block-end: 0; border-radius: 16px; }
+:root[data-theme="dark"] .atlas-journey .atlas-journey-title h1 { width: 58%; }
+:root[data-theme="dark"] .atlas-journey .atlas-journey-links { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 6px; margin-block-start: 12px; }
+:root[data-theme="dark"] .atlas-journey .atlas-journey-links button { display: grid; justify-items: center; align-content: center; gap: 3px; min-width: 0; min-height: 60px; padding: 6px 2px; border: 1px solid rgba(211,168,94,.3); border-radius: 20px; background: rgba(19,46,51,.88); color: var(--on-night); font-size: 12.5px; }
+:root[data-theme="dark"] .atlas-journey .atlas-journey-links button:is(:hover,:active) { background: var(--surface-2); }
+:root[data-theme="dark"] .atlas-journey .atlas-journey-links button.is-on { border-color: transparent; background: linear-gradient(180deg,#E6C27A,var(--brass)); color: var(--night); box-shadow: 0 6px 18px rgba(211,168,94,.35); }
+:root[data-theme="dark"] .atlas-journey .atlas-journey-links .atlas-link-ic { display: block; color: var(--brass); }
+:root[data-theme="dark"] .atlas-journey .atlas-journey-links .is-on .atlas-link-ic { color: var(--night); }
+:root[data-theme="dark"] .atlas-journey :is(.atlas-rev-mini,.atlas-map,.atlas-mem,.atlas-disclosure) { background: linear-gradient(180deg,#15343B,#10292E); border-color: rgba(211,168,94,.22); }
+:root[data-theme="dark"] .atlas-journey .atlas-hero { border-color: rgba(211,168,94,.35); }
+:root[data-theme="dark"] .atlas-journey .atlas-hero .atlas-ring-on { stroke: var(--good); }
+:root[data-theme="dark"] .atlas-journey :is(.atlas-hero .atlas-hero-actions button.btn.primary, .atlas-rev-actions .atlas-start-rev) { border-color: transparent; background: linear-gradient(180deg,#E6C27A,var(--brass)); color: var(--night); box-shadow: 0 6px 18px rgba(211,168,94,.3); }
+:root[data-theme="dark"] .atlas-journey .atlas-fold-ic { background: rgba(211,168,94,.12); color: var(--brass); border: 1px solid rgba(211,168,94,.35); }
+:root[data-theme="dark"] .atlas-journey .atlas-fold-chev { background: rgba(245,241,231,.06); }
+:root[data-theme="dark"] .atlas-journey .atlas-due { border-color: rgba(245,241,231,.12); }
+:root[data-theme="dark"] .atlas-journey .atlas-due.is-done { background: rgba(124,198,127,.14); border-color: rgba(124,198,127,.55); }
+@media (prefers-color-scheme: dark) {
+  /* the same, when the device is dark: the shortcuts become icon chips, the last used one gold, and the cards take a thin gold edge */
+  :root:not([data-theme="light"]) .atlas-journey .atlas-journey-title { width: 100%; padding-inline: 10px; }
+  :root:not([data-theme="light"]) .atlas-journey .atlas-journey-head { margin-block-end: 0; border-radius: 16px; }
+  :root:not([data-theme="light"]) .atlas-journey .atlas-journey-title h1 { width: 58%; }
+  :root:not([data-theme="light"]) .atlas-journey .atlas-journey-links { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 6px; margin-block-start: 12px; }
+  :root:not([data-theme="light"]) .atlas-journey .atlas-journey-links button { display: grid; justify-items: center; align-content: center; gap: 3px; min-width: 0; min-height: 60px; padding: 6px 2px; border: 1px solid rgba(211,168,94,.3); border-radius: 20px; background: rgba(19,46,51,.88); color: var(--on-night); font-size: 12.5px; }
+  :root:not([data-theme="light"]) .atlas-journey .atlas-journey-links button:is(:hover,:active) { background: var(--surface-2); }
+  :root:not([data-theme="light"]) .atlas-journey .atlas-journey-links button.is-on { border-color: transparent; background: linear-gradient(180deg,#E6C27A,var(--brass)); color: var(--night); box-shadow: 0 6px 18px rgba(211,168,94,.35); }
+  :root:not([data-theme="light"]) .atlas-journey .atlas-journey-links .atlas-link-ic { display: block; color: var(--brass); }
+  :root:not([data-theme="light"]) .atlas-journey .atlas-journey-links .is-on .atlas-link-ic { color: var(--night); }
+  :root:not([data-theme="light"]) .atlas-journey :is(.atlas-rev-mini,.atlas-map,.atlas-mem,.atlas-disclosure) { background: linear-gradient(180deg,#15343B,#10292E); border-color: rgba(211,168,94,.22); }
+  :root:not([data-theme="light"]) .atlas-journey .atlas-hero { border-color: rgba(211,168,94,.35); }
+  :root:not([data-theme="light"]) .atlas-journey .atlas-hero .atlas-ring-on { stroke: var(--good); }
+  :root:not([data-theme="light"]) .atlas-journey :is(.atlas-hero .atlas-hero-actions button.btn.primary, .atlas-rev-actions .atlas-start-rev) { border-color: transparent; background: linear-gradient(180deg,#E6C27A,var(--brass)); color: var(--night); box-shadow: 0 6px 18px rgba(211,168,94,.3); }
+  :root:not([data-theme="light"]) .atlas-journey .atlas-fold-ic { background: rgba(211,168,94,.12); color: var(--brass); border: 1px solid rgba(211,168,94,.35); }
+  :root:not([data-theme="light"]) .atlas-journey .atlas-fold-chev { background: rgba(245,241,231,.06); }
+  :root:not([data-theme="light"]) .atlas-journey .atlas-due { border-color: rgba(245,241,231,.12); }
+  :root:not([data-theme="light"]) .atlas-journey .atlas-due.is-done { background: rgba(124,198,127,.14); border-color: rgba(124,198,127,.55); }
+}
 .qsetup { max-width: 780px; margin-inline: auto; padding: 22px 16px 96px; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; color: var(--ink); }
 .qsetup h1 { margin: 0 0 8px; font: 700 clamp(26px,7vw,38px)/1.3 var(--ar); }
 .qsetup h2 { margin: 24px 0 4px; font: 700 21px/1.3 var(--ar); }

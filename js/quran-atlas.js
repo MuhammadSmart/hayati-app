@@ -21,6 +21,7 @@
   const toggleSection = section => { if (section === "reading" || section === "schedule") UI[section] = !UI[section]; };
   /* which journey cards are open; the shell keeps it as a small hayati-* display pref, never inside hayati-v1 */
   UI.fold = { revision: true, hifz: true, mem: false };
+  UI.jump = "revision";   /* the shortcut last used, marked in the night theme */
   const toggleFold = k => {
     if (!(k in UI.fold)) return false;
     UI.fold[k] = !UI.fold[k];
@@ -31,7 +32,8 @@
   const ICON = {
     revision: '<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/>',
     hifz: '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/>',
-    mem: '<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>'
+    mem: '<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>',
+    reading: '<path d="M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2zM22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z"/>'
   };
   const foldHead = (k, titleId, title, line) => `<h2 class="atlas-fold-h" id="${titleId}"><button type="button" class="atlas-fold-head" data-act="atlas-fold" data-v="${k}" aria-expanded="${UI.fold[k]}" aria-controls="atlas-${k}-body">
       <span class="atlas-fold-ic is-${k}" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg></span>
@@ -208,10 +210,8 @@
       <div class="atlas-journey-title">
         <h1>${ctx.L("رحلتي مع القرآن", "My Quran journey")}</h1>
         <nav class="atlas-journey-links" aria-label="${ctx.L("انتقل إلى قسم في رحلة القرآن", "Jump to a Quran journey section")}">
-          <button type="button" data-act="atlas-view" data-v="revision" aria-controls="atlas-revision">${ctx.L("المراجعة", "Review")}</button>
-          <button type="button" data-act="atlas-view" data-v="hifz" aria-controls="atlas-hifz">${ctx.L("الحفظ", "Map")}</button>
-          <button type="button" data-act="atlas-view" data-v="mem" aria-controls="atlas-mem">${ctx.L("المحفوظ", "Progress")}</button>
-          <button type="button" data-act="atlas-view" data-v="reading" aria-controls="atlas-reading">${ctx.L("القراءة", "Read")}</button>
+          ${[["revision", "المراجعة", "Review"], ["hifz", "الحفظ", "Map"], ["mem", "المحفوظ", "Progress"], ["reading", "القراءة", "Read"]].map(([v, ar, en]) =>
+            `<button type="button"${UI.jump === v ? ' class="is-on"' : ""} data-act="atlas-view" data-v="${v}" aria-controls="atlas-${v}"><svg class="atlas-link-ic" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[v]}</svg>${ctx.L(ar, en)}</button>`).join("")}
         </nav>
       </div>
     </header>`;

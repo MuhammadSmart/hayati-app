@@ -208,6 +208,13 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     ok(m.overflow <= 0, `no horizontal overflow at 320 (${m.overflow}px)`);
     ok(m.bar, "the progress bar is drawn");
     eq(m.trans, '0s', "and reduced motion turns its animation off");
+    const chips = await p.$$eval('.atlas-journey-links button', bs => bs.map(b => ({ v: b.dataset.v, on: b.classList.contains('is-on'), h: b.getBoundingClientRect().height,
+      icon: getComputedStyle(b.querySelector('.atlas-link-ic')).display !== 'none', fits: b.scrollWidth <= b.clientWidth })));
+    eq(chips.map(c => c.v), ['revision', 'hifz', 'mem', 'reading'], 'the night theme keeps the four shortcuts');
+    ok(chips.every(c => c.icon && c.h >= 44 && c.fits), `each is an icon chip, a 44px target, with its label inside: ${JSON.stringify(chips)}`);
+    eq(chips.filter(c => c.on).map(c => c.v), ['revision'], 'one chip is marked, revision first');
+    await p.click('.atlas-journey-links [data-v="hifz"]'); await settle(p, 300);
+    eq(await p.$$eval('.atlas-journey-links .is-on', bs => bs.map(b => b.dataset.v)), ['hifz'], 'the mark moves to the shortcut just used');
     await ctx.close();
   });
 
