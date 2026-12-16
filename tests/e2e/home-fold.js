@@ -8,6 +8,11 @@ const { populated } = require('../fixtures/populated');
     const ctx = await browser.newContext(Object.assign({ viewport: { width: 390, height: 844 }, timezoneId: 'Africa/Cairo', serviceWorkers: 'block' }, opts));
     await ctx.clock.setFixedTime(new Date('2026-12-06T10:20:00Z'));
     const d = populated('2026-12-06'); d.settings.explore = { interests: ['islam', 'science', 'arabic', 'general', 'logic', 'programming'] }; if (edit) edit(d);
+    /* counts each start of the rise on #main and each time #main gains .home-enter */
+    await ctx.addInitScript(() => { window.RISE = { starts: 0, adds: 0 };
+      document.addEventListener('animationstart', e => { if (e.target.id === 'main' && e.animationName === 'home-up') RISE.starts++; }, true);
+      new MutationObserver(ms => ms.forEach(m => { if (m.target.id === 'main' && m.target.classList.contains('home-enter') && !/\bhome-enter\b/.test(m.oldValue || '')) RISE.adds++; }))
+        .observe(document, { subtree: true, attributes: true, attributeFilter: ['class'], attributeOldValue: true }); });
     await ctx.addInitScript(x => { if (location.protocol === 'about:') return; if (!localStorage.getItem('hayati-v1')) localStorage.setItem('hayati-v1', x); }, JSON.stringify(d));
     const p = await ctx.newPage(); p.errs = []; p.ctx = ctx; p.on('pageerror', e => p.errs.push(e.message));
     await p.goto(url + '#today'); await settle(p, 3000); return p;
@@ -67,22 +72,30 @@ const { populated } = require('../fixtures/populated');
     eq(await p.locator('.surp-acts').count(), 0); ok(/اهتمامات/.test(await p.locator('.surp-body').innerText()));
     eq(p.errs, []); await p.ctx.close(); });
 
-  await test('a cold start rises in on the very first render of Today, and a redraw in that visit does not again', async () => {
+  const rise = p => p.evaluate(() => { const m = document.getElementById('main');
+    return { cls: m.classList.contains('home-enter'), name: getComputedStyle(m).animationName, starts: RISE.starts, adds: RISE.adds }; });
+
+  await test('a cold start rises in on Today, and the redraws after first paint do not restart it', async () => {
     const p = await open();
-    eq(await p.locator('.flow.home-enter').count(), 1, 'on a cold start, with no navigation');
-    eq(await p.evaluate(() => getComputedStyle(document.querySelector('.flow > *')).animationName), 'home-up');
-    await p.evaluate(() => render()); eq(await p.locator('.flow.home-enter').count(), 0, 'not again on a redraw');
+    /* by now the weather and the featured content have landed and redrawn Today */
+    eq(await rise(p), { cls: true, name: 'home-up', starts: 1, adds: 1 }, 'one rise on a cold start, with no navigation');
+    await p.evaluate(() => render()); eq(await rise(p), { cls: true, name: 'home-up', starts: 1, adds: 1 }, 'a redraw in the same visit adds nothing');
     eq(p.errs, []); await p.ctx.close(); });
 
-  await test('the cards rise in once per visit, and nothing moves under reduced motion', async () => {
+  await test('a redraw while the rise runs carries the same animation through; a new visit rises again', async () => {
     const p = await open();
-    /* arriving again from another page is a new visit */
     await p.evaluate(() => { location.hash = '#explore'; }); await settle(p, 800);
-    eq(await p.evaluate(() => { location.hash = '#today'; return new Promise(r => setTimeout(() => r(document.querySelectorAll('.flow.home-enter').length), 150)); }), 1, 'on arrival');
-    await unfold(p); eq(await p.locator('.flow.home-enter').count(), 0, 'not again on a redraw');
-    await p.ctx.close();
+    eq(await p.evaluate(() => document.getElementById('main').classList.contains('home-enter')), false, 'off on another page');
+    const r = await p.evaluate(() => new Promise(done => { location.hash = '#today';
+      setTimeout(() => { const m = document.getElementById('main'), a = m.getAnimations()[0], t0 = a && a.currentTime;
+        render(); render();
+        requestAnimationFrame(() => { const b = m.getAnimations()[0]; done({ same: !!a && a === b, running: !!b && b.playState === 'running', on: b && b.currentTime >= t0, starts: RISE.starts, adds: RISE.adds }); }); }, 120); }));
+    eq(r, { same: true, running: true, on: true, starts: 2, adds: 2 }, 'the running rise is the same instance after two redraws, and the visit back started one more');
+    eq(p.errs, []); await p.ctx.close(); });
+
+  await test('nothing moves under reduced motion', async () => {
     const r = await open(null, { reducedMotion: 'reduce' });
-    eq(await r.evaluate(() => [...document.querySelectorAll('.flow > *, #motive, .dc-surp .dc-ic')].filter(e => getComputedStyle(e).animationName !== 'none').length), 0);
+    eq(await r.evaluate(() => [document.getElementById('main'), ...document.querySelectorAll('.flow > *, #motive, .dc-surp .dc-ic')].filter(e => getComputedStyle(e).animationName !== 'none').length), 0);
     eq(r.errs, []); await r.ctx.close(); });
 
   await browser.close(); server.close(); const s = summary(); console.log(`\n${s.pass} passed, ${s.fail} failed`); process.exit(s.fail ? 1 : 0);

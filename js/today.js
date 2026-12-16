@@ -478,9 +478,8 @@ function viewToday(){
   const pray = heroCard() + fridayRow(), low = S().prayerPos === "bottom";
   const hero = (low ? "" : pray) + setupCard() + (typeof introCard === "function" ? introCard() : "");
   const items = todayFlow(showMh && muhasabahState(ev.day) !== "legacy");
-  /* the cards rise in once per visit to Today, not on every redraw a tap causes; a cold start opens on Today with no
-     view change, so state.visit is still unset there and counts as visit 0 */
-  const v = state.visit || 0, enter = state.homeVisit !== v; state.homeVisit = v;
+  /* the cards rise in once per visit to Today, not on every redraw a tap causes */
+  const enter = state.homeVisit !== state.visit; state.homeVisit = state.visit;
   const body = `<div class="flow${enter ? " home-enter" : ""}">${hero}${top}${items.map(x => x.html).join("")}${low ? pray : ""}</div>`;
   const mh = showMh ? `<div class="flow home-mh" style="margin-top:14px">${muhasabahCard()}</div>` : "";
   /* the Khatma card and the 30-day read chart live here now: the Quran section is memorisation and revision only.
