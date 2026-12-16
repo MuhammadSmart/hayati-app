@@ -263,7 +263,7 @@ async function flush(){
 }
 async function saveNow(){ clearTimeout(flushTimer); while (flushing) await new Promise(r => setTimeout(r, 50)); return flush(); }
 /* ---------- Phase 1: data protection (schema version, backup with photos, safe import) ---------- */
-const SCHEMA_VERSION = 5;
+const SCHEMA_VERSION = 4;
 const SNAP_KEY = "hayati-v1.pre-import", PREV_KEY = "hayati-v1.pre-v2", BAD_PREFIX = "hayati-v1.corrupt-";
 const PREF_KEYS = ["hayati-lang","hayati-mmode","hayati-qsize","hayati-reciter","hayati-insights"];
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/, DHIKR_RE = /^hayati-dhikr-\d{4}-\d{2}-\d{2}$/;
@@ -277,10 +277,7 @@ const MIGRATIONS = { 1: o => o /* v1 -> v2: data shape is unchanged, the file on
   2: o => { if (isObj(o.settings)) o.settings = HayatiQuran.migrateSettings(o.settings, new Date().toISOString()); return o; },
   /* v3 -> v4 (Quran Journey B): the new collection qplans. Nothing is converted: a store from schema 3 simply has no plans, and
      no plan or session is made from old records. The bump only stops an older build from saving over the plans. */
-  3: o => o,
-  /* v4 -> v5: days gain the optional hifzRevDone (surahs ticked as revised). Nothing is converted: a day with hifzRev and no
-     hifzRevDone counts every due surah (revisionDone). The bump stops an older build from toggling hifzRev alone on such a day. */
-  4: o => o };
+  3: o => o };
 function migrateData(raw){
   let v = Number.isInteger(raw.schemaVersion) ? raw.schemaVersion : 1;
   if (v > SCHEMA_VERSION) return null;
@@ -1981,10 +1978,14 @@ function revisionTodayLine(){
   const x = revisionDone(k).length, done = x === r.units.length;
   return `<div class="row small" style="gap:6px"><span class="muted">${L("مراجعة الحفظ:","Hifz revision:")}</span><b>${esc(r.units.map(unitLabel).join("، "))}</b>${x && !done ? `<span class="muted">${L(`راجعت ${nf(x)} من ${nf(r.units.length)}`, `Revised ${nf(x)} of ${nf(r.units.length)}`)}</span>` : ""}<button class="btn sm ${done?"primary":""}" data-act="hifz-rev" data-k="${k}">${done?L("راجعته ✓","Revised ✓"):L("راجعته","Mark revised")}</button></div>`;
 }
-/* the surahs ticked as revised on day k, among the units it assigns; a day marked before per-surah ticks existed counts all of them */
+/* the surahs ticked as revised on day k, among the units it assigns. hifzRev decides a whole day: set means every due surah, which
+   also covers days marked before ticks existed; a full list without it means a build that knows only hifzRev cleared the day.
+   That keeps the store at schema 4, so a tab still open on an older build can keep merging and writing it. */
 function revisionDone(k){
   const d = state.days[k] || {}, r = revisionFor(k), units = r ? r.units.map(u => u.n) : [];
-  return Array.isArray(d.hifzRevDone) ? units.filter(n => d.hifzRevDone.includes(n)) : d.hifzRev ? units : [];
+  if (d.hifzRev) return units;
+  const keep = Array.isArray(d.hifzRevDone) ? units.filter(n => d.hifzRevDone.includes(n)) : [];
+  return keep.length === units.length ? [] : keep;
 }
 /* stores the ticked surahs; hifzRev (the day flag the streak and the day score read) follows when every unit is ticked */
 function setRevisionDone(k, list){

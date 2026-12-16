@@ -14,7 +14,7 @@ const fs = require('fs');
     eq(await p.evaluate(() => localStorage.getItem('hayati-v1.pre-v2')), JSON.stringify(legacyV1), 'pre-v2 copy');
     await p.evaluate(() => { state.tasks.t2 = { id: 't2', title: 'x' }; return saveLocal(); });
     const saved = JSON.parse(await p.evaluate(() => localStorage.getItem('hayati-v1')));
-    eq(saved.schemaVersion, 5); eq(saved.days, legacyV1.days); eq(Object.keys(saved.tasks), ['t1', 't2']);
+    eq(saved.schemaVersion, 4); eq(saved.days, legacyV1.days); eq(Object.keys(saved.tasks), ['t1', 't2']);
     eq(await p.evaluate(() => localStorage.getItem('hayati-v1.pre-v2')), JSON.stringify(legacyV1), 'pre-v2 copy untouched'); await p.ctx.close(); });
 
   await test('corrupt data is kept as a copy, banner shown, nothing deleted', async () => {
@@ -32,10 +32,10 @@ const fs = require('fs');
     const a = await fresh(`if(!localStorage.getItem('hayati-v1')) localStorage.setItem('hayati-v1', ${JSON.stringify(JSON.stringify(legacyV1))});localStorage.setItem('hayati-dhikr-2026-12-01','{"0":33}');localStorage.setItem('hayati-qsize','30');`);
     await a.evaluate(async (png) => { await idbWrite({ '2026-12-01': png }); }, PNG);
     const bk = await a.evaluate(async () => await buildBackup());
-    eq(bk.photos, { '2026-12-01': PNG }); eq(bk.dhikr, { 'hayati-dhikr-2026-12-01': { 0: 33 } }); eq(bk.prefs['hayati-qsize'], '30'); eq(bk.schemaVersion, 5); eq(bk.format, 'hayati-backup');
+    eq(bk.photos, { '2026-12-01': PNG }); eq(bk.dhikr, { 'hayati-dhikr-2026-12-01': { 0: 33 } }); eq(bk.prefs['hayati-qsize'], '30'); eq(bk.schemaVersion, 4); eq(bk.format, 'hayati-backup');
     const b = await fresh();
     const res = await b.evaluate(async (bk) => { const v = validateBackup(JSON.parse(JSON.stringify(bk))); if (!v.ok) return { err: v.errors }; state.importData = v; await applyImport('replace'); return { days: state.days, tasks: state.tasks, money: state.money, photos: await idbAll(), dhikr: localStorage.getItem('hayati-dhikr-2026-12-01'), q: localStorage.getItem('hayati-qsize'), ls: JSON.parse(localStorage.getItem('hayati-v1')).schemaVersion }; }, bk);
-    eq(res.days, legacyV1.days); eq(res.tasks, legacyV1.tasks); eq(res.money, legacyV1.money); eq(res.photos, { '2026-12-01': PNG }); eq(res.dhikr, '{"0":33}'); eq(res.q, '30'); eq(res.ls, 5);
+    eq(res.days, legacyV1.days); eq(res.tasks, legacyV1.tasks); eq(res.money, legacyV1.money); eq(res.photos, { '2026-12-01': PNG }); eq(res.dhikr, '{"0":33}'); eq(res.q, '30'); eq(res.ls, 4);
     await a.ctx.close(); await b.ctx.close(); });
 
   await test('old backup files (no format/version/photos) still import', async () => {
@@ -47,7 +47,7 @@ const fs = require('fs');
     const r = await p.evaluate(() => {
       const out = {};
       out.notObj = validateBackup([1, 2]).ok; out.wrongFormat = validateBackup({ format: 'other', days: {} }).ok; out.noData = validateBackup({ format: 'hayati-backup' }).ok;
-      out.newer = validateBackup({ schemaVersion: 6, days: {} }).errors; out.badCol = validateBackup({ days: [] }).ok; out.badVer = validateBackup({ schemaVersion: 'x', days: {} }).ok;
+      out.newer = validateBackup({ schemaVersion: 5, days: {} }).errors; out.badCol = validateBackup({ days: [] }).ok; out.badVer = validateBackup({ schemaVersion: 'x', days: {} }).ok;
       const v = validateBackup(JSON.parse('{"days":{"2026-12-01":{"__proto__":{"polluted":1},"a":1},"not-a-date":{}},"tasks":{"__proto__":{"x":1}},"photos":{"2026-12-01":"data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=","2026-12-02":"data:image/png;base64,iVBORw0KGgo=","bad":"data:image/png;base64,AAAA","2026-12-03":"javascript:alert(1)"},"dhikr":{"evil":{"a":1},"hayati-dhikr-2026-12-01":{"0":"x"}},"prefs":{"hayati-lang":"fr","hayati-reciter":"../x","other":"1"}}'));
       out.days = Object.keys(v.clean.days); out.polluted = ({}).polluted; out.dayHasProto = Object.prototype.hasOwnProperty.call(v.clean.days['2026-12-01'], '__proto__'); out.tasks = Object.keys(v.clean.tasks);
       out.photos = Object.keys(v.clean.photos); out.dhikr = Object.keys(v.clean.dhikr); out.prefs = Object.keys(v.clean.prefs); out.warn = v.warnings; return out; });

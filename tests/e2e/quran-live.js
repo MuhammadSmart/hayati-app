@@ -3,7 +3,6 @@
 // the truth. Real app, seeded through localStorage only.
 const { serve, launch, settle, test, eq, ok, summary } = require('./lib');
 const Q = require('../../js/quran-core.js');
-const { quranV4 } = require('../fixtures/quran-v4');
 const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114: 6 }, hifzCurrent: 2, theme: "light" }, days: {} };
 
 (async () => {
@@ -221,18 +220,20 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     await ctx.close();
   });
 
-  await test('a schema 4 store loads as schema 5 with its day flags unchanged, and they still read as every due surah revised', async () => {
-    const { p, ctx, errors } = await open({ seed: quranV4 });
-    const r = await p.evaluate(async () => { const out = { days: state.days, read: {} };
-      for (const k of Object.keys(state.days)){ const t = revisionFor(k); out.read[k] = [revisionDone(k).length, t ? t.units.length : 0]; }
-      saveSettings({ revDays: 2 }); await saveNow(); out.stored = JSON.parse(localStorage.getItem('hayati-v1')); return out; });
-    eq(r.days, quranV4.days, "the day records are kept as they were, with no hifzRevDone added");
-    ok(Object.values(r.read).every(([done, due]) => due > 0 && done === due), "each flagged day counts every due surah as revised: " + JSON.stringify(r.read));
-    eq([r.stored.schemaVersion, r.stored.days], [5, quranV4.days], "saved as schema 5, so a schema 4 build refuses it");
-    const again = await p.evaluate(raw => { const a = migrateData(clone(raw)), b = migrateData(clone(a)); return [a.schemaVersion, JSON.stringify(a) === JSON.stringify(b)]; }, quranV4);
-    eq(again, [5, true], "running the step again changes nothing");
-    const bk = await p.evaluate(raw => { const v = validateBackup(JSON.parse(JSON.stringify(raw))); return [v.ok, v.clean && v.clean.days]; }, quranV4);
-    eq(bk, [true, quranV4.days], "a schema 4 backup is accepted with its day flags as they were");
+  await test('a tab still on the older build, which knows only the day flag, stays in step with the ticks and keeps schema 4', async () => {
+    const { p, ctx, errors } = await open();
+    const r = await p.evaluate(async () => {
+      const k = todayKey(), all = revisionFor(k).units.map(u => u.n), read = () => revisionDone(k).length, out = { all: all.length };
+      setRevisionDone(k, all.slice(0, 1)); out.one = read();
+      /* the older build marks the day: it sets hifzRev and leaves the ticks as they were */
+      let d = getDay(k); d.hifzRev = true; saveDay(k, d); out.marked = read();
+      setRevisionDone(k, all); out.full = [read(), !!state.days[k].hifzRev];
+      /* the older build clears the day: it drops hifzRev and leaves the full list of ticks */
+      d = getDay(k); delete d.hifzRev; saveDay(k, d); out.cleared = read();
+      await saveNow(); out.schema = JSON.parse(localStorage.getItem('hayati-v1')).schemaVersion; return out;
+    });
+    ok(r.all > 1, "the day has more than one due surah: " + r.all);
+    eq([r.one, r.marked, r.full, r.cleared, r.schema], [1, r.all, [r.all, true], 0, 4], "the day flag decides a whole day either way, and the store stays at schema 4");
     eq(errors, [], "no page errors");
     await ctx.close();
   });
