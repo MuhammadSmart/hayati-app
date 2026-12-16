@@ -208,7 +208,12 @@ function heroCard(){
   const sunN = Object.keys(d.sunnah || {}).length;
   /* .26: the card took half a phone screen. The name and the countdown share a line, and the sunrise line, the adhkar and
      the sunnah are one row of small toggles that open below it (the owner: "too big, make it easy on the eye") */
-  return `<section class="card hero" id="hero" aria-label="${L("الصلاة", "Salah")}">${skyHTML()}${head}${prow}
+  /* owner, 16 Dec: on today the card shows the next prayer only; one tap opens the five, the adhkar, the sunan and sunrise.
+     A picker or an edit already open keeps it open. Another day opens straight away: that page is for logging. */
+  const fold = isToday && !state.prayersOpen && !state.openPrayer && !state.prayerEdit;
+  const all = isToday ? `<button type="button" class="hero-all" data-act="prayers-toggle" aria-expanded="${!fold}">${fold ? L("كل الصلوات", "All prayers") : L("أقل", "Less")} <span aria-hidden="true">${fold ? "▾" : "▴"}</span></button>` : "";
+  if (fold) return `<section class="card hero folded" id="hero" aria-label="${L("الصلاة", "Salah")}">${skyHTML()}${head}${all}</section>`;
+  return `<section class="card hero" id="hero" aria-label="${L("الصلاة", "Salah")}">${skyHTML()}${head}${all}${prow}
     <div class="hero-mores">
     <details id="adh-details" class="hero-more" ${state.adhOpen ? "open" : ""}><summary>${L("الأذكار", "Adhkar")}${adhk.length ? ` <span class="muted small hm-s">· ${adhk.join(" · ")}</span><span class="muted small hm-k">✓</span>` : ""}</summary>
     <div class="row" style="margin-top:8px">
@@ -393,13 +398,20 @@ document.addEventListener("focusout", () => { setTimeout(() => { if (!activeEdit
    to the prayer's tile when it closes (a status chosen, the back control, Escape). A full day has no tile left after the
    fifth status, so focus goes to «تعديل». Escape closes it; a sheet open on top keeps Escape for itself. */
 let pickerWas = null;
+/* the rise sits on #main, which a redraw keeps (only its contents are replaced), so the weather and content that land
+   after the first paint redraw Today without cutting or restarting it; a new visit starts it again */
+AFTER_RENDER.push(main => {
+  if (state.view !== "today"){ main.classList.remove("home-enter"); return; }
+  if (!state.homeRise) return; state.homeRise = false;
+  main.classList.remove("home-enter"); void main.offsetWidth; main.classList.add("home-enter");
+});
 AFTER_RENDER.push(main => {
   const k = state.view === "today" ? state.openPrayer : null, was = pickerWas; pickerWas = k;
   if (k === was) return;
   const hero = main.querySelector("#hero"); if (!hero) return;
   if (k) { const b = hero.querySelector('.popts .btn[aria-pressed="true"]') || hero.querySelector(".popts .btn"); if (b) b.focus({preventScroll: true}); return; }
   const ae = document.activeElement; if (ae && ae !== document.body && !hero.contains(ae)) return;
-  const t = hero.querySelector(`.ptile[data-p="${CSS.escape(was)}"]`) || hero.querySelector('[data-act="prayer-edit"]'); if (t) t.focus({preventScroll: true});
+  const t = hero.querySelector(`.ptile[data-p="${CSS.escape(was)}"]`) || hero.querySelector('[data-act="prayer-edit"]') || hero.querySelector(".hero-all"); if (t) t.focus({preventScroll: true});
 });
 document.addEventListener("keydown", e => {
   if (e.key !== "Escape" || !state.openPrayer || state.view !== "today" || document.getElementById("sheet-bg")?.classList.contains("open")) return;
@@ -408,6 +420,7 @@ document.addEventListener("keydown", e => {
 Object.assign(ACT, {
   /* #175: the completed-day banner's «تعديل» shows the five chips again; a view flag, nothing is stored */
   "prayer-edit": () => { state.prayerEdit = !state.prayerEdit; render(); },
+  "prayers-toggle": () => { state.prayersOpen = !(state.prayersOpen || state.openPrayer || state.prayerEdit); if (!state.prayersOpen){ state.openPrayer = null; state.prayerEdit = false; } render(); },
   "mh-later": () => { saveSettings({ muhasabahDismissed: { day: eveningWindow().day } }); render(); },
   /* #90: every tap saves at once. There is no save button and nothing to submit. Tapping past a cap is ignored rather than
      swapping an answer out, so a full line never silently loses one. */
@@ -436,6 +449,28 @@ function todayFlow(noReflect){
 /* #141: on a Friday, one line under the prayer card naming the Friday sunan from the FRIDAY set the sunan log uses.
    A reminder, not a checklist: nothing to tap, and off Friday nothing at all. */
 const fridayRow = () => dow(state.day) !== 5 ? "" : `<p class="fri-row" id="fri-row"><b>${L("سنن الجمعة", "Friday sunan")}</b>${FRIDAY.map(x => `<span><span aria-hidden="true">${x.e}</span> ${L(x.sa, x.se)}</span>`).join("")}</p>`;
+/* owner, 16 Dec: one short line each time the app opens, to pick something useful over passive scrolling.
+   The next line in the list on every launch, so it changes each open and comes round again only after all of them. */
+const MOTIVES = [
+  ["خمس دقايق هنا أنفع من ساعة سكرول.", "Five minutes here beat an hour of scrolling."],
+  ["بدل ما تقلّب، اتعلّم حاجة صغيرة تفضل معاك.", "Instead of flicking through, learn one small thing that stays."],
+  ["إنت اللي بتختار وقتك يروح فين، مش الفيد.", "You choose where your time goes, not the feed."],
+  ["معلومة واحدة النهارده أحسن من مية فيديو مش فاكر منهم حاجة.", "One fact today beats a hundred clips you won't remember."],
+  ["الموبايل في إيدك؟ خلّيه يفيدك دقيقتين.", "Phone in hand? Let it give you two good minutes."],
+  ["السكرول بياخد ومبيدّيش. جرّب حاجة بتدّيك.", "Scrolling takes and gives nothing back. Try something that gives."],
+  ["دقيقة هدوء دلوقتي هتفرق في باقي يومك.", "A calm minute now changes the rest of your day."],
+  ["حل لغز صغير، وخلّي دماغك تصحى.", "Solve a small puzzle and wake your mind up."],
+  ["كل يوم حاجة جديدة، وبعد شهر هتستغرب قد إيه عرفت.", "Something new each day, and in a month you'll be surprised how much you know."],
+  ["مش لازم كتير. حاجة واحدة مفيدة كفاية.", "It doesn't take much. One useful thing is enough."],
+  ["الفيد مش هيفتكرك. إنت اللي هتفتكر اللي اتعلمته.", "The feed won't remember you. You'll remember what you learned."],
+  ["اقرا صفحة، اتفرج على مقطع مفيد، أو العب حاجة بتشغّل دماغك.", "Read a page, watch a good clip, or play something that makes you think."],
+  ["وقتك أغلى من إنه يضيع في تقليب.", "Your time is worth more than endless flicking."],
+  ["ابدأ بحاجة صغيرة، والباقي هييجي لوحده.", "Start small, and the rest follows."],
+  ["النهارده فرصة تعرف حاجة ماكنتش تعرفها امبارح.", "Today is a chance to know something you didn't yesterday."],
+  ["جرّب «فاجئني» وشوف هيطلعلك إيه.", "Try «Surprise me» and see what comes up."]
+];
+const MOTIVE_N = (() => { try { const n = +localStorage.getItem("hayati-motive") || 0; localStorage.setItem("hayati-motive", (n + 1) % MOTIVES.length); return n % MOTIVES.length; } catch (e) { return 0; } })();
+const motiveLine = () => { const m = MOTIVES[MOTIVE_N]; return `<p class="motive" id="motive"><span class="motive-ic" aria-hidden="true">✦</span><span>${esc(L(m[0], m[1]))}</span></p>`; };
 function viewToday(){
   const f = weekFocus(), live = state.day === todayKey(), night = live && isNight();
   /* Frame seven (2026-12-09): the home is the prayer card, the free-time card, and one review card at the end.
@@ -446,14 +481,19 @@ function viewToday(){
   /* the night layout is untouched: it owns its own pause entry, so the promoted card steps aside for it.
      The prayer card leads at night too (owner, 2026-12-09): the sleep card and the reflection come after it. */
   const top = night ? nightCard() + reflectCard() : "";
-  const hero = heroCard() + fridayRow() + setupCard() + (typeof introCard === "function" ? introCard() : "");
+  /* owner, 16 Dec: the prayer card leads by default; Settings can move it to the end of the page */
+  const pray = heroCard() + fridayRow(), low = S().prayerPos === "bottom";
+  const hero = (low ? "" : pray) + setupCard() + (typeof introCard === "function" ? introCard() : "");
   const items = todayFlow(showMh && muhasabahState(ev.day) !== "legacy");
-  const body = `<div class="flow">${hero}${top}${items.map(x => x.html).join("")}</div>`;
+  /* the page rises in once per visit to Today, not on every redraw a tap causes; a cold start opens on Today with no
+     view change, so state.visit is still unset there and counts as visit 0 */
+  const v = state.visit || 0; if (state.homeVisit !== v){ state.homeVisit = v; state.homeRise = true; }
+  const body = `<div class="flow">${hero}${top}${items.map(x => x.html).join("")}${low ? pray : ""}</div>`;
   const mh = showMh ? `<div class="flow home-mh" style="margin-top:14px">${muhasabahCard()}</div>` : "";
   /* the Khatma card and the 30-day read chart live here now: the Quran section is memorisation and revision only.
      Both are the same markup and the same handlers they had there, so nothing about them changes. */
   const quranCards = typeof khatmaCards === "function" ? `<div class="grid" style="margin-top:14px">${khatmaCards()}</div>` : "";
-  return `<div class="home-head">${dayBar(null, "", true)}</div>` + (f ? `<div class="focus">${L("هدف الأسبوع ده", "This week's focus")}: <b>${esc(f)}</b></div>` : "") + body + mh + quranCards;
+  return `<div class="home-head">${dayBar(null, "", true)}</div>` + (live ? motiveLine() : "") + (f ? `<div class="focus">${L("هدف الأسبوع ده", "This week's focus")}: <b>${esc(f)}</b></div>` : "") + body + mh + quranCards;
 }
 const setupFinish = () => { saveSettings({setupDone: true}); state.introFocus = true; render(); toast(L("تمام! تقدر تغيّر الحاجات دي من صفحاتها في أي وقت.", "Done! You can change any of this on its own page at any time.")); };
 Object.assign(ACT, {

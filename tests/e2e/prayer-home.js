@@ -1,7 +1,7 @@
 // The prayer card: #78 one time for the next prayer, #79 the name's approved size and a readable status line, #80 the
 // weather block's three states, #81 one primary action for recording a prayer. Phone 390x844 throughout: the app is a
 // phone app, so a desktop width is not measured here. Synthetic data only, network blocked where weather is involved.
-const { serve, launch, settle, test, eq, ok, summary } = require('./lib');
+const { serve, launch, settle, test, eq, ok, summary, unfold } = require('./lib');
 const { populated } = require('../fixtures/populated');
 (async () => {
   const browser = await launch(); const { server, url } = await serve();
@@ -20,7 +20,7 @@ const { populated } = require('../fixtures/populated');
     const p = await ctx.newPage(); p.errs = []; p.ctx = ctx;
     p.on('pageerror', e => p.errs.push(e.message));
     p.on('console', m => { if (m.type() === 'error' && !/ERR_|Failed to load resource|open-meteo/.test(m.text())) p.errs.push(m.text()); });
-    await p.goto(url + '#' + route); await settle(p, 3000); return p;
+    await p.goto(url + '#' + route); await settle(p, 3000); if (route === 'today') await unfold(p); return p;
   };
   const cardIds = p => p.evaluate(() => [...document.querySelectorAll('#main section.card')].map(s => s.id).filter(Boolean));
 

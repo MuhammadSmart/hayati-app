@@ -403,3 +403,31 @@ input:where(:not(:is(.sheet:has(.msheet),.sheet.asheet,#main:has(.subnav a[href=
 :is(#main:has(.subnav a[href="#mushaf"][aria-current]),.sheet:has(.msheet),.sheet.asheet){--accent-ink:#FFFFFF;--accent-soft:#DFEDE5;--accent:#0F6552;--bad-soft:#F8E1DE;--bad:#B0281F;--bg:#F6F1E8;--brass:#B8873A;--gold-soft:#F3E6C9;--gold:#7E5410;--good:#2F7A34;--ink-2:#44524A;--ink-3:#59675E;--ink:#1B2822;--line:#E3DACA;--night-2:#0F5F4D;--night:#0B4437;--shadow-1:0 1px 1px rgba(60,45,20,.04),0 3px 10px rgba(60,45,20,.05);--shadow-2:0 2px 4px rgba(60,45,20,.06),0 12px 28px rgba(60,45,20,.09);--surface-2:#EEE7D9;--surface:#FFFDF8;--t-h2:16px;--ui:"IBM Plex Sans Arabic",system-ui,"Segoe UI",Tahoma,sans-serif;--warn:#945600;--paper-ink:#F4EEDD;color:var(--ink);font-family:var(--ui)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(#main:has(.subnav a[href="#mushaf"][aria-current]),.sheet:has(.msheet),.sheet.asheet){--accent-ink:#06231C;--accent-soft:#163A32;--accent:#46C3A6;--bg:#0D1311;--brass:#D8A857;--gold-soft:#3A2E17;--gold:#E2B45E;--ink-2:#B4BEB7;--ink-3:#8F9C94;--ink:#ECEBE3;--line:#2A3631;--night-2:#0E5444;--night:#0A3B31;--shadow-1:0 1px 2px rgba(0,0,0,.35);--surface-2:#1E2824;--surface:#151D1A;--t-h2:16px;--ui:"IBM Plex Sans Arabic",system-ui,"Segoe UI",Tahoma,sans-serif;--paper-ink:#F4EEDD}}
 :root[data-theme="dark"] :is(#main:has(.subnav a[href="#mushaf"][aria-current]),.sheet:has(.msheet),.sheet.asheet){--accent-ink:#06231C;--accent-soft:#163A32;--accent:#46C3A6;--bg:#0D1311;--brass:#D8A857;--gold-soft:#3A2E17;--gold:#E2B45E;--ink-2:#B4BEB7;--ink-3:#8F9C94;--ink:#ECEBE3;--line:#2A3631;--night-2:#0E5444;--night:#0A3B31;--shadow-1:0 1px 2px rgba(0,0,0,.35);--surface-2:#1E2824;--surface:#151D1A;--t-h2:16px;--ui:"IBM Plex Sans Arabic",system-ui,"Segoe UI",Tahoma,sans-serif;--paper-ink:#F4EEDD}
+/* Home, owner's voice brief (16 Dec 2026): a one-line header, the next prayer only until tapped, a new line on each open,
+   and a little life (cards rise in once per visit, «فاجئني» sparkles). Nothing moves under reduced motion. */
+.home-head .daybar{margin-bottom:6px}
+.home-head .daybar>div:first-child{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px}
+.home-head .daybar h1{font-size:20px;line-height:1.3}
+.home-head .daybar .hijri{font-size:15px}
+.home-head .daybar .row{gap:8px}
+.motive{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:10px 14px;border-radius:var(--r);background:var(--surface);border:1px solid var(--line);color:var(--ink-2);font-size:14.5px;line-height:1.6}
+.motive-ic{color:var(--gold);font-size:16px;flex:none}
+.card.hero.folded .hero-next{margin-bottom:8px}
+.hero-all{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:0;border-radius:999px;background:color-mix(in srgb,var(--on-night) 14%,transparent);color:var(--on-night);font:inherit;font-size:13.5px;cursor:pointer;margin-bottom:10px}
+.card.hero.folded .hero-all{margin-bottom:0}
+.hero-all:focus-visible{outline:2px solid var(--on-night);outline-offset:2px}
+.surp-card{padding:16px;border-radius:var(--r);background:var(--surface-2);border:1px solid var(--line)}
+.surp-k{margin:0;font-size:13px;color:var(--ink-3)}
+.surp-t{margin:8px 0 0;font-size:20px;line-height:1.5}
+.surp-s{margin:8px 0 0;color:var(--ink-2);line-height:1.8}
+.surp-acts{margin-top:14px;gap:8px}
+@media (prefers-reduced-motion:no-preference){
+  /* backwards, not both: once it ends no transform stays on #main to trap fixed children */
+  #main.home-enter{animation:home-up .5s var(--ease) backwards}
+  .motive-ic,.dc-surp .dc-ic{display:inline-block;animation:home-tw 2.8s ease-in-out infinite}
+  .surp-card{animation:home-pop .45s var(--ease) both}
+  .surp-acts{animation:home-up .4s .15s var(--ease) both}
+}
+@keyframes home-up{from{opacity:0;transform:translateY(12px)}}
+@keyframes home-tw{0%,100%{transform:scale(1) rotate(0);opacity:1}50%{transform:scale(1.18) rotate(12deg);opacity:.75}}
+@keyframes home-pop{from{opacity:0;transform:scale(.94) translateY(10px)}}

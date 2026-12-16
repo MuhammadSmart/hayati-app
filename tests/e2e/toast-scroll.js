@@ -1,5 +1,5 @@
 // .24 bug fixes: the undo message hides again, and a render no longer moves the page under your finger.
-const { serve, launch, test, eq, ok, summary } = require('./lib');
+const { serve, launch, test, eq, ok, summary, unfold } = require('./lib');
 const { populated } = require('../fixtures/populated');
 const T = '2026-12-05T13:10:00Z';
 (async () => {
@@ -13,7 +13,7 @@ const T = '2026-12-05T13:10:00Z';
     const p = await ctx.newPage(); p.errs = [];
     p.on('pageerror', e => p.errs.push(e.message));
     p.on('console', m => { if (m.type() === 'error' && !/youtube|ytimg|ERR_/.test(m.text())) p.errs.push(m.text()); });
-    p.ctx = ctx; await p.goto(url + '#' + (opts.route || 'today')); await p.waitForTimeout(1400); return p;
+    p.ctx = ctx; await p.goto(url + '#' + (opts.route || 'today')); await p.waitForTimeout(1400); if (!opts.route || opts.route === 'today') await unfold(p); return p;
   };
   const toastHidden = p => p.evaluate(() => { const t = document.getElementById('toast'); return !t || t.hidden; });
 

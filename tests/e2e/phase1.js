@@ -1,6 +1,6 @@
 /* Phase 1 regression tests: the shared interaction layer (js/interaction.js).
    Each test fails on main without the layer, so it is a real regression guard, not a smoke test. */
-const { serve, launch, test, eq, ok, summary } = require('./lib');
+const { serve, launch, test, eq, ok, summary, unfold } = require('./lib');
 (async () => {
   const { server, url } = await serve(); const browser = await launch();
   const open = async (init) => {
@@ -36,7 +36,7 @@ const { serve, launch, test, eq, ok, summary } = require('./lib');
     await p.ctx.close(); });
 
   await test('prayer status confirms the save and Undo restores the previous record', async () => {
-    const p = await open();
+    const p = await open(); await unfold(p);
     await p.click('[data-act="prayer-open"][data-p="fajr"]'); await p.waitForTimeout(250);
     await p.click('[data-act="prayer-set"][data-p="fajr"][data-s="ontime"]'); await p.waitForTimeout(600);
     const t = await toast(p); ok(t.length > 0, 'a confirmation is shown'); ok(/تراجع|Undo/.test(t), 'with an undo control');

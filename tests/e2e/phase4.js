@@ -1,7 +1,7 @@
-const { serve, launch, test, eq, ok, summary } = require('./lib');
+const { serve, launch, test, eq, ok, summary, unfold } = require('./lib');
 (async () => {
   const browser = await launch(); const { server, url } = await serve();
-  const mk = async () => { const ctx = await browser.newContext(); const page = await ctx.newPage(); page.errs = []; page.on('pageerror', e => page.errs.push(e.message)); page.ctx = ctx; await page.goto(url + '#today'); await page.waitForTimeout(500); return page; };
+  const mk = async () => { const ctx = await browser.newContext(); const page = await ctx.newPage(); page.errs = []; page.on('pageerror', e => page.errs.push(e.message)); page.ctx = ctx; await page.goto(url + '#today'); await page.waitForTimeout(500); await unfold(page); return page; };
   /* #74: the customizer lives on Personalization, not under the cards it edits, so every change is read back on Today. */
   await test('Today customization: default is focused, presets change the set, locked cards stay, choice persists in settings and backup', async () => {
     const p = await mk(); const nav = async h => { await p.evaluate(x => { location.hash = x; }, h); await p.waitForTimeout(700); };

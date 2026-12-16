@@ -1069,7 +1069,25 @@ function discoverCard(){
   const challenge = go("challenge", "🧩", "play", "حل تحدّي", "Take a challenge", "لغز أو سؤال", "A puzzle or a question");
   const watch = vids ? tile('href="#watch"', "🎬", "watch", "اتفرج على مقطع", "Watch a clip", "مقاطع معتمدة", "Approved clips", "a") : games ? challenge : "";
   const game = games ? tile('href="#games"', "♟️", "play", "العب حاجة مفيدة", "Play a good game", "شطرنج وسودوكو", "Chess, Sudoku", "a").replace('class="dc-go', 'class="dc-go dc-game') : challenge;
-  return `<div class="discover" id="discover"><div class="dc-grid">${go("read", "📖", "read", "اقرأ حاجة حلوة", "Read something", "معلومة أو مقال", "A fact or an article")}${watch}${go("learn", "💡", "learn", "اتعلم حاجة جديدة", "Learn something", "من اهتماماتك", "Your interests")}${game}${cont}${go("surprise", "✨", "surprise", "فاجئني", "Surprise me", "تشكيلة متنوعة", "A varied mix")}</div></div>`;
+  return `<div class="discover" id="discover"><div class="dc-grid">${go("read", "📖", "read", "اقرأ حاجة حلوة", "Read something", "معلومة أو مقال", "A fact or an article")}${watch}${go("learn", "💡", "learn", "اتعلم حاجة جديدة", "Learn something", "من اهتماماتك", "Your interests")}${game}${cont}${tile('data-act="surprise-open"', "✨", "surprise", "فاجئني", "Surprise me", "حاجة جديدة كل مرة", "Something new each time").replace('class="dc-go', 'class="dc-go dc-surp')}</div></div>`;
+}
+/* owner, 16 Dec: «فاجئني» on Today opens one surprise in place: a short item the discovery rules allow (the person's
+   interests, nothing hidden, no question forms), unseen ones first, a new one on each «التالي» and none twice in a session.
+   «افتحه» opens it in full. */
+const SURP_SEEN = new Set();
+function surprisePick(){
+  const prof = exProfile(), ctx = exCtx({minutes: 10, intent: null, only: null, exclude: []});
+  const items = todayPool().items.filter(it => it.type !== "article" && !SURP_SEEN.has(it.id) && !HayatiExplore.blocked(it, prof, ctx));
+  const fresh = items.filter(it => exNoHistory(it.id)), from = fresh.length ? fresh : items;
+  const it = from[Math.floor(Math.random() * from.length)]; if (it) SURP_SEEN.add(it.id); return it || null;
+}
+function surpriseBody(it){
+  if (!exProfile().interests.length) return `<p class="muted">${L("بنفاجئك بس من المواضيع اللي إنت اخترتها. اختار اهتماماتك الأول.", "Surprises come only from topics you chose. Pick your interests first.")}</p><button type="button" class="btn primary" data-act="surprise-go" data-id="">${L("اختار اهتماماتك", "Pick your interests")}</button>`;
+  if (!it) return `<p class="muted">${todayPool().items.length ? L("شفت كل اللي عندنا في اهتماماتك دلوقتي. جرّب تضيف موضوع تاني.", "You've seen everything in your interests for now. Try adding another topic.") : L("بنجهّز المحتوى، جرّب كمان لحظة.", "Getting the content ready, try again in a moment.")}</p><button type="button" class="btn" data-act="surprise-next">${L("جرّب تاني", "Try again")}</button>`;
+  const t = EX_TYPE[it.type] || ["", ""];
+  return `<article class="surp-card k-${esc(it.category)}"><p class="surp-k"><span class="ex-cat k-${esc(it.category)}">${esc(exCatL(it.category))}</span> · ${L(t[0], t[1])} · ${exDur(it.estimatedDuration)}</p>
+    <h3 class="surp-t" ${exDir(it)}>${esc(it.title)}</h3>${it.summary ? `<p class="surp-s" ${exDir(it)}>${esc(it.summary)}</p>` : ""}</article>
+    <div class="row surp-acts"><button type="button" class="btn primary" data-act="surprise-go" data-id="${esc(it.id)}">${L("افتحه", "Open it")}</button><button type="button" class="btn" data-act="surprise-next">${L("التالي", "Next")} <span aria-hidden="true">✦</span></button></div>`;
 }
 /* today's discoveries: its own card under Now, so the next action stays on the first screen. Compact previews: tap to open. */
 function picksCard(){
@@ -1804,6 +1822,9 @@ function exAnswer(it, correct){
 }
 const exFind = id => exGet(id) || hifzSet().find(x => x.id === id) || (state.exReviewItems || []).find(x => x.id === id);
 Object.assign(ACT, {
+  "surprise-open": () => { needFeatured(); if (window.OPEN_SHEET_HTML) window.OPEN_SHEET_HTML(`<div class="sheet surp" role="dialog" aria-modal="true" aria-labelledby="sheet-t">${sheetHead(L("فاجئني", "Surprise me"))}<div class="surp-body" aria-live="polite">${surpriseBody(surprisePick())}</div></div>`, ".surp-body .btn"); },
+  "surprise-next": () => { const b = document.querySelector("#sheet-bg .surp-body"); if (!b) return; needFeatured(); b.innerHTML = surpriseBody(surprisePick()); const n = b.querySelector('[data-act="surprise-next"]'); if (n) n.focus({preventScroll: true}); },
+  "surprise-go": el => { const id = el.dataset.id; closeSheet(); location.hash = id ? "#item/" + encodeURIComponent(id) : "#explore"; },
   "ex-time": el => { state.exTime = +el.dataset.v || 0; saveExPrefs({time: state.exTime}); exNewSet(); render(); },
   "ex-intent": el => { state.exIntent = el.dataset.v; saveExPrefs({intent: state.exIntent}); exNewSet(); render(); },
   "ex-only": el => { state.exOnly = el.dataset.c || null; state.exQ = ""; exNewSet(); render(); },

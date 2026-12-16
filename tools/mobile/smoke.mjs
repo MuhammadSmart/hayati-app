@@ -39,7 +39,7 @@ const isExcluded = p => allowlist.excluded.some(x => (x.path.endsWith('/') ? p.r
 /* Every page the app has, by hash: the view the shell must end up in, and a control that only that view renders. A hash
    the app does not know falls back to Today, so "the page has text" proves nothing; the view name and the control do. */
 const PAGES = [
-  ['today', 'Today', 'today', '[data-act="prayer-open"]', 1],
+  ['today', 'Today', 'today', '[data-act="prayers-toggle"], [data-act="prayer-open"]', 1],
   ['prayers', 'Prayers', 'prayers', '[data-act="qada"]', 1],
   ['quran', 'Quran', 'quran', '[data-act="surah-open"], #qsetup-title', 1],
   ['mushaf', 'Mushaf', 'mushaf', '[data-act="m-read"]', 1],
@@ -140,7 +140,7 @@ for (const profile of profiles) {
         fonts: document.fonts ? { status: document.fonts.status, faces: document.fonts.size } : null,
         version: typeof APP_VERSION !== 'undefined' ? APP_VERSION : null,
         text: (document.querySelector('#main') || document.body).innerText.trim().length,
-        today: !!document.querySelector('[data-act="prayer-open"]')
+        today: !!document.querySelector('[data-act="prayers-toggle"], [data-act="prayer-open"]')
       };
     });
     record(profile, 'the service worker installed', boot.controlled);
@@ -202,6 +202,8 @@ for (const profile of profiles) {
     const before = await page.evaluate(() => { const d = state.days[state.day] || {}; return JSON.stringify(d.prayers || {}); });
     await page.evaluate(() => { location.hash = 'today'; });
     await settle(page, 2000);
+    /* the prayer card on Today shows the next prayer only until it is opened */
+    if (await page.locator('#hero.folded').count()) { await page.click('#hero [data-act="prayers-toggle"]'); await settle(page, 400); }
     await page.locator('[data-act="prayer-open"]').first().click();
     await settle(page, 1500);
     await page.locator('[data-act="prayer-set"][data-s]:not([data-s=""])').first().click();
@@ -215,7 +217,7 @@ for (const profile of profiles) {
     await page.waitForTimeout(1000);
     const offline = await page.evaluate(() => {
       const d = state.days[state.day] || {};
-      return { prayers: JSON.stringify(d.prayers || {}), text: (document.querySelector('#main') || document.body).innerText.trim().length, today: !!document.querySelector('[data-act="prayer-open"]') };
+      return { prayers: JSON.stringify(d.prayers || {}), text: (document.querySelector('#main') || document.body).innerText.trim().length, today: !!document.querySelector('[data-act="prayers-toggle"], [data-act="prayer-open"]') };
     });
     record(profile, 'the app boots from the cache with the network down', offline.today && offline.text > 20, `${offline.text} characters`);
     record(profile, 'the saved data survives the offline reload', offline.prayers === set, `${set} -> ${offline.prayers}`);

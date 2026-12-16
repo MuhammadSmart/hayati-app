@@ -1,7 +1,7 @@
 // #175: the prayer row gives its space back. A logged prayer becomes a chip, the row gets shorter as the day is logged,
 // a full day becomes one quiet banner, and nothing inside the prayer card makes it taller when something is logged
 // (the status picker, the adhkar and sunnah summaries). Phone 390x844, Arabic and English, light and dark, synthetic data.
-const { serve, launch, settle, test, eq, ok, summary } = require('./lib');
+const { serve, launch, settle, test, eq, ok, summary, unfold } = require('./lib');
 const { populated } = require('../fixtures/populated');
 const axeSrc = require('fs').readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 (async () => {
@@ -29,7 +29,7 @@ const axeSrc = require('fs').readFileSync(require.resolve('axe-core/axe.min.js')
     const p = await ctx.newPage(); p.errs = []; p.ctx = ctx;
     p.on('pageerror', e => p.errs.push(e.message));
     p.on('console', m => { if (m.type() === 'error' && !/ERR_|Failed to load resource|open-meteo/.test(m.text())) p.errs.push(m.text()); });
-    await p.goto(url + '#today'); await settle(p, 3000);
+    await p.goto(url + '#today'); await settle(p, 3000); if (!o.folded) await unfold(p);
     /* the webfont is added 1.5 s after load (js/boot.js) and its download is not something settle() waits for; without this
        wait it can arrive in the middle of a measurement on a machine without a system Amiri (CI) */
     if (!o.fallback) { await p.waitForFunction(() => !!document.querySelector('link[href$="css/fonts.css"]'), null, { timeout: 10000 });
@@ -56,9 +56,12 @@ const axeSrc = require('fs').readFileSync(require.resolve('axe-core/axe.min.js')
     const at = lang + '/' + theme;
 
     await test(`${at}: with nothing logged the morning card is no taller than on main`, async () => {
-      const p = await open(lang, theme, MORNING);
+      /* owner, 16 Dec: the card shows the next prayer only until it is opened, so that is the card to measure */
+      const p = await open(lang, theme, MORNING, {}, { folded: true });
+      const folded = await p.evaluate(() => document.querySelector('#hero').getBoundingClientRect().height);
+      ok(folded <= MAIN_HERO[lang] + 0.5, `${at}: #hero is ${folded}px at 0 logged, main was ${MAIN_HERO[lang]}px`);
+      await unfold(p);
       const r = await read(p, {});
-      ok(r.hero <= MAIN_HERO[lang] + 0.5, `${at}: #hero is ${r.hero}px at 0 logged, main was ${MAIN_HERO[lang]}px`);
       eq(r.tiles.filter(t => t.chip).length, 0, 'nothing logged, no chip');
       eq(r.tiles.length, 5, 'five full prayer tiles');
       eq(p.errs, []); await p.ctx.close();

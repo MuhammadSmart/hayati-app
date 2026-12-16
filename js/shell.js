@@ -568,6 +568,7 @@ const ACT = {
   "friday": el => { const k = state.day, day = getDay(k); day.friday = day.friday||{}; day.friday[el.dataset.k] = !day.friday[el.dataset.k]; if (!day.friday[el.dataset.k]) delete day.friday[el.dataset.k]; saveDay(k, day); },
   "fast-owed": el => { const s = S(); saveSettings({fastOwedAdded: Math.max(0,(s.fastOwedAdded||0) + +el.dataset.d)}); },
   "hijri-off": el => saveSettings({hijriOffset: +el.dataset.v}),
+  "prayer-pos": el => saveSettings({prayerPos: el.dataset.v === "bottom" ? "bottom" : "top"}),
   "chal-start": el => saveSettings({challenge:{id:el.dataset.id, start:todayKey(), done:[]}}),
   "chal-done": () => { const s = S(); if (!s.challenge) return; const t = todayKey(), had = (s.challenge.done||[]).includes(t);
     saveSettings({challenge:Object.assign({}, s.challenge, {done: had ? (s.challenge.done||[]).filter(x=>x!==t) : (s.challenge.done||[]).concat(t)})}); },
