@@ -2,7 +2,7 @@
 
 `APP_VERSION` 2026-12-16.04 → 2026-12-16.05 and `SHELL_CACHE` v191 → v192.
 
-- The «عايز تمسك الموبايل؟ خلّيه مفيد» card on Today has a seventh tile, «احفظ وراجع القرآن», with a thin-line icon.
+- The «عايز تمسك الموبايل؟ خلّيه مفيد» card on Today has a new first tile, «احفظ وراجع القرآن», with a thin-line icon. The card now has one more row, so on a phone the «دقيقة هدوء» and «الفيد الصحي» buttons can sit just below the first screen.
 - Its second line says how many surahs are still due for revision today. When some are due, tapping it opens the first one in the guided revision, as «ابدأ المراجعة» does.
 - When none are due, the line says so («خلّصت مراجعة النهارده», or «مفيش مراجعة النهارده» with nothing memorised), and tapping it opens the Quran journey with its revision card.
 

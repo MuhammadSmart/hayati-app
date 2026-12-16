@@ -49,7 +49,7 @@ const ROOT = path.resolve(__dirname, '../..');
     eq(order.slice(0, 3), ['hero', 'free', 'context'], 'the way into free time right under the prayer card, then the contextual card'); const ways = await p.locator('#free #discover .dc-go').count(), vids = await p.evaluate(() => hasVideos()); ok(ways >= (vids ? 6 : 5), 'six ways in (five while no clip is approved): ' + ways);
     ok(await p.locator('#picks .dc-pick').count() >= 1, "today's discoveries are on Today itself"); ok(await p.evaluate(() => { const c = document.querySelector('#context'); if (!c) return false; const ids = [...c.querySelectorAll('.ctx-b')].map(x => x.id); return ids.includes('now') && ids.includes('picks') && ids.indexOf('now') < ids.indexOf('picks') && !c.querySelector('#discover'); }), 'Now first, then the discoveries, inside the one card; the ways in are not repeated there');
     ok(await p.evaluate(() => [...document.querySelectorAll('#free .dc-go')].every(t => { const r = t.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight - 60; })), 'every way in is on the first screen');
-    await p.click('#discover .dc-go >> nth=0'); await settle(p, 1500); eq(await p.evaluate(() => location.hash), '#explore');
+    await p.click('#discover .dc-go[data-intent="read"]'); await settle(p, 1500); eq(await p.evaluate(() => location.hash), '#explore');
     const n = await p.locator('.ex-set .ex-card').count(); ok(n >= 2, 'a set of real items after one tap: ' + n); eq(p.errs, []); await p.ctx.close(); });
 
   await test('review 1: the merged card can be switched off from the customizer, and it stays off', async () => {

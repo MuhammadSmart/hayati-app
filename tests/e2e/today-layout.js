@@ -48,14 +48,18 @@ const { populated } = require('../fixtures/populated');
     ok(/^prayer-soon:/.test(s.top), 'the engine still ranks the prayer first: ' + s.top); ok(!s.shown.some(id => /^prayer-/.test(id)), 'but Today does not repeat it: ' + JSON.stringify(s.shown));
     eq(await q.locator('#now [data-act=now-off]').count() <= 1, true); eq(p.errs.concat(q.errs), []); await p.ctx.close(); await q.ctx.close(); });
 
-  await test('picking up the phone: the free-time card is right under the prayer card, and all six ways in and the calm minute are on the first screen', async () => {
+  /* 2026-12-16.05 (owner): the Quran tile is the grid's first tile and the card grew a row, so the first screen holds the
+     prayer card and every tile; the calm row is still on the card but may sit just below the first screen. */
+  await test('picking up the phone: the free-time card is right under the prayer card, the prayer card and every tile, the Quran tile first, are on the first screen, and the calm row is still there', async () => {
     const p = await open(await ctxAt('2026-12-06T14:20:00Z'));
     const order = await p.evaluate(() => [...document.querySelectorAll('#main section.card')].map(s => s.id).filter(Boolean)); eq(order.slice(0, 3), ['hero', 'free', 'context']);
     const bottom = await visibleBottom(p);
-    const r = await p.evaluate(b => ({ tiles: [...document.querySelectorAll('#free .dc-go, #free .free-quick a')].map(t => { const x = t.getBoundingClientRect(); return { t: t.innerText.replace(/\s+/g, ' ').trim(), ok: x.top >= 0 && x.bottom <= b && x.left >= 0 && x.right <= innerWidth }; }),
+    const r = await p.evaluate(b => ({ tiles: [...document.querySelectorAll('#free .dc-go, #free .free-quick a')].map(t => { const x = t.getBoundingClientRect(); return { t: t.innerText.replace(/\s+/g, ' ').trim(), grid: t.classList.contains('dc-go'), ok: x.top >= 0 && x.bottom <= b && x.left >= 0 && x.right <= innerWidth }; }),
+      hero: (() => { const x = document.querySelector('#hero').getBoundingClientRect(); return x.top >= 0 && x.bottom <= b; })(), first: document.querySelector('#free .dc-grid > .dc-go').classList.contains('dc-quran'),
       sideways: (() => { const g = document.querySelector('#free .dc-grid'); return g.scrollWidth > g.clientWidth + 1; })(), oldPause: !!document.querySelector('.pz-entry') }), bottom);
-    eq(r.tiles.filter(t => t.ok).length, r.tiles.length, 'off screen: ' + JSON.stringify(r.tiles.filter(t => !t.ok).map(t => t.t)));
-    ok(r.tiles.length >= 8, 'six ways in plus the calm minute and the feed: ' + r.tiles.length); ok(!r.sideways, 'nothing to swipe sideways'); ok(!r.oldPause, 'the old pause card is gone');
+    const grid = r.tiles.filter(t => t.grid); eq(grid.filter(t => t.ok).length, grid.length, 'tiles off screen: ' + JSON.stringify(grid.filter(t => !t.ok).map(t => t.t)));
+    ok(r.hero, 'the prayer card is on the first screen'); ok(r.first, 'the Quran tile is the first tile in the grid');
+    ok(r.tiles.length >= 9, 'seven ways in plus the calm minute and the feed: ' + r.tiles.length); ok(!r.sideways, 'nothing to swipe sideways'); ok(!r.oldPause, 'the old pause card is gone');
     ok(r.tiles.some(t => /دقيقة هدوء/.test(t.t)) && r.tiles.some(t => /الفيد الصحي/.test(t.t)), 'calm minute and the healthy feed');
     ok(r.tiles.some(t => /احفظ وراجع القرآن/.test(t.t)), 'and the Quran memorisation and revision tile (.05)');
     /* 2026-12-10.26: #quick is removed, so the card no longer carries a «عندي 5 دقايق» door to it */
