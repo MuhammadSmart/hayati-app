@@ -57,6 +57,7 @@ const { populated } = require('../fixtures/populated');
     eq(r.tiles.filter(t => t.ok).length, r.tiles.length, 'off screen: ' + JSON.stringify(r.tiles.filter(t => !t.ok).map(t => t.t)));
     ok(r.tiles.length >= 8, 'six ways in plus the calm minute and the feed: ' + r.tiles.length); ok(!r.sideways, 'nothing to swipe sideways'); ok(!r.oldPause, 'the old pause card is gone');
     ok(r.tiles.some(t => /دقيقة هدوء/.test(t.t)) && r.tiles.some(t => /الفيد الصحي/.test(t.t)), 'calm minute and the healthy feed');
+    ok(r.tiles.some(t => /احفظ وراجع القرآن/.test(t.t)), 'and the Quran memorisation and revision tile (.05)');
     /* 2026-12-10.26: #quick is removed, so the card no longer carries a «عندي 5 دقايق» door to it */
     ok(!r.tiles.some(t => /عندي 5 دقايق/.test(t.t)), 'no five-minutes door once the quick screen is gone');
     await p.click('#free .free-quick a[href="#pause"]'); await settle(p, 800); eq(await p.evaluate(() => location.hash), '#pause');
@@ -200,6 +201,27 @@ const { populated } = require('../fixtures/populated');
     ok(await p.evaluate(() => !!(document.getElementById('hifz-search') || document.querySelector('.qsetup'))), 'the Quran destination is there');
     ok(await p.evaluate(() => { const e = (document.getElementById('hifz-search') || document.querySelector('.qsetup')).getBoundingClientRect(); return e.top < innerHeight && e.bottom > 0; }), 'and it is scrolled into view');
     eq(p.errs, []); await p.ctx.close(); });
+
+  /* 2026-12-16.05: «احفظ وراجع القرآن» on the free-time card. With surahs due it opens the guided revision of #195 on the
+     first one still due (the same action as «ابدأ المراجعة»); with none due it says so and opens the Quran journey. */
+  const REV = d => { d.settings.hifz = { 2: 10, 3: 10, 4: 10, 5: 10 }; d.settings.hifzCurrent = 2; d.settings.revDays = 2; };
+  await test('the Quran tile says how many surahs are due today and opens the guided revision on the first one', async () => {
+    const p = await open(await ctxAt('2026-12-06T14:20:00Z', REV)), t = p.locator('#free .dc-quran');
+    eq(await t.count(), 1, 'one Quran tile on the card');
+    const r = await p.evaluate(() => { const u = revisionFor(todayKey()).units; return { n: u.length, first: u[0].n, a: u[0].parts && u[0].parts.length ? u[0].parts[0][0] : 1, text: document.querySelector('#free .dc-quran').innerText.replace(/\s+/g, ' ').trim() }; });
+    eq(r.n, 2, "the seed puts two surahs in today's group"); ok(r.text.includes('احفظ وراجع القرآن') && r.text.includes('سورتين للمراجعة النهارده'), 'label and due line: ' + r.text);
+    await t.click(); await p.waitForFunction(h => location.hash === h, `#mushaf/review/${r.first}/${r.a}`);
+    await p.locator('[data-act="m-revise-surah"]').waitFor(); eq(await p.locator('.mpn-read').textContent(), 'أكملت المراجعة ✓', 'it lands on the guided revision of the first due surah');
+    eq(p.errs, []); await p.ctx.close(); });
+
+  await test('with no surah due the Quran tile says so and still opens the revision card', async () => {
+    const done = await open(await ctxAt('2026-12-06T14:20:00Z', d => { REV(d); d.days['2026-12-06'] = Object.assign({}, d.days['2026-12-06'], { hifzRev: true }); }));
+    const t = done.locator('#free .dc-quran'); ok((await t.innerText()).includes('خلّصت مراجعة النهارده'), 'all revised today: the line says so');
+    await t.click(); await done.waitForFunction(() => location.hash === '#quran'); await done.locator('#atlas-revision').waitFor(); ok(true, 'it opens the journey with the revision card');
+    const none = await open(await ctxAt('2026-12-06T14:20:00Z'));
+    ok((await none.locator('#free .dc-quran').innerText()).includes('مفيش مراجعة النهارده'), 'nothing memorised: no revision today');
+    await none.click('#free .dc-quran'); await none.waitForFunction(() => location.hash === '#quran'); ok(true, 'and the tile still opens the Quran journey');
+    eq(done.errs.concat(none.errs), []); await done.ctx.close(); await none.ctx.close(); });
 
   await browser.close(); server.close(); const s = summary(); console.log(`\n${s.pass} passed, ${s.fail} failed`); process.exit(s.fail ? 1 : 0);
 })();

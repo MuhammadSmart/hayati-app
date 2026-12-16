@@ -1,3 +1,11 @@
+## 2026-12-16.05 — a Quran tile on the free-time card
+
+`APP_VERSION` 2026-12-16.04 → 2026-12-16.05 and `SHELL_CACHE` v191 → v192.
+
+- The «عايز تمسك الموبايل؟ خلّيه مفيد» card on Today has a seventh tile, «احفظ وراجع القرآن», with a thin-line icon.
+- Its second line says how many surahs are still due for revision today. When some are due, tapping it opens the first one in the guided revision, as «ابدأ المراجعة» does.
+- When none are due, the line says so («خلّصت مراجعة النهارده», or «مفيش مراجعة النهارده» with nothing memorised), and tapping it opens the Quran journey with its revision card.
+
 ## 2026-12-16.04 — guided revision: open each due surah and finish it with one tap
 
 `APP_VERSION` 2026-12-16.03 → 2026-12-16.04 and `SHELL_CACHE` v190 → v191.
