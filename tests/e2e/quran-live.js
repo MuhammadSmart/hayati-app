@@ -214,9 +214,9 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     await p.waitForSelector('#atlas-revision .atlas-rev-flag.is-done');
     const n = await p.$$eval('#atlas-revision .atlas-due', e => e.length);
     eq(await p.$$eval('#atlas-revision .atlas-due.is-done', e => e.length), n, "every due surah counts as revised");
-    await p.evaluate(() => { state.day = todayKey(); location.hash = '#today'; });
-    await settle(p, 1200);
-    ok(await p.evaluate(() => [...document.querySelectorAll('[data-act="hifz-rev"]')].some(b => /راجعته ✓/.test(b.textContent))), "the Today row agrees");
+    /* the Today card that holds this row can be switched off, so the row is read from its own writer, as Today draws it */
+    const row = await p.evaluate(() => { const v = state.view; state.day = todayKey(); state.view = 'today'; const h = revisionTodayLine(); state.view = v; return h; });
+    ok(/راجعته ✓/.test(row), "the Today row agrees: " + row.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '));
     await ctx.close();
   });
 
