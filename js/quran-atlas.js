@@ -19,15 +19,12 @@
   /* in-memory only: never persisted, so no new stored field is introduced */
   const UI = { filter: "all", reading: false, schedule: false, chooser: false, openJuz: null, openRest: false, logUndo: null, bulkUndo: null, lastModel: null, signature: null };
   const toggleSection = section => { if (section === "reading" || section === "schedule") UI[section] = !UI[section]; };
-  /* which journey cards are open: a small display pref under its own hayati-* key, never inside hayati-v1 */
-  const FOLD_KEY = "hayati-atlas-fold";
+  /* which journey cards are open; the shell keeps it as a small hayati-* display pref, never inside hayati-v1 */
   UI.fold = { revision: true, hifz: true, mem: false };
-  try { Object.assign(UI.fold, JSON.parse(localStorage.getItem(FOLD_KEY) || "{}")); } catch (e) {}
   const toggleFold = k => {
     if (!(k in UI.fold)) return false;
     UI.fold[k] = !UI.fold[k];
     UI.justOpened = UI.fold[k] ? k : null;
-    try { localStorage.setItem(FOLD_KEY, JSON.stringify(UI.fold)); } catch (e) {}
     return UI.fold[k];
   };
   /* one card head: the title and a one-line summary stay visible while the card is closed */
@@ -47,7 +44,7 @@
     return `<div class="atlas-fold-body${opening ? " is-opening" : ""}" id="atlas-${k}-body"${UI.fold[k] ? "" : " hidden"}>${html}</div>`;
   };
 
-  /* a different encouraging line each time a surah is marked revised; the turn is a small hayati-* pref like hayati-motive */
+  /* a different encouraging line each time a surah is marked revised; the shell keeps the turn, like hayati-motive */
   const CHEERS = [
     ["تمام! السورة دي ثبتت معاك أكتر النهارده.", "Well done! That surah sits firmer with you today."],
     ["مراجعة حلوة. كل مرة بترجع لها بتبقى أسهل.", "Nice revision. Every return makes it easier."],
@@ -62,9 +59,8 @@
     ["ثبّتها النهارده، وهتلاقيها معاك بكرة.", "Fix it today and it will be with you tomorrow."],
     ["حلو أوي! إنت ماشي صح.", "Great! You're on the right track."]
   ];
-  function cheer(L) {
-    let n = 0;
-    try { n = (+localStorage.getItem("hayati-rev-cheer") || 0) % CHEERS.length; localStorage.setItem("hayati-rev-cheer", (n + 1) % CHEERS.length); } catch (e) { n = Math.floor(Math.random() * CHEERS.length); }
+  function cheer(L, turn) {
+    const n = ((turn | 0) % CHEERS.length + CHEERS.length) % CHEERS.length;
     return L(CHEERS[n][0], CHEERS[n][1]);
   }
   const setChooser = on => { UI.chooser = on === undefined ? !UI.chooser : !!on; return UI.chooser; };

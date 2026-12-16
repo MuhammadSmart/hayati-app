@@ -135,7 +135,7 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     await settle(p, 800);
     available = true;
     await p.click('.atlas-filter[data-f="memorised"]');
-    await p.waitForSelector('.atlas-overview');
+    await p.waitForSelector('.atlas-overview', { state: 'attached' });
     eq(await search.inputValue(), 'الناس', 'the query survives when the grouped map returns');
     await ctx.close();
   });

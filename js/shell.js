@@ -155,7 +155,13 @@ document.addEventListener("click", e => {
 });
 let toastTimer = 0;
 /* a different encouraging line each time a surah is marked revised: shown, and read out by a screen reader too */
-function cheerRevision(){ const m = HayatiQuranAtlas.cheer(L), live = document.getElementById("live"); toast(m); if (live) live.textContent = m; }
+function cheerRevision(){
+  let n; try { n = +localStorage.getItem("hayati-rev-cheer") || 0; localStorage.setItem("hayati-rev-cheer", n + 1); } catch (e) { n = Math.floor(Math.random() * 12); }
+  const m = HayatiQuranAtlas.cheer(L, n), live = document.getElementById("live"); toast(m); if (live) live.textContent = m;
+}
+/* which Quran journey cards are open: a display pref under its own hayati-* key, never inside hayati-v1 */
+if (typeof HayatiQuranAtlas === "object") try { Object.assign(HayatiQuranAtlas.UI.fold, JSON.parse(localStorage.getItem("hayati-atlas-fold") || "{}")); } catch (e) {}
+function atlasFold(k){ HayatiQuranAtlas.toggleFold(k); try { localStorage.setItem("hayati-atlas-fold", JSON.stringify(HayatiQuranAtlas.UI.fold)); } catch (e) {} }
 function toast(msg){ const t = document.getElementById("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(()=>{ t.hidden = true; }, 3500); }
 let skyMin = 0;
 function tick(){
@@ -662,7 +668,7 @@ const ACT = {
   "atlas-view": el => {
     const v = el.dataset.v;
     if ((v === "schedule" || v === "reading") && !HayatiQuranAtlas.UI[v]){ HayatiQuranAtlas.toggleSection(v); render(); }
-    else if (HayatiQuranAtlas.UI.fold[v] === false){ HayatiQuranAtlas.toggleFold(v); render(); }
+    else if (HayatiQuranAtlas.UI.fold[v] === false){ atlasFold(v); render(); }
     const section = document.getElementById(`atlas-${v}`);
     const target = section?.querySelector(".atlas-disclosure-head") || section;
     if (!target) return;
@@ -670,7 +676,7 @@ const ACT = {
     target.scrollIntoView({block:"start"});
   },
   "atlas-disclosure": el => { HayatiQuranAtlas.toggleSection(el.dataset.v); render(); },
-  "atlas-fold": el => { HayatiQuranAtlas.toggleFold(el.dataset.v); render(); },
+  "atlas-fold": el => { atlasFold(el.dataset.v); render(); },
   "atlas-chooser": () => { HayatiQuranAtlas.setChooser(); render(); },
   "atlas-juz-go": el => {
     const j = +el.dataset.j, m = hifzModel(), hasQuery = !!state.hifzSearch.trim();
