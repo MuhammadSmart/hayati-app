@@ -26,7 +26,8 @@ const { populated } = require('../fixtures/populated');
     await t.click(); await settle(p, 400);
     eq(await p.locator('#hero .ptile').count(), 0, 'folded again');
     await p.evaluate(() => ACT['goto-day']({ dataset: { k: '2026-12-05' } })); await settle(p, 500);
-    eq(await p.locator('#hero .ptile').count(), 5, 'another day opens in full'); eq(await p.locator('#hero [data-act="prayers-toggle"]').count(), 0);
+    /* 5 Dec is all logged in the fixture, so its card is the done line, not five tiles: what matters is that it is not folded */
+    eq(await p.locator('#hero.folded').count(), 0, 'another day opens in full'); eq(await p.locator('#hero [data-act="prayers-toggle"]').count(), 0);
     eq(p.errs, []); await p.ctx.close(); });
 
   await test('the prayer setting moves the card to the end of Today and back', async () => {
@@ -68,7 +69,9 @@ const { populated } = require('../fixtures/populated');
 
   await test('the cards rise in once per visit, and nothing moves under reduced motion', async () => {
     const p = await open();
-    eq(await p.locator('.flow.home-enter').count(), 1, 'on arrival');
+    /* content loading redraws the first screen, so arrive again from another page and look before anything redraws */
+    await p.evaluate(() => { location.hash = '#explore'; }); await settle(p, 800);
+    eq(await p.evaluate(() => { location.hash = '#today'; return new Promise(r => setTimeout(() => r(document.querySelectorAll('.flow.home-enter').length), 150)); }), 1, 'on arrival');
     await unfold(p); eq(await p.locator('.flow.home-enter').count(), 0, 'not again on a redraw');
     await p.ctx.close();
     const r = await open(null, { reducedMotion: 'reduce' });
