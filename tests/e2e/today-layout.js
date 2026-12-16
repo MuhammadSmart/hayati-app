@@ -220,7 +220,7 @@ const { populated } = require('../fixtures/populated');
 
   /* review of #196: in English the due line read "undefined" and the last tile sat under the fixed bottom bar */
   await test('in English the Quran tile shows the due count, and every tile is above the bottom bar', async () => {
-    const c = await ctxAt('2026-12-06T14:20:00Z', REV); await c.addInitScript(() => { if (location.protocol !== 'about:') localStorage.setItem('hayati-lang', 'en'); });
+    const c = await ctxAt('2026-12-06T14:20:00Z', d => { REV(d); d.settings.lang = 'en'; }); await c.addInitScript(() => { if (location.protocol !== 'about:') localStorage.setItem('hayati-lang', 'en'); });
     const p = await open(c);
     eq(await p.evaluate(() => document.documentElement.dir), 'ltr', 'English, left to right');
     const tx = (await p.locator('#free .dc-quran').innerText()).replace(/\s+/g, ' ').trim(); ok(tx.includes('2 surahs due today') && !tx.includes('undefined'), 'due line: ' + tx);
