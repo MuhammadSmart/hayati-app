@@ -11,8 +11,9 @@ const { populated } = require('../fixtures/populated');
     /* counts each start of the rise on #main and each time #main gains .home-enter */
     await ctx.addInitScript(() => { window.RISE = { starts: 0, adds: 0 };
       document.addEventListener('animationstart', e => { if (e.target.id === 'main' && e.animationName === 'home-up') RISE.starts++; }, true);
-      new MutationObserver(ms => ms.forEach(m => { if (m.target.id === 'main' && m.target.classList.contains('home-enter') && !/\bhome-enter\b/.test(m.oldValue || '')) RISE.adds++; }))
-        .observe(document, { subtree: true, attributes: true, attributeFilter: ['class'], attributeOldValue: true }); });
+      /* a gain is #main going from without the class to with it between two looks */
+      new MutationObserver(() => { const m = document.getElementById('main'), now = !!m && m.classList.contains('home-enter'); if (now && !RISE.had) RISE.adds++; RISE.had = now; })
+        .observe(document, { subtree: true, attributes: true, attributeFilter: ['class'] }); });
     await ctx.addInitScript(x => { if (location.protocol === 'about:') return; if (!localStorage.getItem('hayati-v1')) localStorage.setItem('hayati-v1', x); }, JSON.stringify(d));
     const p = await ctx.newPage(); p.errs = []; p.ctx = ctx; p.on('pageerror', e => p.errs.push(e.message));
     await p.goto(url + '#today'); await settle(p, 3000); return p;
