@@ -154,10 +154,14 @@ document.addEventListener("click", e => {
   e.preventDefault(); toViewTop();
 });
 let toastTimer = 0;
-/* a different encouraging line each time a surah is marked revised: shown, and read out by a screen reader too */
-function cheerRevision(){
-  let n; try { n = +localStorage.getItem("hayati-rev-cheer") || 0; localStorage.setItem("hayati-rev-cheer", n + 1); } catch (e) { n = Math.floor(Math.random() * 12); }
-  const m = HayatiQuranAtlas.cheer(L, n), live = document.getElementById("live"); toast(m); if (live) live.textContent = m;
+/* a different encouraging line each time a surah is marked revised: shown, and read out by a screen reader too. It waits
+   for the save and for the mark to still be there, so a failed or rolled-back write keeps its own message instead. */
+function cheerRevision(kept){
+  saveNow().then(ok => {
+    if (!ok || !kept()) return;
+    let n; try { n = +localStorage.getItem("hayati-rev-cheer") || 0; localStorage.setItem("hayati-rev-cheer", n + 1); } catch (e) { n = Math.floor(Math.random() * 12); }
+    const m = HayatiQuranAtlas.cheer(L, n), live = document.getElementById("live"); toast(m); if (live) live.textContent = m;
+  }, () => {});
 }
 /* which Quran journey cards are open: a display pref under its own hayati-* key, never inside hayati-v1 */
 if (typeof HayatiQuranAtlas === "object") try { Object.assign(HayatiQuranAtlas.UI.fold, JSON.parse(localStorage.getItem("hayati-atlas-fold") || "{}")); } catch (e) {}
@@ -481,8 +485,8 @@ const ACT = {
   "open-mushaf": () => { state.mushafPage = S().readingPage || 1; state.selAya = null; state.hitAya = null; location.hash = "#mushaf"; },
   "open-adhkar": el => { state.duaCatName = el.dataset.n; state.duaCat = null; location.hash = "#adhkar"; },
   "mp": el => { goMushaf((state.mushafPage||1) + +el.dataset.d); },
-  "hifz-rev": el => { const k = el.dataset.k || state.day, r = revisionFor(k), all = r ? r.units.map(u => u.n) : [], on = revisionDone(k).length !== all.length; setRevisionDone(k, on ? all : []); if (on && all.length && typeof HayatiQuranAtlas === "object") cheerRevision(); },
-  "hifz-rev-unit": el => { const k = el.dataset.k || state.day, n = +el.dataset.n, done = revisionDone(k), on = !done.includes(n); if (on && typeof HayatiQuranAtlas === "object") HayatiQuranAtlas.UI.pop = n; setRevisionDone(k, on ? done.concat(n) : done.filter(x => x !== n)); if (on && typeof HayatiQuranAtlas === "object") cheerRevision(); },
+  "hifz-rev": el => { const k = el.dataset.k || state.day, r = revisionFor(k), all = r ? r.units.map(u => u.n) : [], on = revisionDone(k).length !== all.length; setRevisionDone(k, on ? all : []); if (on && all.length && typeof HayatiQuranAtlas === "object") cheerRevision(() => revisionDone(k).length === all.length); },
+  "hifz-rev-unit": el => { const k = el.dataset.k || state.day, n = +el.dataset.n, done = revisionDone(k), on = !done.includes(n); if (on && typeof HayatiQuranAtlas === "object") HayatiQuranAtlas.UI.pop = n; setRevisionDone(k, on ? done.concat(n) : done.filter(x => x !== n)); if (on && typeof HayatiQuranAtlas === "object") cheerRevision(() => revisionDone(k).includes(n)); },
   "khatma-target-clear": () => saveSettings({khatmaTarget: null}),
   "aya-fav": () => { if (!state.selAya) return; const [s,a] = state.selAya, fav = (S().favAyahs||[]).slice(), i = fav.findIndex(f=>f[0]===s&&f[1]===a); if (i >= 0) fav.splice(i,1); else fav.push([s,a]); saveSettings({favAyahs: fav.slice(-500)}); },
   "fav-ayah-del": el => { const s = +el.dataset.s, a = +el.dataset.a; saveSettings({favAyahs: (S().favAyahs||[]).filter(f=>!(f[0]===s&&f[1]===a))}); },
