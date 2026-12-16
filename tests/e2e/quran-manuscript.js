@@ -264,7 +264,7 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     eq(await p.evaluate(() => state.mushafPage), after.page, 'reload restores the same review page');
     await p.click('[data-act="m-back"]');
     await p.waitForFunction(() => location.hash === '#quran');
-    ok((await p.locator('#atlas-revision-flag').textContent()).includes('راجعت 1 صفحة اليوم'), 'the revision card shows page progress without claiming the day is complete');
+    ok((await p.locator('#atlas-revision .atlas-rev-pages').textContent()).includes('راجعت 1 صفحة اليوم') && !(await p.locator('#atlas-revision-flag').getAttribute('class')).includes('is-done'), 'the revision card shows page progress without claiming the day is complete');
     await p.click('.atlas-hero [data-act="atlas-mushaf"]');
     await p.locator('[data-act="m-read"]').waitFor();
     eq(await p.evaluate(() => state.mushafReview), false, 'ordinary Mushaf entry returns to reading mode');

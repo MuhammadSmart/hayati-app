@@ -5,7 +5,7 @@ const APP_MODE = !!window.HAYATI_APP;
    downloaded marks in shell.js. sw.js names the same cache in MUSHAF_CACHE and serves the pages from it; a literal that
    drifted from that name would put a downloaded page in a cache the worker never reads and wipes on the next activation. */
 const MUSHAF_CACHE_NAME = "hayati-mushaf-1441";
-const APP_VERSION = "2026-12-16.01";
+const APP_VERSION = "2026-12-16.02";
 window.__HAYATI_BUILD__ = APP_VERSION;
 
 /* Tafsir al-Muyassar is QuranEnc's arabic_moyassar dataset. Their published conditions (quoted in NOTICE.md §4) ask
@@ -289,16 +289,21 @@ const adoptText = text => { const raw = JSON.parse(text); if (!isObj(raw) || !Nu
   const m = migrateData(clone(raw)); if (!m) return false; COLS.forEach(c => { state[c] = isObj(m[c]) ? m[c] : {}; }); state.settings = isObj(m.settings) ? m.settings : {}; return true; };
 /* A failed save puts memory back to what storage still holds, so the screen never shows a change that is not stored. */
 function restoreFromStorage(){ try { const t = localStorage.getItem(LS_KEY); if (t !== null) adoptText(t); } catch(e){} }
+/* another tab, running a newer build, wrote a newer schema: this tab stops saving (the same read-only state as at start-up) so its
+   older snapshot can never be written over that data */
+function stopIfNewer(text){ let v = null; try { v = JSON.parse(text).schemaVersion; } catch(e){}
+  if (!Number.isInteger(v) || v <= SCHEMA_VERSION) return false; state.recovery = "newer"; state.noSave = true; return true; }
 /* Per-document merge, never a silent whole-store overwrite: if another tab saved first, start from its data and re-apply only the documents this tab changed (those documents are last-write-wins). */
 function saveLocal(items){
   if (state.noSave) return false;
-  try { if (items && items.length){ const cur = localStorage.getItem(LS_KEY);
+  try { const cur = localStorage.getItem(LS_KEY); if (cur !== null && cur !== lastText && stopIfNewer(cur)) return false;
+    if (items && items.length){
       if (cur !== null && lastText !== null && cur !== lastText && adoptText(cur)){ items.forEach(([pa,d]) => applyLocal(pa, d)); state.mergedExternal = true; } }
     const o = {schemaVersion:SCHEMA_VERSION, settings:state.settings}; COLS.forEach(c => { o[c] = state[c]; });
     const s = JSON.stringify(o); localStorage.setItem(LS_KEY, s); const okw = localStorage.getItem(LS_KEY) === s; if (okw) lastText = s; return okw; } catch(e){ return false; }
 }
 /* another tab saved while this one is idle: take its data and redraw */
-window.addEventListener("storage", e => { if (e.key !== LS_KEY || e.newValue === null || pending.size || flushing || state.noSave) return; try { if (adoptText(e.newValue)){ lastText = e.newValue; render(); } } catch(err){} });
+window.addEventListener("storage", e => { if (e.key !== LS_KEY || e.newValue === null || pending.size || flushing || state.noSave) return; try { if (adoptText(e.newValue)){ lastText = e.newValue; render(); } else if (stopIfNewer(e.newValue)) render(); } catch(err){} });
 function startLocal(){
   state.mode = "local";
   let text = null; try { text = localStorage.getItem(LS_KEY); } catch(e){}
@@ -1158,7 +1163,7 @@ function atlasCtx(){
   const day = todayKey();
   const logUndo = typeof HayatiQuranAtlas === "object" ? HayatiQuranAtlas.UI.logUndo : null;
   return { L, LANG, SURAH_AR, SURAH_TR, esc, nf, unitLabel, query: state.hifzSearch || "",
-    today: revisionFor(day), revisionDate: day, revisionDoneToday: !!((state.days[day] || {}).hifzRev), revisionPagesToday: quranOf(day).rev,
+    today: revisionFor(day), revisionDate: day, revisionDone: revisionDone(day), revisionPagesToday: quranOf(day).rev,
     openSurah: state.openSurah, readingPage: S().readingPage, juzOf, nextAyah: quranNext,
     logUndo: logUndo?.mem === quranMem() ? logUndo : null,
     bulkUndo: HayatiQuranAtlas.UI.bulkUndo?.mem === quranMem() ? HayatiQuranAtlas.UI.bulkUndo : null,
@@ -1970,8 +1975,24 @@ function khatmaLine(){
 function revisionTodayLine(){
   /* on the Quran page this line sits beside the atlas and the revision card, which are today's; the Today page keeps the day it shows */
   const k = state.view === "quran" ? todayKey() : state.day, r = revisionFor(k); if (!r) return "";
-  const done = !!(state.days[k]||{}).hifzRev;
-  return `<div class="row small" style="gap:6px"><span class="muted">${L("مراجعة الحفظ:","Hifz revision:")}</span><b>${esc(r.units.map(unitLabel).join("، "))}</b><button class="btn sm ${done?"primary":""}" data-act="hifz-rev" data-k="${k}">${done?L("راجعته ✓","Revised ✓"):L("راجعته","Mark revised")}</button></div>`;
+  const x = revisionDone(k).length, done = x === r.units.length;
+  return `<div class="row small" style="gap:6px"><span class="muted">${L("مراجعة الحفظ:","Hifz revision:")}</span><b>${esc(r.units.map(unitLabel).join("، "))}</b>${x && !done ? `<span class="muted">${L(`راجعت ${nf(x)} من ${nf(r.units.length)}`, `Revised ${nf(x)} of ${nf(r.units.length)}`)}</span>` : ""}<button class="btn sm ${done?"primary":""}" data-act="hifz-rev" data-k="${k}">${done?L("راجعته ✓","Revised ✓"):L("راجعته","Mark revised")}</button></div>`;
+}
+/* the surahs ticked as revised on day k, among the units it assigns. hifzRev decides a whole day: set means every due surah, which
+   also covers days marked before ticks existed; a full list without it means a build that knows only hifzRev cleared the day.
+   That keeps the store at schema 4, so a tab still open on an older build can keep merging and writing it. */
+function revisionDone(k){
+  const d = state.days[k] || {}, r = revisionFor(k), units = r ? r.units.map(u => u.n) : [];
+  if (d.hifzRev) return units;
+  const keep = Array.isArray(d.hifzRevDone) ? units.filter(n => d.hifzRevDone.includes(n)) : [];
+  return keep.length === units.length ? [] : keep;
+}
+/* stores the ticked surahs; hifzRev (the day flag the streak and the day score read) follows when every unit is ticked */
+function setRevisionDone(k, list){
+  const r = revisionFor(k), units = r ? r.units.map(u => u.n) : [], day = getDay(k), keep = units.filter(n => list.includes(n));
+  if (keep.length) day.hifzRevDone = keep; else delete day.hifzRevDone;
+  if (units.length && keep.length === units.length) day.hifzRev = true; else delete day.hifzRev;
+  saveDay(k, day);
 }
 function revisionCard(){
   const p = revisionPlan(), s = S(), k = todayKey();

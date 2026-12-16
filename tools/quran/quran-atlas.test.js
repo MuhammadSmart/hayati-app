@@ -14,7 +14,7 @@ const SURAH_TR = Q.s.map((s, i) => `Surah ${i + 1}`);
 const L = (ar, en) => en;
 const ctx = (extra) => Object.assign({
   L, LANG: "en", SURAH_AR, SURAH_TR, esc: s => String(s ?? ""), nf: v => (v === null || v === undefined ? "unavailable" : String(v)),
-  unitLabel: u => `S${u.n}`, query: "", openSurah: null, today: null, revisionDoneToday: false, details: n => `<i data-details="${n}"></i>`
+  unitLabel: u => `S${u.n}`, query: "", openSurah: null, today: null, revisionDone: [], details: n => `<i data-details="${n}"></i>`
 }, extra || {});
 const derive = (hifz, extra) => M.derive(Object.assign({ hifz, hifzCurrent: null, ayahs: AYAHS, bounds: B, scheduled: [], recordedToday: false }, extra || {}));
 const full = {}; AYAHS.forEach((n, i) => { full[i + 1] = n; });
@@ -76,13 +76,16 @@ const full = {}; AYAHS.forEach((n, i) => { full[i + 1] = n; });
 
   await test('today revision lists the assigned units and keeps the daily mark separate from per-surah state', () => {
     const due = { units: [{ n: 2, m: 50, parts: [[1, 50]] }, { n: 112, m: 4, full: true, parts: [[1, 4]] }] };
-    const recorded = A.revision(derive({ 2: 50 }), ctx({ today: due, revisionDoneToday: true }));
+    const recorded = A.revision(derive({ 2: 50 }), ctx({ today: due, revisionDone: [2, 112] }));
     ok(/Surah 2/.test(recorded) && /Surah 112/.test(recorded), "both units are named");
     ok(/Ayahs 1–50/.test(recorded) && /Whole surah/.test(recorded), "ranges and whole surahs are distinguished");
     ok(/Start revision/.test(recorded) && /data-act="atlas-mushaf" data-review="true" data-n="2" data-a="1"/.test(recorded), "the start action opens the first due ayah in review mode");
-    ok((recorded.match(/scheduled/g) || []).length >= 2 && /today's revision complete/.test(recorded), "scheduled units and daily completion stay separate");
-    const notYet = A.revision(derive({ 2: 50 }), ctx({ today: due, revisionDoneToday: false }));
-    ok(/today's revision not complete/.test(notYet) && !/✓ today's/.test(notYet), "an unfinished day says so");
+    ok((recorded.match(/revised/g) || []).length >= 2 && /today's revision complete/.test(recorded) && /Undo mark/.test(recorded), "every unit ticked reads complete");
+    const notYet = A.revision(derive({ 2: 50 }), ctx({ today: due, revisionDone: [] }));
+    ok(/Revised 0 of 2/.test(notYet) && !/✓ today's/.test(notYet) && /Mark all/.test(notYet), "an unfinished day says none of two");
+    ok(!/is-whole|is-done/.test(notYet), "no card is coloured until it is revised");
+    const one = A.revision(derive({ 2: 50 }), ctx({ today: due, revisionDone: [112] }));
+    ok(/Revised 1 of 2/.test(one) && /data-act="hifz-rev-unit"[^>]*data-n="112" aria-pressed="true"/.test(one) && /data-n="2" aria-pressed="false"/.test(one), "one tick is one of two, on that surah only");
     ok(/Nothing is recorded yet/.test(A.revision(derive({ 2: 50 }), ctx({ today: null }))), "no plan, no invented units");
   });
 

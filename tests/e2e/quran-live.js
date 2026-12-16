@@ -165,15 +165,88 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     await ctx.close();
   });
 
-  await test('marking the day revised updates the atlas flag and keeps every surah scheduled, claiming no completion', async () => {
+  await test('marking the day revised updates the atlas flag and marks every due surah revised', async () => {
     const { p, ctx } = await open();
-    const before = await p.$eval('.atlas-rev-mini', e => e.textContent.replace(/\s+/g, ' '));
-    ok(/مراجعة اليوم لم تكتمل|today's revision not complete/.test(before), "the day starts unfinished");
+    const n = await p.$$eval('#atlas-revision .atlas-due', e => e.length);
+    const before = await p.$eval('#atlas-revision-flag', e => e.textContent.trim());
+    eq(before, `راجعت 0 من ${n}`, "the day starts at none of N revised");
     await p.click('#atlas-revision [data-act="hifz-rev"]');
     await p.waitForSelector('#atlas-revision .atlas-rev-flag.is-done');
     const inView = await p.$eval('#atlas-revision', e => e.textContent.replace(/\s+/g, ' '));
-    ok(/مكتملة|complete/.test(inView), "the revision view reads complete");
-    ok(/مجدولة|scheduled/.test(inView), "and every unit is still only scheduled: no surah is claimed as reviewed");
+    ok(/مراجعة اليوم مكتملة/.test(inView), "the revision view reads complete");
+    eq(await p.$$eval('#atlas-revision .atlas-due.is-done', e => e.length), n, "and every due card shows as revised");
+    await ctx.close();
+  });
+
+  await test('each due surah has its own revised tick, and ticking them all completes the day', async () => {
+    const { p, ctx, errors } = await open();
+    const ticks = p.locator('#atlas-revision [data-act="hifz-rev-unit"]');
+    const n = await ticks.count();
+    ok(n >= 2, `the seed gives at least two due surahs (${n})`);
+    eq(await p.locator('#atlas-revision .atlas-more-due').count(), 0, "six or fewer due surahs are all shown, with no collapse");
+    const box = await ticks.first().boundingBox();
+    ok(box.width >= 44 && box.height >= 44, `the tick is a 44px tap target (${box.width}x${box.height})`);
+    eq(await p.$$eval('#atlas-revision .atlas-due.is-done, #atlas-revision .atlas-due.is-whole', e => e.length), 0, "no card is coloured before anything is revised");
+    await ticks.first().click();
+    await p.waitForFunction(() => /^راجعت 1 من/.test(document.querySelector('#atlas-revision-flag').textContent.trim()));
+    eq(await p.$eval('#atlas-revision-flag', e => e.textContent.trim()), `راجعت 1 من ${n}`, "one tick reads one of N");
+    eq(await ticks.first().getAttribute('aria-pressed'), 'true', "the tick reports itself pressed");
+    eq(await p.$eval('#atlas-revision .atlas-due-item:first-child .atlas-due-state', e => e.textContent.trim()), 'تمت المراجعة', "the card's spoken state says revised");
+    ok(await p.evaluate(() => !(state.days[todayKey()] || {}).hifzRev), "a partial day does not set the day flag");
+    eq(await p.evaluate(() => location.hash), '#quran', "the tick does not open the Mushaf");
+    for (let i = 1; i < n; i++){ await ticks.nth(i).click(); await settle(p, 300); }
+    await p.waitForSelector('#atlas-revision .atlas-rev-flag.is-done');
+    ok(/✓ مراجعة اليوم مكتملة/.test(await p.$eval('#atlas-revision-flag', e => e.textContent)), "all ticked reads complete");
+    ok(await p.evaluate(() => !!state.days[todayKey()].hifzRev), "and the day flag is set by itself");
+    eq(await p.locator('#atlas-revision [data-act="hifz-rev"]').textContent(), 'إلغاء التسجيل', "the mark-all control now clears");
+    await p.click('#atlas-revision [data-act="hifz-rev"]');
+    await p.waitForFunction(() => /^راجعت 0 من/.test(document.querySelector('#atlas-revision-flag').textContent.trim()));
+    ok(await p.evaluate(() => { const d = state.days[todayKey()] || {}; return !d.hifzRev && !d.hifzRevDone; }), "undo clears the flag and the ticks");
+    eq(await p.locator('#atlas-revision [data-act="hifz-rev"]').textContent(), 'علّم الكل', "and offers to mark all again");
+    eq(errors, [], "no page errors");
+    await ctx.close();
+  });
+
+  await test('a day marked before per-surah ticks existed reads complete, here and on Today', async () => {
+    const { p, ctx } = await open();
+    /* the init script reseeds storage on every load, so the older day shape is written in place instead of by a reload */
+    await p.evaluate(() => { const k = todayKey(), d = getDay(k); d.hifzRev = true; delete d.hifzRevDone; saveDay(k, d); render(); });
+    await p.waitForSelector('#atlas-revision .atlas-rev-flag.is-done');
+    const n = await p.$$eval('#atlas-revision .atlas-due', e => e.length);
+    eq(await p.$$eval('#atlas-revision .atlas-due.is-done', e => e.length), n, "every due surah counts as revised");
+    /* the Today card that holds this row can be switched off, so the row is read from its own writer, as Today draws it */
+    const row = await p.evaluate(() => { const v = state.view; state.day = todayKey(); state.view = 'today'; const h = revisionTodayLine(); state.view = v; return h; });
+    ok(/راجعته ✓/.test(row), "the Today row agrees: " + row.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '));
+    await ctx.close();
+  });
+
+  await test('a tab still on the older build, which knows only the day flag, stays in step with the ticks and keeps schema 4', async () => {
+    const { p, ctx, errors } = await open();
+    const r = await p.evaluate(async () => {
+      const k = todayKey(), all = revisionFor(k).units.map(u => u.n), read = () => revisionDone(k).length, out = { all: all.length };
+      setRevisionDone(k, all.slice(0, 1)); out.one = read();
+      /* the older build marks the day: it sets hifzRev and leaves the ticks as they were */
+      let d = getDay(k); d.hifzRev = true; saveDay(k, d); out.marked = read();
+      setRevisionDone(k, all); out.full = [read(), !!state.days[k].hifzRev];
+      /* the older build clears the day: it drops hifzRev and leaves the full list of ticks */
+      d = getDay(k); delete d.hifzRev; saveDay(k, d); out.cleared = read();
+      await saveNow(); out.schema = JSON.parse(localStorage.getItem('hayati-v1')).schemaVersion; return out;
+    });
+    ok(r.all > 1, "the day has more than one due surah: " + r.all);
+    eq([r.one, r.marked, r.full, r.cleared, r.schema], [1, r.all, [r.all, true], 0, 4], "the day flag decides a whole day either way, and the store stays at schema 4");
+    eq(errors, [], "no page errors");
+    await ctx.close();
+  });
+
+  await test('a tab that finds a newer schema in storage, written by another tab, stops saving instead of writing over it', async () => {
+    const { p, ctx } = await open();
+    const r = await p.evaluate(async () => {
+      const newer = JSON.stringify(Object.assign(JSON.parse(localStorage.getItem('hayati-v1')), { schemaVersion: SCHEMA_VERSION + 1, marker: 'other tab' }));
+      localStorage.setItem('hayati-v1', newer); /* the same tab gets no storage event, as when it saves before the event lands */
+      saveSettings({ revDays: 3 }); await saveNow();
+      return { kept: localStorage.getItem('hayati-v1') === newer, noSave: state.noSave, recovery: state.recovery };
+    });
+    eq(r, { kept: true, noSave: true, recovery: 'newer' }, "the newer data stays as written and this tab turns read-only");
     await ctx.close();
   });
 

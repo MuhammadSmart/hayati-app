@@ -1,3 +1,15 @@
+## 2026-12-16.02 — per-surah revision ticks
+
+`APP_VERSION` 2026-12-16.01 → 2026-12-16.02 and `SHELL_CACHE` v188 → v189.
+
+- Each surah in «مراجعة اليوم» has its own ✓ tick. A ticked card turns green; an unticked card stays neutral, whether it is a whole surah or a range of ayahs.
+- The header reads «راجعت X من N» with a thin progress bar, and «✓ مراجعة اليوم مكتملة» once every due surah is ticked. Revised pages stay on a second line when there are any.
+- «علّم الكل» ticks every due surah; when all are ticked it becomes «إلغاء التسجيل» and clears them.
+- Up to six due surahs are all shown, with no «عرض أخرى».
+- Today's revision row reads the same ticks. A day marked complete before this version still counts every due surah as revised.
+- The day's revision mark still decides a whole day, so marking or undoing it from a tab left open on an older version keeps the ticks in step. Stored data stays at schema 4.
+- A tab that finds data saved by a newer schema stops saving instead of writing over it.
+
 ## 2026-12-16.01 — a lighter, livelier home
 
 `APP_VERSION` 2026-12-14.09 → 2026-12-16.01 and `SHELL_CACHE` v187 → v188.

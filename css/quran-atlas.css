@@ -70,9 +70,18 @@ html[dir="ltr"] .atlas-journey-head::before { transform: scaleX(-1); }
 .atlas-rev-line, .atlas-rev-note, .atlas-rev-empty, .atlas-map-note, .atlas-overview-note, .atlas-read-note { margin: 2px 0 0; color: var(--ink-2); font-size: 12px; }
 .atlas-rev-flag { font-size: 11px; padding: 1px 7px; color: var(--ink-2); border: 1px solid var(--line); border-radius: 999px; }
 .atlas-rev-flag.is-done { color: var(--good); background: var(--good-soft); }
-.atlas-due-list { display: grid; grid-template-columns: repeat(auto-fit,minmax(28%,1fr)); gap: 5px; padding: 0; margin: 7px 0 0; list-style: none; }
-.atlas-due { display: grid; align-content: center; justify-items: center; min-width: 0; min-height: 50px; width: 100%; height: 100%; gap: 1px; padding: 4px; border: 1px solid var(--line); border-radius: 10px; background: var(--gold-soft); color: var(--ink); font: inherit; cursor: pointer; }
-.atlas-due.is-whole { background: var(--good-soft); }
+.atlas-rev-progress { display: grid; gap: 4px; margin-block-start: 6px; justify-items: start; }
+.atlas-rev-bar { width: 100%; height: 4px; overflow: hidden; border-radius: 999px; background: var(--surface-2); }
+.atlas-rev-bar i { display: block; height: 100%; background: var(--good); border-radius: inherit; transition: width .3s ease; }
+.atlas-rev-pages { color: var(--ink-2); font-size: 11px; }
+.atlas-due-list { display: grid; grid-template-columns: repeat(auto-fit,minmax(40%,1fr)); gap: 5px; padding: 0; margin: 7px 0 0; list-style: none; }
+.atlas-due-item { position: relative; min-width: 0; }
+.atlas-due { display: grid; align-content: center; justify-items: center; min-width: 0; min-height: 50px; width: 100%; height: 100%; gap: 1px; padding: 4px; padding-inline-end: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; }
+.atlas-due.is-done { background: var(--good-soft); color: var(--good); }
+.atlas-due.is-done .atlas-due-what { color: var(--good); }
+.atlas-due-tick { position: absolute; inset-block-start: 0; inset-inline-end: 0; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--ink-2); font: inherit; cursor: pointer; }
+.atlas-due-tick span { display: grid; place-items: center; width: 24px; height: 24px; border: 1.5px solid currentColor; border-radius: 50%; font-size: 13px; line-height: 1; }
+.atlas-due-tick.is-done span { border-color: var(--good); background: var(--good); color: var(--surface); }
 .atlas-due-name { font-family: var(--ar); font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
 .atlas-due-what { font-size: 11px; color: var(--ink-2); overflow-wrap: anywhere; }
 .atlas-rev-actions .atlas-start-rev { flex: 1; color: var(--gold); }
