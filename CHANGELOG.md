@@ -5,6 +5,8 @@
 - «ابدأ المراجعة» opens the first surah of today's revision that is not ticked yet, so pressing it again walks the list in order.
 - A surah opened from today's list (from «ابدأ المراجعة» or by tapping it) shows «أكملت المراجعة ✓» in the Mushaf. Pressing it ticks that surah green, adds the pages of its due ayahs to today's revision pages, shows the encouraging line, and returns to the list with focus on the tick. The reading goal and the khatma bookmark stay unchanged.
 - A review page link (`#mushaf/review/page/N`) keeps «أكملت مراجعة الصفحة» as before.
+- The finish action is also in the text-mode footer while the first ayah is selected, and a reload of the same tab keeps the surah being revised. Leaving the reader ends it.
+- Finishing a surah saves the pages and the tick in one write, so a failed save keeps neither. It first takes any newer copy of the day that another open tab saved, so that tab's fields stay.
 
 ## 2026-12-16.03 — a calmer Quran journey with cards that open and close
 

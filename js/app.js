@@ -288,6 +288,8 @@ let lastText = null; /* the exact text this tab last read or wrote; if storage d
 const adoptText = text => { const raw = JSON.parse(text); if (!isObj(raw) || !Number.isInteger(raw.schemaVersion) || raw.schemaVersion > SCHEMA_VERSION) return false;
   const m = migrateData(clone(raw)); if (!m) return false; COLS.forEach(c => { state[c] = isObj(m[c]) ? m[c] : {}; }); state.settings = isObj(m.settings) ? m.settings : {}; return true; };
 /* A failed save puts memory back to what storage still holds, so the screen never shows a change that is not stored. */
+/* before a whole-day write with nothing pending, take what another tab stored since this one last read, so its fields are kept */
+function syncLocal(){ if (db || pending.size || flushing) return; try { const t = localStorage.getItem(LS_KEY); if (t !== null && t !== lastText && !stopIfNewer(t) && adoptText(t)) lastText = t; } catch(e){} }
 function restoreFromStorage(){ try { const t = localStorage.getItem(LS_KEY); if (t !== null) adoptText(t); } catch(e){} }
 /* another tab, running a newer build, wrote a newer schema: this tab stops saving (the same read-only state as at start-up) so its
    older snapshot can never be written over that data */
@@ -1612,7 +1614,7 @@ function viewMushaf(){
     ${mode==="page" ? book : `<div class="mhead" style="margin-top:12px"><span>${esc(names)}</span><span>${L("الجزء","Juz")} ${toArDigits(juz)} · ${L("الحزب","Hizb")} ${toArDigits(Math.ceil(hq/4))}</span></div>
     <div class="mpage" dir="rtl" lang="ar" style="--qsize:${QSIZE}px">${body}</div>
     ${bar}
-    ${state.selAya ? "" : `<div class="mfoot"><span class="small muted">${review ? L("وضع المراجعة", "Review mode") : isMark ? L("هذه علامة الختمة.", "This is your khatma bookmark.") : `<button class="btn sm ghost" data-act="m-mark">${L("اجعل علامتي هنا","Move my bookmark here")}</button>`}</span>
+    ${state.selAya && !revUnit ? "" : `<div class="mfoot"><span class="small muted">${review ? L("وضع المراجعة", "Review mode") : isMark ? L("هذه علامة الختمة.", "This is your khatma bookmark.") : `<button class="btn sm ghost" data-act="m-mark">${L("اجعل علامتي هنا","Move my bookmark here")}</button>`}</span>
       <button class="btn primary" data-act="${confirmAct}" data-p="${p}" data-n="1"${confirmAria}>${confirmLabel}</button></div>`}`}
   </div>
   <div class="card" style="margin-top:14px"><form class="inline" data-form="q-search"><input type="search" id="q-search" name="q" placeholder="${L("ابحث في القرآن: الصبر","Search the Quran in Arabic: الصبر")}" value="${esc(state.qSearch||"")}" aria-label="${L("ابحث في القرآن","Search the Quran")}" required><button class="btn">${L("بحث","Search")}</button></form>
@@ -1991,8 +1993,9 @@ function revisionDone(k){
   return keep.length === units.length ? [] : keep;
 }
 /* stores the ticked surahs; hifzRev (the day flag the streak and the day score read) follows when every unit is ticked */
-function setRevisionDone(k, list){
+function setRevisionDone(k, list, edit){
   const r = revisionFor(k), units = r ? r.units.map(u => u.n) : [], day = getDay(k), keep = units.filter(n => list.includes(n));
+  if (edit) edit(day);   /* other fields of the same day go in the same save */
   if (keep.length) day.hifzRevDone = keep; else delete day.hifzRevDone;
   if (units.length && keep.length === units.length) day.hifzRev = true; else delete day.hifzRev;
   saveDay(k, day);

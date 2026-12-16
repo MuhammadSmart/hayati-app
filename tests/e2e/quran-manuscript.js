@@ -273,6 +273,68 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     await ctx.close();
   });
 
+  /* reviewer at 190496a: text mode, reload, one save, and another tab's same-day fields */
+  const startGuided = async p => {
+    const u = await p.evaluate(() => { const x = revisionFor(todayKey()).units[0]; return { n: x.n, a: (x.parts && x.parts.length ? x.parts[0][0] : 1) }; });
+    await p.click('.atlas-start-rev');
+    await p.locator('[data-act="m-revise-surah"]').first().waitFor();
+    return u;
+  };
+
+  await test('in text mode the selected first ayah still offers «أكملت المراجعة»', async () => {
+    const { p, ctx } = await open({ seed: REV_SEED });
+    await p.evaluate(() => { state.mushafMode = 'text'; });
+    const u = await startGuided(p);
+    ok(await p.locator('.aya.sel').count() > 0, 'the route selects the first due ayah');
+    await p.locator('.mfoot [data-act="m-revise-surah"]').click();
+    await p.waitForFunction(() => location.hash === '#quran');
+    await p.locator(`#atlas-revision .atlas-due-tick.is-done[data-n="${u.n}"]`).waitFor();
+    eq(await p.evaluate(n => revisionDone(todayKey()).includes(n), u.n), true, 'finishing from text mode ticks the surah');
+    await ctx.close();
+  });
+
+  await test('a reload keeps the surah being revised, and leaving the reader ends it', async () => {
+    const { p, ctx } = await open({ seed: REV_SEED });
+    const u = await startGuided(p);
+    await p.reload();
+    await p.locator('[data-act="m-revise-surah"]').first().waitFor();
+    eq(await p.evaluate(() => state.reviewSurah), u.n, 'the reader still finishes the same surah after a reload');
+    await p.click('[data-act="m-back"]');
+    await p.waitForFunction(() => location.hash === '#quran');
+    await p.click('.atlas-hero [data-act="atlas-mushaf"]');
+    await p.locator('[data-act="m-read"]').waitFor();
+    eq(await p.evaluate(() => [state.reviewSurah, sessionStorage.getItem('hayati-rev-surah')]), [null, null], 'ordinary reading carries no surah review');
+    await ctx.close();
+  });
+
+  await test('finishing a surah is one save: when it fails, neither the pages nor the tick stay', async () => {
+    const { p, ctx } = await open({ seed: REV_SEED });
+    const u = await startGuided(p);
+    const before = await p.evaluate(() => quranOf(todayKey()).rev);
+    await p.evaluate(() => { const set = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (k, v){ if (k === 'hayati-v1') throw new Error('quota'); return set.call(this, k, v); }; });
+    await p.click('[data-act="m-revise-surah"]');
+    await p.waitForFunction(() => location.hash === '#quran');
+    await settle(p, 400);
+    ok(/ما اتحفظش/.test(await p.$eval('#toast', e => e.textContent)), 'the failure message is on screen');
+    eq(await p.evaluate(n => [quranOf(todayKey()).rev, revisionDone(todayKey()).includes(n)], u.n), [before, false], 'no pages and no tick are kept');
+    eq(await p.evaluate(() => { const d = JSON.parse(localStorage.getItem('hayati-v1')).days[todayKey()] || {}; return [(d.quran || {}).rev || 0, !!d.hifzRevDone]; }), [before, false], 'and storage holds neither');
+    await ctx.close();
+  });
+
+  await test('finishing a surah keeps a same-day field another tab saved', async () => {
+    const { p, ctx } = await open({ seed: REV_SEED });
+    const u = await startGuided(p);
+    await p.evaluate(() => { const o = JSON.parse(localStorage.getItem('hayati-v1')), k = todayKey(); o.days[k] = Object.assign({ date: k }, o.days[k], { prayers: { fajr: 'ontime' } }); localStorage.setItem('hayati-v1', JSON.stringify(o)); });
+    await p.click('[data-act="m-revise-surah"]');
+    await p.waitForFunction(() => location.hash === '#quran');
+    await settle(p, 300);
+    const d = await p.evaluate(() => JSON.parse(localStorage.getItem('hayati-v1')).days[todayKey()]);
+    eq((d.prayers || {}).fajr, 'ontime', "the other tab's prayer is still stored");
+    ok((d.hifzRevDone || []).includes(u.n) && d.quran.rev > 0, 'next to the tick and the pages');
+    await ctx.close();
+  });
+
   await test('a review page link records revision pages without touching the reading goal', async () => {
     const { p, ctx } = await open({ seed: REV_SEED });
     await p.evaluate(() => { location.hash = '#mushaf/review/page/' + SURAH_START[revisionFor(todayKey()).units[0].n]; });
