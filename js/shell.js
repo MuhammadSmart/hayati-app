@@ -154,6 +154,8 @@ document.addEventListener("click", e => {
   e.preventDefault(); toViewTop();
 });
 let toastTimer = 0;
+/* a different encouraging line each time a surah is marked revised: shown, and read out by a screen reader too */
+function cheerRevision(){ const m = HayatiQuranAtlas.cheer(L), live = document.getElementById("live"); toast(m); if (live) live.textContent = m; }
 function toast(msg){ const t = document.getElementById("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(()=>{ t.hidden = true; }, 3500); }
 let skyMin = 0;
 function tick(){
@@ -473,8 +475,8 @@ const ACT = {
   "open-mushaf": () => { state.mushafPage = S().readingPage || 1; state.selAya = null; state.hitAya = null; location.hash = "#mushaf"; },
   "open-adhkar": el => { state.duaCatName = el.dataset.n; state.duaCat = null; location.hash = "#adhkar"; },
   "mp": el => { goMushaf((state.mushafPage||1) + +el.dataset.d); },
-  "hifz-rev": el => { const k = el.dataset.k || state.day, r = revisionFor(k), all = r ? r.units.map(u => u.n) : []; setRevisionDone(k, revisionDone(k).length === all.length ? [] : all); },
-  "hifz-rev-unit": el => { const k = el.dataset.k || state.day, n = +el.dataset.n, done = revisionDone(k); setRevisionDone(k, done.includes(n) ? done.filter(x => x !== n) : done.concat(n)); },
+  "hifz-rev": el => { const k = el.dataset.k || state.day, r = revisionFor(k), all = r ? r.units.map(u => u.n) : [], on = revisionDone(k).length !== all.length; setRevisionDone(k, on ? all : []); if (on && all.length && typeof HayatiQuranAtlas === "object") cheerRevision(); },
+  "hifz-rev-unit": el => { const k = el.dataset.k || state.day, n = +el.dataset.n, done = revisionDone(k), on = !done.includes(n); if (on && typeof HayatiQuranAtlas === "object") HayatiQuranAtlas.UI.pop = n; setRevisionDone(k, on ? done.concat(n) : done.filter(x => x !== n)); if (on && typeof HayatiQuranAtlas === "object") cheerRevision(); },
   "khatma-target-clear": () => saveSettings({khatmaTarget: null}),
   "aya-fav": () => { if (!state.selAya) return; const [s,a] = state.selAya, fav = (S().favAyahs||[]).slice(), i = fav.findIndex(f=>f[0]===s&&f[1]===a); if (i >= 0) fav.splice(i,1); else fav.push([s,a]); saveSettings({favAyahs: fav.slice(-500)}); },
   "fav-ayah-del": el => { const s = +el.dataset.s, a = +el.dataset.a; saveSettings({favAyahs: (S().favAyahs||[]).filter(f=>!(f[0]===s&&f[1]===a))}); },
@@ -660,6 +662,7 @@ const ACT = {
   "atlas-view": el => {
     const v = el.dataset.v;
     if ((v === "schedule" || v === "reading") && !HayatiQuranAtlas.UI[v]){ HayatiQuranAtlas.toggleSection(v); render(); }
+    else if (HayatiQuranAtlas.UI.fold[v] === false){ HayatiQuranAtlas.toggleFold(v); render(); }
     const section = document.getElementById(`atlas-${v}`);
     const target = section?.querySelector(".atlas-disclosure-head") || section;
     if (!target) return;
@@ -667,6 +670,7 @@ const ACT = {
     target.scrollIntoView({block:"start"});
   },
   "atlas-disclosure": el => { HayatiQuranAtlas.toggleSection(el.dataset.v); render(); },
+  "atlas-fold": el => { HayatiQuranAtlas.toggleFold(el.dataset.v); render(); },
   "atlas-chooser": () => { HayatiQuranAtlas.setChooser(); render(); },
   "atlas-juz-go": el => {
     const j = +el.dataset.j, m = hifzModel(), hasQuery = !!state.hifzSearch.trim();

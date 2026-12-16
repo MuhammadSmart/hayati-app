@@ -207,6 +207,26 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     await ctx.close();
   });
 
+  await test('ticking a surah revised shows an encouraging line, a different one each time', async () => {
+    const { p, ctx, errors } = await open();
+    const ticks = p.locator('#atlas-revision [data-act="hifz-rev-unit"]');
+    const n = await ticks.count();
+    ok(n >= 2, `the seed gives at least two due surahs (${n})`);
+    const lines = [];
+    for (let i = 0; i < 2; i++){
+      await ticks.nth(i).click();
+      await p.waitForFunction(() => !document.getElementById('toast').hidden);
+      lines.push(await p.$eval('#toast', e => e.textContent.trim()));
+      eq(await p.$eval('#live', e => e.textContent.trim()), lines[i], 'the line is read out too');
+    }
+    ok(lines[0] && lines[1] && lines[0] !== lines[1], `two ticks, two different lines: ${lines.join(' | ')}`);
+    const shown = await p.$eval('#toast', e => e.textContent.trim());
+    await ticks.first().click(); await settle(p, 300);
+    eq(await p.$eval('#toast', e => e.textContent.trim()), shown, 'untick shows no new line');
+    eq(errors, [], 'no page errors');
+    await ctx.close();
+  });
+
   await test('a day marked before per-surah ticks existed reads complete, here and on Today', async () => {
     const { p, ctx } = await open();
     /* the init script reseeds storage on every load, so the older day shape is written in place instead of by a reload */

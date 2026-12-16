@@ -5,7 +5,7 @@ const APP_MODE = !!window.HAYATI_APP;
    downloaded marks in shell.js. sw.js names the same cache in MUSHAF_CACHE and serves the pages from it; a literal that
    drifted from that name would put a downloaded page in a cache the worker never reads and wipes on the next activation. */
 const MUSHAF_CACHE_NAME = "hayati-mushaf-1441";
-const APP_VERSION = "2026-12-16.02";
+const APP_VERSION = "2026-12-16.03";
 window.__HAYATI_BUILD__ = APP_VERSION;
 
 /* Tafsir al-Muyassar is QuranEnc's arabic_moyassar dataset. Their published conditions (quoted in NOTICE.md §4) ask
@@ -1164,7 +1164,7 @@ function atlasCtx(){
   const logUndo = typeof HayatiQuranAtlas === "object" ? HayatiQuranAtlas.UI.logUndo : null;
   return { L, LANG, SURAH_AR, SURAH_TR, esc, nf, unitLabel, query: state.hifzSearch || "",
     today: revisionFor(day), revisionDate: day, revisionDone: revisionDone(day), revisionPagesToday: quranOf(day).rev,
-    openSurah: state.openSurah, readingPage: S().readingPage, juzOf, nextAyah: quranNext,
+    openSurah: state.openSurah, visit: state.visit, readingPage: S().readingPage, juzOf, nextAyah: quranNext,
     logUndo: logUndo?.mem === quranMem() ? logUndo : null,
     bulkUndo: HayatiQuranAtlas.UI.bulkUndo?.mem === quranMem() ? HayatiQuranAtlas.UI.bulkUndo : null,
     readingCard: typeof quranCard === "function" ? quranCard({ insideAtlas: true }) : "",
