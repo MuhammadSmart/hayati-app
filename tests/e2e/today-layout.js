@@ -220,7 +220,7 @@ const { populated } = require('../fixtures/populated');
 
   /* review of #196: in English the due line read "undefined". English titles wrap to two lines, so the last tile can sit
      under the bottom bar at 390x844; the owner's first-screen rule is the prayer card and the Quran tile. */
-  await test('in English the Quran tile shows the due count, and the prayer card and the Quran tile are on the first screen', async () => {
+  await test('in English the Quran tile shows the due count, and every tile is above the bottom bar', async () => {
     const c = await ctxAt('2026-12-06T14:20:00Z', d => { REV(d); d.settings.lang = 'en'; }); await c.addInitScript(() => { if (location.protocol !== 'about:') localStorage.setItem('hayati-lang', 'en'); });
     const p = await open(c);
     eq(await p.evaluate(() => document.documentElement.dir), 'ltr', 'English, left to right');
@@ -228,7 +228,11 @@ const { populated } = require('../fixtures/populated');
     const b = await visibleBottom(p);
     const seen = await p.evaluate(b => ['#hero', '#free .dc-quran'].map(q => { const x = document.querySelector(q).getBoundingClientRect(); return x.top >= 0 && x.bottom <= b; }), b);
     eq(seen, [true, true], 'the prayer card and the Quran tile are above the bottom bar');
-    ok(await p.locator('#free .dc-go').count() >= 7, 'every tile is on the card');
+    /* the owner chose shorter English titles so that, as in the review, every tile sits above the bottom bar */
+    await p.evaluate(() => scrollTo(0, 0));
+    const tiles = await p.evaluate(() => [...document.querySelectorAll('#free .dc-go')].map(e => { const r = e.getBoundingClientRect(); return [e.querySelector('b').innerText, Math.round(r.top), Math.round(r.bottom), Math.round(e.querySelector('b').getBoundingClientRect().height)]; }));
+    ok(tiles.length >= 7, 'every tile is on the card');
+    eq(tiles.filter(t => t[2] > b), [], `every tile is above the bottom bar at ${b}: ` + JSON.stringify(tiles));
     eq(p.errs, []); await p.ctx.close(); });
 
   await test('with no surah due the Quran tile says so and still opens the revision card', async () => {
