@@ -237,6 +237,18 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     await ctx.close();
   });
 
+  await test('a tab that finds a newer schema in storage, written by another tab, stops saving instead of writing over it', async () => {
+    const { p, ctx } = await open();
+    const r = await p.evaluate(async () => {
+      const newer = JSON.stringify(Object.assign(JSON.parse(localStorage.getItem('hayati-v1')), { schemaVersion: SCHEMA_VERSION + 1, marker: 'other tab' }));
+      localStorage.setItem('hayati-v1', newer); /* the same tab gets no storage event, as when it saves before the event lands */
+      saveSettings({ revDays: 3 }); await saveNow();
+      return { kept: localStorage.getItem('hayati-v1') === newer, noSave: state.noSave, recovery: state.recovery };
+    });
+    eq(r, { kept: true, noSave: true, recovery: 'newer' }, "the newer data stays as written and this tab turns read-only");
+    await ctx.close();
+  });
+
   await test('offline: a reload with no network still draws the whole map from the cache', async () => {
     const { p, ctx } = await open();
     await p.evaluate(() => navigator.serviceWorker.ready);

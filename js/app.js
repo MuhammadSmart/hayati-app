@@ -292,16 +292,21 @@ const adoptText = text => { const raw = JSON.parse(text); if (!isObj(raw) || !Nu
   const m = migrateData(clone(raw)); if (!m) return false; COLS.forEach(c => { state[c] = isObj(m[c]) ? m[c] : {}; }); state.settings = isObj(m.settings) ? m.settings : {}; return true; };
 /* A failed save puts memory back to what storage still holds, so the screen never shows a change that is not stored. */
 function restoreFromStorage(){ try { const t = localStorage.getItem(LS_KEY); if (t !== null) adoptText(t); } catch(e){} }
+/* another tab, running a newer build, wrote a newer schema: this tab stops saving (the same read-only state as at start-up) so its
+   older snapshot can never be written over that data */
+function stopIfNewer(text){ let v = null; try { v = JSON.parse(text).schemaVersion; } catch(e){}
+  if (!Number.isInteger(v) || v <= SCHEMA_VERSION) return false; state.recovery = "newer"; state.noSave = true; return true; }
 /* Per-document merge, never a silent whole-store overwrite: if another tab saved first, start from its data and re-apply only the documents this tab changed (those documents are last-write-wins). */
 function saveLocal(items){
   if (state.noSave) return false;
-  try { if (items && items.length){ const cur = localStorage.getItem(LS_KEY);
+  try { const cur = localStorage.getItem(LS_KEY); if (cur !== null && cur !== lastText && stopIfNewer(cur)) return false;
+    if (items && items.length){
       if (cur !== null && lastText !== null && cur !== lastText && adoptText(cur)){ items.forEach(([pa,d]) => applyLocal(pa, d)); state.mergedExternal = true; } }
     const o = {schemaVersion:SCHEMA_VERSION, settings:state.settings}; COLS.forEach(c => { o[c] = state[c]; });
     const s = JSON.stringify(o); localStorage.setItem(LS_KEY, s); const okw = localStorage.getItem(LS_KEY) === s; if (okw) lastText = s; return okw; } catch(e){ return false; }
 }
 /* another tab saved while this one is idle: take its data and redraw */
-window.addEventListener("storage", e => { if (e.key !== LS_KEY || e.newValue === null || pending.size || flushing || state.noSave) return; try { if (adoptText(e.newValue)){ lastText = e.newValue; render(); } } catch(err){} });
+window.addEventListener("storage", e => { if (e.key !== LS_KEY || e.newValue === null || pending.size || flushing || state.noSave) return; try { if (adoptText(e.newValue)){ lastText = e.newValue; render(); } else if (stopIfNewer(e.newValue)) render(); } catch(err){} });
 function startLocal(){
   state.mode = "local";
   let text = null; try { text = localStorage.getItem(LS_KEY); } catch(e){}
