@@ -160,7 +160,7 @@ const Q = require('../../js/quran-core.js');
     eq([bk.schemaVersion, bk.settings.quran.mem, Object.keys(bk.qsessions).length], [5, made.mem, 2]);
     const b = await open(null);
     const rb = await b.evaluate(async bk => { const v = validateBackup(JSON.parse(JSON.stringify(bk))); state.importData = v; await applyImport('replace'); return { ok: v.ok, w: v.warnings, mem: state.settings.quran.mem, list: quranSessionList(), ls: JSON.parse(localStorage.getItem('hayati-v1')).schemaVersion }; }, bk);
-    eq([rb.ok, rb.w, rb.mem, rb.list, rb.ls], [true, [], made.mem, made.list, 4], 'replace: identical ranges and sessions');
+    eq([rb.ok, rb.w, rb.mem, rb.list, rb.ls], [true, [], made.mem, made.list, 5], 'replace: identical ranges and sessions');
     /* an old backup (schema 2, legacy hifz only) */
     const c = await open(null);
     const rc = await c.evaluate(async bk => { const v = validateBackup(bk); const conv = v.clean.settings.quran.mem; state.importData = v; await applyImport('replace'); return { conv, mem: state.settings.quran.mem, hifz: state.settings.hifz, days: state.days }; },

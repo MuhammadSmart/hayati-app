@@ -35,7 +35,7 @@ const fs = require('fs');
     eq(bk.photos, { '2026-12-01': PNG }); eq(bk.dhikr, { 'hayati-dhikr-2026-12-01': { 0: 33 } }); eq(bk.prefs['hayati-qsize'], '30'); eq(bk.schemaVersion, 5); eq(bk.format, 'hayati-backup');
     const b = await fresh();
     const res = await b.evaluate(async (bk) => { const v = validateBackup(JSON.parse(JSON.stringify(bk))); if (!v.ok) return { err: v.errors }; state.importData = v; await applyImport('replace'); return { days: state.days, tasks: state.tasks, money: state.money, photos: await idbAll(), dhikr: localStorage.getItem('hayati-dhikr-2026-12-01'), q: localStorage.getItem('hayati-qsize'), ls: JSON.parse(localStorage.getItem('hayati-v1')).schemaVersion }; }, bk);
-    eq(res.days, legacyV1.days); eq(res.tasks, legacyV1.tasks); eq(res.money, legacyV1.money); eq(res.photos, { '2026-12-01': PNG }); eq(res.dhikr, '{"0":33}'); eq(res.q, '30'); eq(res.ls, 4);
+    eq(res.days, legacyV1.days); eq(res.tasks, legacyV1.tasks); eq(res.money, legacyV1.money); eq(res.photos, { '2026-12-01': PNG }); eq(res.dhikr, '{"0":33}'); eq(res.q, '30'); eq(res.ls, 5);
     await a.ctx.close(); await b.ctx.close(); });
 
   await test('old backup files (no format/version/photos) still import', async () => {
