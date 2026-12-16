@@ -217,7 +217,7 @@ function heroCard(){
       <button class="btn sm ${ad.sleep ? "primary" : ""}" data-act="adhkar" data-k="sleep">${L("النوم", "Before sleep")}</button>
       <button class="btn sm" data-act="listen-adhkar" data-n="أذكار الصباح والمساء">${L("▶ استمع", "▶ Listen")}</button>
       <button class="btn sm ghost" data-act="open-adhkar" data-n="أذكار الصباح والمساء">${L("اقرأ الأذكار ↗", "Read the adhkar ↗")}</button></div></details>
-    <details id="sun-details" class="hero-more" ${state.sunOpen ? "open" : ""}><summary>${L("السنن", "Sunnah")}${sunN ? ` <span class="muted small hm-s">· ${sunN}/${SUNNAH.length}</span><span class="muted small hm-k">✓</span>` : ""}</summary><div class="toggles" style="margin-top:8px">
+    <details id="sun-details" class="hero-more" ${state.sunOpen ? "open" : ""}><summary>${L("السنن", "Sunnah")}${sunN ? ` <span class="muted small hm-k">✓</span>` : ""}</summary><div class="toggles" style="margin-top:8px">
       ${SUNNAH.map(x => `<button class="btn sm ${(d.sunnah || {})[x.k] ? "on" : ""}" data-act="sunnah" data-k="${x.k}" aria-pressed="${!!(d.sunnah || {})[x.k]}">${L(x.ar, x.en)}</button>`).join("")}</div></details>
     <details id="meta-details" class="hero-more" ${state.metaOpen ? "open" : ""}><summary>${L("الشروق", "Sunrise")} ${fmtTime(t.sunrise)}</summary>
     <p class="hero-meta small muted">${L("الشروق", "Sunrise")} ${fmtTime(t.sunrise)} · ${esc(L(method.ar || cityName(), method.en || cityName()))} · ${esc(cityName())}</p></details></div></section>`;
@@ -448,12 +448,23 @@ function viewToday(){
   const top = night ? nightCard() + reflectCard() : "";
   const hero = heroCard() + fridayRow() + setupCard() + (typeof introCard === "function" ? introCard() : "");
   const items = todayFlow(showMh && muhasabahState(ev.day) !== "legacy");
+  /* home redesign (owner's brief, 16 Dec 2026): what you started, then one read for yourself, right under the ways in.
+     Neither is a switchable card: each is there when it has something real to show and absent otherwise. */
+  const fi = items.findIndex(x => x.id === "free") + 1;
+  items.splice(fi, 0, {id: "continue", html: typeof continueCard === "function" ? continueCard() : ""}, {id: "moment", html: typeof momentCard === "function" ? momentCard() : ""});
   const body = `<div class="flow">${hero}${top}${items.map(x => x.html).join("")}</div>`;
   const mh = showMh ? `<div class="flow home-mh" style="margin-top:14px">${muhasabahCard()}</div>` : "";
   /* the Khatma card and the 30-day read chart live here now: the Quran section is memorisation and revision only.
      Both are the same markup and the same handlers they had there, so nothing about them changes. */
   const quranCards = typeof khatmaCards === "function" ? `<div class="grid" style="margin-top:14px">${khatmaCards()}</div>` : "";
-  return `<div class="home-head">${dayBar(null, "", true)}</div>` + (f ? `<div class="focus">${L("هدف الأسبوع ده", "This week's focus")}: <b>${esc(f)}</b></div>` : "") + body + mh + quranCards;
+  /* the greeting takes the place of «اليوم» beside the city, so the header gains no line */
+  const mood = homeMood(), greet = mood === "dawn" || mood === "morning" ? L("صباح الخير", "Good morning") : L("مساء الخير", mood === "afternoon" ? "Good afternoon" : "Good evening");
+  return `<div class="home" data-mood="${mood}"><div class="home-head">${dayBar(null, "", true, greet)}</div>` + (f ? `<div class="focus">${L("هدف الأسبوع ده", "This week's focus")}: <b>${esc(f)}</b></div>` : "") + body + mh + quranCards + `</div>`;
+}
+/* the page's light follows the local clock, from today's own prayer times: the layout never changes, only the tint */
+function homeMood(now = new Date()){
+  const t = prayerTimes(todayKey()), m = 60e3;
+  return now < t.fajr || now >= t.isha ? "night" : now < +t.sunrise + 45 * m ? "dawn" : now < t.dhuhr ? "morning" : now < +t.maghrib - 45 * m ? "afternoon" : "sunset";
 }
 const setupFinish = () => { saveSettings({setupDone: true}); state.introFocus = true; render(); toast(L("تمام! تقدر تغيّر الحاجات دي من صفحاتها في أي وقت.", "Done! You can change any of this on its own page at any time.")); };
 Object.assign(ACT, {

@@ -5,7 +5,7 @@ const APP_MODE = !!window.HAYATI_APP;
    downloaded marks in shell.js. sw.js names the same cache in MUSHAF_CACHE and serves the pages from it; a literal that
    drifted from that name would put a downloaded page in a cache the worker never reads and wipes on the next activation. */
 const MUSHAF_CACHE_NAME = "hayati-mushaf-1441";
-const APP_VERSION = "2026-12-14.09";
+const APP_VERSION = "2026-12-16.01";
 window.__HAYATI_BUILD__ = APP_VERSION;
 
 /* Tafsir al-Muyassar is QuranEnc's arabic_moyassar dataset. Their published conditions (quoted in NOTICE.md §4) ask
@@ -732,11 +732,11 @@ const lastNDays = (n, end=todayKey()) => Array.from({length:n},(_,i)=>addDays(en
 const disabledAttr = on => on ? `disabled style="opacity:.4"` : "";
 
 /* ---------- views ---------- */
-function dayBar(title, extra, noNav){
+function dayBar(title, extra, noNav, lead){
   const k = state.day, isToday = k === todayKey();
   return `<div class="daybar">
     <div><h1 class="dpick"><span>${esc(title || fmtDay(k,{weekday:"long",day:"numeric",month:"long"}))}</span><span class="dpick-ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><input type="date" class="dpick-in" id="day-pick" data-change="pick-day" value="${k}" max="${todayKey()}" aria-label="${L("اختر التاريخ","Choose date")}" title="${L("اختر التاريخ","Choose date")}"></h1>
-      <div class="row"><span class="hijri">${esc(hijriText(k))}</span><span class="sub">${isToday?L("اليوم · ","Today · ")+esc(cityName()):esc(fmtDay(k,{weekday:"short",day:"numeric",month:"short",year:"numeric"}))}</span></div></div>
+      <div class="row"><span class="hijri">${esc(hijriText(k))}</span><span class="sub">${isToday?(lead || L("اليوم","Today"))+" · "+esc(cityName()):esc(fmtDay(k,{weekday:"short",day:"numeric",month:"short",year:"numeric"}))}</span></div></div>
     ${noNav ? (extra ? `<div class="nav">${extra}</div>` : "") : `<div class="nav"><button class="iconbtn" data-act="day" data-d="-1" aria-label="${L("اليوم السابق","Previous day")}">${prevArrow()}</button>
       ${isToday?"":`<button class="iconbtn" data-act="day-today">${L("اليوم","Today")}</button>`}
       <button class="iconbtn" data-act="day" data-d="1" aria-label="${L("اليوم التالي","Next day")}" ${disabledAttr(isToday)}>${nextArrow()}</button>${extra || ""}</div>`}</div>`;

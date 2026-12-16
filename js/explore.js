@@ -625,10 +625,13 @@ function exResumeList(n){
   const lib = state.library || {}, items = Object.keys(lib).filter(id => lib[id] && ["opened", "started", "progress"].includes(lib[id].st)).map(id => exGet(id)).filter(Boolean);
   return HayatiExplore.resumable(items, exProfile(), exCtx({minutes: 0, intent: null, only: null, exclude: [], online: navigator.onLine})).slice(0, n);
 }
-function exResumeRow(it){
+function exResumePct(it){
   const lib = libOf(it.id) || {}, vid = it.type === "video", wg = it.type === "interactive" && lib.wg, steps = it.widget && Array.isArray(it.widget.steps) ? it.widget.steps.length : 0;
-  const pct = wg && Number.isInteger(wg.i) && steps ? L(`وقفت عند خطوة ${(Math.min(wg.i, steps - 1) + 1)} من ${steps}`, `Stopped at step ${Math.min(wg.i, steps - 1) + 1} of ${steps}`) : wg ? L("بدأته", "Started")
+  return wg && Number.isInteger(wg.i) && steps ? L(`وقفت عند خطوة ${(Math.min(wg.i, steps - 1) + 1)} من ${steps}`, `Stopped at step ${Math.min(wg.i, steps - 1) + 1} of ${steps}`) : wg ? L("بدأته", "Started")
     : lib.p ? (vid ? L(`شفت حوالي ${lib.p}٪`, `About ${lib.p}% watched`) : L(`قريت ${lib.p}٪`, `${lib.p}% read`)) : L("فتحته", "Opened");
+}
+function exResumeRow(it){
+  const vid = it.type === "video", pct = exResumePct(it);
   return `<button type="button" class="ex-row" data-act="${vid ? "watch-open" : it.type === "interactive" ? "ex-show" : "ex-read"}" data-id="${esc(it.id)}"><span class="ex-cat k-${esc(it.category)}">${esc(exCatL(it.category))}</span><span class="ex-row-t" ${exDir(it)}>${esc(it.title)}</span><span class="small muted">${esc(L(EX_TYPE[it.type][0], EX_TYPE[it.type][1]))} · ${exDur(it.estimatedDuration || 60)} · ${pct}</span></button>`;
 }
 function exContinue(){
@@ -1046,30 +1049,65 @@ function todayPaths(){ return todayPool().paths.map(p => Object.assign({}, p, {d
    ways into free time are all visible at once (two columns on a phone, nothing to swipe sideways), with the calm minute,
    five minutes and the healthy feed (not at night) right under them. It replaces the separate pause card, which was off
    by default since 3.0. */
+/* home redesign (owner's brief, 16 Dec 2026): one line-icon set for every way in, so the grid reads as one family */
+const DC_IC = {read: '<path d="M12 6.5c-2-1.5-4.6-2-8-1.8v13c3.4-.2 6 .3 8 1.8 2-1.5 4.6-2 8-1.8v-13c-3.4-.2-6 .3-8 1.8Z"/><path d="M12 6.5v13"/>',
+  watch: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10.5 9.3v5.4L15 12Z"/>',
+  learn: '<path d="M9 17.5h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.4.3.6.8.6 1.3v1h6v-1c0-.5.2-1 .6-1.3A6 6 0 0 0 12 3Z"/>',
+  play: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 12h16M12 4v16"/><circle cx="8" cy="8" r=".9"/><circle cx="16" cy="16" r=".9"/>',
+  challenge: '<path d="M9 4h6v3a2 2 0 1 0 0 4v3h-3a2 2 0 1 1-4 0H4v-4a2 2 0 1 0 0-4V4Z" transform="translate(2 3)"/>',
+  path: '<circle cx="12" cy="12" r="8.5"/><path d="M15.4 8.6l-2.1 4.7-4.7 2.1 2.1-4.7Z"/>',
+  surprise: '<path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9Z"/><path d="M18.5 16.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7Z"/>',
+  calm: '<path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14Z"/><path d="M5 19c3-4 6-6.5 9.5-8.5"/>',
+  cont: '<path d="M7 3.5h10v17l-5-3.5-5 3.5Z"/>'};
+const dcIc = k => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${DC_IC[k]}</svg>`;
 function freeCard(){
-  const u = urgeOf(todayKey());
-  const sub = u.ok ? L(`قاومت ${timesWord(u.ok)} النهارده. كمّل كده`, `You turned it around ${timesWord(u.ok)} today. Keep going`) : L("بدل السكرول، اختار حاجة تفيدك", "Instead of scrolling, pick something worthwhile");
-  const ic = x => `<span aria-hidden="true">${x}</span>`;
-  return `<section class="card c12 free" id="free" aria-labelledby="free-h"><h2 id="free-h">${L("عايز تمسك الموبايل؟ خلّيه مفيد", "Picking up your phone? Make it count")}</h2>
-    <p class="small free-sub"><span class="muted">${sub}</span><a href="#explore">${L("كل الاستكشاف ›", "All of Explore ›")}</a></p>${discoverCard()}
-    <div class="free-quick"><a class="btn primary" href="#pause">${ic("🌿")} ${L("دقيقة هدوء", "A calm minute")}</a>${isNight() ? "" : `<a class="btn" href="#feed">${L("الفيد الصحي", "Healthy feed")}</a>`}</div></section>`;
+  return `<section class="card c12 free" id="free" aria-labelledby="free-h"><h2 id="free-h">${L("عايز تعمل إيه دلوقتي؟", "What would you like to do now?")}</h2>
+    <p class="small free-sub"><span class="muted">${L("بدل السكرول، اختار حاجة تنفعك.", "Instead of scrolling, pick something good for you.")}</span><a href="#explore">${L("كل الاستكشاف ›", "All of Explore ›")}</a></p>${discoverCard()}
+    <div class="free-quick"><a class="btn primary" href="#pause">${dcIc("calm")} ${L("دقيقة هدوء", "A calm minute")}</a>${isNight() ? "" : `<a class="btn" href="#feed">${L("الفيد الصحي", "Healthy feed")}</a>`}</div></section>`;
 }
-/* the six ways in. The id, .dc-go and .dc-cont stay as they were, so links, tests and habits keep working. */
+/* the six ways in. The id and .dc-go stay as they were, so links, tests and habits keep working. Continuing what you
+   started has its own card now (continueCard); its place in the grid is always the way into a learning path. */
 function discoverCard(){
   needFeatured();
-  const tile = (attrs, icon, tint, ar, en, sub_ar, sub_en, tag) => `<${tag || "button"} ${tag === "a" ? "" : 'type="button" '}class="dc-go t-${tint}" ${attrs}><span class="dc-ic" aria-hidden="true">${icon}</span><span class="dc-tx"><b>${L(ar, en)}</b><span>${sub_ar === null ? sub_en : L(sub_ar, sub_en)}</span></span></${tag || "button"}>`;
+  const tile = (attrs, icon, tint, ar, en, sub_ar, sub_en, tag) => `<${tag || "button"} ${tag === "a" ? "" : 'type="button" '}class="dc-go t-${tint}" ${attrs}><span class="dc-ic" aria-hidden="true">${dcIc(icon)}</span><span class="dc-tx"><b>${L(ar, en)}</b><span>${sub_ar === null ? sub_en : L(sub_ar, sub_en)}</span></span></${tag || "button"}>`;
   const go = (intent, icon, tint, ar, en, sub_ar, sub_en) => tile(`data-act="ex-preset" data-intent="${intent}" data-only=""`, icon, tint, ar, en, sub_ar, sub_en);
-  const lastRead = exResumeList(1).map(it => [it.id, {t: it.title}, it.type])[0];
-  const pth = todayPaths().find(p => p.done > 0 && p.done < p.items.length);
-  const cont = pth ? tile(`data-act="ex-path" data-p="${esc(pth.id)}"`, "🔖", "cont", "كمّل اللي بدأته", "Continue", null, `${esc(pth.title)} · ${pth.done}/${pth.items.length}`).replace('class="dc-go', 'class="dc-go dc-cont')
-    : lastRead && lastRead[2] === "interactive" ? tile(`href="#item/${esc(encodeURIComponent(lastRead[0]))}"`, "🔖", "cont", "كمّل اللي بدأته", "Continue", null, esc(lastRead[1].t), "a").replace('class="dc-go', 'class="dc-go dc-cont') /* the widget opens where it stopped */
-    : lastRead ? tile(`data-act="${lastRead[2] === "video" ? "watch-open" : "ex-read"}" data-id="${esc(lastRead[0])}"`, "🔖", "cont", "كمّل اللي بدأته", "Continue", null, esc(lastRead[1].t)).replace('class="dc-go', 'class="dc-go dc-cont')
-    : tile('href="#learn"', "🧭", "cont", "ابدأ مسار تعلّم", "Start a path", "خطوة بخطوة", "Step by step", "a").replace('class="dc-go', 'class="dc-go dc-cont');
+  const path = tile('href="#learn"', "path", "cont", "ابدأ مسار تعلّم", "Start a path", "خطوة بخطوة", "Step by step", "a");
   const games = typeof GAMES_LIST !== "undefined" && GAMES_LIST.length, vids = hasVideos();
-  const challenge = go("challenge", "🧩", "play", "حل تحدّي", "Take a challenge", "لغز أو سؤال", "A puzzle or a question");
-  const watch = vids ? tile('href="#watch"', "🎬", "watch", "اتفرج على مقطع", "Watch a clip", "مقاطع معتمدة", "Approved clips", "a") : games ? challenge : "";
-  const game = games ? tile('href="#games"', "♟️", "play", "العب حاجة مفيدة", "Play a good game", "شطرنج وسودوكو", "Chess, Sudoku", "a").replace('class="dc-go', 'class="dc-go dc-game') : challenge;
-  return `<div class="discover" id="discover"><div class="dc-grid">${go("read", "📖", "read", "اقرأ حاجة حلوة", "Read something", "معلومة أو مقال", "A fact or an article")}${watch}${go("learn", "💡", "learn", "اتعلم حاجة جديدة", "Learn something", "من اهتماماتك", "Your interests")}${game}${cont}${go("surprise", "✨", "surprise", "فاجئني", "Surprise me", "تشكيلة متنوعة", "A varied mix")}</div></div>`;
+  const challenge = go("challenge", "challenge", "play", "حل تحدّي", "Take a challenge", "لغز أو سؤال", "A puzzle or a question");
+  const watch = vids ? tile('href="#watch"', "watch", "watch", "اتفرج على مقطع", "Watch a clip", "مقاطع معتمدة", "Approved clips", "a") : games ? challenge : "";
+  const game = games ? tile('href="#games"', "play", "play", "العب حاجة مفيدة", "Play a good game", "شطرنج وسودوكو", "Chess, Sudoku", "a").replace('class="dc-go', 'class="dc-go dc-game') : challenge;
+  return `<div class="discover" id="discover"><div class="dc-grid">${go("read", "read", "read", "اقرأ حاجة حلوة", "Read something", "معلومة أو مقال", "A fact or an article")}${watch}${go("learn", "learn", "learn", "اتعلم حاجة جديدة", "Learn something", "من اهتماماتك", "Your interests")}${game}${path}${go("surprise", "surprise", "surprise", "فاجئني", "Surprise me", "تشكيلة متنوعة", "A varied mix")}</div></div>`;
+}
+/* «كمّل اللي بدأته»: the one thing you started and did not finish (a path first, then the last unfinished item), with
+   its own progress. The same choice and the same doors the grid's continue tile had; no card when there is nothing. */
+function continueCard(){
+  const pth = todayPaths().find(p => p.done > 0 && p.done < p.items.length), it = pth ? null : exResumeList(1)[0];
+  if (!pth && !it) return "";
+  const pct = pth ? Math.round(pth.done / pth.items.length * 100) : Math.min(100, +(libOf(it.id) || {}).p || 0);
+  const attrs = pth ? `data-act="ex-path" data-p="${esc(pth.id)}"` : it.type === "interactive" ? `href="#item/${esc(encodeURIComponent(it.id))}"` /* the widget opens where it stopped */
+    : `data-act="${it.type === "video" ? "watch-open" : "ex-read"}" data-id="${esc(it.id)}"`;
+  const tag = !pth && it.type === "interactive" ? "a" : "button";
+  const t = pth ? esc(pth.title) : `<span ${exDir(it)}>${esc(it.title)}</span>`;
+  const sub = pth ? L(`الدرس ${pth.done + 1} من ${pth.items.length}`, `Lesson ${pth.done + 1} of ${pth.items.length}`) : `${esc(exCatL(it.category))} · ${exResumePct(it)}`;
+  return `<section class="card c12 cont-card" id="continue" aria-labelledby="cont-h"><h2 id="cont-h">${L("كمّل اللي بدأته", "Pick up where you left off")}</h2>
+    <${tag} ${tag === "a" ? "" : 'type="button" '}class="dc-cont" ${attrs}><span class="dc-ic" aria-hidden="true">${dcIc("cont")}</span><span class="dc-tx"><b>${t}</b><span>${sub}</span></span><span class="dc-go-k" aria-hidden="true">${L("كمّل ›", "Continue ›")}</span></${tag}>
+    ${pct ? `<span class="cont-bar" aria-hidden="true"><i style="width:${pct}%"></i></span>` : ""}</section>`;
+}
+/* «لحظة لنفسك»: one editorial read for today from the same featured index Today already uses, the same all day
+   (exDaily, live: a finished one leaves), never one of today's two discoveries. Items carry no pictures, so the image is
+   the topic's colour and the item's line icon, not a stock photo. Nothing while the index loads. */
+function momentCard(){
+  needFeatured();
+  const tp = todayPool(); if (!tp.items.length) return "";
+  const skip = new Set(todayDiscoveries().map(x => x.id)), prof = exProfile();
+  const pool = tp.items.filter(it => exOk(it) && ["fact", "interactive"].includes(it.type) && !skip.has(it.id));
+  if (!pool.length) return "";
+  const it = exDaily("moment", pool, prof, exCtx({seed: +todayKey().replace(/-/g, "") + 7, minutes: 0, intent: null, only: null, exclude: []}), r => r.slice(0, 1), true)[0];
+  if (!it) return "";
+  const t = EX_TYPE[it.type] || ["", ""], cat = esc(it.category);
+  return `<section class="card c12 moment k-${cat}" id="moment" aria-labelledby="moment-h"><h2 id="moment-h">${L("لحظة لنفسك", "A moment for yourself")}</h2>
+    <a class="mo-go" href="#item/${encodeURIComponent(it.id)}" data-seen="${esc(it.id)}"><span class="mo-art" aria-hidden="true">${dcIc(it.type === "interactive" ? "learn" : "read")}</span>
+    <span class="mo-tx"><span class="mo-k"><span class="ex-cat k-${cat}">${esc(exCatL(it.category))}</span> · ${L(t[0], t[1])} · ${exDur(it.estimatedDuration)}</span><b class="mo-t" ${exDir(it)}>${esc(it.title)}</b>${it.summary ? `<span class="mo-s" ${exDir(it)}>${esc(it.summary)}</span>` : ""}</span></a></section>`;
 }
 /* today's discoveries: its own card under Now, so the next action stays on the first screen. Compact previews: tap to open. */
 function picksCard(){

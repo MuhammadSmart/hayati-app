@@ -46,7 +46,7 @@ const ROOT = path.resolve(__dirname, '../..');
 
   await test('bored: Today offers worthwhile things first, and one tap reaches real content', async () => {
     const p = await mk({ explore: ready }); const order = await p.evaluate(() => [...document.querySelectorAll('#main section.card')].map(s => s.id).filter(Boolean));
-    eq(order.slice(0, 3), ['hero', 'free', 'context'], 'the way into free time right under the prayer card, then the contextual card'); const ways = await p.locator('#free #discover .dc-go').count(), vids = await p.evaluate(() => hasVideos()); ok(ways >= (vids ? 6 : 5), 'six ways in (five while no clip is approved): ' + ways);
+    eq(order.slice(0, 2), ['hero', 'free'], 'the way into free time right under the prayer card'); ok(order.indexOf('context') > 1 && order.slice(2, order.indexOf('context')).every(id => ['continue', 'moment'].includes(id)), 'then only what you started and one read for yourself, then the contextual card: ' + JSON.stringify(order)); const ways = await p.locator('#free #discover .dc-go').count(), vids = await p.evaluate(() => hasVideos()); ok(ways >= (vids ? 6 : 5), 'six ways in (five while no clip is approved): ' + ways);
     ok(await p.locator('#picks .dc-pick').count() >= 1, "today's discoveries are on Today itself"); ok(await p.evaluate(() => { const c = document.querySelector('#context'); if (!c) return false; const ids = [...c.querySelectorAll('.ctx-b')].map(x => x.id); return ids.includes('now') && ids.includes('picks') && ids.indexOf('now') < ids.indexOf('picks') && !c.querySelector('#discover'); }), 'Now first, then the discoveries, inside the one card; the ways in are not repeated there');
     ok(await p.evaluate(() => [...document.querySelectorAll('#free .dc-go')].every(t => { const r = t.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight - 60; })), 'every way in is on the first screen');
     await p.click('#discover .dc-go >> nth=0'); await settle(p, 1500); eq(await p.evaluate(() => location.hash), '#explore');
@@ -265,8 +265,8 @@ const ROOT = path.resolve(__dirname, '../..');
     const pid = await p.evaluate(() => CONTENT.paths.find(x => x.id === 'c-pointers') ? 'c-pointers' : CONTENT.paths[0].id); await p.click(`.path-card[data-p="${pid}"]`); await settle(p, 300);
     const first = await p.evaluate(pid => CONTENT.paths.find(x => x.id === pid).items[0], pid); await p.evaluate(id => libTouch(id, 'done'), first); await p.evaluate(async () => { await saveNow(); });
     await p.reload(); await settle(p, 1200); await p.goto(url + '#today'); await settle(p, 1200);
-    ok(await p.locator(`#discover .dc-cont[data-p="${pid}"]`).count() === 1, 'Today offers to continue the path');
-    await p.click('#discover .dc-cont'); await settle(p, 500); eq(await p.evaluate(() => location.hash), '#learn');
+    ok(await p.locator(`#continue .dc-cont[data-p="${pid}"]`).count() === 1, 'Today offers to continue the path');
+    await p.click('#continue .dc-cont'); await settle(p, 500); eq(await p.evaluate(() => location.hash), '#learn');
     const cur = await p.locator('.path-step.cur').innerText(); ok(/2/.test(cur), 'opens at lesson 2: ' + cur); eq(p.errs, []); await p.ctx.close(); });
 
   await test('Now offers free-time content only when nothing more important is due', async () => {
