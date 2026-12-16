@@ -398,6 +398,13 @@ document.addEventListener("focusout", () => { setTimeout(() => { if (!activeEdit
    to the prayer's tile when it closes (a status chosen, the back control, Escape). A full day has no tile left after the
    fifth status, so focus goes to «تعديل». Escape closes it; a sheet open on top keeps Escape for itself. */
 let pickerWas = null;
+/* the rise sits on #main, which a redraw keeps (only its contents are replaced), so the weather and content that land
+   after the first paint redraw Today without cutting or restarting it; a new visit starts it again */
+AFTER_RENDER.push(main => {
+  if (state.view !== "today"){ main.classList.remove("home-enter"); return; }
+  if (!state.homeRise) return; state.homeRise = false;
+  main.classList.remove("home-enter"); void main.offsetWidth; main.classList.add("home-enter");
+});
 AFTER_RENDER.push(main => {
   const k = state.view === "today" ? state.openPrayer : null, was = pickerWas; pickerWas = k;
   if (k === was) return;
@@ -463,7 +470,7 @@ const MOTIVES = [
   ["جرّب «فاجئني» وشوف هيطلعلك إيه.", "Try «Surprise me» and see what comes up."]
 ];
 const MOTIVE_N = (() => { try { const n = +localStorage.getItem("hayati-motive") || 0; localStorage.setItem("hayati-motive", (n + 1) % MOTIVES.length); return n % MOTIVES.length; } catch (e) { return 0; } })();
-const motiveLine = enter => { const m = MOTIVES[MOTIVE_N]; return `<p class="motive${enter ? " motive-in" : ""}" id="motive"><span class="motive-ic" aria-hidden="true">✦</span><span>${esc(L(m[0], m[1]))}</span></p>`; };
+const motiveLine = () => { const m = MOTIVES[MOTIVE_N]; return `<p class="motive" id="motive"><span class="motive-ic" aria-hidden="true">✦</span><span>${esc(L(m[0], m[1]))}</span></p>`; };
 function viewToday(){
   const f = weekFocus(), live = state.day === todayKey(), night = live && isNight();
   /* Frame seven (2026-12-09): the home is the prayer card, the free-time card, and one review card at the end.
@@ -478,14 +485,15 @@ function viewToday(){
   const pray = heroCard() + fridayRow(), low = S().prayerPos === "bottom";
   const hero = (low ? "" : pray) + setupCard() + (typeof introCard === "function" ? introCard() : "");
   const items = todayFlow(showMh && muhasabahState(ev.day) !== "legacy");
-  /* the cards rise in once per visit to Today, not on every redraw a tap causes */
-  const enter = state.homeVisit !== state.visit; state.homeVisit = state.visit;
-  const body = `<div class="flow${enter ? " home-enter" : ""}">${hero}${top}${items.map(x => x.html).join("")}${low ? pray : ""}</div>`;
+  /* the page rises in once per visit to Today, not on every redraw a tap causes; a cold start opens on Today with no
+     view change, so state.visit is still unset there and counts as visit 0 */
+  const v = state.visit || 0; if (state.homeVisit !== v){ state.homeVisit = v; state.homeRise = true; }
+  const body = `<div class="flow">${hero}${top}${items.map(x => x.html).join("")}${low ? pray : ""}</div>`;
   const mh = showMh ? `<div class="flow home-mh" style="margin-top:14px">${muhasabahCard()}</div>` : "";
   /* the Khatma card and the 30-day read chart live here now: the Quran section is memorisation and revision only.
      Both are the same markup and the same handlers they had there, so nothing about them changes. */
   const quranCards = typeof khatmaCards === "function" ? `<div class="grid" style="margin-top:14px">${khatmaCards()}</div>` : "";
-  return `<div class="home-head">${dayBar(null, "", true)}</div>` + (live ? motiveLine(enter) : "") + (f ? `<div class="focus">${L("هدف الأسبوع ده", "This week's focus")}: <b>${esc(f)}</b></div>` : "") + body + mh + quranCards;
+  return `<div class="home-head">${dayBar(null, "", true)}</div>` + (live ? motiveLine() : "") + (f ? `<div class="focus">${L("هدف الأسبوع ده", "This week's focus")}: <b>${esc(f)}</b></div>` : "") + body + mh + quranCards;
 }
 const setupFinish = () => { saveSettings({setupDone: true}); state.introFocus = true; render(); toast(L("تمام! تقدر تغيّر الحاجات دي من صفحاتها في أي وقت.", "Done! You can change any of this on its own page at any time.")); };
 Object.assign(ACT, {
