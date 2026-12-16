@@ -5,7 +5,7 @@ const APP_MODE = !!window.HAYATI_APP;
    downloaded marks in shell.js. sw.js names the same cache in MUSHAF_CACHE and serves the pages from it; a literal that
    drifted from that name would put a downloaded page in a cache the worker never reads and wipes on the next activation. */
 const MUSHAF_CACHE_NAME = "hayati-mushaf-1441";
-const APP_VERSION = "2026-12-16.01";
+const APP_VERSION = "2026-12-16.02";
 window.__HAYATI_BUILD__ = APP_VERSION;
 
 /* Tafsir al-Muyassar is QuranEnc's arabic_moyassar dataset. Their published conditions (quoted in NOTICE.md §4) ask
@@ -1158,7 +1158,7 @@ function atlasCtx(){
   const day = todayKey();
   const logUndo = typeof HayatiQuranAtlas === "object" ? HayatiQuranAtlas.UI.logUndo : null;
   return { L, LANG, SURAH_AR, SURAH_TR, esc, nf, unitLabel, query: state.hifzSearch || "",
-    today: revisionFor(day), revisionDate: day, revisionDoneToday: !!((state.days[day] || {}).hifzRev), revisionPagesToday: quranOf(day).rev,
+    today: revisionFor(day), revisionDate: day, revisionDone: revisionDone(day), revisionPagesToday: quranOf(day).rev,
     openSurah: state.openSurah, readingPage: S().readingPage, juzOf, nextAyah: quranNext,
     logUndo: logUndo?.mem === quranMem() ? logUndo : null,
     bulkUndo: HayatiQuranAtlas.UI.bulkUndo?.mem === quranMem() ? HayatiQuranAtlas.UI.bulkUndo : null,
@@ -1970,8 +1970,20 @@ function khatmaLine(){
 function revisionTodayLine(){
   /* on the Quran page this line sits beside the atlas and the revision card, which are today's; the Today page keeps the day it shows */
   const k = state.view === "quran" ? todayKey() : state.day, r = revisionFor(k); if (!r) return "";
-  const done = !!(state.days[k]||{}).hifzRev;
-  return `<div class="row small" style="gap:6px"><span class="muted">${L("مراجعة الحفظ:","Hifz revision:")}</span><b>${esc(r.units.map(unitLabel).join("، "))}</b><button class="btn sm ${done?"primary":""}" data-act="hifz-rev" data-k="${k}">${done?L("راجعته ✓","Revised ✓"):L("راجعته","Mark revised")}</button></div>`;
+  const x = revisionDone(k).length, done = x === r.units.length;
+  return `<div class="row small" style="gap:6px"><span class="muted">${L("مراجعة الحفظ:","Hifz revision:")}</span><b>${esc(r.units.map(unitLabel).join("، "))}</b>${x && !done ? `<span class="muted">${L(`راجعت ${nf(x)} من ${nf(r.units.length)}`, `Revised ${nf(x)} of ${nf(r.units.length)}`)}</span>` : ""}<button class="btn sm ${done?"primary":""}" data-act="hifz-rev" data-k="${k}">${done?L("راجعته ✓","Revised ✓"):L("راجعته","Mark revised")}</button></div>`;
+}
+/* the surahs ticked as revised on day k, among the units it assigns; a day marked before per-surah ticks existed counts all of them */
+function revisionDone(k){
+  const d = state.days[k] || {}, r = revisionFor(k), units = r ? r.units.map(u => u.n) : [];
+  return Array.isArray(d.hifzRevDone) ? units.filter(n => d.hifzRevDone.includes(n)) : d.hifzRev ? units : [];
+}
+/* stores the ticked surahs; hifzRev (the day flag the streak and the day score read) follows when every unit is ticked */
+function setRevisionDone(k, list){
+  const r = revisionFor(k), units = r ? r.units.map(u => u.n) : [], day = getDay(k), keep = units.filter(n => list.includes(n));
+  if (keep.length) day.hifzRevDone = keep; else delete day.hifzRevDone;
+  if (units.length && keep.length === units.length) day.hifzRev = true; else delete day.hifzRev;
+  saveDay(k, day);
 }
 function revisionCard(){
   const p = revisionPlan(), s = S(), k = todayKey();
