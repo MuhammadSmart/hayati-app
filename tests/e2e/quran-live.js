@@ -209,9 +209,9 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
 
   await test('a day marked before per-surah ticks existed reads complete, here and on Today', async () => {
     const { p, ctx } = await open();
-    await p.evaluate(() => { const k = todayKey(), d = getDay(k); d.hifzRev = true; delete d.hifzRevDone; saveDay(k, d); });
-    await p.reload({ waitUntil: 'load' });
-    await p.waitForSelector('#atlas-revision .atlas-rev-flag.is-done', { timeout: 20000 });
+    /* the init script reseeds storage on every load, so the older day shape is written in place instead of by a reload */
+    await p.evaluate(() => { const k = todayKey(), d = getDay(k); d.hifzRev = true; delete d.hifzRevDone; saveDay(k, d); render(); });
+    await p.waitForSelector('#atlas-revision .atlas-rev-flag.is-done');
     const n = await p.$$eval('#atlas-revision .atlas-due', e => e.length);
     eq(await p.$$eval('#atlas-revision .atlas-due.is-done', e => e.length), n, "every due surah counts as revised");
     await p.evaluate(() => { state.day = todayKey(); location.hash = '#today'; });
