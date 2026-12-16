@@ -49,7 +49,7 @@ const { populated } = require('../fixtures/populated');
 
   await test('picking up the phone: the free-time card is right under the prayer card, and all six ways in and the calm minute are on the first screen', async () => {
     const p = await open(await ctxAt('2026-12-06T14:20:00Z'));
-    const order = await p.evaluate(() => [...document.querySelectorAll('#main section.card')].map(s => s.id).filter(Boolean)); eq(order.slice(0, 2), ['hero', 'free']); ok(order.indexOf('context') > 1 && order.slice(2, order.indexOf('context')).every(id => ['continue', 'moment'].includes(id)), 'only what you started and one read for yourself sit between the ways in and the contextual card: ' + JSON.stringify(order));
+    const order = await p.evaluate(() => [...document.querySelectorAll('#main section.card')].map(s => s.id).filter(Boolean)); eq(order.slice(0, 3), ['hero', 'free', 'context']);
     const bottom = await visibleBottom(p);
     const r = await p.evaluate(b => ({ tiles: [...document.querySelectorAll('#free .dc-go, #free .free-quick a')].map(t => { const x = t.getBoundingClientRect(); return { t: t.innerText.replace(/\s+/g, ' ').trim(), ok: x.top >= 0 && x.bottom <= b && x.left >= 0 && x.right <= innerWidth }; }),
       sideways: (() => { const g = document.querySelector('#free .dc-grid'); return g.scrollWidth > g.clientWidth + 1; })(), oldPause: !!document.querySelector('.pz-entry') }), bottom);

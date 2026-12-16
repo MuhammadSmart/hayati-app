@@ -82,7 +82,7 @@ const DONE = { st: 'done', f: 1796000000000, l: 1796000000000, v: 1, c: 17960000
     const row = p.locator(`.ex-sec .ex-row[data-id="${ID}"]`); eq(await row.count(), 1, 'the resume row is shown in Explore');
     ok(/[3٣] .*[6٦]/.test(await row.innerText()), 'it names the step: ' + (await row.innerText()));
     await row.click(); await settle(p, 900); eq(await at(p), 2, 'the row opens the widget where it stopped'); await next(p); eq((await rec(p)).wg.i, 3);
-    await go(p, '#today'); const cont = p.locator('#continue .dc-cont'); eq(await cont.count(), 1);
+    await go(p, '#today'); const cont = p.locator('#discover .dc-cont'); eq(await cont.count(), 1);
     await cont.click(); await settle(p, 1200); ok(await p.locator(W()).isVisible(), 'Today\'s Continue opens the widget, not the article reader'); eq(await at(p), 3);
     eq(p.errs, []); await p.ctx.close(); });
 

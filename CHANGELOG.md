@@ -1,16 +1,3 @@
-## 2026-12-16.01 — calmer home screen
-
-`APP_VERSION` 2026-12-14.09 → 2026-12-16.01 and `SHELL_CACHE` v187 → v188.
-
-- The home header greets by the hour («صباح الخير» or «مساء الخير») beside the city, in place of «اليوم».
-- The free-time card is headed «عايز تعمل إيه دلوقتي؟» with «بدل السكرول، اختار حاجة تنفعك.» under it, and its ways in use one set of line icons instead of emoji.
-- What you started and did not finish has its own card, «كمّل اللي بدأته», with its progress. It is absent when there is nothing to continue. The grid's sixth way in is always «ابدأ مسار تعلّم».
-- «لحظة لنفسك» offers one fact or interactive item a day from the featured index, never one of today's two discoveries. A finished one leaves for the day.
-- The page takes a soft tint from the hour (dawn, morning, afternoon, sunset, night), worked out from today's prayer times. The tint changes without motion when reduced motion is on.
-- The dark theme moves to the brief's teal and gold: background #10252A, surface #163139, raised surface #193D43, gold #D4AC63, text #F4F0E4, muted text #A7BFBA, sage #A6C8AD.
-- The Sunnah summary on the prayer card shows a check instead of a count.
-- Cards on the home have no border or shadow, and the bottom bar is lighter, with thinner icons and safe-area padding at the sides. The Mushaf view keeps its look.
-
 ## 2026-12-14.09 — Quran review reader and first-visit setup
 
 `APP_VERSION` 2026-12-14.08 → 2026-12-14.09 and `SHELL_CACHE` v186 → v187.

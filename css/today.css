@@ -4,8 +4,8 @@
   --heading:"Markazi Text","Amiri",serif; --ui:"Readex Pro","IBM Plex Sans Arabic",system-ui,sans-serif;
   --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px; --r-sm:10px; --r:16px; --r-lg:22px; --r-pill:999px;
   --t-display:34px; --t-title:26px; --t-h2:17px; --t-body:15px; --t-small:13px; --t-micro:11.5px; --t-number:22px; --dur-fast:120ms; --dur:200ms; --dur-slow:320ms; --ease:cubic-bezier(.2,.7,.2,1); --ease-out:cubic-bezier(0,0,.2,1)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10252A; --surface:#163139; --surface-2:#193D43; --line:#28484F; --ink:#F4F0E4; --ink-2:#C7D2CE; --ink-3:#A7BFBA; --accent:#D4AC63; --accent-ink:#10252A; --accent-soft:#3A3220; --gold:#D4AC63; --sage:#A6C8AD; --gold-soft:#3A2F1C; --brass:#D4AC63; --clay:#E08A6C; --night:#0A1A1D; --night-2:#16343A; --on-night:#F5F1E7; --good:#7CC67F; --good-soft:#1C3420; --warn:#F0AE52; --warn-soft:#3A2A12; --bad:#F08A80; --bad-soft:#3D1E1B; --mosque:#6EC1E4; --mosque-soft:#15303B; --focus:#D4AC63; --shadow-1:0 1px 2px rgba(0,0,0,.4); --shadow-2:0 8px 24px rgba(0,0,0,.45); color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#10252A; --surface:#163139; --surface-2:#193D43; --line:#28484F; --ink:#F4F0E4; --ink-2:#C7D2CE; --ink-3:#A7BFBA; --accent:#D4AC63; --accent-ink:#10252A; --accent-soft:#3A3220; --gold:#D4AC63; --sage:#A6C8AD; --gold-soft:#3A2F1C; --brass:#D4AC63; --clay:#E08A6C; --night:#0A1A1D; --night-2:#16343A; --on-night:#F5F1E7; --good:#7CC67F; --good-soft:#1C3420; --warn:#F0AE52; --warn-soft:#3A2A12; --bad:#F08A80; --bad-soft:#3D1E1B; --mosque:#6EC1E4; --mosque-soft:#15303B; --focus:#D4AC63; --shadow-1:0 1px 2px rgba(0,0,0,.4); --shadow-2:0 8px 24px rgba(0,0,0,.45); color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E2327; --surface:#132E33; --surface-2:#1B3B43; --line:#28484F; --ink:#F5F1E7; --ink-2:#C7D2CE; --ink-3:#9DB0AE; --accent:#D3A85E; --accent-ink:#0E2327; --accent-soft:#3A3220; --gold:#DDB66C; --gold-soft:#3A2F1C; --brass:#D3A85E; --clay:#E08A6C; --night:#0A1A1D; --night-2:#16343A; --on-night:#F5F1E7; --good:#7CC67F; --good-soft:#1C3420; --warn:#F0AE52; --warn-soft:#3A2A12; --bad:#F08A80; --bad-soft:#3D1E1B; --mosque:#6EC1E4; --mosque-soft:#15303B; --focus:#D3A85E; --shadow-1:0 1px 2px rgba(0,0,0,.4); --shadow-2:0 8px 24px rgba(0,0,0,.45); color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0E2327; --surface:#132E33; --surface-2:#1B3B43; --line:#28484F; --ink:#F5F1E7; --ink-2:#C7D2CE; --ink-3:#9DB0AE; --accent:#D3A85E; --accent-ink:#0E2327; --accent-soft:#3A3220; --gold:#DDB66C; --gold-soft:#3A2F1C; --brass:#D3A85E; --clay:#E08A6C; --night:#0A1A1D; --night-2:#16343A; --on-night:#F5F1E7; --good:#7CC67F; --good-soft:#1C3420; --warn:#F0AE52; --warn-soft:#3A2A12; --bad:#F08A80; --bad-soft:#3D1E1B; --mosque:#6EC1E4; --mosque-soft:#15303B; --focus:#D3A85E; --shadow-1:0 1px 2px rgba(0,0,0,.4); --shadow-2:0 8px 24px rgba(0,0,0,.45); color-scheme:dark}
 body{background:var(--bg)}
 .card{border-radius:18px;border:1px solid var(--line);box-shadow:var(--shadow-1);padding:18px}
 .card h2{font-size:14px;font-weight:700;letter-spacing:.02em;color:var(--ink-3);margin-bottom:14px}
@@ -403,51 +403,3 @@ input:where(:not(:is(.sheet:has(.msheet),.sheet.asheet,#main:has(.subnav a[href=
 :is(#main:has(.subnav a[href="#mushaf"][aria-current]),.sheet:has(.msheet),.sheet.asheet){--accent-ink:#FFFFFF;--accent-soft:#DFEDE5;--accent:#0F6552;--bad-soft:#F8E1DE;--bad:#B0281F;--bg:#F6F1E8;--brass:#B8873A;--gold-soft:#F3E6C9;--gold:#7E5410;--good:#2F7A34;--ink-2:#44524A;--ink-3:#59675E;--ink:#1B2822;--line:#E3DACA;--night-2:#0F5F4D;--night:#0B4437;--shadow-1:0 1px 1px rgba(60,45,20,.04),0 3px 10px rgba(60,45,20,.05);--shadow-2:0 2px 4px rgba(60,45,20,.06),0 12px 28px rgba(60,45,20,.09);--surface-2:#EEE7D9;--surface:#FFFDF8;--t-h2:16px;--ui:"IBM Plex Sans Arabic",system-ui,"Segoe UI",Tahoma,sans-serif;--warn:#945600;--paper-ink:#F4EEDD;color:var(--ink);font-family:var(--ui)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(#main:has(.subnav a[href="#mushaf"][aria-current]),.sheet:has(.msheet),.sheet.asheet){--accent-ink:#06231C;--accent-soft:#163A32;--accent:#46C3A6;--bg:#0D1311;--brass:#D8A857;--gold-soft:#3A2E17;--gold:#E2B45E;--ink-2:#B4BEB7;--ink-3:#8F9C94;--ink:#ECEBE3;--line:#2A3631;--night-2:#0E5444;--night:#0A3B31;--shadow-1:0 1px 2px rgba(0,0,0,.35);--surface-2:#1E2824;--surface:#151D1A;--t-h2:16px;--ui:"IBM Plex Sans Arabic",system-ui,"Segoe UI",Tahoma,sans-serif;--paper-ink:#F4EEDD}}
 :root[data-theme="dark"] :is(#main:has(.subnav a[href="#mushaf"][aria-current]),.sheet:has(.msheet),.sheet.asheet){--accent-ink:#06231C;--accent-soft:#163A32;--accent:#46C3A6;--bg:#0D1311;--brass:#D8A857;--gold-soft:#3A2E17;--gold:#E2B45E;--ink-2:#B4BEB7;--ink-3:#8F9C94;--ink:#ECEBE3;--line:#2A3631;--night-2:#0E5444;--night:#0A3B31;--shadow-1:0 1px 2px rgba(0,0,0,.35);--surface-2:#1E2824;--surface:#151D1A;--t-h2:16px;--ui:"IBM Plex Sans Arabic",system-ui,"Segoe UI",Tahoma,sans-serif;--paper-ink:#F4EEDD}
-/* Home redesign (owner's brief, 16 Dec 2026): calm, content first. The Mushaf keeps its look: rules that could reach it
-   carry the same :where(body:not(...Mushaf view...)) guard as the rebrand rules above. */
-:root{--sage:#4E7A5C}
-/* the light of the hour: one soft tint at the top of the page, from today's prayer times (homeMood); the layout never moves */
-@property --mood{syntax:"<color>";inherits:true;initial-value:transparent}
-body:has(.home[data-mood="dawn"]){--mood:rgba(70,104,168,.30)}
-body:has(.home[data-mood="morning"]){--mood:rgba(212,172,99,.20)}
-body:has(.home[data-mood="afternoon"]){--mood:rgba(166,200,173,.18)}
-body:has(.home[data-mood="sunset"]){--mood:rgba(201,131,74,.22)}
-body:has(.home[data-mood="night"]){--mood:rgba(12,24,64,.42)}
-body:has(#main > .home){background-image:radial-gradient(120% 100% at 50% 0%,var(--mood),transparent 72%);background-size:100% 560px;background-repeat:no-repeat}
-@media (prefers-reduced-motion:no-preference){body{transition:--mood 1.6s ease}}
-@media (forced-colors:active){body:has(#main > .home){background-image:none}}
-/* fewer lines: the home's cards rest on the surface without a border or a shadow */
-.home .card:not(.hero){border-color:transparent;box-shadow:none}
-.home :is(#free,#moment,#continue) h2{font-family:var(--heading);font-size:19px;font-weight:600;line-height:1.3;letter-spacing:0;color:var(--ink);margin:0 0 2px}
-/* the ways in: one icon family, one tint */
-.home .free{background:linear-gradient(180deg,color-mix(in srgb,var(--gold) 9%,var(--surface)),var(--surface) 96px)}
-.home .dc-go{--t:var(--gold);border-color:transparent;background:var(--surface-2)}
-.home .dc-go.t-learn,.home .dc-go.t-cont{--t:var(--sage)}
-.home .dc-ic{color:var(--t)}
-.home .free-quick .btn svg{width:18px;height:18px}
-/* «كمّل اللي بدأته» */
-.cont-card{--t:var(--sage)}
-.cont-card h2{margin-bottom:10px}
-.cont-card .dc-cont{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:10px 12px;border:0;border-radius:14px;background:var(--surface-2);color:inherit;font:inherit;text-align:start;text-decoration:none;cursor:pointer}
-.cont-card .dc-ic{flex:0 0 auto;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:var(--t);background:color-mix(in srgb,var(--t) 16%,var(--surface))}
-.cont-card .dc-tx b{font-size:15px;line-height:1.4}
-.dc-go-k{margin-inline-start:auto;flex:0 0 auto;font-size:13px;font-weight:600;color:var(--gold);white-space:nowrap}
-.cont-bar{display:block;height:3px;margin-top:10px;border-radius:2px;overflow:hidden;background:color-mix(in srgb,var(--ink) 12%,transparent)}
-.cont-bar i{display:block;height:100%;border-radius:inherit;background:var(--sage)}
-/* «لحظة لنفسك»: an editorial line, the topic's colour as the picture */
-.moment h2{margin-bottom:10px}
-.mo-go{display:flex;gap:14px;align-items:stretch;color:inherit;text-decoration:none;min-height:96px}
-.mo-art{flex:0 0 92px;border-radius:14px;display:grid;place-items:center;color:var(--k,var(--gold));background:radial-gradient(120% 90% at 30% 20%,color-mix(in srgb,var(--k,var(--gold)) 32%,var(--surface-2)),var(--surface-2) 78%)}
-.mo-art svg{width:34px;height:34px;stroke-width:1.4}
-.mo-tx{display:flex;flex-direction:column;gap:4px;min-width:0;padding-block:2px}
-.mo-k{font-size:12px;color:var(--ink-3)}
-.mo-t{font-family:var(--heading);font-size:20px;line-height:1.35;font-weight:600}
-.mo-s{font-size:13.5px;line-height:1.5;color:var(--ink-2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.mo-go:hover .mo-t{text-decoration:underline;text-underline-offset:3px}
-@media (max-width:380px){.mo-art{flex-basis:72px}}
-/* navigation: a quieter bar, line icons, a clear current tab and safe edges */
-:where(body:not(:has(#main .subnav a[href="#mushaf"][aria-current]))) header.top .wrap{padding-block:6px}
-:where(body:not(:has(#main .subnav a[href="#mushaf"][aria-current]))) .bnav{background:color-mix(in srgb,var(--surface) 90%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top-color:color-mix(in srgb,var(--line) 55%,transparent);padding-inline:max(6px,env(safe-area-inset-left,0px)) max(6px,env(safe-area-inset-right,0px))}
-:where(body:not(:has(#main .subnav a[href="#mushaf"][aria-current]))) .bnav button{gap:3px}
-:where(body:not(:has(#main .subnav a[href="#mushaf"][aria-current]))) .bnav button svg{stroke-width:1.7}
-:where(body:not(:has(#main .subnav a[href="#mushaf"][aria-current]))) .bnav button.add{border-radius:18px;box-shadow:0 4px 14px color-mix(in srgb,var(--accent) 32%,transparent)}
