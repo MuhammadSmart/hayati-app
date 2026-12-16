@@ -5,7 +5,7 @@ const APP_MODE = !!window.HAYATI_APP;
    downloaded marks in shell.js. sw.js names the same cache in MUSHAF_CACHE and serves the pages from it; a literal that
    drifted from that name would put a downloaded page in a cache the worker never reads and wipes on the next activation. */
 const MUSHAF_CACHE_NAME = "hayati-mushaf-1441";
-const APP_VERSION = "2026-12-16.03";
+const APP_VERSION = "2026-12-16.04";
 window.__HAYATI_BUILD__ = APP_VERSION;
 
 /* Tafsir al-Muyassar is QuranEnc's arabic_moyassar dataset. Their published conditions (quoted in NOTICE.md §4) ask
@@ -199,7 +199,7 @@ const state = {days:{}, tasks:{}, wins:{}, goals:{}, money:{}, reviews:{}, cours
   view:"today", day:todayKey(), openPrayer:null, openSurah:null, hifzSearch:"", quranSetupDismissed:false,
   quranSetup:{juz:[], surahs:[], partial:[], days:7},
   progEx:null, armed:null, stale:false, adhOpen:false, sunOpen:false, metaOpen:false, fastOpen:false,
-  juzDl:null, allDl:null, importData:null, mushafPage:null, mushafLink:null, mushafReview:false, ayaOpen:false, mFocus:false, mushafMode:(()=>{ try { return localStorage.getItem("hayati-mmode") === "text" ? "text" : "page"; } catch(e){ return "page"; } })(), selAya:null, hitAya:null, qSearch:"", qSearchRes:null, duaCat:null, duaCatName:null, duaSearch:""};
+  juzDl:null, allDl:null, importData:null, mushafPage:null, mushafLink:null, mushafReview:false, reviewSurah:null, ayaOpen:false, mFocus:false, mushafMode:(()=>{ try { return localStorage.getItem("hayati-mmode") === "text" ? "text" : "page"; } catch(e){ return "page"; } })(), selAya:null, hitAya:null, qSearch:"", qSearchRes:null, duaCat:null, duaCatName:null, duaSearch:""};
 /* library (Hayati 3.0): saved, read and answered content. games (3.1): saved game progress and results.
    roles (3.2) is no longer a feature (2026-12-10.50): the collection is kept only so that a profile which stored roles
    keeps its records, and a backup keeps carrying them.
@@ -1554,10 +1554,13 @@ function viewMushaf(){
   const playLabel = QR.wait && playOn ? L("… جارٍ التحميل","… Loading") : playOn && QR.playing ? L("إيقاف مؤقت","Pause") : L("استمع للصفحة","Listen to the page");
   /* reading confirmation is the reader's primary action: it sits in the bottom bar, not in the settings sheet */
   const review = !!state.mushafReview;
-  const confirmAct = review ? "m-revise" : "m-read";
-  const confirmLabel = review ? (pgs.length > 1 ? L("أكملت مراجعة الصفحتين ✓", "I reviewed both pages ✓") : L("أكملت مراجعة الصفحة ✓", "I reviewed this page ✓"))
+  /* a surah opened from today's revision list is finished as a whole: one tap ticks it and returns to the list */
+  const revUnit = review && state.reviewSurah ? ((revisionFor(todayKey()) || {}).units || []).find(u => u.n === state.reviewSurah) : null;
+  const confirmAct = revUnit ? "m-revise-surah" : review ? "m-revise" : "m-read";
+  const confirmAria = revUnit ? ` aria-label="${esc(L(`أكملت مراجعة سورة ${SURAH_AR[revUnit.n-1]}`, `Finished revising ${SURAH_TR[revUnit.n-1]}`))}"` : "";
+  const confirmLabel = revUnit ? L("أكملت المراجعة ✓", "Revision done ✓") : review ? (pgs.length > 1 ? L("أكملت مراجعة الصفحتين ✓", "I reviewed both pages ✓") : L("أكملت مراجعة الصفحة ✓", "I reviewed this page ✓"))
     : (pgs.length > 1 ? L("قرأت الصفحتين ✓", "I read both pages ✓") : L("قرأت هذه الصفحة ✓", "I read this page ✓"));
-  const readBtn = `<button class="btn primary mpn-read" data-act="${confirmAct}" data-p="${pgs[0]}" data-n="${pgs.length}">${confirmLabel}</button>`;
+  const readBtn = `<button class="btn primary mpn-read" data-act="${confirmAct}" data-p="${pgs[0]}" data-n="${pgs.length}"${confirmAria}>${confirmLabel}</button>`;
   const book = `<div class="mpaper${state.mChrome?"":" mchrome-off"}" id="mpaper">
     <div class="mpaper-top" role="toolbar" aria-label="${L("شريط القارئ","Reader bar")}">
       <button class="mpaper-ibtn" data-act="m-back" aria-label="${L("إغلاق المصحف والرجوع للقرآن","Close the mushaf and go to the Quran")}" title="${L("إغلاق","Close")}">${MICO.close}</button>
@@ -1610,12 +1613,12 @@ function viewMushaf(){
     <div class="mpage" dir="rtl" lang="ar" style="--qsize:${QSIZE}px">${body}</div>
     ${bar}
     ${state.selAya ? "" : `<div class="mfoot"><span class="small muted">${review ? L("وضع المراجعة", "Review mode") : isMark ? L("هذه علامة الختمة.", "This is your khatma bookmark.") : `<button class="btn sm ghost" data-act="m-mark">${L("اجعل علامتي هنا","Move my bookmark here")}</button>`}</span>
-      <button class="btn primary" data-act="${confirmAct}" data-p="${p}" data-n="1">${confirmLabel}</button></div>`}`}
+      <button class="btn primary" data-act="${confirmAct}" data-p="${p}" data-n="1"${confirmAria}>${confirmLabel}</button></div>`}`}
   </div>
   <div class="card" style="margin-top:14px"><form class="inline" data-form="q-search"><input type="search" id="q-search" name="q" placeholder="${L("ابحث في القرآن: الصبر","Search the Quran in Arabic: الصبر")}" value="${esc(state.qSearch||"")}" aria-label="${L("ابحث في القرآن","Search the Quran")}" required><button class="btn">${L("بحث","Search")}</button></form>
     <p class="small muted" style="margin:8px 0 0">${mode==="page"
-      ? review ? L("أكملت مراجعة الصفحة تسجّلها في مراجعة اليوم فقط، ولا تغيّر ورد القراءة أو علامة الختمة.", "Reviewing a page records it in today's revision only. It does not change your reading goal or khatma bookmark.") : L("قلّب الصفحات بالسحب يمينًا ويسارًا على الصفحة، أو بأسهم الكيبورد. «حمّل الجزء كله» يحمّل صفحات الجزء مرة واحدة فتكمّل القراءة لو النت ضعف. «قرأت» تضيف الصفحات لوردك اليوم وتحرّك علامة الختمة. لتحديد آية ونسخها أو تسجيل حفظك حتى آية معيّنة، افتح «النص».","Turn the pages by dragging the page right or left, or with the keyboard arrows. \"Download all of juz\" loads the whole juz at once so you can keep reading on a weak connection. \"I read\" adds the pages to today's reading and moves your khatma bookmark. To select an ayah, copy it or log your hifz up to it, switch to Text.")
-      : review ? L("أكملت مراجعة الصفحة تسجّلها في مراجعة اليوم فقط، ولا تغيّر ورد القراءة أو علامة الختمة.", "Reviewing a page records it in today's revision only. It does not change your reading goal or khatma bookmark.") : L("اضغط على أي آية لتحديدها: سجّل حفظك حتى هنا، انسخها، أو استمع وافتح التفسير. «قرأت هذه الصفحة» تضيف صفحة لوردك اليوم وتحرّك علامة الختمة.","Tap any ayah to select it: log your hifz up to there, copy it, or listen and open the tafsir. \"I read this page\" adds a page to today's reading and moves your khatma bookmark.")}</p></div>
+      ? revUnit ? L("«أكملت المراجعة» تعلّم السورة في مراجعة اليوم وترجعك للقائمة، ولا تغيّر ورد القراءة أو علامة الختمة.", "«Revision done» ticks the surah in today's revision and takes you back to the list. It does not change your reading goal or khatma bookmark.") : review ? L("أكملت مراجعة الصفحة تسجّلها في مراجعة اليوم فقط، ولا تغيّر ورد القراءة أو علامة الختمة.", "Reviewing a page records it in today's revision only. It does not change your reading goal or khatma bookmark.") : L("قلّب الصفحات بالسحب يمينًا ويسارًا على الصفحة، أو بأسهم الكيبورد. «حمّل الجزء كله» يحمّل صفحات الجزء مرة واحدة فتكمّل القراءة لو النت ضعف. «قرأت» تضيف الصفحات لوردك اليوم وتحرّك علامة الختمة. لتحديد آية ونسخها أو تسجيل حفظك حتى آية معيّنة، افتح «النص».","Turn the pages by dragging the page right or left, or with the keyboard arrows. \"Download all of juz\" loads the whole juz at once so you can keep reading on a weak connection. \"I read\" adds the pages to today's reading and moves your khatma bookmark. To select an ayah, copy it or log your hifz up to it, switch to Text.")
+      : revUnit ? L("«أكملت المراجعة» تعلّم السورة في مراجعة اليوم وترجعك للقائمة، ولا تغيّر ورد القراءة أو علامة الختمة.", "«Revision done» ticks the surah in today's revision and takes you back to the list. It does not change your reading goal or khatma bookmark.") : review ? L("أكملت مراجعة الصفحة تسجّلها في مراجعة اليوم فقط، ولا تغيّر ورد القراءة أو علامة الختمة.", "Reviewing a page records it in today's revision only. It does not change your reading goal or khatma bookmark.") : L("اضغط على أي آية لتحديدها: سجّل حفظك حتى هنا، انسخها، أو استمع وافتح التفسير. «قرأت هذه الصفحة» تضيف صفحة لوردك اليوم وتحرّك علامة الختمة.","Tap any ayah to select it: log your hifz up to there, copy it, or listen and open the tafsir. \"I read this page\" adds a page to today's reading and moves your khatma bookmark.")}</p></div>
   ${results}
   ${savedAyahs()}
 `;

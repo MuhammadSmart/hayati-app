@@ -115,7 +115,7 @@ function route(){ let h = location.hash.slice(1), show = null; const prev = stat
   /* 3B: #prayers/insights, #gym/track, #deen-courses/track…: open the page in that mode (remembered like a tap on the switch) */
   const im = h.match(/^(prayers|gym|deen-courses)\/(insights|track)$/); if (im){ h = im[1]; setInsPref(INS_ROUTES[im[1]], {mode: im[2]}); try { history.replaceState(null, "", "#" + h); } catch (e){} }
   state.view = VIEWS[h] ? h : "today"; state.openPrayer = null; state.armed = null;
-  if (state.view !== "mushaf") state.mushafReview = false;
+  if (state.view !== "mushaf"){ state.mushafReview = false; state.reviewSurah = null; }
   /* leaving the mushaf drops focus mode, so Back or a hash change cannot leave another page with its chrome hidden */
   if (state.view !== "mushaf" && state.mFocus){ state.mFocus = false; try { document.body.classList.remove("m-focus"); } catch (e){} }
   /* the tools sheet is the mushaf's: leaving the reader closes it rather than leaving it over another page */
@@ -533,6 +533,20 @@ const ACT = {
   "m-mark-go": () => { goMushaf(S().readingPage || 1); },
   "m-mark": () => { saveSettings({readingPage: clamp(state.mushafPage||1,1,604)}); toast(L("تم نقل علامة الختمة","Bookmark moved")); },
   "m-read": el => { markPagesRead(clamp(+el.dataset.p || state.mushafPage || 1, 1, 604), +el.dataset.n || 1); },
+  /* finishing a surah from today's list ticks it, adds its pages to today's revision, and returns to the list with the tick in view */
+  "m-revise-surah": () => {
+    const k = todayKey(), n = state.reviewSurah, r = revisionFor(k), u = r && r.units.find(x => x.n === n), done = revisionDone(k);
+    if (!u) return;
+    if (!done.includes(n)){
+      const P = DATA.quran.s[n-1].p, pages = new Set();
+      (u.parts && u.parts.length ? u.parts : [[1, u.m]]).forEach(([a, b]) => { for (let i = a; i <= b; i++) pages.add(P[i-1]); });
+      const day = getDay(k); day.quran = Object.assign({read:0,rev:0,newA:0}, day.quran||{}); day.quran.rev += pages.size; saveDay(k, day);
+      HayatiQuranAtlas.UI.pop = n; setRevisionDone(k, done.concat(n)); cheerRevision(() => revisionDone(k).includes(n));
+    }
+    if (!HayatiQuranAtlas.UI.fold.revision) atlasFold("revision");
+    addEventListener("hashchange", () => requestAnimationFrame(() => { const t = document.querySelector(`.atlas-due-tick[data-n="${n}"]`); if (t){ t.scrollIntoView({block:"center"}); t.focus({preventScroll:true}); } }), {once:true});
+    location.hash = "#quran";
+  },
   "m-revise": el => { markPagesReviewed(clamp(+el.dataset.p || state.mushafPage || 1, 1, 604), +el.dataset.n || 1); },
   /* the hint is worth showing once, not on every visit: it covers the page strip while it is up */
   "m-focus": () => { const on = !state.mFocus; setFocusMode(on); if (!on) return;
@@ -693,7 +707,7 @@ const ACT = {
     document.querySelector(target)?.focus();
   },
   "atlas-read": el => { saveSettings({ readingPage: clamp(S().readingPage + (+el.dataset.d || 0), 1, 604) }); },
-  "atlas-mushaf": el => { const review = el.dataset.review === "true"; state.mushafReview = review; location.hash = `#mushaf/${review ? "review/" : ""}${+el.dataset.n}/${+el.dataset.a || 1}`; },
+  "atlas-mushaf": el => { const review = el.dataset.review === "true"; state.mushafReview = review; state.reviewSurah = review ? +el.dataset.n : null; location.hash = `#mushaf/${review ? "review/" : ""}${+el.dataset.n}/${+el.dataset.a || 1}`; },
   "qsetup-juz": el => { const j = +el.dataset.j, list = state.quranSetup.juz; if (!HayatiQuran.juz(j).length) return;
     state.quranSetup.juz = list.includes(j) ? list.filter(x => x !== j) : list.concat(j).sort((a,b) => a-b); render(); },
   "qsetup-surah": () => { const n = +document.getElementById("qsetup-surah")?.value;

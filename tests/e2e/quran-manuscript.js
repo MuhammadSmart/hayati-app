@@ -245,16 +245,38 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     await ctx.close();
   });
 
-  await test('«ابدأ المراجعة» opens review mode and records revision pages without touching the reading goal', async () => {
+  await test('«ابدأ المراجعة» opens the due surahs in order, and «أكملت المراجعة» ticks each one green', async () => {
     const { p, ctx } = await open({ seed: REV_SEED });
-    const first = await p.evaluate(() => { const t = revisionFor(todayKey()); const u = t.units[0]; return { n: u.n, a: (u.parts && u.parts.length ? u.parts[0][0] : 1) }; });
-    await p.click('.atlas-start-rev');
-    await settle(p, 2500);
-    eq(await p.evaluate(() => location.hash), `#mushaf/review/${first.n}/${first.a}`, `the review hash points at the first due surah and ayah (${first.n}:${first.a})`);
-    const landed = await p.evaluate(() => ({ view: state.view, main: (document.querySelector('#main') || {}).textContent || '' }));
-    eq(landed.view, 'mushaf', "and the Musshaf is the screen that renders");
-    ok(landed.main.length > 80, "with real content, not an empty page");
-    ok(await p.$eval('#main', e => /مصحف|صفحة|المصحف/.test(e.textContent)), "on the Musshaf screen itself");
+    const units = await p.evaluate(() => revisionFor(todayKey()).units.map(u => ({ n: u.n, a: (u.parts && u.parts.length ? u.parts[0][0] : 1) })));
+    ok(units.length >= 2, `the seed assigns at least two surahs today (${units.length})`);
+    const base = await p.evaluate(() => ({ q: quranOf(todayKey()), bookmark: S().readingPage, khatmas: S().khatmas }));
+    for (const [i, u] of units.slice(0, 2).entries()){
+      await p.click('.atlas-start-rev');
+      await p.waitForFunction(h => location.hash === h, `#mushaf/review/${u.n}/${u.a}`);
+      ok(true, `start ${i + 1} opens the next due surah in order (${u.n}:${u.a})`);
+      await p.locator('[data-act="m-revise-surah"]').waitFor();
+      eq(await p.locator('.mpn-read').textContent(), 'أكملت المراجعة ✓', 'the primary action finishes the surah');
+      await p.click('[data-act="m-revise-surah"]');
+      await p.waitForFunction(() => location.hash === '#quran');
+      await p.locator(`#atlas-revision .atlas-due-tick.is-done[data-n="${u.n}"]`).waitFor();
+      eq(await p.evaluate(() => document.activeElement?.dataset?.n), String(u.n), 'back on the list with focus on the green tick');
+      eq(await p.evaluate(n => revisionDone(todayKey()).includes(n), u.n), true, 'the surah is recorded as revised');
+    }
+    const after = await p.evaluate(() => ({ q: quranOf(todayKey()), bookmark: S().readingPage, khatmas: S().khatmas }));
+    ok(after.q.rev > base.q.rev, 'its pages count in today\'s revision');
+    eq([after.q.read, after.bookmark, after.khatmas], [base.q.read, base.bookmark, base.khatmas], 'the reading goal and the khatma stay unchanged');
+    await p.click(`#atlas-revision .atlas-due[data-n="${units[0].n}"]`);
+    await p.locator('[data-act="m-revise-surah"]').waitFor();
+    await p.click('[data-act="m-revise-surah"]');
+    await p.waitForFunction(() => location.hash === '#quran');
+    eq(await p.evaluate(n => revisionDone(todayKey()).includes(n), units[0].n), true, 'a surah opened from the list and finished again stays revised');
+    await ctx.close();
+  });
+
+  await test('a review page link records revision pages without touching the reading goal', async () => {
+    const { p, ctx } = await open({ seed: REV_SEED });
+    await p.evaluate(() => { location.hash = '#mushaf/review/page/' + SURAH_START[revisionFor(todayKey()).units[0].n]; });
+    await p.locator('[data-act="m-revise"]').waitFor();
     eq(await p.locator('.mpn-read').textContent(), 'أكملت مراجعة الصفحة ✓', 'the primary action names revision');
     eq(await p.locator('[data-act="m-read"]').count(), 0, 'no reading confirmation is offered in review mode');
     const before = await p.evaluate(() => ({ q: quranOf(todayKey()), bookmark: S().readingPage, khatmas: S().khatmas, page: state.mushafPage }));
@@ -280,7 +302,7 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
 
   await test('review mode records both leaves of a desktop spread and still works in text mode', async () => {
     const { p, ctx } = await open({ seed: REV_SEED, viewport: { width: 1280, height: 900 } });
-    await p.click('.atlas-start-rev');
+    await p.evaluate(() => { location.hash = '#mushaf/review/page/' + SURAH_START[revisionFor(todayKey()).units[0].n]; });
     await p.locator('[data-act="m-revise"]').waitFor();
     const before = await p.evaluate(() => ({ q: quranOf(todayKey()), bookmark: S().readingPage, khatmas: S().khatmas }));
     eq(await p.locator('.mpn-read').textContent(), 'أكملت مراجعة الصفحتين ✓', 'a spread names both pages');

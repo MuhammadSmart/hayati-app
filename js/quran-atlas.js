@@ -239,11 +239,11 @@
           aria-label="${ctx.esc(ctx.L(`راجعت ${name}`, `Revised ${name}`))}"><span aria-hidden="true">✓</span></button></li>`;
       }).join("")}
     </ul>`;
-    const first = units[0], few = total <= 6, rest = few ? [] : units.slice(3);
+    const first = units[0], next = units.find(u => !doneSet.has(u.n)) || first, few = total <= 6, rest = few ? [] : units.slice(3);
     const body = first ? `${list(few ? units : units.slice(0, 3))}
-      ${rest.length ? `<details class="atlas-more-due"><summary>${ctx.L(`عرض ${ctx.nf(rest.length)} أخرى`, `Show ${ctx.nf(rest.length)} more`)}</summary>${list(rest)}</details>` : ""}
+      ${rest.length ? `<details class="atlas-more-due"${rest.some(u => u.n === UI.pop) ? " open" : ""}><summary>${ctx.L(`عرض ${ctx.nf(rest.length)} أخرى`, `Show ${ctx.nf(rest.length)} more`)}</summary>${list(rest)}</details>` : ""}
       <div class="atlas-rev-actions">
-        <button class="btn sm atlas-start-rev" data-act="atlas-mushaf" data-review="true" data-n="${first.n}" data-a="${firstAyah(first)}">${ctx.L("ابدأ المراجعة", "Start revision")}</button>
+        <button class="btn sm atlas-start-rev" data-act="atlas-mushaf" data-review="true" data-n="${next.n}" data-a="${firstAyah(next)}">${ctx.L("ابدأ المراجعة", "Start revision")}</button>
         <button class="btn sm atlas-mark-revision" data-act="hifz-rev" data-k="${ctx.esc(ctx.revisionDate || "")}" aria-describedby="atlas-revision-flag">${done ? ctx.L("إلغاء التسجيل", "Undo mark") : ctx.L("علّم الكل", "Mark all")}</button>
         <button class="btn sm ghost" data-act="atlas-view" data-v="schedule">${ctx.L("الجدول", "Schedule")}</button>
       </div>`
