@@ -5,7 +5,7 @@
 - The «عايز تمسك الموبايل؟ خلّيه مفيد» card on Today has a new first tile, «احفظ وراجع القرآن», with a thin-line icon. The card now has one more row, so on a phone the «دقيقة هدوء» and «الفيد الصحي» buttons can sit just below the first screen.
 - Its second line says how many surahs are still due for revision today. When some are due, tapping it opens the first one in the guided revision, as «ابدأ المراجعة» does.
 - When none are due, the line says so («خلّصت مراجعة النهارده», or «مفيش مراجعة النهارده» with nothing memorised), and tapping it opens the Quran journey with its revision card.
-- In English the tiles have shorter titles («Hifz & review», «Read», «Learn», «Play a game», «A challenge»), so each fits on one line and every tile sits above the bottom bar on a phone. The Arabic titles are unchanged.
+- In English the tiles have shorter titles («Quran hifz», «Read», «Learn», «Play a game», «A challenge»), so each fits on one line and every tile sits above the bottom bar on a phone. The Arabic titles are unchanged.
 
 ## 2026-12-16.04 — guided revision: open each due surah and finish it with one tap
 
