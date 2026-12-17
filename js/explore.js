@@ -1834,7 +1834,7 @@ Object.assign(ACT, {
   "surprise-go": el => { const id = el.dataset.id; closeSheet(); location.hash = id ? "#item/" + encodeURIComponent(id) : "#explore"; },
   "ex-time": el => { state.exTime = +el.dataset.v || 0; saveExPrefs({time: state.exTime}); exNewSet(); render(); },
   /* discovery never asks questions (ASK_TYPES in js/explore-engine.js), so «تحدّي» opens the challenges tab, where they are asked */
-  "ex-intent": el => { if (el.dataset.v === "challenge") return ACT["ex-tab"]({dataset: {k: "challenge"}}); state.exIntent = el.dataset.v; saveExPrefs({intent: state.exIntent}); exNewSet(); render(); },
+  "ex-intent": el => { if (el.dataset.v === "challenge"){ ACT["ex-tab"]({dataset: {k: "challenge"}}); const t = document.querySelector('.ex-tab[aria-pressed="true"]'); if (t) t.focus(); return; } /* the chip is gone: keep keyboard focus on the open tab */ state.exIntent = el.dataset.v; saveExPrefs({intent: state.exIntent}); exNewSet(); render(); },
   "ex-only": el => { state.exOnly = el.dataset.c || null; state.exQ = ""; exNewSet(); render(); },
   "ex-preset": el => { state.exOnly = el.dataset.only || null; const v = el.dataset.intent || "surprise"; if (v === "challenge") state.exTab = "challenge"; else state.exIntent = v; if (el.dataset.time) state.exTime = +el.dataset.time; state.exQ = ""; state.exShow = null; state.exRead = null;
     exNewSet(); if (state.view !== "explore") location.hash = "#explore"; else { render(); window.scrollTo(0, 0); } },
