@@ -17,6 +17,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { checkRel, checkEntries, checkLicence, checkComponent, PROFILES } from './paths.mjs';
 import { loadRestricted } from './restricted.mjs';
+import { applyCsp, buildPolicy, cspProblems, hashOf } from './csp.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const STAGE = path.join(ROOT, 'tools/mobile/stage.mjs');
@@ -353,6 +354,38 @@ failWith('catches a directory the validator did not make', (() => {
   const paths = JSON.parse(read(MAN(d))).files.map(f => f.path);
   const sorted = [...paths].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
   ok('the manifest is in byte order, whatever the locale', JSON.stringify(paths) === JSON.stringify(sorted) && paths.indexOf('js/B.js') < paths.indexOf('js/Z.js') && paths.indexOf('js/Z.js') < paths.indexOf('js/a.js'), paths.join(','));
+}
+
+/* ---------- the Content-Security-Policy of the packaged app (Mobile 1C) ---------- */
+{
+  const src = '<!doctype html><html><head><meta charset="utf-8"><style>a{}</style><script>window.X = 1;</script></head><body><script src="js/app.js"></script><script>\n  go(1 < 2);\n</script></body></html>';
+  const out = applyCsp(src), policy = buildPolicy(src);
+  const script = policy.split('; ').find(x => x.startsWith('script-src '));
+  ok('the policy hashes each inline script and allows no inline or eval script', script.includes(hashOf('window.X = 1;')) && script.includes(hashOf('\n  go(1 < 2);\n')) && !/unsafe/.test(script), script);
+  ok('the policy sits right after <meta charset>, before any style or script', out.indexOf('Content-Security-Policy') > out.indexOf('charset') && out.indexOf('Content-Security-Policy') < out.indexOf('<style>'));
+  ok('the same source gives the same staged bytes', applyCsp(src) === out);
+  ok('editing an inline script changes its hash', buildPolicy(src.replace('window.X = 1;', 'window.X = 2;')) !== policy);
+  ok('an inline event handler is refused, because no hash can allow it', cspProblems('<html><head></head><body><button onclick="x()">b</button></body></html>').length === 1);
+  ok('a javascript: link is refused', cspProblems('<html><head></head><body><a href="javascript:x()">b</a></body></html>').length === 1);
+  ok('a page that already declares a policy is refused', cspProblems('<html><head><meta http-equiv="Content-Security-Policy" content="x"></head></html>').length === 1);
+  ok('script text that looks like markup is not read as a handler', cspProblems('<html><head><script>if(a<b && c) d.onload=1;</script></head></html>').length === 0);
+  ok('the policy has no wildcard source', !/(^|\s)\*(\s|;|$)/.test(policy) && !/(^|\s)https:(\s|;|$)/.test(policy), policy);
+}
+{
+  const d = fixture('csp-staged');
+  const res = stage(d);
+  const html = read(path.join(OUT(d), 'index.html')), man = JSON.parse(read(MAN(d)));
+  ok('the staged index.html carries the policy and the source does not change', res.status === 0 && html.includes('http-equiv="Content-Security-Policy"') && !read(path.join(d, 'index.html')).includes('Content-Security-Policy'));
+  ok('the manifest records the policy the staged page carries', man.csp && html.includes(`content="${man.csp}"`));
+  ok('the validator accepts the staged page', validate(d, ['--profile', 'local']).status === 0, validate(d, ['--profile', 'local']).stderr);
+  write(path.join(OUT(d), 'index.html'), html.replace("script-src 'self'", "script-src 'self' 'unsafe-inline'"));
+  failWith('the validator refuses a staged page whose policy was loosened', validate(d, ['--profile', 'local']), 'lets scripts run unchecked');
+  write(path.join(OUT(d), 'index.html'), read(path.join(d, 'index.html')));
+  failWith('the validator refuses a staged page with no policy', validate(d, ['--profile', 'local']), 'carries no Content-Security-Policy');
+}
+{
+  const d = fixture('csp-handler', ({ write }) => write('index.html', '<!doctype html><html><head><link rel="stylesheet" href="css/app.css"><link rel="icon" href="icon.png"></head><body onload="x()"><div id="main"></div><script src="js/app.js"></script></body></html>'));
+  failWith('staging stops on an inline event handler instead of shipping a page the policy would break', stage(d), 'inline event handler');
 }
 
 /* ---------- the summary test-all prints ---------- */

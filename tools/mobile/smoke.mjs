@@ -12,6 +12,8 @@
 //                                     with no page error and no request outside the package
 //   3. the network is closed          an external request is aborted and nothing in the app needs it
 //   4. a warm offline reload          a page served from the cache after a reload with the network down, data intact
+//   CSP                              the staged page carries the Content-Security-Policy, no page raises a violation,
+//                                    and window.claude (the web-only host bridge, ADR 0012) is undefined in the package
 //   5. graceful degradation           the only files missing from the package are the ones the allowlist excludes, and
 //                                     the pages that use them still render a usable screen instead of a blank one
 //
@@ -106,6 +108,9 @@ for (const profile of profiles) {
     // the service worker reports which optional files it could not cache; the page receives that message
     await ctx.addInitScript(() => {
       window.__warmReport = null;
+      // every Content-Security-Policy violation the page raises, from the first script on
+      window.__csp = [];
+      document.addEventListener('securitypolicyviolation', e => window.__csp.push(`${e.effectiveDirective} ${e.blockedURI || '(inline)'} ${e.sourceFile || ''}:${e.lineNumber || ''}`.trim()));
       const listen = () => navigator.serviceWorker && navigator.serviceWorker.addEventListener('message', e => {
         if (e.data && e.data.type === 'hayati-data-cache') window.__warmReport = e.data.failed;
       });
@@ -120,6 +125,7 @@ for (const profile of profiles) {
     page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/i.test(m.text())) consoleErrors.push(m.text().slice(0, 200)); });
     page.on('response', r => { if (r.status() === 404) notFound.push(new URL(r.url()).pathname); });
     page.on('requestfailed', r => { const u = r.url(); if (!u.startsWith(url)) external.push(u + ' ' + ((r.failure() || {}).errorText || '')); });
+    const cspNow = () => page.evaluate(() => (window.__csp || []).slice());
     const errorsNow = () => pageErrors.length + consoleErrors.length;
     const errorsList = () => [...pageErrors, ...consoleErrors];
 
@@ -139,6 +145,8 @@ for (const profile of profiles) {
         shellCount: c ? (await c.keys()).length : 0,
         fonts: document.fonts ? { status: document.fonts.status, faces: document.fonts.size } : null,
         version: typeof APP_VERSION !== 'undefined' ? APP_VERSION : null,
+        csp: (document.querySelector('meta[http-equiv="Content-Security-Policy"]') || {}).content || null,
+        claude: typeof window.claude,
         text: (document.querySelector('#main') || document.body).innerText.trim().length,
         today: !!document.querySelector('[data-act="prayers-toggle"], [data-act="prayer-open"]')
       };
@@ -148,6 +156,10 @@ for (const profile of profiles) {
     record(profile, 'the font files loaded from the package, not the system fallback', boot.fonts && boot.fonts.status === 'loaded', JSON.stringify(boot.fonts));
     record(profile, 'the version shown is the manifest version', boot.version === entry.manifest.appVersion, `${boot.version} vs ${entry.manifest.appVersion}`);
     record(profile, 'the first screen rendered', boot.today && boot.text > 20, `${boot.text} characters`);
+    record(profile, 'the page carries the manifest\'s Content-Security-Policy', !!boot.csp && boot.csp === entry.manifest.csp, boot.csp ? 'differs from the manifest' : 'no policy on the page');
+    record(profile, 'window.claude is undefined in the package (ADR 0012)', boot.claude === 'undefined', `typeof window.claude is ${boot.claude}`);
+    const cspBoot = await cspNow();
+    record(profile, 'startup raises no Content-Security-Policy violation', cspBoot.length === 0, cspBoot.slice(0, 4).join(' | '));
     const warm = await page.evaluate(() => window.__warmReport);
     const unexpected = (warm || []).filter(p => !isExcluded(p));
     record(profile, 'the only files missing from the cache are the ones the allowlist excludes', Array.isArray(warm) && unexpected.length === 0,
@@ -155,7 +167,7 @@ for (const profile of profiles) {
 
     /* 2. every page */
     for (const [hash, label, view, probe, least] of PAGES) {
-      const before = errorsNow();
+      const before = errorsNow(), cspBefore = (await cspNow()).length;
       await page.evaluate(h => { location.hash = h; }, hash);
       await settle(page, 2500);
       const shown = await page.evaluate(sel => {
@@ -187,6 +199,8 @@ for (const profile of profiles) {
           record(profile, `${label} says its data is unavailable instead of going blank`, shown2.says);
       }
       record(profile, `${label} raises no page error`, errorsNow() === before, errorsList().slice(before).join(' | '));
+      const cspAfter = await cspNow();
+      record(profile, `${label} raises no Content-Security-Policy violation`, cspAfter.length === cspBefore, cspAfter.slice(cspBefore, cspBefore + 4).join(' | '));
     }
 
     /* 3. the network stayed closed */
@@ -222,6 +236,8 @@ for (const profile of profiles) {
     record(profile, 'the app boots from the cache with the network down', offline.today && offline.text > 20, `${offline.text} characters`);
     record(profile, 'the saved data survives the offline reload', offline.prayers === set, `${set} -> ${offline.prayers}`);
     record(profile, 'the offline reload raises no page error', errorsNow() === beforeReload, errorsList().slice(beforeReload).join(' | '));
+    const cspOffline = await cspNow();
+    record(profile, 'the offline reload raises no Content-Security-Policy violation', cspOffline.length === 0, cspOffline.slice(0, 4).join(' | '));
     await ctx.setOffline(false);
 
     entry.blocked = blocked.length;

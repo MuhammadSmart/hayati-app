@@ -12,7 +12,10 @@
 //                            is staged. These are checked by name, not by "is it in the allowlist", so removing a
 //                            required file from the list and regenerating the manifest does not pass
 //   the set of files         equals what the allowlist allows for this profile, no more and no less
-//   every file's bytes       are the canonical bytes in the source tree (SHA-256 compared against the checkout)
+//   every file's bytes       are the canonical bytes in the source tree (SHA-256 compared against the checkout); for
+//                            index.html, the source plus the Content-Security-Policy that tools/mobile/csp.mjs computes
+//   the CSP                  the staged index.html declares it, the manifest records the same policy, and scripts get
+//                            neither 'unsafe-inline' nor 'unsafe-eval'
 //   nothing restricted       a file whose bytes, shape or name is on tools/mobile/restricted.json is refused, whatever
 //                            the allowlist says about it, so a relabelled or renamed asset cannot pass here
 //   the manifest             has no duplicate, malformed or contradictory entry and its totals are the real totals
@@ -29,6 +32,7 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { PROFILES, LICENCES, checkRel, checkEntries, checkLicence, carriedBy, sourceFile, walkFiles, guardStaged, sourceVersions } from './paths.mjs';
 import { loadRestricted, restrictedProblem } from './restricted.mjs';
+import { stagedBytes as expectedStaged, buildPolicy } from './csp.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const args = process.argv.slice(2);
@@ -106,6 +110,23 @@ for (const p of [...shellRefs, 'index.html', 'sw.js', 'manifest.webmanifest']) {
   if (isExcluded(p)) bad(`${p} is part of the app shell and the allowlist excludes it; an essential asset may not be excluded`);
 }
 
+/* ---------- the Content-Security-Policy: checked by name, like the shell ---------- */
+let stagedPolicy = null;
+if (stagedSet.has('index.html')) {
+  const html = stagedBytes.get('index.html').toString('utf8');
+  const m = html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]*)">/);
+  if (!m) bad('index.html carries no Content-Security-Policy');
+  else {
+    stagedPolicy = m[1];
+    const first = html.search(/<(script|style|link)\b/i);
+    if (first >= 0 && m.index > first) bad('the Content-Security-Policy comes after the first script, style or link, which it would not cover');
+    const script = (stagedPolicy.split(';').map(x => x.trim()).find(x => x.startsWith('script-src ')) || '');
+    if (!script) bad('the Content-Security-Policy has no script-src');
+    if (/'unsafe-inline'|'unsafe-eval'|\*/.test(script)) bad(`the Content-Security-Policy lets scripts run unchecked: ${script}`);
+    if (/'unsafe-eval'/.test(stagedPolicy)) bad("the Content-Security-Policy allows 'unsafe-eval'");
+  }
+}
+
 /* ---------- nothing restricted, whatever the allowlist says ---------- */
 for (const p of staged) {
   const why = restrictedProblem(p, stagedBytes.get(p), restricted);
@@ -121,6 +142,7 @@ if (man) {
   for (const key of ['profile', 'appVersion', 'shellCache', 'contentVersion', 'allowlistVersion', 'totals', 'files']) {
     if (!(key in man)) bad(`manifest: missing "${key}"`);
   }
+  if (stagedPolicy && man.csp !== stagedPolicy) bad('manifest "csp" does not match the policy the staged index.html carries');
   if (man.profile !== profile) bad(`manifest says profile ${JSON.stringify(man.profile)} but the tree is being validated as ${profile}`);
   const versions = sourceVersions(root);
   for (const [k, v] of [['appVersion', versions.appVersion], ['shellCache', versions.shellCache], ['contentVersion', versions.contentVersion]]) {
@@ -153,7 +175,9 @@ const sizes = [];
 for (const p of staged) {
   let abs;
   try { abs = sourceFile(root, p); } catch (e) { bad(`staged file has no canonical source: ${e.message}`); continue; }
-  const buf = fs.readFileSync(abs), onDisk = stagedBytes.get(p);
+  const onDisk = stagedBytes.get(p);
+  let buf;
+  try { buf = expectedStaged(p, fs.readFileSync(abs)); } catch (e) { bad(`${p}: cannot compute its staged form: ${e.message}`); continue; }
   if (buf.length !== onDisk.length) bad(`${p}: staged ${onDisk.length} bytes, source is ${buf.length}`);
   if (sha256(buf) !== sha256(onDisk)) bad(`${p}: staged bytes differ from the source tree`);
   const f = manifestByPath.get(p);

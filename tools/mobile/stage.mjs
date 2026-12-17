@@ -18,6 +18,9 @@
 // in one build directory that this tool owns and marks, inside the source root, with no symlink on the way; nothing
 // outside that directory is ever removed. A file whose bytes are on the restricted list is refused before it is copied.
 //
+// One file is not copied as it is: index.html gains the packaged app's Content-Security-Policy (tools/mobile/csp.mjs),
+// computed from the source on every run. The web page itself carries none.
+//
 // Deterministic: the output directory is emptied, files are written in sorted order, and the manifest carries no
 // timestamp, so two runs produce identical bytes.
 import fs from 'node:fs';
@@ -26,6 +29,7 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { PROFILES, LICENCES, INCOMPLETE_PROFILES, checkRel, checkEntries, checkLicence, carriedBy, sourceFile, guardTargets, prepareOut, sourceVersions } from './paths.mjs';
 import { loadRestricted, restrictedProblem } from './restricted.mjs';
+import { stagedBytes, buildPolicy } from './csp.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const args = process.argv.slice(2);
@@ -90,7 +94,10 @@ for (const entry of [...carried].sort(byPath)) {
   try { abs = sourceFile(root, entry.path); buf = fs.readFileSync(abs); } catch (e) { fail(`listed but unusable: ${e.message}`); }
   const bad = restrictedProblem(entry.path, buf, restricted);
   if (bad) fail(`refusing to stage ${entry.path}: ${bad}`);
-  sources.push({ entry, abs, buf });
+  // index.html gains the Content-Security-Policy here (tools/mobile/csp.mjs); every other file is copied byte for byte
+  let out;
+  try { out = stagedBytes(entry.path, buf); } catch (e) { fail(`cannot add the Content-Security-Policy to ${entry.path}: ${e.message}`); }
+  sources.push({ entry, abs, buf: out, source: buf });
 }
 
 // 6. a file under js/ or css/ that is neither listed nor excluded is a stale allowlist: fail closed, do not warn and ship
@@ -129,6 +136,8 @@ const manifest = {
   contentVersion: versions.contentVersion || 'unknown',
   allowlistVersion: list.version,
   totals: { files: files.length, bytes: files.reduce((n, f) => n + f.bytes, 0) },
+  // the policy the staged index.html carries, so a reviewer can read it without unpacking the APK
+  csp: (() => { const s = sources.find(x => x.entry.path === 'index.html'); return s ? buildPolicy(s.source.toString('utf8')) : null; })(),
   files
 };
 fs.writeFileSync(target.manifestPath, JSON.stringify(manifest, null, 2) + '\n');
