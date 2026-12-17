@@ -211,7 +211,9 @@ function heroCard(){
   /* owner, 16 Dec: on today the card shows the next prayer only; one tap opens the five, the adhkar, the sunan and sunrise.
      A picker or an edit already open keeps it open. Another day opens straight away: that page is for logging. */
   const fold = isToday && !state.prayersOpen && !state.openPrayer && !state.prayerEdit;
-  const all = isToday ? `<button type="button" class="hero-all" data-act="prayers-toggle" aria-expanded="${!fold}">${fold ? L("كل الصلوات", "All prayers") : L("أقل", "Less")} <span aria-hidden="true">${fold ? "▾" : "▴"}</span></button>` : "";
+  const all = isToday ? (fold
+    ? `<button type="button" class="hero-all hero-open" data-act="prayers-toggle" aria-expanded="false" aria-label="${L("كل الصلوات", "All prayers")}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9.5l6 6 6-6"/></svg></button>`
+    : `<button type="button" class="hero-all" data-act="prayers-toggle" aria-expanded="true">${L("أقل", "Less")} <span aria-hidden="true">▴</span></button>`) : "";
   if (fold) return `<section class="card hero folded" id="hero" aria-label="${L("الصلاة", "Salah")}">${skyHTML()}${head}${all}</section>`;
   return `<section class="card hero" id="hero" aria-label="${L("الصلاة", "Salah")}">${skyHTML()}${head}${all}${prow}
     <div class="hero-mores">
@@ -227,6 +229,24 @@ function heroCard(){
     <details id="meta-details" class="hero-more" ${state.metaOpen ? "open" : ""}><summary>${L("الشروق", "Sunrise")} ${fmtTime(t.sunrise)}</summary>
     <p class="hero-meta small muted">${L("الشروق", "Sunrise")} ${fmtTime(t.sunrise)} · ${esc(L(method.ar || cityName(), method.en || cityName()))} · ${esc(cityName())}</p></details></div></section>`;
 }
+
+/* owner, 17 Dec: folded, the card is a slim bar (name, countdown, a chevron); a tap anywhere on the bar opens it and «أقل»
+   closes it again. render() rebuilds the card, so the open and close are animated afterwards: its height runs from the old
+   size to the new one and the new content fades in. Nothing moves under prefers-reduced-motion. */
+function heroBox(){ const h = document.getElementById("hero"); return h ? h.getBoundingClientRect().height : 0; }
+function heroGrow(from){
+  const h = document.getElementById("hero"); if (!h || !from || !h.animate) return;
+  try { if (matchMedia("(prefers-reduced-motion: reduce)").matches) return; } catch (e) { return; }
+  const to = h.getBoundingClientRect().height; if (Math.abs(to - from) < 2) return;
+  const ease = "cubic-bezier(.2,.7,.2,1)";
+  h.animate([{ height: from + "px" }, { height: to + "px" }], { duration: 340, easing: ease });
+  h.querySelectorAll(":scope > :not(.ls)").forEach(el => el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, delay: 80, easing: ease, fill: "backwards" }));
+}
+document.addEventListener("click", e => {
+  const bar = e.target.closest && e.target.closest("#hero.folded");
+  if (!bar || e.target.closest("button, a, input, select, summary, [data-act]")) return;
+  const t = bar.querySelector('[data-act="prayers-toggle"]'); if (t) t.click();
+});
 
 /* ---------- first run: shown once, on an empty profile, to fit the app to the person's day ---------- */
 const SLEEP_TIMES = ["21:00", "21:30", "22:00", "22:30", "23:00", "23:30", "00:00", "00:30", "01:00"];
@@ -420,7 +440,7 @@ document.addEventListener("keydown", e => {
 Object.assign(ACT, {
   /* #175: the completed-day banner's «تعديل» shows the five chips again; a view flag, nothing is stored */
   "prayer-edit": () => { state.prayerEdit = !state.prayerEdit; render(); },
-  "prayers-toggle": () => { state.prayersOpen = !(state.prayersOpen || state.openPrayer || state.prayerEdit); if (!state.prayersOpen){ state.openPrayer = null; state.prayerEdit = false; } render(); },
+  "prayers-toggle": () => { const was = heroBox(); state.prayersOpen = !(state.prayersOpen || state.openPrayer || state.prayerEdit); if (!state.prayersOpen){ state.openPrayer = null; state.prayerEdit = false; } render(); heroGrow(was); },
   "mh-later": () => { saveSettings({ muhasabahDismissed: { day: eveningWindow().day } }); render(); },
   /* #90: every tap saves at once. There is no save button and nothing to submit. Tapping past a cap is ignored rather than
      swapping an answer out, so a full line never silently loses one. */

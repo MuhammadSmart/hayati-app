@@ -416,6 +416,29 @@ input:where(:not(:is(.sheet:has(.msheet),.sheet.asheet,#main:has(.subnav a[href=
 .hero-all{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:0;border-radius:999px;background:color-mix(in srgb,var(--on-night) 14%,transparent);color:var(--on-night);font:inherit;font-size:13.5px;cursor:pointer;margin-bottom:10px}
 .card.hero.folded .hero-all{margin-bottom:0}
 .hero-all:focus-visible{outline:2px solid var(--on-night);outline-offset:2px}
+/* owner, 17 Dec: folded, the card is a slim bar: the name and the countdown on one line, the progress line along its
+   bottom edge and a chevron at the end. The sky and the weather stay; the label and the big type wait for the open card.
+   A tap anywhere on it opens it (js/today.js heroGrow animates the height both ways). */
+main .card.hero.folded{display:flex;align-items:center;gap:8px;cursor:pointer;padding-block:6px;padding-inline:16px 6px}
+.card.hero.folded .hero-next{flex:1 1 auto;min-width:0;margin:0;position:static}
+.card.hero.folded .hero-k{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.card.hero.folded :is(.hero-row,.hero-line,.hero-nm){position:static}
+.card.hero.folded .hero-row .hero-line{display:flex;align-items:baseline;gap:0 12px;min-width:0}
+.card.hero.folded .hero-row .hero-name{font-size:22px;line-height:1.3}
+.card.hero.folded .hero-row .hero-name.arf{font-size:28px;line-height:1.25}
+.card.hero.folded .hero-row .hero-in{margin:0;font-size:14px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card.hero.folded .hero-nm{flex:none;flex-wrap:nowrap}
+/* the weather and its cold warning stay on the bar (review on #199): one compact row, never taller than the name */
+.card.hero.folded .hero-row{align-items:center;gap:8px}
+.card.hero.folded .wx{flex-direction:column;align-items:center;gap:2px;padding:0}
+.card.hero.folded .wx-chip{gap:4px;padding:0;border:0;background:none}
+.card.hero.folded .wx-chip svg{width:14px;height:14px}
+.card.hero.folded .wx-chip b{font-size:15px}
+.card.hero.folded .wx-line{white-space:nowrap}
+.card.hero.folded .hui-np{position:absolute;inset-inline:0;bottom:0;margin:0;border-radius:0}
+.hero-all.hero-open{flex:none;width:44px;min-height:44px;padding:0;justify-content:center;background:transparent;color:#E8C77E}
+.hero-all.hero-open svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media (prefers-reduced-motion:no-preference){.hero-all.hero-open svg{transition:transform var(--dur) var(--ease)}.card.hero.folded:hover .hero-all.hero-open svg{transform:translateY(2px)}}
 .surp-card{padding:16px;border-radius:var(--r);background:var(--surface-2);border:1px solid var(--line)}
 .surp-k{margin:0;font-size:13px;color:var(--ink-3)}
 .surp-t{margin:8px 0 0;font-size:20px;line-height:1.5}

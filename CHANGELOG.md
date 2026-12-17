@@ -1,3 +1,12 @@
+## 2026-12-17.01 — the prayer card folds into a slim bar
+
+`APP_VERSION` 2026-12-16.06 → 2026-12-17.01 and `SHELL_CACHE` v193 → v194.
+
+- On Today, the folded prayer card is now a slim bar (about 56 px instead of 178 px on a phone): the next prayer, the countdown and the progress line on one line, over the same sky, with a small chevron at the end.
+- A tap anywhere on the bar opens the card with the five prayers, the adhkar, the sunan and sunrise; «أقل» folds it back. The card's height animates both ways, and nothing moves under reduced motion.
+- The weather and «البس تقيل» stay on the bar, the temperature over the warning beside the name, so the countdown keeps its room; the bar is about 56–67 px with them.
+- The «الصلاة القادمة» label shows on the open card only; screen readers still hear it, and the chevron is named «كل الصلوات».
+
 ## 2026-12-16.06 — a quiet Khatma card on Today, its settings in Settings
 
 `APP_VERSION` 2026-12-16.05 → 2026-12-16.06 and `SHELL_CACHE` v192 → v193.
