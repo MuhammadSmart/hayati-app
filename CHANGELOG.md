@@ -4,6 +4,7 @@
 
 - In استكشف, picking «تحدّي» under «عايز إيه؟» now opens the «تحديات» tab. Before, it stayed on «لك», which never shows questions, so the feed showed clips and facts instead of challenges.
 - «اختبر نفسك» in Learn and «حل تحدّي» on Today open the «تحديات» tab too.
+- «تحدّي» no longer stays picked in the «لك» filters, so «لك» never shows it picked without challenges. A «تحدّي» saved before this version counts as «فاجئني».
 
 ## 2026-12-17.01 — the prayer card folds into a slim bar
 

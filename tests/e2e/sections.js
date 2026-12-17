@@ -38,6 +38,9 @@ const E = require('../../js/explore-engine.js');
     await p.click('[data-act=ex-intent][data-v=challenge]'); await settle(p, 400);
     eq(await p.$eval('.ex-tab[aria-pressed=true]', b => b.dataset.k), 'challenge', 'the challenges tab is open');
     ok(await p.locator('[data-act=ex-challenge]').count() >= 1, 'the challenges are listed');
+    await p.click('[data-act=ex-tab][data-k=for]'); await settle(p, 400);
+    eq(await p.$eval('[data-act=ex-intent][aria-pressed=true]', b => b.dataset.v), 'surprise', 'back in «لك», «تحدّي» is not left picked');
+    eq(await p.evaluate(() => { saveExPrefs({ intent: 'challenge' }); return exPrefs().intent; }), 'surprise', 'an old saved «تحدّي» reads as no mood');
     eq(p.errs, []); await p.ctx.close(); });
 
   await test('the clip catalog goes back to the Videos tab', async () => {
