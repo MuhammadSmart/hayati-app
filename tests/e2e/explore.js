@@ -328,5 +328,27 @@ const ROOT = path.resolve(__dirname, '../..');
       for (const r of ['learn', 'library']){ await p.goto(url + '#' + r); await settle(p, 700); ok((await p.locator('#main').innerText()).length > 60, r); }
       eq(p.errs, []); await p.ctx.close(); } });
 
+  const focusAt = page => page.evaluate(() => { const e = document.activeElement; return { tag: e ? e.tagName : null, act: e && e.dataset ? (e.dataset.act || null) : null, k: e && e.dataset ? (e.dataset.k || null) : null, pressed: e && e.getAttribute ? e.getAttribute('aria-pressed') : null, ring: e && e.matches ? e.matches(':focus-visible') : null }; });
+
+  await test('tab chips keep focus on the chip that was pressed, ring only from the keyboard; the challenge presets land on the Challenges tab', async () => {
+    const p = await mk({ route: 'explore', explore: ready });
+    for (const k of ['knowledge', 'videos', 'challenge', 'for']){
+      await p.focus(`[data-act=ex-tab][data-k="${k}"]`); await p.keyboard.press('Enter'); await settle(p, 400);
+      eq(await focusAt(p), { tag: 'BUTTON', act: 'ex-tab', k, pressed: 'true', ring: true }, 'keyboard keeps focus on ' + k + ' with a visible ring');
+    }
+    for (const k of ['videos', 'knowledge', 'challenge']){
+      await p.click(`[data-act=ex-tab][data-k="${k}"]`); await settle(p, 400);
+      eq(await focusAt(p), { tag: 'BUTTON', act: 'ex-tab', k, pressed: 'true', ring: false }, 'a click lands on ' + k + ' without a ring');
+    }
+    eq(p.errs, []); await p.ctx.close();
+    for (const [route, name] of [['today', 'Today'], ['learn', 'Learn']]){
+      const q = await mk({ route, explore: ready }); const sel = '[data-act="ex-preset"][data-intent="challenge"]';
+      ok(await q.locator(sel).count() >= 1, name + ': the preset button is on the page');
+      await q.focus(sel); await q.keyboard.press('Enter'); await settle(q, 900);
+      eq(await focusAt(q), { tag: 'BUTTON', act: 'ex-tab', k: 'challenge', pressed: 'true', ring: true }, name + ': focus ends on the Challenges tab, not <body>');
+      eq(q.errs, []); await q.ctx.close();
+    }
+  });
+
   const s = summary(); console.log(`\n${s.pass} passed, ${s.fail} failed`); await browser.close(); server.close(); process.exit(s.fail ? 1 : 0);
 })();

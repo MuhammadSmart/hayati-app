@@ -1,3 +1,11 @@
+## 2026-12-17.03 — the Explore tabs keep your place
+
+`APP_VERSION` 2026-12-17.02 → 2026-12-17.03 and `SHELL_CACHE` v195 → v196.
+
+- In استكشف, pressing a tab chip («معرفة», «فيديوهات», «تحديات») leaves focus on that chip. It used to land on «لك»: the chips differ only by their key, so a redraw restored focus to the first one. A keyboard user is no longer one Enter away from being thrown back to «لك».
+- «اختبر نفسك» in Learn and «حل تحدّي» on Today end with focus on the «تحديات» tab instead of the page body, so a keyboard user is not dropped at the top of the document.
+- A click leaves the same focus with no focus ring; the ring still shows when the chip was reached from the keyboard.
+
 ## 2026-12-17.02 — «تحدّي» opens the challenges
 
 `APP_VERSION` 2026-12-17.01 → 2026-12-17.02 and `SHELL_CACHE` v194 → v195.
