@@ -25,6 +25,13 @@ const { populated } = require('../fixtures/populated');
     ok(await p.locator('#hero #np-name').isVisible(), 'the next prayer is shown');
     const t = p.locator('#hero [data-act="prayers-toggle"]'); eq(await t.getAttribute('aria-expanded'), 'false');
     ok((await t.boundingBox()).height >= 44, 'the toggle is a full-size target');
+    eq(await t.getAttribute('aria-label'), 'كل الصلوات', 'the chevron is named for screen readers');
+    /* owner, 17 Dec: folded, the card is a slim bar, and a tap anywhere on it opens it */
+    const bar = await p.locator('#hero').boundingBox(); ok(bar.height <= 64, `the folded card is a slim bar (${bar.height}px)`);
+    await p.click('#hero #np-in'); await settle(p, 500);
+    eq(await p.locator('#hero .ptile').count(), 5, 'a tap on the bar opens the five'); eq(await t.getAttribute('aria-expanded'), 'true');
+    ok((await p.locator('#hero').boundingBox()).height > bar.height * 3, 'and the card grows');
+    await t.click(); await settle(p, 500); eq(await p.locator('#hero.folded').count(), 1, '«أقل» folds it back to the bar');
     await unfold(p);
     eq(await p.locator('#hero .ptile').count(), 5, 'five prayers'); eq(await t.getAttribute('aria-expanded'), 'true');
     ok(await p.locator('#hero #adh-details').count() === 1, 'the adhkar come with them');
