@@ -329,7 +329,7 @@ function exGet(id, mode){
 }
 
 /* ---------- preferences, history ---------- */
-function exPrefs(){ const e = S().explore || {}; return Object.assign({interests: null, cats: {}, tags: {}, hidden: [], no: [], level: 2, limit: 0, nightLock: false, calm: "auto", time: 5, intent: "surprise"}, e); }
+function exPrefs(){ const e = S().explore || {}; return Object.assign({interests: null, cats: {}, tags: {}, hidden: [], no: [], level: 2, limit: 0, nightLock: false, calm: "auto", time: 5, intent: "surprise"}, e, e.intent === "challenge" ? {intent: "surprise"} : {}); } /* «تحدّي» only opens the challenges tab now; an old saved one means no mood */
 function saveExPrefs(patch){ saveSettings({explore: Object.assign({}, S().explore || {}, patch)}); }
 /* 3.2: selected interests are a hard filter for every automatic recommendation (HayatiExplore.blocked, stage 2). Nothing
    chosen yet (null) or nothing left ([]) means no automatic content: the screens ask the person to pick topics instead. */
@@ -1833,9 +1833,10 @@ Object.assign(ACT, {
   "surprise-next": () => { const b = document.querySelector("#sheet-bg .surp-body"); if (!b) return; needFeatured(); b.innerHTML = surpriseBody(surprisePick()); const n = b.querySelector('[data-act="surprise-next"]'); if (n) n.focus({preventScroll: true}); },
   "surprise-go": el => { const id = el.dataset.id; closeSheet(); location.hash = id ? "#item/" + encodeURIComponent(id) : "#explore"; },
   "ex-time": el => { state.exTime = +el.dataset.v || 0; saveExPrefs({time: state.exTime}); exNewSet(); render(); },
-  "ex-intent": el => { state.exIntent = el.dataset.v; saveExPrefs({intent: state.exIntent}); exNewSet(); render(); },
+  /* discovery never asks questions (ASK_TYPES in js/explore-engine.js), so «تحدّي» opens the challenges tab, where they are asked */
+  "ex-intent": el => { if (el.dataset.v === "challenge"){ ACT["ex-tab"]({dataset: {k: "challenge"}}); const t = document.querySelector('.ex-tab[aria-pressed="true"]'); if (t) t.focus(); return; } /* the chip is gone: keep keyboard focus on the open tab */ state.exIntent = el.dataset.v; saveExPrefs({intent: state.exIntent}); exNewSet(); render(); },
   "ex-only": el => { state.exOnly = el.dataset.c || null; state.exQ = ""; exNewSet(); render(); },
-  "ex-preset": el => { state.exOnly = el.dataset.only || null; state.exIntent = el.dataset.intent || "surprise"; if (el.dataset.time) state.exTime = +el.dataset.time; state.exQ = ""; state.exShow = null; state.exRead = null;
+  "ex-preset": el => { state.exOnly = el.dataset.only || null; const v = el.dataset.intent || "surprise"; if (v === "challenge") state.exTab = "challenge"; else state.exIntent = v; if (el.dataset.time) state.exTime = +el.dataset.time; state.exQ = ""; state.exShow = null; state.exRead = null;
     exNewSet(); if (state.view !== "explore") location.hash = "#explore"; else { render(); window.scrollTo(0, 0); } },
   "ex-next": () => { exNewSet(); render(); const s = document.querySelector(".ex-set"); if (s) s.scrollIntoView({block: "start"}); },
   "ex-reset-session": () => { state.exSession = null; exNewSet(); render(); },

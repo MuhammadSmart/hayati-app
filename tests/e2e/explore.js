@@ -134,8 +134,10 @@ const ROOT = path.resolve(__dirname, '../..');
     const mix = await p.evaluate(ids => ({ cats: new Set(ids.map(id => exGet(id).category)).size, types: new Set(ids.map(id => exGet(id).type)).size }), all); ok(mix.cats >= 5 && mix.types >= 5, JSON.stringify(mix)); await p.ctx.close(); });
 
   await test('answering a question gives feedback, stores it and schedules a review; it comes back on the due day in Learn', async () => {
-    const p = await mk({ route: 'explore', explore: Object.assign({}, ready, { intent: 'challenge' }) });
-    const q = p.locator('.ex-set .ex-card:has(.ex-opt)').first(); const id = (await q.getAttribute('id')).slice(3);
+    // «تحدّي» no longer reweights «لك» (it opens Challenges), so the question is opened directly
+    const p = await mk({ route: 'explore', explore: ready });
+    await p.evaluate(() => { state.exShow = exAll().find(x => x.type === 'code').id; render(); }); await settle(p, 300);
+    const q = p.locator('.ex-card:has(.ex-opt)').first(); const id = (await q.getAttribute('id')).slice(3);
     await q.locator('.ex-opt').first().click(); await settle(p, 200); ok(await q.locator('.ex-fb').isVisible(), 'feedback shown');
     const rec = await p.evaluate(id => state.library[id], id); eq(rec.st, 'done'); ok(rec.due > '2026-12-05' && rec.box >= 1, JSON.stringify(rec));
     await p.evaluate(async () => { await saveNow(); }); await p.ctx.clock.setFixedTime(new Date('2026-12-06T13:10:00Z')); await p.goto(url + '#learn'); await settle(p, 1200);
