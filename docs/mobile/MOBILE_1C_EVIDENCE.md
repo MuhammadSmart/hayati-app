@@ -55,10 +55,10 @@ WebView and says nothing about the APK; the device rows below are the evidence t
 
 ## 2. Findings before the device run
 
-1. **`android:allowBackup="true"`** in `android/app/src/main/AndroidManifest.xml`. `MOBILE_ROADMAP.md` lists
-   `allowBackup="false"` with `dataExtractionRules` under 1B, and plan item 5 tests it as a negative case, but the
-   generated default was kept. With it on, Android may copy localStorage and IndexedDB to the owner's Google Drive.
-   Not changed here: it needs the owner's word (`NATIVE_FEATURES.md` A12 treats it as a decision).
+1. **Android backup was on** (`allowBackup="true"`, the generated default), although `MOBILE_ROADMAP.md` listed
+   `allowBackup="false"` under 1B. The owner chose on 2026-12-17 to turn it off: the manifest now has
+   `allowBackup="false"`, `fullBackupContent="false"` and `dataExtractionRules` (`res/xml/data_extraction_rules.xml`,
+   every domain excluded from cloud backup and device transfer, for Android 12+), and `android-check.mjs` checks both.
 2. `capacitor.config.json` does not set `loggingBehavior`; the default logs the WebView console to logcat in debug
    builds only, which is what the device CSP check (row C1) relies on.
 
@@ -88,7 +88,7 @@ adb shell cmd connectivity airplane-mode enable              # or the quick sett
 | 3b | Kill inside the 500 ms window | change something, SIGKILL within ~200 ms (one shell line after the tap, or `input tap x y && run-as … kill -9`), launch | store intact, last committed state back; write down whether the change came back | not run |
 | 3c | Kill during a large write | add a photo (IndexedDB) or import a backup, SIGKILL mid-way, launch | no partial document, `SCHEMA_VERSION` 4, the app opens | not run |
 | 4 | Rotation, back, keyboard | rotate on Today and in the Mushaf; hardware back with a sheet open and in the reader; open the keyboard in a text field; Arabic and English | no reload on rotate (`configChanges` covers it), back closes the sheet first, the field stays above the keyboard, RTL correct | not run |
-| 5 | Storage survives, not backed up | restart the phone, open the app; then `adb shell bmgr backupnow com.muhammadsmart.hayati` | data survives the restart; backup refused, which **fails today** (finding 1) | not run |
+| 5 | Storage survives, not backed up | restart the phone, open the app; then `adb shell bmgr backupnow com.muhammadsmart.hayati` | data survives the restart; backup has nothing to copy (`bmgr` reports the package as not eligible) | not run |
 | 6 | First launch, empty, offline | uninstall, airplane mode, install, launch | no blank screen (`OFFLINE_CONTENT.md` §4) | not run |
 | C1 | CSP: no violation | with logcat open, visit every tab online | no `Content-Security-Policy` line in logcat | not run |
 | C2 | CSP: online features | online: weather on Today, play and download a recitation, play an adhkar audio, open a video in Explore and in the feed | each works; the YouTube embed plays | not run |

@@ -40,6 +40,9 @@ const perms = [...manifest.matchAll(/<uses-permission[^>]*android:name="([^"]+)"
 ok(perms.length === 1 && perms[0] === 'android.permission.INTERNET', `declared permissions are exactly INTERNET (${perms.join(', ') || 'none'})`);
 ok(!/usesCleartextTraffic="true"/.test(manifest), 'cleartext traffic is not enabled');
 ok(!/android:debuggable="true"/.test(manifest), 'the manifest does not force debuggable');
+// the owner's decision of 2026-12-17: app data never leaves the phone through Android backup or device transfer
+ok(/android:allowBackup="false"/.test(manifest), 'Android backup is off (allowBackup="false")');
+ok(/android:dataExtractionRules="@xml\/data_extraction_rules"/.test(manifest) && /<cloud-backup>[\s\S]*<exclude domain="root"[\s\S]*<device-transfer>[\s\S]*<exclude domain="root"/.test(read('android/app/src/main/res/xml/data_extraction_rules.xml')), 'Android 12+ extraction rules exclude every domain from cloud backup and device transfer');
 
 // 3. nothing in the tree can sign a release
 const tracked = (list) => list.split('\n').filter(Boolean);
