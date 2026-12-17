@@ -27,7 +27,7 @@ const PNG = fs.readFileSync(path.join(__dirname, '../../icons/icon-512.png')); /
 
   for (const scheme of ['light', 'dark']) {
     await test(`${scheme}: the two date fields draw a focus ring on their visible wrapper when focused from the keyboard`, async () => {
-      for (const [route, id] of [['today', '#day-pick'], ['today', '#k-target']]) {
+      for (const [route, id] of [['today', '#day-pick'], ['settings', '#k-target']]) {
         const p = await open(route, { scheme });
         const ring = () => p.evaluate(sel => { const w = document.querySelector(sel).closest('.dpick'), cs = getComputedStyle(w);
           return { style: cs.outlineStyle, width: cs.outlineWidth, color: cs.outlineColor, focus: getComputedStyle(document.documentElement).getPropertyValue('--focus').trim() }; }, id);

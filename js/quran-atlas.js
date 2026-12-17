@@ -320,7 +320,7 @@
         <button class="btn sm" data-act="atlas-read" data-d="1" aria-label="${ctx.L("الصفحة التالية", "Next page")}">+</button>
         <button class="btn sm primary" data-act="open-mushaf">${ctx.L("افتح المصحف", "Open the Musshaf")}</button>
       </div>
-      <p class="atlas-read-note">${ctx.L("الختمة والصفحات المقروءة في تبويب «اليوم».", "The Khatma and the pages you read are in the Today tab.")}</p>
+      <p class="atlas-read-note">${ctx.L("الختمة في تبويب «اليوم»، والورد وتاريخ الختمة في الإعدادات.", "The Khatma is in the Today tab. Your goal and target date are in Settings.")}</p>
       ${ctx.readingCard || ""}
     </section>`;
   }
