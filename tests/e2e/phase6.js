@@ -126,10 +126,10 @@ const base = (over = {}) => Object.assign({ live: true, off: false, hour: 13, sl
 
   await test('Dates (#84): a date field reads day, month, year in Arabic and keeps its own order in English', async () => {
     const p = await mk({}, populated('2026-12-04'));
-    /* the khatma card, and its date field, moved to Today (owner, 2026-12-14) */
-    await p.goto(url + '#today'); await p.waitForTimeout(900);
+    /* the khatma date field moved from the Today card to Settings (owner, 2026-12-17) */
+    await p.goto(url + '#settings'); await p.waitForTimeout(900);
     const shown = await p.evaluate(() => [...document.querySelectorAll('.dfield .dfield-v')].map(x => x.textContent.trim()));
-    ok(shown.length >= 1, 'the khatma date field on the Today screen: ' + JSON.stringify(shown));
+    ok(shown.length >= 1, 'the khatma date field in Settings: ' + JSON.stringify(shown));
     ok(shown.every(t => !/^\d{1,2}\/\d{1,2}\/\d{2,4}$/.test(t)), 'no field reads month/day/year: ' + JSON.stringify(shown));
     ok(shown.every(t => /^\d{1,2}\s+\S+\s+\d{4}$/.test(t) || t === 'اختار تاريخ'), 'day, then month, then year: ' + JSON.stringify(shown));
     /* the device here is en-US on purpose: the native control would print 12/05/2026 in both languages */
