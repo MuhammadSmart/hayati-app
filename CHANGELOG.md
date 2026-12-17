@@ -1,3 +1,13 @@
+## 2026-12-16.05 — a Quran tile on the free-time card
+
+`APP_VERSION` 2026-12-16.04 → 2026-12-16.05 and `SHELL_CACHE` v191 → v192.
+
+- The «عايز تمسك الموبايل؟ خلّيه مفيد» card on Today has a new first tile, «احفظ وراجع القرآن», with a thin-line icon. The card now has one more row, so on a phone the «دقيقة هدوء» and «الفيد الصحي» buttons can sit just below the first screen.
+- Its second line says how many surahs are still due for revision today. When some are due, tapping it opens the first one in the guided revision, as «ابدأ المراجعة» does.
+- When none are due, the line says so («خلّصت مراجعة النهارده», or «مفيش مراجعة النهارده» with nothing memorised), and tapping it opens the Quran journey with its revision card.
+- In English the tiles have shorter titles («Quran hifz», «Read», «Learn», «Play a game», «A challenge»), so each fits on one line and every tile sits above the bottom bar on a phone. The Arabic titles are unchanged.
+- On phones narrower than 360 px the card is a little tighter (smaller icons, padding, gaps and text), so with the extra row every tile still sits above the bottom bar on the first screen. Phones 360 px and wider look as before.
+
 ## 2026-12-16.04 — guided revision: open each due surah and finish it with one tap
 
 `APP_VERSION` 2026-12-16.03 → 2026-12-16.04 and `SHELL_CACHE` v190 → v191.

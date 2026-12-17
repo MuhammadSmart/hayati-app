@@ -1066,10 +1066,17 @@ function discoverCard(){
     : lastRead ? tile(`data-act="${lastRead[2] === "video" ? "watch-open" : "ex-read"}" data-id="${esc(lastRead[0])}"`, "🔖", "cont", "كمّل اللي بدأته", "Continue", null, esc(lastRead[1].t)).replace('class="dc-go', 'class="dc-go dc-cont')
     : tile('href="#learn"', "🧭", "cont", "ابدأ مسار تعلّم", "Start a path", "خطوة بخطوة", "Step by step", "a").replace('class="dc-go', 'class="dc-go dc-cont');
   const games = typeof GAMES_LIST !== "undefined" && GAMES_LIST.length, vids = hasVideos();
-  const challenge = go("challenge", "🧩", "play", "حل تحدّي", "Take a challenge", "لغز أو سؤال", "A puzzle or a question");
+  const challenge = go("challenge", "🧩", "play", "حل تحدّي", "A challenge", "لغز أو سؤال", "A puzzle or a question");
   const watch = vids ? tile('href="#watch"', "🎬", "watch", "اتفرج على مقطع", "Watch a clip", "مقاطع معتمدة", "Approved clips", "a") : games ? challenge : "";
-  const game = games ? tile('href="#games"', "♟️", "play", "العب حاجة مفيدة", "Play a good game", "شطرنج وسودوكو", "Chess, Sudoku", "a").replace('class="dc-go', 'class="dc-go dc-game') : challenge;
-  return `<div class="discover" id="discover"><div class="dc-grid">${go("read", "📖", "read", "اقرأ حاجة حلوة", "Read something", "معلومة أو مقال", "A fact or an article")}${watch}${go("learn", "💡", "learn", "اتعلم حاجة جديدة", "Learn something", "من اهتماماتك", "Your interests")}${game}${cont}${tile('data-act="surprise-open"', "✨", "surprise", "فاجئني", "Surprise me", "حاجة جديدة كل مرة", "Something new each time").replace('class="dc-go', 'class="dc-go dc-surp')}</div></div>`;
+  const game = games ? tile('href="#games"', "♟️", "play", "العب حاجة مفيدة", "Play a game", "شطرنج وسودوكو", "Chess, Sudoku", "a").replace('class="dc-go', 'class="dc-go dc-game') : challenge;
+  /* owner, 16 Dec: hifz and revision as a way in. A surah still due today opens the guided revision through the same
+     atlas-mushaf action as «ابدأ المراجعة» (same first surah, same ayah); with none left it opens the journey's revision card. */
+  const rk = todayKey(), rp = revisionFor(rk), rDone = revisionDone(rk), due = rp ? rp.units.filter(u => !rDone.includes(u.n)) : [], nd = due.length;
+  const qIc = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>';
+  const quran = (nd ? tile(`data-act="atlas-mushaf" data-review="true" data-n="${due[0].n}" data-a="${due[0].parts?.[0]?.[0] || 1}"`, qIc, "quran", "احفظ وراجع القرآن", "Quran hifz", null,
+      L(nd === 1 ? "سورة للمراجعة النهارده" : nd === 2 ? "سورتين للمراجعة النهارده" : nd <= 10 ? `${nd} سور للمراجعة النهارده` : `${nd} سورة للمراجعة النهارده`, nd === 1 ? "1 surah due today" : `${nd} surahs due today`))
+    : tile('href="#quran"', qIc, "quran", "احفظ وراجع القرآن", "Quran hifz", rp && rp.units.length ? "خلّصت مراجعة النهارده" : "مفيش مراجعة النهارده", rp && rp.units.length ? "Today's revision is done" : "Nothing due today", "a")).replace('class="dc-go', 'class="dc-go dc-quran');
+  return `<div class="discover" id="discover"><div class="dc-grid">${quran}${go("read", "📖", "read", "اقرأ حاجة حلوة", "Read", "معلومة أو مقال", "A fact or an article")}${watch}${go("learn", "💡", "learn", "اتعلم حاجة جديدة", "Learn", "من اهتماماتك", "Your interests")}${game}${cont}${tile('data-act="surprise-open"', "✨", "surprise", "فاجئني", "Surprise me", "حاجة جديدة كل مرة", "Something new each time").replace('class="dc-go', 'class="dc-go dc-surp')}</div></div>`;
 }
 /* owner, 16 Dec: «فاجئني» on Today opens one surprise in place: a short item the discovery rules allow (the person's
    interests, nothing hidden, no question forms), unseen ones first, a new one on each «التالي» and none twice in a session.

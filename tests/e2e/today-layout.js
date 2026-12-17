@@ -6,8 +6,8 @@ const { populated } = require('../fixtures/populated');
 (async () => {
   const browser = await launch(); const { server, url } = await serve();
   const INTERESTS = ['islam', 'video', 'family', 'personal', 'science'];
-  const ctxAt = async (iso, edit) => {
-    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'Africa/Cairo', serviceWorkers: 'block' });
+  const ctxAt = async (iso, edit, width = 390) => {
+    const ctx = await browser.newContext({ viewport: { width, height: 844 }, timezoneId: 'Africa/Cairo', serviceWorkers: 'block' });
     await ctx.clock.setFixedTime(new Date(iso));
     const d = populated('2026-12-06'); d.settings.explore = { interests: INTERESTS }; if (edit) edit(d);
     await ctx.addInitScript(x => { if (location.protocol === 'about:') return; if (!localStorage.getItem('hayati-v1')) localStorage.setItem('hayati-v1', x); }, JSON.stringify(d));
@@ -48,15 +48,20 @@ const { populated } = require('../fixtures/populated');
     ok(/^prayer-soon:/.test(s.top), 'the engine still ranks the prayer first: ' + s.top); ok(!s.shown.some(id => /^prayer-/.test(id)), 'but Today does not repeat it: ' + JSON.stringify(s.shown));
     eq(await q.locator('#now [data-act=now-off]').count() <= 1, true); eq(p.errs.concat(q.errs), []); await p.ctx.close(); await q.ctx.close(); });
 
-  await test('picking up the phone: the free-time card is right under the prayer card, and all six ways in and the calm minute are on the first screen', async () => {
+  /* 2026-12-16.05 (owner): the Quran tile is the grid's first tile and the card grew a row, so the first screen holds the
+     prayer card and every tile; the calm row is still on the card but may sit just below the first screen. */
+  await test('picking up the phone: the free-time card is right under the prayer card, the prayer card and every tile, the Quran tile first, are on the first screen, and the calm row is still there', async () => {
     const p = await open(await ctxAt('2026-12-06T14:20:00Z'));
     const order = await p.evaluate(() => [...document.querySelectorAll('#main section.card')].map(s => s.id).filter(Boolean)); eq(order.slice(0, 3), ['hero', 'free', 'context']);
     const bottom = await visibleBottom(p);
-    const r = await p.evaluate(b => ({ tiles: [...document.querySelectorAll('#free .dc-go, #free .free-quick a')].map(t => { const x = t.getBoundingClientRect(); return { t: t.innerText.replace(/\s+/g, ' ').trim(), ok: x.top >= 0 && x.bottom <= b && x.left >= 0 && x.right <= innerWidth }; }),
+    const r = await p.evaluate(b => ({ tiles: [...document.querySelectorAll('#free .dc-go, #free .free-quick a')].map(t => { const x = t.getBoundingClientRect(); return { t: t.innerText.replace(/\s+/g, ' ').trim(), grid: t.classList.contains('dc-go'), ok: x.top >= 0 && x.bottom <= b && x.left >= 0 && x.right <= innerWidth }; }),
+      hero: (() => { const x = document.querySelector('#hero').getBoundingClientRect(); return x.top >= 0 && x.bottom <= b; })(), first: document.querySelector('#free .dc-grid > .dc-go').classList.contains('dc-quran'),
       sideways: (() => { const g = document.querySelector('#free .dc-grid'); return g.scrollWidth > g.clientWidth + 1; })(), oldPause: !!document.querySelector('.pz-entry') }), bottom);
-    eq(r.tiles.filter(t => t.ok).length, r.tiles.length, 'off screen: ' + JSON.stringify(r.tiles.filter(t => !t.ok).map(t => t.t)));
-    ok(r.tiles.length >= 8, 'six ways in plus the calm minute and the feed: ' + r.tiles.length); ok(!r.sideways, 'nothing to swipe sideways'); ok(!r.oldPause, 'the old pause card is gone');
+    const grid = r.tiles.filter(t => t.grid); eq(grid.filter(t => t.ok).length, grid.length, 'tiles off screen: ' + JSON.stringify(grid.filter(t => !t.ok).map(t => t.t)));
+    ok(r.hero, 'the prayer card is on the first screen'); ok(r.first, 'the Quran tile is the first tile in the grid');
+    ok(r.tiles.length >= 9, 'seven ways in plus the calm minute and the feed: ' + r.tiles.length); ok(!r.sideways, 'nothing to swipe sideways'); ok(!r.oldPause, 'the old pause card is gone');
     ok(r.tiles.some(t => /دقيقة هدوء/.test(t.t)) && r.tiles.some(t => /الفيد الصحي/.test(t.t)), 'calm minute and the healthy feed');
+    ok(r.tiles.some(t => /احفظ وراجع القرآن/.test(t.t)), 'and the Quran memorisation and revision tile (.05)');
     /* 2026-12-10.26: #quick is removed, so the card no longer carries a «عندي 5 دقايق» door to it */
     ok(!r.tiles.some(t => /عندي 5 دقايق/.test(t.t)), 'no five-minutes door once the quick screen is gone');
     await p.click('#free .free-quick a[href="#pause"]'); await settle(p, 800); eq(await p.evaluate(() => location.hash), '#pause');
@@ -200,6 +205,63 @@ const { populated } = require('../fixtures/populated');
     ok(await p.evaluate(() => !!(document.getElementById('hifz-search') || document.querySelector('.qsetup'))), 'the Quran destination is there');
     ok(await p.evaluate(() => { const e = (document.getElementById('hifz-search') || document.querySelector('.qsetup')).getBoundingClientRect(); return e.top < innerHeight && e.bottom > 0; }), 'and it is scrolled into view');
     eq(p.errs, []); await p.ctx.close(); });
+
+  /* 2026-12-16.05: «احفظ وراجع القرآن» on the free-time card. With surahs due it opens the guided revision of #195 on the
+     first one still due (the same action as «ابدأ المراجعة»); with none due it says so and opens the Quran journey. */
+  const REV = d => { d.settings.hifz = { 2: 10, 3: 10, 4: 10, 5: 10 }; d.settings.hifzCurrent = 2; d.settings.revDays = 2; };
+  await test('the Quran tile says how many surahs are due today and opens the guided revision on the first one', async () => {
+    const p = await open(await ctxAt('2026-12-06T14:20:00Z', REV)), t = p.locator('#free .dc-quran');
+    eq(await t.count(), 1, 'one Quran tile on the card');
+    const r = await p.evaluate(() => { const u = revisionFor(todayKey()).units; return { n: u.length, first: u[0].n, a: u[0].parts && u[0].parts.length ? u[0].parts[0][0] : 1, text: document.querySelector('#free .dc-quran').innerText.replace(/\s+/g, ' ').trim() }; });
+    eq(r.n, 2, "the seed puts two surahs in today's group"); ok(r.text.includes('احفظ وراجع القرآن') && r.text.includes('سورتين للمراجعة النهارده'), 'label and due line: ' + r.text);
+    await t.click(); await p.waitForFunction(h => location.hash === h, `#mushaf/review/${r.first}/${r.a}`);
+    await p.locator('[data-act="m-revise-surah"]').waitFor(); eq(await p.locator('.mpn-read').textContent(), 'أكملت المراجعة ✓', 'it lands on the guided revision of the first due surah');
+    eq(p.errs, []); await p.ctx.close(); });
+
+  /* review of #196: in English the due line read "undefined". English titles wrap to two lines, so the last tile can sit
+     under the bottom bar at 390x844; the owner's first-screen rule is the prayer card and the Quran tile. */
+  await test('in English the Quran tile shows the due count, and every tile is above the bottom bar', async () => {
+    const c = await ctxAt('2026-12-06T14:20:00Z', d => { REV(d); d.settings.lang = 'en'; }); await c.addInitScript(() => { if (location.protocol !== 'about:') localStorage.setItem('hayati-lang', 'en'); });
+    const p = await open(c);
+    eq(await p.evaluate(() => document.documentElement.dir), 'ltr', 'English, left to right');
+    const tx = (await p.locator('#free .dc-quran').innerText()).replace(/\s+/g, ' ').trim(); ok(tx.includes('2 surahs due today') && !tx.includes('undefined'), 'due line: ' + tx);
+    const b = await visibleBottom(p);
+    const seen = await p.evaluate(b => ['#hero', '#free .dc-quran'].map(q => { const x = document.querySelector(q).getBoundingClientRect(); return x.top >= 0 && x.bottom <= b; }), b);
+    eq(seen, [true, true], 'the prayer card and the Quran tile are above the bottom bar');
+    /* the owner chose shorter English titles so that, as in the review, every tile sits above the bottom bar */
+    await p.evaluate(() => scrollTo(0, 0));
+    const tiles = await p.evaluate(() => [...document.querySelectorAll('#free .dc-go')].map(e => { const r = e.getBoundingClientRect(); return [e.querySelector('b').innerText, Math.round(r.top), Math.round(r.bottom), Math.round(e.querySelector('b').getBoundingClientRect().height)]; }));
+    ok(tiles.length >= 7, 'every tile is on the card');
+    eq(tiles.filter(t => t[2] > b), [], `every tile is above the bottom bar at ${b}: ` + JSON.stringify(tiles));
+    eq(p.errs, []); await p.ctx.close(); });
+
+  /* review of #196 at bf56696 (owner, 17 Dec): on a 320x844 phone the fourth grid row put «فاجئني» 47 px (Arabic) and
+     «Surprise me» 54 px (English) under the fixed bottom bar on the first screen. Every tile must sit fully above the bar there. */
+  await test('on a 320 px phone every tile of the free-time card is above the bottom bar, in Arabic and in English', async () => {
+    for (const lang of ['ar', 'en']) {
+      const c = await ctxAt('2026-12-06T14:20:00Z', d => { REV(d); d.settings.lang = lang; }, 320);
+      await c.addInitScript(l => { if (location.protocol !== 'about:') localStorage.setItem('hayati-lang', l); }, lang);
+      const p = await open(c); const b = await visibleBottom(p);
+      const r = await p.evaluate(() => { const R = q => { const e = document.querySelector(q); if (!e) return null; const x = e.getBoundingClientRect(); return [Math.round(x.top * 10) / 10, Math.round(x.bottom * 10) / 10]; };
+        return { sx: scrollY, w: document.documentElement.scrollWidth, hero: R('#hero'), free: R('#free'), h2: R('#free h2'), sub: R('#free .free-sub'), grid: R('#free .dc-grid'),
+          tiles: [...document.querySelectorAll('#free .dc-go')].map(e => { const x = e.getBoundingClientRect(); return [e.querySelector('b').innerText, Math.round(x.top * 10) / 10, Math.round(x.bottom * 10) / 10]; }) }; });
+      console.log(`  320x844 ${lang}: bar at ${b}, lowest tile ends at ${Math.max(...r.tiles.map(t => t[2]))}`);
+      const over = r.tiles.map(t => [t[0], Math.max(0, Math.round((t[2] - b) * 10) / 10)]).filter(t => t[1] > 0);
+      eq(r.sx, 0, lang + ': the first screen, not scrolled'); ok(r.w <= 320, lang + ': nothing wider than the screen: ' + r.w);
+      ok(r.tiles.length >= 7, lang + ': every tile is on the card');
+      eq(over, [], `${lang}: px under the bottom bar at ${b} ` + JSON.stringify({ hero: r.hero, free: r.free, h2: r.h2, sub: r.sub, grid: r.grid, tiles: r.tiles }));
+      eq(p.errs, []); await p.ctx.close();
+    }
+  });
+
+  await test('with no surah due the Quran tile says so and still opens the revision card', async () => {
+    const done = await open(await ctxAt('2026-12-06T14:20:00Z', d => { REV(d); d.days['2026-12-06'] = Object.assign({}, d.days['2026-12-06'], { hifzRev: true }); }));
+    const t = done.locator('#free .dc-quran'); ok((await t.innerText()).includes('خلّصت مراجعة النهارده'), 'all revised today: the line says so');
+    await t.click(); await done.waitForFunction(() => location.hash === '#quran'); await done.locator('#atlas-revision').waitFor(); ok(true, 'it opens the journey with the revision card');
+    const none = await open(await ctxAt('2026-12-06T14:20:00Z'));
+    ok((await none.locator('#free .dc-quran').innerText()).includes('مفيش مراجعة النهارده'), 'nothing memorised: no revision today');
+    await none.click('#free .dc-quran'); await none.waitForFunction(() => location.hash === '#quran'); ok(true, 'and the tile still opens the Quran journey');
+    eq(done.errs.concat(none.errs), []); await done.ctx.close(); await none.ctx.close(); });
 
   await browser.close(); server.close(); const s = summary(); console.log(`\n${s.pass} passed, ${s.fail} failed`); process.exit(s.fail ? 1 : 0);
 })();
