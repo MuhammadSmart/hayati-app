@@ -3,6 +3,7 @@
 // the truth. Real app, seeded through localStorage only.
 const { serve, launch, settle, test, eq, ok, summary } = require('./lib');
 const Q = require('../../js/quran-core.js');
+const TODAY = '2026-12-16T10:00:00Z';
 const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114: 6 }, hifzCurrent: 2, theme: "light" }, days: {} };
 
 (async () => {
@@ -10,6 +11,8 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
   const { server, url } = await serve(0);
   const open = async (opts = {}) => {
     const ctx = await b.newContext(Object.assign({ viewport: { width: 390, height: 844 }, colorScheme: 'light' }, opts));
+    /* today's revision rotates with the date: on 16 Dec the seed has three due surahs, which the revision tests need */
+    await ctx.clock.setFixedTime(new Date(TODAY));
     const p = await ctx.newPage();
     const errors = []; p.on('pageerror', e => errors.push(String(e.message)));
     await p.addInitScript(d => { try { localStorage.setItem('hayati-v1', JSON.stringify(d)); } catch (e) {} }, opts.seed === undefined ? SEED : opts.seed);
