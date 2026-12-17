@@ -4,7 +4,8 @@
 
 - On Today, the folded prayer card is now a slim bar (about 56 px instead of 178 px on a phone): the next prayer, the countdown and the progress line on one line, over the same sky, with a small chevron at the end.
 - A tap anywhere on the bar opens the card with the five prayers, the adhkar, the sunan and sunrise; «أقل» folds it back. The card's height animates both ways, and nothing moves under reduced motion.
-- The «الصلاة القادمة» label and the weather chip show on the open card only; screen readers still hear the label, and the chevron is named «كل الصلوات».
+- The weather and «البس تقيل» stay on the bar, as a compact chip beside the name; with them the countdown moves under the name and the bar is about 61–67 px.
+- The «الصلاة القادمة» label shows on the open card only; screen readers still hear it, and the chevron is named «كل الصلوات».
 
 ## 2026-12-16.06 — a quiet Khatma card on Today, its settings in Settings
 

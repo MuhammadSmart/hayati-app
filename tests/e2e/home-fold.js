@@ -43,6 +43,24 @@ const { populated } = require('../fixtures/populated');
     eq(await p.locator('#hero.folded').count(), 0, 'another day opens in full'); eq(await p.locator('#hero [data-act="prayers-toggle"]').count(), 0);
     eq(p.errs, []); await p.ctx.close(); });
 
+  /* review on #199: folded, the bar still shows the weather and its cold warning, at every phone width, in both languages */
+  await test('the folded bar keeps the weather chip and «البس تقيل» in view', async () => {
+    for (const [lang, w] of [['ar', 360], ['en', 360], ['ar', 390]]) {
+      const p = await open(d => { d.settings.lang = lang; d.settings.weatherCityPicked = true; }, { viewport: { width: w, height: 844 } });
+      await p.evaluate(() => { localStorage.setItem('hayati-weather-v1', JSON.stringify({ city: HayatiWeather.city().key, at: Date.now(), t: 8, feels: 8, code: 1 })); render(); }); await settle(p, 400);
+      eq(await p.locator('#hero.folded').count(), 1, `${lang} ${w}: folded`);
+      ok(await p.locator('#hero .wx-chip').isVisible(), `${lang} ${w}: the temperature shows on the bar`);
+      ok(await p.locator('#hero .wx-line').isVisible(), `${lang} ${w}: and so does the cold warning`);
+      const r = await p.evaluate(() => { const h = document.getElementById('hero').getBoundingClientRect(), x = document.querySelector('#hero .wx').getBoundingClientRect(), n = document.getElementById('np-name').getBoundingClientRect();
+        const c = document.getElementById('np-in');
+        return { inside: x.left >= h.left && x.right <= h.right, h: h.height, apart: x.right <= n.left || x.left >= n.right, hs: document.documentElement.scrollWidth > document.documentElement.clientWidth, cut: c.scrollWidth > c.clientWidth + 1 }; });
+      ok(r.inside && r.apart && !r.hs, `${lang} ${w}: inside the bar, clear of the name, no sideways scroll`); ok(!r.cut, `${lang} ${w}: the countdown is not cut`);
+      /* with the weather the countdown takes a second line under the name: still well under half the open card */
+      ok(r.h <= 72, `${lang} ${w}: still a slim bar (${r.h}px)`);
+      eq(p.errs, []); await p.ctx.close();
+    }
+  });
+
   await test('the prayer setting moves the card to the end of Today and back', async () => {
     const p = await open();
     await p.goto(url + '#prayers'); await settle(p, 800);
