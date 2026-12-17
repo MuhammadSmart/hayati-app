@@ -1833,9 +1833,10 @@ Object.assign(ACT, {
   "surprise-next": () => { const b = document.querySelector("#sheet-bg .surp-body"); if (!b) return; needFeatured(); b.innerHTML = surpriseBody(surprisePick()); const n = b.querySelector('[data-act="surprise-next"]'); if (n) n.focus({preventScroll: true}); },
   "surprise-go": el => { const id = el.dataset.id; closeSheet(); location.hash = id ? "#item/" + encodeURIComponent(id) : "#explore"; },
   "ex-time": el => { state.exTime = +el.dataset.v || 0; saveExPrefs({time: state.exTime}); exNewSet(); render(); },
-  "ex-intent": el => { state.exIntent = el.dataset.v; saveExPrefs({intent: state.exIntent}); exNewSet(); render(); },
+  /* discovery never asks questions (ASK_TYPES in js/explore-engine.js), so «تحدّي» opens the challenges tab, where they are asked */
+  "ex-intent": el => { state.exIntent = el.dataset.v; saveExPrefs({intent: state.exIntent}); if (state.exIntent === "challenge") state.exTab = "challenge"; exNewSet(); render(); },
   "ex-only": el => { state.exOnly = el.dataset.c || null; state.exQ = ""; exNewSet(); render(); },
-  "ex-preset": el => { state.exOnly = el.dataset.only || null; state.exIntent = el.dataset.intent || "surprise"; if (el.dataset.time) state.exTime = +el.dataset.time; state.exQ = ""; state.exShow = null; state.exRead = null;
+  "ex-preset": el => { state.exOnly = el.dataset.only || null; state.exIntent = el.dataset.intent || "surprise"; if (state.exIntent === "challenge") state.exTab = "challenge"; if (el.dataset.time) state.exTime = +el.dataset.time; state.exQ = ""; state.exShow = null; state.exRead = null;
     exNewSet(); if (state.view !== "explore") location.hash = "#explore"; else { render(); window.scrollTo(0, 0); } },
   "ex-next": () => { exNewSet(); render(); const s = document.querySelector(".ex-set"); if (s) s.scrollIntoView({block: "start"}); },
   "ex-reset-session": () => { state.exSession = null; exNewSet(); render(); },
