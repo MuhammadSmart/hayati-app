@@ -166,7 +166,7 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     await ctx.close();
   });
 
-  await test('the Khatma and the read chart are on Today, not on the Quran section, and nothing was deleted', async () => {
+  await test('the Khatma is on Today, not on the Quran section, and nothing was deleted', async () => {
     const { p, ctx } = await open();
     const quran = await p.$eval('#main', e => e.textContent);
     ok(!/الختمة/.test(quran), "the Khatma card is no longer in the Quran section");
@@ -176,18 +176,42 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     await settle(p, 2000);
     const today = await p.$eval('#main', e => e.textContent);
     ok(/الختمة/.test(today), "the Khatma is on Today");
-    ok(/الصفحات المقروءة/.test(today), "with the read chart beside it");
+    ok(!/الصفحات المقروءة/.test(today), "the 30-day chart is gone");
+    eq(await p.locator('#main :is(#q-page, #q-goal, #k-target)').count(), 0, "Today shows the Khatma without its settings");
     await ctx.close();
   });
 
-  await test('an expired Khatma target points to the date control on Today in Arabic and English', async () => {
-    for (const [lang, hint] of [['ar', 'اختار تاريخ جديد من تبويب اليوم'], ['en', 'Pick a new one in the Today tab']]) {
+  await test('the Khatma settings live in Settings, and the Today card shows one line from them', async () => {
+    const day = n => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
+    const line = async (p) => { await p.evaluate(() => { location.hash = '#today'; }); await settle(p, 1200);
+      return p.locator('#main .card', { hasText: 'الختمة' }).last().locator('.small').last(); };
+    // 604 pages over about 400 days is 2 a day: a goal of 4 is enough, a goal of 1 is not
+    for (const [goal, want, warn] of [[4, 'وردك 4 صفحات يوميًا · الختمة يوم', false], [1, 'محتاج 2 صفحة يوميًا، ووردك 1', true]]) {
+      const seed = { ...SEED, settings: { ...SEED.settings, quranGoal: goal, readingPage: 1, khatmaTarget: day(400) } };
+      const { p, ctx, errors } = await open({ seed, hash: '#today' });
+      const l = await line(p);
+      ok((await l.textContent()).includes(want), `goal ${goal}: ${want}`);
+      eq(await l.evaluate(e => e.style.color.includes('warn')), warn, `goal ${goal}: warn colour ${warn}`);
+      if (warn) {
+        await p.evaluate(() => { location.hash = '#settings'; }); await settle(p, 900);
+        eq(await p.locator('#life-s-khatma :is(#q-goal, #k-target, #q-page)').count(), 3, 'Settings has the goal, the date and the page');
+        await p.click('#life-s-khatma [data-act="khatma-target-clear"]'); await settle(p, 500);
+        await p.waitForFunction(() => !JSON.parse(localStorage.getItem('hayati-v1')).settings.khatmaTarget, null, { timeout: 5000 }); // clearing the date in Settings saves it
+        eq((await (await line(p)).textContent()).trim(), 'وردك صفحة واحدة يوميًا', 'with no date, Today shows the goal alone');
+      }
+      eq(errors, [], 'no page errors');
+      await ctx.close();
+    }
+  });
+
+  await test('an expired Khatma target points to the date control in Settings in Arabic and English', async () => {
+    for (const [lang, hint] of [['ar', 'اختار تاريخ جديد من الإعدادات'], ['en', 'Pick a new one in Settings']]) {
       const seed = { ...SEED, settings: { ...SEED.settings, lang, khatmaTarget: '2020-01-01' } };
       const { p, ctx } = await open({ seed });
       await p.click('[data-act="atlas-disclosure"][data-v="reading"]');
-      ok((await p.locator('#quran-card').textContent()).includes(hint), `the ${lang} guidance names Today`);
-      await p.evaluate(() => { location.hash = '#today'; });
-      eq(await p.locator('#k-target').inputValue(), '2020-01-01', 'Today contains the date control');
+      ok((await p.locator('#quran-card').textContent()).includes(hint), `the ${lang} guidance names Settings`);
+      await p.evaluate(() => { location.hash = '#settings'; }); await settle(p, 900);
+      eq(await p.locator('#k-target').inputValue(), '2020-01-01', 'Settings contains the date control');
       await ctx.close();
     }
   });

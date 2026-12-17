@@ -1,3 +1,13 @@
+## 2026-12-16.06 — a quiet Khatma card on Today, its settings in Settings
+
+`APP_VERSION` 2026-12-16.05 → 2026-12-16.06 and `SHELL_CACHE` v192 → v193.
+
+- The «الختمة» card on Today only shows where you are: your page of 604, the juz, the bar, the khatmas count, and one line with your daily goal and, if you set one, the date you want to finish by.
+- That line turns orange when the date needs more pages a day than your goal, and says how many («عشان تختم يوم … محتاج N صفحة يوميًا، ووردك G»).
+- «الورد اليومي», «عايز أختم يوم» and «أنا في صفحة» moved to حياتي ← الإعدادات, in a new «الختمة» group, with the same controls. Saved goals, dates and pages are unchanged.
+- The «الصفحات المقروءة، آخر 30 يومًا» chart under the card is removed. The pages you log are still saved.
+- When the date has passed, the Quran page now says to pick a new one in Settings, and the journey's note says the goal and date are there.
+
 ## 2026-12-16.05 — a Quran tile on the free-time card
 
 `APP_VERSION` 2026-12-16.04 → 2026-12-16.05 and `SHELL_CACHE` v191 → v192.

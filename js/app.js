@@ -5,7 +5,7 @@ const APP_MODE = !!window.HAYATI_APP;
    downloaded marks in shell.js. sw.js names the same cache in MUSHAF_CACHE and serves the pages from it; a literal that
    drifted from that name would put a downloaded page in a cache the worker never reads and wipes on the next activation. */
 const MUSHAF_CACHE_NAME = "hayati-mushaf-1441";
-const APP_VERSION = "2026-12-16.05";
+const APP_VERSION = "2026-12-16.06";
 window.__HAYATI_BUILD__ = APP_VERSION;
 
 /* Tafsir al-Muyassar is QuranEnc's arabic_moyassar dataset. Their published conditions (quoted in NOTICE.md §4) ask
@@ -1230,22 +1230,21 @@ function legacySurahList(){
         <button class="btn sm ${isCur?"primary":""}" data-act="hifz-current" data-n="${x.no}">${isCur?L("السورة الحالية ✓","Current surah ✓"):L("اجعلها الحالية","Set as current")}</button></div></div>`:""}`; }).join("");
 }
 
-/* the Khatma card and the read chart, moved here from the Quran screen unchanged */
+/* the Khatma card on Today: display only. The goal, the target date and the page are set once in Settings. */
 function khatmaCards(){
-  const s = S(), days = lastNDays(30), k = todayKey();
-  const reads = days.map(d=>quranOf(d).read), revs = days.map(d=>quranOf(d).rev);
-  const month = Object.keys(state.days).filter(d=>monthKey(d)===monthKey(k)).reduce((a,d)=>a+quranOf(d).read,0);
-  return `<section class="card c5"><h2>${L("الختمة","Khatma")}</h2>
+  const s = S();
+  return `<section class="card c5" style="grid-column:1/-1"><h2>${L("الختمة","Khatma")}</h2>
       <div class="row" style="align-items:baseline"><span class="big num">${s.readingPage}</span><span class="muted">${L("من 604","of 604")} · ${L("الجزء","Juz")} ${juzOf(s.readingPage)}</span><span class="spacer"></span><span class="chip gold">${L(`ختمات: ${s.khatmas}`, `${s.khatmas} khatma${s.khatmas===1?"":"s"} done`)}</span></div>
       <div class="bar gold" style="margin:10px 0"><i style="width:${pct(s.readingPage-1,604)}%"></i></div>
-      <div class="row small"><label for="q-page" class="muted">${L("أنا في صفحة","I'm on page")}</label>${numIn(`<input readonly id="q-page" type="number" min="1" max="604" style="width:80px" data-change="q-page" value="${s.readingPage}">`)}
-        <label for="q-goal" class="muted">${L("الورد اليومي","Daily goal")}</label>${numIn(`<input readonly id="q-goal" type="number" min="1" max="604" style="width:70px" data-change="q-goal" value="${s.quranGoal}">`)}<span class="muted">${L("صفحات","pages")}</span></div>
-      <div class="row small" style="margin-top:8px"><label for="k-target" class="muted">${L("عايز أختم يوم","I want to finish by")}</label><span class="dpick dfield"><span class="dfield-v">${dfLabel(s.khatmaTarget||"")}</span><span class="dpick-ic" aria-hidden="true">▾</span><input id="k-target" type="date" class="dpick-in" data-change="khatma-target" value="${s.khatmaTarget||""}" min="${todayKey()}"></span>${s.khatmaTarget?`<button class="btn sm ghost" data-act="khatma-target-clear">${L("إلغاء","Clear")}</button>`:""}</div>
-      <div style="margin-top:6px">${khatmaLine()}</div>
-      <p class="small muted" style="margin:10px 0 0">${L("الصفحات التي تسجلها في صفحة اليوم تحرّك العلامة. عند صفحة 604 تُحسب ختمة وتبدأ من جديد.","Pages you log on Today move this bookmark forward. At page 604 a khatma is counted and it starts again.")}</p></section>
-    <section class="card c7"><h2>${L("الصفحات المقروءة، آخر 30 يومًا","Pages read, last 30 days")} <span class="right muted">${L(`هذا الشهر: ${month} · الورد ${s.quranGoal} يوميًا`, `${month} this month · goal ${s.quranGoal}/day`)}</span></h2>
-      ${barChart(reads,{h:110,goal:s.quranGoal,color:"var(--gold)",labels:[fmtDay(days[0],{day:"numeric",month:"short"}),"",fmtDay(days[29],{day:"numeric",month:"short"})]})}
-      <div class="small muted" style="margin-top:8px">${L(`المراجعة: ${revs.reduce((a,b)=>a+b,0)} صفحة خلال 30 يومًا`, `Revision: ${revs.reduce((a,b)=>a+b,0)} pages in 30 days`)}</div></section>`;
+      ${khatmaSummary()}</section>`;
+}
+/* one line: the daily goal and the target date, in the warn colour when the date needs more pages than the goal */
+function khatmaSummary(){
+  const s = S(), kp = khatmaPlan(), g = s.quranGoal, goal = L(`وردك ${qPagesAr(g)} يوميًا`, `Your goal: ${g} page${g===1?"":"s"} a day`);
+  if (!kp || kp.past) return `<div class="small muted">${goal}</div>`;
+  const when = esc(fmtDay(s.khatmaTarget, {day:"numeric", month:"long"}));
+  if (kp.perDay > g) return `<div class="small" style="color:var(--warn)">${L(`عشان تختم يوم ${when} محتاج ${kp.perDay} صفحة يوميًا، ووردك ${g}`, `To finish by ${when} you need ${kp.perDay} pages a day, and your goal is ${g}`)}</div>`;
+  return `<div class="small muted">${goal} · ${L(`الختمة يوم ${when}`, `Khatma by ${when}`)}</div>`;
 }
 
 /* --- gym --- */
@@ -1977,7 +1976,7 @@ function khatmaPlan(){
 function khatmaLine(){
   const kp = khatmaPlan(); if (!kp) return "";
   const s = S(), when = esc(fmtDay(s.khatmaTarget, {day:"numeric", month:"long"}));
-  if (kp.past) return `<div class="small muted">${L(`تاريخ الختمة (${when}) عدّى. اختار تاريخ جديد من تبويب اليوم.`, `Your khatma date (${when}) has passed. Pick a new one in the Today tab.`)}</div>`;
+  if (kp.past) return `<div class="small muted">${L(`تاريخ الختمة (${when}) عدّى. اختار تاريخ جديد من الإعدادات.`, `Your khatma date (${when}) has passed. Pick a new one in Settings.`)}</div>`;
   const behind = kp.perDay > s.quranGoal;
   return `<div class="small ${behind?"":"muted"}" style="${behind?"color:var(--warn)":""}">${L(`عشان تختم يوم ${when}: ${kp.perDay} صفحة يوميًا${behind?` (أكتر من وردك ${s.quranGoal})`:" ✓"}`, `To finish by ${when}: ${kp.perDay} pages a day${behind?` (more than your goal of ${s.quranGoal})`:" ✓"}`)}</div>`;
 }

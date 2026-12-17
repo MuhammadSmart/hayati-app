@@ -44,6 +44,17 @@
     return L("محفوظة في المتصفح ده", "Stored in this browser");
   }
 
+  /* the Khatma's one-time setup, moved here from the Today card so Today only shows where you are */
+  function khatmaSettings(){
+    const s = S();
+    return group("s-khatma","الختمة","Khatma","وردك اليومي وتاريخ ختمتك وصفحتك","Your daily goal, target date and page",[
+      `<div class="row small"><label for="q-goal" class="muted">${L("الورد اليومي","Daily goal")}</label>${numIn(`<input readonly id="q-goal" type="number" min="1" max="604" style="width:70px" data-change="q-goal" value="${s.quranGoal}">`)}<span class="muted">${L("صفحات","pages")}</span></div>
+      <div class="row small"><label for="k-target" class="muted">${L("عايز أختم يوم","I want to finish by")}</label><span class="dpick dfield"><span class="dfield-v">${dfLabel(s.khatmaTarget||"")}</span><span class="dpick-ic" aria-hidden="true">▾</span><input id="k-target" type="date" class="dpick-in" data-change="khatma-target" value="${s.khatmaTarget||""}" min="${todayKey()}"></span>${s.khatmaTarget?`<button class="btn sm ghost" data-act="khatma-target-clear">${L("إلغاء","Clear")}</button>`:""}</div>
+      ${khatmaLine()}
+      <div class="row small"><label for="q-page" class="muted">${L("أنا في صفحة","I'm on page")}</label>${numIn(`<input readonly id="q-page" type="number" min="1" max="604" style="width:80px" data-change="q-page" value="${s.readingPage}">`)}</div>
+      <p class="small muted" style="margin:0">${L("الصفحات التي تسجلها في صفحة اليوم تحرّك العلامة. عند صفحة 604 تُحسب ختمة وتبدأ من جديد.","Pages you log on Today move this bookmark forward. At page 604 a khatma is counted and it starts again.")}</p>`]);
+  }
+
   function viewSettings(){
     return `<div class="daybar"><div><h1>${L("الإعدادات","Settings")}</h1><div class="sub">${L("كل ما يخصّ التطبيق في مكان واحد","Everything about the app in one place")}</div></div></div>
     ${group("s-data","بياناتك","Your data","محفوظة على جهازك، وتقدر تنزّل نسخة","Stored on your device, and you can keep a copy",[
@@ -52,6 +63,7 @@
       /* review 11: the install row only exists when the browser actually offered an install prompt */
       (typeof installPrompt !== "undefined" && installPrompt) ? rowAct("install","ثبّت التطبيق","Install the app") : ""])}
     <input type="file" id="life-import" accept="application/json,.json" data-change="import-file" hidden>
+    ${khatmaSettings()}
     ${group("s-about","عن التطبيق","About","","",[
       rowLink("#sources","المصادر والحقوق","Sources and rights"),
       `<p class="muted life-ver" dir="ltr">${L("إصدار","v")} ${typeof APP_VERSION !== "undefined" ? APP_VERSION : ""} · ${L("بيشتغل من غير نت","works offline")}</p>
