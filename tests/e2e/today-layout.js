@@ -245,6 +245,7 @@ const { populated } = require('../fixtures/populated');
       const r = await p.evaluate(() => { const R = q => { const e = document.querySelector(q); if (!e) return null; const x = e.getBoundingClientRect(); return [Math.round(x.top * 10) / 10, Math.round(x.bottom * 10) / 10]; };
         return { sx: scrollY, w: document.documentElement.scrollWidth, hero: R('#hero'), free: R('#free'), h2: R('#free h2'), sub: R('#free .free-sub'), grid: R('#free .dc-grid'),
           tiles: [...document.querySelectorAll('#free .dc-go')].map(e => { const x = e.getBoundingClientRect(); return [e.querySelector('b').innerText, Math.round(x.top * 10) / 10, Math.round(x.bottom * 10) / 10]; }) }; });
+      console.log(`  320x844 ${lang}: bar at ${b}, lowest tile ends at ${Math.max(...r.tiles.map(t => t[2]))}`);
       const over = r.tiles.map(t => [t[0], Math.max(0, Math.round((t[2] - b) * 10) / 10)]).filter(t => t[1] > 0);
       eq(r.sx, 0, lang + ': the first screen, not scrolled'); ok(r.w <= 320, lang + ': nothing wider than the screen: ' + r.w);
       ok(r.tiles.length >= 7, lang + ': every tile is on the card');
