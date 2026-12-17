@@ -1828,16 +1828,18 @@ function exAnswer(it, correct){
   const live = document.getElementById("live"); if (live) live.textContent = correct ? L("إجابة صحيحة", "Correct") : L("إجابة غير صحيحة", "Not correct");
 }
 const exFind = id => exGet(id) || hifzSet().find(x => x.id === id) || (state.exReviewItems || []).find(x => x.id === id);
+/* the chip that was pressed is redrawn with the new tab, and a preset's own tile is gone: either way the open tab is where focus belongs */
+const exFocusTab = () => { const t = document.querySelector('.ex-tab[aria-pressed="true"]'); if (t) t.focus(); };
 Object.assign(ACT, {
   "surprise-open": () => { needFeatured(); if (window.OPEN_SHEET_HTML) window.OPEN_SHEET_HTML(`<div class="sheet surp" role="dialog" aria-modal="true" aria-labelledby="sheet-t">${sheetHead(L("فاجئني", "Surprise me"))}<div class="surp-body" aria-live="polite">${surpriseBody(surprisePick())}</div></div>`, ".surp-body .btn"); },
   "surprise-next": () => { const b = document.querySelector("#sheet-bg .surp-body"); if (!b) return; needFeatured(); b.innerHTML = surpriseBody(surprisePick()); const n = b.querySelector('[data-act="surprise-next"]'); if (n) n.focus({preventScroll: true}); },
   "surprise-go": el => { const id = el.dataset.id; closeSheet(); location.hash = id ? "#item/" + encodeURIComponent(id) : "#explore"; },
   "ex-time": el => { state.exTime = +el.dataset.v || 0; saveExPrefs({time: state.exTime}); exNewSet(); render(); },
   /* discovery never asks questions (ASK_TYPES in js/explore-engine.js), so «تحدّي» opens the challenges tab, where they are asked */
-  "ex-intent": el => { if (el.dataset.v === "challenge"){ ACT["ex-tab"]({dataset: {k: "challenge"}}); const t = document.querySelector('.ex-tab[aria-pressed="true"]'); if (t) t.focus(); return; } /* the chip is gone: keep keyboard focus on the open tab */ state.exIntent = el.dataset.v; saveExPrefs({intent: state.exIntent}); exNewSet(); render(); },
+  "ex-intent": el => { if (el.dataset.v === "challenge"){ ACT["ex-tab"]({dataset: {k: "challenge"}}); exFocusTab(); return; } /* the chip is gone: keep keyboard focus on the open tab */ state.exIntent = el.dataset.v; saveExPrefs({intent: state.exIntent}); exNewSet(); render(); },
   "ex-only": el => { state.exOnly = el.dataset.c || null; state.exQ = ""; exNewSet(); render(); },
   "ex-preset": el => { state.exOnly = el.dataset.only || null; const v = el.dataset.intent || "surprise"; if (v === "challenge") state.exTab = "challenge"; else state.exIntent = v; if (el.dataset.time) state.exTime = +el.dataset.time; state.exQ = ""; state.exShow = null; state.exRead = null;
-    exNewSet(); if (state.view !== "explore") location.hash = "#explore"; else { render(); window.scrollTo(0, 0); } },
+    exNewSet(); if (state.view !== "explore"){ location.hash = "#explore"; /* the tab is drawn by the render the route change causes, so focus waits one frame for it */ addEventListener("hashchange", () => requestAnimationFrame(exFocusTab), {once: true}); } else { render(); window.scrollTo(0, 0); if (v === "challenge") exFocusTab(); } },
   "ex-next": () => { exNewSet(); render(); const s = document.querySelector(".ex-set"); if (s) s.scrollIntoView({block: "start"}); },
   "ex-reset-session": () => { state.exSession = null; exNewSet(); render(); },
   "ex-clear-filters": () => { state.exOnly = null; exNewSet(); render(); },

@@ -53,8 +53,9 @@ function render(){
     : state.stale ? `<div class="banner">${L("مش قادرين نوصل لبياناتك المحفوظة دلوقتي. اللي قدامك ممكن ما يكونش آخر نسخة.","Can't reach your saved data yet. What you see may be out of date.")}</div>` : "";
   if (state.mode === "private"){ main.innerHTML = `<div class="private"><div style="font-family:var(--ar);font-size:38px;color:var(--accent)">حياتي</div><h1 style="font-size:21px">${L("اللوحة دي خاصة","This dashboard is private")}</h1><p class="muted">${L("صاحبها بس هو اللي يقدر يشوفها ويعدّلها.","Only its owner can see and change it.")}</p></div>`; document.getElementById("foot").innerHTML=""; return; }
   const ae = document.activeElement, keep = ae && ae.id && main.contains(ae) && (ae.tagName==="INPUT"||ae.tagName==="SELECT"||ae.tagName==="TEXTAREA") ? {id:ae.id, v:ae.value, s:ae.selectionStart, e:ae.selectionEnd} : null;
-  /* Keyboard focus survives a re-render: a button that acts on the view keeps focus on the same control (or its nearest match). */
-  const keepAct = !keep && ae && ae.dataset && ae.dataset.act && main.contains(ae) && ae.tagName !== "BODY" ? {act: ae.dataset.act, id: ae.dataset.id, n: ae.dataset.n, d: ae.dataset.d, v: ae.dataset.v, c: ae.dataset.c} : null;
+  /* Keyboard focus survives a re-render: a button that acts on the view keeps focus on the same control (or its nearest match).
+     data-k is part of that identity: the Explore tab chips differ only by it, so without it every chip restored to the first. */
+  const keepAct = !keep && ae && ae.dataset && ae.dataset.act && main.contains(ae) && ae.tagName !== "BODY" ? {act: ae.dataset.act, id: ae.dataset.id, n: ae.dataset.n, d: ae.dataset.d, v: ae.dataset.v, c: ae.dataset.c, k: ae.dataset.k} : null;
   if (feedEl0()) feedStopHidden(feedEl0(), state.view !== "feed" || document.hidden);
   /* a page you switch to starts at the top (route sets toTop); a redraw of the same page keeps your place */
   const sy = state.toTop ? 0 : window.scrollY, surahScroll = main.querySelector(".surahs")?.scrollTop, feedEl = main.querySelector("#feed"), feedKeep = feedEl ? {deck: feedEl.dataset.deck, top: feedEl.scrollTop} : null;
@@ -71,7 +72,7 @@ function render(){
        "السورة كاملة" are the same act on the same surah and differ only in data-v, so act alone is not enough. When the
        control really is gone the surah's own cell takes the focus, rather than the page body. */
     const q = (a, keys) => `[data-act="${a.act}"]` + keys.map(k => a[k] != null ? `[data-${k}="${CSS.escape(a[k])}"]` : "").join("");
-    const cand = [q(keepAct, ["id","n","d","v","c"]), q(keepAct, ["n","d","v"]), q(keepAct, ["n"]), q(keepAct, ["id"])].filter(Boolean);
+    const cand = [q(keepAct, ["id","n","d","v","c","k"]), q(keepAct, ["n","d","v"]), q(keepAct, ["n"]), q(keepAct, ["id"])].filter(Boolean);
     let el = null; for (const s of cand){ const f = [...main.querySelectorAll(s)].find(x => !x.disabled); if (f){ el = f; break; } }
     if (!el && state.view === "quran") el = main.querySelector('.atlas-cell[aria-expanded="true"]');
     if (!el) el = [...main.querySelectorAll(`[data-act="${keepAct.act}"]`)].find(x => !x.disabled);
