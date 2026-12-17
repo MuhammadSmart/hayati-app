@@ -430,7 +430,7 @@ main .card.hero.folded{display:flex;align-items:center;gap:8px;cursor:pointer;pa
 .card.hero.folded .hero-nm{flex:none;flex-wrap:nowrap}
 /* the weather and its cold warning stay on the bar (review on #199): one compact row, never taller than the name */
 .card.hero.folded .hero-row{align-items:center;gap:8px}
-.card.hero.folded .wx{flex-direction:row;align-items:center;gap:6px;padding:0}
+.card.hero.folded .wx{flex-direction:column;align-items:center;gap:2px;padding:0}
 .card.hero.folded .wx-chip{gap:4px;padding:0;border:0;background:none}
 .card.hero.folded .wx-chip svg{width:14px;height:14px}
 .card.hero.folded .wx-chip b{font-size:15px}
