@@ -1,10 +1,10 @@
 ## 2026-12-18.01 — more kinds of challenges, answered by typing or by picking
 
-`APP_VERSION` 2026-12-17.03 → 2026-12-18.01 and `SHELL_CACHE` v196 → v197. Content 2026-12-18.1.
+`APP_VERSION` 2026-12-17.03 → 2026-12-18.01 and `SHELL_CACHE` v196 → v197. Content 2026-12-18.2.
 
 - The «تحديات» tab in استكشف has four new tiles: «حساب ذهني», «منطق واستنتاج», «ألغاز لغة» and «فوازير». A session is ten questions.
 - The first three draw from the logic game's bank (`content/games/logic-pack.json`), split by family, so their answers are the ones `tools/games/puzzles/solve.mjs` already proves. These questions are not saved to the library or scheduled for review.
-- «فوازير» shows the riddles in `content/packages/logic.json`: 30 new folk riddles, marked editorial-unreviewed like the other puzzles there, and the one that was already there.
+- «فوازير» shows the riddles in `content/packages/logic.json`: 27 new folk riddles, marked editorial-unreviewed like the other puzzles there, and the one that was already there.
 - In these tiles the answer can be typed. It is compared without tashkeel, tatweel or punctuation (a leading + or − and a fraction slash are kept, so -5 is not 5), with one form of alef, ه for ة, ي for ى and Western digits, and against a list of accepted answers. A typed answer that does not match opens the options instead of counting as wrong. «إظهار الاختيارات» shows them at any time, and the end of a session says how many were answered without the options.
 - Odd-one-out and deduction-grid questions, and any question whose answer is a symbol that cannot be typed, open with the options.
 - After «تأكد» or «إظهار الاختيارات», keyboard focus stays on the same question's options, and a typed answer that does not match is announced to screen readers.

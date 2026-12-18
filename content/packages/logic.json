@@ -1,6 +1,6 @@
 {
   "id": "logic",
-  "version": "2026-12-18.1",
+  "version": "2026-12-18.2",
   "schemaVersion": 2,
   "title": {
     "ar": "ألغاز ومنطق",
@@ -1212,83 +1212,6 @@
       "publicationStatus": "published"
     },
     {
-      "id": "logic-riddle-mim",
-      "type": "quiz",
-      "title": "ما الحرف الموجود في وسط «السماء» وفي وسط «الماء»؟",
-      "summary": "فزورة شعبية: فكّر في الكلمات قبل الأشياء.",
-      "category": "logic",
-      "tags": [
-        "riddle"
-      ],
-      "language": "ar",
-      "difficulty": 1,
-      "estimatedDuration": 20,
-      "source": "لغز شعبي عربي متداول",
-      "author": "تحرير حياتي",
-      "license": "CC BY 4.0 (original Hayati text)",
-      "verificationStatus": "editorial-unreviewed",
-      "publishedAt": "2026-12-18",
-      "updatedAt": "2026-12-18",
-      "relatedItems": [],
-      "offlineAvailable": true,
-      "quiz": {
-        "q": "ما الحرف الموجود في وسط «السماء» وفي وسط «الماء»؟",
-        "options": [
-          "حرف السين",
-          "حرف الميم",
-          "حرف الهمزة",
-          "حرف الألف"
-        ],
-        "answer": 1,
-        "accept": [
-          "الميم",
-          "ميم",
-          "م",
-          "حرف م"
-        ],
-        "explain": "في «السماء» و«الماء» يقع حرف الميم في الوسط."
-      },
-      "publicationStatus": "published"
-    },
-    {
-      "id": "logic-riddle-echo",
-      "type": "quiz",
-      "title": "ما الشيء الذي يتكلم كل لغات العالم؟",
-      "summary": "فزورة شعبية: فكّر في الكلمات قبل الأشياء.",
-      "category": "logic",
-      "tags": [
-        "riddle"
-      ],
-      "language": "ar",
-      "difficulty": 1,
-      "estimatedDuration": 20,
-      "source": "لغز شعبي عربي متداول",
-      "author": "تحرير حياتي",
-      "license": "CC BY 4.0 (original Hayati text)",
-      "verificationStatus": "editorial-unreviewed",
-      "publishedAt": "2026-12-18",
-      "updatedAt": "2026-12-18",
-      "relatedItems": [],
-      "offlineAvailable": true,
-      "quiz": {
-        "q": "ما الشيء الذي يتكلم كل لغات العالم؟",
-        "options": [
-          "المترجم",
-          "الكتاب",
-          "الصدى",
-          "الهاتف"
-        ],
-        "answer": 2,
-        "accept": [
-          "صدى",
-          "الصدي",
-          "صدي"
-        ],
-        "explain": "الصدى يرد عليك بنفس كلامك، بأي لغة تكلمت."
-      },
-      "publicationStatus": "published"
-    },
-    {
       "id": "logic-riddle-bell",
       "type": "quiz",
       "title": "ما الشيء الذي إذا لمسته صاح؟",
@@ -1632,42 +1555,6 @@
       "publicationStatus": "published"
     },
     {
-      "id": "logic-riddle-hunger",
-      "type": "quiz",
-      "title": "ما الشيء الذي يقرصك ولا تراه؟",
-      "summary": "فزورة شعبية: فكّر في الكلمات قبل الأشياء.",
-      "category": "logic",
-      "tags": [
-        "riddle"
-      ],
-      "language": "ar",
-      "difficulty": 1,
-      "estimatedDuration": 20,
-      "source": "لغز شعبي عربي متداول",
-      "author": "تحرير حياتي",
-      "license": "CC BY 4.0 (original Hayati text)",
-      "verificationStatus": "editorial-unreviewed",
-      "publishedAt": "2026-12-18",
-      "updatedAt": "2026-12-18",
-      "relatedItems": [],
-      "offlineAvailable": true,
-      "quiz": {
-        "q": "ما الشيء الذي يقرصك ولا تراه؟",
-        "options": [
-          "الجوع",
-          "البعوضة",
-          "النحلة",
-          "القطة"
-        ],
-        "answer": 0,
-        "accept": [
-          "جوع"
-        ],
-        "explain": "نقول «قرصني الجوع»، والجوع لا يُرى."
-      },
-      "publicationStatus": "published"
-    },
-    {
       "id": "logic-riddle-fire",
       "type": "quiz",
       "title": "ما الشيء الذي كلما أطعمته عاش، وإذا سقيته مات؟",
@@ -1991,6 +1878,9 @@
       "category": "logic",
       "tags": [
         "riddle"
+      ],
+      "distinctFrom": [
+        "logic-riddle-bottle"
       ],
       "language": "ar",
       "difficulty": 1,

@@ -1,10 +1,10 @@
 {
   "format": "hayati-content",
   "schemaVersion": 2,
-  "contentVersion": "2026-12-18.1",
-  "generatedAt": "2026-12-18T07:06:17Z",
-  "items": 767,
-  "published": 767,
+  "contentVersion": "2026-12-18.2",
+  "generatedAt": "2026-12-18T08:14:56Z",
+  "items": 764,
+  "published": 764,
   "packages": [
     {
       "id": "arabic",
@@ -117,13 +117,13 @@
     {
       "id": "logic",
       "file": "content/packages/logic.json",
-      "version": "2026-12-18.1",
-      "sha256": "81d69e3878ddb5b2",
-      "itemsHash": "a4dfcbddd6a48f6c",
-      "count": 56,
-      "published": 56,
+      "version": "2026-12-18.2",
+      "sha256": "7d9ce353c286e89a",
+      "itemsHash": "31b52885abfe0ae8",
+      "count": 53,
+      "published": 53,
       "categories": {
-        "logic": 56
+        "logic": 53
       }
     },
     {
@@ -201,7 +201,7 @@
   ],
   "featured": {
     "file": "content/featured.json",
-    "sha256": "8db7073b00fef0dd",
-    "count": 483
+    "sha256": "e05f320de3655f14",
+    "count": 480
   }
 }
