@@ -4,7 +4,7 @@
 
 - The «تحديات» tab in استكشف has four new tiles: «حساب ذهني», «منطق واستنتاج», «ألغاز لغة» and «فوازير». A session is ten questions.
 - The first three draw from the logic game's bank (`content/games/logic-pack.json`), split by family, so their answers are the ones `tools/games/puzzles/solve.mjs` already proves. These questions are not saved to the library or scheduled for review.
-- «فوازير» are 30 new folk riddles in `content/packages/logic.json`, marked editorial-unreviewed like the other puzzles there.
+- «فوازير» shows the riddles in `content/packages/logic.json`: 30 new folk riddles, marked editorial-unreviewed like the other puzzles there, and the three that were already there.
 - In these tiles the answer can be typed. It is compared without tashkeel, tatweel or punctuation, with one form of alef, ه for ة, ي for ى and Western digits, and against a list of accepted answers. A typed answer that does not match opens the options instead of counting as wrong. «إظهار الاختيارات» shows them at any time, and the end of a session says how many were answered without the options.
 - Odd-one-out and deduction-grid questions open with the options, because they cannot be answered without them.
 - 20 estimation questions wait in `content/drafts/estimation.json` for review; a «تقدير أرقام» tile appears once they are published.
