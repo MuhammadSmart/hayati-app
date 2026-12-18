@@ -108,7 +108,7 @@ html[dir="ltr"] .ex-chips.one-row[data-overflow="both"]{mask-image:linear-gradie
 .ex-tile span{font-size:13px;color:var(--ink-3)}
 .ex-cols{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
 .ex-col{display:flex;flex-direction:column;gap:4px;text-align:start;padding:16px;border-radius:14px;border:0;cursor:pointer;color:inherit;text-decoration:none;min-height:92px;justify-content:flex-end}
-.ex-col b{font-size:16.5px}.ex-col span{font-size:13px;opacity:.85}
+.ex-col b{font-size:16.5px}.ex-col span{font-size:13px;opacity:.85}.ex-col .g-cont{opacity:1}
 .c-puz{background:var(--ink);color:var(--bg)} .c-quran{background:var(--accent);color:var(--accent-ink)} .c-vid{background:var(--mosque-soft);color:var(--mosque)}
 .c-read{background:var(--gold-soft);color:var(--gold)} .c-learn{background:var(--surface-2);color:var(--ink)}
 .ex-list{display:grid;gap:6px}
