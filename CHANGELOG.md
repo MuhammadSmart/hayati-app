@@ -1,3 +1,13 @@
+## 2026-12-18.03 — Qada, fasting and Friday logging are removed
+
+`APP_VERSION` 2026-12-18.02 → 2026-12-18.03 and `SHELL_CACHE` v198 → v199.
+
+- العبادات no longer has the Qada, fasting or Friday cards. It keeps the sunnah card and the Islamic calendar, and its tab is now called «الصلاة».
+- Today no longer offers the «الدين» card, and a missed prayer is logged straight away without asking about Qada.
+- The weekly review and the worship statistics no longer show a fasting-days count.
+- The «سنن الجمعة» line under the prayer card on Fridays stays.
+- Nothing stored is deleted: old fasts, Friday ticks and Qada counts stay in the saved data and in the export.
+
 ## 2026-12-18.02 — prayer settings and the Hijri adjustment move to Settings
 
 `APP_VERSION` 2026-12-18.01 → 2026-12-18.02 and `SHELL_CACHE` v197 → v198.

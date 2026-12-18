@@ -104,7 +104,7 @@ const base = (over = {}) => Object.assign({ live: true, off: false, hour: 13, sl
     eq(await p.evaluate(() => JSON.stringify(Object.keys(state.days[todayKey()].prayers || {}).sort())), JSON.stringify(['asr', 'fajr']), 'opening the form records nothing by itself');
     await p.keyboard.press('Escape');
     await p.ctx.close(); const q = await mk({}, (() => { const d = populated('2026-12-04'); d.settings.lang = 'en'; d.days['2026-12-04'].quran.read = 0; return d; })()); const p2 = q; const en = await q.textContent('#now'); ok(/left of today|Closing|Focus|Log your|Prayer time|fresh|calm/.test(en), 'english: ' + en.slice(0, 120)); eq(q.errs, []); await q.ctx.close(); });
-  await test('Empty states one layer down (#97): no bar draws at zero, and an empty Sunnah or Fasting card says it once', async () => {
+  await test('Empty states one layer down (#97): no bar draws at zero, and an empty Sunnah card says it once', async () => {
     const p = await mk({});
     /* #97: a zero bar is not drawn. It keeps its box so the first count does not shift the card, so the test asks whether it
        is visible, not whether its element exists. */
@@ -116,7 +116,6 @@ const base = (over = {}) => Object.assign({ live: true, off: false, hour: 13, sl
     const txt = await p.locator('#main').innerText();
     ok(/لسه مفيش سنن مسجّلة/.test(txt), 'the empty Sunnah card does not say so in words: ' + txt.slice(0, 160));
     ok(!/0\/30/.test(txt), 'the Sunnah card still prints its eight 0/30 rows');
-    ok(/لسه مفيش صيام مسجّل/.test(txt), 'the empty Fasting card does not say so in words');
     for (const r of ['learn']){ await p.goto(url + '#' + r); await p.waitForTimeout(900); eq(await zeroBars(), 0, 'a bar is still drawn at zero on #' + r); }
     /* a recorded sunnah still draws its rows and its bars: the empty state is not the card's only state */
     await p.evaluate(() => { const k = todayKey(); put('days/' + k, { sunnah: { fajr: 1 }, fast: 'sunnah' }); });

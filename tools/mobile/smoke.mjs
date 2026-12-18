@@ -40,7 +40,7 @@ const isExcluded = p => allowlist.excluded.some(x => (x.path.endsWith('/') ? p.r
    the app does not know falls back to Today, so "the page has text" proves nothing; the view name and the control do. */
 const PAGES = [
   ['today', 'Today', 'today', '[data-act="prayers-toggle"], [data-act="prayer-open"]', 1],
-  ['prayers', 'Prayers', 'prayers', '[data-act="qada"]', 1],
+  ['prayers', 'Prayers', 'prayers', 'a[href="#settings/prayer"]', 1],
   ['quran', 'Quran', 'quran', '[data-act="surah-open"], #qsetup-title', 1],
   ['mushaf', 'Mushaf', 'mushaf', '[data-act="m-read"]', 1],
   ['adhkar', 'Adhkar', 'adhkar', '[data-act="dua-open"]', 1],

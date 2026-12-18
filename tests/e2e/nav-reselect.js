@@ -73,12 +73,12 @@ const T = '2026-12-05T13:10:00Z';
 
   await test('On a wide screen the current sidebar tab returns the page to the top too', async () => {
     /* #74/#75: the home is three cards now and no longer fills a 900 px screen. #72 then took five rows out of My Life,
-       which left it too short to scroll at that size, so the check moved to Worship, a sidebar tab that still does. The
-       claim is the same one. */
-    const p = await mk({ viewport: { width: 1280, height: 900 }, route: 'prayers' });
+       which left it too short to scroll at that size, so the check moved to Worship. Worship lost its Qada, fasting and
+       Friday cards (Dec 18) and is too short too, so it moved again, to Reflect. The claim is the same one. */
+    const p = await mk({ viewport: { width: 1280, height: 900 }, route: 'reflect' });
     await scrollDown(p, 600);
     ok((await y(p)) > 400, 'the page is still scrolled when the tab is tapped');
-    await p.evaluate(() => document.querySelector('#tabs a[href="#prayers"]').click());
+    await p.evaluate(() => document.querySelector('#tabs a[href="#reflect"]').click());
     eq(await settled(p), 0, 'the page is back at the top');
     eq(p.errs, []); await p.ctx.close(); });
 

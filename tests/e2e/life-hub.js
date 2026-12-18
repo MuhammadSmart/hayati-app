@@ -315,6 +315,46 @@ const { populated } = require('../fixtures/populated');
     eq((await p.locator('#life-s-hijri h2').innerText()).trim(), 'Hijri date');
     eq(p.errs, []); await p.ctx.close(); });
 
+  await test('Qada, fasting and Friday logging are gone app-wide; their stored records stay, and the Friday sunan line stays', async () => {
+    const at = async (day, w, lang) => {
+      const ctx = await browser.newContext({ viewport: { width: w, height: 800 }, timezoneId: 'Africa/Cairo' });
+      await ctx.clock.setFixedTime(new Date(day + 'T13:10:00Z'));
+      const d = populated(day); d.settings.lang = lang;
+      d.days['2026-12-01'] = Object.assign({ date: '2026-12-01' }, d.days['2026-12-01'], { fast: 'sunnah' });
+      d.days[day] = Object.assign({}, d.days[day], { friday: { kahf: true } });
+      Object.assign(d.settings, { qadaMissed: { '2026-12-01|isha': 1 }, qadaMadeUp: 3, fastOwedAdded: 2 });
+      await ctx.addInitScript(x => { if (!localStorage.getItem('hayati-v1')) localStorage.setItem('hayati-v1', x); }, JSON.stringify(d));
+      const p = await ctx.newPage(); p.errs = []; p.ctx = ctx;
+      p.on('pageerror', e => p.errs.push(e.message));
+      p.on('console', m => { if (m.type() === 'error' && !/youtube|ytimg|ERR_/.test(m.text())) p.errs.push(m.text()); });
+      return p; };
+    const gone = '[data-act="qada"], [data-act="fast"], [data-act="friday"], [data-act="fast-owed"], [data-act="qada-yes"], #fast-details';
+    for (const [w, lang] of [[320, 'ar'], [360, 'en']]){
+      const p = await at('2026-12-04', w, lang);   /* a Friday */
+      for (const h of ['today', 'prayers']){
+        await p.goto(url + '?w=' + w + '#' + h); await settle(p, 1000);
+        eq(await p.locator(gone).count(), 0, `no Qada, fasting or Friday control on #${h} (${lang}, ${w}px)`);
+        eq(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `no sideways scroll on #${h} at ${w}px`);
+        await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight)); await settle(p, 300);
+        ok(await p.evaluate(() => { const c = [...document.querySelectorAll('#main .card')].pop(), b = document.querySelector('.bnav');
+          return !c || !b || getComputedStyle(b).display === 'none' || c.getBoundingClientRect().bottom <= b.getBoundingClientRect().top + 1; }), `the bottom bar does not cover the last card on #${h} at ${w}px`); }
+      await p.goto(url + '?f=' + w + '#today'); await settle(p, 1000);
+      eq(await p.locator('#fri-row').count(), 1, 'the Friday sunan line still shows under the prayer card on a Friday');
+      eq(p.errs, []); await p.ctx.close(); }
+    const p = await at('2026-12-05', 390, 'ar');
+    await p.goto(url + '#today'); await settle(p, 1000);
+    /* the prayer card opens folded on Today: its toggle (or «تعديل» on a full day) shows the tiles */
+    if (!(await p.locator('[data-act="prayer-open"][data-p="asr"]').count())) { await p.click('[data-act="prayers-toggle"][aria-expanded="false"], [data-act="prayer-edit"]'); await settle(p, 400); }
+    await p.click('[data-act="prayer-open"][data-p="asr"]'); await settle(p, 600);
+    await p.click('[data-act="prayer-set"][data-p="asr"][data-s="missed"]'); await settle(p, 800);
+    eq(await p.locator('#sheet-bg.open').count(), 0, 'a missed prayer no longer opens a Qada question');
+    eq(await p.evaluate(() => state.days[todayKey()].prayers.asr), 'missed', 'the missed prayer is logged');
+    await p.goto(url + '?r=1#prayers'); await settle(p, 1000);
+    const kept = await p.evaluate(() => { const x = JSON.parse(localStorage.getItem('hayati-v1')), s = x.settings;
+      return [x.days['2026-12-01'].fast, JSON.stringify(x.days['2026-12-05'].friday), JSON.stringify(s.qadaMissed), s.qadaMadeUp, s.fastOwedAdded]; });
+    eq(JSON.stringify(kept), JSON.stringify(['sunnah', '{"kahf":true}', '{"2026-12-01|isha":1}', 3, 2]), 'the old records are still stored after a reload');
+    eq(p.errs, []); await p.ctx.close(); });
+
   await browser.close(); server.close();
   const s = summary(); console.log(`\n${s.pass} passed, ${s.fail} failed`); process.exit(s.fail ? 1 : 0);
 })();

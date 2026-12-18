@@ -5,7 +5,7 @@ const APP_MODE = !!window.HAYATI_APP;
    downloaded marks in shell.js. sw.js names the same cache in MUSHAF_CACHE and serves the pages from it; a literal that
    drifted from that name would put a downloaded page in a cache the worker never reads and wipes on the next activation. */
 const MUSHAF_CACHE_NAME = "hayati-mushaf-1441";
-const APP_VERSION = "2026-12-18.02";
+const APP_VERSION = "2026-12-18.03";
 window.__HAYATI_BUILD__ = APP_VERSION;
 
 /* Tafsir al-Muyassar is QuranEnc's arabic_moyassar dataset. Their published conditions (quoted in NOTICE.md §4) ask
@@ -66,8 +66,7 @@ const exLabel = n => WORKOUTS[n] ? wkLabel(n) : n;
 const WIN_TAGS = {Project:["مشروع","Project"], Client:["عميل","Client"], Skill:["مهارة","Skill"], Milestone:["إنجاز كبير","Milestone"], Other:["أخرى","Other"]};
 const SUNNAH = [{k:"fajr",ar:"سنة الفجر",en:"Fajr 2"},{k:"dhuhrB",ar:"قبلية الظهر",en:"Dhuhr 4 before"},{k:"dhuhrA",ar:"بعدية الظهر",en:"Dhuhr 2 after"},{k:"maghrib",ar:"سنة المغرب",en:"Maghrib 2"},{k:"isha",ar:"سنة العشاء",en:"Isha 2"},{k:"witr",ar:"الوتر",en:"Witr"},{k:"duha",ar:"الضحى",en:"Duha"},{k:"qiyam",ar:"قيام الليل",en:"Qiyam"}];
 const RAWATIB = ["fajr","dhuhrB","dhuhrA","maghrib","isha"];
-const FASTS = {ramadan:["رمضان","Ramadan"], qada:["قضاء","Qada"], sunnah:["سنة","Sunnah"], nafl:["تطوع","Voluntary"]};
-const fastL = f => L(FASTS[f][0], FASTS[f][1]);
+/* the Friday sunan, named by the reminder line under the prayer card on Fridays (today.js fridayRow) */
 const FRIDAY = [{k:"kahf",ar:"سورة الكهف",en:"Surat Al-Kahf",sa:"الكهف",se:"Kahf",e:"📖"},{k:"ghusl",ar:"الغُسل",en:"Ghusl",sa:"غسل",se:"Ghusl",e:"💧"},{k:"early",ar:"التبكير",en:"Went early",sa:"تبكير",se:"Early",e:"🕌"},{k:"salawat",ar:"الصلاة على النبي ﷺ",en:"Salawat on the Prophet ﷺ",sa:"الصلاة على النبي",se:"Salawat",e:"📿"},{k:"dua",ar:"الدعاء في آخر ساعة",en:"Dua in the last hour",sa:"دعاء",se:"Dua",e:"🤲"}];
 const MOODS_AR = ["سيئ جدًا","سيئ","عادي","جيد","ممتاز"], MOODS_EN = ["Very low","Low","Okay","Good","Great"];
 const moodL = i => L(MOODS_AR[i], MOODS_EN[i]);
@@ -128,20 +127,6 @@ function hijri(k){
 const hijriText = k => { const h = hijri(k); return h.m ? `${h.d} ${HIJRI_AR[h.m-1]} ${h.y} هـ` : ""; };
 const daysWord = n => n===1 ? "يوم واحد" : n===2 ? "يومين" : n<=10 ? `${n} أيام` : `${n} يومًا`;
 const inDays = n => n===0 ? L("النهارده","today") : n===1 ? L("بكرة","tomorrow") : L(`بعد ${daysWord(n)}`, `in ${n} days`);
-function fastInfo(k){
-  const h = hijri(k), w = dow(k), notes = []; let no = false;
-  if (h.m===10 && h.d===1){ notes.push(L("عيد الفطر: لا صيام اليوم","Eid al-Fitr: no fasting today")); no = true; }
-  else if (h.m===12 && h.d>=10 && h.d<=13){ notes.push(h.d===10?L("عيد الأضحى: لا صيام اليوم","Eid al-Adha: no fasting today"):L("أيام التشريق: لا صيام اليوم","Days of Tashreeq: no fasting today")); no = true; }
-  else {
-    if (h.m===9) notes.push(L("رمضان","Ramadan"));
-    if (h.m===12 && h.d===9) notes.push(L("يوم عرفة: من أفضل أيام الصيام","Day of Arafah: a highly recommended fast"));
-    else if (h.m===12 && h.d<9) notes.push(L("العشر الأوائل من ذي الحجة","First ten days of Dhul Hijjah"));
-    if (h.m===1 && (h.d===9||h.d===10)) notes.push(h.d===10?L("عاشوراء","Ashura"):L("تاسوعاء، اليوم السابق لعاشوراء","Tasu'a, the day before Ashura"));
-    if (h.m!==9 && h.d>=13 && h.d<=15) notes.push(L(`من الأيام البيض (${h.d} ${HIJRI_AR[h.m-1]})`, `White day (${h.d} ${HIJRI_EN[h.m-1]})`));
-    if (h.m!==9 && (w===1||w===4)) notes.push(w===1?L("الاثنين: يُسن صيامه","Monday: a sunnah fasting day"):L("الخميس: يُسن صيامه","Thursday: a sunnah fasting day"));
-  }
-  return {notes, no};
-}
 let evCache = {key:"", list:[]};
 function upcomingEvents(){
   const t = todayKey(), ck = t+"|"+hijOff(); if (evCache.key === ck) return evCache.list;
@@ -198,7 +183,7 @@ const nf = v => (Math.round(v*100)/100).toLocaleString("en-US",{maximumFractionD
 const state = {days:{}, tasks:{}, wins:{}, goals:{}, money:{}, reviews:{}, courses:{}, contacts:{}, events:{}, debts:{}, ygoals:{}, library:{}, games:{}, roles:{}, qsessions:{}, qplans:{}, settings:{}, goalYear:null, mode:"loading", reviewWeek:null,
   view:"today", day:todayKey(), openPrayer:null, openSurah:null, hifzSearch:"", quranSetupDismissed:false,
   quranSetup:{juz:[], surahs:[], partial:[], days:7},
-  progEx:null, armed:null, stale:false, adhOpen:false, sunOpen:false, metaOpen:false, fastOpen:false,
+  progEx:null, armed:null, stale:false, adhOpen:false, sunOpen:false, metaOpen:false,
   juzDl:null, allDl:null, importData:null, mushafPage:null, mushafLink:null, mushafReview:false, reviewSurah:null, ayaOpen:false, mFocus:false, mushafMode:(()=>{ try { return localStorage.getItem("hayati-mmode") === "text" ? "text" : "page"; } catch(e){ return "page"; } })(), selAya:null, hitAya:null, qSearch:"", qSearchRes:null, duaCat:null, duaCatName:null, duaSearch:""};
 /* library (Hayati 3.0): saved, read and answered content. games (3.1): saved game progress and results.
    roles (3.2) is no longer a feature (2026-12-10.50): the collection is kept only so that a profile which stored roles
@@ -490,19 +475,6 @@ async function boot(){
 
 /* ---------- domain helpers ---------- */
 function getDay(k){ return clone(state.days[k]) || {date:k}; }
-/* Qada (3.3 brief, section 5): recording a prayer as missed used to raise the "qada still owed" number at once, so the
-   app created a debt the person never confirmed. Now the list of owed prayers is explicit: `settings.qadaMissed`
-   ({"2026-12-05|fajr": 1}). Until the person confirms the first one, the list is derived from the history exactly as
-   before, so the number on screen does not change on upgrade and no stored record is rewritten. */
-function qadaSeed(){ const out = {}; for (const [dk, d] of Object.entries(state.days || {})){ const p = (d && d.prayers) || {};
-    for (const x of PRAYERS) if (p[x.k] === "missed") out[dk + "|" + x.k] = 1; } return out; }
-function qadaList(){ const q = S().qadaMissed; return q && typeof q === "object" ? q : qadaSeed(); }
-function qadaOwed(){ return Math.max(0, Object.keys(qadaList()).length - (S().qadaMadeUp || 0)); }
-function qadaAdd(k, p){ const q = Object.assign({}, qadaList()); q[k + "|" + p] = 1; saveSettings({qadaMissed: q}); }
-function qadaSkip(k, p){ const q = Object.assign({}, qadaList()); delete q[k + "|" + p]; saveSettings({qadaMissed: q}); }
-/* a prayer that is no longer missed cannot be owed any more (only the explicit list is touched) */
-function qadaDrop(k, p){ const cur = S().qadaMissed; if (!cur || typeof cur !== "object" || !(k + "|" + p in cur)) return;
-  const q = Object.assign({}, cur); delete q[k + "|" + p]; saveSettings({qadaMissed: q}); }
 function saveDay(k, day, merge){ day.date = k; put("days/"+k, day, merge); }
 function saveSettings(patch){ put("life/settings", Object.assign({}, state.settings, patch)); }
 const quranOf = k => Object.assign({read:0,rev:0,newA:0}, (state.days[k]||{}).quran||{});
@@ -753,19 +725,6 @@ function dayBar(title, extra, noNav){
       <button class="iconbtn" data-act="day" data-d="1" aria-label="${L("اليوم التالي","Next day")}" ${disabledAttr(isToday)}>${nextArrow()}</button>${extra || ""}</div>`}</div>`;
 }
 
-
-function deenCard(){
-  const k = state.day, d = state.days[k]||{}, fi = fastInfo(k), h = hijri(k), isFri = dow(k)===5, fr = d.friday||{};
-  const ev = upcomingEvents().filter(e=>e.days>0)[0];
-  return `<section class="card c4 md6"><h2>${L("الصيام","Fasting")}${isFri?L(" والجمعة"," and Jumu'ah"):""} <span class="right muted">${h.d} ${hMonth(h.m)}</span></h2>
-    <details id="fast-details" ${state.fastOpen?"open":""}><summary>${d.fast?L(`صيام ${fastL(d.fast)} ✓`,`${fastL(d.fast)} fast ✓`):L("اضغط للفتح","Tap to open")}</summary>
-    <div class="stack" style="margin-top:10px">
-      ${fi.notes.map(n=>`<div class="hint ${fi.no?"no":""}">${esc(n)}</div>`).join("")}
-      ${fi.no?"":`<div class="toggles">${Object.keys(FASTS).map(f=>`<button class="btn sm ${d.fast===f?"on":""}" data-act="fast" data-f="${f}" aria-pressed="${d.fast===f}">${L(`صيام ${fastL(f)}`, `${fastL(f)} fast`)}</button>`).join("")}</div>`}
-      ${isFri?`<div><div class="muted small" style="margin-bottom:6px">${L("الجمعة","Friday")}</div><div class="toggles">${FRIDAY.map(x=>`<button class="btn sm ${fr[x.k]?"on":""}" data-act="friday" data-k="${x.k}" aria-pressed="${!!fr[x.k]}">${L(x.ar,x.en)}</button>`).join("")}</div></div>`:""}
-      ${ev?`<div class="small muted">${L("القادم","Next")}: <b style="color:var(--ink)">${esc(L(ev.e.ar,ev.e.en))}</b> ${inDays(ev.days)}</div>`:""}
-    </div></details></section>`;
-}
 
 /* ---------- Daily plan adherence: counts per area, no universal score ----------
    Item states: done, partial, missed (the user recorded "missed"), pending (not due yet), notrecorded (due, nothing logged), na (rest day / day off).
@@ -1075,15 +1034,11 @@ function weekFocus(){ const prev = state.reviews[addDays(weekStart(todayKey()),-
 
 /* --- deen --- */
 function viewPrayers(){
-  const owed = qadaOwed();
-  /* #21 (one home per thing): the numbers on this page duplicated المراجعة's «أسبوعك بالأرقام» — the four counters, the
-     30-day grid and the per-prayer bars all had a second home here. They are gone from العبادات and stay in المراجعة.
-     The qada control stays because it is an action, not a number: there is no other place to record a made-up fast. */
-  const qadaCard = `<section class="card c12"><div class="row" style="gap:8px;align-items:center"><span class="small muted">${L("صلوات قضاء متبقية","Qada prayers still owed")}</span><span class="num" style="font-weight:600">${owed}</span><span class="spacer"></span><button class="btn sm" data-act="qada" data-d="1">${L("قضيت صلاة","I made one up")}</button><button class="btn sm ghost" data-act="qada" data-d="-1">${L("تراجع","Undo")}</button></div></section>`;
+  /* #21 (one home per thing): the numbers on this page duplicated المراجعة's «أسبوعك بالأرقام» and are gone from here.
+     Qada, fasting and Friday logging were removed on the owner's word (Dec 18); their stored records are left untouched. */
   /* the prayer settings are set once, so they live in Settings; the gear opens that group directly (#settings/prayer) */
-  return `<div class="daybar"><div><h1>${L("العبادات","Worship")}</h1><div class="sub">${L("الصلاة والسنن والصيام والجمعة · سجّلها من صفحة اليوم","Salah, sunnah, fasting and Jumu'ah · log them on Today")}</div></div><div class="nav"><a class="iconbtn" href="#settings/prayer" style="color:inherit" aria-label="${L("إعدادات الصلاة","Prayer settings")}" title="${L("إعدادات الصلاة","Prayer settings")}">${MICO.gear}</a></div></div>${deenNav()}
+  return `<div class="daybar"><div><h1>${L("العبادات","Worship")}</h1><div class="sub">${L("السنن والتقويم الهجري · الصلاة بتتسجّل من صفحة اليوم","Sunnah and the Hijri calendar · log prayers on Today")}</div></div><div class="nav"><a class="iconbtn" href="#settings/prayer" style="color:inherit" aria-label="${L("إعدادات الصلاة","Prayer settings")}" title="${L("إعدادات الصلاة","Prayer settings")}">${MICO.gear}</a></div></div>${deenNav()}
   <div class="grid">
-    ${qadaCard}
     ${deenExtras()}
   </div>`;
 }
@@ -1101,16 +1056,11 @@ function prayerSettingsRow(){
 `;
 }
 function deenExtras(){
-  const k = todayKey(), f0 = firstUse(), days = lastNDays(30).filter(d => d >= f0), n = days.length, s = S();
+  const k = todayKey(), f0 = firstUse(), days = lastNDays(30).filter(d => d >= f0), n = days.length;
   const cnt = key => days.filter(d=>((state.days[d]||{}).sunnah||{})[key]).length;
   const rawDone = days.reduce((a,d)=>a+RAWATIB.filter(r=>((state.days[d]||{}).sunnah||{})[r]).length,0);
   let witrStreak = 0, wk = ((state.days[k]||{}).sunnah||{}).witr ? k : addDays(k,-1);
   while (((state.days[wk]||{}).sunnah||{}).witr && witrStreak < 5000){ witrStreak++; wk = addDays(wk,-1); }
-  const yr = k.slice(0,4), fasts = {}; let qadaDone = 0;
-  for (const [dk,d] of Object.entries(state.days)){ if (d.fast){ if (dk.slice(0,4)===yr) fasts[d.fast] = (fasts[d.fast]||0)+1; if (d.fast==="qada") qadaDone++; } }
-  const owed = Math.max(0, (s.fastOwedAdded||0) - qadaDone);
-  const nextFast = []; for (let i=1;i<=21 && nextFast.length<4;i++){ const dk = addDays(k,i), fi = fastInfo(dk); if (!fi.no && fi.notes.length && hijri(dk).m!==9) nextFast.push({dk, n:fi.notes.join(" · ")}); }
-  const fridays = []; let fk = addDays(k, -((dow(k)-5+7)%7)); for (let i=0;i<8 && fk>=f0;i++){ fridays.push(fk); fk = addDays(fk,-7); }
   const span = n === 30 ? L("آخر 30 يوم","last 30 days") : L(`من أول يوم ليك: ${n} يوم`, `since your first day: ${n} ${n === 1 ? "day" : "days"}`);
   const ev = upcomingEvents();
   return `
@@ -1122,16 +1072,6 @@ function deenExtras(){
       /* #97: eight rows of 0/30 with eight empty bars is a row of empty shells, not information. Nothing recorded in the
          last thirty days is said once, in words. */
       : `<div class="empty">${L("لسه مفيش سنن مسجّلة في آخر 30 يوم. أول ما تسجّل واحدة هتظهر هنا.","No sunnah recorded in the last 30 days yet. The first one you log shows here.")}</div>`}</section>
-    <section class="card c6"><h2>${L("الصيام","Fasting")} <span class="right muted">${yr}</span></h2>
-      ${Object.keys(FASTS).some(f => fasts[f]) ? `<div class="metrics" style="margin-bottom:12px">${Object.keys(FASTS).map(f=>`<div class="metric"><span class="l">${fastL(f)}</span><span class="big num">${fasts[f]||0}</span></div>`).join("")}</div>`
-      : `<div class="empty" style="margin-bottom:12px">${L("لسه مفيش صيام مسجّل في السنة دي.","No fasts recorded this year yet.")}</div>`}
-      <div class="row" style="margin-bottom:12px"><div class="metric"><span class="l">${L("أيام صيام قضاء متبقية","Qada fast days still owed")}</span><span class="big num">${owed}</span></div><span class="spacer"></span>
-        <button class="btn sm" data-act="fast-owed" data-d="1">${L("فاتني يوم","I missed a day")}</button><button class="btn sm ghost" data-act="fast-owed" data-d="-1">${L("تراجع","Undo")}</button></div>
-      <p class="small muted" style="margin:0 0 12px">${L("كل يوم قضا بتسجله في صفحة اليوم بيتخصم من العدد ده.","Logging a qada fast on Today takes one off this count.")}</p>
-      <h3>${L("أيام الصيام القادمة","Coming fasting days")}</h3><div class="list">${nextFast.map(x=>`<div class="item"><span class="num small" style="min-width:96px">${esc(fmtDay(x.dk,{weekday:"short",day:"numeric",month:"short"}))}</span><div class="t small">${esc(x.n)}</div></div>`).join("") || `<div class="empty">${L("مفيش أيام صيام سنة في التلات أسابيع الجايين.","No sunnah fasting days in the next three weeks.")}</div>`}</div></section>
-    <section class="card c6"><h2>${L("أيام الجمعة","Fridays")} ${fridays.length ? `<span class="right muted">${L(`آخر ${fridays.length}`, `last ${fridays.length}`)}</span>` : ""}</h2><div class="list">
-      ${fridays.map(fk=>{ const fr = (state.days[fk]||{}).friday||{}, n = FRIDAY.filter(x=>fr[x.k]).length;
-        return `<div class="item"><span class="num small" style="min-width:64px">${esc(fmtDay(fk,{day:"numeric",month:"short"}))}</span><div class="t row" style="gap:4px">${FRIDAY.map(x=>`<span class="chip ${fr[x.k]?"good":""}" title="${L(x.ar,x.en)}">${fr[x.k]?"✓ ":""}${L(x.sa,x.se)}</span>`).join("")}</div><span class="num small muted">${n}/5</span></div>`; }).join("") || `<div class="empty">${L("أول جمعة ليك هتظهر هنا.","Your first Friday shows here.")}</div>`}</div></section>
     <section class="card c6"><h2>${L("التقويم الهجري","Islamic calendar")}</h2><div class="list">
       ${ev.map(e=>`<div class="item"><div class="t"><b>${esc(L(e.e.ar,e.e.en))}</b><div class="small muted">${esc(fmtDay(e.k,{weekday:"long",day:"numeric",month:"long",year:"numeric"}))}</div></div><span class="chip ${e.days<=7?"gold":""}">${inDays(e.days)}</span></div>`).join("")}</div>
       <p class="small muted" style="margin:12px 0 8px">${L("التواريخ حسب تقويم أم القرى، ولو رؤية الهلال في مصر اختلفت بيوم تقدر تعدّلها.","Dates use the Umm al-Qura calendar. If Egypt's moon sighting differs by a day, you can adjust it.")}</p>
@@ -1306,17 +1246,17 @@ function viewPeople(){
 /* --- reflect: nightly muhasabah lives in each day doc; weekly reviews in reviews/<Saturday> --- */
 function weekSummary(ws){
   const t = todayKey(), f0 = firstUse(), keys = Array.from({length:7},(_,i)=>addDays(ws,i)).filter(k=>k<=t && k>=f0), we = addDays(ws,6);
-  let logged=0, good=0, five=0, raw=0, witr=0, fasts=0, read=0, newA=0, rev=0, best=null; const feels = {};
+  let logged=0, good=0, five=0, raw=0, witr=0, read=0, newA=0, rev=0, best=null; const feels = {};
   for (const k of keys){ const d = state.days[k]||{}, p = d.prayers||{}, sn = d.sunnah||{};
     for (const x of PRAYERS){ if (p[x.k]){ logged++; if (p[x.k]==="mosque"||p[x.k]==="ontime") good++; } }
-    if (allFive(k)) five++; raw += RAWATIB.filter(r=>sn[r]).length; if (sn.witr) witr++; if (d.fast) fasts++;
+    if (allFive(k)) five++; raw += RAWATIB.filter(r=>sn[r]).length; if (sn.witr) witr++;
     const q = quranOf(k); read += q.read; newA += q.newA; rev += q.rev;
     const fl = (d.reflect||{}).feel; if (WK_MOODS[fl]) feels[fl] = (feels[fl]||0) + 1;
     const sc = recordedCount(k); if (!best || sc > best.sc) best = {k, sc}; }
   let workouts = 0; for (const k of keys){ if (((state.days[k]||{}).workout?.ex||[]).length) workouts++; }
   const people = keys.filter(peopleOn).length;
   const lessons = coursesArr().reduce((a,c)=>a+(c.log||[]).filter(d=>d>=ws && d<=we).length,0);
-  return {lessons, n:keys.length, logged, good, five, raw, witr, fasts, read, newA, rev, workouts, people,
+  return {lessons, n:keys.length, logged, good, five, raw, witr, read, newA, rev, workouts, people,
     feel: Object.keys(feels).sort((a,b)=>feels[b]-feels[a])[0] || null, best};
 }
 function daySummaryBits(k){
@@ -1324,7 +1264,6 @@ function daySummaryBits(k){
   const np = PRAYERS.filter(x => p[x.k]).length; if (np) bits.push(L(`الصلاة ${np}/5`, `Prayers ${np}/5`));
   const q = quranOf(k); if (q.read) bits.push(L(`قرآن ${q.read} ص`, `Quran ${q.read} p`)); if (q.newA) bits.push(L(`حفظ ${q.newA} آية`, `${q.newA} new ayahs`));
   if ((d.workout?.ex || []).length) bits.push(L("جيم","Gym")); else if (d.rest) bits.push(L("يوم راحة","Rest day"));
-  if (d.fast) bits.push(L("صيام","Fast"));
   const r = d.reflect || {}; if (r.good || r.improve || r.grateful || r.mood || r.energy) bits.push(L("محاسبة ✓","Muhasabah ✓"));
   if (wkAnswered(r)) bits.push(WK_MOODS[r.feel] ? wkFeel(r.feel) : L("وقفة ✓", "Pause ✓"));
   const u = urgeOf(k); if (u.ok) bits.push(L(`قاوم ${u.ok}`, `Resisted ${u.ok}`));
@@ -1355,7 +1294,6 @@ function viewReflect(){
       <div class="metrics">
         ${sm.logged ? m(L("الصلاة في وقتها","Prayers on time"), `${pct(sm.good,sm.logged)}%`, L(`من ${sm.logged} صلاة مسجّلة · أيام الخمس كاملة: ${sm.five}`, `of ${sm.logged} recorded prayers · ${sm.five} days with all five`)) : m(L("الصلاة","Prayers"), none(L("مفيش صلوات متسجلة","No prayers logged")))}
         ${m(L("السنن الرواتب","Regular sunnah"), `${pct(sm.raw, sm.n*5)}%`, L(`ليالي الوتر: ${sm.witr}`, `witr ${sm.witr} nights`))}
-        ${m(L("الصيام","Fasts"), sm.fasts)}
         ${m(L("صفحات القرآن","Quran pages"), sm.read, L(`مراجعة ${sm.rev} · آيات جديدة ${sm.newA}`, `${sm.rev} revised · ${sm.newA} new ayahs`))}
         ${m(L("التمارين","Workouts"), `${sm.workouts} / ${s.gymGoal}`)}
         ${m(L("الأهل والأصدقاء","Family and friends"), sm.people, L("أيام اتواصلت فيها","days you kept in touch"))}
@@ -1409,7 +1347,7 @@ const loadingCard = (kind) => DATA.err[kind]
   : `<div class="card"><div class="empty${kind==="quran"?"":" loading"}">${kind==="quran"?L("جارٍ تحميل المصحف…","Loading the mushaf…"):L("بنحمّل الأذكار…","Loading the adhkar…")}</div></div>`;
 const subnav = items => `<nav class="subnav">${items.map(([h,l])=>`<a href="#${h}" ${state.view===h?`aria-current="page"`:""}>${l}</a>`).join("")}</nav>`;
 const quranNav = () => subnav([["quran",L("المتابعة والحفظ","Tracking and hifz")],["mushaf",L("المصحف","Mushaf")]]);
-const deenNav = () => subnav([["prayers",L("الصلاة والصيام","Salah and fasting")],["adhkar",L("الأذكار والأدعية","Adhkar and duas")],["hadith",L("الحديث","Hadith")],["deen-courses",L("الدروس والدورات","Lessons and courses")]]);
+const deenNav = () => subnav([["prayers",L("الصلاة","Salah")],["adhkar",L("الأذكار والأدعية","Adhkar and duas")],["hadith",L("الحديث","Hadith")],["deen-courses",L("الدروس والدورات","Lessons and courses")]]);
 let QSIZE = 26; try { QSIZE = clamp(+localStorage.getItem("hayati-qsize") || 26, 18, 40); } catch(e){}
 
 /* ---------- Quran recitation: one ayah file per verse from everyayah.com, saved on this device the first time it plays ---------- */

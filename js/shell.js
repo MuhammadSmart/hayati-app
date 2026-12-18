@@ -605,14 +605,9 @@ const ACT = {
        shown anywhere; the state on the tile changing back is what tells the person it happened. */
     const undo = !!st && had === st;
     if (st && !undo) day.prayers[pk] = st; else delete day.prayers[pk]; state.openPrayer = null; saveDay(k, day);
-    /* 3.3: a missed prayer is not turned into a qada debt without an explicit answer; a prayer that is no longer missed
-       stops being owed */
-    if (!undo && st === "missed" && typeof askQada === "function") askQada(k, pk); else if (typeof qadaDrop === "function") qadaDrop(k, pk); },
+ },
   "adhkar": el => { const k = state.day, day = getDay(k); day.adhkar = day.adhkar||{}; day.adhkar[el.dataset.k] = !day.adhkar[el.dataset.k]; saveDay(k, day); },
   "sunnah": el => { const k = state.day, day = getDay(k); day.sunnah = day.sunnah||{}; day.sunnah[el.dataset.k] = !day.sunnah[el.dataset.k]; if (!day.sunnah[el.dataset.k]) delete day.sunnah[el.dataset.k]; saveDay(k, day); },
-  "fast": el => { const k = state.day, day = getDay(k); if (day.fast === el.dataset.f) delete day.fast; else day.fast = el.dataset.f; saveDay(k, day); },
-  "friday": el => { const k = state.day, day = getDay(k); day.friday = day.friday||{}; day.friday[el.dataset.k] = !day.friday[el.dataset.k]; if (!day.friday[el.dataset.k]) delete day.friday[el.dataset.k]; saveDay(k, day); },
-  "fast-owed": el => { const s = S(); saveSettings({fastOwedAdded: Math.max(0,(s.fastOwedAdded||0) + +el.dataset.d)}); },
   "hijri-off": el => saveSettings({hijriOffset: +el.dataset.v}),
   "prayer-pos": el => saveSettings({prayerPos: el.dataset.v === "bottom" ? "bottom" : "top"}),
   "chal-start": el => saveSettings({challenge:{id:el.dataset.id, start:todayKey(), done:[]}}),
@@ -637,7 +632,6 @@ const ACT = {
     i.value = +clamp(v, lo, hi).toFixed(2); i.dispatchEvent(new Event("change", {bubbles: true})); },
   "sleep": el => { const k = state.day, day = getDay(k); day.sleep = clamp((day.sleep||0)+0.5*el.dataset.d,0,16); saveDay(k, day); },
   "rest": () => { const k = state.day, day = getDay(k); day.rest = !day.rest; saveDay(k, day); },
-  "qada": el => { const s = S(); saveSettings({qadaMadeUp: Math.max(0,(s.qadaMadeUp||0)+ +el.dataset.d)}); },
   "surah-open": el => {
     const n = +el.dataset.n;
     const resume = !!el.closest(".atlas-hero");
@@ -858,7 +852,7 @@ document.addEventListener("input", e => {
   const el = e.target; if (el.tagName === "TEXTAREA" && CHANGE[el.dataset.change]){ clearTimeout(typeTimers[el.id]); const id = el.id; typeTimers[id] = setTimeout(()=>{ const cur = document.getElementById(id); if (cur && CHANGE[cur.dataset.change]) CHANGE[cur.dataset.change](cur); }, 1200); }
 });
 document.addEventListener("submit", e => { const f = e.target.closest("form[data-form]"); if (!f) return; e.preventDefault(); FORMS[f.dataset.form]?.(f); });
-document.addEventListener("toggle", e => { if (e.target.id === "adh-details") state.adhOpen = e.target.open; if (e.target.id === "meta-details") state.metaOpen = e.target.open; if (e.target.id === "sun-details") state.sunOpen = e.target.open; if (e.target.id === "fast-details") state.fastOpen = e.target.open; if (e.target.id === "ex-settings") state.exSettingsOpen = e.target.open; if (e.target.id === "ex-filters") state.exFiltOpen = e.target.open; }, true);
+document.addEventListener("toggle", e => { if (e.target.id === "adh-details") state.adhOpen = e.target.open; if (e.target.id === "meta-details") state.metaOpen = e.target.open; if (e.target.id === "sun-details") state.sunOpen = e.target.open; if (e.target.id === "ex-settings") state.exSettingsOpen = e.target.open; if (e.target.id === "ex-filters") state.exFiltOpen = e.target.open; }, true);
 window.addEventListener("hashchange", route);
 document.addEventListener("click", e => { const t = e.target; if (t && t.classList && t.classList.contains("dpick-in") && window.matchMedia("(pointer:fine)").matches){ try { t.showPicker(); } catch(_){} } });
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "feed") feedScrolled(e.target); }, true);
