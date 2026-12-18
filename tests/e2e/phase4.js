@@ -39,6 +39,6 @@ const { serve, launch, test, eq, ok, summary, unfold } = require('./lib');
     await p.evaluate(() => { state.settings.prayer = { adj: { dhuhr: 5, fajr: -99 } }; });
     const r = await p.evaluate(() => { const t = prayerTimes('2026-12-10'); return [+t.fajr, +t.dhuhr, +t.isha]; });
     eq((r[0] - base[0]) / 60000, -30); eq((r[1] - base[1]) / 60000, 5); eq(r[2], base[2]);
-    await p.goto(url + '#prayers'); await p.waitForTimeout(500); ok(await p.locator('#p-adj-dhuhr').count() === 1, 'inputs on deen page'); eq(p.errs, []); await p.ctx.close(); });
+    await p.goto(url + '#settings'); await p.waitForTimeout(500); ok(await p.locator('#p-adj-dhuhr').count() === 1, 'inputs on the Settings page'); eq(p.errs, []); await p.ctx.close(); });
   await browser.close(); server.close(); const s = summary(); console.log(`\n${s.pass} passed, ${s.fail} failed`); process.exit(s.fail ? 1 : 0);
 })();

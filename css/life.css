@@ -1,5 +1,5 @@
 /* Phase 2A — My Life hub, Settings and Help. Reuses the card, button and muted styles that already exist. */
-.life-group { padding: 14px 16px; }
+.life-group { padding: 14px 16px; scroll-margin-block: calc(var(--hdr,58px) + 12px) 72px; }
 .life-head h2 { margin: 0 0 2px; font-size: 18px; }
 .life-head p { margin: 0 0 10px; font-size: 13px; }
 .life-rows { display: grid; gap: 8px; }

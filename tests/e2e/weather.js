@@ -26,7 +26,7 @@ const { serve, launch, settle, test, eq, ok, summary } = require('./lib');
     eq(hits.length, 0, 'no request left the page'); eq(errs, []); await c.close(); });
 
   await test('The switch is in the weather row, it names the city, and it says nothing shows yet', async () => {
-    const { c, p, errs } = await ctx('prayers');
+    const { c, p, errs } = await ctx('settings');
     eq(await p.locator('[data-act="weather-pick"]').count(), 1, 'one switch in the row');
     const t = await p.locator('[data-act="weather-pick"]').innerText();
     ok(/Giza|الجيزة/.test(t), 'the switch names the city it will show: ' + t);
@@ -34,7 +34,7 @@ const { serve, launch, settle, test, eq, ok, summary } = require('./lib');
     eq(await p.evaluate(() => HayatiWeather.chip()), '', 'no chip before it is used'); eq(errs, []); await c.close(); });
 
   await test('Re-choosing the city already selected never turns the chip on', async () => {
-    const { c, p, errs } = await ctx('prayers');
+    const { c, p, errs } = await ctx('settings');
     await p.evaluate(() => { const s = document.getElementById('p-city'); s.value = s.value; s.dispatchEvent(new Event('change', { bubbles: true })); });
     await settle(p, 300);
     eq(await p.evaluate(() => !!state.settings.weatherCityPicked), false, 'a city change is not consent');
@@ -42,7 +42,7 @@ const { serve, launch, settle, test, eq, ok, summary } = require('./lib');
     eq(errs, []); await c.close(); });
 
   await test('The switch is the consent: it turns the chip on for the city already selected', async () => {
-    const { c, p, errs } = await ctx('prayers');
+    const { c, p, errs } = await ctx('settings');
     await offline(p);
     await forCity(p, { t: 24, feels: 24 });
     eq(await p.evaluate(() => HayatiWeather.chip()), '', 'nothing while it is off');
@@ -53,7 +53,7 @@ const { serve, launch, settle, test, eq, ok, summary } = require('./lib');
     eq(errs, []); await c.close(); });
 
   await test('A missing, stale or other-city reading draws nothing at all', async () => {
-    const { c, p, errs } = await ctx('prayers');
+    const { c, p, errs } = await ctx('settings');
     await p.click('[data-act="weather-pick"]'); await settle(p, 300);
     await offline(p);
     await seed(p, null); eq(await p.evaluate(() => HayatiWeather.chip()), '', 'no reading, no chip');
@@ -64,7 +64,7 @@ const { serve, launch, settle, test, eq, ok, summary } = require('./lib');
     eq(errs, []); await c.close(); });
 
   await test('A failed fetch leaves the page exactly as it was', async () => {
-    const { c, p, errs } = await ctx('prayers');
+    const { c, p, errs } = await ctx('settings');
     await p.click('[data-act="weather-pick"]'); await settle(p, 300);
     await seed(p, null);
     await offline(p);
@@ -75,7 +75,7 @@ const { serve, launch, settle, test, eq, ok, summary } = require('./lib');
     eq(errs, []); await c.close(); });
 
   await test('The cold line appears at or below the threshold and not above it', async () => {
-    const { c, p, errs } = await ctx('prayers');
+    const { c, p, errs } = await ctx('settings');
     await p.click('[data-act="weather-pick"]'); await settle(p, 300);
     await offline(p);
     const warm = () => p.evaluate(() => /البس تقيل|Dress warm/.test(HayatiWeather.chip()));
@@ -86,7 +86,7 @@ const { serve, launch, settle, test, eq, ok, summary } = require('./lib');
     eq(errs, []); await c.close(); });
 
   await test('The switch turns it off again: the flag clears, the chip goes and the label comes back', async () => {
-    const { c, p, errs } = await ctx('prayers');
+    const { c, p, errs } = await ctx('settings');
     await p.click('[data-act="weather-pick"]'); await settle(p, 300);
     await offline(p);
     await forCity(p, { t: 24, feels: 24 });
@@ -98,7 +98,7 @@ const { serve, launch, settle, test, eq, ok, summary } = require('./lib');
     eq(errs, []); await c.close(); });
 
   await test('Changing city while it is on fetches the new city and draws its reading', async () => {
-    const { c, p, errs } = await ctx('prayers');
+    const { c, p, errs } = await ctx('settings');
     await p.click('[data-act="weather-pick"]'); await settle(p, 300);
     /* a real fetch resolves after a moment: resolving at once would hide a page that never re-renders */
     await p.evaluate(() => { window.__hits = []; window.fetch = u => { window.__hits.push(String(u)); return new Promise(res => setTimeout(() => res({ ok: true, json: () => Promise.resolve({ current: { temperature_2m: 21.4, apparent_temperature: 20.6, weather_code: 2 } }) }), 120)); }; });
@@ -112,7 +112,7 @@ const { serve, launch, settle, test, eq, ok, summary } = require('./lib');
     eq(errs, []); await c.close(); });
 
   await test('The row updates when the reading arrives, on the Worship page where it is shown', async () => {
-    const { c, p, errs } = await ctx('prayers');
+    const { c, p, errs } = await ctx('settings');
     /* the same shape as a real call: it lands after the tap, so only a render that waits for it can show the row */
     await p.evaluate(() => { window.fetch = () => new Promise(res => setTimeout(() => res({ ok: true, json: () => Promise.resolve({ current: { temperature_2m: 19.2, apparent_temperature: 18.4, weather_code: 3 } }) }), 120)); });
     ok(/Not shown until|مش بيظهر لحد ما/.test(await p.locator('#main').innerText()), 'before the tap the row says it is not showing');

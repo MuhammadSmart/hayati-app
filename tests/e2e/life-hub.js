@@ -284,6 +284,37 @@ const { populated } = require('../fixtures/populated');
     }
     eq(p.errs, []); await p.ctx.close(); });
 
+  /* the prayer settings and the Hijri adjustment live in Settings; العبادات keeps a shortcut to each, which opens that group */
+  await test('Worship: prayer settings and the Hijri adjustment open in Settings at their group, in Arabic and English, at 360px', async () => {
+    const p = await mk('prayers'); await p.setViewportSize({ width: 360, height: 800 }); await settle(p, 300);
+    eq(await p.locator('#main #p-city, #main [data-act="hijri-off"], #main [data-act="prayer-pos"]').count(), 0, 'no settings controls left on العبادات');
+    const under = id => p.evaluate(i => { const g = document.getElementById(i).getBoundingClientRect(), h = document.querySelector('header.top').getBoundingClientRect();
+      return g.top >= h.bottom - 1 && g.top < innerHeight; }, id);
+    await p.click('#main a[href="#settings/prayer"]'); await settle(p, 700);
+    eq(await p.evaluate(() => location.hash), '#settings', 'the address bar keeps the usual route');
+    eq(await p.locator('#life-s-prayer #p-city').count(), 1, 'the city picker is in Settings');
+    eq(await p.locator('#life-s-prayer [data-act="prayer-pos"]').count(), 2, 'and the card position');
+    eq(await p.evaluate(() => document.activeElement === document.querySelector('#life-s-prayer h2')), true, 'focus is on the group heading');
+    ok(await under('life-s-prayer'), 'the group is in view, below the header');
+    await p.selectOption('#p-city', 'luxor'); await settle(p, 400); eq(await p.evaluate(() => state.settings.prayer.city), 'luxor', 'the picker still saves');
+    await p.goto(url + '#prayers'); await settle(p, 700);
+    await p.click('#main a[href="#settings/hijri"]'); await settle(p, 700);
+    eq(await p.evaluate(() => document.activeElement === document.querySelector('#life-s-hijri h2')), true, 'focus is on the Hijri group heading');
+    ok(await under('life-s-hijri'), 'the Hijri group is in view, below the header');
+    await p.click('#life-s-hijri [data-act="hijri-off"][data-v="1"]'); await settle(p, 400);
+    eq(await p.evaluate(() => state.settings.hijriOffset), 1, 'the adjustment still saves');
+    for (const k of ['prayer', 'hijri', 'prayer']){ /* a cold open (bookmark, reload): boot() draws again after route() */
+      await p.goto(url + '?cold=' + k + '#settings/' + k); await settle(p, 900);
+      eq(await p.evaluate(i => document.activeElement === document.querySelector('#life-s-' + i + ' h2'), k), true, 'cold open keeps focus on the ' + k + ' heading');
+      ok(await under('life-s-' + k), 'cold open shows the ' + k + ' group below the header'); }
+    await p.goto(url + '#prayers'); await settle(p, 700);
+    await p.locator('#langbtn').click(); await settle(p, 500);
+    eq(await p.locator('#main a[href="#settings/prayer"]').getAttribute('aria-label'), 'Prayer settings');
+    eq((await p.locator('#main a[href="#settings/hijri"]').innerText()).trim(), 'Adjust the Hijri date');
+    await p.click('#main a[href="#settings/hijri"]'); await settle(p, 700);
+    eq((await p.locator('#life-s-hijri h2').innerText()).trim(), 'Hijri date');
+    eq(p.errs, []); await p.ctx.close(); });
+
   await browser.close(); server.close();
   const s = summary(); console.log(`\n${s.pass} passed, ${s.fail} failed`); process.exit(s.fail ? 1 : 0);
 })();

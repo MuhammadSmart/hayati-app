@@ -23,8 +23,8 @@ const { execSync } = require('child_process'); const fs = require('fs');
     await p.evaluate(async () => { await saveNow(); }); await p.reload(); await p.waitForTimeout(400);
     eq(await p.evaluate(() => prayerCfg().key), 'aswan|mwl|h|0,0,0,0,0'); await p.ctx.close(); });
 
-  await test('prayer settings UI: selects exist on #prayers and update the shown city', async () => {
-    const p = await mk(url); await p.evaluate(() => { location.hash = '#prayers'; }); await p.waitForSelector('#p-city');
+  await test('prayer settings UI: selects exist on #settings and update the shown city', async () => {
+    const p = await mk(url); await p.evaluate(() => { location.hash = '#settings'; }); await p.waitForSelector('#p-city');
     await p.selectOption('#p-city', 'luxor'); await p.waitForTimeout(300);
     ok((await p.textContent('#main')).includes('الأقصر'), 'city name shown'); eq(await p.evaluate(() => state.settings.prayer.city), 'luxor'); eq(p.errs, []); await p.ctx.close(); });
 
