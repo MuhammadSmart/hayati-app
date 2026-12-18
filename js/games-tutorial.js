@@ -76,7 +76,7 @@
     ar: "ألغاز الشطرنج", en: "Chess puzzles",
     titleAr: "كيف تُحلّ ألغاز الشطرنج", titleEn: "How to solve the chess puzzles",
     steps: [
-      { ar: "في كل لغز تجد المطلوب مكتوب فوق الرقعة: كش مات في نقلة أو نقلتين، والطرف الذي عليه الدور. الكش مات أن يكون الملك مهدَّدًا ولا نقلة تنقذه.", en: "In every puzzle the goal is written above the board: mate in one or in two, and whose turn it is. Checkmate means the king is attacked and no move saves it." },
+      { ar: "في كل لغز تجد المطلوب مكتوبًا فوق الرقعة: كش مات في نقلة أو نقلتين، والطرف الذي عليه الدور. الكش مات أن يكون الملك مهدَّدًا ولا نقلة تنقذه.", en: "In every puzzle the goal is written above the board: mate in one or in two, and whose turn it is. Checkmate means the king is attacked and no move saves it." },
       { ar: "اضغط القطعة ثم المربّع الذي تريده. افحص أولًا النقلات التي تكشّ الملك، ثم التي تأسر: هي أقلّ عددًا من غيرها، فتنتهي منها بسرعة.", en: "Tap a piece, then its square. Look first at the moves that give check, then at the captures: there are fewer of them than the rest, so you get through them quickly." },
       { ar: "في لغز النقلتين يردّ الخصم بأفضل دفاع بعد نقلتك الأولى، ثم تكمل أنت. «تلميح» يضيء القطعة التي تتحرّك، وبعد الحل يظهر اسم النمط وشرحه.", en: "In a mate in two the opponent answers your first move with the best defence, then you finish. «Hint» lights up the piece to move, and once it is solved the pattern's name and explanation appear." }
     ]
