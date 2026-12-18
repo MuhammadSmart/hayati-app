@@ -36,12 +36,34 @@ const JS = path.join(ROOT, 'js/games.js'), CSS = path.join(ROOT, 'css/games.css'
     const tile = await p.evaluate(() => gamesTodayTile()); ok(/data-act="g-go"/.test(tile) && /g-today/.test(tile), 'tile markup');
     await p.evaluate(t => { location.hash = '#today'; }); await p.waitForTimeout(300);
     await p.evaluate(t => { document.getElementById('main').insertAdjacentHTML('afterbegin', t); }, tile); await p.click('#g-today [data-act=g-go]'); await p.waitForTimeout(400);
-    eq(await p.evaluate(() => [location.hash, state.game && state.game.k]), ['#games', 'chess'], 'tile opens the puzzle'); ok(await p.locator('.g-board .g-sq').count() === 64, 'board shown');
+    eq(await p.evaluate(() => [location.hash, state.game && state.game.k]), ['#games', 'words'], 'tile opens the day\'s game (2026-12-05 is the third in the list)'); ok(await p.locator('.g-back').count() === 1, 'game shown');
     eq(p.errs, []); await p.ctx.close();
     p = await mk({ lang: 'en', dark: true }); const en = await p.locator('#games').innerText(); ok(en.includes('Play & Discover') && en.includes('Chess puzzles'), en.slice(0, 200));
     eq(await p.evaluate(() => document.documentElement.dir), 'ltr');
     for (const k of ['chess', 'sudoku', 'words', 'memory', 'logic', 'nonogram', 'hanoi', 'kenken', 'mastermind']){ await open(p, k); await p.waitForTimeout(250); ok(await p.locator('.g-back').count() === 1, k + ' has a back control'); }
     await p.click('.g-back'); eq(await p.locator('.g-tile').count(), 9, 'back to the hub'); eq(p.errs, []); await p.ctx.close(); });
+
+  await test('today tile: a different game each day, the chess puzzle on chess days, and «كمّل» when the day\'s game is unfinished', async () => {
+    const p = await mk({ w: 360 });
+    const tile = () => p.evaluate(() => { const d = new DOMParser().parseFromString(gamesTodayTile(), 'text/html'); const b = d.querySelector('[data-act="g-go"]');
+      return [d.querySelector('.g-today-t b').textContent, d.querySelector('.g-today-t span').textContent, b.dataset.k, b.textContent]; });
+    const day = async iso => { await p.ctx.clock.setFixedTime(new Date(iso + 'T10:00:00Z')); return tile(); };
+    const seen = [];
+    for (let i = 5; i <= 13; i++) seen.push((await day(`2026-12-${String(i).padStart(2, '0')}`))[2]);
+    eq([...new Set(seen)].sort(), ['chess', 'hanoi', 'kenken', 'logic', 'mastermind', 'memory', 'nonogram', 'sudoku', 'words'], 'nine days, nine games');
+    let t = await day('2026-12-05'); eq([t[0], t[2], t[3]], ['لعبة اليوم: كلمات', 'words', 'العب'], 'the day\'s game, with its description'); ok(t[1].length > 0, 'a description');
+    t = await day('2026-12-12'); eq([t[0], t[2], t[3]], ['لغز شطرنج اليوم', 'chess', 'حلّه'], 'chess days keep the puzzle of the day');
+    await open(p, 'hanoi'); await p.waitForTimeout(200);
+    t = await day('2026-12-09'); eq([t[2], t[3]], ['hanoi', 'كمّل'], 'an unfinished day\'s game says continue'); ok(/كمّل/.test(t[1]), 'with the games page label');
+    await p.evaluate(() => { location.hash = '#today'; }); await p.waitForTimeout(400);
+    await p.evaluate(t => { document.getElementById('main').insertAdjacentHTML('afterbegin', t); }, await p.evaluate(() => gamesTodayTile()));
+    ok(await noSideways(p), 'no sideways scroll at 360');
+    await p.click('#g-today [data-act=g-go]'); await p.waitForTimeout(300);
+    eq(await p.evaluate(() => [location.hash, state.game && state.game.k]), ['#games', 'hanoi'], 'the tile opens it');
+    eq(p.errs, []); await p.ctx.close();
+    const n = await mk({ w: 360, lang: 'en' });
+    eq(await n.evaluate(() => { const d = new DOMParser().parseFromString(gamesTodayTile(), 'text/html'); return [d.querySelector('.g-today-t b').textContent, d.querySelector('[data-act="g-go"]').textContent]; }), ['Today\'s game: Arabic words', 'Play'], 'English');
+    eq(n.errs, []); await n.ctx.close(); });
 
   await test('chess: illegal and wrong moves are refused; a mate in one solved by tapping squares; accessible squares', async () => {
     const p = await mk(); await open(p, 'chess', { p: 'c01' }); const fen0 = await p.evaluate(() => state.game.fen);
