@@ -6,8 +6,8 @@ const { populated } = require('../fixtures/populated');
 (async () => {
   const browser = await launch(); const { server, url } = await serve();
   const INTERESTS = ['islam', 'video', 'family', 'personal', 'science'];
-  const ctxAt = async (iso, edit, width = 390) => {
-    const ctx = await browser.newContext({ viewport: { width, height: 844 }, timezoneId: 'Africa/Cairo', serviceWorkers: 'block' });
+  const ctxAt = async (iso, edit, width = 390, height = 844) => {
+    const ctx = await browser.newContext({ viewport: { width, height }, timezoneId: 'Africa/Cairo', serviceWorkers: 'block' });
     await ctx.clock.setFixedTime(new Date(iso));
     const d = populated('2026-12-06'); d.settings.explore = { interests: INTERESTS }; if (edit) edit(d);
     await ctx.addInitScript(x => { if (location.protocol === 'about:') return; if (!localStorage.getItem('hayati-v1')) localStorage.setItem('hayati-v1', x); }, JSON.stringify(d));
@@ -236,20 +236,21 @@ const { populated } = require('../fixtures/populated');
     eq(p.errs, []); await p.ctx.close(); });
 
   /* review of #196 at bf56696 (owner, 17 Dec): on a 320x844 phone the fourth grid row put «فاجئني» 47 px (Arabic) and
-     «Surprise me» 54 px (English) under the fixed bottom bar on the first screen. Every tile must sit fully above the bar there. */
-  await test('on a 320 px phone every tile of the free-time card is above the bottom bar, in Arabic and in English', async () => {
-    for (const lang of ['ar', 'en']) {
-      const c = await ctxAt('2026-12-06T14:20:00Z', d => { REV(d); d.settings.lang = lang; }, 320);
+     «Surprise me» 54 px (English) under the fixed bottom bar on the first screen. Every tile must sit fully above the bar there.
+     Review of #196 at b936bd1 (17 Dec): at 360x800 «فاجئني» sat 6.4 px and «Surprise me» 28.8 px under the bar, so 360 is checked too. */
+  await test('on a 320 px and a 360 px phone every tile of the free-time card is above the bottom bar, in Arabic and in English', async () => {
+    for (const [W, H] of [[320, 844], [360, 800]]) for (const lang of ['ar', 'en']) {
+      const c = await ctxAt('2026-12-06T14:20:00Z', d => { REV(d); d.settings.lang = lang; }, W, H);
       await c.addInitScript(l => { if (location.protocol !== 'about:') localStorage.setItem('hayati-lang', l); }, lang);
       const p = await open(c); const b = await visibleBottom(p);
       const r = await p.evaluate(() => { const R = q => { const e = document.querySelector(q); if (!e) return null; const x = e.getBoundingClientRect(); return [Math.round(x.top * 10) / 10, Math.round(x.bottom * 10) / 10]; };
         return { sx: scrollY, w: document.documentElement.scrollWidth, hero: R('#hero'), free: R('#free'), h2: R('#free h2'), sub: R('#free .free-sub'), grid: R('#free .dc-grid'),
           tiles: [...document.querySelectorAll('#free .dc-go')].map(e => { const x = e.getBoundingClientRect(); return [e.querySelector('b').innerText, Math.round(x.top * 10) / 10, Math.round(x.bottom * 10) / 10]; }) }; });
-      console.log(`  320x844 ${lang}: bar at ${b}, lowest tile ends at ${Math.max(...r.tiles.map(t => t[2]))}`);
+      console.log(`  ${W}x${H} ${lang}: bar at ${b}, lowest tile ends at ${Math.max(...r.tiles.map(t => t[2]))}`);
       const over = r.tiles.map(t => [t[0], Math.max(0, Math.round((t[2] - b) * 10) / 10)]).filter(t => t[1] > 0);
-      eq(r.sx, 0, lang + ': the first screen, not scrolled'); ok(r.w <= 320, lang + ': nothing wider than the screen: ' + r.w);
-      ok(r.tiles.length >= 7, lang + ': every tile is on the card');
-      eq(over, [], `${lang}: px under the bottom bar at ${b} ` + JSON.stringify({ hero: r.hero, free: r.free, h2: r.h2, sub: r.sub, grid: r.grid, tiles: r.tiles }));
+      eq(r.sx, 0, `${W} ${lang}: the first screen, not scrolled`); ok(r.w <= W, `${W} ${lang}: nothing wider than the screen: ` + r.w);
+      ok(r.tiles.length >= 7, `${W} ${lang}: every tile is on the card`);
+      eq(over, [], `${W} ${lang}: px under the bottom bar at ${b} ` + JSON.stringify({ hero: r.hero, free: r.free, h2: r.h2, sub: r.sub, grid: r.grid, tiles: r.tiles }));
       eq(p.errs, []); await p.ctx.close();
     }
   });
