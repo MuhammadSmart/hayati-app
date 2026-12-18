@@ -474,7 +474,8 @@ const exKey = it => it.type === "truefalse" ? (it.tf.answer ? 0 : 1) : (it.type 
 function exNorm(s){
   return String(s || "").replace(/[\u064B-\u065F\u0670\u0640]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ؤ/g, "و").replace(/ئ/g, "ي").replace(/ة/g, "ه").replace(/ى/g, "ي")
     .replace(/[\u0660-\u0669]/g, d => d.charCodeAt(0) - 0x660).replace(/[\u06F0-\u06F9]/g, d => d.charCodeAt(0) - 0x6F0).replace(/٫/g, ".")
-    .toLowerCase().replace(/(?<!\d)\.|\.(?!\d)/g, " ").replace(/[^\p{L}\p{N}.\s]/gu, " ").replace(/\s+/g, " ").trim();
+    .toLowerCase().replace(/(?<!\d)\.|\.(?!\d)/g, " ").replace(/[^\p{L}\p{N}.\/+\-\s]/gu, " ")
+    .replace(/[+-](?!\d)|(?<=\S)[+-]/g, " ").replace(/(?<!\d)\/|\/(?!\d)/g, " ").replace(/\s+/g, " ").trim(); /* a leading sign and a fraction slash stay: -5 is not 5 */
 }
 /* in a challenge of these kinds the answer can be typed, and the options are one press away (owner, 2026-12-18) */
 const EX_TYPED = new Set(["math", "reason", "words", "riddle", "estimate"]);

@@ -371,6 +371,7 @@ const ROOT = path.resolve(__dirname, '../..');
     const id0 = await form().getAttribute('data-id'), q0 = R[id0];
     await form().locator('input').fill(' ' + q0.options[q0.answer] + '! '); await form().locator('input').press('Enter'); await settle(p, 300);
     eq(await p.locator(`#ex-${id0} .ex-fb.ok`).count(), 1, 'a matching typed answer (extra spaces and punctuation) is right');
+    eq(await p.evaluate(() => [exNorm('-5') === exNorm('5'), exNorm('+5') === exNorm('5'), exNorm('1/2') === exNorm('1 2'), exNorm('٣٫٥!') === exNorm('3.5')]), [false, false, false, true], 'a sign and a fraction slash count; punctuation and Arabic digits do not');
     const id1 = await form().getAttribute('data-id');
     await form().locator('input').fill('زززز'); await form().locator('input').press('Enter'); await settle(p, 300);
     eq(await p.locator(`#ex-${id1} [data-act=ex-ans]`).count(), R[id1].options.length, 'a wrong typed answer opens the options');
