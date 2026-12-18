@@ -329,5 +329,23 @@ const JS = path.join(ROOT, 'js/games.js'), CSS = path.join(ROOT, 'css/games.css'
     ok(await p.evaluate(() => /٢١٣|213/.test(document.querySelector('#games').textContent)), 'a worked clue');
     ok(await noSideways(p), 'no sideways scroll'); eq(p.errs, []); await p.ctx.close(); });
 
+  await test('tutorials: chess, sudoku, words, memory and logic each have three steps, then play returns to the game', async () => {
+    const p = await mk({ w: 360 });
+    const said = { chess: /كش مات في نقلة أو نقلتين/, sudoku: /لا يتكرّر رقم في صف/, words: /جذر من ثلاثة حروف/, memory: /لكل بطاقة زوج واحد/, logic: /سهل أو متوسط أو صعب/ };
+    for (const k of Object.keys(said)){
+      await open(p, k); await p.waitForTimeout(400);
+      await p.click(`[data-act="g-tut-open"][data-k="${k}"]`); await p.waitForTimeout(200);
+      ok(await p.evaluate(() => /1 من 3/.test(document.querySelector('#games').textContent)), `${k}: three steps`);
+      ok(await p.evaluate(re => new RegExp(re).test(document.querySelector('#games').textContent), said[k].source), `${k}: the first step says the goal`);
+      for (let i = 0; i < 3; i++){ await p.click('[data-act="g-tut-next"]'); await p.waitForTimeout(150); }
+      eq(await p.evaluate(() => [state.tut, state.game && state.game.k]), [null, k], `${k}: play goes back to the game`);
+      ok(await noSideways(p), `${k}: no sideways scroll at 360`);
+    }
+    eq(p.errs, []); await p.ctx.close();
+    const n = await mk({ w: 360, lang: 'en' }); await open(n, 'sudoku'); await n.waitForTimeout(300);
+    await n.click('[data-act="g-tut-open"][data-k="sudoku"]'); await n.waitForTimeout(200);
+    ok(await n.evaluate(() => /How to play Sudoku/.test(document.querySelector('#games').textContent) && /1 of 3/.test(document.querySelector('#games').textContent)), 'English');
+    eq(n.errs, []); await n.ctx.close(); });
+
   const s = summary(); console.log(`\n${s.pass} passed, ${s.fail} failed`); await browser.close(); server.close(); process.exit(s.fail ? 1 : 0);
 })();
