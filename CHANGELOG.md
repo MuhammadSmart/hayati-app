@@ -1,3 +1,12 @@
+## 2026-12-18.07 — the «تسلية مفيدة» card on اليوم suggests a different game each day
+
+`APP_VERSION` 2026-12-18.06 → 2026-12-18.07 and `SHELL_CACHE` v202 → v203.
+
+- The card used to offer only the chess puzzle of the day (or an unfinished Sudoku). It now names one of the nine games each day, in the order of the games page, so each game comes round once every nine days.
+- On a chess day it still shows the puzzle of the day with «حلّه». On other days it shows the game's name and its one-line description with «العب», or the games page's continue label with «كمّل» when that game was started and not finished.
+- An unfinished Sudoku still comes first, as before.
+- Nothing is counted or stored: the day's game is worked out from the date.
+
 ## 2026-12-18.06 — a first-time line in games, and «كمّل» in استكشف
 
 `APP_VERSION` 2026-12-18.05 → 2026-12-18.06 and `SHELL_CACHE` v201 → v202.
