@@ -1,3 +1,11 @@
+## 2026-12-18.06 — a first-time line in games, and «كمّل» in استكشف
+
+`APP_VERSION` 2026-12-18.03 → 2026-12-18.06 and `SHELL_CACHE` v199 → v202 (2026-12-18.04 / v200 and 2026-12-18.05 / v201 are taken by the open PRs #206 and #208).
+
+- The first time a game with «كيف تُلعب؟» is opened, with nothing saved for it yet, a quiet line under its header says that the button explains the game in a few short steps. It is gone the next time the game is opened, and after the tutorial.
+- The games list in استكشف › تحديات now shows the same «كمّل» label as the games page on a game that was started and not finished.
+- Nothing stored changes: the first-time check reads whether the game already has a saved record.
+
 ## 2026-12-18.05 — every game has «كيف تُلعب؟»
 
 `APP_VERSION` 2026-12-18.03 → 2026-12-18.05 and `SHELL_CACHE` v199 → v201 (2026-12-18.04 / v200 is taken by the open Sunnah and calendar PR).

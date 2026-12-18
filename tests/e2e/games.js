@@ -297,6 +297,29 @@ const JS = path.join(ROOT, 'js/games.js'), CSS = path.join(ROOT, 'css/games.css'
     ok(await n.evaluate(() => /in place|Round 1 of 3/.test(document.querySelector('#games').textContent)), 'English');
     ok(await noSideways(n), 'no sideways scroll at 360'); eq(n.errs, []); await n.ctx.close(); });
 
+  await test('first time: a game opened with nothing saved points to «كيف تُلعب؟» once, and Explore marks a game to continue', async () => {
+    const p = await mk({ w: 360 });
+    const first = () => p.evaluate(() => { const e = document.querySelector('#games .g-first'); return e ? e.textContent : ''; });
+    await open(p, 'hanoi'); await p.waitForTimeout(300);
+    ok(/أول مرة/.test(await first()), 'the first opening points to the tutorial');
+    ok(await noSideways(p), 'no sideways scroll at 360');
+    await p.click('[data-act="g-back"]'); await p.waitForTimeout(150);
+    await open(p, 'hanoi'); await p.waitForTimeout(300);
+    eq(await first(), '', 'not on the second opening');
+    await open(p, 'mastermind'); await p.waitForTimeout(300);
+    ok(/أول مرة/.test(await first()), 'another new game points to it too');
+    await p.click('[data-act="g-tut-open"][data-k="mastermind"]'); await p.waitForTimeout(200);
+    for (let i = 0; i < 4; i++){ await p.click('[data-act="g-tut-next"]'); await p.waitForTimeout(120); }
+    eq(await first(), '', 'gone after the tutorial');
+    /* hanoi was started and not finished, so Explore's games list says so, the same words as the games page */
+    const cont = await p.evaluate(() => { const d = new DOMParser().parseFromString(exGamesSec(), 'text/html');
+      const c = k => { const e = d.querySelector(`[data-act="g-go"][data-k="${k}"] .g-cont`); return e ? e.textContent : ''; }; return [c('hanoi'), c('sudoku'), gContinue('hanoi')]; });
+    eq(cont, [cont[2], '', cont[2]], 'continue label on hanoi only'); ok(/كمّل/.test(cont[0]), 'it says continue');
+    eq(p.errs, []); await p.ctx.close();
+    const n = await mk({ w: 360, lang: 'en' }); await open(n, 'hanoi'); await n.waitForTimeout(300);
+    ok(await n.evaluate(() => /First time\?/.test((document.querySelector('#games .g-first') || {}).textContent || '')), 'English');
+    ok(await noSideways(n), 'no sideways scroll at 360 in English'); eq(n.errs, []); await n.ctx.close(); });
+
   await test('tutorials: four nonogram steps that name the rule, seven hanoi steps that name the recursion, then play', async () => {
     const p = await mk(); await open(p, 'nonogram'); await p.waitForTimeout(500);
     await p.click('[data-act="g-tut-open"][data-k="nonogram"]'); await p.waitForTimeout(200);

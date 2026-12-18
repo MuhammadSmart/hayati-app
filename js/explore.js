@@ -938,7 +938,7 @@ function viewClips(){
 function exGamesSec(){
   const games = typeof GAMES_LIST !== "undefined" ? GAMES_LIST : [];
   return games.length ? `<section class="ex-sec"><h2>${L("ألعاب", "Games")}</h2><p class="small muted" style="margin:0 0 10px">${L("ألعاب تشغّل الدماغ، من غير عدّاد وقت ولا سلاسل أيام. تقدر تقف في أي وقت وتكمّل بعدين.", "Games that work your brain, with no timers or streaks. Stop any time and pick up later.")}</p>
-    <div class="ex-cols">${games.map(g => `<button type="button" class="ex-col c-game" data-act="g-go" data-k="${esc(g.id)}"><b>${esc(L(g.ar, g.en))}</b><span>${esc(L(g.descAr || "", g.descEn || ""))}</span></button>`).join("")}</div></section>` : "";
+    <div class="ex-cols">${games.map(g => `<button type="button" class="ex-col c-game" data-act="g-go" data-k="${esc(g.id)}"><b>${esc(L(g.ar, g.en))}</b><span>${esc(L(g.descAr || "", g.descEn || ""))}</span>${typeof gContinue === "function" && gContinue(g.id) ? `<span class="g-cont">${esc(gContinue(g.id))}</span>` : ""}</button>`).join("")}</div></section>` : "";
 }
 function exLoadNote(){
   if (CONTENT.status === "error") return `<div class="banner ex-retry" role="status">${L("تعذّر تحميل المحتوى. بنعرض المتاح على الجهاز بس.", "Content couldn't load. Showing only what's on this device.")} <button type="button" class="btn sm" data-act="ex-retry">${L("حاول تاني", "Try again")}</button></div>`;

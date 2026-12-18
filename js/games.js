@@ -336,7 +336,7 @@ const gTx = x => Array.isArray(x) ? L(x[0], x[1]) : String(x);
 const gHash = s => { let h = 2166136261; for (const c of String(s)){ h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
 const gDayNum = () => { const k = todayKey(); return Math.floor(Date.UTC(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.slice(8, 10)) / 86400000); };
 const gBack = () => `<button type="button" class="g-back" data-act="g-back">‹ ${L("الألعاب", "Games")}</button>`;
-const gHead = (title, sub, tut) => `<div class="g-head">${gBack()}<h1>${esc(title)}</h1>${sub ? `<p class="g-sub">${sub}</p>` : ""}${tut ? `<button type="button" class="btn g-tut-open" data-act="g-tut-open" data-k="${tut}">${L("كيف تُلعب؟", "How to play?")}</button>` : ""}</div>`;
+const gHead = (title, sub, tut) => `<div class="g-head">${gBack()}<h1>${esc(title)}</h1>${sub ? `<p class="g-sub">${sub}</p>` : ""}${tut ? `<button type="button" class="btn g-tut-open" data-act="g-tut-open" data-k="${tut}">${L("كيف تُلعب؟", "How to play?")}</button>` : ""}${tut && state.gFirst === tut ? `<p class="small muted g-first">${L("أول مرة تلعبها؟ «كيف تُلعب؟» يشرحها في خطوات قصيرة.", "First time? «How to play?» explains it in a few short steps.")}</p>` : ""}</div>`;
 /* calm completion: what happened, then "another one" and "back", the same size */
 const gDone = (msg, againAct, againLabel, extra) => `<div class="g-end" role="status"><p>${msg}</p><div class="g-row"><button type="button" class="btn primary" data-act="${againAct}">${againLabel}</button><button type="button" class="btn" data-act="g-back">‹ ${L("الألعاب", "Games")}</button>${extra || ""}</div></div>`;
 
@@ -880,6 +880,7 @@ const G_VIEW = {chess: viewChess, sudoku: viewSudoku, words: viewWords, memory: 
 /* ---------------- actions ---------------- */
 function gOpen(k, opts){
   opts = opts || {};
+  state.gFirst = gRec(k) ? null : k; /* read before the game starts, because starting saves a record; kept off state.game, which a content load replaces */
   if (k === "chess"){ const r = gRec("chess"); chessStart(opts.p || (r && r.cur) || chessToday().id); }
   else if (k === "sudoku"){ const r = gRec("sudoku"); state.game = {k: "sudoku", sel: null, notes: false, pick: !(sdkOk(r) && !r.done)}; }
   else if (k === "memory"){ const r = gRec("memory"); state.game = {k: "memory", say: "", pick: !(memOk(r) && !r.done), theme: (memOk(r) && r.theme) || null}; }
