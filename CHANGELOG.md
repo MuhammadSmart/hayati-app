@@ -1,3 +1,13 @@
+## 2026-12-18.04 — العبادات shows the calendar first, with the Sunnah details folded
+
+`APP_VERSION` 2026-12-18.03 → 2026-12-18.04 and `SHELL_CACHE` v199 → v200.
+
+- The Islamic calendar card now comes before the Sunnah card.
+- The calendar shows the nearest three occasions. «كل المناسبات» opens the rest.
+- The Sunnah card keeps its two numbers (regular sunnah and Witr) in view. The row for each sunnah is behind «تفاصيل السنن».
+- Both folds start closed, open with a tap or from the keyboard, and stay open when the page redraws.
+- The numbers, the dates and the stored data are the same as before.
+
 ## 2026-12-18.03 — Qada, fasting and Friday logging are removed
 
 `APP_VERSION` 2026-12-18.02 → 2026-12-18.03 and `SHELL_CACHE` v198 → v199.

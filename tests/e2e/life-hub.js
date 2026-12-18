@@ -355,6 +355,44 @@ const { populated } = require('../fixtures/populated');
     eq(JSON.stringify(kept), JSON.stringify(['sunnah', '{"kahf":true}', '{"2026-12-01|isha":1}', 3, 2]), 'the old records are still stored after a reload');
     eq(p.errs, []); await p.ctx.close(); });
 
+  await test('Worship: the calendar comes first with the nearest three occasions, and the rest and the Sunnah rows open from the keyboard', async () => {
+    for (const [w, lang] of [[320, 'ar'], [360, 'en']]){
+      const ctx = await browser.newContext({ viewport: { width: w, height: 800 }, timezoneId: 'Africa/Cairo' });
+      await ctx.clock.setFixedTime(new Date('2026-12-05T13:10:00Z'));
+      const d = populated('2026-12-05'); d.settings.lang = lang;
+      d.days['2026-12-05'] = Object.assign({}, d.days['2026-12-05'], { sunnah: { fajr: 1, witr: 1 } });
+      await ctx.addInitScript(x => { if (!localStorage.getItem('hayati-v1')) localStorage.setItem('hayati-v1', x); }, JSON.stringify(d));
+      const p = await ctx.newPage(); p.errs = [];
+      p.on('pageerror', e => p.errs.push(e.message));
+      p.on('console', m => { if (m.type() === 'error' && !/youtube|ytimg|ERR_/.test(m.text())) p.errs.push(m.text()); });
+      await p.goto(url + '#prayers'); await settle(p, 1000);
+      const cards = await p.evaluate(() => [...document.querySelectorAll('#main .grid > .card')].map(c => !!c.querySelector('a[href="#settings/hijri"]')));
+      eq(cards[0], true, `the Islamic calendar is the first card (${lang})`);
+      const cal = p.locator('#main .grid > .card').first();
+      eq(await cal.locator(':scope > .list > .item').count(), 3, 'three occasions show');
+      ok(!(await cal.innerText()).includes('>'), 'no stray «>» shows as text in the calendar card');
+      eq(await p.evaluate(() => ['hijri-all', 'sunnah-details'].map(i => getComputedStyle(document.querySelector('#' + i + ' > summary')).display)), ['list-item', 'list-item'], 'both toggles keep the native disclosure marker');
+      const more = await p.evaluate(() => { const x = document.getElementById('hijri-all'); return { open: x.open, n: x.querySelectorAll('.item').length, label: x.querySelector('summary').textContent }; });
+      eq(more.open, false, 'the rest start closed');
+      ok(more.n >= 1 && more.label.includes('(' + more.n + ')'), 'the toggle counts the hidden occasions: ' + more.label);
+      eq(await p.evaluate(() => document.getElementById('sunnah-details').open), false, 'the Sunnah rows start closed');
+      ok(await p.locator('#main .metric').count() >= 2, 'the two Sunnah numbers stay on the card');
+      for (const id of ['hijri-all', 'sunnah-details']){
+        await p.focus(`#${id} > summary`); await p.keyboard.press('Enter'); await settle(p, 200);
+        eq(await p.evaluate(i => document.getElementById(i).open, id), true, `Enter opens #${id}`);
+        await p.evaluate(() => render()); await settle(p, 300);
+        eq(await p.evaluate(i => document.getElementById(i).open, id), true, `#${id} stays open after a render`);
+        await p.focus(`#${id} > summary`); await p.keyboard.press(' '); await settle(p, 200);
+        eq(await p.evaluate(i => document.getElementById(i).open, id), false, `Space closes #${id}`);
+        await p.focus(`#${id} > summary`); await p.keyboard.press('Enter'); await settle(p, 200); }
+      ok(await p.evaluate(() => document.getElementById('hijri-all').getBoundingClientRect().height > 0
+        && [...document.querySelectorAll('#sunnah-details .bar')].length >= 8), 'both open with their content');
+      eq(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `no sideways scroll at ${w}px`);
+      await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight)); await settle(p, 300);
+      ok(await p.evaluate(() => { const c = [...document.querySelectorAll('#main .card')].pop(), b = document.querySelector('.bnav');
+        return !c || !b || getComputedStyle(b).display === 'none' || c.getBoundingClientRect().bottom <= b.getBoundingClientRect().top + 1; }), `the bottom bar does not cover the last card at ${w}px`);
+      eq(p.errs, []); await ctx.close(); } });
+
   await browser.close(); server.close();
   const s = summary(); console.log(`\n${s.pass} passed, ${s.fail} failed`); process.exit(s.fail ? 1 : 0);
 })();

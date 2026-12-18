@@ -120,6 +120,7 @@ const base = (over = {}) => Object.assign({ live: true, off: false, hour: 13, sl
     /* a recorded sunnah still draws its rows and its bars: the empty state is not the card's only state */
     await p.evaluate(() => { const k = todayKey(); put('days/' + k, { sunnah: { fajr: 1 }, fast: 'sunnah' }); });
     await p.goto(url + '#prayers'); await p.waitForTimeout(900);
+    await p.click('#sunnah-details > summary'); await p.waitForTimeout(200);   /* the per-sunnah rows sit behind «تفاصيل السنن» (Dec 18) */
     ok(/1\/1\b/.test(await p.locator('#main').innerText()), 'a recorded sunnah does not draw its row (one of one day since the first day)');
     eq(p.errs, []); await p.ctx.close(); });
 

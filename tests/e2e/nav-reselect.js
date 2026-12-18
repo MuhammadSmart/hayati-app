@@ -83,10 +83,12 @@ const T = '2026-12-05T13:10:00Z';
     eq(p.errs, []); await p.ctx.close(); });
 
   await test('A page sub tab scrolls its own page to the top, and a grouped destination still returns to its root', async () => {
-    const p = await mk({ route: 'prayers' });
+    /* Worship folds its Sunnah rows and later occasions (Dec 18) and is too short to scroll at this size, so the sub tab
+       check runs on Adhkar, a page in the same sub navigation. */
+    const p = await mk({ route: 'adhkar' });
     await scrollDown(p, 600);
     ok((await y(p)) > 400, 'the page is still scrolled when the sub tab is tapped');
-    await p.evaluate(() => document.querySelector('.subnav a[href="#prayers"]').click());
+    await p.evaluate(() => document.querySelector('.subnav a[href="#adhkar"]').click());
     eq(await settled(p), 0, 'the sub tab scrolled the page');
     await scrollDown(p, 500);
     await p.click('[data-act="bnav"][data-id="worship"]');
