@@ -1,3 +1,11 @@
+## 2026-12-18.02 — prayer settings and the Hijri adjustment move to Settings
+
+`APP_VERSION` 2026-12-18.01 → 2026-12-18.02 and `SHELL_CACHE` v197 → v198.
+
+- The prayer settings (where the prayer card sits on Today, the city, the weather line, the method, Asr and the minute adjustments) are now a «الصلاة» group in Settings, and the Hijri date adjustment is a «التاريخ الهجري» group beside it. Both left العبادات.
+- العبادات has a gear beside its title that opens Settings at the prayer group, and the Islamic calendar card has a «تعديل التاريخ الهجري» button that opens it at the Hijri group. The address bar shows `#settings`, and focus lands on the group's heading.
+- The stored settings are the same as before, so nothing needs migrating and the prayer times do not change.
+
 ## 2026-12-18.01 — more kinds of challenges, answered by typing or by picking
 
 `APP_VERSION` 2026-12-17.03 → 2026-12-18.01 and `SHELL_CACHE` v196 → v197. Content 2026-12-18.2.

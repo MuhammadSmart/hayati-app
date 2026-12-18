@@ -5,7 +5,7 @@ const APP_MODE = !!window.HAYATI_APP;
    downloaded marks in shell.js. sw.js names the same cache in MUSHAF_CACHE and serves the pages from it; a literal that
    drifted from that name would put a downloaded page in a cache the worker never reads and wipes on the next activation. */
 const MUSHAF_CACHE_NAME = "hayati-mushaf-1441";
-const APP_VERSION = "2026-12-18.01";
+const APP_VERSION = "2026-12-18.02";
 window.__HAYATI_BUILD__ = APP_VERSION;
 
 /* Tafsir al-Muyassar is QuranEnc's arabic_moyassar dataset. Their published conditions (quoted in NOTICE.md §4) ask
@@ -1080,12 +1080,10 @@ function viewPrayers(){
      30-day grid and the per-prayer bars all had a second home here. They are gone from العبادات and stay in المراجعة.
      The qada control stays because it is an action, not a number: there is no other place to record a made-up fast. */
   const qadaCard = `<section class="card c12"><div class="row" style="gap:8px;align-items:center"><span class="small muted">${L("صلوات قضاء متبقية","Qada prayers still owed")}</span><span class="num" style="font-weight:600">${owed}</span><span class="spacer"></span><button class="btn sm" data-act="qada" data-d="1">${L("قضيت صلاة","I made one up")}</button><button class="btn sm ghost" data-act="qada" data-d="-1">${L("تراجع","Undo")}</button></div></section>`;
-  return `<div class="daybar"><div><h1>${L("العبادات","Worship")}</h1><div class="sub">${L("الصلاة والسنن والصيام والجمعة · سجّلها من صفحة اليوم","Salah, sunnah, fasting and Jumu'ah · log them on Today")}</div></div></div>${deenNav()}
+  /* the prayer settings are set once, so they live in Settings; the gear opens that group directly (#settings/prayer) */
+  return `<div class="daybar"><div><h1>${L("العبادات","Worship")}</h1><div class="sub">${L("الصلاة والسنن والصيام والجمعة · سجّلها من صفحة اليوم","Salah, sunnah, fasting and Jumu'ah · log them on Today")}</div></div><div class="nav"><a class="iconbtn" href="#settings/prayer" style="color:inherit" aria-label="${L("إعدادات الصلاة","Prayer settings")}" title="${L("إعدادات الصلاة","Prayer settings")}">${MICO.gear}</a></div></div>${deenNav()}
   <div class="grid">
     ${qadaCard}
-    <section class="card c12"><h2>${L("إعدادات الصلاة","Prayer settings")}</h2>
-      ${prayerSettingsRow()}
-      <div class="small muted" style="margin-top:10px">${L("المواقيت والتسجيل في كارت الصلاة في صفحة اليوم","Times and logging are in the prayer card on Today")}</div></section>
     ${deenExtras()}
   </div>`;
 }
@@ -1136,8 +1134,8 @@ function deenExtras(){
         return `<div class="item"><span class="num small" style="min-width:64px">${esc(fmtDay(fk,{day:"numeric",month:"short"}))}</span><div class="t row" style="gap:4px">${FRIDAY.map(x=>`<span class="chip ${fr[x.k]?"good":""}" title="${L(x.ar,x.en)}">${fr[x.k]?"✓ ":""}${L(x.sa,x.se)}</span>`).join("")}</div><span class="num small muted">${n}/5</span></div>`; }).join("") || `<div class="empty">${L("أول جمعة ليك هتظهر هنا.","Your first Friday shows here.")}</div>`}</div></section>
     <section class="card c6"><h2>${L("التقويم الهجري","Islamic calendar")}</h2><div class="list">
       ${ev.map(e=>`<div class="item"><div class="t"><b>${esc(L(e.e.ar,e.e.en))}</b><div class="small muted">${esc(fmtDay(e.k,{weekday:"long",day:"numeric",month:"long",year:"numeric"}))}</div></div><span class="chip ${e.days<=7?"gold":""}">${inDays(e.days)}</span></div>`).join("")}</div>
-      <div class="row small" style="margin-top:12px"><span class="muted">${L("تعديل التاريخ الهجري","Hijri date adjustment")}</span><div class="seg">${(LANG==="ar"?[1,0,-1]:[-1,0,1]).map(v=>`<button data-act="hijri-off" data-v="${v}" aria-pressed="${(s.hijriOffset||0)===v}">${v>0?L("+ يوم","+1 day"):v<0?L("− يوم","−1 day"):L("بدون","None")}</button>`).join("")}</div></div>
-      <p class="small muted" style="margin:8px 0 0">${L("التواريخ حسب تقويم أم القرى. لو اختلفت رؤية الهلال في مصر بيوم، عدّلها من هنا.","Dates use the Umm al-Qura calendar. If Egypt's moon sighting differs by a day, adjust it here.")}</p></section>`;
+      <p class="small muted" style="margin:12px 0 8px">${L("التواريخ حسب تقويم أم القرى، ولو رؤية الهلال في مصر اختلفت بيوم تقدر تعدّلها.","Dates use the Umm al-Qura calendar. If Egypt's moon sighting differs by a day, you can adjust it.")}</p>
+      <a class="btn sm" href="#settings/hijri">${L("تعديل التاريخ الهجري","Adjust the Hijri date")}</a></section>`;
 }
 
 /* --- quran --- */

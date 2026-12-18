@@ -44,6 +44,16 @@
     return L("محفوظة في المتصفح ده", "Stored in this browser");
   }
 
+  /* the prayer settings and the Hijri adjustment, moved here from العبادات: both are set once. #settings/prayer and
+     #settings/hijri (the shortcuts on العبادات) open the page at their group. */
+  function prayerSettings(){
+    const s = S();
+    return group("s-prayer","الصلاة","Prayer","المدينة وطريقة الحساب والمواقيت","City, method and times",[prayerSettingsRow()])
+      + group("s-hijri","التاريخ الهجري","Hijri date","التواريخ حسب تقويم أم القرى","Dates use the Umm al-Qura calendar",[
+      `<div class="row small"><span class="muted">${L("تعديل التاريخ الهجري","Hijri date adjustment")}</span><div class="seg">${(LANG==="ar"?[1,0,-1]:[-1,0,1]).map(v=>`<button data-act="hijri-off" data-v="${v}" aria-pressed="${(s.hijriOffset||0)===v}">${v>0?L("+ يوم","+1 day"):v<0?L("− يوم","−1 day"):L("بدون","None")}</button>`).join("")}</div></div>
+      <p class="small muted" style="margin:8px 0 0">${L("لو اختلفت رؤية الهلال في مصر بيوم، عدّلها من هنا.","If Egypt's moon sighting differs by a day, adjust it here.")}</p>`]);
+  }
+
   /* the Khatma's one-time setup, moved here from the Today card so Today only shows where you are */
   function khatmaSettings(){
     const s = S();
@@ -63,6 +73,7 @@
       /* review 11: the install row only exists when the browser actually offered an install prompt */
       (typeof installPrompt !== "undefined" && installPrompt) ? rowAct("install","ثبّت التطبيق","Install the app") : ""])}
     <input type="file" id="life-import" accept="application/json,.json" data-change="import-file" hidden>
+    ${prayerSettings()}
     ${khatmaSettings()}
     ${group("s-about","عن التطبيق","About","","",[
       rowLink("#sources","المصادر والحقوق","Sources and rights"),

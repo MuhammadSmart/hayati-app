@@ -115,6 +115,8 @@ function route(){ let h = location.hash.slice(1), show = null; const prev = stat
   state.ayaOpen = false;
   /* 3B: #prayers/insights, #gym/track, #deen-courses/track…: open the page in that mode (remembered like a tap on the switch) */
   const im = h.match(/^(prayers|gym|deen-courses)\/(insights|track)$/); if (im){ h = im[1]; setInsPref(INS_ROUTES[im[1]], {mode: im[2]}); try { history.replaceState(null, "", "#" + h); } catch (e){} }
+  /* #settings/prayer, #settings/hijri: the shortcuts on العبادات open Settings at that group */
+  const sg = h.match(/^settings\/(prayer|hijri)$/); if (sg){ h = "settings"; try { history.replaceState(null, "", "#settings"); } catch (e){} }
   state.view = VIEWS[h] ? h : "today"; state.openPrayer = null; state.armed = null;
   if (state.view !== "mushaf") state.mushafReview = false;
   /* the surah opened from today's list survives a reload of the same tab, and ends when the reader leaves review */
@@ -130,7 +132,9 @@ function route(){ let h = location.hash.slice(1), show = null; const prev = stat
   if (show){ state.exShow = show; state.exRead = null; }
   /* .26: each arrival on a page is a new visit (Today uses it so a discovery seen on one visit is not drawn on the next) */
   if (prev !== state.view) state.visit = (state.visit || 0) + 1;
-  state.toTop = prev !== state.view; render(); state.toTop = false; if (state.view === "feed" && prev !== "feed") window.scrollTo(0, 0); }
+  state.toTop = prev !== state.view; render(); state.toTop = false; if (state.view === "feed" && prev !== "feed") window.scrollTo(0, 0);
+  const g = sg && document.getElementById("life-s-" + sg[1]), gh = g && g.querySelector("h2");
+  if (gh){ g.scrollIntoView({block: "start"}); gh.tabIndex = -1; gh.focus({preventScroll: true}); } }
 /* Tapping the destination you are already on brings the page back to the top. The hash does not change, so no hashchange
    fires and route() never runs: nothing is re-rendered, no filter or typed value is lost, no history entry is added. */
 function toViewTop(){

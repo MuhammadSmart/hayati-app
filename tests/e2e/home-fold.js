@@ -63,7 +63,7 @@ const { populated } = require('../fixtures/populated');
 
   await test('the prayer setting moves the card to the end of Today and back', async () => {
     const p = await open();
-    await p.goto(url + '#prayers'); await settle(p, 800);
+    await p.goto(url + '#settings'); await settle(p, 800);
     await p.click('[data-act="prayer-pos"][data-v="bottom"]'); await settle(p, 500);
     eq(await p.locator('[data-act="prayer-pos"][data-v="bottom"]').getAttribute('aria-pressed'), 'true');
     await p.goto(url + '#today'); await settle(p, 800);

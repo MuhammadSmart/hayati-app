@@ -131,7 +131,7 @@ const { populated } = require('../fixtures/populated');
     eq([warm.deg, missing.deg], [1, 0], 'the temperature appears once when there is a reading and not at all when there is none');
     eq(missing.wx, null, 'no placeholder, no dash and no prompt when there is no reading');
     /* the city picker is what the block reads: the reading is for Giza, so a move to Alexandria hides it until one arrives */
-    await p.evaluate(() => { location.hash = '#prayers'; }); await settle(p, 1200);
+    await p.evaluate(() => { location.hash = '#settings'; }); await settle(p, 1200);
     await p.selectOption('#p-city', 'alex'); await settle(p, 800);
     await p.evaluate(() => { location.hash = '#today'; }); await settle(p, 1200);
     const moved = await p.evaluate(() => ({ city: HayatiWeather.city().key, chip: !!document.querySelector('#hero .wx') }));
