@@ -387,6 +387,13 @@ const JS = path.join(ROOT, 'js/games.js'), CSS = path.join(ROOT, 'css/games.css'
     await p.keyboard.press('Escape'); await p.waitForTimeout(200);
     eq(await p.evaluate(() => [state.tut, state.game && state.game.k]), [null, 'hanoi'], 'Escape returns to the game');
     eq(await act(), 'g-tut-open:hanoi', 'focus back on the button that opened it');
+    /* a sheet opened over the tutorial takes the first Escape alone */
+    await p.click('[data-act="g-tut-open"][data-k="hanoi"]'); await p.waitForTimeout(200);
+    await p.evaluate(() => openSheet('add')); await p.waitForTimeout(200);
+    await p.keyboard.press('Escape'); await p.waitForTimeout(200);
+    eq(await p.evaluate(() => [document.getElementById('sheet-bg').classList.contains('open'), !!state.tut]), [false, true], 'Escape closes the sheet and leaves the tutorial open');
+    await p.keyboard.press('Escape'); await p.waitForTimeout(200);
+    eq(await p.evaluate(() => state.tut), null, 'the next Escape closes the tutorial');
     await open(p, 'mastermind'); await p.waitForTimeout(300);
     await p.click('[data-act="g-tut-open"][data-k="mastermind"]'); await p.waitForTimeout(200);
     for (let i = 0; i < 4; i++){ await p.click('[data-act="g-tut-next"]'); await p.waitForTimeout(120); }

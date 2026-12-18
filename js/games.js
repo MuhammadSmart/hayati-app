@@ -368,7 +368,7 @@ function viewTutorial(){
   const i = Math.max(0, Math.min(t.i || 0, T.steps.length - 1)), step = T.steps[i];
   const pic = HGT.rowsOf(step).map(r => `<div class="g-tut-row">${Array.from(r).map(ch => `<span class="g-tut-cell ${HGT.cellClass(ch)}" aria-hidden="true">${ch === "?" ? "?" : ""}</span>`).join("")}</div>`).join("");
   return `<div class="g-wrap" id="games"><div class="g-head">${gBack()}<h1>${esc(L(T.titleAr, T.titleEn))}</h1><p class="g-sub">${L(`${i + 1} من ${T.steps.length}`, `${i + 1} of ${T.steps.length}`)}</p></div>
-    <div class="g-tut" tabindex="-1"><p class="g-q">${esc(L(step.ar, step.en))}</p>${step.clueAr ? `<p class="g-count">${esc(L(step.clueAr, step.clueEn))}</p>` : ""}${pic ? `<div class="g-tut-pic">${pic}</div>` : ""}</div>
+    <div class="g-tut" tabindex="-1" role="group" aria-label="${L(`الخطوة ${i + 1} من ${T.steps.length}`, `Step ${i + 1} of ${T.steps.length}`)}"><p class="g-q">${esc(L(step.ar, step.en))}</p>${step.clueAr ? `<p class="g-count">${esc(L(step.clueAr, step.clueEn))}</p>` : ""}${pic ? `<div class="g-tut-pic">${pic}</div>` : ""}</div>
     <div class="g-row">${i > 0 ? `<button type="button" class="btn" data-act="g-tut-prev">${L("السابق", "Back")}</button>` : ""}<button type="button" class="btn primary" data-act="g-tut-next">${i + 1 < T.steps.length ? L("التالي", "Next") : L("ابدأ اللعب", "Play")}</button></div></div>`;
 }
 function viewGames(){
@@ -1060,7 +1060,7 @@ if (typeof ACT !== "undefined") Object.assign(ACT, {
 if (typeof VIEWS !== "undefined") Object.assign(VIEWS, {games: () => viewGames()});
 /* the tutorial is drawn over its game: Escape closes it and returns focus to the button that opened it (an open sheet keeps Escape) */
 if (typeof document !== "undefined") document.addEventListener("keydown", e => {
-  if (e.key !== "Escape" || typeof state === "undefined" || state.view !== "games" || !state.tut) return;
+  if (e.key !== "Escape" || e.defaultPrevented || typeof state === "undefined" || state.view !== "games" || !state.tut) return; /* the shell closes a sheet first and marks the key as used */
   const bg = document.getElementById("sheet-bg"); if (bg && bg.classList.contains("open")) return;
   e.preventDefault(); const k = state.tut.k; state.tut = null; render(); gFocus(`.g-tut-open[data-k="${k}"]`);
 });

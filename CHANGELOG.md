@@ -2,8 +2,8 @@
 
 `APP_VERSION` 2026-12-18.07 → 2026-12-18.08 and `SHELL_CACHE` v203 → v204.
 
-- Opening «كيف تُلعب؟», and moving to the next or the previous step, puts keyboard focus on the step itself, so a screen reader reads it and Tab goes on to its buttons. Before, focus was left on the page body.
-- Escape closes the tutorial and returns to the game, with focus on its «كيف تُلعب؟» button. An open sheet still takes Escape first.
+- Opening «كيف تُلعب؟», and moving to the next or the previous step, puts keyboard focus on the step itself, a group named «الخطوة 1 من 3» and so on, so a screen reader reads it and Tab goes on to its buttons. Before, focus was left on the page body.
+- Escape closes the tutorial and returns to the game, with focus on its «كيف تُلعب؟» button. When a sheet is open over the tutorial, the first Escape closes only the sheet.
 - «ابدأ اللعب» on the last step also puts focus back on that button.
 - Digits and the other Sudoku keys no longer reach the grid while its tutorial is open over it.
 - Nothing stored changes.
