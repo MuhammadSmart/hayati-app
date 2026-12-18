@@ -1,17 +1,17 @@
 {
   "format": "hayati-content",
   "schemaVersion": 2,
-  "contentVersion": "2026-12-12.2",
-  "generatedAt": "2026-12-12T08:24:43Z",
-  "items": 737,
-  "published": 737,
+  "contentVersion": "2026-12-18.1",
+  "generatedAt": "2026-12-18T07:06:17Z",
+  "items": 767,
+  "published": 767,
   "packages": [
     {
       "id": "arabic",
       "file": "content/packages/arabic.json",
-      "version": "2026-12-12.1",
-      "sha256": "3195293f8e896a22",
-      "itemsHash": "508a97e2fbb18816",
+      "version": "2026-12-18.1",
+      "sha256": "801c17ed32e87fe5",
+      "itemsHash": "3cded523669d15e4",
       "count": 40,
       "published": 40,
       "categories": {
@@ -117,13 +117,13 @@
     {
       "id": "logic",
       "file": "content/packages/logic.json",
-      "version": "2026-12-05.2",
-      "sha256": "a7e4cecb26a79594",
-      "itemsHash": "a82f9b71c95141da",
-      "count": 26,
-      "published": 26,
+      "version": "2026-12-18.1",
+      "sha256": "81d69e3878ddb5b2",
+      "itemsHash": "a4dfcbddd6a48f6c",
+      "count": 56,
+      "published": 56,
       "categories": {
-        "logic": 26
+        "logic": 56
       }
     },
     {
@@ -201,7 +201,7 @@
   ],
   "featured": {
     "file": "content/featured.json",
-    "sha256": "7939984813201590",
-    "count": 453
+    "sha256": "8db7073b00fef0dd",
+    "count": 483
   }
 }

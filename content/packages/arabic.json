@@ -1,6 +1,6 @@
 {
   "id": "arabic",
-  "version": "2026-12-12.1",
+  "version": "2026-12-18.1",
   "schemaVersion": 2,
   "title": {
     "ar": "اللغة العربية",
@@ -1074,6 +1074,9 @@
     },
     {
       "id": "ar-quiz-zarf-sabahan",
+      "distinctFrom": [
+        "ar-quiz-inna-ism"
+      ],
       "type": "quiz",
       "title": "إعراب «صباحًا» في «سافرَ أبي صباحًا»",
       "summary": "كلمة منصوبة تدل على الوقت: ما إعرابها؟",

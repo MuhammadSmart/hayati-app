@@ -1,0 +1,740 @@
+[
+  {
+    "id": "est-blood",
+    "type": "quiz",
+    "title": "كم لترًا من الدم تقريبًا في جسم الإنسان البالغ؟",
+    "summary": "سؤال تقدير: اختار الرقم الأقرب.",
+    "category": "science",
+    "tags": [
+      "estimation"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 25,
+    "source": "American Red Cross: Blood facts and statistics",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publishedAt": "2026-12-18",
+    "updatedAt": "2026-12-18",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "quiz": {
+      "q": "كم لترًا من الدم تقريبًا في جسم الإنسان البالغ؟",
+      "options": [
+        "لتر ونصف",
+        "5 لترات",
+        "12 لترًا",
+        "20 لترًا"
+      ],
+      "answer": 1,
+      "accept": [
+        "5",
+        "خمسة",
+        "خمس لترات"
+      ],
+      "explain": "في جسم البالغ نحو 5 لترات من الدم، وتختلف الكمية بحسب الحجم والوزن."
+    },
+    "publicationStatus": "draft"
+  },
+  {
+    "id": "est-sunlight",
+    "type": "quiz",
+    "title": "كم يستغرق ضوء الشمس ليصل إلى الأرض تقريبًا؟",
+    "summary": "سؤال تقدير: اختار الرقم الأقرب.",
+    "category": "science",
+    "tags": [
+      "estimation"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 25,
+    "source": "NASA: How long does it take sunlight to reach Earth",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publishedAt": "2026-12-18",
+    "updatedAt": "2026-12-18",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "quiz": {
+      "q": "كم يستغرق ضوء الشمس ليصل إلى الأرض تقريبًا؟",
+      "options": [
+        "8 ثوانٍ",
+        "8 دقائق",
+        "ساعة",
+        "يوم كامل"
+      ],
+      "answer": 1,
+      "accept": [
+        "8 دقائق",
+        "ثماني دقائق",
+        "8"
+      ],
+      "explain": "يقطع الضوء نحو 150 مليون كيلومتر في حوالي 8 دقائق و20 ثانية."
+    },
+    "publicationStatus": "draft"
+  },
+  {
+    "id": "est-bones",
+    "type": "quiz",
+    "title": "كم عظمة في هيكل الإنسان البالغ؟",
+    "summary": "سؤال تقدير: اختار الرقم الأقرب.",
+    "category": "health",
+    "tags": [
+      "estimation"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 25,
+    "source": "National Cancer Institute SEER Training: Introduction to the Skeletal System",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publishedAt": "2026-12-18",
+    "updatedAt": "2026-12-18",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "quiz": {
+      "q": "كم عظمة في هيكل الإنسان البالغ؟",
+      "options": [
+        "106",
+        "206",
+        "306",
+        "506"
+      ],
+      "answer": 1,
+      "accept": [
+        "206"
+      ],
+      "explain": "يولد الطفل بعظام أكثر، ثم يلتحم بعضها فيصير العدد 206 عند البالغ."
+    },
+    "publicationStatus": "draft"
+  },
+  {
+    "id": "est-water-surface",
+    "type": "quiz",
+    "title": "كم في المئة تقريبًا من سطح الأرض مغطّى بالماء؟",
+    "summary": "سؤال تقدير: اختار الرقم الأقرب.",
+    "category": "science",
+    "tags": [
+      "estimation"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 25,
+    "source": "USGS Water Science School: How much water is there on Earth",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publishedAt": "2026-12-18",
+    "updatedAt": "2026-12-18",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "quiz": {
+      "q": "كم في المئة تقريبًا من سطح الأرض مغطّى بالماء؟",
+      "options": [
+        "30%",
+        "50%",
+        "71%",
+        "90%"
+      ],
+      "answer": 2,
+      "accept": [
+        "71",
+        "71%"
+      ],
+      "explain": "الماء يغطي نحو 71% من سطح الأرض، ومعظمه ماء مالح في المحيطات."
+    },
+    "publicationStatus": "draft"
+  },
+  {
+    "id": "est-nile",
+    "type": "quiz",
+    "title": "كم طول نهر النيل تقريبًا؟",
+    "summary": "سؤال تقدير: اختار الرقم الأقرب.",
+    "category": "world",
+    "tags": [
+      "estimation"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 25,
+    "source": "Encyclopaedia Britannica: Nile River",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publishedAt": "2026-12-18",
+    "updatedAt": "2026-12-18",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "quiz": {
+      "q": "كم طول نهر النيل تقريبًا؟",
+      "options": [
+        "1650 كم",
+        "3650 كم",
+        "6650 كم",
+        "12650 كم"
+      ],
+      "answer": 2,
+      "accept": [
+        "6650",
+        "6650 كم"
+      ],
+      "explain": "يبلغ طول النيل نحو 6650 كيلومترًا، وهو من أطول أنهار العالم."
+    },
+    "publicationStatus": "draft"
+  },
+  {
+    "id": "est-sleep",
+    "type": "quiz",
+    "title": "كم ساعة نوم يحتاجها البالغ في الليلة على الأقل؟",
+    "summary": "سؤال تقدير: اختار الرقم الأقرب.",
+    "category": "health",
+    "tags": [
+      "estimation"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 25,
+    "source": "CDC: About Sleep, How much sleep do I need",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publishedAt": "2026-12-18",
+    "updatedAt": "2026-12-18",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "quiz": {
+      "q": "كم ساعة نوم يحتاجها البالغ في الليلة على الأقل؟",
+      "options": [
+        "4 ساعات",
+        "7 ساعات",
+        "10 ساعات",
+        "12 ساعة"
+      ],
+      "answer": 1,
+      "accept": [
+        "7",
+        "سبع ساعات",
+        "7 ساعات"
+      ],
+      "explain": "توصي الإرشادات البالغين بسبع ساعات نوم أو أكثر كل ليلة."
+    },
+    "publicationStatus": "draft"
+  },
+  {
+    "id": "est-moon",
+    "type": "quiz",
+    "title": "كم تبعد الأرض عن القمر تقريبًا؟",
+    "summary": "سؤال تقدير: اختار الرقم الأقرب.",
+    "category": "science",
+    "tags": [
+      "estimation"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 25,
+    "source": "NASA Science: Moon facts",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publishedAt": "2026-12-18",
+    "updatedAt": "2026-12-18",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "quiz": {
+      "q": "كم تبعد الأرض عن القمر تقريبًا؟",
+      "options": [
+        "3844 كم",
+        "38440 كم",
+        "384400 كم",
+        "3844000 كم"
+      ],
+      "answer": 2,
+      "accept": [
+        "384400",
+        "384400 كم"
+      ],
+      "explain": "متوسط المسافة بين الأرض والقمر نحو 384400 كيلومتر."
+    },
+    "publicationStatus": "draft"
+  },
+  {
+    "id": "est-sound",
+    "type": "quiz",
+    "title": "كم سرعة الصوت في الهواء تقريبًا؟",
+    "summary": "سؤال تقدير: اختار الرقم الأقرب.",
+    "category": "science",
+    "tags": [
+      "estimation"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 25,
+    "source": "NASA Glenn Research Center: Speed of Sound",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publishedAt": "2026-12-18",
+    "updatedAt": "2026-12-18",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "quiz": {
+      "q": "كم سرعة الصوت في الهواء تقريبًا؟",
+      "options": [
+        "34 م/ث",
+        "343 م/ث",
+        "3430 م/ث",
+        "34300 م/ث"
+      ],
+      "answer": 1,
+      "accept": [
+        "343"
+      ],
+      "explain": "عند 20 درجة مئوية يقطع الصوت نحو 343 مترًا في الثانية."
+    },
+    "publicationStatus": "draft"
+  },
+  {
+    "id": "est-heart",
+    "type": "quiz",
+    "title": "كم مرة ينبض قلب البالغ في الدقيقة وهو مرتاح؟",
+    "summary": "سؤال تقدير: اختار الرقم الأقرب.",
+    "category": "health",
+    "tags": [
+      "estimation"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 25,
+    "source": "American Heart Association: All about heart rate",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publishedAt": "2026-12-18",
+    "updatedAt": "2026-12-18",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "quiz": {
+      "q": "كم مرة ينبض قلب البالغ في الدقيقة وهو مرتاح؟",
+      "options": [
+        "20 إلى 40",
+        "60 إلى 100",
+        "120 إلى 160",
+        "200 إلى 240"
+      ],
+      "answer": 1,
+      "accept": [
+        "60 الى 100",
+        "60-100"
+      ],
+      "explain": "النبض الطبيعي للبالغ في الراحة بين 60 و100 نبضة في الدقيقة."
+    },
+    "publicationStatus": "draft"
+  },
+  {
+    "id": "est-year",
+    "type": "quiz",
+    "title": "كم يومًا تستغرق الأرض لتدور حول الشمس؟",
+    "summary": "سؤال تقدير: اختار الرقم الأقرب.",
+    "category": "science",
+    "tags": [
+      "estimation"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 25,
+    "source": "NASA Science: Earth facts",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publishedAt": "2026-12-18",
+    "updatedAt": "2026-12-18",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "quiz": {
+      "q": "كم يومًا تستغرق الأرض لتدور حول الشمس؟",
+      "options": [
+        "30",
+        "180",
+        "365",
+        "730"
+      ],
+      "answer": 2,
+      "accept": [
+        "365",
+        "365 يوم"
+      ],
+      "explain": "تكمل الأرض دورتها حول الشمس في نحو 365 يومًا وربع."
+    },
+    "publicationStatus": "draft"
+  },
+  {
+    "id": "est-everest",
+    "type": "quiz",
+    "title": "كم ارتفاع قمة إيفرست تقريبًا؟",
+    "summary": "سؤال تقدير: اختار الرقم الأقرب.",
+    "category": "world",
+    "tags": [
+      "estimation"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 25,
+    "source": "Encyclopaedia Britannica: Mount Everest",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publishedAt": "2026-12-18",
+    "updatedAt": "2026-12-18",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "quiz": {
+      "q": "كم ارتفاع قمة إيفرست تقريبًا؟",
+      "options": [
+        "849 م",
+        "4849 م",
+        "8849 م",
+        "18849 م"
+      ],
+      "answer": 2,
+      "accept": [
+        "8849",
+        "8849 م"
+      ],
+      "explain": "آخر قياس مشترك من نيبال والصين سنة 2020 قدّر ارتفاعها بـ8848.86 مترًا."
+    },
+    "publicationStatus": "draft"
+  },
+  {
+    "id": "est-seconds",
+    "type": "quiz",
+    "title": "كم ثانية في اليوم الواحد؟",
+    "summary": "سؤال تقدير: اختار الرقم الأقرب.",
+    "category": "general",
+    "tags": [
+      "estimation"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 25,
+    "source": "حساب: 24 × 60 × 60",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publishedAt": "2026-12-18",
+    "updatedAt": "2026-12-18",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "quiz": {
+      "q": "كم ثانية في اليوم الواحد؟",
+      "options": [
+        "1440",
+        "3600",
+        "86400",
+        "604800"
+      ],
+      "answer": 2,
+      "accept": [
+        "86400"
+      ],
+      "explain": "24 ساعة × 60 دقيقة × 60 ثانية = 86400 ثانية."
+    },
+    "publicationStatus": "draft"
+  },
+  {
+    "id": "est-fat",
+    "type": "quiz",
+    "title": "كم سعرة حرارية في الجرام الواحد من الدهون؟",
+    "summary": "سؤال تقدير: اختار الرقم الأقرب.",
+    "category": "health",
+    "tags": [
+      "estimation"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 25,
+    "source": "USDA National Agricultural Library: How many calories are in one gram of fat, carbohydrate, or protein",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publishedAt": "2026-12-18",
+    "updatedAt": "2026-12-18",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "quiz": {
+      "q": "كم سعرة حرارية في الجرام الواحد من الدهون؟",
+      "options": [
+        "4",
+        "9",
+        "15",
+        "25"
+      ],
+      "answer": 1,
+      "accept": [
+        "9",
+        "تسعة"
+      ],
+      "explain": "جرام الدهون يعطي نحو 9 سعرات، وجرام البروتين أو الكربوهيدرات نحو 4."
+    },
+    "publicationStatus": "draft"
+  },
+  {
+    "id": "est-water-litre",
+    "type": "quiz",
+    "title": "كم يزن لتر الماء تقريبًا؟",
+    "summary": "سؤال تقدير: اختار الرقم الأقرب.",
+    "category": "science",
+    "tags": [
+      "estimation"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 25,
+    "source": "USGS Water Science School: Water density",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publishedAt": "2026-12-18",
+    "updatedAt": "2026-12-18",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "quiz": {
+      "q": "كم يزن لتر الماء تقريبًا؟",
+      "options": [
+        "100 جرام",
+        "كيلوجرام واحد",
+        "5 كيلوجرامات",
+        "10 كيلوجرامات"
+      ],
+      "answer": 1,
+      "accept": [
+        "1 كيلو",
+        "كيلو",
+        "1",
+        "كيلوجرام"
+      ],
+      "explain": "لتر الماء يزن نحو كيلوجرام واحد، وكان هذا أساس تعريف الكيلوجرام قديمًا."
+    },
+    "publicationStatus": "draft"
+  },
+  {
+    "id": "est-un",
+    "type": "quiz",
+    "title": "كم دولة عضو في الأمم المتحدة؟",
+    "summary": "سؤال تقدير: اختار الرقم الأقرب.",
+    "category": "world",
+    "tags": [
+      "estimation"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 25,
+    "source": "United Nations: Member States",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publishedAt": "2026-12-18",
+    "updatedAt": "2026-12-18",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "quiz": {
+      "q": "كم دولة عضو في الأمم المتحدة؟",
+      "options": [
+        "93",
+        "143",
+        "193",
+        "243"
+      ],
+      "answer": 2,
+      "accept": [
+        "193"
+      ],
+      "explain": "عدد الدول الأعضاء في الأمم المتحدة 193 دولة."
+    },
+    "publicationStatus": "draft"
+  },
+  {
+    "id": "est-earth",
+    "type": "quiz",
+    "title": "كم قطر الأرض تقريبًا؟",
+    "summary": "سؤال تقدير: اختار الرقم الأقرب.",
+    "category": "science",
+    "tags": [
+      "estimation"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 25,
+    "source": "NASA Science: Earth facts",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publishedAt": "2026-12-18",
+    "updatedAt": "2026-12-18",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "quiz": {
+      "q": "كم قطر الأرض تقريبًا؟",
+      "options": [
+        "1274 كم",
+        "12742 كم",
+        "127420 كم",
+        "1274200 كم"
+      ],
+      "answer": 1,
+      "accept": [
+        "12742",
+        "12742 كم"
+      ],
+      "explain": "قطر الأرض عند خط الاستواء نحو 12756 كم، ومتوسطه نحو 12742 كم."
+    },
+    "publicationStatus": "draft"
+  },
+  {
+    "id": "est-light",
+    "type": "quiz",
+    "title": "كم سرعة الضوء تقريبًا؟",
+    "summary": "سؤال تقدير: اختار الرقم الأقرب.",
+    "category": "science",
+    "tags": [
+      "estimation"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 25,
+    "source": "NIST: Speed of light in vacuum",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publishedAt": "2026-12-18",
+    "updatedAt": "2026-12-18",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "quiz": {
+      "q": "كم سرعة الضوء تقريبًا؟",
+      "options": [
+        "300 كم/ث",
+        "3000 كم/ث",
+        "300000 كم/ث",
+        "3000000 كم/ث"
+      ],
+      "answer": 2,
+      "accept": [
+        "300000",
+        "300 الف"
+      ],
+      "explain": "سرعة الضوء في الفراغ 299792 كيلومترًا في الثانية، أي نحو 300 ألف."
+    },
+    "publicationStatus": "draft"
+  },
+  {
+    "id": "est-teeth",
+    "type": "quiz",
+    "title": "كم سنًّا دائمًا عند الإنسان البالغ؟",
+    "summary": "سؤال تقدير: اختار الرقم الأقرب.",
+    "category": "health",
+    "tags": [
+      "estimation"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 25,
+    "source": "American Dental Association, MouthHealthy: Tooth eruption charts",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publishedAt": "2026-12-18",
+    "updatedAt": "2026-12-18",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "quiz": {
+      "q": "كم سنًّا دائمًا عند الإنسان البالغ؟",
+      "options": [
+        "20",
+        "28",
+        "32",
+        "40"
+      ],
+      "answer": 2,
+      "accept": [
+        "32"
+      ],
+      "explain": "البالغ عنده 32 سنًّا دائمًا، والطفل عنده 20 سنًّا لبنيًا."
+    },
+    "publicationStatus": "draft"
+  },
+  {
+    "id": "est-sun-surface",
+    "type": "quiz",
+    "title": "كم حرارة سطح الشمس تقريبًا؟",
+    "summary": "سؤال تقدير: اختار الرقم الأقرب.",
+    "category": "science",
+    "tags": [
+      "estimation"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 25,
+    "source": "NASA Science: Sun facts",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publishedAt": "2026-12-18",
+    "updatedAt": "2026-12-18",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "quiz": {
+      "q": "كم حرارة سطح الشمس تقريبًا؟",
+      "options": [
+        "550 درجة",
+        "5500 درجة",
+        "55000 درجة",
+        "5.5 مليون درجة"
+      ],
+      "answer": 1,
+      "accept": [
+        "5500"
+      ],
+      "explain": "حرارة سطح الشمس نحو 5500 درجة مئوية، أما قلبها فنحو 15 مليون درجة."
+    },
+    "publicationStatus": "draft"
+  },
+  {
+    "id": "est-light-year",
+    "type": "quiz",
+    "title": "كم كيلومترًا يقطع الضوء في سنة (السنة الضوئية) تقريبًا؟",
+    "summary": "سؤال تقدير: اختار الرقم الأقرب.",
+    "category": "science",
+    "tags": [
+      "estimation"
+    ],
+    "language": "ar",
+    "difficulty": 1,
+    "estimatedDuration": 25,
+    "source": "NASA Science: What is a light-year",
+    "author": "تحرير حياتي",
+    "license": "CC BY 4.0 (original Hayati text)",
+    "verificationStatus": "editorial-unreviewed",
+    "publishedAt": "2026-12-18",
+    "updatedAt": "2026-12-18",
+    "relatedItems": [],
+    "offlineAvailable": true,
+    "quiz": {
+      "q": "كم كيلومترًا يقطع الضوء في سنة (السنة الضوئية) تقريبًا؟",
+      "options": [
+        "9.5 مليون",
+        "9.5 مليار",
+        "9.5 تريليون",
+        "9.5 ألف تريليون"
+      ],
+      "answer": 2,
+      "accept": [
+        "9.5 تريليون"
+      ],
+      "explain": "السنة الضوئية نحو 9.46 تريليون كيلومتر."
+    },
+    "publicationStatus": "draft"
+  }
+]

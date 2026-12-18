@@ -29,6 +29,7 @@ html[dir="ltr"] .ex-chips.one-row[data-overflow="both"]{mask-image:linear-gradie
 .ex-chip[data-act="clip-len"]{min-height:44px;min-width:44px} /* the length filter: a 44px target each way (#134 review) */
 .ex-search{display:flex;gap:6px;margin:0 0 14px}
 .ex-search input{flex:1 1 auto;min-width:0}
+.ex-type input{flex:1 1 140px;min-width:0}
 .ex-calm-note{margin:0 0 10px;color:var(--ink-2)}
 .ex-interests .ex-chip{min-height:40px}
 
