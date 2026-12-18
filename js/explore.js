@@ -804,12 +804,12 @@ function drawWeighted(pool, want, r){
 /* three tiles come from the logic game's bank (content/games/logic-pack.json, loaded by logicFetch in js/games.js, every
    answer re-proved by tools/games/puzzles/solve.mjs), split by family; riddles and estimates are quiz items by tag */
 const EX_BANK = {math: ["seq", "traps", "count", "weigh", "scale", "jugs", "sets", "clock"], reason: ["order", "seat", "grid", "liar", "dir", "code", "curated"], words: ["word", "letters", "analogy", "odd"]};
-const EX_TAG = {riddle: "riddle", estimate: "estimation"};
+const EX_TAG = {riddle: "riddle", estimate: "everyday-estimation"};
 const exBankPool = k => (typeof LOGIC_BANK === "undefined" ? [] : LOGIC_BANK).filter(x => EX_BANK[k].includes(x.f));
 const exTagPool = k => CONTENT.items.filter(it => it.type === "quiz" && (it.tags || []).includes(EX_TAG[k]) && exOk(it));
 function exBankItem(x){
   const t = v => Array.isArray(v) ? L(v[0], v[1] || v[0]) : String(v);
-  return {id: "lp-" + x.id, bank: true, opts: x.f === "odd" || x.f === "grid", type: "quiz", category: "logic", language: L("ar", "en"), estimatedDuration: 45,
+  return {id: "lp-" + x.id, bank: true, opts: x.f === "odd" || x.f === "grid" || !exNorm(t(x.options[x.answer])), type: "quiz", category: "logic", language: L("ar", "en"), estimatedDuration: 45,
     quiz: {q: t(x.q) + (x.seq ? " " + x.seq.join("، ") + "، ؟" : ""), options: x.options.map(t), answer: x.answer, explain: t(x.ex)}};
 }
 function challengeIds(kind, n){
@@ -1859,6 +1859,8 @@ function exAnswer(it, correct){
   if (!it.bank) libTouch(it.id, "done", Object.assign({a: correct ? 1 : 0}, rv ? {box: rv.box, due: addDays(todayKey(), rv.days)} : {})); /* a bank puzzle is not a library item: no save, no review */
   const live = document.getElementById("live"); if (live) live.textContent = correct ? L("إجابة صحيحة", "Correct") : L("إجابة غير صحيحة", "Not correct");
 }
+/* after a typed answer or the options button the form is gone: keep focus on the same card, not the page or the next card */
+function exFocusCard(id){ const q = `[data-act="ex-ans"][data-id="${CSS.escape(id)}"]`, el = document.querySelector(q + ".right") || document.querySelector(q); if (el) el.focus({preventScroll: true}); }
 const exFind = id => exGet(id) || hifzSet().find(x => x.id === id) || (state.exReviewItems || []).find(x => x.id === id) || (state.exBankItems || []).find(x => x.id === id);
 /* the chip that was pressed is redrawn with the new tab, and a preset's own tile is gone: either way the open tab is where focus belongs */
 const exFocusTab = () => { const t = document.querySelector('.ex-tab[aria-pressed="true"]'); if (t) t.focus(); };
@@ -1882,7 +1884,7 @@ Object.assign(ACT, {
   "ex-reveal": el => { const id = el.dataset.id; state.exOpen = state.exOpen || new Set(); state.exOpen.add(id); libTouch(id, "done"); render(); },
   "ex-ans": el => { const id = el.dataset.id, it = exFind(id); state.exAns = state.exAns || {}; if (!it || state.exAns[id] !== undefined) return; const i = +el.dataset.i; state.exAns[id] = i;
     exAnswer(it, i === exKey(it)); render(); },
-  "ex-opts": el => { state.exOpts = state.exOpts || new Set(); state.exOpts.add(el.dataset.id); render(); },
+  "ex-opts": el => { state.exOpts = state.exOpts || new Set(); state.exOpts.add(el.dataset.id); render(); exFocusCard(el.dataset.id); },
   "ex-grade": el => { const id = el.dataset.id, it = exFind(id); if (!it) return; state.exAns = state.exAns || {}; state.exAns[id] = el.dataset.v === "1"; exAnswer(it, el.dataset.v === "1"); render(); },
   /* .29: saving is not seeing. The save writes the bookmark alone (before .29 it also wrote st "seen", so a saved short fact
      counted as read and known before it was ever on screen); the card's own sighting records what was seen. A record that
@@ -1986,8 +1988,8 @@ Object.assign(FORMS, {
   /* a typed answer that matches is right and skips the options; one that doesn't opens the options instead of counting as wrong */
   "ex-type": (f) => { const id = f.dataset.id, it = exFind(id), v = exNorm(new FormData(f).get("a")); if (!it || !v || state.exAns[id] !== undefined) return;
     const o = it.quiz; if ([o.options[o.answer]].concat(o.accept || []).some(x => exNorm(x) === v)){ state.exAns[id] = o.answer; state.exTyped.add(id); exAnswer(it, true); }
-    else { state.exMiss.add(id); state.exOpts.add(id); }
-    render(); },
+    else { state.exMiss.add(id); state.exOpts.add(id); const live = document.getElementById("live"); if (live) live.textContent = L("إجابتك مش مطابقة. اختار من الاختيارات.", "Your answer didn't match. Pick from the options."); }
+    render(); exFocusCard(id); },
   "ex-search": (f) => { state.exQ = String(new FormData(f).get("q") || "").trim().slice(0, 80); render(); }
 });
 function viewHadith(){ need("hadith"); return `<div class="daybar"><div><h1>${L("الحديث", "Hadith")}</h1></div></div>${deenNav()}` + (DATA.hadith ? exCorpusTab() : DATA.err.hadith ? loadingCard("hadith") : `<div class="card"><div class="empty loading">${L("بنحمّل الأحاديث…", "Loading the hadith…")}</div></div>`); }
