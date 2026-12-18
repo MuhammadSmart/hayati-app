@@ -350,5 +350,16 @@ const ROOT = path.resolve(__dirname, '../..');
     }
   });
 
+  await test('a puzzle challenge finishes once every answer is shown (it used to stay at "0 of 5" forever)', async () => {
+    const p = await mk({ route: 'explore', explore: ready });
+    await p.click('[data-act=ex-tab][data-k="challenge"]'); await settle(p, 400);
+    await p.click('[data-act=ex-challenge][data-k="logic"]'); await settle(p, 400);
+    const n = await p.locator('[data-act=ex-reveal]').count(); ok(n >= 1, 'puzzles to reveal: ' + n);
+    for (let i = 0; i < n; i++){ await p.locator('[data-act=ex-reveal]').first().click(); await settle(p, 200); }
+    eq(await p.locator('.ex-end').count(), 1, 'the end card shows after the last answer');
+    ok(/خلصت التحدي/.test(await p.locator('.ex-end').innerText()), 'it says the challenge is done');
+    eq(p.errs, []); await p.ctx.close();
+  });
+
   const s = summary(); console.log(`\n${s.pass} passed, ${s.fail} failed`); await browser.close(); server.close(); process.exit(s.fail ? 1 : 0);
 })();

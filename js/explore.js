@@ -468,11 +468,25 @@ function exActs(it, opts){
     ${menu ? `<div class="ex-menu" role="group" aria-label="${L("خيارات", "Options")}">${opts.noFeedback ? "" : mi("ex-fb", "more", "زي ده أكتر", "More like this") + mi("ex-fb", "less", "أقل من النوع ده", "Less like this") + mi("ex-fb", "no", "مش مهتم بده", "Not interested") + mi("ex-fb", "hide", `خبّي «${exCatL(it.category)}»`, `Hide “${exCatL(it.category)}”`)}${mi("ex-why", "", "ليه ده؟", "Why this?")}${mi("ex-link", "", "انسخ الرابط", "Copy link")}${mi("ex-report", "", "فيه غلط؟ بلّغ", "Report a problem")}</div>` : ""}
     ${why ? `<ul class="ex-why small">${HayatiExplore.explain(it, exProfile(), exCtx()).map(x => `<li>${esc(L(x.ar, x.en))}</li>`).join("")}</ul>` : ""}`;
 }
+/* the answer a card counts as right: the option index (true/false keeps «صح» first) */
+const exKey = it => it.type === "truefalse" ? (it.tf.answer ? 0 : 1) : (it.type === "code" ? it.code : it.quiz || {}).answer;
+/* typed answers are compared without tashkeel or tatweel, with one form of alef, ه for ة, ي for ى, Western digits and no punctuation */
+function exNorm(s){
+  return String(s || "").replace(/[\u064B-\u065F\u0670\u0640]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ؤ/g, "و").replace(/ئ/g, "ي").replace(/ة/g, "ه").replace(/ى/g, "ي")
+    .replace(/[\u0660-\u0669]/g, d => d.charCodeAt(0) - 0x660).replace(/[\u06F0-\u06F9]/g, d => d.charCodeAt(0) - 0x6F0).replace(/٫/g, ".")
+    .toLowerCase().replace(/(?<!\d)\.|\.(?!\d)/g, " ").replace(/[^\p{L}\p{N}.\s]/gu, " ").replace(/\s+/g, " ").trim();
+}
+/* in a challenge of these kinds the answer can be typed, and the options are one press away (owner, 2026-12-18) */
+const EX_TYPED = new Set([]);
+const exTyped = it => !!(state.exChallenge && EX_TYPED.has(state.exChallenge.k) && it.quiz);
 function exMcq(it, o, lab){
   const a = state.exAns[it.id], done = a !== undefined;
+  if (!done && exTyped(it) && !(state.exOpts && state.exOpts.has(it.id)))
+    return `<form class="ex-type row" data-form="ex-type" data-id="${esc(it.id)}" style="gap:8px;flex-wrap:wrap"><input name="a" autocomplete="off" ${exDir(it)} aria-label="${L("إجابتك", "Your answer")}" placeholder="${L("اكتب إجابتك", "Type your answer")}"><button class="btn sm primary">${L("تأكد", "Check")}</button><button type="button" class="btn sm" data-act="ex-opts" data-id="${esc(it.id)}">${L("إظهار الاختيارات", "Show the options")}</button></form>`;
+  const miss = !done && state.exMiss && state.exMiss.has(it.id) ? `<div class="ex-fb no" role="status">${L("إجابتك مش مطابقة. اختار من الاختيارات.", "Your answer didn't match. Pick from the options.")}</div>` : "";
   const btn = (x, i) => `<button type="button" class="ex-opt ${done ? (i === o.answer ? "right" : i === a ? "wrong" : "") : ""}" data-act="ex-ans" data-id="${esc(it.id)}" data-i="${i}" ${done ? 'aria-disabled="true"' : ""}><span class="ex-l">${lab ? lab[i] : (i + 1)}</span><span ${exDir(it)}>${esc(x)}</span></button>`;
   const fb = done ? `<div class="ex-fb ${a === o.answer ? "ok" : "no"}" role="status"><b>${a === o.answer ? L("✓ صح", "✓ Right") : L("✗ مش دي", "✗ Not quite")}</b>${a === o.answer ? "" : ` · ${L("الصح", "Answer")}: <span ${exDir(it)}>${esc(o.options[o.answer])}</span>`}${o.explain ? `<div ${exDir(it)}>${exInl(o.explain)}</div>` : ""}</div>` : "";
-  return `<div class="ex-opts">${o.options.map(btn).join("")}</div>${fb}`;
+  return `${miss}<div class="ex-opts">${o.options.map(btn).join("")}</div>${fb}`;
 }
 function exCard(it, opts = {}){
   const t = EX_TYPE[it.type] || ["", ""], open = state.exOpen && state.exOpen.has(it.id), lib = libOf(it.id) || {};
@@ -801,11 +815,14 @@ function exChallengeTab(){
   const src = questionSource(), mixN = quranN + hadithN;
   if (state.exChallenge){
     const items = state.exChallenge.ids.map(id => exGet(id)).filter(Boolean);
-    const done = items.filter(it => state.exAns[it.id] !== undefined).length, right = items.filter(it => state.exAns[it.id] === 1).length;
+    /* a puzzle is done once its answer is shown; the score counts only cards with a right option */
+    const done = items.filter(it => state.exAns[it.id] !== undefined || (it.type === "puzzle" && state.exOpen && state.exOpen.has(it.id))).length;
+    const scored = items.filter(it => it.type !== "puzzle"), right = scored.filter(it => state.exAns[it.id] === exKey(it)).length;
+    const typedN = items.filter(it => state.exTyped && state.exTyped.has(it.id)).length;
     return `<button type="button" class="btn ghost" data-act="ex-challenge-end">${L("‹ رجوع للتحديات", "‹ Back to challenges")}</button>
       <section class="ex-sec"><h2>${L("التحدي", "The challenge")} <span class="small muted">${L(`${done} من ${items.length}`, `${done} of ${items.length}`)}</span></h2>
       ${items.length ? `<div class="ex-set">${items.map(it => exCard(it)).join("")}</div>` : `<div class="empty">${L("مفيش أسئلة متاحة دلوقتي.", "No questions available right now.")}</div>`}
-      ${items.length && done === items.length ? `<section class="ex-end"><div class="ex-end-t">${L(`خلصت التحدي · ${right} صح من ${items.length}`, `Challenge done · ${right} right of ${items.length}`)}</div>
+      ${items.length && done === items.length ? `<section class="ex-end"><div class="ex-end-t">${(scored.length ? L(`خلصت التحدي · ${right} صح من ${scored.length}`, `Challenge done · ${right} right of ${scored.length}`) : L("خلصت التحدي", "Challenge done")) + (typedN ? L(` · ${typedN} من غير اختيارات`, ` · ${typedN} without the options`) : "")}</div>
         <div class="row" style="gap:8px;justify-content:center;flex-wrap:wrap"><button type="button" class="btn primary" data-act="ex-challenge" data-k="${esc(state.exChallenge.k)}">${L("تحدي تاني", "Another challenge")}</button><a class="btn" href="#library">${L("المراجعة", "Review")}</a></div></section>` : ""}</section>`;
   }
   const card = (k, title, count, emptyText, own) => count
@@ -1849,7 +1866,8 @@ Object.assign(ACT, {
   "ex-hint": el => { state.exHint = state.exHint || new Set(); state.exHint.add(el.dataset.id); libTouch(el.dataset.id, "started"); render(); },
   "ex-reveal": el => { const id = el.dataset.id; state.exOpen = state.exOpen || new Set(); state.exOpen.add(id); libTouch(id, "done"); render(); },
   "ex-ans": el => { const id = el.dataset.id, it = exFind(id); state.exAns = state.exAns || {}; if (!it || state.exAns[id] !== undefined) return; const i = +el.dataset.i; state.exAns[id] = i;
-    const o = it.type === "truefalse" ? {answer: it.tf.answer ? 0 : 1} : it.type === "code" ? it.code : it.quiz; exAnswer(it, i === o.answer); render(); },
+    exAnswer(it, i === exKey(it)); render(); },
+  "ex-opts": el => { state.exOpts = state.exOpts || new Set(); state.exOpts.add(el.dataset.id); render(); },
   "ex-grade": el => { const id = el.dataset.id, it = exFind(id); if (!it) return; state.exAns = state.exAns || {}; state.exAns[id] = el.dataset.v === "1"; exAnswer(it, el.dataset.v === "1"); render(); },
   /* .29: saving is not seeing. The save writes the bookmark alone (before .29 it also wrote st "seen", so a saved short fact
      counted as read and known before it was ever on screen); the card's own sighting records what was seen. A record that
@@ -1899,7 +1917,7 @@ Object.assign(ACT, {
   "ex-browse-close": () => { state.exBrowse = null; render(); },
   "ex-browse-more": () => { state.exBrowseN = (state.exBrowseN || EX_PAGE) + EX_PAGE; render(); },
   "ex-corpus-page": el => { const d = +el.dataset.d || 0; state.exCorpusOff = Math.max(0, (state.exCorpusOff || 0) + d * EX_PAGE); state.exCorpusN = EX_PAGE; render(); window.scrollTo(0, 0); },
-  "ex-challenge": el => { state.exChallenge = {k: el.dataset.k, ids: challengeIds(el.dataset.k, el.dataset.k === "logic" ? 5 : 10)}; state.exAns = {}; state.exOpen = new Set(); render(); window.scrollTo(0, 0); },
+  "ex-challenge": el => { state.exChallenge = {k: el.dataset.k, ids: challengeIds(el.dataset.k, el.dataset.k === "logic" ? 5 : 10)}; state.exAns = {}; state.exOpen = new Set(); state.exOpts = new Set(); state.exMiss = new Set(); state.exTyped = new Set(); render(); window.scrollTo(0, 0); },
   "ex-challenge-end": () => { state.exChallenge = null; render(); },
   "ex-tab-for": () => { state.exChallenge = null; state.exTab = "for"; render(); window.scrollTo(0, 0); },
   "ex-go-videos": () => { state.exTab = "videos"; state.exQ = ""; state.exBrowse = null; state.exChallenge = null; location.hash = "#explore"; },
@@ -1950,6 +1968,11 @@ Object.assign(CHANGE, {
   "ex-corpus-book": el => { const i = (DATA.hadith ? DATA.hadith.h : []).findIndex(x => x[1] === el.value); state.exCorpusOff = Math.max(0, i); state.exCorpusN = EX_PAGE; render(); }
 });
 Object.assign(FORMS, {
+  /* a typed answer that matches is right and skips the options; one that doesn't opens the options instead of counting as wrong */
+  "ex-type": (f) => { const id = f.dataset.id, it = exFind(id), v = exNorm(new FormData(f).get("a")); if (!it || !v || state.exAns[id] !== undefined) return;
+    const o = it.quiz; if ([o.options[o.answer]].concat(o.accept || []).some(x => exNorm(x) === v)){ state.exAns[id] = o.answer; state.exTyped.add(id); exAnswer(it, true); }
+    else { state.exMiss.add(id); state.exOpts.add(id); }
+    render(); },
   "ex-search": (f) => { state.exQ = String(new FormData(f).get("q") || "").trim().slice(0, 80); render(); }
 });
 function viewHadith(){ need("hadith"); return `<div class="daybar"><div><h1>${L("الحديث", "Hadith")}</h1></div></div>${deenNav()}` + (DATA.hadith ? exCorpusTab() : DATA.err.hadith ? loadingCard("hadith") : `<div class="card"><div class="empty loading">${L("بنحمّل الأحاديث…", "Loading the hadith…")}</div></div>`); }
