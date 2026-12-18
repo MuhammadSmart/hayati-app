@@ -207,8 +207,6 @@
     "dhikr": d => `[data-act="dhikr"][data-k="${q(d.k)}"]`,
     "adhkar": d => `[data-act="adhkar"][data-k="${q(d.k)}"]`,
     "sunnah": d => `[data-act="sunnah"][data-k="${q(d.k)}"]`,
-    "friday": d => `[data-act="friday"][data-k="${q(d.k)}"]`,
-    "fast": d => `[data-act="fast"][data-f="${q(d.f)}"]`,
     "q-read": step, "q-rev": step, "q-new": step, "hifz": step
   };
   const barKey = (i, n) => (i.parentElement.getAttribute("aria-label") || "") + "|" + n;

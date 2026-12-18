@@ -40,7 +40,6 @@ const PRAY_AR = 'الحمد لله، الصلوات الخمس متسجلة ال
     eq(await p.evaluate(() => document.querySelectorAll('#hero .hui-check').length), 0, 'no check mark at three of five');
     await logPrayer(p, 'maghrib', 'late'); await settle(p, 500);
     await logPrayer(p, 'isha', 'missed'); await settle(p, 800);
-    await p.evaluate(() => closeSheet()); await settle(p, 400);        /* a missed prayer asks about qada first */
     ok(!(await p.evaluate(() => document.getElementById('toast').textContent)).includes(PRAY_AR), 'a missed fifth prayer does not complete the day');
     eq(await p.evaluate(() => document.querySelectorAll('#hero .hui-check').length), 0, 'and shows no check mark');
     await logPrayer(p, 'isha', 'ontime'); await settle(p, 800);

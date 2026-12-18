@@ -336,7 +336,7 @@ function ixAdhkar(m, ins){
     ${C.table({summary: IX_TABLE(), caption: L("الأذكار المسجّلة", "Recorded adhkar"), head, rows})}</section>`;
 }
 function ixWorshipMore(m){
-  const items = [[L("صلوات في المسجد", "Prayers in the mosque"), m.prayers.mosque], [L("سنن مسجّلة", "Sunnah prayers recorded"), m.extra.sunnah], [L("أيام صيام", "Fasting days"), m.extra.fasts],
+  const items = [[L("صلوات في المسجد", "Prayers in the mosque"), m.prayers.mosque], [L("سنن مسجّلة", "Sunnah prayers recorded"), m.extra.sunnah],
     [L("آيات حفظتها", "Ayahs memorised"), m.quran.memorised || 0], [L("صفحات مراجعة", "Revision pages"), m.quran.revision || 0]].filter(x => x[1] > 0);
   if (!items.length) return "";
   return `<section class="card ix-card ix-more">${ixCardHead(IXI.list, L("عبادات تانية سجّلتها", "Other worship you recorded"), "")}
