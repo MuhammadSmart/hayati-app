@@ -76,7 +76,7 @@
     ar: "ألغاز الشطرنج", en: "Chess puzzles",
     titleAr: "كيف تُحلّ ألغاز الشطرنج", titleEn: "How to solve the chess puzzles",
     steps: [
-      { ar: "كل لغز وضعٌ حقيقي، والمطلوب مكتوب فوق الرقعة: كش مات في نقلة أو نقلتين، والطرف الذي عليه الدور. الكش مات أن يكون الملك مهدَّدًا ولا نقلة تنقذه.", en: "Every puzzle is a real position, and the goal is written above the board: mate in one or in two, and whose turn it is. Checkmate means the king is attacked and no move saves it." },
+      { ar: "في كل لغز تجد المطلوب مكتوب فوق الرقعة: كش مات في نقلة أو نقلتين، والطرف الذي عليه الدور. الكش مات أن يكون الملك مهدَّدًا ولا نقلة تنقذه.", en: "In every puzzle the goal is written above the board: mate in one or in two, and whose turn it is. Checkmate means the king is attacked and no move saves it." },
       { ar: "اضغط القطعة ثم المربّع الذي تريده. افحص أولًا النقلات التي تكشّ الملك، ثم التي تأسر: هي أقلّ عددًا من غيرها، فتنتهي منها بسرعة.", en: "Tap a piece, then its square. Look first at the moves that give check, then at the captures: there are fewer of them than the rest, so you get through them quickly." },
       { ar: "في لغز النقلتين يردّ الخصم بأفضل دفاع بعد نقلتك الأولى، ثم تكمل أنت. «تلميح» يضيء القطعة التي تتحرّك، وبعد الحل يظهر اسم النمط وشرحه.", en: "In a mate in two the opponent answers your first move with the best defence, then you finish. «Hint» lights up the piece to move, and once it is solved the pattern's name and explanation appear." }
     ]
@@ -99,7 +99,7 @@
     titleAr: "كيف تُلعب كلمات", titleEn: "How to play Arabic words",
     steps: [
       { ar: "أغلب الكلمات العربية تُبنى من جذر من ثلاثة حروف أصلية، وتُضاف إليه حروف تصنع كلمات كثيرة: كتب وكاتب ومكتبة ومكتوب كلها من الجذر ك ت ب.", en: "Most Arabic words are built on a root of three original letters, with added letters that make many words: كتب, كاتب, مكتبة and مكتوب all come from the root ك ت ب." },
-      { ar: "لتجد الجذر احذف الحروف الزائدة، وأكثرها م وت وا وة، وما بقي من حروف أصلية بترتيبها هو الجذر: «مدرسة» ← د ر س. الترتيب مهم، فـ«ر د س» ليس الجذر.", en: "To find the root, take away the added letters, most often م, ت, ا and ة, and the original letters left, in their order, are the root: «مدرسة» gives د ر س. The order matters: ر د س is not the root." },
+      { ar: "لتجد الجذر احذف الحروف الزائدة، وأكثرها م، ت، ا، ة، وما بقي من حروف أصلية بترتيبها هو الجذر: «مدرسة» ← د ر س. الترتيب مهم، فـ«ر د س» ليس الجذر.", en: "To find the root, take away the added letters, most often م, ت, ا and ة, and the original letters left, in their order, are the root: «مدرسة» gives د ر س. The order matters: ر د س is not the root." },
       { ar: "في «الحرف الناقص» اختر الحرف الذي يكمل كلمة حقيقية، فالاختيارات الأخرى لا تصنع كلمة. وبعد كل إجابة تظهر الكلمة ومعناها.", en: "In «The missing letter», pick the letter that completes a real word; the other options make no word. After every answer the word and its meaning appear." }
     ]
   };
@@ -110,7 +110,7 @@
     titleAr: "كيف تُلعب ذاكرة", titleEn: "How to play Memory",
     steps: [
       { ar: "اختر نوعًا وعدد البطاقات، ثم اقلب بطاقتين في كل محاولة. لكل بطاقة زوج واحد: كلمة ومعناها، أو رمز وعنصره، أو دولة وعاصمتها.", en: "Pick a theme and how many cards, then turn over two cards each try. Every card has one partner: a word and its meaning, a symbol and its element, or a country and its capital." },
-      { ar: "إذا كانتا زوجًا بقيتا مكشوفتين. وإذا لم تكونا بقيتا ظاهرتين حتى تضغط بطاقة أخرى، فلا مؤقّت يسابقك.", en: "If they match, they stay face up. If not, they stay showing until you tap another card, so there is no timer to race." },
+      { ar: "إذا كانتا زوجًا بقيتا مكشوفتين. وإذا لم تكونا بقيتا ظاهرتين حتى تضغط أي بطاقة، فلا مؤقّت يسابقك.", en: "If they match, they stay face up. If not, they stay showing until you tap any card, so there is no timer to race." },
       { ar: "تذكّر مكان كل بطاقة رأيتها ولو لم تطابق. اقلب أولًا بطاقة لم ترها، فإن كنت قد رأيت زوجها من قبل فاقلبه هو.", en: "Remember where every card you have seen sits, even when it did not match. Turn over a card you have not seen first; if you have already seen its partner, turn that one next." }
     ]
   };
