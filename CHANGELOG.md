@@ -1,3 +1,13 @@
+## 2026-12-18.08 — the game tutorials work by keyboard
+
+`APP_VERSION` 2026-12-18.07 → 2026-12-18.08 and `SHELL_CACHE` v203 → v204.
+
+- Opening «كيف تُلعب؟», and moving to the next or the previous step, puts keyboard focus on the step itself, so a screen reader reads it and Tab goes on to its buttons. Before, focus was left on the page body.
+- Escape closes the tutorial and returns to the game, with focus on its «كيف تُلعب؟» button. An open sheet still takes Escape first.
+- «ابدأ اللعب» on the last step also puts focus back on that button.
+- Digits and the other Sudoku keys no longer reach the grid while its tutorial is open over it.
+- Nothing stored changes.
+
 ## 2026-12-18.07 — the «تسلية مفيدة» card on اليوم suggests a different game each day
 
 `APP_VERSION` 2026-12-18.06 → 2026-12-18.07 and `SHELL_CACHE` v202 → v203.
