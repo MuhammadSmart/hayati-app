@@ -1,3 +1,11 @@
+## 2026-12-18.05 — every game has «كيف تُلعب؟»
+
+`APP_VERSION` 2026-12-18.03 → 2026-12-18.05 and `SHELL_CACHE` v199 → v201 (2026-12-18.04 / v200 is taken by the open Sunnah and calendar PR).
+
+- Chess puzzles, Sudoku, Arabic words, Memory and the logic challenges now have the «كيف تُلعب؟» button in their header, like the nonogram, Hanoi, KenKen and Mastermind already did. It opens three short steps in Arabic or English, then «ابدأ اللعب» goes back to the game.
+- The steps say the goal, one way to start, and what the game's own buttons do (for example «تلميح», «ملاحظات» and «أظهر التعارض» in Sudoku, «مش عارف، عدّي» and «وقّف هنا» in the logic challenges).
+- Nothing stored changes, and no game plays differently.
+
 ## 2026-12-18.04 — العبادات shows the calendar first, with the Sunnah details folded
 
 `APP_VERSION` 2026-12-18.03 → 2026-12-18.04 and `SHELL_CACHE` v199 → v200.

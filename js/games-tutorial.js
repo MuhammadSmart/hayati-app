@@ -71,7 +71,62 @@
     ]
   };
 
-  const TUTORIALS = { nonogram: NONOGRAM, hanoi: HANOI, kenken: KENKEN, mastermind: MASTERMIND };
+  /* the goal and the two moves to look at first, then what the opponent's reply and the two help buttons do */
+  const CHESS = {
+    ar: "ألغاز الشطرنج", en: "Chess puzzles",
+    titleAr: "كيف تُحلّ ألغاز الشطرنج", titleEn: "How to solve the chess puzzles",
+    steps: [
+      { ar: "في كل لغز تجد المطلوب مكتوبًا فوق الرقعة: كش مات في نقلة أو نقلتين، والطرف الذي عليه الدور. الكش مات أن يكون الملك مهدَّدًا ولا نقلة تنقذه.", en: "In every puzzle the goal is written above the board: mate in one or in two, and whose turn it is. Checkmate means the king is attacked and no move saves it." },
+      { ar: "اضغط القطعة ثم المربّع الذي تريده. افحص أولًا النقلات التي تكشّ الملك، ثم التي تأسر: هي أقلّ عددًا من غيرها، فتنتهي منها بسرعة.", en: "Tap a piece, then its square. Look first at the moves that give check, then at the captures: there are fewer of them than the rest, so you get through them quickly." },
+      { ar: "في لغز النقلتين يردّ الخصم بأفضل دفاع بعد نقلتك الأولى، ثم تكمل أنت. «تلميح» يضيء القطعة التي تتحرّك، وبعد الحل يظهر اسم النمط وشرحه.", en: "In a mate in two the opponent answers your first move with the best defence, then you finish. «Hint» lights up the piece to move, and once it is solved the pattern's name and explanation appear." }
+    ]
+  };
+
+  /* the rule, the one way of looking that settles most cells, then what the buttons under the grid do */
+  const SUDOKU = {
+    ar: "سودوكو", en: "Sudoku",
+    titleAr: "كيف تُلعب سودوكو", titleEn: "How to play Sudoku",
+    steps: [
+      { ar: "الشبكة ٩×٩ مقسومة إلى تسعة مربّعات ٣×٣. ضع الأرقام من ١ إلى ٩ بحيث لا يتكرّر رقم في صف ولا في عمود ولا في مربّع. الأرقام المعطاة ثابتة.", en: "The 9x9 grid is split into nine 3x3 boxes. Place the digits 1 to 9 so that no digit repeats in a row, a column or a box. The given digits stay as they are." },
+      { ar: "ابحث عن خانة لا يناسبها إلا رقم واحد: انظر إلى الأرقام الموجودة في صفّها وعمودها ومربّعها، وما لم يظهر منها هو الممكن. أو خذ رقمًا وابحث عن المكان الوحيد الذي يقبله في مربّع.", en: "Look for a cell that only one digit fits: check the digits already in its row, column and box, and what is missing is what is possible. Or take one digit and find the only place a box can take it." },
+      { ar: "اختر خانة ثم رقمًا. «ملاحظات» تكتب الاحتمالات صغيرة حين لا تكون متأكدًا، و«أظهر التعارض» يبيّن الأرقام المتكرّرة، و«تلميح» يملأ خانة واحدة بالرقم الصحيح.", en: "Pick a cell, then a digit. «Notes» pencils in the possibilities while you are unsure, «Show conflicts» marks repeated digits, and «Hint» fills one cell with the right digit." }
+    ]
+  };
+
+  /* what a root is, how to find it by taking away the added letters, then the second mode */
+  const WORDS = {
+    ar: "كلمات", en: "Arabic words",
+    titleAr: "كيف تُلعب كلمات", titleEn: "How to play Arabic words",
+    steps: [
+      { ar: "أغلب الكلمات العربية تُبنى من جذر من ثلاثة حروف أصلية، وتُضاف إليه حروف تصنع كلمات كثيرة: كتب وكاتب ومكتبة ومكتوب كلها من الجذر ك ت ب.", en: "Most Arabic words are built on a root of three original letters, with added letters that make many words: كتب, كاتب, مكتبة and مكتوب all come from the root ك ت ب." },
+      { ar: "لتجد الجذر احذف الحروف الزائدة، وأكثرها م، ت، ا، ة، وما بقي من حروف أصلية بترتيبها هو الجذر: «مدرسة» ← د ر س. الترتيب مهم، فـ«ر د س» ليس الجذر.", en: "To find the root, take away the added letters, most often م, ت, ا and ة, and the original letters left, in their order, are the root: «مدرسة» gives د ر س. The order matters: ر د س is not the root." },
+      { ar: "في «الحرف الناقص» اختر الحرف الذي يكمل كلمة حقيقية، فالاختيارات الأخرى لا تصنع كلمة. وبعد كل إجابة تظهر الكلمة ومعناها.", en: "In «The missing letter», pick the letter that completes a real word; the other options make no word. After every answer the word and its meaning appear." }
+    ]
+  };
+
+  /* the pairs, why there is no rush, and the one habit that wins: open a new card first */
+  const MEMORY = {
+    ar: "ذاكرة", en: "Memory",
+    titleAr: "كيف تُلعب ذاكرة", titleEn: "How to play Memory",
+    steps: [
+      { ar: "اختر نوعًا وعدد البطاقات، ثم اقلب بطاقتين في كل محاولة. لكل بطاقة زوج واحد: كلمة ومعناها، أو رمز وعنصره، أو دولة وعاصمتها.", en: "Pick a theme and how many cards, then turn over two cards each try. Every card has one partner: a word and its meaning, a symbol and its element, or a country and its capital." },
+      { ar: "إذا كانتا زوجًا بقيتا مكشوفتين. وإذا لم تكونا بقيتا ظاهرتين حتى تضغط أي بطاقة، فلا مؤقّت يسابقك.", en: "If they match, they stay face up. If not, they stay showing until you tap any card, so there is no timer to race." },
+      { ar: "تذكّر مكان كل بطاقة رأيتها ولو لم تطابق. اقلب أولًا بطاقة لم ترها، فإن كنت قد رأيت زوجها من قبل فاقلبه هو.", en: "Remember where every card you have seen sits, even when it did not match. Turn over a card you have not seen first; if you have already seen its partner, turn that one next." }
+    ]
+  };
+
+  /* levels and the explanation, two ways in for the two kinds of question, then skipping and stopping */
+  const LOGIC = {
+    ar: "تحدّي منطق", en: "Logic challenges",
+    titleAr: "كيف تُلعب تحدّي منطق", titleEn: "How to play the logic challenges",
+    steps: [
+      { ar: "اختر المستوى: سهل أو متوسط أو صعب أو من الكل. يأتي سؤال بعد سؤال، تختار إجابته من الاختيارات، وبعدها يظهر الشرح صحّت إجابتك أم لا.", en: "Pick a level: easy, medium, hard or mixed. Questions come one after another; you pick the answer from the options, and the explanation appears whether you were right or not." },
+      { ar: "في المتتاليات ابحث عن الفرق بين كل حدّين، فإن لم يثبت فابحث عن النسبة أو عن نمط يتكرّر. وفي أسئلة الاستنتاج رتّب المعطيات أولًا قبل أن تختار.", en: "In a sequence, look at the difference between each pair of terms; if it is not constant, look for a ratio or a repeating pattern. In a deduction question, put the facts in order before you pick." },
+      { ar: "«مش عارف، عدّي» ينقلك إلى السؤال التالي، و«وقّف هنا» يحفظ مكانك، فتكمل لاحقًا من حيث وقفت.", en: "«Not sure, skip» takes you to the next question, and «Stop here» keeps your place, so you can pick up later where you stopped." }
+    ]
+  };
+
+  const TUTORIALS = { nonogram: NONOGRAM, hanoi: HANOI, kenken: KENKEN, mastermind: MASTERMIND, chess: CHESS, sudoku: SUDOKU, words: WORDS, memory: MEMORY, logic: LOGIC };
 
   /* the small picture a step may carry: a pattern per row, '?' for "certain once you count" and 'x' for crossed out */
   const rowsOf = step => (step && step.rows) || [];

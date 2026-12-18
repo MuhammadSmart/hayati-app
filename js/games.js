@@ -434,7 +434,7 @@ function viewChess(g){
   const pat = HG.PATTERNS[pz.pat];
   const promo = g.promo ? `<div class="g-promo g-row" role="group" aria-label="${L("اختر قطعة الترقية", "Choose the promotion piece")}">${"qrbn".split("").map(c => `<button type="button" class="btn g-pbtn" data-act="g-promo" data-p="${c}" aria-label="${esc(L(PIECE_NAME[c][0], PIECE_NAME[c][1]))}"><span class="g-pc ${p.w ? "w" : "b"}" aria-hidden="true">${GLYPH[c]}︎</span></button>`).join("")}</div>` : "";
   const explain = g.done ? `<div class="g-explain"><b>${esc(L(pat[0], pat[1]))}</b><p>${esc(L(pat[2], pat[3]))}</p><p class="g-line" dir="ltr">${esc(chessLine(pz))}</p></div>` : "";
-  return `${gHead(L("ألغاز الشطرنج", "Chess puzzles"), esc(L(`اللغز ${idx + 1} من ${HG.PUZZLES.length}`, `Puzzle ${idx + 1} of ${HG.PUZZLES.length}`)))}
+  return `${gHead(L("ألغاز الشطرنج", "Chess puzzles"), esc(L(`اللغز ${idx + 1} من ${HG.PUZZLES.length}`, `Puzzle ${idx + 1} of ${HG.PUZZLES.length}`)), "chess")}
     <div class="g-chess">
       <p class="g-goal"><span class="g-turn ${start.w ? "w" : "b"}" aria-hidden="true"></span>${esc(chessGoal(pz))}</p>
       <div class="g-board" role="group" aria-label="${L("رقعة الشطرنج", "Chessboard")}">${cells}</div>
@@ -480,7 +480,7 @@ const sdkOk = r => r && typeof r.board === "string" && r.board.length === 81 && 
 function viewSudoku(g){
   const r = gRec("sudoku");
   if (!sdkOk(r) || g.pick){
-    return `${gHead(L("سودوكو", "Sudoku"), L("املأ الشبكة بحيث يظهر كل رقم من 1 إلى 9 مرة واحدة في كل صف وعمود ومربع.", "Fill the grid so every digit 1 to 9 appears once in each row, column and box."))}
+    return `${gHead(L("سودوكو", "Sudoku"), L("املأ الشبكة بحيث يظهر كل رقم من 1 إلى 9 مرة واحدة في كل صف وعمود ومربع.", "Fill the grid so every digit 1 to 9 appears once in each row, column and box."), "sudoku")}
       <div class="g-levels">${Object.keys(SDK_NAMES).map(l => `<button type="button" class="g-level" data-act="g-s-new" data-l="${l}"><b>${L(SDK_NAMES[l][0], SDK_NAMES[l][1])}</b><span>${L(`حوالي ${HG.SDK_LEVELS[l]} رقمًا معطى`, `about ${HG.SDK_LEVELS[l]} given digits`)}</span></button>`).join("")}</div>
       ${sdkOk(r) && !r.done ? `<div class="g-row"><button type="button" class="btn" data-act="g-s-resume">${L("ارجع للعبتك", "Back to your game")}</button></div>` : ""}`;
   }
@@ -499,7 +499,7 @@ function viewSudoku(g){
   const status = wrong ? `<p class="g-msg no" role="status">${L("الشبكة ممتلئة لكن فيها خطأ. فعّل «أظهر التعارض» ليساعدك.", "The grid is full but something is off. Turn on “Show conflicts” to help.")}</p>`
     : `<p class="g-msg" role="status" aria-live="polite">${sel == null ? L("اختر خانة ثم رقمًا. لعبتك تُحفظ تلقائيًا.", "Pick a cell, then a digit. Your game is saved as you go.") : g.notes ? L("وضع الملاحظات: الأرقام تُكتب صغيرة.", "Notes mode: digits are pencilled in.") : ""}</p>`;
   const pad = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<button type="button" class="g-num" data-act="g-num" data-d="${d}" aria-label="${g.notes ? L(`ملاحظة ${d}`, `note ${d}`) : d}">${d}</button>`).join("");
-  return `${gHead(L("سودوكو", "Sudoku"), esc(L(`مستوى ${SDK_NAMES[r.level][0]}`, `${SDK_NAMES[r.level][1]} level`)))}
+  return `${gHead(L("سودوكو", "Sudoku"), esc(L(`مستوى ${SDK_NAMES[r.level][0]}`, `${SDK_NAMES[r.level][1]} level`)), "sudoku")}
     <div class="g-sdk">
       <div class="g-grid" role="group" aria-label="${L("شبكة السودوكو", "Sudoku grid")}">${cells}</div>
       ${r.done ? gDone(L("اكتملت الشبكة، والحل صحيح. وقت جميل قضيته.", "The grid is complete and correct. Time well spent."), "g-s-pick", L("لعبة أخرى", "Another one")) : `${status}
@@ -562,7 +562,7 @@ function wordGap(it, done){
 const optOrder = (id, opts) => HG.shuffled(HG.mulberry(gHash(id)), opts.map((_, i) => i));
 function viewWords(g){
   needWords();
-  const head = gHead(L("كلمات", "Arabic words"), L("كلمات عربية شائعة: جذورها وحروفها.", "Common Arabic words: their roots and letters."));
+  const head = gHead(L("كلمات", "Arabic words"), L("كلمات عربية شائعة: جذورها وحروفها.", "Common Arabic words: their roots and letters."), "words");
   if (WORDS.status === "error") return `${head}<p class="g-msg no">${L("تعذّر تحميل الكلمات. جرّب مرة أخرى بعد قليل.", "Couldn't load the words. Try again in a moment.")}</p>`;
   if (WORDS.status !== "ready") return `${head}<p class="g-msg">${L("بنحمّل…", "Loading…")}</p>`;
   const r = gRec("words"), live = r && Array.isArray(r.round) && wordItem(r.mode, r.round[0]);
@@ -601,7 +601,7 @@ function memNew(theme, size){
   gSave("memory", {kind: "memory", theme, size: n * 2, seed, deck, open: [], matched: [], moves: 0, done: false}); state.game = {k: "memory", say: ""};
 }
 function viewMemory(g){
-  const r = gRec("memory"), head = gHead(L("ذاكرة", "Memory"), L("اقلب بطاقتين في كل محاولة، وطابق كل بطاقة بزوجها.", "Turn over two cards at a time and match each card with its pair."));
+  const r = gRec("memory"), head = gHead(L("ذاكرة", "Memory"), L("اقلب بطاقتين في كل محاولة، وطابق كل بطاقة بزوجها.", "Turn over two cards at a time and match each card with its pair."), "memory");
   if (!memOk(r) || g.pick){
     return `${head}<div class="g-levels">${Object.keys(HG.MEMORY).map(t => `<button type="button" class="g-level" data-act="g-m-theme" data-t="${t}" aria-pressed="${g.theme === t}"><b>${L(HG.MEMORY[t].ar, HG.MEMORY[t].en)}</b></button>`).join("")}</div>
       <div class="g-row"><button type="button" class="btn ${g.theme ? "primary" : ""}" data-act="g-m-new" data-s="12" ${g.theme ? "" : "disabled"}>${L("12 بطاقة", "12 cards")}</button><button type="button" class="btn" data-act="g-m-new" data-s="16" ${g.theme ? "" : "disabled"}>${L("16 بطاقة", "16 cards")}</button>
@@ -672,7 +672,7 @@ function logicPicker(current){
 }
 function viewLogic(g){
   const r = gRec("logic"), head = gHead(L("تحدّي منطق", "Logic challenges"),
-    L("سؤال منطق بعد سؤال، ولكل سؤال شرح. تكمّل زي ما تحب، وتوقّف وقت ما تحب.", "Logic puzzles one after another, each with an explanation. Go on as long as you like, and stop whenever you like."));
+    L("سؤال منطق بعد سؤال، ولكل سؤال شرح. تكمّل زي ما تحب، وتوقّف وقت ما تحب.", "Logic puzzles one after another, each with an explanation. Go on as long as you like, and stop whenever you like."), "logic");
   if (!LOGIC_META) logicFetch().then(m => { if (m && state.game && state.game.k === "logic") render(); });
   const ready = !!LOGIC_META, now = logicNow(r), picker = ready ? logicPicker(logicTier(r)) : "";
   if (!now){
