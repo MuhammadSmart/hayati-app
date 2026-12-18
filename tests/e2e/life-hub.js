@@ -303,6 +303,10 @@ const { populated } = require('../fixtures/populated');
     ok(await under('life-s-hijri'), 'the Hijri group is in view, below the header');
     await p.click('#life-s-hijri [data-act="hijri-off"][data-v="1"]'); await settle(p, 400);
     eq(await p.evaluate(() => state.settings.hijriOffset), 1, 'the adjustment still saves');
+    for (const k of ['prayer', 'hijri', 'prayer']){ /* a cold open (bookmark, reload): boot() draws again after route() */
+      await p.goto('about:blank'); await p.goto(url + '#settings/' + k); await settle(p, 900);
+      eq(await p.evaluate(i => document.activeElement === document.querySelector('#life-s-' + i + ' h2'), k), true, 'cold open keeps focus on the ' + k + ' heading');
+      ok(await under('life-s-' + k), 'cold open shows the ' + k + ' group below the header'); }
     await p.goto(url + '#prayers'); await settle(p, 700);
     await p.locator('#langbtn').click(); await settle(p, 500);
     eq(await p.locator('#main a[href="#settings/prayer"]').getAttribute('aria-label'), 'Prayer settings');
