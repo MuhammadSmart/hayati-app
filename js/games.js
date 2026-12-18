@@ -375,7 +375,7 @@ function viewGames(){
   const g = state.game, body = g && G_VIEW[g.k] ? G_VIEW[g.k](g) : viewGamesHub();
   return `<div class="g-wrap" id="games">${body}</div>`;
 }
-/* a compact card for Today / Explore: continue an unfinished sudoku, otherwise today's chess puzzle */
+/* a compact card for Today: continue an unfinished sudoku, otherwise the day's game (the chess puzzle of the day on chess days) */
 function gamesTodayTile(){
   const s = gRec("sudoku"), cont = !!(s && s.board && !s.done && SDK_NAMES[s.level]);
   const day = GAMES_LIST[gDayNum() % GAMES_LIST.length]; /* a different game each day, in list order; no count is kept */

@@ -53,6 +53,7 @@ const JS = path.join(ROOT, 'js/games.js'), CSS = path.join(ROOT, 'css/games.css'
     eq([...new Set(seen)].sort(), ['chess', 'hanoi', 'kenken', 'logic', 'mastermind', 'memory', 'nonogram', 'sudoku', 'words'], 'nine days, nine games');
     let t = await day('2026-12-05'); eq([t[0], t[2], t[3]], ['لعبة اليوم: كلمات', 'words', 'العب'], 'the day\'s game, with its description'); ok(t[1].length > 0, 'a description');
     t = await day('2026-12-12'); eq([t[0], t[2], t[3]], ['لغز شطرنج اليوم', 'chess', 'حلّه'], 'chess days keep the puzzle of the day');
+    eq(await p.evaluate(() => new DOMParser().parseFromString(gamesTodayTile(), 'text/html').querySelector('[data-act="g-go"]').dataset.p === chessToday().id), true, 'with that puzzle\'s id');
     await open(p, 'hanoi'); await p.waitForTimeout(200);
     t = await day('2026-12-09'); eq([t[2], t[3]], ['hanoi', 'كمّل'], 'an unfinished day\'s game says continue'); ok(/كمّل/.test(t[1]), 'with the games page label');
     await p.evaluate(() => { location.hash = '#today'; }); await p.waitForTimeout(400);
