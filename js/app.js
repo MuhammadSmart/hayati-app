@@ -1069,7 +1069,7 @@ function deenExtras(){
   return `
     <section class="card c6"><h2>${L("التقويم الهجري","Islamic calendar")}</h2><div class="list">
       ${ev.slice(0,3).map(evRow).join("")}</div>
-      ${ev.length > 3 ? `<details id="hijri-all" class="dn-more" ${state.hijriAllOpen ? "open" : ""}><summary>${L(`كل المناسبات (${ev.length - 3})`, `All occasions (${ev.length - 3})`)}</summary><div class="list">${ev.slice(3).map(evRow).join("")}</div></details>` : ""}>
+      ${ev.length > 3 ? `<details id="hijri-all" class="dn-more" ${state.hijriAllOpen ? "open" : ""}><summary>${L(`كل المناسبات (${ev.length - 3})`, `All occasions (${ev.length - 3})`)}</summary><div class="list">${ev.slice(3).map(evRow).join("")}</div></details>` : ""}
       <p class="small muted" style="margin:12px 0 8px">${L("التواريخ حسب تقويم أم القرى، ولو رؤية الهلال في مصر اختلفت بيوم تقدر تعدّلها.","Dates use the Umm al-Qura calendar. If Egypt's moon sighting differs by a day, you can adjust it.")}</p>
       <a class="btn sm" href="#settings/hijri">${L("تعديل التاريخ الهجري","Adjust the Hijri date")}</a></section>
     <section class="card c6"><h2>${L("السنن","Sunnah prayers")} <span class="right muted">${span}</span></h2>

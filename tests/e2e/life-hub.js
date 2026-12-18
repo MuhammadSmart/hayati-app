@@ -370,6 +370,8 @@ const { populated } = require('../fixtures/populated');
       eq(cards[0], true, `the Islamic calendar is the first card (${lang})`);
       const cal = p.locator('#main .grid > .card').first();
       eq(await cal.locator(':scope > .list > .item').count(), 3, 'three occasions show');
+      ok(!(await cal.innerText()).includes('>'), 'no stray «>» shows as text in the calendar card');
+      eq(await p.evaluate(() => ['hijri-all', 'sunnah-details'].map(i => getComputedStyle(document.querySelector('#' + i + ' > summary')).display)), ['list-item', 'list-item'], 'both toggles keep the native disclosure marker');
       const more = await p.evaluate(() => { const x = document.getElementById('hijri-all'); return { open: x.open, n: x.querySelectorAll('.item').length, label: x.querySelector('summary').textContent }; });
       eq(more.open, false, 'the rest start closed');
       ok(more.n >= 1 && more.label.includes('(' + more.n + ')'), 'the toggle counts the hidden occasions: ' + more.label);
