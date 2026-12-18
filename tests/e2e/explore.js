@@ -350,5 +350,40 @@ const ROOT = path.resolve(__dirname, '../..');
     }
   });
 
+  await test('a puzzle challenge finishes once every answer is shown (it used to stay at "0 of 5" forever)', async () => {
+    const p = await mk({ route: 'explore', explore: ready });
+    await p.click('[data-act=ex-tab][data-k="challenge"]'); await settle(p, 400);
+    await p.click('[data-act=ex-challenge][data-k="logic"]'); await settle(p, 400);
+    const n = await p.locator('[data-act=ex-reveal]').count(); ok(n >= 1, 'puzzles to reveal: ' + n);
+    for (let i = 0; i < n; i++){ await p.locator('[data-act=ex-reveal]').first().click(); await settle(p, 200); }
+    eq(await p.locator('.ex-end').count(), 1, 'the end card shows after the last answer');
+    ok(/خلصت التحدي/.test(await p.locator('.ex-end').innerText()), 'it says the challenge is done');
+    eq(p.errs, []); await p.ctx.close();
+  });
+
+  await test('new challenge tiles: a matching typed answer is right, a wrong one opens the options, and the options are one press away', async () => {
+    const R = Object.fromEntries(require('../../content/packages/logic.json').items.filter(x => x.type === 'quiz' && (x.tags || []).includes('riddle')).map(x => [x.id, x.quiz]));
+    const p = await mk({ route: 'explore', explore: ready });
+    await p.click('[data-act=ex-tab][data-k="challenge"]');
+    for (const k of ['math', 'reason', 'words', 'riddle']) await p.waitForSelector(`button[data-act=ex-challenge][data-k="${k}"]`, { timeout: 5000 });
+    await p.click('[data-act=ex-challenge][data-k="riddle"]'); await settle(p, 400);
+    const form = () => p.locator('form[data-form="ex-type"]').first(); ok(await p.locator('form[data-form="ex-type"]').count() >= 3, 'typed boxes');
+    const id0 = await form().getAttribute('data-id'), q0 = R[id0];
+    await form().locator('input').fill(' ' + q0.options[q0.answer] + '! '); await form().locator('input').press('Enter'); await settle(p, 300);
+    eq(await p.locator(`#ex-${id0} .ex-fb.ok`).count(), 1, 'a matching typed answer (extra spaces and punctuation) is right');
+    eq(await p.evaluate(() => [exNorm('-5') === exNorm('5'), exNorm('+5') === exNorm('5'), exNorm('1/2') === exNorm('1 2'), exNorm('٣٫٥!') === exNorm('3.5')]), [false, false, false, true], 'a sign and a fraction slash count; punctuation and Arabic digits do not');
+    const id1 = await form().getAttribute('data-id');
+    await form().locator('input').fill('زززز'); await form().locator('input').press('Enter'); await settle(p, 300);
+    eq(await p.locator(`#ex-${id1} [data-act=ex-ans]`).count(), R[id1].options.length, 'a wrong typed answer opens the options');
+    ok(/مش مطابقة/.test(await p.locator(`#ex-${id1}`).innerText()), 'and says the answer did not match');
+    eq(await p.evaluate(id => { const a = document.activeElement; return a && a.dataset.act === 'ex-ans' && a.dataset.id === id; }, id1), true, 'focus stays on the same question after a miss');
+    const id2 = await form().getAttribute('data-id');
+    await p.focus(`#ex-${id2} [data-act=ex-opts]`); await p.keyboard.press('Enter'); await settle(p, 300);
+    eq(await p.evaluate(id => { const a = document.activeElement; return a && a.dataset.act === 'ex-ans' && a.dataset.id === id; }, id2), true, 'focus moves to the same question\'s options, not the next card');
+    await p.click(`#ex-${id2} [data-act=ex-ans][data-i="${R[id2].answer}"]`); await settle(p, 300);
+    eq(await p.locator(`#ex-${id2} .ex-fb.ok`).count(), 1, 'the options button shows the options and the right one counts');
+    eq(p.errs, []); await p.ctx.close();
+  });
+
   const s = summary(); console.log(`\n${s.pass} passed, ${s.fail} failed`); await browser.close(); server.close(); process.exit(s.fail ? 1 : 0);
 })();

@@ -1,6 +1,6 @@
 {
   "id": "logic",
-  "version": "2026-12-05.2",
+  "version": "2026-12-18.2",
   "schemaVersion": 2,
   "title": {
     "ar": "ألغاز ومنطق",
@@ -857,6 +857,1059 @@
         ],
         "answer": 1,
         "explain": "بعد الزيادة: 100+10=110 ريالات. الخصم 10% من 110 يساوي 11، فيصبح السعر 110−11=99 ريالًا. النسبة الثانية حُسبت من رقم أكبر، لذلك لا تُلغي الأولى."
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "id": "logic-riddle-pen",
+      "type": "quiz",
+      "title": "ما الشيء الذي يكتب ولا يقرأ؟",
+      "summary": "فزورة شعبية: فكّر في الكلمات قبل الأشياء.",
+      "category": "logic",
+      "tags": [
+        "riddle"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 20,
+      "source": "لغز شعبي عربي متداول",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-18",
+      "updatedAt": "2026-12-18",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "quiz": {
+        "q": "ما الشيء الذي يكتب ولا يقرأ؟",
+        "options": [
+          "القلم",
+          "الكتاب",
+          "الورقة",
+          "الحبر"
+        ],
+        "answer": 0,
+        "accept": [
+          "قلم"
+        ],
+        "explain": "القلم يكتب الكلام كله، لكنه لا يقرأ منه حرفًا."
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "id": "logic-riddle-needle",
+      "type": "quiz",
+      "title": "ما الشيء الذي له عين ولا يرى؟",
+      "summary": "فزورة شعبية: فكّر في الكلمات قبل الأشياء.",
+      "category": "logic",
+      "tags": [
+        "riddle"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 20,
+      "source": "لغز شعبي عربي متداول",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-18",
+      "updatedAt": "2026-12-18",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "quiz": {
+        "q": "ما الشيء الذي له عين ولا يرى؟",
+        "options": [
+          "المقص",
+          "الإبرة",
+          "المرآة",
+          "الخيط"
+        ],
+        "answer": 1,
+        "accept": [
+          "إبرة"
+        ],
+        "explain": "«عين الإبرة» هي الثقب الذي يدخل فيه الخيط، وهي لا ترى شيئًا."
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "id": "logic-riddle-cloud",
+      "type": "quiz",
+      "title": "ما الشيء الذي يمشي بلا رجلين، ويبكي بلا عينين؟",
+      "summary": "فزورة شعبية: فكّر في الكلمات قبل الأشياء.",
+      "category": "logic",
+      "tags": [
+        "riddle"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 20,
+      "source": "لغز شعبي عربي متداول",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-18",
+      "updatedAt": "2026-12-18",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "quiz": {
+        "q": "ما الشيء الذي يمشي بلا رجلين، ويبكي بلا عينين؟",
+        "options": [
+          "الريح",
+          "النهر",
+          "السحاب",
+          "الساعة"
+        ],
+        "answer": 2,
+        "accept": [
+          "سحاب",
+          "السحابة",
+          "سحابة",
+          "الغيم",
+          "غيم",
+          "الغيمة"
+        ],
+        "explain": "السحاب يتحرك في السماء بلا أرجل، ومطره كأنه بكاء بلا عيون."
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "id": "logic-riddle-egg",
+      "type": "quiz",
+      "title": "ما البيت الذي ليس له أبواب ولا نوافذ؟",
+      "summary": "فزورة شعبية: فكّر في الكلمات قبل الأشياء.",
+      "category": "logic",
+      "tags": [
+        "riddle"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 20,
+      "source": "لغز شعبي عربي متداول",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-18",
+      "updatedAt": "2026-12-18",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "quiz": {
+        "q": "ما البيت الذي ليس له أبواب ولا نوافذ؟",
+        "options": [
+          "الصندوق",
+          "الخيمة",
+          "الكرة",
+          "البيضة"
+        ],
+        "answer": 3,
+        "accept": [
+          "بيضة",
+          "بيضه"
+        ],
+        "explain": "البيضة مقفولة من كل ناحية، ويخرج منها الكتكوت بكسرها."
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "id": "logic-riddle-bottle",
+      "type": "quiz",
+      "title": "ما الشيء الذي له رقبة وليس له رأس؟",
+      "summary": "فزورة شعبية: فكّر في الكلمات قبل الأشياء.",
+      "category": "logic",
+      "tags": [
+        "riddle"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 20,
+      "source": "لغز شعبي عربي متداول",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-18",
+      "updatedAt": "2026-12-18",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "quiz": {
+        "q": "ما الشيء الذي له رقبة وليس له رأس؟",
+        "options": [
+          "الزجاجة",
+          "الكرسي",
+          "الطاولة",
+          "الحذاء"
+        ],
+        "answer": 0,
+        "accept": [
+          "زجاجة",
+          "القارورة",
+          "قارورة",
+          "الإزازة",
+          "إزازة"
+        ],
+        "explain": "نقول «رقبة الزجاجة» للجزء الضيق عند فمها، والزجاجة ليس لها رأس."
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "id": "logic-riddle-age",
+      "type": "quiz",
+      "title": "ما الشيء الذي كلما زاد نقص؟",
+      "summary": "فزورة شعبية: فكّر في الكلمات قبل الأشياء.",
+      "category": "logic",
+      "tags": [
+        "riddle"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 20,
+      "source": "لغز شعبي عربي متداول",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-18",
+      "updatedAt": "2026-12-18",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "distinctFrom": [
+        "logic-riddle-hole"
+      ],
+      "quiz": {
+        "q": "ما الشيء الذي كلما زاد نقص؟",
+        "options": [
+          "المال",
+          "العمر",
+          "الماء",
+          "العلم"
+        ],
+        "answer": 1,
+        "accept": [
+          "عمر"
+        ],
+        "explain": "كلما زادت سنوات عمرك، نقص ما بقي لك منه."
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "id": "logic-riddle-phone",
+      "type": "quiz",
+      "title": "ما الشيء الذي يسمع بلا أذن، ويتكلم بلا لسان؟",
+      "summary": "فزورة شعبية: فكّر في الكلمات قبل الأشياء.",
+      "category": "logic",
+      "tags": [
+        "riddle"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 20,
+      "source": "لغز شعبي عربي متداول",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-18",
+      "updatedAt": "2026-12-18",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "quiz": {
+        "q": "ما الشيء الذي يسمع بلا أذن، ويتكلم بلا لسان؟",
+        "options": [
+          "الكتاب",
+          "الساعة",
+          "الهاتف",
+          "المرآة"
+        ],
+        "answer": 2,
+        "accept": [
+          "هاتف",
+          "التليفون",
+          "تليفون",
+          "الموبايل",
+          "موبايل",
+          "المحمول",
+          "التلفون"
+        ],
+        "explain": "الهاتف ينقل صوتك ويُسمعك صوت غيرك، وليس له أذن ولا لسان."
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "id": "logic-riddle-lam",
+      "type": "quiz",
+      "title": "ما الشيء الذي تراه في «الليل» ثلاث مرات، وفي «النهار» مرة واحدة؟",
+      "summary": "فزورة شعبية: فكّر في الكلمات قبل الأشياء.",
+      "category": "logic",
+      "tags": [
+        "riddle"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 20,
+      "source": "لغز شعبي عربي متداول",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-18",
+      "updatedAt": "2026-12-18",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "quiz": {
+        "q": "ما الشيء الذي تراه في «الليل» ثلاث مرات، وفي «النهار» مرة واحدة؟",
+        "options": [
+          "القمر",
+          "النجوم",
+          "النوم",
+          "حرف اللام"
+        ],
+        "answer": 3,
+        "accept": [
+          "اللام",
+          "لام",
+          "ل",
+          "حرف ل"
+        ],
+        "explain": "اللغز في الكلمة نفسها: «الليل» فيها ثلاث لامات، و«النهار» فيها لام واحدة."
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "id": "logic-riddle-father",
+      "type": "quiz",
+      "title": "مَن أخو أبيك وليس عمّك؟",
+      "summary": "فزورة شعبية: فكّر في الكلمات قبل الأشياء.",
+      "category": "logic",
+      "tags": [
+        "riddle"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 20,
+      "source": "لغز شعبي عربي متداول",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-18",
+      "updatedAt": "2026-12-18",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "quiz": {
+        "q": "مَن أخو أبيك وليس عمّك؟",
+        "options": [
+          "أبوك",
+          "خالك",
+          "جدك",
+          "ابن عمك"
+        ],
+        "answer": 0,
+        "accept": [
+          "أبي",
+          "الأب",
+          "والدك",
+          "والدي",
+          "أبويا",
+          "ابويا"
+        ],
+        "explain": "أخو أبيك الذي ليس عمك هو أبوك نفسه."
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "id": "logic-riddle-bell",
+      "type": "quiz",
+      "title": "ما الشيء الذي إذا لمسته صاح؟",
+      "summary": "فزورة شعبية: فكّر في الكلمات قبل الأشياء.",
+      "category": "logic",
+      "tags": [
+        "riddle"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 20,
+      "source": "لغز شعبي عربي متداول",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-18",
+      "updatedAt": "2026-12-18",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "quiz": {
+        "q": "ما الشيء الذي إذا لمسته صاح؟",
+        "options": [
+          "الباب",
+          "القطة",
+          "الطفل",
+          "الجرس"
+        ],
+        "answer": 3,
+        "accept": [
+          "جرس"
+        ],
+        "explain": "تضغط على الجرس أو تهزه فيرن بصوت عالٍ."
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "id": "logic-riddle-tea",
+      "type": "quiz",
+      "title": "ما الشيء الذي يكون أخضر في الأرض، وأسود في السوق، وأحمر في البيت؟",
+      "summary": "فزورة شعبية: فكّر في الكلمات قبل الأشياء.",
+      "category": "logic",
+      "tags": [
+        "riddle"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 20,
+      "source": "لغز شعبي عربي متداول",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-18",
+      "updatedAt": "2026-12-18",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "quiz": {
+        "q": "ما الشيء الذي يكون أخضر في الأرض، وأسود في السوق، وأحمر في البيت؟",
+        "options": [
+          "الشاي",
+          "الفلفل",
+          "الطماطم",
+          "البطيخ"
+        ],
+        "answer": 0,
+        "accept": [
+          "شاي",
+          "شاى",
+          "الشاى"
+        ],
+        "explain": "ورق الشاي أخضر على الشجيرة، ويُباع أسود بعد تجفيفه، ويصير أحمر في الكوب."
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "id": "logic-riddle-sea",
+      "type": "quiz",
+      "title": "ما الشيء الذي يحمل السفن الثقيلة، ولا يستطيع أن يحمل مسمارًا؟",
+      "summary": "فزورة شعبية: فكّر في الكلمات قبل الأشياء.",
+      "category": "logic",
+      "tags": [
+        "riddle"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 20,
+      "source": "لغز شعبي عربي متداول",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-18",
+      "updatedAt": "2026-12-18",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "quiz": {
+        "q": "ما الشيء الذي يحمل السفن الثقيلة، ولا يستطيع أن يحمل مسمارًا؟",
+        "options": [
+          "الرافعة",
+          "البحر",
+          "الجمل",
+          "الريح"
+        ],
+        "answer": 1,
+        "accept": [
+          "بحر",
+          "الماء",
+          "المية"
+        ],
+        "explain": "البحر يحمل السفن الضخمة، لكن المسمار الصغير يغرق فيه."
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "id": "logic-riddle-book",
+      "type": "quiz",
+      "title": "ما الشيء الذي له أوراق وليس نباتًا، وله جلد وليس حيوانًا؟",
+      "summary": "فزورة شعبية: فكّر في الكلمات قبل الأشياء.",
+      "category": "logic",
+      "tags": [
+        "riddle"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 20,
+      "source": "لغز شعبي عربي متداول",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-18",
+      "updatedAt": "2026-12-18",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "quiz": {
+        "q": "ما الشيء الذي له أوراق وليس نباتًا، وله جلد وليس حيوانًا؟",
+        "options": [
+          "الشجرة",
+          "الحقيبة",
+          "الكتاب",
+          "الصندوق"
+        ],
+        "answer": 2,
+        "accept": [
+          "كتاب"
+        ],
+        "explain": "للكتاب أوراق، وقديمًا كان غلافه من الجلد."
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "id": "logic-riddle-river",
+      "type": "quiz",
+      "title": "ما الشيء الذي يجري ولا يمشي، وله فم ولا يتكلم، وله سرير ولا ينام؟",
+      "summary": "فزورة شعبية: فكّر في الكلمات قبل الأشياء.",
+      "category": "logic",
+      "tags": [
+        "riddle"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 20,
+      "source": "لغز شعبي عربي متداول",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-18",
+      "updatedAt": "2026-12-18",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "quiz": {
+        "q": "ما الشيء الذي يجري ولا يمشي، وله فم ولا يتكلم، وله سرير ولا ينام؟",
+        "options": [
+          "القطار",
+          "الحصان",
+          "الطفل",
+          "النهر"
+        ],
+        "answer": 3,
+        "accept": [
+          "نهر"
+        ],
+        "explain": "النهر يجري، و«فم النهر» مصبّه، و«سرير النهر» مجراه."
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "id": "logic-riddle-name",
+      "type": "quiz",
+      "title": "ما الشيء الذي تملكه، ويستعمله غيرك أكثر منك؟",
+      "summary": "فزورة شعبية: فكّر في الكلمات قبل الأشياء.",
+      "category": "logic",
+      "tags": [
+        "riddle"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 20,
+      "source": "لغز شعبي عربي متداول",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-18",
+      "updatedAt": "2026-12-18",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "quiz": {
+        "q": "ما الشيء الذي تملكه، ويستعمله غيرك أكثر منك؟",
+        "options": [
+          "اسمك",
+          "هاتفك",
+          "سيارتك",
+          "بيتك"
+        ],
+        "answer": 0,
+        "accept": [
+          "الاسم",
+          "اسم",
+          "اسمي"
+        ],
+        "explain": "اسمك لك، لكن الناس ينادونك به أكثر مما تقوله أنت."
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "id": "logic-riddle-promise",
+      "type": "quiz",
+      "title": "ما الشيء الذي يمكنك أن تكسره من غير أن تلمسه؟",
+      "summary": "فزورة شعبية: فكّر في الكلمات قبل الأشياء.",
+      "category": "logic",
+      "tags": [
+        "riddle"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 20,
+      "source": "لغز شعبي عربي متداول",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-18",
+      "updatedAt": "2026-12-18",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "quiz": {
+        "q": "ما الشيء الذي يمكنك أن تكسره من غير أن تلمسه؟",
+        "options": [
+          "الزجاج",
+          "الوعد",
+          "القلم",
+          "البيض"
+        ],
+        "answer": 1,
+        "accept": [
+          "وعد",
+          "العهد",
+          "عهد"
+        ],
+        "explain": "يقال «كسر وعده» لمن لم يفِ به، والوعد لا يُلمس."
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "id": "logic-riddle-chair",
+      "type": "quiz",
+      "title": "ما الشيء الذي له أربع أرجل ولا يمشي؟",
+      "summary": "فزورة شعبية: فكّر في الكلمات قبل الأشياء.",
+      "category": "logic",
+      "tags": [
+        "riddle"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 20,
+      "source": "لغز شعبي عربي متداول",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-18",
+      "updatedAt": "2026-12-18",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "distinctFrom": [
+        "logic-riddle-tree"
+      ],
+      "quiz": {
+        "q": "ما الشيء الذي له أربع أرجل ولا يمشي؟",
+        "options": [
+          "القطة",
+          "الحصان",
+          "الكرسي",
+          "الإنسان"
+        ],
+        "answer": 2,
+        "accept": [
+          "كرسي",
+          "كرسى",
+          "الكرسى",
+          "الطاولة",
+          "طاولة",
+          "الترابيزة",
+          "ترابيزة"
+        ],
+        "explain": "للكرسي أربع أرجل، لكنه لا يتحرك من مكانه وحده."
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "id": "logic-riddle-onion",
+      "type": "quiz",
+      "title": "ما الشيء الذي تقطّعه فتبكي أنت؟",
+      "summary": "فزورة شعبية: فكّر في الكلمات قبل الأشياء.",
+      "category": "logic",
+      "tags": [
+        "riddle"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 20,
+      "source": "لغز شعبي عربي متداول",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-18",
+      "updatedAt": "2026-12-18",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "quiz": {
+        "q": "ما الشيء الذي تقطّعه فتبكي أنت؟",
+        "options": [
+          "الخروف",
+          "الدجاجة",
+          "الليمون",
+          "البصل"
+        ],
+        "answer": 3,
+        "accept": [
+          "بصل",
+          "بصلة",
+          "البصلة"
+        ],
+        "explain": "تقطيع البصل يطلق مادة تهيّج العين فتدمع."
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "id": "logic-riddle-fire",
+      "type": "quiz",
+      "title": "ما الشيء الذي كلما أطعمته عاش، وإذا سقيته مات؟",
+      "summary": "فزورة شعبية: فكّر في الكلمات قبل الأشياء.",
+      "category": "logic",
+      "tags": [
+        "riddle"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 20,
+      "source": "لغز شعبي عربي متداول",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-18",
+      "updatedAt": "2026-12-18",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "quiz": {
+        "q": "ما الشيء الذي كلما أطعمته عاش، وإذا سقيته مات؟",
+        "options": [
+          "النبات",
+          "النار",
+          "الطائر",
+          "السمكة"
+        ],
+        "answer": 1,
+        "accept": [
+          "نار"
+        ],
+        "explain": "النار تكبر كلما زدتها حطبًا، وتنطفئ إذا صببت عليها الماء."
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "id": "logic-riddle-tree",
+      "type": "quiz",
+      "title": "ما الشيء الذي له ساق ولا يمشي؟",
+      "summary": "فزورة شعبية: فكّر في الكلمات قبل الأشياء.",
+      "category": "logic",
+      "tags": [
+        "riddle"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 20,
+      "source": "لغز شعبي عربي متداول",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-18",
+      "updatedAt": "2026-12-18",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "quiz": {
+        "q": "ما الشيء الذي له ساق ولا يمشي؟",
+        "options": [
+          "الكرسي",
+          "الطاولة",
+          "الشجرة",
+          "الإنسان"
+        ],
+        "answer": 2,
+        "accept": [
+          "شجرة",
+          "شجره",
+          "الشجره",
+          "النبات",
+          "نبات",
+          "النبتة"
+        ],
+        "explain": "للشجرة ساق تقف عليها، لكنها لا تمشي."
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "id": "logic-riddle-shoe",
+      "type": "quiz",
+      "title": "ما الشيء الذي يحملك وتحمله؟",
+      "summary": "فزورة شعبية: فكّر في الكلمات قبل الأشياء.",
+      "category": "logic",
+      "tags": [
+        "riddle"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 20,
+      "source": "لغز شعبي عربي متداول",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-18",
+      "updatedAt": "2026-12-18",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "quiz": {
+        "q": "ما الشيء الذي يحملك وتحمله؟",
+        "options": [
+          "الحصان",
+          "الكرسي",
+          "السيارة",
+          "الحذاء"
+        ],
+        "answer": 3,
+        "accept": [
+          "حذاء",
+          "الجزمة",
+          "جزمة",
+          "الشوز",
+          "الجزمه",
+          "جزمه"
+        ],
+        "explain": "تمشي على الحذاء فيحملك، وتحمله في يدك وأنت تخلعه."
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "id": "logic-riddle-clock",
+      "type": "quiz",
+      "title": "ما الشيء الذي له عقربان ولا يلدغ؟",
+      "summary": "فزورة شعبية: فكّر في الكلمات قبل الأشياء.",
+      "category": "logic",
+      "tags": [
+        "riddle"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 20,
+      "source": "لغز شعبي عربي متداول",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-18",
+      "updatedAt": "2026-12-18",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "quiz": {
+        "q": "ما الشيء الذي له عقربان ولا يلدغ؟",
+        "options": [
+          "الساعة",
+          "العقرب",
+          "البوصلة",
+          "الميزان"
+        ],
+        "answer": 0,
+        "accept": [
+          "ساعة",
+          "الساعه",
+          "ساعه"
+        ],
+        "explain": "للساعة عقربان يدوران، ولا يلدغان أحدًا."
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "id": "logic-riddle-sesame",
+      "type": "quiz",
+      "title": "ما الشيء الذي إن أكلته كله نفعك، وإن أكلت نصفه قتلك؟",
+      "summary": "فزورة شعبية: فكّر في الكلمات قبل الأشياء.",
+      "category": "logic",
+      "tags": [
+        "riddle"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 20,
+      "source": "لغز شعبي عربي متداول",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-18",
+      "updatedAt": "2026-12-18",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "quiz": {
+        "q": "ما الشيء الذي إن أكلته كله نفعك، وإن أكلت نصفه قتلك؟",
+        "options": [
+          "العسل",
+          "السمسم",
+          "البلح",
+          "الخبز"
+        ],
+        "answer": 1,
+        "accept": [
+          "سمسم"
+        ],
+        "explain": "اللغز في الكلمة: نصف «سمسم» هو «سم»."
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "id": "logic-riddle-light",
+      "type": "quiz",
+      "title": "ما الشيء الذي يمر من الزجاج ولا يكسره؟",
+      "summary": "فزورة شعبية: فكّر في الكلمات قبل الأشياء.",
+      "category": "logic",
+      "tags": [
+        "riddle"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 20,
+      "source": "لغز شعبي عربي متداول",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-18",
+      "updatedAt": "2026-12-18",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "quiz": {
+        "q": "ما الشيء الذي يمر من الزجاج ولا يكسره؟",
+        "options": [
+          "الحجر",
+          "الماء",
+          "الضوء",
+          "الهواء"
+        ],
+        "answer": 2,
+        "accept": [
+          "ضوء",
+          "النور",
+          "نور",
+          "الضوء"
+        ],
+        "explain": "الضوء يعبر الزجاج الشفاف ويبقى الزجاج سليمًا."
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "id": "logic-riddle-sponge",
+      "type": "quiz",
+      "title": "ما الشيء المليء بالثقوب، ومع ذلك يحفظ الماء؟",
+      "summary": "فزورة شعبية: فكّر في الكلمات قبل الأشياء.",
+      "category": "logic",
+      "tags": [
+        "riddle"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 20,
+      "source": "لغز شعبي عربي متداول",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-18",
+      "updatedAt": "2026-12-18",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "quiz": {
+        "q": "ما الشيء المليء بالثقوب، ومع ذلك يحفظ الماء؟",
+        "options": [
+          "الغربال",
+          "الكوب",
+          "الدلو",
+          "الإسفنجة"
+        ],
+        "answer": 3,
+        "accept": [
+          "إسفنجة",
+          "اسفنجه",
+          "الاسفنج",
+          "اسفنج",
+          "الإسفنج",
+          "سفنجة",
+          "السفنجة"
+        ],
+        "explain": "الإسفنجة مليئة بالفتحات، لكنها تمتص الماء وتحبسه داخلها."
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "id": "logic-riddle-turtle",
+      "type": "quiz",
+      "title": "ما الحيوان الذي يحمل بيته على ظهره؟",
+      "summary": "فزورة شعبية: فكّر في الكلمات قبل الأشياء.",
+      "category": "logic",
+      "tags": [
+        "riddle"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 20,
+      "source": "لغز شعبي عربي متداول",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-18",
+      "updatedAt": "2026-12-18",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "quiz": {
+        "q": "ما الحيوان الذي يحمل بيته على ظهره؟",
+        "options": [
+          "السلحفاة",
+          "الجمل",
+          "الأرنب",
+          "القطة"
+        ],
+        "answer": 0,
+        "accept": [
+          "سلحفاة",
+          "السلحفاه",
+          "سلحفاه",
+          "الحلزون",
+          "حلزون",
+          "القوقعة",
+          "الترسة",
+          "ترسة"
+        ],
+        "explain": "السلحفاة تحمل درعها معها أينما ذهبت. والحلزون أيضًا يحمل قوقعته، فهو إجابة صحيحة كذلك."
+      },
+      "publicationStatus": "published"
+    },
+    {
+      "id": "logic-riddle-nail",
+      "type": "quiz",
+      "title": "ما الشيء الذي له رأس وليس له عينان؟",
+      "summary": "فزورة شعبية: فكّر في الكلمات قبل الأشياء.",
+      "category": "logic",
+      "tags": [
+        "riddle"
+      ],
+      "distinctFrom": [
+        "logic-riddle-bottle"
+      ],
+      "language": "ar",
+      "difficulty": 1,
+      "estimatedDuration": 20,
+      "source": "لغز شعبي عربي متداول",
+      "author": "تحرير حياتي",
+      "license": "CC BY 4.0 (original Hayati text)",
+      "verificationStatus": "editorial-unreviewed",
+      "publishedAt": "2026-12-18",
+      "updatedAt": "2026-12-18",
+      "relatedItems": [],
+      "offlineAvailable": true,
+      "quiz": {
+        "q": "ما الشيء الذي له رأس وليس له عينان؟",
+        "options": [
+          "القطة",
+          "المسمار",
+          "السمكة",
+          "الطائر"
+        ],
+        "answer": 1,
+        "accept": [
+          "مسمار",
+          "الدبوس",
+          "دبوس",
+          "عود الكبريت",
+          "الكبريت"
+        ],
+        "explain": "للمسمار رأس نطرق عليه، وليس له عيون."
       },
       "publicationStatus": "published"
     }

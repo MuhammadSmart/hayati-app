@@ -468,11 +468,27 @@ function exActs(it, opts){
     ${menu ? `<div class="ex-menu" role="group" aria-label="${L("خيارات", "Options")}">${opts.noFeedback ? "" : mi("ex-fb", "more", "زي ده أكتر", "More like this") + mi("ex-fb", "less", "أقل من النوع ده", "Less like this") + mi("ex-fb", "no", "مش مهتم بده", "Not interested") + mi("ex-fb", "hide", `خبّي «${exCatL(it.category)}»`, `Hide “${exCatL(it.category)}”`)}${mi("ex-why", "", "ليه ده؟", "Why this?")}${mi("ex-link", "", "انسخ الرابط", "Copy link")}${mi("ex-report", "", "فيه غلط؟ بلّغ", "Report a problem")}</div>` : ""}
     ${why ? `<ul class="ex-why small">${HayatiExplore.explain(it, exProfile(), exCtx()).map(x => `<li>${esc(L(x.ar, x.en))}</li>`).join("")}</ul>` : ""}`;
 }
+/* the answer a card counts as right: the option index (true/false keeps «صح» first) */
+const exKey = it => it.type === "truefalse" ? (it.tf.answer ? 0 : 1) : (it.type === "code" ? it.code : it.quiz || {}).answer;
+/* typed answers are compared without tashkeel or tatweel, with one form of alef, ه for ة, ي for ى, Western digits and no punctuation */
+function exNorm(s){
+  return String(s || "").replace(/[\u064B-\u065F\u0670\u0640]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ؤ/g, "و").replace(/ئ/g, "ي").replace(/ة/g, "ه").replace(/ى/g, "ي")
+    .replace(/[\u0660-\u0669]/g, d => d.charCodeAt(0) - 0x660).replace(/[\u06F0-\u06F9]/g, d => d.charCodeAt(0) - 0x6F0).replace(/٫/g, ".")
+    .toLowerCase().replace(/(?<!\d)\.|\.(?!\d)/g, " ").replace(/[^\p{L}\p{N}.\/+\-\s]/gu, " ")
+    .replace(/[+-](?!\d)|(?<=\S)[+-]/g, " ").replace(/(?<!\d)\/|\/(?!\d)/g, " ").replace(/\s+/g, " ").trim(); /* a leading sign and a fraction slash stay: -5 is not 5 */
+}
+/* in a challenge of these kinds the answer can be typed, and the options are one press away (owner, 2026-12-18) */
+const EX_TYPED = new Set(["math", "reason", "words", "riddle", "estimate"]);
+/* `opts`: a question that can only be answered by looking at the options (odd one out, the deduction grid) opens with them */
+const exTyped = it => !!(state.exChallenge && EX_TYPED.has(state.exChallenge.k) && it.quiz && !it.opts);
 function exMcq(it, o, lab){
   const a = state.exAns[it.id], done = a !== undefined;
+  if (!done && exTyped(it) && !(state.exOpts && state.exOpts.has(it.id)))
+    return `<form class="ex-type row" data-form="ex-type" data-id="${esc(it.id)}" style="gap:8px;flex-wrap:wrap"><input type="text" name="a" autocomplete="off" ${exDir(it)} aria-label="${L("إجابتك", "Your answer")}" placeholder="${L("اكتب إجابتك", "Type your answer")}"><button class="btn sm primary">${L("تأكد", "Check")}</button><button type="button" class="btn sm" data-act="ex-opts" data-id="${esc(it.id)}">${L("إظهار الاختيارات", "Show the options")}</button></form>`;
+  const miss = !done && state.exMiss && state.exMiss.has(it.id) ? `<div class="ex-fb no" role="status">${L("إجابتك مش مطابقة. اختار من الاختيارات.", "Your answer didn't match. Pick from the options.")}</div>` : "";
   const btn = (x, i) => `<button type="button" class="ex-opt ${done ? (i === o.answer ? "right" : i === a ? "wrong" : "") : ""}" data-act="ex-ans" data-id="${esc(it.id)}" data-i="${i}" ${done ? 'aria-disabled="true"' : ""}><span class="ex-l">${lab ? lab[i] : (i + 1)}</span><span ${exDir(it)}>${esc(x)}</span></button>`;
   const fb = done ? `<div class="ex-fb ${a === o.answer ? "ok" : "no"}" role="status"><b>${a === o.answer ? L("✓ صح", "✓ Right") : L("✗ مش دي", "✗ Not quite")}</b>${a === o.answer ? "" : ` · ${L("الصح", "Answer")}: <span ${exDir(it)}>${esc(o.options[o.answer])}</span>`}${o.explain ? `<div ${exDir(it)}>${exInl(o.explain)}</div>` : ""}</div>` : "";
-  return `<div class="ex-opts">${o.options.map(btn).join("")}</div>${fb}`;
+  return `${miss}<div class="ex-opts">${o.options.map(btn).join("")}</div>${fb}`;
 }
 function exCard(it, opts = {}){
   const t = EX_TYPE[it.type] || ["", ""], open = state.exOpen && state.exOpen.has(it.id), lib = libOf(it.id) || {};
@@ -786,7 +802,20 @@ function drawWeighted(pool, want, r){
 }
 /* A session: "mix" takes from both kinds in the proportion the person actually has (so someone who only read Quran is never
    asked a hadith question), "quran" and "hadith" stay to their own kind, "logic" is the puzzles, which carry their own text. */
+/* three tiles come from the logic game's bank (content/games/logic-pack.json, loaded by logicFetch in js/games.js, every
+   answer re-proved by tools/games/puzzles/solve.mjs), split by family; riddles and estimates are quiz items by tag */
+const EX_BANK = {math: ["seq", "traps", "count", "weigh", "scale", "jugs", "sets", "clock"], reason: ["order", "seat", "grid", "liar", "dir", "code", "curated"], words: ["word", "letters", "analogy", "odd"]};
+const EX_TAG = {riddle: "riddle", estimate: "everyday-estimation"};
+const exBankPool = k => (typeof LOGIC_BANK === "undefined" ? [] : LOGIC_BANK).filter(x => EX_BANK[k].includes(x.f));
+const exTagPool = k => CONTENT.items.filter(it => it.type === "quiz" && (it.tags || []).includes(EX_TAG[k]) && exOk(it));
+function exBankItem(x){
+  const t = v => Array.isArray(v) ? L(v[0], v[1] || v[0]) : String(v);
+  return {id: "lp-" + x.id, bank: true, opts: x.f === "odd" || x.f === "grid" || !exNorm(t(x.options[x.answer])), type: "quiz", category: "logic", language: L("ar", "en"), estimatedDuration: 45,
+    quiz: {q: t(x.q) + (x.seq ? " " + x.seq.join("، ") + "، ؟" : ""), options: x.options.map(t), answer: x.answer, explain: t(x.ex)}};
+}
 function challengeIds(kind, n){
+  if (EX_BANK[kind]){ state.exBankItems = shuffleR(rng((state.exSeed || 1) + 53), exBankPool(kind)).slice(0, n).map(exBankItem); return state.exBankItems.map(it => it.id); }
+  if (EX_TAG[kind]) return shuffleR(rng((state.exSeed || 1) + 59), exTagPool(kind)).slice(0, n).map(it => it.id);
   if (kind === "logic"){ const pool = CONTENT.items.filter(it => it.type === "puzzle" && exOk(it)); return shuffleR(rng((state.exSeed || 1) + 37), pool).slice(0, n).map(it => it.id); }
   const q = myQuestions("quran"), h = myQuestions("hadith"), r = rng((state.exSeed || 1) + (kind === "hadith" ? 23 : kind === "quran" ? 11 : 41));
   let wantQ, wantH;
@@ -799,13 +828,17 @@ function challengeIds(kind, n){
 function exChallengeTab(){
   const quranN = myQuestions("quran").length, hadithN = myQuestions("hadith").length, logicN = CONTENT.items.filter(it => it.type === "puzzle" && exOk(it)).length;
   const src = questionSource(), mixN = quranN + hadithN;
+  if (typeof logicFetch === "function" && !LOGIC_META) logicFetch().then(m => { if (m && state.view === "explore" && !state.exChallenge) render(); });
   if (state.exChallenge){
-    const items = state.exChallenge.ids.map(id => exGet(id)).filter(Boolean);
-    const done = items.filter(it => state.exAns[it.id] !== undefined).length, right = items.filter(it => state.exAns[it.id] === 1).length;
+    const items = state.exChallenge.ids.map(id => exFind(id)).filter(Boolean);
+    /* a puzzle is done once its answer is shown; the score counts only cards with a right option */
+    const done = items.filter(it => state.exAns[it.id] !== undefined || (it.type === "puzzle" && state.exOpen && state.exOpen.has(it.id))).length;
+    const scored = items.filter(it => it.type !== "puzzle"), right = scored.filter(it => state.exAns[it.id] === exKey(it)).length;
+    const typedN = items.filter(it => state.exTyped && state.exTyped.has(it.id)).length;
     return `<button type="button" class="btn ghost" data-act="ex-challenge-end">${L("‹ رجوع للتحديات", "‹ Back to challenges")}</button>
       <section class="ex-sec"><h2>${L("التحدي", "The challenge")} <span class="small muted">${L(`${done} من ${items.length}`, `${done} of ${items.length}`)}</span></h2>
-      ${items.length ? `<div class="ex-set">${items.map(it => exCard(it)).join("")}</div>` : `<div class="empty">${L("مفيش أسئلة متاحة دلوقتي.", "No questions available right now.")}</div>`}
-      ${items.length && done === items.length ? `<section class="ex-end"><div class="ex-end-t">${L(`خلصت التحدي · ${right} صح من ${items.length}`, `Challenge done · ${right} right of ${items.length}`)}</div>
+      ${items.length ? `<div class="ex-set">${items.map(it => exCard(it, it.bank ? {noActs: true, noSeen: true} : {})).join("")}</div>` : `<div class="empty">${L("مفيش أسئلة متاحة دلوقتي.", "No questions available right now.")}</div>`}
+      ${items.length && done === items.length ? `<section class="ex-end"><div class="ex-end-t">${(scored.length ? L(`خلصت التحدي · ${right} صح من ${scored.length}`, `Challenge done · ${right} right of ${scored.length}`) : L("خلصت التحدي", "Challenge done")) + (typedN ? L(` · ${typedN} من غير اختيارات`, ` · ${typedN} without the options`) : "")}</div>
         <div class="row" style="gap:8px;justify-content:center;flex-wrap:wrap"><button type="button" class="btn primary" data-act="ex-challenge" data-k="${esc(state.exChallenge.k)}">${L("تحدي تاني", "Another challenge")}</button><a class="btn" href="#library">${L("المراجعة", "Review")}</a></div></section>` : ""}</section>`;
   }
   const card = (k, title, count, emptyText, own) => count
@@ -815,7 +848,7 @@ function exChallengeTab(){
   return `<section class="ex-sec"><h2>${L("تحديات", "Challenges")}</h2>
     <p class="small muted" style="margin:0 0 10px">${L("الأسئلة دي عن حاجات عدّت عليك في استكشف: آية قريتها أو حديث شفته، والإجابة بتظهر مع مصدرها عشان تتأكدها. والألغاز لوحدها، مش محتاجة معرفة دينية.", "These questions are about what you have already been through in Explore: an ayah you read or a hadith you saw, and every answer comes with its source so you can check it. The puzzles are separate and need no religious knowledge.")}</p>
     ${none ? `<div class="empty">${L("لسه ما شفتش حاجة تتسأل عنها. افتح استكشف، واقرأ آية أو حديث، وأول ما تعدّي عليك هتلاقي أسئلتها هنا.", "Nothing to be asked about yet. Open Explore, read an ayah or a hadith, and the questions about them appear here.")}<div class="row" style="justify-content:center;margin-top:10px"><button type="button" class="btn primary" data-act="ex-tab-for">${L("افتح استكشف", "Open Explore")}</button></div></div>` : ""}
-    <div class="ex-tiles">${mixN ? card("mix", L("تحدي من اللي شفته", "A challenge from what you've seen"), mixN, "") : ""}${card("quran", L("أسئلة قرآنية", "Quran questions"), quranN, L("لسه ما شفتش آيات", "No ayahs seen yet"))}${card("hadith", L("أسئلة الحديث", "Hadith questions"), hadithN, L("لسه ما شفتش أحاديث", "No hadith seen yet"))}${card("logic", L("ألغاز ومنطق", "Puzzles and logic"), logicN, L("مفيش ألغاز", "No puzzles"), true)}</div>
+    <div class="ex-tiles">${mixN ? card("mix", L("تحدي من اللي شفته", "A challenge from what you've seen"), mixN, "") : ""}${card("quran", L("أسئلة قرآنية", "Quran questions"), quranN, L("لسه ما شفتش آيات", "No ayahs seen yet"))}${card("hadith", L("أسئلة الحديث", "Hadith questions"), hadithN, L("لسه ما شفتش أحاديث", "No hadith seen yet"))}${card("logic", L("ألغاز ومنطق", "Puzzles and logic"), logicN, L("مفيش ألغاز", "No puzzles"), true)}${card("math", L("حساب ذهني", "Mental math"), exBankPool("math").length, L("مش متاح دلوقتي", "Not available right now"), true)}${card("reason", L("منطق واستنتاج", "Logic and deduction"), exBankPool("reason").length, L("مش متاح دلوقتي", "Not available right now"), true)}${card("words", L("ألغاز لغة", "Word puzzles"), exBankPool("words").length, L("مش متاح دلوقتي", "Not available right now"), true)}${card("riddle", L("فوازير", "Riddles"), exTagPool("riddle").length, L("مفيش فوازير", "No riddles"), true)}${exTagPool("estimate").length ? card("estimate", L("تقدير أرقام", "Estimates"), exTagPool("estimate").length, "", true) : ""}</div>
     ${src.fresh && mixN ? `<p class="small muted" style="margin:10px 0 0">${L("الأسئلة دي من المجموعة اللي شفتها دلوقتي. اللي هتقراه بعد كده هو اللي هيجيله أسئلة.", "These are from the set you were just shown. What you read from now on is what gets questions.")}</p>` : ""}
     <div class="row" style="margin-top:12px"><a class="btn" href="#learn">${L("الأسئلة المستحقة للمراجعة", "Questions due for review")}</a></div></section>${exGamesSec()}`;
 }
@@ -1824,10 +1857,12 @@ function exLeave(){ closeReader(); reelRelease(); watchEnd(); state.exShow = nul
 /* ---------- actions ---------- */
 function exAnswer(it, correct){
   const cur = libOf(it.id) || {}, rv = EX_REVIEW.includes(it.type) ? HayatiExplore.review(cur, correct) : null;
-  libTouch(it.id, "done", Object.assign({a: correct ? 1 : 0}, rv ? {box: rv.box, due: addDays(todayKey(), rv.days)} : {}));
+  if (!it.bank) libTouch(it.id, "done", Object.assign({a: correct ? 1 : 0}, rv ? {box: rv.box, due: addDays(todayKey(), rv.days)} : {})); /* a bank puzzle is not a library item: no save, no review */
   const live = document.getElementById("live"); if (live) live.textContent = correct ? L("إجابة صحيحة", "Correct") : L("إجابة غير صحيحة", "Not correct");
 }
-const exFind = id => exGet(id) || hifzSet().find(x => x.id === id) || (state.exReviewItems || []).find(x => x.id === id);
+/* after a typed answer or the options button the form is gone: keep focus on the same card, not the page or the next card */
+function exFocusCard(id){ const q = `[data-act="ex-ans"][data-id="${CSS.escape(id)}"]`, el = document.querySelector(q + ".right") || document.querySelector(q); if (el) el.focus({preventScroll: true}); }
+const exFind = id => exGet(id) || hifzSet().find(x => x.id === id) || (state.exReviewItems || []).find(x => x.id === id) || (state.exBankItems || []).find(x => x.id === id);
 /* the chip that was pressed is redrawn with the new tab, and a preset's own tile is gone: either way the open tab is where focus belongs */
 const exFocusTab = () => { const t = document.querySelector('.ex-tab[aria-pressed="true"]'); if (t) t.focus(); };
 Object.assign(ACT, {
@@ -1849,7 +1884,8 @@ Object.assign(ACT, {
   "ex-hint": el => { state.exHint = state.exHint || new Set(); state.exHint.add(el.dataset.id); libTouch(el.dataset.id, "started"); render(); },
   "ex-reveal": el => { const id = el.dataset.id; state.exOpen = state.exOpen || new Set(); state.exOpen.add(id); libTouch(id, "done"); render(); },
   "ex-ans": el => { const id = el.dataset.id, it = exFind(id); state.exAns = state.exAns || {}; if (!it || state.exAns[id] !== undefined) return; const i = +el.dataset.i; state.exAns[id] = i;
-    const o = it.type === "truefalse" ? {answer: it.tf.answer ? 0 : 1} : it.type === "code" ? it.code : it.quiz; exAnswer(it, i === o.answer); render(); },
+    exAnswer(it, i === exKey(it)); render(); },
+  "ex-opts": el => { state.exOpts = state.exOpts || new Set(); state.exOpts.add(el.dataset.id); render(); exFocusCard(el.dataset.id); },
   "ex-grade": el => { const id = el.dataset.id, it = exFind(id); if (!it) return; state.exAns = state.exAns || {}; state.exAns[id] = el.dataset.v === "1"; exAnswer(it, el.dataset.v === "1"); render(); },
   /* .29: saving is not seeing. The save writes the bookmark alone (before .29 it also wrote st "seen", so a saved short fact
      counted as read and known before it was ever on screen); the card's own sighting records what was seen. A record that
@@ -1899,7 +1935,7 @@ Object.assign(ACT, {
   "ex-browse-close": () => { state.exBrowse = null; render(); },
   "ex-browse-more": () => { state.exBrowseN = (state.exBrowseN || EX_PAGE) + EX_PAGE; render(); },
   "ex-corpus-page": el => { const d = +el.dataset.d || 0; state.exCorpusOff = Math.max(0, (state.exCorpusOff || 0) + d * EX_PAGE); state.exCorpusN = EX_PAGE; render(); window.scrollTo(0, 0); },
-  "ex-challenge": el => { state.exChallenge = {k: el.dataset.k, ids: challengeIds(el.dataset.k, el.dataset.k === "logic" ? 5 : 10)}; state.exAns = {}; state.exOpen = new Set(); render(); window.scrollTo(0, 0); },
+  "ex-challenge": el => { state.exChallenge = {k: el.dataset.k, ids: challengeIds(el.dataset.k, el.dataset.k === "logic" ? 5 : 10)}; state.exAns = {}; state.exOpen = new Set(); state.exOpts = new Set(); state.exMiss = new Set(); state.exTyped = new Set(); render(); window.scrollTo(0, 0); },
   "ex-challenge-end": () => { state.exChallenge = null; render(); },
   "ex-tab-for": () => { state.exChallenge = null; state.exTab = "for"; render(); window.scrollTo(0, 0); },
   "ex-go-videos": () => { state.exTab = "videos"; state.exQ = ""; state.exBrowse = null; state.exChallenge = null; location.hash = "#explore"; },
@@ -1950,6 +1986,11 @@ Object.assign(CHANGE, {
   "ex-corpus-book": el => { const i = (DATA.hadith ? DATA.hadith.h : []).findIndex(x => x[1] === el.value); state.exCorpusOff = Math.max(0, i); state.exCorpusN = EX_PAGE; render(); }
 });
 Object.assign(FORMS, {
+  /* a typed answer that matches is right and skips the options; one that doesn't opens the options instead of counting as wrong */
+  "ex-type": (f) => { const id = f.dataset.id, it = exFind(id), v = exNorm(new FormData(f).get("a")); if (!it || !v || state.exAns[id] !== undefined) return;
+    const o = it.quiz; if ([o.options[o.answer]].concat(o.accept || []).some(x => exNorm(x) === v)){ state.exAns[id] = o.answer; state.exTyped.add(id); exAnswer(it, true); }
+    else { state.exMiss.add(id); state.exOpts.add(id); const live = document.getElementById("live"); if (live) live.textContent = L("إجابتك مش مطابقة. اختار من الاختيارات.", "Your answer didn't match. Pick from the options."); }
+    render(); exFocusCard(id); },
   "ex-search": (f) => { state.exQ = String(new FormData(f).get("q") || "").trim().slice(0, 80); render(); }
 });
 function viewHadith(){ need("hadith"); return `<div class="daybar"><div><h1>${L("الحديث", "Hadith")}</h1></div></div>${deenNav()}` + (DATA.hadith ? exCorpusTab() : DATA.err.hadith ? loadingCard("hadith") : `<div class="card"><div class="empty loading">${L("بنحمّل الأحاديث…", "Loading the hadith…")}</div></div>`); }
