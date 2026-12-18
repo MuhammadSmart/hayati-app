@@ -343,7 +343,8 @@ const { populated } = require('../fixtures/populated');
       eq(p.errs, []); await p.ctx.close(); }
     const p = await at('2026-12-05', 390, 'ar');
     await p.goto(url + '#today'); await settle(p, 1000);
-    if (!(await p.locator('[data-act="prayer-open"][data-p="asr"]').count())) { await p.click('[data-act="prayer-edit"]'); await settle(p, 400); }
+    /* the prayer card opens folded on Today: its toggle (or «تعديل» on a full day) shows the tiles */
+    if (!(await p.locator('[data-act="prayer-open"][data-p="asr"]').count())) { await p.click('[data-act="prayers-toggle"][aria-expanded="false"], [data-act="prayer-edit"]'); await settle(p, 400); }
     await p.click('[data-act="prayer-open"][data-p="asr"]'); await settle(p, 600);
     await p.click('[data-act="prayer-set"][data-p="asr"][data-s="missed"]'); await settle(p, 800);
     eq(await p.locator('#sheet-bg.open').count(), 0, 'a missed prayer no longer opens a Qada question');
