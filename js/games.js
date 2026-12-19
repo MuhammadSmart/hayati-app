@@ -361,13 +361,14 @@ function viewGamesHub(){
     <div class="g-hub">${tiles}</div>`;
 }
 const HGT = (typeof window !== "undefined" ? window : globalThis).HayatiTutorials;
+const gFocus = sel => { const el = document.querySelector(sel); if (el) el.focus({preventScroll: true}); };
 function viewTutorial(){
   const t = state.tut, T = HGT && t && HGT.TUTORIALS[t.k];
   if (!T){ state.tut = null; return viewGamesHub(); }
   const i = Math.max(0, Math.min(t.i || 0, T.steps.length - 1)), step = T.steps[i];
   const pic = HGT.rowsOf(step).map(r => `<div class="g-tut-row">${Array.from(r).map(ch => `<span class="g-tut-cell ${HGT.cellClass(ch)}" aria-hidden="true">${ch === "?" ? "?" : ""}</span>`).join("")}</div>`).join("");
   return `<div class="g-wrap" id="games"><div class="g-head">${gBack()}<h1>${esc(L(T.titleAr, T.titleEn))}</h1><p class="g-sub">${L(`${i + 1} من ${T.steps.length}`, `${i + 1} of ${T.steps.length}`)}</p></div>
-    <div class="g-tut"><p class="g-q">${esc(L(step.ar, step.en))}</p>${step.clueAr ? `<p class="g-count">${esc(L(step.clueAr, step.clueEn))}</p>` : ""}${pic ? `<div class="g-tut-pic">${pic}</div>` : ""}</div>
+    <div class="g-tut" tabindex="-1" role="group" aria-label="${L(`الخطوة ${i + 1} من ${T.steps.length}`, `Step ${i + 1} of ${T.steps.length}`)}"><p class="g-q">${esc(L(step.ar, step.en))}</p>${step.clueAr ? `<p class="g-count">${esc(L(step.clueAr, step.clueEn))}</p>` : ""}${pic ? `<div class="g-tut-pic">${pic}</div>` : ""}</div>
     <div class="g-row">${i > 0 ? `<button type="button" class="btn" data-act="g-tut-prev">${L("السابق", "Back")}</button>` : ""}<button type="button" class="btn primary" data-act="g-tut-next">${i + 1 < T.steps.length ? L("التالي", "Next") : L("ابدأ اللعب", "Play")}</button></div></div>`;
 }
 function viewGames(){
@@ -898,13 +899,13 @@ if (typeof ACT !== "undefined") Object.assign(ACT, {
   "g-go": el => { gOpen(el.dataset.k, {p: el.dataset.p}); if (location.hash !== "#games") location.hash = "#games"; else render(); window.scrollTo(0, 0); },
   "g-back": () => { state.game = null; state.tut = null; render(); window.scrollTo(0, 0); },
   /* tutorials: a short list of labelled steps, then straight into the game itself */
-  "g-tut-open": el => { state.tut = {k: el.dataset.k, i: 0}; render(); window.scrollTo(0, 0); },
+  "g-tut-open": el => { state.tut = {k: el.dataset.k, i: 0}; render(); window.scrollTo(0, 0); gFocus(".g-tut"); },
   "g-tut-next": () => {
     const t = state.tut, T = HGT && t && HGT.TUTORIALS[t.k]; if (!T) return;
-    if ((t.i || 0) + 1 < T.steps.length){ t.i = (t.i || 0) + 1; render(); return; }
-    const k = t.k; state.tut = null; gOpen(k); render(); window.scrollTo(0, 0);
+    if ((t.i || 0) + 1 < T.steps.length){ t.i = (t.i || 0) + 1; render(); gFocus(".g-tut"); return; }
+    const k = t.k; state.tut = null; gOpen(k); render(); window.scrollTo(0, 0); gFocus(`.g-tut-open[data-k="${k}"]`);
   },
-  "g-tut-prev": () => { const t = state.tut; if (!t) return; t.i = Math.max(0, (t.i || 0) - 1); render(); },
+  "g-tut-prev": () => { const t = state.tut; if (!t) return; t.i = Math.max(0, (t.i || 0) - 1); render(); gFocus(".g-tut"); },
   /* hanoi: tap a peg to lift its top disc, tap another to drop it; an illegal drop is refused and says why */
   "g-h-peg": el => {
     const g = state.game; if (!g || g.k !== "hanoi" || g.done) return;
@@ -1057,9 +1058,15 @@ if (typeof ACT !== "undefined") Object.assign(ACT, {
   "g-l-skip": () => { const r = gRec("logic"); if (r && Array.isArray(r.round) && r.ans[r.round[r.i]] == null) logicAdvance(r); },
 });
 if (typeof VIEWS !== "undefined") Object.assign(VIEWS, {games: () => viewGames()});
-/* keyboard for sudoku: digits, erase, arrows (the grid is always left-to-right), N for notes */
+/* the tutorial is drawn over its game: Escape closes it and returns focus to the button that opened it (an open sheet keeps Escape) */
 if (typeof document !== "undefined") document.addEventListener("keydown", e => {
-  if (typeof state === "undefined" || state.view !== "games" || !state.game || state.game.k !== "sudoku" || state.game.pick || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key !== "Escape" || e.defaultPrevented || typeof state === "undefined" || state.view !== "games" || !state.tut) return; /* the shell closes a sheet first and marks the key as used */
+  const bg = document.getElementById("sheet-bg"); if (bg && bg.classList.contains("open")) return;
+  e.preventDefault(); const k = state.tut.k; state.tut = null; render(); gFocus(`.g-tut-open[data-k="${k}"]`);
+});
+/* keyboard for sudoku: digits, erase, arrows (the grid is always left-to-right), N for notes; not while its tutorial is open */
+if (typeof document !== "undefined") document.addEventListener("keydown", e => {
+  if (typeof state === "undefined" || state.view !== "games" || !state.game || state.game.k !== "sudoku" || state.game.pick || state.tut || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.target && e.target.closest && e.target.closest("input,select,textarea")) return;
   const g = state.game, r = gRec("sudoku"); if (!sdkOk(r) || r.done) return;
   if (/^[1-9]$/.test(e.key)){ e.preventDefault(); sdkPut(+e.key); return; }

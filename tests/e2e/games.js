@@ -375,6 +375,43 @@ const JS = path.join(ROOT, 'js/games.js'), CSS = path.join(ROOT, 'css/games.css'
     ok(await p.evaluate(() => /٢١٣|213/.test(document.querySelector('#games').textContent)), 'a worked clue');
     ok(await noSideways(p), 'no sideways scroll'); eq(p.errs, []); await p.ctx.close(); });
 
+  await test('tutorials by keyboard: focus moves into the steps, Escape returns to the game and its button, play returns focus too', async () => {
+    const p = await mk({ w: 360 });
+    const act = () => p.evaluate(() => { const a = document.activeElement; return a ? (a.classList.contains('g-tut') ? 'steps' : (a.dataset.act || a.tagName) + (a.dataset.k ? ':' + a.dataset.k : '')) : ''; });
+    await open(p, 'hanoi'); await p.waitForTimeout(300);
+    await p.focus('[data-act="g-tut-open"][data-k="hanoi"]'); await p.keyboard.press('Enter'); await p.waitForTimeout(200);
+    eq(await act(), 'steps', 'opening the tutorial puts focus on the step');
+    await p.focus('[data-act="g-tut-next"]'); await p.keyboard.press('Enter'); await p.waitForTimeout(150);
+    eq(await act(), 'steps', 'next keeps focus on the new step');
+    ok(await p.evaluate(() => /2 من 7/.test(document.querySelector('#games').textContent)), 'second step shown');
+    await p.keyboard.press('Escape'); await p.waitForTimeout(200);
+    eq(await p.evaluate(() => [state.tut, state.game && state.game.k]), [null, 'hanoi'], 'Escape returns to the game');
+    eq(await act(), 'g-tut-open:hanoi', 'focus back on the button that opened it');
+    /* a sheet opened over the tutorial takes the first Escape alone */
+    await p.click('[data-act="g-tut-open"][data-k="hanoi"]'); await p.waitForTimeout(200);
+    await p.evaluate(() => openSheet('add')); await p.waitForTimeout(200);
+    await p.keyboard.press('Escape'); await p.waitForTimeout(200);
+    eq(await p.evaluate(() => [document.getElementById('sheet-bg').classList.contains('open'), !!state.tut]), [false, true], 'Escape closes the sheet and leaves the tutorial open');
+    await p.keyboard.press('Escape'); await p.waitForTimeout(200);
+    eq(await p.evaluate(() => state.tut), null, 'the next Escape closes the tutorial');
+    await open(p, 'mastermind'); await p.waitForTimeout(300);
+    await p.click('[data-act="g-tut-open"][data-k="mastermind"]'); await p.waitForTimeout(200);
+    for (let i = 0; i < 4; i++){ await p.click('[data-act="g-tut-next"]'); await p.waitForTimeout(120); }
+    eq(await act(), 'g-tut-open:mastermind', 'play puts focus back on the button');
+    /* digits typed while the sudoku tutorial is open do not reach the grid behind it */
+    await open(p, 'sudoku'); await p.click('[data-act=g-s-new][data-l=easy]'); await p.waitForTimeout(200);
+    const board = await p.evaluate(() => { const r = state.games.sudoku, i = r.puzzle.indexOf('0'); state.game.sel = i; return r.board; });
+    await p.evaluate(() => { state.tut = {k: 'sudoku', i: 0}; render(); });
+    await p.keyboard.press('5'); await p.waitForTimeout(150);
+    eq(await p.evaluate(() => state.games.sudoku.board), board, 'grid unchanged');
+    ok(await noSideways(p), 'no sideways scroll at 360'); eq(p.errs, []); await p.ctx.close();
+    const n = await mk({ w: 360, lang: 'en' }); await open(n, 'hanoi'); await n.waitForTimeout(300);
+    await n.focus('[data-act="g-tut-open"][data-k="hanoi"]'); await n.keyboard.press('Enter'); await n.waitForTimeout(200);
+    ok(await n.evaluate(() => document.activeElement.classList.contains('g-tut') && /How to play Tower of Hanoi/.test(document.querySelector('#games').textContent)), 'English: focus on the step');
+    await n.keyboard.press('Escape'); await n.waitForTimeout(200);
+    eq(await n.evaluate(() => [state.tut, document.activeElement.dataset.k]), [null, 'hanoi'], 'English: Escape returns to the game');
+    eq(n.errs, []); await n.ctx.close(); });
+
   await test('tutorials: chess, sudoku, words, memory and logic each have three steps, then play returns to the game', async () => {
     const p = await mk({ w: 360 });
     const said = { chess: /كش مات في نقلة أو نقلتين/, sudoku: /لا يتكرّر رقم في صف/, words: /جذر من ثلاثة حروف/, memory: /لكل بطاقة زوج واحد/, logic: /سهل أو متوسط أو صعب/ };
