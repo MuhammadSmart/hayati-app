@@ -283,6 +283,8 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
       await p.click('[data-act="m-revise-surah"]');
       await p.waitForFunction(() => location.hash === '#quran');
       await p.locator(`#atlas-revision .atlas-due-tick.is-done[data-n="${u.n}"]`).waitFor();
+      /* the app moves focus one frame after the hash changes (requestAnimationFrame in js/shell.js), so wait for it (#207) */
+      await p.waitForFunction(n => document.activeElement?.dataset?.n === n, String(u.n), { timeout: 3000 }).catch(() => {});
       eq(await p.evaluate(() => document.activeElement?.dataset?.n), String(u.n), 'back on the list with focus on the green tick');
       eq(await p.evaluate(n => revisionDone(todayKey()).includes(n), u.n), true, 'the surah is recorded as revised');
     }

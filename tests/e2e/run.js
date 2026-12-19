@@ -6,6 +6,12 @@ const fs = require('fs');
   const fresh = async (init) => { const ctx = await browser.newContext({ acceptDownloads: true }); const page = await ctx.newPage(); const errs = []; page.on('pageerror', e => errs.push(e.message));
     if (init) await page.addInitScript(init); await page.goto(url + '#today'); await page.waitForTimeout(600); page.errs = errs; page.ctx = ctx; return page; };
 
+  /* issue #207: JSON.stringify(undefined) is undefined, so the failure message used to throw a TypeError and hide the diff */
+  await test('eq() reports the difference when one side is undefined', async () => {
+    let msg = ''; try { eq(undefined, '2', 'focus'); } catch (e) { msg = e.message; }
+    eq(msg, 'focus: undefined vs "2"');
+  });
+
   await test('fresh profile loads with no page errors', async () => { const p = await fresh(); eq(p.errs, []); await p.ctx.close(); });
 
   await test('legacy v1 data loads intact, is backed up once, and is saved at the current schema (3 since Quran Journey A)', async () => {
