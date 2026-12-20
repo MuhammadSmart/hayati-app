@@ -206,6 +206,22 @@ const { populated } = require('../fixtures/populated');
   /* ---------- #141: the Friday sunan line under the prayer card, on Fridays only ---------- */
   await test('#141: a Friday shows the five sunan under the prayer card, another day shows nothing, and the card stays put', async () => {
     const axeSrc = require('fs').readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
+    /* #141 compares where the prayer card sits on two days. The header above it (.home-head) is still 50 px tall when
+       settle(p, 500) returns and drops to 27 px about 800 ms in, which moves the card up 23 px: a slow shard read the card
+       at 182.59 while the other page had settled at 159.59, and the comparison failed with nothing wrong in the app. Read
+       the card's own box until it has held still for 600 ms and at least 1200 ms have passed, so both pages are measured
+       after that settle, and never mid-move. */
+    const still = p => p.evaluate(() => new Promise(resolve => {
+      const h = document.getElementById('hero'); if (!h) return resolve(null);
+      const start = performance.now(); let last = null, since = start;
+      const tick = () => {
+        const v = Math.round(h.getBoundingClientRect().top * 100) / 100;
+        if (v !== last){ last = v; since = performance.now(); }
+        else if (performance.now() - since >= 600 && performance.now() - start >= 1200) return resolve(v);
+        if (performance.now() - start >= 4000) return resolve(last);
+        requestAnimationFrame(tick); };
+      requestAnimationFrame(tick);
+    }));
     const look = p => p.evaluate(() => {
       const row = document.getElementById('fri-row'), hero = document.getElementById('hero');
       return { row: !!row, rows: document.querySelectorAll('.fri-row').length, heroTop: hero.getBoundingClientRect().top, heroFirst: document.querySelector('#main section.card') === hero,
@@ -217,11 +233,11 @@ const { populated } = require('../fixtures/populated');
     for (const theme of ['light', 'dark']) {
       /* Thursday 10 Dec and Friday 11 Dec 2026, 10:00 in Cairo */
       const thu = await ctxAt('2026-12-10T08:00:00Z'), pt = await open(thu);
-      await pt.evaluate(t => { document.documentElement.setAttribute('data-theme', t); render(); }, theme); await settle(pt, 500);
+      await pt.evaluate(t => { document.documentElement.setAttribute('data-theme', t); render(); }, theme); await settle(pt, 500); await still(pt);
       const a = await look(pt);
       eq(a.rows, 0, theme + ': Thursday: no Friday line and nothing left in its place');
       const fri = await ctxAt('2026-12-11T08:00:00Z'), pf = await open(fri);
-      await pf.evaluate(t => { document.documentElement.setAttribute('data-theme', t); render(); }, theme); await settle(pf, 500);
+      await pf.evaluate(t => { document.documentElement.setAttribute('data-theme', t); render(); }, theme); await settle(pf, 500); await still(pf);
       const b = await look(pf);
       ok(b.row, theme + ': Friday: the line is there');
       ok(b.heroFirst && b.after, theme + ': the prayer card is still the first card and the line sits right under it');
