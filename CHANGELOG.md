@@ -1,3 +1,13 @@
+## 2026-12-22.02 — the radio home on اليوم
+
+`APP_VERSION` 2026-12-22.01 → 2026-12-22.02 and `SHELL_CACHE` v205 → v206.
+
+- In the radio look, اليوم opens with «حياتنا», the owner's sketch, above the prayer card. The other looks keep اليوم as it was.
+- «جزء الدين» has three keys, صلاة, قراءة and حديث, and «جزء الدنيا» has four, ريلز مفيدة, معلومات مفيدة, ألعاب ذكاء and ألعاب ترفيهية. Each key opens a page the app already has.
+- Under them is a radio dial over five stations: the next prayer, the day's game, the hadith of the day, today's fact in استكشف and the Mushaf. The needle moves to the next station every four seconds, once through the five, and stops. Tapping a station moves the needle there and stops it.
+- With reduced motion on, the needle never moves by itself.
+- Nothing stored changes.
+
 ## 2026-12-22.01 — a radio look in Settings
 
 `APP_VERSION` 2026-12-18.08 → 2026-12-22.01 and `SHELL_CACHE` v204 → v205.
