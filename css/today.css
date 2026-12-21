@@ -474,3 +474,19 @@ main .card.hero.folded{display:flex;align-items:center;gap:8px;cursor:pointer;pa
 .rh-needle{position:absolute;top:-2px;height:22px;width:3px;margin-left:-1px;background:#E8473A;transition:left .6s cubic-bezier(.5,1.6,.5,1)}
 .rh-now{display:flex;align-items:center;min-height:44px;color:#F6C46B;font-weight:700;font-size:18px;text-decoration:none}
 @media (prefers-reduced-motion:reduce){.rh-needle{transition:none}.rh-k:active{transform:none}}
+/* the radio look's details on every page: a speaker grille under the header, buttons that press in like radio keys,
+   card titles in Lalezar and a dark wooden station bar at the bottom. The Mushaf page and its sheets keep their own look. */
+:root[data-look="radio"] :where(body:not(:has(#main .subnav a[href="#mushaf"][aria-current]))) header.top{border-bottom:0}
+:root[data-look="radio"] :where(body:not(:has(#main .subnav a[href="#mushaf"][aria-current]))) header.top::after{content:"";display:block;height:8px;background:repeating-linear-gradient(90deg,var(--accent) 0 3px,transparent 3px 9px)}
+:root[data-look="radio"] .btn:where(:not(:is(.sheet:has(.msheet),.sheet.asheet,#main:has(.subnav a[href="#mushaf"][aria-current])) *)){border:2px solid var(--ink);border-bottom-width:4px;border-radius:6px;font-weight:700}
+:root[data-look="radio"] .btn:where(:not(:is(.sheet:has(.msheet),.sheet.asheet,#main:has(.subnav a[href="#mushaf"][aria-current])) *)):active{border-bottom-width:2px;transform:translateY(2px)}
+:root[data-look="radio"] .card h2:where(:not(:is(.sheet:has(.msheet),.sheet.asheet,#main:has(.subnav a[href="#mushaf"][aria-current])) *)){font-family:var(--heading);font-weight:400;font-size:17px;letter-spacing:0;color:var(--ink-2)}
+@media (max-width:760px){
+  :root[data-look="radio"] :where(body:not(:has(#main .subnav a[href="#mushaf"][aria-current]))) .bnav{background:var(--ink);border-top:0;gap:4px;padding-top:6px}
+  :root[data-look="radio"] :where(body:not(:has(#main .subnav a[href="#mushaf"][aria-current]))) .bnav button{color:#D8C7A6;border-radius:6px}
+  :root[data-look="radio"] :where(body:not(:has(#main .subnav a[href="#mushaf"][aria-current]))) .bnav button[aria-current="page"]{color:var(--ink);background:var(--brass)}
+  :root[data-look="radio"] :where(body:not(:has(#main .subnav a[href="#mushaf"][aria-current]))) .bnav button[aria-current] svg{background:none}
+  :root[data-look="radio"] :where(body:not(:has(#main .subnav a[href="#mushaf"][aria-current]))) .bnav button.add{background:var(--accent);color:var(--accent-ink)}
+  :root[data-look="radio"] .bnav button:focus-visible{outline-color:var(--brass)}
+}
+@media (prefers-reduced-motion:reduce){:root[data-look="radio"] .btn:active{transform:none}}
