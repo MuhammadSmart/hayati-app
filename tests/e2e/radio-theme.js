@@ -82,6 +82,13 @@ const T = '2026-12-05T13:10:00Z';
     ok(/Lalezar/.test(after.h2), 'card titles use Lalezar: ' + after.h2);
     eq(p.errs, []); await p.ctx.close(); });
 
+  await test('At 360 px the radio home fits the screen with no sideways scroll', async () => {
+    const p = await mk(); await p.setViewportSize({ width: 360, height: 800 });
+    await pick(p, 'radio'); await p.goto(p.url().split('#')[0] + '#today'); await p.waitForTimeout(800);
+    const w = await p.evaluate(() => [document.documentElement.scrollWidth, ...[...document.querySelectorAll('.rh-k, .rh-st, .rh-now')].map(e => Math.round(e.getBoundingClientRect().right))]);
+    ok(w[0] <= 360 && w.slice(1).every(r => r <= 360), 'nothing wider than the screen: ' + w.join(','));
+    eq(p.errs, []); await p.ctx.close(); });
+
   await browser.close(); server.close();
   const s = summary(); console.log(`\n${s.pass} passed, ${s.fail} failed`); process.exit(s.fail ? 1 : 0);
 })();
