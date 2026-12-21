@@ -1,0 +1,50 @@
+// The radio look (Settings › شكل التطبيق): a light look with wood colours and the Lalezar heading font, kept across a
+// reload, unaffected by a dark device, and undone by «تلقائي» or the Mushaf's night button.
+const { serve, launch, test, eq, ok, summary } = require('./lib');
+const { populated } = require('../fixtures/populated');
+const T = '2026-12-05T13:10:00Z';
+(async () => {
+  const browser = await launch(); const { server, url } = await serve();
+  const mk = async (scheme = 'light') => {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'Africa/Cairo', colorScheme: scheme, serviceWorkers: 'block' });
+    await ctx.clock.setFixedTime(new Date(T));
+    const d = populated('2026-12-05');
+    await ctx.addInitScript(x => { if (!localStorage.getItem('hayati-v1')) localStorage.setItem('hayati-v1', x); }, JSON.stringify(d));
+    const p = await ctx.newPage(); p.errs = [];
+    p.on('pageerror', e => p.errs.push(e.message));
+    p.ctx = ctx; await p.goto(url + '#settings'); await p.waitForTimeout(1000); return p;
+  };
+  const look = p => p.evaluate(() => ({ theme: document.documentElement.dataset.theme || '', look: document.documentElement.dataset.look || '',
+    bg: getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(),
+    pressed: [...document.querySelectorAll('[data-act="app-look"][aria-pressed="true"]')].map(b => b.dataset.v) }));
+
+  await test('Settings offers four looks and «راديو» switches to the wood colours and Lalezar, kept after a reload', async () => {
+    const p = await mk();
+    eq(await p.$$eval('[data-act="app-look"]', bs => bs.map(b => b.dataset.v)), ['auto', 'light', 'dark', 'radio']);
+    eq((await look(p)).pressed, ['auto']);
+    await p.click('[data-act="app-look"][data-v="radio"]'); await p.waitForTimeout(300);
+    let s = await look(p); eq([s.theme, s.look, s.bg.toUpperCase()], ['light', 'radio', '#F1E6CF']);
+    const head = await p.evaluate(async () => { await document.fonts.load('400 30px Lalezar', 'حياتنا'); return [getComputedStyle(document.querySelector('.daybar h1')).fontFamily, document.fonts.check('400 30px Lalezar', 'حياتنا')]; });
+    ok(/Lalezar/.test(head[0]) && head[1], 'the page title is set in Lalezar from the app\'s own files: ' + head.join(' '));
+    await p.reload(); await p.waitForTimeout(1000);
+    s = await look(p); eq([s.look, s.pressed], ['radio', ['radio']]);
+    eq(p.errs, []); await p.ctx.close(); });
+
+  await test('On a dark device the radio look stays light, and «تلقائي» goes back to the device', async () => {
+    const p = await mk('dark');
+    await p.click('[data-act="app-look"][data-v="radio"]'); await p.waitForTimeout(300);
+    let s = await look(p); eq([s.theme, s.bg.toUpperCase()], ['light', '#F1E6CF']);
+    await p.click('[data-act="app-look"][data-v="auto"]'); await p.waitForTimeout(300);
+    s = await look(p); eq([s.theme, s.look, s.pressed], ['', '', ['auto']]);
+    eq(p.errs, []); await p.ctx.close(); });
+
+  await test('«غامق» from the picker sets the dark look and leaves radio', async () => {
+    const p = await mk();
+    await p.click('[data-act="app-look"][data-v="radio"]'); await p.waitForTimeout(200);
+    await p.click('[data-act="app-look"][data-v="dark"]'); await p.waitForTimeout(300);
+    const s = await look(p); eq([s.theme, s.look, s.pressed], ['dark', '', ['dark']]);
+    eq(p.errs, []); await p.ctx.close(); });
+
+  await browser.close(); server.close();
+  const s = summary(); console.log(`\n${s.pass} passed, ${s.fail} failed`); process.exit(s.fail ? 1 : 0);
+})();

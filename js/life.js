@@ -44,6 +44,15 @@
     return L("محفوظة في المتصفح ده", "Stored in this browser");
   }
 
+  /* the app's look: the device's light or dark, one of them fixed, or the radio look (applyTheme in js/app.js) */
+  function lookSettings(){
+    const s = S(), cur = s.look === "radio" ? "radio" : (s.theme === "dark" || s.theme === "light") ? s.theme : "auto";
+    const opts = [["auto","تلقائي","Auto"],["light","فاتح","Light"],["dark","غامق","Dark"],["radio","راديو","Radio"]];
+    return group("s-look","شكل التطبيق","Look","الألوان والخطوط","Colours and fonts",[
+      `<div class="seg" role="group" aria-label="${L("شكل التطبيق","Look")}">${opts.map(([v, a, e]) => `<button type="button" data-act="app-look" data-v="${v}" aria-pressed="${cur === v}" style="min-height:44px">${L(a, e)}</button>`).join("")}</div>
+      <p class="small muted" style="margin:8px 0 0">${L("«تلقائي» بيمشي مع وضع جهازك. «راديو» شكل فاتح بألوان الخشب وخط عناوين جديد.","Auto follows your device. Radio is a light look in wood colours with a new heading font.")}</p>`]);
+  }
+
   /* the prayer settings and the Hijri adjustment, moved here from العبادات: both are set once. #settings/prayer and
      #settings/hijri (the shortcuts on العبادات) open the page at their group. */
   function prayerSettings(){
@@ -73,6 +82,7 @@
       /* review 11: the install row only exists when the browser actually offered an install prompt */
       (typeof installPrompt !== "undefined" && installPrompt) ? rowAct("install","ثبّت التطبيق","Install the app") : ""])}
     <input type="file" id="life-import" accept="application/json,.json" data-change="import-file" hidden>
+    ${lookSettings()}
     ${prayerSettings()}
     ${khatmaSettings()}
     ${group("s-about","عن التطبيق","About","","",[

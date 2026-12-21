@@ -43,6 +43,8 @@ function render(){
   const main = document.getElementById("main");
   main.style.visibility = "";
   syncLangFromSettings();
+  /* the stored look arrives after app.js first applied the theme, so the radio look is put on (or taken off) here */
+  { const ss = state.settings || {}; if ((ss.look === "radio") !== (document.documentElement.dataset.look === "radio")) applyTheme(ss.theme, ss.look); }
   const navView = PARENT[state.view] || state.view;
   document.querySelectorAll("#tabs a").forEach(a=>a.setAttribute("aria-current", a.getAttribute("href")==="#"+navView ? "page" : "false"));
   updateBnav(state.view);
@@ -463,7 +465,7 @@ const ACT = {
   "sheet-close": () => closeSheet(),
   "m-tools": () => openMushafTools(),
   "m-jump": () => { openMushafTools(); const i = document.getElementById("m-page"); if (i) { try { i.focus({ preventScroll: true }); } catch (e) {} } },
-  "m-night": () => { const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; saveSettings({ theme: next }); applyTheme(next); render(); },
+  "m-night": () => { const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; saveSettings({ theme: next, look: null }); applyTheme(next); render(); },
   "m-mark-go": () => goMushaf(S().readingPage),
   "m-search": () => { location.hash = "#quran"; setTimeout(() => { const i = document.getElementById("q-search"); if (i) { try { i.focus({ preventScroll: true }); } catch (e) {} } }, 160); },
   "aya-tab": el => ayaTab(el.dataset.t),
@@ -609,6 +611,8 @@ const ACT = {
   "adhkar": el => { const k = state.day, day = getDay(k); day.adhkar = day.adhkar||{}; day.adhkar[el.dataset.k] = !day.adhkar[el.dataset.k]; saveDay(k, day); },
   "sunnah": el => { const k = state.day, day = getDay(k); day.sunnah = day.sunnah||{}; day.sunnah[el.dataset.k] = !day.sunnah[el.dataset.k]; if (!day.sunnah[el.dataset.k]) delete day.sunnah[el.dataset.k]; saveDay(k, day); },
   "hijri-off": el => saveSettings({hijriOffset: +el.dataset.v}),
+  "app-look": el => { const v = el.dataset.v, radio = v === "radio", t = v === "dark" || v === "light" ? v : null;
+    saveSettings(radio ? {look: "radio"} : {look: null, theme: t}); applyTheme(t, radio ? "radio" : null); },
   "prayer-pos": el => saveSettings({prayerPos: el.dataset.v === "bottom" ? "bottom" : "top"}),
   "chal-start": el => saveSettings({challenge:{id:el.dataset.id, start:todayKey(), done:[]}}),
   "chal-done": () => { const s = S(); if (!s.challenge) return; const t = todayKey(), had = (s.challenge.done||[]).includes(t);

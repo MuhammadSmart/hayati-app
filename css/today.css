@@ -454,3 +454,8 @@ main .card.hero.folded{display:flex;align-items:center;gap:8px;cursor:pointer;pa
 @keyframes home-up{from{opacity:0;transform:translateY(12px)}}
 @keyframes home-tw{0%,100%{transform:scale(1) rotate(0);opacity:1}50%{transform:scale(1.18) rotate(12deg);opacity:.75}}
 @keyframes home-pop{from{opacity:0;transform:scale(.94) translateY(10px)}}
+/* the radio look (Settings › شكل التطبيق): an old wooden radio. A light look of its own, so data-theme stays "light"
+   (applyTheme, js/app.js) and only the colours and the heading font change. --paper, --paper-edge, --ar and --gold-soft
+   are left alone so the Mushaf page looks the same. Lalezar has one weight, so no bold is faked over it. */
+:root[data-look="radio"]{--bg:#F1E6CF; --surface:#FBF5E8; --surface-2:#E9DCC0; --line:#CDB894; --ink:#2A1D14; --ink-2:#4E3A2A; --ink-3:#5A4636; --accent:#6B4429; --accent-ink:#FBF5E8; --accent-soft:#EAD9B8; --gold:#8A5A12; --brass:#E9A23B; --clay:#B0261B;
+  --heading:"Lalezar","Readex Pro",sans-serif; font-synthesis:none}
