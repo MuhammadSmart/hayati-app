@@ -5,14 +5,14 @@ const { populated } = require('../fixtures/populated');
 const T = '2026-12-05T13:10:00Z';
 (async () => {
   const browser = await launch(); const { server, url } = await serve();
-  const mk = async (scheme = 'light') => {
-    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'Africa/Cairo', colorScheme: scheme, serviceWorkers: 'block' });
+  const mk = async (scheme = 'light', route = 'settings', reduce = false) => {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'Africa/Cairo', colorScheme: scheme, serviceWorkers: 'block', reducedMotion: reduce ? 'reduce' : 'no-preference' });
     await ctx.clock.setFixedTime(new Date(T));
     const d = populated('2026-12-05');
     await ctx.addInitScript(x => { if (!localStorage.getItem('hayati-v1')) localStorage.setItem('hayati-v1', x); }, JSON.stringify(d));
     const p = await ctx.newPage(); p.errs = [];
     p.on('pageerror', e => p.errs.push(e.message));
-    p.ctx = ctx; await p.goto(url + '#settings'); await p.waitForTimeout(1000); return p;
+    p.ctx = ctx; await p.goto(url + '#' + route); await p.waitForTimeout(1000); return p;
   };
   const look = p => p.evaluate(() => ({ theme: document.documentElement.dataset.theme || '', look: document.documentElement.dataset.look || '',
     bg: getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(),
@@ -43,6 +43,30 @@ const T = '2026-12-05T13:10:00Z';
     await p.click('[data-act="app-look"][data-v="radio"]'); await p.waitForTimeout(200);
     await p.click('[data-act="app-look"][data-v="dark"]'); await p.waitForTimeout(300);
     const s = await look(p); eq([s.theme, s.look, s.pressed], ['dark', '', ['dark']]);
+    eq(p.errs, []); await p.ctx.close(); });
+
+  const pick = async (p, v) => { await p.goto(p.url().split('#')[0] + '#settings'); await p.waitForTimeout(600); await p.click(`[data-act="app-look"][data-v="${v}"]`); await p.waitForTimeout(200); };
+  const dial = p => p.evaluate(() => { const d = document.getElementById('rh-dial'); return d ? { on: [...d.querySelectorAll('.rh-st')].findIndex(b => b.getAttribute('aria-pressed') === 'true'), href: d.querySelector('.rh-now').getAttribute('href') } : null; });
+
+  await test('Today shows the radio home only in the radio look: seven keys to pages the app has, and a dial that stops after one pass', async () => {
+    const p = await mk();
+    await p.goto(p.url().split('#')[0] + '#today'); await p.waitForTimeout(800);
+    eq(await p.$$('.rh'), []);
+    await pick(p, 'radio'); await p.goto(p.url().split('#')[0] + '#today'); await p.waitForTimeout(800);
+    eq(await p.$$eval('.rh-k', as => as.map(a => a.getAttribute('href'))), ['#prayers', '#quran', '#hadith', '#clips', '#explore', '#games', '#games']);
+    const first = await p.evaluate(() => { const r = document.querySelector('.rh'), h = document.getElementById('hero'); return !h || !!(r.compareDocumentPosition(h) & Node.DOCUMENT_POSITION_FOLLOWING); });
+    ok(first, 'the radio home sits above the prayer card');
+    eq(await dial(p), { on: 0, href: '#prayers' });
+    await p.waitForTimeout(4300); eq((await dial(p)).on, 1);
+    await p.waitForTimeout(12500); eq(await dial(p), { on: 4, href: '#mushaf' });
+    await p.waitForTimeout(4300); eq((await dial(p)).on, 4);
+    await p.click('.rh-st[data-n="2"]'); await p.waitForTimeout(200); eq(await dial(p), { on: 2, href: '#hadith' });
+    eq(p.errs, []); await p.ctx.close(); });
+
+  await test('With reduced motion the dial never moves by itself', async () => {
+    const p = await mk('light', 'settings', true);
+    await pick(p, 'radio'); await p.goto(p.url().split('#')[0] + '#today'); await p.waitForTimeout(4600);
+    eq((await dial(p)).on, 0);
     eq(p.errs, []); await p.ctx.close(); });
 
   await browser.close(); server.close();
