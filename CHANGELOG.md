@@ -1,3 +1,12 @@
+## 2026-12-22.03 — the radio look reaches every page
+
+`APP_VERSION` 2026-12-22.02 → 2026-12-22.03 and `SHELL_CACHE` v206 → v207.
+
+- In the radio look, the header ends in a speaker grille, buttons have a thick dark edge and press in like radio keys, and card titles are set in Lalezar.
+- On phones the bottom bar becomes a dark wooden station bar: the page you are on is lit in brass, and «تسجيل» is a wood-brown key.
+- The Mushaf page and the Mushaf's sheets keep their own look.
+- The other looks do not change. Nothing stored changes.
+
 ## 2026-12-22.02 — the radio home on اليوم
 
 `APP_VERSION` 2026-12-22.01 → 2026-12-22.02 and `SHELL_CACHE` v205 → v206.

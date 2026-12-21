@@ -69,6 +69,19 @@ const T = '2026-12-05T13:10:00Z';
     eq((await dial(p)).on, 0);
     eq(p.errs, []); await p.ctx.close(); });
 
+  await test('The radio details reach other pages (Settings here): the dark station bar, keys that press in, card titles in Lalezar', async () => {
+    const p = await mk();
+    const look2 = () => p.evaluate(() => { const bn = document.querySelector('.bnav'), cur = bn.querySelector('[aria-current="page"]'), b = document.querySelector('#main .btn'), h = document.querySelector('#main .card h2');
+      return { bar: getComputedStyle(bn).backgroundColor, cur: cur ? getComputedStyle(cur).backgroundColor : '', key: b ? getComputedStyle(b).borderBottomWidth : '', h2: h ? getComputedStyle(h).fontFamily : '' }; });
+    await p.goto(p.url().split('#')[0] + '#settings'); await p.waitForTimeout(800);
+    const before = await look2();
+    ok(before.bar !== 'rgb(42, 29, 20)' && !/Lalezar/.test(before.h2), 'the default look is unchanged: ' + JSON.stringify(before));
+    await pick(p, 'radio'); await p.goto(p.url().split('#')[0] + '#settings'); await p.waitForTimeout(800);
+    const after = await look2();
+    eq([after.bar, after.cur, after.key], ['rgb(42, 29, 20)', 'rgb(233, 162, 59)', '4px']);
+    ok(/Lalezar/.test(after.h2), 'card titles use Lalezar: ' + after.h2);
+    eq(p.errs, []); await p.ctx.close(); });
+
   await browser.close(); server.close();
   const s = summary(); console.log(`\n${s.pass} passed, ${s.fail} failed`); process.exit(s.fail ? 1 : 0);
 })();
