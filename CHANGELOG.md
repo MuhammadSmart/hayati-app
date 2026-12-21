@@ -1,3 +1,14 @@
+## 2026-12-22.01 — a radio look in Settings
+
+`APP_VERSION` 2026-12-18.08 → 2026-12-22.01 and `SHELL_CACHE` v204 → v205.
+
+- Settings has a new group, «شكل التطبيق», with four choices: «تلقائي» (follows the device, as before), «فاتح», «غامق» and «راديو».
+- «راديو» is a light look in the colours of an old wooden radio: cream pages, wood-brown buttons and dark brown text. Page titles use Lalezar, a new font bundled with the app, so it works offline.
+- The radio look stays light on a device set to dark. The Mushaf page keeps its own paper colours in every look.
+- The Mushaf's night button still switches to the dark look, and it leaves the radio look when it does.
+- Lalezar adds three font files, about 82 KB, credited in NOTICE.md with its licence in `fonts/OFL-Lalezar.txt`.
+- Settings stores the choice as `look` next to `theme`. Older data has neither and keeps following the device; nothing stored is converted.
+
 ## 2026-12-18.08 — the game tutorials work by keyboard
 
 `APP_VERSION` 2026-12-18.07 → 2026-12-18.08 and `SHELL_CACHE` v203 → v204.
