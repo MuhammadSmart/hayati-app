@@ -43,6 +43,8 @@ function render(){
   const main = document.getElementById("main");
   main.style.visibility = "";
   syncLangFromSettings();
+  /* the stored look arrives after app.js first applied the theme, so the radio look is put on (or taken off) here */
+  { const ss = state.settings || {}; if ((ss.look === "radio") !== (document.documentElement.dataset.look === "radio")) applyTheme(ss.theme, ss.look); }
   const navView = PARENT[state.view] || state.view;
   document.querySelectorAll("#tabs a").forEach(a=>a.setAttribute("aria-current", a.getAttribute("href")==="#"+navView ? "page" : "false"));
   updateBnav(state.view);
