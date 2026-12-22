@@ -97,6 +97,7 @@ const T = '2026-12-05T13:10:00Z';
     const v = await p.evaluate(() => ({ plate: document.querySelector('.wr-plate')?.textContent, rows: document.querySelectorAll('.wr-panel .wr-row').length, on: document.querySelectorAll('.wr-row.on').length,
       ev: document.querySelectorAll('.wr-dark > .wr-ev').length, keys: [...document.querySelectorAll('.wr-key')].map(k => k.getAttribute('href') || k.dataset.act), sun: !!document.getElementById('wr-sunnah') }));
     eq(v, { plate: 'العبادات', rows: 5, on: 1, ev: 3, keys: ['wr-sunnah', '#settings/prayer'], sun: false });
+    eq(await p.evaluate(() => [!!document.querySelector('.wr-panel .wr-meta'), !!document.querySelector('.wr-dark .wr-note'), document.querySelectorAll('.wr-dark > .wr-ev small').length]), [true, true, 3]);
     await p.click('.wr-key[data-act="wr-sunnah"]'); await p.waitForTimeout(300);
     eq(await p.evaluate(() => [!!document.querySelector('#wr-sunnah section.card'), document.querySelector('.wr-key[data-act="wr-sunnah"]').getAttribute('aria-expanded')]), [true, 'true']);
     const w = await p.evaluate(() => document.documentElement.scrollWidth); ok(w <= 390, 'no sideways scroll: ' + w);

@@ -1050,11 +1050,14 @@ function viewPrayers(){
 function radioWorship(){
   const t = prayerTimes(todayKey()), np = nextPrayer(), ev = upcomingEvents(), open = !!state.sunnahOpen;
   const pr = PRAYERS.map(p => `<div class="wr-row ${np.day === todayKey() && np.p.k === p.k ? "on" : ""}"><span>${L(p.ar, p.en)}${np.day === todayKey() && np.p.k === p.k ? L(" · الجاية", " · next") : ""}</span><span class="num">${fmtTime(t[p.k])}</span></div>`).join("");
-  const evRow = e => { const h = hijri(e.k); return `<div class="wr-ev"><span>${esc(L(e.e.ar, e.e.en))}</span><span class="num">${LANG === "en" ? h.d : h.d.toLocaleString("ar-EG")} ${hMonth(h.m)}</span></div>`; };
+  const evRow = e => { const h = hijri(e.k); return `<div class="wr-ev"><span>${esc(L(e.e.ar, e.e.en))}<small>${inDays(e.days)}</small></span><span class="num">${LANG === "en" ? h.d : h.d.toLocaleString("ar-EG")} ${hMonth(h.m)}</span></div>`; };
+  const cfg = prayerCfg(), method = PRAYER_METHODS[cfg.mk] || {};
   return `<div class="wr-grille"><h1 class="wr-plate">${L("العبادات", "Worship")}</h1></div>${deenNav()}
-    <section class="wr-panel"><h2 class="wr-h">${L("مواعيد الصلاة", "Prayer times")}</h2>${pr}</section>
+    <section class="wr-panel"><h2 class="wr-h">${L("مواعيد الصلاة", "Prayer times")}</h2>${pr}
+      <p class="wr-meta">${esc(L(method.ar || "", method.en || ""))} · ${esc(cityName())} · ${L("مواعيد محسوبة، ممكن تفرق دقيقة أو اتنين عن جدول مسجدك.", "Calculated times; they can differ from your local timetable by a minute or two.")}</p></section>
     <section class="wr-dark"><h2 class="wr-h">${L("التقويم الهجري", "Islamic calendar")} <span>${L("أقرب ٣ مناسبات", "Nearest 3 occasions")}</span></h2>${ev.slice(0, 3).map(evRow).join("")}
       ${ev.length > 3 ? `<details id="hijri-all" class="wr-all" ${state.hijriAllOpen ? "open" : ""}><summary>${L("كل المناسبات", "All occasions")}</summary>${ev.slice(3).map(evRow).join("")}</details>` : ""}
+      <p class="wr-note">${L("التواريخ حسب تقويم أم القرى، ولو رؤية الهلال في مصر اختلفت بيوم تقدر تعدّلها.", "Dates use the Umm al-Qura calendar. If Egypt's moon sighting differs by a day, you can adjust it.")}</p>
       <a class="wr-adj" href="#settings/hijri">${L("تعديل التاريخ الهجري", "Adjust the Hijri date")}</a></section>
     <div class="wr-keys"><button type="button" class="wr-key" data-act="wr-sunnah" aria-expanded="${open}" aria-controls="wr-sunnah">${L("تفاصيل السنن", "Sunnah details")}</button><a class="wr-key" href="#settings/prayer">${L("إعدادات الصلاة", "Prayer settings")}</a></div>
     ${open ? `<div class="grid" id="wr-sunnah">${deenExtras("sunnah")}</div>` : ""}`;
