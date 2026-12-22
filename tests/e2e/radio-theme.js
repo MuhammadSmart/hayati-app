@@ -5,10 +5,11 @@ const { populated } = require('../fixtures/populated');
 const T = '2026-12-05T13:10:00Z';
 (async () => {
   const browser = await launch(); const { server, url } = await serve();
-  const mk = async (scheme = 'light', route = 'settings', reduce = false) => {
+  const mk = async (scheme = 'light', route = 'settings', reduce = false, extra = {}) => {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'Africa/Cairo', colorScheme: scheme, serviceWorkers: 'block', reducedMotion: reduce ? 'reduce' : 'no-preference' });
     await ctx.clock.setFixedTime(new Date(T));
     const d = populated('2026-12-05');
+    d.settings = Object.assign({}, d.settings, extra);
     await ctx.addInitScript(x => { if (!localStorage.getItem('hayati-v1')) localStorage.setItem('hayati-v1', x); }, JSON.stringify(d));
     const p = await ctx.newPage(); p.errs = [];
     p.on('pageerror', e => p.errs.push(e.message));
@@ -87,6 +88,18 @@ const T = '2026-12-05T13:10:00Z';
     await pick(p, 'radio'); await p.goto(p.url().split('#')[0] + '#today'); await p.waitForTimeout(800);
     const w = await p.evaluate(() => [document.documentElement.scrollWidth, ...[...document.querySelectorAll('.rh-k, .rh-st, .rh-now')].map(e => Math.round(e.getBoundingClientRect().right))]);
     ok(w[0] <= 360 && w.slice(1).every(r => r <= 360), 'nothing wider than the screen: ' + w.join(','));
+    eq(p.errs, []); await p.ctx.close(); });
+
+  await test('Worship in the radio look follows the mock-up: plate, prayer times with the next one lit, three occasions, two keys', async () => {
+    const p0 = await mk('light', 'prayers');
+    eq(await p0.$$('.wr-grille, .wr-panel, .wr-dark'), []); await p0.ctx.close();
+    const p = await mk('light', 'prayers', false, { look: 'radio' }); await p.waitForTimeout(600);
+    const v = await p.evaluate(() => ({ plate: document.querySelector('.wr-plate')?.textContent, rows: document.querySelectorAll('.wr-panel .wr-row').length, on: document.querySelectorAll('.wr-row.on').length,
+      ev: document.querySelectorAll('.wr-dark > .wr-ev').length, keys: [...document.querySelectorAll('.wr-key')].map(k => k.getAttribute('href') || k.dataset.act), sun: !!document.getElementById('wr-sunnah') }));
+    eq(v, { plate: 'العبادات', rows: 5, on: 1, ev: 3, keys: ['wr-sunnah', '#settings/prayer'], sun: false });
+    await p.click('.wr-key[data-act="wr-sunnah"]'); await p.waitForTimeout(300);
+    eq(await p.evaluate(() => [!!document.querySelector('#wr-sunnah section.card'), document.querySelector('.wr-key[data-act="wr-sunnah"]').getAttribute('aria-expanded')]), [true, 'true']);
+    const w = await p.evaluate(() => document.documentElement.scrollWidth); ok(w <= 390, 'no sideways scroll: ' + w);
     eq(p.errs, []); await p.ctx.close(); });
 
   await browser.close(); server.close();

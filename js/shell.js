@@ -611,6 +611,7 @@ const ACT = {
   "adhkar": el => { const k = state.day, day = getDay(k); day.adhkar = day.adhkar||{}; day.adhkar[el.dataset.k] = !day.adhkar[el.dataset.k]; saveDay(k, day); },
   "sunnah": el => { const k = state.day, day = getDay(k); day.sunnah = day.sunnah||{}; day.sunnah[el.dataset.k] = !day.sunnah[el.dataset.k]; if (!day.sunnah[el.dataset.k]) delete day.sunnah[el.dataset.k]; saveDay(k, day); },
   "hijri-off": el => saveSettings({hijriOffset: +el.dataset.v}),
+  "wr-sunnah": () => { state.sunnahOpen = !state.sunnahOpen; render(); },
   "app-look": el => { const v = el.dataset.v, radio = v === "radio", t = v === "dark" || v === "light" ? v : null;
     saveSettings(radio ? {look: "radio"} : {look: null, theme: t}); applyTheme(t, radio ? "radio" : null); },
   "prayer-pos": el => saveSettings({prayerPos: el.dataset.v === "bottom" ? "bottom" : "top"}),
