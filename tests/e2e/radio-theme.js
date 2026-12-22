@@ -5,10 +5,11 @@ const { populated } = require('../fixtures/populated');
 const T = '2026-12-05T13:10:00Z';
 (async () => {
   const browser = await launch(); const { server, url } = await serve();
-  const mk = async (scheme = 'light', route = 'settings', reduce = false) => {
+  const mk = async (scheme = 'light', route = 'settings', reduce = false, extra = {}) => {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'Africa/Cairo', colorScheme: scheme, serviceWorkers: 'block', reducedMotion: reduce ? 'reduce' : 'no-preference' });
     await ctx.clock.setFixedTime(new Date(T));
     const d = populated('2026-12-05');
+    d.settings = Object.assign({}, d.settings, extra);
     await ctx.addInitScript(x => { if (!localStorage.getItem('hayati-v1')) localStorage.setItem('hayati-v1', x); }, JSON.stringify(d));
     const p = await ctx.newPage(); p.errs = [];
     p.on('pageerror', e => p.errs.push(e.message));
@@ -87,6 +88,23 @@ const T = '2026-12-05T13:10:00Z';
     await pick(p, 'radio'); await p.goto(p.url().split('#')[0] + '#today'); await p.waitForTimeout(800);
     const w = await p.evaluate(() => [document.documentElement.scrollWidth, ...[...document.querySelectorAll('.rh-k, .rh-st, .rh-now')].map(e => Math.round(e.getBoundingClientRect().right))]);
     ok(w[0] <= 360 && w.slice(1).every(r => r <= 360), 'nothing wider than the screen: ' + w.join(','));
+    eq(p.errs, []); await p.ctx.close(); });
+
+  await test('Explore in the radio look follows the mock-up: plate, station tabs under a needle, «كمّل», four doors, five minutes', async () => {
+    const ex = { explore: { interests: ['islam', 'science', 'arabic', 'general', 'logic', 'programming'] } };
+    const p0 = await mk('light', 'explore', false, ex);
+    eq(await p0.$$('.ex-r-grille, .ex-r-dial, .ex-r-doors'), []);
+    ok(await p0.locator('nav.ex-tabs .ex-tab').count() === 4, 'the other looks keep the old tab row'); await p0.ctx.close();
+    const p = await mk('light', 'explore', false, Object.assign({ look: 'radio' }, ex)); await p.waitForTimeout(800);
+    const v = await p.evaluate(() => ({ plate: document.querySelector('.ex-r-plate')?.textContent, st: [...document.querySelectorAll('.ex-r-st .ex-tab')].map(b => b.dataset.k + ':' + b.getAttribute('aria-pressed')),
+      needle: document.querySelector('.ex-r-needle')?.style.left, lbl: [...document.querySelectorAll('.ex-r-lbl')].map(x => x.textContent),
+      doors: [...document.querySelectorAll('.ex-r-door')].map(x => x.getAttribute('href') || x.dataset.act + ':' + x.dataset.k), five: document.querySelector('.ex-r-five .ex-r-go')?.dataset.intent,
+      search: !!document.querySelector('.ex-r-search form.ex-search'), lib: !!document.querySelector('.ex-r-search a[href="#library"]'), oldTabs: document.querySelectorAll('nav.ex-tabs').length }));
+    eq(v, { plate: 'استكشف', st: ['for:true', 'knowledge:false', 'videos:false', 'challenge:false'], needle: '12.5%', lbl: ['كمّل من مكان ما وقفت', 'خمس دقايق؟'],
+      doors: ['#hadith', 'ex-tab:challenge', '#games', '#learn'], five: 'learn', search: true, lib: true, oldTabs: 0 });
+    await p.click('.ex-r-st .ex-tab[data-k="knowledge"]'); await p.waitForTimeout(400);
+    eq(await p.evaluate(() => [document.querySelector('.ex-r-needle').style.left, document.querySelector('.ex-r-st .ex-tab[aria-pressed="true"]').dataset.k]), ['37.5%', 'knowledge']);
+    const w = await p.evaluate(() => document.documentElement.scrollWidth); ok(w <= 390, 'no sideways scroll: ' + w);
     eq(p.errs, []); await p.ctx.close(); });
 
   await browser.close(); server.close();

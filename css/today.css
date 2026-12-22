@@ -490,3 +490,23 @@ main .card.hero.folded{display:flex;align-items:center;gap:8px;cursor:pointer;pa
   :root[data-look="radio"] .bnav button:focus-visible{outline-color:var(--brass)}
 }
 @media (prefers-reduced-motion:reduce){:root[data-look="radio"] .btn:active{transform:none}}
+/* the radio look's Explore (js/explore.js exRadioHead): grille and plate, the tabs as stations under a dial, the «كمّل» card,
+   four doors and the five-minute card, as in the owner's mock-up */
+.ex-r-grille{height:64px;border-radius:12px;background:repeating-linear-gradient(90deg,var(--accent) 0 3px,transparent 3px 9px);display:flex;align-items:center;justify-content:center;margin:0 0 12px}
+.ex-r-plate{margin:0;background:var(--bg);border:2px solid var(--ink);border-radius:999px;padding:0 22px;font-family:var(--heading);font-size:28px;font-weight:400;line-height:1.5;color:var(--ink)}
+.ex-r-dial{background:var(--ink);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;margin:0 0 12px}
+.ex-r-scale{position:relative;height:22px;background:repeating-linear-gradient(90deg,var(--brass) 0 1px,transparent 1px 8px) top/100% 10px no-repeat}
+.ex-r-needle{position:absolute;top:-4px;bottom:0;width:3px;margin-left:-1px;background:#E8473A;transition:left .6s cubic-bezier(.5,1.6,.5,1)}
+.ex-r-st{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.ex-r-st .ex-tab{min-height:44px;padding:4px;background:var(--surface);color:var(--ink);border:2px solid #140D08;border-bottom-width:4px;border-radius:6px;font-size:14px;font-weight:700;white-space:normal;line-height:1.2}
+.ex-r-st .ex-tab[aria-pressed="true"]{background:var(--brass);color:var(--ink);border-bottom-color:#140D08}
+.ex-r-card{border:2px solid var(--ink);border-radius:12px;padding:10px 12px;margin:0 0 12px;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.ex-r-five{flex-direction:row;align-items:center;justify-content:space-between;gap:10px}
+.ex-r-lbl{margin:0;font-size:12.5px;font-weight:700;color:var(--clay)}
+.ex-r-t{margin:0;font-family:var(--heading);font-size:18px;line-height:1.5;color:var(--ink)}
+.ex-r-go{min-height:44px;padding-inline:18px;flex:none}
+.ex-r-doors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 12px}
+.ex-r-door{display:flex;align-items:center;justify-content:center;text-align:center;min-height:64px;padding:4px 6px;background:var(--surface);border:2px solid var(--ink);border-bottom-width:5px;border-radius:6px;color:var(--ink);text-decoration:none;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.ex-r-door:active{border-bottom-width:2px;transform:translateY(3px)}
+.ex-r-search{margin-top:4px}
+@media (prefers-reduced-motion:reduce){.ex-r-needle{transition:none}.ex-r-door:active{transform:none}}

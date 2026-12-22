@@ -690,11 +690,28 @@ function exFilterSummary(){
 }
 function exHeader(){
   const tab = exTabOf();
+  const search = `<form class="ex-search" data-form="ex-search" role="search"><input type="search" name="q" value="${esc(state.exQ || "")}" placeholder="${L("دوّر على موضوع أو كلمة", "Search a topic or word")}" aria-label="${L("بحث في المحتوى", "Search content")}"><button class="btn">${L("بحث", "Search")}</button>${state.exQ ? `<button type="button" class="btn ghost" data-act="ex-q-clear">${L("مسح", "Clear")}</button>` : ""}</form>
+    <a class="btn sm" href="#library">${L("مكتبتي", "Library")}</a>`;
+  const tabs = EX_TABS.map(([k, a, e]) => `<button type="button" class="ex-tab" data-act="ex-tab" data-k="${k}" aria-pressed="${tab === k}">${L(a, e)}</button>`).join("");
+  const filters = ["for", "knowledge"].includes(tab) ? `<details class="ex-filters" id="ex-filters" ${state.exFiltOpen ? "open" : ""}><summary><span>${L("الفلاتر", "Filters")}</span> <span class="small muted">${esc(exFilterSummary())}</span></summary>${exControls()}</details>` : "";
+  if ((state.settings || {}).look === "radio") return exRadioHead(tab, tabs) + `<div class="ex-head ex-r-search">${search}</div>` + filters;
   return `<div class="ex-head"><h1>${L("استكشف", "Explore")}</h1>
-    <form class="ex-search" data-form="ex-search" role="search"><input type="search" name="q" value="${esc(state.exQ || "")}" placeholder="${L("دوّر على موضوع أو كلمة", "Search a topic or word")}" aria-label="${L("بحث في المحتوى", "Search content")}"><button class="btn">${L("بحث", "Search")}</button>${state.exQ ? `<button type="button" class="btn ghost" data-act="ex-q-clear">${L("مسح", "Clear")}</button>` : ""}</form>
-    <a class="btn sm" href="#library">${L("مكتبتي", "Library")}</a></div>
-    <nav class="ex-tabs" aria-label="${L("أقسام الاستكشاف", "Explore sections")}">${EX_TABS.map(([k, a, e]) => `<button type="button" class="ex-tab" data-act="ex-tab" data-k="${k}" aria-pressed="${tab === k}">${L(a, e)}</button>`).join("")}</nav>
-    ${["for", "knowledge"].includes(tab) ? `<details class="ex-filters" id="ex-filters" ${state.exFiltOpen ? "open" : ""}><summary><span>${L("الفلاتر", "Filters")}</span> <span class="small muted">${esc(exFilterSummary())}</span></summary>${exControls()}</details>` : ""}`;
+    ${search}</div>
+    <nav class="ex-tabs" aria-label="${L("أقسام الاستكشاف", "Explore sections")}">${tabs}</nav>
+    ${filters}`;
+}
+/* the radio look's Explore (owner's mock-up, 2026-12-22): a speaker grille with the title, the four tabs as stations under a
+   dial needle, one «كمّل» item, four doors and a five-minute card. Search, Library, filters and the set stay below, as before. */
+function exRadioHead(tab, tabs){
+  const n = Math.max(0, EX_TABS.findIndex(t => t[0] === tab)), r = exResumeList(1)[0], s = S();
+  const cont = r ? {t: esc(r.title), a: `data-act="${r.type === "video" ? "watch-open" : r.type === "interactive" ? "ex-show" : "ex-read"}" data-id="${esc(r.id)}"`, dir: exDir(r)}
+    : {t: L(`وردك من القرآن: صفحة ${s.readingPage}`, `Your Quran reading: page ${s.readingPage}`), a: `data-act="q-go-page" data-p="${s.readingPage}"`, dir: ""};
+  const door = (attr, ar, en) => `<${attr.startsWith("href") ? "a" : "button type=\"button\""} class="ex-r-door" ${attr}>${L(ar, en)}</${attr.startsWith("href") ? "a" : "button"}>`;
+  return `<div class="ex-r-grille"><h1 class="ex-r-plate">${L("استكشف", "Explore")}</h1></div>
+    <nav class="ex-r-dial" aria-label="${L("أقسام الاستكشاف", "Explore sections")}"><div class="ex-r-scale" aria-hidden="true"><span class="ex-r-needle" style="left:${12.5 + n * 25}%"></span></div><div class="ex-r-st" dir="ltr">${tabs}</div></nav>
+    <section class="ex-r-card"><p class="ex-r-lbl">${L("كمّل من مكان ما وقفت", "Pick up where you left off")}</p><p class="ex-r-t" ${cont.dir}>${cont.t}</p><button type="button" class="btn ex-r-go" ${cont.a}>${L("كمّل", "Continue")}</button></section>
+    <div class="ex-r-doors">${door('href="#hadith"', "رياض الصالحين", "Riyad as-Salihin")}${door('data-act="ex-tab" data-k="challenge"', "التحدي", "The challenge")}${door('href="#games"', "ألعاب", "Games")}${door('href="#learn"', "مسارات التعلّم", "Learning paths")}</div>
+    <section class="ex-r-card ex-r-five"><div><p class="ex-r-lbl">${L("خمس دقايق؟", "Five minutes?")}</p><p class="ex-r-t">${L("حاجة صغيرة تتعلمها دلوقتي", "Something small to learn now")}</p></div><button type="button" class="btn ex-r-go" data-act="ex-preset" data-only="" data-intent="learn" data-time="5">${L("يلا", "Go")}</button></section>`;
 }
 /* the pick of the day: one longer or richer item, the same all day, never repeated in the set below */
 function exFeatured(){

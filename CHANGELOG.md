@@ -1,3 +1,13 @@
+## 2026-12-22.04 — استكشف in the radio look follows its mock-up
+
+`APP_VERSION` 2026-12-22.03 → 2026-12-22.04 and `SHELL_CACHE` v207 → v208.
+
+- In the radio look, استكشف opens with its title on a plate over a speaker grille, as in the mock-up the owner approved.
+- The four tabs, لك, معرفة, فيديوهات and تحديات, are station keys on a dark dial, with a red needle over the one you are on.
+- Under the dial: a «كمّل من مكان ما وقفت» card with the first thing you left unfinished (or your Quran page when there is none) and a «كمّل» key; four doors, رياض الصالحين, التحدي, ألعاب and مسارات التعلّم; and a «خمس دقايق؟» card whose «يلا» sets a five-minute learning set.
+- Search, مكتبتي, the filters and the set itself follow below, as before.
+- The other looks keep استكشف as it was. Nothing stored changes.
+
 ## 2026-12-22.03 — the radio look reaches every page
 
 `APP_VERSION` 2026-12-22.02 → 2026-12-22.03 and `SHELL_CACHE` v206 → v207.
