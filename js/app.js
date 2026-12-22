@@ -1054,7 +1054,7 @@ function radioWorship(){
   const cfg = prayerCfg(), method = PRAYER_METHODS[cfg.mk] || {};
   return `<div class="wr-grille"><h1 class="wr-plate">${L("العبادات", "Worship")}</h1></div>${deenNav()}
     <section class="wr-panel"><h2 class="wr-h">${L("مواعيد الصلاة", "Prayer times")}</h2>${pr}
-      <p class="wr-meta">${esc(L(method.ar || "", method.en || ""))} · ${esc(cityName())} · ${L("مواعيد محسوبة، ممكن تفرق دقيقة أو اتنين عن جدول مسجدك.", "Calculated times; they can differ from your local timetable by a minute or two.")}</p></section>
+      <p class="wr-meta">${esc(L(method.ar || "", method.en || ""))} · ${L(`الفجر ${cfg.m.fajr}° · ${cfg.m.ishaMin ? "العشاء بعد المغرب بـ "+cfg.m.ishaMin+" دقيقة" : "العشاء "+cfg.m.isha+"°"} · العصر ${cfg.hanafi ? "حنفي" : "جمهور"}`, `Fajr ${cfg.m.fajr}° · ${cfg.m.ishaMin ? "Isha "+cfg.m.ishaMin+" min after Maghrib" : "Isha "+cfg.m.isha+"°"} · Asr ${cfg.hanafi ? "Hanafi" : "standard"}`)} · ${esc(cityName())} · ${L("مواعيد محسوبة، ممكن تفرق دقيقة أو اتنين عن جدول مسجدك.", "Calculated times; they can differ from your local timetable by a minute or two.")}</p></section>
     <section class="wr-dark"><h2 class="wr-h">${L("التقويم الهجري", "Islamic calendar")} <span>${L("أقرب ٣ مناسبات", "Nearest 3 occasions")}</span></h2>${ev.slice(0, 3).map(evRow).join("")}
       ${ev.length > 3 ? `<details id="hijri-all" class="wr-all" ${state.hijriAllOpen ? "open" : ""}><summary>${L("كل المناسبات", "All occasions")}</summary>${ev.slice(3).map(evRow).join("")}</details>` : ""}
       <p class="wr-note">${L("التواريخ حسب تقويم أم القرى، ولو رؤية الهلال في مصر اختلفت بيوم تقدر تعدّلها.", "Dates use the Umm al-Qura calendar. If Egypt's moon sighting differs by a day, you can adjust it.")}</p>

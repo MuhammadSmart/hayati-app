@@ -4,7 +4,7 @@
 
 - In the radio look, العبادات opens with its title on a plate over a speaker grille, as in the mock-up the owner approved. The bar of worship sections stays under it.
 - «مواعيد الصلاة» lists today's five prayer times, with the next prayer lit in brass and marked «الجاية».
-- Under the times: the calculation method, the city, and a note that calculated times can differ from a local timetable by a minute or two.
+- Under the times: the calculation method, its Fajr and Isha angles (or the Isha interval for Umm al-Qura), the Asr rule, the city, and a note that calculated times can differ from a local timetable by a minute or two.
 - A dark panel shows the nearest three occasions with their Hijri dates and how many days are left, a «كل المناسبات» key that opens the rest, the note that dates follow the Umm al-Qura calendar, and the link to adjust the Hijri date.
 - Two keys follow: «تفاصيل السنن» shows the sunnah card under them while it is open, and «إعدادات الصلاة» opens the prayer settings.
 - The other looks keep العبادات as it was. Nothing stored changes.
