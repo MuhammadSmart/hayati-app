@@ -490,3 +490,26 @@ main .card.hero.folded{display:flex;align-items:center;gap:8px;cursor:pointer;pa
   :root[data-look="radio"] .bnav button:focus-visible{outline-color:var(--brass)}
 }
 @media (prefers-reduced-motion:reduce){:root[data-look="radio"] .btn:active{transform:none}}
+/* the radio look's Worship (js/app.js radioWorship), as in the owner's mock-up */
+.wr-grille{height:64px;border-radius:12px;background:repeating-linear-gradient(90deg,var(--accent) 0 3px,transparent 3px 9px);display:flex;align-items:center;justify-content:center;margin:0 0 12px}
+.wr-plate{margin:0;background:var(--bg);border:2px solid var(--ink);border-radius:999px;padding:0 22px;font-family:var(--heading);font-size:28px;font-weight:400;line-height:1.5;color:var(--ink)}
+.wr-panel{border:2px solid var(--ink);border-radius:12px;padding:10px 12px 2px;margin:12px 0}
+.wr-h{margin:0 0 4px;font-family:var(--heading);font-size:18px;font-weight:400;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.wr-h span{font-family:var(--ui);font-size:12.5px;opacity:.85}
+.wr-row{display:flex;justify-content:space-between;align-items:center;min-height:42px;border-top:1px solid var(--line);font-weight:700;font-size:15px}
+.wr-row.on{background:var(--brass);margin:0 -12px;padding:0 12px;border-top-color:transparent}
+.wr-dark{background:var(--ink);color:var(--bg);border-radius:12px;padding:12px 14px;margin:0 0 12px;display:flex;flex-direction:column;gap:4px}
+.wr-dark .wr-h{color:#F6C46B}
+.wr-ev{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px solid #4A3526;font-weight:700;font-size:15px}
+.wr-ev .num{color:var(--brass);white-space:nowrap}
+.wr-all summary{display:flex;align-items:center;justify-content:center;min-height:48px;margin:6px 0 2px;background:#4A3526;color:var(--bg);border:2px solid #140D08;border-bottom-width:5px;border-radius:6px;font-weight:700;cursor:pointer;list-style:none}
+.wr-all summary::-webkit-details-marker{display:none}
+.wr-adj{align-self:flex-start;color:#D8C7A6;font-size:13px;min-height:44px;display:inline-flex;align-items:center}
+.wr-keys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 12px}
+.wr-key{display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;padding:4px 6px;background:var(--surface);border:2px solid var(--ink);border-bottom-width:5px;border-radius:6px;color:var(--ink);text-decoration:none;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.wr-key:active{border-bottom-width:2px;transform:translateY(3px)}
+.wr-key[aria-expanded="true"]{background:var(--brass)}
+@media (prefers-reduced-motion:reduce){.wr-key:active{transform:none}}
+.wr-ev small{display:block;font-size:12px;font-weight:500;color:#D8C7A6}
+.wr-meta{margin:6px 0 8px;font-size:12.5px;color:var(--ink-3)}
+.wr-note{margin:6px 0 0;font-size:12.5px;color:#D8C7A6;line-height:1.6}

@@ -5,7 +5,7 @@ const APP_MODE = !!window.HAYATI_APP;
    downloaded marks in shell.js. sw.js names the same cache in MUSHAF_CACHE and serves the pages from it; a literal that
    drifted from that name would put a downloaded page in a cache the worker never reads and wipes on the next activation. */
 const MUSHAF_CACHE_NAME = "hayati-mushaf-1441";
-const APP_VERSION = "2026-12-22.03";
+const APP_VERSION = "2026-12-22.05";
 window.__HAYATI_BUILD__ = APP_VERSION;
 
 /* Tafsir al-Muyassar is QuranEnc's arabic_moyassar dataset. Their published conditions (quoted in NOTICE.md §4) ask
@@ -1034,6 +1034,7 @@ function weekFocus(){ const prev = state.reviews[addDays(weekStart(todayKey()),-
 
 /* --- deen --- */
 function viewPrayers(){
+  if ((state.settings || {}).look === "radio") return radioWorship();
   /* #21 (one home per thing): the numbers on this page duplicated المراجعة's «أسبوعك بالأرقام» and are gone from here.
      Qada, fasting and Friday logging were removed on the owner's word (Dec 18); their stored records are left untouched. */
   /* the prayer settings are set once, so they live in Settings; the gear opens that group directly (#settings/prayer) */
@@ -1043,6 +1044,24 @@ function viewPrayers(){
   </div>`;
 }
 
+/* the radio look's Worship (owner's mock-up, 2026-12-22): the title on a plate over a speaker grille, today's prayer times with
+   the next one lit, the nearest three occasions on a dark panel, and two keys: the sunnah details (the same card as the other
+   looks, shown under the keys while open) and the prayer settings. The worship section bar stays under the title. */
+function radioWorship(){
+  const t = prayerTimes(todayKey()), np = nextPrayer(), ev = upcomingEvents(), open = !!state.sunnahOpen;
+  const pr = PRAYERS.map(p => `<div class="wr-row ${np.day === todayKey() && np.p.k === p.k ? "on" : ""}"><span>${L(p.ar, p.en)}${np.day === todayKey() && np.p.k === p.k ? L(" · الجاية", " · next") : ""}</span><span class="num">${fmtTime(t[p.k])}</span></div>`).join("");
+  const evRow = e => { const h = hijri(e.k); return `<div class="wr-ev"><span>${esc(L(e.e.ar, e.e.en))}<small>${inDays(e.days)}</small></span><span class="num">${LANG === "en" ? h.d : h.d.toLocaleString("ar-EG")} ${hMonth(h.m)}</span></div>`; };
+  const cfg = prayerCfg(), method = PRAYER_METHODS[cfg.mk] || {};
+  return `<div class="wr-grille"><h1 class="wr-plate">${L("العبادات", "Worship")}</h1></div>${deenNav()}
+    <section class="wr-panel"><h2 class="wr-h">${L("مواعيد الصلاة", "Prayer times")}</h2>${pr}
+      <p class="wr-meta">${esc(L(method.ar || "", method.en || ""))} · ${L(`الفجر ${cfg.m.fajr}° · ${cfg.m.ishaMin ? "العشاء بعد المغرب بـ "+cfg.m.ishaMin+" دقيقة" : "العشاء "+cfg.m.isha+"°"} · العصر ${cfg.hanafi ? "حنفي" : "جمهور"}`, `Fajr ${cfg.m.fajr}° · ${cfg.m.ishaMin ? "Isha "+cfg.m.ishaMin+" min after Maghrib" : "Isha "+cfg.m.isha+"°"} · Asr ${cfg.hanafi ? "Hanafi" : "standard"}`)} · ${esc(cityName())} · ${L("مواعيد محسوبة، ممكن تفرق دقيقة أو اتنين عن جدول مسجدك.", "Calculated times; they can differ from your local timetable by a minute or two.")}</p></section>
+    <section class="wr-dark"><h2 class="wr-h">${L("التقويم الهجري", "Islamic calendar")} <span>${L("أقرب ٣ مناسبات", "Nearest 3 occasions")}</span></h2>${ev.slice(0, 3).map(evRow).join("")}
+      ${ev.length > 3 ? `<details id="hijri-all" class="wr-all" ${state.hijriAllOpen ? "open" : ""}><summary>${L("كل المناسبات", "All occasions")}</summary>${ev.slice(3).map(evRow).join("")}</details>` : ""}
+      <p class="wr-note">${L("التواريخ حسب تقويم أم القرى، ولو رؤية الهلال في مصر اختلفت بيوم تقدر تعدّلها.", "Dates use the Umm al-Qura calendar. If Egypt's moon sighting differs by a day, you can adjust it.")}</p>
+      <a class="wr-adj" href="#settings/hijri">${L("تعديل التاريخ الهجري", "Adjust the Hijri date")}</a></section>
+    <div class="wr-keys"><button type="button" class="wr-key" data-act="wr-sunnah" aria-expanded="${open}" aria-controls="wr-sunnah">${L("تفاصيل السنن", "Sunnah details")}</button><a class="wr-key" href="#settings/prayer">${L("إعدادات الصلاة", "Prayer settings")}</a></div>
+    ${open ? `<div class="grid" id="wr-sunnah">${deenExtras("sunnah")}</div>` : ""}`;
+}
 function prayerSettingsRow(){
   const c = prayerCfg(), sel = (id, opts, cur, lbl) => `<label class="stack" style="gap:2px;flex:1 1 140px"><span class="lbl">${lbl}</span><select id="${id}" data-change="${id}">${opts.map(([v,a,e]) => `<option value="${esc(v)}" ${v===cur?"selected":""}>${esc(L(a,e))}</option>`).join("")}</select></label>`;
   const pos = S().prayerPos === "bottom" ? "bottom" : "top";
@@ -1055,7 +1074,7 @@ function prayerSettingsRow(){
   </div><div class="small muted" style="margin:-6px 0 10px">${L(`الفجر ${c.m.fajr}° · ${c.m.ishaMin ? "العشاء بعد المغرب بـ "+c.m.ishaMin+" دقيقة" : "العشاء "+c.m.isha+"°"} · إحداثيات تقريبية لوسط المدينة (توقيت القاهرة)`, `Fajr ${c.m.fajr}° · ${c.m.ishaMin ? "Isha "+c.m.ishaMin+" min after Maghrib" : "Isha "+c.m.isha+"°"} · approximate city-centre coordinates (Cairo time zone)`)}</div>  <div class="row" style="gap:8px;flex-wrap:wrap;margin:0 0 12px" role="group" aria-label="${L("تعديل المواقيت بالدقائق","Adjust times in minutes")}">${PRAYERS.map(x => `<label class="stack" style="gap:2px;flex:1 1 140px"><span class="lbl">${L(x.ar,x.en)} (${L("دقيقة","min")})</span>${numIn(`<input readonly type="number" min="-30" max="30" step="1" value="${c.adj[x.k]}" id="p-adj-${x.k}" data-change="p-adj" data-k="${x.k}" inputmode="numeric" style="width:44px">`)}</label>`).join("")}</div>
 `;
 }
-function deenExtras(){
+function deenExtras(part){
   const k = todayKey(), f0 = firstUse(), days = lastNDays(30).filter(d => d >= f0), n = days.length;
   const cnt = key => days.filter(d=>((state.days[d]||{}).sunnah||{})[key]).length;
   const rawDone = days.reduce((a,d)=>a+RAWATIB.filter(r=>((state.days[d]||{}).sunnah||{})[r]).length,0);
@@ -1066,12 +1085,14 @@ function deenExtras(){
   /* worship content before numbers (owner, Dec 18): the calendar comes first and shows the nearest three occasions; the rest
      and the per-sunnah rows sit behind a closed <details> whose state survives a render (js/shell.js toggle listener) */
   const evRow = e => `<div class="item"><div class="t"><b>${esc(L(e.e.ar,e.e.en))}</b><div class="small muted">${esc(fmtDay(e.k,{weekday:"long",day:"numeric",month:"long",year:"numeric"}))}</div></div><span class="chip ${e.days<=7?"gold":""}">${inDays(e.days)}</span></div>`;
-  return `
+  const hij = `
     <section class="card c6"><h2>${L("التقويم الهجري","Islamic calendar")}</h2><div class="list">
       ${ev.slice(0,3).map(evRow).join("")}</div>
       ${ev.length > 3 ? `<details id="hijri-all" class="dn-more" ${state.hijriAllOpen ? "open" : ""}><summary>${L(`كل المناسبات (${ev.length - 3})`, `All occasions (${ev.length - 3})`)}</summary><div class="list">${ev.slice(3).map(evRow).join("")}</div></details>` : ""}
       <p class="small muted" style="margin:12px 0 8px">${L("التواريخ حسب تقويم أم القرى، ولو رؤية الهلال في مصر اختلفت بيوم تقدر تعدّلها.","Dates use the Umm al-Qura calendar. If Egypt's moon sighting differs by a day, you can adjust it.")}</p>
-      <a class="btn sm" href="#settings/hijri">${L("تعديل التاريخ الهجري","Adjust the Hijri date")}</a></section>
+      <a class="btn sm" href="#settings/hijri">${L("تعديل التاريخ الهجري","Adjust the Hijri date")}</a></section>`;
+  /* the radio look draws the sunnah card on its own, behind its «تفاصيل السنن» key (radioWorship) */
+  const sun = `
     <section class="card c6"><h2>${L("السنن","Sunnah prayers")} <span class="right muted">${span}</span></h2>
       ${SUNNAH.some(x => cnt(x.k)) ? `<div class="metrics" style="margin-bottom:12px">
         <div class="metric"><span class="l">${L("السنن الرواتب (12 ركعة)","Regular sunnah (12 rak'ah)")}</span><span class="big num">${pct(rawDone,n*5)}%</span><span class="small muted">${L(`${rawDone} من ${n*5}`, `${rawDone} of ${n*5}`)}</span></div>
@@ -1080,6 +1101,7 @@ function deenExtras(){
       /* #97: eight rows of 0/30 with eight empty bars is a row of empty shells, not information. Nothing recorded in the
          last thirty days is said once, in words. */
       : `<div class="empty">${L("لسه مفيش سنن مسجّلة في آخر 30 يوم. أول ما تسجّل واحدة هتظهر هنا.","No sunnah recorded in the last 30 days yet. The first one you log shows here.")}</div>`}</section>`;
+  return part === "sunnah" ? sun : hij + sun;
 }
 
 /* --- quran --- */
