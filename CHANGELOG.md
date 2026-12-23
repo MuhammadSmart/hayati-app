@@ -1,3 +1,15 @@
+## 2026-12-23.08 — البلكونة's Explore and clip categories, hidden
+
+`APP_VERSION` 2026-12-23.07 → 2026-12-23.08 and `SHELL_CACHE` v216 → v217.
+
+- Still hidden: only the link `#look/balcony` shows it, and Explore does not change for anyone else.
+- «لك» shows its set on wooden shelves: books to read, framed clips to watch and three games to play. It is the same set with the same end, and the pick of the day is its first book.
+- A tap opens what it opened before: the item's card, the article, the clip or the game. A title on a shelf does not count as something seen until it is opened.
+- «معرفة» stands on the same shelves, and «تحديات» keeps its challenges with all nine games on shelves under them.
+- On «فيديوهات» the categories are arched windows with a picture each. Their order, numbers and filters are the same.
+- Subjects with no picture yet carry their name on the cover instead.
+- Nothing stored changes.
+
 ## 2026-12-23.07 — البلكونة's Today, hidden
 
 `APP_VERSION` 2026-12-23.06 → 2026-12-23.07 and `SHELL_CACHE` v215 → v216.

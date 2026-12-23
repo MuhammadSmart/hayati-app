@@ -124,6 +124,24 @@ const PAGES = ['today', 'explore', 'prayers', 'quran', 'adhkar', 'hadith', 'game
     await p.evaluate(() => { state.day = '2026-12-04'; render(); }); eq(await p.locator('.balcony').count(), 0); ok(await p.locator('#hero').isVisible(), 'another day opens the usual page');
     eq(p.errs, []); await p.ctx.close(); });
 
+  await test('Explore in the look: the whole set stands on shelves and opens what it opened before; the clip categories have pictures and the games are all there', async () => {
+    const explore = { interests: ['islam', 'science', 'arabic', 'general', 'logic', 'programming', 'video', 'family', 'personal'] };
+    const p = await mk({ settings: { look: 'balcony', explore }, hash: '#explore', width: 360 });
+    await p.waitForFunction(() => document.querySelector('.shelf-read') && state.exSet.lib && document.querySelector('.shelf-it use').getBBox().width > 0, null, { timeout: 15000 });
+    const ids = sel => p.evaluate(x => [...document.querySelectorAll(x)].map(e => e.dataset.id || e.dataset.k).sort(), sel);
+    const want = await p.evaluate(() => { const f = exFeatured(); return [...new Set((f ? [f.id] : []).concat(state.exSet.ids))].sort(); });
+    ok(want.length >= 5, 'a set: ' + want.length); eq(await ids('.shelf-read .shelf-it, .shelf-clip .shelf-it'), want);
+    eq(await p.evaluate(() => [document.querySelectorAll('.ex-card').length, document.querySelectorAll('.ex-end').length, document.querySelectorAll('.shelf-game .shelf-it').length]), [0, 1, 3]);
+    eq(await p.evaluate(ids => ids.filter(id => (state.library || {})[id]), want.filter(x => x.startsWith('isl-'))), [], 'a title on a shelf is not a thing seen');
+    await p.evaluate(axeSrc); const faults = () => p.evaluate(async () => (await axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] })).violations.filter(x => x.impact === 'serious' || x.impact === 'critical').map(x => x.id + ' ' + x.nodes.slice(0, 3).map(n => n.target.join(' ')).join(' | '))); eq(await faults(), []);
+    const id = (await ids('.shelf-read .shelf-it')).find(x => x.startsWith('isl-')); await p.click(`.shelf-it[data-id="${id}"]`); ok(await p.locator(`[id="ex-${id}"]`).isVisible(), 'a book opens its usual card'); await p.click('[data-act="ex-unshow"]'); eq(await ids('.shelf-read .shelf-it, .shelf-clip .shelf-it'), want);
+    await p.click('[data-act="ex-tab"][data-k="challenge"]'); eq(await ids('.shelf-game .shelf-it'), await p.evaluate(() => GAMES_LIST.map(g => g.id).sort()));
+    await p.click('[data-act="ex-tab"][data-k="videos"]'); await p.waitForSelector('.ex-cats'); eq(await p.evaluate(() => [...document.querySelectorAll('.ex-cats .ex-chip')].filter(x => !(x.querySelector('use').getBBox().width > 0)).map(x => x.dataset.k)), []);
+    await p.click('.ex-cats [data-k="family"]'); eq(await p.evaluate(() => [state.exVidTopic, document.querySelector('.ex-cats [data-k="family"]').getAttribute('aria-pressed')]), ['family', 'true']); eq(await faults(), []);
+    eq(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true); await p.click('[data-act="ex-tab"][data-k="challenge"]'); await p.click('.shelf-game [data-k="chess"]'); await p.waitForTimeout(500); eq(await p.evaluate(() => location.hash), '#games');
+    eq(p.errs, []); await p.ctx.close();
+    const q = await mk({ settings: { explore }, hash: '#explore' }); await q.waitForFunction(() => document.querySelector('.ex-card') && state.exSet.lib); eq(await q.locator('.shelf, .pc').count(), 0, 'the current look keeps its cards'); await q.ctx.close(); });
+
   await test('No page is wider than a 360 px phone in the look, in Arabic and in English', async () => {
     for (const lang of ['ar', 'en']){ const p = await mk({ settings: { look: 'balcony', lang }, hash: '#today', width: 360 }); await p.waitForTimeout(1500);
       for (const r of PAGES){ await go(p, '#' + r); const w = await p.evaluate(() => document.documentElement.scrollWidth); ok(w <= 360, `${lang} #${r} is ${w} px wide`); }

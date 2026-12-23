@@ -2,13 +2,13 @@
    data-look on :root picks one (applyTheme, js/app.js); light and dark work as everywhere else.
    A look changes only tokens the Mushaf sets for itself (css/today.css, "Rebrand PR 1"), so the Mushaf stays as it is. */
 :root[data-look="balcony"]{--bg:#FDEEE2; --surface:#FFFAF5; --surface-2:#F9E4D6; --line:#E3CFC6; --ink:#3B2140; --ink-2:#5B4160; --ink-3:#6B4F70; --accent:#B3125E; --accent-ink:#FFFFFF; --accent-soft:#FBDCE6; --gold:#80460A; --gold-soft:#FFE2B3; --brass:#D98A1B; --night:#1B2145; --night-2:#2B3365;
-  --sky:#FFCA85; --scene:url("../icons/look-balcony-day.svg"); --home:url("../icons/look-balcony-home-noon.svg"); --wall:#B5D9EE; --bar:#A8442F; --bar-ink:#FFFFFF; --bar-on:#FDEEE2; --bar-on-ink:#3B2140;
+  --sky:#FFCA85; --scene:url("../icons/look-balcony-day.svg"); --home:url("../icons/look-balcony-home-noon.svg"); --wall:#B5D9EE; --wall2:#8FC0DD; --wood:#B8733F; --wood2:#8A4F24; --frame:#FFFFFF; --bar:#A8442F; --bar-ink:#FFFFFF; --bar-on:#FDEEE2; --bar-on-ink:#3B2140;
   --heading:"Playpen Sans Arabic","IBM Plex Sans Arabic",sans-serif; --ui:"IBM Plex Sans Arabic",system-ui,"Segoe UI",Tahoma,sans-serif}
-@media (prefers-color-scheme:dark){:root[data-look="balcony"]:not([data-theme="light"]){--bg:#1B2145; --surface:#2B3365; --surface-2:#313A6F; --line:#475089; --ink:#FFEEDE; --ink-2:#DCCFD6; --ink-3:#BDB4CC; --accent:#FFB84D; --accent-ink:#2A1636; --accent-soft:#4A3B55; --gold:#FFC978; --gold-soft:#45385A; --brass:#FFB84D; --night:#0D1233; --night-2:#232C66; --sky:#0D1233; --scene:url("../icons/look-balcony-night.svg"); --home:url("../icons/look-balcony-home-night.svg"); --wall:#3A478C; --bar:#4E2342; --bar-ink:#FFEEDE; --bar-on:#FFEEDE; --bar-on-ink:#1B2145}}
-:root[data-look="balcony"][data-theme="dark"]{--bg:#1B2145; --surface:#2B3365; --surface-2:#313A6F; --line:#475089; --ink:#FFEEDE; --ink-2:#DCCFD6; --ink-3:#BDB4CC; --accent:#FFB84D; --accent-ink:#2A1636; --accent-soft:#4A3B55; --gold:#FFC978; --gold-soft:#45385A; --brass:#FFB84D; --night:#0D1233; --night-2:#232C66; --sky:#0D1233; --scene:url("../icons/look-balcony-night.svg"); --home:url("../icons/look-balcony-home-night.svg"); --wall:#3A478C; --bar:#4E2342; --bar-ink:#FFEEDE; --bar-on:#FFEEDE; --bar-on-ink:#1B2145}
+@media (prefers-color-scheme:dark){:root[data-look="balcony"]:not([data-theme="light"]){--bg:#1B2145; --surface:#2B3365; --surface-2:#313A6F; --line:#475089; --ink:#FFEEDE; --ink-2:#DCCFD6; --ink-3:#BDB4CC; --accent:#FFB84D; --accent-ink:#2A1636; --accent-soft:#4A3B55; --gold:#FFC978; --gold-soft:#45385A; --brass:#FFB84D; --night:#0D1233; --night-2:#232C66; --sky:#0D1233; --scene:url("../icons/look-balcony-night.svg"); --home:url("../icons/look-balcony-home-night.svg"); --wall:#3A478C; --wall2:#27316B; --wood:#6B4058; --wood2:#4A2A42; --frame:#E6E2F2; --bar:#4E2342; --bar-ink:#FFEEDE; --bar-on:#FFEEDE; --bar-on-ink:#1B2145}}
+:root[data-look="balcony"][data-theme="dark"]{--bg:#1B2145; --surface:#2B3365; --surface-2:#313A6F; --line:#475089; --ink:#FFEEDE; --ink-2:#DCCFD6; --ink-3:#BDB4CC; --accent:#FFB84D; --accent-ink:#2A1636; --accent-soft:#4A3B55; --gold:#FFC978; --gold-soft:#45385A; --brass:#FFB84D; --night:#0D1233; --night-2:#232C66; --sky:#0D1233; --scene:url("../icons/look-balcony-night.svg"); --home:url("../icons/look-balcony-home-night.svg"); --wall:#3A478C; --wall2:#27316B; --wood:#6B4058; --wood2:#4A2A42; --frame:#E6E2F2; --bar:#4E2342; --bar-ink:#FFEEDE; --bar-on:#FFEEDE; --bar-on-ink:#1B2145}
 /* the hour (data-time) changes the drawings and the strip above them; the page's own colours stay */
-:root[data-look="balcony"][data-time="dawn"]{--sky:#8D9AE0; --scene:url("../icons/look-balcony-dawn.svg"); --home:url("../icons/look-balcony-home-dawn.svg"); --wall:#C3CDF0}
-:root[data-look="balcony"][data-time="sunset"]{--sky:#EE7C95; --scene:url("../icons/look-balcony-sunset.svg"); --home:url("../icons/look-balcony-home-sunset.svg"); --wall:#B9A9DC}
+:root[data-look="balcony"][data-time="dawn"]{--sky:#8D9AE0; --scene:url("../icons/look-balcony-dawn.svg"); --home:url("../icons/look-balcony-home-dawn.svg"); --wall:#C3CDF0; --wall2:#A3AEDD}
+:root[data-look="balcony"][data-time="sunset"]{--sky:#EE7C95; --scene:url("../icons/look-balcony-sunset.svg"); --home:url("../icons/look-balcony-home-sunset.svg"); --wall:#B9A9DC; --wall2:#9582C4}
 /* red text is lighter at night so it reads on the tinted surfaces too; the prayer card drops its teal sky, since the look draws its own */
 :root[data-look="balcony"][data-theme="dark"] :is(#main:not(:has(.subnav a[href="#mushaf"][aria-current])),.sheet:not(:has(.msheet),.asheet)){--bad:#F7A199}
 :root[data-look="balcony"] #hero>.ls{display:none}
@@ -78,3 +78,31 @@
   .balcony{margin-inline:-16px}
   .balcony-table{margin-inline:-16px;padding-inline:16px}
 }
+/* Explore (js/looks.js, lookShelves): books, framed clips and game boxes on wooden shelves; the clip categories are arched windows */
+.shelf{--i1:var(--cb);--i2:#FDEEE2;--i3:#FFB638;--i4:#3B2140;margin:0 0 6px;padding-top:8px;background:linear-gradient(var(--wall),var(--wall2))}
+.shelf h2{margin:0;padding:6px 16px 8px;font-family:var(--heading);font-size:21px;line-height:1.5}
+.shelf-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:10px;padding:0 16px}
+.shelf-row::after{content:"";grid-column:1/-1;height:34px;margin:-10px -16px 0;background:linear-gradient(var(--wood) 11px,var(--wood2) 11px 16px,rgba(0,0,0,.13) 16px 24px,transparent 24px)}
+.shelf-it{display:block;width:100%;min-width:0;padding:0 0 10px;border:0;overflow:hidden;font:inherit;font-size:14px;font-weight:600;line-height:1.45;text-align:center;cursor:pointer;background:var(--cb);color:#FFF}
+.shelf-it:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.shelf-it .tx{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;padding:0 8px;overflow-wrap:anywhere}
+.shelf-it .s{display:block;padding:2px 6px 0;font-size:12px;font-weight:400}
+.shelf-it .day{display:inline-block;margin:0 4px 4px;padding:0 8px;border-radius:9px;background:#FFC62E;color:#3B2140;font-size:12px}
+.pc{display:grid;place-items:center;height:92px;margin-bottom:7px;overflow:hidden}
+.pc>svg{display:block;width:100%;height:92px}
+.pc>b{padding:0 6px;font-family:var(--heading);font-size:17px;line-height:1.4}
+.shelf-read .shelf-it{margin-top:var(--h);border-radius:3px 7px 7px 3px;box-shadow:inset -6px 0 rgba(0,0,0,.2),3px 0 0 #FFF8E6,4px 0 0 rgba(0,0,0,.13)}
+.shelf-clip .shelf-it{align-self:stretch;padding:6px 6px 10px;background:var(--frame);color:#3B2140;box-shadow:0 3px 8px rgba(0,0,0,.2)}
+.shelf-clip .pc{position:relative;background:var(--cb)}
+.shelf-clip .pc::after{content:"";position:absolute;left:6px;bottom:6px;width:30px;height:30px;border-radius:50%;background:#FFF url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Cpath d='M13 10v14l11-7z' fill='%233B2140'/%3E%3C/svg%3E") center/cover}
+.shelf-game{--i3:#D81B72}
+.shelf-game .shelf-it{border-radius:5px 5px 0 0;color:#3B2140}
+.shelf-game .pc>b{font-size:40px;line-height:1}
+:root[data-look="balcony"] .ex-cats{--i1:var(--cb);--i2:#FDEEE2;--i3:#FFB638;--i4:#3B2140;gap:10px}
+:root[data-look="balcony"] .ex-cats .ex-chip{padding:0 0 9px;overflow:hidden;border:3px solid transparent;border-radius:46px 46px 14px 14px;background:var(--surface);color:var(--ink);line-height:1.5}
+:root[data-look="balcony"] .ex-cats .ex-chip[aria-pressed="true"]{border-color:var(--ink);text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
+:root[data-look="balcony"] .ex-cats .pc{height:78px;margin-bottom:5px;background:var(--cb)}
+:root[data-look="balcony"] .ex-vtile{padding:6px 6px 10px;border-radius:4px;background:var(--frame);color:#3B2140;box-shadow:0 3px 8px rgba(0,0,0,.16)}
+:root[data-look="balcony"] .ex-vtile .muted{color:#5B4160}
+:root[data-look="balcony"] .ex-vthumb{border-radius:2px}
+@media (max-width:760px){.shelf{margin-inline:-16px}}
