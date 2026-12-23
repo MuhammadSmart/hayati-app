@@ -118,9 +118,12 @@ const PAGES = ['today', 'explore', 'prayers', 'quran', 'adhkar', 'hadith', 'game
     eq(await p.evaluate(() => JSON.parse(localStorage.getItem('hayati-v1')).days['2026-12-05'].prayers.asr), 'ontime');
     await p.click('#balcony-rest > summary'); await p.waitForFunction(() => state.balconyRest === true); await p.evaluate(() => render()); ok(await p.locator('#free').isVisible(), 'the row stays open after a redraw');
     ok(!(await p.locator('#langbtn').isVisible()), 'the language is in Settings');
+    const hit = q => q.evaluate(() => { scrollTo(0, 0); const at = s => { const e = document.querySelector(s), b = e.getBoundingClientRect(), t = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return e.contains(t); }; return [at('#day-pick'), [...document.querySelectorAll('#banner button')].every(b => { const r = b.getBoundingClientRect(); return b.contains(document.elementFromPoint(r.left + r.width / 2, r.top + 2)); })]; });
+    eq(await hit(p), [true, true], 'a tap on the date reaches it, not the wordmark over the drawing');
+    await p.evaluate(() => { state.undo = {label: 'x'}; render(); }); ok(await p.locator('#banner button').count() > 0, 'a banner'); eq(await hit(p), [true, true], 'a banner on the page keeps its buttons'); await p.evaluate(() => { state.undo = null; render(); });
     const first = await mk({ settings: { look: 'balcony' }, width: 360, hash: '#today' }); await first.evaluate(() => { state.days = {}; state.settings.setupDone = false; render(); });
     ok(await first.evaluate(() => { const a = document.getElementById('langbtn').getBoundingClientRect(), b = document.querySelector('.balcony-art .daybar').getBoundingClientRect(); return a.height >= 44 && (a.left >= b.right || a.top >= b.bottom); }), 'a first visit has the language button on Today, clear of the date');
-    await first.click('#langbtn'); eq(await first.evaluate(() => LANG), 'en'); eq(first.errs, []); await first.ctx.close();
+    eq(await hit(first), [true, true]); await first.click('#langbtn'); eq(await first.evaluate(() => LANG), 'en'); eq(first.errs, []); await first.ctx.close();
     await p.evaluate(() => { state.day = '2026-12-04'; render(); }); eq(await p.locator('.balcony').count(), 0); ok(await p.locator('#hero').isVisible(), 'another day opens the usual page');
     eq(p.errs, []); await p.ctx.close(); });
 
