@@ -51,7 +51,7 @@ const PAGES = ['today', 'explore', 'prayers', 'quran', 'adhkar', 'hadith', 'game
 
   await test('The Mushaf page and its sheets have the same colours with and without the look, day and night', async () => {
     for (const scheme of ['light', 'dark']){
-      const p = await mk({ hash: '#mushaf', scheme });
+      const p = await mk({ hash: '#mushaf', scheme, settings: scheme === 'dark' ? { theme: 'dark' } : {} });
       const read = () => p.evaluate(ts => { const out = {}; for (const [k, el] of [['page', document.getElementById('main')], ['sheet', document.querySelector('.sheet.asheet')]]){
         const c = getComputedStyle(el); out[k] = [...ts.map(t => c.getPropertyValue(t).trim()), c.fontFamily, c.color]; } return out; }, TOKENS);
       await p.evaluate(() => openAyaSheet(1, 1)); await p.waitForSelector('.sheet.asheet'); const before = await read();

@@ -7,6 +7,7 @@
 - The drawing follows the prayer times: dawn, day, sunset and night. After Isha the look is dark unless «فاتح» is chosen.
 - What shows only at its time follows the table. Everything else Today had waits in one closed row, «باقي يومك», in the person's own order.
 - Another day from the date still opens the usual page.
+- In the look at night, cards take the prototype's blue and red text is lighter. The prayer card is plain night blue, without its teal sky.
 - «اقرأ» shows one hadith, number 1314 from رياض الصالحين as the app already carries it, without its section number.
 - Nothing stored changes.
 
