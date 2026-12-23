@@ -5,7 +5,7 @@ const APP_MODE = !!window.HAYATI_APP;
    downloaded marks in shell.js. sw.js names the same cache in MUSHAF_CACHE and serves the pages from it; a literal that
    drifted from that name would put a downloaded page in a cache the worker never reads and wipes on the next activation. */
 const MUSHAF_CACHE_NAME = "hayati-mushaf-1441";
-const APP_VERSION = "2026-12-23.12";
+const APP_VERSION = "2026-12-23.13";
 window.__HAYATI_BUILD__ = APP_VERSION;
 
 /* Tafsir al-Muyassar is QuranEnc's arabic_moyassar dataset. Their published conditions (quoted in NOTICE.md §4) ask
@@ -2194,7 +2194,7 @@ window.MUSHAF_TOUCH = () => { if (state.view === "mushaf" && state.mushafMode ==
 /* the looks (css/looks.css): the same pages in other colours. Settings does not offer them until they are finished; #look/<id>
    puts one on for trying and #look/off takes it off (route and render in js/shell.js). hayati-look repeats the choice so
    index.html can put it on before the first paint. */
-const LOOKS = {balcony: {ar: "البلكونة", en: "The balcony"}, verbs: {ar: "أفعال", en: "Verbs"}};
+const LOOKS = {balcony: {ar: "البلكونة", en: "The balcony"}, verbs: {ar: "أفعال", en: "Verbs"}, sitting: {ar: "قعدة", en: "A sitting"}};
 const lookOf = s => s && Object.prototype.hasOwnProperty.call(LOOKS, s.look) ? s.look : "";
 /* which of the four hours a look shows, by the prayer times: before sunrise, up to Asr, up to Isha, night. A dark phone or a
    fixed dark is always night; a fixed light never is. */

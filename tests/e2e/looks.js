@@ -5,7 +5,7 @@ const { serve, launch, settle, test, ok, eq, summary } = require('./lib');
 const { populated } = require('../fixtures/populated');
 const css = fs.readFileSync(path.join(__dirname, '../../css/looks.css'), 'utf8');
 const axeSrc = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
-const TOKENS = [...new Set([...css.matchAll(/(--[a-z0-9-]+):/g)].map(m => m[1]))].filter(t => !['--heading', '--sky', '--scene', '--home', '--wall', '--wall2', '--wood', '--wood2', '--frame'].includes(t) && !/^--(bar|k\d|kt)/.test(t)); // the ones the app had before the looks
+const TOKENS = [...new Set([...css.matchAll(/(--[a-z0-9-]+):/g)].map(m => m[1]))].filter(t => !['--heading', '--sky', '--scene', '--home', '--wall', '--wall2', '--wood', '--wood2', '--frame'].includes(t) && !/^--(bar|k\d|kt|q-)/.test(t)); // the ones the app had before the looks
 const PAGES = ['today', 'explore', 'prayers', 'quran', 'adhkar', 'hadith', 'games', 'library', 'gym', 'people', 'reflect', 'life', 'settings', 'personalize'];
 (async () => {
   const browser = await launch(); const { server, url } = await serve();
@@ -60,7 +60,7 @@ const PAGES = ['today', 'explore', 'prayers', 'quran', 'adhkar', 'hadith', 'game
     eq(p.errs, []); await p.ctx.close(); });
 
   await test('The Mushaf page and its sheets have the same colours with and without the look, day and night', async () => {
-    for (const [look, scheme] of [['balcony', 'light'], ['balcony', 'dark'], ['verbs', 'light'], ['verbs', 'dark']]){
+    for (const [look, scheme] of [['balcony', 'light'], ['balcony', 'dark'], ['verbs', 'light'], ['verbs', 'dark'], ['sitting', 'light'], ['sitting', 'dark']]){
       const p = await mk({ hash: '#mushaf', scheme, settings: scheme === 'dark' ? { theme: 'dark' } : {} });
       const read = () => p.evaluate(ts => { const out = {}; for (const [k, el] of [['page', document.getElementById('main')], ['sheet', document.querySelector('.sheet.asheet')]]){
         const c = getComputedStyle(el); out[k] = [...ts.map(t => c.getPropertyValue(t).trim()), c.fontFamily, c.color]; } return out; }, TOKENS);
@@ -196,14 +196,36 @@ const PAGES = ['today', 'explore', 'prayers', 'quran', 'adhkar', 'hadith', 'game
     eq(p.errs, []); await p.ctx.close();
     const n = await mk({ settings: { look: 'verbs', explore: { interests: ['islam'] } }, hash: '#today' }); await n.evaluate(() => { state.balcony = 'watch'; render(); }); eq(await n.evaluate(() => [...document.querySelectorAll('.verb h2 button')].map(b => b.dataset.k + b.getAttribute('aria-expanded'))), ['prayfalse', 'readtrue', 'learnfalse', 'playfalse'], 'no clips, no «اتفرّج»'); await n.ctx.close(); });
 
+  await test('قعدة: the sitting fits the time asked for, walks its stops one by one and ends; a clip comes back to it, the night lock holds and nothing of it is stored', async () => {
+    const explore = { interests: ['islam', 'science', 'arabic', 'general', 'logic', 'video', 'family', 'personal'] };
+    const p = await mk({ settings: { look: 'sitting', explore }, hash: '#today', width: 360 }); await p.waitForTimeout(1500); await p.evaluate(axeSrc);
+    const faults = () => p.evaluate(async () => (await axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] })).violations.filter(x => x.impact === 'serious' || x.impact === 'critical').map(x => x.id + ' ' + x.nodes.slice(0, 3).map(n => n.target.join(' ')).join(' | ')));
+    eq(await p.evaluate(() => [...document.querySelectorAll('.sit-mins button')].map(b => b.dataset.v + b.getAttribute('aria-pressed'))), ['5false', '10true', '20false']); eq(await p.getAttribute('.sit-road', 'aria-label'), 'معلومة، مقطع قصير، لغز، وبعدها خلصت');
+    await tap(p, '.sit-mins [data-v="20"]'); eq(await p.evaluate(() => document.activeElement.dataset.v), '20'); const before = await stored(p);
+    await tap(p, '.sit-plan .btn'); await p.waitForSelector('.sit .ex-card', { timeout: 15000 }); eq(await p.evaluate(() => location.hash), '#explore/sit');
+    for (const m of [5, 10, 20]) eq(await p.evaluate(m => { const was = [state.sit, state.sitMins]; state.sitMins = m; const s = sitPlan(), t = s.stops.reduce((a, x) => a + exGet(x[1]).estimatedDuration, 0); [state.sit, state.sitMins] = was; return [s.stops.map(x => x[0]), t > 0 && t <= m * 60, new Set(s.stops.map(x => x[1])).size === s.stops.length]; }, m), [{ 5: ['fact', 'riddle'], 10: ['fact', 'clip', 'riddle'], 20: ['read', 'fact', 'clip', 'riddle'] }[m], true, true]);
+    for (const [i, type] of ['article', 'fact', 'video', 'puzzle'].entries()){
+      eq(await p.evaluate(() => [document.querySelectorAll('.sit .ex-card').length, document.querySelectorAll('.sit-steps .on').length, exGet(state.sit.stops[state.sit.step][1]).type]), [1, i + 1, type]); eq([type, await faults()], [type, []]);
+      if (type === 'article'){ await tap(p, '.sit [data-act="ex-read"]'); await tap(p, '#reader [data-act="ex-close"]'); ok(await p.locator('.sit .ex-card').isVisible(), 'the article closes on the sitting'); }
+      if (type === 'video'){ await tap(p, '.sit [data-act="watch-open"]'); await p.waitForSelector('.reels-back'); eq(await p.evaluate(() => [location.hash, state.watch.ids.length]), ['#watch', 1], 'one clip and no queue'); await p.evaluate(() => document.querySelector('.reels-back').click()); await p.waitForSelector('.sit .ex-card'); eq(await p.evaluate(() => state.sit.step), 2, 'back at the same stop'); }
+      if (type === 'puzzle') await tap(p, '.sit [data-act="ex-reveal"]');
+      await tap(p, '.sit [data-act="sit-next"]'); eq(await p.evaluate(() => document.activeElement.id), 'sit-h'); }
+    ok((await p.textContent('.sit')).includes('خلصت القعدة'), 'it ends'); eq(await faults(), []); const s = await stored(p); eq(Object.keys(s).filter(k => !(k in before)), []);
+    await tap(p, '[data-act="sit-end"]'); await p.waitForSelector('.sit-plan'); eq(await p.evaluate(() => [location.hash, state.sit.step]), ['#today', 0], 'a new sitting, not begun');
+    await tap(p, '#balcony-rest > summary'); await p.waitForFunction(() => state.balconyRest === true); for (const id of ['hero', 'free']) ok(await p.locator('#' + id).isVisible(), id + ' is in the rest of the day');
+    await go(p, '#explore'); await p.waitForFunction(() => document.querySelector('.shelf-it use') && state.exSet.lib, null, { timeout: 15000 }); eq(await p.locator('.sit').count(), 0); eq(await faults(), []); await tap(p, '[data-act="ex-tab"][data-k="videos"]'); await p.waitForSelector('.ex-cats .pc'); eq(await faults(), []);
+    eq(p.errs, []); await p.ctx.close();
+    const n = await mk({ settings: { look: 'sitting', explore: Object.assign({ nightLock: true }, explore) }, hash: '#explore/sit', at: '03:00' }); eq(await n.locator('.sit').count(), 0); ok(await n.locator('[data-act="ex-unlock"]').isVisible(), 'the night lock holds'); await n.ctx.close();
+    const o = await mk({ hash: '#explore/sit' }); eq(await o.locator('.sit').count(), 0, 'no sitting without the look'); eq(o.errs, []); await o.ctx.close(); });
+
   await test('No page is wider than a 360 px phone in the look, in Arabic and in English', async () => {
-    for (const [look, lang] of [['balcony', 'ar'], ['balcony', 'en'], ['verbs', 'ar'], ['verbs', 'en']]){ const p = await mk({ settings: { look, lang }, hash: '#today', width: 360 }); await p.waitForTimeout(1500);
+    for (const [look, lang] of [['balcony', 'ar'], ['balcony', 'en'], ['verbs', 'ar'], ['verbs', 'en'], ['sitting', 'ar'], ['sitting', 'en']]){ const p = await mk({ settings: { look, lang }, hash: '#today', width: 360 }); await p.waitForTimeout(1500);
       for (const r of PAGES){ await go(p, '#' + r); const w = await p.evaluate(() => document.documentElement.scrollWidth); ok(w <= 360, `${look} ${lang} #${r} is ${w} px wide`); }
       eq(p.errs, []); await p.ctx.close(); } });
 
   await test('Every page in the look has no serious accessibility fault, contrast included, day and night', async () => {
     const bad = [];
-    for (const [look, scheme] of [['balcony', 'light'], ['balcony', 'dark'], ['verbs', 'light'], ['verbs', 'dark']]){ const p = await mk({ settings: { look }, scheme, hash: '#today' }); await p.evaluate(axeSrc);
+    for (const [look, scheme] of [['balcony', 'light'], ['balcony', 'dark'], ['verbs', 'light'], ['verbs', 'dark'], ['sitting', 'light'], ['sitting', 'dark']]){ const p = await mk({ settings: { look }, scheme, hash: '#today' }); await p.evaluate(axeSrc);
       for (const r of PAGES){ await go(p, '#' + r);
         for (const v of await p.evaluate(async () => (await axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] })).violations.filter(x => x.impact === 'serious' || x.impact === 'critical')
           .map(x => x.id + ' ' + x.nodes.slice(0, 3).map(n => n.target.join(' ') + ' ' + ((n.any[0] || {}).message || '').slice(0, 150)).join(' | ')))) bad.push(`${look} ${scheme} #${r}: ${v}`); }

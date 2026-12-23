@@ -957,6 +957,7 @@ function viewExplore(){
   if (exNightLocked()) return `<div class="ex-head"><h1>${L("استكشف", "Explore")}</h1></div><section class="card"><h2>${L("وقت النوم", "Bedtime")}</h2><p>${L("اخترت إن الاستكشاف يقفل من وقت النوم لحد الفجر.", "You chose to close Explore from bedtime until Fajr.")}</p><div class="row" style="gap:8px"><button class="btn" data-act="open-adhkar" data-n="أذكار النوم">${L("أذكار النوم", "Adhkar before sleep")}</button><button class="btn ghost" data-act="ex-unlock">${L("افتحه المرة دي", "Open it this time")}</button></div></section>`;
   if (first || none || state.exPickOpen) return `<div class="ex-head"><h1>${L("استكشف", "Explore")}</h1></div>` + interestsPicker(first || none);
   needContent();
+  if (state.sitOpen) return viewSit();
   needIsl();
   const head = exHeader() + exLoadNote(), tab = exTabOf();
   if (state.exQ) return head + exSearchResults();
@@ -1537,6 +1538,7 @@ function reelSlide(it, i){
   </article>`;
 }
 function reelEnd(){
+  if (state.watch && state.watch.sit) return `<article class="reel reel-end" data-i="end"><div class="reel-endbox"><div class="reel-endt">${L("المقطع خلص", "That was the clip")}</div><div class="row" style="justify-content:center"><a class="btn" href="#explore/sit">${L("كمّل القعدة", "Continue the sitting")}</a></div></div></article>`;
   return `<article class="reel reel-end" data-i="end"><div class="reel-endbox">
     <div class="reel-endt">${L("خلصت المقاطع المتاحة", "That's every clip available")}</div>
     <p>${L("مفيش مقاطع جديدة عليك دلوقتي. مش بنكرر اللي شفته، ومش بنحط مواضيع مش من اختيارك عشان نكمّل.", "No new clips for you right now. Nothing you watched is repeated, and nothing outside your topics is added to keep going.")}</p>
@@ -1622,7 +1624,7 @@ function reelSyncDom(){
 function viewWatch(){
   reelQueue();
   const list = reelPool(), n = list.length;
-  const top = `<div class="reels-top"><a class="reels-back" href="#explore" aria-label="${L("رجوع", "Back")}"><span aria-hidden="true">‹</span></a>`;
+  const top = `<div class="reels-top"><a class="reels-back" href="${state.watch && state.watch.sit ? "#explore/sit" : "#explore"}" aria-label="${L("رجوع", "Back")}"><span aria-hidden="true">‹</span></a>`;
   if (!n) return `<section class="watch reels" id="watch" aria-label="${L("مقاطع", "Clips")}"><h1 class="sr">${L("مقاطع", "Clips")}</h1>${top}<span></span></div>
     <div class="empty">${!exProfile().interests.includes("video") ? L("المقاطع مش من اهتماماتك، فمش بنقترح منها.", "Clips aren't among your interests, so none are suggested.") + `<div class="row" style="justify-content:center;margin-top:10px"><button type="button" class="btn primary" data-act="ex-add-interest" data-c="video">${L("ضيف المقاطع لاهتماماتك", "Add clips to your interests")}</button></div>` : vidSubjectGap() && vidSubjectHelp() ? vidSubjectHelp() : contentUsable() || CONTENT.status === "error" ? L("مفيش مقاطع جديدة عليك دلوقتي. اللي اتفرجت عليه في تبويب الفيديوهات تحت «اتفرجت عليها».", "No clips new to you right now. The ones you watched are in the Videos tab under “Watched”.") : L("بنحمّل…", "Loading…")}</div></section>`;
   /* a direct #watch link can render before the catalogue finishes loading (boot renders once, and the content-ready
@@ -1633,7 +1635,7 @@ function viewWatch(){
   const i = clamp(state.watch.i || 0, 0, n - 1); state.watch.i = i; REEL.keep = true;
   return `<section class="watch reels" id="watch" aria-label="${L("مقاطع", "Clips")}">
     <h1 class="sr">${L("مقاطع", "Clips")}</h1>
-    <div class="reels-top"><a class="reels-back" href="#explore" aria-label="${L("رجوع", "Back")}"><span aria-hidden="true">‹</span></a>
+    <div class="reels-top"><a class="reels-back" href="${state.watch && state.watch.sit ? "#explore/sit" : "#explore"}" aria-label="${L("رجوع", "Back")}"><span aria-hidden="true">‹</span></a>
       <span class="reels-count" aria-live="polite">${L(`${(i + 1)} من ${n}`, `${i + 1} of ${n}`)}</span>
       <span class="reels-nav"><button type="button" class="reel-btn sm" data-act="reel-prev" aria-label="${L("المقطع اللي قبله", "Previous clip")}" ${i === 0 ? "disabled" : ""}><span aria-hidden="true">▲</span></button>
       <button type="button" class="reel-btn sm" data-act="reel-next" aria-label="${L("المقطع اللي بعده", "Next clip")}"><span aria-hidden="true">▼</span></button></span></div>
@@ -1963,7 +1965,7 @@ Object.assign(ACT, {
   /* the tapped clip opens first and the queue goes on after it (ranked and varied by channel as before), so a tap on the
      first tile never opens on "62 of 64" with two clips left ahead */
   "watch-open": el => { const id = el.dataset.id, it = exGet(id), rest = watchIds().filter(x => x !== id).map(x => exGet(x)).filter(x => x && x.video);
-    const ids = it && it.video ? vidDiverse([it].concat(rest)).map(x => x.id) : [id].concat(rest.map(x => x.id)); state.watch = {ids, i: 0, sig: reelQueueSig()}; state.exPlay = null; reelRelease(); location.hash = "#watch"; },
+    const ids = it && it.video ? vidDiverse([it].concat(rest)).map(x => x.id) : [id].concat(rest.map(x => x.id)); state.watch = {ids: state.sitOpen ? [id] : ids, i: 0, sig: reelQueueSig(), sit: state.sitOpen}; state.exPlay = null; reelRelease(); location.hash = "#watch"; },
   /* Reels (3.3): every control acts on the one live player. None of them re-renders the view, so the clip keeps playing. */
   "reel-toggle": () => reelToggle(),
   "reel-mute": () => reelMute(),

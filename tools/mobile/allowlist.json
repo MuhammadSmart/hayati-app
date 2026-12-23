@@ -410,6 +410,42 @@
       "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
     },
     {
+      "path": "fonts/Almarai-400-arabic.woff2",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
+    },
+    {
+      "path": "fonts/Almarai-400-latin.woff2",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
+    },
+    {
+      "path": "fonts/Almarai-700-arabic.woff2",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
+    },
+    {
+      "path": "fonts/Almarai-700-latin.woff2",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
+    },
+    {
+      "path": "fonts/BalooBhaijaan2-800-arabic.woff2",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
+    },
+    {
+      "path": "fonts/BalooBhaijaan2-800-latin.woff2",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
+    },
+    {
       "path": "fonts/OFL-Amiri.txt",
       "class": "B",
       "licence": "documented",
@@ -435,6 +471,18 @@
     },
     {
       "path": "fonts/OFL-Rubik.txt",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
+    },
+    {
+      "path": "fonts/OFL-Almarai.txt",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
+    },
+    {
+      "path": "fonts/OFL-BalooBhaijaan2.txt",
       "class": "B",
       "licence": "documented",
       "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
@@ -501,6 +549,18 @@
     },
     {
       "path": "icons/look-verbs.svg",
+      "class": "A",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati, no third-party terms"
+    },
+    {
+      "path": "icons/look-sitting-day.svg",
+      "class": "A",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati, no third-party terms"
+    },
+    {
+      "path": "icons/look-sitting-night.svg",
       "class": "A",
       "licence": "project",
       "noticeRef": "project: authored for Hayati, no third-party terms"
