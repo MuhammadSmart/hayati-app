@@ -1,6 +1,6 @@
 {
   "id": "videos",
-  "version": "2026-12-10.3",
+  "version": "2026-12-23.1",
   "schemaVersion": 2,
   "title": {
     "ar": "مقاطع مختارة",
@@ -153,9 +153,9 @@
         "sourceChannel": "@قناةأمجدسميرالعلمية",
         "sourceUrl": "https://www.youtube.com/watch?v=t3rLQcqrhoc",
         "durationSeconds": 35,
-        "topic": "meaning",
+        "topic": "islam",
         "topics": [
-          "meaning"
+          "islam"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -210,9 +210,9 @@
         "sourceChannel": "@قناةأمجدسميرالعلمية",
         "sourceUrl": "https://www.youtube.com/watch?v=2EMk2Thkp_I",
         "durationSeconds": 37,
-        "topic": "meaning",
+        "topic": "character",
         "topics": [
-          "meaning"
+          "character"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -267,9 +267,9 @@
         "sourceChannel": "@قناةأمجدسميرالعلمية",
         "sourceUrl": "https://www.youtube.com/watch?v=7ReVhC7bd5A",
         "durationSeconds": 37,
-        "topic": "meaning",
+        "topic": "islam",
         "topics": [
-          "meaning"
+          "islam"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -381,9 +381,9 @@
         "sourceChannel": "@amgad_samir",
         "sourceUrl": "https://www.youtube.com/watch?v=vWJDX_MlfUQ",
         "durationSeconds": 38,
-        "topic": "meaning",
+        "topic": "islam",
         "topics": [
-          "meaning"
+          "islam"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -438,9 +438,9 @@
         "sourceChannel": "@قناةأمجدسميرالعلمية",
         "sourceUrl": "https://www.youtube.com/watch?v=eO2RuIAFX48",
         "durationSeconds": 39,
-        "topic": "meaning",
+        "topic": "islam",
         "topics": [
-          "meaning"
+          "islam"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -552,9 +552,9 @@
         "sourceChannel": "@قناةأمجدسميرالعلمية",
         "sourceUrl": "https://www.youtube.com/watch?v=jmu6aweHFuM",
         "durationSeconds": 41,
-        "topic": "meaning",
+        "topic": "self",
         "topics": [
-          "meaning"
+          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -609,9 +609,9 @@
         "sourceChannel": "@قناةأمجدسميرالعلمية",
         "sourceUrl": "https://www.youtube.com/watch?v=kNNN189iq2g",
         "durationSeconds": 43,
-        "topic": "meaning",
+        "topic": "parenting",
         "topics": [
-          "meaning"
+          "parenting"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -781,9 +781,9 @@
         "sourceChannel": "@قناةأمجدسميرالعلمية",
         "sourceUrl": "https://www.youtube.com/watch?v=RfRdPucEQiE",
         "durationSeconds": 44,
-        "topic": "meaning",
+        "topic": "parenting",
         "topics": [
-          "meaning"
+          "parenting"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -896,9 +896,9 @@
         "sourceChannel": "@قناةأمجدسميرالعلمية",
         "sourceUrl": "https://www.youtube.com/watch?v=c3v7SRB-gQA",
         "durationSeconds": 45,
-        "topic": "meaning",
+        "topic": "character",
         "topics": [
-          "meaning"
+          "character"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -1010,9 +1010,9 @@
         "sourceChannel": "@قناةأمجدسميرالعلمية",
         "sourceUrl": "https://www.youtube.com/watch?v=xZ2LFmhTcyY",
         "durationSeconds": 46,
-        "topic": "meaning",
+        "topic": "islam",
         "topics": [
-          "meaning"
+          "islam"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -1067,9 +1067,9 @@
         "sourceChannel": "@قناةأمجدسميرالعلمية",
         "sourceUrl": "https://www.youtube.com/watch?v=3h6y5mi2eGA",
         "durationSeconds": 46,
-        "topic": "meaning",
+        "topic": "islam",
         "topics": [
-          "meaning"
+          "islam"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -1238,9 +1238,9 @@
         "sourceChannel": "@amgad_samir",
         "sourceUrl": "https://www.youtube.com/watch?v=oDXRx0USZLk",
         "durationSeconds": 48,
-        "topic": "meaning",
+        "topic": "self",
         "topics": [
-          "meaning"
+          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -1295,9 +1295,9 @@
         "sourceChannel": "@قناةأمجدسميرالعلمية",
         "sourceUrl": "https://www.youtube.com/watch?v=lbZTPhhbbLQ",
         "durationSeconds": 48,
-        "topic": "meaning",
+        "topic": "self",
         "topics": [
-          "meaning"
+          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -1467,9 +1467,9 @@
         "sourceChannel": "@قناةأمجدسميرالعلمية",
         "sourceUrl": "https://www.youtube.com/watch?v=t39SUb6mNYk",
         "durationSeconds": 52,
-        "topic": "meaning",
+        "topic": "character",
         "topics": [
-          "meaning"
+          "character"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -1524,9 +1524,9 @@
         "sourceChannel": "@قناةأمجدسميرالعلمية",
         "sourceUrl": "https://www.youtube.com/watch?v=A1O0TB6A3TE",
         "durationSeconds": 53,
-        "topic": "meaning",
+        "topic": "quran",
         "topics": [
-          "meaning"
+          "quran"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -1581,9 +1581,9 @@
         "sourceChannel": "@amgad_samir",
         "sourceUrl": "https://www.youtube.com/watch?v=1kmFAcsb6JI",
         "durationSeconds": 54,
-        "topic": "meaning",
+        "topic": "islam",
         "topics": [
-          "meaning"
+          "islam"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -1638,9 +1638,9 @@
         "sourceChannel": "@قناةأمجدسميرالعلمية",
         "sourceUrl": "https://www.youtube.com/watch?v=v8gljkK_5z4",
         "durationSeconds": 54,
-        "topic": "meaning",
+        "topic": "character",
         "topics": [
-          "meaning"
+          "character"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -1866,9 +1866,9 @@
         "sourceChannel": "@amgad_samir",
         "sourceUrl": "https://www.youtube.com/watch?v=F3oLoXx7xQo",
         "durationSeconds": 58,
-        "topic": "meaning",
+        "topic": "islam",
         "topics": [
-          "meaning"
+          "islam"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -1923,9 +1923,9 @@
         "sourceChannel": "@amgad_samir",
         "sourceUrl": "https://www.youtube.com/watch?v=0EGN1nfSEn0",
         "durationSeconds": 58,
-        "topic": "meaning",
+        "topic": "quran",
         "topics": [
-          "meaning"
+          "quran"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -2037,9 +2037,9 @@
         "sourceChannel": "@amgad_samir",
         "sourceUrl": "https://www.youtube.com/watch?v=_ixIeW0v-qw",
         "durationSeconds": 60,
-        "topic": "meaning",
+        "topic": "communication",
         "topics": [
-          "meaning"
+          "communication"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -2208,9 +2208,9 @@
         "sourceChannel": "@قناةأمجدسميرالعلمية",
         "sourceUrl": "https://www.youtube.com/watch?v=RuAM4wl9wFM",
         "durationSeconds": 61,
-        "topic": "meaning",
+        "topic": "islam",
         "topics": [
-          "meaning"
+          "islam"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -2265,9 +2265,9 @@
         "sourceChannel": "@amgad_samir",
         "sourceUrl": "https://www.youtube.com/watch?v=vILhQlju2Pw",
         "durationSeconds": 62,
-        "topic": "meaning",
+        "topic": "family",
         "topics": [
-          "meaning"
+          "family"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -2436,9 +2436,9 @@
         "sourceChannel": "@قناةأمجدسميرالعلمية",
         "sourceUrl": "https://www.youtube.com/watch?v=igEIsPYonOQ",
         "durationSeconds": 62,
-        "topic": "meaning",
+        "topic": "quran",
         "topics": [
-          "meaning"
+          "quran"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -2493,9 +2493,9 @@
         "sourceChannel": "@amgad_samir",
         "sourceUrl": "https://www.youtube.com/watch?v=FB1cX7sbL_c",
         "durationSeconds": 63,
-        "topic": "meaning",
+        "topic": "family",
         "topics": [
-          "meaning"
+          "family"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -2550,9 +2550,9 @@
         "sourceChannel": "@amgad_samir",
         "sourceUrl": "https://www.youtube.com/watch?v=60BZIiq3EmM",
         "durationSeconds": 64,
-        "topic": "meaning",
+        "topic": "quran",
         "topics": [
-          "meaning"
+          "quran"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -2607,9 +2607,9 @@
         "sourceChannel": "@amgad_samir",
         "sourceUrl": "https://www.youtube.com/watch?v=Lc2pwTqgQn0",
         "durationSeconds": 66,
-        "topic": "meaning",
+        "topic": "islam",
         "topics": [
-          "meaning"
+          "islam"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -2778,9 +2778,9 @@
         "sourceChannel": "@amgad_samir",
         "sourceUrl": "https://www.youtube.com/watch?v=J1blIfe7xqs",
         "durationSeconds": 68,
-        "topic": "meaning",
+        "topic": "islam",
         "topics": [
-          "meaning"
+          "islam"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -2835,9 +2835,9 @@
         "sourceChannel": "@قناةأمجدسميرالعلمية",
         "sourceUrl": "https://www.youtube.com/watch?v=z01vRjaiH_U",
         "durationSeconds": 68,
-        "topic": "meaning",
+        "topic": "communication",
         "topics": [
-          "meaning"
+          "communication"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -2892,9 +2892,9 @@
         "sourceChannel": "@قناةأمجدسميرالعلمية",
         "sourceUrl": "https://www.youtube.com/watch?v=BVow0x1F1Sc",
         "durationSeconds": 69,
-        "topic": "meaning",
+        "topic": "character",
         "topics": [
-          "meaning"
+          "character"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -3063,9 +3063,9 @@
         "sourceChannel": "@amgad_samir",
         "sourceUrl": "https://www.youtube.com/watch?v=qtasJV8iU08",
         "durationSeconds": 74,
-        "topic": "meaning",
+        "topic": "islam",
         "topics": [
-          "meaning"
+          "islam"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -3120,9 +3120,9 @@
         "sourceChannel": "@قناةأمجدسميرالعلمية",
         "sourceUrl": "https://www.youtube.com/watch?v=LZYfsCQvybM",
         "durationSeconds": 74,
-        "topic": "meaning",
+        "topic": "quran",
         "topics": [
-          "meaning"
+          "quran"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -3177,9 +3177,9 @@
         "sourceChannel": "@قناةأمجدسميرالعلمية",
         "sourceUrl": "https://www.youtube.com/watch?v=vGIVPahBDwA",
         "durationSeconds": 74,
-        "topic": "meaning",
+        "topic": "self",
         "topics": [
-          "meaning"
+          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -3291,9 +3291,9 @@
         "sourceChannel": "@amgad_samir",
         "sourceUrl": "https://www.youtube.com/watch?v=Pe40Ba6E2VY",
         "durationSeconds": 78,
-        "topic": "meaning",
+        "topic": "islam",
         "topics": [
-          "meaning"
+          "islam"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -3348,9 +3348,9 @@
         "sourceChannel": "@amgad_samir",
         "sourceUrl": "https://www.youtube.com/watch?v=XkJlxBFeQCc",
         "durationSeconds": 79,
-        "topic": "meaning",
+        "topic": "family",
         "topics": [
-          "meaning"
+          "family"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -3405,9 +3405,9 @@
         "sourceChannel": "@قناةأمجدسميرالعلمية",
         "sourceUrl": "https://www.youtube.com/watch?v=8BzQq1W7gDk",
         "durationSeconds": 79,
-        "topic": "meaning",
+        "topic": "quran",
         "topics": [
-          "meaning"
+          "quran"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -3519,9 +3519,9 @@
         "sourceChannel": "@amgad_samir",
         "sourceUrl": "https://www.youtube.com/watch?v=44KOra_U5bQ",
         "durationSeconds": 81,
-        "topic": "meaning",
+        "topic": "quran",
         "topics": [
-          "meaning"
+          "quran"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -3576,9 +3576,9 @@
         "sourceChannel": "@amgad_samir",
         "sourceUrl": "https://www.youtube.com/watch?v=oV6DkqoHvTU",
         "durationSeconds": 81,
-        "topic": "meaning",
+        "topic": "quran",
         "topics": [
-          "meaning"
+          "quran"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -3690,9 +3690,9 @@
         "sourceChannel": "@amgad_samir",
         "sourceUrl": "https://www.youtube.com/watch?v=tGflhQNqVEk",
         "durationSeconds": 82,
-        "topic": "meaning",
+        "topic": "islam",
         "topics": [
-          "meaning"
+          "islam"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -3804,9 +3804,9 @@
         "sourceChannel": "@قناةأمجدسميرالعلمية",
         "sourceUrl": "https://www.youtube.com/watch?v=n3OoYrt32bI",
         "durationSeconds": 82,
-        "topic": "meaning",
+        "topic": "islam",
         "topics": [
-          "meaning"
+          "islam"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -3861,9 +3861,9 @@
         "sourceChannel": "@amgad_samir",
         "sourceUrl": "https://www.youtube.com/watch?v=xwB2Fy-YwCQ",
         "durationSeconds": 84,
-        "topic": "meaning",
+        "topic": "islam",
         "topics": [
-          "meaning"
+          "islam"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -3975,9 +3975,9 @@
         "sourceChannel": "@قناةأمجدسميرالعلمية",
         "sourceUrl": "https://www.youtube.com/watch?v=DEZ2F7aliJo",
         "durationSeconds": 85,
-        "topic": "meaning",
+        "topic": "islam",
         "topics": [
-          "meaning"
+          "islam"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -4089,9 +4089,9 @@
         "sourceChannel": "@amgad_samir",
         "sourceUrl": "https://www.youtube.com/watch?v=qn6c0bxD7yU",
         "durationSeconds": 86,
-        "topic": "meaning",
+        "topic": "family",
         "topics": [
-          "meaning"
+          "family"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -4146,9 +4146,9 @@
         "sourceChannel": "@قناةأمجدسميرالعلمية",
         "sourceUrl": "https://www.youtube.com/watch?v=2uxTLiMJYDM",
         "durationSeconds": 87,
-        "topic": "meaning",
+        "topic": "quran",
         "topics": [
-          "meaning"
+          "quran"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -4203,9 +4203,9 @@
         "sourceChannel": "@قناةأمجدسميرالعلمية",
         "sourceUrl": "https://www.youtube.com/watch?v=mL7RwZiJUwI",
         "durationSeconds": 89,
-        "topic": "meaning",
+        "topic": "self",
         "topics": [
-          "meaning"
+          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -4317,9 +4317,9 @@
         "sourceChannel": "@قناةأمجدسميرالعلمية",
         "sourceUrl": "https://www.youtube.com/watch?v=FPGs4VaY4G0",
         "durationSeconds": 92,
-        "topic": "meaning",
+        "topic": "self",
         "topics": [
-          "meaning"
+          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -4374,9 +4374,9 @@
         "sourceChannel": "@قناةأمجدسميرالعلمية",
         "sourceUrl": "https://www.youtube.com/watch?v=UHbxbX5dRsQ",
         "durationSeconds": 94,
-        "topic": "meaning",
+        "topic": "quran",
         "topics": [
-          "meaning"
+          "quran"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -4431,9 +4431,9 @@
         "sourceChannel": "@قناةأمجدسميرالعلمية",
         "sourceUrl": "https://www.youtube.com/watch?v=caS3v6jvZSI",
         "durationSeconds": 96,
-        "topic": "meaning",
+        "topic": "communication",
         "topics": [
-          "meaning"
+          "communication"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -4488,9 +4488,9 @@
         "sourceChannel": "@قناةأمجدسميرالعلمية",
         "sourceUrl": "https://www.youtube.com/watch?v=TjzFjJTtcDc",
         "durationSeconds": 98,
-        "topic": "meaning",
+        "topic": "islam",
         "topics": [
-          "meaning"
+          "islam"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -4545,9 +4545,9 @@
         "sourceChannel": "@قناةأمجدسميرالعلمية",
         "sourceUrl": "https://www.youtube.com/watch?v=lBkTGz0EqZY",
         "durationSeconds": 100,
-        "topic": "meaning",
+        "topic": "islam",
         "topics": [
-          "meaning"
+          "islam"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -4659,9 +4659,9 @@
         "sourceChannel": "@قناةأمجدسميرالعلمية",
         "sourceUrl": "https://www.youtube.com/watch?v=zeuh9x0m_Eo",
         "durationSeconds": 107,
-        "topic": "meaning",
+        "topic": "islam",
         "topics": [
-          "meaning"
+          "islam"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -4716,9 +4716,9 @@
         "sourceChannel": "@amgad_samir",
         "sourceUrl": "https://www.youtube.com/watch?v=8_WIbsYYJmg",
         "durationSeconds": 109,
-        "topic": "meaning",
+        "topic": "quran",
         "topics": [
-          "meaning"
+          "quran"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -4773,9 +4773,9 @@
         "sourceChannel": "@amgad_samir",
         "sourceUrl": "https://www.youtube.com/watch?v=AJxZi0fxW20",
         "durationSeconds": 113,
-        "topic": "meaning",
+        "topic": "self",
         "topics": [
-          "meaning"
+          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -4830,9 +4830,9 @@
         "sourceChannel": "@amgad_samir",
         "sourceUrl": "https://www.youtube.com/watch?v=7dR8H_ld0Ko",
         "durationSeconds": 115,
-        "topic": "meaning",
+        "topic": "islam",
         "topics": [
-          "meaning"
+          "islam"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -5174,9 +5174,9 @@
         "sourceChannel": "@قناةأمجدسميرالعلمية",
         "sourceUrl": "https://www.youtube.com/watch?v=ZJsmP9daHP4",
         "durationSeconds": 148,
-        "topic": "meaning",
+        "topic": "islam",
         "topics": [
-          "meaning"
+          "islam"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -5345,9 +5345,9 @@
         "sourceChannel": "@amgad_samir",
         "sourceUrl": "https://www.youtube.com/watch?v=O4WH9gkIMz4",
         "durationSeconds": 868,
-        "topic": "meaning",
+        "topic": "quran",
         "topics": [
-          "meaning"
+          "quran"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -5516,9 +5516,9 @@
         "sourceChannel": "@Fahem.Podcast",
         "sourceUrl": "https://www.youtube.com/watch?v=tmlhiAxW36A",
         "durationSeconds": 33,
-        "topic": "meaning",
+        "topic": "islam",
         "topics": [
-          "meaning"
+          "islam"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -5573,9 +5573,9 @@
         "sourceChannel": "@Fahem.Podcast",
         "sourceUrl": "https://www.youtube.com/watch?v=NLPdPeUWZME",
         "durationSeconds": 34,
-        "topic": "meaning",
+        "topic": "islam",
         "topics": [
-          "meaning"
+          "islam"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -5688,9 +5688,9 @@
         "sourceChannel": "@fahem.podcast.videos",
         "sourceUrl": "https://www.youtube.com/watch?v=rh4eLT0qAz0",
         "durationSeconds": 35,
-        "topic": "meaning",
+        "topic": "islam",
         "topics": [
-          "meaning"
+          "islam"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -5859,9 +5859,9 @@
         "sourceChannel": "@Fahem.Podcast",
         "sourceUrl": "https://www.youtube.com/watch?v=xGml4egjMEM",
         "durationSeconds": 38,
-        "topic": "meaning",
+        "topic": "islam",
         "topics": [
-          "meaning"
+          "islam"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -6144,9 +6144,9 @@
         "sourceChannel": "@Fahem.Podcast",
         "sourceUrl": "https://www.youtube.com/watch?v=4wV0U8jASJQ",
         "durationSeconds": 41,
-        "topic": "meaning",
+        "topic": "islam",
         "topics": [
-          "meaning"
+          "islam"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -6201,9 +6201,9 @@
         "sourceChannel": "@Fahem.Podcast",
         "sourceUrl": "https://www.youtube.com/watch?v=2jlpR_LC-FE",
         "durationSeconds": 44,
-        "topic": "meaning",
+        "topic": "self",
         "topics": [
-          "meaning"
+          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -6316,9 +6316,9 @@
         "sourceChannel": "@Fahem.Podcast",
         "sourceUrl": "https://www.youtube.com/watch?v=UYZ2Zs6zF0E",
         "durationSeconds": 44,
-        "topic": "meaning",
+        "topic": "islam",
         "topics": [
-          "meaning"
+          "islam"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -6373,9 +6373,9 @@
         "sourceChannel": "@Fahem.Podcast",
         "sourceUrl": "https://www.youtube.com/watch?v=CXGEVUpJgeM",
         "durationSeconds": 45,
-        "topic": "meaning",
+        "topic": "islam",
         "topics": [
-          "meaning"
+          "islam"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -6545,9 +6545,9 @@
         "sourceChannel": "@Fahem.Podcast",
         "sourceUrl": "https://www.youtube.com/watch?v=HKOmMeu9ykU",
         "durationSeconds": 47,
-        "topic": "meaning",
+        "topic": "islam",
         "topics": [
-          "meaning"
+          "islam"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -6602,9 +6602,9 @@
         "sourceChannel": "@Fahem.Podcast",
         "sourceUrl": "https://www.youtube.com/watch?v=aLk50tx3lX0",
         "durationSeconds": 48,
-        "topic": "meaning",
+        "topic": "quran",
         "topics": [
-          "meaning"
+          "quran"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -6832,9 +6832,9 @@
         "sourceChannel": "@Fahem.Podcast",
         "sourceUrl": "https://www.youtube.com/watch?v=DGC_EwX-8To",
         "durationSeconds": 53,
-        "topic": "meaning",
+        "topic": "islam",
         "topics": [
-          "meaning"
+          "islam"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -6946,9 +6946,9 @@
         "sourceChannel": "@Fahem.Podcast",
         "sourceUrl": "https://www.youtube.com/watch?v=PnIzvRfsVr0",
         "durationSeconds": 54,
-        "topic": "meaning",
+        "topic": "islam",
         "topics": [
-          "meaning"
+          "islam"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -7003,9 +7003,9 @@
         "sourceChannel": "@Fahem.Podcast",
         "sourceUrl": "https://www.youtube.com/watch?v=h_z_U0bP4g0",
         "durationSeconds": 56,
-        "topic": "meaning",
+        "topic": "islam",
         "topics": [
-          "meaning"
+          "islam"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -7175,9 +7175,9 @@
         "sourceChannel": "@Fahem.Podcast",
         "sourceUrl": "https://www.youtube.com/watch?v=dRG7BOo9niE",
         "durationSeconds": 57,
-        "topic": "meaning",
+        "topic": "islam",
         "topics": [
-          "meaning"
+          "islam"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -7232,9 +7232,9 @@
         "sourceChannel": "@Fahem.Podcast",
         "sourceUrl": "https://www.youtube.com/watch?v=oKdztiOag9w",
         "durationSeconds": 58,
-        "topic": "meaning",
+        "topic": "islam",
         "topics": [
-          "meaning"
+          "islam"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -7346,9 +7346,9 @@
         "sourceChannel": "@Fahem.Podcast",
         "sourceUrl": "https://www.youtube.com/watch?v=1yI_ATRtuH4",
         "durationSeconds": 58,
-        "topic": "meaning",
+        "topic": "islam",
         "topics": [
-          "meaning"
+          "islam"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -7517,9 +7517,9 @@
         "sourceChannel": "@Fahem.Podcast",
         "sourceUrl": "https://www.youtube.com/watch?v=7TiIXEzdvYs",
         "durationSeconds": 59,
-        "topic": "meaning",
+        "topic": "islam",
         "topics": [
-          "meaning"
+          "islam"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -7631,9 +7631,9 @@
         "sourceChannel": "@Fahem.Podcast",
         "sourceUrl": "https://www.youtube.com/watch?v=kyH6qN8DuTQ",
         "durationSeconds": 59,
-        "topic": "meaning",
+        "topic": "islam",
         "topics": [
-          "meaning"
+          "islam"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -7688,9 +7688,9 @@
         "sourceChannel": "@Fahem.Podcast",
         "sourceUrl": "https://www.youtube.com/watch?v=kC3cRDEPYAU",
         "durationSeconds": 59,
-        "topic": "meaning",
+        "topic": "parenting",
         "topics": [
-          "meaning"
+          "parenting"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -7802,9 +7802,9 @@
         "sourceChannel": "@Fahem.Podcast",
         "sourceUrl": "https://www.youtube.com/watch?v=SRYoxZliWW0",
         "durationSeconds": 60,
-        "topic": "meaning",
+        "topic": "quran",
         "topics": [
-          "meaning"
+          "quran"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -7859,9 +7859,9 @@
         "sourceChannel": "@Fahem.Podcast",
         "sourceUrl": "https://www.youtube.com/watch?v=tQuIUf2Aino",
         "durationSeconds": 60,
-        "topic": "meaning",
+        "topic": "islam",
         "topics": [
-          "meaning"
+          "islam"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -8147,9 +8147,9 @@
         "sourceChannel": "@fahem.podcast.videos",
         "sourceUrl": "https://www.youtube.com/watch?v=Vxfxi10Fvg0",
         "durationSeconds": 111,
-        "topic": "meaning",
+        "topic": "quran",
         "topics": [
-          "meaning"
+          "quran"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -8318,9 +8318,9 @@
         "sourceChannel": "@fahem.podcast.videos",
         "sourceUrl": "https://www.youtube.com/watch?v=YUkN241TwrM",
         "durationSeconds": 167,
-        "topic": "meaning",
+        "topic": "islam",
         "topics": [
-          "meaning"
+          "islam"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -8432,9 +8432,9 @@
         "sourceChannel": "@fahem.podcast.videos",
         "sourceUrl": "https://www.youtube.com/watch?v=ijM_2wwvEgM",
         "durationSeconds": 170,
-        "topic": "meaning",
+        "topic": "character",
         "topics": [
-          "meaning"
+          "character"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -8489,9 +8489,9 @@
         "sourceChannel": "@fahem.podcast.videos",
         "sourceUrl": "https://www.youtube.com/watch?v=MMvStyKxHx8",
         "durationSeconds": 200,
-        "topic": "meaning",
+        "topic": "islam",
         "topics": [
-          "meaning"
+          "islam"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -8546,9 +8546,9 @@
         "sourceChannel": "@fahem.podcast.videos",
         "sourceUrl": "https://www.youtube.com/watch?v=qoUHCekDvUQ",
         "durationSeconds": 208,
-        "topic": "meaning",
+        "topic": "islam",
         "topics": [
-          "meaning"
+          "islam"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -8717,9 +8717,9 @@
         "sourceChannel": "@fahem.podcast.videos",
         "sourceUrl": "https://www.youtube.com/watch?v=CvtrZ_hHIrc",
         "durationSeconds": 240,
-        "topic": "meaning",
+        "topic": "islam",
         "topics": [
-          "meaning"
+          "islam"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -9175,9 +9175,9 @@
         "sourceChannel": "@fahem.podcast.videos",
         "sourceUrl": "https://www.youtube.com/watch?v=xISFzXalenM",
         "durationSeconds": 357,
-        "topic": "meaning",
+        "topic": "character",
         "topics": [
-          "meaning"
+          "character"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -9232,9 +9232,9 @@
         "sourceChannel": "@Fahem.Podcast",
         "sourceUrl": "https://www.youtube.com/watch?v=G1LDB66dJWc",
         "durationSeconds": 368,
-        "topic": "meaning",
+        "topic": "islam",
         "topics": [
-          "meaning"
+          "islam"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -9461,9 +9461,9 @@
         "sourceChannel": "@fahem.podcast.videos",
         "sourceUrl": "https://www.youtube.com/watch?v=vAqKdZc4nog",
         "durationSeconds": 510,
-        "topic": "meaning",
+        "topic": "character",
         "topics": [
-          "meaning"
+          "character"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -9575,9 +9575,9 @@
         "sourceChannel": "@fahem.podcast.videos",
         "sourceUrl": "https://www.youtube.com/watch?v=Nr8v0G_sIWY",
         "durationSeconds": 628,
-        "topic": "meaning",
+        "topic": "islam",
         "topics": [
-          "meaning"
+          "islam"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -9689,9 +9689,9 @@
         "sourceChannel": "@fahem.podcast.videos",
         "sourceUrl": "https://www.youtube.com/watch?v=fRHQEaig0l4",
         "durationSeconds": 768,
-        "topic": "meaning",
+        "topic": "islam",
         "topics": [
-          "meaning"
+          "islam"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -9803,9 +9803,9 @@
         "sourceChannel": "@ybh_1000",
         "sourceUrl": "https://www.youtube.com/watch?v=jJAzn249gW8",
         "durationSeconds": 31,
-        "topic": "meaning",
+        "topic": "self",
         "topics": [
-          "meaning"
+          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -9917,9 +9917,9 @@
         "sourceChannel": "@ybh_1000",
         "sourceUrl": "https://www.youtube.com/watch?v=oZm36R0JdCM",
         "durationSeconds": 35,
-        "topic": "meaning",
+        "topic": "self",
         "topics": [
-          "meaning"
+          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -10031,9 +10031,9 @@
         "sourceChannel": "@ybh_1000",
         "sourceUrl": "https://www.youtube.com/watch?v=alE9bcS4KaY",
         "durationSeconds": 37,
-        "topic": "meaning",
+        "topic": "self",
         "topics": [
-          "meaning"
+          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -10145,9 +10145,9 @@
         "sourceChannel": "@ybh_1000",
         "sourceUrl": "https://www.youtube.com/watch?v=cjym59aHqOk",
         "durationSeconds": 40,
-        "topic": "meaning",
+        "topic": "self",
         "topics": [
-          "meaning"
+          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -10259,9 +10259,9 @@
         "sourceChannel": "@ybh_1000",
         "sourceUrl": "https://www.youtube.com/watch?v=xnW1pqs8EZE",
         "durationSeconds": 41,
-        "topic": "meaning",
+        "topic": "self",
         "topics": [
-          "meaning"
+          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -10373,9 +10373,9 @@
         "sourceChannel": "@ybh_1000",
         "sourceUrl": "https://www.youtube.com/watch?v=OaXPPsQMot8",
         "durationSeconds": 45,
-        "topic": "meaning",
+        "topic": "self",
         "topics": [
-          "meaning"
+          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -10487,9 +10487,9 @@
         "sourceChannel": "@ybh_1000",
         "sourceUrl": "https://www.youtube.com/watch?v=u29JjdOFDlk",
         "durationSeconds": 46,
-        "topic": "meaning",
+        "topic": "self",
         "topics": [
-          "meaning"
+          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -10658,9 +10658,9 @@
         "sourceChannel": "@ybh_1000",
         "sourceUrl": "https://www.youtube.com/watch?v=fhJjnYY0n0E",
         "durationSeconds": 47,
-        "topic": "meaning",
+        "topic": "communication",
         "topics": [
-          "meaning"
+          "communication"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -11000,9 +11000,9 @@
         "sourceChannel": "@ybh_1000",
         "sourceUrl": "https://www.youtube.com/watch?v=9b1lWXtzP90",
         "durationSeconds": 57,
-        "topic": "meaning",
+        "topic": "self",
         "topics": [
-          "meaning"
+          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -11057,9 +11057,9 @@
         "sourceChannel": "@ybh_1000",
         "sourceUrl": "https://www.youtube.com/watch?v=FAuFxYhlOxI",
         "durationSeconds": 58,
-        "topic": "meaning",
+        "topic": "self",
         "topics": [
-          "meaning"
+          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -11114,9 +11114,9 @@
         "sourceChannel": "@ybh_1000",
         "sourceUrl": "https://www.youtube.com/watch?v=N6RYaDS06yo",
         "durationSeconds": 58,
-        "topic": "meaning",
+        "topic": "self",
         "topics": [
-          "meaning"
+          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -11171,9 +11171,9 @@
         "sourceChannel": "@ybh_1000",
         "sourceUrl": "https://www.youtube.com/watch?v=zJciY8334RU",
         "durationSeconds": 59,
-        "topic": "meaning",
+        "topic": "self",
         "topics": [
-          "meaning"
+          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -11228,9 +11228,9 @@
         "sourceChannel": "@ybh_1000",
         "sourceUrl": "https://www.youtube.com/watch?v=ovvY5ApYE7c",
         "durationSeconds": 60,
-        "topic": "meaning",
+        "topic": "self",
         "topics": [
-          "meaning"
+          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -11285,9 +11285,9 @@
         "sourceChannel": "@ybh_1000",
         "sourceUrl": "https://www.youtube.com/watch?v=4FXe4bmP5eA",
         "durationSeconds": 62,
-        "topic": "meaning",
+        "topic": "self",
         "topics": [
-          "meaning"
+          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -11515,9 +11515,9 @@
         "sourceChannel": "@ybh_1000",
         "sourceUrl": "https://www.youtube.com/watch?v=irt5PcJyOCE",
         "durationSeconds": 73,
-        "topic": "meaning",
+        "topic": "self",
         "topics": [
-          "meaning"
+          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -11572,9 +11572,9 @@
         "sourceChannel": "@ybh_1000",
         "sourceUrl": "https://www.youtube.com/watch?v=4LyHQVMjuvk",
         "durationSeconds": 74,
-        "topic": "meaning",
+        "topic": "self",
         "topics": [
-          "meaning"
+          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -11743,9 +11743,9 @@
         "sourceChannel": "@ybh_1000",
         "sourceUrl": "https://www.youtube.com/watch?v=SUP4oN6PAUk",
         "durationSeconds": 81,
-        "topic": "meaning",
+        "topic": "self",
         "topics": [
-          "meaning"
+          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -11971,9 +11971,9 @@
         "sourceChannel": "@ybh_1000",
         "sourceUrl": "https://www.youtube.com/watch?v=xrBcZjasLwU",
         "durationSeconds": 108,
-        "topic": "meaning",
+        "topic": "self",
         "topics": [
-          "meaning"
+          "self"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -12142,9 +12142,9 @@
         "sourceChannel": "@ybh_1000",
         "sourceUrl": "https://www.youtube.com/watch?v=8_zD-PYqYAs",
         "durationSeconds": 278,
-        "topic": "meaning",
+        "topic": "character",
         "topics": [
-          "meaning"
+          "character"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -12199,9 +12199,9 @@
         "sourceChannel": "@ybh_1000",
         "sourceUrl": "https://www.youtube.com/watch?v=npcb9BWzYMU",
         "durationSeconds": 297,
-        "topic": "meaning",
+        "topic": "character",
         "topics": [
-          "meaning"
+          "character"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -12256,9 +12256,9 @@
         "sourceChannel": "@ybh_1000",
         "sourceUrl": "https://www.youtube.com/watch?v=PXddPBjoAC8",
         "durationSeconds": 303,
-        "topic": "meaning",
+        "topic": "character",
         "topics": [
-          "meaning"
+          "character"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -12313,9 +12313,9 @@
         "sourceChannel": "@ybh_1000",
         "sourceUrl": "https://www.youtube.com/watch?v=dqgR087kZ90",
         "durationSeconds": 304,
-        "topic": "meaning",
+        "topic": "character",
         "topics": [
-          "meaning"
+          "character"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -12370,9 +12370,9 @@
         "sourceChannel": "@ybh_1000",
         "sourceUrl": "https://www.youtube.com/watch?v=GASzlKl2kuE",
         "durationSeconds": 317,
-        "topic": "meaning",
+        "topic": "character",
         "topics": [
-          "meaning"
+          "character"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -12427,9 +12427,9 @@
         "sourceChannel": "@ybh_1000",
         "sourceUrl": "https://www.youtube.com/watch?v=rf3zT6jC1AQ",
         "durationSeconds": 319,
-        "topic": "meaning",
+        "topic": "character",
         "topics": [
-          "meaning"
+          "character"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -12484,9 +12484,9 @@
         "sourceChannel": "@ybh_1000",
         "sourceUrl": "https://www.youtube.com/watch?v=eXhtOnc2om0",
         "durationSeconds": 361,
-        "topic": "meaning",
+        "topic": "character",
         "topics": [
-          "meaning"
+          "character"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -12541,9 +12541,9 @@
         "sourceChannel": "@ybh_1000",
         "sourceUrl": "https://www.youtube.com/watch?v=IOPEqYMrcdc",
         "durationSeconds": 374,
-        "topic": "meaning",
+        "topic": "character",
         "topics": [
-          "meaning"
+          "character"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -12598,9 +12598,9 @@
         "sourceChannel": "@ybh_1000",
         "sourceUrl": "https://www.youtube.com/watch?v=6HwdH7dseu0",
         "durationSeconds": 395,
-        "topic": "meaning",
+        "topic": "character",
         "topics": [
-          "meaning"
+          "character"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -12655,9 +12655,9 @@
         "sourceChannel": "@ybh_1000",
         "sourceUrl": "https://www.youtube.com/watch?v=ZXECAmldSFE",
         "durationSeconds": 445,
-        "topic": "meaning",
+        "topic": "character",
         "topics": [
-          "meaning"
+          "character"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -12712,9 +12712,9 @@
         "sourceChannel": "@ybh_1000",
         "sourceUrl": "https://www.youtube.com/watch?v=SUNe4tC_i6k",
         "durationSeconds": 480,
-        "topic": "meaning",
+        "topic": "character",
         "topics": [
-          "meaning"
+          "character"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -12883,9 +12883,9 @@
         "sourceChannel": "@ybh_1000",
         "sourceUrl": "https://www.youtube.com/watch?v=U6i-bGeDmgw",
         "durationSeconds": 561,
-        "topic": "meaning",
+        "topic": "character",
         "topics": [
-          "meaning"
+          "character"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -12997,9 +12997,9 @@
         "sourceChannel": "@ybh_1000",
         "sourceUrl": "https://www.youtube.com/watch?v=USU0wBT_e9c",
         "durationSeconds": 595,
-        "topic": "meaning",
+        "topic": "character",
         "topics": [
-          "meaning"
+          "character"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -13054,9 +13054,9 @@
         "sourceChannel": "@ybh_1000",
         "sourceUrl": "https://www.youtube.com/watch?v=mSHF0-QEZds",
         "durationSeconds": 610,
-        "topic": "meaning",
+        "topic": "character",
         "topics": [
-          "meaning"
+          "character"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -13168,9 +13168,9 @@
         "sourceChannel": "@ybh_1000",
         "sourceUrl": "https://www.youtube.com/watch?v=js-DlvgSnBs",
         "durationSeconds": 663,
-        "topic": "meaning",
+        "topic": "communication",
         "topics": [
-          "meaning"
+          "communication"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -13339,9 +13339,9 @@
         "sourceChannel": "@ybh_1000",
         "sourceUrl": "https://www.youtube.com/watch?v=9znNCh3WnbQ",
         "durationSeconds": 762,
-        "topic": "meaning",
+        "topic": "character",
         "topics": [
-          "meaning"
+          "character"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -13396,9 +13396,9 @@
         "sourceChannel": "@ybh_1000",
         "sourceUrl": "https://www.youtube.com/watch?v=Td53aITURlY",
         "durationSeconds": 818,
-        "topic": "meaning",
+        "topic": "character",
         "topics": [
-          "meaning"
+          "character"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,
@@ -13453,9 +13453,9 @@
         "sourceChannel": "@ybh_1000",
         "sourceUrl": "https://www.youtube.com/watch?v=qliEVMcxgRU",
         "durationSeconds": 825,
-        "topic": "meaning",
+        "topic": "character",
         "topics": [
-          "meaning"
+          "character"
         ],
         "musicFree": true,
         "noFemaleAppearance": true,

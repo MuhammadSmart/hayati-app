@@ -879,21 +879,21 @@ function exVideosTab(){
   const all = exVideoPool(watched, { recommend: false }).filter(clipInView);
   /* Two rules hold this screen together, and both are about the same thing: a filter that is in force must have a chip on
      screen, and a chip's number must be the number of tiles tapping it shows.
-       - a speaker whose chip would not be drawn is cleared, so the grid is never filtered by something untappable;
-       - a topic that the chosen speaker has nothing in, or that leaves no topic row at all, is cleared for the same reason.
-     The speaker row is then built inside the topic, so it never offers a chip whose number is zero. */
+       - a category with no clips here, or that leaves no category row at all, is cleared;
+       - a speaker with nothing in the category in force is cleared for the same reason.
+     The category comes first (owner, 2026-12-23): picking one starts from all its speakers, and the speaker row is built
+     inside it, so it never offers a chip whose number is zero. */
   const speakersIn = list => HayatiExplore.VIDEO_POLICY.speakers.filter(k => list.some(v => vSpeaker(v) === k))
     .concat(list.some(v => vSpeaker(v) === "mine") ? ["mine"] : []);
   let sp = state.exVidSpk || "", f = state.exVidTopic || "";
-  if (sp && !speakersIn(all).includes(sp)) sp = "";
-  const topicsFor = k => [...new Set(all.filter(v => !k || vSpeaker(v) === k).map(vTopic).filter(Boolean))];
-  if (f && (topicsFor(sp).length < 2 || !topicsFor(sp).includes(f))) f = "";
+  const has = [...new Set(all.map(vTopic).filter(Boolean))], CATS = HayatiExplore.CLIP_CATEGORIES;
+  const topics = CATS.filter(k => has.includes(k)).concat(has.filter(k => !CATS.includes(k)));
+  if (f && (topics.length < 2 || !topics.includes(f))) f = "";
   const inTopic = v => !f || vTopic(v) === f;
   const spks = speakersIn(all.filter(inTopic));
   if (sp && !spks.includes(sp)) sp = "";
   state.exVidSpk = sp; state.exVidTopic = f;
-  const bySpk = all.filter(v => !sp || vSpeaker(v) === sp), topics = topicsFor(sp);
-  const list = bySpk.filter(inTopic), n = state.exVidN || EX_PAGE, shown = list.slice(0, n);
+  const list = all.filter(v => (!sp || vSpeaker(v) === sp) && inTopic(v)), n = state.exVidN || EX_PAGE, shown = list.slice(0, n);
   const cnt = k => all.filter(v => vSpeaker(v) === k && inTopic(v)).length;
   const chip = (k, label, c) => `<button type="button" class="ex-chip" data-act="ex-vid-spk" data-k="${esc(k)}" aria-pressed="${sp === k}">${esc(label)}${c != null ? ` <span class="muted">${c}</span>` : ""}</button>`;
   /* the empty line names the reason that actually holds. A scholar is named only when a scholar is the reason: a selection
@@ -908,9 +908,9 @@ function exVideosTab(){
     : L("مفيش مقاطع هنا دلوقتي.", "No clips here right now.");
   return `<section class="ex-sec">
     <div class="row" style="justify-content:flex-end;margin-bottom:8px"><a class="btn sm ghost" href="#clips">${L("كتالوج المقاطع بالموضوع", "Clip catalog by subject")}</a></div>
+    ${topics.length > 1 ? `<div class="ex-chips ex-cats" role="group" aria-label="${L("الموضوع", "Topic")}">${[""].concat(topics).map(t => `<button type="button" class="ex-chip" data-act="ex-vid-topic" data-k="${esc(t)}" aria-pressed="${f === t}">${esc(t ? vidTopicL(t) : L("كل المواضيع", "All topics"))}${t ? ` <span class="muted">${all.filter(v => vTopic(v) === t).length}</span>` : ""}</button>`).join("")}</div>` : ""}
     ${clipLenChips(all.length)}
     <div class="ex-chips one-row" data-sel="${esc(sp || "")}" role="group" aria-label="${L("المتحدث", "Speaker")}" style="margin-bottom:8px">${chip("", L("الكل", "All"), null)}${spks.map(k => chip(k, vidSpeakerL(k), cnt(k))).join("")}${nWatched ? `<button type="button" class="ex-chip" data-act="ex-vid-watched" aria-pressed="${!!watched}">${L("اتفرجت عليها", "Watched")} <span class="muted">${nWatched}</span></button>` : ""}</div>
-    ${topics.length > 1 ? `<div class="ex-chips one-row" data-sel="${esc(f || "")}" role="group" aria-label="${L("الموضوع", "Topic")}" style="margin-bottom:12px"><button type="button" class="ex-chip" data-act="ex-vid-topic" data-k="" aria-pressed="${!f}">${L("كل المواضيع", "All topics")}</button>${topics.map(t => `<button type="button" class="ex-chip" data-act="ex-vid-topic" data-k="${esc(t)}" aria-pressed="${f === t}">${esc(vidTopicL(t))}</button>`).join("")}</div>` : ""}
     ${shown.length ? `<div class="ex-vgrid">${shown.map(v => `<button type="button" class="ex-vtile" data-act="watch-open" data-id="${esc(v.id)}" data-seen="${esc(v.id)}"><span class="ex-vthumb" data-fit="${clipFitOf(v)}"><img src="${clipThumb(v, v.video.frameSize || "hqdefault")}" alt="" loading="lazy" decoding="async" data-fb="${esc(v.video.youtube)}" data-size="${esc(v.video.frameSize || "hqdefault")}">${clipFitOf(v) === "fill" ? `<span class="ex-vdur">${exDur(v.estimatedDuration)}</span>` : ""}</span><b ${exDir(v)}>${esc(v.title)}</b><span class="small muted">${esc(vidSpeakerL(vSpeaker(v)) || v.video.channel || "")}${clipFitOf(v) === "whole" ? ` · ${esc(exDur(v.estimatedDuration))}` : ""}</span></button>`).join("")}</div>
       ${list.length > n ? `<div class="row" style="justify-content:center;margin-top:12px"><button type="button" class="btn" data-act="ex-vid-more">${L(`اعرض ${Math.min(EX_PAGE, list.length - n)} كمان`, `Show ${Math.min(EX_PAGE, list.length - n)} more`)}</button></div>` : ""}` : `<div class="empty">${empty}</div>`}</section>`;
 }
@@ -1170,10 +1170,10 @@ function exExposedKeys(){
 /* ---------- vertical video viewer (#watch, 3.1) ----------
    One clip at a time, swipe or ‹ › to move, nothing plays until tapped, one player at most, paused when the page is
    hidden, removed when leaving. Consecutive clips come from different channels where the list allows it. */
-const VID_TOPICS = {quran: ["قرآن", "Quran"], islam: ["دين", "Islam"], arabic: ["لغة عربية", "Arabic"], programming: ["برمجة", "Programming"], tech: ["تكنولوجيا", "Technology"], science: ["علوم", "Science"], history: ["تاريخ", "History"], practical: ["مهارات عملية", "Practical"], curiosity: ["معلومة", "Curiosity"], lecture: ["محاضرات", "Lectures"], mine: ["مقاطعي", "My clips"],
-  /* the catalog's group for a clip with no subject */
+const VID_TOPICS = {quran: ["قرآن", "Quran"], islam: ["إيمان وعبادة", "Faith and worship"], arabic: ["لغة عربية", "Arabic"], programming: ["برمجة", "Programming"], tech: ["تكنولوجيا", "Technology"], science: ["علوم", "Science"], history: ["تاريخ", "History"], practical: ["مهارات عملية", "Practical"], curiosity: ["معلومة", "Curiosity"], lecture: ["محاضرات", "Lectures"], mine: ["مقاطعي", "My clips"],
+  /* the catalog's group for a clip in none of the categories */
   other: ["موضوعات تانية", "Other"],
-  self: ["تطوير الذات", "Personal growth"], family: ["الزواج والأسرة", "Marriage and family"], parenting: ["التربية", "Parenting"], communication: ["التواصل", "Communication"], emotions: ["النضج العاطفي", "Emotional maturity"], character: ["الأخلاق", "Character"], responsibility: ["المسؤولية", "Responsibility"], meaning: ["معنى الحياة", "Meaningful living"]};
+  character: ["أخلاق", "Character"], family: ["أسرة وتربية", "Family and parenting"], self: ["نفسك", "Yourself"]};
 /* the approved sources (content/video-policy.json); "mine" is the owner's own clips */
 const VID_SPEAKERS = {"amjad-samir": ["الشيخ أمجد سمير", "Sheikh Amjad Samir"], "yasser-alhazimi": ["ياسر الحزيمي", "Yasser Al-Hazimi"], "fahem-podcast": ["بودكاست فاهم", "Fahem Podcast"], "ahmad-abdelmoneim": ["د. أحمد عبد المنعم", "Dr Ahmad Abdel Moneim"], "ahmad-alnufais": ["الشيخ أحمد النفيس", "Sheikh Ahmad Al-Nufais"], "abdulrahman-thaker": ["د. عبد الرحمن ذاكر الهاشمي", "Dr Abdulrahman Thaker Al-Hashimi"], "eyad-qunaibi": ["د. إياد قنيبي", "Dr Eyad Qunaibi"], "ahmad-alsayed": ["أحمد السيد", "Ahmed Al-Sayed"], "mohammad-elghaleez": ["محمد الغليظ", "Mohammad Elghaleez"], "said-alkamali": ["الشيخ سعيد الكملي", "Sheikh Said Al-Kamali"], "othman-alkhamees": ["الشيخ عثمان الخميس", "Sheikh Othman Al-Khamees"], mine: ["مقاطعي", "My clips"]};
 const vSpeaker = it => (it.video && it.video.speaker) || "";
@@ -1181,7 +1181,7 @@ const vidSpeakerL = k => VID_SPEAKERS[k] ? L(VID_SPEAKERS[k][0], VID_SPEAKERS[k]
 const vidFilter = it => (!state.exVidTopic || vTopic(it) === state.exVidTopic) && (!state.exVidSpk || vSpeaker(it) === state.exVidSpk);
 /* approved clips exist? Today asks without loading the library: the featured index carries the count */
 const hasVideos = () => exProfile().interests.includes("video") && ((contentUsable() ? CONTENT.items.some(it => it.type === "video" && exOk(it)) : (FEATURED.videos || 0) > 0) || ownVideoItems().some(it => exOk(it)));
-const vTopic = it => (it.video && it.video.topic) || it.topic || "";
+const vTopic = it => HayatiExplore.clipCategory(it);
 const vidTopicL = t => VID_TOPICS[t] ? L(VID_TOPICS[t][0], VID_TOPICS[t][1]) : t;
 /* keep rank order, but never two clips from the same channel in a row when another channel is still waiting */
 function vidDiverse(list){
@@ -1940,7 +1940,7 @@ Object.assign(ACT, {
   "ex-tab-for": () => { state.exChallenge = null; state.exTab = "for"; render(); window.scrollTo(0, 0); },
   "ex-go-videos": () => { state.exTab = "videos"; state.exQ = ""; state.exBrowse = null; state.exChallenge = null; location.hash = "#explore"; },
   "clip-len": el => { state.clipAllLengths = el.dataset.k === "all"; state.exVidN = EX_PAGE; state.watch = null; render(); },
-  "ex-vid-topic": el => { state.exVidTopic = el.dataset.k || ""; state.exVidN = EX_PAGE; state.watch = null; render(); },
+  "ex-vid-topic": el => { state.exVidTopic = el.dataset.k || ""; state.exVidSpk = ""; state.exVidN = EX_PAGE; state.watch = null; render(); },
   /* picking a speaker keeps the topic in force: the two filters narrow the same grid, and a chip whose number was counted
      inside the topic must show that many clips when it is tapped, not more */
   "ex-vid-spk": el => { state.exVidSpk = el.dataset.k || ""; state.exVidN = EX_PAGE; state.watch = null; render(); },

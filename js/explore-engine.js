@@ -365,14 +365,22 @@
   /* spaced repetition (Leitner): right answers move a card up a box, wrong answers back to box 1. Returns {box, due (days from now)}. */
   const BOX_DAYS = [1, 3, 7, 16, 35];
   function review(prev, correct){ const box = correct ? Math.min(BOX_DAYS.length, ((prev && prev.box) || 0) + 1) : 1; return {box, days: BOX_DAYS[box - 1]}; }
-  /* The clip catalog (#36): every clip the video policy allows, grouped by the subject the clip itself carries.
+  /* the five categories a person picks from (owner, 2026-12-23): a clip keeps its own topic, and the narrower topics fold
+     into one of the five. "meaning" is the collector's word for "the title did not say", so it is no category. */
+  const CLIP_CATEGORIES = ["quran", "islam", "character", "family", "self"];
+  const CATEGORY_OF_TOPIC = {responsibility: "character", parenting: "family", emotions: "self", communication: "self", meaning: ""};
+  function clipCategory(it){
+    const t = String((it && it.video && it.video.topic) || (it && it.topic) || "").toLowerCase();
+    return t in CATEGORY_OF_TOPIC ? CATEGORY_OF_TOPIC[t] : t;
+  }
+  /* The clip catalog (#36): every clip the video policy allows, grouped by category.
      Pure, like the rest of this file: items in, groups out, labels belong to the screen. A clip the policy refuses is
      not in any group, so no page can show one by asking this function. */
   function clipsByTopic(items){
     const g = new Map();
     (items || []).forEach(it => {
       if (!it || it.type !== "video" || !videoAllowed(it)) return;
-      const t = String((it.video && it.video.topic) || it.topic || "").toLowerCase() || "other";
+      const t = clipCategory(it) || "other";
       if (!g.has(t)) g.set(t, []);
       g.get(t).push(it);
     });
@@ -380,7 +388,7 @@
       clips: clips.slice().sort((a, b) => String(a.title || "").localeCompare(String(b.title || ""), "ar"))}))
       .sort((a, b) => b.count - a.count || a.topic.localeCompare(b.topic));
   }
-  const api = {rank, collection, resumable, isResumable, bookmarkOnly, specialized, specialistGuidance, humanReviewed, SPECIALIST, videoSubject, clipReviewed, SUBJECT_OF_TOPIC, UNFINISHED, READ_PCT, READ_DWELL, WATCH_FRAC, explain, feedback, review, blocked, eligibility, score, isContentPublishable, videoAllowed, VIDEO_POLICY, clipsByTopic, isVerified, setSeconds, BUDGET, SET_SIZE, INTENT, BOX_DAYS, ISLAMIC, hash01,
+  const api = {rank, collection, resumable, isResumable, bookmarkOnly, specialized, specialistGuidance, humanReviewed, SPECIALIST, videoSubject, clipReviewed, SUBJECT_OF_TOPIC, UNFINISHED, READ_PCT, READ_DWELL, WATCH_FRAC, explain, feedback, review, blocked, eligibility, score, isContentPublishable, videoAllowed, VIDEO_POLICY, clipsByTopic, clipCategory, CLIP_CATEGORIES, isVerified, setSeconds, BUDGET, SET_SIZE, INTENT, BOX_DAYS, ISLAMIC, hash01,
     isConsumed, libraryState, wholeOnCard, knowledgeOf, wordsOf};
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.HayatiExplore = api;
 })(typeof window !== "undefined" ? window : globalThis);

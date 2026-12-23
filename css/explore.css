@@ -27,6 +27,8 @@ html[dir="ltr"] .ex-chips.one-row[data-overflow="both"]{mask-image:linear-gradie
 .ex-chip[aria-pressed="true"] .muted{color:inherit} /* --ink-3 on the dark pressed chip was 2:1 */
 .ex-chip.ghost{border-style:dashed}
 .ex-chip[data-act="clip-len"]{min-height:44px;min-width:44px} /* the length filter: a 44px target each way (#134 review) */
+.ex-cats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px} /* the categories are the first choice on Videos: big, all in view */
+.ex-cats .ex-chip{min-height:52px;padding:6px 8px;border-radius:14px;font-size:14.5px;font-weight:600;white-space:normal}
 .ex-search{display:flex;gap:6px;margin:0 0 14px}
 .ex-search input{flex:1 1 auto;min-width:0}
 .ex-type input{flex:1 1 140px;min-width:0}
