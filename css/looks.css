@@ -2,11 +2,42 @@
    data-look on :root picks one (applyTheme, js/app.js); light and dark work as everywhere else.
    A look changes only tokens the Mushaf sets for itself (css/today.css, "Rebrand PR 1"), so the Mushaf stays as it is. */
 :root[data-look="balcony"]{--bg:#FDEEE2; --surface:#FFFAF5; --surface-2:#F9E4D6; --line:#E3CFC6; --ink:#3B2140; --ink-2:#5B4160; --ink-3:#6B4F70; --accent:#B3125E; --accent-ink:#FFFFFF; --accent-soft:#FBDCE6; --gold:#80460A; --gold-soft:#FFE2B3; --brass:#D98A1B; --night:#1B2145; --night-2:#2B3365;
+  --sky:#FFCA85; --scene:url("../icons/look-balcony-day.svg"); --bar:#A8442F; --bar-ink:#FFFFFF; --bar-on:#FDEEE2; --bar-on-ink:#3B2140;
   --heading:"Playpen Sans Arabic","IBM Plex Sans Arabic",sans-serif; --ui:"IBM Plex Sans Arabic",system-ui,"Segoe UI",Tahoma,sans-serif}
-@media (prefers-color-scheme:dark){:root[data-look="balcony"]:not([data-theme="light"]){--bg:#1B2145; --surface:#272F60; --surface-2:#313A6F; --line:#475089; --ink:#FFEEDE; --ink-2:#DCCFD6; --ink-3:#BDB4CC; --accent:#FFB84D; --accent-ink:#2A1636; --accent-soft:#4A3B55; --gold:#FFC978; --gold-soft:#45385A; --brass:#FFB84D; --night:#0D1233; --night-2:#232C66}}
-:root[data-look="balcony"][data-theme="dark"]{--bg:#1B2145; --surface:#272F60; --surface-2:#313A6F; --line:#475089; --ink:#FFEEDE; --ink-2:#DCCFD6; --ink-3:#BDB4CC; --accent:#FFB84D; --accent-ink:#2A1636; --accent-soft:#4A3B55; --gold:#FFC978; --gold-soft:#45385A; --brass:#FFB84D; --night:#0D1233; --night-2:#232C66}
+@media (prefers-color-scheme:dark){:root[data-look="balcony"]:not([data-theme="light"]){--bg:#1B2145; --surface:#272F60; --surface-2:#313A6F; --line:#475089; --ink:#FFEEDE; --ink-2:#DCCFD6; --ink-3:#BDB4CC; --accent:#FFB84D; --accent-ink:#2A1636; --accent-soft:#4A3B55; --gold:#FFC978; --gold-soft:#45385A; --brass:#FFB84D; --night:#0D1233; --night-2:#232C66; --sky:#0D1233; --scene:url("../icons/look-balcony-night.svg"); --bar:#4E2342; --bar-ink:#FFEEDE; --bar-on:#FFEEDE; --bar-on-ink:#1B2145}}
+:root[data-look="balcony"][data-theme="dark"]{--bg:#1B2145; --surface:#272F60; --surface-2:#313A6F; --line:#475089; --ink:#FFEEDE; --ink-2:#DCCFD6; --ink-3:#BDB4CC; --accent:#FFB84D; --accent-ink:#2A1636; --accent-soft:#4A3B55; --gold:#FFC978; --gold-soft:#45385A; --brass:#FFB84D; --night:#0D1233; --night-2:#232C66; --sky:#0D1233; --scene:url("../icons/look-balcony-night.svg"); --bar:#4E2342; --bar-ink:#FFEEDE; --bar-on:#FFEEDE; --bar-on-ink:#1B2145}
 /* Playpen is wider than Markazi, so titles are set smaller; buttons are rounder. Not on the Mushaf page. */
 :root[data-look="balcony"] #main:not(:has(.subnav a[href="#mushaf"][aria-current])) :is(.daybar h1,.ex-head h1){font-family:var(--heading);font-weight:700;font-size:24px;line-height:1.45}
 :root[data-look="balcony"] #main:not(:has(.subnav a[href="#mushaf"][aria-current])) .home-head .daybar h1{font-size:19px}
 :root[data-look="balcony"] #main:not(:has(.subnav a[href="#mushaf"][aria-current])) .card h2{font-family:var(--heading);font-weight:700}
 :root[data-look="balcony"] :is(#main:not(:has(.subnav a[href="#mushaf"][aria-current])),.sheet:not(:has(.msheet),.asheet)) .btn{border-radius:24px}
+/* phones: every page that starts with its title, but the Mushaf, opens on the Nile, its title on the sky and the city under it. The wordmark
+   and the language button step aside there (Settings has the language), so حياتي is written once. */
+@media (max-width:760px){
+  :root[data-look="balcony"] body{overflow-x:clip}
+  :root[data-look="balcony"] #langbtn{display:none}
+  :root[data-look="balcony"] body:has(#main>:is(.daybar,.ex-head):first-child,#main>.g-wrap>.daybar:first-child):not(:has(#main .subnav a[href="#mushaf"][aria-current])) header.top{display:none}
+  :root[data-look="balcony"] body:has(#main>:is(.daybar,.ex-head):first-child,#main>.g-wrap>.daybar:first-child):not(:has(#main .subnav a[href="#mushaf"][aria-current]))::before{background:var(--sky)}
+  :root[data-look="balcony"] #main:has(>:is(.daybar,.ex-head):first-child,>.g-wrap>.daybar:first-child):not(:has(.subnav a[href="#mushaf"][aria-current])){padding-top:0}
+  :root[data-look="balcony"] #main:not(:has(.subnav a[href="#mushaf"][aria-current])) :is(#main>.daybar,#main>.ex-head,#main>.g-wrap>.daybar):first-child{--ink-3:var(--ink);align-items:flex-start;align-content:flex-start;margin:0 -16px 16px;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 78px;background:var(--scene) center bottom/max(100%,390px) auto no-repeat,var(--sky)}
+  :root[data-look="balcony"] .bnav{background:var(--bar);border-top-color:transparent}
+  :root[data-look="balcony"] .bnav button{color:var(--bar-ink)}
+  :root[data-look="balcony"] .bnav button svg{box-sizing:content-box;padding:3px 14px;border-radius:15px}
+  :root[data-look="balcony"] .bnav button[aria-current="page"] svg{background:var(--bar-on);color:var(--bar-on-ink)}
+  :root[data-look="balcony"] .bnav button[aria-current="page"] span{text-decoration:underline;text-underline-offset:3px}
+  :root[data-look="balcony"] .bnav button.add{background:transparent;max-width:none;margin-inline:0}
+  :root[data-look="balcony"] .bnav button.add svg{background:#FFC62E;color:#3B2140}
+  :root[data-look="balcony"] .bnav button:focus-visible{outline-color:var(--bar-ink);outline-offset:-3px}
+}
+/* a page slides in from where it comes: a link from the end side, Back from the start side, the bottom bar from below.
+   On #main, as home-enter in css/today.css: a redraw does not restart it and no transform stays after it. */
+@media (prefers-reduced-motion:no-preference){
+  #main.look-go{animation:look-go .24s ease-out backwards}
+  #main.look-back{animation:look-back .2s ease-out backwards}
+  #main.look-tab{animation:look-tab .24s ease-out backwards}
+  [dir="ltr"] #main.look-go{animation-name:look-back}
+  [dir="ltr"] #main.look-back{animation-name:look-go}
+}
+@keyframes look-go{from{opacity:0;transform:translateX(-18px)}}
+@keyframes look-back{from{opacity:0;transform:translateX(18px)}}
+@keyframes look-tab{from{opacity:0;transform:translateY(12px)}}

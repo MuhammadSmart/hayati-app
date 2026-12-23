@@ -259,6 +259,19 @@ function syncMushafSheet(){
     [...bg.querySelectorAll("[data-act],[data-change]")].find(e => (e.dataset.act || e.dataset.change) === key);
     if (again) { try { again.focus({ preventScroll: true }); } catch (e){} } }
 }
+/* a look (css/looks.css) moves between pages: one arrival, one movement. The three pages of the bottom bar rise, a link
+   comes in from one side and Back from the other; without the Navigation API every other page counts as a link. Today has its own
+   rise (home-enter) and the Mushaf does not move. The browser's bar takes the colour css/looks.css gives the strip above the page. */
+let lookAt = null;
+AFTER_RENDER.push(main => {
+  const on = lookOf(state.settings), at = state.visit || 0, ix = window.navigation && navigation.currentEntry ? navigation.currentEntry.index : 0, was = lookAt;
+  lookAt = {at, ix};
+  document.querySelectorAll('meta[name="theme-color"]').forEach(m => { m.dataset.own = m.dataset.own || m.content; m.content = on ? getComputedStyle(document.body, "::before").backgroundColor : m.dataset.own; });
+  if (was && was.at === at) return;
+  main.classList.remove("look-go", "look-back", "look-tab");
+  if (!was || !on || state.view === "today" || state.view === "mushaf") return;
+  void main.offsetWidth; main.classList.add(ix < was.ix ? "look-back" : ["explore", "prayers", "life"].includes(state.view) ? "look-tab" : "look-go");
+});
 AFTER_RENDER.push(main => { if (window.MNAV_CANCEL) window.MNAV_CANCEL(); if (state.view === "mushaf") syncMushafSheet(); });
 /* #settings/prayer, #settings/hijri: the group heading takes the focus, and keeps it through the renders that follow a cold
    load (boot() draws again and replaces it), until the reader moves the focus elsewhere or the route changes */

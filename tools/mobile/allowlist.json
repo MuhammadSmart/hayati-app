@@ -476,6 +476,18 @@
       "noticeRef": "project: authored for Hayati, no third-party terms"
     },
     {
+      "path": "icons/look-balcony-day.svg",
+      "class": "A",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati, no third-party terms"
+    },
+    {
+      "path": "icons/look-balcony-night.svg",
+      "class": "A",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati, no third-party terms"
+    },
+    {
       "path": "icons/quran-journey-hero.webp",
       "class": "A",
       "licence": "project",

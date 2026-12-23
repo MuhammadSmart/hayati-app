@@ -5,7 +5,7 @@ const { serve, launch, test, ok, eq, summary } = require('./lib');
 const { populated } = require('../fixtures/populated');
 const css = fs.readFileSync(path.join(__dirname, '../../css/looks.css'), 'utf8');
 const axeSrc = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
-const TOKENS = [...new Set([...css.matchAll(/(--[a-z0-9-]+):/g)].map(m => m[1]))].filter(t => t !== '--heading');
+const TOKENS = [...new Set([...css.matchAll(/(--[a-z0-9-]+):/g)].map(m => m[1]))].filter(t => !['--heading', '--sky', '--scene'].includes(t) && !t.startsWith('--bar')); // the ones the app had before the looks
 const PAGES = ['today', 'explore', 'prayers', 'quran', 'adhkar', 'hadith', 'games', 'library', 'gym', 'people', 'reflect', 'life', 'settings', 'personalize'];
 (async () => {
   const browser = await launch(); const { server, url } = await serve();
@@ -62,6 +62,32 @@ const PAGES = ['today', 'explore', 'prayers', 'quran', 'adhkar', 'hadith', 'game
       const p = await mk({ settings: { look: 'balcony', lang }, hash: '#prayers' }); await p.waitForTimeout(1500);
       const got = await p.evaluate(async () => { await document.fonts.ready; return performance.getEntriesByType('resource').map(r => (r.name.match(/PlaypenSansArabic-700-(\w+)/) || [])[1]).filter(Boolean); });
       eq([...new Set(got)].filter(x => x === want[0] || lang === 'ar'), want); await p.ctx.close(); } });
+
+  await test('On a phone every titled page opens on the Nile without the wordmark; Today and the Mushaf keep their header; the language is in Settings', async () => {
+    for (const [scheme, file, sky] of [['light', 'day', 'rgb(255, 202, 133)'], ['dark', 'night', 'rgb(13, 18, 51)']]){
+      const p = await mk({ settings: { look: 'balcony' }, scheme, hash: '#today' });
+      const read = () => p.evaluate(() => { const t = document.querySelector(':is(#main > .daybar, #main > .ex-head, #main > .g-wrap > .daybar):first-child'), h = document.querySelector('header.top'), r = t && t.getBoundingClientRect();
+        return { art: t ? (getComputedStyle(t).backgroundImage.match(/look-balcony-\w+/) || [''])[0] : '', full: !!r && r.left === 0 && r.top === 0 && r.width === document.documentElement.clientWidth, header: h.offsetHeight > 0,
+          bar: document.querySelector('meta[name="theme-color"]').content, hdr: getComputedStyle(document.documentElement).getPropertyValue('--hdr') === h.offsetHeight + 'px' }; });
+      const wrong = []; // the Quran page has its own header drawing, so it is not one of them
+      for (const r of PAGES.filter(x => x !== 'today' && x !== 'quran')){ await go(p, '#' + r); const got = await read(); if (JSON.stringify(got) !== JSON.stringify({ art: 'look-balcony-' + file, full: true, header: false, bar: sky, hdr: true })) wrong.push([r, got]); }
+      eq(wrong, []);
+      for (const r of ['today', 'quran', 'mushaf']){ await go(p, '#' + r); await p.evaluate(() => document.body.classList.remove('m-full')); /* the Mushaf hides the header itself */ const x = await read(); eq([r, x.art, x.header, x.bar === sky], [r, '', true, false]); }
+      await go(p, '#settings'); ok(await p.locator('#main [data-act="lang"]').isVisible(), 'the language is in Settings');
+      ok(!(await p.locator('#langbtn').isVisible()), 'and not in the header'); eq(p.errs, []); await p.ctx.close(); }
+    const p = await mk({}); eq(await p.evaluate(() => [document.querySelector('header.top').offsetHeight > 0, getComputedStyle(document.querySelector('#main > .daybar')).backgroundImage, document.querySelector('meta[name="theme-color"]').content]), [true, 'none', '#173C43']);
+    await p.ctx.close(); });
+
+  await test('A link, Back and the bottom bar each move the page their own way, a redraw does not, and nothing moves without the look or with reduced motion', async () => {
+    const cls = p => p.evaluate(() => document.getElementById('main').className.split(' ').filter(c => c.startsWith('look-')).join());
+    const p = await mk({ settings: { look: 'balcony' }, hash: '#life' }); eq(await cls(p), '');
+    await go(p, '#settings'); eq(await cls(p), 'look-go');
+    await p.evaluate(() => { window.__n = 0; document.getElementById('main').addEventListener('animationstart', e => { if (e.target.id === 'main') window.__n++; }); render(); }); await p.waitForTimeout(400); eq(await p.evaluate(() => window.__n), 0);
+    await p.goBack(); await p.waitForTimeout(500); eq(await cls(p), 'look-back');
+    await p.click('#bnav [data-id="worship"]'); await p.waitForTimeout(500); eq(await cls(p), 'look-tab');
+    eq(await p.evaluate(() => getComputedStyle(document.getElementById('main')).transform), 'none');
+    await p.emulateMedia({ reducedMotion: 'reduce' }); eq(await p.evaluate(() => getComputedStyle(document.getElementById('main')).animationName), 'none'); await p.ctx.close();
+    const q = await mk({}); await go(q, '#life'); eq(await cls(q), ''); await q.ctx.close(); });
 
   await test('No page is wider than a 360 px phone in the look, in Arabic and in English', async () => {
     for (const lang of ['ar', 'en']){ const p = await mk({ settings: { look: 'balcony', lang }, hash: '#today', width: 360 }); await p.waitForTimeout(1500);
