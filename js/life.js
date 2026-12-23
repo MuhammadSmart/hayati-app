@@ -48,11 +48,12 @@
   function lookSettings(){
     const s = S(), cur = (s.theme === "dark" || s.theme === "light") ? s.theme : "auto";
     const opts = [["auto","تلقائي","Auto"],["light","فاتح","Light"],["dark","غامق","Dark"]];
+    const look = lookOf(s) || "off", seg = (name, act, list, on) => `<div class="seg" role="group" aria-label="${name}">${list.map(([v, a, e]) => `<button type="button" data-act="${act}" data-v="${v}" aria-pressed="${on === v}" style="min-height:44px">${L(a, e)}</button>`).join("")}</div>`;
     return group("s-look","شكل التطبيق","Look","الألوان والخطوط","Colours and fonts",[
-      `<div class="seg" role="group" aria-label="${L("شكل التطبيق","Look")}">${opts.map(([v, a, e]) => `<button type="button" data-act="app-look" data-v="${v}" aria-pressed="${cur === v}" style="min-height:44px">${L(a, e)}</button>`).join("")}</div>
-      <p class="small muted" style="margin:8px 0 0">${L("«تلقائي» بيمشي مع وضع جهازك.","Auto follows your device.")}</p>
-      ${lookOf(s) ? `<a class="btn life-row" href="#look/off">${L(`بتجرّب «${LOOKS[s.look].ar}» · ارجع للشكل الحالي`, `You are trying “${LOOKS[s.look].en}” · Go back to the current look`)}</a>
-      <button type="button" class="btn life-row" data-act="lang" style="margin-top:8px">${L("اللغة: English", "Language: العربية")}</button>` : ""}`]); /* a look has no language button in the header */
+      seg(L("شكل التطبيق","Look"), "look-set", Object.entries(LOOKS).map(([k, x]) => [k, x.ar, x.en]).concat([["off", "الشكل القديم", "The old look"]]), look),
+      `${seg(L("فاتح أو غامق","Light or dark"), "app-look", opts, cur)}
+      <p class="small muted" style="margin:8px 0 0">${look === "off" ? L("«تلقائي» بيمشي مع وضع جهازك.","Auto follows your device.") : L("«تلقائي» بيمشي مع وضع جهازك، وبيبقى ليل من العشا للفجر.","Auto follows your device, and is night from Isha to Fajr.")}</p>
+      ${look !== "off" ? `<button type="button" class="btn life-row" data-act="lang" style="margin-top:8px">${L("اللغة: English", "Language: العربية")}</button>` : ""}`]); /* a look has no language button in the header */
   }
 
   /* the prayer settings and the Hijri adjustment, moved here from العبادات: both are set once. #settings/prayer and
