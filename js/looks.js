@@ -124,7 +124,7 @@ const lookPic = (a, word) => `<span class="pc" aria-hidden="true">${a[0] ? `<svg
 const lookCat = t => lookOn() ? lookPic(LOOK_ART[t || "all"] || LOOK_ART.all, "") : "";
 const lookCatStyle = t => lookOn() ? ` style="--cb:${(LOOK_ART[t || "all"] || LOOK_ART.all)[1]}"` : "";
 function lookShelf(k, title, tiles){
-  const rows = []; for (let i = 0; i < tiles.length; i += 3) rows.push(tiles.slice(i, i + 3));
+  const rows = []; for (let i = 0, n; i < tiles.length; i += n){ n = tiles.length - i === 4 ? 2 : 3; rows.push(tiles.slice(i, i + n)); } /* the last shelf is not left with one */
   return rows.length ? `<section class="shelf shelf-${k}"><h2>${title}</h2>${rows.map(r => `<div class="shelf-row">${r.join("")}</div>`).join("")}</section>` : "";
 }
 function lookGames(list){

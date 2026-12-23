@@ -108,6 +108,7 @@
 :root[data-look="balcony"] .ex-vtile .muted{color:#5B4160}
 :root[data-look="balcony"] .ex-vthumb{border-radius:2px}
 @media (max-width:760px){.shelf{margin-inline:-16px}}
+:root[data-look] .ex-search input::placeholder{color:var(--ink-2);opacity:1} /* the browser's own grey is faint on the night surface */
 @media (min-width:761px){.shelf{overflow:clip}.shelf-row{grid-template-columns:repeat(3,minmax(0,180px))}.shelf-row::after{margin-inline-end:-100vw}} /* a cover stays as wide as its drawing's ground; the wood goes on */
 /* العبادات, القرآن, حياتي and the record sheet */
 .look-pray{margin-bottom:14px}

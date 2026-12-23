@@ -963,9 +963,11 @@ function viewExplore(){
   if (state.exQ) return head + exSearchResults();
   /* the door out of a finished set: everything the app holds, or the person's own history */
   if (state.exBrowse) return head + exBrowseView();
-  if ((CONTENT.status === "idle" || CONTENT.status === "loading") && !DATA.quran) return head + `<div class="card"><div class="empty">${L("بنجهّز المحتوى…", "Getting things ready…")}</div></div>`;
+  const loading = CONTENT.status === "idle" || CONTENT.status === "loading", wait = `<div class="card"><div class="empty">${L("بنجهّز المحتوى…", "Getting things ready…")}</div></div>`;
+  if (loading && !DATA.quran) return head + wait;
   if (tab === "videos") return head + exVideosTab();
   if (tab === "challenge") return head + exChallengeTab();
+  if (loading && lookOn() && !state.exSet) return head + wait; /* the shelves are filled once, not with the Quran first and again with the library */
   /* for / knowledge: a finite set. It is rebuilt once more content arrives only if it came out empty or was built
      before the library loaded, and only while nothing in it was touched, so what the person is reading never changes under them. */
   const untouched = !Object.keys(state.exAns).length && !state.exOpen.size;
