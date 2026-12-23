@@ -74,7 +74,8 @@ main{padding-block:20px 40px}
 .btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:6px 12px;font-weight:500;text-decoration:none;display:inline-flex;align-items:center}
 .btn:hover{border-color:var(--ink-3)}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-a.btn:not(.primary):not(.danger){color:var(--ink)}
+/* a link that is a button has the page's ink, not the colour of a link; weak on purpose, so a card on its own ground can colour it as it colours a <button> */
+a.btn:where(:not(.primary):not(.danger)),a.btn.ghost{color:var(--ink)}
 .btn.ghost{border-color:transparent;background:transparent;color:var(--ink-2)}
 .btn.ghost:hover{background:var(--surface-2)}
 .btn.danger{color:var(--bad)}
