@@ -1,3 +1,14 @@
+## 2026-12-23.12 — the أفعال look, hidden
+
+`APP_VERSION` 2026-12-23.10 → 2026-12-23.12 and `SHELL_CACHE` v219 → v221. The pair between belongs to another open pull request.
+
+- Hidden: only the link `#look/verbs` shows it. Settings does not offer it and nothing changes for anyone else.
+- Today is five bands: «صلّي»، «اقرأ»، «اتفرّج»، «اتعلّم»، «العب». One is open at a time, with one thing to do now, and the rest of the day is under «باقي يومك».
+- Explore is rows on bands of colour, and the clip categories are two columns of words with a small picture.
+- Page titles are plain and large. «العبادات» and «القرآن» have one small shape each.
+- Its font, Rubik, ships with the app (SIL OFL 1.1) and loads only when the look is on.
+- The Mushaf page keeps its own colours and font. Nothing stored changes shape.
+
 ## 2026-12-23.10 — البلكونة's worship pages, حياتي and one-tap record, hidden
 
 `APP_VERSION` 2026-12-23.09 → 2026-12-23.10 and `SHELL_CACHE` v218 → v219.

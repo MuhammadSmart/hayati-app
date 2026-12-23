@@ -11,29 +11,29 @@
 :root[data-look="balcony"][data-time="sunset"]{--sky:#EE7C95; --scene:url("../icons/look-balcony-sunset.svg"); --home:url("../icons/look-balcony-home-sunset.svg"); --wall:#B9A9DC; --wall2:#9582C4}
 /* red text is lighter at night so it reads on the tinted surfaces too; the prayer card drops its teal sky, since the look draws its own */
 :root[data-look="balcony"][data-theme="dark"] :is(#main:not(:has(.subnav a[href="#mushaf"][aria-current])),.sheet:not(:has(.msheet),.asheet)){--bad:#F7A199}
-:root[data-look="balcony"] #hero>.ls{display:none}
+:root[data-look] #hero>.ls{display:none}
 /* Playpen is wider than Markazi, so titles are set smaller; buttons are rounder. Not on the Mushaf page. */
-:root[data-look="balcony"] #main:not(:has(.subnav a[href="#mushaf"][aria-current])) :is(.daybar h1,.ex-head h1){font-family:var(--heading);font-weight:700;font-size:24px;line-height:1.45}
-:root[data-look="balcony"] #main:not(:has(.subnav a[href="#mushaf"][aria-current])) .home-head .daybar h1{font-size:19px}
-:root[data-look="balcony"] #main:not(:has(.subnav a[href="#mushaf"][aria-current])) .card h2{font-family:var(--heading);font-weight:700}
-:root[data-look="balcony"] :is(#main:not(:has(.subnav a[href="#mushaf"][aria-current])),.sheet:not(:has(.msheet),.asheet)) .btn{border-radius:24px}
+:root[data-look] #main:not(:has(.subnav a[href="#mushaf"][aria-current])) :is(.daybar h1,.ex-head h1){font-family:var(--heading);font-weight:700;font-size:24px;line-height:1.45}
+:root[data-look] #main:not(:has(.subnav a[href="#mushaf"][aria-current])) .home-head .daybar h1{font-size:19px}
+:root[data-look] #main:not(:has(.subnav a[href="#mushaf"][aria-current])) .card h2{font-family:var(--heading);font-weight:700}
+:root[data-look] :is(#main:not(:has(.subnav a[href="#mushaf"][aria-current])),.sheet:not(:has(.msheet),.asheet)) .btn{border-radius:24px}
 /* phones: every page that starts with its title, but the Mushaf, opens on the Nile, its title on the sky and the city under it. The wordmark
    and the language button step aside there (Settings has the language), so حياتي is written once. */
 @media (max-width:760px){
-  :root[data-look="balcony"] body{overflow-x:clip}
-  :root[data-look="balcony"] body:not(:has(#setup)) #langbtn{display:none} /* a first visit keeps it, beside the welcome card */
-  :root[data-look="balcony"] body:has(#main>:is(.daybar,.ex-head):first-child,#main>.g-wrap>.daybar:first-child):not(:has(#main .subnav a[href="#mushaf"][aria-current])) header.top{display:none}
-  :root[data-look="balcony"] body:has(#main>:is(.daybar,.ex-head):first-child,#main>.g-wrap>.daybar:first-child):not(:has(#main .subnav a[href="#mushaf"][aria-current]))::before{background:var(--sky)}
-  :root[data-look="balcony"] #main:has(>:is(.daybar,.ex-head):first-child,>.g-wrap>.daybar:first-child):not(:has(.subnav a[href="#mushaf"][aria-current])){padding-top:0}
-  :root[data-look="balcony"] #main:not(:has(.subnav a[href="#mushaf"][aria-current])) :is(#main>.daybar,#main>.ex-head,#main>.g-wrap>.daybar):first-child{--ink-3:var(--ink);align-items:flex-start;align-content:flex-start;margin:0 -16px 16px;padding:12px 16px max(78px,20.5vw);background:var(--scene) center bottom/max(100%,390px) auto no-repeat,var(--sky)}
-  :root[data-look="balcony"] .bnav{background:var(--bar);border-top-color:transparent}
-  :root[data-look="balcony"] .bnav button{color:var(--bar-ink)}
-  :root[data-look="balcony"] .bnav button svg{box-sizing:content-box;padding:3px 14px;border-radius:15px}
-  :root[data-look="balcony"] .bnav button[aria-current="page"] svg{background:var(--bar-on);color:var(--bar-on-ink)}
-  :root[data-look="balcony"] .bnav button[aria-current="page"] span{text-decoration:underline;text-underline-offset:3px}
-  :root[data-look="balcony"] .bnav button.add{background:transparent;max-width:none;margin-inline:0}
-  :root[data-look="balcony"] .bnav button.add svg{background:#FFC62E;color:#3B2140}
-  :root[data-look="balcony"] .bnav button:focus-visible{outline-color:var(--bar-ink);outline-offset:-3px}
+  :root[data-look] body{overflow-x:clip}
+  :root[data-look] body:not(:has(#setup)) #langbtn{display:none} /* a first visit keeps it, beside the welcome card */
+  :root[data-look] body:has(#main>:is(.daybar,.ex-head):first-child,#main>.g-wrap>.daybar:first-child):not(:has(#main .subnav a[href="#mushaf"][aria-current])) header.top{display:none}
+  :root[data-look] body:has(#main>:is(.daybar,.ex-head):first-child,#main>.g-wrap>.daybar:first-child):not(:has(#main .subnav a[href="#mushaf"][aria-current]))::before{background:var(--sky)}
+  :root[data-look] #main:has(>:is(.daybar,.ex-head):first-child,>.g-wrap>.daybar:first-child):not(:has(.subnav a[href="#mushaf"][aria-current])){padding-top:0}
+  :root[data-look] #main:not(:has(.subnav a[href="#mushaf"][aria-current])) :is(#main>.daybar,#main>.ex-head,#main>.g-wrap>.daybar):first-child{--ink-3:var(--ink);align-items:flex-start;align-content:flex-start;margin:0 -16px 16px;padding:12px 16px max(78px,20.5vw);background:var(--scene) center bottom/max(100%,390px) auto no-repeat,var(--sky)}
+  :root[data-look] .bnav{background:var(--bar);border-top-color:transparent}
+  :root[data-look] .bnav button{color:var(--bar-ink)}
+  :root[data-look] .bnav button svg{box-sizing:content-box;padding:3px 14px;border-radius:15px}
+  :root[data-look] .bnav button[aria-current="page"] svg{background:var(--bar-on);color:var(--bar-on-ink)}
+  :root[data-look] .bnav button[aria-current="page"] span{text-decoration:underline;text-underline-offset:3px}
+  :root[data-look] .bnav button.add{background:transparent;max-width:none;margin-inline:0}
+  :root[data-look] .bnav button.add svg{background:#FFC62E;color:#3B2140}
+  :root[data-look] .bnav button:focus-visible{outline-color:var(--bar-ink);outline-offset:-3px}
 }
 /* a page slides in from where it comes: a link from the end side, Back from the start side, the bottom bar from below.
    On #main, as home-enter in css/today.css: a redraw does not restart it and no transform stays after it. */
@@ -48,7 +48,7 @@
 @keyframes look-back{from{opacity:0;transform:translateX(18px)}}
 @keyframes look-tab{from{opacity:0;transform:translateY(12px)}}
 /* Today (js/looks.js): the balcony, then the table it stands on, then the closed row */
-:root[data-look="balcony"] .balcony{background:var(--wall)}
+:root[data-look] .balcony{background:var(--wall)}
 .balcony-art{position:relative;aspect-ratio:390/480;max-width:480px;margin-inline:auto;background:var(--home) center/cover no-repeat}
 :root[data-look="balcony"] .balcony-art .daybar{position:absolute;top:8px;inset-inline-end:16px;max-width:calc(100% - 120px);margin:0;text-align:end;--ink-3:var(--ink);--gold:var(--ink)}
 :root[data-look="balcony"] .balcony-art .daybar :is(div:first-child,.row){justify-content:flex-end}
@@ -74,7 +74,7 @@
   :root[data-look="balcony"] body:has(#main>.balcony)::before{background:var(--wall)}
   /* the wordmark lies on the drawing and lets taps through to the date; with a banner on the page the header keeps its own place */
   :root[data-look="balcony"] body:has(#main>.balcony):has(#banner:empty) header.top{position:absolute;inset-inline:0;background:none;border:0;pointer-events:none}
-  :root[data-look="balcony"] header.top #langbtn{pointer-events:auto}
+  :root[data-look] header.top #langbtn{pointer-events:auto}
   :root[data-look="balcony"] body:has(#main>.balcony) header.top .wrap{flex-direction:column;align-items:flex-start}
   :root[data-look="balcony"] #main:has(>.balcony){padding-top:0}
   .balcony{margin-inline:-16px}
@@ -110,16 +110,82 @@
 @media (max-width:760px){.shelf{margin-inline:-16px}}
 /* العبادات, القرآن, حياتي and the record sheet */
 .look-pray{margin-bottom:14px}
-:root[data-look="balcony"] .atlas-journey-head{min-height:0;margin:0;overflow:visible;background:none}
-:root[data-look="balcony"] .atlas-journey-head::before{display:none}
-:root[data-look="balcony"] .atlas-journey-title{width:auto;padding:0}
-:root[data-look="balcony"] .atlas-journey-links{gap:4px;margin:0}
-:root[data-look="balcony"] .qsetup h2:first-child{margin-top:0}
-:root[data-look="balcony"] .life-group{margin-bottom:14px}
-:root[data-look="balcony"] #main a.life-row{justify-content:space-between;min-height:56px;padding:0 4px;border:0;border-top:1px solid var(--line);border-radius:0;background-color:transparent;font-size:17px}
-:root[data-look="balcony"] .life-rows:has(>a.life-row){gap:0}
-:root[data-look="balcony"] a.life-row::after{content:"";flex:none;width:9px;height:9px;border:solid var(--ink-3);border-width:0 0 2px 2px;transform:rotate(45deg)}
-html[data-look="balcony"][dir="ltr"] a.life-row::after{transform:rotate(225deg)}
+:root[data-look] .atlas-journey-head{min-height:0;margin:0;overflow:visible;background:none}
+:root[data-look] .atlas-journey-head::before{display:none}
+:root[data-look] .atlas-journey-title{width:auto;padding:0}
+:root[data-look] .atlas-journey-links{gap:4px;margin:0}
+:root[data-look] .qsetup h2:first-child{margin-top:0}
+:root[data-look] .life-group{margin-bottom:14px}
+:root[data-look] #main a.life-row{justify-content:space-between;min-height:56px;padding:0 4px;border:0;border-top:1px solid var(--line);border-radius:0;background-color:transparent;font-size:17px}
+:root[data-look] .life-rows:has(>a.life-row){gap:0}
+:root[data-look] a.life-row::after{content:"";flex:none;width:9px;height:9px;border:solid var(--ink-3);border-width:0 0 2px 2px;transform:rotate(45deg)}
+html[data-look][dir="ltr"] a.life-row::after{transform:rotate(225deg)}
 .sheet .look-h{margin:14px 0 8px;font-size:17px}
 .sheet .opts.look-log{grid-template-columns:repeat(3,minmax(0,1fr))}
 .sheet .look-log button{min-height:56px;text-align:center}
+
+/* أفعال (owner, 23 Dec 2026): five verbs, words and flat colour, no scenery. It shares every rule above that names no look; --k1 to --k5
+   are the five bands, each with the ink that reads on it. At most one large shape on a page, never cropped and never behind words. */
+:root[data-look="verbs"]{--bg:#FFD9C2; --surface:#FFF1E8; --surface-2:#FFE5D4; --line:#D9B3A6; --ink:#33103D; --ink-2:#55314F; --ink-3:#6B4560; --accent:#33103D; --accent-ink:#FFFFFF; --accent-soft:#FFBE9C; --gold:#96205F; --gold-soft:#FFC9AE; --brass:#F4697A; --night:#1D0A26; --night-2:#371446;
+  --sky:var(--bg); --scene:none; --bar:#33103D; --bar-ink:#FFFFFF; --bar-on:#FFA581; --bar-on-ink:#2A0B33; --k1:#FFD9C2; --k2:#FFA581; --k3:#F4697A; --k4:#96205F; --k5:#33103D; --kt:#2A0B33; --k4t:#FFFFFF; --k5t:#FFFFFF;
+  --heading:"Rubik","IBM Plex Sans Arabic",sans-serif; --ui:"Rubik","IBM Plex Sans Arabic",system-ui,"Segoe UI",Tahoma,sans-serif}
+@media (prefers-color-scheme:dark){:root[data-look="verbs"]:not([data-theme="light"]){--bg:#1D0A26; --surface:#371446; --surface-2:#431C54; --line:#5A4052; --ink:#FFE3D2; --ink-2:#E3C5C2; --ink-3:#C7A6B4; --accent:#FFA581; --accent-ink:#2A0B33; --accent-soft:#5E2347; --gold:#FFC0A0; --gold-soft:#4F2044; --brass:#F0866A; --night:#0F0415; --night-2:#371446; --bar:#0F0415; --bar-ink:#FFE3D2; --bar-on:#F0866A; --bar-on-ink:#1D0A26; --k1:#1D0A26; --k2:#3A1140; --k3:#64194F; --k4:#93265A; --k5:#F0866A; --kt:#FFE3D2; --k4t:#FFE3D2; --k5t:#1D0A26}}
+:root[data-look="verbs"][data-theme="dark"]{--bg:#1D0A26; --surface:#371446; --surface-2:#431C54; --line:#5A4052; --ink:#FFE3D2; --ink-2:#E3C5C2; --ink-3:#C7A6B4; --accent:#FFA581; --accent-ink:#2A0B33; --accent-soft:#5E2347; --gold:#FFC0A0; --gold-soft:#4F2044; --brass:#F0866A; --night:#0F0415; --night-2:#371446; --bar:#0F0415; --bar-ink:#FFE3D2; --bar-on:#F0866A; --bar-on-ink:#1D0A26; --k1:#1D0A26; --k2:#3A1140; --k3:#64194F; --k4:#93265A; --k5:#F0866A; --kt:#FFE3D2; --k4t:#FFE3D2; --k5t:#1D0A26}
+:root[data-look="verbs"]:not([data-theme="dark"]) :is(#main:not(:has(.subnav a[href="#mushaf"][aria-current])),.sheet:not(:has(.msheet),.asheet)){--good:#256329;--warn:#7A4600;--bad:#9C1F17}
+:root[data-look="verbs"] #main:not(:has(.subnav a[href="#mushaf"][aria-current])) :is(.daybar h1,.ex-head h1){font-weight:900;font-size:clamp(30px,10vw,44px);line-height:1.3}
+:root[data-look="verbs"] #main:not(:has(.subnav a[href="#mushaf"][aria-current])) .home-head .daybar h1{font-size:19px}
+:root[data-look="verbs"] #main:not(:has(.subnav a[href="#mushaf"][aria-current])) :is(.card h2,.shelf h2){font-weight:900}
+:root[data-look="verbs"] :is(#main:not(:has(.subnav a[href="#mushaf"][aria-current])),.sheet:not(:has(.msheet),.asheet)) .btn:where(:not(a.life-row,#life-mine *)){border-radius:6px}
+:root[data-look="verbs"] #main:not(:has(.subnav a[href="#mushaf"][aria-current])) .card{border-radius:6px}
+@media (max-width:760px){
+  :root[data-look="verbs"] #main:not(:has(.subnav a[href="#mushaf"][aria-current])) :is(#main>.daybar,#main>.ex-head,#main>.g-wrap>.daybar):first-child{padding-bottom:10px}
+  :root[data-look="verbs"] body:has(#main>.daybar>.verb-art){--sky:var(--k3)}
+  .daybar:has(>.verb-art){position:relative;min-height:172px}
+  :root[data-look="verbs"] .bnav button svg{border-radius:4px}
+  :root[data-look="verbs"] .bnav button.add svg{background:#FFFFFF;color:#2A0B33}
+  .verbs{margin-inline:-16px}
+}
+.verb-art{position:absolute;inset-inline-end:18px;bottom:18px;width:88px;height:88px}
+.daybar>.verb-art{--m1:#D94A66;--m2:#FF94A0}
+@media (min-width:761px){.daybar>.verb-art{display:none}}
+:root[data-theme="dark"] .daybar>.verb-art{--m1:#8A2560;--m2:#4A1040}
+/* Today: the closed bands are a word and a short note; the open one adds its shape, one line and one button */
+.verbs{margin-bottom:14px}
+.verb{position:relative;background:var(--k);color:var(--t);--k:var(--k1);--t:var(--kt)}
+.verb-read{--k:var(--k2)} .verb-watch{--k:var(--k3)} .verb-learn{--k:var(--k4);--t:var(--k4t)} .verb-play{--k:var(--k5);--t:var(--k5t)}
+.verb h2{margin:0;font:inherit}
+.verb h2 button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:66px;padding:0 18px;border:0;background:none;color:inherit;font:inherit;font-size:15px;text-align:start;cursor:pointer}
+.verb b{font-family:var(--heading);font-weight:900;font-size:42px;line-height:1.2}
+.verb:has([aria-expanded="true"]){display:flex;flex-direction:column;min-height:256px;padding-bottom:18px}
+.verb [aria-expanded="true"] b{padding-top:4px;font-size:76px;line-height:1.3}
+.verb p{margin:0 18px 12px;padding-inline-end:100px;font-size:21px;font-weight:500;line-height:1.45;overflow-wrap:anywhere}
+.verb .btn{align-self:flex-start;margin:auto 18px 0;border-color:transparent;background:var(--t);color:var(--k)}
+.verb :is(button,a):focus-visible{outline:3px solid var(--t);outline-offset:-5px}
+.verb .btn:focus-visible{outline-offset:2px}
+.verb-pray{--m1:var(--k2);--m2:var(--k3)} .verb-read{--m1:var(--k3);--m2:var(--k1)} .verb-watch{--m1:var(--k4);--m2:var(--k2)} .verb-learn{--m1:var(--k3);--m2:var(--k5)} .verb-play{--m1:var(--k4);--m2:var(--k2)}
+
+:root[data-look="verbs"] .balcony-rest>summary{border-radius:6px}
+/* Explore: the same tiles as rows on a band of colour, a 52px picture at the end of each; the clip categories are two columns of words */
+:root[data-look="verbs"] :is(.shelf,.ex-cats){--i1:#33103D;--i2:#FFA581;--i3:#F4697A;--i4:#FFD9C2}
+:root[data-look="verbs"] .ex-cats{--i2:#FFD9C2;--i4:#FFA581} /* on the pale tiles the ground is the darker of the two, so its edge shows */
+:root[data-look="verbs"][data-theme="dark"] :is(.shelf,.ex-cats){--i1:#0F0415;--i2:#93265A;--i3:#F0866A;--i4:#FFE3D2}
+:root[data-look="verbs"] .shelf{--k:var(--k2);--t:var(--kt);margin-bottom:0;padding:0 0 12px;background:var(--k);color:var(--t)}
+:root[data-look="verbs"] .shelf-clip{--k:var(--k3)} :root[data-look="verbs"] .shelf-game{--k:var(--k4);--t:var(--k4t)}
+:root[data-look="verbs"] .shelf h2{padding:14px 18px 6px;font-size:32px;line-height:1.4}
+:root[data-look="verbs"] .shelf-row{display:block;padding:0}
+:root[data-look="verbs"] .shelf-row::after,:root[data-look="verbs"] .shelf-clip .pc::after{display:none}
+:root[data-look="verbs"] .shelf .shelf-it{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-height:76px;margin:0;padding:10px 18px;padding-inline-end:84px;border-radius:0;box-shadow:none;background:none;color:inherit;font-size:19px;font-weight:500;text-align:start}
+:root[data-look="verbs"] .shelf .shelf-it::before{content:"";position:absolute;inset:0 18px auto;height:1px;background:currentColor;opacity:.3}
+:root[data-look="verbs"] .shelf h2+.shelf-row>.shelf-it:first-child::before{display:none}
+:root[data-look="verbs"] .shelf .shelf-it:focus-visible{outline-color:currentColor;outline-offset:-4px}
+:root[data-look="verbs"] .shelf-it :is(.tx,.s){padding:0}
+:root[data-look="verbs"] .shelf-it .s{font-size:14px}
+:root[data-look="verbs"] .shelf-it .day{margin:0;border-radius:4px;background:var(--t);color:var(--k)}
+:root[data-look="verbs"] .shelf .pc{position:absolute;inset-inline-end:18px;top:calc(50% - 26px);width:52px;height:52px;margin:0;border-radius:10px;background:var(--i1);color:#FFE3D2}
+:root[data-look="verbs"] .shelf .pc>b{padding:0;font-size:26px}
+:root[data-look="verbs"] .ex-cats{grid-template-columns:repeat(2,minmax(0,1fr))}
+:root[data-look="verbs"] .ex-cats .ex-chip{display:flex;align-items:center;gap:10px;min-height:60px;padding:8px 14px;border:0;border-radius:6px;background:var(--surface);color:var(--ink);font-size:17px;text-align:start}
+:root[data-look="verbs"] .ex-cats .ex-chip:last-child:nth-child(odd){grid-column:1/-1}
+:root[data-look="verbs"] .ex-cats .ex-chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+:root[data-look="verbs"] .ex-cats .ex-chip[aria-pressed="true"] .muted{color:inherit}
+:root[data-look="verbs"] .ex-cats .pc{flex:none;width:40px;height:40px;margin:0;border-radius:8px;background:var(--i1)}

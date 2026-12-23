@@ -173,9 +173,9 @@ The Quran text the app displays is Tanzil's, verbatim, used under Tanzil's own t
 
 ## 5. The fonts
 
-The twenty-eight WOFF2 files in `fonts/` are six families, all under the SIL Open Font License 1.1, and all identical byte
+The thirty WOFF2 files in `fonts/` are seven families, all under the SIL Open Font License 1.1, and all identical byte
 for byte to the builds Google Fonts served on 2026-12-09 (the first three families), 2026-12-12 (Readex Pro and
-Markazi Text, added for the rebrand) and 2026-12-23 (Playpen Sans Arabic, for the البلكونة look):
+Markazi Text, added for the rebrand) and 2026-12-23 (Playpen Sans Arabic, for the البلكونة look, and Rubik, for the أفعال look):
 
 | family | files | version read from the name table | upstream |
 |---|---|---|---|
@@ -185,6 +185,7 @@ Markazi Text, added for the rebrand) and 2026-12-23 (Playpen Sans Arabic, for th
 | Readex Pro | 3, one variable font, weights 160 to 700 | 1.205 | Google Fonts readexpro/v27, the Readex Pro Project Authors |
 | Markazi Text | 3, weight 600 | 1.001 | Google Fonts markazitext/v28, the Markazi Text Project Authors |
 | Playpen Sans Arabic | 2, weight 700 | 2.000 | Google Fonts playpensansarabic/v8, the Playpen Sans Project Authors |
+| Rubik | 2, one variable font, weights 500 to 900 | 2.300 | Google Fonts rubik/v31, the Rubik Project Authors |
 
 The versions are read from the font files themselves, not from the family counters Google uses, and the two Amiri
 families come from two different upstream releases (1.002 and 1.003).
@@ -195,10 +196,11 @@ licence text: `fonts/OFL-Amiri.txt` carries "Copyright 2010-2022 The Amiri Proje
 Reserved Font Name Plex". `fonts/OFL-ReadexPro.txt` carries "Copyright 2018 The Readex Pro Project Authors
 (https://github.com/ThomasJockin/readexpro), with Reserved Font Name “RevReading Lexend”" and `fonts/OFL-MarkaziText.txt`
 carries "Copyright 2017 The Markazi Text Project Authors (https://github.com/BornaIz/markazitext)", and `fonts/OFL-PlaypenSansArabic.txt` carries "Copyright 2023 The Playpen Sans
-Project Authors (https://github.com/TypeTogether/Playpen-Sans)". A reserved name means a
+Project Authors (https://github.com/TypeTogether/Playpen-Sans)". `fonts/OFL-Rubik.txt` carries "Copyright 2015 The Rubik Project
+Authors (https://github.com/googlefonts/rubik)". A reserved name means a
 modified build may not keep it; these files are unmodified, so the names stay as they are.
 
-The font files carry no licence text of their own: name IDs 8, 11 and 13 are empty in all twenty-eight, which is why the five
+The font files carry no licence text of their own: name IDs 8, 11 and 13 are empty in the first twenty-eight, which is why the six
 licence files are shipped beside them rather than relied on inside the fonts.
 
 The header wordmark حياتي (owner, 12 Dec 2026) is drawn from Playpen Sans Arabic at weight 600, version 2.000, from Google

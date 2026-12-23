@@ -377,13 +377,17 @@ function viewGames(){
   return `<div class="g-wrap" id="games">${body}</div>`;
 }
 /* a compact card for Today: continue an unfinished sudoku, otherwise the day's game (the chess puzzle of the day on chess days) */
-function gamesTodayTile(){
+function gToday(){
   const s = gRec("sudoku"), cont = !!(s && s.board && !s.done && SDK_NAMES[s.level]);
   const day = GAMES_LIST[gDayNum() % GAMES_LIST.length]; /* a different game each day, in list order; no count is kept */
   let title, text, act, go;
   if (cont){ title = L("السودوكو لسه ما خلصتش", "An unfinished sudoku"); text = L(`مستوى ${SDK_NAMES[s.level][0]} · محفوظة كما تركتها`, `${SDK_NAMES[s.level][1]} · saved where you left it`); act = `data-k="sudoku"`; go = L("كمّل", "Continue"); }
   else if (day.id === "chess"){ const pz = chessToday(); title = L("لغز شطرنج اليوم", "Today's chess puzzle"); text = esc(chessGoal(pz)); act = `data-k="chess" data-p="${esc(pz.id)}"`; go = L("حلّه", "Solve it"); }
   else { const c = gContinue(day.id); title = esc(L(`لعبة اليوم: ${day.ar}`, `Today's game: ${day.en}`)); text = esc(c || L(day.descAr, day.descEn)); act = `data-k="${day.id}"`; go = c ? L("كمّل", "Continue") : L("العب", "Play"); }
+  return {title, text, act, go};
+}
+function gamesTodayTile(){
+  const {title, text, act, go} = gToday();
   return `<section class="card g-today" id="g-today"><h2>${L("تسلية مفيدة", "Play & Discover")}</h2><p class="g-today-t"><b>${title}</b><span>${text}</span></p>
     <div class="g-row"><button type="button" class="btn primary" data-act="g-go" ${act}>${go}</button><a class="btn" href="#games">${L("كل الألعاب", "All games")}</a></div></section>`;
 }
