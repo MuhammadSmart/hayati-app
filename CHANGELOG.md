@@ -1,6 +1,6 @@
-## 2026-12-23.04 — البلكونة's colours and heading font, hidden
+## 2026-12-23.05 — البلكونة's colours and heading font, hidden
 
-`APP_VERSION` 2026-12-23.03 → 2026-12-23.04 and `SHELL_CACHE` v212 → v213.
+`APP_VERSION` 2026-12-23.03 → 2026-12-23.05 and `SHELL_CACHE` v212 → v214 (an open pull request has .04 and v213).
 
 - The first of three new looks, البلكونة, has its colours for day and night and its heading font (Playpen Sans Arabic). The pages, their order and their content are the same.
 - It is not finished, so nobody sees it by default and Settings does not offer it. The link `#look/balcony` puts it on for trying, `#look/off` takes it off, and Settings › «شكل التطبيق» has a way back while it is on.
