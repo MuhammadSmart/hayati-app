@@ -1,3 +1,10 @@
+## 2026-12-24.01 — Two older faults: the Mushaf's pressed buttons at night, and the Hijri date in English
+
+`APP_VERSION` 2026-12-23.19 → 2026-12-24.01 and `SHELL_CACHE` v228 → v229.
+
+- On the Mushaf page in the dark theme, the night button and the bookmark button show their icon when they are pressed, in the old look too.
+- In English the Hijri date under the day's title reads day, month, year; the day no longer comes after the year.
+
 ## 2026-12-23.19 — Settings chooses between the three looks and the old one
 
 `APP_VERSION` 2026-12-23.18 → 2026-12-23.19 and `SHELL_CACHE` v227 → v228.

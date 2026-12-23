@@ -70,13 +70,22 @@ const PAGES = ['today', 'explore', 'prayers', 'quran', 'adhkar', 'hadith', 'game
 
   await test('The Mushaf page and its sheets have the same colours with and without the look, day and night', async () => {
     for (const [look, scheme] of [['balcony', 'light'], ['balcony', 'dark'], ['verbs', 'light'], ['verbs', 'dark'], ['sitting', 'light'], ['sitting', 'dark']]){
-      const p = await mk({ hash: '#mushaf', scheme, settings: scheme === 'dark' ? { theme: 'dark' } : {} });
+      const p = await mk({ hash: '#mushaf', scheme, settings: { look: 'off', ...(scheme === 'dark' ? { theme: 'dark' } : {}) } });
       const read = () => p.evaluate(ts => { const out = {}; for (const [k, el] of [['page', document.getElementById('main')], ['sheet', document.querySelector('.sheet.asheet')]]){
         const c = getComputedStyle(el); out[k] = [...ts.map(t => c.getPropertyValue(t).trim()), c.fontFamily, c.color]; } return out; }, TOKENS);
+      const pressed = () => p.evaluate(() => { document.body.classList.add('m-full'); return ['m-night', 'm-mark'].map(a => { const b = document.querySelector(`.mpaper-ibtn[data-act="${a}"]`); b.setAttribute('aria-pressed', 'true'); const c = getComputedStyle(b); return [c.backgroundColor, c.color]; }); });
+      const light = [['rgb(243, 230, 201)', 'rgb(74, 53, 16)'], ['rgb(243, 230, 201)', 'rgb(58, 42, 12)']];
+      eq(await pressed(), light, 'in the old look a pressed button is light under its dark icon, at night too');
       await p.evaluate(() => openAyaSheet(1, 1)); await p.waitForSelector('.sheet.asheet'); const before = await read();
       await p.evaluate(l => { document.documentElement.dataset.look = l; }, look); eq(await read(), before);
-      eq(await p.evaluate(() => { document.body.classList.add('m-full'); const b = document.querySelector('.mpaper-ibtn[data-act="m-night"]'); b.setAttribute('aria-pressed', 'true'); return getComputedStyle(b).backgroundColor; }), 'rgb(243, 230, 201)', 'a pressed button is light under its dark icon, at night too');
+      eq(await pressed(), light, 'and in a look');
       await p.ctx.close(); } });
+
+  await test('The Hijri date reads day, month, year from the right, in English too', async () => {
+    for (const [look, lang] of [['off', 'ar'], ['off', 'en'], ['balcony', 'en'], ['verbs', 'en'], ['sitting', 'en']]){
+      const p = await mk({ settings: { look, lang }, hash: '#today' });
+      eq([look, lang, await p.evaluate(() => { const t = document.querySelector('#main .daybar .hijri').firstChild, x = re => { const m = t.data.match(re), r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length); return r.getBoundingClientRect(); };
+        return [document.documentElement.lang, x(/^\d+/).left > x(/\d{4}/).right]; })], [look, lang, [lang, true]]); await p.ctx.close(); } });
 
   await test('An Arabic page loads only the Arabic heading font; English loads the Latin one', async () => {
     for (const [lang, want] of [['ar', ['arabic']], ['en', ['latin']]]){

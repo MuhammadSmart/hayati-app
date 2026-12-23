@@ -535,7 +535,8 @@ body.m-full #mpaper.mchrome-off .mpaper-nav{transform:translateY(101%);opacity:0
 body.m-full #mpaper .mpaper-names{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--ar);font-size:14px;font-weight:500}
 body.m-full #mpaper .mpaper-juz{white-space:nowrap;font-size:12px;opacity:.8;font-family:var(--ar)}
 body.m-full #mpaper .mpaper-ibtn{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent;color:inherit;border-radius:10px;cursor:pointer;font:inherit}
-body.m-full #mpaper .mpaper-ibtn[aria-pressed="true"]{background:var(--gold-soft)}
+/* the paper stays light at night, so a pressed button on it does too: its icon is dark */
+body.m-full #mpaper .mpaper-ibtn[aria-pressed="true"]{background:#F3E6C9}
 body.m-full #mpaper .mrange{flex:1 1 auto;min-width:52px;accent-color:var(--accent)}
 body.m-full #mpaper .pnav-jump{font-size:12px;font-variant-numeric:tabular-nums;min-width:62px;white-space:nowrap}
 @media (prefers-reduced-motion:reduce){body.m-full #mpaper .book,body.m-full #mpaper .mpaper-top,body.m-full #mpaper .mpaper-nav{transition:none}}
