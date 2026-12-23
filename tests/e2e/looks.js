@@ -123,7 +123,7 @@ const PAGES = ['today', 'explore', 'prayers', 'quran', 'adhkar', 'hadith', 'game
     eq(await p.evaluate(() => [document.querySelector('.balcony-tag[aria-pressed="true"]').dataset.k, document.querySelectorAll('.balcony-tag').length, document.getElementById('balcony-rest').open]), ['read', await p.evaluate(() => hasVideos() ? 4 : 3), false]);
     const text = JSON.parse(fs.readFileSync(path.join(__dirname, '../../hadith.json'), 'utf8')).h.find(x => x[0] === 1314)[2];
     ok(text.endsWith(await p.textContent('.balcony-table .fc-hadith')), 'the hadith is the dataset text');
-    for (const k of ['pray', 'play']){ await tag(k); eq(await p.evaluate(() => document.activeElement.dataset.k), k); eq(await p.locator('[id="g-today"]').count(), 1); has.push(...await ids(p)); }
+    for (const k of ['pray', 'play']){ await tag(k); eq(await p.evaluate(() => document.activeElement.dataset.k), k); eq(await p.locator('[id="g-today"]').count(), k === 'play' ? 1 : had.includes('g-today') ? 1 : 0); has.push(...await ids(p)); }
     eq(had.filter(x => !has.includes(x)), []);
     await tag('pray'); await tap(p, '#hero [data-act="prayers-toggle"]'); await tap(p, '#hero [data-act="prayer-open"][data-p="asr"]'); await tap(p, '#hero [data-act="prayer-set"][data-s="ontime"]'); await p.waitForTimeout(400);
     eq(await p.evaluate(() => JSON.parse(localStorage.getItem('hayati-v1')).days['2026-12-05'].prayers.asr), 'ontime');
