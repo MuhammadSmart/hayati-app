@@ -5,7 +5,7 @@ const APP_MODE = !!window.HAYATI_APP;
    downloaded marks in shell.js. sw.js names the same cache in MUSHAF_CACHE and serves the pages from it; a literal that
    drifted from that name would put a downloaded page in a cache the worker never reads and wipes on the next activation. */
 const MUSHAF_CACHE_NAME = "hayati-mushaf-1441";
-const APP_VERSION = "2026-12-23.03";
+const APP_VERSION = "2026-12-23.04";
 window.__HAYATI_BUILD__ = APP_VERSION;
 
 /* Tafsir al-Muyassar is QuranEnc's arabic_moyassar dataset. Their published conditions (quoted in NOTICE.md §4) ask
@@ -2190,8 +2190,15 @@ function setMChrome(on){
 }
 /* a touch, a key or a scroll brings the bars back and restarts their timer; the tap that does it does nothing else */
 window.MUSHAF_TOUCH = () => { if (state.view === "mushaf" && state.mushafMode === "page") setMChrome(true); };
-function applyTheme(t){ try { if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; else document.documentElement.removeAttribute("data-theme"); } catch (e){} }
-applyTheme((state.settings || {}).theme);
+/* the looks (css/looks.css): the same pages in other colours. A look that is not ready is not offered in Settings; #look/<id>
+   puts it on for trying and #look/off takes it off (route and render in js/shell.js). hayati-look repeats the choice so
+   index.html can put it on before the first paint. */
+const LOOKS = {balcony: {ready: false, ar: "البلكونة", en: "The balcony"}};
+const lookOf = s => s && Object.prototype.hasOwnProperty.call(LOOKS, s.look) ? s.look : "";
+function applyTheme(s){ const r = document.documentElement, t = (s || {}).theme, l = lookOf(s);
+  if (t === "dark" || t === "light") r.dataset.theme = t; else r.removeAttribute("data-theme");
+  if (l) r.dataset.look = l; else r.removeAttribute("data-look");
+  try { if (l) localStorage.setItem("hayati-look", l); else localStorage.removeItem("hayati-look"); } catch (e){} }
 
 /* ---------- panel data: line maps, i'rab and reflections per juz, asbab as one file ---------- */
 const PANEL_TABS = [["tafsir","تفسير","Tafsir"],["irab","إعراب","I'rab"],["asbab","سبب النزول","Occasion"],["tadabbur","تدبّر","Reflection"],["play","استماع","Listen"]];

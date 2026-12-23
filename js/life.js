@@ -50,7 +50,8 @@
     const opts = [["auto","تلقائي","Auto"],["light","فاتح","Light"],["dark","غامق","Dark"]];
     return group("s-look","شكل التطبيق","Look","الألوان والخطوط","Colours and fonts",[
       `<div class="seg" role="group" aria-label="${L("شكل التطبيق","Look")}">${opts.map(([v, a, e]) => `<button type="button" data-act="app-look" data-v="${v}" aria-pressed="${cur === v}" style="min-height:44px">${L(a, e)}</button>`).join("")}</div>
-      <p class="small muted" style="margin:8px 0 0">${L("«تلقائي» بيمشي مع وضع جهازك.","Auto follows your device.")}</p>`]);
+      <p class="small muted" style="margin:8px 0 0">${L("«تلقائي» بيمشي مع وضع جهازك.","Auto follows your device.")}</p>
+      ${lookOf(s) ? `<a class="btn life-row" href="#look/off">${L(`بتجرّب «${LOOKS[s.look].ar}» · ارجع للشكل الحالي`, `You are trying “${LOOKS[s.look].en}” · Go back to the current look`)}</a>` : ""}`]);
   }
 
   /* the prayer settings and the Hijri adjustment, moved here from العبادات: both are set once. #settings/prayer and
@@ -109,7 +110,7 @@
     const ext = (href, text) => `<a class="src-a" href="${href}" target="_blank" rel="noopener">${text}</a>`;
     const card = (ar, en, bodyAr, bodyEn, after) => `<section class="card"><h2>${L(ar,en)}</h2><p style="margin:0">${L(bodyAr,bodyEn)}</p>${after ? `<p style="margin:8px 0 0">${after}</p>` : ""}</section>`;
     /* the font names stay left-to-right inside the Arabic sentence, or the bidi order reverses them */
-    const fonts = `<span dir="ltr">Amiri · Amiri Quran · IBM Plex Sans Arabic</span>`;
+    const fonts = `<span dir="ltr">Amiri · Amiri Quran · IBM Plex Sans Arabic · Playpen Sans Arabic</span>`;
     return `<div class="daybar"><div><h1>${L("المصادر والحقوق","Sources and rights")}</h1><div class="sub">${L("كل نص في التطبيق، ومين صاحبه","Every text in the app, and whose it is")}</div></div></div>
     ${card("نص القرآن","The Quran text","نص المصحف العثماني من مشروع تنزيل، منقول زي ما هو.","The Uthmani Quran text is the Tanzil Project's, copied verbatim.", ext("https://tanzil.net","tanzil.net"))}
     ${card("التفسير","The tafsir","التفسير الميسر اللي في التطبيق جاي من QuranEnc.com، نسخة " + TAFSIR_VERSION + "، والحقوق فيه لمجمع الملك فهد لطباعة المصحف الشريف. النص مكتوب زي ما هو من غير تعديل.","The tafsir in the app comes from QuranEnc.com, version " + TAFSIR_VERSION + "; the rights in it are the King Fahd Complex's. The text is reproduced as it is, without change.", ext("https://quranenc.com","QuranEnc.com"))}

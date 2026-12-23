@@ -1,3 +1,14 @@
+## 2026-12-23.04 — البلكونة's colours and heading font, hidden
+
+`APP_VERSION` 2026-12-23.03 → 2026-12-23.04 and `SHELL_CACHE` v212 → v213.
+
+- The first of three new looks, البلكونة, has its colours for day and night and its heading font (Playpen Sans Arabic). The pages, their order and their content are the same.
+- It is not finished, so nobody sees it by default and Settings does not offer it. The link `#look/balcony` puts it on for trying, `#look/off` takes it off, and Settings › «شكل التطبيق» has a way back while it is on.
+- The Mushaf page and its sheets keep their colours and font.
+- The Arabic heading font adds 41 KB. Its Latin file (82 KB) loads only when a heading has Latin letters.
+- «شكل التطبيق» (تلقائي, فاتح, غامق) and the Mushaf's night button no longer clear a chosen look.
+- One new value can be stored in settings, `look`. Nothing already stored changes.
+
 ## 2026-12-23.03 — the night app icon
 
 `APP_VERSION` 2026-12-23.02 → 2026-12-23.03 and `SHELL_CACHE` v211 → v212.

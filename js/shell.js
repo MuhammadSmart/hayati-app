@@ -43,8 +43,10 @@ function render(){
   const main = document.getElementById("main");
   main.style.visibility = "";
   syncLangFromSettings();
-  /* the stored settings arrive after app.js first applied the theme, so a fixed light or dark look is put on here */
-  { const t = (state.settings || {}).theme; if ((t === "dark" || t === "light" ? t : "") !== (document.documentElement.dataset.theme || "")) applyTheme(t); }
+  /* the stored look and a fixed light or dark are put on here, once the settings are in. A #look/ link is saved here too
+     and not in route(): before the settings are in, saving one would write over all of them */
+  if (state.mode === "local" && state.lookAsk !== undefined){ const l = state.lookAsk; state.lookAsk = undefined; saveSettings({look: l}); }
+  if (state.mode !== "loading") applyTheme(state.settings);
   const navView = PARENT[state.view] || state.view;
   document.querySelectorAll("#tabs a").forEach(a=>a.setAttribute("aria-current", a.getAttribute("href")==="#"+navView ? "page" : "false"));
   updateBnav(state.view);
@@ -120,6 +122,8 @@ function route(){ let h = location.hash.slice(1), show = null; const prev = stat
   /* #settings/prayer, #settings/hijri: the shortcuts on العبادات open Settings at that group */
   const sg = h.match(/^settings\/(prayer|hijri)$/); if (sg){ h = "settings"; try { history.replaceState(null, "", "#settings"); } catch (e){} }
   state.goGroup = sg ? sg[1] : null;
+  /* #look/balcony tries a look that Settings does not offer yet, #look/off goes back */
+  const lk = h.match(/^look\/(\w+)$/); if (lk){ h = "settings"; state.lookAsk = lookOf({look: lk[1]}) || null; try { history.replaceState(null, "", "#settings"); } catch (e){} }
   state.view = VIEWS[h] ? h : "today"; state.openPrayer = null; state.armed = null;
   if (state.view !== "mushaf") state.mushafReview = false;
   /* the surah opened from today's list survives a reload of the same tab, and ends when the reader leaves review */
@@ -465,7 +469,7 @@ const ACT = {
   "sheet-close": () => closeSheet(),
   "m-tools": () => openMushafTools(),
   "m-jump": () => { openMushafTools(); const i = document.getElementById("m-page"); if (i) { try { i.focus({ preventScroll: true }); } catch (e) {} } },
-  "m-night": () => { const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; saveSettings({ theme: next, look: null }); applyTheme(next); render(); },
+  "m-night": () => { const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; saveSettings({ theme: next }); render(); },
   "m-mark-go": () => goMushaf(S().readingPage),
   "m-search": () => { location.hash = "#quran"; setTimeout(() => { const i = document.getElementById("q-search"); if (i) { try { i.focus({ preventScroll: true }); } catch (e) {} } }, 160); },
   "aya-tab": el => ayaTab(el.dataset.t),
@@ -611,8 +615,7 @@ const ACT = {
   "adhkar": el => { const k = state.day, day = getDay(k); day.adhkar = day.adhkar||{}; day.adhkar[el.dataset.k] = !day.adhkar[el.dataset.k]; saveDay(k, day); },
   "sunnah": el => { const k = state.day, day = getDay(k); day.sunnah = day.sunnah||{}; day.sunnah[el.dataset.k] = !day.sunnah[el.dataset.k]; if (!day.sunnah[el.dataset.k]) delete day.sunnah[el.dataset.k]; saveDay(k, day); },
   "hijri-off": el => saveSettings({hijriOffset: +el.dataset.v}),
-  /* look: null clears a look stored by the radio look, removed in 2026-12-22.04 */
-  "app-look": el => { const v = el.dataset.v, t = v === "dark" || v === "light" ? v : null; saveSettings({look: null, theme: t}); applyTheme(t); },
+  "app-look": el => { const v = el.dataset.v; saveSettings({theme: v === "dark" || v === "light" ? v : null}); applyTheme(state.settings); },
   "prayer-pos": el => saveSettings({prayerPos: el.dataset.v === "bottom" ? "bottom" : "top"}),
   "chal-start": el => saveSettings({challenge:{id:el.dataset.id, start:todayKey(), done:[]}}),
   "chal-done": () => { const s = S(); if (!s.challenge) return; const t = todayKey(), had = (s.challenge.done||[]).includes(t);
