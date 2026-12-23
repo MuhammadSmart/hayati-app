@@ -196,6 +196,15 @@ const PAGES = ['today', 'explore', 'prayers', 'quran', 'adhkar', 'hadith', 'game
     eq(p.errs, []); await p.ctx.close();
     const n = await mk({ settings: { look: 'verbs', explore: { interests: ['islam'] } }, hash: '#today' }); await n.evaluate(() => { state.balcony = 'watch'; render(); }); eq(await n.evaluate(() => [...document.querySelectorAll('.verb h2 button')].map(b => b.dataset.k + b.getAttribute('aria-expanded'))), ['prayfalse', 'readtrue', 'learnfalse', 'playfalse'], 'no clips, no «اتفرّج»'); await n.ctx.close(); });
 
+  /* axe leaves out a text that has the colour of its own ground, so the buttons a look colours are measured here */
+  const faint = (p, sel) => p.evaluate(s => { const L = c => c.match(/[\d.]+/g).slice(0, 3).map(x => (x /= 255) <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4).reduce((a, x, i) => a + x * [.2126, .7152, .0722][i], 0);
+    const all = [...document.querySelectorAll(s)]; return all.length ? all.map(e => { const c = getComputedStyle(e), [a, b] = [L(c.color), L(c.backgroundColor)].sort((x, y) => y - x); return [e.textContent.trim(), +((a + .05) / (b + .05)).toFixed(1)]; }).filter(x => x[1] < 4.5) : ['no button']; }, sel);
+  await test('أفعال: every button in the bands can be read, day and night, with a clip and a path and without; after the tour the keyboard is on the verbs', async () => {
+    for (const scheme of ['light', 'dark']){ const p = await mk({ settings: { look: 'verbs' }, scheme, hash: '#today' });
+      for (const none of [false, true]){ if (none) await p.evaluate(() => { lookClip = () => undefined; learnPaths = () => []; });
+        for (const k of ['pray', 'read', 'watch', 'learn', 'play']){ await p.evaluate(x => { state.balcony = x; render(); }, k); if (await p.locator('.verb-' + k).count()) eq([scheme, none, k, await faint(p, '.verb .btn')], [scheme, none, k, []]); } }
+      await p.evaluate(() => { state.introFocusHero = 1; render(); }); ok(await p.evaluate(() => !!document.activeElement.closest('.verbs')), 'the keyboard is on the verbs'); eq(p.errs, []); await p.ctx.close(); } });
+
   await test('No page is wider than a 360 px phone in the look, in Arabic and in English', async () => {
     for (const [look, lang] of [['balcony', 'ar'], ['balcony', 'en'], ['verbs', 'ar'], ['verbs', 'en']]){ const p = await mk({ settings: { look, lang }, hash: '#today', width: 360 }); await p.waitForTimeout(1500);
       for (const r of PAGES){ await go(p, '#' + r); const w = await p.evaluate(() => document.documentElement.scrollWidth); ok(w <= 360, `${look} ${lang} #${r} is ${w} px wide`); }
