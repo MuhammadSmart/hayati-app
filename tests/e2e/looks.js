@@ -74,7 +74,7 @@ const PAGES = ['today', 'explore', 'prayers', 'quran', 'adhkar', 'hadith', 'game
       const wrong = []; // the Quran page has its own header drawing, so it is not one of them
       for (const r of PAGES.filter(x => x !== 'today' && x !== 'quran')){ await go(p, '#' + r); const got = await read(); if (JSON.stringify(got) !== JSON.stringify({ art: 'look-balcony-' + file, full: true, header: false, bar: sky, hdr: true })) wrong.push([r, got]); }
       eq(wrong, []);
-      for (const r of ['today', 'quran', 'mushaf']){ await go(p, '#' + r); const x = await read(); eq([r, x.art, x.header, x.bar === sky], [r, '', true, false]); }
+      for (const r of ['today', 'quran', 'mushaf']){ await go(p, '#' + r); await p.evaluate(() => document.body.classList.remove('m-full')); /* the Mushaf hides the header itself */ const x = await read(); eq([r, x.art, x.header, x.bar === sky], [r, '', true, false]); }
       await go(p, '#settings'); ok(await p.locator('#main [data-act="lang"]').isVisible(), 'the language is in Settings');
       ok(!(await p.locator('#langbtn').isVisible()), 'and not in the header'); eq(p.errs, []); await p.ctx.close(); }
     const p = await mk({}); eq(await p.evaluate(() => [document.querySelector('header.top').offsetHeight > 0, getComputedStyle(document.querySelector('#main > .daybar')).backgroundImage, document.querySelector('meta[name="theme-color"]').content]), [true, 'none', '#173C43']);
