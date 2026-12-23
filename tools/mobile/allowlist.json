@@ -362,24 +362,6 @@
       "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
     },
     {
-      "path": "fonts/Lalezar-400-arabic.woff2",
-      "class": "B",
-      "licence": "documented",
-      "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
-    },
-    {
-      "path": "fonts/Lalezar-400-latin-ext.woff2",
-      "class": "B",
-      "licence": "documented",
-      "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
-    },
-    {
-      "path": "fonts/Lalezar-400-latin.woff2",
-      "class": "B",
-      "licence": "documented",
-      "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
-    },
-    {
       "path": "fonts/MarkaziText-600-arabic.woff2",
       "class": "B",
       "licence": "documented",
@@ -405,12 +387,6 @@
     },
     {
       "path": "fonts/OFL-IBMPlexSansArabic.txt",
-      "class": "B",
-      "licence": "documented",
-      "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
-    },
-    {
-      "path": "fonts/OFL-Lalezar.txt",
       "class": "B",
       "licence": "documented",
       "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"

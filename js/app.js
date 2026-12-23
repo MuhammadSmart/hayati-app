@@ -2190,13 +2190,8 @@ function setMChrome(on){
 }
 /* a touch, a key or a scroll brings the bars back and restarts their timer; the tap that does it does nothing else */
 window.MUSHAF_TOUCH = () => { if (state.view === "mushaf" && state.mushafMode === "page") setMChrome(true); };
-/* the radio look is a light look of its own: data-theme stays "light" so every light/dark rule keeps working, and
-   data-look="radio" (css/today.css) swaps the colours and the heading font */
-function applyTheme(t, look){ try { const r = document.documentElement;
-  if (look === "radio"){ r.dataset.theme = "light"; r.dataset.look = "radio"; return; }
-  r.removeAttribute("data-look");
-  if (t === "dark" || t === "light") r.dataset.theme = t; else r.removeAttribute("data-theme"); } catch (e){} }
-applyTheme((state.settings || {}).theme, (state.settings || {}).look);
+function applyTheme(t){ try { if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; else document.documentElement.removeAttribute("data-theme"); } catch (e){} }
+applyTheme((state.settings || {}).theme);
 
 /* ---------- panel data: line maps, i'rab and reflections per juz, asbab as one file ---------- */
 const PANEL_TABS = [["tafsir","تفسير","Tafsir"],["irab","إعراب","I'rab"],["asbab","سبب النزول","Occasion"],["tadabbur","تدبّر","Reflection"],["play","استماع","Listen"]];
