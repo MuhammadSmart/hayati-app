@@ -2194,8 +2194,7 @@ window.MUSHAF_TOUCH = () => { if (state.view === "mushaf" && state.mushafMode ==
 /* the looks (css/looks.css): the same pages in other colours, chosen in Settings; "off" is the look before them. With no choice
    it is the first one. #look/<id> and #look/off choose too (route and render in js/shell.js). hayati-look repeats the choice so
    index.html can put it on before the first paint, and stands for it until the settings are read. */
-/* offer: Settings lists it. The others wait until the owner has tried them (23 Dec 2026) */
-const LOOKS = {balcony: {ar: "البلكونة", en: "The balcony", offer: true}, verbs: {ar: "أفعال", en: "Verbs"}, sitting: {ar: "قعدة", en: "A sitting"}};
+const LOOKS = {balcony: {ar: "البلكونة", en: "The balcony"}, verbs: {ar: "أفعال", en: "Verbs"}, sitting: {ar: "قعدة", en: "A sitting"}};
 const lookOf = s => { let l = (s || {}).look; if (!l) try { l = localStorage.getItem("hayati-look"); } catch (e){}
   return l === "off" ? "" : Object.prototype.hasOwnProperty.call(LOOKS, l) ? l : "balcony"; };
 /* which of the four hours a look shows, by the prayer times: before sunrise, up to Asr, up to Isha, night. A dark phone or a

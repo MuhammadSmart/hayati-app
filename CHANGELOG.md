@@ -1,9 +1,10 @@
-## 2026-12-23.19 — قعدة: its hills reach the edges, and no card stands alone
+## 2026-12-23.19 — Settings chooses between the three looks and the old one
 
 `APP_VERSION` 2026-12-23.18 → 2026-12-23.19 and `SHELL_CACHE` v227 → v228.
 
-- In the hidden look قعدة, the hills of the road and of «معاك قد إيه؟» reach both edges on every width, and the cloud is whole on a wide screen.
-- A card left alone at the end of a row on Explore's reading shelf takes the whole row.
+- Settings › شكل التطبيق lists البلكونة, أفعال, قعدة and «الشكل القديم». البلكونة stays the one that opens first, and a choice already made stays.
+- In قعدة the hills of the road and of «معاك قد إيه؟» reach both edges on every width, and the cloud is whole on a wide screen.
+- In قعدة a card left alone at the end of a row on Explore's reading shelf takes the whole row.
 
 ## 2026-12-23.18 — Explore's shelves are filled once, and no book stands alone
 

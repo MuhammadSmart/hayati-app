@@ -1,4 +1,4 @@
-// The looks (css/looks.css): البلكونة is the first one, Settings chooses between it and the old look, and #look/<id> and #look/off do too. The Mushaf keeps its own colours, no page overflows, and the text has enough contrast.
+// The looks (css/looks.css): البلكونة is the first one, Settings chooses between the three and the old look, and #look/<id> and #look/off do too. The Mushaf keeps its own colours, no page overflows, and the text has enough contrast.
 const fs = require('fs'), path = require('path');
 const { serve, launch, settle, test, ok, eq, summary } = require('./lib');
 const { populated } = require('../fixtures/populated');
@@ -43,16 +43,22 @@ const PAGES = ['today', 'explore', 'prayers', 'quran', 'adhkar', 'hadith', 'game
     await go(p, '#look/verbs'); eq([(await now(p)).look, (await stored(p)).look], ['verbs', 'verbs']); await go(p, '#look/off');
     eq(p.errs, []); await p.ctx.close(); });
 
-  await test('With no choice البلكونة is the look, from the first paint; Settings chooses between it and the old look, and an unknown look counts as no choice', async () => {
+  await test('With no choice البلكونة is the look, from the first paint; Settings lists the three looks and the old one, and an unknown look counts as no choice', async () => {
     for (const look of [undefined, null, 'constructor', 'radio']){
       const p = await mk({ settings: { look } }); eq((await now(p)).look, 'balcony');
-      eq(await p.$$eval('[data-act="look-set"]', bs => bs.map(b => [b.dataset.v, b.getAttribute('aria-pressed')])), [['balcony', 'true'], ['off', 'false']]);
+      eq(await p.$$eval('[data-act="look-set"]', bs => bs.map(b => [b.dataset.v, b.getAttribute('aria-pressed')])), [['balcony', 'true'], ['verbs', 'false'], ['sitting', 'false'], ['off', 'false']]);
       eq(await p.locator('[data-act="prayer-pos"]').count(), 0, 'the prayer card has its own place in a look'); eq(p.errs, []); await p.ctx.close(); }
     const p = await mk({ settings: { look: undefined } }); await p.reload({ waitUntil: 'commit' }); await p.waitForFunction(() => document.body); eq(await p.evaluate(() => document.documentElement.dataset.look), 'balcony');
     await p.waitForTimeout(1000); await tap(p, '[data-act="look-set"][data-v="off"]'); await p.waitForTimeout(300); eq((await now(p)).look, ''); eq(await p.locator('[data-act="prayer-pos"]').count(), 2);
     await p.reload({ waitUntil: 'commit' }); await p.waitForFunction(() => document.body); eq(await p.evaluate(() => document.documentElement.dataset.look || ''), '', 'the old look does not flash the new one'); await p.waitForTimeout(1000); eq((await now(p)).look, '');
     await tap(p, '[data-act="look-set"][data-v="balcony"]'); await p.waitForTimeout(300); eq((await now(p)).look, 'balcony'); eq(p.errs, []); await p.ctx.close(); });
 
+  await test('Settings switches between all four and the choice stays after a reload, in Arabic and English, day and night; no other setting changes', async () => {
+    for (const lang of ['ar', 'en']) for (const scheme of ['light', 'dark']){ const p = await mk({ settings: { look: undefined, lang }, scheme, width: 360 }), rest = async () => { const s = await stored(p); delete s.look; return s; }, was = await rest();
+      for (const look of ['verbs', 'sitting', 'off', 'balcony']){ const want = look === 'off' ? '' : look; await tap(p, `[data-act="look-set"][data-v="${look}"]`); await p.waitForTimeout(200); eq([lang, scheme, (await now(p)).look, (await stored(p)).look], [lang, scheme, want, look]);
+        await p.reload({ waitUntil: 'commit' }); await p.waitForFunction(() => document.body); eq(await p.evaluate(() => document.documentElement.dataset.look || ''), want, 'from the first paint'); await p.waitForSelector('[data-act="look-set"]'); await p.waitForTimeout(500);
+        eq(await p.evaluate(() => [document.documentElement.dataset.look || '', document.querySelector('[data-act="look-set"][aria-pressed="true"]').dataset.v, document.documentElement.lang, document.documentElement.scrollWidth <= innerWidth, [...document.querySelectorAll('[data-act="look-set"]')].every(b => b.scrollWidth <= b.clientWidth && b.getBoundingClientRect().height < 60)]), [want, look, lang, true, true]); }
+      eq(await rest(), was); eq(p.errs, []); await p.ctx.close(); } });
   await test('The look follows the device at night; a fixed light or dark and the night button keep the look', async () => {
     const p = await mk({ settings: { look: 'balcony' }, scheme: 'dark' });
     eq((await now(p)).accent, '#FFB84D');
