@@ -1,3 +1,18 @@
+## 2026-12-23.16 — البلكونة is the app's look, and Settings chooses it or the old one
+
+`APP_VERSION` 2026-12-23.14 → 2026-12-23.16 and `SHELL_CACHE` v223 → v225. The pair between belongs to another open pull request.
+
+- Everyone who has not chosen a look opens the app in البلكونة. Settings › شكل التطبيق goes back to «الشكل القديم» and forth, and the choice stays.
+- The choice is between البلكونة and the old look. أفعال opens only by its link until it has been tried.
+- «تلقائي» says what it does in البلكونة: it follows the device and is night from Isha to Fajr.
+- The place of the prayer card on Today is asked only in the old look; in البلكونة the prayer has its own place.
+- The game of the day is on the table or in «باقي يومك», not in both at once.
+- The opening screen of the Android app and of the installed web app has the night colour of the icon.
+- «حياتي» is plain lists, and on a wide screen the shelves keep their covers to the size of the drawings.
+- After the tour, and after a tap on a prayer in «العبادات», the keyboard goes where the eye is.
+- In البلكونة at night the pressed buttons of the Mushaf page can be seen: they had a dark icon on a dark ground.
+- Everything a person recorded stays as it is.
+
 ## 2026-12-23.14 — أفعال: its buttons can be read
 
 `APP_VERSION` 2026-12-23.12 → 2026-12-23.14 and `SHELL_CACHE` v221 → v223. The pair between belongs to another open pull request.

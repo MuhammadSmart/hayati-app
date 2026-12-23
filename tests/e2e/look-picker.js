@@ -27,7 +27,7 @@ const { populated } = require('../fixtures/populated');
 
   await test('A look stored by the removed radio look leaves no radio colours or radio home', async () => {
     const p = await mk({ look: 'radio', theme: 'light' });
-    eq(await look(p), { theme: 'light', look: '', pressed: ['light'] });
+    eq(await look(p), { theme: 'light', look: 'balcony', pressed: ['light'] }); // it counts as no choice
     await p.goto(url + '#today'); await p.waitForTimeout(800);
     eq(await p.evaluate(() => document.querySelectorAll('.rh, #rh-dial').length), 0);
     eq(p.errs, []); await p.ctx.close(); });
