@@ -16,10 +16,10 @@
 @media (max-width:760px){
   :root[data-look="balcony"] body{overflow-x:clip}
   :root[data-look="balcony"] #langbtn{display:none}
-  :root[data-look="balcony"] body:has(#main>:is(.daybar,.ex-head):first-child):not(:has(#main .subnav a[href="#mushaf"][aria-current])) header.top{display:none}
-  :root[data-look="balcony"] body:has(#main>:is(.daybar,.ex-head):first-child):not(:has(#main .subnav a[href="#mushaf"][aria-current]))::before{background:var(--sky)}
-  :root[data-look="balcony"] #main:has(>:is(.daybar,.ex-head):first-child):not(:has(.subnav a[href="#mushaf"][aria-current])){padding-top:0}
-  :root[data-look="balcony"] #main:not(:has(.subnav a[href="#mushaf"][aria-current]))>:is(.daybar,.ex-head):first-child{--ink-3:var(--ink);align-items:flex-start;align-content:flex-start;margin:0 -16px 16px;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 78px;background:var(--scene) center bottom/max(100%,390px) auto no-repeat,var(--sky)}
+  :root[data-look="balcony"] body:has(#main>:is(.daybar,.ex-head):first-child,#main>.g-wrap>.daybar:first-child):not(:has(#main .subnav a[href="#mushaf"][aria-current])) header.top{display:none}
+  :root[data-look="balcony"] body:has(#main>:is(.daybar,.ex-head):first-child,#main>.g-wrap>.daybar:first-child):not(:has(#main .subnav a[href="#mushaf"][aria-current]))::before{background:var(--sky)}
+  :root[data-look="balcony"] #main:has(>:is(.daybar,.ex-head):first-child,>.g-wrap>.daybar:first-child):not(:has(.subnav a[href="#mushaf"][aria-current])){padding-top:0}
+  :root[data-look="balcony"] #main:not(:has(.subnav a[href="#mushaf"][aria-current])) :is(#main>.daybar,#main>.ex-head,#main>.g-wrap>.daybar):first-child{--ink-3:var(--ink);align-items:flex-start;align-content:flex-start;margin:0 -16px 16px;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 78px;background:var(--scene) center bottom/max(100%,390px) auto no-repeat,var(--sky)}
   :root[data-look="balcony"] .bnav{background:var(--bar);border-top-color:transparent}
   :root[data-look="balcony"] .bnav button{color:var(--bar-ink)}
   :root[data-look="balcony"] .bnav button svg{box-sizing:content-box;padding:3px 14px;border-radius:15px}

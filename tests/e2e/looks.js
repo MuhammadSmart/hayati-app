@@ -66,7 +66,7 @@ const PAGES = ['today', 'explore', 'prayers', 'quran', 'adhkar', 'hadith', 'game
   await test('On a phone every titled page opens on the Nile without the wordmark; Today and the Mushaf keep their header; the language is in Settings', async () => {
     for (const [scheme, file, sky] of [['light', 'day', 'rgb(255, 202, 133)'], ['dark', 'night', 'rgb(13, 18, 51)']]){
       const p = await mk({ settings: { look: 'balcony' }, scheme, hash: '#today' });
-      const read = () => p.evaluate(() => { const t = document.querySelector('#main > :is(.daybar,.ex-head):first-child'), h = document.querySelector('header.top'), r = t && t.getBoundingClientRect();
+      const read = () => p.evaluate(() => { const t = document.querySelector(':is(#main > .daybar, #main > .ex-head, #main > .g-wrap > .daybar):first-child'), h = document.querySelector('header.top'), r = t && t.getBoundingClientRect();
         return { art: t ? (getComputedStyle(t).backgroundImage.match(/look-balcony-\w+/) || [''])[0] : '', full: !!r && r.left === 0 && r.top === 0 && r.width === document.documentElement.clientWidth, header: h.offsetHeight > 0,
           bar: document.querySelector('meta[name="theme-color"]').content, hdr: getComputedStyle(document.documentElement).getPropertyValue('--hdr') === h.offsetHeight + 'px' }; });
       const wrong = []; // the Quran page has its own header drawing, so it is not one of them
