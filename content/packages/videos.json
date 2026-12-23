@@ -1,6 +1,6 @@
 {
   "id": "videos",
-  "version": "2026-12-23.2",
+  "version": "2026-12-23.3",
   "schemaVersion": 2,
   "title": {
     "ar": "مقاطع مختارة",
@@ -43,6 +43,7 @@
           "emotions",
           "islam"
         ],
+        "category": "islam",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -735,6 +736,7 @@
           "family",
           "emotions"
         ],
+        "category": "islam",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -3789,6 +3791,7 @@
         "topics": [
           "quran"
         ],
+        "category": "character",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -4946,6 +4949,7 @@
           "emotions",
           "responsibility"
         ],
+        "category": "quran",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -5692,6 +5696,7 @@
           "family",
           "emotions"
         ],
+        "category": "islam",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -5807,6 +5812,7 @@
         "topics": [
           "emotions"
         ],
+        "category": "islam",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -6498,6 +6504,7 @@
           "responsibility",
           "islam"
         ],
+        "category": "islam",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -6555,6 +6562,7 @@
         "topics": [
           "family"
         ],
+        "category": "islam",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -7190,6 +7198,7 @@
           "family",
           "islam"
         ],
+        "category": "islam",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -8054,6 +8063,7 @@
           "family",
           "emotions"
         ],
+        "category": "islam",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -8112,6 +8122,7 @@
           "emotions",
           "character"
         ],
+        "category": "character",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -8170,6 +8181,7 @@
           "family",
           "quran"
         ],
+        "category": "quran",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -8860,6 +8872,7 @@
         "topics": [
           "emotions"
         ],
+        "category": "islam",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -9147,6 +9160,7 @@
           "family",
           "islam"
         ],
+        "category": "islam",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -9377,6 +9391,7 @@
         "topics": [
           "emotions"
         ],
+        "category": "character",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -9435,6 +9450,7 @@
           "family",
           "islam"
         ],
+        "category": "islam",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -10297,6 +10313,7 @@
         "topics": [
           "quran"
         ],
+        "category": "self",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,

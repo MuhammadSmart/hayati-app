@@ -28,9 +28,9 @@ category only sorts: the interest a clip follows stays with its topic, so sortin
 `meaning` only says that the title did not tell, so with no `video.category` those clips are in no category and show under «موضوعات تانية». The category with the most clips comes first; clips inside
 one are ordered by title. The names live in `VID_TOPICS` in `js/explore.js`, in both languages.
 
-Today, on the default 1 to 10 minutes: 126 clips (إيمان وعبادة 35, قرآن 23, أخلاق 22, نفسك 21, موضوعات تانية 13,
-أسرة وتربية 12). Widened to every length: 249 clips (إيمان وعبادة 79, نفسك 53, أخلاق 34, قرآن 34, أسرة وتربية 29,
-موضوعات تانية 20). The categories are read from the titles; nobody watched a clip to sort it. The screenshots are older
+Today, on the default 1 to 10 minutes: 126 clips (إيمان وعبادة 39, أخلاق 25, قرآن 24, نفسك 18, موضوعات تانية 13,
+أسرة وتربية 7). Widened to every length: 249 clips (إيمان وعبادة 90, نفسك 50, أخلاق 36, قرآن 34, موضوعات تانية 20,
+أسرة وتربية 19). The categories are read from the titles; nobody watched a clip to sort it. The screenshots are older
 than the categories. Screenshots, on the default range: `clip-catalog/phone-500.jpg`, 500 wide
 because the browser that took it goes no narrower (the 390 width is covered by the size check in the tests), and
 `clip-catalog/desktop-1366.jpg`, a 1366-wide window.
