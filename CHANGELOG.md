@@ -1,3 +1,13 @@
+## 2026-12-23.04 — fifteen clips from five sheikhs
+
+`APP_VERSION` 2026-12-23.03 → 2026-12-23.04 and `SHELL_CACHE` v212 → v213.
+
+- The videos have fifteen new clips: five from إياد قنيبي, four from أحمد السيد, three from محمد الغليظ, two from سعيد الكملي and one from عثمان الخميس. That makes 264 clips.
+- The owner reviewed them and approved them in chat on 2026-12-23 («راجعتهم وتمام»). Each clip's record says that this was one statement for the fifteen together, not ticks per clip on the review page.
+- Any other new clip still needs its own review.
+- «غيث» stays in the review queue.
+- Nothing stored changes.
+
 ## 2026-12-23.02 — clips by category
 
 `APP_VERSION` 2026-12-23.01 → 2026-12-23.02 and `SHELL_CACHE` v210 → v211.
