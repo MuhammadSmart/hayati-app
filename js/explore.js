@@ -1877,7 +1877,7 @@ Object.assign(ACT, {
   "ex-only": el => { state.exOnly = el.dataset.c || null; state.exQ = ""; exNewSet(); render(); },
   "ex-preset": el => { state.exOnly = el.dataset.only || null; const v = el.dataset.intent || "surprise"; if (v === "challenge") state.exTab = "challenge"; else state.exIntent = v; if (el.dataset.time) state.exTime = +el.dataset.time; state.exQ = ""; state.exShow = null; state.exRead = null;
     exNewSet(); if (state.view !== "explore"){ location.hash = "#explore"; /* the tab is drawn by the render the route change causes, so focus waits one frame for it */ addEventListener("hashchange", () => requestAnimationFrame(exFocusTab), {once: true}); } else { render(); window.scrollTo(0, 0); if (v === "challenge") exFocusTab(); } },
-  "ex-next": () => { exNewSet(); render(); const s = document.querySelector(".ex-set"); if (s) s.scrollIntoView({block: "start"}); },
+  "ex-next": () => { exNewSet(); render(); const s = document.querySelector(".ex-set, .shelf"); if (s) s.scrollIntoView({block: "start"}); },
   "ex-reset-session": () => { state.exSession = null; exNewSet(); render(); },
   "ex-clear-filters": () => { state.exOnly = null; exNewSet(); render(); },
   "ex-add-interest": el => { const c = el.dataset.c, cur = exInterests() || []; if (!EX_CATS.some(x => x[0] === c)) return; saveExPrefs({interests: cur.includes(c) ? cur : cur.concat([c]), hidden: (exPrefs().hidden || []).filter(x => x !== c)}); state.watch = null; exNewSet(); toast(L(`«${exCatL(c)}» اتضافت لاهتماماتك.`, `“${exCatL(c)}” added to your interests.`)); render(); },
