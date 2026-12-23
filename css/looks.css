@@ -16,7 +16,7 @@
 :root[data-look] #main:not(:has(.subnav a[href="#mushaf"][aria-current])) :is(.daybar h1,.ex-head h1){font-family:var(--heading);font-weight:700;font-size:24px;line-height:1.45}
 :root[data-look] #main:not(:has(.subnav a[href="#mushaf"][aria-current])) .home-head .daybar h1{font-size:19px}
 :root[data-look] #main:not(:has(.subnav a[href="#mushaf"][aria-current])) .card h2{font-family:var(--heading);font-weight:700}
-:root[data-look] :is(#main:not(:has(.subnav a[href="#mushaf"][aria-current])),.sheet:not(:has(.msheet),.asheet)) .btn{border-radius:24px}
+:root[data-look] :is(#main:not(:has(.subnav a[href="#mushaf"][aria-current])),.sheet:not(:has(.msheet),.asheet)) .btn:where(:not(a.life-row,#life-mine *)){border-radius:24px}
 /* phones: every page that starts with its title, but the Mushaf, opens on the Nile, its title on the sky and the city under it. The wordmark
    and the language button step aside there (Settings has the language), so حياتي is written once. */
 @media (max-width:760px){
@@ -108,6 +108,7 @@
 :root[data-look="balcony"] .ex-vtile .muted{color:#5B4160}
 :root[data-look="balcony"] .ex-vthumb{border-radius:2px}
 @media (max-width:760px){.shelf{margin-inline:-16px}}
+@media (min-width:761px){.shelf{overflow:clip}.shelf-row{grid-template-columns:repeat(3,minmax(0,180px))}.shelf-row::after{margin-inline-end:-100vw}} /* a cover stays as wide as its drawing's ground; the wood goes on */
 /* العبادات, القرآن, حياتي and the record sheet */
 .look-pray{margin-bottom:14px}
 :root[data-look] .atlas-journey-head{min-height:0;margin:0;overflow:visible;background:none}
@@ -116,13 +117,15 @@
 :root[data-look] .atlas-journey-links{gap:4px;margin:0}
 :root[data-look] .qsetup h2:first-child{margin-top:0}
 :root[data-look] .life-group{margin-bottom:14px}
-:root[data-look] #main a.life-row{justify-content:space-between;min-height:56px;padding:0 4px;border:0;border-top:1px solid var(--line);border-radius:0;background-color:transparent;font-size:17px}
+:root[data-look] #main :is(a.life-row,#life-mine .life-row){justify-content:space-between;min-height:56px;padding:0 4px;border:0;border-top:1px solid var(--line);border-radius:0;background-color:transparent;font-size:17px}
 :root[data-look] .life-rows:has(>a.life-row){gap:0}
-:root[data-look] a.life-row::after{content:"";flex:none;width:9px;height:9px;border:solid var(--ink-3);border-width:0 0 2px 2px;transform:rotate(45deg)}
-html[data-look][dir="ltr"] a.life-row::after{transform:rotate(225deg)}
+:root[data-look] :is(a.life-row,#life-mine .life-row)::after{content:"";flex:none;width:9px;height:9px;border:solid var(--ink-3);border-width:0 0 2px 2px;transform:rotate(45deg)}
+html[data-look][dir="ltr"] :is(a.life-row,#life-mine .life-row)::after{transform:rotate(225deg)}
 .sheet .look-h{margin:14px 0 8px;font-size:17px}
 .sheet .opts.look-log{grid-template-columns:repeat(3,minmax(0,1fr))}
 .sheet .look-log button{min-height:56px;text-align:center}
+/* the Mushaf's paper stays light at night, so a pressed button on it does too: its icon is dark. A look is dark every night, not only by choice */
+:root[data-look] body.m-full #mpaper .mpaper-ibtn[aria-pressed="true"]{background:#F3E6C9}
 
 /* أفعال (owner, 23 Dec 2026): five verbs, words and flat colour, no scenery. It shares every rule above that names no look; --k1 to --k5
    are the five bands, each with the ink that reads on it. At most one large shape on a page, never cropped and never behind words. */

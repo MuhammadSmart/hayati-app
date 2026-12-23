@@ -426,7 +426,7 @@ AFTER_RENDER.push(main => {
   main.classList.remove("home-enter"); void main.offsetWidth; main.classList.add("home-enter");
 });
 AFTER_RENDER.push(main => {
-  const k = state.view === "today" ? state.openPrayer : null, was = pickerWas; pickerWas = k;
+  const k = ["today", "prayers"].includes(state.view) ? state.openPrayer : null, was = pickerWas; pickerWas = k;
   if (k === was) return;
   const hero = main.querySelector("#hero"); if (!hero) return;
   if (k) { const b = hero.querySelector('.popts .btn[aria-pressed="true"]') || hero.querySelector(".popts .btn"); if (b) b.focus({preventScroll: true}); return; }
@@ -434,7 +434,7 @@ AFTER_RENDER.push(main => {
   const t = hero.querySelector(`.ptile[data-p="${CSS.escape(was)}"]`) || hero.querySelector('[data-act="prayer-edit"]') || hero.querySelector(".hero-all"); if (t) t.focus({preventScroll: true});
 });
 document.addEventListener("keydown", e => {
-  if (e.key !== "Escape" || !state.openPrayer || state.view !== "today" || document.getElementById("sheet-bg")?.classList.contains("open")) return;
+  if (e.key !== "Escape" || !state.openPrayer || !["today", "prayers"].includes(state.view) || document.getElementById("sheet-bg")?.classList.contains("open")) return;
   e.preventDefault(); state.openPrayer = null; render();
 });
 Object.assign(ACT, {
@@ -509,7 +509,7 @@ function viewToday(){
      view change, so state.visit is still unset there and counts as visit 0 */
   const v = state.visit || 0; if (state.homeVisit !== v){ state.homeVisit = v; state.homeRise = true; }
   if (live && lookOn()) return ({verbs: verbsHome, sitting: sitHome}[lookOf(state.settings)] || balconyHome)(setupCard() + (typeof introCard === "function" ? introCard() : "") + top + (showMh ? muhasabahCard() : ""),
-    motiveLine() + (f ? `<div class="focus">${L("هدف الأسبوع ده", "This week's focus")}: <b>${esc(f)}</b></div>` : "") + items.map(x => x.html).join("") + (typeof khatmaCards === "function" ? khatmaCards() : ""));
+    motiveLine() + (f ? `<div class="focus">${L("هدف الأسبوع ده", "This week's focus")}: <b>${esc(f)}</b></div>` : "") + items.filter(x => x.id !== "play" || state.balcony !== "play" || lookOf(state.settings) === "sitting").map(x => x.html).join("") + (typeof khatmaCards === "function" ? khatmaCards() : ""));
   const body = `<div class="flow">${hero}${top}${items.map(x => x.html).join("")}${low ? pray : ""}</div>`;
   const mh = showMh ? `<div class="flow home-mh" style="margin-top:14px">${muhasabahCard()}</div>` : "";
   /* the Khatma card and the 30-day read chart live here now: the Quran section is memorisation and revision only.

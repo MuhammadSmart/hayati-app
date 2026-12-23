@@ -124,8 +124,8 @@ function route(){ let h = location.hash.slice(1), show = null; const prev = stat
   /* #settings/prayer, #settings/hijri: the shortcuts on العبادات open Settings at that group */
   const sg = h.match(/^settings\/(prayer|hijri)$/); if (sg){ h = "settings"; try { history.replaceState(null, "", "#settings"); } catch (e){} }
   state.goGroup = sg ? sg[1] : null;
-  /* #look/balcony tries a look that Settings does not offer yet, #look/off goes back */
-  const lk = h.match(/^look\/(\w+)$/); if (lk){ h = "settings"; state.lookAsk = lookOf({look: lk[1]}) || null; try { history.replaceState(null, "", "#settings"); } catch (e){} }
+  /* #look/<id> and #look/off, the links of the time before Settings offered the looks */
+  const lk = h.match(/^look\/(\w+)$/); if (lk){ h = "settings"; state.lookAsk = lk[1] === "off" ? "off" : lookOf({look: lk[1]}); try { history.replaceState(null, "", "#settings"); } catch (e){} }
   state.view = VIEWS[h] ? h : "today"; state.openPrayer = null; state.armed = null;
   if (state.view !== "mushaf") state.mushafReview = false;
   /* the surah opened from today's list survives a reload of the same tab, and ends when the reader leaves review */
@@ -631,6 +631,7 @@ const ACT = {
   "adhkar": el => { const k = state.day, day = getDay(k); day.adhkar = day.adhkar||{}; day.adhkar[el.dataset.k] = !day.adhkar[el.dataset.k]; saveDay(k, day); },
   "sunnah": el => { const k = state.day, day = getDay(k); day.sunnah = day.sunnah||{}; day.sunnah[el.dataset.k] = !day.sunnah[el.dataset.k]; if (!day.sunnah[el.dataset.k]) delete day.sunnah[el.dataset.k]; saveDay(k, day); },
   "hijri-off": el => saveSettings({hijriOffset: +el.dataset.v}),
+  "look-set": el => { saveSettings({look: el.dataset.v}); applyTheme(state.settings); },
   "app-look": el => { const v = el.dataset.v; saveSettings({theme: v === "dark" || v === "light" ? v : null}); applyTheme(state.settings); },
   "prayer-pos": el => saveSettings({prayerPos: el.dataset.v === "bottom" ? "bottom" : "top"}),
   "chal-start": el => saveSettings({challenge:{id:el.dataset.id, start:todayKey(), done:[]}}),

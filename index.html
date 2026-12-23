@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-title" content="حياتي">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-<script>window.HAYATI_APP = true; try { const l = localStorage.getItem("hayati-look"); if (l) document.documentElement.dataset.look = l; } catch (e){}</script>
+<script>window.HAYATI_APP = true; try { const l = localStorage.getItem("hayati-look") || "balcony"; if (l !== "off") document.documentElement.dataset.look = l; } catch (e){}</script>
 </head>
 <body>
 <meta name="claude:viewport-fit-sides" content="cover">

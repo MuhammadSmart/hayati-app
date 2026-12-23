@@ -5,7 +5,7 @@ const APP_MODE = !!window.HAYATI_APP;
    downloaded marks in shell.js. sw.js names the same cache in MUSHAF_CACHE and serves the pages from it; a literal that
    drifted from that name would put a downloaded page in a cache the worker never reads and wipes on the next activation. */
 const MUSHAF_CACHE_NAME = "hayati-mushaf-1441";
-const APP_VERSION = "2026-12-23.15";
+const APP_VERSION = "2026-12-23.17";
 window.__HAYATI_BUILD__ = APP_VERSION;
 
 /* Tafsir al-Muyassar is QuranEnc's arabic_moyassar dataset. Their published conditions (quoted in NOTICE.md §4) ask
@@ -1046,7 +1046,7 @@ function viewPrayers(){
 function prayerSettingsRow(){
   const c = prayerCfg(), sel = (id, opts, cur, lbl) => `<label class="stack" style="gap:2px;flex:1 1 140px"><span class="lbl">${lbl}</span><select id="${id}" data-change="${id}">${opts.map(([v,a,e]) => `<option value="${esc(v)}" ${v===cur?"selected":""}>${esc(L(a,e))}</option>`).join("")}</select></label>`;
   const pos = S().prayerPos === "bottom" ? "bottom" : "top";
-  return `<div class="row small" style="margin:0 0 12px"><span class="muted" id="ppos-l">${L("مكان كارت الصلاة في صفحة اليوم","Prayer card on Today")}</span><div class="seg" role="group" aria-labelledby="ppos-l">${[["top","فوق","Top"],["bottom","تحت","Bottom"]].map(([v,a,e]) => `<button data-act="prayer-pos" data-v="${v}" aria-pressed="${pos===v}">${L(a,e)}</button>`).join("")}</div></div>
+  return `${lookOn() ? "" : `<div class="row small" style="margin:0 0 12px"><span class="muted" id="ppos-l">${L("مكان كارت الصلاة في صفحة اليوم","Prayer card on Today")}</span><div class="seg" role="group" aria-labelledby="ppos-l">${[["top","فوق","Top"],["bottom","تحت","Bottom"]].map(([v,a,e]) => `<button data-act="prayer-pos" data-v="${v}" aria-pressed="${pos===v}">${L(a,e)}</button>`).join("")}</div></div>`}
   <div class="row" style="gap:10px;flex-wrap:wrap;margin:0 0 12px">
     ${sel("p-city", PRAYER_CITIES.map(x => [x[0],x[1],x[2]]), c.city[0], L("المدينة","City"))}
     ${typeof HayatiWeather !== "undefined" ? HayatiWeather.settingsRow() : ""}
@@ -2191,11 +2191,13 @@ function setMChrome(on){
 }
 /* a touch, a key or a scroll brings the bars back and restarts their timer; the tap that does it does nothing else */
 window.MUSHAF_TOUCH = () => { if (state.view === "mushaf" && state.mushafMode === "page") setMChrome(true); };
-/* the looks (css/looks.css): the same pages in other colours. Settings does not offer them until they are finished; #look/<id>
-   puts one on for trying and #look/off takes it off (route and render in js/shell.js). hayati-look repeats the choice so
-   index.html can put it on before the first paint. */
-const LOOKS = {balcony: {ar: "البلكونة", en: "The balcony"}, verbs: {ar: "أفعال", en: "Verbs"}, sitting: {ar: "قعدة", en: "A sitting"}};
-const lookOf = s => s && Object.prototype.hasOwnProperty.call(LOOKS, s.look) ? s.look : "";
+/* the looks (css/looks.css): the same pages in other colours, chosen in Settings; "off" is the look before them. With no choice
+   it is the first one. #look/<id> and #look/off choose too (route and render in js/shell.js). hayati-look repeats the choice so
+   index.html can put it on before the first paint, and stands for it until the settings are read. */
+/* offer: Settings lists it. The others wait until the owner has tried them (23 Dec 2026) */
+const LOOKS = {balcony: {ar: "البلكونة", en: "The balcony", offer: true}, verbs: {ar: "أفعال", en: "Verbs"}, sitting: {ar: "قعدة", en: "A sitting"}};
+const lookOf = s => { let l = (s || {}).look; if (!l) try { l = localStorage.getItem("hayati-look"); } catch (e){}
+  return l === "off" ? "" : Object.prototype.hasOwnProperty.call(LOOKS, l) ? l : "balcony"; };
 /* which of the four hours a look shows, by the prayer times: before sunrise, up to Asr, up to Isha, night. A dark phone or a
    fixed dark is always night; a fixed light never is. */
 function lookTime(t, now = new Date()){
@@ -2205,7 +2207,7 @@ function lookTime(t, now = new Date()){
 function applyTheme(s){ const r = document.documentElement, l = lookOf(s), time = l && lookTime((s || {}).theme), t = time === "night" ? "dark" : (s || {}).theme;
   if (t === "dark" || t === "light") r.dataset.theme = t; else r.removeAttribute("data-theme");
   if (l){ r.dataset.look = l; r.dataset.time = time; } else { r.removeAttribute("data-look"); r.removeAttribute("data-time"); }
-  try { if (l) localStorage.setItem("hayati-look", l); else localStorage.removeItem("hayati-look"); } catch (e){} }
+  try { localStorage.setItem("hayati-look", l || "off"); } catch (e){} }
 
 /* ---------- panel data: line maps, i'rab and reflections per juz, asbab as one file ---------- */
 const PANEL_TABS = [["tafsir","تفسير","Tafsir"],["irab","إعراب","I'rab"],["asbab","سبب النزول","Occasion"],["tadabbur","تدبّر","Reflection"],["play","استماع","Listen"]];
