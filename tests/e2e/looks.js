@@ -68,6 +68,7 @@ const PAGES = ['today', 'explore', 'prayers', 'quran', 'adhkar', 'hadith', 'game
         const c = getComputedStyle(el); out[k] = [...ts.map(t => c.getPropertyValue(t).trim()), c.fontFamily, c.color]; } return out; }, TOKENS);
       await p.evaluate(() => openAyaSheet(1, 1)); await p.waitForSelector('.sheet.asheet'); const before = await read();
       await p.evaluate(() => { document.documentElement.dataset.look = 'balcony'; }); eq(await read(), before);
+      eq(await p.evaluate(() => { document.body.classList.add('m-full'); const b = document.querySelector('.mpaper-ibtn[data-act="m-night"]'); b.setAttribute('aria-pressed', 'true'); return getComputedStyle(b).backgroundColor; }), 'rgb(243, 230, 201)', 'a pressed button is light under its dark icon, at night too');
       await p.ctx.close(); } });
 
   await test('An Arabic page loads only the Arabic heading font; English loads the Latin one', async () => {

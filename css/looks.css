@@ -124,3 +124,5 @@ html[data-look="balcony"][dir="ltr"] :is(a.life-row,#life-mine .life-row)::after
 .sheet .look-h{margin:14px 0 8px;font-size:17px}
 .sheet .opts.look-log{grid-template-columns:repeat(3,minmax(0,1fr))}
 .sheet .look-log button{min-height:56px;text-align:center}
+/* the Mushaf's paper stays light at night, so a pressed button on it does too: its icon is dark. A look is dark every night, not only by choice */
+:root[data-look] body.m-full #mpaper .mpaper-ibtn[aria-pressed="true"]{background:#F3E6C9}

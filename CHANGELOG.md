@@ -9,6 +9,7 @@
 - The opening screen of the Android app and of the installed web app has the night colour of the icon.
 - «حياتي» is plain lists, and on a wide screen the shelves keep their covers to the size of the drawings.
 - After the tour, and after a tap on a prayer in «العبادات», the keyboard goes where the eye is.
+- In البلكونة at night the pressed buttons of the Mushaf page can be seen: they had a dark icon on a dark ground.
 - Everything a person recorded stays as it is.
 
 ## 2026-12-23.10 — البلكونة's worship pages, حياتي and one-tap record, hidden
