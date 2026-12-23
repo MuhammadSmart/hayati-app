@@ -5,7 +5,7 @@ const APP_MODE = !!window.HAYATI_APP;
    downloaded marks in shell.js. sw.js names the same cache in MUSHAF_CACHE and serves the pages from it; a literal that
    drifted from that name would put a downloaded page in a cache the worker never reads and wipes on the next activation. */
 const MUSHAF_CACHE_NAME = "hayati-mushaf-1441";
-const APP_VERSION = "2026-12-23.18";
+const APP_VERSION = "2026-12-23.19";
 window.__HAYATI_BUILD__ = APP_VERSION;
 
 /* Tafsir al-Muyassar is QuranEnc's arabic_moyassar dataset. Their published conditions (quoted in NOTICE.md §4) ask
@@ -2194,8 +2194,7 @@ window.MUSHAF_TOUCH = () => { if (state.view === "mushaf" && state.mushafMode ==
 /* the looks (css/looks.css): the same pages in other colours, chosen in Settings; "off" is the look before them. With no choice
    it is the first one. #look/<id> and #look/off choose too (route and render in js/shell.js). hayati-look repeats the choice so
    index.html can put it on before the first paint, and stands for it until the settings are read. */
-/* offer: Settings lists it. The others wait until the owner has tried them (23 Dec 2026) */
-const LOOKS = {balcony: {ar: "البلكونة", en: "The balcony", offer: true}, verbs: {ar: "أفعال", en: "Verbs"}, sitting: {ar: "قعدة", en: "A sitting"}};
+const LOOKS = {balcony: {ar: "البلكونة", en: "The balcony"}, verbs: {ar: "أفعال", en: "Verbs"}, sitting: {ar: "قعدة", en: "A sitting"}};
 const lookOf = s => { let l = (s || {}).look; if (!l) try { l = localStorage.getItem("hayati-look"); } catch (e){}
   return l === "off" ? "" : Object.prototype.hasOwnProperty.call(LOOKS, l) ? l : "balcony"; };
 /* which of the four hours a look shows, by the prayer times: before sunrise, up to Asr, up to Isha, night. A dark phone or a

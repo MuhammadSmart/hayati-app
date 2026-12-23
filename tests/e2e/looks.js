@@ -1,4 +1,4 @@
-// The looks (css/looks.css): البلكونة is the first one, Settings chooses between it and the old look, and #look/<id> and #look/off do too. The Mushaf keeps its own colours, no page overflows, and the text has enough contrast.
+// The looks (css/looks.css): البلكونة is the first one, Settings chooses between the three and the old look, and #look/<id> and #look/off do too. The Mushaf keeps its own colours, no page overflows, and the text has enough contrast.
 const fs = require('fs'), path = require('path');
 const { serve, launch, settle, test, ok, eq, summary } = require('./lib');
 const { populated } = require('../fixtures/populated');
@@ -43,16 +43,22 @@ const PAGES = ['today', 'explore', 'prayers', 'quran', 'adhkar', 'hadith', 'game
     await go(p, '#look/verbs'); eq([(await now(p)).look, (await stored(p)).look], ['verbs', 'verbs']); await go(p, '#look/off');
     eq(p.errs, []); await p.ctx.close(); });
 
-  await test('With no choice البلكونة is the look, from the first paint; Settings chooses between it and the old look, and an unknown look counts as no choice', async () => {
+  await test('With no choice البلكونة is the look, from the first paint; Settings lists the three looks and the old one, and an unknown look counts as no choice', async () => {
     for (const look of [undefined, null, 'constructor', 'radio']){
       const p = await mk({ settings: { look } }); eq((await now(p)).look, 'balcony');
-      eq(await p.$$eval('[data-act="look-set"]', bs => bs.map(b => [b.dataset.v, b.getAttribute('aria-pressed')])), [['balcony', 'true'], ['off', 'false']]);
+      eq(await p.$$eval('[data-act="look-set"]', bs => bs.map(b => [b.dataset.v, b.getAttribute('aria-pressed')])), [['balcony', 'true'], ['verbs', 'false'], ['sitting', 'false'], ['off', 'false']]);
       eq(await p.locator('[data-act="prayer-pos"]').count(), 0, 'the prayer card has its own place in a look'); eq(p.errs, []); await p.ctx.close(); }
     const p = await mk({ settings: { look: undefined } }); await p.reload({ waitUntil: 'commit' }); await p.waitForFunction(() => document.body); eq(await p.evaluate(() => document.documentElement.dataset.look), 'balcony');
     await p.waitForTimeout(1000); await tap(p, '[data-act="look-set"][data-v="off"]'); await p.waitForTimeout(300); eq((await now(p)).look, ''); eq(await p.locator('[data-act="prayer-pos"]').count(), 2);
     await p.reload({ waitUntil: 'commit' }); await p.waitForFunction(() => document.body); eq(await p.evaluate(() => document.documentElement.dataset.look || ''), '', 'the old look does not flash the new one'); await p.waitForTimeout(1000); eq((await now(p)).look, '');
     await tap(p, '[data-act="look-set"][data-v="balcony"]'); await p.waitForTimeout(300); eq((await now(p)).look, 'balcony'); eq(p.errs, []); await p.ctx.close(); });
 
+  await test('Settings switches between all four and the choice stays after a reload, in Arabic and English, day and night; no other setting changes', async () => {
+    for (const lang of ['ar', 'en']) for (const scheme of ['light', 'dark']){ const p = await mk({ settings: { look: undefined, lang }, scheme, width: 360 }), rest = async () => { const s = await stored(p); delete s.look; return s; }, was = await rest();
+      for (const look of ['verbs', 'sitting', 'off', 'balcony']){ const want = look === 'off' ? '' : look; await tap(p, `[data-act="look-set"][data-v="${look}"]`); await p.waitForTimeout(200); eq([lang, scheme, (await now(p)).look, (await stored(p)).look], [lang, scheme, want, look]);
+        await p.reload({ waitUntil: 'commit' }); await p.waitForFunction(() => document.body); eq(await p.evaluate(() => document.documentElement.dataset.look || ''), want, 'from the first paint'); await p.waitForSelector('[data-act="look-set"]'); await p.waitForTimeout(500);
+        eq(await p.evaluate(() => [document.documentElement.dataset.look || '', document.querySelector('[data-act="look-set"][aria-pressed="true"]').dataset.v, document.documentElement.lang, document.documentElement.scrollWidth <= innerWidth, [...document.querySelectorAll('[data-act="look-set"]')].every(b => b.scrollWidth <= b.clientWidth && b.getBoundingClientRect().height < 60)]), [want, look, lang, true, true]); }
+      eq(await rest(), was); eq(p.errs, []); await p.ctx.close(); } });
   await test('The look follows the device at night; a fixed light or dark and the night button keep the look', async () => {
     const p = await mk({ settings: { look: 'balcony' }, scheme: 'dark' });
     eq((await now(p)).accent, '#FFB84D');
@@ -238,8 +244,11 @@ const PAGES = ['today', 'explore', 'prayers', 'quran', 'adhkar', 'hadith', 'game
     await tap(p, '[data-act="sit-end"]'); await p.waitForSelector('.sit-plan'); eq(await p.evaluate(() => [location.hash, state.sit.step]), ['#today', 0], 'a new sitting, not begun');
     await go(p, '#life'); await tap(p, '#main a[href="#watch"]'); await p.waitForSelector('.reels-back'); eq(await p.evaluate(() => [state.watch.ids.length > 1, !!state.watch.sit, document.querySelector('.reels-back').getAttribute('href')]), [true, false, '#explore'], 'the clips page has all its clips again'); await go(p, '#today');
     await tap(p, '#balcony-rest > summary'); await p.waitForFunction(() => state.balconyRest === true); for (const id of ['hero', 'free']) ok(await p.locator('#' + id).isVisible(), id + ' is in the rest of the day');
-    await go(p, '#explore'); await p.waitForFunction(() => document.querySelector('.shelf-it use') && state.exSet.lib, null, { timeout: 15000 }); eq(await p.locator('.sit').count(), 0); eq(await faults(), []); await tap(p, '[data-act="ex-tab"][data-k="videos"]'); await p.waitForSelector('.ex-cats .pc'); eq(await faults(), []);
+    await go(p, '#explore'); await p.waitForFunction(() => document.querySelector('.shelf-it use') && state.exSet.lib, null, { timeout: 15000 }); eq(await p.locator('.sit').count(), 0); eq(await faults(), []); eq(await p.evaluate(() => [...document.querySelectorAll('.shelf-read .shelf-row')].filter(r => { const c = r.lastElementChild.getBoundingClientRect(), b = r.getBoundingClientRect(), s = getComputedStyle(r); return Math.abs(c.left - b.left - parseFloat(s.paddingLeft)) > 1; }).length), 0, 'every row of the reading shelf is full'); await tap(p, '[data-act="ex-tab"][data-k="videos"]'); await p.waitForSelector('.ex-cats .pc'); eq(await faults(), []);
     eq(p.errs, []); await p.ctx.close();
+    for (const width of [390, 480, 1280]){ const w = await mk({ settings: { look: 'sitting' }, hash: '#today', width });
+      eq(await w.evaluate(() => { const box = e => e.getBoundingClientRect(), a = [...document.querySelectorAll('.sit-top, .sit-plan')].flatMap(s => { const b = box(s); return [...s.querySelectorAll('svg > path[fill^="var(--q-hill"], .sit-top > svg > path[fill="var(--q-sun)"]')].map(p => box(p).left <= b.left && box(p).right >= b.right); }), t = box(document.querySelector('.sit-top')), c = box(document.querySelector('.sit-top path[fill="var(--q-cloud)"]'));
+        return [a, c.top >= t.top && c.left >= t.left && c.right <= t.right, document.documentElement.scrollWidth <= innerWidth]; }), [[true, true, true, true], true, true], 'the hills reach the edges and the cloud is whole at ' + width); await w.ctx.close(); }
     for (const scheme of ['light', 'dark']){ const q = await mk({ settings: { look: 'sitting' }, scheme, hash: '#today' }); eq([scheme, await faint(q, '.sit-plan .btn')], [scheme, []]); await q.evaluate(() => { state.introFocusHero = 1; render(); }); ok(await q.evaluate(() => !!document.activeElement.closest('.sit-top')), 'after the tour'); await q.ctx.close(); }
     const n = await mk({ settings: { look: 'sitting', explore: Object.assign({ nightLock: true }, explore) }, hash: '#explore/sit', at: '03:00' }); eq(await n.locator('.sit').count(), 0); ok(await n.locator('[data-act="ex-unlock"]').isVisible(), 'the night lock holds'); await n.ctx.close();
     const o = await mk({ hash: '#explore/sit' }); eq(await o.locator('.sit').count(), 0, 'no sitting without the look'); eq(o.errs, []); await o.ctx.close(); });
