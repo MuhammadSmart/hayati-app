@@ -508,7 +508,7 @@ function viewToday(){
   /* the page rises in once per visit to Today, not on every redraw a tap causes; a cold start opens on Today with no
      view change, so state.visit is still unset there and counts as visit 0 */
   const v = state.visit || 0; if (state.homeVisit !== v){ state.homeVisit = v; state.homeRise = true; }
-  if (live && lookOf(state.settings) === "balcony") return balconyHome(setupCard() + (typeof introCard === "function" ? introCard() : "") + top + (showMh ? muhasabahCard() : ""),
+  if (live && lookOn()) return (lookOf(state.settings) === "verbs" ? verbsHome : balconyHome)(setupCard() + (typeof introCard === "function" ? introCard() : "") + top + (showMh ? muhasabahCard() : ""),
     motiveLine() + (f ? `<div class="focus">${L("هدف الأسبوع ده", "This week's focus")}: <b>${esc(f)}</b></div>` : "") + items.map(x => x.html).join("") + (typeof khatmaCards === "function" ? khatmaCards() : ""));
   const body = `<div class="flow">${hero}${top}${items.map(x => x.html).join("")}${low ? pray : ""}</div>`;
   const mh = showMh ? `<div class="flow home-mh" style="margin-top:14px">${muhasabahCard()}</div>` : "";

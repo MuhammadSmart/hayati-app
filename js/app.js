@@ -5,7 +5,7 @@ const APP_MODE = !!window.HAYATI_APP;
    downloaded marks in shell.js. sw.js names the same cache in MUSHAF_CACHE and serves the pages from it; a literal that
    drifted from that name would put a downloaded page in a cache the worker never reads and wipes on the next activation. */
 const MUSHAF_CACHE_NAME = "hayati-mushaf-1441";
-const APP_VERSION = "2026-12-23.10";
+const APP_VERSION = "2026-12-23.12";
 window.__HAYATI_BUILD__ = APP_VERSION;
 
 /* Tafsir al-Muyassar is QuranEnc's arabic_moyassar dataset. Their published conditions (quoted in NOTICE.md §4) ask
@@ -1037,7 +1037,7 @@ function viewPrayers(){
   /* #21 (one home per thing): the numbers on this page duplicated المراجعة's «أسبوعك بالأرقام» and are gone from here.
      Qada, fasting and Friday logging were removed on the owner's word (Dec 18); their stored records are left untouched. */
   /* the prayer settings are set once, so they live in Settings; the gear opens that group directly (#settings/prayer) */
-  return `<div class="daybar"><div><h1>${L("العبادات","Worship")}</h1><div class="sub">${lookOn() ? L("الصلاة والسنن والتقويم الهجري","Prayers, sunnah and the Hijri calendar") : L("السنن والتقويم الهجري · الصلاة بتتسجّل من صفحة اليوم","Sunnah and the Hijri calendar · log prayers on Today")}</div></div><div class="nav"><a class="iconbtn" href="#settings/prayer" style="color:inherit" aria-label="${L("إعدادات الصلاة","Prayer settings")}" title="${L("إعدادات الصلاة","Prayer settings")}">${MICO.gear}</a></div></div>${deenNav()}
+  return `<div class="daybar"><div><h1>${L("العبادات","Worship")}</h1><div class="sub">${lookOn() ? L("الصلاة والسنن والتقويم الهجري","Prayers, sunnah and the Hijri calendar") : L("السنن والتقويم الهجري · الصلاة بتتسجّل من صفحة اليوم","Sunnah and the Hijri calendar · log prayers on Today")}</div></div><div class="nav"><a class="iconbtn" href="#settings/prayer" style="color:inherit" aria-label="${L("إعدادات الصلاة","Prayer settings")}" title="${L("إعدادات الصلاة","Prayer settings")}">${MICO.gear}</a></div>${verbArt("pray")}</div>${deenNav()}
   ${lookOn() ? `<div class="look-pray">${heroCard(true)}</div>` : ""}<div class="grid">
     ${deenExtras()}
   </div>`;
@@ -1149,7 +1149,7 @@ function quranSetupView(){
   </section>`;
 }
 function viewQuran(){
-  const bar = `<div class="daybar"><div><h1>${L("القرآن","Quran")}</h1><div class="sub">${L("الحفظ والمراجعة","Memorisation and revision")}</div></div></div>`, top = lookOn() ? bar : "";
+  const bar = `<div class="daybar"><div><h1>${L("القرآن","Quran")}</h1><div class="sub">${L("الحفظ والمراجعة","Memorisation and revision")}</div></div>${verbArt("read")}</div>`, top = lookOn() ? bar : "";
   if (!quranMem().length && !state.quranSetupDismissed) return top + quranSetupView();
   const m = hifzModel();
   if (typeof HayatiQuranAtlas === "object" && m) return top + HayatiQuranAtlas.render(m, Object.assign(atlasCtx(), {titled: !!top}));
@@ -2194,7 +2194,7 @@ window.MUSHAF_TOUCH = () => { if (state.view === "mushaf" && state.mushafMode ==
 /* the looks (css/looks.css): the same pages in other colours. Settings does not offer them until they are finished; #look/<id>
    puts one on for trying and #look/off takes it off (route and render in js/shell.js). hayati-look repeats the choice so
    index.html can put it on before the first paint. */
-const LOOKS = {balcony: {ar: "البلكونة", en: "The balcony"}};
+const LOOKS = {balcony: {ar: "البلكونة", en: "The balcony"}, verbs: {ar: "أفعال", en: "Verbs"}};
 const lookOf = s => s && Object.prototype.hasOwnProperty.call(LOOKS, s.look) ? s.look : "";
 /* which of the four hours a look shows, by the prayer times: before sunrise, up to Asr, up to Isha, night. A dark phone or a
    fixed dark is always night; a fixed light never is. */

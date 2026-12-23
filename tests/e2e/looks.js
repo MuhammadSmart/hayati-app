@@ -5,7 +5,7 @@ const { serve, launch, settle, test, ok, eq, summary } = require('./lib');
 const { populated } = require('../fixtures/populated');
 const css = fs.readFileSync(path.join(__dirname, '../../css/looks.css'), 'utf8');
 const axeSrc = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
-const TOKENS = [...new Set([...css.matchAll(/(--[a-z0-9-]+):/g)].map(m => m[1]))].filter(t => !['--heading', '--sky', '--scene', '--home', '--wall', '--wall2', '--wood', '--wood2', '--frame'].includes(t) && !t.startsWith('--bar')); // the ones the app had before the looks
+const TOKENS = [...new Set([...css.matchAll(/(--[a-z0-9-]+):/g)].map(m => m[1]))].filter(t => !['--heading', '--sky', '--scene', '--home', '--wall', '--wall2', '--wood', '--wood2', '--frame'].includes(t) && !/^--(bar|k\d|kt)/.test(t)); // the ones the app had before the looks
 const PAGES = ['today', 'explore', 'prayers', 'quran', 'adhkar', 'hadith', 'games', 'library', 'gym', 'people', 'reflect', 'life', 'settings', 'personalize'];
 (async () => {
   const browser = await launch(); const { server, url } = await serve();
@@ -41,6 +41,7 @@ const PAGES = ['today', 'explore', 'prayers', 'quran', 'adhkar', 'hadith', 'game
     await p.click('a[href="#look/off"]'); await p.waitForTimeout(500);
     eq(await now(p), { look: '', theme: '', accent: '#173C43', hash: '#settings' });
     eq((await stored(p)).look, null); eq(await p.evaluate(() => localStorage.getItem('hayati-look')), null);
+    await go(p, '#look/verbs'); eq([(await now(p)).look, (await stored(p)).look], ['verbs', 'verbs']); await go(p, '#look/off');
     eq(p.errs, []); await p.ctx.close(); });
 
   await test('Without the link nothing changes: no look is on and Settings does not name one; an unknown look is ignored', async () => {
@@ -59,12 +60,12 @@ const PAGES = ['today', 'explore', 'prayers', 'quran', 'adhkar', 'hadith', 'game
     eq(p.errs, []); await p.ctx.close(); });
 
   await test('The Mushaf page and its sheets have the same colours with and without the look, day and night', async () => {
-    for (const scheme of ['light', 'dark']){
+    for (const [look, scheme] of [['balcony', 'light'], ['balcony', 'dark'], ['verbs', 'light'], ['verbs', 'dark']]){
       const p = await mk({ hash: '#mushaf', scheme, settings: scheme === 'dark' ? { theme: 'dark' } : {} });
       const read = () => p.evaluate(ts => { const out = {}; for (const [k, el] of [['page', document.getElementById('main')], ['sheet', document.querySelector('.sheet.asheet')]]){
         const c = getComputedStyle(el); out[k] = [...ts.map(t => c.getPropertyValue(t).trim()), c.fontFamily, c.color]; } return out; }, TOKENS);
       await p.evaluate(() => openAyaSheet(1, 1)); await p.waitForSelector('.sheet.asheet'); const before = await read();
-      await p.evaluate(() => { document.documentElement.dataset.look = 'balcony'; }); eq(await read(), before);
+      await p.evaluate(l => { document.documentElement.dataset.look = l; }, look); eq(await read(), before);
       await p.ctx.close(); } });
 
   await test('An Arabic page loads only the Arabic heading font; English loads the Latin one', async () => {
@@ -178,17 +179,34 @@ const PAGES = ['today', 'explore', 'prayers', 'quran', 'adhkar', 'hadith', 'game
     const n = await mk({ settings: { look: 'balcony' }, hash: '#life', at: '03:00' }); await n.evaluate(() => openRecord()); eq(await n.evaluate(() => [...document.querySelectorAll('.look-log')].map(x => x.children.length)), [3, 3], 'before Fajr there is no prayer to record yet'); await n.ctx.close();
     const q = await mk({ hash: '#prayers' }); await q.evaluate(() => openRecord()); eq(await q.evaluate(() => [document.querySelectorAll('.look-log, #hero').length, document.querySelectorAll('.rec-types button').length]), [0, 4], 'the current look keeps its pages'); await q.ctx.close(); });
 
+  await test('أفعال: each verb opens its band with one thing to do, its shape is never under the words, the rest of the day is one tap away, and its pages keep what they had', async () => {
+    const explore = { interests: ['islam', 'science', 'arabic', 'general', 'logic', 'video', 'family', 'personal'] };
+    const p = await mk({ settings: { look: 'verbs', readingPage: 124, explore }, hash: '#today', width: 360 }); await p.waitForTimeout(1500); await p.evaluate(axeSrc);
+    eq(await p.evaluate(() => [...document.querySelectorAll('.verb [data-k]')].map(b => [b.dataset.k, b.getAttribute('aria-expanded')].join())), ['pray,false', 'read,true', 'watch,false', 'learn,false', 'play,false']); eq(await p.locator('.balcony').count(), 0);
+    const faults = () => p.evaluate(async () => (await axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] })).violations.filter(x => x.impact === 'serious' || x.impact === 'critical').map(x => x.id + ' ' + x.nodes.slice(0, 3).map(n => n.target.join(' ')).join(' | ')));
+    for (const k of ['pray', 'read', 'watch', 'learn', 'play']){ await tap(p, `.verb [data-k="${k}"][data-act="balcony"]`); await p.waitForFunction(x => { const v = document.querySelector('.verb-' + x), a = v.querySelector('.verb-art use'); return a && a.getBBox().width > 0 && v.querySelector('.btn') && (x !== 'watch' || v.querySelector('[data-act="watch-open"]')); }, k, { timeout: 15000 });
+      eq(await p.evaluate(() => document.activeElement.dataset.k), k); eq([k, await p.locator('.verb-art').count(), await p.locator('.verb .btn').count()], [k, 1, 1]);
+      eq([k, await p.evaluate(() => { const v = document.querySelector('.verb:has(.verb-art)'), a = v.querySelector('.verb-art').getBoundingClientRect(), r = document.createRange(); return [...v.querySelectorAll('b,p,.btn')].filter(e => { r.selectNodeContents(e); return [...r.getClientRects()].some(b => b.left < a.right && b.right > a.left && b.top < a.bottom && b.bottom > a.top); }).map(e => e.tagName); })], [k, []]); eq([k, await faults()], [k, []]); }
+    await tap(p, '#balcony-rest > summary'); await p.waitForFunction(() => state.balconyRest === true); for (const id of ['hero', 'free']) ok(await p.locator('#' + id).isVisible(), id + ' is in the rest of the day');
+    await tap(p, '.verb [data-k="read"]'); await tap(p, '.verb [data-act="open-mushaf"]'); await p.waitForTimeout(500); eq(await p.evaluate(() => [location.hash, state.mpage || S().readingPage]), ['#mushaf', 124]);
+    for (const [r, k] of [['prayers', 'pray'], ['quran', 'read']]){ await go(p, '#' + r); eq([r, await p.evaluate(() => { const h = document.querySelector('#main > .daybar:first-child'), a = h.querySelector('.verb-art'), b = a.getBoundingClientRect(), t = h.getBoundingClientRect(); return [a.querySelector('use').getAttribute('href').split('#')[1], b.top >= t.top && b.bottom <= t.bottom, getComputedStyle(h).backgroundColor]; })], [r, [k, true, 'rgb(244, 105, 122)']]); }
+    await go(p, '#explore'); await p.waitForFunction(() => document.querySelector('.shelf-read') && state.exSet.lib && document.querySelector('.shelf-it use').getBBox().width > 0, null, { timeout: 15000 }); eq(await faults(), []);
+    eq(await p.evaluate(() => [...document.querySelectorAll('.shelf-it')].filter(e => { const a = e.querySelector('.pc').getBoundingClientRect(), t = e.querySelector('.tx').getBoundingClientRect(); return a.width !== 52 || a.height !== 52 || a.right > t.left + 1; }).length), 0, 'a row is its words, then its picture');
+    await tap(p, '[data-act="ex-tab"][data-k="videos"]'); await p.waitForSelector('.ex-cats .pc'); eq(await p.evaluate(() => getComputedStyle(document.querySelector('.ex-cats')).gridTemplateColumns.split(' ').length), 2); eq(await faults(), []);
+    eq(p.errs, []); await p.ctx.close();
+    const n = await mk({ settings: { look: 'verbs', explore: { interests: ['islam'] } }, hash: '#today' }); await n.evaluate(() => { state.balcony = 'watch'; render(); }); eq(await n.evaluate(() => [...document.querySelectorAll('.verb h2 button')].map(b => b.dataset.k + b.getAttribute('aria-expanded'))), ['prayfalse', 'readtrue', 'learnfalse', 'playfalse'], 'no clips, no «اتفرّج»'); await n.ctx.close(); });
+
   await test('No page is wider than a 360 px phone in the look, in Arabic and in English', async () => {
-    for (const lang of ['ar', 'en']){ const p = await mk({ settings: { look: 'balcony', lang }, hash: '#today', width: 360 }); await p.waitForTimeout(1500);
-      for (const r of PAGES){ await go(p, '#' + r); const w = await p.evaluate(() => document.documentElement.scrollWidth); ok(w <= 360, `${lang} #${r} is ${w} px wide`); }
+    for (const [look, lang] of [['balcony', 'ar'], ['balcony', 'en'], ['verbs', 'ar'], ['verbs', 'en']]){ const p = await mk({ settings: { look, lang }, hash: '#today', width: 360 }); await p.waitForTimeout(1500);
+      for (const r of PAGES){ await go(p, '#' + r); const w = await p.evaluate(() => document.documentElement.scrollWidth); ok(w <= 360, `${look} ${lang} #${r} is ${w} px wide`); }
       eq(p.errs, []); await p.ctx.close(); } });
 
   await test('Every page in the look has no serious accessibility fault, contrast included, day and night', async () => {
     const bad = [];
-    for (const scheme of ['light', 'dark']){ const p = await mk({ settings: { look: 'balcony' }, scheme, hash: '#today' }); await p.evaluate(axeSrc);
+    for (const [look, scheme] of [['balcony', 'light'], ['balcony', 'dark'], ['verbs', 'light'], ['verbs', 'dark']]){ const p = await mk({ settings: { look }, scheme, hash: '#today' }); await p.evaluate(axeSrc);
       for (const r of PAGES){ await go(p, '#' + r);
         for (const v of await p.evaluate(async () => (await axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] })).violations.filter(x => x.impact === 'serious' || x.impact === 'critical')
-          .map(x => x.id + ' ' + x.nodes.slice(0, 3).map(n => n.target.join(' ') + ' ' + ((n.any[0] || {}).message || '').slice(0, 150)).join(' | ')))) bad.push(`${scheme} #${r}: ${v}`); }
+          .map(x => x.id + ' ' + x.nodes.slice(0, 3).map(n => n.target.join(' ') + ' ' + ((n.any[0] || {}).message || '').slice(0, 150)).join(' | ')))) bad.push(`${look} ${scheme} #${r}: ${v}`); }
       await p.ctx.close(); }
     eq(bad, []); });
 

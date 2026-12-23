@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+<!-- one motif for each verb of the أفعال look (js/looks.js); a band sets their two inks. A changed picture gets a new file name, since sw.js keeps the old file -->
+<defs>
+<g id="pray"><path d="M0 160V84a72 78 0 0 1 144 0v76z" fill="var(--m1)"/><path d="M20 160V90a52 58 0 0 1 104 0v70z" fill="var(--m2)"/><path d="M40 160V98a32 38 0 0 1 64 0v62z" fill="var(--m1)"/><path d="M58 160v-54a14 18 0 0 1 28 0v54z" fill="var(--m2)"/></g>
+<g id="read"><g fill="none" stroke-width="13"><path d="M-10 40C30 14 56 22 76 40 96 22 122 14 170 40" stroke="var(--m1)"/><path d="M-10 72C30 46 56 54 76 72 96 54 122 46 170 72" stroke="var(--m2)"/><path d="M-10 104C30 78 56 86 76 104 96 86 122 78 170 104" stroke="var(--m1)"/><path d="M-10 136C30 110 56 118 76 136 96 118 122 110 170 136" stroke="var(--m2)"/></g></g>
+<g id="watch"><circle cx="70" cy="80" r="76" fill="var(--m1)"/><circle cx="70" cy="80" r="54" fill="var(--m2)"/><circle cx="70" cy="80" r="33" fill="var(--m1)"/><path d="M60 62v36l30-18z" fill="var(--m2)"/></g>
+<g id="learn"><path d="M0 124h36v36H0zM72 52h36v108H72z" fill="var(--m1)"/><path d="M36 88h36v72H36zM108 16h36v144h-36z" fill="var(--m2)"/></g>
+<g id="play"><path d="M0 0h40v40H0zM80 0h40v40H80zM40 40h40v40H40zM120 40h40v40h-40zM0 80h40v40H0zM80 80h40v40H80zM40 120h40v40H40zM120 120h40v40h-40z" fill="var(--m1)"/><circle cx="60" cy="60" r="13" fill="var(--m2)"/><circle cx="100" cy="100" r="13" fill="var(--m2)"/></g>
+</defs>
+</svg>
