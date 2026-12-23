@@ -426,7 +426,7 @@ AFTER_RENDER.push(main => {
   main.classList.remove("home-enter"); void main.offsetWidth; main.classList.add("home-enter");
 });
 AFTER_RENDER.push(main => {
-  const k = state.view === "today" ? state.openPrayer : null, was = pickerWas; pickerWas = k;
+  const k = ["today", "prayers"].includes(state.view) ? state.openPrayer : null, was = pickerWas; pickerWas = k;
   if (k === was) return;
   const hero = main.querySelector("#hero"); if (!hero) return;
   if (k) { const b = hero.querySelector('.popts .btn[aria-pressed="true"]') || hero.querySelector(".popts .btn"); if (b) b.focus({preventScroll: true}); return; }
@@ -434,7 +434,7 @@ AFTER_RENDER.push(main => {
   const t = hero.querySelector(`.ptile[data-p="${CSS.escape(was)}"]`) || hero.querySelector('[data-act="prayer-edit"]') || hero.querySelector(".hero-all"); if (t) t.focus({preventScroll: true});
 });
 document.addEventListener("keydown", e => {
-  if (e.key !== "Escape" || !state.openPrayer || state.view !== "today" || document.getElementById("sheet-bg")?.classList.contains("open")) return;
+  if (e.key !== "Escape" || !state.openPrayer || !["today", "prayers"].includes(state.view) || document.getElementById("sheet-bg")?.classList.contains("open")) return;
   e.preventDefault(); state.openPrayer = null; render();
 });
 Object.assign(ACT, {
