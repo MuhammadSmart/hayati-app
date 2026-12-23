@@ -28,9 +28,9 @@ category only sorts: the interest a clip follows stays with its topic, so sortin
 `meaning` only says that the title did not tell, so with no `video.category` those clips are in no category and show under «موضوعات تانية». The category with the most clips comes first; clips inside
 one are ordered by title. The names live in `VID_TOPICS` in `js/explore.js`, in both languages.
 
-Today, on the default 1 to 10 minutes: 126 clips (إيمان وعبادة 39, أخلاق 25, قرآن 24, نفسك 18, موضوعات تانية 13,
-أسرة وتربية 7). Widened to every length: 249 clips (إيمان وعبادة 90, نفسك 50, أخلاق 36, قرآن 34, موضوعات تانية 20,
-أسرة وتربية 19). The categories are read from the titles; nobody watched a clip to sort it. The screenshots are older
+Today, on the default 1 to 10 minutes: 136 clips (إيمان وعبادة 43, أخلاق 25, قرآن 24, نفسك 22, موضوعات تانية 13,
+أسرة وتربية 9). Widened to every length: 264 clips (إيمان وعبادة 95, نفسك 56, أخلاق 38, قرآن 34, أسرة وتربية 21,
+موضوعات تانية 20). The categories are read from the titles; nobody watched a clip to sort it. The screenshots are older
 than the categories. Screenshots, on the default range: `clip-catalog/phone-500.jpg`, 500 wide
 because the browser that took it goes no narrower (the 390 width is covered by the size check in the tests), and
 `clip-catalog/desktop-1366.jpg`, a 1366-wide window.
@@ -58,14 +58,14 @@ clip has found no woman in its frames.
 
 ### Where the two scholars stand
 
-Nothing of theirs is in the catalog yet, and the only reason left is that no clip of theirs has been frame-screened. The
-frames can be taken: the cloud browser plays a clip, and seeking plus a screenshot gives the real frame at any timestamp.
+Nine clips of theirs are in the catalog, on the owner's own statement of 2026-12-23 that he had reviewed them. No clip of
+theirs has been frame-screened, so nothing else of theirs is in. The frames can be taken: the cloud browser plays a clip, and seeking plus a screenshot gives the real frame at any timestamp.
 `clip-screen/nfNri00S49g/` is the worked example, three frames of a 54 s clip at 0:05, 0:25 and 0:45, each looked at and
 none of them showing anyone but the speaker. It stays out on the six-frame minimum, and it is the procedure's example
 rather than an admission. `content/clip-catalog.json` records the state in `emptyReason`.
 
-The clips already in the app are untouched by this: they rest on the owner's own statement of 2026-12-05 that he had
-watched and approved them, not on a claim this pipeline made.
+The clips already in the app are untouched by this: they rest on the owner's own statements of 2026-12-05 and
+2026-12-23 that he had reviewed and approved them, or on his trust in the source, not on a claim this pipeline made.
 
 ## The empty state
 
@@ -87,5 +87,5 @@ about how it was approved.
 4. `tools/content/screen-check.mjs` refuses a frame that is not a whole JPEG or PNG of at least 160x90, whatever its size,
    and passes the frames kept here;
 5. a screened clip of each named scholar renders with the scholar's own name on its tile;
-6. with no admissible clip the page shows the empty line in the file's own words, and the file names the two sources held
-   back and points at the screen records.
+6. with no admissible clip the page shows the empty line in the file's own words, and the file names the two scholars whose
+   other clips are held back and points at the screen records.

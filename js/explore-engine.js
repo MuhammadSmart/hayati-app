@@ -65,7 +65,7 @@
        ("I reviewed them all") or a missing outro check is not an individual audiovisual review: that clip stays pending. */
     if (v.speaker === "mine") return v.reviewedBy === "owner"; /* a clip the owner added and checked himself in the app */
     /* "owner-attested": the owner's own recorded statement that he watched the clip (attestedAt + attestedBasis). It exists only for the
-       clips he re-confirmed on 2026-12-05; the review page and apply-video-review never produce it, so new clips still need a review-page review. */
+       clips he re-confirmed on 2026-12-05 and the fifteen he reviewed on 2026-12-23; the review page and apply-video-review never produce it, so new clips still need a review-page review. */
     const attested = v.reviewMethod === "owner-attested" && v.reviewedBy === "owner" && !!v.attestedAt && !!v.attestedBasis;
     if (attested) return true;
     /* the owner's trusted authorization: the three sources it names only, the automated checks recorded, and an
