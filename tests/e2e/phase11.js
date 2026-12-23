@@ -41,7 +41,8 @@ const it = (id, category, o = {}) => Object.assign({ id, type: 'fact', title: id
     const att = V.approved(4, 'amjad-samir', { video: { reviewMethod: 'owner-attested', endedSeen: false, reviewedBy: 'owner', attestedAt: '2026-12-05T19:15:28+02:00', attestedBasis: 'owner statement' } }); ok(E.videoAllowed(att), 'a clip the owner re-confirmed himself, with the recorded basis');
     const att2 = V.approved(5, 'amjad-samir', { video: { reviewMethod: 'owner-attested', endedSeen: false, reviewedBy: 'owner' } }); ok(!E.videoAllowed(att2), 'owner-attested without its recorded basis does not play');
     const pkg = PKG('videos'), attested = pkg.filter(x => x.video.reviewMethod === 'owner-attested'), trusted = pkg.filter(x => x.video.reviewMethod === 'trusted');
-    eq(attested.length, 236, 'the 236 clips the owner re-confirmed on 2026-12-05 are published again');
+    const said = d => attested.filter(x => x.video.attestedAt.startsWith(d)).length;
+    eq([said('2026-12-05'), said('2026-12-23'), attested.length], [236, 15, 251], 'the 236 clips the owner re-confirmed on 2026-12-05 and the 15 he reviewed on 2026-12-23, and no others');
     ok(attested.every(x => x.video.attestedBasis && x.video.attestedAt && E.videoAllowed(x)), 'each one records the owner statement as its basis and passes the engine');
     eq(attested.length + trusted.length, pkg.length, 'every published clip uses one of the two approved methods');
     eq(trusted.length, 13, 'the 13 clips approved under the trusted authorization');
@@ -49,7 +50,7 @@ const it = (id, category, o = {}) => Object.assign({ id, type: 'fact', title: id
     ok(trusted.every(x => ts.scope.includes(x.video.speaker) && x.video.trustedSourceApproval.authorizedAt === ts.authorizedAt && E.videoAllowed(x)), 'each one is inside the owner scope and plays');
     ok(trusted.every(x => x.video.trustedSourceApproval.viewingPerformed === false && V.CHECKS.every(k => x.video[k] === null)), 'and none of them claims a viewing');
     const queue = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/review/videos.json'), 'utf8'));
-    eq(queue.filter(x => x.video.reviewStatus === 'pending').length, 16, '16 clips are still held');
+    eq(queue.filter(x => x.video.reviewStatus === 'pending').length, 1, 'one clip is still held');
     ok(queue.filter(x => x.video.reviewStatus === 'rejected').every(x => (x.video.reviewNote || '').length > 3), 'every rejection keeps its reason, and none is attributed to the owner');
     ok(queue.filter(x => x.video.reviewStatus === 'rejected').every(x => !/owner/i.test(x.video.reviewedBy)), 'rejections carry the editorial screen, not his name');
     /* the policy moved past v3 (v5 added the two scholars the owner named, v6 dropped the audio half of the screen check), so
@@ -65,7 +66,7 @@ const it = (id, category, o = {}) => Object.assign({ id, type: 'fact', title: id
     const F = ['شجرة التفاح تحتاج مياه كثيرة', 'القطارات السريعة تقطع المسافات الطويلة', 'الجبال العالية تغطيها الثلوج شتاء'].map((t, i) => it('fill' + i, 'general', { type: 'article', body: t + ' ' + t, tags: ['x' + i] })); const r = L.knowledgeAudit(A.concat(F)); ok(r.length >= 1, 'two items with the same idea and no knowledge ids are flagged');
     A[0].knowledge = A[1].knowledge = ['working-memory']; const r2 = L.knowledgeAudit(A.concat(F)); eq(r2.length, 0, 'a shared knowledge id settles it');
     const bad = path.join(require('os').tmpdir(), 'h11-bad.json'); fs.writeFileSync(bad, JSON.stringify({ decisions: [{ id: 'x', decision: 'approve', checks: {}, reviewMethod: 'owner-statement', endedSeen: false, reviewedBy: 'o' }] }));
-    let refused = false; try { execFileSync(process.execPath, [path.join(ROOT, 'tools/content/apply-video-review.mjs'), bad], { stdio: 'pipe', cwd: ROOT }); } catch (e){ refused = true; } ok(refused, 'apply-video-review refuses it'); eq(PKG('videos').length, 249, 'and nothing was written');
+    let refused = false; try { execFileSync(process.execPath, [path.join(ROOT, 'tools/content/apply-video-review.mjs'), bad], { stdio: 'pipe', cwd: ROOT }); } catch (e){ refused = true; } ok(refused, 'apply-video-review refuses it'); eq(PKG('videos').length, 264, 'and nothing was written');
   });
   await test('new role content: verified facts only, properly tagged, sourced, with knowledge ids, no religious text', async () => {
     const ids = ['fam-curse-of-knowledge', 'fam-aap-discipline', 'fam-novelty-couples', 'car-premortem', 'car-reflection-learning'];

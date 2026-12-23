@@ -1,6 +1,6 @@
 ## 2026-12-23.05 — البلكونة's colours and heading font, hidden
 
-`APP_VERSION` 2026-12-23.03 → 2026-12-23.05 and `SHELL_CACHE` v212 → v214 (an open pull request has .04 and v213).
+`APP_VERSION` 2026-12-23.04 → 2026-12-23.05 and `SHELL_CACHE` v213 → v214.
 
 - The first of three new looks, البلكونة, has its colours for day and night and its heading font (Playpen Sans Arabic). The pages, their order and their content are the same.
 - It is not finished, so nobody sees it by default and Settings does not offer it. The link `#look/balcony` puts it on for trying, `#look/off` takes it off, and Settings › «شكل التطبيق» has a way back while it is on.
@@ -8,6 +8,16 @@
 - The Arabic heading font adds 41 KB. Its Latin file (82 KB) loads only when a heading has Latin letters.
 - «شكل التطبيق» (تلقائي, فاتح, غامق) and the Mushaf's night button no longer clear a chosen look.
 - One new value can be stored in settings, `look`. Nothing already stored changes.
+
+## 2026-12-23.04 — fifteen clips from five sheikhs
+
+`APP_VERSION` 2026-12-23.03 → 2026-12-23.04 and `SHELL_CACHE` v212 → v213.
+
+- The videos have fifteen new clips: five from إياد قنيبي, four from أحمد السيد, three from محمد الغليظ, two from سعيد الكملي and one from عثمان الخميس. That makes 264 clips.
+- The owner reviewed them and approved them in chat on 2026-12-23 («راجعتهم وتمام»). Each clip's record says that this was one statement for the fifteen together, not ticks per clip on the review page.
+- Any other new clip still needs its own review.
+- «غيث» stays in the review queue.
+- Nothing stored changes.
 
 ## 2026-12-23.03 — the night app icon
 
