@@ -1,8 +1,9 @@
-## 2026-12-23.11 — البلكونة is the app's look, and Settings chooses it or the old one
+## 2026-12-23.16 — البلكونة is the app's look, and Settings chooses it or the old one
 
-`APP_VERSION` 2026-12-23.10 → 2026-12-23.11 and `SHELL_CACHE` v219 → v220.
+`APP_VERSION` 2026-12-23.14 → 2026-12-23.16 and `SHELL_CACHE` v223 → v225. The pair between belongs to another open pull request.
 
 - Everyone who has not chosen a look opens the app in البلكونة. Settings › شكل التطبيق goes back to «الشكل القديم» and forth, and the choice stays.
+- The choice is between البلكونة and the old look. أفعال opens only by its link until it has been tried.
 - «تلقائي» says what it does in البلكونة: it follows the device and is night from Isha to Fajr.
 - The place of the prayer card on Today is asked only in the old look; in البلكونة the prayer has its own place.
 - The game of the day is on the table or in «باقي يومك», not in both at once.
@@ -11,6 +12,26 @@
 - After the tour, and after a tap on a prayer in «العبادات», the keyboard goes where the eye is.
 - In البلكونة at night the pressed buttons of the Mushaf page can be seen: they had a dark icon on a dark ground.
 - Everything a person recorded stays as it is.
+
+## 2026-12-23.14 — أفعال: its buttons can be read
+
+`APP_VERSION` 2026-12-23.12 → 2026-12-23.14 and `SHELL_CACHE` v221 → v223. The pair between belongs to another open pull request.
+
+- In the hidden look أفعال, «صفحة الصلاة», «اختار مسار» and «كل المقاطع» had the colour of their own button by day or by night. They have the band's colour now.
+- The large words and page titles leave room for the letters that go below the line, and the circle of «اتفرّج» is whole.
+- After the welcome tour the keyboard goes to the verbs.
+- Nothing changes in any other look, and nothing stored changes.
+
+## 2026-12-23.12 — the أفعال look, hidden
+
+`APP_VERSION` 2026-12-23.10 → 2026-12-23.12 and `SHELL_CACHE` v219 → v221. The pair between belongs to another open pull request.
+
+- Hidden: only the link `#look/verbs` shows it. Settings does not offer it and nothing changes for anyone else.
+- Today is five bands: «صلّي»، «اقرأ»، «اتفرّج»، «اتعلّم»، «العب». One is open at a time, with one thing to do now, and the rest of the day is under «باقي يومك».
+- Explore is rows on bands of colour, and the clip categories are two columns of words with a small picture.
+- Page titles are plain and large. «العبادات» and «القرآن» have one small shape each.
+- Its font, Rubik, ships with the app (SIL OFL 1.1) and loads only when the look is on.
+- The Mushaf page keeps its own colours and font. Nothing stored changes shape.
 
 ## 2026-12-23.10 — البلكونة's worship pages, حياتي and one-tap record, hidden
 

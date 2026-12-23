@@ -50,7 +50,7 @@
     const opts = [["auto","تلقائي","Auto"],["light","فاتح","Light"],["dark","غامق","Dark"]];
     const look = lookOf(s) || "off", seg = (name, act, list, on) => `<div class="seg" role="group" aria-label="${name}">${list.map(([v, a, e]) => `<button type="button" data-act="${act}" data-v="${v}" aria-pressed="${on === v}" style="min-height:44px">${L(a, e)}</button>`).join("")}</div>`;
     return group("s-look","شكل التطبيق","Look","الألوان والخطوط","Colours and fonts",[
-      seg(L("شكل التطبيق","Look"), "look-set", Object.entries(LOOKS).map(([k, x]) => [k, x.ar, x.en]).concat([["off", "الشكل القديم", "The old look"]]), look),
+      seg(L("شكل التطبيق","Look"), "look-set", Object.entries(LOOKS).filter(([, x]) => x.offer).map(([k, x]) => [k, x.ar, x.en]).concat([["off", "الشكل القديم", "The old look"]]), look),
       `${seg(L("فاتح أو غامق","Light or dark"), "app-look", opts, cur)}
       <p class="small muted" style="margin:8px 0 0">${look === "off" ? L("«تلقائي» بيمشي مع وضع جهازك.","Auto follows your device.") : L("«تلقائي» بيمشي مع وضع جهازك، وبيبقى ليل من العشا للفجر.","Auto follows your device, and is night from Isha to Fajr.")}</p>
       ${look !== "off" ? `<button type="button" class="btn life-row" data-act="lang" style="margin-top:8px">${L("اللغة: English", "Language: العربية")}</button>` : ""}`]); /* a look has no language button in the header */
@@ -208,7 +208,7 @@
       const next = main.querySelector('#welcome-card [data-act="intro-next"]');
       if (next) next.focus({preventScroll: true});
     } else if (wantHero){
-      const hero = main.querySelector("#hero") || main.querySelector(".balcony-table");
+      const hero = [...main.querySelectorAll("#hero, .balcony-table, .verbs")].find(x => x.getClientRects().length); /* a look can fold the prayer card away */
       if (hero){ const target = hero.querySelector("h2, h1") || hero; if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1"); target.focus({preventScroll: true}); }
     }
   });

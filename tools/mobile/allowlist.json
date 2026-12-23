@@ -398,6 +398,18 @@
       "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
     },
     {
+      "path": "fonts/Rubik-500-900-arabic.woff2",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
+    },
+    {
+      "path": "fonts/Rubik-500-900-latin.woff2",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
+    },
+    {
       "path": "fonts/OFL-Amiri.txt",
       "class": "B",
       "licence": "documented",
@@ -417,6 +429,12 @@
     },
     {
       "path": "fonts/OFL-PlaypenSansArabic.txt",
+      "class": "B",
+      "licence": "documented",
+      "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
+    },
+    {
+      "path": "fonts/OFL-Rubik.txt",
       "class": "B",
       "licence": "documented",
       "noticeRef": "NOTICE.md §5: SIL OFL 1.1, copyright line and licence text shipped beside the fonts"
@@ -477,6 +495,12 @@
     },
     {
       "path": "icons/look-pics-2.svg",
+      "class": "A",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati, no third-party terms"
+    },
+    {
+      "path": "icons/look-verbs-2.svg",
       "class": "A",
       "licence": "project",
       "noticeRef": "project: authored for Hayati, no third-party terms"

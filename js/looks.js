@@ -5,12 +5,17 @@
 const BALCONY = [["pray", "الصلاة", "Prayer", 37, 32], ["read", "اقرأ", "Read", 57, 64.5], ["watch", "اتفرّج", "Watch", 24, 60.5], ["play", "العب", "Play", 86.5, 79]]; /* x and y in % of the drawing, which is never mirrored */
 /* the one hadith of the approved design; other ones need the owner's choice */
 const BALCONY_HADITH = 1314;
+function lookClip(){
+  needContent(); // the featured index carries only how many clips there are
+  const vids = todayPool().items.filter(x => x.type === "video" && exOk(x)); return vids[gDayNum() % vids.length];
+}
+const lookRest = (rest, now) => `${now ? `<div class="flow">${now}</div>` : ""}
+    <details class="balcony-rest" id="balcony-rest" ${state.balconyRest ? "open" : ""}><summary>${L("باقي يومك", "The rest of your day")}</summary><div class="flow">${rest}</div></details>`;
 function balconyTable(k){
   if (k === "pray") return heroCard() + fridayRow();
   if (k === "play") return gamesTodayTile();
   if (k === "watch"){
-    needContent(); // the featured index carries only how many clips there are
-    const vids = todayPool().items.filter(x => x.type === "video" && exOk(x)), v = vids[gDayNum() % vids.length];
+    const v = lookClip();
     return `<section class="card"><h2>${v ? esc(v.title) : L("مقطع مفيد", "A good clip")}</h2>${v ? `<p>${exDur(v.estimatedDuration)}</p>` : CONTENT.status === "loading" ? `<p role="status">${L("بنجيب مقطع النهارده…", "Getting today's clip…")}</p>` : ""}
       <div class="row">${v ? `<button type="button" class="btn primary" data-act="watch-open" data-id="${esc(v.id)}">${L("شوف المقطع", "Watch the clip")}</button>` : ""}<a class="btn${v ? "" : " primary"}" href="#watch">${L("كل المقاطع", "All clips")}</a></div></section>`; }
   need("hadith"); const h = DATA.hadith && DATA.hadith.h.find(x => x[0] === BALCONY_HADITH), page = S().readingPage || 1;
@@ -22,11 +27,27 @@ function balconyHome(now, rest){
   const tags = BALCONY.filter(([k]) => k !== "watch" || hasVideos()), on = tags.some(x => x[0] === state.balcony) ? state.balcony : "read";
   return `<div class="home-head balcony"><div class="balcony-art">${dayBar(null, "", true)}
       <div role="group" aria-label="${L("اللي في البلكونة", "On the balcony")}">${tags.map(([k, a, e, x, y]) => `<button type="button" class="balcony-tag" data-act="balcony" data-k="${k}" aria-pressed="${k === on}" style="left:${x}%;top:${y}%">${L(a, e)}</button>`).join("")}</div></div></div>
-    <div class="balcony-table" id="balcony-table">${balconyTable(on)}</div>${now ? `<div class="flow">${now}</div>` : ""}
-    <details class="balcony-rest" id="balcony-rest" ${state.balconyRest ? "open" : ""}><summary>${L("باقي يومك", "The rest of your day")}</summary><div class="flow">${rest}</div></details>`;
+    <div class="balcony-table" id="balcony-table">${balconyTable(on)}</div>${lookRest(rest, now)}`;
 }
 ACT.balcony = el => { state.balcony = el.dataset.k; render(); };
 document.addEventListener("toggle", e => { if (e.target.id === "balcony-rest") state.balconyRest = e.target.open; }, true);
+
+/* Today in أفعال (owner, 23 Dec 2026): five verbs in bands of flat colour, one of them open with the one thing to do now. The
+   prayer card is on العبادات, one tap away, and heads «باقي يومك» with the rest of the day. */
+const verbArt = k => lookOf(state.settings) === "verbs" ? `<svg class="verb-art" viewBox="0 0 160 160" aria-hidden="true"><use href="icons/look-verbs-2.svg#${k}"/></svg>` : "";
+function verbsHome(now, rest){
+  needFeatured(); if (state.balcony === "learn") needContent();
+  const np = nextPrayer(), at = `${pName(np.p)} ${fmtTime(np.at)}`, page = S().readingPage || 1, on = state.balcony === "watch" && !hasVideos() ? "read" : state.balcony || "read", v = on === "watch" ? lookClip() : null, g = gToday(), path = learnPaths().find(p => p.done > 0 && p.done < p.items.length);
+  const go = (attrs, text) => `<button type="button" class="btn" ${attrs}>${text}</button>`, link = (h, text) => `<a class="btn" href="#${h}">${text}</a>`;
+  const bands = [["pray", L("صلّي", "Pray"), at, L(`الصلاة الجاية ${at}`, `Next prayer: ${at}`), link("prayers", L("صفحة الصلاة", "Prayer page"))],
+    ["read", L("اقرأ", "Read"), page > 1 ? L(`صفحة ${page}`, `Page ${page}`) : L("المصحف", "The Mushaf"), page > 1 ? L(`المصحف، صفحة ${page}`, `The Mushaf, page ${page}`) : L("المصحف من أول صفحة", "The Mushaf from its first page"), go(`data-act="open-mushaf"`, page > 1 ? L("كمّل", "Continue") : L("ابدأ", "Start"))],
+    ["watch", L("اتفرّج", "Watch"), L("مقطع النهارده", "Today's clip"), v ? esc(v.title) : CONTENT.status === "loading" ? L("بنجيب مقطع النهارده…", "Getting today's clip…") : L("مقاطع مفيدة", "Good clips"), v ? go(`data-act="watch-open" data-id="${esc(v.id)}"`, L("شوف المقطع", "Watch the clip")) : link("watch", L("كل المقاطع", "All clips"))],
+    ["learn", L("اتعلّم", "Learn"), L("درس قصير", "A short lesson"), path ? `${esc(path.title)} · ${path.done}/${path.items.length}` : L("دروس قصيرة بالترتيب، خمس دقايق كفاية", "Short lessons in order, five minutes is enough"), link("learn", path ? L("كمّل الدرس", "Continue the lesson") : L("اختار مسار", "Choose a path"))],
+    ["play", L("العب", "Play"), L("لعبة النهارده", "Today's game"), g.title, go(`data-act="g-go" ${g.act}`, g.go)]].filter(b => b[0] !== "watch" || hasVideos());
+  return `<div class="home-head">${dayBar(null, "", true)}</div>
+    <div class="verbs">${bands.map(([k, verb, short, text, act]) => `<section class="verb verb-${k}"><h2><button type="button" data-act="balcony" data-k="${k}" aria-expanded="${k === on}"><b>${verb}</b>${k === on ? "" : `<span>${short}</span>`}</button></h2>${k === on ? `${verbArt(k)}<p${k === "watch" ? ` role="status"` : ""}>${text}</p>${act}` : ""}</section>`).join("")}</div>
+    ${lookRest(heroCard() + fridayRow() + rest, now)}`;
+}
 
 /* Explore in البلكونة: the same finite set stands on shelves, to read, to watch and to play. A tap opens what it opened
    before (the item's card, the reader, the viewer, the game), so its source, save and share are there.
@@ -35,7 +56,7 @@ const LOOK_ART = {all: ["sun", "#2B4C9B"], quran: ["quran", "#1F7A53"], islam: [
   ayah: ["quran", "#1F7A53"], hadith: ["garden", "#1D6A78"], dhikr: ["faith", "#4A3A8C"], personal: ["self", "#4A3A8C"], general: ["sun", "#2B4C9B"], programming: ["code", "#7A3B8F"], tech: ["code", "#2B4C9B"], logic: ["riddle", "#C0392B"],
   arabic: ["arabic", "#1F7A53"], science: ["science", "#1D6A78"], health: ["health", "#C0392B"], history: ["history", "#A85A08"], geography: ["geography", "#1D6A78"], career: ["career", "#4A3A8C"], finance: ["finance", "#1F7A53"], language: ["language", "#2B4C9B"]};
 const LOOK_GAME = {chess: ["chess", "#FFC62E"], sudoku: ["sudoku", "#8FDCEF"], logic: ["riddle", "#FF9FC4"]};
-const lookOn = () => lookOf(state.settings) === "balcony";
+const lookOn = () => !!lookOf(state.settings);
 const lookPic = (a, word) => `<span class="pc" aria-hidden="true">${a[0] ? `<svg viewBox="0 0 120 120"><use href="icons/look-pics-2.svg#${a[0]}"/></svg>` : `<b>${esc(word)}</b>`}</span>`;
 /* the picture of a clip category on Videos; nothing in the other looks */
 const lookCat = t => lookOn() ? lookPic(LOOK_ART[t || "all"] || LOOK_ART.all, "") : "";
