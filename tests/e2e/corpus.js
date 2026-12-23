@@ -153,14 +153,15 @@ const { populated } = require('../fixtures/populated');
     eq(p.errs, []); await p.ctx.close(); });
 
   await test('a hadith question is about the hadith the person read, and opens it when asked', async () => {
-    const p = await mk(); await load(p);
+    /* not from Explore: a card on screen there for 1.2 s is recorded as seen 0.4 s later, on top of the history set below */
+    const p = await mk({ route: 'settings' }); await load(p);
     const seed = await p.evaluate(() => {
       const x = DATA.hadith.h.filter(y => qWords(y[2]).length >= 10)[0];
       state.library = { ["isl-hadith-" + x[0]]: { st: "seen", c: 1 } }; state.libVer = (state.libVer || 0) + 1;
-      state.exTab = 'challenge'; render();
+      state.exTab = 'challenge'; location.hash = '#explore';
       return "isl-hadith-" + x[0];
     });
-    await settle(p, 400);
+    await p.waitForSelector('.ex-tile[data-k=hadith]'); await settle(p, 400);
     const tiles = await p.evaluate(() => Array.from(document.querySelectorAll('.ex-tile')).map(x => [x.dataset.k || '', x.innerText.replace(/\n/g, ' | ')]));
     ok(tiles.some(t => t[0] === 'hadith' && /1 سؤال/.test(t[1])), 'the hadith tile counts the one hadith that was read: ' + JSON.stringify(tiles));
     ok(tiles.some(t => t[0] === 'quran' && /لسه ما شفتش آيات/.test(t[1])), 'the Quran tile says there is no ayah behind it yet');

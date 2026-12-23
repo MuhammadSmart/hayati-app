@@ -173,9 +173,9 @@ The Quran text the app displays is Tanzil's, verbatim, used under Tanzil's own t
 
 ## 5. The fonts
 
-The twenty-six WOFF2 files in `fonts/` are five families, all under the SIL Open Font License 1.1, and all identical byte
-for byte to the builds Google Fonts served on 2026-12-09 (the first three families) and 2026-12-12 (Readex Pro and
-Markazi Text, added for the rebrand):
+The twenty-eight WOFF2 files in `fonts/` are six families, all under the SIL Open Font License 1.1, and all identical byte
+for byte to the builds Google Fonts served on 2026-12-09 (the first three families), 2026-12-12 (Readex Pro and
+Markazi Text, added for the rebrand) and 2026-12-23 (Playpen Sans Arabic, for the البلكونة look):
 
 | family | files | version read from the name table | upstream |
 |---|---|---|---|
@@ -184,6 +184,7 @@ Markazi Text, added for the rebrand):
 | IBM Plex Sans Arabic | 12, weights 400 to 700 | 1.101 | Google Fonts ibmplexsansarabic/v15, IBM Corp. |
 | Readex Pro | 3, one variable font, weights 160 to 700 | 1.205 | Google Fonts readexpro/v27, the Readex Pro Project Authors |
 | Markazi Text | 3, weight 600 | 1.001 | Google Fonts markazitext/v28, the Markazi Text Project Authors |
+| Playpen Sans Arabic | 2, weight 700 | 2.000 | Google Fonts playpensansarabic/v8, the Playpen Sans Project Authors |
 
 The versions are read from the font files themselves, not from the family counters Google uses, and the two Amiri
 families come from two different upstream releases (1.002 and 1.003).
@@ -193,17 +194,18 @@ licence text: `fonts/OFL-Amiri.txt` carries "Copyright 2010-2022 The Amiri Proje
 (https://github.com/aliftype/amiri)" and `fonts/OFL-IBMPlexSansArabic.txt` carries "Copyright (c) 2017 IBM Corp. with
 Reserved Font Name Plex". `fonts/OFL-ReadexPro.txt` carries "Copyright 2018 The Readex Pro Project Authors
 (https://github.com/ThomasJockin/readexpro), with Reserved Font Name “RevReading Lexend”" and `fonts/OFL-MarkaziText.txt`
-carries "Copyright 2017 The Markazi Text Project Authors (https://github.com/BornaIz/markazitext)". A reserved name means a
+carries "Copyright 2017 The Markazi Text Project Authors (https://github.com/BornaIz/markazitext)", and `fonts/OFL-PlaypenSansArabic.txt` carries "Copyright 2023 The Playpen Sans
+Project Authors (https://github.com/TypeTogether/Playpen-Sans)". A reserved name means a
 modified build may not keep it; these files are unmodified, so the names stay as they are.
 
-The font files carry no licence text of their own: name IDs 8, 11 and 13 are empty in all twenty-six, which is why the four
+The font files carry no licence text of their own: name IDs 8, 11 and 13 are empty in all twenty-eight, which is why the five
 licence files are shipped beside them rather than relied on inside the fonts.
 
 The header wordmark حياتي (owner, 12 Dec 2026) is drawn from Playpen Sans Arabic at weight 600, version 2.000, from Google
 Fonts (ofl/playpensansarabic), "Copyright 2023 The Playpen Sans Project Authors
-(https://github.com/TypeTogether/Playpen-Sans)", under the SIL Open Font License 1.1. No font file ships: the letter outlines
-were converted once into SVG paths and live inside the header mask (`css/today.css:289`), so the font is credited here and
-its licence text is not shipped.
+(https://github.com/TypeTogether/Playpen-Sans)", under the SIL Open Font License 1.1. The wordmark uses no font file: the letter outlines
+were converted once into SVG paths and live inside the header mask (`css/today.css`). The licence text ships since the
+heading font of the البلكونة look does (the table above).
 
 ## 6. The tafsir changed source on 9 December 2026
 

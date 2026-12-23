@@ -1,0 +1,12 @@
+/* The looks (owner, 23 Dec 2026): the same pages in other colours and another heading font. Loaded last.
+   data-look on :root picks one (applyTheme, js/app.js); light and dark work as everywhere else.
+   A look changes only tokens the Mushaf sets for itself (css/today.css, "Rebrand PR 1"), so the Mushaf stays as it is. */
+:root[data-look="balcony"]{--bg:#FDEEE2; --surface:#FFFAF5; --surface-2:#F9E4D6; --line:#E3CFC6; --ink:#3B2140; --ink-2:#5B4160; --ink-3:#6B4F70; --accent:#B3125E; --accent-ink:#FFFFFF; --accent-soft:#FBDCE6; --gold:#80460A; --gold-soft:#FFE2B3; --brass:#D98A1B; --night:#1B2145; --night-2:#2B3365;
+  --heading:"Playpen Sans Arabic","IBM Plex Sans Arabic",sans-serif; --ui:"IBM Plex Sans Arabic",system-ui,"Segoe UI",Tahoma,sans-serif}
+@media (prefers-color-scheme:dark){:root[data-look="balcony"]:not([data-theme="light"]){--bg:#1B2145; --surface:#272F60; --surface-2:#313A6F; --line:#475089; --ink:#FFEEDE; --ink-2:#DCCFD6; --ink-3:#BDB4CC; --accent:#FFB84D; --accent-ink:#2A1636; --accent-soft:#4A3B55; --gold:#FFC978; --gold-soft:#45385A; --brass:#FFB84D; --night:#0D1233; --night-2:#232C66}}
+:root[data-look="balcony"][data-theme="dark"]{--bg:#1B2145; --surface:#272F60; --surface-2:#313A6F; --line:#475089; --ink:#FFEEDE; --ink-2:#DCCFD6; --ink-3:#BDB4CC; --accent:#FFB84D; --accent-ink:#2A1636; --accent-soft:#4A3B55; --gold:#FFC978; --gold-soft:#45385A; --brass:#FFB84D; --night:#0D1233; --night-2:#232C66}
+/* Playpen is wider than Markazi, so titles are set smaller; buttons are rounder. Not on the Mushaf page. */
+:root[data-look="balcony"] #main:not(:has(.subnav a[href="#mushaf"][aria-current])) :is(.daybar h1,.ex-head h1){font-family:var(--heading);font-weight:700;font-size:24px;line-height:1.45}
+:root[data-look="balcony"] #main:not(:has(.subnav a[href="#mushaf"][aria-current])) .home-head .daybar h1{font-size:19px}
+:root[data-look="balcony"] #main:not(:has(.subnav a[href="#mushaf"][aria-current])) .card h2{font-family:var(--heading);font-weight:700}
+:root[data-look="balcony"] :is(#main:not(:has(.subnav a[href="#mushaf"][aria-current])),.sheet:not(:has(.msheet),.asheet)) .btn{border-radius:24px}
