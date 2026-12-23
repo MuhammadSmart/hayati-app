@@ -1,3 +1,12 @@
+## 2026-12-23.03 — the night app icon
+
+`APP_VERSION` 2026-12-23.02 → 2026-12-23.03 and `SHELL_CACHE` v211 → v212.
+
+- The app icon is the letter ح in gold on night blue, the colours the owner chose. The letter's shape stays the same; on the web icons it is about a tenth smaller, as in the approved design.
+- It changes everywhere the icon shows: the installed web app, the browser tab, the iPhone home screen and the Android app (its themed one-colour icon stays as it was).
+- A copy that is already installed can keep the old icon until the phone refreshes it.
+- Nothing inside the pages changes, and nothing stored changes.
+
 ## 2026-12-23.02 — clips by category
 
 `APP_VERSION` 2026-12-23.01 → 2026-12-23.02 and `SHELL_CACHE` v210 → v211.
