@@ -14,17 +14,18 @@ const PAGES = ['today', 'explore', 'prayers', 'quran', 'adhkar', 'hadith', 'game
     await ctx.clock.setFixedTime(new Date(`2026-12-05T${at}:00+02:00`)); // the look changes with the hour
     const d = populated('2026-12-05'); Object.assign(d.settings, settings);
     await ctx.addInitScript(x => { if (!localStorage.getItem('hayati-v1')) localStorage.setItem('hayati-v1', x); }, JSON.stringify(d));
-    await ctx.addInitScript(() => { let down; const name = e => e && (e.closest('[data-act],summary') || e).outerHTML.slice(0, 40);
-      addEventListener('pointerdown', e => { down = e.target; window.__tap = name(down) + ' pressed'; }, true); addEventListener('pointerup', () => { if (down && !down.isConnected) window.__tap += ', replaced before release'; }, true); addEventListener('click', e => { window.__tap += ', click on ' + (e.target === down ? 'it' : name(e.target)); }, true); });
+    await ctx.addInitScript(() => { let down, y; const top = e => Math.round(e.getBoundingClientRect().top * 10) / 10, name = e => e && (e.closest('[data-act],summary') || e).outerHTML.slice(0, 24);
+      addEventListener('pointerdown', e => { down = e.target; y = top(down); const n = document.getAnimations().length; window.__tap = name(down) + ' pressed' + (n ? ` during ${n} animations` : ''); }, true); addEventListener('pointerup', () => { if (down && !down.isConnected) window.__tap += ', replaced before release'; else if (down && top(down) !== y) window.__tap += `, moved ${Math.round((top(down) - y) * 10) / 10} px before release`; }, true); addEventListener('click', e => { window.__tap += ', click on ' + (e.target === down ? 'it' : name(e.target)); }, true); });
     const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); p.ctx = ctx;
     p.fonts = new Set(); p.on('request', r => { const m = r.url().match(/PlaypenSansArabic-700-(\w+)/); if (m) p.fonts.add(m[1]); });
     await p.goto(url + hash); await p.waitForTimeout(1000); return p;
   };
   /* a tap that stops says which one, why, and what became of the tap before it, on a line of its own: tools/test-all.mjs keeps 200 characters
-     of each FAIL line and nothing else once a retry passes. The page is settled first, since a redraw between press and release loses a tap. */
+     of each FAIL line and nothing else once a retry passes. It waits for the page to settle and for
+     a card that is opening (heroGrow, js/today.js, 340 ms) to finish: a button that moves between press and release loses the tap. */
   const tap = async (p, s) => { const before = await p.evaluate(() => window.__tap || 'none');
     try { await p.click(s, { timeout: 15000 }); } catch (e) { const why = e.message.replace(/\x1b\[\d+m/g, '').split('\n').map(x => x.trim().replace(/^- /, '')).filter(x => /intercepts|waiting for|detached|not visible|not stable|not enabled|outside/.test(x));
-      console.log(`FAIL tap ${s.slice(0, 50)}: ${[...new Set(why)].slice(-2).join('; ').slice(0, 90)}; before: ${before}`); throw new Error('a tap stopped, see its own line'); } };
+      console.log(`FAIL tap ${s.slice(0, 50)}: ${[...new Set(why)].slice(-2).join('; ').slice(0, 40)}; before: ${before}`); throw new Error('a tap stopped, see its own line'); } };
   const go = async (p, h) => { await p.evaluate(x => { location.hash = x; }, h); await p.waitForTimeout(500); };
   const now = p => p.evaluate(() => ({ look: document.documentElement.dataset.look || '', theme: document.documentElement.dataset.theme || '',
     accent: getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(), hash: location.hash }));
