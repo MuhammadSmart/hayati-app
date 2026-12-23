@@ -476,6 +476,42 @@
       "noticeRef": "project: authored for Hayati, no third-party terms"
     },
     {
+      "path": "icons/look-balcony-dawn.svg",
+      "class": "A",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati, no third-party terms"
+    },
+    {
+      "path": "icons/look-balcony-sunset.svg",
+      "class": "A",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati, no third-party terms"
+    },
+    {
+      "path": "icons/look-balcony-home-dawn.svg",
+      "class": "A",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati, no third-party terms"
+    },
+    {
+      "path": "icons/look-balcony-home-noon.svg",
+      "class": "A",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati, no third-party terms"
+    },
+    {
+      "path": "icons/look-balcony-home-sunset.svg",
+      "class": "A",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati, no third-party terms"
+    },
+    {
+      "path": "icons/look-balcony-home-night.svg",
+      "class": "A",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati, no third-party terms"
+    },
+    {
       "path": "icons/look-balcony-day.svg",
       "class": "A",
       "licence": "project",
@@ -615,6 +651,12 @@
     },
     {
       "path": "js/interaction.js",
+      "class": "A",
+      "licence": "project",
+      "noticeRef": "project: authored for Hayati, no third-party terms"
+    },
+    {
+      "path": "js/looks.js",
       "class": "A",
       "licence": "project",
       "noticeRef": "project: authored for Hayati, no third-party terms"

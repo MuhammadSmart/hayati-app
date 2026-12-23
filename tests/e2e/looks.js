@@ -5,12 +5,13 @@ const { serve, launch, test, ok, eq, summary } = require('./lib');
 const { populated } = require('../fixtures/populated');
 const css = fs.readFileSync(path.join(__dirname, '../../css/looks.css'), 'utf8');
 const axeSrc = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
-const TOKENS = [...new Set([...css.matchAll(/(--[a-z0-9-]+):/g)].map(m => m[1]))].filter(t => !['--heading', '--sky', '--scene'].includes(t) && !t.startsWith('--bar')); // the ones the app had before the looks
+const TOKENS = [...new Set([...css.matchAll(/(--[a-z0-9-]+):/g)].map(m => m[1]))].filter(t => !['--heading', '--sky', '--scene', '--home', '--wall'].includes(t) && !t.startsWith('--bar')); // the ones the app had before the looks
 const PAGES = ['today', 'explore', 'prayers', 'quran', 'adhkar', 'hadith', 'games', 'library', 'gym', 'people', 'reflect', 'life', 'settings', 'personalize'];
 (async () => {
   const browser = await launch(); const { server, url } = await serve();
-  const mk = async ({ settings = {}, scheme = 'light', hash = '#settings', width = 390 } = {}) => {
+  const mk = async ({ settings = {}, scheme = 'light', hash = '#settings', width = 390, at = '12:30' } = {}) => {
     const ctx = await browser.newContext({ viewport: { width, height: 844 }, colorScheme: scheme, timezoneId: 'Africa/Cairo', serviceWorkers: 'block' });
+    await ctx.clock.setFixedTime(new Date(`2026-12-05T${at}:00+02:00`)); // the look changes with the hour
     const d = populated('2026-12-05'); Object.assign(d.settings, settings);
     await ctx.addInitScript(x => { if (!localStorage.getItem('hayati-v1')) localStorage.setItem('hayati-v1', x); }, JSON.stringify(d));
     const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); p.ctx = ctx;
@@ -86,6 +87,32 @@ const PAGES = ['today', 'explore', 'prayers', 'quran', 'adhkar', 'hadith', 'game
     eq(await p.evaluate(() => getComputedStyle(document.getElementById('main')).transform), 'none');
     await p.emulateMedia({ reducedMotion: 'reduce' }); eq(await p.evaluate(() => getComputedStyle(document.getElementById('main')).animationName), 'none'); await p.ctx.close();
     const q = await mk({}); await go(q, '#life'); eq(await cls(q), ''); await q.ctx.close(); });
+
+  await test('The drawings follow the prayer times; after Isha the page is dark, a fixed light stays light and a dark phone stays night', async () => {
+    for (const [at, theme, scheme, want] of [['05:45', null, 'light', 'dawn'], ['12:30', null, 'light', 'noon'], ['15:45', null, 'light', 'sunset'], ['19:30', null, 'light', 'night'], ['03:00', null, 'light', 'night'], ['19:30', 'light', 'light', 'noon'], ['12:30', null, 'dark', 'night'], ['12:30', 'dark', 'light', 'night']]){
+      const p = await mk({ settings: { look: 'balcony', theme }, scheme, at, hash: '#today' });
+      const got = await p.evaluate(() => [(getComputedStyle(document.querySelector('.balcony-art')).backgroundImage.match(/look-balcony-home-(\w+)/) || [])[1], getComputedStyle(document.documentElement).getPropertyValue('--ink').trim()]);
+      eq([at, theme, scheme, ...got], [at, theme, scheme, want, want === 'night' ? '#FFEEDE' : '#3B2140']);
+      await go(p, '#life'); eq(await p.evaluate(() => getComputedStyle(document.querySelector('#main > .daybar')).backgroundImage.match(/look-balcony-(\w+)/)[1]), want === 'noon' ? 'day' : want);
+      eq((await stored(p)).theme || null, theme); eq(p.errs, []); await p.ctx.close(); }
+    const p = await mk({ settings: { look: 'balcony' }, at: '14:00', hash: '#today' }); // the hour turns while the page is open
+    await p.ctx.clock.setFixedTime(new Date('2026-12-05T15:45:00+02:00')); await p.evaluate(() => tick()); eq(await p.evaluate(() => document.documentElement.dataset.time), 'sunset'); await p.ctx.close(); });
+
+  await test('Today in the look: each thing on the balcony opens on the table, a prayer can be logged, and nothing Today had is lost', async () => {
+    const ids = p => p.evaluate(() => [...document.querySelectorAll('#main section[id], #main [id="motive"], #main .free-quick a')].map(x => x.id || x.getAttribute('href')).filter(Boolean));
+    const a = await mk({ hash: '#today' }); await a.waitForTimeout(1500); const had = await ids(a); await a.ctx.close();
+    const p = await mk({ settings: { look: 'balcony' }, hash: '#today' }); await p.waitForTimeout(1500);
+    const tag = k => p.click(`.balcony-tag[data-k="${k}"]`).then(() => p.waitForTimeout(300)), has = [];
+    eq(await p.evaluate(() => [document.querySelector('.balcony-tag[aria-pressed="true"]').dataset.k, document.querySelectorAll('.balcony-tag').length, document.getElementById('balcony-rest').open]), ['read', await p.evaluate(() => hasVideos() ? 4 : 3), false]);
+    const text = JSON.parse(fs.readFileSync(path.join(__dirname, '../../hadith.json'), 'utf8')).h.find(x => x[0] === 1314)[2];
+    ok(text.endsWith(await p.textContent('.balcony-table .fc-hadith')), 'the hadith is the dataset text');
+    for (const k of ['pray', 'play']){ await tag(k); eq(await p.evaluate(() => document.activeElement.dataset.k), k); has.push(...await ids(p)); }
+    eq(had.filter(x => !has.includes(x)), []);
+    await tag('pray'); await p.click('#hero [data-act="prayers-toggle"]'); await p.click('#hero [data-act="prayer-open"][data-p="asr"]'); await p.click('#hero [data-act="prayer-set"][data-s="ontime"]'); await p.waitForTimeout(400);
+    eq(await p.evaluate(() => JSON.parse(localStorage.getItem('hayati-v1')).days['2026-12-05'].prayers.asr), 'ontime');
+    await p.click('#balcony-rest > summary'); await p.evaluate(() => render()); ok(await p.locator('#free').isVisible(), 'the row stays open after a redraw');
+    await p.evaluate(() => { state.day = '2026-12-04'; render(); }); eq(await p.locator('.balcony').count(), 0); ok(await p.locator('#hero').isVisible(), 'another day opens the usual page');
+    eq(p.errs, []); await p.ctx.close(); });
 
   await test('No page is wider than a 360 px phone in the look, in Arabic and in English', async () => {
     for (const lang of ['ar', 'en']){ const p = await mk({ settings: { look: 'balcony', lang }, hash: '#today', width: 360 }); await p.waitForTimeout(1500);
