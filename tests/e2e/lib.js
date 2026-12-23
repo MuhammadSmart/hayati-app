@@ -61,12 +61,15 @@ async function settleIn(page, max, quiet) {
     }), [max, quiet]);
   } catch (e) { if (process.env.SETTLE_STATS && SETTLE.n < 3) console.log('settle fell back:', String(e.message).split(String.fromCharCode(10))[0].slice(0, 200)); await page.waitForTimeout(max); } // the page navigated or reloaded mid-wait: fall back to the old sleep
 }
-async function launch() {
+/* The suites describe the app before the looks, so they run in the old look ("off"); a setting in a test's own data still wins.
+   looks.js passes {look: true} to meet the app as a new person does. */
+async function launch({ look = false } = {}) {
   const cands = [process.env.CHROME_PATH, '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].filter(Boolean);
   const executablePath = cands.find(p => fs.existsSync(p));
   const b = await chromium.launch({ executablePath, args: ['--no-sandbox'] });
   const newContext = b.newContext.bind(b);
-  b.newContext = async (...a) => { const c = await newContext(...a); await c.addInitScript(TRACKER); return c; };
+  b.newContext = async (...a) => { const c = await newContext(...a); await c.addInitScript(TRACKER);
+    if (!look) await c.addInitScript(() => { try { if (!localStorage.getItem('hayati-look')) localStorage.setItem('hayati-look', 'off'); } catch (e) {} }); return c; };
   b.newPage = async (...a) => { const c = await b.newContext(...a); const p = await c.newPage(); p.once('close', () => c.close().catch(() => {})); return p; };
   return b;
 }

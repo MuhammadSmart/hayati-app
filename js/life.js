@@ -208,7 +208,7 @@
       const next = main.querySelector('#welcome-card [data-act="intro-next"]');
       if (next) next.focus({preventScroll: true});
     } else if (wantHero){
-      const hero = main.querySelector("#hero");
+      const hero = main.querySelector("#hero") || main.querySelector(".balcony-table");
       if (hero){ const target = hero.querySelector("h2, h1") || hero; if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1"); target.focus({preventScroll: true}); }
     }
   });
