@@ -491,48 +491,6 @@ const MOTIVES = [
 ];
 const MOTIVE_N = (() => { try { const n = +localStorage.getItem("hayati-motive") || 0; localStorage.setItem("hayati-motive", (n + 1) % MOTIVES.length); return n % MOTIVES.length; } catch (e) { return 0; } })();
 const motiveLine = () => { const m = MOTIVES[MOTIVE_N]; return `<p class="motive" id="motive"><span class="motive-ic" aria-hidden="true">✦</span><span>${esc(L(m[0], m[1]))}</span></p>`; };
-/* the radio look's home (owner's sketch, 2026-12-21): his two parts, الدين and الدنيا, as radio keys that open pages the
-   app already has, and a dial over five stations from what the app already has. The dial goes through them once per visit
-   and stops (rule 9: nothing endless); a tap on a station stops it there; with reduced motion it never moves by itself. */
-let rhIdx = 0, rhTimer = 0, rhVisit = -1;
-function rhStations(){
-  const g = typeof GAMES_LIST !== "undefined" && typeof gDayNum === "function" ? GAMES_LIST[gDayNum() % GAMES_LIST.length] : null;
-  let pr = null; try { pr = nextPrayer(); } catch (e){}
-  return [
-    {ar: "الدين", en: "Faith", href: "#prayers", t: pr ? L(`الصلاة الجاية: ${pr.p.ar} ${fmtTime(pr.at)}`, `Next prayer: ${pr.p.en} ${fmtTime(pr.at)}`) : L("مواعيد الصلاة", "Prayer times")},
-    {ar: "الدنيا", en: "World", href: "#games", t: g ? L(`لعبة النهارده: ${g.ar}`, `Today's game: ${g.en}`) : L("ألعاب ذكاء", "Brain games")},
-    {ar: "الدين", en: "Faith", href: "#hadith", t: L("حديث اليوم", "Hadith of the day")},
-    {ar: "الدنيا", en: "World", href: "#explore", t: L("معلومة اليوم في استكشف", "Today's fact in Explore")},
-    {ar: "الدين", en: "Faith", href: "#mushaf", t: L("كمّل وِردك في المصحف", "Carry on in the Mushaf")}];
-}
-function rhShow(i){
-  const st = rhStations(), d = document.getElementById("rh-dial"); if (!d) return;
-  rhIdx = (i + st.length) % st.length; const s = st[rhIdx];
-  d.querySelector(".rh-needle").style.left = (10 + rhIdx * 20) + "%";
-  d.querySelectorAll(".rh-st").forEach((b, n) => b.setAttribute("aria-pressed", n === rhIdx));
-  const a = d.querySelector(".rh-now"); a.href = s.href; a.textContent = s.t;
-}
-function rhStart(){
-  const v = state.visit || 0; if (rhVisit === v) return;
-  rhVisit = v; rhIdx = 0; clearInterval(rhTimer); rhTimer = 0;
-  if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  rhTimer = setInterval(() => { if (!document.getElementById("rh-dial") || rhIdx >= 4){ clearInterval(rhTimer); rhTimer = 0; return; } rhShow(rhIdx + 1); }, 4000);
-}
-function radioHome(){
-  setTimeout(rhStart, 0);
-  const st = rhStations(), cur = st[rhIdx] || st[0];
-  const key = (href, ar, en) => `<a class="rh-k" href="${href}">${L(ar, en)}</a>`;
-  return `<section class="card rh" aria-labelledby="rh-t"><h2 class="rh-title" id="rh-t">${L("حياتنا", "Our life")}</h2>
-    <div class="rh-parts">
-      <div class="rh-part"><h3>${L("جزء الدين", "Faith")}</h3><div class="rh-keys">${key("#prayers","صلاة","Prayer")}${key("#quran","قراءة","Reading")}${key("#hadith","حديث","Hadith")}</div></div>
-      <div class="rh-part"><h3>${L("جزء الدنيا", "World")}</h3><div class="rh-keys">${key("#clips","ريلز مفيدة","Useful reels")}${key("#explore","معلومات مفيدة","Useful facts")}${key("#games","ألعاب ذكاء","Brain games")}${key("#games","ألعاب ترفيهية","Fun games")}</div></div>
-    </div>
-    <div class="rh-dial" id="rh-dial">
-      <div class="rh-scale" dir="ltr" role="group" aria-label="${L("المحطات", "Stations")}">${st.map((x, n) => `<button type="button" class="rh-st" data-act="rh-st" data-n="${n}" aria-pressed="${n === rhIdx}">${L(x.ar, x.en)}</button>`).join("")}<span class="rh-needle" aria-hidden="true" style="left:${10 + rhIdx * 20}%"></span></div>
-      <a class="rh-now" href="${cur.href}">${esc(cur.t)}</a>
-    </div></section>`;
-}
-ACT["rh-st"] = el => { clearInterval(rhTimer); rhTimer = 0; rhShow(+el.dataset.n); };
 function viewToday(){
   const f = weekFocus(), live = state.day === todayKey(), night = live && isNight();
   /* Frame seven (2026-12-09): the home is the prayer card, the free-time card, and one review card at the end.
@@ -550,8 +508,7 @@ function viewToday(){
   /* the page rises in once per visit to Today, not on every redraw a tap causes; a cold start opens on Today with no
      view change, so state.visit is still unset there and counts as visit 0 */
   const v = state.visit || 0; if (state.homeVisit !== v){ state.homeVisit = v; state.homeRise = true; }
-  const rh = S().look === "radio" ? radioHome() : "";
-  const body = `<div class="flow">${rh}${hero}${top}${items.map(x => x.html).join("")}${low ? pray : ""}</div>`;
+  const body = `<div class="flow">${hero}${top}${items.map(x => x.html).join("")}${low ? pray : ""}</div>`;
   const mh = showMh ? `<div class="flow home-mh" style="margin-top:14px">${muhasabahCard()}</div>` : "";
   /* the Khatma card and the 30-day read chart live here now: the Quran section is memorisation and revision only.
      Both are the same markup and the same handlers they had there, so nothing about them changes. */

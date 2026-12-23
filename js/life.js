@@ -44,13 +44,13 @@
     return L("محفوظة في المتصفح ده", "Stored in this browser");
   }
 
-  /* the app's look: the device's light or dark, one of them fixed, or the radio look (applyTheme in js/app.js) */
+  /* the app's look: the device's light or dark, or one of them fixed (applyTheme in js/app.js) */
   function lookSettings(){
-    const s = S(), cur = s.look === "radio" ? "radio" : (s.theme === "dark" || s.theme === "light") ? s.theme : "auto";
-    const opts = [["auto","تلقائي","Auto"],["light","فاتح","Light"],["dark","غامق","Dark"],["radio","راديو","Radio"]];
+    const s = S(), cur = (s.theme === "dark" || s.theme === "light") ? s.theme : "auto";
+    const opts = [["auto","تلقائي","Auto"],["light","فاتح","Light"],["dark","غامق","Dark"]];
     return group("s-look","شكل التطبيق","Look","الألوان والخطوط","Colours and fonts",[
       `<div class="seg" role="group" aria-label="${L("شكل التطبيق","Look")}">${opts.map(([v, a, e]) => `<button type="button" data-act="app-look" data-v="${v}" aria-pressed="${cur === v}" style="min-height:44px">${L(a, e)}</button>`).join("")}</div>
-      <p class="small muted" style="margin:8px 0 0">${L("«تلقائي» بيمشي مع وضع جهازك. «راديو» شكل فاتح بألوان الخشب وخط عناوين جديد.","Auto follows your device. Radio is a light look in wood colours with a new heading font.")}</p>`]);
+      <p class="small muted" style="margin:8px 0 0">${L("«تلقائي» بيمشي مع وضع جهازك.","Auto follows your device.")}</p>`]);
   }
 
   /* the prayer settings and the Hijri adjustment, moved here from العبادات: both are set once. #settings/prayer and
