@@ -122,9 +122,6 @@ const PAGES = ['today', 'explore', 'prayers', 'quran', 'adhkar', 'hadith', 'game
     ok(text.endsWith(await p.textContent('.balcony-table .fc-hadith')), 'the hadith is the dataset text');
     for (const k of ['pray', 'play']){ await tag(k); eq(await p.evaluate(() => document.activeElement.dataset.k), k); has.push(...await ids(p)); }
     eq(had.filter(x => !has.includes(x)), []);
-    /* a fresh start holds only the featured index, which has no clips in it: the tap fetches them */
-    eq(await p.evaluate(() => contentUsable()), false); await tag('watch'); await p.waitForSelector('.balcony-table [data-act="watch-open"]', { timeout: 15000 });
-    ok(await p.evaluate(() => { const b = document.querySelector('.balcony-table [data-act="watch-open"]'); return document.querySelector('.balcony-table h2').textContent === exGet(b.dataset.id).title; }), 'the clip of the day, by its title');
     await tag('pray'); await tap(p, '#hero [data-act="prayers-toggle"]'); await tap(p, '#hero [data-act="prayer-open"][data-p="asr"]'); await tap(p, '#hero [data-act="prayer-set"][data-s="ontime"]'); await p.waitForTimeout(400);
     eq(await p.evaluate(() => JSON.parse(localStorage.getItem('hayati-v1')).days['2026-12-05'].prayers.asr), 'ontime');
     await tap(p, '#balcony-rest > summary'); await p.waitForFunction(() => state.balconyRest === true); await p.evaluate(() => render()); ok(await p.locator('#free').isVisible(), 'the row stays open after a redraw');
@@ -135,6 +132,10 @@ const PAGES = ['today', 'explore', 'prayers', 'quran', 'adhkar', 'hadith', 'game
     const first = await mk({ settings: { look: 'balcony' }, width: 360, hash: '#today' }); await first.evaluate(() => { state.days = {}; state.settings.setupDone = false; render(); });
     ok(await first.evaluate(() => { const a = document.getElementById('langbtn').getBoundingClientRect(), b = document.querySelector('.balcony-art .daybar').getBoundingClientRect(); return a.height >= 44 && (a.left >= b.right || a.top >= b.bottom); }), 'a first visit has the language button on Today, clear of the date');
     eq(await hit(first), [true, true]); await tap(first, '#langbtn'); eq(await first.evaluate(() => LANG), 'en'); eq(first.errs, []); await first.ctx.close();
+    /* a fresh start holds only the featured index, which has no clips in it: the tap fetches them */
+    const w = await mk({ settings: { look: 'balcony', explore: { interests: ['video', 'islam', 'personal'] } }, hash: '#today' }); await w.waitForSelector('.balcony-tag[data-k="watch"]'); eq(await w.evaluate(() => contentUsable()), false);
+    await tap(w, '.balcony-tag[data-k="watch"]'); await w.waitForSelector('.balcony-table [data-act="watch-open"]', { timeout: 15000 });
+    eq(await w.evaluate(() => document.querySelector('.balcony-table h2').textContent === exGet(document.querySelector('.balcony-table [data-act="watch-open"]').dataset.id).title), true, 'the clip of the day, by its title'); eq(w.errs, []); await w.ctx.close();
     await p.evaluate(() => { state.day = '2026-12-04'; render(); }); eq(await p.locator('.balcony').count(), 0); ok(await p.locator('#hero').isVisible(), 'another day opens the usual page');
     eq(p.errs, []); await p.ctx.close(); });
 
