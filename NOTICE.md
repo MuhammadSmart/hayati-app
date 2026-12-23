@@ -173,9 +173,9 @@ The Quran text the app displays is Tanzil's, verbatim, used under Tanzil's own t
 
 ## 5. The fonts
 
-The twenty-nine WOFF2 files in `fonts/` are six families, all under the SIL Open Font License 1.1, and all identical byte
-for byte to the builds Google Fonts served on 2026-12-09 (the first three families), 2026-12-12 (Readex Pro and
-Markazi Text, added for the rebrand) and 2026-12-21 (Lalezar, the heading font of the radio look):
+The twenty-six WOFF2 files in `fonts/` are five families, all under the SIL Open Font License 1.1, and all identical byte
+for byte to the builds Google Fonts served on 2026-12-09 (the first three families) and 2026-12-12 (Readex Pro and
+Markazi Text, added for the rebrand):
 
 | family | files | version read from the name table | upstream |
 |---|---|---|---|
@@ -184,7 +184,6 @@ Markazi Text, added for the rebrand) and 2026-12-21 (Lalezar, the heading font o
 | IBM Plex Sans Arabic | 12, weights 400 to 700 | 1.101 | Google Fonts ibmplexsansarabic/v15, IBM Corp. |
 | Readex Pro | 3, one variable font, weights 160 to 700 | 1.205 | Google Fonts readexpro/v27, the Readex Pro Project Authors |
 | Markazi Text | 3, weight 600 | 1.001 | Google Fonts markazitext/v28, the Markazi Text Project Authors |
-| Lalezar | 3, weight 400 | 1.004 | Google Fonts lalezar/v16, the Lalezar Project Authors |
 
 The versions are read from the font files themselves, not from the family counters Google uses, and the two Amiri
 families come from two different upstream releases (1.002 and 1.003).
@@ -194,11 +193,10 @@ licence text: `fonts/OFL-Amiri.txt` carries "Copyright 2010-2022 The Amiri Proje
 (https://github.com/aliftype/amiri)" and `fonts/OFL-IBMPlexSansArabic.txt` carries "Copyright (c) 2017 IBM Corp. with
 Reserved Font Name Plex". `fonts/OFL-ReadexPro.txt` carries "Copyright 2018 The Readex Pro Project Authors
 (https://github.com/ThomasJockin/readexpro), with Reserved Font Name “RevReading Lexend”" and `fonts/OFL-MarkaziText.txt`
-carries "Copyright 2017 The Markazi Text Project Authors (https://github.com/BornaIz/markazitext)". `fonts/OFL-Lalezar.txt`
-carries "Copyright 2015 The Lalezar Project Authors (https://github.com/BornaIz/Lalezar)". A reserved name means a
+carries "Copyright 2017 The Markazi Text Project Authors (https://github.com/BornaIz/markazitext)". A reserved name means a
 modified build may not keep it; these files are unmodified, so the names stay as they are.
 
-The font files carry no licence text of their own: name IDs 8, 11 and 13 are empty in all twenty-nine, which is why the five
+The font files carry no licence text of their own: name IDs 8, 11 and 13 are empty in all twenty-six, which is why the four
 licence files are shipped beside them rather than relied on inside the fonts.
 
 The header wordmark حياتي (owner, 12 Dec 2026) is drawn from Playpen Sans Arabic at weight 600, version 2.000, from Google

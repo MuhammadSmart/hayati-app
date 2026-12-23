@@ -1,3 +1,13 @@
+## 2026-12-22.04 — the radio look is removed
+
+`APP_VERSION` 2026-12-22.03 → 2026-12-22.04 and `SHELL_CACHE` v207 → v208.
+
+- The owner did not like the radio look, so it is gone: «راديو» leaves Settings › «شكل التطبيق», and its colours, its home block on اليوم and its details on other pages are removed.
+- «شكل التطبيق» keeps three choices: «تلقائي» (follows the device), «فاتح» and «غامق».
+- Lalezar, the radio look's heading font, is removed with its three font files, its licence file and its NOTICE.md lines.
+- A fixed «فاتح» or «غامق» now stays after the app is closed and opened again; before, it was put on only until a reload.
+- Someone who had picked «راديو» gets the light or dark look they had before it; nothing stored is migrated, and the next pick in «شكل التطبيق» clears the old choice.
+
 ## 2026-12-22.03 — the radio look reaches every page
 
 `APP_VERSION` 2026-12-22.02 → 2026-12-22.03 and `SHELL_CACHE` v206 → v207.

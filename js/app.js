@@ -5,7 +5,7 @@ const APP_MODE = !!window.HAYATI_APP;
    downloaded marks in shell.js. sw.js names the same cache in MUSHAF_CACHE and serves the pages from it; a literal that
    drifted from that name would put a downloaded page in a cache the worker never reads and wipes on the next activation. */
 const MUSHAF_CACHE_NAME = "hayati-mushaf-1441";
-const APP_VERSION = "2026-12-22.03";
+const APP_VERSION = "2026-12-22.04";
 window.__HAYATI_BUILD__ = APP_VERSION;
 
 /* Tafsir al-Muyassar is QuranEnc's arabic_moyassar dataset. Their published conditions (quoted in NOTICE.md §4) ask
@@ -2190,13 +2190,8 @@ function setMChrome(on){
 }
 /* a touch, a key or a scroll brings the bars back and restarts their timer; the tap that does it does nothing else */
 window.MUSHAF_TOUCH = () => { if (state.view === "mushaf" && state.mushafMode === "page") setMChrome(true); };
-/* the radio look is a light look of its own: data-theme stays "light" so every light/dark rule keeps working, and
-   data-look="radio" (css/today.css) swaps the colours and the heading font */
-function applyTheme(t, look){ try { const r = document.documentElement;
-  if (look === "radio"){ r.dataset.theme = "light"; r.dataset.look = "radio"; return; }
-  r.removeAttribute("data-look");
-  if (t === "dark" || t === "light") r.dataset.theme = t; else r.removeAttribute("data-theme"); } catch (e){} }
-applyTheme((state.settings || {}).theme, (state.settings || {}).look);
+function applyTheme(t){ try { if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; else document.documentElement.removeAttribute("data-theme"); } catch (e){} }
+applyTheme((state.settings || {}).theme);
 
 /* ---------- panel data: line maps, i'rab and reflections per juz, asbab as one file ---------- */
 const PANEL_TABS = [["tafsir","تفسير","Tafsir"],["irab","إعراب","I'rab"],["asbab","سبب النزول","Occasion"],["tadabbur","تدبّر","Reflection"],["play","استماع","Listen"]];
