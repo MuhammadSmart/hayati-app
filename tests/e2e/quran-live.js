@@ -71,7 +71,7 @@ const SEED = { schemaVersion: 4, settings: { hifz: { 2: 50, 78: 40, 112: 4, 114:
     eq(await detail.locator('.atlas-d-memorised b').textContent(), '8 من 286', 'the memorisation count updates in place');
     eq(await detail.locator('.atlas-d-next b').textContent(), '9', 'the next action skips already memorised ayahs');
     ok(/التالي: الآية 9/.test(await heroNext.textContent()), 'the hero and open panel agree after the update');
-    ok(await log.evaluate(button => document.activeElement === button), 'the quick action retains keyboard focus');
+    eq(await log.evaluate(button => document.activeElement === button || document.activeElement.outerHTML.slice(0, 160)), true, 'the quick action retains keyboard focus');
     eq(await p.evaluate(() => location.hash), '#quran', 'the action stays on the journey');
 
     await detail.locator('.atlas-log-undo').press('Enter');

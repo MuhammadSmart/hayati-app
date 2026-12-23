@@ -60,7 +60,8 @@ const PAGES = ['today', 'explore', 'prayers', 'quran', 'adhkar', 'hadith', 'game
 
   await test('An Arabic page loads only the Arabic heading font; English loads the Latin one', async () => {
     for (const [lang, want] of [['ar', ['arabic']], ['en', ['latin']]]){
-      const p = await mk({ settings: { look: 'balcony', lang }, hash: '#prayers' }); await p.waitForTimeout(1500);
+      const p = await mk({ settings: { look: 'balcony', lang }, hash: '#prayers' });
+      await p.waitForFunction(() => performance.getEntriesByType('resource').some(r => /PlaypenSansArabic/.test(r.name))); await p.waitForTimeout(500); // the fonts start 1.5 s after the page has loaded
       const got = await p.evaluate(async () => { await document.fonts.ready; return performance.getEntriesByType('resource').map(r => (r.name.match(/PlaypenSansArabic-700-(\w+)/) || [])[1]).filter(Boolean); });
       eq([...new Set(got)].filter(x => x === want[0] || lang === 'ar'), want); await p.ctx.close(); } });
 
@@ -112,7 +113,7 @@ const PAGES = ['today', 'explore', 'prayers', 'quran', 'adhkar', 'hadith', 'game
     eq(had.filter(x => !has.includes(x)), []);
     await tag('pray'); await p.click('#hero [data-act="prayers-toggle"]'); await p.click('#hero [data-act="prayer-open"][data-p="asr"]'); await p.click('#hero [data-act="prayer-set"][data-s="ontime"]'); await p.waitForTimeout(400);
     eq(await p.evaluate(() => JSON.parse(localStorage.getItem('hayati-v1')).days['2026-12-05'].prayers.asr), 'ontime');
-    await p.click('#balcony-rest > summary'); await p.evaluate(() => render()); ok(await p.locator('#free').isVisible(), 'the row stays open after a redraw');
+    await p.click('#balcony-rest > summary'); await p.waitForFunction(() => state.balconyRest === true); await p.evaluate(() => render()); ok(await p.locator('#free').isVisible(), 'the row stays open after a redraw');
     await p.evaluate(() => { state.day = '2026-12-04'; render(); }); eq(await p.locator('.balcony').count(), 0); ok(await p.locator('#hero').isVisible(), 'another day opens the usual page');
     eq(p.errs, []); await p.ctx.close(); });
 
