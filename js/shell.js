@@ -184,6 +184,7 @@ function atlasFold(k){ HayatiQuranAtlas.toggleFold(k); try { localStorage.setIte
 function toast(msg){ const t = document.getElementById("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(()=>{ t.hidden = true; }, 3500); }
 let skyMin = 0;
 function tick(){
+  if (lookOf(state.settings)) applyTheme(state.settings);   /* the next of the four hours, without a redraw */
   /* #40: the window opens and closes while Today is open. Re-render once on the flip, and never under the user's typing. */
   const evOn = typeof eveningWindow === "function" ? eveningWindow().on : null;
   if (evOn !== null && evOn !== lastEvening){

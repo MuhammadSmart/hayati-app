@@ -5,7 +5,7 @@ const APP_MODE = !!window.HAYATI_APP;
    downloaded marks in shell.js. sw.js names the same cache in MUSHAF_CACHE and serves the pages from it; a literal that
    drifted from that name would put a downloaded page in a cache the worker never reads and wipes on the next activation. */
 const MUSHAF_CACHE_NAME = "hayati-mushaf-1441";
-const APP_VERSION = "2026-12-23.06";
+const APP_VERSION = "2026-12-23.07";
 window.__HAYATI_BUILD__ = APP_VERSION;
 
 /* Tafsir al-Muyassar is QuranEnc's arabic_moyassar dataset. Their published conditions (quoted in NOTICE.md §4) ask
@@ -2195,9 +2195,15 @@ window.MUSHAF_TOUCH = () => { if (state.view === "mushaf" && state.mushafMode ==
    index.html can put it on before the first paint. */
 const LOOKS = {balcony: {ar: "البلكونة", en: "The balcony"}};
 const lookOf = s => s && Object.prototype.hasOwnProperty.call(LOOKS, s.look) ? s.look : "";
-function applyTheme(s){ const r = document.documentElement, t = (s || {}).theme, l = lookOf(s);
+/* which of the four hours a look shows, by the prayer times: before sunrise, up to Asr, up to Isha, night. A dark phone or a
+   fixed dark is always night; a fixed light never is. */
+function lookTime(t, now = new Date()){
+  if (t === "dark" || (t !== "light" && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches)) return "night";
+  const p = prayerTimes(todayKey());
+  return now < p.fajr || now >= p.isha ? (t === "light" ? "noon" : "night") : now < p.sunrise ? "dawn" : now < p.asr ? "noon" : "sunset"; }
+function applyTheme(s){ const r = document.documentElement, l = lookOf(s), time = l && lookTime((s || {}).theme), t = time === "night" ? "dark" : (s || {}).theme;
   if (t === "dark" || t === "light") r.dataset.theme = t; else r.removeAttribute("data-theme");
-  if (l) r.dataset.look = l; else r.removeAttribute("data-look");
+  if (l){ r.dataset.look = l; r.dataset.time = time; } else { r.removeAttribute("data-look"); r.removeAttribute("data-time"); }
   try { if (l) localStorage.setItem("hayati-look", l); else localStorage.removeItem("hayati-look"); } catch (e){} }
 
 /* ---------- panel data: line maps, i'rab and reflections per juz, asbab as one file ---------- */

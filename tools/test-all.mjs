@@ -45,7 +45,7 @@ const MAP = [
   [/^js\/reflect\.js$|^css\/reflect\.css$|^reflection\.json$/, ['reflect', 'phase5']],
   [/^js\/projections\.js$/, ['projections', 'reflect', 'insights', 'insights-fl', 'quran-journey']],
   [/^js\/(insights|insights-engine|charts)\.js$|^css\/insights\.css$/, ['insights', 'insights-fl']],
-  [/^css\/looks\.css$|^icons\/look-/, ['looks', 'look-picker', 'axe', 'fonts']],
+  [/^(css|js)\/looks\.(css|js)$|^icons\/look-/, ['looks', 'look-picker', 'axe', 'fonts']],
   [/^js\/life\.js$|^css\/life\.css$/, ['looks', 'look-picker', 'life-hub', 'roles-removed', 'money-removed', 'ux0', 'sections']],
   [/^js\/games\.js$|^css\/games\.css$|^tools\/games\//, ['games']],
   [/^js\/widgets\.js$|^css\/widgets\.css$/, ['widgets']],

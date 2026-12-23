@@ -1,3 +1,17 @@
+## 2026-12-23.07 — البلكونة's Today, hidden
+
+`APP_VERSION` 2026-12-23.06 → 2026-12-23.07 and `SHELL_CACHE` v215 → v216.
+
+- Still hidden: only the link `#look/balcony` shows it, and Today does not change for anyone else.
+- Today opens on a drawn balcony over the Nile with four things to tap: الصلاة, اقرأ, اتفرّج and العب. The one you tap opens on the table under it. The prayer card there logs prayers as before.
+- The drawing follows the prayer times: dawn, day, sunset and night. After Isha the look is dark unless «فاتح» is chosen.
+- What shows only at its time follows the table. Everything else Today had waits in one closed row, «باقي يومك», in the person's own order.
+- Another day from the date still opens the usual page.
+- In the look at night, cards take the prototype's blue and red text is lighter. The prayer card is plain night blue, without its teal sky.
+- In the look on a phone: titles stay clear of the moon and the skyline on wide phones, a notch no longer adds its space twice, and a first visit has the language button on Today.
+- «اقرأ» shows one hadith, number 1314 from رياض الصالحين as the app already carries it, without its section number.
+- Nothing stored changes.
+
 ## 2026-12-23.06 — البلكونة's page headers, bottom bar and movement, hidden
 
 `APP_VERSION` 2026-12-23.05 → 2026-12-23.06 and `SHELL_CACHE` v214 → v215.
