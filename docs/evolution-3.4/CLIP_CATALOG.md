@@ -21,14 +21,17 @@ The catalog adds nothing to that list. It groups and it links.
 
 ## Grouping
 
-By `video.topic`, which the collector sets from the clip's own title. Subjects with the most clips come first; clips
-inside a subject are ordered by title. The subject names live in `VID_TOPICS` in `js/explore.js`, in both languages, so a
-subject never shows its raw key.
+By the five categories the owner chose on 2026-12-23: قرآن، إيمان وعبادة، أخلاق، أسرة وتربية، نفسك.
+`HayatiExplore.clipCategory` reads `video.category` where a clip has one, and otherwise its `video.topic`: responsibility
+is under أخلاق, parenting under أسرة وتربية, emotions and communication under نفسك. Both come from the clip's title. The
+category only sorts: the interest a clip follows stays with its topic, so sorting a clip hides it from nobody. The topic
+`meaning` only says that the title did not tell, so with no `video.category` those clips are in no category and show under «موضوعات تانية». The category with the most clips comes first; clips inside
+one are ordered by title. The names live in `VID_TOPICS` in `js/explore.js`, in both languages.
 
-Today, on the default 1 to 10 minutes: 126 clips in nine subjects (معنى الحياة 78, دين 15, قرآن 12, النضج العاطفي 6,
-الزواج والأسرة 6, الأخلاق 4, التربية 2, تطوير الذات 2, المسؤولية 1). Widened to every length: 249 clips in ten subjects
-(معنى الحياة 143, دين 33, قرآن 19, الزواج والأسرة 16, النضج العاطفي 9, تطوير الذات 9, التربية 6, الأخلاق 5, التواصل 5,
-المسؤولية 4). Screenshots, on the default range: `clip-catalog/phone-500.jpg`, 500 wide
+Today, on the default 1 to 10 minutes: 126 clips (إيمان وعبادة 35, قرآن 23, أخلاق 22, نفسك 21, موضوعات تانية 13,
+أسرة وتربية 12). Widened to every length: 249 clips (إيمان وعبادة 79, نفسك 53, أخلاق 34, قرآن 34, أسرة وتربية 29,
+موضوعات تانية 20). The categories are read from the titles; nobody watched a clip to sort it. The screenshots are older
+than the categories. Screenshots, on the default range: `clip-catalog/phone-500.jpg`, 500 wide
 because the browser that took it goes no narrower (the 390 width is covered by the size check in the tests), and
 `clip-catalog/desktop-1366.jpg`, a 1366-wide window.
 

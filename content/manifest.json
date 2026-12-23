@@ -1,8 +1,8 @@
 {
   "format": "hayati-content",
   "schemaVersion": 2,
-  "contentVersion": "2026-12-18.2",
-  "generatedAt": "2026-12-18T08:14:56Z",
+  "contentVersion": "2026-12-23.2",
+  "generatedAt": "2026-12-23T14:50:56Z",
   "items": 764,
   "published": 764,
   "packages": [
@@ -154,9 +154,9 @@
     {
       "id": "videos",
       "file": "content/packages/videos.json",
-      "version": "2026-12-10.3",
-      "sha256": "581033d5568d1c90",
-      "itemsHash": "e911c320cec9a8d1",
+      "version": "2026-12-23.2",
+      "sha256": "2a4260ba0870c071",
+      "itemsHash": "4e5578a5ed981cde",
       "count": 249,
       "published": 249,
       "categories": {

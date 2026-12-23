@@ -30,7 +30,12 @@ const GOOD_SCREEN = { at: '2026-12-10', framesChecked: 12, womanSeen: false,
     eq(groups.reduce((a, g) => a + g.clips.length, 0), allowed.length, 'no clip is in two groups');
     ok(groups.length > 1, 'more than one subject: ' + groups.map(g => g.topic + ':' + g.count).join(', '));
     eq(groups.map(g => g.count), groups.map(g => g.count).slice().sort((a, b) => b - a), 'the biggest subject comes first');
-    groups.forEach(g => ok(g.clips.every(c => E.videoAllowed(c) && String(c.video.topic).toLowerCase() === g.topic), g.topic + ' holds only its own subject'));
+    groups.forEach(g => ok(g.clips.every(c => E.videoAllowed(c) && (E.clipCategory(c) || 'other') === g.topic), g.topic + ' holds only its own category'));
+    eq(groups.map(g => g.topic).filter(k => k !== 'other' && !E.CLIP_CATEGORIES.includes(k)), [], 'only the five categories, and one group for the clips whose title does not say');
+    eq(['responsibility', 'parenting', 'emotions', 'communication', 'meaning', 'quran'].map(topic => E.clipCategory({ video: { topic } })), ['character', 'family', 'self', 'self', '', 'quran'], 'the narrower topics fold into the five');
+    const sorted = items.filter(v => v.video && v.video.category);
+    ok(sorted.length > 100 && sorted.every(v => E.CLIP_CATEGORIES.includes(v.video.category) && E.clipCategory(v) === v.video.category), 'a clip sorted by hand carries one of the five: ' + sorted.length);
+    ok(sorted.every(v => E.videoSubject(v) === 'personal'), 'and still follows the interest it had before it was sorted, so nobody sees fewer clips');
     eq(E.clipsByTopic([]), [], 'nothing in, nothing out');
   });
 
@@ -74,7 +79,7 @@ const GOOD_SCREEN = { at: '2026-12-10', framesChecked: 12, womanSeen: false,
     eq(seen.topics.reduce((a, t) => a + t.tiles, 0), inView, 'the subjects add up to the whole default view');
     eq(seen.rawKeys, 0, 'every subject has a name in both languages, not the raw key: ' + seen.headings.join(' | '));
     /* the names the page renders, as CLIP_CATALOG.md gives them (a dead duplicate in VID_TOPICS once let these drift) */
-    const NAMES = ['معنى الحياة', 'دين', 'قرآن', 'النضج العاطفي', 'الزواج والأسرة', 'الأخلاق', 'التربية', 'تطوير الذات', 'المسؤولية', 'التواصل'];
+    const NAMES = ['قرآن', 'إيمان وعبادة', 'أخلاق', 'أسرة وتربية', 'نفسك', 'موضوعات تانية'];
     const named = seen.headings.map(h => h.replace(/\s*[٠-٩0-9]+$/, ''));
     ok(named.length > 1 && named.every(n => NAMES.includes(n)), 'every heading is one of the Arabic subject names the doc gives: ' + named.join(' | '));
     const chips = () => p.evaluate(() => { const r = document.querySelector('[data-clips-range]');

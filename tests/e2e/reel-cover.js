@@ -155,6 +155,29 @@ const { serve, launch, settle, test, eq, ok, summary } = require('./lib');
     eq(r.afterWatched.fChip || !r.afterWatched.f, true, 'a topic filter survived with no chip: ' + r.afterWatched.f);
     eq(p.errs, []); await p.ctx.close(); });
 
+  await test('The five categories come first, and picking one starts from all its speakers', async () => {
+    const p = await open();
+    const r = await p.evaluate(async () => {
+      const wait = ms => new Promise(r => setTimeout(r, ms));
+      needContent(); for (let i = 0; i < 60 && !contentUsable(); i++) await wait(200);
+      saveExPrefs({ interests: ['video', 'islam', 'personal', 'family'] });
+      Object.assign(state, { exTab: 'videos', exVidTopic: '', exVidSpk: '', exVidWatched: false, exVidN: 1e4 }); render(); await wait(300);
+      const cats = [...document.querySelectorAll('.ex-cats .ex-chip')], spk = document.querySelector('[data-act="ex-vid-spk"]');
+      const out = { keys: cats.map(c => c.dataset.k), before: !!(cats[0].compareDocumentPosition(spk) & Node.DOCUMENT_POSITION_FOLLOWING),
+        small: cats.map(c => c.getBoundingClientRect()).filter(b => b.width < 44 || b.height < 44).length, wide: document.documentElement.scrollWidth > innerWidth, picks: [] };
+      for (const k of out.keys.filter(Boolean)){
+        document.querySelector('[data-act="ex-vid-spk"][data-k="amjad-samir"]').click(); await wait(200);
+        const chip = document.querySelector(`.ex-cats [data-k="${k}"]`), n = +chip.querySelector('.muted').textContent;
+        chip.click(); await wait(200); state.exVidN = 1e4; render(); await wait(200);
+        out.picks.push({ k, n, tiles: document.querySelectorAll('.ex-vtile').length, sp: state.exVidSpk });
+      }
+      return out;
+    });
+    eq(r.keys, ['', 'quran', 'islam', 'character', 'family', 'self'], 'all topics, then the five');
+    ok(r.before, 'the categories stand before the speakers'); eq(r.small, 0, 'every category is a 44px target or more'); eq(r.wide, false, 'nothing runs off the side at phone width');
+    for (const x of r.picks){ eq(x.tiles, x.n, x.k + ' shows the number it advertises'); eq(x.sp, '', x.k + ' starts from all its speakers'); }
+    eq(p.errs, []); await p.ctx.close(); });
+
   await test('The viewer poster and the clip card show the clip\'s own frame', async () => {
     const p = await open();
     const r = await p.evaluate((src) => { const it = eval('(' + src + ')'); return { slide: reelSlide(it, 0), card: exCard(it) }; }, CLIP);

@@ -1,3 +1,13 @@
+## 2026-12-23.02 — clips by category
+
+`APP_VERSION` 2026-12-23.01 → 2026-12-23.02 and `SHELL_CACHE` v210 → v211.
+
+- The videos page opens with five categories as large buttons: قرآن, إيمان وعبادة, أخلاق, أسرة وتربية and نفسك, each with its number of clips. The speakers come under them, and picking a category starts from all its speakers.
+- المسؤولية is now part of أخلاق, التربية part of أسرة وتربية, and النضج العاطفي and التواصل part of نفسك.
+- 123 of the 143 clips that sat under معنى الحياة have a category now, read from their titles. The other 20 have titles that do not say, so they show under «كل المواضيع» only, and under «موضوعات تانية» in the clip catalog.
+- The category only sorts: every clip still follows the interest it followed before, so everyone sees the same clips.
+- Nothing stored changes.
+
 ## 2026-12-23.01 — fifteen clips from five sheikhs wait for review
 
 `APP_VERSION` 2026-12-22.04 → 2026-12-23.01 and `SHELL_CACHE` v208 → v210 (an open pull request has v209).

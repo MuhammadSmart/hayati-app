@@ -1,6 +1,6 @@
 {
   "id": "videos",
-  "version": "2026-12-10.3",
+  "version": "2026-12-23.2",
   "schemaVersion": 2,
   "title": {
     "ar": "مقاطع مختارة",
@@ -157,6 +157,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "islam",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -214,6 +215,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "character",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -271,6 +273,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "islam",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -385,6 +388,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "islam",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -442,6 +446,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "islam",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -556,6 +561,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "self",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -613,6 +619,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "family",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -785,6 +792,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "family",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -900,6 +908,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "character",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -1014,6 +1023,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "islam",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -1071,6 +1081,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "islam",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -1242,6 +1253,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "self",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -1299,6 +1311,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "self",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -1471,6 +1484,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "character",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -1528,6 +1542,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "quran",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -1585,6 +1600,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "islam",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -1642,6 +1658,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "character",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -1870,6 +1887,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "islam",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -1927,6 +1945,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "quran",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -2041,6 +2060,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "self",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -2212,6 +2232,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "islam",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -2269,6 +2290,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "family",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -2440,6 +2462,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "quran",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -2497,6 +2520,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "family",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -2554,6 +2578,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "quran",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -2611,6 +2636,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "islam",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -2782,6 +2808,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "islam",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -2839,6 +2866,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "self",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -2896,6 +2924,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "character",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -3067,6 +3096,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "islam",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -3124,6 +3154,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "quran",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -3181,6 +3212,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "self",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -3295,6 +3327,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "islam",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -3352,6 +3385,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "family",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -3409,6 +3443,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "quran",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -3523,6 +3558,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "quran",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -3580,6 +3616,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "quran",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -3694,6 +3731,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "islam",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -3808,6 +3846,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "islam",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -3865,6 +3904,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "islam",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -3979,6 +4019,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "islam",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -4093,6 +4134,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "family",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -4150,6 +4192,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "quran",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -4207,6 +4250,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "self",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -4321,6 +4365,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "self",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -4378,6 +4423,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "quran",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -4435,6 +4481,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "self",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -4492,6 +4539,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "islam",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -4549,6 +4597,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "islam",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -4663,6 +4712,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "islam",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -4720,6 +4770,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "quran",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -4777,6 +4828,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "self",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -4834,6 +4886,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "islam",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -5178,6 +5231,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "islam",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -5349,6 +5403,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "quran",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -5520,6 +5575,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "islam",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -5577,6 +5633,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "islam",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -5692,6 +5749,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "islam",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -5863,6 +5921,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "islam",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -6148,6 +6207,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "islam",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -6205,6 +6265,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "self",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -6320,6 +6381,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "islam",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -6377,6 +6439,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "islam",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -6549,6 +6612,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "islam",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -6606,6 +6670,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "quran",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -6836,6 +6901,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "islam",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -6950,6 +7016,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "islam",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -7007,6 +7074,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "islam",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -7179,6 +7247,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "islam",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -7236,6 +7305,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "islam",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -7350,6 +7420,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "islam",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -7521,6 +7592,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "islam",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -7635,6 +7707,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "islam",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -7692,6 +7765,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "family",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -7806,6 +7880,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "quran",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -7863,6 +7938,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "islam",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -8151,6 +8227,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "quran",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -8322,6 +8399,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "islam",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -8436,6 +8514,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "character",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -8493,6 +8572,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "islam",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -8550,6 +8630,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "islam",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -8721,6 +8802,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "islam",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -9179,6 +9261,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "character",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -9236,6 +9319,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "islam",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -9465,6 +9549,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "character",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -9579,6 +9664,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "islam",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -9693,6 +9779,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "islam",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -9807,6 +9894,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "self",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -9921,6 +10009,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "self",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -10035,6 +10124,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "self",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -10149,6 +10239,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "self",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -10263,6 +10354,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "self",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -10377,6 +10469,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "self",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -10491,6 +10584,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "self",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -10662,6 +10756,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "self",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -11004,6 +11099,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "self",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -11061,6 +11157,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "self",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -11118,6 +11215,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "self",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -11175,6 +11273,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "self",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -11232,6 +11331,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "self",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -11289,6 +11389,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "self",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -11519,6 +11620,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "self",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -11576,6 +11678,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "self",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -11747,6 +11850,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "self",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -11975,6 +12079,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "self",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -12146,6 +12251,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "character",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -12203,6 +12309,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "character",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -12260,6 +12367,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "character",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -12317,6 +12425,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "character",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -12374,6 +12483,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "character",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -12431,6 +12541,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "character",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -12488,6 +12599,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "character",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -12545,6 +12657,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "character",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -12602,6 +12715,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "character",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -12659,6 +12773,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "character",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -12716,6 +12831,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "character",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -12887,6 +13003,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "character",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -13001,6 +13118,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "character",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -13058,6 +13176,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "character",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -13172,6 +13291,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "self",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -13343,6 +13463,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "character",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -13400,6 +13521,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "character",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
@@ -13457,6 +13579,7 @@
         "topics": [
           "meaning"
         ],
+        "category": "character",
         "musicFree": true,
         "noFemaleAppearance": true,
         "thumbnailChecked": true,
