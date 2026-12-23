@@ -1,3 +1,10 @@
+## 2026-12-23.19 — قعدة: its hills reach the edges, and no card stands alone
+
+`APP_VERSION` 2026-12-23.18 → 2026-12-23.19 and `SHELL_CACHE` v227 → v228.
+
+- In the hidden look قعدة, the hills of the road and of «معاك قد إيه؟» reach both edges on every width, and the cloud is whole on a wide screen.
+- A card left alone at the end of a row on Explore's reading shelf takes the whole row.
+
 ## 2026-12-23.18 — Explore's shelves are filled once, and no book stands alone
 
 `APP_VERSION` 2026-12-23.17 → 2026-12-23.18 and `SHELL_CACHE` v226 → v227.
