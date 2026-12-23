@@ -319,6 +319,24 @@ const { serve, launch, settle, test, eq, ok, summary } = require('./lib');
     eq(page.errs, []); await page.ctx.close();
   });
 
+  await test('Text has a way back to the page: after a reload, and while its data cannot load; nothing else saved changes', async () => {
+    const page = await mk(), back = page.locator('#main [data-act="m-mode"][data-v="page"]');
+    const at = () => page.evaluate(() => ({ mode: localStorage.getItem('hayati-mmode'), full: document.body.classList.contains('m-full'), pg: (document.querySelector('#mpaper .book > .mp .mp-frame img') || { getAttribute: () => null }).getAttribute('data-pg') }));
+    const saved = () => page.evaluate(() => JSON.stringify([state.settings, Object.keys(localStorage).filter(k => k !== 'hayati-mmode').sort()]));
+    eq(await back.count(), 0, 'the page view needs no way back'); const pg = (await at()).pg;
+    await page.click('[data-act="m-tools"]'); await settle(page);
+    await page.click('.msheet [data-act="m-mode"][data-v="text"]'); await settle(page);
+    await page.reload(); await settle(page); const was = await saved();
+    eq(await at(), { mode: 'text', full: false, pg: null }, 'a reload stays in the text'); ok(await back.isVisible(), 'and the way back is there');
+    await page.route('**/quran.json*', r => r.abort()); await page.reload(); await settle(page);
+    eq(await page.locator('.mpage').count(), 0, 'the text is not here'); ok(await back.isVisible(), 'the way back does not wait for it');
+    await back.click(); await settle(page);
+    eq(await at(), { mode: 'page', full: true, pg }, 'one tap opens the page view');
+    await page.unroute('**/quran.json*'); await page.reload(); await settle(page);
+    eq(await at(), { mode: 'page', full: true, pg }, 'and it stays after a reload'); eq(await saved(), was);
+    eq(page.errs, []); await page.ctx.close();
+  });
+
   await test('The tools sheet follows the page it is open on, and gives focus back to its trigger', async () => {
     const page = await mk();
     await page.click('[data-act="m-tools"]'); await settle(page);

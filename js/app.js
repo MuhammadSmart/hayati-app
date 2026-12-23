@@ -5,7 +5,7 @@ const APP_MODE = !!window.HAYATI_APP;
    downloaded marks in shell.js. sw.js names the same cache in MUSHAF_CACHE and serves the pages from it; a literal that
    drifted from that name would put a downloaded page in a cache the worker never reads and wipes on the next activation. */
 const MUSHAF_CACHE_NAME = "hayati-mushaf-1441";
-const APP_VERSION = "2026-12-24.02";
+const APP_VERSION = "2026-12-24.03";
 window.__HAYATI_BUILD__ = APP_VERSION;
 
 /* Tafsir al-Muyassar is QuranEnc's arabic_moyassar dataset. Their published conditions (quoted in NOTICE.md §4) ask
@@ -1440,7 +1440,8 @@ function mushafSpan(p){
   return [a, a + 1].filter(x => x <= 604);
 }
 function viewMushaf(){
-  const head = `<div class="daybar"><div><h1>${L("المصحف","Mushaf")}</h1><div class="sub">${L("برواية حفص عن عاصم · الرسم العثماني","Hafs an Asim · Uthmani script")}</div></div></div>${quranNav()}`;
+  /* the tools sheet opens only from the page's own bars, so the text has its own way back, drawn before its data is here */
+  const head = `<div class="daybar"><div><h1>${L("المصحف","Mushaf")}</h1><div class="sub">${L("برواية حفص عن عاصم · الرسم العثماني","Hafs an Asim · Uthmani script")}</div></div></div>${quranNav()}${state.mushafMode === "text" ? `<button class="btn" style="margin:0 0 14px" data-act="m-mode" data-v="page">${L("ارجع لصفحة المصحف","Back to the Mushaf page")}</button>` : ""}`;
   const mode = state.mushafMode;
   // the printed pages need only the small PAGE_META index; the 1.4 MB text loads only for Text mode or a search
   if (mode === "text" || state.qSearchPending || state.mushafLink) need("quran");

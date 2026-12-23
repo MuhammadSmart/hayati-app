@@ -1,3 +1,10 @@
+## 2026-12-24.03 — A way back from the Mushaf's text, and the ayah sheet's green buttons at night
+
+`APP_VERSION` 2026-12-24.02 → 2026-12-24.03 and `SHELL_CACHE` v230 → v231.
+
+- In the Mushaf's «النص» view the button «ارجع لصفحة المصحف» opens the page view again. It is there after a restart too, and before the text has loaded. Nothing else saved changes.
+- In an ayah's sheet the picked tab and the listen button are dark on the light green in the dark theme. By day they are as they were.
+
 ## 2026-12-24.02 — The linked ayah's name on the Mushaf page can be read at night
 
 `APP_VERSION` 2026-12-24.01 → 2026-12-24.02 and `SHELL_CACHE` v229 → v230.

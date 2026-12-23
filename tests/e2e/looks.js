@@ -77,7 +77,8 @@ const PAGES = ['today', 'explore', 'prayers', 'quran', 'adhkar', 'hadith', 'game
       const light = [['rgb(243, 230, 201)', 'rgb(74, 53, 16)'], ['rgb(243, 230, 201)', 'rgb(58, 42, 12)'], ['rgb(243, 230, 201)', 'rgb(74, 53, 16)']];
       await p.evaluate(() => { state.selAya = [1, 1]; render(); });
       eq(await pressed(), light, 'in the old look a pressed button and the linked ayah\'s name are light under their dark ink, at night too');
-      await p.evaluate(() => openAyaSheet(1, 1)); await p.waitForSelector('.sheet.asheet'); const before = await read();
+      await p.evaluate(() => openAyaSheet(1, 1, 'play')); await p.waitForSelector('.sheet.asheet'); const before = await read();
+      eq(await p.evaluate(() => ['.asheet-chip[aria-selected="true"]', '.asheet-pbtn'].map(s => { const c = getComputedStyle(document.querySelector(s)); return [c.backgroundColor, c.color]; })), Array(2).fill(scheme === 'dark' ? ['rgb(70, 195, 166)', 'rgb(6, 35, 28)'] : ['rgb(15, 101, 82)', 'rgb(255, 255, 255)']), 'the picked tab and the listen button are dark on the light green at night');
       await p.evaluate(l => { document.documentElement.dataset.look = l; }, look); eq(await read(), before);
       eq(await pressed(), light, 'and in a look');
       await p.ctx.close(); } });
