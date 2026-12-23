@@ -1,3 +1,9 @@
+## 2026-12-24.02 — The linked ayah's name on the Mushaf page can be read at night
+
+`APP_VERSION` 2026-12-24.01 → 2026-12-24.02 and `SHELL_CACHE` v229 → v230.
+
+- When the Mushaf opens on a certain ayah, its name in the top bar is on a light ground in the dark theme too. By day nothing changes.
+
 ## 2026-12-24.01 — Two older faults: the Mushaf's pressed buttons at night, and the Hijri date in English
 
 `APP_VERSION` 2026-12-23.19 → 2026-12-24.01 and `SHELL_CACHE` v228 → v229.
