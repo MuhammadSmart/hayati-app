@@ -1,5 +1,4 @@
-// The looks (css/looks.css): put on by #look/<id>, kept after a reload, taken off by #look/off, and not offered in Settings
-// before they are ready. The Mushaf keeps its own colours, no page overflows, and the text has enough contrast.
+// The looks (css/looks.css): البلكونة is the first one, Settings chooses between it and the old look, and #look/<id> and #look/off do too. The Mushaf keeps its own colours, no page overflows, and the text has enough contrast.
 const fs = require('fs'), path = require('path');
 const { serve, launch, settle, test, ok, eq, summary } = require('./lib');
 const { populated } = require('../fixtures/populated');
@@ -8,11 +7,11 @@ const axeSrc = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 const TOKENS = [...new Set([...css.matchAll(/(--[a-z0-9-]+):/g)].map(m => m[1]))].filter(t => !['--heading', '--sky', '--scene', '--home', '--wall', '--wall2', '--wood', '--wood2', '--frame'].includes(t) && !t.startsWith('--bar')); // the ones the app had before the looks
 const PAGES = ['today', 'explore', 'prayers', 'quran', 'adhkar', 'hadith', 'games', 'library', 'gym', 'people', 'reflect', 'life', 'settings', 'personalize'];
 (async () => {
-  const browser = await launch(); const { server, url } = await serve();
+  const browser = await launch({ look: true }); const { server, url } = await serve();
   const mk = async ({ settings = {}, scheme = 'light', hash = '#settings', width = 390, at = '12:30' } = {}) => {
     const ctx = await browser.newContext({ viewport: { width, height: 844 }, colorScheme: scheme, timezoneId: 'Africa/Cairo', serviceWorkers: 'block' });
     await ctx.clock.setFixedTime(new Date(`2026-12-05T${at}:00+02:00`)); // the look changes with the hour
-    const d = populated('2026-12-05'); Object.assign(d.settings, settings);
+    const d = populated('2026-12-05'); Object.assign(d.settings, { look: 'off' }, settings);
     await ctx.addInitScript(x => { if (!localStorage.getItem('hayati-v1')) localStorage.setItem('hayati-v1', x); }, JSON.stringify(d));
     await ctx.addInitScript(() => { let down, y; const top = e => Math.round(e.getBoundingClientRect().top * 10) / 10, name = e => e && (e.closest('[data-act],summary') || e).outerHTML.slice(0, 24);
       addEventListener('pointerdown', e => { down = e.target; y = top(down); const n = document.getAnimations().length; window.__tap = name(down) + ' pressed' + (n ? ` during ${n} animations` : ''); }, true); addEventListener('pointerup', () => { if (down && !down.isConnected) window.__tap += ', replaced before release'; else if (down && top(down) !== y) window.__tap += `, moved ${Math.round((top(down) - y) * 10) / 10} px before release`; }, true); addEventListener('click', e => { window.__tap += ', click on ' + (e.target === down ? 'it' : name(e.target)); }, true); });
@@ -38,16 +37,20 @@ const PAGES = ['today', 'explore', 'prayers', 'quran', 'adhkar', 'hadith', 'game
     await p.reload({ waitUntil: 'commit' }); await p.waitForFunction(() => document.body);
     eq(await p.evaluate(() => document.documentElement.dataset.look), 'balcony'); // before the app's scripts have run
     await p.waitForTimeout(1000); eq((await now(p)).look, 'balcony');
-    await p.click('a[href="#look/off"]'); await p.waitForTimeout(500);
+    await go(p, '#look/off'); await p.waitForTimeout(500);
     eq(await now(p), { look: '', theme: '', accent: '#173C43', hash: '#settings' });
-    eq((await stored(p)).look, null); eq(await p.evaluate(() => localStorage.getItem('hayati-look')), null);
+    eq((await stored(p)).look, 'off'); eq(await p.evaluate(() => localStorage.getItem('hayati-look')), 'off');
     eq(p.errs, []); await p.ctx.close(); });
 
-  await test('Without the link nothing changes: no look is on and Settings does not name one; an unknown look is ignored', async () => {
-    for (const settings of [{}, { look: 'constructor' }, { look: 'radio' }]){
-      const p = await mk({ settings }); eq((await now(p)).look, '');
-      eq(await p.$$eval('[data-act="app-look"]', bs => bs.map(b => b.dataset.v)), ['auto', 'light', 'dark']);
-      eq(await p.locator('text=البلكونة').count(), 0); eq(p.errs, []); await p.ctx.close(); } });
+  await test('With no choice البلكونة is the look, from the first paint; Settings chooses between it and the old look, and an unknown look counts as no choice', async () => {
+    for (const look of [undefined, null, 'constructor', 'radio']){
+      const p = await mk({ settings: { look } }); eq((await now(p)).look, 'balcony');
+      eq(await p.$$eval('[data-act="look-set"]', bs => bs.map(b => [b.dataset.v, b.getAttribute('aria-pressed')])), [['balcony', 'true'], ['off', 'false']]);
+      eq(await p.locator('[data-act="prayer-pos"]').count(), 0, 'the prayer card has its own place in a look'); eq(p.errs, []); await p.ctx.close(); }
+    const p = await mk({ settings: { look: undefined } }); await p.reload({ waitUntil: 'commit' }); await p.waitForFunction(() => document.body); eq(await p.evaluate(() => document.documentElement.dataset.look), 'balcony');
+    await p.waitForTimeout(1000); await tap(p, '[data-act="look-set"][data-v="off"]'); await p.waitForTimeout(300); eq((await now(p)).look, ''); eq(await p.locator('[data-act="prayer-pos"]').count(), 2);
+    await p.reload({ waitUntil: 'commit' }); await p.waitForFunction(() => document.body); eq(await p.evaluate(() => document.documentElement.dataset.look || ''), '', 'the old look does not flash the new one'); await p.waitForTimeout(1000); eq((await now(p)).look, '');
+    await tap(p, '[data-act="look-set"][data-v="balcony"]'); await p.waitForTimeout(300); eq((await now(p)).look, 'balcony'); eq(p.errs, []); await p.ctx.close(); });
 
   await test('The look follows the device at night; a fixed light or dark and the night button keep the look', async () => {
     const p = await mk({ settings: { look: 'balcony' }, scheme: 'dark' });
@@ -120,7 +123,7 @@ const PAGES = ['today', 'explore', 'prayers', 'quran', 'adhkar', 'hadith', 'game
     eq(await p.evaluate(() => [document.querySelector('.balcony-tag[aria-pressed="true"]').dataset.k, document.querySelectorAll('.balcony-tag').length, document.getElementById('balcony-rest').open]), ['read', await p.evaluate(() => hasVideos() ? 4 : 3), false]);
     const text = JSON.parse(fs.readFileSync(path.join(__dirname, '../../hadith.json'), 'utf8')).h.find(x => x[0] === 1314)[2];
     ok(text.endsWith(await p.textContent('.balcony-table .fc-hadith')), 'the hadith is the dataset text');
-    for (const k of ['pray', 'play']){ await tag(k); eq(await p.evaluate(() => document.activeElement.dataset.k), k); has.push(...await ids(p)); }
+    for (const k of ['pray', 'play']){ await tag(k); eq(await p.evaluate(() => document.activeElement.dataset.k), k); eq(await p.locator('[id="g-today"]').count(), 1); has.push(...await ids(p)); }
     eq(had.filter(x => !has.includes(x)), []);
     await tag('pray'); await tap(p, '#hero [data-act="prayers-toggle"]'); await tap(p, '#hero [data-act="prayer-open"][data-p="asr"]'); await tap(p, '#hero [data-act="prayer-set"][data-s="ontime"]'); await p.waitForTimeout(400);
     eq(await p.evaluate(() => JSON.parse(localStorage.getItem('hayati-v1')).days['2026-12-05'].prayers.asr), 'ontime');

@@ -509,7 +509,7 @@ function viewToday(){
      view change, so state.visit is still unset there and counts as visit 0 */
   const v = state.visit || 0; if (state.homeVisit !== v){ state.homeVisit = v; state.homeRise = true; }
   if (live && lookOf(state.settings) === "balcony") return balconyHome(setupCard() + (typeof introCard === "function" ? introCard() : "") + top + (showMh ? muhasabahCard() : ""),
-    motiveLine() + (f ? `<div class="focus">${L("هدف الأسبوع ده", "This week's focus")}: <b>${esc(f)}</b></div>` : "") + items.map(x => x.html).join("") + (typeof khatmaCards === "function" ? khatmaCards() : ""));
+    motiveLine() + (f ? `<div class="focus">${L("هدف الأسبوع ده", "This week's focus")}: <b>${esc(f)}</b></div>` : "") + items.filter(x => x.id !== "play" || state.balcony !== "play").map(x => x.html).join("") + (typeof khatmaCards === "function" ? khatmaCards() : ""));
   const body = `<div class="flow">${hero}${top}${items.map(x => x.html).join("")}${low ? pray : ""}</div>`;
   const mh = showMh ? `<div class="flow home-mh" style="margin-top:14px">${muhasabahCard()}</div>` : "";
   /* the Khatma card and the 30-day read chart live here now: the Quran section is memorisation and revision only.

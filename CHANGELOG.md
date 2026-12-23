@@ -1,3 +1,14 @@
+## 2026-12-23.11 — البلكونة is the app's look, and Settings chooses it or the old one
+
+`APP_VERSION` 2026-12-23.10 → 2026-12-23.11 and `SHELL_CACHE` v219 → v220.
+
+- Everyone who has not chosen a look opens the app in البلكونة. Settings › شكل التطبيق goes back to «الشكل القديم» and forth, and the choice stays.
+- «تلقائي» says what it does in البلكونة: it follows the device and is night from Isha to Fajr.
+- The place of the prayer card on Today is asked only in the old look; in البلكونة the prayer has its own place.
+- The game of the day is on the table or in «باقي يومك», not in both at once.
+- The opening screen of the Android app and of the installed web app has the night colour of the icon.
+- Everything a person recorded stays as it is.
+
 ## 2026-12-23.10 — البلكونة's worship pages, حياتي and one-tap record, hidden
 
 `APP_VERSION` 2026-12-23.09 → 2026-12-23.10 and `SHELL_CACHE` v218 → v219.
