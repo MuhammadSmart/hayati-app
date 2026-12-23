@@ -53,7 +53,7 @@ function recPaint(){
   const bg = document.getElementById("sheet-bg"), type = recState && recState.type;
   const head = type ? REC_TYPES.find(x => x[0] === type) : null;
   const body = !type
-    ? `<div class="opts rec-types">${REC_TYPES.map(([id, a, e]) => `<button type="button" data-act="rec-type" data-t="${id}">${L(a, e)}</button>`).join("")}</div>`
+    ? `${lookLog()}<div class="opts rec-types">${REC_TYPES.map(([id, a, e]) => `<button type="button" data-act="rec-type" data-t="${id}">${L(a, e)}</button>`).join("")}</div>`
     : `<form class="rec-form" data-form="rec-save" data-type="${type}" novalidate>${recForm(type)}
         <div class="row" style="gap:8px;justify-content:space-between"><button type="button" class="btn ghost" data-act="rec-back">${L("رجوع","Back")}</button><button class="btn primary" type="submit">${L("حفظ","Save")}</button></div></form>`;
   bg.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t">${sheetHead(head ? L(head[1], head[2]) : L("تسجيل سريع","Quick record"))}${recDayNote()}${body}</div>`;

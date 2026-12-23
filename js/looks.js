@@ -30,13 +30,13 @@ document.addEventListener("toggle", e => { if (e.target.id === "balcony-rest") s
 
 /* Explore in البلكونة: the same finite set stands on shelves, to read, to watch and to play. A tap opens what it opened
    before (the item's card, the reader, the viewer, the game), so its source, save and share are there.
-   [picture in icons/look-pics.svg, or "" until the designer draws one; cover colour, white reads on all of them] */
+   [picture in icons/look-pics-2.svg; cover colour, white reads on all of them] */
 const LOOK_ART = {all: ["sun", "#2B4C9B"], quran: ["quran", "#1F7A53"], islam: ["faith", "#B3125E"], character: ["morals", "#A85A08"], family: ["family", "#1D6A78"], self: ["self", "#4A3A8C"],
   ayah: ["quran", "#1F7A53"], hadith: ["garden", "#1D6A78"], dhikr: ["faith", "#4A3A8C"], personal: ["self", "#4A3A8C"], general: ["sun", "#2B4C9B"], programming: ["code", "#7A3B8F"], tech: ["code", "#2B4C9B"], logic: ["riddle", "#C0392B"],
-  arabic: ["", "#1F7A53"], science: ["", "#1D6A78"], health: ["", "#C0392B"], history: ["", "#A85A08"], geography: ["", "#1D6A78"], career: ["", "#4A3A8C"], finance: ["", "#1F7A53"], language: ["", "#2B4C9B"]};
+  arabic: ["arabic", "#1F7A53"], science: ["science", "#1D6A78"], health: ["health", "#C0392B"], history: ["history", "#A85A08"], geography: ["geography", "#1D6A78"], career: ["career", "#4A3A8C"], finance: ["finance", "#1F7A53"], language: ["language", "#2B4C9B"]};
 const LOOK_GAME = {chess: ["chess", "#FFC62E"], sudoku: ["sudoku", "#8FDCEF"], logic: ["riddle", "#FF9FC4"]};
 const lookOn = () => lookOf(state.settings) === "balcony";
-const lookPic = (a, word) => `<span class="pc" aria-hidden="true">${a[0] ? `<svg viewBox="0 0 120 120" preserveAspectRatio="xMidYMid slice"><use href="icons/look-pics.svg#${a[0]}"/></svg>` : `<b>${esc(word)}</b>`}</span>`;
+const lookPic = (a, word) => `<span class="pc" aria-hidden="true">${a[0] ? `<svg viewBox="0 0 120 120"><use href="icons/look-pics-2.svg#${a[0]}"/></svg>` : `<b>${esc(word)}</b>`}</span>`;
 /* the picture of a clip category on Videos; nothing in the other looks */
 const lookCat = t => lookOn() ? lookPic(LOOK_ART[t || "all"] || LOOK_ART.all, "") : "";
 const lookCatStyle = t => lookOn() ? ` style="--cb:${(LOOK_ART[t || "all"] || LOOK_ART.all)[1]}"` : "";
@@ -55,3 +55,31 @@ function lookShelves(items, feat){
   return lookShelf("read", L("تقراه", "To read"), all.filter(it => it.type !== "video").map((it, i) => tile(it, i, "ex-show")))
     + lookShelf("clip", L("تتفرّج عليه", "To watch"), all.filter(it => it.type === "video").map((it, i) => tile(it, i, "watch-open")));
 }
+
+/* حياتي in البلكونة starts with what to go back to; the rows under it are the usual ones */
+function lookMine(group, rowLink, rowAct){
+  const page = S().readingPage || 1;
+  return group("mine", "كمّل", "Continue", "اللي وقفت عنده واللي حفظته", "Where you stopped, and what you saved", [
+    page > 1 ? rowAct("open-mushaf", `المصحف من صفحة ${page}`, `The Mushaf at page ${page}`) : rowAct("open-mushaf", "افتح المصحف", "Open the Mushaf"),
+    rowLink("#library", "محفوظاتك", "Saved")]);
+}
+/* the record sheet in البلكونة: one tap records the last prayer that has come, pages or adhkar for the day on screen, with Undo
+   in the toast (recDone). The usual forms stay under it, for another prayer, another number, a workout or a reflection. */
+function lookLog(){
+  if (!lookOn()) return "";
+  const k = state.day, d = state.days[k] || {}, p = PRAYERS.find(x => x.k === recDefaultPrayer()), came = k !== todayKey() || prayerTimes(k)[p.k] <= new Date();
+  const set = (t, title, list) => `<h3 class="look-h">${title}</h3><div class="opts look-log" role="group" aria-label="${title}">${list.map(([v, text, on]) => `<button type="button" data-act="look-log" data-t="${t}" data-v="${v}"${t === "prayer" ? ` data-p="${p.k}"` : ""}>${text}${on ? " ✓" : ""}</button>`).join("")}</div>`;
+  return (came ? set("prayer", L(`صلاة ${pName(p)}`, pName(p)), ["mosque", "ontime", "late"].map(s => [s, psL(s), (d.prayers || {})[p.k] === s])) : "")
+    + set("quran", L("قرآن", "Quran"), [[1, L("صفحة", "1 page")], [2, L("صفحتين", "2 pages")], [4, L("4 صفحات", "4 pages")]])
+    + set("adhkar", L("أذكار", "Adhkar"), [["morning", L("الصباح", "Morning")], ["evening", L("المساء", "Evening")], ["sleep", L("النوم", "Before sleep")]].map(x => x.concat(!!(d.adhkar || {})[x[0]])))
+    + `<p class="rec-err small" role="alert" id="rec-err" hidden></p><h3 class="look-h">${L("بالتفصيل", "In detail")}</h3>`;
+}
+ACT["look-log"] = async el => {
+  if (recBusy) return; recBusy = true;
+  const {t, v, p} = el.dataset, k = state.day, day = getDay(k), said = `${el.parentNode.getAttribute("aria-label")} · ${el.textContent.replace(" ✓", "")}`;
+  const ok = await persistChange(t === "quran" ? ["days/" + k, "life/settings"] : ["days/" + k], () => {
+    if (t === "quran") return setQuran("read", +v);
+    if (t === "prayer") day.prayers = Object.assign({}, day.prayers, {[p]: v}); else day.adhkar = Object.assign({}, day.adhkar, {[v]: true});
+    saveDay(k, day); }).finally(() => { recBusy = false; });
+  if (ok) recDone(t, said); else recNotSaved(document.querySelector("#sheet-bg .sheet"));
+};

@@ -1,3 +1,16 @@
+## 2026-12-23.10 — البلكونة's worship pages, حياتي and one-tap record, hidden
+
+`APP_VERSION` 2026-12-23.09 → 2026-12-23.10 and `SHELL_CACHE` v218 → v219.
+
+- Still hidden: only the link `#look/balcony` shows it, and these pages do not change for anyone else.
+- «العبادات» opens on the next prayer and the five prayers, to record there. Their card on Today is the same one.
+- «القرآن» opens on the Nile like every other page, with the four links under it.
+- «حياتي» starts with where the Mushaf stopped and what was saved, then its usual rows as lists.
+- «تسجيل» records with one tap: the last prayer that has come, one, two or four pages, or adhkar. The message has Undo. The usual forms are under it.
+- Every drawing on the shelves and the clip categories shows whole; the frame used to cut some of them.
+- The eight subjects that had no picture on the shelves have one. The pictures' file has a new name, so a phone with the old copy gets the new one.
+- Nothing stored changes shape.
+
 ## 2026-12-23.09 — البلكونة's Explore and clip categories, hidden
 
 `APP_VERSION` 2026-12-23.08 → 2026-12-23.09 and `SHELL_CACHE` v217 → v218.

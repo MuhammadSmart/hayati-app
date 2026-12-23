@@ -90,8 +90,8 @@
 .shelf-it .tx{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;padding:0 8px;overflow-wrap:anywhere}
 .shelf-it .s{display:block;padding:2px 6px 0;font-size:12px;font-weight:400}
 .shelf-it .day{display:inline-block;margin:0 4px 4px;padding:0 8px;border-radius:9px;background:#FFC62E;color:#3B2140;font-size:12px}
-.pc{display:grid;place-items:center;height:92px;margin-bottom:7px;overflow:hidden}
-.pc>svg{display:block;width:100%;height:92px}
+.pc{display:grid;grid-template-rows:100%;place-items:center;height:92px;margin-bottom:7px;overflow:hidden}
+.pc>svg{display:block;width:100%;height:100%;overflow:visible} /* the whole drawing; its ground runs on past the box to the edges of the cover */
 .pc>b{padding:0 6px;font-family:var(--heading);font-size:17px;line-height:1.4}
 .shelf-read .shelf-it{margin-top:var(--h);border-radius:3px 7px 7px 3px;box-shadow:inset -6px 0 rgba(0,0,0,.2),3px 0 0 #FFF8E6,4px 0 0 rgba(0,0,0,.13)}
 .shelf-clip .shelf-it{align-self:stretch;padding:6px 6px 10px;background:var(--frame);color:#3B2140;box-shadow:0 3px 8px rgba(0,0,0,.2)}
@@ -108,3 +108,18 @@
 :root[data-look="balcony"] .ex-vtile .muted{color:#5B4160}
 :root[data-look="balcony"] .ex-vthumb{border-radius:2px}
 @media (max-width:760px){.shelf{margin-inline:-16px}}
+/* العبادات, القرآن, حياتي and the record sheet */
+.look-pray{margin-bottom:14px}
+:root[data-look="balcony"] .atlas-journey-head{min-height:0;margin:0;overflow:visible;background:none}
+:root[data-look="balcony"] .atlas-journey-head::before{display:none}
+:root[data-look="balcony"] .atlas-journey-title{width:auto;padding:0}
+:root[data-look="balcony"] .atlas-journey-links{gap:4px;margin:0}
+:root[data-look="balcony"] .qsetup h2:first-child{margin-top:0}
+:root[data-look="balcony"] .life-group{margin-bottom:14px}
+:root[data-look="balcony"] #main a.life-row{justify-content:space-between;min-height:56px;padding:0 4px;border:0;border-top:1px solid var(--line);border-radius:0;background-color:transparent;font-size:17px}
+:root[data-look="balcony"] .life-rows:has(>a.life-row){gap:0}
+:root[data-look="balcony"] a.life-row::after{content:"";flex:none;width:9px;height:9px;border:solid var(--ink-3);border-width:0 0 2px 2px;transform:rotate(45deg)}
+html[data-look="balcony"][dir="ltr"] a.life-row::after{transform:rotate(225deg)}
+.sheet .look-h{margin:14px 0 8px;font-size:17px}
+.sheet .opts.look-log{grid-template-columns:repeat(3,minmax(0,1fr))}
+.sheet .look-log button{min-height:56px;text-align:center}

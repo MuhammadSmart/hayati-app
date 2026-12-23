@@ -192,7 +192,7 @@ function tick(){
     else { lastEvening = evOn; if (state.view === "today") scheduleRender(); }
   }
   if (state.view === "today" && Math.floor(Date.now()/6e4) !== skyMin){ skyMin = Math.floor(Date.now()/6e4); skyPaint(); }   /* Living Sky: once a minute */
-  if (state.view !== "today" || state.day !== todayKey()) return;
+  if (!["today", "prayers"].includes(state.view) || state.day !== todayKey()) return;
   const np = nextPrayer(), nameEl = document.getElementById("np-name"), inEl = document.getElementById("np-in");
   if (nameEl && nameEl.textContent !== pName(np.p)){ render(); return; }
   if (inEl) inEl.textContent = `${L("بعد","in")} ${untilText(np.at-new Date())} · ${fmtTime(np.at)}`;

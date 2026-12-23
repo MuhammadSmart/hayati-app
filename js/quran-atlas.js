@@ -208,7 +208,7 @@
   function journeyHeader(ctx) {
     return `<header class="atlas-journey-head">
       <div class="atlas-journey-title">
-        <h1>${ctx.L("رحلتي مع القرآن", "My Quran journey")}</h1>
+        ${ctx.titled ? "" : `<h1>${ctx.L("رحلتي مع القرآن", "My Quran journey")}</h1>`}
         <nav class="atlas-journey-links" aria-label="${ctx.L("انتقل إلى قسم في رحلة القرآن", "Jump to a Quran journey section")}">
           ${[["revision", "المراجعة", "Review"], ["hifz", "الحفظ", "Map"], ["mem", "المحفوظ", "Progress"], ["reading", "القراءة", "Read"]].map(([v, ar, en]) =>
             `<button type="button"${UI.jump === v ? ' class="is-on"' : ""} data-act="atlas-view" data-v="${v}" aria-controls="atlas-${v}"><svg class="atlas-link-ic" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[v]}</svg>${ctx.L(ar, en)}</button>`).join("")}
