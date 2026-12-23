@@ -136,7 +136,7 @@ export function checkItem(it, where, err, { shipped = true } = {}){
         const miss = VIDEO_CHECKS.filter(k => v[k] !== true); if (miss.length) e("approved video without every check recorded as true: " + miss.join(", "));
         if (!ISO.test(v.reviewedAt || "") || !str(v.reviewedBy, 2, 80)) e("approved video needs video.reviewedAt (date) and video.reviewedBy (the person who watched it)");
         const attested = v.reviewMethod === "owner-attested" && v.reviewedBy === "owner" && v.attestedAt && v.attestedBasis;
-        if (!attested && v.reviewMethod !== "review-page") e("video.reviewMethod must be review-page (policy v3): every check ticked for this clip on tools/review/videos.html. A batch statement is not an individual audiovisual review, so that clip stays pending (only the owner-attested clips he re-confirmed himself on 2026-12-05 are exempt)");
+        if (!attested && v.reviewMethod !== "review-page") e("video.reviewMethod must be review-page (policy v3): every check ticked for this clip on tools/review/videos.html. A batch statement is not an individual audiovisual review, so that clip stays pending (only the owner-attested clips he re-confirmed himself on 2026-12-05 and the fifteen he reviewed on 2026-12-23 are exempt)");
         if (!attested && v.endedSeen !== true) e("video.endedSeen must be true (policy v3): the review page confirms the clip played to its end, so the outro was reviewed too");
       }
       if (v.durationSeconds > preferredMax && !str(v.reviewNote, 10, 400)) e(`a clip over ${preferredMax} s needs video.reviewNote saying why the length is worth it`);

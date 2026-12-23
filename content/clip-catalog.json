@@ -10,17 +10,17 @@
   },
   "emptyReason": {
     "when": "The catalog shows its empty line when no clip in the library passes the admission rule above. The line is these words, and content:validate checks that js/explore.js carries them unchanged.",
-    "today": "The catalog carries the clips already in the library, grouped by subject. It carries nothing from the two scholars the owner named on 2026-12-10 (إياد قنيبي، أحمد السيد) yet, and the only reason left is that no clip of theirs has been screened: their channels are in the policy, and a clip of theirs needs the frame record described here. Nothing waits on audio any more - the owner decided on 2026-12-11 that clean frames are enough and the audio does not need screening - so a clip enters as soon as its frames are kept and clean.",
-    "clipsAlreadyInTheApp": "Untouched. They rest on the owner's own statement of 2026-12-05 that he had watched and approved them, not on a claim this pipeline made."
+    "today": "The catalog carries the clips already in the library, grouped by subject. From the two scholars the owner named on 2026-12-10 (إياد قنيبي، أحمد السيد) it carries only the nine clips he reviewed himself on 2026-12-23. No clip of theirs has been screened: any other clip of theirs needs his review or the frame record described here. Nothing waits on audio any more - the owner decided on 2026-12-11 that clean frames are enough and the audio does not need screening - so a clip enters as soon as its frames are kept and clean.",
+    "clipsAlreadyInTheApp": "Untouched. They rest on the owner's own statements of 2026-12-05 and 2026-12-23 that he had reviewed and approved them, or on his trust in the source, not on a claim this pipeline made."
   },
   "notIncluded": [
     {
       "source": "eyad-qunaibi",
-      "reason": "Named by the owner on 2026-12-10 and in the policy. No clip of theirs has been frame-screened yet; nothing waits on audio."
+      "reason": "Named by the owner on 2026-12-10 and in the policy. Clips other than the ones the owner reviewed on 2026-12-23: none has been frame-screened yet; nothing waits on audio."
     },
     {
       "source": "ahmad-alsayed",
-      "reason": "Named by the owner on 2026-12-10 and in the policy. No clip of theirs has been frame-screened yet; nothing waits on audio."
+      "reason": "Named by the owner on 2026-12-10 and in the policy. Clips other than the ones the owner reviewed on 2026-12-23: none has been frame-screened yet; nothing waits on audio."
     }
   ],
   "screenEvidence": "docs/evolution-3.4/clip-screen/<youtube id>/ keeps the frames a screen looked at plus screen.json (timestamps, coverage, method, date, and what was not checked). tools/content/screen-check.mjs checks that a record matches the files it names."

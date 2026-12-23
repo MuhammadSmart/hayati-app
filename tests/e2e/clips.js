@@ -135,7 +135,7 @@ const GOOD_SCREEN = { at: '2026-12-10', framesChecked: 12, womanSeen: false,
       const d = document.createElement('div'); d.innerHTML = html; return { empty: !!d.querySelector('[data-clips-empty]'), text: (d.querySelector('[data-clips-empty]') || {}).textContent || '' }; });
     ok(shown.empty, 'with no admissible clip the page shows the empty line, not an empty grid');
     ok(shown.text.includes(CATALOG.appEmptyState.ar) || shown.text.includes(CATALOG.appEmptyState.en), 'and the words are the file\'s: ' + shown.text.slice(0, 80));
-    eq(CATALOG.notIncluded.map(n => n.source).sort(), ['ahmad-alsayed', 'eyad-qunaibi'], 'the file names the two scholars held back');
+    eq(CATALOG.notIncluded.map(n => n.source).sort(), ['ahmad-alsayed', 'eyad-qunaibi'], 'the file names the two scholars whose other clips are held back');
     CATALOG.notIncluded.forEach(n => ok(POLICY.sources.some(s => s.id === n.source), n.source + ' is a source the policy really has'));
     ok(/clip-screen/.test(CATALOG.screenEvidence), 'and it points at where a screen keeps its frames');
     await ctx.close(); await browser.close(); server.close();
