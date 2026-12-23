@@ -2190,10 +2190,10 @@ function setMChrome(on){
 }
 /* a touch, a key or a scroll brings the bars back and restarts their timer; the tap that does it does nothing else */
 window.MUSHAF_TOUCH = () => { if (state.view === "mushaf" && state.mushafMode === "page") setMChrome(true); };
-/* the looks (css/looks.css): the same pages in other colours. A look that is not ready is not offered in Settings; #look/<id>
-   puts it on for trying and #look/off takes it off (route and render in js/shell.js). hayati-look repeats the choice so
+/* the looks (css/looks.css): the same pages in other colours. Settings does not offer them until they are finished; #look/<id>
+   puts one on for trying and #look/off takes it off (route and render in js/shell.js). hayati-look repeats the choice so
    index.html can put it on before the first paint. */
-const LOOKS = {balcony: {ready: false, ar: "البلكونة", en: "The balcony"}};
+const LOOKS = {balcony: {ar: "البلكونة", en: "The balcony"}};
 const lookOf = s => s && Object.prototype.hasOwnProperty.call(LOOKS, s.look) ? s.look : "";
 function applyTheme(s){ const r = document.documentElement, t = (s || {}).theme, l = lookOf(s);
   if (t === "dark" || t === "light") r.dataset.theme = t; else r.removeAttribute("data-theme");
