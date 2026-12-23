@@ -4,7 +4,7 @@
 
 - Still hidden: only the link `#look/balcony` puts it on, and the current look does not change.
 - On a phone, a page that starts with its title opens on a drawing of the Nile and Cairo, one for day and one for night, with the title on the sky. The Mushaf does not, and the Quran page keeps its own header for now.
-- «حياتي» is written once: the wordmark stays on Today and steps aside on those pages. The language button leaves the header; Settings already has the language.
+- «حياتي» is written once: the wordmark stays on Today and steps aside on those pages. The language button leaves the header and sits in Settings while the look is on.
 - The bottom bar takes the look's colours. Its five places, order and names are the same.
 - A page slides in from one side, comes back from the other, and rises from the bottom bar. Nothing moves when the device asks for less motion.
 - The browser's own bar takes the colour above the page.
