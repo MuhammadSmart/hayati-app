@@ -15,6 +15,7 @@ const PAGES = ['today', 'explore', 'prayers', 'quran', 'adhkar', 'hadith', 'game
     const d = populated('2026-12-05'); Object.assign(d.settings, settings);
     await ctx.addInitScript(x => { if (!localStorage.getItem('hayati-v1')) localStorage.setItem('hayati-v1', x); }, JSON.stringify(d));
     const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); p.ctx = ctx;
+    p.fonts = new Set(); p.on('request', r => { const m = r.url().match(/PlaypenSansArabic-700-(\w+)/); if (m) p.fonts.add(m[1]); });
     await p.goto(url + hash); await p.waitForTimeout(1000); return p;
   };
   const go = async (p, h) => { await p.evaluate(x => { location.hash = x; }, h); await p.waitForTimeout(500); };
@@ -61,9 +62,8 @@ const PAGES = ['today', 'explore', 'prayers', 'quran', 'adhkar', 'hadith', 'game
   await test('An Arabic page loads only the Arabic heading font; English loads the Latin one', async () => {
     for (const [lang, want] of [['ar', ['arabic']], ['en', ['latin']]]){
       const p = await mk({ settings: { look: 'balcony', lang }, hash: '#prayers' });
-      await p.waitForFunction(() => performance.getEntriesByType('resource').some(r => /PlaypenSansArabic/.test(r.name))); await p.waitForTimeout(500); // the fonts start 1.5 s after the page has loaded
-      const got = await p.evaluate(async () => { await document.fonts.ready; return performance.getEntriesByType('resource').map(r => (r.name.match(/PlaypenSansArabic-700-(\w+)/) || [])[1]).filter(Boolean); });
-      eq([...new Set(got)].filter(x => x === want[0] || lang === 'ar'), want); await p.ctx.close(); } });
+      for (let i = 0; i < 40 && !p.fonts.has(want[0]); i++) await p.waitForTimeout(250); // the fonts start 1.5 s after the page has loaded
+      await p.waitForTimeout(500); eq([...p.fonts].filter(x => x === want[0] || lang === 'ar'), want); await p.ctx.close(); } });
 
   await test('On a phone every titled page opens on the Nile without the wordmark; Today and the Mushaf keep their header; the language is in Settings', async () => {
     for (const [scheme, file, sky] of [['light', 'day', 'rgb(255, 202, 133)'], ['dark', 'night', 'rgb(13, 18, 51)']]){
