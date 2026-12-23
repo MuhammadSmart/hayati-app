@@ -43,6 +43,8 @@ function render(){
   const main = document.getElementById("main");
   main.style.visibility = "";
   syncLangFromSettings();
+  /* the stored settings arrive after app.js first applied the theme, so a fixed light or dark look is put on here */
+  { const t = (state.settings || {}).theme; if ((t === "dark" || t === "light" ? t : "") !== (document.documentElement.dataset.theme || "")) applyTheme(t); }
   const navView = PARENT[state.view] || state.view;
   document.querySelectorAll("#tabs a").forEach(a=>a.setAttribute("aria-current", a.getAttribute("href")==="#"+navView ? "page" : "false"));
   updateBnav(state.view);
