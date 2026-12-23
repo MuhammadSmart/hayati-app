@@ -36,7 +36,7 @@ const LOOK_ART = {all: ["sun", "#2B4C9B"], quran: ["quran", "#1F7A53"], islam: [
   arabic: ["arabic", "#1F7A53"], science: ["science", "#1D6A78"], health: ["health", "#C0392B"], history: ["history", "#A85A08"], geography: ["geography", "#1D6A78"], career: ["career", "#4A3A8C"], finance: ["finance", "#1F7A53"], language: ["language", "#2B4C9B"]};
 const LOOK_GAME = {chess: ["chess", "#FFC62E"], sudoku: ["sudoku", "#8FDCEF"], logic: ["riddle", "#FF9FC4"]};
 const lookOn = () => lookOf(state.settings) === "balcony";
-const lookPic = (a, word) => `<span class="pc" aria-hidden="true">${a[0] ? `<svg viewBox="0 0 120 120" preserveAspectRatio="xMidYMid slice"><use href="icons/look-pics-2.svg#${a[0]}"/></svg>` : `<b>${esc(word)}</b>`}</span>`;
+const lookPic = (a, word) => `<span class="pc" aria-hidden="true">${a[0] ? `<svg viewBox="0 0 120 120"><use href="icons/look-pics-2.svg#${a[0]}"/></svg>` : `<b>${esc(word)}</b>`}</span>`;
 /* the picture of a clip category on Videos; nothing in the other looks */
 const lookCat = t => lookOn() ? lookPic(LOOK_ART[t || "all"] || LOOK_ART.all, "") : "";
 const lookCatStyle = t => lookOn() ? ` style="--cb:${(LOOK_ART[t || "all"] || LOOK_ART.all)[1]}"` : "";
