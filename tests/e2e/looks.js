@@ -69,8 +69,10 @@ const PAGES = ['today', 'explore', 'prayers', 'quran', 'adhkar', 'hadith', 'game
       const read = () => p.evaluate(() => { const t = document.querySelector('#main > :is(.daybar,.ex-head):first-child'), h = document.querySelector('header.top'), r = t && t.getBoundingClientRect();
         return { art: t ? (getComputedStyle(t).backgroundImage.match(/look-balcony-\w+/) || [''])[0] : '', full: !!r && r.left === 0 && r.top === 0 && r.width === document.documentElement.clientWidth, header: h.offsetHeight > 0,
           bar: document.querySelector('meta[name="theme-color"]').content, hdr: getComputedStyle(document.documentElement).getPropertyValue('--hdr') === h.offsetHeight + 'px' }; });
-      for (const r of PAGES.filter(x => x !== 'today')){ await go(p, '#' + r); eq([r, await read()], [r, { art: 'look-balcony-' + file, full: true, header: false, bar: sky, hdr: true }]); }
-      for (const r of ['today', 'mushaf']){ await go(p, '#' + r); const x = await read(); eq([r, x.art, x.header, x.bar === sky], [r, '', true, false]); }
+      const wrong = []; // the Quran page has its own header drawing, so it is not one of them
+      for (const r of PAGES.filter(x => x !== 'today' && x !== 'quran')){ await go(p, '#' + r); const got = await read(); if (JSON.stringify(got) !== JSON.stringify({ art: 'look-balcony-' + file, full: true, header: false, bar: sky, hdr: true })) wrong.push([r, got]); }
+      eq(wrong, []);
+      for (const r of ['today', 'quran', 'mushaf']){ await go(p, '#' + r); const x = await read(); eq([r, x.art, x.header, x.bar === sky], [r, '', true, false]); }
       await go(p, '#settings'); ok(await p.locator('#main [data-act="lang"]').isVisible(), 'the language is in Settings');
       ok(!(await p.locator('#langbtn').isVisible()), 'and not in the header'); eq(p.errs, []); await p.ctx.close(); }
     const p = await mk({}); eq(await p.evaluate(() => [document.querySelector('header.top').offsetHeight > 0, getComputedStyle(document.querySelector('#main > .daybar')).backgroundImage, document.querySelector('meta[name="theme-color"]').content]), [true, 'none', '#173C43']);
