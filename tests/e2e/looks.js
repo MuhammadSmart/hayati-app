@@ -196,6 +196,14 @@ const PAGES = ['today', 'explore', 'prayers', 'quran', 'adhkar', 'hadith', 'game
     eq(p.errs, []); await p.ctx.close();
     const n = await mk({ settings: { look: 'verbs', explore: { interests: ['islam'] } }, hash: '#today' }); await n.evaluate(() => { state.balcony = 'watch'; render(); }); eq(await n.evaluate(() => [...document.querySelectorAll('.verb h2 button')].map(b => b.dataset.k + b.getAttribute('aria-expanded'))), ['prayfalse', 'readtrue', 'learnfalse', 'playfalse'], 'no clips, no «اتفرّج»'); await n.ctx.close(); });
 
+  /* axe leaves out a text that has the colour of its own ground, so the buttons a look colours are measured here */
+  const faint = (p, sel) => p.evaluate(s => { const L = c => c.match(/[\d.]+/g).slice(0, 3).map(x => (x /= 255) <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4).reduce((a, x, i) => a + x * [.2126, .7152, .0722][i], 0);
+    const all = [...document.querySelectorAll(s)]; return all.length ? all.map(e => { const c = getComputedStyle(e), [a, b] = [L(c.color), L(c.backgroundColor)].sort((x, y) => y - x); return [e.textContent.trim(), +((a + .05) / (b + .05)).toFixed(1)]; }).filter(x => x[1] < 4.5) : ['no button']; }, sel);
+  await test('أفعال: every button in the bands can be read, day and night, with a clip and a path and without; after the tour the keyboard is on the verbs', async () => {
+    for (const scheme of ['light', 'dark']){ const p = await mk({ settings: { look: 'verbs' }, scheme, hash: '#today' });
+      for (const none of [false, true]){ if (none) await p.evaluate(() => { lookClip = () => undefined; learnPaths = () => []; });
+        for (const k of ['pray', 'read', 'watch', 'learn', 'play']){ await p.evaluate(x => { state.balcony = x; render(); }, k); if (await p.locator('.verb-' + k).count()) eq([scheme, none, k, await faint(p, '.verb .btn')], [scheme, none, k, []]); } }
+      await p.evaluate(() => { state.introFocusHero = 1; render(); }); ok(await p.evaluate(() => !!document.activeElement.closest('.verbs')), 'the keyboard is on the verbs'); eq(p.errs, []); await p.ctx.close(); } });
   await test('قعدة: the sitting fits the time asked for, walks its stops one by one and ends; a clip comes back to it, the night lock holds and nothing of it is stored', async () => {
     const explore = { interests: ['islam', 'science', 'arabic', 'general', 'logic', 'video', 'family', 'personal'] };
     const p = await mk({ settings: { look: 'sitting', explore }, hash: '#today', width: 360 }); await p.waitForTimeout(1500); await p.evaluate(axeSrc);
@@ -215,6 +223,7 @@ const PAGES = ['today', 'explore', 'prayers', 'quran', 'adhkar', 'hadith', 'game
     await tap(p, '#balcony-rest > summary'); await p.waitForFunction(() => state.balconyRest === true); for (const id of ['hero', 'free']) ok(await p.locator('#' + id).isVisible(), id + ' is in the rest of the day');
     await go(p, '#explore'); await p.waitForFunction(() => document.querySelector('.shelf-it use') && state.exSet.lib, null, { timeout: 15000 }); eq(await p.locator('.sit').count(), 0); eq(await faults(), []); await tap(p, '[data-act="ex-tab"][data-k="videos"]'); await p.waitForSelector('.ex-cats .pc'); eq(await faults(), []);
     eq(p.errs, []); await p.ctx.close();
+    for (const scheme of ['light', 'dark']){ const q = await mk({ settings: { look: 'sitting' }, scheme, hash: '#today' }); eq([scheme, await faint(q, '.sit-plan .btn')], [scheme, []]); await q.evaluate(() => { state.introFocusHero = 1; render(); }); ok(await q.evaluate(() => !!document.activeElement.closest('.sit-top')), 'after the tour'); await q.ctx.close(); }
     const n = await mk({ settings: { look: 'sitting', explore: Object.assign({ nightLock: true }, explore) }, hash: '#explore/sit', at: '03:00' }); eq(await n.locator('.sit').count(), 0); ok(await n.locator('[data-act="ex-unlock"]').isVisible(), 'the night lock holds'); await n.ctx.close();
     const o = await mk({ hash: '#explore/sit' }); eq(await o.locator('.sit').count(), 0, 'no sitting without the look'); eq(o.errs, []); await o.ctx.close(); });
 

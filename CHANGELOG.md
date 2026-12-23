@@ -1,6 +1,6 @@
-## 2026-12-23.13 — the قعدة look and its sitting, hidden
+## 2026-12-23.15 — the قعدة look and its sitting, hidden
 
-`APP_VERSION` 2026-12-23.12 → 2026-12-23.13 and `SHELL_CACHE` v221 → v222.
+`APP_VERSION` 2026-12-23.14 → 2026-12-23.15 and `SHELL_CACHE` v223 → v224.
 
 - Hidden: only the link `#look/sitting` shows it. Settings does not offer it and nothing changes for anyone else.
 - Today asks «معاك قد إيه؟», 5, 10 or 20 minutes, and draws the road of a sitting that fits: a thing to know, a short clip and a puzzle, with something to read in the longest one.
@@ -10,6 +10,15 @@
 - In أفعال, hidden too, Explore's large title takes its own line, so «مكتبتي» stays beside the search.
 - Its fonts, Almarai and Baloo Bhaijaan 2, ship with the app (SIL OFL 1.1) and load only when the look is on.
 - The Mushaf page keeps its own colours and font. Nothing stored changes shape.
+
+## 2026-12-23.14 — أفعال: its buttons can be read
+
+`APP_VERSION` 2026-12-23.12 → 2026-12-23.14 and `SHELL_CACHE` v221 → v223. The pair between belongs to another open pull request.
+
+- In the hidden look أفعال, «صفحة الصلاة», «اختار مسار» and «كل المقاطع» had the colour of their own button by day or by night. They have the band's colour now.
+- The large words and page titles leave room for the letters that go below the line, and the circle of «اتفرّج» is whole.
+- After the welcome tour the keyboard goes to the verbs.
+- Nothing changes in any other look, and nothing stored changes.
 
 ## 2026-12-23.12 — the أفعال look, hidden
 

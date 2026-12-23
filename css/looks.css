@@ -132,7 +132,7 @@ html[data-look][dir="ltr"] a.life-row::after{transform:rotate(225deg)}
 @media (prefers-color-scheme:dark){:root[data-look="verbs"]:not([data-theme="light"]){--bg:#1D0A26; --surface:#371446; --surface-2:#431C54; --line:#5A4052; --ink:#FFE3D2; --ink-2:#E3C5C2; --ink-3:#C7A6B4; --accent:#FFA581; --accent-ink:#2A0B33; --accent-soft:#5E2347; --gold:#FFC0A0; --gold-soft:#4F2044; --brass:#F0866A; --night:#0F0415; --night-2:#371446; --bar:#0F0415; --bar-ink:#FFE3D2; --bar-on:#F0866A; --bar-on-ink:#1D0A26; --k1:#1D0A26; --k2:#3A1140; --k3:#64194F; --k4:#93265A; --k5:#F0866A; --kt:#FFE3D2; --k4t:#FFE3D2; --k5t:#1D0A26}}
 :root[data-look="verbs"][data-theme="dark"]{--bg:#1D0A26; --surface:#371446; --surface-2:#431C54; --line:#5A4052; --ink:#FFE3D2; --ink-2:#E3C5C2; --ink-3:#C7A6B4; --accent:#FFA581; --accent-ink:#2A0B33; --accent-soft:#5E2347; --gold:#FFC0A0; --gold-soft:#4F2044; --brass:#F0866A; --night:#0F0415; --night-2:#371446; --bar:#0F0415; --bar-ink:#FFE3D2; --bar-on:#F0866A; --bar-on-ink:#1D0A26; --k1:#1D0A26; --k2:#3A1140; --k3:#64194F; --k4:#93265A; --k5:#F0866A; --kt:#FFE3D2; --k4t:#FFE3D2; --k5t:#1D0A26}
 :root[data-look="verbs"]:not([data-theme="dark"]) :is(#main:not(:has(.subnav a[href="#mushaf"][aria-current])),.sheet:not(:has(.msheet),.asheet)){--good:#256329;--warn:#7A4600;--bad:#9C1F17}
-:root[data-look="verbs"] #main:not(:has(.subnav a[href="#mushaf"][aria-current])) :is(.daybar h1,.ex-head h1){font-weight:900;font-size:clamp(30px,10vw,44px);line-height:1.3}
+:root[data-look="verbs"] #main:not(:has(.subnav a[href="#mushaf"][aria-current])) :is(.daybar h1,.ex-head h1){font-weight:900;font-size:clamp(30px,10vw,44px);line-height:1.3;padding-bottom:8px}
 :root[data-look="verbs"] #main:not(:has(.subnav a[href="#mushaf"][aria-current])) .home-head .daybar h1{font-size:19px}
 :root[data-look="verbs"] #main:not(:has(.subnav a[href="#mushaf"][aria-current])) :is(.card h2,.shelf h2){font-weight:900}
 :root[data-look="verbs"] :is(#main:not(:has(.subnav a[href="#mushaf"][aria-current])),.sheet:not(:has(.msheet),.asheet)) .btn:where(:not(a.life-row,#life-mine *)){border-radius:6px}
@@ -157,9 +157,10 @@ html[data-look][dir="ltr"] a.life-row::after{transform:rotate(225deg)}
 .verb h2 button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:66px;padding:0 18px;border:0;background:none;color:inherit;font:inherit;font-size:15px;text-align:start;cursor:pointer}
 .verb b{font-family:var(--heading);font-weight:900;font-size:42px;line-height:1.2}
 .verb:has([aria-expanded="true"]){display:flex;flex-direction:column;min-height:256px;padding-bottom:18px}
-.verb [aria-expanded="true"] b{padding-top:4px;font-size:76px;line-height:1.3}
+.verb [aria-expanded="true"] b{padding:4px 0 14px;font-size:76px;line-height:1.3}
 .verb p{margin:0 18px 12px;padding-inline-end:100px;font-size:21px;font-weight:500;line-height:1.45;overflow-wrap:anywhere}
-.verb .btn{align-self:flex-start;margin:auto 18px 0;border-color:transparent;background:var(--t);color:var(--k)}
+/* as strong as a.btn:not(.primary):not(.danger) in css/app.css, which gives links the page's ink */
+.verb :is(a,button).btn:not(.primary):not(.danger){align-self:flex-start;margin:auto 18px 0;border-color:transparent;background:var(--t);color:var(--k)}
 .verb :is(button,a):focus-visible{outline:3px solid var(--t);outline-offset:-5px}
 .verb .btn:focus-visible{outline-offset:2px}
 .verb-pray{--m1:var(--k2);--m2:var(--k3)} .verb-read{--m1:var(--k3);--m2:var(--k1)} .verb-watch{--m1:var(--k4);--m2:var(--k2)} .verb-learn{--m1:var(--k3);--m2:var(--k5)} .verb-play{--m1:var(--k4);--m2:var(--k2)}
@@ -231,7 +232,7 @@ html[data-look][dir="ltr"] a.life-row::after{transform:rotate(225deg)}
 .sit-road text{text-anchor:middle;fill:#251B45;font-family:var(--ui);font-size:14px}
 .sit-road .sit-w{font-family:var(--heading);font-weight:800;font-size:19px}
 .sit-road .sit-done{font-size:26px}
-:is(.sit-plan,.sit)>.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;border-color:transparent;background:#251B45;color:#FFFFFF;font-weight:700}
+:is(.sit-plan,.sit)>:is(a,button).btn:not(.primary):not(.danger){display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;border-color:transparent;background:#251B45;color:#FFFFFF;font-weight:700}
 :is(.sit-plan,.sit)>.btn:focus-visible{outline:3px solid #251B45;outline-offset:3px}
 .sit-rows{margin-bottom:14px}
 .sit-rows>*{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:60px;padding:10px 4px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:start;text-decoration:none;cursor:pointer}
