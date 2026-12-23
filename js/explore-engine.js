@@ -37,12 +37,12 @@
      Only the three approved sources, or the owner's own clips that the owner reviewed the same way. Unknown (null) is never
      approved. Whole videos only: an embed with start/end can still be scrubbed outside the segment. Applies in every mode,
      so a saved link to a removed or unreviewed clip does not play either. */
-  const VIDEO_POLICY = {version: 6,
-    speakers: ["amjad-samir", "yasser-alhazimi", "fahem-podcast", "ahmad-abdelmoneim", "ahmad-alnufais", "abdulrahman-thaker", "eyad-qunaibi", "ahmad-alsayed"],
-    channels: ["UC_FFy2YxiElNMba-t-6VwTA", "UCoFflcHXUS78RlNMQJDbNGw", "UC5Tdzct1NlgjX1CsmnGuWGg", "UCuIayeub56xP83u7u-_d-SQ", "UCHsCmuI9Tc3a5YDA1Zll74Q", "UCCy0qwIz722Gi2MtjYlrQeg", "UCTY0UNILf_OBsWF2WEv0mLQ", "UC2hgUdruvEzm4-sxTWrP2zg", "UCahYlNszeMy_PHffYvgAOHg", "UC7AbKZa30XPMInZIsViiBOQ"],
+  const VIDEO_POLICY = {version: 7,
+    speakers: ["amjad-samir", "yasser-alhazimi", "fahem-podcast", "ahmad-abdelmoneim", "ahmad-alnufais", "abdulrahman-thaker", "eyad-qunaibi", "ahmad-alsayed", "mohammad-elghaleez", "said-alkamali", "othman-alkhamees"],
+    channels: ["UC_FFy2YxiElNMba-t-6VwTA", "UCoFflcHXUS78RlNMQJDbNGw", "UC5Tdzct1NlgjX1CsmnGuWGg", "UCuIayeub56xP83u7u-_d-SQ", "UCHsCmuI9Tc3a5YDA1Zll74Q", "UCCy0qwIz722Gi2MtjYlrQeg", "UCTY0UNILf_OBsWF2WEv0mLQ", "UC2hgUdruvEzm4-sxTWrP2zg", "UCahYlNszeMy_PHffYvgAOHg", "UC7AbKZa30XPMInZIsViiBOQ", "UC87hmYpPnVdgmv4bvs0V-eg", "UCASAOTD6fMPEg8jmO4nPblQ", "UCWjCSGhmSGu0VLf2mPFS0Kg"],
     /* source and channel are one fact: with more than one source, "an approved speaker" and "an approved channel" apart
        would let a clip be attributed to one scholar while sitting on another one's channel */
-    pairs: ["amjad-samir:UC_FFy2YxiElNMba-t-6VwTA", "amjad-samir:UCoFflcHXUS78RlNMQJDbNGw", "yasser-alhazimi:UC5Tdzct1NlgjX1CsmnGuWGg", "fahem-podcast:UCuIayeub56xP83u7u-_d-SQ", "fahem-podcast:UCHsCmuI9Tc3a5YDA1Zll74Q", "ahmad-abdelmoneim:UCCy0qwIz722Gi2MtjYlrQeg", "ahmad-alnufais:UCTY0UNILf_OBsWF2WEv0mLQ", "abdulrahman-thaker:UC2hgUdruvEzm4-sxTWrP2zg", "eyad-qunaibi:UCahYlNszeMy_PHffYvgAOHg", "ahmad-alsayed:UC7AbKZa30XPMInZIsViiBOQ"],
+    pairs: ["amjad-samir:UC_FFy2YxiElNMba-t-6VwTA", "amjad-samir:UCoFflcHXUS78RlNMQJDbNGw", "yasser-alhazimi:UC5Tdzct1NlgjX1CsmnGuWGg", "fahem-podcast:UCuIayeub56xP83u7u-_d-SQ", "fahem-podcast:UCHsCmuI9Tc3a5YDA1Zll74Q", "ahmad-abdelmoneim:UCCy0qwIz722Gi2MtjYlrQeg", "ahmad-alnufais:UCTY0UNILf_OBsWF2WEv0mLQ", "abdulrahman-thaker:UC2hgUdruvEzm4-sxTWrP2zg", "eyad-qunaibi:UCahYlNszeMy_PHffYvgAOHg", "ahmad-alsayed:UC7AbKZa30XPMInZIsViiBOQ", "mohammad-elghaleez:UC87hmYpPnVdgmv4bvs0V-eg", "said-alkamali:UCASAOTD6fMPEg8jmO4nPblQ", "othman-alkhamees:UCWjCSGhmSGu0VLf2mPFS0Kg"],
     checks: ["musicFree", "noFemaleAppearance", "thumbnailChecked", "fullClipWatched", "beneficial", "titleAccurate", "contextIntact"],
     minSeconds: 30, maxSeconds: 900,
     /* the owner's trusted authorization (2026-12-09, content/video-policy.json approval.trustedSource): for these
