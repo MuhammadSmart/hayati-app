@@ -156,7 +156,7 @@ function skyPaint(){
 
 /* ---------- the day on screen ---------- */
 
-function heroCard(){
+function heroCard(open){
   const k = state.day, isToday = k === todayKey(), t = prayerTimes(k), d = state.days[k] || {}, p = d.prayers || {}, ad = d.adhkar || {};
   const np = isToday ? nextPrayer() : null, cfg = prayerCfg(), method = (PRAYER_METHODS[cfg.mk] || {});
   /* #78: one time per prayer per day, and the day it belongs to. npT is the time of the day the next prayer falls on,
@@ -210,8 +210,8 @@ function heroCard(){
      the sunnah are one row of small toggles that open below it (the owner: "too big, make it easy on the eye") */
   /* owner, 16 Dec: on today the card shows the next prayer only; one tap opens the five, the adhkar, the sunan and sunrise.
      A picker or an edit already open keeps it open. Another day opens straight away: that page is for logging. */
-  const fold = isToday && !state.prayersOpen && !state.openPrayer && !state.prayerEdit;
-  const all = isToday ? (fold
+  const fold = !open && isToday && !state.prayersOpen && !state.openPrayer && !state.prayerEdit;
+  const all = isToday && !open ? (fold
     ? `<button type="button" class="hero-all hero-open" data-act="prayers-toggle" aria-expanded="false" aria-label="${L("كل الصلوات", "All prayers")}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9.5l6 6 6-6"/></svg></button>`
     : `<button type="button" class="hero-all" data-act="prayers-toggle" aria-expanded="true">${L("أقل", "Less")} <span aria-hidden="true">▴</span></button>`) : "";
   if (fold) return `<section class="card hero folded" id="hero" aria-label="${L("الصلاة", "Salah")}">${skyHTML()}${head}${all}</section>`;

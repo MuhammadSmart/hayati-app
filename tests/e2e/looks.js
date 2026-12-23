@@ -79,10 +79,10 @@ const PAGES = ['today', 'explore', 'prayers', 'quran', 'adhkar', 'hadith', 'game
       const read = () => p.evaluate(() => { const t = document.querySelector(':is(#main > .daybar, #main > .ex-head, #main > .g-wrap > .daybar):first-child'), h = document.querySelector('header.top'), r = t && t.getBoundingClientRect();
         return { art: t ? (getComputedStyle(t).backgroundImage.match(/look-balcony-\w+/) || [''])[0] : '', full: !!r && r.left === 0 && r.top === 0 && r.width === document.documentElement.clientWidth, header: h.offsetHeight > 0,
           bar: document.querySelector('meta[name="theme-color"]').content, hdr: getComputedStyle(document.documentElement).getPropertyValue('--hdr') === h.offsetHeight + 'px' }; });
-      const wrong = []; // the Quran page has its own header drawing, so it is not one of them
-      for (const r of PAGES.filter(x => x !== 'today' && x !== 'quran')){ await go(p, '#' + r); const got = await read(); if (JSON.stringify(got) !== JSON.stringify({ art: 'look-balcony-' + file, full: true, header: false, bar: sky, hdr: true })) wrong.push([r, got]); }
+      const wrong = [];
+      for (const r of PAGES.filter(x => x !== 'today')){ await go(p, '#' + r); const got = await read(); if (JSON.stringify(got) !== JSON.stringify({ art: 'look-balcony-' + file, full: true, header: false, bar: sky, hdr: true })) wrong.push([r, got]); }
       eq(wrong, []);
-      for (const r of ['today', 'quran', 'mushaf']){ await go(p, '#' + r); await p.evaluate(() => document.body.classList.remove('m-full')); /* the Mushaf hides the header itself */ const x = await read(); eq([r, x.art, x.header, x.bar === sky], [r, '', true, false]); }
+      for (const r of ['today', 'mushaf']){ await go(p, '#' + r); await p.evaluate(() => document.body.classList.remove('m-full')); /* the Mushaf hides the header itself */ const x = await read(); eq([r, x.art, x.header, x.bar === sky], [r, '', true, false]); }
       await go(p, '#settings'); ok(await p.locator('#main [data-act="lang"]').isVisible(), 'the language is in Settings');
       ok(!(await p.locator('#langbtn').isVisible()), 'and not in the header'); eq(p.errs, []); await p.ctx.close(); }
     for (const width of [430, 500, 700]){ const p = await mk({ settings: { look: 'balcony', lang: 'en' }, width }); // the moon and the minarets are drawn up to a fifth of the width
@@ -146,6 +146,7 @@ const PAGES = ['today', 'explore', 'prayers', 'quran', 'adhkar', 'hadith', 'game
     const ids = sel => p.evaluate(x => [...document.querySelectorAll(x)].map(e => e.dataset.id || e.dataset.k).sort(), sel);
     const want = await p.evaluate(() => { const f = exFeatured(); return [...new Set((f ? [f.id] : []).concat(state.exSet.ids))].sort(); });
     ok(want.length >= 5, 'a set: ' + want.length); eq(await ids('.shelf-read .shelf-it, .shelf-clip .shelf-it'), want);
+    eq(await p.evaluate(() => Object.values(LOOK_ART).concat(Object.values(LOOK_GAME)).filter(a => !a[0]).length), 0, 'every subject has a picture');
     eq(await p.evaluate(() => [document.querySelectorAll('.ex-card').length, document.querySelectorAll('.ex-end').length, document.querySelectorAll('.shelf-game .shelf-it').length]), [0, 1, 3]);
     eq(await p.evaluate(ids => ids.filter(id => (state.library || {})[id]), want.filter(x => x.startsWith('isl-'))), [], 'a title on a shelf is not a thing seen');
     await p.evaluate(axeSrc); const faults = () => p.evaluate(async () => (await axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] })).violations.filter(x => x.impact === 'serious' || x.impact === 'critical').map(x => x.id + ' ' + x.nodes.slice(0, 3).map(n => n.target.join(' ')).join(' | '))); eq(await faults(), []);
@@ -156,6 +157,23 @@ const PAGES = ['today', 'explore', 'prayers', 'quran', 'adhkar', 'hadith', 'game
     eq(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true); await tap(p, '[data-act="ex-tab"][data-k="challenge"]'); await tap(p, '.shelf-game [data-k="chess"]'); await p.waitForTimeout(500); eq(await p.evaluate(() => location.hash), '#games');
     eq(p.errs, []); await p.ctx.close();
     const q = await mk({ settings: { explore }, hash: '#explore' }); await q.waitForFunction(() => document.querySelector('.ex-card') && state.exSet.lib); eq(await q.locator('.shelf, .pc').count(), 0, 'the current look keeps its cards'); await q.ctx.close(); });
+
+  await test('Worship, Quran, حياتي and the record sheet in the look: the five prayers are on their page, one tap records and Undo takes it back', async () => {
+    const day = q => q.evaluate(() => { const x = JSON.parse(localStorage.getItem('hayati-v1')), d = x.days['2026-12-05']; return [d.prayers, d.quran.read, !!(d.adhkar || {}).morning, x.settings.readingPage]; });
+    const p = await mk({ settings: { look: 'balcony', readingPage: 124 }, hash: '#prayers', width: 360 });
+    eq(await p.evaluate(() => [document.querySelectorAll('#hero .ptile').length, document.querySelectorAll('#hero [data-act="prayers-toggle"]').length, document.querySelector('#main h1').textContent]), [5, 0, 'العبادات']);
+    await tap(p, '#hero [data-act="prayer-open"][data-p="asr"]'); await tap(p, '#hero [data-act="prayer-set"][data-s="late"]'); await p.waitForTimeout(400); eq((await day(p))[0].asr, 'late');
+    await tap(p, '#hero [data-act="prayer-open"][data-p="asr"]'); await tap(p, '#hero [data-act="prayer-set"][data-s="late"]'); await p.waitForTimeout(400); const was = await day(p); eq(was[0].asr, undefined);
+    const rec = async (t, v) => { await p.evaluate(() => openRecord()); await tap(p, `.look-log [data-t="${t}"][data-v="${v}"]`); await p.waitForSelector('#toast [data-act="rec-undo"]'); return day(p); };
+    await p.evaluate(() => openRecord()); eq(await p.evaluate(() => [document.querySelectorAll('.look-log button').length, document.querySelectorAll('.rec-types [data-act="rec-type"]').length, document.querySelector('.look-log').getAttribute('aria-label'), document.querySelector('.look-log [data-v="ontime"]').textContent]), [9, 4, 'صلاة الظهر', 'في وقتها ✓'], 'the last prayer that has come, and the usual forms');
+    await p.evaluate(axeSrc); eq(await p.evaluate(async () => (await axe.run('#sheet-bg', { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] })).violations.filter(x => x.impact === 'serious' || x.impact === 'critical').map(x => x.id)), []);
+    for (const [t, v, want] of [['prayer', 'mosque', [Object.assign({}, was[0], { dhuhr: 'mosque' }), was[1], was[2], 124]], ['quran', '2', [was[0], was[1] + 2, was[2], 126]], ['adhkar', 'morning', [was[0], was[1], true, 124]]]){
+      eq(await rec(t, v), want); await tap(p, '#toast [data-act="rec-undo"]'); await p.waitForTimeout(400); eq(await day(p), was, 'Undo: ' + t); }
+    await p.evaluate(() => { window.__save = saveNow; saveNow = async () => false; openRecord(); }); await tap(p, '.look-log [data-t="quran"][data-v="1"]'); await p.waitForSelector('#rec-err:not([hidden])'); await p.evaluate(() => { saveNow = window.__save; closeSheet(); }); eq(await day(p), was, 'a save that fails says so and keeps nothing');
+    await go(p, '#quran'); eq(await p.evaluate(() => [document.querySelectorAll('#main h1').length, document.querySelector('.atlas-journey-head').offsetHeight < 110]), [1, true]);
+    await go(p, '#life'); ok((await p.textContent('#life-mine')).includes('124'), 'the page he stopped at'); await tap(p, '#life-mine a[href="#library"]'); await p.waitForTimeout(300); eq(await p.evaluate(() => location.hash), '#library'); eq(p.errs, []); await p.ctx.close();
+    const n = await mk({ settings: { look: 'balcony' }, hash: '#life', at: '03:00' }); await n.evaluate(() => openRecord()); eq(await n.evaluate(() => [...document.querySelectorAll('.look-log')].map(x => x.children.length)), [3, 3], 'before Fajr there is no prayer to record yet'); await n.ctx.close();
+    const q = await mk({ hash: '#prayers' }); await q.evaluate(() => openRecord()); eq(await q.evaluate(() => [document.querySelectorAll('.look-log, #hero').length, document.querySelectorAll('.rec-types button').length]), [0, 4], 'the current look keeps its pages'); await q.ctx.close(); });
 
   await test('No page is wider than a 360 px phone in the look, in Arabic and in English', async () => {
     for (const lang of ['ar', 'en']){ const p = await mk({ settings: { look: 'balcony', lang }, hash: '#today', width: 360 }); await p.waitForTimeout(1500);

@@ -16,7 +16,7 @@
 
   function viewLife(){
     const v = (typeof APP_VERSION !== "undefined") ? APP_VERSION : "";
-    return `<div class="daybar"><div><h1>${L("حياتي","My Life")}</h1><div class="sub">${L("حاجاتك أنت وإعدادات التطبيق في مكان واحد","Your own things and the app's settings in one place")}</div></div></div>
+    return `<div class="daybar"><div><h1>${L("حياتي","My Life")}</h1><div class="sub">${L("حاجاتك أنت وإعدادات التطبيق في مكان واحد","Your own things and the app's settings in one place")}</div></div></div>${lookOn() ? lookMine(group, rowLink, rowAct) : ""}
     ${group("plan","خطط","Plan","ناسي","My people",[
       rowLink("#people","الناس","People")])}
     ${group("track","تابع","Track","جسمي وذكرياتي","Health and memories",[

@@ -5,7 +5,7 @@ const APP_MODE = !!window.HAYATI_APP;
    downloaded marks in shell.js. sw.js names the same cache in MUSHAF_CACHE and serves the pages from it; a literal that
    drifted from that name would put a downloaded page in a cache the worker never reads and wipes on the next activation. */
 const MUSHAF_CACHE_NAME = "hayati-mushaf-1441";
-const APP_VERSION = "2026-12-23.09";
+const APP_VERSION = "2026-12-23.10";
 window.__HAYATI_BUILD__ = APP_VERSION;
 
 /* Tafsir al-Muyassar is QuranEnc's arabic_moyassar dataset. Their published conditions (quoted in NOTICE.md §4) ask
@@ -1037,8 +1037,8 @@ function viewPrayers(){
   /* #21 (one home per thing): the numbers on this page duplicated المراجعة's «أسبوعك بالأرقام» and are gone from here.
      Qada, fasting and Friday logging were removed on the owner's word (Dec 18); their stored records are left untouched. */
   /* the prayer settings are set once, so they live in Settings; the gear opens that group directly (#settings/prayer) */
-  return `<div class="daybar"><div><h1>${L("العبادات","Worship")}</h1><div class="sub">${L("السنن والتقويم الهجري · الصلاة بتتسجّل من صفحة اليوم","Sunnah and the Hijri calendar · log prayers on Today")}</div></div><div class="nav"><a class="iconbtn" href="#settings/prayer" style="color:inherit" aria-label="${L("إعدادات الصلاة","Prayer settings")}" title="${L("إعدادات الصلاة","Prayer settings")}">${MICO.gear}</a></div></div>${deenNav()}
-  <div class="grid">
+  return `<div class="daybar"><div><h1>${L("العبادات","Worship")}</h1><div class="sub">${lookOn() ? L("الصلاة والسنن والتقويم الهجري","Prayers, sunnah and the Hijri calendar") : L("السنن والتقويم الهجري · الصلاة بتتسجّل من صفحة اليوم","Sunnah and the Hijri calendar · log prayers on Today")}</div></div><div class="nav"><a class="iconbtn" href="#settings/prayer" style="color:inherit" aria-label="${L("إعدادات الصلاة","Prayer settings")}" title="${L("إعدادات الصلاة","Prayer settings")}">${MICO.gear}</a></div></div>${deenNav()}
+  ${lookOn() ? `<div class="look-pray">${heroCard(true)}</div>` : ""}<div class="grid">
     ${deenExtras()}
   </div>`;
 }
@@ -1126,7 +1126,7 @@ function atlasCtx(){
         <button class="btn sm ${cur?"primary":""}" data-act="hifz-current" data-n="${n}">${cur?L("السورة الحالية ✓","Current surah ✓"):L("اجعلها الحالية","Set as current")}</button>`; } };
 }
 function quranSetupView(){
-  const setup = state.quranSetup;
+  const setup = state.quranSetup, h = lookOn() ? "h2" : "h1"; // in a look the page has its own title
   const juz = Array.from({length:30}, (_,i) => `<button type="button" class="qsetup-juz" data-act="qsetup-juz" data-j="${i+1}" aria-pressed="${setup.juz.includes(i+1)}" aria-label="${L(`الجزء ${i+1}`, `Juz ${i+1}`)}">${nf(i+1)}</button>`).join("");
   const options = SURAH_AR.map((name,i) => `<option value="${i+1}">${nf(i+1)}. ${esc(L(name, SURAH_TR[i]))}</option>`).join("");
   const picks = [
@@ -1136,7 +1136,7 @@ function quranSetupView(){
   ];
   const days = [2,3,5,7,10,14,30].map(n => `<option value="${n}"${setup.days===n ? " selected" : ""}>${L(`${nf(n)} أيام`, `${nf(n)} days`)}</option>`).join("");
   return `<section class="qsetup" aria-labelledby="qsetup-title">
-    <h1 id="qsetup-title">${L("ابدأ رحلتك مع القرآن", "Start your Quran journey")}</h1>
+    <${h} id="qsetup-title">${L("ابدأ رحلتك مع القرآن", "Start your Quran journey")}</${h}>
     <p>${L("قول لنا حافظ إيه، واختار المدة اللي تحب تراجع فيها كل محفوظك. هنجهّز لك جدول مراجعة تقدر تعدّله بعدين.", "Tell us what you have memorised and how long you want to take to review it all. We'll build a revision schedule you can change later.")}</p>
     <h2>${L("إيه اللي حافظه؟", "What have you memorised?")}</h2>
     <p class="small muted">${L("اختار الأجزاء الكاملة، وبعدها أضف السور الكاملة أو الآيات اللي حافظها. الاختيارات المتداخلة بتتحسب مرة واحدة.", "Select whole ajza, then add whole or partial surahs. Overlapping ayahs count once.")}</p>
@@ -1149,10 +1149,11 @@ function quranSetupView(){
   </section>`;
 }
 function viewQuran(){
-  if (!quranMem().length && !state.quranSetupDismissed) return quranSetupView();
+  const bar = `<div class="daybar"><div><h1>${L("القرآن","Quran")}</h1><div class="sub">${L("الحفظ والمراجعة","Memorisation and revision")}</div></div></div>`, top = lookOn() ? bar : "";
+  if (!quranMem().length && !state.quranSetupDismissed) return top + quranSetupView();
   const m = hifzModel();
-  if (typeof HayatiQuranAtlas === "object" && m) return HayatiQuranAtlas.render(m, atlasCtx());
-  return `<div class="daybar"><div><h1>${L("القرآن","Quran")}</h1><div class="sub">${L("الحفظ والمراجعة","Memorisation and revision")}</div></div></div>${quranNav()}
+  if (typeof HayatiQuranAtlas === "object" && m) return top + HayatiQuranAtlas.render(m, Object.assign(atlasCtx(), {titled: !!top}));
+  return `${bar}${quranNav()}
   <div class="grid"><section class="card c12"><div class="surahs">${legacySurahList()}</div></section></div>`;
 }
 
