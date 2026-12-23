@@ -365,11 +365,14 @@
   /* spaced repetition (Leitner): right answers move a card up a box, wrong answers back to box 1. Returns {box, due (days from now)}. */
   const BOX_DAYS = [1, 3, 7, 16, 35];
   function review(prev, correct){ const box = correct ? Math.min(BOX_DAYS.length, ((prev && prev.box) || 0) + 1) : 1; return {box, days: BOX_DAYS[box - 1]}; }
-  /* the five categories a person picks from (owner, 2026-12-23): a clip keeps its own topic, and the narrower topics fold
-     into one of the five. "meaning" is the collector's word for "the title did not say", so it is no category. */
+  /* the five categories a person picks from (owner, 2026-12-23): a clip's own video.category, or else its topic, with
+     the narrower topics folded into the five. "meaning" is the collector's word for "the title did not say", so it is no
+     category. The category only sorts: which interest a clip follows stays with its topic (videoSubject), so sorting a
+     clip never takes it away from anyone. */
   const CLIP_CATEGORIES = ["quran", "islam", "character", "family", "self"];
   const CATEGORY_OF_TOPIC = {responsibility: "character", parenting: "family", emotions: "self", communication: "self", meaning: ""};
   function clipCategory(it){
+    if (it && it.video && it.video.category) return it.video.category;
     const t = String((it && it.video && it.video.topic) || (it && it.topic) || "").toLowerCase();
     return t in CATEGORY_OF_TOPIC ? CATEGORY_OF_TOPIC[t] : t;
   }

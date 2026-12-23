@@ -33,6 +33,9 @@ const GOOD_SCREEN = { at: '2026-12-10', framesChecked: 12, womanSeen: false,
     groups.forEach(g => ok(g.clips.every(c => E.videoAllowed(c) && (E.clipCategory(c) || 'other') === g.topic), g.topic + ' holds only its own category'));
     eq(groups.map(g => g.topic).filter(k => k !== 'other' && !E.CLIP_CATEGORIES.includes(k)), [], 'only the five categories, and one group for the clips whose title does not say');
     eq(['responsibility', 'parenting', 'emotions', 'communication', 'meaning', 'quran'].map(topic => E.clipCategory({ video: { topic } })), ['character', 'family', 'self', 'self', '', 'quran'], 'the narrower topics fold into the five');
+    const sorted = items.filter(v => v.video && v.video.category);
+    ok(sorted.length > 100 && sorted.every(v => E.CLIP_CATEGORIES.includes(v.video.category) && E.clipCategory(v) === v.video.category), 'a clip sorted by hand carries one of the five: ' + sorted.length);
+    ok(sorted.every(v => E.videoSubject(v) === 'personal'), 'and still follows the interest it had before it was sorted, so nobody sees fewer clips');
     eq(E.clipsByTopic([]), [], 'nothing in, nothing out');
   });
 

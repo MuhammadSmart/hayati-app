@@ -21,10 +21,11 @@ The catalog adds nothing to that list. It groups and it links.
 
 ## Grouping
 
-By the five categories the owner chose on 2026-12-23: قرآن، إيمان وعبادة، أخلاق، أسرة وتربية، نفسك. `video.topic`, set from
-the clip's own title, decides the category through `HayatiExplore.clipCategory`: responsibility is under أخلاق, parenting
-under أسرة وتربية, emotions and communication under نفسك. The topic `meaning` only says that the title did not tell, so
-those clips are in no category and show under «موضوعات تانية». The category with the most clips comes first; clips inside
+By the five categories the owner chose on 2026-12-23: قرآن، إيمان وعبادة، أخلاق، أسرة وتربية، نفسك.
+`HayatiExplore.clipCategory` reads `video.category` where a clip has one, and otherwise its `video.topic`: responsibility
+is under أخلاق, parenting under أسرة وتربية, emotions and communication under نفسك. Both come from the clip's title. The
+category only sorts: the interest a clip follows stays with its topic, so sorting a clip hides it from nobody. The topic
+`meaning` only says that the title did not tell, so with no `video.category` those clips are in no category and show under «موضوعات تانية». The category with the most clips comes first; clips inside
 one are ordered by title. The names live in `VID_TOPICS` in `js/explore.js`, in both languages.
 
 Today, on the default 1 to 10 minutes: 126 clips (إيمان وعبادة 35, قرآن 23, أخلاق 22, نفسك 21, موضوعات تانية 13,
