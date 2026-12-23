@@ -18,6 +18,7 @@ const PAGES = ['today', 'explore', 'prayers', 'quran', 'adhkar', 'hadith', 'game
     p.fonts = new Set(); p.on('request', r => { const m = r.url().match(/PlaypenSansArabic-700-(\w+)/); if (m) p.fonts.add(m[1]); });
     await p.goto(url + hash); await p.waitForTimeout(1000); return p;
   };
+  const tap = (p, s) => p.click(s, { timeout: 15000 }).catch(e => { throw new Error(`tap ${s}: ${e.message.split('\n')[0]}`); }); // names the tap that failed
   const go = async (p, h) => { await p.evaluate(x => { location.hash = x; }, h); await p.waitForTimeout(500); };
   const now = p => p.evaluate(() => ({ look: document.documentElement.dataset.look || '', theme: document.documentElement.dataset.theme || '',
     accent: getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(), hash: location.hash }));
@@ -108,22 +109,22 @@ const PAGES = ['today', 'explore', 'prayers', 'quran', 'adhkar', 'hadith', 'game
     const ids = p => p.evaluate(() => [...document.querySelectorAll('#main section[id], #main [id="motive"], #main .free-quick a')].map(x => x.id || x.getAttribute('href')).filter(Boolean));
     const a = await mk({ hash: '#today' }); await a.waitForTimeout(1500); const had = await ids(a); await a.ctx.close();
     const p = await mk({ settings: { look: 'balcony' }, hash: '#today' }); await p.waitForTimeout(1500);
-    const tag = k => p.click(`.balcony-tag[data-k="${k}"]`).then(() => p.waitForTimeout(300)), has = [];
+    const tag = k => tap(p, `.balcony-tag[data-k="${k}"]`).then(() => p.waitForTimeout(300)), has = [];
     eq(await p.evaluate(() => [document.querySelector('.balcony-tag[aria-pressed="true"]').dataset.k, document.querySelectorAll('.balcony-tag').length, document.getElementById('balcony-rest').open]), ['read', await p.evaluate(() => hasVideos() ? 4 : 3), false]);
     const text = JSON.parse(fs.readFileSync(path.join(__dirname, '../../hadith.json'), 'utf8')).h.find(x => x[0] === 1314)[2];
     ok(text.endsWith(await p.textContent('.balcony-table .fc-hadith')), 'the hadith is the dataset text');
     for (const k of ['pray', 'play']){ await tag(k); eq(await p.evaluate(() => document.activeElement.dataset.k), k); has.push(...await ids(p)); }
     eq(had.filter(x => !has.includes(x)), []);
-    await tag('pray'); await p.click('#hero [data-act="prayers-toggle"]'); await p.click('#hero [data-act="prayer-open"][data-p="asr"]'); await p.click('#hero [data-act="prayer-set"][data-s="ontime"]'); await p.waitForTimeout(400);
+    await tag('pray'); await tap(p, '#hero [data-act="prayers-toggle"]'); await tap(p, '#hero [data-act="prayer-open"][data-p="asr"]'); await tap(p, '#hero [data-act="prayer-set"][data-s="ontime"]'); await p.waitForTimeout(400);
     eq(await p.evaluate(() => JSON.parse(localStorage.getItem('hayati-v1')).days['2026-12-05'].prayers.asr), 'ontime');
-    await p.click('#balcony-rest > summary'); await p.waitForFunction(() => state.balconyRest === true); await p.evaluate(() => render()); ok(await p.locator('#free').isVisible(), 'the row stays open after a redraw');
+    await tap(p, '#balcony-rest > summary'); await p.waitForFunction(() => state.balconyRest === true); await p.evaluate(() => render()); ok(await p.locator('#free').isVisible(), 'the row stays open after a redraw');
     ok(!(await p.locator('#langbtn').isVisible()), 'the language is in Settings');
     const hit = q => q.evaluate(() => { scrollTo(0, 0); const at = s => { const e = document.querySelector(s), b = e.getBoundingClientRect(), t = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return e.contains(t); }; return [at('#day-pick'), [...document.querySelectorAll('#banner button')].every(b => { const r = b.getBoundingClientRect(); return b.contains(document.elementFromPoint(r.left + r.width / 2, r.top + 2)); })]; });
     eq(await hit(p), [true, true], 'a tap on the date reaches it, not the wordmark over the drawing');
     await p.evaluate(() => { state.undo = {label: 'x'}; render(); }); ok(await p.locator('#banner button').count() > 0, 'a banner'); eq(await hit(p), [true, true], 'a banner on the page keeps its buttons'); await p.evaluate(() => { state.undo = null; render(); });
     const first = await mk({ settings: { look: 'balcony' }, width: 360, hash: '#today' }); await first.evaluate(() => { state.days = {}; state.settings.setupDone = false; render(); });
     ok(await first.evaluate(() => { const a = document.getElementById('langbtn').getBoundingClientRect(), b = document.querySelector('.balcony-art .daybar').getBoundingClientRect(); return a.height >= 44 && (a.left >= b.right || a.top >= b.bottom); }), 'a first visit has the language button on Today, clear of the date');
-    eq(await hit(first), [true, true]); await first.click('#langbtn'); eq(await first.evaluate(() => LANG), 'en'); eq(first.errs, []); await first.ctx.close();
+    eq(await hit(first), [true, true]); await tap(first, '#langbtn'); eq(await first.evaluate(() => LANG), 'en'); eq(first.errs, []); await first.ctx.close();
     await p.evaluate(() => { state.day = '2026-12-04'; render(); }); eq(await p.locator('.balcony').count(), 0); ok(await p.locator('#hero').isVisible(), 'another day opens the usual page');
     eq(p.errs, []); await p.ctx.close(); });
 
@@ -137,11 +138,11 @@ const PAGES = ['today', 'explore', 'prayers', 'quran', 'adhkar', 'hadith', 'game
     eq(await p.evaluate(() => [document.querySelectorAll('.ex-card').length, document.querySelectorAll('.ex-end').length, document.querySelectorAll('.shelf-game .shelf-it').length]), [0, 1, 3]);
     eq(await p.evaluate(ids => ids.filter(id => (state.library || {})[id]), want.filter(x => x.startsWith('isl-'))), [], 'a title on a shelf is not a thing seen');
     await p.evaluate(axeSrc); const faults = () => p.evaluate(async () => (await axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] })).violations.filter(x => x.impact === 'serious' || x.impact === 'critical').map(x => x.id + ' ' + x.nodes.slice(0, 3).map(n => n.target.join(' ')).join(' | '))); eq(await faults(), []);
-    const id = (await ids('.shelf-read .shelf-it')).find(x => x.startsWith('isl-')); await p.click(`.shelf-it[data-id="${id}"]`); ok(await p.locator(`[id="ex-${id}"]`).isVisible(), 'a book opens its usual card'); await p.click('[data-act="ex-unshow"]'); eq(await ids('.shelf-read .shelf-it, .shelf-clip .shelf-it'), want);
-    await p.click('[data-act="ex-tab"][data-k="challenge"]'); eq(await ids('.shelf-game .shelf-it'), await p.evaluate(() => GAMES_LIST.map(g => g.id).sort()));
-    await p.click('[data-act="ex-tab"][data-k="videos"]'); await p.waitForSelector('.ex-cats'); eq(await p.evaluate(() => [...document.querySelectorAll('.ex-cats .ex-chip')].filter(x => !(x.querySelector('use').getBBox().width > 0)).map(x => x.dataset.k)), []);
-    await p.click('.ex-cats [data-k="family"]'); eq(await p.evaluate(() => [state.exVidTopic, document.querySelector('.ex-cats [data-k="family"]').getAttribute('aria-pressed')]), ['family', 'true']); eq(await faults(), []);
-    eq(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true); await p.click('[data-act="ex-tab"][data-k="challenge"]'); await p.click('.shelf-game [data-k="chess"]'); await p.waitForTimeout(500); eq(await p.evaluate(() => location.hash), '#games');
+    const id = (await ids('.shelf-read .shelf-it')).find(x => x.startsWith('isl-')); await tap(p, `.shelf-it[data-id="${id}"]`); ok(await p.locator(`[id="ex-${id}"]`).isVisible(), 'a book opens its usual card'); await tap(p, '[data-act="ex-unshow"]'); eq(await ids('.shelf-read .shelf-it, .shelf-clip .shelf-it'), want);
+    await tap(p, '[data-act="ex-tab"][data-k="challenge"]'); eq(await ids('.shelf-game .shelf-it'), await p.evaluate(() => GAMES_LIST.map(g => g.id).sort()));
+    await tap(p, '[data-act="ex-tab"][data-k="videos"]'); await p.waitForSelector('.ex-cats'); eq(await p.evaluate(() => [...document.querySelectorAll('.ex-cats .ex-chip')].filter(x => !(x.querySelector('use').getBBox().width > 0)).map(x => x.dataset.k)), []);
+    await tap(p, '.ex-cats [data-k="family"]'); eq(await p.evaluate(() => [state.exVidTopic, document.querySelector('.ex-cats [data-k="family"]').getAttribute('aria-pressed')]), ['family', 'true']); eq(await faults(), []);
+    eq(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true); await tap(p, '[data-act="ex-tab"][data-k="challenge"]'); await tap(p, '.shelf-game [data-k="chess"]'); await p.waitForTimeout(500); eq(await p.evaluate(() => location.hash), '#games');
     eq(p.errs, []); await p.ctx.close();
     const q = await mk({ settings: { explore }, hash: '#explore' }); await q.waitForFunction(() => document.querySelector('.ex-card') && state.exSet.lib); eq(await q.locator('.shelf, .pc').count(), 0, 'the current look keeps its cards'); await q.ctx.close(); });
 
