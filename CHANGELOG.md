@@ -1,6 +1,6 @@
-## 2026-12-23.08 — البلكونة's Explore and clip categories, hidden
+## 2026-12-23.09 — البلكونة's Explore and clip categories, hidden
 
-`APP_VERSION` 2026-12-23.07 → 2026-12-23.08 and `SHELL_CACHE` v216 → v217.
+`APP_VERSION` 2026-12-23.08 → 2026-12-23.09 and `SHELL_CACHE` v217 → v218.
 
 - Still hidden: only the link `#look/balcony` shows it, and Explore does not change for anyone else.
 - «لك» shows its set on wooden shelves: books to read, framed clips to watch and three games to play. It is the same set with the same end, and the pick of the day is its first book.
@@ -9,6 +9,13 @@
 - On «فيديوهات» the categories are arched windows with a picture each. Their order, numbers and filters are the same.
 - Subjects with no picture yet carry their name on the cover instead.
 - Nothing stored changes.
+
+## 2026-12-23.08 — البلكونة: «اتفرّج» shows its clip on a fresh start
+
+`APP_VERSION` 2026-12-23.07 → 2026-12-23.08 and `SHELL_CACHE` v216 → v217.
+
+- In the hidden look, «اتفرّج» on a fresh start showed no clip until the library had been opened somewhere else. It now fetches the library when tapped and says so while it waits.
+- Nothing else changes, and nothing changes without the look.
 
 ## 2026-12-23.07 — البلكونة's Today, hidden
 
