@@ -1,3 +1,12 @@
+## 2026-12-23.14 — أفعال: its buttons can be read
+
+`APP_VERSION` 2026-12-23.12 → 2026-12-23.14 and `SHELL_CACHE` v221 → v223. The pair between belongs to another open pull request.
+
+- In the hidden look أفعال, «صفحة الصلاة», «اختار مسار» and «كل المقاطع» had the colour of their own button by day or by night. They have the band's colour now.
+- The large words and page titles leave room for the letters that go below the line, and the circle of «اتفرّج» is whole.
+- After the welcome tour the keyboard goes to the verbs.
+- Nothing changes in any other look, and nothing stored changes.
+
 ## 2026-12-23.12 — the أفعال look, hidden
 
 `APP_VERSION` 2026-12-23.10 → 2026-12-23.12 and `SHELL_CACHE` v219 → v221. The pair between belongs to another open pull request.

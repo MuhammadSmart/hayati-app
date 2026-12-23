@@ -34,7 +34,7 @@ document.addEventListener("toggle", e => { if (e.target.id === "balcony-rest") s
 
 /* Today in أفعال (owner, 23 Dec 2026): five verbs in bands of flat colour, one of them open with the one thing to do now. The
    prayer card is on العبادات, one tap away, and heads «باقي يومك» with the rest of the day. */
-const verbArt = k => lookOf(state.settings) === "verbs" ? `<svg class="verb-art" viewBox="0 0 160 160" aria-hidden="true"><use href="icons/look-verbs.svg#${k}"/></svg>` : "";
+const verbArt = k => lookOf(state.settings) === "verbs" ? `<svg class="verb-art" viewBox="0 0 160 160" aria-hidden="true"><use href="icons/look-verbs-2.svg#${k}"/></svg>` : "";
 function verbsHome(now, rest){
   needFeatured(); if (state.balcony === "learn") needContent();
   const np = nextPrayer(), at = `${pName(np.p)} ${fmtTime(np.at)}`, page = S().readingPage || 1, on = state.balcony === "watch" && !hasVideos() ? "read" : state.balcony || "read", v = on === "watch" ? lookClip() : null, g = gToday(), path = learnPaths().find(p => p.done > 0 && p.done < p.items.length);

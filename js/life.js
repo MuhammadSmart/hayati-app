@@ -207,7 +207,7 @@
       const next = main.querySelector('#welcome-card [data-act="intro-next"]');
       if (next) next.focus({preventScroll: true});
     } else if (wantHero){
-      const hero = main.querySelector("#hero");
+      const hero = [...main.querySelectorAll("#hero, .balcony-table, .verbs")].find(x => x.getClientRects().length); /* a look can fold the prayer card away */
       if (hero){ const target = hero.querySelector("h2, h1") || hero; if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1"); target.focus({preventScroll: true}); }
     }
   });
