@@ -248,7 +248,8 @@ html[data-look][dir="ltr"] a.life-row::after{transform:rotate(225deg)}
 .sit-steps i{flex:1;height:8px;border-radius:4px;background:#251B45;opacity:.25}
 .sit-steps .on{opacity:1}
 .sit-pic{display:block;width:min(200px,54%);margin:0 auto 12px;--i2:#FFFAF0;--i3:#FFC83A;--i4:#251B45}
-.sit .ex-card{margin:0 0 14px;color:var(--ink)}
+.sit .ex-card{margin:0 0 14px}
+.sit .ex-card:not(.ex-puz){color:var(--ink)} /* the puzzle card is dark and has its own ink */
 .sit-over{margin:0 0 16px;text-align:center;font-size:17px}
 .sit-over b{display:block;font-family:var(--heading);font-weight:800;font-size:28px;line-height:1.4}
 /* Explore: paper cards, two books to a row, a clip on a row of its own, three games */
