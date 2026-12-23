@@ -90,8 +90,8 @@
 .shelf-it .tx{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;padding:0 8px;overflow-wrap:anywhere}
 .shelf-it .s{display:block;padding:2px 6px 0;font-size:12px;font-weight:400}
 .shelf-it .day{display:inline-block;margin:0 4px 4px;padding:0 8px;border-radius:9px;background:#FFC62E;color:#3B2140;font-size:12px}
-.pc{display:grid;place-items:center;height:92px;margin-bottom:7px;overflow:hidden}
-.pc>svg{display:block;width:100%;height:92px}
+.pc{display:grid;grid-template-rows:100%;place-items:center;height:92px;margin-bottom:7px;overflow:hidden}
+.pc>svg{display:block;width:100%;height:100%;overflow:visible} /* the whole drawing; its ground runs on past the box to the edges of the cover */
 .pc>b{padding:0 6px;font-family:var(--heading);font-size:17px;line-height:1.4}
 .shelf-read .shelf-it{margin-top:var(--h);border-radius:3px 7px 7px 3px;box-shadow:inset -6px 0 rgba(0,0,0,.2),3px 0 0 #FFF8E6,4px 0 0 rgba(0,0,0,.13)}
 .shelf-clip .shelf-it{align-self:stretch;padding:6px 6px 10px;background:var(--frame);color:#3B2140;box-shadow:0 3px 8px rgba(0,0,0,.2)}

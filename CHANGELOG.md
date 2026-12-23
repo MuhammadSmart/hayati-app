@@ -7,6 +7,7 @@
 - «القرآن» opens on the Nile like every other page, with the four links under it.
 - «حياتي» starts with where the Mushaf stopped and what was saved, then its usual rows as lists.
 - «تسجيل» records with one tap: the last prayer that has come, one, two or four pages, or adhkar. The message has Undo. The usual forms are under it.
+- Every drawing on the shelves and the clip categories shows whole; the frame used to cut some of them.
 - The eight subjects that had no picture on the shelves have one. The pictures' file has a new name, so a phone with the old copy gets the new one.
 - Nothing stored changes shape.
 
