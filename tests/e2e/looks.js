@@ -23,7 +23,7 @@ const PAGES = ['today', 'explore', 'prayers', 'quran', 'adhkar', 'hadith', 'game
   /* a tap that stops says which one, why, and what became of the tap before it, on a line of its own: tools/test-all.mjs keeps 200 characters
      of each FAIL line and nothing else once a retry passes. It waits for the page to settle and for
      a card that is opening (heroGrow, js/today.js, 340 ms) to finish: a button that moves between press and release loses the tap. */
-  const tap = async (p, s) => { await settle(p); await p.evaluate(() => Promise.all(document.getAnimations().filter(a => Number.isFinite(a.effect.getComputedTiming().endTime)).map(a => a.finished.catch(() => {})))); const before = await p.evaluate(() => window.__tap || 'none');
+  const tap = async (p, s) => { await settle(p); await p.evaluate(() => Promise.all(document.getAnimations().filter(a => a.playState === 'running' && Number.isFinite(a.effect.getComputedTiming().endTime)).map(a => a.finished.catch(() => {})))); const before = await p.evaluate(() => window.__tap || 'none');
     try { await p.click(s, { timeout: 15000 }); } catch (e) { const why = e.message.replace(/\x1b\[\d+m/g, '').split('\n').map(x => x.trim().replace(/^- /, '')).filter(x => /intercepts|waiting for|detached|not visible|not stable|not enabled|outside/.test(x));
       console.log(`FAIL tap ${s.slice(0, 50)}: ${[...new Set(why)].slice(-2).join('; ').slice(0, 40)}; before: ${before}`); throw new Error('a tap stopped, see its own line'); } };
   const go = async (p, h) => { await p.evaluate(x => { location.hash = x; }, h); await p.waitForTimeout(500); };
