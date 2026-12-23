@@ -5,7 +5,7 @@ const { serve, launch, settle, test, ok, eq, summary } = require('./lib');
 const { populated } = require('../fixtures/populated');
 const css = fs.readFileSync(path.join(__dirname, '../../css/looks.css'), 'utf8');
 const axeSrc = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
-const TOKENS = [...new Set([...css.matchAll(/(--[a-z0-9-]+):/g)].map(m => m[1]))].filter(t => !['--heading', '--sky', '--scene', '--home', '--wall'].includes(t) && !t.startsWith('--bar')); // the ones the app had before the looks
+const TOKENS = [...new Set([...css.matchAll(/(--[a-z0-9-]+):/g)].map(m => m[1]))].filter(t => !['--heading', '--sky', '--scene', '--home', '--wall', '--wall2', '--wood', '--wood2', '--frame'].includes(t) && !t.startsWith('--bar')); // the ones the app had before the looks
 const PAGES = ['today', 'explore', 'prayers', 'quran', 'adhkar', 'hadith', 'games', 'library', 'gym', 'people', 'reflect', 'life', 'settings', 'personalize'];
 (async () => {
   const browser = await launch(); const { server, url } = await serve();
@@ -138,6 +138,25 @@ const PAGES = ['today', 'explore', 'prayers', 'quran', 'adhkar', 'hadith', 'game
     eq(await w.evaluate(() => document.querySelector('.balcony-table h2').textContent === exGet(document.querySelector('.balcony-table [data-act="watch-open"]').dataset.id).title), true, 'the clip of the day, by its title'); eq(w.errs, []); await w.ctx.close();
     await p.evaluate(() => { state.day = '2026-12-04'; render(); }); eq(await p.locator('.balcony').count(), 0); ok(await p.locator('#hero').isVisible(), 'another day opens the usual page');
     eq(p.errs, []); await p.ctx.close(); });
+
+  await test('Explore in the look: the whole set stands on shelves and opens what it opened before; the clip categories have pictures and the games are all there', async () => {
+    const explore = { interests: ['islam', 'science', 'arabic', 'general', 'logic', 'programming', 'video', 'family', 'personal'] };
+    const p = await mk({ settings: { look: 'balcony', explore }, hash: '#explore', width: 360 });
+    await p.waitForFunction(() => document.querySelector('.shelf-read') && state.exSet.lib && document.querySelector('.shelf-it use').getBBox().width > 0, null, { timeout: 15000 });
+    const ids = sel => p.evaluate(x => [...document.querySelectorAll(x)].map(e => e.dataset.id || e.dataset.k).sort(), sel);
+    const want = await p.evaluate(() => { const f = exFeatured(); return [...new Set((f ? [f.id] : []).concat(state.exSet.ids))].sort(); });
+    ok(want.length >= 5, 'a set: ' + want.length); eq(await ids('.shelf-read .shelf-it, .shelf-clip .shelf-it'), want);
+    eq(await p.evaluate(() => [document.querySelectorAll('.ex-card').length, document.querySelectorAll('.ex-end').length, document.querySelectorAll('.shelf-game .shelf-it').length]), [0, 1, 3]);
+    eq(await p.evaluate(ids => ids.filter(id => (state.library || {})[id]), want.filter(x => x.startsWith('isl-'))), [], 'a title on a shelf is not a thing seen');
+    await p.evaluate(axeSrc); const faults = () => p.evaluate(async () => (await axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] })).violations.filter(x => x.impact === 'serious' || x.impact === 'critical').map(x => x.id + ' ' + x.nodes.slice(0, 3).map(n => n.target.join(' ')).join(' | '))); eq(await faults(), []);
+    const id = (await ids('.shelf-read .shelf-it')).find(x => x.startsWith('isl-')); await tap(p, `.shelf-it[data-id="${id}"]`); ok(await p.locator(`[id="ex-${id}"]`).isVisible(), 'a book opens its usual card'); await tap(p, '[data-act="ex-unshow"]'); eq(await ids('.shelf-read .shelf-it, .shelf-clip .shelf-it'), want);
+    await tap(p, '.ex-end [data-act="ex-next"]'); await p.waitForTimeout(300); eq(await p.evaluate(() => Math.abs(Math.round(document.querySelector('.shelf').getBoundingClientRect().top)) <= 80), true, 'a new set brings the person to its first shelf'); ok(JSON.stringify(await ids('.shelf-read .shelf-it, .shelf-clip .shelf-it')) !== JSON.stringify(want), 'and it is a new set');
+    await tap(p, '[data-act="ex-tab"][data-k="challenge"]'); eq(await ids('.shelf-game .shelf-it'), await p.evaluate(() => GAMES_LIST.map(g => g.id).sort()));
+    await tap(p, '[data-act="ex-tab"][data-k="videos"]'); await p.waitForSelector('.ex-cats'); eq(await p.evaluate(() => [...document.querySelectorAll('.ex-cats .ex-chip')].filter(x => !(x.querySelector('use').getBBox().width > 0)).map(x => x.dataset.k)), []);
+    await tap(p, '.ex-cats [data-k="family"]'); eq(await p.evaluate(() => [state.exVidTopic, document.querySelector('.ex-cats [data-k="family"]').getAttribute('aria-pressed')]), ['family', 'true']); eq(await faults(), []);
+    eq(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true); await tap(p, '[data-act="ex-tab"][data-k="challenge"]'); await tap(p, '.shelf-game [data-k="chess"]'); await p.waitForTimeout(500); eq(await p.evaluate(() => location.hash), '#games');
+    eq(p.errs, []); await p.ctx.close();
+    const q = await mk({ settings: { explore }, hash: '#explore' }); await q.waitForFunction(() => document.querySelector('.ex-card') && state.exSet.lib); eq(await q.locator('.shelf, .pc').count(), 0, 'the current look keeps its cards'); await q.ctx.close(); });
 
   await test('No page is wider than a 360 px phone in the look, in Arabic and in English', async () => {
     for (const lang of ['ar', 'en']){ const p = await mk({ settings: { look: 'balcony', lang }, hash: '#today', width: 360 }); await p.waitForTimeout(1500);

@@ -908,7 +908,7 @@ function exVideosTab(){
     : L("مفيش مقاطع هنا دلوقتي.", "No clips here right now.");
   return `<section class="ex-sec">
     <div class="row" style="justify-content:flex-end;margin-bottom:8px"><a class="btn sm ghost" href="#clips">${L("كتالوج المقاطع بالموضوع", "Clip catalog by subject")}</a></div>
-    ${topics.length > 1 ? `<div class="ex-chips ex-cats" role="group" aria-label="${L("الموضوع", "Topic")}">${[""].concat(topics).map(t => `<button type="button" class="ex-chip" data-act="ex-vid-topic" data-k="${esc(t)}" aria-pressed="${f === t}">${esc(t ? vidTopicL(t) : L("كل المواضيع", "All topics"))}${t ? ` <span class="muted">${all.filter(v => vTopic(v) === t).length}</span>` : ""}</button>`).join("")}</div>` : ""}
+    ${topics.length > 1 ? `<div class="ex-chips ex-cats" role="group" aria-label="${L("الموضوع", "Topic")}">${[""].concat(topics).map(t => `<button type="button" class="ex-chip" data-act="ex-vid-topic" data-k="${esc(t)}" aria-pressed="${f === t}"${lookCatStyle(t)}>${lookCat(t)}${esc(t ? vidTopicL(t) : L("كل المواضيع", "All topics"))}${t ? ` <span class="muted">${all.filter(v => vTopic(v) === t).length}</span>` : ""}</button>`).join("")}</div>` : ""}
     ${clipLenChips(all.length)}
     <div class="ex-chips one-row" data-sel="${esc(sp || "")}" role="group" aria-label="${L("المتحدث", "Speaker")}" style="margin-bottom:8px">${chip("", L("الكل", "All"), null)}${spks.map(k => chip(k, vidSpeakerL(k), cnt(k))).join("")}${nWatched ? `<button type="button" class="ex-chip" data-act="ex-vid-watched" aria-pressed="${!!watched}">${L("اتفرجت عليها", "Watched")} <span class="muted">${nWatched}</span></button>` : ""}</div>
     ${shown.length ? `<div class="ex-vgrid">${shown.map(v => `<button type="button" class="ex-vtile" data-act="watch-open" data-id="${esc(v.id)}" data-seen="${esc(v.id)}"><span class="ex-vthumb" data-fit="${clipFitOf(v)}"><img src="${clipThumb(v, v.video.frameSize || "hqdefault")}" alt="" loading="lazy" decoding="async" data-fb="${esc(v.video.youtube)}" data-size="${esc(v.video.frameSize || "hqdefault")}">${clipFitOf(v) === "fill" ? `<span class="ex-vdur">${exDur(v.estimatedDuration)}</span>` : ""}</span><b ${exDir(v)}>${esc(v.title)}</b><span class="small muted">${esc(vidSpeakerL(vSpeaker(v)) || v.video.channel || "")}${clipFitOf(v) === "whole" ? ` · ${esc(exDur(v.estimatedDuration))}` : ""}</span></button>`).join("")}</div>
@@ -937,6 +937,7 @@ function viewClips(){
 /* the games sit inside Challenges (owner, 2026-12-11): play happens on #games */
 function exGamesSec(){
   const games = typeof GAMES_LIST !== "undefined" ? GAMES_LIST : [];
+  if (lookOn()) return lookGames(games);
   return games.length ? `<section class="ex-sec"><h2>${L("ألعاب", "Games")}</h2><p class="small muted" style="margin:0 0 10px">${L("ألعاب تشغّل الدماغ، من غير عدّاد وقت ولا سلاسل أيام. تقدر تقف في أي وقت وتكمّل بعدين.", "Games that work your brain, with no timers or streaks. Stop any time and pick up later.")}</p>
     <div class="ex-cols">${games.map(g => { const c = typeof gContinue === "function" ? gContinue(g.id) : ""; return `<button type="button" class="ex-col c-game" data-act="g-go" data-k="${esc(g.id)}"><b>${esc(L(g.ar, g.en))}</b><span>${esc(L(g.descAr || "", g.descEn || ""))}</span>${c ? `<span class="g-cont">${esc(c)}</span>` : ""}</button>`; }).join("")}</div></section>` : "";
 }
@@ -972,6 +973,7 @@ function viewExplore(){
   if (state.exSet.visit !== state.visit && contentUsable()) exRecheckSet();
   const feat = tab === "for" ? exFeatured() : null, items = state.exSet.ids.map(id => exGet(id)).filter(Boolean).filter(it => !feat || it.id !== feat.id), calm = exCalm();
   const calmNote = calm ? `<p class="small ex-calm-note">${L("🌙 وضع المساء: اختيارات أهدى.", "🌙 Evening mode: calmer picks.")} <button type="button" class="btn sm ghost" data-act="ex-calm-off">${L("اقفله", "Turn off")}</button></p>` : "";
+  if (lookOn() && items.length) return head + calmNote + lookShelves(items, feat) + (tab === "for" && typeof GAMES_LIST !== "undefined" ? lookGames(GAMES_LIST.filter(g => LOOK_GAME[g.id])) : "") + exEnd() + (tab === "for" ? exContinue() : "") + exSettingsCard();
   return head + (feat ? exFeaturedCard(feat) : "") + calmNote + exSetHtml(items) + (tab === "for" ? exContinue() : "") + exSettingsCard();
 }
 function exSettingsCard(){
@@ -1875,7 +1877,7 @@ Object.assign(ACT, {
   "ex-only": el => { state.exOnly = el.dataset.c || null; state.exQ = ""; exNewSet(); render(); },
   "ex-preset": el => { state.exOnly = el.dataset.only || null; const v = el.dataset.intent || "surprise"; if (v === "challenge") state.exTab = "challenge"; else state.exIntent = v; if (el.dataset.time) state.exTime = +el.dataset.time; state.exQ = ""; state.exShow = null; state.exRead = null;
     exNewSet(); if (state.view !== "explore"){ location.hash = "#explore"; /* the tab is drawn by the render the route change causes, so focus waits one frame for it */ addEventListener("hashchange", () => requestAnimationFrame(exFocusTab), {once: true}); } else { render(); window.scrollTo(0, 0); if (v === "challenge") exFocusTab(); } },
-  "ex-next": () => { exNewSet(); render(); const s = document.querySelector(".ex-set"); if (s) s.scrollIntoView({block: "start"}); },
+  "ex-next": () => { exNewSet(); render(); const s = document.querySelector(".ex-set, .shelf"); if (s) s.scrollIntoView({block: "start"}); },
   "ex-reset-session": () => { state.exSession = null; exNewSet(); render(); },
   "ex-clear-filters": () => { state.exOnly = null; exNewSet(); render(); },
   "ex-add-interest": el => { const c = el.dataset.c, cur = exInterests() || []; if (!EX_CATS.some(x => x[0] === c)) return; saveExPrefs({interests: cur.includes(c) ? cur : cur.concat([c]), hidden: (exPrefs().hidden || []).filter(x => x !== c)}); state.watch = null; exNewSet(); toast(L(`«${exCatL(c)}» اتضافت لاهتماماتك.`, `“${exCatL(c)}” added to your interests.`)); render(); },
