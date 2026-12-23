@@ -77,6 +77,9 @@ const PAGES = ['today', 'explore', 'prayers', 'quran', 'adhkar', 'hadith', 'game
       for (const r of ['today', 'quran', 'mushaf']){ await go(p, '#' + r); await p.evaluate(() => document.body.classList.remove('m-full')); /* the Mushaf hides the header itself */ const x = await read(); eq([r, x.art, x.header, x.bar === sky], [r, '', true, false]); }
       await go(p, '#settings'); ok(await p.locator('#main [data-act="lang"]').isVisible(), 'the language is in Settings');
       ok(!(await p.locator('#langbtn').isVisible()), 'and not in the header'); eq(p.errs, []); await p.ctx.close(); }
+    for (const width of [430, 500, 700]){ const p = await mk({ settings: { look: 'balcony', lang: 'en' }, width }); // the moon and the minarets are drawn up to a fifth of the width
+      for (const r of ['settings', 'life', 'explore']){ await go(p, '#' + r); eq([width, r, await p.evaluate(() => { const h = document.querySelector('#main > :is(.daybar, .ex-head)'), b = h.getBoundingClientRect(); return Math.max(...[...h.children].map(x => x.getBoundingClientRect().bottom)) <= b.bottom - b.width * .198; })], [width, r, true]); }
+      await p.ctx.close(); }
     const p = await mk({}); eq(await p.evaluate(() => [document.querySelector('header.top').offsetHeight > 0, getComputedStyle(document.querySelector('#main > .daybar')).backgroundImage, document.querySelector('meta[name="theme-color"]').content]), [true, 'none', '#173C43']);
     await p.ctx.close(); });
 
@@ -114,6 +117,10 @@ const PAGES = ['today', 'explore', 'prayers', 'quran', 'adhkar', 'hadith', 'game
     await tag('pray'); await p.click('#hero [data-act="prayers-toggle"]'); await p.click('#hero [data-act="prayer-open"][data-p="asr"]'); await p.click('#hero [data-act="prayer-set"][data-s="ontime"]'); await p.waitForTimeout(400);
     eq(await p.evaluate(() => JSON.parse(localStorage.getItem('hayati-v1')).days['2026-12-05'].prayers.asr), 'ontime');
     await p.click('#balcony-rest > summary'); await p.waitForFunction(() => state.balconyRest === true); await p.evaluate(() => render()); ok(await p.locator('#free').isVisible(), 'the row stays open after a redraw');
+    ok(!(await p.locator('#langbtn').isVisible()), 'the language is in Settings');
+    const first = await mk({ settings: { look: 'balcony' }, width: 360, hash: '#today' }); await first.evaluate(() => { state.days = {}; state.settings.setupDone = false; render(); });
+    ok(await first.evaluate(() => { const a = document.getElementById('langbtn').getBoundingClientRect(), b = document.querySelector('.balcony-art .daybar').getBoundingClientRect(); return a.height >= 44 && (a.left >= b.right || a.top >= b.bottom); }), 'a first visit has the language button on Today, clear of the date');
+    await first.click('#langbtn'); eq(await first.evaluate(() => LANG), 'en'); eq(first.errs, []); await first.ctx.close();
     await p.evaluate(() => { state.day = '2026-12-04'; render(); }); eq(await p.locator('.balcony').count(), 0); ok(await p.locator('#hero').isVisible(), 'another day opens the usual page');
     eq(p.errs, []); await p.ctx.close(); });
 

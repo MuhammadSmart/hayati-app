@@ -8,6 +8,7 @@
 - What shows only at its time follows the table. Everything else Today had waits in one closed row, «باقي يومك», in the person's own order.
 - Another day from the date still opens the usual page.
 - In the look at night, cards take the prototype's blue and red text is lighter. The prayer card is plain night blue, without its teal sky.
+- In the look on a phone: titles stay clear of the moon and the skyline on wide phones, a notch no longer adds its space twice, and a first visit has the language button on Today.
 - «اقرأ» shows one hadith, number 1314 from رياض الصالحين as the app already carries it, without its section number.
 - Nothing stored changes.
 

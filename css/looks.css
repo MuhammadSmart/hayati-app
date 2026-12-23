@@ -21,11 +21,11 @@
    and the language button step aside there (Settings has the language), so حياتي is written once. */
 @media (max-width:760px){
   :root[data-look="balcony"] body{overflow-x:clip}
-  :root[data-look="balcony"] #langbtn{display:none}
+  :root[data-look="balcony"] body:not(:has(#setup)) #langbtn{display:none} /* a first visit keeps it, beside the welcome card */
   :root[data-look="balcony"] body:has(#main>:is(.daybar,.ex-head):first-child,#main>.g-wrap>.daybar:first-child):not(:has(#main .subnav a[href="#mushaf"][aria-current])) header.top{display:none}
   :root[data-look="balcony"] body:has(#main>:is(.daybar,.ex-head):first-child,#main>.g-wrap>.daybar:first-child):not(:has(#main .subnav a[href="#mushaf"][aria-current]))::before{background:var(--sky)}
   :root[data-look="balcony"] #main:has(>:is(.daybar,.ex-head):first-child,>.g-wrap>.daybar:first-child):not(:has(.subnav a[href="#mushaf"][aria-current])){padding-top:0}
-  :root[data-look="balcony"] #main:not(:has(.subnav a[href="#mushaf"][aria-current])) :is(#main>.daybar,#main>.ex-head,#main>.g-wrap>.daybar):first-child{--ink-3:var(--ink);align-items:flex-start;align-content:flex-start;margin:0 -16px 16px;padding:calc(12px + env(safe-area-inset-top,0px)) 16px max(78px,20.5vw);background:var(--scene) center bottom/max(100%,390px) auto no-repeat,var(--sky)}
+  :root[data-look="balcony"] #main:not(:has(.subnav a[href="#mushaf"][aria-current])) :is(#main>.daybar,#main>.ex-head,#main>.g-wrap>.daybar):first-child{--ink-3:var(--ink);align-items:flex-start;align-content:flex-start;margin:0 -16px 16px;padding:12px 16px max(78px,20.5vw);background:var(--scene) center bottom/max(100%,390px) auto no-repeat,var(--sky)}
   :root[data-look="balcony"] .bnav{background:var(--bar);border-top-color:transparent}
   :root[data-look="balcony"] .bnav button{color:var(--bar-ink)}
   :root[data-look="balcony"] .bnav button svg{box-sizing:content-box;padding:3px 14px;border-radius:15px}
@@ -50,7 +50,7 @@
 /* Today (js/looks.js): the balcony, then the table it stands on, then the closed row */
 :root[data-look="balcony"] .balcony{background:var(--wall)}
 .balcony-art{position:relative;aspect-ratio:390/480;max-width:480px;margin-inline:auto;background:var(--home) center/cover no-repeat}
-:root[data-look="balcony"] .balcony-art .daybar{position:absolute;top:8px;inset-inline-end:16px;margin:0;text-align:end;--ink-3:var(--ink);--gold:var(--ink)}
+:root[data-look="balcony"] .balcony-art .daybar{position:absolute;top:8px;inset-inline-end:16px;max-width:calc(100% - 120px);margin:0;text-align:end;--ink-3:var(--ink);--gold:var(--ink)}
 :root[data-look="balcony"] .balcony-art .daybar :is(div:first-child,.row){justify-content:flex-end}
 :root[data-look="balcony"] #main .balcony-art .daybar h1{font-size:16px}
 .balcony-tag{position:absolute;transform:translate(-50%,-50%);min-height:48px;padding:0 16px;border:0;border-radius:24px;background:#FFF;color:#3B2140;font:inherit;font-weight:600;white-space:nowrap;box-shadow:0 3px 0 rgba(59,33,64,.2);cursor:pointer}
@@ -73,7 +73,8 @@
 @media (max-width:760px){
   :root[data-look="balcony"] body:has(#main>.balcony)::before{background:var(--wall)}
   :root[data-look="balcony"] body:has(#main>.balcony) header.top{position:absolute;inset-inline:0;background:none;border:0}
+  :root[data-look="balcony"] body:has(#main>.balcony) header.top .wrap{flex-direction:column;align-items:flex-start}
   :root[data-look="balcony"] #main:has(>.balcony){padding-top:0}
-  .balcony{margin-inline:-16px;padding-top:env(safe-area-inset-top,0px)}
+  .balcony{margin-inline:-16px}
   .balcony-table{margin-inline:-16px;padding-inline:16px}
 }
