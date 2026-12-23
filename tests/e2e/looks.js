@@ -5,7 +5,7 @@ const { serve, launch, test, ok, eq, summary } = require('./lib');
 const { populated } = require('../fixtures/populated');
 const css = fs.readFileSync(path.join(__dirname, '../../css/looks.css'), 'utf8');
 const axeSrc = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
-const TOKENS = [...new Set([...css.matchAll(/(--[a-z0-9-]+):/g)].map(m => m[1]))].filter(t => !['--heading', '--sky', '--scene', '--home', '--wall'].includes(t) && !t.startsWith('--bar')); // the ones the app had before the looks
+const TOKENS = [...new Set([...css.matchAll(/(--[a-z0-9-]+):/g)].map(m => m[1]))].filter(t => !['--heading', '--sky', '--scene', '--home', '--wall', '--wall2', '--wood', '--wood2', '--frame'].includes(t) && !t.startsWith('--bar')); // the ones the app had before the looks
 const PAGES = ['today', 'explore', 'prayers', 'quran', 'adhkar', 'hadith', 'games', 'library', 'gym', 'people', 'reflect', 'life', 'settings', 'personalize'];
 (async () => {
   const browser = await launch(); const { server, url } = await serve();
