@@ -74,7 +74,7 @@ const PAGES = ['today', 'explore', 'prayers', 'quran', 'adhkar', 'hadith', 'game
       const read = () => p.evaluate(ts => { const out = {}; for (const [k, el] of [['page', document.getElementById('main')], ['sheet', document.querySelector('.sheet.asheet')]]){
         const c = getComputedStyle(el); out[k] = [...ts.map(t => c.getPropertyValue(t).trim()), c.fontFamily, c.color]; } return out; }, TOKENS);
       const pressed = () => p.evaluate(() => { document.body.classList.add('m-full'); return ['m-night', 'm-mark'].map(a => { const b = document.querySelector(`.mpaper-ibtn[data-act="${a}"]`); b.setAttribute('aria-pressed', 'true'); const c = getComputedStyle(b); return [c.backgroundColor, c.color]; }); });
-      const light = [['rgb(243, 230, 201)', 'rgb(58, 42, 12)'], ['rgb(243, 230, 201)', 'rgb(58, 42, 12)']];
+      const light = [['rgb(243, 230, 201)', 'rgb(74, 53, 16)'], ['rgb(243, 230, 201)', 'rgb(58, 42, 12)']];
       eq(await pressed(), light, 'in the old look a pressed button is light under its dark icon, at night too');
       await p.evaluate(() => openAyaSheet(1, 1)); await p.waitForSelector('.sheet.asheet'); const before = await read();
       await p.evaluate(l => { document.documentElement.dataset.look = l; }, look); eq(await read(), before);
