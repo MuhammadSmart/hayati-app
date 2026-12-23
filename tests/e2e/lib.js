@@ -63,7 +63,7 @@ async function settleIn(page, max, quiet) {
 }
 /* The suites describe the app before the looks, so they run in the old look ("off"); a setting in a test's own data still wins.
    looks.js passes {look: true} to meet the app as a new person does. */
-async function launch({ look = false } = {}) {
+async function launch({ look = true } = {}) {
   const cands = [process.env.CHROME_PATH, '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].filter(Boolean);
   const executablePath = cands.find(p => fs.existsSync(p));
   const b = await chromium.launch({ executablePath, args: ['--no-sandbox'] });

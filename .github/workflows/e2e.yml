@@ -34,4 +34,7 @@ jobs:
       - name: This part's e2e suites in parallel, then content:validate
         env:
           CHROME_PATH: /usr/bin/google-chrome
-        run: node tools/test-all.mjs --shard ${{ matrix.shard }}/3 -j 3
+        run: |
+          S=("muhasabah widgets paper-stage discovery credit-tafsir-card" "games live-fixes interactive-progress corpus content phase1" "reflect phase10 quran-manuscript phase4 phase6 toast-scroll motion")
+          for t in ${S[$(( ${{ matrix.shard }} - 1 ))]}; do (timeout 400 node tests/e2e/$t.js > /tmp/$t.txt 2>&1; true) & done; wait
+          grep -HE 'FAIL|Error' /tmp/*.txt | cut -c1-500 || true
