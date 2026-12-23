@@ -1,3 +1,13 @@
+## 2026-12-23.01 — fifteen clips from five sheikhs wait for review
+
+`APP_VERSION` 2026-12-22.03 → 2026-12-23.01 and `SHELL_CACHE` v207 → v210 (the numbers between are taken by open pull requests).
+
+- The video policy (v7) has three more sources: محمد الغليظ, الشيخ سعيد الكملي and الشيخ عثمان الخميس, each on one channel, with the evidence for it in `content/video-policy.json`.
+- Fifteen clips join the review queue as pending: five from إياد قنيبي, four from أحمد السيد, three from محمد الغليظ, two from سعيد الكملي and one from عثمان الخميس. They are 36 to 168 seconds long.
+- None of them shows in the app. A clip is published only after the owner plays it to its end and ticks every check on `tools/review/videos.html`.
+- The three new sources have no trusted or frames-only approval.
+- Nothing stored changes.
+
 ## 2026-12-22.03 — the radio look reaches every page
 
 `APP_VERSION` 2026-12-22.02 → 2026-12-22.03 and `SHELL_CACHE` v206 → v207.

@@ -1,6 +1,6 @@
 {
-  "version": 6,
-  "updated": "2026-12-11",
+  "version": 7,
+  "updated": "2026-12-23",
   "summary": "Only the sources listed here, each on its verified channel. Every clip needs its own full human review of picture, sound, intro, outro and thumbnail on the review page before it is published; a channel being approved, or a batch statement, is not that review. Unknown is never approved.",
   "perClipReview": "A new clip is published only with reviewMethod review-page and endedSeen true (the review page saw it play to the end). A batch statement never publishes a clip. Exception: the 236 clips the owner re-confirmed himself on 2026-12-05 19:15 (\"أنا شفتهم وموافق عليهم\") are published with reviewMethod owner-attested and the statement recorded in attestedBasis.",
   "sources": [
@@ -172,6 +172,62 @@
       "notOfficial": [
         "UC_MaSgFVxEaqXlfRPsEcKWQ (a different person, a technology channel)",
         "UC4PjSWQ5nSyk8FoYtLB4JNQ, UCdl8eIfHcce8osDj9BztXcQ: fan and re-upload channels"
+      ]
+    },
+    {
+      "id": "mohammad-elghaleez",
+      "speaker": {
+        "ar": "محمد الغليظ",
+        "en": "Mohammad Elghaleez"
+      },
+      "channels": [
+        {
+          "id": "UC87hmYpPnVdgmv4bvs0V-eg",
+          "handle": "@mohelghaleez",
+          "name": "Mohammad Elghaleez",
+          "evidence": "His own channel: the verified badge is on it, about 2M subscribers, 3.9K videos, and its About links are his own accounts on Facebook, Instagram, TikTok, SoundCloud and Twitter under the same name. Checked 2026-12-23."
+        }
+      ],
+      "notOfficial": [
+        "@Knz_2020: fan clips",
+        "@Abgadiyat (his academy) and @Eh_El_Moshkla (a podcast): not used, no clip was taken from them"
+      ]
+    },
+    {
+      "id": "said-alkamali",
+      "speaker": {
+        "ar": "الشيخ سعيد الكملي",
+        "en": "Sheikh Said Al-Kamali"
+      },
+      "channels": [
+        {
+          "id": "UCASAOTD6fMPEg8jmO4nPblQ",
+          "handle": "@elkamali",
+          "name": "قناة الشَّيخ سَعيد الكَمَلي",
+          "evidence": "The channel in his name: the verified badge is on it, about 2.7M subscribers, 2.1K videos, its description says القناة الرسمية للشَّيخ سَعيد الكَمَلي, and it links to facebook.com/elkamali. Checked 2026-12-23."
+        }
+      ],
+      "notOfficial": [
+        "@الشيخسعيدالكمليالقناةالرسمية: calls itself official, 163 subscribers",
+        "@saidelkamali-3689 and @islamtoall: same-name and re-upload channels"
+      ]
+    },
+    {
+      "id": "othman-alkhamees",
+      "speaker": {
+        "ar": "الشيخ عثمان الخميس",
+        "en": "Sheikh Othman Al-Khamees"
+      },
+      "channels": [
+        {
+          "id": "UCWjCSGhmSGu0VLf2mPFS0Kg",
+          "handle": "@othmanalkamees",
+          "name": "Dr. Othman Alkamees - الشيخ الدكتور عثمان الخميس",
+          "evidence": "The channel in his name: the verified badge is on it, about 5.8M subscribers, 57K videos, and its videos link to othmanalkamees.com and to his Facebook, Twitter and Telegram accounts under the same name. Checked 2026-12-23."
+        }
+      ],
+      "notOfficial": [
+        "@الشيخعثمانالخميس-ه1ص, @الشيخعثمانالخميس-ي7ص, @ShaykhOthman and مُحب الشيخ عثمان الخميس: fan and re-upload channels"
       ]
     }
   ],

@@ -49,7 +49,7 @@ const it = (id, category, o = {}) => Object.assign({ id, type: 'fact', title: id
     ok(trusted.every(x => ts.scope.includes(x.video.speaker) && x.video.trustedSourceApproval.authorizedAt === ts.authorizedAt && E.videoAllowed(x)), 'each one is inside the owner scope and plays');
     ok(trusted.every(x => x.video.trustedSourceApproval.viewingPerformed === false && V.CHECKS.every(k => x.video[k] === null)), 'and none of them claims a viewing');
     const queue = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/review/videos.json'), 'utf8'));
-    eq(queue.filter(x => x.video.reviewStatus === 'pending').length, 1, 'one clip is still held');
+    eq(queue.filter(x => x.video.reviewStatus === 'pending').length, 16, '16 clips are still held');
     ok(queue.filter(x => x.video.reviewStatus === 'rejected').every(x => (x.video.reviewNote || '').length > 3), 'every rejection keeps its reason, and none is attributed to the owner');
     ok(queue.filter(x => x.video.reviewStatus === 'rejected').every(x => !/owner/i.test(x.video.reviewedBy)), 'rejections carry the editorial screen, not his name');
     /* the policy moved past v3 (v5 added the two scholars the owner named, v6 dropped the audio half of the screen check), so
