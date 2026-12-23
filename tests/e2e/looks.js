@@ -1,7 +1,7 @@
 // The looks (css/looks.css): put on by #look/<id>, kept after a reload, taken off by #look/off, and not offered in Settings
 // before they are ready. The Mushaf keeps its own colours, no page overflows, and the text has enough contrast.
 const fs = require('fs'), path = require('path');
-const { serve, launch, test, ok, eq, summary } = require('./lib');
+const { serve, launch, settle, test, ok, eq, summary } = require('./lib');
 const { populated } = require('../fixtures/populated');
 const css = fs.readFileSync(path.join(__dirname, '../../css/looks.css'), 'utf8');
 const axeSrc = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
@@ -14,11 +14,17 @@ const PAGES = ['today', 'explore', 'prayers', 'quran', 'adhkar', 'hadith', 'game
     await ctx.clock.setFixedTime(new Date(`2026-12-05T${at}:00+02:00`)); // the look changes with the hour
     const d = populated('2026-12-05'); Object.assign(d.settings, settings);
     await ctx.addInitScript(x => { if (!localStorage.getItem('hayati-v1')) localStorage.setItem('hayati-v1', x); }, JSON.stringify(d));
+    await ctx.addInitScript(() => { let down; const name = e => e && (e.closest('[data-act],summary') || e).outerHTML.slice(0, 40);
+      addEventListener('pointerdown', e => { down = e.target; window.__tap = name(down) + ' pressed'; }, true); addEventListener('pointerup', () => { if (down && !down.isConnected) window.__tap += ', replaced before release'; }, true); addEventListener('click', e => { window.__tap += ', click on ' + (e.target === down ? 'it' : name(e.target)); }, true); });
     const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); p.ctx = ctx;
     p.fonts = new Set(); p.on('request', r => { const m = r.url().match(/PlaypenSansArabic-700-(\w+)/); if (m) p.fonts.add(m[1]); });
     await p.goto(url + hash); await p.waitForTimeout(1000); return p;
   };
-  const tap = (p, s) => p.click(s, { timeout: 15000 }).catch(e => { throw new Error(`tap ${s}: ${e.message.split('\n')[0]}`); }); // names the tap that failed
+  /* a tap that stops says which one, why, and what became of the tap before it, on a line of its own: tools/test-all.mjs keeps 200 characters
+     of each FAIL line and nothing else once a retry passes. The page is settled first, since a redraw between press and release loses a tap. */
+  const tap = async (p, s) => { await settle(p); const before = await p.evaluate(() => window.__tap || 'none');
+    try { await p.click(s, { timeout: 15000 }); } catch (e) { const why = e.message.replace(/\x1b\[\d+m/g, '').split('\n').map(x => x.trim().replace(/^- /, '')).filter(x => /intercepts|waiting for|detached|not visible|not stable|not enabled|outside/.test(x));
+      console.log(`FAIL tap ${s.slice(0, 50)}: ${[...new Set(why)].slice(-2).join('; ').slice(0, 90)}; before: ${before}`); throw new Error('a tap stopped, see its own line'); } };
   const go = async (p, h) => { await p.evaluate(x => { location.hash = x; }, h); await p.waitForTimeout(500); };
   const now = p => p.evaluate(() => ({ look: document.documentElement.dataset.look || '', theme: document.documentElement.dataset.theme || '',
     accent: getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(), hash: location.hash }));
