@@ -98,6 +98,9 @@ function route(){ let h = location.hash.slice(1), show = null; const prev = stat
   if (h === "more") h = "life"; /* 2A: the old More hub is now My Life; the link keeps working */
   /* the Work page and the field-courses page are gone: an old #work or #work-courses link lands on Today */
   if (h === "work" || h === "work-courses" || h.startsWith("work-courses/")){ h = "today"; try { history.replaceState(null, "", "#today"); } catch (e){} }
+  /* #explore/sit is the sitting of the قعدة look (js/looks.js); it is part of Explore, so the night lock and the interests hold there */
+  state.sitOpen = h === "explore/sit" && lookOf(state.settings) === "sitting"; if (h === "explore/sit") h = "explore";
+  if (state.watch && state.watch.sit && h !== "watch" && !state.sitOpen) state.watch = null; /* its one clip is not the queue of any other page */
   if (h.startsWith("item/")){ try { show = decodeURIComponent(h.slice(5)).slice(0, 120); } catch (e){} h = "explore"; }
   /* #mushaf/<surah>/<ayah> opens the reader at that ayah (#92). The hash is left as it is, so the link stays shareable
      and Back/Forward walk the ayah views; the page itself is resolved by viewMushaf once quran.json is here, because the

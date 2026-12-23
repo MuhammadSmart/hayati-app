@@ -162,7 +162,6 @@ html[data-look][dir="ltr"] :is(a.life-row,#life-mine .life-row)::after{transform
 .verb:has([aria-expanded="true"]){display:flex;flex-direction:column;min-height:256px;padding-bottom:18px}
 .verb [aria-expanded="true"] b{padding:4px 0 14px;font-size:76px;line-height:1.3}
 .verb p{margin:0 18px 12px;padding-inline-end:100px;font-size:21px;font-weight:500;line-height:1.45;overflow-wrap:anywhere}
-/* as strong as a.btn:not(.primary):not(.danger) in css/app.css, which gives links the page's ink */
 .verb :is(a,button).btn:not(.primary):not(.danger){align-self:flex-start;margin:auto 18px 0;border-color:transparent;background:var(--t);color:var(--k)}
 .verb :is(button,a):focus-visible{outline:3px solid var(--t);outline-offset:-5px}
 .verb .btn:focus-visible{outline-offset:2px}
@@ -177,6 +176,7 @@ html[data-look][dir="ltr"] :is(a.life-row,#life-mine .life-row)::after{transform
 :root[data-look="verbs"] .shelf-clip{--k:var(--k3)} :root[data-look="verbs"] .shelf-game{--k:var(--k4);--t:var(--k4t)}
 :root[data-look="verbs"] .shelf h2{padding:14px 18px 6px;font-size:32px;line-height:1.4}
 :root[data-look="verbs"] .shelf-row{display:block;padding:0}
+:root[data-look="verbs"] .shelf-game{margin-bottom:14px}
 :root[data-look="verbs"] .shelf-row::after,:root[data-look="verbs"] .shelf-clip .pc::after{display:none}
 :root[data-look="verbs"] .shelf .shelf-it{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-height:76px;margin:0;padding:10px 18px;padding-inline-end:84px;border-radius:0;box-shadow:none;background:none;color:inherit;font-size:19px;font-weight:500;text-align:start}
 :root[data-look="verbs"] .shelf .shelf-it::before{content:"";position:absolute;inset:0 18px auto;height:1px;background:currentColor;opacity:.3}
@@ -193,3 +193,84 @@ html[data-look][dir="ltr"] :is(a.life-row,#life-mine .life-row)::after{transform
 :root[data-look="verbs"] .ex-cats .ex-chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
 :root[data-look="verbs"] .ex-cats .ex-chip[aria-pressed="true"] .muted{color:inherit}
 :root[data-look="verbs"] .ex-cats .pc{flex:none;width:40px;height:40px;margin:0;border-radius:8px;background:var(--i1)}
+
+/* قعدة (owner, 23 Dec 2026): cut paper. It too shares every rule above that names no look; --q-* are the colours of the paper. */
+:root[data-look="sitting"]{--bg:#FFFFFF; --surface:#F3F0FA; --surface-2:#E9E4F5; --line:#D9D4E4; --ink:#251B45; --ink-2:#453A68; --ink-3:#5B5178; --accent:#251B45; --accent-ink:#FFFFFF; --accent-soft:#FFE9A8; --gold:#7A4600; --gold-soft:#FFEBB0; --brass:#FFC83A; --night:#251B45; --night-2:#3A2C6B;
+  --sky:#8FD2F7; --scene:url("../icons/look-sitting-day.svg"); --bar:#FFFFFF; --bar-ink:#251B45; --bar-on:#FFC83A; --bar-on-ink:#251B45;
+  --q-pap:#8FD2F7; --q-sun:#FFC83A; --q-coral:#FF6A4D; --q-leaf:#17805B; --q-sky:#7CCAF5; --q-pink:#FFB3CF; --q-cloud:#FFFAF0; --q-hill1:#FFB14A; --q-hill2:#FF9A6B; --q-hill3:#FFB3CF;
+  --heading:"Baloo Bhaijaan 2","Almarai",sans-serif; --ui:"Almarai",system-ui,"Segoe UI",Tahoma,sans-serif}
+@media (prefers-color-scheme:dark){:root[data-look="sitting"]:not([data-theme="light"]){--bg:#1C1436; --surface:#2C2250; --surface-2:#382C62; --line:#564A72; --ink:#FFF6E4; --ink-2:#E0D5D8; --ink-3:#BFB3C8; --accent:#FFC83A; --accent-ink:#251B45; --accent-soft:#4A3A5E; --gold:#FFD060; --gold-soft:#463663; --brass:#FFC83A; --night:#120C26; --night-2:#2C2250; --sky:#392C68; --scene:url("../icons/look-sitting-night.svg"); --bar:#1C1436; --bar-ink:#FFF6E4; --bar-on:#E9A91F; --bar-on-ink:#251B45; --q-pap:#392C68; --q-sun:#E9A91F; --q-coral:#FF7D61; --q-leaf:#17805B; --q-sky:#4B9FD0; --q-pink:#E98BB0; --q-cloud:#6A5A9C; --q-hill1:#D98A2B; --q-hill2:#D0663F; --q-hill3:#C46A94}}
+:root[data-look="sitting"][data-theme="dark"]{--bg:#1C1436; --surface:#2C2250; --surface-2:#382C62; --line:#564A72; --ink:#FFF6E4; --ink-2:#E0D5D8; --ink-3:#BFB3C8; --accent:#FFC83A; --accent-ink:#251B45; --accent-soft:#4A3A5E; --gold:#FFD060; --gold-soft:#463663; --brass:#FFC83A; --night:#120C26; --night-2:#2C2250; --sky:#392C68; --scene:url("../icons/look-sitting-night.svg"); --bar:#1C1436; --bar-ink:#FFF6E4; --bar-on:#E9A91F; --bar-on-ink:#251B45; --q-pap:#392C68; --q-sun:#E9A91F; --q-coral:#FF7D61; --q-leaf:#17805B; --q-sky:#4B9FD0; --q-pink:#E98BB0; --q-cloud:#6A5A9C; --q-hill1:#D98A2B; --q-hill2:#D0663F; --q-hill3:#C46A94}
+:root[data-look="sitting"]:not([data-theme="dark"]) :is(#main:not(:has(.subnav a[href="#mushaf"][aria-current])),.sheet:not(:has(.msheet),.asheet)){--good:#256329;--warn:#7A4600;--bad:#9C1F17}
+:root[data-look="sitting"] #main:not(:has(.subnav a[href="#mushaf"][aria-current])) :is(.daybar h1,.ex-head h1){font-weight:800;font-size:30px}
+:root[data-look="sitting"] #main:not(:has(.subnav a[href="#mushaf"][aria-current])) .home-head .daybar h1{font-size:19px}
+:root[data-look="sitting"] #main:not(:has(.subnav a[href="#mushaf"][aria-current])) :is(.card h2,.shelf h2){font-weight:800}
+:root[data-look="sitting"] #main:not(:has(.subnav a[href="#mushaf"][aria-current])) .card{border-radius:22px}
+/* a title this large takes its own line above the search in Explore */
+:is(:root[data-look="verbs"],:root[data-look="sitting"]) .ex-head h1{flex:1 0 100%}
+@media (max-width:760px){
+  :root[data-look="sitting"] .bnav{border-top-color:var(--line)}
+  :root[data-look="sitting"] .bnav button.add svg{background:var(--q-coral);color:#251B45}
+  :is(.sit-top,.sit-plan,.sit){margin-inline:-16px}
+}
+/* Today: the time you have, the road, then the prayer and the Mushaf */
+.sit-top{position:relative;overflow:hidden;background:var(--q-pap)}
+.sit-top>svg{position:absolute;inset:0;width:100%;height:100%}
+.sit-top h2{position:relative;margin:0;padding:12px 18px 0;font-family:var(--heading);font-weight:800;font-size:40px;line-height:1.25}
+.sit-mins{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-width:420px;padding:6px 14px 14px}
+.sit-mins button{position:relative;display:grid;place-content:center;justify-items:center;height:104px;padding:0;border:0;background:none;color:#251B45;font:inherit;cursor:pointer}
+.sit-mins svg{position:absolute;inset:0;margin:auto;width:100px;height:100px}
+.sit-mins b{position:relative;font-family:var(--heading);font-weight:800;font-size:34px;line-height:1}
+.sit-mins span{position:relative;font-size:14px;font-weight:700}
+.sit-mins [aria-pressed="false"]{transform:scale(.84)}
+.sit-mins [aria-pressed="true"] svg{transform:rotate(14deg)}
+.sit-mins [aria-pressed="true"] .sh{stroke:var(--ink);stroke-width:3}
+.sit-mins button:focus-visible{outline:3px solid var(--ink);outline-offset:-2px;border-radius:26px}
+.sit-plan{padding:10px 16px 20px;background:var(--q-sun);color:#251B45}
+.sit-plan h2{margin:0;font-family:var(--heading);font-weight:800;font-size:25px;line-height:1.3}
+.sit-plan p{margin:0;font-size:16px}
+.sit-road{display:block;width:calc(100% + 32px);max-width:480px;margin:4px auto 10px;margin-inline-start:-16px}
+@media (min-width:480px){.sit-road{width:100%;margin-inline:auto}}
+.sit-road text{text-anchor:middle;fill:#251B45;font-family:var(--ui);font-size:14px}
+.sit-road .sit-w{font-family:var(--heading);font-weight:800;font-size:19px}
+.sit-road .sit-done{font-size:26px}
+:is(.sit-plan,.sit)>:is(a,button).btn:not(.primary):not(.danger){display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;border-color:transparent;background:#251B45;color:#FFFFFF;font-weight:700}
+:is(.sit-plan,.sit)>.btn:focus-visible{outline:3px solid #251B45;outline-offset:3px}
+.sit-rows{margin-bottom:14px}
+.sit-rows>*{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:60px;padding:10px 4px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:start;text-decoration:none;cursor:pointer}
+.sit-rows span{color:var(--ink-3)}
+.sit-rows>:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+/* the sitting itself */
+.sit{margin-bottom:14px;padding:6px 16px 20px;background:var(--q-sun);color:#251B45}
+.sit-bar{display:flex;align-items:center;gap:8px}
+.sit-x{display:grid;place-items:center;flex:none;width:48px;height:48px;margin-inline-start:-12px;color:inherit}
+.sit-x svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round}
+.sit-x:focus-visible{outline:3px solid #251B45;outline-offset:-6px}
+.sit-steps{display:flex;flex:1;gap:8px}
+.sit-steps i{flex:1;height:8px;border-radius:4px;background:#251B45;opacity:.25}
+.sit-steps .on{opacity:1}
+.sit-pic{display:block;width:min(200px,54%);margin:0 auto 12px;--i2:#FFFAF0;--i3:#FFC83A;--i4:#251B45}
+.sit .ex-card{margin:0 0 14px}
+.sit .ex-card:not(.ex-puz){color:var(--ink)} /* the puzzle card is dark and has its own ink */
+.sit-over{margin:0 0 16px;text-align:center;font-size:17px}
+.sit-over b{display:block;font-family:var(--heading);font-weight:800;font-size:28px;line-height:1.4}
+/* Explore: paper cards, two books to a row, a clip on a row of its own, three games */
+:root[data-look="sitting"] .shelf{--i2:#FFFAF0;--i3:#FFC83A;--i4:#251B45;margin-bottom:18px;padding:0;background:none}
+:root[data-look="sitting"] .shelf h2{padding:6px 16px 8px;font-size:25px}
+:root[data-look="sitting"] .shelf-row{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;margin-bottom:10px}
+:root[data-look="sitting"] .shelf-clip .shelf-row{grid-template-columns:minmax(0,1fr)}
+:root[data-look="sitting"] .shelf-game .shelf-row{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+:root[data-look="sitting"] .shelf-row::after{display:none}
+:root[data-look="sitting"] .shelf .shelf-it{margin:0;padding:8px 8px 12px;border-radius:20px;background:#FFFAF0;color:#251B45;font-size:15px;box-shadow:0 0 0 1px rgba(37,27,69,.1),0 5px 0 rgba(37,27,69,.14)}
+:root[data-look="sitting"] .shelf .pc{height:96px;border-radius:14px;background:var(--cb)}
+:root[data-look="sitting"] .shelf-game .pc{height:78px}
+:root[data-look="sitting"] .shelf-clip .shelf-it{display:grid;grid-template-columns:116px minmax(0,1fr);column-gap:12px;align-content:center;justify-items:start;text-align:start}
+:root[data-look="sitting"] .shelf-clip .pc{grid-row:span 3;width:116px;height:84px;margin:0}
+:root[data-look="sitting"] .shelf-clip .shelf-it>:not(.pc){grid-column:2;padding-inline:0}
+:root[data-look="sitting"] .shelf-it .day{background:#FFC83A;color:#251B45}
+:root[data-look="sitting"] .ex-cats{--i1:var(--cb);--i2:#FFFAF0;--i3:#FFC83A;--i4:#251B45}
+:root[data-look="sitting"] .ex-cats .ex-chip{padding:5px 5px 9px;border:3px solid transparent;border-radius:20px;background:#FFFAF0;color:#251B45;box-shadow:0 0 0 1px rgba(37,27,69,.1),0 5px 0 rgba(37,27,69,.14)}
+:root[data-look="sitting"] .ex-cats .ex-chip[aria-pressed="true"]{border-color:var(--ink);text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:3px}
+:root[data-look="sitting"][data-theme="dark"] .ex-cats .ex-chip[aria-pressed="true"]{border-color:var(--accent)}
+:root[data-look="sitting"] .ex-cats .ex-chip .muted{color:#5B5178}
+:root[data-look="sitting"] .ex-cats .pc{height:72px;margin-bottom:5px;border-radius:14px;background:var(--cb)}

@@ -1,3 +1,17 @@
+## 2026-12-23.17 — the قعدة look and its sitting, hidden
+
+`APP_VERSION` 2026-12-23.16 → 2026-12-23.17 and `SHELL_CACHE` v225 → v226.
+
+- Hidden: only the link `#look/sitting` shows it. Settings does not offer it and nothing changes for anyone else.
+- Today asks «معاك قد إيه؟», 5, 10 or 20 minutes, and draws the road of a sitting that fits: a thing to know, a short clip and a puzzle, with something to read in the longest one.
+- The sitting shows one stop at a time, each with its source, save and share, and it ends. A clip opens alone, with nothing playing after it, and comes back to the sitting.
+- It offers only what Explore would offer: the person's topics, new to them, and closed at night when they chose that. Nothing about the sitting is stored.
+- Explore and the clip categories are paper cards.
+- In أفعال, hidden too, Explore's large title takes its own line, so «مكتبتي» stays beside the search.
+- Its fonts, Almarai and Baloo Bhaijaan 2, ship with the app (SIL OFL 1.1) and load only when the look is on.
+- In every look and in the old one, the links on the card after the last clip can be read: «تبويب المقاطع» at night and «ارجع لليوم» by day had the page's ink on that card's own ground.
+- The Mushaf page keeps its own colours and font. Nothing stored changes shape.
+
 ## 2026-12-23.16 — البلكونة is the app's look, and Settings chooses it or the old one
 
 `APP_VERSION` 2026-12-23.14 → 2026-12-23.16 and `SHELL_CACHE` v223 → v225. The pair between belongs to another open pull request.
