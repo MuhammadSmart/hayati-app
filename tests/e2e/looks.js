@@ -210,6 +210,12 @@ const PAGES = ['today', 'explore', 'prayers', 'quran', 'adhkar', 'hadith', 'game
       for (const none of [false, true]){ if (none) await p.evaluate(() => { lookClip = () => undefined; learnPaths = () => []; });
         for (const k of ['pray', 'read', 'watch', 'learn', 'play']){ await p.evaluate(x => { state.balcony = x; render(); }, k); if (await p.locator('.verb-' + k).count()) eq([scheme, none, k, await faint(p, '.verb .btn')], [scheme, none, k, []]); } }
       await p.evaluate(() => { state.introFocusHero = 1; render(); }); ok(await p.evaluate(() => !!document.activeElement.closest('.verbs')), 'the keyboard is on the verbs'); eq(p.errs, []); await p.ctx.close(); } });
+  await test('The card after the last clip, and after the clip of a sitting: its links can be read in every look and in the old one, day and night', async () => {
+    const p = await mk({ hash: '#today' });
+    for (const look of ['off', 'balcony', 'verbs', 'sitting']) for (const theme of ['light', 'dark']) for (const sit of [false, true]){
+      await p.evaluate(([look, theme, sit]) => { applyTheme(Object.assign({}, state.settings, { look, theme })); state.watch = { ids: [], i: 0, sit }; document.getElementById('main').innerHTML = `<section class="watch reels"><div class="reels-track">${reelEnd()}</div></section>`; }, [look, theme, sit]);
+      eq(await p.locator('.reel-end a.btn').count(), sit ? 1 : 2); eq([look, theme, sit, await faint(p, '.reel-end .btn')], [look, theme, sit, []]); }
+    eq(p.errs, []); await p.ctx.close(); });
   await test('قعدة: the sitting fits the time asked for, walks its stops one by one and ends; a clip comes back to it, the night lock holds and nothing of it is stored', async () => {
     const explore = { interests: ['islam', 'science', 'arabic', 'general', 'logic', 'video', 'family', 'personal'] };
     const p = await mk({ settings: { look: 'sitting', explore }, hash: '#today', width: 360 }); await p.waitForTimeout(1500); await p.evaluate(axeSrc);
@@ -226,6 +232,7 @@ const PAGES = ['today', 'explore', 'prayers', 'quran', 'adhkar', 'hadith', 'game
       await tap(p, '.sit [data-act="sit-next"]'); eq(await p.evaluate(() => document.activeElement.id), 'sit-h'); }
     ok((await p.textContent('.sit')).includes('خلصت القعدة'), 'it ends'); eq(await faults(), []); const s = await stored(p); eq(Object.keys(s).filter(k => !(k in before)), ['vSeen'], 'only the clip, as every clip that was opened');
     await tap(p, '[data-act="sit-end"]'); await p.waitForSelector('.sit-plan'); eq(await p.evaluate(() => [location.hash, state.sit.step]), ['#today', 0], 'a new sitting, not begun');
+    await go(p, '#life'); await tap(p, '#main a[href="#watch"]'); await p.waitForSelector('.reels-back'); eq(await p.evaluate(() => [state.watch.ids.length > 1, !!state.watch.sit, document.querySelector('.reels-back').getAttribute('href')]), [true, false, '#explore'], 'the clips page has all its clips again'); await go(p, '#today');
     await tap(p, '#balcony-rest > summary'); await p.waitForFunction(() => state.balconyRest === true); for (const id of ['hero', 'free']) ok(await p.locator('#' + id).isVisible(), id + ' is in the rest of the day');
     await go(p, '#explore'); await p.waitForFunction(() => document.querySelector('.shelf-it use') && state.exSet.lib, null, { timeout: 15000 }); eq(await p.locator('.sit').count(), 0); eq(await faults(), []); await tap(p, '[data-act="ex-tab"][data-k="videos"]'); await p.waitForSelector('.ex-cats .pc'); eq(await faults(), []);
     eq(p.errs, []); await p.ctx.close();

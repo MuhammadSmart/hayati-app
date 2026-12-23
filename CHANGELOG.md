@@ -9,6 +9,7 @@
 - Explore and the clip categories are paper cards.
 - In أفعال, hidden too, Explore's large title takes its own line, so «مكتبتي» stays beside the search.
 - Its fonts, Almarai and Baloo Bhaijaan 2, ship with the app (SIL OFL 1.1) and load only when the look is on.
+- In every look and in the old one, the links on the card after the last clip can be read: «تبويب المقاطع» at night and «ارجع لليوم» by day had the page's ink on that card's own ground.
 - The Mushaf page keeps its own colours and font. Nothing stored changes shape.
 
 ## 2026-12-23.16 — البلكونة is the app's look, and Settings chooses it or the old one

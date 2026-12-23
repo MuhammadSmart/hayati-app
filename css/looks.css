@@ -162,7 +162,6 @@ html[data-look][dir="ltr"] :is(a.life-row,#life-mine .life-row)::after{transform
 .verb:has([aria-expanded="true"]){display:flex;flex-direction:column;min-height:256px;padding-bottom:18px}
 .verb [aria-expanded="true"] b{padding:4px 0 14px;font-size:76px;line-height:1.3}
 .verb p{margin:0 18px 12px;padding-inline-end:100px;font-size:21px;font-weight:500;line-height:1.45;overflow-wrap:anywhere}
-/* as strong as a.btn:not(.primary):not(.danger) in css/app.css, which gives links the page's ink */
 .verb :is(a,button).btn:not(.primary):not(.danger){align-self:flex-start;margin:auto 18px 0;border-color:transparent;background:var(--t);color:var(--k)}
 .verb :is(button,a):focus-visible{outline:3px solid var(--t);outline-offset:-5px}
 .verb .btn:focus-visible{outline-offset:2px}

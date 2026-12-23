@@ -1774,7 +1774,7 @@ function reelOnScroll(){
   if (REEL.sync || reelRAF) return;
   reelRAF = requestAnimationFrame(() => { reelRAF = 0;
     if (REEL.sync) return;
-    const tr = document.getElementById("reels-track"); if (!tr) return;
+    const tr = document.getElementById("reels-track"); if (!tr || !state.watch) return;
     const h = tr.clientHeight || 1, n = reelPool().length, i = clamp(Math.round(tr.scrollTop / h), 0, n);
     /* our own smooth scroll passes every slide on the way: ignore it until it arrives. A person who takes over mid-scroll
        interrupts it, and the settled scroll (reelOnScrollEnd) then follows them. */
