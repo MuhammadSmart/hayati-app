@@ -72,7 +72,9 @@
 .balcony-rest>.flow{margin-top:14px}
 @media (max-width:760px){
   :root[data-look="balcony"] body:has(#main>.balcony)::before{background:var(--wall)}
-  :root[data-look="balcony"] body:has(#main>.balcony) header.top{position:absolute;inset-inline:0;background:none;border:0}
+  /* the wordmark lies on the drawing and lets taps through to the date; with a banner on the page the header keeps its own place */
+  :root[data-look="balcony"] body:has(#main>.balcony):has(#banner:empty) header.top{position:absolute;inset-inline:0;background:none;border:0;pointer-events:none}
+  :root[data-look="balcony"] header.top #langbtn{pointer-events:auto}
   :root[data-look="balcony"] body:has(#main>.balcony) header.top .wrap{flex-direction:column;align-items:flex-start}
   :root[data-look="balcony"] #main:has(>.balcony){padding-top:0}
   .balcony{margin-inline:-16px}
