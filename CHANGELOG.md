@@ -1,3 +1,11 @@
+## 2026-12-23.18 — Explore's shelves are filled once, and no book stands alone
+
+`APP_VERSION` 2026-12-23.17 → 2026-12-23.18 and `SHELL_CACHE` v226 → v227.
+
+- In a look, Explore waits for the library before it fills the shelves, so the first set does not change a moment later. The old look is as it was.
+- A set of four or seven no longer leaves one book on the last shelf.
+- The hint in Explore's search box can be read at night.
+
 ## 2026-12-23.17 — the قعدة look and its sitting, hidden
 
 `APP_VERSION` 2026-12-23.16 → 2026-12-23.17 and `SHELL_CACHE` v225 → v226.
