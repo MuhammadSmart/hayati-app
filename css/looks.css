@@ -173,6 +173,7 @@ html[data-look][dir="ltr"] a.life-row::after{transform:rotate(225deg)}
 :root[data-look="verbs"] .shelf-clip{--k:var(--k3)} :root[data-look="verbs"] .shelf-game{--k:var(--k4);--t:var(--k4t)}
 :root[data-look="verbs"] .shelf h2{padding:14px 18px 6px;font-size:32px;line-height:1.4}
 :root[data-look="verbs"] .shelf-row{display:block;padding:0}
+:root[data-look="verbs"] .shelf-game{margin-bottom:14px}
 :root[data-look="verbs"] .shelf-row::after,:root[data-look="verbs"] .shelf-clip .pc::after{display:none}
 :root[data-look="verbs"] .shelf .shelf-it{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-height:76px;margin:0;padding:10px 18px;padding-inline-end:84px;border-radius:0;box-shadow:none;background:none;color:inherit;font-size:19px;font-weight:500;text-align:start}
 :root[data-look="verbs"] .shelf .shelf-it::before{content:"";position:absolute;inset:0 18px auto;height:1px;background:currentColor;opacity:.3}
@@ -202,6 +203,8 @@ html[data-look][dir="ltr"] a.life-row::after{transform:rotate(225deg)}
 :root[data-look="sitting"] #main:not(:has(.subnav a[href="#mushaf"][aria-current])) .home-head .daybar h1{font-size:19px}
 :root[data-look="sitting"] #main:not(:has(.subnav a[href="#mushaf"][aria-current])) :is(.card h2,.shelf h2){font-weight:800}
 :root[data-look="sitting"] #main:not(:has(.subnav a[href="#mushaf"][aria-current])) .card{border-radius:22px}
+/* a title this large takes its own line above the search in Explore */
+:is(:root[data-look="verbs"],:root[data-look="sitting"]) .ex-head h1{flex:1 0 100%}
 @media (max-width:760px){
   :root[data-look="sitting"] .bnav{border-top-color:var(--line)}
   :root[data-look="sitting"] .bnav button.add svg{background:var(--q-coral);color:#251B45}

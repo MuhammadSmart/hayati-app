@@ -7,6 +7,7 @@
 - The sitting shows one stop at a time, each with its source, save and share, and it ends. A clip opens alone, with nothing playing after it, and comes back to the sitting.
 - It offers only what Explore would offer: the person's topics, new to them, and closed at night when they chose that. Nothing about the sitting is stored.
 - Explore and the clip categories are paper cards.
+- In أفعال, hidden too, Explore's large title takes its own line, so «مكتبتي» stays beside the search.
 - Its fonts, Almarai and Baloo Bhaijaan 2, ship with the app (SIL OFL 1.1) and load only when the look is on.
 - The Mushaf page keeps its own colours and font. Nothing stored changes shape.
 
