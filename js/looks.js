@@ -9,8 +9,9 @@ function balconyTable(k){
   if (k === "pray") return heroCard() + fridayRow();
   if (k === "play") return gamesTodayTile();
   if (k === "watch"){
+    needContent(); // the featured index carries only how many clips there are
     const vids = todayPool().items.filter(x => x.type === "video" && exOk(x)), v = vids[gDayNum() % vids.length];
-    return `<section class="card"><h2>${v ? esc(v.title) : L("مقطع مفيد", "A good clip")}</h2>${v ? `<p>${exDur(v.estimatedDuration)}</p>` : ""}
+    return `<section class="card"><h2>${v ? esc(v.title) : L("مقطع مفيد", "A good clip")}</h2>${v ? `<p>${exDur(v.estimatedDuration)}</p>` : CONTENT.status === "loading" ? `<p role="status">${L("بنجيب مقطع النهارده…", "Getting today's clip…")}</p>` : ""}
       <div class="row">${v ? `<button type="button" class="btn primary" data-act="watch-open" data-id="${esc(v.id)}">${L("شوف المقطع", "Watch the clip")}</button>` : ""}<a class="btn${v ? "" : " primary"}" href="#watch">${L("كل المقاطع", "All clips")}</a></div></section>`; }
   need("hadith"); const h = DATA.hadith && DATA.hadith.h.find(x => x[0] === BALCONY_HADITH), page = S().readingPage || 1;
   return `<section class="card"><h2>${L("على الترابيزة", "On the table")}</h2>${h ? `<p class="fc-hadith" dir="rtl" lang="ar">${esc(h[2].replace(/^الثالث: /, ""))}</p><p class="fc-ref">${L(`رياض الصالحين (${h[0]}) · ${h[3]}`, `Riyad as-Salihin ${h[0]} · ${h[3]}`)}</p>` : ""}

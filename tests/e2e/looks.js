@@ -122,6 +122,9 @@ const PAGES = ['today', 'explore', 'prayers', 'quran', 'adhkar', 'hadith', 'game
     ok(text.endsWith(await p.textContent('.balcony-table .fc-hadith')), 'the hadith is the dataset text');
     for (const k of ['pray', 'play']){ await tag(k); eq(await p.evaluate(() => document.activeElement.dataset.k), k); has.push(...await ids(p)); }
     eq(had.filter(x => !has.includes(x)), []);
+    /* a fresh start holds only the featured index, which has no clips in it: the tap fetches them */
+    eq(await p.evaluate(() => contentUsable()), false); await tag('watch'); await p.waitForSelector('.balcony-table [data-act="watch-open"]', { timeout: 15000 });
+    ok(await p.evaluate(() => { const b = document.querySelector('.balcony-table [data-act="watch-open"]'); return document.querySelector('.balcony-table h2').textContent === exGet(b.dataset.id).title; }), 'the clip of the day, by its title');
     await tag('pray'); await tap(p, '#hero [data-act="prayers-toggle"]'); await tap(p, '#hero [data-act="prayer-open"][data-p="asr"]'); await tap(p, '#hero [data-act="prayer-set"][data-s="ontime"]'); await p.waitForTimeout(400);
     eq(await p.evaluate(() => JSON.parse(localStorage.getItem('hayati-v1')).days['2026-12-05'].prayers.asr), 'ontime');
     await tap(p, '#balcony-rest > summary'); await p.waitForFunction(() => state.balconyRest === true); await p.evaluate(() => render()); ok(await p.locator('#free').isVisible(), 'the row stays open after a redraw');

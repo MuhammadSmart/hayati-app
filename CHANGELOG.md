@@ -1,3 +1,10 @@
+## 2026-12-23.08 — البلكونة: «اتفرّج» shows its clip on a fresh start
+
+`APP_VERSION` 2026-12-23.07 → 2026-12-23.08 and `SHELL_CACHE` v216 → v217.
+
+- In the hidden look, «اتفرّج» on a fresh start showed no clip until the library had been opened somewhere else. It now fetches the library when tapped and says so while it waits.
+- Nothing else changes, and nothing changes without the look.
+
 ## 2026-12-23.07 — البلكونة's Today, hidden
 
 `APP_VERSION` 2026-12-23.06 → 2026-12-23.07 and `SHELL_CACHE` v215 → v216.
