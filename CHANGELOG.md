@@ -1,3 +1,11 @@
+## 2026-12-24.05 — Explore shows its facts and today's pick in full
+
+`APP_VERSION` 2026-12-24.04 → 2026-12-24.05 and `SHELL_CACHE` v232 → v233.
+
+- In «لك» and «معرفة» a fact shows its whole text, with no «اقرأ الباقي». Elsewhere a fact is as it was.
+- «اختيار النهارده» shows in full: an article's text is on the page and «خلصت المقال ✓» marks it finished, and an interactive item is ready to use. The other articles keep «اقرأ المقال».
+- A card two screens tall counts as seen like the others.
+
 ## 2026-12-24.04 — Explore shows its texts again without a tap
 
 `APP_VERSION` 2026-12-24.03 → 2026-12-24.04 and `SHELL_CACHE` v231 → v232.

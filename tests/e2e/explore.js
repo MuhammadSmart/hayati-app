@@ -178,7 +178,7 @@ const ROOT = path.resolve(__dirname, '../..');
       eq(s.state, null, what + ': not exposure, not started, not consumed'); eq([s.known, s.met, s.going], [false, false, false], what + ': its knowledge is neither known nor met, and it is not in progress');
       eq(s.pipeline, [true, true, true], what + ': recommendations, ranking and "why this?" treat it as never seen'); eq(proj(s), [], what + ': no event in the pause\'s projection'); };
     const ids = await p.evaluate(() => state.exSet.ids.slice()), near = ids[0], far = ids[ids.length - 1];
-    await seen(near); eq(await p.evaluate(id => state.library[id] || null, far), null, 'the last card of the set has not been on screen');
+    await p.locator(`[id="ex-${near}"]`).scrollIntoViewIfNeeded(); await seen(near); eq(await p.evaluate(id => state.library[id] || null, far), null, 'the last card of the set has not been on screen');
 
     /* 1. a card saved before it was seen, then left on screen */
     let s = await save(far); onlySaved(s, 'saved before it was seen'); eq(s.pressed, ['true'], 'the button shows it is saved');

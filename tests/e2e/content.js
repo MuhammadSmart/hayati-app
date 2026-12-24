@@ -70,6 +70,7 @@ const readJ = f => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8'));
     const p = await mk({ wait: 400 });
     const ids = await p.evaluate(() => state.exSet.ids); ok(ids.length >= 2);
     const early = await p.evaluate(ids => ids.filter(id => state.library[id]).length, ids); eq(early, 0, 'nothing recorded at render time');
+    await p.evaluate(() => document.querySelector('.ex-set').scrollIntoView()); // the pick of the day, shown in full, stands above the set
     await settle(p, 2400);
     const after = await p.evaluate(ids => ids.map(id => { const el = document.querySelector(`[data-seen="${CSS.escape(id)}"]`), b = el && el.getBoundingClientRect(); return { id, st: (state.library[id] || {}).st || null, onScreen: !!b && b.top < innerHeight && b.bottom > 0 && Math.min(b.bottom, innerHeight) - Math.max(b.top, 0) >= Math.min(b.height * 0.6, innerHeight * 0.6) }; }), ids);
     ok(after.filter(x => x.onScreen).every(x => x.st === 'seen'), 'cards on screen became seen: ' + JSON.stringify(after));

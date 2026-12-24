@@ -401,7 +401,7 @@ AFTER_RENDER.push(main => {
     if (enough && !T.timers.has(id)) T.timers.set(id, setTimeout(() => { T.timers.delete(id); T.session.seen.add(id); if (!T.session.seenIn.has(id)) T.session.seenIn.set(id, state.visit || 0);
       T.batch.add(id); if (fast) T.preview.add(id); else T.preview.delete(id); clearTimeout(T.flushT); T.flushT = setTimeout(exSeenFlush, 400); }, fast ? 300 : 1200));
     else if (!enough && T.timers.has(id)){ clearTimeout(T.timers.get(id)); T.timers.delete(id); }
-  }), {threshold: [0, 0.25, 0.5, 0.6, 0.75, 1]});
+  }), {threshold: [0, 0.25, 0.35, 0.5, 0.6, 0.75, 1]});
   cards.forEach(el => T.obs.observe(el));
 });
 const exCalm = () => { const p = exPrefs(); if (p.calm === "off") return false; try { const t = prayerTimes(todayKey()); return new Date() >= t.isha || isNight(); } catch(e){ return false; } };
@@ -494,13 +494,13 @@ function exCard(it, opts = {}){
   const t = EX_TYPE[it.type] || ["", ""], open = state.exOpen && state.exOpen.has(it.id), lib = libOf(it.id) || {};
   /* a hadith question is a question about a hadith, not about the Quran: its label says so */
   const tl = it.type === "qquiz" && it.qk === "hcomplete" ? ["سؤال حديث", "Hadith question"] : t;
-  const kick = `<div class="ex-kick"><span class="ex-cat k-${esc(it.category)}">${esc(exCatL(it.category))}</span><span>${L(tl[0], tl[1])}</span><span>${exDur(it.estimatedDuration || 60)}</span>${it.type === "video" ? `<span class="chip">${L("محتاج نت", "Online only")}</span>` : ""}${lib.st === "done" ? `<span class="chip good">${L("خلصته", "Done")}</span>` : ""}</div>`;
+  const kick = `<div class="ex-kick">${opts.pick ? `<b>${L("اختيار النهارده", "Today's pick")}</b>` : ""}<span class="ex-cat k-${esc(it.category)}">${esc(exCatL(it.category))}</span><span>${L(tl[0], tl[1])}</span><span>${exDur(it.estimatedDuration || 60)}</span>${it.type === "video" ? `<span class="chip">${L("محتاج نت", "Online only")}</span>` : ""}${lib.st === "done" ? `<span class="chip good">${L("خلصته", "Done")}</span>` : ""}</div>`;
   const title = `<h3 class="ex-t" ${exDir(it)}>${esc(it.title)}</h3>`, Q = DATA.quran && DATA.quran.s;
   let body = "", cls = "";
-  if (it.type === "fact"){ const paras = String(it.body || "").split(/\n\n+/), long = paras.length > 1 || (it.body || "").length > 420;
+  if (it.type === "fact"){ const paras = String(it.body || "").split(/\n\n+/), long = !opts.full && (paras.length > 1 || (it.body || "").length > 420);
     body = title + `<div class="ex-body" ${exDir(it)}>${exText(open || !long ? it.body : paras[0].slice(0, 420) + (paras[0].length > 420 ? "…" : ""))}</div>${long && !open ? `<button type="button" class="btn sm ghost" data-act="ex-open" data-id="${esc(it.id)}">${L("اقرأ الباقي", "Read the rest")}</button>` : ""}`; }
   else if (it.type === "article"){ cls = "ex-mag";
-    body = `<h3 class="ex-t ex-display" ${exDir(it)}>${esc(it.title)}</h3><p class="ex-sum" ${exDir(it)}>${esc(it.summary)}</p>${lib.p && lib.st !== "done" ? `<div class="bar" style="width:100%"><i style="width:${Math.min(100, lib.p)}%"></i></div>` : ""}<button type="button" class="btn primary" data-act="ex-read" data-id="${esc(it.id)}">${lib.p && lib.st !== "done" ? L("كمّل القراءة", "Continue reading") : L("اقرأ المقال", "Read the article")}</button>`; }
+    body = `<h3 class="ex-t ex-display" ${exDir(it)}>${esc(it.title)}</h3><p class="ex-sum" ${exDir(it)}>${esc(it.summary)}</p>${lib.p && lib.st !== "done" ? `<div class="bar" style="width:100%"><i style="width:${Math.min(100, lib.p)}%"></i></div>` : ""}${opts.pick ? `<div class="ex-body" ${exDir(it)}>${exText(it.body)}</div>` : `<button type="button" class="btn primary" data-act="ex-read" data-id="${esc(it.id)}">${lib.p && lib.st !== "done" ? L("كمّل القراءة", "Continue reading") : L("اقرأ المقال", "Read the article")}</button>`}`; }
   else if (it.type === "quiz") body = `<div class="ex-q" ${exDir(it)}>${exInl(it.quiz.q)}</div>` + exMcq(it, it.quiz);
   else if (it.type === "code") body = `<div class="ex-q" ${exDir(it)}>${exInl(it.code.q)}</div><pre class="ex-code" dir="ltr"><code>${esc(it.code.snippet)}</code></pre>` + exMcq(it, it.code);
   else if (it.type === "truefalse"){ const o = {options: [L("صح", "True"), L("غلط", "False")], answer: it.tf.answer ? 0 : 1, explain: it.tf.explain}; cls = "ex-tf";
@@ -539,7 +539,7 @@ function exCard(it, opts = {}){
   else body = title + `<p class="muted">${esc(it.summary || "")}</p>`;
   const extra = (it.type === "quiz" || it.type === "code" || it.type === "truefalse") && state.exAns[it.id] !== undefined && it.body ? `<div class="ex-body" ${exDir(it)}>${exText(it.body)}</div>` : "";
   const src = it.source && !["ayah", "hadith", "dhikr", "video"].includes(it.type) ? `<div class="ex-src small">${L("المصدر", "Source")}: ${esc(it.source)}</div>` : "";
-  const done = opts.lesson && ["fact", "article"].includes(it.type) && lib.st !== "done" ? `<button type="button" class="btn primary" data-act="ex-done" data-id="${esc(it.id)}">${L("خلصت الدرس ✓", "Lesson done ✓")}</button>` : "";
+  const done = (opts.lesson ? ["fact", "article"] : opts.pick ? ["article"] : []).includes(it.type) && lib.st !== "done" ? `<button type="button" class="btn primary" data-act="ex-done" data-id="${esc(it.id)}">${opts.pick ? L("خلصت المقال ✓", "I finished it ✓") : L("خلصت الدرس ✓", "Lesson done ✓")}</button>` : "";
   return `<article class="ex-card ${cls}${opts.wide ? " wide" : ""} t-${it.type}" id="ex-${esc(it.id)}"${opts.noSeen ? "" : ` data-seen="${esc(it.id)}"`}>${kick}${body}${extra}${done}${src}${opts.noActs ? "" : exActs(it, opts)}</article>`;
 }
 
@@ -702,14 +702,10 @@ function exFeatured(){
   const ctx = exCtx({seed: +todayKey().replace(/-/g, "") + 3, minutes: 0, intent: null, only: null, exclude: []});
   return exDaily("feat", pool, exProfile(), ctx, r => r.slice(0, 1), true)[0] || null;
 }
-function exFeaturedCard(it){
-  const t = EX_TYPE[it.type] || ["", ""], id = esc(it.id);
-  return `<section class="ex-feat k-${esc(it.category)}" aria-label="${L("اختيار النهارده", "Today's pick")}"><span class="ex-feat-k">${L("اختيار النهارده", "Today's pick")} · ${esc(exCatL(it.category))} · ${L(t[0], t[1])} · ${exDur(it.estimatedDuration)}</span>
-    <h2 class="ex-display" ${exDir(it)}>${esc(it.title)}</h2>${it.summary ? `<p class="ex-sum" ${exDir(it)}>${esc(it.summary)}</p>` : ""}
-    <button type="button" class="btn primary" data-act="ex-show" data-id="${id}">${it.type === "article" ? L("اقرأه", "Read it") : L("افتحه", "Open it")}</button></section>`;
-}
+/* shown in full (owner, 24 Dec 2026): an article's text is on the page, an interactive item is ready to use */
+const exFeaturedCard = it => `<section class="ex-feat" aria-label="${L("اختيار النهارده", "Today's pick")}">${exCard(it, {pick: true})}</section>`;
 function exSetHtml(items, games = ""){
-  return `<section class="ex-set" aria-label="${L("مجموعتك", "Your set")}">${items.length ? items.map(it => exCard(it, {wide: ["article", "interactive"].includes(it.type)})).join("") + games + exEnd() : exEmpty(exTabPool(exTabOf()))}</section>`;
+  return `<section class="ex-set" aria-label="${L("مجموعتك", "Your set")}">${items.length ? items.map(it => exCard(it, {full: true, wide: ["article", "interactive"].includes(it.type)})).join("") + games + exEnd() : exEmpty(exTabPool(exTabOf()))}</section>`;
 }
 /* 3.2: when nothing is left, say why, in plain words. Seen or already-known content is never brought back by itself: it stays
    in the library, the history and search. The counts come from the same pipeline (HayatiExplore.eligibility). */
