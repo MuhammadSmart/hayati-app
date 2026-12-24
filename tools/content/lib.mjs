@@ -22,6 +22,8 @@ export const WIDGETS = ["pointer", "stack", "sort", "binary", "irab", "timeline"
 /* video policy v2: the approved sources, the review checks and the vocabularies live in content/video-policy.json */
 export const VIDEO_POLICY = JSON.parse(readFileSync(join(DIR, "video-policy.json"), "utf8"));
 export const VIDEO_TOPICS = VIDEO_POLICY.topics;
+/* a clip's recorded shape and the cover sizes YouTube has, largest first (js/explore.js clipThumbSizes); written by measure-frames.mjs */
+export const FRAMES = ["portrait", "wide"], FRAME_SIZES = ["maxresdefault", "sddefault", "hqdefault", "mqdefault"];
 /* مكاني is a centre's channel, not one person's, so a clip is attributed to Dr Abdulrahman Thaker Al-Hashimi only where
    its own title names him. The listing the collector reads carries an id, a title and a length and nothing else, so the
    title is the only field there is to read; a clip whose title names nobody is held, never approved. If a description ever
@@ -102,6 +104,7 @@ export function checkItem(it, where, err, { shipped = true } = {}){
     if (!Number.isInteger(v.durationSeconds) || v.durationSeconds < min || v.durationSeconds > max) e(`video.durationSeconds: measured seconds, ${min}-${max}`);
     else if (it.estimatedDuration !== v.durationSeconds) e("estimatedDuration must equal video.durationSeconds");
     if (!Array.isArray(v.topics) || !v.topics.length || !v.topics.every(t => VIDEO_TOPICS.includes(t)) || v.topic !== v.topics[0]) e("video.topics: 1+ of " + VIDEO_TOPICS.join("|") + ", and video.topic = topics[0]");
+    if (shipped && it.publicationStatus === "published" && (!FRAMES.includes(v.frame) || !FRAME_SIZES.includes(v.frameSize))) e("video.frame (portrait|wide) and video.frameSize are missing, so the player would frame a tall clip as a wide one: run npm run content:measure-frames");
     if (v.start != null || v.end != null) e("excerpts (video.start/end) are not allowed: the player cannot keep playback inside the segment");
     if (!REVIEW_STATES.includes(v.reviewStatus)) e("video.reviewStatus: pending | approved | rejected");
     const live = ["published", "approved"].includes(it.publicationStatus);

@@ -1,6 +1,6 @@
 {
   "id": "videos",
-  "version": "2026-12-23.4",
+  "version": "2026-12-24.1",
   "schemaVersion": 2,
   "title": {
     "ar": "مقاطع مختارة",
@@ -235,7 +235,7 @@
         "reviewNote": "Approved by the owner in chat on 2026-12-05 (\"أنا راجعت كل الفيديوهات ووافقت عليها\"), as one statement for all clips in the queue, without the review page. Per-clip checks were not ticked individually.",
         "attestedAt": "2026-12-05T19:15:28+02:00",
         "attestedBasis": "Owner, WhatsApp 2026-12-05 19:15 Cairo: \"أنا شفتهم وموافق عليهم\" (confirmed after the 3.2 audit; a statement, not a per-clip review-page review)",
-        "frame": "wide",
+        "frame": "portrait",
         "frameSize": "maxresdefault"
       },
       "publishedAt": "2026-12-05"
@@ -293,7 +293,7 @@
         "reviewNote": "Approved by the owner in chat on 2026-12-05 (\"أنا راجعت كل الفيديوهات ووافقت عليها\"), as one statement for all clips in the queue, without the review page. Per-clip checks were not ticked individually.",
         "attestedAt": "2026-12-05T19:15:28+02:00",
         "attestedBasis": "Owner, WhatsApp 2026-12-05 19:15 Cairo: \"أنا شفتهم وموافق عليهم\" (confirmed after the 3.2 audit; a statement, not a per-clip review-page review)",
-        "frame": "wide",
+        "frame": "portrait",
         "frameSize": "maxresdefault"
       },
       "publishedAt": "2026-12-05"
@@ -1044,7 +1044,7 @@
         "reviewNote": "Approved by the owner in chat on 2026-12-05 (\"أنا راجعت كل الفيديوهات ووافقت عليها\"), as one statement for all clips in the queue, without the review page. Per-clip checks were not ticked individually.",
         "attestedAt": "2026-12-05T19:15:28+02:00",
         "attestedBasis": "Owner, WhatsApp 2026-12-05 19:15 Cairo: \"أنا شفتهم وموافق عليهم\" (confirmed after the 3.2 audit; a statement, not a per-clip review-page review)",
-        "frame": "wide",
+        "frame": "portrait",
         "frameSize": "maxresdefault"
       },
       "publishedAt": "2026-12-05"
@@ -1505,7 +1505,7 @@
         "reviewNote": "Approved by the owner in chat on 2026-12-05 (\"أنا راجعت كل الفيديوهات ووافقت عليها\"), as one statement for all clips in the queue, without the review page. Per-clip checks were not ticked individually.",
         "attestedAt": "2026-12-05T19:15:28+02:00",
         "attestedBasis": "Owner, WhatsApp 2026-12-05 19:15 Cairo: \"أنا شفتهم وموافق عليهم\" (confirmed after the 3.2 audit; a statement, not a per-clip review-page review)",
-        "frame": "wide",
+        "frame": "portrait",
         "frameSize": "maxresdefault"
       },
       "publishedAt": "2026-12-05"
@@ -1679,7 +1679,7 @@
         "reviewNote": "Approved by the owner in chat on 2026-12-05 (\"أنا راجعت كل الفيديوهات ووافقت عليها\"), as one statement for all clips in the queue, without the review page. Per-clip checks were not ticked individually.",
         "attestedAt": "2026-12-05T19:15:28+02:00",
         "attestedBasis": "Owner, WhatsApp 2026-12-05 19:15 Cairo: \"أنا شفتهم وموافق عليهم\" (confirmed after the 3.2 audit; a statement, not a per-clip review-page review)",
-        "frame": "wide",
+        "frame": "portrait",
         "frameSize": "maxresdefault"
       },
       "publishedAt": "2026-12-05"
@@ -1793,7 +1793,7 @@
         "reviewNote": "Approved by the owner in chat on 2026-12-05 (\"أنا راجعت كل الفيديوهات ووافقت عليها\"), as one statement for all clips in the queue, without the review page. Per-clip checks were not ticked individually.",
         "attestedAt": "2026-12-05T19:15:28+02:00",
         "attestedBasis": "Owner, WhatsApp 2026-12-05 19:15 Cairo: \"أنا شفتهم وموافق عليهم\" (confirmed after the 3.2 audit; a statement, not a per-clip review-page review)",
-        "frame": "wide",
+        "frame": "portrait",
         "frameSize": "maxresdefault"
       },
       "publishedAt": "2026-12-05"
@@ -2023,7 +2023,7 @@
         "reviewNote": "Approved by the owner in chat on 2026-12-05 (\"أنا راجعت كل الفيديوهات ووافقت عليها\"), as one statement for all clips in the queue, without the review page. Per-clip checks were not ticked individually.",
         "attestedAt": "2026-12-05T19:15:28+02:00",
         "attestedBasis": "Owner, WhatsApp 2026-12-05 19:15 Cairo: \"أنا شفتهم وموافق عليهم\" (confirmed after the 3.2 audit; a statement, not a per-clip review-page review)",
-        "frame": "wide",
+        "frame": "portrait",
         "frameSize": "maxresdefault"
       },
       "publishedAt": "2026-12-05"
@@ -2138,7 +2138,7 @@
         "reviewNote": "Approved by the owner in chat on 2026-12-05 (\"أنا راجعت كل الفيديوهات ووافقت عليها\"), as one statement for all clips in the queue, without the review page. Per-clip checks were not ticked individually.",
         "attestedAt": "2026-12-05T19:15:28+02:00",
         "attestedBasis": "Owner, WhatsApp 2026-12-05 19:15 Cairo: \"أنا شفتهم وموافق عليهم\" (confirmed after the 3.2 audit; a statement, not a per-clip review-page review)",
-        "frame": "wide",
+        "frame": "portrait",
         "frameSize": "maxresdefault"
       },
       "publishedAt": "2026-12-05"
@@ -2253,7 +2253,7 @@
         "reviewNote": "Approved by the owner in chat on 2026-12-05 (\"أنا راجعت كل الفيديوهات ووافقت عليها\"), as one statement for all clips in the queue, without the review page. Per-clip checks were not ticked individually.",
         "attestedAt": "2026-12-05T19:15:28+02:00",
         "attestedBasis": "Owner, WhatsApp 2026-12-05 19:15 Cairo: \"أنا شفتهم وموافق عليهم\" (confirmed after the 3.2 audit; a statement, not a per-clip review-page review)",
-        "frame": "wide",
+        "frame": "portrait",
         "frameSize": "maxresdefault"
       },
       "publishedAt": "2026-12-05"
@@ -2887,7 +2887,7 @@
         "reviewNote": "Approved by the owner in chat on 2026-12-05 (\"أنا راجعت كل الفيديوهات ووافقت عليها\"), as one statement for all clips in the queue, without the review page. Per-clip checks were not ticked individually.",
         "attestedAt": "2026-12-05T19:15:28+02:00",
         "attestedBasis": "Owner, WhatsApp 2026-12-05 19:15 Cairo: \"أنا شفتهم وموافق عليهم\" (confirmed after the 3.2 audit; a statement, not a per-clip review-page review)",
-        "frame": "wide",
+        "frame": "portrait",
         "frameSize": "maxresdefault"
       },
       "publishedAt": "2026-12-05"
@@ -2945,7 +2945,7 @@
         "reviewNote": "Approved by the owner in chat on 2026-12-05 (\"أنا راجعت كل الفيديوهات ووافقت عليها\"), as one statement for all clips in the queue, without the review page. Per-clip checks were not ticked individually.",
         "attestedAt": "2026-12-05T19:15:28+02:00",
         "attestedBasis": "Owner, WhatsApp 2026-12-05 19:15 Cairo: \"أنا شفتهم وموافق عليهم\" (confirmed after the 3.2 audit; a statement, not a per-clip review-page review)",
-        "frame": "wide",
+        "frame": "portrait",
         "frameSize": "maxresdefault"
       },
       "publishedAt": "2026-12-05"
@@ -3175,7 +3175,7 @@
         "reviewNote": "Approved by the owner in chat on 2026-12-05 (\"أنا راجعت كل الفيديوهات ووافقت عليها\"), as one statement for all clips in the queue, without the review page. Per-clip checks were not ticked individually.",
         "attestedAt": "2026-12-05T19:15:28+02:00",
         "attestedBasis": "Owner, WhatsApp 2026-12-05 19:15 Cairo: \"أنا شفتهم وموافق عليهم\" (confirmed after the 3.2 audit; a statement, not a per-clip review-page review)",
-        "frame": "wide",
+        "frame": "portrait",
         "frameSize": "maxresdefault"
       },
       "publishedAt": "2026-12-05"
@@ -3290,7 +3290,7 @@
         "reviewNote": "Approved by the owner in chat on 2026-12-05 (\"أنا راجعت كل الفيديوهات ووافقت عليها\"), as one statement for all clips in the queue, without the review page. Per-clip checks were not ticked individually.",
         "attestedAt": "2026-12-05T19:15:28+02:00",
         "attestedBasis": "Owner, WhatsApp 2026-12-05 19:15 Cairo: \"أنا شفتهم وموافق عليهم\" (confirmed after the 3.2 audit; a statement, not a per-clip review-page review)",
-        "frame": "wide",
+        "frame": "portrait",
         "frameSize": "maxresdefault"
       },
       "publishedAt": "2026-12-05"
@@ -3694,7 +3694,7 @@
         "reviewNote": "Approved by the owner in chat on 2026-12-05 (\"أنا راجعت كل الفيديوهات ووافقت عليها\"), as one statement for all clips in the queue, without the review page. Per-clip checks were not ticked individually.",
         "attestedAt": "2026-12-05T19:15:28+02:00",
         "attestedBasis": "Owner, WhatsApp 2026-12-05 19:15 Cairo: \"أنا شفتهم وموافق عليهم\" (confirmed after the 3.2 audit; a statement, not a per-clip review-page review)",
-        "frame": "wide",
+        "frame": "portrait",
         "frameSize": "maxresdefault"
       },
       "publishedAt": "2026-12-05"
@@ -3810,7 +3810,7 @@
         "reviewNote": "Approved by the owner in chat on 2026-12-05 (\"أنا راجعت كل الفيديوهات ووافقت عليها\"), as one statement for all clips in the queue, without the review page. Per-clip checks were not ticked individually.",
         "attestedAt": "2026-12-05T19:15:28+02:00",
         "attestedBasis": "Owner, WhatsApp 2026-12-05 19:15 Cairo: \"أنا شفتهم وموافق عليهم\" (confirmed after the 3.2 audit; a statement, not a per-clip review-page review)",
-        "frame": "wide",
+        "frame": "portrait",
         "frameSize": "maxresdefault"
       },
       "publishedAt": "2026-12-05"
@@ -4041,7 +4041,7 @@
         "reviewNote": "Approved by the owner in chat on 2026-12-05 (\"أنا راجعت كل الفيديوهات ووافقت عليها\"), as one statement for all clips in the queue, without the review page. Per-clip checks were not ticked individually.",
         "attestedAt": "2026-12-05T19:15:28+02:00",
         "attestedBasis": "Owner, WhatsApp 2026-12-05 19:15 Cairo: \"أنا شفتهم وموافق عليهم\" (confirmed after the 3.2 audit; a statement, not a per-clip review-page review)",
-        "frame": "wide",
+        "frame": "portrait",
         "frameSize": "maxresdefault"
       },
       "publishedAt": "2026-12-05"
@@ -4214,7 +4214,7 @@
         "reviewNote": "Approved by the owner in chat on 2026-12-05 (\"أنا راجعت كل الفيديوهات ووافقت عليها\"), as one statement for all clips in the queue, without the review page. Per-clip checks were not ticked individually.",
         "attestedAt": "2026-12-05T19:15:28+02:00",
         "attestedBasis": "Owner, WhatsApp 2026-12-05 19:15 Cairo: \"أنا شفتهم وموافق عليهم\" (confirmed after the 3.2 audit; a statement, not a per-clip review-page review)",
-        "frame": "wide",
+        "frame": "portrait",
         "frameSize": "maxresdefault"
       },
       "publishedAt": "2026-12-05"
@@ -4387,7 +4387,7 @@
         "reviewNote": "Approved by the owner in chat on 2026-12-05 (\"أنا راجعت كل الفيديوهات ووافقت عليها\"), as one statement for all clips in the queue, without the review page. Per-clip checks were not ticked individually.",
         "attestedAt": "2026-12-05T19:15:28+02:00",
         "attestedBasis": "Owner, WhatsApp 2026-12-05 19:15 Cairo: \"أنا شفتهم وموافق عليهم\" (confirmed after the 3.2 audit; a statement, not a per-clip review-page review)",
-        "frame": "wide",
+        "frame": "portrait",
         "frameSize": "maxresdefault"
       },
       "publishedAt": "2026-12-05"
@@ -4445,7 +4445,7 @@
         "reviewNote": "Approved by the owner in chat on 2026-12-05 (\"أنا راجعت كل الفيديوهات ووافقت عليها\"), as one statement for all clips in the queue, without the review page. Per-clip checks were not ticked individually.",
         "attestedAt": "2026-12-05T19:15:28+02:00",
         "attestedBasis": "Owner, WhatsApp 2026-12-05 19:15 Cairo: \"أنا شفتهم وموافق عليهم\" (confirmed after the 3.2 audit; a statement, not a per-clip review-page review)",
-        "frame": "wide",
+        "frame": "portrait",
         "frameSize": "maxresdefault"
       },
       "publishedAt": "2026-12-05"
@@ -4619,7 +4619,7 @@
         "reviewNote": "Approved by the owner in chat on 2026-12-05 (\"أنا راجعت كل الفيديوهات ووافقت عليها\"), as one statement for all clips in the queue, without the review page. Per-clip checks were not ticked individually.",
         "attestedAt": "2026-12-05T19:15:28+02:00",
         "attestedBasis": "Owner, WhatsApp 2026-12-05 19:15 Cairo: \"أنا شفتهم وموافق عليهم\" (confirmed after the 3.2 audit; a statement, not a per-clip review-page review)",
-        "frame": "wide",
+        "frame": "portrait",
         "frameSize": "maxresdefault"
       },
       "publishedAt": "2026-12-05"
@@ -4734,7 +4734,7 @@
         "reviewNote": "Approved by the owner in chat on 2026-12-05 (\"أنا راجعت كل الفيديوهات ووافقت عليها\"), as one statement for all clips in the queue, without the review page. Per-clip checks were not ticked individually.",
         "attestedAt": "2026-12-05T19:15:28+02:00",
         "attestedBasis": "Owner, WhatsApp 2026-12-05 19:15 Cairo: \"أنا شفتهم وموافق عليهم\" (confirmed after the 3.2 audit; a statement, not a per-clip review-page review)",
-        "frame": "wide",
+        "frame": "portrait",
         "frameSize": "maxresdefault"
       },
       "publishedAt": "2026-12-05"
@@ -5025,7 +5025,7 @@
         "reviewNote": "Approved by the owner in chat on 2026-12-05 (\"أنا راجعت كل الفيديوهات ووافقت عليها\"), as one statement for all clips in the queue, without the review page. Per-clip checks were not ticked individually.",
         "attestedAt": "2026-12-05T19:15:28+02:00",
         "attestedBasis": "Owner, WhatsApp 2026-12-05 19:15 Cairo: \"أنا شفتهم وموافق عليهم\" (confirmed after the 3.2 audit; a statement, not a per-clip review-page review)",
-        "frame": "wide",
+        "frame": "portrait",
         "frameSize": "maxresdefault"
       },
       "publishedAt": "2026-12-05"
@@ -5254,7 +5254,7 @@
         "reviewNote": "Approved by the owner in chat on 2026-12-05 (\"أنا راجعت كل الفيديوهات ووافقت عليها\"), as one statement for all clips in the queue, without the review page. Per-clip checks were not ticked individually.",
         "attestedAt": "2026-12-05T19:15:28+02:00",
         "attestedBasis": "Owner, WhatsApp 2026-12-05 19:15 Cairo: \"أنا شفتهم وموافق عليهم\" (confirmed after the 3.2 audit; a statement, not a per-clip review-page review)",
-        "frame": "wide",
+        "frame": "portrait",
         "frameSize": "maxresdefault"
       },
       "publishedAt": "2026-12-05"
@@ -5311,7 +5311,7 @@
         "reviewNote": "Approved by the owner in chat on 2026-12-05 (\"أنا راجعت كل الفيديوهات ووافقت عليها\"), as one statement for all clips in the queue, without the review page. Per-clip checks were not ticked individually.",
         "attestedAt": "2026-12-05T19:15:28+02:00",
         "attestedBasis": "Owner, WhatsApp 2026-12-05 19:15 Cairo: \"أنا شفتهم وموافق عليهم\" (confirmed after the 3.2 audit; a statement, not a per-clip review-page review)",
-        "frame": "wide",
+        "frame": "portrait",
         "frameSize": "maxresdefault"
       },
       "publishedAt": "2026-12-05"
@@ -5426,7 +5426,7 @@
         "reviewNote": "Approved by the owner in chat on 2026-12-05 (\"أنا راجعت كل الفيديوهات ووافقت عليها\"), as one statement for all clips in the queue, without the review page. Per-clip checks were not ticked individually.",
         "attestedAt": "2026-12-05T19:15:28+02:00",
         "attestedBasis": "Owner, WhatsApp 2026-12-05 19:15 Cairo: \"أنا شفتهم وموافق عليهم\" (confirmed after the 3.2 audit; a statement, not a per-clip review-page review)",
-        "frame": "portrait",
+        "frame": "wide",
         "frameSize": "maxresdefault"
       },
       "publishedAt": "2026-12-05"
@@ -5540,7 +5540,7 @@
         "reviewNote": "Approved by the owner in chat on 2026-12-05 (\"أنا راجعت كل الفيديوهات ووافقت عليها\"), as one statement for all clips in the queue, without the review page. Per-clip checks were not ticked individually.",
         "attestedAt": "2026-12-05T19:15:28+02:00",
         "attestedBasis": "Owner, WhatsApp 2026-12-05 19:15 Cairo: \"أنا شفتهم وموافق عليهم\" (confirmed after the 3.2 audit; a statement, not a per-clip review-page review)",
-        "frame": "wide",
+        "frame": "portrait",
         "frameSize": "maxresdefault"
       },
       "publishedAt": "2026-12-05"
@@ -7562,7 +7562,7 @@
         "reviewNote": "Approved by the owner in chat on 2026-12-05 (\"أنا راجعت كل الفيديوهات ووافقت عليها\"), as one statement for all clips in the queue, without the review page. Per-clip checks were not ticked individually.",
         "attestedAt": "2026-12-05T19:15:28+02:00",
         "attestedBasis": "Owner, WhatsApp 2026-12-05 19:15 Cairo: \"أنا شفتهم وموافق عليهم\" (confirmed after the 3.2 audit; a statement, not a per-clip review-page review)",
-        "frame": "wide",
+        "frame": "portrait",
         "frameSize": "maxresdefault"
       },
       "publishedAt": "2026-12-05"
@@ -8487,7 +8487,7 @@
         "reviewNote": "Approved by the owner in chat on 2026-12-05 (\"أنا راجعت كل الفيديوهات ووافقت عليها\"), as one statement for all clips in the queue, without the review page. Per-clip checks were not ticked individually.",
         "attestedAt": "2026-12-05T19:15:28+02:00",
         "attestedBasis": "Owner, WhatsApp 2026-12-05 19:15 Cairo: \"أنا شفتهم وموافق عليهم\" (confirmed after the 3.2 audit; a statement, not a per-clip review-page review)",
-        "frame": "portrait",
+        "frame": "wide",
         "frameSize": "maxresdefault"
       },
       "publishedAt": "2026-12-05"
@@ -8718,7 +8718,7 @@
         "reviewNote": "Approved by the owner in chat on 2026-12-05 (\"أنا راجعت كل الفيديوهات ووافقت عليها\"), as one statement for all clips in the queue, without the review page. Per-clip checks were not ticked individually.",
         "attestedAt": "2026-12-05T19:15:28+02:00",
         "attestedBasis": "Owner, WhatsApp 2026-12-05 19:15 Cairo: \"أنا شفتهم وموافق عليهم\" (confirmed after the 3.2 audit; a statement, not a per-clip review-page review)",
-        "frame": "portrait",
+        "frame": "wide",
         "frameSize": "maxresdefault"
       },
       "publishedAt": "2026-12-05"
@@ -8833,7 +8833,7 @@
         "reviewNote": "Approved by the owner in chat on 2026-12-05 (\"أنا راجعت كل الفيديوهات ووافقت عليها\"), as one statement for all clips in the queue, without the review page. Per-clip checks were not ticked individually.",
         "attestedAt": "2026-12-05T19:15:28+02:00",
         "attestedBasis": "Owner, WhatsApp 2026-12-05 19:15 Cairo: \"أنا شفتهم وموافق عليهم\" (confirmed after the 3.2 audit; a statement, not a per-clip review-page review)",
-        "frame": "portrait",
+        "frame": "wide",
         "frameSize": "maxresdefault"
       },
       "publishedAt": "2026-12-05"
@@ -8891,7 +8891,7 @@
         "reviewNote": "Approved by the owner in chat on 2026-12-05 (\"أنا راجعت كل الفيديوهات ووافقت عليها\"), as one statement for all clips in the queue, without the review page. Per-clip checks were not ticked individually.",
         "attestedAt": "2026-12-05T19:15:28+02:00",
         "attestedBasis": "Owner, WhatsApp 2026-12-05 19:15 Cairo: \"أنا شفتهم وموافق عليهم\" (confirmed after the 3.2 audit; a statement, not a per-clip review-page review)",
-        "frame": "portrait",
+        "frame": "wide",
         "frameSize": "maxresdefault"
       },
       "publishedAt": "2026-12-05"
@@ -9062,7 +9062,7 @@
         "reviewNote": "Approved by the owner in chat on 2026-12-05 (\"أنا راجعت كل الفيديوهات ووافقت عليها\"), as one statement for all clips in the queue, without the review page. Per-clip checks were not ticked individually.",
         "attestedAt": "2026-12-05T19:15:28+02:00",
         "attestedBasis": "Owner, WhatsApp 2026-12-05 19:15 Cairo: \"أنا شفتهم وموافق عليهم\" (confirmed after the 3.2 audit; a statement, not a per-clip review-page review)",
-        "frame": "portrait",
+        "frame": "wide",
         "frameSize": "maxresdefault"
       },
       "publishedAt": "2026-12-05"
@@ -9352,7 +9352,7 @@
         "reviewNote": "Approved by the owner in chat on 2026-12-05 (\"أنا راجعت كل الفيديوهات ووافقت عليها\"), as one statement for all clips in the queue, without the review page. Per-clip checks were not ticked individually.",
         "attestedAt": "2026-12-05T19:15:28+02:00",
         "attestedBasis": "Owner, WhatsApp 2026-12-05 19:15 Cairo: \"أنا شفتهم وموافق عليهم\" (confirmed after the 3.2 audit; a statement, not a per-clip review-page review)",
-        "frame": "portrait",
+        "frame": "wide",
         "frameSize": "maxresdefault"
       },
       "publishedAt": "2026-12-05"
@@ -9526,7 +9526,7 @@
         "reviewNote": "Approved by the owner in chat on 2026-12-05 (\"أنا راجعت كل الفيديوهات ووافقت عليها\"), as one statement for all clips in the queue, without the review page. Per-clip checks were not ticked individually.",
         "attestedAt": "2026-12-05T19:15:28+02:00",
         "attestedBasis": "Owner, WhatsApp 2026-12-05 19:15 Cairo: \"أنا شفتهم وموافق عليهم\" (confirmed after the 3.2 audit; a statement, not a per-clip review-page review)",
-        "frame": "portrait",
+        "frame": "wide",
         "frameSize": "maxresdefault"
       },
       "publishedAt": "2026-12-05"
@@ -9929,7 +9929,7 @@
         "reviewNote": "Approved by the owner in chat on 2026-12-05 (\"أنا راجعت كل الفيديوهات ووافقت عليها\"), as one statement for all clips in the queue, without the review page. Per-clip checks were not ticked individually.",
         "attestedAt": "2026-12-05T19:15:28+02:00",
         "attestedBasis": "Owner, WhatsApp 2026-12-05 19:15 Cairo: \"أنا شفتهم وموافق عليهم\" (confirmed after the 3.2 audit; a statement, not a per-clip review-page review)",
-        "frame": "wide",
+        "frame": "portrait",
         "frameSize": "maxresdefault"
       },
       "publishedAt": "2026-12-05"
@@ -12229,7 +12229,7 @@
         "reviewNote": "Approved by the owner in chat on 2026-12-05 (\"أنا راجعت كل الفيديوهات ووافقت عليها\"), as one statement for all clips in the queue, without the review page. Per-clip checks were not ticked individually.",
         "attestedAt": "2026-12-05T19:15:28+02:00",
         "attestedBasis": "Owner, WhatsApp 2026-12-05 19:15 Cairo: \"أنا شفتهم وموافق عليهم\" (confirmed after the 3.2 audit; a statement, not a per-clip review-page review)",
-        "frame": "portrait",
+        "frame": "wide",
         "frameSize": "maxresdefault"
       },
       "publishedAt": "2026-12-05"
@@ -12345,7 +12345,7 @@
         "reviewNote": "Approved by the owner in chat on 2026-12-05 (\"أنا راجعت كل الفيديوهات ووافقت عليها\"), as one statement for all clips in the queue, without the review page. Per-clip checks were not ticked individually.",
         "attestedAt": "2026-12-05T19:15:28+02:00",
         "attestedBasis": "Owner, WhatsApp 2026-12-05 19:15 Cairo: \"أنا شفتهم وموافق عليهم\" (confirmed after the 3.2 audit; a statement, not a per-clip review-page review)",
-        "frame": "portrait",
+        "frame": "wide",
         "frameSize": "maxresdefault"
       },
       "publishedAt": "2026-12-05"
@@ -12519,7 +12519,7 @@
         "reviewNote": "Approved by the owner in chat on 2026-12-05 (\"أنا راجعت كل الفيديوهات ووافقت عليها\"), as one statement for all clips in the queue, without the review page. Per-clip checks were not ticked individually.",
         "attestedAt": "2026-12-05T19:15:28+02:00",
         "attestedBasis": "Owner, WhatsApp 2026-12-05 19:15 Cairo: \"أنا شفتهم وموافق عليهم\" (confirmed after the 3.2 audit; a statement, not a per-clip review-page review)",
-        "frame": "portrait",
+        "frame": "wide",
         "frameSize": "maxresdefault"
       },
       "publishedAt": "2026-12-05"
@@ -12693,7 +12693,7 @@
         "reviewNote": "Approved by the owner in chat on 2026-12-05 (\"أنا راجعت كل الفيديوهات ووافقت عليها\"), as one statement for all clips in the queue, without the review page. Per-clip checks were not ticked individually.",
         "attestedAt": "2026-12-05T19:15:28+02:00",
         "attestedBasis": "Owner, WhatsApp 2026-12-05 19:15 Cairo: \"أنا شفتهم وموافق عليهم\" (confirmed after the 3.2 audit; a statement, not a per-clip review-page review)",
-        "frame": "portrait",
+        "frame": "wide",
         "frameSize": "maxresdefault"
       },
       "publishedAt": "2026-12-05"
@@ -12751,7 +12751,7 @@
         "reviewNote": "Approved by the owner in chat on 2026-12-05 (\"أنا راجعت كل الفيديوهات ووافقت عليها\"), as one statement for all clips in the queue, without the review page. Per-clip checks were not ticked individually.",
         "attestedAt": "2026-12-05T19:15:28+02:00",
         "attestedBasis": "Owner, WhatsApp 2026-12-05 19:15 Cairo: \"أنا شفتهم وموافق عليهم\" (confirmed after the 3.2 audit; a statement, not a per-clip review-page review)",
-        "frame": "portrait",
+        "frame": "wide",
         "frameSize": "maxresdefault"
       },
       "publishedAt": "2026-12-05"
@@ -13212,7 +13212,7 @@
         "reviewNote": "Approved by the owner in chat on 2026-12-05 (\"أنا راجعت كل الفيديوهات ووافقت عليها\"), as one statement for all clips in the queue, without the review page. Per-clip checks were not ticked individually.",
         "attestedAt": "2026-12-05T19:15:28+02:00",
         "attestedBasis": "Owner, WhatsApp 2026-12-05 19:15 Cairo: \"أنا شفتهم وموافق عليهم\" (confirmed after the 3.2 audit; a statement, not a per-clip review-page review)",
-        "frame": "portrait",
+        "frame": "wide",
         "frameSize": "maxresdefault"
       },
       "publishedAt": "2026-12-05"
@@ -13327,7 +13327,7 @@
         "reviewNote": "Approved by the owner in chat on 2026-12-05 (\"أنا راجعت كل الفيديوهات ووافقت عليها\"), as one statement for all clips in the queue, without the review page. Per-clip checks were not ticked individually.",
         "attestedAt": "2026-12-05T19:15:28+02:00",
         "attestedBasis": "Owner, WhatsApp 2026-12-05 19:15 Cairo: \"أنا شفتهم وموافق عليهم\" (confirmed after the 3.2 audit; a statement, not a per-clip review-page review)",
-        "frame": "portrait",
+        "frame": "wide",
         "frameSize": "maxresdefault"
       },
       "publishedAt": "2026-12-05"
@@ -13499,7 +13499,7 @@
         "reviewNote": "Approved by the owner in chat on 2026-12-05 (\"أنا راجعت كل الفيديوهات ووافقت عليها\"), as one statement for all clips in the queue, without the review page. Per-clip checks were not ticked individually.",
         "attestedAt": "2026-12-05T19:15:28+02:00",
         "attestedBasis": "Owner, WhatsApp 2026-12-05 19:15 Cairo: \"أنا شفتهم وموافق عليهم\" (confirmed after the 3.2 audit; a statement, not a per-clip review-page review)",
-        "frame": "portrait",
+        "frame": "wide",
         "frameSize": "maxresdefault"
       },
       "publishedAt": "2026-12-05"
@@ -14223,7 +14223,7 @@
         "availability": "listing",
         "playback": "unverified",
         "reviewNote": "تلاوة لسورة الجاثية من القناة الرسمية",
-        "frame": "portrait",
+        "frame": "wide",
         "frameSize": "maxresdefault"
       },
       "publishedAt": "2026-12-08"
@@ -14660,7 +14660,9 @@
         "topicsSuggested": true,
         "reviewNote": "Approved by the owner in chat on 2026-12-23 (\"راجعتهم وتمام\"), as one statement for the fifteen clips waiting on the review page. Every check rests on that statement; none was ticked per clip.",
         "attestedAt": "2026-12-23T19:15:11+02:00",
-        "attestedBasis": "Owner, in chat, 2026-12-23 19:15 Cairo: \"راجعتهم وتمام\", and 19:16: \"يا عم حط الفيديوهات من غير أسئلة كتير\" (a statement for the fifteen clips together, not a per-clip review-page review)"
+        "attestedBasis": "Owner, in chat, 2026-12-23 19:15 Cairo: \"راجعتهم وتمام\", and 19:16: \"يا عم حط الفيديوهات من غير أسئلة كتير\" (a statement for the fifteen clips together, not a per-clip review-page review)",
+        "frame": "portrait",
+        "frameSize": "maxresdefault"
       },
       "publishedAt": "2026-12-23"
     },
@@ -14716,7 +14718,9 @@
         "topicsSuggested": true,
         "reviewNote": "Approved by the owner in chat on 2026-12-23 (\"راجعتهم وتمام\"), as one statement for the fifteen clips waiting on the review page. Every check rests on that statement; none was ticked per clip.",
         "attestedAt": "2026-12-23T19:15:11+02:00",
-        "attestedBasis": "Owner, in chat, 2026-12-23 19:15 Cairo: \"راجعتهم وتمام\", and 19:16: \"يا عم حط الفيديوهات من غير أسئلة كتير\" (a statement for the fifteen clips together, not a per-clip review-page review)"
+        "attestedBasis": "Owner, in chat, 2026-12-23 19:15 Cairo: \"راجعتهم وتمام\", and 19:16: \"يا عم حط الفيديوهات من غير أسئلة كتير\" (a statement for the fifteen clips together, not a per-clip review-page review)",
+        "frame": "portrait",
+        "frameSize": "maxresdefault"
       },
       "publishedAt": "2026-12-23"
     },
@@ -14772,7 +14776,9 @@
         "topicsSuggested": true,
         "reviewNote": "Approved by the owner in chat on 2026-12-23 (\"راجعتهم وتمام\"), as one statement for the fifteen clips waiting on the review page. Every check rests on that statement; none was ticked per clip.",
         "attestedAt": "2026-12-23T19:15:11+02:00",
-        "attestedBasis": "Owner, in chat, 2026-12-23 19:15 Cairo: \"راجعتهم وتمام\", and 19:16: \"يا عم حط الفيديوهات من غير أسئلة كتير\" (a statement for the fifteen clips together, not a per-clip review-page review)"
+        "attestedBasis": "Owner, in chat, 2026-12-23 19:15 Cairo: \"راجعتهم وتمام\", and 19:16: \"يا عم حط الفيديوهات من غير أسئلة كتير\" (a statement for the fifteen clips together, not a per-clip review-page review)",
+        "frame": "portrait",
+        "frameSize": "maxresdefault"
       },
       "publishedAt": "2026-12-23"
     },
@@ -14828,7 +14834,9 @@
         "topicsSuggested": true,
         "reviewNote": "Approved by the owner in chat on 2026-12-23 (\"راجعتهم وتمام\"), as one statement for the fifteen clips waiting on the review page. Every check rests on that statement; none was ticked per clip.",
         "attestedAt": "2026-12-23T19:15:11+02:00",
-        "attestedBasis": "Owner, in chat, 2026-12-23 19:15 Cairo: \"راجعتهم وتمام\", and 19:16: \"يا عم حط الفيديوهات من غير أسئلة كتير\" (a statement for the fifteen clips together, not a per-clip review-page review)"
+        "attestedBasis": "Owner, in chat, 2026-12-23 19:15 Cairo: \"راجعتهم وتمام\", and 19:16: \"يا عم حط الفيديوهات من غير أسئلة كتير\" (a statement for the fifteen clips together, not a per-clip review-page review)",
+        "frame": "portrait",
+        "frameSize": "maxresdefault"
       },
       "publishedAt": "2026-12-23"
     },
@@ -14884,7 +14892,9 @@
         "topicsSuggested": true,
         "reviewNote": "Approved by the owner in chat on 2026-12-23 (\"راجعتهم وتمام\"), as one statement for the fifteen clips waiting on the review page. Every check rests on that statement; none was ticked per clip.",
         "attestedAt": "2026-12-23T19:15:11+02:00",
-        "attestedBasis": "Owner, in chat, 2026-12-23 19:15 Cairo: \"راجعتهم وتمام\", and 19:16: \"يا عم حط الفيديوهات من غير أسئلة كتير\" (a statement for the fifteen clips together, not a per-clip review-page review)"
+        "attestedBasis": "Owner, in chat, 2026-12-23 19:15 Cairo: \"راجعتهم وتمام\", and 19:16: \"يا عم حط الفيديوهات من غير أسئلة كتير\" (a statement for the fifteen clips together, not a per-clip review-page review)",
+        "frame": "portrait",
+        "frameSize": "maxresdefault"
       },
       "publishedAt": "2026-12-23"
     },
@@ -14940,7 +14950,9 @@
         "topicsSuggested": true,
         "reviewNote": "Approved by the owner in chat on 2026-12-23 (\"راجعتهم وتمام\"), as one statement for the fifteen clips waiting on the review page. Every check rests on that statement; none was ticked per clip.",
         "attestedAt": "2026-12-23T19:15:11+02:00",
-        "attestedBasis": "Owner, in chat, 2026-12-23 19:15 Cairo: \"راجعتهم وتمام\", and 19:16: \"يا عم حط الفيديوهات من غير أسئلة كتير\" (a statement for the fifteen clips together, not a per-clip review-page review)"
+        "attestedBasis": "Owner, in chat, 2026-12-23 19:15 Cairo: \"راجعتهم وتمام\", and 19:16: \"يا عم حط الفيديوهات من غير أسئلة كتير\" (a statement for the fifteen clips together, not a per-clip review-page review)",
+        "frame": "portrait",
+        "frameSize": "maxresdefault"
       },
       "publishedAt": "2026-12-23"
     },
@@ -14997,7 +15009,9 @@
         "topicsSuggested": true,
         "reviewNote": "Approved by the owner in chat on 2026-12-23 (\"راجعتهم وتمام\"), as one statement for the fifteen clips waiting on the review page. Every check rests on that statement; none was ticked per clip.",
         "attestedAt": "2026-12-23T19:15:11+02:00",
-        "attestedBasis": "Owner, in chat, 2026-12-23 19:15 Cairo: \"راجعتهم وتمام\", and 19:16: \"يا عم حط الفيديوهات من غير أسئلة كتير\" (a statement for the fifteen clips together, not a per-clip review-page review)"
+        "attestedBasis": "Owner, in chat, 2026-12-23 19:15 Cairo: \"راجعتهم وتمام\", and 19:16: \"يا عم حط الفيديوهات من غير أسئلة كتير\" (a statement for the fifteen clips together, not a per-clip review-page review)",
+        "frame": "portrait",
+        "frameSize": "maxresdefault"
       },
       "publishedAt": "2026-12-23"
     },
@@ -15054,7 +15068,9 @@
         "topicsSuggested": true,
         "reviewNote": "Approved by the owner in chat on 2026-12-23 (\"راجعتهم وتمام\"), as one statement for the fifteen clips waiting on the review page. Every check rests on that statement; none was ticked per clip.",
         "attestedAt": "2026-12-23T19:15:11+02:00",
-        "attestedBasis": "Owner, in chat, 2026-12-23 19:15 Cairo: \"راجعتهم وتمام\", and 19:16: \"يا عم حط الفيديوهات من غير أسئلة كتير\" (a statement for the fifteen clips together, not a per-clip review-page review)"
+        "attestedBasis": "Owner, in chat, 2026-12-23 19:15 Cairo: \"راجعتهم وتمام\", and 19:16: \"يا عم حط الفيديوهات من غير أسئلة كتير\" (a statement for the fifteen clips together, not a per-clip review-page review)",
+        "frame": "portrait",
+        "frameSize": "maxresdefault"
       },
       "publishedAt": "2026-12-23"
     },
@@ -15110,7 +15126,9 @@
         "topicsSuggested": true,
         "reviewNote": "Approved by the owner in chat on 2026-12-23 (\"راجعتهم وتمام\"), as one statement for the fifteen clips waiting on the review page. Every check rests on that statement; none was ticked per clip.",
         "attestedAt": "2026-12-23T19:15:11+02:00",
-        "attestedBasis": "Owner, in chat, 2026-12-23 19:15 Cairo: \"راجعتهم وتمام\", and 19:16: \"يا عم حط الفيديوهات من غير أسئلة كتير\" (a statement for the fifteen clips together, not a per-clip review-page review)"
+        "attestedBasis": "Owner, in chat, 2026-12-23 19:15 Cairo: \"راجعتهم وتمام\", and 19:16: \"يا عم حط الفيديوهات من غير أسئلة كتير\" (a statement for the fifteen clips together, not a per-clip review-page review)",
+        "frame": "portrait",
+        "frameSize": "maxresdefault"
       },
       "publishedAt": "2026-12-23"
     },
@@ -15166,7 +15184,9 @@
         "topicsSuggested": true,
         "reviewNote": "Approved by the owner in chat on 2026-12-23 (\"راجعتهم وتمام\"), as one statement for the fifteen clips waiting on the review page. Every check rests on that statement; none was ticked per clip.",
         "attestedAt": "2026-12-23T19:15:11+02:00",
-        "attestedBasis": "Owner, in chat, 2026-12-23 19:15 Cairo: \"راجعتهم وتمام\", and 19:16: \"يا عم حط الفيديوهات من غير أسئلة كتير\" (a statement for the fifteen clips together, not a per-clip review-page review)"
+        "attestedBasis": "Owner, in chat, 2026-12-23 19:15 Cairo: \"راجعتهم وتمام\", and 19:16: \"يا عم حط الفيديوهات من غير أسئلة كتير\" (a statement for the fifteen clips together, not a per-clip review-page review)",
+        "frame": "portrait",
+        "frameSize": "maxresdefault"
       },
       "publishedAt": "2026-12-23"
     },
@@ -15222,7 +15242,9 @@
         "topicsSuggested": true,
         "reviewNote": "Approved by the owner in chat on 2026-12-23 (\"راجعتهم وتمام\"), as one statement for the fifteen clips waiting on the review page. Every check rests on that statement; none was ticked per clip.",
         "attestedAt": "2026-12-23T19:15:11+02:00",
-        "attestedBasis": "Owner, in chat, 2026-12-23 19:15 Cairo: \"راجعتهم وتمام\", and 19:16: \"يا عم حط الفيديوهات من غير أسئلة كتير\" (a statement for the fifteen clips together, not a per-clip review-page review)"
+        "attestedBasis": "Owner, in chat, 2026-12-23 19:15 Cairo: \"راجعتهم وتمام\", and 19:16: \"يا عم حط الفيديوهات من غير أسئلة كتير\" (a statement for the fifteen clips together, not a per-clip review-page review)",
+        "frame": "portrait",
+        "frameSize": "maxresdefault"
       },
       "publishedAt": "2026-12-23"
     },
@@ -15278,7 +15300,9 @@
         "topicsSuggested": true,
         "reviewNote": "Approved by the owner in chat on 2026-12-23 (\"راجعتهم وتمام\"), as one statement for the fifteen clips waiting on the review page. Every check rests on that statement; none was ticked per clip.",
         "attestedAt": "2026-12-23T19:15:11+02:00",
-        "attestedBasis": "Owner, in chat, 2026-12-23 19:15 Cairo: \"راجعتهم وتمام\", and 19:16: \"يا عم حط الفيديوهات من غير أسئلة كتير\" (a statement for the fifteen clips together, not a per-clip review-page review)"
+        "attestedBasis": "Owner, in chat, 2026-12-23 19:15 Cairo: \"راجعتهم وتمام\", and 19:16: \"يا عم حط الفيديوهات من غير أسئلة كتير\" (a statement for the fifteen clips together, not a per-clip review-page review)",
+        "frame": "portrait",
+        "frameSize": "maxresdefault"
       },
       "publishedAt": "2026-12-23"
     },
@@ -15334,7 +15358,9 @@
         "topicsSuggested": true,
         "reviewNote": "Approved by the owner in chat on 2026-12-23 (\"راجعتهم وتمام\"), as one statement for the fifteen clips waiting on the review page. Every check rests on that statement; none was ticked per clip.",
         "attestedAt": "2026-12-23T19:15:11+02:00",
-        "attestedBasis": "Owner, in chat, 2026-12-23 19:15 Cairo: \"راجعتهم وتمام\", and 19:16: \"يا عم حط الفيديوهات من غير أسئلة كتير\" (a statement for the fifteen clips together, not a per-clip review-page review)"
+        "attestedBasis": "Owner, in chat, 2026-12-23 19:15 Cairo: \"راجعتهم وتمام\", and 19:16: \"يا عم حط الفيديوهات من غير أسئلة كتير\" (a statement for the fifteen clips together, not a per-clip review-page review)",
+        "frame": "portrait",
+        "frameSize": "maxresdefault"
       },
       "publishedAt": "2026-12-23"
     },
@@ -15390,7 +15416,9 @@
         "topicsSuggested": true,
         "reviewNote": "Approved by the owner in chat on 2026-12-23 (\"راجعتهم وتمام\"), as one statement for the fifteen clips waiting on the review page. Every check rests on that statement; none was ticked per clip.",
         "attestedAt": "2026-12-23T19:15:11+02:00",
-        "attestedBasis": "Owner, in chat, 2026-12-23 19:15 Cairo: \"راجعتهم وتمام\", and 19:16: \"يا عم حط الفيديوهات من غير أسئلة كتير\" (a statement for the fifteen clips together, not a per-clip review-page review)"
+        "attestedBasis": "Owner, in chat, 2026-12-23 19:15 Cairo: \"راجعتهم وتمام\", and 19:16: \"يا عم حط الفيديوهات من غير أسئلة كتير\" (a statement for the fifteen clips together, not a per-clip review-page review)",
+        "frame": "portrait",
+        "frameSize": "maxresdefault"
       },
       "publishedAt": "2026-12-23"
     },
@@ -15446,7 +15474,9 @@
         "topicsSuggested": true,
         "reviewNote": "Approved by the owner in chat on 2026-12-23 (\"راجعتهم وتمام\"), as one statement for the fifteen clips waiting on the review page. Every check rests on that statement; none was ticked per clip.",
         "attestedAt": "2026-12-23T19:15:11+02:00",
-        "attestedBasis": "Owner, in chat, 2026-12-23 19:15 Cairo: \"راجعتهم وتمام\", and 19:16: \"يا عم حط الفيديوهات من غير أسئلة كتير\" (a statement for the fifteen clips together, not a per-clip review-page review)"
+        "attestedBasis": "Owner, in chat, 2026-12-23 19:15 Cairo: \"راجعتهم وتمام\", and 19:16: \"يا عم حط الفيديوهات من غير أسئلة كتير\" (a statement for the fifteen clips together, not a per-clip review-page review)",
+        "frame": "portrait",
+        "frameSize": "maxresdefault"
       },
       "publishedAt": "2026-12-23"
     }
