@@ -1,3 +1,11 @@
+## 2026-12-24.04 — Explore shows its texts again without a tap
+
+`APP_VERSION` 2026-12-24.03 → 2026-12-24.04 and `SHELL_CACHE` v231 → v232.
+
+- In the three looks, «لك» and «معرفة» show the full cards again in place of the book covers: the ayah, the hadith or the fact is on the page, and the tafsir is behind its button.
+- A clip in the set is its real poster again, and a tap plays it.
+- The games shelf on «لك» stays, after the cards.
+
 ## 2026-12-24.03 — A way back from the Mushaf's text, and the ayah sheet's green buttons at night
 
 `APP_VERSION` 2026-12-24.02 → 2026-12-24.03 and `SHELL_CACHE` v230 → v231.
