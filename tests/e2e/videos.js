@@ -213,7 +213,7 @@ const ROOT = path.resolve(__dirname, '../..');
     const e = V.approved(25); e.video.durationSeconds = e.estimatedDuration = 420; ok(errs(e).some(m => /reviewNote/.test(m)), 'a long clip needs a reason');
     const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/packages/videos.json'), 'utf8'));
     eq(pkg.items.flatMap(it => errs(it)), [], 'every published clip validates');
-    ok(pkg.items.every(it => E.isContentPublishable(it, { mode: 'discover' })), 'and the app accepts every published clip');
+    ok(pkg.items.every(it => E.isContentPublishable(it, { mode: it.publicationStatus === 'archived' ? 'direct' : 'discover' })), 'and the app accepts every published clip, and opens an archived one from a save or a link');
     const q = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/review/videos.json'), 'utf8'));
     ok(q.every(it => it.video.reviewStatus !== 'approved' && !E.isContentPublishable(it, { mode: 'direct' })), 'nothing in the review queue can play'); });
 

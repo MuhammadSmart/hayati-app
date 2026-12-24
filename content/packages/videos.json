@@ -1,6 +1,6 @@
 {
   "id": "videos",
-  "version": "2026-12-24.2",
+  "version": "2026-12-24.3",
   "schemaVersion": 2,
   "title": {
     "ar": "مقاطع مختارة",
@@ -490,8 +490,8 @@
       "offlineAvailable": false,
       "relatedItems": [],
       "createdAt": "2026-12-05",
-      "updatedAt": "2026-12-05",
-      "publicationStatus": "published",
+      "updatedAt": "2026-12-24",
+      "publicationStatus": "archived",
       "verificationStatus": "curated",
       "video": {
         "youtube": "WQUR4FSTM-M",
@@ -8106,8 +8106,8 @@
       "offlineAvailable": false,
       "relatedItems": [],
       "createdAt": "2026-12-05",
-      "updatedAt": "2026-12-05",
-      "publicationStatus": "published",
+      "updatedAt": "2026-12-24",
+      "publicationStatus": "archived",
       "verificationStatus": "curated",
       "video": {
         "youtube": "VVYYjzwO_v0",
@@ -8685,8 +8685,8 @@
       "offlineAvailable": false,
       "relatedItems": [],
       "createdAt": "2026-12-05",
-      "updatedAt": "2026-12-05",
-      "publicationStatus": "published",
+      "updatedAt": "2026-12-24",
+      "publicationStatus": "archived",
       "verificationStatus": "curated",
       "video": {
         "youtube": "KPL7D-HXfVI",
@@ -8857,8 +8857,8 @@
       "offlineAvailable": false,
       "relatedItems": [],
       "createdAt": "2026-12-05",
-      "updatedAt": "2026-12-05",
-      "publicationStatus": "published",
+      "updatedAt": "2026-12-24",
+      "publicationStatus": "archived",
       "verificationStatus": "curated",
       "video": {
         "youtube": "C654yM6XRgs",
