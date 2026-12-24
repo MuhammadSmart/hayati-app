@@ -1,6 +1,6 @@
 {
   "id": "videos",
-  "version": "2026-12-24.3",
+  "version": "2026-12-24.4",
   "schemaVersion": 2,
   "title": {
     "ar": "مقاطع مختارة",
@@ -9352,7 +9352,7 @@
         "reviewNote": "Approved by the owner in chat on 2026-12-05 (\"أنا راجعت كل الفيديوهات ووافقت عليها\"), as one statement for all clips in the queue, without the review page. Per-clip checks were not ticked individually.",
         "attestedAt": "2026-12-05T19:15:28+02:00",
         "attestedBasis": "Owner, WhatsApp 2026-12-05 19:15 Cairo: \"أنا شفتهم وموافق عليهم\" (confirmed after the 3.2 audit; a statement, not a per-clip review-page review)",
-        "frame": "wide",
+        "frame": "portrait",
         "frameSize": "maxresdefault"
       },
       "publishedAt": "2026-12-05"
@@ -13919,7 +13919,7 @@
         "availability": "listing",
         "playback": "unverified",
         "reviewNote": "تلاوة من صلاة العشاء من القناة الرسمية",
-        "frame": "wide",
+        "frame": "portrait",
         "frameSize": "maxresdefault"
       },
       "publishedAt": "2026-12-08"
@@ -14071,7 +14071,7 @@
         "availability": "listing",
         "playback": "unverified",
         "reviewNote": "تلاوة قرآنية من القناة الرسمية، موضوعها القرآن وعلاقته بالقلب",
-        "frame": "wide",
+        "frame": "portrait",
         "frameSize": "maxresdefault"
       },
       "publishedAt": "2026-12-08"
@@ -14147,7 +14147,7 @@
         "availability": "listing",
         "playback": "unverified",
         "reviewNote": "تلاوة من سورة مريم من القناة الرسمية",
-        "frame": "wide",
+        "frame": "portrait",
         "frameSize": "maxresdefault"
       },
       "publishedAt": "2026-12-08"

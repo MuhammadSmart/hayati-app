@@ -4,12 +4,12 @@
      "portrait"  a tall clip: its own picture fills the tall tile and the player frames it 9/16
      "wide"      an ordinary 16:9 video: shown whole, and framed 16/9
 
-   YouTube says which one it is: asked for a clip's /shorts/ address, its oEmbed answer is taller than wide for a tall clip
-   and wider than tall for the rest. The cover's edges were the first way and got 44 of 249 wrong (2026-12-24): a dark
-   cover hid the edge, and a window frame behind the speaker looked like one.
-   shortcut: a tall video YouTube does not count as a Short (over 3 minutes) would read as wide; check such a clip by eye.
+   The shape is the size of the video stream itself, read from the clip's watch page. Nothing else tells the two apart
+   (2026-12-24): the cover's edges got 46 of 249 wrong, and for a tall clip that is not a Short, oEmbed and the page's
+   own og:video size answer with the default wide player.
 
-   A clip YouTube does not answer for keeps no field, and content:validate refuses to publish it.
+   A clip whose stream size cannot be read is named and left as it was, never guessed. A new one then has no shape, and
+   content:build refuses it until someone looks at the clip and records it.
    Network required, not run in CI. `npm run content:measure-frames` (add `-- --all` to measure every clip again), then
    `npm run content:build` to publish the change. */
 import { readFileSync, writeFileSync } from "node:fs";
@@ -20,10 +20,9 @@ const all = process.argv.includes("--all");
 const mf = JSON.parse(readFileSync(join(DIR, "manifest.json"), "utf8"));
 
 async function frameOf(id){
-  const r = await fetch(`https://www.youtube.com/oembed?url=https://www.youtube.com/shorts/${id}&format=json`);
-  if (!r.ok) return null;
-  const { width, height } = await r.json();
-  return width && height ? (height > width ? "portrait" : "wide") : null;
+  const html = await (await fetch(`https://www.youtube.com/watch?v=${id}`, { headers: { "User-Agent": "Mozilla/5.0", "Accept-Language": "en" } })).text();
+  const m = html.match(/var ytInitialPlayerResponse = (\{.*?\});(?:var|<\/script>)/s), stream = m && JSON.parse(m[1]).streamingData?.adaptiveFormats?.find(f => f.width && f.height);
+  return stream ? (stream.height > stream.width ? "portrait" : "wide") : null;
 }
 /* the largest cover the clip has; a size it does not have answers 404 */
 async function sizeOf(id){
