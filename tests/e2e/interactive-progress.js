@@ -91,18 +91,17 @@ const DONE = { st: 'done', f: 1796000000000, l: 1796000000000, v: 1, c: 17960000
     const a = await mk({ route: 'today', library: { [ID]: DONE } });
     await a.evaluate(id => localStorage.setItem('hayati-daily', JSON.stringify({ d: '2026-12-06', sig: 'programming', s: { feat: [id] } })), ID);
     await go(a, '#explore'); ok(await featured(a) !== ID, 'a finished item is not today\'s pick');
-    eq(await a.locator(`.ex-feat [data-id="${ID}"]`).count(), 0); eq(a.errs, []); await a.ctx.close();
+    eq(await a.locator(`.ex-feat [id="ex-${ID}"]`).count(), 0); eq(a.errs, []); await a.ctx.close();
     /* finished from the pick itself: the card stays while the person is on the page, and leaves on the next visit */
     const p = await mk({ route: 'today' });
     await p.evaluate(id => localStorage.setItem('hayati-daily', JSON.stringify({ d: '2026-12-06', sig: 'programming', s: { feat: [id] } })), ID);
     await go(p, '#explore'); eq(await featured(p), ID, 'the cached pick is shown');
-    await p.click(`.ex-feat [data-act=ex-show][data-id="${ID}"]`); await settle(p, 900);
+    await settle(p, 900); ok(await p.locator('.ex-feat ' + W()).isVisible(), 'the pick is ready to use on the page');
     await next(p, 2); eq(await featured(p), ID, 'still today\'s pick while it is under way in this visit');
     await next(p, 3); eq((await rec(p)).st, 'done');
-    await p.click('[data-act=ex-unshow]'); await settle(p, 500);
-    eq(await p.locator(`.ex-feat [data-id="${ID}"]`).count(), 1, 'back on the page in the same visit: the card has not jumped away');
+    eq(await p.locator(`.ex-feat [id="ex-${ID}"]`).count(), 1, 'in the same visit the card has not jumped away');
     await go(p, '#today'); await go(p, '#explore');
-    ok(await featured(p) !== ID, 'the next visit drops the finished pick'); eq(await p.locator(`.ex-feat [data-id="${ID}"]`).count(), 0);
+    ok(await featured(p) !== ID, 'the next visit drops the finished pick'); eq(await p.locator(`.ex-feat [id="ex-${ID}"]`).count(), 0);
     eq(p.errs, []); await p.ctx.close(); });
 
   await test('pick of the day: an unfinished cached pick moves to the resume list instead of staying a new recommendation', async () => {
