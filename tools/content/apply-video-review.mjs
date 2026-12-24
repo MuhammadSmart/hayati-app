@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Apply the owner's video review (exported from tools/review/videos.html) to the review queue and the videos package.
-   node tools/content/apply-video-review.mjs <video-review-YYYY-MM-DD.json>      then: npm run content:build && npm run content:validate
+   node tools/content/apply-video-review.mjs <video-review-YYYY-MM-DD.json>      then: npm run content:measure-frames && npm run content:build && npm run content:validate
    - approve: only with every check in content/video-policy.json recorded true, a reviewer name and at least one topic.
      The clip moves from content/review/videos.json into content/packages/videos.json as published, with
      reviewStatus "approved", reviewedAt, reviewedBy and the checks. Anything missing: refused, nothing is written.
@@ -82,4 +82,4 @@ pack.items.push(...moved);
 writeFileSync(PKG, JSON.stringify(pack, null, 2) + "\n");
 writeFileSync(QUEUE, JSON.stringify(queue.filter(it => !movedIds.has(it.id)), null, 2) + "\n");
 console.log(`approved and published ${moved.length}, rejected ${rejected.length}, still pending ${queue.filter(it => it.video.reviewStatus === "pending" && !movedIds.has(it.id)).length}.`);
-console.log("Next: npm run content:build && npm run content:validate, then run the tests before asking to deploy.");
+console.log("Next: npm run content:measure-frames && npm run content:build && npm run content:validate, then run the tests before asking to deploy.");

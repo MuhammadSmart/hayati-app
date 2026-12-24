@@ -8,7 +8,7 @@ const GOLD = 'rgb(232, 199, 126)';
   const browser = await launch(); const { server, url } = await serve();
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } }); const p = await ctx.newPage();
   const errs = []; p.on('pageerror', e => errs.push(e.message));
-  const interests = () => p.evaluate(() => { saveSettings({ explore: Object.assign({}, S().explore || {}, { interests: ['video', 'islam', 'personal', 'family', 'quran'] }) }); state.exTab = 'videos'; render(); });
+  const interests = () => p.evaluate(() => { saveSettings({ explore: Object.assign({}, S().explore || {}, { interests: ['video', 'islam', 'personal', 'family', 'quran'] }) }); state.exTab = 'videos'; state.exVidN = 300 /* every tile: the first page can hold no wide clip */; render(); });
   await p.goto(url + '#explore'); await settle(p); await interests(); await settle(p); await p.waitForTimeout(800);
 
   await test('every clip tile carries the two gold rules, and the second one is 4px inside the first', async () => {

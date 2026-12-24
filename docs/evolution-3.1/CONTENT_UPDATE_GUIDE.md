@@ -46,7 +46,7 @@ Only the sources and channels in `content/video-policy.json`. Never write a clip
    `content/review/videos.json` as pending, with their real length and suggested topics.
 2. The owner reviews them on `tools/review/videos.html` (serve the repo locally) and exports `video-review-YYYY-MM-DD.json`.
 3. `node tools/content/apply-video-review.mjs <export>` moves approved clips into `content/packages/videos.json` and keeps
-   rejected ones in the queue. Then `npm run content:build && npm run content:validate` and the tests.
+   rejected ones in the queue. Then `npm run content:measure-frames && npm run content:build && npm run content:validate` and the tests.
 4. `npm run content:media` re-checks published clips: still online, still on an approved channel, same length.
    `node tools/content/verify-media.mjs --write` archives clips that fail.
 Full policy and workflow: docs/evolution-3.1/VIDEO_POLICY.md.

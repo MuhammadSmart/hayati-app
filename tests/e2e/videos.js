@@ -252,6 +252,10 @@ const ROOT = path.resolve(__dirname, '../..');
     let refused = false; try { execFileSync(process.execPath, [path.join(tmp, 'tools/content/apply-video-review.mjs'), path.join(tmp, 'bad.json')], { stdio: 'pipe' }); } catch (e){ refused = /musicFree/.test(String(e.stdout)); }
     ok(refused, 'an approval with a check not true is refused, nothing written');
     execFileSync(process.execPath, [path.join(tmp, 'tools/content/apply-video-review.mjs'), file], { stdio: 'pipe' });
+    /* a published clip with no recorded shape is not built; content:measure-frames records it, set by hand here because it needs YouTube */
+    let unframed = false; try { execFileSync(process.execPath, [path.join(tmp, 'tools/content/build.mjs')], { stdio: 'pipe' }); } catch (e){ unframed = /video\.frame/.test(String(e.stdout)); }
+    ok(unframed, 'a clip with no recorded shape is refused');
+    const shaped = JSON.parse(fs.readFileSync(pkgFile, 'utf8')); shaped.items.forEach(it => Object.assign(it.video, { frame: 'portrait', frameSize: 'maxresdefault' })); fs.writeFileSync(pkgFile, JSON.stringify(shaped, null, 2));
     execFileSync(process.execPath, [path.join(tmp, 'tools/content/build.mjs')], { stdio: 'pipe' });
     const out = execFileSync(process.execPath, [path.join(tmp, 'tools/content/validate.mjs')], { stdio: 'pipe' }).toString(); ok(/content OK/.test(out), 'validates after applying');
     const pkg = JSON.parse(fs.readFileSync(path.join(tmp, 'content/packages/videos.json'), 'utf8')), left = JSON.parse(fs.readFileSync(path.join(tmp, 'content/review/videos.json'), 'utf8'));

@@ -104,7 +104,6 @@ export function checkItem(it, where, err, { shipped = true } = {}){
     if (!Number.isInteger(v.durationSeconds) || v.durationSeconds < min || v.durationSeconds > max) e(`video.durationSeconds: measured seconds, ${min}-${max}`);
     else if (it.estimatedDuration !== v.durationSeconds) e("estimatedDuration must equal video.durationSeconds");
     if (!Array.isArray(v.topics) || !v.topics.length || !v.topics.every(t => VIDEO_TOPICS.includes(t)) || v.topic !== v.topics[0]) e("video.topics: 1+ of " + VIDEO_TOPICS.join("|") + ", and video.topic = topics[0]");
-    if (shipped && it.publicationStatus === "published" && (!FRAMES.includes(v.frame) || !FRAME_SIZES.includes(v.frameSize))) e("video.frame (portrait|wide) and video.frameSize are missing, so the player would frame a tall clip as a wide one: run npm run content:measure-frames");
     if (v.start != null || v.end != null) e("excerpts (video.start/end) are not allowed: the player cannot keep playback inside the segment");
     if (!REVIEW_STATES.includes(v.reviewStatus)) e("video.reviewStatus: pending | approved | rejected");
     const live = ["published", "approved"].includes(it.publicationStatus);
@@ -164,6 +163,9 @@ export function loadAll(){
   else for (const f of readdirSync(PK).filter(f => f.endsWith(".json")).sort()){
     const r = readJSON(join(PK, f), err); if (!r) continue; const p = r.data, id = f.replace(/\.json$/, "");
     if (!p || p.id !== id || !Array.isArray(p.items) || p.schemaVersion !== SCHEMA_VERSION || !/^\d{4}-\d{2}-\d{2}\.\d+$/.test(p.version || "")) { err(`packages/${f}: needs {id:"${id}", version:"YYYY-MM-DD.N", schemaVersion:${SCHEMA_VERSION}, items:[]}`); continue; }
+    /* here and not in checkItem: approving a clip writes it into the package, and measure-frames runs after that */
+    p.items.forEach(it => { const v = it && it.type === "video" && it.publicationStatus === "published" && it.video;
+      if (v && (!FRAMES.includes(v.frame) || !FRAME_SIZES.includes(v.frameSize))) err(`packages/${f} ${it.id}: video.frame (portrait|wide) and video.frameSize are missing, so the player would frame a tall clip as a wide one: run npm run content:measure-frames`); });
     p.items.forEach(it => { checkItem(it, "packages/" + f, err); if (it && it.id){ if (byId.has(it.id)) err(`${f} ${it.id}: duplicate id (also in ${byId.get(it.id).f})`); byId.set(it.id, { it, f }); items.push(Object.assign({ _pkg: id }, it)); } });
     packages.push({ id, file: "content/packages/" + f, version: p.version, raw: r.raw, itemsHash: sha(JSON.stringify(p.items)), count: p.items.length, title: p.title || null });
   }
