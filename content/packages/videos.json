@@ -1,6 +1,6 @@
 {
   "id": "videos",
-  "version": "2026-12-24.1",
+  "version": "2026-12-24.2",
   "schemaVersion": 2,
   "title": {
     "ar": "مقاطع مختارة",
@@ -9881,7 +9881,7 @@
       "type": "video",
       "category": "video",
       "language": "ar",
-      "title": "\"سر الوصول إلى القمة | حرك مياه الروتين وألْقِ بحجر التغيير",
+      "title": "سر الوصول إلى القمة | حرك مياه الروتين وألْقِ بحجر التغيير",
       "summary": "",
       "tags": [
         "video",
@@ -10284,7 +10284,7 @@
       "type": "video",
       "category": "video",
       "language": "ar",
-      "title": "\"هل أنت عالق في \"\"فخ القرد\"\"؟ سر غريب من الهند يكشف لك لماذا تضيع منا أجمل الفرص.. شاهد النهاية!\"",
+      "title": "هل أنت عالق في \"فخ القرد\"؟ سر غريب من الهند يكشف لك لماذا تضيع منا أجمل الفرص.. شاهد النهاية!",
       "summary": "",
       "tags": [
         "video",
@@ -10572,7 +10572,7 @@
       "type": "video",
       "category": "video",
       "language": "ar",
-      "title": "\"مستويات المبادرة:٣. الـذين يقترحـون٤. الذيـن ينــوون",
+      "title": "مستويات المبادرة:٣. الـذين يقترحـون٤. الذيـن ينــوون",
       "summary": "",
       "tags": [
         "video",
@@ -10859,7 +10859,7 @@
       "type": "video",
       "category": "video",
       "language": "ar",
-      "title": "\"قبل ما ترفع صوتك أو تقرر تبتعد.. لازم تسمع هذا الكلام!",
+      "title": "قبل ما ترفع صوتك أو تقرر تبتعد.. لازم تسمع هذا الكلام!",
       "summary": "",
       "tags": [
         "video",
@@ -11492,7 +11492,7 @@
       "type": "video",
       "category": "video",
       "language": "ar",
-      "title": "\"سر \"\"أطول قسم\"\" في القرآن الكريم لماذا أقسم الله بكل هذه الآيات؟ وما علاقتها بنفسك؟\"",
+      "title": "سر \"أطول قسم\" في القرآن الكريم لماذا أقسم الله بكل هذه الآيات؟ وما علاقتها بنفسك؟",
       "summary": "",
       "tags": [
         "video",
@@ -12239,7 +12239,7 @@
       "type": "video",
       "category": "video",
       "language": "ar",
-      "title": "| آداب الخلوة | ياسر الحزيمي",
+      "title": "آداب الخلوة | ياسر الحزيمي",
       "summary": "",
       "tags": [
         "video",
@@ -12297,7 +12297,7 @@
       "type": "video",
       "category": "video",
       "language": "ar",
-      "title": "| السلام | ياسر الحزيمي",
+      "title": "السلام | ياسر الحزيمي",
       "summary": "",
       "tags": [
         "video",
@@ -12355,7 +12355,7 @@
       "type": "video",
       "category": "video",
       "language": "ar",
-      "title": "| المناسبات الخاصة | ياسر الحزيمي",
+      "title": "المناسبات الخاصة | ياسر الحزيمي",
       "summary": "",
       "tags": [
         "video",
@@ -12413,7 +12413,7 @@
       "type": "video",
       "category": "video",
       "language": "ar",
-      "title": "| الهدية | ياسر الحزيمي",
+      "title": "الهدية | ياسر الحزيمي",
       "summary": "",
       "tags": [
         "video",
@@ -12471,7 +12471,7 @@
       "type": "video",
       "category": "video",
       "language": "ar",
-      "title": "| الميانة | ياسر الحزيمي",
+      "title": "الميانة | ياسر الحزيمي",
       "summary": "",
       "tags": [
         "video",
@@ -12529,7 +12529,7 @@
       "type": "video",
       "category": "video",
       "language": "ar",
-      "title": "| الاستئذان | ياسر الحزيمي",
+      "title": "الاستئذان | ياسر الحزيمي",
       "summary": "",
       "tags": [
         "video",
@@ -12587,7 +12587,7 @@
       "type": "video",
       "category": "video",
       "language": "ar",
-      "title": "| آداب الجلوس | ياسر الحزيمي",
+      "title": "آداب الجلوس | ياسر الحزيمي",
       "summary": "",
       "tags": [
         "video",
@@ -12645,7 +12645,7 @@
       "type": "video",
       "category": "video",
       "language": "ar",
-      "title": "| المجالس العامة والخاصة | ياسر الحزيمي",
+      "title": "المجالس العامة والخاصة | ياسر الحزيمي",
       "summary": "",
       "tags": [
         "video",
@@ -12703,7 +12703,7 @@
       "type": "video",
       "category": "video",
       "language": "ar",
-      "title": "| أدب نقل الأخبار | ياسر الحزيمي",
+      "title": "أدب نقل الأخبار | ياسر الحزيمي",
       "summary": "",
       "tags": [
         "video",
@@ -12761,7 +12761,7 @@
       "type": "video",
       "category": "video",
       "language": "ar",
-      "title": "| الثقلاء | ياسر الحزيمي",
+      "title": "الثقلاء | ياسر الحزيمي",
       "summary": "",
       "tags": [
         "video",
@@ -12819,7 +12819,7 @@
       "type": "video",
       "category": "video",
       "language": "ar",
-      "title": "| كيف تكون موثوقاً | ياسر الحزيمي",
+      "title": "كيف تكون موثوقاً | ياسر الحزيمي",
       "summary": "",
       "tags": [
         "video",
@@ -12877,7 +12877,7 @@
       "type": "video",
       "category": "video",
       "language": "ar",
-      "title": "| ألغام المفاهيم | ياسر الحزيمي",
+      "title": "ألغام المفاهيم | ياسر الحزيمي",
       "summary": "",
       "tags": [
         "video",
@@ -12991,7 +12991,7 @@
       "type": "video",
       "category": "video",
       "language": "ar",
-      "title": "| آداب عامة | ياسر الحزيمي",
+      "title": "آداب عامة | ياسر الحزيمي",
       "summary": "",
       "tags": [
         "video",
@@ -13049,7 +13049,7 @@
       "type": "video",
       "category": "video",
       "language": "ar",
-      "title": "| صديق الفصول الأربعة | ياسر الحزيمي",
+      "title": "صديق الفصول الأربعة | ياسر الحزيمي",
       "summary": "",
       "tags": [
         "video",
@@ -13106,7 +13106,7 @@
       "type": "video",
       "category": "video",
       "language": "ar",
-      "title": "| المروءة | ياسر الحزيمي",
+      "title": "المروءة | ياسر الحزيمي",
       "summary": "",
       "tags": [
         "video",
@@ -13164,7 +13164,7 @@
       "type": "video",
       "category": "video",
       "language": "ar",
-      "title": "| الاعتذار | ياسر الحزيمي",
+      "title": "الاعتذار | ياسر الحزيمي",
       "summary": "",
       "tags": [
         "video",
@@ -13222,7 +13222,7 @@
       "type": "video",
       "category": "video",
       "language": "ar",
-      "title": "| آداب الكلام | ياسر الحزيمي",
+      "title": "آداب الكلام | ياسر الحزيمي",
       "summary": "",
       "tags": [
         "video",
@@ -13279,7 +13279,7 @@
       "type": "video",
       "category": "video",
       "language": "ar",
-      "title": "| تمتين العلاقات | ياسر الحزيمي",
+      "title": "تمتين العلاقات | ياسر الحزيمي",
       "summary": "",
       "tags": [
         "video",
@@ -13337,7 +13337,7 @@
       "type": "video",
       "category": "video",
       "language": "ar",
-      "title": "| نزع الأقنعة | ياسر الحزيمي",
+      "title": "نزع الأقنعة | ياسر الحزيمي",
       "summary": "",
       "tags": [
         "video",
@@ -13394,7 +13394,7 @@
       "type": "video",
       "category": "video",
       "language": "ar",
-      "title": "| آداب الاستماع | ياسر الحزيمي",
+      "title": "آداب الاستماع | ياسر الحزيمي",
       "summary": "",
       "tags": [
         "video",
@@ -13451,7 +13451,7 @@
       "type": "video",
       "category": "video",
       "language": "ar",
-      "title": "| آداب الطعام | ياسر الحزيمي",
+      "title": "آداب الطعام | ياسر الحزيمي",
       "summary": "",
       "tags": [
         "video",
@@ -13509,7 +13509,7 @@
       "type": "video",
       "category": "video",
       "language": "ar",
-      "title": "| العطاء | ياسر الحزيمي",
+      "title": "العطاء | ياسر الحزيمي",
       "summary": "",
       "tags": [
         "video",
@@ -13567,7 +13567,7 @@
       "type": "video",
       "category": "video",
       "language": "ar",
-      "title": "| آداب رد السلفة | ياسر الحزيمي",
+      "title": "آداب رد السلفة | ياسر الحزيمي",
       "summary": "",
       "tags": [
         "video",
