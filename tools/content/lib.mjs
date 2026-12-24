@@ -22,6 +22,8 @@ export const WIDGETS = ["pointer", "stack", "sort", "binary", "irab", "timeline"
 /* video policy v2: the approved sources, the review checks and the vocabularies live in content/video-policy.json */
 export const VIDEO_POLICY = JSON.parse(readFileSync(join(DIR, "video-policy.json"), "utf8"));
 export const VIDEO_TOPICS = VIDEO_POLICY.topics;
+/* a clip's recorded shape and the cover sizes YouTube has, largest first (js/explore.js clipThumbSizes); written by measure-frames.mjs */
+export const FRAMES = ["portrait", "wide"], FRAME_SIZES = ["maxresdefault", "sddefault", "hqdefault", "mqdefault"];
 /* مكاني is a centre's channel, not one person's, so a clip is attributed to Dr Abdulrahman Thaker Al-Hashimi only where
    its own title names him. The listing the collector reads carries an id, a title and a length and nothing else, so the
    title is the only field there is to read; a clip whose title names nobody is held, never approved. If a description ever
@@ -161,6 +163,9 @@ export function loadAll(){
   else for (const f of readdirSync(PK).filter(f => f.endsWith(".json")).sort()){
     const r = readJSON(join(PK, f), err); if (!r) continue; const p = r.data, id = f.replace(/\.json$/, "");
     if (!p || p.id !== id || !Array.isArray(p.items) || p.schemaVersion !== SCHEMA_VERSION || !/^\d{4}-\d{2}-\d{2}\.\d+$/.test(p.version || "")) { err(`packages/${f}: needs {id:"${id}", version:"YYYY-MM-DD.N", schemaVersion:${SCHEMA_VERSION}, items:[]}`); continue; }
+    /* here and not in checkItem: approving a clip writes it into the package, and measure-frames runs after that */
+    p.items.forEach(it => { const v = it && it.type === "video" && it.publicationStatus === "published" && it.video;
+      if (v && (!FRAMES.includes(v.frame) || !FRAME_SIZES.includes(v.frameSize))) err(`packages/${f} ${it.id}: video.frame (portrait|wide) and video.frameSize are missing, so the player would frame a tall clip as a wide one: run npm run content:measure-frames`); });
     p.items.forEach(it => { checkItem(it, "packages/" + f, err); if (it && it.id){ if (byId.has(it.id)) err(`${f} ${it.id}: duplicate id (also in ${byId.get(it.id).f})`); byId.set(it.id, { it, f }); items.push(Object.assign({ _pkg: id }, it)); } });
     packages.push({ id, file: "content/packages/" + f, version: p.version, raw: r.raw, itemsHash: sha(JSON.stringify(p.items)), count: p.items.length, title: p.title || null });
   }

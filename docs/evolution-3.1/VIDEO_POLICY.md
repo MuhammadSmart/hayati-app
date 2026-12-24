@@ -86,7 +86,7 @@ Checked on 2026-12-05 from YouTube's own channel pages and channel search: name,
    - Rejections stay in the queue, so they are never offered again.
    - Any incomplete approval stops the whole file; nothing is written.
    - So does a re-upload of a clip already approved (same title and length): the same clip is approved once.
-4. **Publish.** `npm run content:build && npm run content:validate`, run the tests, then ask before pushing. Content updates need no app release.
+4. **Publish.** `npm run content:measure-frames && npm run content:build && npm run content:validate`, run the tests, then ask before pushing. Content updates need no app release.
 
 `publish.mjs` refuses videos. The validator refuses a published clip that:
 - has a missing or untrue check;

@@ -37,7 +37,7 @@ function suggest(title){
   if (!topics.length) topics.push("meaning");
   return { topics: topics.slice(0, 3) };
 }
-const clean = t => t.replace(/#[^\s#]+/g, "").replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{203C}\u{2049}]/gu, "").replace(/\s+/g, " ").replace(/[|\-–—\s]+$/, "").trim();
+const clean = t => t.replace(/#[^\s#]+/g, "").replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{203C}\u{2049}]/gu, "").replace(/\s+/g, " ").replace(/^[|\-–—\s]+|[|\-–—\s]+$/g, "");
 
 /* the channel's own video grid: every entry carries its id, its title and its length. Used as the record of last
    resort when a watch page cannot be read (YouTube answers a datacenter address with a captcha after a burst of reads),
